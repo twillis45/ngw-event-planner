@@ -1,0 +1,182 @@
+[
+ {
+  "scheme": "dark",
+  "page": "list",
+  "controls": 39,
+  "unnamed": [],
+  "small": [],
+  "tiny": [],
+  "lowContrast": [],
+  "sideways": 0
+ },
+ {
+  "scheme": "dark",
+  "page": "guest",
+  "controls": 39,
+  "unnamed": [],
+  "small": [],
+  "tiny": [],
+  "lowContrast": [],
+  "sideways": 0
+ },
+ {
+  "scheme": "dark",
+  "page": "more",
+  "controls": 6,
+  "unnamed": [],
+  "small": [],
+  "tiny": [],
+  "lowContrast": [],
+  "sideways": 0
+ },
+ {
+  "scheme": "dark",
+  "page": "add",
+  "controls": 2,
+  "unnamed": [],
+  "small": [],
+  "tiny": [],
+  "lowContrast": [],
+  "sideways": 0
+ },
+ {
+  "scheme": "dark",
+  "page": "import",
+  "controls": 3,
+  "unnamed": [],
+  "small": [],
+  "tiny": [],
+  "lowContrast": [],
+  "sideways": 0
+ },
+ {
+  "scheme": "dark",
+  "page": "nudge",
+  "controls": 2,
+  "unnamed": [],
+  "small": [],
+  "tiny": [],
+  "lowContrast": [],
+  "sideways": 0
+ },
+ {
+  "scheme": "dark",
+  "page": "invite",
+  "controls": 19,
+  "unnamed": [],
+  "small": [],
+  "tiny": [],
+  "lowContrast": [],
+  "sideways": 0
+ },
+ {
+  "scheme": "dark",
+  "page": "design",
+  "controls": 18,
+  "unnamed": [],
+  "small": [],
+  "tiny": [],
+  "lowContrast": [],
+  "sideways": 0
+ },
+ {
+  "scheme": "dark",
+  "page": "updates",
+  "controls": 2,
+  "unnamed": [],
+  "small": [],
+  "tiny": [],
+  "lowContrast": [],
+  "sideways": 0
+ },
+ {
+  "scheme": "light",
+  "page": "list",
+  "controls": 39,
+  "unnamed": [],
+  "small": [],
+  "tiny": [],
+  "lowContrast": [],
+  "sideways": 0
+ },
+ {
+  "scheme": "light",
+  "page": "guest",
+  "controls": 39,
+  "unnamed": [],
+  "small": [],
+  "tiny": [],
+  "lowContrast": [],
+  "sideways": 0
+ },
+ {
+  "scheme": "light",
+  "page": "more",
+  "controls": 6,
+  "unnamed": [],
+  "small": [],
+  "tiny": [],
+  "lowContrast": [],
+  "sideways": 0
+ },
+ {
+  "scheme": "light",
+  "page": "add",
+  "controls": 2,
+  "unnamed": [],
+  "small": [],
+  "tiny": [],
+  "lowContrast": [],
+  "sideways": 0
+ },
+ {
+  "scheme": "light",
+  "page": "import",
+  "controls": 3,
+  "unnamed": [],
+  "small": [],
+  "tiny": [],
+  "lowContrast": [],
+  "sideways": 0
+ },
+ {
+  "scheme": "light",
+  "page": "nudge",
+  "controls": 2,
+  "unnamed": [],
+  "small": [],
+  "tiny": [],
+  "lowContrast": [],
+  "sideways": 0
+ },
+ {
+  "scheme": "light",
+  "page": "invite",
+  "controls": 19,
+  "unnamed": [],
+  "small": [],
+  "tiny": [],
+  "lowContrast": [],
+  "sideways": 0
+ },
+ {
+  "scheme": "light",
+  "page": "design",
+  "controls": 18,
+  "unnamed": [],
+  "small": [],
+  "tiny": [],
+  "lowContrast": [],
+  "sideways": 0
+ },
+ {
+  "scheme": "light",
+  "page": "updates",
+  "controls": 2,
+  "unnamed": [],
+  "small": [],
+  "tiny": [],
+  "lowContrast": [],
+  "sideways": 0
+ }
+]

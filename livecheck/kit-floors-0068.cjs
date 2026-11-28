@@ -1,4 +1,4 @@
-// Accessibility floors across the hostv2 ?guests=kit pages and sheets at 390 (touch): unnamed controls, tap targets under 44px
+// Accessibility floors across the hostv2 ?guests=kit pages and sheets (W/H env, default 390x844 touch): unnamed controls, text contrast under WCAG AA (solid backgrounds only), tap targets under 44px
 // (inline links in running text excepted), text under 12px, sideways scroll. Signed out; seeded E2E_TEST_ plan; writes aborted.
 //   node livecheck/kit-floors-0068.cjs <outdir>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
@@ -16,7 +16,13 @@ const floors = (p) => p.evaluate(() => {
   const inline = (e) => e.tagName === 'A' || e.classList.contains('link') ? ['P', 'SPAN', 'SMALL', 'LI'].includes(e.parentElement.tagName) && e.parentElement.innerText.trim().length > e.innerText.trim().length + 3 : false;
   const small = ctrls.filter((e) => !inline(e) && e.type !== 'file').filter((e) => { const r = e.getBoundingClientRect(); return r.height < 44 || r.width < 44; }).map((e) => { const r = e.getBoundingClientRect(); return name(e).slice(0, 30) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height); });
   const tiny = [...root.querySelectorAll('*')].filter((e) => vis(e) && e.childElementCount === 0 && e.innerText && e.innerText.trim() && parseFloat(getComputedStyle(e).fontSize) < 12).map((e) => e.innerText.trim().slice(0, 25) + ' ' + getComputedStyle(e).fontSize);
-  return { controls: ctrls.length, unnamed, small, tiny, sideways: document.documentElement.scrollWidth - innerWidth };
+  const cx = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); cx.canvas.width = cx.canvas.height = 1;
+  const rgb = (c) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
+  const over = (top, under) => { const a = top[3]; return [0, 1, 2].map((i) => top[i] * a + under[i] * (1 - a)).concat(1); };
+  const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  const bgOf = (e) => { const layers = []; for (let n = e; n; n = n.parentElement) { const cs = getComputedStyle(n); if (cs.backgroundImage !== 'none') return null; const c = rgb(cs.backgroundColor); if (c[3] > 0) layers.push(c); if (c[3] >= 0.99) break; } let acc = layers.length && layers[layers.length - 1][3] >= 0.99 ? layers.pop() : rgb(getComputedStyle(document.body).backgroundColor); while (layers.length) acc = over(layers.pop(), acc); return acc; };
+  const lowContrast = [...root.querySelectorAll('*')].filter((e) => vis(e) && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((e) => { const cs = getComputedStyle(e); const fg = rgb(cs.color); const bg = bgOf(e); if (!bg || parseFloat(cs.opacity) < 1 || e.closest('[aria-hidden=true],[inert]')) return null; const f2 = fg[3] < 1 ? over(fg, bg) : fg; fg.splice(0, 4, ...f2); const L1 = lum(fg), L2 = lum(bg); const r = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05); const big = parseFloat(cs.fontSize) >= 24 || (parseFloat(cs.fontSize) >= 18.66 && +cs.fontWeight >= 700); return r < (big ? 3 : 4.5) ? e.innerText.trim().slice(0, 25) + ' ' + r.toFixed(2) : null; }).filter(Boolean);
+  return { controls: ctrls.length, unnamed, small, tiny, lowContrast, sideways: document.documentElement.scrollWidth - innerWidth };
 });
 (async () => { const b = await chromium.launch(); const res = [];
   const steps = {
@@ -30,14 +36,15 @@ const floors = (p) => p.evaluate(() => {
     design: async (p) => { await p.locator('.gk').getByText(/Your invite/).first().click(); await p.waitForTimeout(800); await p.locator('.gk').getByText(/^Design this page/).first().click(); },
     updates: async (p) => { await p.locator('.gk button').filter({ hasText: /^Updates and questions/ }).first().click(); },
   };
-  for (const scheme of ['dark', 'light']) for (const [k, go] of Object.entries(steps)) {
-    const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, timezoneId: 'America/New_York' }); await c.route('**/*', (rt) => ['POST', 'PUT', 'PATCH', 'DELETE'].includes(rt.request().method()) ? rt.abort() : rt.continue());
+  for (const scheme of ['dark', 'light']) for (const [k, go] of Object.entries(steps).filter(([k]) => !process.env.ONLY || process.env.ONLY.split(',').includes(k))) {
+    const W = +(process.env.W || 390), H = +(process.env.H || 844); const c = await b.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: W < 700, timezoneId: 'America/New_York' }); await c.route('**/*', (rt) => ['POST', 'PUT', 'PATCH', 'DELETE'].includes(rt.request().method()) ? rt.abort() : rt.continue());
     const p = await c.newPage(); p.setDefaultTimeout(7000); const out = { scheme, page: k };
     try { await p.goto(U); await p.evaluate((e) => { localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id); }, ev);
       await p.goto(U + '&elegant=1&guests=kit&theme=' + scheme, { waitUntil: 'networkidle' }).catch(() => {}); await p.waitForTimeout(1500);
-      await p.locator('[data-tt-bar]').getByRole('button', { name: 'All sections' }).click(); await p.waitForTimeout(400); await p.locator('[data-door]', { hasText: /Guest/ }).first().click(); await p.waitForTimeout(1300);
+      if (await p.locator('.srail-row').count()) await p.locator('.srail-row', { hasText: /Guests & invite/ }).first().click(); else { await p.locator('[data-tt-bar]').getByRole('button', { name: 'All sections' }).click(); await p.waitForTimeout(400); await p.locator('[data-door]', { hasText: /Guest/ }).first().click(); } await p.waitForTimeout(1300);
       if (k === 'guest') await steps.list(p), await p.waitForTimeout(400); await go(p); await p.waitForTimeout(1000);
+      if (process.env.SEED_LOWC) await p.evaluate(() => { const r = [...document.querySelectorAll('.gk-sheet, [role=dialog]')].pop() || document.querySelector('.gk'); const q = document.createElement('p'); q.textContent = 'SEEDED low contrast'; q.style.cssText = 'color:#777;background:#888;font-size:14px'; r.prepend(q); const q2 = document.createElement('p'); q2.textContent = 'SEEDED oklch faint'; q2.style.cssText = 'color:oklch(0.5 0 0 / 0.3);font-size:14px'; r.prepend(q2); });
       Object.assign(out, await floors(p)); await p.screenshot({ path: path.join(OUT, scheme + '-' + k + '.jpg'), type: 'jpeg', quality: 55 });
     } catch (e) { out.error = String(e.message).split('\n')[0].slice(0, 120); }
-    res.push(out); console.log(scheme, k.padEnd(7), out.error || `controls ${out.controls} unnamed ${out.unnamed.length} small ${out.small.length} tiny ${out.tiny.length} side ${out.sideways}`, out.small && out.small.length ? JSON.stringify(out.small.slice(0, 6)) : '', out.unnamed && out.unnamed.length ? JSON.stringify(out.unnamed.slice(0, 3)) : '', out.tiny && out.tiny.length ? JSON.stringify(out.tiny.slice(0, 4)) : ''); await c.close(); }
+    res.push(out); console.log(scheme, k.padEnd(7), out.error || `controls ${out.controls} unnamed ${out.unnamed.length} small ${out.small.length} tiny ${out.tiny.length} side ${out.sideways} lowC ${out.lowContrast.length}`, out.small && out.small.length ? JSON.stringify(out.small.slice(0, 6)) : '', out.unnamed && out.unnamed.length ? JSON.stringify(out.unnamed.slice(0, 3)) : '', out.tiny && out.tiny.length ? JSON.stringify(out.tiny.slice(0, 4)) : '', out.lowContrast && out.lowContrast.length ? JSON.stringify(out.lowContrast.slice(0, 6)) : ''); await c.close(); }
   await b.close(); fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(res, null, 1)); })();
