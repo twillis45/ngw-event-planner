@@ -42,8 +42,25 @@ import { readFileSync } from 'node:fs';
 // ngw-preview-site-root plugin in vite.config.js; this route predates it.)
 const MANIFEST = readFileSync(new URL('../../public/hostv2-manifest.json', import.meta.url));
 
+// THE OLD GUESTS SHEET, ONE RELEASE MORE (G2c-2c, 11/28/2026). The kit is the
+// default Guests door; a spec written against the old sheet declares
+// `test.use({ guestsOld: true })` and every page load it makes carries
+// ?guests=old, the door hosts keep for one release. When the old sheet retires,
+// those specs go with it (their features are covered by the kit's own specs).
+export const withGuestsOld = (url) => {
+  const s = String(url == null ? '' : url);
+  const [path, hash] = s.split('#');
+  if (/[?&]guests=/.test(path)) return s;
+  const joined = path + (path.includes('?') ? '&' : '?') + 'guests=old';
+  return hash != null ? joined + '#' + hash : joined;
+};
 export const test = base.extend({
-  page: async ({ page }, use) => {
+  guestsOld: [false, { option: true }],
+  page: async ({ page, guestsOld }, use) => {
+    if (guestsOld) {
+      const go = page.goto.bind(page);
+      page.goto = (url, opts) => go(withGuestsOld(url), opts);
+    }
     await page.route('https://e2e-mock.invalid/**',
       (route) => route.fulfill({ status: 200, json: { ok: true } }));
     await page.route('**/ngw-event-planner/hostv2-manifest.json',
