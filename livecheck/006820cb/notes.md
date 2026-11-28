@@ -58,3 +58,16 @@ This predates #330, since the old Guests sheet used the same functions, so it's 
 | Done | back to Guests (correct) |
 
 So #330's sheet misbehaves in both apps, in different ways (hostv2: Escape and Back close the whole kit).
+
+## Correction: Escape/Back is a kit-wide gap, not new in #330 (`sheets-esc-0068.cjs`)
+Tested every kit sheet: ⋯ More, ＋ Add names, Import, Nudge, and one guest (a sheet on the phone). Both apps, 390 and 1194, Escape and Back.
+
+| App | Escape on a sheet | Back on a sheet |
+|---|---|---|
+| hostv2 ?guests=kit | closes the whole kit back to the plan (same as Escape on Guests with no sheet) | same: the whole kit closes |
+| hostv4 | does nothing; the sheet stays open | skips the sheet and leaves Guests for "Your plan" |
+
+- Import only behaved before #330 because it opened hostv2's own Guest list sheet. #330 moved Import into the kit, where all sheets share this gap.
+- I can't load pre-#330 builds to prove the other sheets were the same. But nothing in #330 touches them, and the pattern is identical across all five.
+- Probe artifacts in the run: at 1194 the one-guest detail is a side pane (always open), so "did not open" there is not a finding.
+- Back walking page by page between kit pages (Guests → Your invite → Design) is still correct (v2kit `back-browser`).
