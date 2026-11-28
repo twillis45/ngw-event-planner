@@ -1,5 +1,11 @@
 # Where We Are -- live status board
 
+## November 28, 2026 (afternoon) — every piece of the old Guests sheet has its kit version
+
+By evening the shared Guests kit held everything the old sheet did: one guest (rename, call, text, nudge, group, helping), the list (tags, households, totals, turnout, "Same person?", who hasn't had the invite), import, the invite (edit the words, copy, what went out, the late guests, older gift choices) and updates (the update written from the plan, everything that went out, the day's details, guests' photos). Five of those are live, each checked on phone and iPad; the last four wait in order behind an iPad fix the live check found (a pane's button covering its back link). Next the kit becomes the default Guests door, with the old sheet one address away for a release.
+
+Two smaller finds along the way: an invite printed a home's street twice when the host had named the home by its street, and the app's own tests broke east of UTC because a test date was written in UTC. Both fixed with tests that fail first.
+
 ## November 28, 2026 — hostv2 becomes the redesign, and Guests moves into one shared kit
 
 After the Thanksgiving pass, the owner paused hostv4 and moved the redesign into hostv2 itself, choosing "A with T2": the Studio Matte surfaces with a steel accent, a light theme beside the dark one, and display type at weight 800 with the chosen figure shown large. hostv4 stays deployed as the reference for the UX_12 structure. Before the pause, its last pieces landed: the invite framed, Design this page, one shared builder for a new event from a sentence, The Day's weather, and one count of open steps. The Day was then checked for every type: every one of 47 has its own moments, the day-of list shows on the morning itself, and the day-of batch added rain backup, shopping marked bought, the day's calendar, and the day-of push window. The budget question came to hostv2 from cited prices only.
