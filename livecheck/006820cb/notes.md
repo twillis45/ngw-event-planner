@@ -27,3 +27,22 @@ On 1d8a646b (#323), Escape on Import returned to Guests (`import-esc-1d8a.cjs` p
 | Import sheet opens | "Import a list · Where is it from? NGW Native, The Knot, Zola, Paperless Post, Evite, Partiful, Greenvelope · The file…" |
 
 I didn't re-drive the import itself (preview, "Bring them in", Undo): the build session checked it, and a file upload is outside my signed-out probes so far.
+
+## Import flow driven end to end (`import-flow-0068.cjs`, fixture `fixtures/import-4rows.csv`, example.com only)
+File: 4 rows. Ada Pine (with an email), Kim Lee (email + 555 phone), Lou Ray (email), and one row with no name.
+- Preview: "3 of 4 rows read cleanly from import-4rows.csv: 2 new, 1 already on your list (their replies update). Rows without a name are skipped." Correct.
+- The saved line after "Bring them in": "2 added · 1 updated from import-4rows.csv. Replies and needs came along. Undo". Undo restores the list exactly, at every size.
+
+### Finding: the import adds a duplicate that the preview called an update
+When the existing guest has no email and the file row has the same name plus an email:
+- Preview and saved line say "1 updated".
+- The list gets a second "Ada Pine" (new, no reply), so it shows "5 named · 1 coming · 4 no reply" instead of 4 names.
+- With the same email already on the existing Ada, it updates correctly (4 names).
+- Seen at 390, 1194 and 1440.
+
+Cause (`src/lib/csvParsers.js`):
+- `computeMergeSummary` counts a name match as an update whether or not the incoming row has an email.
+- `applyMerge` (merge mode) only falls back to the name match when the incoming row has no email (`!r.email && r.name && namedAs(g, r.name)`).
+- The two disagree for "existing has no email, incoming has one".
+
+This predates #330, since the old Guests sheet used the same functions, so it's probably not new here.
