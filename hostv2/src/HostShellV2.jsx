@@ -6489,6 +6489,18 @@ export default function HostShellV2() {
   const guestsKitPage = !guestsKitOn || !sheet ? null
     : sheet.kind === 'guests-kit' ? sheet.page
       : (sheet.kind === 'guests' && !sheet.focus && !peopleMode) ? 'guests' : null;
+  // THE KIT'S OWN SHEETS CLOSE FIRST (seen live 11/28/2026 on 006820cb):
+  // Escape or Back on the kit's More, Import a list, Nudge, Lock or a guest
+  // sheet closed the whole Guests kit. "Close" is back one level. Every kit
+  // sheet sits on a .scrim whose tap closes it (src/guestsKit), so the shell
+  // closes the top one that way and keeps the page. One rule for all of them.
+  const closeKitSheet = () => {
+    const scrims = document.querySelectorAll('[data-guests-kit] .scrim');
+    const top = scrims[scrims.length - 1];
+    if (!top) return false;
+    top.click();
+    return true;
+  };
   const overlayOpen = !!sheet || paletteOpen;
   const overlayPushedRef = useRef(false);
   useEffect(() => {
@@ -6505,6 +6517,12 @@ export default function HostShellV2() {
       // Back was pressed. If our entry was live, swallow it and close the overlay
       // instead of letting the browser leave the app.
       if (overlayPushedRef.current) {
+        // A Guests kit sheet over its page closes first, and the entry is put
+        // back so the next Back still leaves Guests (closeKitSheet, above).
+        if (closeKitSheet()) {
+          try { window.history.pushState({ ngwOverlay: true }, ''); } catch { /* history blocked */ }
+          return;
+        }
         overlayPushedRef.current = false;
         setPaletteOpen(false);
         closeSheet();
@@ -6625,6 +6643,7 @@ export default function HostShellV2() {
       const NOT_TEXT = ['file', 'checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'color', 'image'];
       const isField = (n) => n && ((n.tagName === 'INPUT' && !NOT_TEXT.includes(String(n.type).toLowerCase())) || n.tagName === 'TEXTAREA' || n.isContentEditable);
       if (isField(e.target) || isField(document.activeElement)) return;
+      if (closeKitSheet()) return;
       closeSheet();
     };
     window.addEventListener('keydown', onKey, false);
