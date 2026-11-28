@@ -1,0 +1,7 @@
+ok   hostv2 390x844 more   Escape {"view":"guests","sheets":["Guests"],"detail":false}
+ok   hostv2 390x844 more   Back   {"view":"guests","sheets":["Guests"],"detail":false}
+ok   hostv2 390x844 add    Escape {"view":"guests","sheets":["Guests"],"detail":false}
+ok   hostv2 390x844 add    Back   {"view":"guests","sheets":["Guests"],"detail":false}
+ok   hostv2 390x844 import Escape {"view":"guests","sheets":["Guests"],"detail":false}
+ok   hostv2 390x844 import Back   {"view":"guests","sheets":["Guests"],"detail":false}
+ok   hostv2 390x844 nudge  Escape {"view":"guests","sheets":["Guests"],"detail":false}
