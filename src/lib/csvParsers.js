@@ -277,13 +277,15 @@ export function validateRows(rows) {
 // lib/guestMerge renamedGuestPatch), so a file that still has it finds her.
 const byAlias = (g, n) => Array.isArray(g.aka) && g.aka.some(a => normName(a) === n);
 const namedAs = (g, name) => normName(name) === normName(g.name) || byAlias(g, normName(name));
+// THE ONE NAME RULE the preview and the import both read (seen live 11/28/2026:
+// the preview said "1 updated" and the import added a second Ada Pine). A row is
+// this guest by name when their names match and one of them has no email; two
+// different emails under one name are two people.
+const sameByName = (g, r) => !!r.name && namedAs(g, r.name) && (!r.email || !g.email);
 
 export function computeMergeSummary(existing, incoming, mode) {
   const existingByEmail = new Map(
     existing.filter(g => g.email).map(g => [normEmail(g.email), g])
-  );
-  const existingByName = new Map(
-    existing.flatMap(g => [normName(g.name), ...(Array.isArray(g.aka) ? g.aka.map(normName) : [])].map(n => [n, g]))
   );
   const validIncoming = incoming.filter(r => r._valid);
 
@@ -302,7 +304,7 @@ export function computeMergeSummary(existing, incoming, mode) {
       willUpdate++;
     } else {
       // No email match — check if a name-only match exists
-      const nameMatch = r.name && existingByName.has(normName(r.name));
+      const nameMatch = existing.some((g) => sameByName(g, r));
       if (nameMatch) {
         duplicateCandidates++;
         willUpdate++; // counts as an update via name fallback
@@ -328,14 +330,11 @@ export function applyMerge(existing, incoming, mode, batchId) {
   const existingByEmail = new Map(
     existing.filter(g => g.email).map(g => [normEmail(g.email), g])
   );
-  const existingByName = new Map(
-    existing.flatMap(g => [normName(g.name), ...(Array.isArray(g.aka) ? g.aka.map(normName) : [])].map(n => [n, g]))
-  );
 
   if (mode === 'add_new') {
     const newOnes = valid.filter(r => {
       if (r.email && existingByEmail.has(normEmail(r.email))) return false;
-      if (!r.email && r.name && existingByName.has(normName(r.name))) return false;
+      if (existing.some((g) => sameByName(g, r))) return false;
       return true;
     });
     return [...existing, ...newOnes];
@@ -355,8 +354,7 @@ export function applyMerge(existing, incoming, mode, batchId) {
     }
     // Fallback: name match (only when guest has no email or email didn't match)
     const nameMatch = valid.find(r =>
-      !r.email &&
-      r.name && namedAs(g, r.name) &&
+      sameByName(g, r) &&
       !matchedExistingIds.has(g.id)
     );
     if (nameMatch) {
@@ -372,7 +370,7 @@ export function applyMerge(existing, incoming, mode, batchId) {
   updatedExisting.forEach(g => {
     const r = valid.find(r =>
       (r.email && g.email && normEmail(r.email) === normEmail(g.email)) ||
-      (!r.email && r.name && namedAs(g, r.name))
+      sameByName(g, r)
     );
     if (r) usedIncoming.add(r.id);
   });
