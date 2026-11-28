@@ -23,7 +23,7 @@ const ev = { id: 'E2E_TEST_v2kit', name: 'E2E_TEST_ Dinner', type: 'Dinner Party
       r.steps.push(s); console.log(vp, s.ok ? 'ok  ' : 'FAIL', name, s.error || ''); };
     const where = () => p.evaluate(() => { const v = [...document.querySelectorAll('.gk [data-view]')].map((e) => e.getAttribute('data-view')); const hs = [...document.querySelectorAll('.gk h1')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.innerText.trim()); return { gk: !!document.querySelector('.gk'), view: v[v.length - 1] || null, h1: hs[0] || null, hist: history.length }; });
     const seed = async (flag) => { await p.goto(U); await p.evaluate((e) => { localStorage.clear(); localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id); }, ev);
-      await p.goto(U + '&elegant=1' + (flag ? '&guests=kit' : ''), { waitUntil: 'networkidle' }).catch(() => {}); await p.waitForTimeout(1800); };
+      await p.goto(U + '&elegant=1' + (flag === 'old' ? '&guests=old' : flag ? '&guests=kit' : ''), { waitUntil: 'networkidle' }).catch(() => {}); await p.waitForTimeout(1800); };
     const openGuests = async () => { if (await p.locator('.srail-row', { hasText: /Guests/ }).count()) await p.locator('.srail-row', { hasText: /Guests/ }).first().click();
       else { await p.evaluate(() => { const a = document.querySelector('.app'); if (a) a.scrollTop = 0; }); await p.locator('[data-tt-bar]').getByRole('button', { name: 'All sections' }).click(); await p.waitForTimeout(500); await p.locator('[data-door]', { hasText: /Guest/ }).first().click(); }
       await p.waitForTimeout(1300); };
@@ -78,8 +78,11 @@ const ev = { id: 'E2E_TEST_v2kit', name: 'E2E_TEST_ Dinner', type: 'Dinner Party
         const rsvp = await p.evaluate(() => ((JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].guests || []).find((g) => g.id === 'g2') || {}).rsvp);
         if (dir !== 'left' || !shown || rsvp !== 'No') throw new Error(JSON.stringify({ dir, shown, rsvp, toastGoneAfterMs: toastMs })); return { dir, rsvp, toastGoneAfterMs: toastMs }; });
     }
-    await step('no-flag-old-sheet', async () => { await seed(false); await openGuests(); const o = await p.evaluate(() => ({ gk: !!document.querySelector('.gk'), sheetTitle: (document.querySelector('#sheet-title') || {}).innerText || null }));
-      if (o.gk || !o.sheetTitle) throw new Error(JSON.stringify(o)); return o; });
+    // Before #338 no flag opens the old sheet; from #338 it opens the kit. Either is recorded, not failed: `default` says which.
+    const which = () => p.evaluate(() => ({ gk: !!document.querySelector('.gk'), sheetTitle: (document.querySelector('#sheet-title') || {}).innerText || null }));
+    await step('no-flag-default', async () => { await seed(false); await openGuests(); const o = await which(); o.default = o.gk ? 'kit' : o.sheetTitle ? 'old' : 'neither'; r.defaultDoor = o.default;
+      if (o.default === 'neither') throw new Error(JSON.stringify(o)); return o; });
+    await step('guests-old-flag', async () => { await seed('old'); await openGuests(); const o = await which(); if (o.gk || !o.sheetTitle) throw new Error(JSON.stringify(o)); return o; });
     r.blocked = [...new Set(r.blocked)]; res.push(r); await ctx.close();
   }
   await b.close(); fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(res, null, 1));
