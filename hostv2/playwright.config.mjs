@@ -129,6 +129,8 @@ const SELF_PINNED = [
   '**/theShareLinkAsksForSignInHere.spec.mjs',
   '**/theOneGuestSheetHasTheRest.spec.mjs',
   '**/theGuestListSaysWhoIsComing.spec.mjs',
+  '**/theGuestListAsksTheRest.spec.mjs',
+  '**/theKitImportsAList.spec.mjs',
   '**/thePaneButtonClearsTheBackLink.spec.mjs',
 ];
 
