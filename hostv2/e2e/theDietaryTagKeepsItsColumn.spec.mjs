@@ -10,6 +10,12 @@
 // Dietary label sits over the cell it names.
 import { test, expect, sheetSettled, openSectionByName, dateIn } from './fixtures.mjs';
 
+// THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
+// sheet. The shared kit is now the default Guests door (its own specs cover the
+// same features); ?guests=old keeps the old sheet for one release, and this
+// spec with it, until the old sheet retires.
+test.use({ guestsOld: true });
+
 const EVENT = {
   id: 'diettrack-ev', name: 'Maya’s 40th Birthday', type: 'Birthday', createdAt: '2026-11-01',
   date: dateIn(9), startTime: '18:00', startTimeSource: 'host',
