@@ -18,6 +18,7 @@ import { inviteRecipients, inviteContacts, sendInviteEmails, smsHref, inviteSubj
 import { guestToldMap } from '@app/lib/guestTold';
 import { withLink, textMessageBody, sentSnapshot } from '@app/lib/inviteMessageDraft';
 import { recordHandoff } from '@app/lib/sendLedger';
+import Sheet from './Sheet.jsx';
 
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 const names = (xs) => xs.map((g) => g.name || 'A guest').join(', ');
@@ -115,12 +116,10 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
   </>);
 
   return (
-    <div className="scrim" onClick={onDone}>
-      <div className="gk-sheet" role="dialog" aria-label="Send the invite" onClick={(e) => e.stopPropagation()}>
-        <div className="grabber" aria-hidden="true" />
-        <div className="sheethead"><h2>Send the invite</h2><button className="link" onClick={onDone}>Done</button></div>
-        <div className="sendbody">{body}</div>
-      </div>
-    </div>
+    <Sheet label="Send the invite" onDone={onDone}>
+      <div className="grabber" aria-hidden="true" />
+      <div className="sheethead"><h2>Send the invite</h2><button className="link" onClick={onDone}>Done</button></div>
+      <div className="sendbody">{body}</div>
+    </Sheet>
   );
 }
