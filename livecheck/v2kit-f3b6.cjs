@@ -3,7 +3,7 @@
 //   node livecheck/v2kit-f3b6.cjs <outdir>
 // Seeded E2E_TEST_ plan in this browser only (example.com guests); writes aborted; share/clipboard/open stubbed. Nothing sent, nothing saved to an account.
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const U = 'https://twillis45.github.io/ngw-event-planner/hostv2/?noanalytics=1';
+const U = ((process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/?noanalytics=1');
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-v2kit'); fs.mkdirSync(OUT, { recursive: true });
 const VPS = [[390, 844, true, 'dark'], [390, 844, true, 'light'], [834, 1194, true, 'dark'], [1024, 1366, true, 'dark'], [1194, 834, true, 'dark'], [1440, 900, false, 'dark']];
 const ev = { id: 'E2E_TEST_v2kit', name: 'E2E_TEST_ Dinner', type: 'Dinner Party', date: '2026-12-19', startTime: '18:00', startTimeSource: 'host', venueKind: 'home', guestMode: 'list', vendors: [], budget: [], timeline: [],

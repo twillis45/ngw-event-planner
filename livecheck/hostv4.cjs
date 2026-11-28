@@ -4,7 +4,7 @@
 // writes are the app's own localStorage writes on a seeded E2E_TEST_ plan.
 const { chromium } = require('playwright');
 const fs = require('fs'); const path = require('path');
-const BASE = 'https://twillis45.github.io/ngw-event-planner/hostv4/?noanalytics=1';
+const BASE = ((process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv4/?noanalytics=1');
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-hostv4'); fs.mkdirSync(OUT, { recursive: true });
 const VPS = [[390, 844, true], [834, 1194, true], [1024, 1366, true], [1194, 834, true], [1440, 900, false]];
 // Tabs on phones; on iPad and wider (#268) the same places sit in the Places sidebar, behind "Show places" where it is folded.

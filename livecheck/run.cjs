@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
-const SITE = 'https://twillis45.github.io/ngw-event-planner/hostv2/';
+const SITE = ((process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/');
 const Q = '?noanalytics=1&elegant=1';
 const API = 'https://ngw-events-api.onrender.com';
 const NOW = '2026-11-24T12:00:00-05:00';          // fixed clock: texts stay comparable run to run

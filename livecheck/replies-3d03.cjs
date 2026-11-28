@@ -3,7 +3,7 @@
 //   node livecheck/replies-3d03.cjs <outdir>
 // Signed out; seeded E2E_TEST_ plans in this browser only; writes aborted; Sign in is read, not used. Nothing sent.
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const U = 'https://twillis45.github.io/ngw-event-planner/hostv2/?noanalytics=1';
+const U = ((process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/?noanalytics=1');
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-replies'); fs.mkdirSync(OUT, { recursive: true });
 const base = { name: 'E2E_TEST_ Dinner', type: 'Dinner Party', date: '2026-12-19', startTime: '18:00', startTimeSource: 'host', venueKind: 'home', venue: 'Our place', venueAddress: '123 Example St, Springfield, VA 22150', guestMode: 'list', guestCount: 3, guestCountSource: 'host', plusOnePolicy: 'no_plus_ones', kidsPolicy: 'adults_only', rsvpDeadline: '2026-12-09', vendors: [], budget: [], timeline: [] };
 const G = (r) => [{ id: 'g1', name: 'Ada Pine', email: 'ada.pine@example.com', rsvp: r[0] }, { id: 'g2', name: 'Bo Reed', email: 'bo.reed@example.com', rsvp: r[1] }, { id: 'g3', name: 'Cy Lark', phone: '(202) 555-0102', rsvp: r[2] }];

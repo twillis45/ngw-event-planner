@@ -3,7 +3,7 @@
 //   node livecheck/import-flow-0068.cjs <outdir>
 // Signed out; seeded E2E_TEST_ plan in this browser only; writes aborted (local saves only). Nothing sent.
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const U = 'https://twillis45.github.io/ngw-event-planner/hostv2/?noanalytics=1';
+const U = ((process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/?noanalytics=1');
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-imp2'); fs.mkdirSync(OUT, { recursive: true });
 const CSV = path.resolve(__dirname, 'fixtures/import-4rows.csv');
 const ev = { id: 'E2E_TEST_impf', name: 'E2E_TEST_ Dinner', type: 'Dinner Party', date: '2026-12-19', startTime: '18:00', startTimeSource: 'host', venueKind: 'home', guestMode: 'list', guestCount: 2, guestCountSource: 'host', plusOnePolicy: 'no_plus_ones', kidsPolicy: 'adults_only', rsvpDeadline: '2026-12-09', vendors: [], budget: [], timeline: [],

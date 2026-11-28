@@ -3,7 +3,7 @@
 // Seeded E2E_TEST_ plans in this browser only; every POST/PUT/PATCH/DELETE aborted; share/clipboard/open stubbed.
 // "Call" (tel:) and "Send the details" are read, never tapped. The .ics is saved to the run folder, not opened or imported. Nothing sent.
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const ROOT = 'https://twillis45.github.io/ngw-event-planner/';
+const ROOT = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/');
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-vr'); fs.mkdirSync(OUT, { recursive: true });
 const VPS = [[390, 844, true], [834, 1194, true], [1024, 1366, true], [1194, 834, true], [1440, 900, false]];
 const KEY = 'ngw-hostv2-custom-events', LAST = 'ngw-hostv2-last-event';

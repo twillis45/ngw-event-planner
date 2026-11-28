@@ -2,7 +2,7 @@
 //   node livecheck/header-44ae.cjs <outdir>
 // Seeded E2E_TEST_ plan in this browser only; GET /api/weather/* answered locally; writes aborted; nothing renamed or sent.
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const B = 'https://twillis45.github.io/ngw-event-planner/hostv2/?noanalytics=1';
+const B = ((process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/?noanalytics=1');
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-h44'); fs.mkdirSync(OUT, { recursive: true });
 const NOW = new Date('2026-11-27T13:00:00-05:00'); const plus = (d) => new Date(NOW.getTime() + d * 864e5).toISOString().slice(0, 10);
 const RAIN = { pop: 1, weather: [{ main: 'Rain', description: 'moderate rain', icon: '10d' }], temp: { min: 48, max: 54 } };

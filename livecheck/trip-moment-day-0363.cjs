@@ -1,6 +1,6 @@
 const { chromium } = require('playwright');
 (async () => {
-  const b = await chromium.launch(); const R = 'https://twillis45.github.io/ngw-event-planner/';
+  const b = await chromium.launch(); const R = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/');
   const TRIP = { id: 'E2E_TEST_mo-trip', type: 'Group Trip', name: 'E2E_TEST_ Trip', date: '2027-05-13', endDate: '2027-05-15', guestCount: 8, rosEdited: true,
     ros: [{ id: 'r1', day: 1, time: '11:00', segment: 'Check in' }, { id: 'r2', day: 2, time: '10:00', segment: 'Brunch' }, { id: 'r3', day: 2, time: '14:00', segment: 'Boat tour' }, { id: 'r4', day: 3, time: '10:00', segment: 'Check out' }], vendors: [], guests: [], budget: [], timeline: [] };
   const run = async (day, shell, addFirst) => {

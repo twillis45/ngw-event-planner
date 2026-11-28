@@ -1,5 +1,5 @@
 const { chromium } = require('playwright');
-const BASE='https://twillis45.github.io/ngw-event-planner/hostv4/?noanalytics=1';
+const BASE=((process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv4/?noanalytics=1');
 const NAMES=['Ada Pine','Ben Oak','Cy Fern','Dee Ash','Eli Elm','Fay Yew','Gus Bay','Hal Fir','Ivy Box','Jo Lime'], RS=['Yes','Yes','Yes','Yes','Maybe','Maybe','','','','No'];
 const ev=(withEmail)=>({ id:'E2E_TEST_lc-278p', name:'E2E_TEST_ Rosa’s 40th', type:'Birthday', date:'2027-01-04', startTime:'18:00', startTimeSource:'derived', totalBudget:550, guestEstimate:12, guestCountSource:'host', guestMode:'list', plusOnePolicy:'plus_one_ok', kidsPolicy:'kids_welcome', rsvpDeadline:'2026-12-25', invitesSentAt:'2026-11-20T15:00:00Z',
   guests:NAMES.map((n,i)=>({id:'g'+i,name:n,rsvp:RS[i],invitedAt:'2026-11-20T15:00:00Z',...(withEmail?{email:n.toLowerCase().replace(' ','.')+'@example.com'}:{})})), vendors:[] });

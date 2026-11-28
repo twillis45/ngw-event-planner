@@ -3,7 +3,7 @@
 //   node livecheck/list2-27e9.cjs <outdir>
 // Signed out; seeded E2E_TEST_ plans in this browser only; writes aborted (local saves only). Nothing sent.
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const U = 'https://twillis45.github.io/ngw-event-planner/hostv2/?noanalytics=1';
+const U = ((process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/?noanalytics=1');
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-l2'); fs.mkdirSync(OUT, { recursive: true });
 const base = { name: 'E2E_TEST_ Dinner', type: 'Dinner Party', startTime: '18:00', startTimeSource: 'host', venueKind: 'home', venue: 'Our place', venueAddress: '123 Example St, Springfield, VA 22150', plusOnePolicy: 'no_plus_ones', rsvpDeadline: '2026-11-25', vendors: [], budget: [], timeline: [] };
 const HEAD = { ...base, id: 'E2E_TEST_kids', date: '2026-12-19', guestMode: 'count', guestCount: 12, guestCountSource: 'host', kidsPolicy: 'kids_welcome', guests: [] };

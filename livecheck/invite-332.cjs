@@ -4,7 +4,7 @@
 //   [SHELL_APP=hostv4] node livecheck/invite-332.cjs <outdir>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const SHELL = process.env.SHELL_APP === 'hostv4' ? 'hostv4' : 'hostv2';
-const U = 'https://twillis45.github.io/ngw-event-planner/' + SHELL + '/?noanalytics=1';
+const U = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + SHELL + '/?noanalytics=1';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-invite'); fs.mkdirSync(OUT, { recursive: true });
 const SENT = '2026-11-24T15:00:00.000Z';
 const EV = { id: 'E2E_TEST_inv', name: 'E2E_TEST_ Thanksgiving', type: 'Thanksgiving', createdAt: '2026-11-20', date: '2026-12-19', startTime: '15:00', startTimeSource: 'host', venueKind: 'home', venue: 'Our place', venueAddress: '123 Example St, Springfield, VA 22150',

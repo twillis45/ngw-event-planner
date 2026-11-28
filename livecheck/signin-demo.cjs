@@ -4,7 +4,7 @@
 // non-messaging paths; anything that could reach a person (communication, invite, nudge, sms, email, send) is aborted and recorded.
 const { chromium } = require('playwright'); const fs = require('fs');
 const [EMAIL, STATE, CODEF] = process.argv.slice(2);
-const U = 'https://twillis45.github.io/ngw-event-planner/hostv2/?noanalytics=1';
+const U = ((process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/?noanalytics=1');
 const PEOPLE = /communication|invite|nudge|sms|\/email|send|notify-guest|\/text/i;
 const ev = { id: 'E2E_TEST_signed-tg', name: 'E2E_TEST_ Thanksgiving (signed-in check)', type: 'Thanksgiving', date: '2026-12-19', startTime: '15:00', startTimeSource: 'host', venue: 'Our place', venueAddress: '123 Example St, Springfield, VA 22150', venueKind: 'home', guestMode: 'list', vendors: [], budget: [], timeline: [],
   guests: [{ id: 'g1', name: 'Ada Pine', email: 'ada.pine@example.com', rsvp: 'pending' }, { id: 'g2', name: 'Bo Reed', email: 'bo.reed@example.com', rsvp: 'pending' }, { id: 'g3', name: 'Cy Lark', email: 'cy.lark@example.com', rsvp: 'pending' }] };

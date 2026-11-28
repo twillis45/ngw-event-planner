@@ -3,7 +3,7 @@
 // localStorage only; every POST/PUT/PATCH/DELETE aborted; share/clipboard/open stubbed. Made-up names. Nothing sent.
 const { chromium } = require('playwright');
 const fs = require('fs'); const path = require('path');
-const BASE = 'https://twillis45.github.io/ngw-event-planner/hostv2/?noanalytics=1';
+const BASE = ((process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/?noanalytics=1');
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-create'); fs.mkdirSync(OUT, { recursive: true });
 const VPS = [[390, 844, true], [834, 1194, true], [1024, 1366, true], [1194, 834, true], [1440, 900, false]];
 const SENTENCES = [

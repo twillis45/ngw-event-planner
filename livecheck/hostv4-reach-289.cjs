@@ -2,7 +2,7 @@
 //   node livecheck/hostv4-reach-289.cjs <outdir>
 // Seeded E2E_TEST_ plan; writes aborted; share/clipboard/open stubbed. Nothing sent.
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const BASE = 'https://twillis45.github.io/ngw-event-planner/hostv4/?noanalytics=1';
+const BASE = ((process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv4/?noanalytics=1');
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-289'); fs.mkdirSync(OUT, { recursive: true });
 const VPS = [[390, 844, true], [834, 1194, true], [1024, 1366, true], [1194, 834, true], [1440, 900, false]];
 const KEY = 'ngw-hostv2-custom-events', LAST = 'ngw-hostv2-last-event';
