@@ -46,3 +46,15 @@ Cause (`src/lib/csvParsers.js`):
 - The two disagree for "existing has no email, incoming has one".
 
 This predates #330, since the old Guests sheet used the same functions, so it's probably not new here.
+
+## hostv4 (same kit)
+- `list-tags-d41e.cjs` with `SHELL_APP=hostv4`: all ok at 390 dark/light, 1194 and 1440. Tags, households, party line and find all match hostv2.
+- Import sheet, hostv4, at 390 and 1194:
+
+| Action | Result |
+|---|---|
+| Escape | does nothing; the sheet stays open |
+| Back | leaves Guests entirely (no kit view) |
+| Done | back to Guests (correct) |
+
+So #330's sheet misbehaves in both apps, in different ways (hostv2: Escape and Back close the whole kit).

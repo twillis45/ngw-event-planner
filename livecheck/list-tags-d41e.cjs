@@ -3,7 +3,8 @@
 //   node livecheck/list-tags-d41e.cjs <outdir>
 // Signed out; seeded E2E_TEST_ plan in this browser only; writes aborted. Nothing sent.
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const U = 'https://twillis45.github.io/ngw-event-planner/hostv2/?noanalytics=1';
+const SHELL = process.env.SHELL_APP === 'hostv4' ? 'hostv4' : 'hostv2'; // hostv4 loads the same Guests kit
+const U = 'https://twillis45.github.io/ngw-event-planner/' + SHELL + '/?noanalytics=1';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-tags'); fs.mkdirSync(OUT, { recursive: true });
 const G = (id, name, x = {}) => ({ id, name, rsvp: 'pending', invitedAt: '2026-11-27T15:00:00.000Z', ...x });
 const ev = { id: 'E2E_TEST_tags', name: 'E2E_TEST_ Dinner', type: 'Dinner Party', date: '2026-12-19', startTime: '18:00', startTimeSource: 'host', venueKind: 'home', venue: 'Our place', venueAddress: '123 Example St, Springfield, VA 22150',
@@ -18,8 +19,9 @@ const ev = { id: 'E2E_TEST_tags', name: 'E2E_TEST_ Dinner', type: 'Dinner Party'
     const out = { vp };
     try {
       await p.goto(U); await p.evaluate((e) => { localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id); }, ev);
-      await p.goto(U + '&elegant=1&guests=kit&theme=' + scheme, { waitUntil: 'networkidle' }).catch(() => {}); await p.waitForTimeout(1800);
-      if (await p.locator('.srail-row', { hasText: /Guests/ }).count()) await p.locator('.srail-row', { hasText: /Guests/ }).first().click(); else { await p.locator('[data-tt-bar]').getByRole('button', { name: 'All sections' }).click(); await p.waitForTimeout(400); await p.locator('[data-door]', { hasText: /Guest/ }).first().click(); }
+      await p.goto(U + (SHELL === 'hostv2' ? '&elegant=1&guests=kit&theme=' + scheme : ''), { waitUntil: 'networkidle' }).catch(() => {}); await p.waitForTimeout(1800);
+      if (SHELL === 'hostv4') { const tab = p.getByRole('tab', { name: 'Your plan' }); if ((await tab.count()) && (await tab.first().isVisible())) await tab.first().click(); else { const show = p.getByRole('button', { name: 'Show places' }); if (await show.isVisible().catch(() => false)) { await show.click(); await p.waitForTimeout(400); } await p.locator('aside[aria-label="Places"] button', { hasText: 'Your plan' }).first().click(); } await p.waitForTimeout(300); await p.locator('[data-plan-row="guests"]').first().click(); }
+      else if (await p.locator('.srail-row', { hasText: /Guests/ }).count()) await p.locator('.srail-row', { hasText: /Guests/ }).first().click(); else { await p.locator('[data-tt-bar]').getByRole('button', { name: 'All sections' }).click(); await p.waitForTimeout(400); await p.locator('[data-door]', { hasText: /Guest/ }).first().click(); }
       await p.waitForTimeout(1500);
       if (!(await p.locator('[data-guest]').first().isVisible().catch(() => false))) { const grp = p.locator('.gk button[data-group]', { hasText: /No reply/ }); if (await grp.count()) { await grp.first().click(); await p.waitForTimeout(600); } }
       const read = () => p.evaluate(() => { const vis = (e) => e.getBoundingClientRect().width > 0;
