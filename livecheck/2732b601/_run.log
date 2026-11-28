@@ -13,3 +13,22 @@ viewport 1024x1366
   [390x844] PASS board
   [1024x1366] PASS board
   [834x1194] PASS board
+  [390x844] PASS whats-counted
+  [834x1194] PASS whats-counted
+  [390x844] PASS menu
+  [1024x1366] PASS whats-counted
+  [1024x1366] PASS menu
+  [834x1194] PASS menu
+  [1024x1366] PASS section: Venue
+  [390x844] PASS section: Venue
+  [834x1194] PASS section: Venue
+  [1024x1366] PASS section: Guests & invite
+  [834x1194] PASS section: Guests & invite
+  [390x844] PASS section: Guests & invite
+  [1024x1366] PASS section: The spread & shopping
+  [1024x1366] PASS section: Your money
+  [834x1194] PASS section: The spread & shopping
+  [834x1194] PASS section: Your money
+  [390x844] PASS section: The spread & shopping
+  [1024x1366] PASS section: People you’re hiring
+  [1024x1366] PASS section: Space, seats & helpers

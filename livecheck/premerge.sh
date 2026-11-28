@@ -3,7 +3,7 @@
 # same paths as production, and run the live-check probes against it. Read-only: probes abort every write, sign nothing in.
 #   livecheck/premerge.sh <ref> [probe-set]
 #     <ref>        branch name, pull/<N>/head, or a commit sha
-#     [probe-set]  full (default) | quick | section:<regex>[,<regex>...]
+#     [probe-set]  full (default) | quick | import | sheets | section:<regex>[,<regex>...]
 # Results: livecheck/premerge/<label>/  (label = PR number or short sha)
 set -euo pipefail
 REPO=$(git -C "$(dirname "$0")/.." rev-parse --show-toplevel)
@@ -28,6 +28,10 @@ export BASE="http://127.0.0.1:$PORT/ngw-event-planner/"
 cd "$REPO"; run() { local n=$1; shift; echo "== $n"; "$@" > "$OUT/_$n.log" 2>&1 || echo "   ($n exited $?)"; tail -2 "$OUT/_$n.log" | cut -c1-200; }
 case "$SET" in
   quick) run v2kit node livecheck/v2kit-f3b6.cjs "$OUT/v2kit"; run esc node livecheck/sheets-esc-0068.cjs "$OUT/sheets-esc"; run floors node livecheck/kit-floors-0068.cjs "$OUT/kit-floors";;
+  import) run if node livecheck/import-flow-0068.cjs "$OUT/import-flow"; run imp node livecheck/import-esc-1d8a.cjs "$OUT/import-esc"; run tags node livecheck/list-tags-d41e.cjs "$OUT/list-tags";;
+  sheets) run esc node livecheck/sheets-esc-0068.cjs "$OUT/sheets-esc"; run keys node livecheck/kit-keys-0068.cjs "$OUT/kit-keys"; run floors node livecheck/kit-floors-0068.cjs "$OUT/kit-floors"
+    for sh in hostv2 hostv4; do run "sc-$sh" env SECTION=Guests SHELL_APP=$sh EXTRA_QS='&guests=kit' SIZES=390,1194 MAXOPEN=6 node livecheck/section-check.cjs "$OUT/sc-$sh"; done
+    run v2kit node livecheck/v2kit-f3b6.cjs "$OUT/v2kit"; run imp node livecheck/import-esc-1d8a.cjs "$OUT/import-esc"; run gs node livecheck/guest-sheet-fe7b.cjs "$OUT/guest-sheet";;
   section:*) IFS=',' read -ra S <<< "${SET#section:}"; for s in "${S[@]}"; do for sh in hostv2 hostv4; do run "sc-$sh-${s//[^A-Za-z]/}" env SECTION="$s" SHELL_APP=$sh node livecheck/section-check.cjs "$OUT/sc-$sh-${s//[^A-Za-z]/}"; done; done;;
   full)
     run run node livecheck/run.cjs; run hostv4 node livecheck/hostv4.cjs "$OUT/hostv4"; run gk node livecheck/guests-kit-44ae.cjs "$OUT/guests-kit"; run gs node livecheck/guest-sheet-fe7b.cjs "$OUT/guest-sheet"
