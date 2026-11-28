@@ -131,6 +131,7 @@ const SELF_PINNED = [
   '**/theGuestListSaysWhoIsComing.spec.mjs',
   '**/theGuestListAsksTheRest.spec.mjs',
   '**/theKitImportsAList.spec.mjs',
+  '**/theKitInviteKeepsItsWords.spec.mjs',
   '**/thePaneButtonClearsTheBackLink.spec.mjs',
   '**/aKitSheetClosesBeforeItsPage.spec.mjs',
 ];
