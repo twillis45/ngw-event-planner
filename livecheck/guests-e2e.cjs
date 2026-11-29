@@ -59,6 +59,11 @@ const PREFER = [/list names/i, /plus-ones are welcome/i, /Kids are welcome/i, /O
       const nudge = await main(/^Nudge the/); const nudgeSheet = nudge ? (await p.locator('.gk-sheet').last().innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 220) : null;
       await p.locator('.gk-sheet').last().getByRole('button', { name: /^Done$/ }).click().catch(() => {}); await p.waitForTimeout(500);
       await snap('nudge', { nudgeButton: nudge, nudgeSheet });
+      // #365: after "sent another way", guests with no email/phone who haven't replied get "Add how to reach them".
+      const reach = await main(/Add how to reach/i); let reachSheet = null;
+      if (reach) { reachSheet = (await p.locator('.gk-sheet, [role=dialog]').last().innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 220);
+        await p.locator('.gk-sheet').last().getByRole('button', { name: /^(Done|Cancel|Close)$/ }).first().click().catch(() => p.keyboard.press('Escape')); await p.waitForTimeout(500);
+        await snap('reach', { reachButton: reach, reachSheet }); }
       // 5. The count: the day after the reply-by date (Dec 10), reload: current should be The count, action Lock the count.
       const saved = await p.evaluate(() => localStorage.getItem('ngw-hostv2-custom-events'));
       await p.clock.setFixedTime(new Date('2026-12-10T15:00:00-05:00')); await nav();
