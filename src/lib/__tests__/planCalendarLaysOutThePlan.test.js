@@ -87,7 +87,11 @@ test('commas, semicolons and newlines in a step are escaped, not broken', () => 
 // ── The subscription feed's data ─────────────────────────────────────────────
 import { withCalendarFeed } from '../planCalendar';
 
-test('feed on: the save carries the open dated items; feed off: the list is dropped', () => {
+// The plan's dated list rides on every save of a plan with a date (owner,
+// 11/29/2026, call 3: the Monday "This week" note reads it, and the feed serves
+// it only behind its private code). One list, two readers; the server derives
+// nothing.
+test('a plan with a date saves its open dated items, feed on or off; no date, no list', () => {
   const on = withCalendarFeed({ ...EV, calendarCode: 'cal-' + 'x'.repeat(28) }, NOW);
   expect(on.calendarFeed.map((i) => i.label)).toEqual(['Order the turkey', 'Send: the day’s details', 'Buy the wine', 'Vida’s Friendsgiving'].sort((a, b) => {
     const d = { 'Order the turkey': '2026-11-11', 'Send: the day’s details': '2026-11-19', 'Buy the wine': '2026-11-20', 'Vida’s Friendsgiving': '2026-11-21' }; return d[a] < d[b] ? -1 : 1;
@@ -95,7 +99,10 @@ test('feed on: the save carries the open dated items; feed off: the list is drop
   // Only what the feed formats; a row that rings at 9 AM also carries its alert's words (call 1, 11/29/2026).
   expect(on.calendarFeed.every((i) => Object.keys(i).filter((k) => k !== 'alert').sort().join() === 'date,id,kind,label' && (!('alert' in i) || typeof i.alert === 'string'))).toBe(true);
   expect(on.calendarFeed.some((i) => i.label === 'Send invites')).toBe(false);   // done: not in the feed
-  const off = withCalendarFeed({ ...on, calendarCode: null });
-  expect('calendarFeed' in off).toBe(false);
-  expect(withCalendarFeed(EV)).toBe(EV);                                          // untouched when never on
+  const off = withCalendarFeed({ ...on, calendarCode: null }, NOW);
+  expect(off.calendarFeed).toEqual(on.calendarFeed);                              // the feed's code doesn't decide it
+  const undated = withCalendarFeed({ ...EV, date: '', calendarFeed: on.calendarFeed }, NOW);
+  expect('calendarFeed' in undated).toBe(false);                                  // no date: nothing for the note
+  const bare = { ...EV, date: '' };
+  expect(withCalendarFeed(bare, NOW)).toBe(bare);                                 // untouched when there was none
 });

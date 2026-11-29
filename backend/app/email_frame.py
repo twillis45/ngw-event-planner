@@ -87,6 +87,7 @@ THEME_FOR = {
     "helper_ask": "paper",
     "approval": "paper",
     "week_before": "matte",
+    "this_week": "matte",
     "host_alert": "matte",
     "cohost_invite": "matte",
 }

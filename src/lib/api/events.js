@@ -213,8 +213,9 @@ function writeGuarded(sid, event, base) {
 
 async function writeGuardedNow(sid, event, base) {
   const { _cloudUpdatedAt: _carried, _cohostOf: cohostOf, ...raw } = event;
-  // The calendar subscription feed's list rides every save while the feed is
-  // on (lib/planCalendar.withCalendarFeed), so the server never derives a date.
+  // The plan's open dated items ride every save of a plan with a date
+  // (lib/planCalendar.withCalendarFeed): the feed and the Monday note read
+  // them, so the server never derives a date.
   const data = withCalendarFeed(raw);
   // PER-EVENT CO-HOST (026, 11/16/2026): a co-hosted event is written in its
   // HOST'S studio, never the co-host's own — `_cohostOf` is that studio, set

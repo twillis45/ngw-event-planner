@@ -306,10 +306,15 @@ export function calendarFeedItems(event, now) {
     });
 }
 
-/** The plan as it should be saved: with the feed list while the feed is on, without it otherwise. */
+/**
+ * The plan as it should be saved: a plan with a date carries its open dated
+ * items (owner, 11/29/2026, call 3). Two readers, one list: the feed serves it
+ * only behind its private code, and the Monday "This week" note lists from it;
+ * the server derives nothing. No date, no list.
+ */
 export function withCalendarFeed(data, now) {
   if (!data || typeof data !== 'object') return data;
-  if (!String(data.calendarCode || '').trim()) {
+  if (!DAY(data.date)) {
     if (!('calendarFeed' in data)) return data;
     const { calendarFeed: _drop, ...rest } = data;
     return rest;
