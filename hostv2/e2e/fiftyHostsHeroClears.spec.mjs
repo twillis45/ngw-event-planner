@@ -180,7 +180,7 @@ const sheetHead = (page) => page.evaluate(() => {
   if (!sh) return '';
   // The hero block: what sits under the sheet header, before the first list.
   return sh.innerText.split('\n').map((l) => l.trim()).filter(Boolean)
-    .filter((l) => !/^(‹ Sections|Close|Plan|Shop)$/.test(l)).slice(1, 6).join(' | ');
+    .filter((l) => !/^(‹ Sections|Close|Done|Plan|Shop)$/.test(l)).slice(1, 6).join(' | ');
 });
 // The index chip is the door when it is on screen; close to the day it can sit
 // folded away, so the part's own rail row is the second door.

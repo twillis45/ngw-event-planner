@@ -17521,6 +17521,11 @@ export default function HostShellV2() {
                     : started ? { color: 'var(--steel-soft)', background: 'var(--steel-tint)' }
                       : undefined;
                 }
+                // ONE DONE ON SCREEN: while a food drill-in is open the pinned bar's
+                // Done is its exit (oneWayOutOfASection). A second Done up here
+                // would close the whole sheet instead: one name, two meanings.
+                // The grabber, a swipe down, Escape and the scrim still close it.
+                if (barIsExit) return null;
                 return <button className="sheet-done" style={tone} onClick={closeSheet}>Done</button>;
               })()}
             </div>
