@@ -9696,3 +9696,83 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 /* A contact field's one-line problem sits under its row (ContactInput, owner 11/26/2026). */
 .ged-li:has(.contact-problem){ flex-wrap:wrap; }
 .ged-li .contact-problem{ order:99; flex-basis:100%; margin:var(--sp-1) 0 0; font-size:var(--t-sm, .875rem); }
+
+/* ── THE NEW SHELL ON THE PHONE (?shell=new; owner 11/29/2026, UX_12 §1–§3) ──
+   Four places in a tab bar at the foot: Next step, Your plan, The Day, After.
+   Only the selected tab wears the accent; every tab is a 48px target; the bar
+   and the board stand clear of the home indicator (safe-area insets). The
+   board ends at the bar's top edge, so nothing scrolls under it. Without the
+   switch none of this matches: every rule is scoped to [data-shell="new"]. */
+.stagewrap[data-shell="new"]{ --shell-tabs-h:calc(56px + env(safe-area-inset-bottom,0px)); }
+.shell-tabs{ position:absolute; left:0; right:0; bottom:0; z-index:30; display:flex; box-sizing:border-box; height:var(--shell-tabs-h);
+  padding:4px max(8px, env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(8px, env(safe-area-inset-left,0px));
+  background:var(--bg); border-top:1px solid var(--line-soft); }
+.shell-tab{ flex:1 1 0; min-width:44px; min-height:48px; margin:0; padding:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  background:none; border:0; border-radius:var(--r-sm); color:var(--muted); font:inherit; font-size:var(--t-tag); font-weight:550; line-height:1.2; cursor:pointer;
+  -webkit-tap-highlight-color:transparent; transition:opacity .12s var(--ease-out); }
+.shell-tab svg{ width:24px; height:24px; flex:none; }
+.shell-tab.on{ color:var(--steel-soft); font-weight:650; }
+.shell-tab:active{ opacity:.6; }
+@media (prefers-reduced-motion: reduce){ .shell-tab{ transition:none; } }
+.stagewrap[data-shell="new"] .toast{ bottom:calc(var(--shell-tabs-h) + 88px); }
+
+/* NEXT STEP: the one question. The board below it lives in Your plan. */
+.board[data-shell-view="next"] > .hero > :not(.escreen),
+.board[data-shell-view="next"] > :not(.hero):not(.keep-ask):not(.engine-error):not(#whats-counted),
+.board[data-shell-view="next"] .tt-fold-slot{ display:none !important; }
+/* The one primary button sits at the bottom, above the tab bar, where the thumb
+   is (UX_12 §1.2): the hero draws it into .shell-cta, between the board and
+   the bar, so the board ends above it and nothing scrolls under it. */
+.stagewrap[data-shell="new"]{ display:flex; flex-direction:column; }
+.stagewrap[data-shell="new"] > .app{ flex:1 1 auto; min-height:0; height:auto; order:1; }
+.stagewrap[data-shell="new"] > .shell-cta{ flex:none; order:2; padding:8px 20px 12px; background:var(--bg); }
+.stagewrap[data-shell="new"] > .shell-cta:empty{ display:none; }
+.stagewrap[data-shell="new"] > .shell-cta .cta{ display:block; width:100%; max-width:none; margin:0; }
+.stagewrap[data-shell="new"] > .shell-tabs{ position:relative; order:3; flex:none; }
+/* The lead under the question is detail, one tap down (UX_12 §1.4): the pick
+   row says "our pick" and the button says what happens. */
+.board[data-shell-view="next"] .decopts-lead{ display:none; }
+
+/* YOUR PLAN: the heading, the search field, every section, then the board. */
+.board[data-shell-view="plan"]{ display:flex; flex-direction:column; }
+.board[data-shell-view="plan"] > .hero,
+.board[data-shell-view="plan"] > .yp{ display:contents; }
+.board[data-shell-view="plan"] .escreen,
+.board[data-shell-view="plan"] .tt-fold-slot,
+.board[data-shell-view="plan"] > .hero > .efold{ display:none !important; }
+.board[data-shell-view="plan"] > *,
+.board[data-shell-view="plan"] > .hero > *{ order:7; }
+.board[data-shell-view="plan"] > .keep-ask{ order:0; }
+.board[data-shell-view="plan"] .yp-head{ order:1; }
+.board[data-shell-view="plan"] > .hero > .bento{ order:2; }
+.board[data-shell-view="plan"] > .hero > .then-fold{ order:3; }
+.board[data-shell-view="plan"] .yp-g{ order:4; }
+.board[data-shell-view="plan"] > .who-confirmed{ order:5; }
+.board[data-shell-view="plan"] > .hero > .ef-watch{ order:6; }
+.yp-head{ padding:16px 0 0; }
+/* Your plan's headings are sentence case, like every heading here (no
+   small capitals, UX_12 §3): the board's labels it reuses lose their caps. */
+.board[data-shell-view="plan"] .shelf-label,
+.board[data-shell-view="plan"] .bento-head,
+.board[data-shell-view="plan"] .ef-sect{ text-transform:none; letter-spacing:normal; font-size:20px; font-weight:700; color:var(--ink); }
+.yp-title{ margin:0; font-size:32px; font-weight:800; letter-spacing:-.02em; line-height:1.1; color:var(--ink); }
+.yp-sub{ margin:4px 0 0; font-size:var(--t-body-s); color:var(--muted); }
+.yp-search{ display:flex; align-items:center; gap:8px; width:100%; min-height:44px; margin:12px 0 0; padding:0 12px; box-sizing:border-box;
+  background:var(--card); border:0; border-radius:var(--r-md); color:var(--muted); font:inherit; font-size:var(--t-body-s); text-align:left; cursor:text; }
+.yp-search .srail-i{ width:18px; height:18px; flex:none; }
+.yp-prog{ display:block; min-height:44px; margin:4px 0 0; padding:0; background:none; border:0; color:var(--muted); font:inherit; font-size:var(--t-meta); text-align:left; cursor:pointer; }
+.yp-g{ margin-top:24px; }
+.yp-gt{ margin:0 0 8px; font-size:20px; font-weight:700; letter-spacing:-.01em; color:var(--ink); }
+.yp-panel{ background:var(--card); border-radius:var(--r-md); overflow:hidden; }
+.yp-row{ display:flex; align-items:center; gap:12px; width:100%; min-height:52px; margin:0; padding:12px 16px; box-sizing:border-box;
+  background:none; border:0; border-bottom:1px solid var(--line-soft); color:var(--ink); font:inherit; font-size:var(--t-body); text-align:left; cursor:pointer; }
+.yp-row:last-child{ border-bottom:0; }
+.yp-row:active{ opacity:.7; }
+.yp-row .srail-i{ width:20px; height:20px; flex:none; color:var(--muted); }
+.yp-name{ flex:1 1 auto; min-width:0; }
+.yp-name small{ display:block; margin-top:2px; font-size:var(--t-note); color:var(--muted); }
+.yp-st{ flex:none; font-size:var(--t-meta); color:var(--muted); white-space:nowrap; }
+.yp-st.is-done{ color:var(--ok); }
+.yp-st.is-now{ color:var(--warn); }
+.yp-row .chev{ flex:none; color:var(--muted); }
+.stagewrap[data-shell="new"] .yp-newplan .f-name{ color:var(--steel-soft); font-weight:650; }
