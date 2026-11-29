@@ -9,6 +9,13 @@
 // test is the receipt, not the phone's navigation.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 
+// THE OLD GUESTS SHEET (G2c-2c): this spec drives the old Guests sheet. The
+// shared kit is now the default Guests door; ?guests=old keeps the old sheet for
+// one release, and this spec with it, until the old sheet retires. The kit's own
+// case is at the end of this file.
+test.use({ guestsOld: true });
+
+
 const RAIL = /tablet-land|tablet-tall|desktop|wide/;
 const EV = {
   id: 'E2E_twice', type: 'Get-Together', name: 'Book club', date: '2027-03-12',
@@ -49,4 +56,40 @@ test('CONTROL — distinct names say nothing about twice', async ({ page }, test
   test.skip(!RAIL.test(testInfo.project.name), 'one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
   const toasts = await addNames(page, ['Bea Chen', 'Jo Lane']);
   expect(toasts.some((t) => /twice/.test(t)), JSON.stringify(toasts)).toBe(false);
+});
+
+// ─── THE KIT'S OWN CASE (G2c-2c) ────────────────────────────────────────────
+// The kit adds through the same addNamesEdit, and its page carries the saved
+// line ([data-done], role=status). With the plan's answers set, the kit's list
+// and its + sheet are there at once.
+test.describe('in the Guests kit', () => {
+  test.use({ guestsOld: false });
+  const KIT_EV = { ...EV, id: 'E2E_twice_kit', plusOnePolicy: 'no_plus_ones', kidsPolicy: 'adults_only', rsvpDeadline: '2027-03-01', guestCountSource: 'host' };
+  const addInKit = async (page, lines) => {
+    await page.addInitScript((e) => {
+      if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e]));
+      localStorage.setItem('ngw-hostv2-last-event', e.id);
+      localStorage.setItem('ngw-v2-splash-seen', '1');
+      localStorage.setItem('ngw-v2-welcomed', '1');
+    }, KIT_EV);
+    await page.goto('./?guests=kit');
+    await settled(page);
+    await openSectionByName(page, 'Guests', { settle: 500 });
+    const kit = page.locator('[data-guests-kit]');
+    await kit.getByRole('button', { name: 'Add names' }).click();
+    await page.locator('.gk-sheet #addname').fill(lines.join('\n'));
+    await page.locator('.gk-sheet').getByRole('button', { name: 'Add', exact: true }).click();
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].guests.length))
+      .toBe(1 + lines.length);
+    return kit.locator('[data-done]');
+  };
+  test('a name already on the list is added AND named on the kit’s line', async ({ page }, testInfo) => {
+    test.skip(!RAIL.test(testInfo.project.name), 'one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
+    await expect(await addInKit(page, ['Bea Chen', 'Ana Rivera'])).toContainText('Ana Rivera is on the list twice');
+  });
+  test('CONTROL — distinct names say nothing about twice', async ({ page }, testInfo) => {
+    test.skip(!RAIL.test(testInfo.project.name), 'one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
+    await expect(await addInKit(page, ['Bea Chen', 'Jo Lane'])).not.toContainText('twice');
+  });
 });

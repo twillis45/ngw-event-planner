@@ -3,7 +3,7 @@
 // 390px before: section titles 11.5px under 15–16px rows, 38px above a title
 // against 33px between rows (16px on Guests), no divider; and row totals broke
 // at the edge ("$8–" / "$12", "still need" / "8").
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, withGuestsOld } from './fixtures.mjs';
 
 const seed = (page) => page.addInitScript((e) => {
   if (sessionStorage.getItem('seeded')) return;
@@ -22,7 +22,9 @@ const seed = (page) => page.addInitScript((e) => {
 
 const open = async (page, name) => {
   await seed(page);
-  await page.goto('?elegant=1');
+  // The old Guests sheet keeps this rule (?guests=old for one release). The
+  // Guests kit follows UX_12 instead (owner, 11/29/2026, ruling 3).
+  await page.goto(name === 'Guests' ? withGuestsOld('?elegant=1') : '?elegant=1');
   await settled(page);
   await openSectionByName(page, name);
   await settled(page);

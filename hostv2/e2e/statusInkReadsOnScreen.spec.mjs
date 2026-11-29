@@ -19,6 +19,12 @@
 import { test, expect, openSectionByName, settled, sheetSettled, dateIn, goToStage, openMenuDoor } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
 
+// THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
+// sheet. The shared kit is now the default Guests door (its own specs cover the
+// same features); ?guests=old keeps the old sheet for one release, and this
+// spec with it, until the old sheet retires.
+test.use({ guestsOld: true });
+
 const measure = ([sel, scopeSel]) => {
   const lum = ([r, g, b]) => {
     const c = [r, g, b].map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
