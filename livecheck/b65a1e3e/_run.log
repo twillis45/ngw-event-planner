@@ -138,3 +138,11 @@ viewport 1440x900
   [1440x900] PASS name-straight-seeded
   [1194x834] PASS name-straight-created
   [1440x900] PASS name-straight-created
+  [1194x834] PASS name-curly-seeded
+  [1440x900] PASS name-curly-seeded
+  [1194x834] PASS name-curly-created
+  [1440x900] PASS name-curly-created
+  [1194x834] PASS guest-invite
+  [1440x900] PASS guest-invite
+
+b65a1e3: 0 failing steps; weather ok; 196s → livecheck/b65a1e3

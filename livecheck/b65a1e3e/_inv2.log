@@ -1,0 +1,48 @@
+390x844 hostv2 ok   late-guests 
+390x844 hostv2 ok   what-went-out 
+390x844 hostv2 ok   gift-legacy 
+390x844 hostv2 ok   edit-words 
+390x844 hostv2 ok   copy-signed-out 
+390x844 hostv2 ok   page-floors 
+834x1194 hostv2 ok   late-guests 
+834x1194 hostv2 ok   what-went-out 
+834x1194 hostv2 ok   gift-legacy 
+834x1194 hostv2 ok   edit-words 
+834x1194 hostv2 FAIL copy-signed-out page.waitForTimeout: Target page, context or browser has been closed
+834x1194 hostv2 FAIL page-floors page.evaluate: Target page, context or browser has been closed
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+browserContext.close: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/tmp/playwright_chromiumdev_profile-p1zubq --remote-debugging-pipe --no-startup-window
+<launched> pid=31379
+[pid=31379][err] [1129/201610.181347:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=31379][err] [1129/201610.181411:WARNING:dbus/object_proxy.cc:439] Failed to connect to NameOwnerChanged signal for object: /org/freedesktop/portal/desktop
+[pid=31379][err] [1129/201610.181572:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[pid=31379][err] [1129/201610.181584:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=31379][err] [1129/201610.181599:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=31379][err] [1129/201610.181606:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=31379][err] [1129/201610.181622:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[pid=31379][err] [1129/201610.181638:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[pid=31379][err] [1129/201610.189840:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[pid=31379][err] [1129/201610.190160:WARNING:device/bluetooth/dbus/bluez_dbus_manager.cc:209] Floss manager service not available, cannot set Floss enable/disable.
+[pid=31379][err] [1129/201610.191129:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=31379][err] [1129/201610.193036:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[pid=31379][err] [1129/201610.207603:WARNING:media/gpu/vaapi/vaapi_wrapper.cc:1652] drmGetDevices2() has not found any devices
+[pid=31379][err] [1129/201610.210002:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.
+[pid=31379][err] [1129/201611.038848:INFO:CONSOLE:66] "[v2ctx] E2E_TEST_inv ctx: true · identity: Thanksgiving · blockers: 0 · priority: Set your budget. · compound: false · reasoning: Thanksgiving · activeRisks: 0", source: https://twillis45.github.io/ngw-event-planner/hostv2/assets/index-33e9e8bd.js (66)
+[pid=31379][err] [1129/201611.276153:INFO:CONSOLE:66] "[v2ctx] E2E_TEST_inv ctx: true · identity: Thanksgiving · blockers: 0 · priority: Set your budget. · compound: false · reasoning: Thanksgiving · activeRisks: 0", source: https://twillis45.github.io/ngw-event-planner/hostv2/assets/index-33e9e8bd.js (66)
+[pid=31379][err] [1129/201613.706521:WARNING:media/audio/linux/audio_manager_linux.cc:53] Falling back to ALSA for audio output. PulseAudio is not available or could not be initialized.
+[pid=31379][err] [1129/201619.067711:INFO:CONSOLE:66] "[v2ctx] E2E_TEST_inv ctx: true · identity: Thanksgiving · blockers: 0 · priority: Set your budget. · compound: false · reasoning: Thanksgiving · activeRisks: 0", source: https://twillis45.github.io/ngw-event-planner/hostv2/assets/index-33e9e8bd.js (66)
+[pid=31379][err] [1129/201622.100236:INFO:CONSOLE:66] "[v2ctx] E2E_TEST_inv ctx: true · identity: Thanksgiving · blockers: 0 · priority: Set your budget. · compound: false · reasoning: Thanksgiving · activeRisks: 0", source: https://twillis45.github.io/ngw-event-planner/hostv2/assets/index-33e9e8bd.js (66)
+[pid=31379][err] [1129/201622.300955:INFO:CONSOLE:66] "[v2ctx] E2E_TEST_inv ctx: true · identity: Thanksgiving · blockers: 0 · priority: Set your budget. · compound: false · reasoning: Thanksgiving · activeRisks: 0", source: https://twillis45.github.io/ngw-event-planner/hostv2/assets/index-33e9e8bd.js (66)
+[pid=31379][err] [1129/201630.391640:INFO:CONSOLE:66] "[v2ctx] E2E_TEST_inv ctx: true · identity: Thanksgiving · blockers: 0 · priority: Set your budget. · compound: false · reasoning: Thanksgiving · activeRisks: 0", source: https://twillis45.github.io/ngw-event-planner/hostv2/assets/index-33e9e8bd.js (66)
+[pid=31379] <gracefully close start>
+    at async /home/user/ngw-event-planner/livecheck/invite-332.cjs:58:175 {
+  log: []
+}
+
+Node.js v22.23.5

@@ -32,9 +32,12 @@ const EV = { id: 'E2E_TEST_calics', name: 'E2E_TEST_ Pie night', type: 'Dinner P
       r.stepDays = Object.keys(days).length; r.stepsWithAlarm = withAl.length; r.trig9 = withAl.every((e) => e.trig === 'PT9H'); r.maxPerDay = Math.max(0, ...Object.values(days));
       r.doneAlarmed = r.events.some((e) => /Pick a date/.test(e.sum || '') && e.alarms); r.errs = errs;
       // 4 open dated days... expect one alert per day (s2-s4 share one, with a count), none for the done step, all at 9 AM.
-      r.ok = !!r.note && r.trig9 && r.maxPerDay === 1 && r.stepDays >= 3 && !r.doneAlarmed && errs.length === 0;
+      // Rule: a day with 1-2 open steps alerts each step; 3+ on one day ring once, with the count.
+      const byDay = {}; for (const e of steps) (byDay[e.start] = byDay[e.start] || []).push(e);
+      r.dayRule = Object.entries(byDay).map(([d, v]) => { const al = v.filter((e) => e.alarms); return { d, n: v.length, al: al.length, ok: v.length >= 3 ? al.length === 1 && new RegExp('^' + v.length + ' things due').test(al[0].desc || '') : al.length === v.length }; });
+      r.ok = !!r.note && r.trig9 && r.dayRule.length > 0 && r.dayRule.every((x) => x.ok) && !r.doneAlarmed && errs.length === 0;
       await p.screenshot({ path: path.join(OUT, W + '-calendar.jpg'), type: 'jpeg', quality: 55 });
     } catch (e) { r.error = String(e.message).split('\n')[0].slice(0, 160); r.ok = false; r.errs = errs; }
-    res.push(r); console.log(r.ok ? 'ok  ' : 'BAD ', W, JSON.stringify({ note: r.note, stepDays: r.stepDays, withAlarm: r.stepsWithAlarm, trig9: r.trig9, maxPerDay: r.maxPerDay, doneAlarmed: r.doneAlarmed, errs: r.errs, err: r.error }));
+    res.push(r); console.log(r.ok ? 'ok  ' : 'BAD ', W, JSON.stringify({ note: r.note, stepDays: r.stepDays, withAlarm: r.stepsWithAlarm, trig9: r.trig9, maxPerDay: r.maxPerDay, dayRule: (r.dayRule || []).map((x) => x.d.slice(4) + ':' + x.n + '/' + x.al + (x.ok ? '' : '!')).join(' '), doneAlarmed: r.doneAlarmed, errs: r.errs, err: r.error }));
     for (const e of r.events || []) console.log('     ', JSON.stringify(e).slice(0, 200)); await c.close(); }
   fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(res, null, 1)); await b.close(); })();
