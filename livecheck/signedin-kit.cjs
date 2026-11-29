@@ -9,13 +9,20 @@ const U0 = ((process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/
 let ID = (() => { try { return require('fs').readFileSync(require('path').join(process.argv[3], '.testid'), 'utf8').trim(); } catch { return 'E2E_TEST_signed-tg'; } })();
 const known = new Set(); let eventsRead = false; // plan ids already in the account, read from its own GETs
 const PEOPLE = /communication|\/invite|nudge|\/sms|\/email|\/send|broadcast|\/text|announcement|\/updates?\b|\/post\b/i;
+// Real delivery (owner, 11/29: "Yes real delivery"). Only with SEND_REAL=1 and GUEST_ALIASES set at run time (never in this
+// file): a person-reaching request is let through only if it is about the test plan, every email address in it is one of
+// GUEST_ALIASES or the signed-in host's own, it carries no phone number, and it is not an SMS/text path. All else stays blocked.
+const REAL = process.env.SEND_REAL === '1'; const GA = (process.env.GUEST_ALIASES || '').toLowerCase().split(',').filter(Boolean); let HOSTEMAIL = '';
+const realOk = (path, body, mine) => { if (!REAL || !GA.length || /\/sms|\/text/i.test(path)) return false; if (!(mine || body.includes(ID))) return false;
+  const ems = (body.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || []).map((e) => e.toLowerCase()); const phones = body.match(/\(?\d{3}\)?[ .-]?\d{3}[ .-]\d{4}/g) || [];
+  return !phones.length && ems.every((e) => GA.includes(e) || e === HOSTEMAIL); };
 const ev = { id: ID, name: 'E2E_TEST_ Thanksgiving (signed-in check)', type: 'Thanksgiving', date: '2026-12-19', startTime: '15:00', startTimeSource: 'host', venue: 'Our place', venueAddress: '123 Example St, Springfield, VA 22150', venueKind: 'home', guestMode: 'list', vendors: [], budget: [], timeline: [],
   guests: [{ id: 'g1', name: 'Ada Pine', email: 'ada.pine@example.com', rsvp: 'pending' }, { id: 'g2', name: 'Bo Reed', email: 'bo.reed@example.com', rsvp: 'pending' }, { id: 'g3', name: 'Cy Lark', phone: '(202) 555-0102', rsvp: 'pending' }] };
 const OUT = path.resolve(OUTD, PHASE); fs.mkdirSync(OUT, { recursive: true });
 let PRIV = /$^/; // set from the session's own address at run time, so the address is never written into this file
 (async () => {
   const st = JSON.parse(fs.readFileSync(STATE, 'utf8')); for (const o of st.origins) o.localStorage = o.localStorage.filter((x) => /auth-token/.test(x.name));
-  try { const tok = st.origins.flatMap((o) => o.localStorage).find((x) => /auth-token/.test(x.name)); const em = JSON.parse(tok.value).user.email; const local = em.split('@')[0]; PRIV = new RegExp(local.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').split('+')[0], 'i'); } catch {}
+  try { const tok = st.origins.flatMap((o) => o.localStorage).find((x) => /auth-token/.test(x.name)); const em = JSON.parse(tok.value).user.email; HOSTEMAIL = String(em).toLowerCase(); const local = em.split('@')[0]; PRIV = new RegExp(local.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').split('+')[0], 'i'); } catch {}
   const CLEAN = STATE + '.run'; fs.writeFileSync(CLEAN, JSON.stringify(st), { mode: 0o600 });
   const b = await chromium.launch(); const r = { phase: PHASE, steps: [], errs: [], net: [], nav: [] };
   const [w, h, scheme, signedIn] = { logout: [390, 844, 'dark', 1], fix: [390, 844, 'dark', 1], setup: [390, 844, 'dark', 1], rename: [390, 844, 'dark', 1], create: [390, 844, 'dark', 1], code: [390, 844, 'dark', 1], mint: [390, 844, 'dark', 1], host390d: [390, 844, 'dark', 1], host390l: [390, 844, 'light', 1], host1194: [1194, 834, 'dark', 1], guest: [390, 844, 'light', 0], verify: [390, 844, 'dark', 1], cleanup: [390, 844, 'dark', 1] }[PHASE];
@@ -34,11 +41,12 @@ let PRIV = /$^/; // set from the session's own address at run time, so the addre
     else if (/studio_settings/.test(u.pathname)) ok = false;
     else if (PHASE === 'fix' && m === 'DELETE' && /announcement/.test(u.pathname) && u.pathname.includes('/' + ID + '/')) ok = true; // taking the test update back off
     else if (PHASE === 'guest' && /onrender\.com$/.test(u.host) && /^\/api\/public\/rsvp\/[A-Za-z0-9_-]+$/.test(u.pathname) && m === 'POST') ok = true; // the one approved guest reply
+    else if (PEOPLE.test(u.pathname) && realOk(u.pathname, body, mine)) { ok = true; r.real = (r.real || 0) + 1; }
     else if (PEOPLE.test(u.pathname)) ok = false;
     else if (/supabase\.co$/.test(u.host) && /^\/auth\/v1\//.test(u.pathname)) ok = true;
     else if (mine && (/supabase\.co$/.test(u.host) || /onrender\.com$/.test(u.host))) ok = true;
     else if (fresh) { ok = true; r.created = ids[0]; }
-    r.net.push((ok ? 'ALLOW ' : 'BLOCK ') + tag + (mine ? ' [test plan]' : fresh ? ' [new test plan]' : ''));
+    r.net.push((ok ? 'ALLOW ' : 'BLOCK ') + tag + (mine ? ' [test plan]' : fresh ? ' [new test plan]' : '') + (ok && PEOPLE.test(u.pathname) ? ' [REAL send to test aliases]' : ''));
     return ok ? rt.continue() : rt.abort(); });
   await ctx.addInitScript((sc) => { try { localStorage.setItem('ngw-theme', sc); } catch {} window.__out = { share: [], clip: [], open: [], nav: [] };
     try { Object.defineProperty(navigator, 'share', { value: async (d) => { window.__out.share.push(d); }, configurable: true }); Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true }); Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.__out.clip.push(t); } }, configurable: true }); } catch {}
