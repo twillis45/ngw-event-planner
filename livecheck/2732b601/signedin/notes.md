@@ -50,3 +50,5 @@ panel (hidden until a choice), not another guest's state.
   event-wide reply link (#3) — as "I'm going to <event> — come too! RSVP here: <link>". On a no-plus-ones, by-name plan
   this invites guests to recruit uninvited people with a link that accepts replies. Product call for the owner: should
   guests be able to forward at all, and only when the host allows +1s / an open list?
+  **Owner decision (11/29): "Only when +1s allowed"** — forward button only when the host allows plus-ones or runs an
+  open headcount; on a closed named list the guest gets Add to calendar instead. Sent to the build session.
