@@ -85,3 +85,13 @@ test('Week has the same circle', async ({ page }) => {
   await cal.locator('[data-cal-week]').getByRole('button', { name: 'Done: Order the pies' }).click();
   await expect.poll(async () => (await saved(page)).find((t) => t.id === 't1').done).toBe(true);
 });
+
+// A sheet shows a grabber and Done (UX_12 §2), as the kit's sheets do.
+test('the step sheet has a grabber and Done', async ({ page }) => {
+  const cal = await boot(page);
+  await cal.locator('[data-today-group="today"]').getByRole('button', { name: 'Order the pies', exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: 'Order the pies' });
+  await expect(sheet.locator('.cal-grabber')).toBeVisible();
+  await sheet.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(sheet).toHaveCount(0);
+});

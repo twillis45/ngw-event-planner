@@ -150,9 +150,11 @@ function StepSheet({ it, eventDate, today, step, onOpenChecklist, onClose }) {
   return (
     <div className="cal-stepsheet">
       <Sheet label={it.label} onDone={onClose} data-cal-step>
+        {/* A sheet shows a grabber and Done (UX_12 §2), as the kit's sheets do. */}
+        <div className="cal-grabber" aria-hidden="true" />
         <div className="cal-stepsheet-head">
           <h3>{it.label}</h3>
-          <button type="button" className="mini" onClick={onClose}>Close</button>
+          <button type="button" className="cal-done" onClick={onClose}>Done</button>
         </div>
         <p className="cal-stepsheet-when">{when}</p>
         <ul className="cal-rows">
@@ -200,6 +202,7 @@ function AddDateSheet({ event, today, onSave, onClose }) {
   return (
     <div className="cal-stepsheet">
       <Sheet label="Add a date" onDone={onClose} data-cal-add-sheet>
+        <div className="cal-grabber" aria-hidden="true" />
         <div className="cal-stepsheet-head">
           <h3>Add a date</h3>
           <button type="button" className="mini" onClick={onClose}>Cancel</button>
@@ -222,9 +225,10 @@ function OwnSheet({ it, event, onSave, onClose }) {
   return (
     <div className="cal-stepsheet">
       <Sheet label={it.label} onDone={onClose} data-cal-own-sheet>
+        <div className="cal-grabber" aria-hidden="true" />
         <div className="cal-stepsheet-head">
           <h3>{it.label}</h3>
-          <button type="button" className="mini" onClick={onClose}>Close</button>
+          <button type="button" className="cal-done" onClick={onClose}>Done</button>
         </div>
         <p className="cal-stepsheet-when">{[dayName(it.date, { weekday: 'long', month: 'long', day: 'numeric' }), it.time].filter(Boolean).join(' · ')}</p>
         {it.detail ? <p className="cal-own-note">{it.detail}</p> : null}
