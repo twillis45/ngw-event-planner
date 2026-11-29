@@ -6,3 +6,15 @@ ref pull/338/merge -> bb5386b0 ; results in livecheck/premerge/pull_338_merge-bb
 ok   390 {"line":"Version dev · What’s new","first":{"h":"A new Guests screen","pre":"Nov 29, 2026","n":3,"clip":false},"count":26,"heads":["A new Guests screen","Deleting plans, and cleaner emails
 ok   1194 {"line":"Version dev · What’s new","first":{"h":"A new Guests screen","pre":"Nov 29, 2026","n":3,"clip":false},"count":26,"heads":["A new Guests screen","Deleting plans, and cleaner email
 == gk
+{"vp":"1440x900","plan":"none","panes":["Places 0–260","main 260–659","Guest 660–1440"],"aboutDash":false,"answerLines":["About how many are coming?"],"pathSteps":0,"sideways":0,"errs":[],"block
+{"vp":"1440x900","plan":"list","panes":["Places 0–260","main 260–659","Guest 660–1440"],"aboutDash":false,"answerLines":["1 coming","About how many are coming?"],"pathSteps":0,"sideways":0,"errs
+== keys
+{"sheet":"Nudge","error":"locator.focus: Timeout 7000ms exceeded."}
+kit tab stops 30 without visible focus 0 []
+== floors
+light design  controls 18 unnamed 0 small 0 tiny 0 side 0 lowC 0    
+light updates controls 2 unnamed 0 small 0 tiny 0 side 0 lowC 0    
+== esc
+BAD  hostv4 1194x834 guest  Escape did not open {"view":"guests","sheets":[],"detail":true}
+BAD  hostv4 1194x834 guest  Back   did not open {"view":null,"sheets":[],"detail":false}
+== sc-hostv2
