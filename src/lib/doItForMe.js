@@ -181,6 +181,15 @@ function hostedName(event) {
   return String((event && event.name) || '').trim().replace(/^my\s+/i, 'our ');
 }
 
+// The plan as her sentence names it, in the nudge and the thank-you: the honoree's
+// event, else the plan's own name as the invite uses it ("My Friendsgiving" reads
+// "our Friendsgiving"), else the type. Seen in the 11/28/2026 real-delivery check:
+// the invite said "Thanksgiving at ours" and the nudge "our thanksgiving hosting".
+function planThing(event, honoree, type) {
+  if (honoree) return `${honoree}’s ${type}`;
+  return hostedName(event) || `our ${type}`;
+}
+
 // Per-type warmth for the invite. Generic fallback always reads naturally.
 function inviteVoice(event) {
   const type = (event && event.type ? String(event.type) : '').toLowerCase();
@@ -553,7 +562,7 @@ export function draftThankYou(event, profile) {
     if (host) lines.push('', `With heartfelt thanks,\n${host}`);
     return { subject: `Thank you${honoree ? ' — remembering ' + honoree : ''}`, body: lines.join('\n').trim() };
   }
-  const thing = honoree ? `${honoree}’s ${type}` : `our ${type}`;
+  const thing = planThing(event, honoree, type);
   const lines = [
     `Thank you so much for celebrating ${thing} with us.`,
     'It meant the world to have you there — we’re so grateful for you.',
@@ -576,7 +585,7 @@ export function draftRsvpChase(event, profile, opts = {}) {
   const rsvpUrl = (opts && opts.rsvpUrl) ? String(opts.rsvpUrl).trim() : '';
   const honoree = (event.honoree ? String(event.honoree) : '').trim();
   const type = (event.type ? String(event.type) : 'get-together').toLowerCase();
-  const thing = honoree ? `${honoree}’s ${type}` : `our ${type}`;
+  const thing = planThing(event, honoree, type);
   // "on Tuesday, December 1 at 4:00 PM", never "December 1 16:00" (owner copy check, 11/19/2026).
   const whenBit = date ? ` on ${date}${time ? (fmtClock(time) ? ' at ' + fmtClock(time) : ' ' + time) : ''}` : '';
   const lines = [];

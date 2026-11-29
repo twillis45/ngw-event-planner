@@ -11,6 +11,7 @@ import { previewUrl } from './deployBase.mjs';
 const SELF_PINNED = [
   // Pins 390x844 (the calendar says where its alerts ring, 11/29/2026).
   '**/theCalendarSaysWhereAlertsRing.spec.mjs',
+  '**/theDayGoesInHerCalendar.spec.mjs',
   // Pins 1440x900 (a date change is undone, not confirmed, cohesion G #53, 11/24/2026).
   '**/aDateChangeIsUndoneNotConfirmed.spec.mjs',
   // Pins 390x844 (a bare city is a town, not a place, cohesion G4, 11/24/2026).

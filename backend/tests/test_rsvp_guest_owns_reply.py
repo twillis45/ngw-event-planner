@@ -183,6 +183,10 @@ def test_the_host_read_back_marks_a_deleted_reply_withdrawn(monkeypatch):
         async def fetch(self, sql, *a):
             return rows
 
+        async def fetchval(self, sql, *a):   # migration 036's table: not here
+            assert "to_regclass('public.guest_links')" in sql
+            return None
+
     @asynccontextmanager
     async def acquire():
         yield Conn()

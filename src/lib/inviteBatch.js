@@ -132,3 +132,21 @@ export function inviteSubjectAndBody(draft, subject) {
   if (s && first && first.trim() === s && rest.length) return { subject: s, body: rest.join('\n\n').trim() };
   return { subject: s, body: text };
 }
+
+/**
+ * What didn't go out, and why, in one line (real-delivery check, 11/28/2026: a
+ * dropped connection read "try their phone instead, or fix the address"). Each
+ * failure carries its own reason from lib/inviteSend; a reason shared by all of
+ * them is said once.
+ */
+export function sendFailedLine(failed) {
+  const list = Array.isArray(failed) ? failed.filter(Boolean) : [];
+  if (!list.length) return '';
+  const who = (f) => f.name || f.email || 'A guest';
+  const why = (f) => String(f.error || 'not sent');
+  const and = (xs) => (xs.length <= 2 ? xs.join(' and ') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);
+  if (list.length === 1) return who(list[0]) + ' didn’t get it: ' + why(list[0]) + '.';
+  const reasons = [...new Set(list.map(why))];
+  if (reasons.length === 1) return list.length + ' didn’t get it — ' + and(list.map(who)) + ': ' + reasons[0] + '.';
+  return list.length + ' didn’t get it — ' + list.map((f) => who(f) + ': ' + why(f)).join('; ') + '.';
+}
