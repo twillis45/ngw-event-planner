@@ -109,6 +109,12 @@ def plan_url() -> str:
     return f"{APP_BASE_URL.rstrip('/')}/hostv2/?from=reminder"
 
 
+# Both plan reminders say the same true thing about what she gets.
+REMINDER_FOOTER = ("Sent by No Guesswork Events. You're getting this because you're planning {name} "
+                   "with No Guesswork. We send a short note on Mondays in the weeks before your event, "
+                   "and one reminder about a week before it.")
+
+
 def compose_week_before(event_name, day: _dt.date, stop_token: str, days_out: int = DAYS_BEFORE) -> tuple[str, str, str]:
     """(subject, html, text). Pure. States only the saved name and date. In the
     shared frame (email_frame), without the invitation's parts. `days_out` is 7,
@@ -124,8 +130,7 @@ def compose_week_before(event_name, day: _dt.date, stop_token: str, days_out: in
         facts=[("When", html.escape(when).replace(", ", ",<br>", 1), when)],
         fixed=[(html.escape(words), words)],
         primary=("Open your plan", plan_url()),
-        footer=(f"Sent by No Guesswork Events. You're getting this because you're planning {name} "
-                "with No Guesswork. We send one reminder about a week before each event you plan."),
+        footer=REMINDER_FOOTER.format(name=name),
         stop_url=stop, stop_label="Stop plan reminders")
     return subject, body, text
 
@@ -221,13 +226,143 @@ async def _count_sent(row, catch_up: bool = False) -> None:
         log.warning("host reminder: analytics dropped")
 
 
+# ── THE MONDAY "THIS WEEK" NOTE (owner, 11/29/2026, call 3) ──────────────────
+# "Yes, opt-out": Monday morning Eastern, from the 18th day before the event
+# until the day before, under the same "Plan reminders" consent and one-click
+# stop as the week-before reminder. It lists what the app saved with the plan
+# (its open dated items, `calendarFeed`, src/lib/planCalendar withCalendarFeed):
+# what's late, then what's due this week. The server derives nothing; the
+# list is as of the plan's last save. A week with nothing in it sends nothing.
+# Once per event per week: host_reminders_sent kind "this_week:<Monday>".
+
+WEEK_AHEAD_DAYS = 18
+WEEK_KIND = "this_week"
+WEEK_ROWS = 8           # the note shows this many, then counts the rest
+_TO_DO = ("task", "vendor", "replies", "money", "send", "own")
+
+
+def _row_words(it: dict) -> str:
+    label = " ".join(str(it.get("label") or "").split())[:160]
+    kind = it.get("kind")
+    return ("To do: " + label) if kind == "task" else ("Vendor: " + label) if kind == "vendor" else label
+
+
+def week_lists(feed, today: _dt.date) -> tuple:
+    """(late, this week) from the saved list: open things to do, by date. PURE."""
+    late, week = [], []
+    end = today + _dt.timedelta(days=6)
+    for it in feed if isinstance(feed, list) else []:
+        if not isinstance(it, dict) or it.get("kind") not in _TO_DO or not str(it.get("label") or "").strip():
+            continue
+        try:
+            d = _dt.date.fromisoformat(str(it.get("date"))[:10])
+        except ValueError:
+            continue
+        if d < today:
+            late.append((d, it))
+        elif d <= end:
+            week.append((d, it))
+    late.sort(key=lambda x: x[0])
+    week.sort(key=lambda x: x[0])
+    return late, week
+
+
+def compose_this_week(event_name, late: list, week: list, stop_token: str) -> tuple:
+    """(subject, html, text). Pure. Late first, then this week, eight rows in all."""
+    name = " ".join(str(event_name or "").split())[:120] or "Your event"
+    n = len(late) + len(week)
+    subject = f"This week for {name}: {n} thing{'' if n == 1 else 's'}"
+    rows, shown = [], 0
+    for title, group in (("Late", late), ("This week", week)):
+        if not group or shown >= WEEK_ROWS:
+            continue
+        rows.append((f"<strong>{html.escape(title)}</strong>", title))
+        for d, it in group:
+            if shown >= WEEK_ROWS:
+                break
+            line = f"{d.strftime('%a')}, {d.strftime('%b')} {d.day} · {_row_words(it)}"
+            rows.append((html.escape(line), line))
+            shown += 1
+    if n > shown:
+        more = f"and {n - shown} more in your plan"
+        rows.append((html.escape(more), more))
+    body, text = frame(
+        kind=WEEK_KIND, hue=hue_for(name), eyebrow="This week", title=name,
+        blocks=rows,
+        primary=("Open your plan", plan_url()),
+        footer=REMINDER_FOOTER.format(name=name),
+        stop_url=host_email.stop_url(stop_token), stop_label="Stop plan reminders")
+    return subject, body, text
+
+
+async def send_this_week(conn, today: Optional[_dt.date] = None, cap: int = MAX_PER_RUN,
+                         send=_send_via_resend) -> dict:
+    """One Monday's run. Returns counts; never raises for one host's failure."""
+    counts = {"due": 0, "sent": 0, "quiet": 0, "not_a_plan": 0, "stopped": 0, "already": 0, "failed": 0, "over_cap": 0}
+    day0 = today or today_eastern()
+    if day0.weekday() != 0:
+        counts["not_monday"] = 1
+        return counts
+    if not await conn.fetchval("select to_regclass('public.host_reminders_sent')"):
+        counts["blocked"] = "032_missing"
+        return counts
+    if not await conn.fetchval("select to_regclass('public.email_stops')"):
+        counts["blocked"] = "031_missing"
+        return counts
+    kind = f"{WEEK_KIND}:{day0.isoformat()}"
+    days = [(day0 + _dt.timedelta(days=i)).isoformat() for i in range(1, WEEK_AHEAD_DAYS + 1)]
+    for row in await conn.fetch(_DUE, days, kind):
+        data = row["data"]
+        if isinstance(data, str):
+            data = json.loads(data or "{}")
+        if not qualified(row["id"], data):
+            counts["not_a_plan"] += 1
+            continue
+        late, week = week_lists(data.get("calendarFeed"), day0)
+        if not late and not week:
+            counts["quiet"] += 1
+            continue
+        counts["due"] += 1
+        if counts["sent"] + counts["failed"] >= cap:
+            counts["over_cap"] += 1
+            continue
+        claimed = False
+        try:
+            token = await host_email.host_stop_token(conn, row["email"], "reminders")
+            if not token:
+                counts["stopped"] += 1
+                continue
+            claimed = bool(await conn.fetchval(
+                """insert into public.host_reminders_sent (event_id, kind) values ($1, $2)
+                   on conflict (event_id, kind) do nothing returning event_id""", row["id"], kind))
+            if not claimed:
+                counts["already"] += 1
+                continue
+            subject, body, text = compose_this_week(data.get("name"), late, week, token)
+            body, text = await with_picture(body, text)
+            await send(to=row["email"], subject=subject, html=body, text=text, headers=host_email.headers(token))
+            counts["sent"] += 1
+        except Exception as e:  # noqa: BLE001 — fail-soft per host
+            counts["failed"] += 1
+            log.error("this-week note failed error=%s", failure_reason(e))
+            if claimed and isinstance(e, (ResendRejected, SenderMisconfigured)):
+                try:
+                    await conn.execute("delete from public.host_reminders_sent where event_id=$1 and kind=$2", row["id"], kind)
+                except Exception as e2:  # noqa: BLE001
+                    log.error("this-week record not released error=%s", failure_reason(e2))
+    log.info("this-week notes for %s: %s", day0.isoformat(), " ".join(f"{k}={v}" for k, v in counts.items()))
+    return counts
+
+
 async def run(get_pool) -> dict:
     if not is_email_configured():
         log.error("host reminders: email is not configured (RESEND_API_KEY, COMMUNICATION_EMAIL_FROM); nothing sent")
         return {"blocked": "email_not_configured"}
     pool = await get_pool()
     async with pool.acquire() as conn:
-        return await send_week_before(conn)
+        counts = await send_week_before(conn)
+        counts["this_week"] = await send_this_week(conn)
+        return counts
 
 
 # ── promotions: the gate and one placeholder, NOT WIRED ──────────────────────
