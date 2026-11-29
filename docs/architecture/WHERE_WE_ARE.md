@@ -1,5 +1,11 @@
 # Where We Are -- live status board
 
+## November 29, 2026 (overnight) — each emailed guest gets a link that knows her
+
+Every guest used to share one invite link, so a reply found its row by the name the guest typed: a typo made a second guest, and nothing kept one guest from answering as another. Now an invite emailed to a guest on the list carries her own link. The page greets her by name, and her reply lands on her own row whatever she types. The shared link still works for forwarded or posted invites, and "Bring a friend" passes on the shared link, never hers. The owner applied the new table in production; the feature waits its turn in the merge order, then a real signed-in send.
+
+Overnight, five more Guests kit fixes went live, each checked on phone and iPad. The kit as the default Guests door now waits on only one change (the shared "selected" look), and a hostv2 "What's new" entry for the four days since 11/25 is written.
+
 ## November 28, 2026 (afternoon) — every piece of the old Guests sheet has its kit version
 
 By evening the shared Guests kit held everything the old sheet did: one guest (rename, call, text, nudge, group, helping), the list (tags, households, totals, turnout, "Same person?", who hasn't had the invite), import, the invite (edit the words, copy, what went out, the late guests, older gift choices) and updates (the update written from the plan, everything that went out, the day's details, guests' photos). Five of those are live, each checked on phone and iPad; the last four wait in order behind an iPad fix the live check found (a pane's button covering its back link). Next the kit becomes the default Guests door, with the old sheet one address away for a release.
