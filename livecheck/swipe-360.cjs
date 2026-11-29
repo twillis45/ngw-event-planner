@@ -12,6 +12,11 @@ const CASES = [ // [label, how, where, dy, expectClosed]
   ['touch grabber short', 'touch', '.grabber', 30, false], ['touch body long', 'touch', 'body', 220, false],
   ['mouse grabber long', 'mouse', '.grabber', 220, true], ['mouse grabber short', 'mouse', '.grabber', 30, false]];
 async function door(p, name) {
+  if (p.url().includes('/hostv4/')) { const tab = p.getByRole('tab', { name: 'Your plan' });
+    if ((await tab.count()) && (await tab.first().isVisible())) await tab.first().click();
+    else { const show = p.getByRole('button', { name: 'Show places' }); if (await show.isVisible().catch(() => false)) { await show.click(); await p.waitForTimeout(400); }
+      await p.locator('aside[aria-label="Places"] button', { hasText: 'Your plan' }).first().click(); }
+    await p.waitForTimeout(500); return p.locator('[data-plan-row]', { hasText: new RegExp(name, 'i') }).first().click(); }
   if (await p.locator('.srail-row:visible').count()) return p.locator('.srail-row:visible', { hasText: name }).first().click();
   if (await p.locator('[data-tt-bar]:visible').count()) { await p.locator('[data-tt-bar]').getByRole('button', { name: 'All sections' }).click(); return p.locator('.sheet').last().locator('[data-door]', { hasText: name }).first().click(); }
   throw new Error('no section door');
@@ -27,7 +32,8 @@ async function door(p, name) {
     const p = await c.newPage(); p.setDefaultTimeout(8000);
     try { await p.goto(B + sh + '/?noanalytics=1&elegant=1', { waitUntil: 'networkidle' }).catch(() => {}); await p.waitForTimeout(2000);
       await door(p, 'Guests'); await p.waitForTimeout(1000);
-      await p.locator('[data-guests-kit]').getByRole('button', { name: 'More', exact: true }).click();
+      const kitMore = p.locator('[data-guests-kit]').getByRole('button', { name: 'More', exact: true });
+      await ((await kitMore.count()) ? kitMore : p.getByRole('button', { name: 'More', exact: true }).filter({ visible: true })).first().click();
       const s = p.locator('.gk-sheet').last(); await s.waitFor(); await s.evaluate((n) => Promise.all(n.getAnimations().map((a) => a.finished)));
       const tgt = where === 'body' ? s.locator('button, .row, p').nth(2) : s.locator(where).first();
       const bx = await tgt.boundingBox(); const x = bx.x + bx.width / 2, y = bx.y + Math.min(bx.height / 2, 10);
