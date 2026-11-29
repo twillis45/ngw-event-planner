@@ -133,3 +133,16 @@ viewport 1440x900
   [1440x900] PASS the-day
   [1194x834] PASS the-day
   [1440x900] PASS after
+  [1194x834] PASS after
+  [1440x900] PASS name-straight-seeded
+  [1194x834] PASS name-straight-seeded
+  [1440x900] PASS name-straight-created
+  [1194x834] PASS name-straight-created
+  [1440x900] PASS name-curly-seeded
+  [1194x834] PASS name-curly-seeded
+  [1440x900] PASS name-curly-created
+  [1440x900] PASS guest-invite
+  [1194x834] PASS name-curly-created
+  [1194x834] PASS guest-invite
+
+2732b60: 0 failing steps; weather ok; 216s → livecheck/2732b60
