@@ -1,0 +1,44 @@
+BAD  390 {"note":null,"stepDays":0,"withAlarm":0,"trig9":true,"maxPerDay":0,"dayRule":"1209:1/0! 1211:1/0! 1219:3/0! 1224:1/0! 1226:2/0! 1227:1/0! 1228:4/0! 1229:7/0!","doneAlarmed":false,"errs":[]}
+      {"sum":"To do: Book the room","start":"20261209","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Text/email invite with date\\, time\\, address\\, dietary-ask\\, and a soft RSVP-by date","start":"20261211","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Order the pies","start":"20261219","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Buy candles","start":"20261219","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Rent chairs","start":"20261219","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Confirm the count","start":"20261224","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Chase non-responders\\; lock the seated count","start":"20261226","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Pantry + alcohol + paper goods run (non-perishables\\, can buy early)","start":"20261226","alarms":0,"trig":null,"desc":null}
+      {"sum":"Send: the day’s details","start":"20261227","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Produce\\, proteins\\, bread\\, dairy\\, flowers (buy 24-36h out\\, not sooner)","start":"20261228","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Cook anything that's better reheated (braises\\, stews\\, sauces\\, soups)","start":"20261228","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Make dessert ahead (tart/cake/set custard chill overnight)","start":"20261228","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Mise en place: chop\\, marinate\\, portion\\, label containers","start":"20261228","alarms":0,"trig":null,"desc":null}
+      {"sum":"E2E_TEST_ Pie night","start":"20261229T180000","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Set the table: linens\\, plates\\, glasses\\, flatware\\, napkins\\, place cards\\, centerpiece\\, candles","start":"20261229","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Chill white wine + sparkling 2-3h before\\; set up the bar/drinks station + ice","start":"20261229","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Pre-clean: empty dishwasher\\, clear sink\\, set up a bus tub / trash + recycling station","start":"20261229","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Plate/serve appetizer as guests arrive (room-temp friendly)","start":"20261229","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Reheat + plate mains\\; rest proteins\\; dress salad last-minute","start":"20261229","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Coffee/tea + dessert + digestifs","start":"20261229","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Post-party reset: leftovers into containers\\, run dishwasher\\, hand-wash delicates\\, trash out\\, linens to soak","start":"20261229","alarms":0,"trig":null,"desc":null}
+BAD  1194 {"note":null,"stepDays":0,"withAlarm":0,"trig9":true,"maxPerDay":0,"dayRule":"1209:1/0! 1211:1/0! 1219:3/0! 1224:1/0! 1226:2/0! 1227:1/0! 1228:4/0! 1229:7/0!","doneAlarmed":false,"errs":[]}
+      {"sum":"To do: Book the room","start":"20261209","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Text/email invite with date\\, time\\, address\\, dietary-ask\\, and a soft RSVP-by date","start":"20261211","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Order the pies","start":"20261219","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Buy candles","start":"20261219","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Rent chairs","start":"20261219","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Confirm the count","start":"20261224","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Chase non-responders\\; lock the seated count","start":"20261226","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Pantry + alcohol + paper goods run (non-perishables\\, can buy early)","start":"20261226","alarms":0,"trig":null,"desc":null}
+      {"sum":"Send: the day’s details","start":"20261227","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Produce\\, proteins\\, bread\\, dairy\\, flowers (buy 24-36h out\\, not sooner)","start":"20261228","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Cook anything that's better reheated (braises\\, stews\\, sauces\\, soups)","start":"20261228","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Make dessert ahead (tart/cake/set custard chill overnight)","start":"20261228","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Mise en place: chop\\, marinate\\, portion\\, label containers","start":"20261228","alarms":0,"trig":null,"desc":null}
+      {"sum":"E2E_TEST_ Pie night","start":"20261229T180000","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Set the table: linens\\, plates\\, glasses\\, flatware\\, napkins\\, place cards\\, centerpiece\\, candles","start":"20261229","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Chill white wine + sparkling 2-3h before\\; set up the bar/drinks station + ice","start":"20261229","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Pre-clean: empty dishwasher\\, clear sink\\, set up a bus tub / trash + recycling station","start":"20261229","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Plate/serve appetizer as guests arrive (room-temp friendly)","start":"20261229","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Reheat + plate mains\\; rest proteins\\; dress salad last-minute","start":"20261229","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Coffee/tea + dessert + digestifs","start":"20261229","alarms":0,"trig":null,"desc":null}
+      {"sum":"To do: Post-party reset: leftovers into containers\\, run dishwasher\\, hand-wash delicates\\, trash out\\, linens to soak","start":"20261229","alarms":0,"trig":null,"desc":null}

@@ -1,0 +1,206 @@
+[
+ {
+  "sh": "hostv2",
+  "W": 390,
+  "t": "(names)",
+  "names": [
+   "The spread & shopping"
+  ],
+  "ok": false
+ },
+ {
+  "sh": "hostv2",
+  "W": 390,
+  "t": "spread",
+  "rows": [
+   "The spread & shopping"
+  ],
+  "rank": -1,
+  "clip": false,
+  "ok": false
+ },
+ {
+  "sh": "hostv2",
+  "W": 390,
+  "t": "shopping",
+  "rows": [
+   "The spread & shopping"
+  ],
+  "rank": -1,
+  "clip": false,
+  "ok": false
+ },
+ {
+  "sh": "hostv2",
+  "W": 390,
+  "t": "supplies",
+  "rows": [],
+  "rank": -1,
+  "clip": false,
+  "ok": false
+ },
+ {
+  "sh": "hostv2",
+  "W": 390,
+  "t": "rentals",
+  "rows": [],
+  "rank": -1,
+  "clip": false,
+  "ok": false
+ },
+ {
+  "sh": "hostv2",
+  "W": 390,
+  "t": "food",
+  "rows": [
+   "The spread & shopping"
+  ],
+  "rank": -1,
+  "clip": false,
+  "ok": false
+ },
+ {
+  "sh": "hostv2",
+  "W": 1194,
+  "t": "(names)",
+  "names": [
+   "The spread & shopping"
+  ],
+  "ok": false
+ },
+ {
+  "sh": "hostv2",
+  "W": 1194,
+  "t": "spread",
+  "rows": [
+   "The spread & shopping"
+  ],
+  "rank": -1,
+  "clip": false,
+  "ok": false
+ },
+ {
+  "sh": "hostv2",
+  "W": 1194,
+  "t": "shopping",
+  "rows": [
+   "The spread & shopping"
+  ],
+  "rank": -1,
+  "clip": false,
+  "ok": false
+ },
+ {
+  "sh": "hostv2",
+  "W": 1194,
+  "t": "supplies",
+  "rows": [],
+  "rank": -1,
+  "clip": false,
+  "ok": false
+ },
+ {
+  "sh": "hostv2",
+  "W": 1194,
+  "t": "rentals",
+  "rows": [],
+  "rank": -1,
+  "clip": false,
+  "ok": false
+ },
+ {
+  "sh": "hostv2",
+  "W": 1194,
+  "t": "food",
+  "rows": [
+   "The spread & shopping"
+  ],
+  "rank": -1,
+  "clip": false,
+  "ok": false
+ },
+ {
+  "sh": "hostv4",
+  "W": 390,
+  "t": "(names)",
+  "names": [],
+  "ok": false
+ },
+ {
+  "sh": "hostv4",
+  "W": 390,
+  "t": "spread",
+  "error": "locator.waitFor: Timeout 4000ms exceeded.",
+  "ok": false
+ },
+ {
+  "sh": "hostv4",
+  "W": 390,
+  "t": "shopping",
+  "error": "locator.waitFor: Timeout 4000ms exceeded.",
+  "ok": false
+ },
+ {
+  "sh": "hostv4",
+  "W": 390,
+  "t": "supplies",
+  "error": "locator.waitFor: Timeout 4000ms exceeded.",
+  "ok": false
+ },
+ {
+  "sh": "hostv4",
+  "W": 390,
+  "t": "rentals",
+  "error": "locator.waitFor: Timeout 4000ms exceeded.",
+  "ok": false
+ },
+ {
+  "sh": "hostv4",
+  "W": 390,
+  "t": "food",
+  "error": "locator.waitFor: Timeout 4000ms exceeded.",
+  "ok": false
+ },
+ {
+  "sh": "hostv4",
+  "W": 1194,
+  "t": "(names)",
+  "names": [],
+  "ok": false
+ },
+ {
+  "sh": "hostv4",
+  "W": 1194,
+  "t": "spread",
+  "error": "locator.waitFor: Timeout 4000ms exceeded.",
+  "ok": false
+ },
+ {
+  "sh": "hostv4",
+  "W": 1194,
+  "t": "shopping",
+  "error": "locator.waitFor: Timeout 4000ms exceeded.",
+  "ok": false
+ },
+ {
+  "sh": "hostv4",
+  "W": 1194,
+  "t": "supplies",
+  "error": "locator.waitFor: Timeout 4000ms exceeded.",
+  "ok": false
+ },
+ {
+  "sh": "hostv4",
+  "W": 1194,
+  "t": "rentals",
+  "error": "locator.waitFor: Timeout 4000ms exceeded.",
+  "ok": false
+ },
+ {
+  "sh": "hostv4",
+  "W": 1194,
+  "t": "food",
+  "error": "locator.waitFor: Timeout 4000ms exceeded.",
+  "ok": false
+ }
+]
