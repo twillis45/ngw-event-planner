@@ -27,7 +27,7 @@ in the side panel, not a sheet (probe limitation). hostv4 stays at 20; #339 chan
 section-check now presses every control, including send, remove, sign in and pay. It skips only controls that close or
 leave the section (`SKIP` env to change that). Inside each sheet it presses up to 4 risky actions too. Safety is at the
 network: every write and sms:/mailto:/tel: is aborted, and each press records what it tried (`tried`), page errors and
-any status line. A real send needs the owner to name the run, and then only to the +ngwguest test aliases.
+any status line. A real send needs the owner to name the run, and then only to the owner's guest test aliases (set at run time).
 
 ## #340 (pull/340/head @ aad55dda)
 Import duplicate fixed: an existing guest with no email plus an imported row with name and email now gives 1 row
