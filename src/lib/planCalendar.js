@@ -126,7 +126,7 @@ export function calendarItems(event, now) {
     const lead = taskLeadDays(t);
     if (!start || lead == null) {
       undated += 1;
-      undatedItems.push({ id: 'task-' + (t.id || t.task), label: String(t.task).trim(), lead: lead == null ? null : lead, done: Boolean(t.done) });
+      undatedItems.push({ id: 'task-' + (t.id || t.task), kind: 'task', label: String(t.task).trim(), lead: lead == null ? null : lead, done: Boolean(t.done) });
       continue;
     }
     let overdue = false;
