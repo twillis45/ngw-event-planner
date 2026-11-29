@@ -8436,7 +8436,7 @@ button.vc-pill::after{
 .cal-range{ font-size:var(--t-body); font-weight:700; color:var(--ink); text-align:center; }
 .cal-week{ list-style:none; margin:0; padding:0; }
 .cal-day{ padding:var(--sp-3) 0; border-top:1px solid var(--line-soft); }
-.cal-day-head{ display:flex; align-items:baseline; gap:var(--sp-2); font-size:var(--t-meta); font-weight:750; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+.cal-day-head{ display:flex; align-items:baseline; gap:var(--sp-2); font-size:15px; font-weight:700; color:var(--muted); }   /* plain, not small capitals (UX_12; calendar gap 9) */
 .cal-day-num{ color:var(--ink); }
 .cal-day.is-today .cal-day-head{ color:var(--ink); }   /* the "Today" pill marks it; steel failed 4.5:1 (a11yFloor) */
 .cal-today{ margin-left:auto; padding:2px 8px; border-radius:999px; background:var(--steel-tint); color:var(--ink); text-transform:none; letter-spacing:0; }
@@ -8455,8 +8455,24 @@ button.vc-pill::after{
 .cal-vendor .cal-dot{ background:var(--hue-deep, #9a6a3a); }
 .cal-item.is-done .cal-text{ color:var(--muted); text-decoration:line-through; }
 .cal-tag{ margin-left:auto; flex:0 0 auto; font-size:var(--t-meta); font-weight:700; color:var(--muted); }
-.cal-item.is-late .cal-tag{ color:var(--danger); }
+.cal-item.is-late .cal-tag{ color:var(--warn); }   /* amber means late (UX_12 color; calendar decision 11/29/2026), not red */
 .cal-empty{ margin:var(--sp-1) 0 0; font-size:var(--t-meta); color:var(--muted); }
+/* Today (calendar C2, 11/29/2026), as the approved render draws it: the date
+   and how far off the day is, then plain headings over grouped rows, each with
+   the line that says where it comes from or when. */
+.cal-today-head{ display:flex; align-items:baseline; flex-wrap:wrap; column-gap:var(--sp-2); margin:var(--sp-4) 0 0; font-size:17px; font-weight:700; color:var(--ink); }
+.cal-today-head small{ font-size:14px; font-weight:500; color:var(--muted); }
+.cal-today-day{ font-size:13px; font-weight:650; color:var(--steel-soft, var(--ink)); }
+.cal-today-wx{ display:flex; align-items:center; gap:var(--sp-1); margin:2px 0 0; font-size:13px; color:var(--muted); }
+.cal-group-label{ margin:24px 0 0; font-size:20px; font-weight:700; letter-spacing:-.01em; color:var(--ink); }   /* plain, not small capitals (UX_12; calendar gap 9) */
+.cal-group-label--first{ margin-top:0; }
+.cal-rows{ list-style:none; margin:var(--sp-3) 0 0; padding:0; background:var(--card); border-radius:12px; overflow:hidden; }
+.cal-trow{ display:flex; align-items:center; gap:12px; padding:12px 16px; min-height:50px; border-bottom:1px solid var(--line-soft); font-size:16px; color:var(--ink); }
+.cal-trow:last-child{ border-bottom:0; }
+.cal-trow-nm{ flex:1; min-width:0; overflow-wrap:anywhere; }
+.cal-trow-nm small{ display:block; margin-top:2px; font-size:13px; color:var(--muted); }
+[data-today-group="late"] .cal-trow-nm small{ color:var(--warn); }   /* the "Was due …" line carries the why, in amber */
+.cal-trow-time{ flex:none; width:68px; font-size:14px; color:var(--muted); font-variant-numeric:tabular-nums; }
 .cal-month{ display:flex; flex-direction:column; gap:4px; }
 .cal-row{ display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:4px; }
 .cal-dow span{ text-align:center; font-size:var(--t-meta); font-weight:750; color:var(--muted); }
@@ -8469,7 +8485,7 @@ button.vc-pill::after{
 .cal-cell.has-event{ border-width:2px; border-color:var(--steel, #4a6b7c); }
 .cal-num{ font-size:var(--t-meta); font-weight:700; }
 .cal-count{ min-width:20px; padding:0 4px; border-radius:999px; background:var(--bg-band); font-size:11px; font-weight:750; }
-.cal-count.is-late{ color:var(--danger); }
+.cal-count.is-late{ color:var(--warn); }
 .cal-sub{ width:100%; padding:var(--sp-4); border:1px solid var(--line-soft); border-radius:var(--r-md); }
 .cal-sub .mini{ min-height:44px; }
 .cal-foot{ margin-top:var(--sp-5); display:flex; flex-direction:column; gap:var(--sp-2); align-items:flex-start; }

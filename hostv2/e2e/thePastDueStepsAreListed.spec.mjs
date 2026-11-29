@@ -39,7 +39,7 @@ for (const view of ['month', 'week']) {
     await boot(page, view);
     const late = page.locator('[data-cal-late]');
     await expect(late).toBeVisible();
-    const label = await late.locator('.shelf-label').innerText();
+    const label = await late.locator('.cal-group-label').innerText();   // a plain heading now (UX_12, calendar gap 9)
     const n = Number((label.match(/(\d+)/) || [])[1]);
     expect(n).toBeGreaterThanOrEqual(2);                 // ours, plus the playbook's own late steps
     await expect(late.locator('.cal-item')).toHaveCount(n);
