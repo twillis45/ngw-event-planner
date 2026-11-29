@@ -1,0 +1,35 @@
+390x844-dark hostv2 page: unnamed 0 small 1 tiny 2 lowC 0 side 0 | sheets 0/21 ok 0 | presses 21 | writes stopped 0 | errs 0
+   press {"o":"Copy the shopping list","tried":[],"errs":[],"said":""}
+   press {"o":"Share the list","tried":[],"errs":[],"said":""}
+   press {"o":"Email","tried":[],"errs":[],"said":"Opening your mail app · the full list is on your clipboard too"}
+   press {"o":"+ Add an item you’re bringing or buying ","tried":[],"errs":[],"said":""}
+390x844-light hostv2 page: unnamed 0 small 1 tiny 2 lowC 0 side 0 | sheets 0/21 ok 0 | presses 21 | writes stopped 0 | errs 0
+   press {"o":"Copy the shopping list","tried":[],"errs":[],"said":""}
+   press {"o":"Share the list","tried":[],"errs":[],"said":""}
+   press {"o":"Email","tried":[],"errs":[],"said":"Opening your mail app · the full list is on your clipboard too"}
+   press {"o":"+ Add an item you’re bringing or buying ","tried":[],"errs":[],"said":""}
+834x1194-dark hostv2 page: unnamed 0 small 1 tiny 2 lowC 0 side 0 | sheets 0/21 ok 0 | presses 21 | writes stopped 0 | errs 0
+   press {"o":"Copy the shopping list","tried":[],"errs":[],"said":""}
+   press {"o":"Share the list","tried":[],"errs":[],"said":""}
+   press {"o":"Email","tried":[],"errs":[],"said":"Opening your mail app · the full list is on your clipboard too"}
+   press {"o":"+ Add an item you’re bringing or buying ","tried":[],"errs":[],"said":""}
+834x1194-light hostv2 page: unnamed 0 small 1 tiny 2 lowC 0 side 0 | sheets 0/21 ok 0 | presses 21 | writes stopped 0 | errs 0
+   press {"o":"Copy the shopping list","tried":[],"errs":[],"said":""}
+   press {"o":"Share the list","tried":[],"errs":[],"said":""}
+   press {"o":"Email","tried":[],"errs":[],"said":"Opening your mail app · the full list is on your clipboard too"}
+   press {"o":"+ Add an item you’re bringing or buying ","tried":[],"errs":[],"said":""}
+1194x834-dark hostv2 page: unnamed 0 small 1 tiny 2 lowC 0 side 0 | sheets 0/21 ok 0 | presses 21 | writes stopped 0 | errs 0
+   press {"o":"Copy the shopping list","tried":[],"errs":[],"said":""}
+   press {"o":"Share the list","tried":[],"errs":[],"said":""}
+   press {"o":"Email","tried":[],"errs":[],"said":"Opening your mail app · the full list is on your clipboard too"}
+   press {"o":"+ Add an item you’re bringing or buying ","tried":[],"errs":[],"said":""}
+1194x834-light hostv2 page: unnamed 0 small 1 tiny 2 lowC 0 side 0 | sheets 0/21 ok 0 | presses 21 | writes stopped 0 | errs 0
+   press {"o":"Copy the shopping list","tried":[],"errs":[],"said":""}
+   press {"o":"Share the list","tried":[],"errs":[],"said":""}
+   press {"o":"Email","tried":[],"errs":[],"said":"Opening your mail app · the full list is on your clipboard too"}
+   press {"o":"+ Add an item you’re bringing or buying ","tried":[],"errs":[],"said":""}
+1440x900-dark hostv2 page: unnamed 0 small 8 tiny 2 lowC 0 side 0 | sheets 0/21 ok 0 | presses 21 | writes stopped 0 | errs 0
+   press {"o":"Copy the shopping list","tried":[],"errs":[],"said":""}
+   press {"o":"Share the list","tried":[],"errs":[],"said":""}
+   press {"o":"Email","tried":[],"errs":[],"said":"Opening your mail app · the full list is on your clipboard too"}
+   press {"o":"+ Add an item you’re bringing or buying ","tried":[],"errs":[],"said":""}
