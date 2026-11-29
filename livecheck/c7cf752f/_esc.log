@@ -1,0 +1,33 @@
+ok   hostv2 390x844 more   Escape {"view":"guests","sheets":["Guests"],"detail":false}
+ok   hostv2 390x844 more   Back   {"view":"guests","sheets":["Guests"],"detail":false}
+ok   hostv2 390x844 add    Escape {"view":"guests","sheets":["Guests"],"detail":false}
+ok   hostv2 390x844 add    Back   {"view":"guests","sheets":["Guests"],"detail":false}
+ok   hostv2 390x844 import Escape {"view":"guests","sheets":["Guests"],"detail":false}
+ok   hostv2 390x844 import Back   {"view":"guests","sheets":["Guests"],"detail":false}
+ok   hostv2 390x844 nudge  Escape {"view":"guests","sheets":["Guests"],"detail":false}
+ok   hostv2 390x844 nudge  Back   {"view":"guests","sheets":["Guests"],"detail":false}
+ok   hostv2 390x844 guest  Escape {"view":"guests","sheets":["Guests"],"detail":false}
+ok   hostv2 390x844 guest  Back   {"view":"guests","sheets":["Guests"],"detail":false}
+ok   hostv2 1194x834 more   Escape {"view":"guests","sheets":["Guests"],"detail":true}
+ok   hostv2 1194x834 more   Back   {"view":"guests","sheets":["Guests"],"detail":true}
+ok   hostv2 1194x834 add    Escape {"view":"guests","sheets":["Guests"],"detail":true}
+ok   hostv2 1194x834 add    Back   {"view":"guests","sheets":["Guests"],"detail":true}
+ok   hostv2 1194x834 import Escape {"view":"guests","sheets":["Guests"],"detail":true}
+ok   hostv2 1194x834 import Back   {"view":"guests","sheets":["Guests"],"detail":true}
+ok   hostv2 1194x834 nudge  Escape {"view":"guests","sheets":["Guests"],"detail":true}
+ok   hostv2 1194x834 nudge  Back   {"view":"guests","sheets":["Guests"],"detail":true}
+BAD  hostv2 1194x834 guest  Escape did not open {"view":null,"sheets":[],"detail":false}
+BAD  hostv2 1194x834 guest  Back   did not open {"view":null,"sheets":[],"detail":false}
+ok   hostv4 390x844 more   Escape {"view":"guests","sheets":[],"detail":false}
+BAD  hostv4 390x844 more   Back   {"view":null,"sheets":[],"detail":false}
+ok   hostv4 390x844 add    Escape {"view":"guests","sheets":[],"detail":false}
+BAD  hostv4 390x844 add    Back   {"view":null,"sheets":[],"detail":false}
+ok   hostv4 390x844 import Escape {"view":"guests","sheets":[],"detail":false}
+BAD  hostv4 390x844 import Back   {"view":null,"sheets":[],"detail":false}
+ok   hostv4 390x844 nudge  Escape {"view":"guests","sheets":[],"detail":false}
+BAD  hostv4 390x844 nudge  Back   {"view":null,"sheets":[],"detail":false}
+ok   hostv4 390x844 guest  Escape {"view":"guests","sheets":[],"detail":false}
+BAD  hostv4 390x844 guest  Back   {"view":null,"sheets":[],"detail":false}
+ok   hostv4 1194x834 more   Escape {"view":"guests","sheets":[],"detail":true}
+BAD  hostv4 1194x834 more   Back   {"view":null,"sheets":[],"detail":false}
+ok   hostv4 1194x834 add    Escape {"view":"guests","sheets":[],"detail":true}

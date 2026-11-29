@@ -18,3 +18,30 @@ light updates controls 2 unnamed 0 small 0 tiny 0 side 0 lowC 0
 BAD  hostv4 1194x834 guest  Escape did not open {"view":"guests","sheets":[],"detail":true}
 BAD  hostv4 1194x834 guest  Back   did not open {"view":null,"sheets":[],"detail":false}
 == sc-hostv2
+   sheet {"o":"✓ Names 9 named","t":"Add names","focusIn":true,"tabOut":0,"esc":{"sheetGone":true,"sectionStays":true},"f":{"u":0,"s":[],"t":0,"c":[],"side":0}}
+   sheet {"o":"Who sits where 9 names","t":"","focusIn":true,"tabOut":0,"esc":{"sheetGone":false,"sectionStays":false},"back":{"sheetGone":false,"sectionStays":false},"f":{"u":0,"s":[],"t":0,"c":[],"s
+== wf-hostv2
+390x844 hostv2 /Guests/i        {"questions":5,"oneAtATime":true,"movesToNext":true,"path":6,"oneCurrent":true,"condensed":true,"first":{"controls":5,"fields":1,"screens":1}}
+1194x834 hostv2 /Guests/i        {"questions":5,"oneAtATime":true,"movesToNext":true,"path":6,"oneCurrent":true,"condensed":true,"first":{"controls":5,"fields":1,"screens":1}}
+== rulings-hostv2
+ok   1194x834 hostv2 sent      {"replyBar":1,"onList":0}
+ok   1194x834 hostv2 selected  {"pressed":1,"bg":"rgba(76, 102, 117, 0.16)","want":"rgba(76, 102, 117, 0.16)"}
+== sc-hostv4
+   sheet {"o":"✓ Your answers about 9 · by name · +1s w","t":"Your answers","focusIn":true,"tabOut":0,"esc":{"sheetGone":true,"sectionStays":true},"f":{"u":0,"s":[],"t":0,"c":[],"side":0}}
+   sheet {"o":"✓ Names 9 named","t":"Add names","focusIn":true,"tabOut":0,"esc":{"sheetGone":true,"sectionStays":true},"f":{"u":0,"s":[],"t":0,"c":[],"side":0}}
+== wf-hostv4
+390x844 hostv4 /Guests/i        {"questions":5,"oneAtATime":true,"movesToNext":true,"path":6,"oneCurrent":true,"condensed":true,"first":{"controls":5,"fields":1,"screens":1}}
+1194x834 hostv4 /Guests/i        {"questions":5,"oneAtATime":true,"movesToNext":true,"path":6,"oneCurrent":true,"condensed":true,"first":{"controls":6,"fields":1,"screens":1}}
+== rulings-hostv4
+ok   1194x834 hostv4 headcount {"onList":"Planning around 40 · 5 on the list","replyBar":0,"groups":0,"rows":5,"noReplyText":false,"swipeLeft":["Remove Rosa Lane","Remove Bo Reed","Remove Ava Lane","
+ok   1194x834 hostv4 sent      {"replyBar":1,"onList":0}
+== e2e
+1194x834 hostv2 after-lock     {"now":null,"n":0,"q":"Is your one guest a kid?","head":null,"steps":"","ctl":4,"scr":1,"lockButton":"Lock the count","lockSheet":"Lock the count Done Replies were due b
+1194x834 hostv2 updates        null
+== gs
+{"vp":"1194x834-dark","top":{"back":[217,7,329,51],"primary":"Nudge the 2 who haven’t replied","primaryBox":[345,9,584,64],"overlap":false,"overlapPx":0},"sheet":{"name":"Ada Pine","links":["Call=te
+{"vp":"1440x900-dark","top":{"back":[241,27,353,71],"primary":"Nudge the 2 who haven’t replied","primaryBox":[369,29,608,84],"overlap":false,"overlapPx":0},"sheet":{"name":"Ada Pine","links":["Call=
+== imp
+{"vp":"1194x834-dark","saved":{"inKit":true,"line":"Planning around 2 now. Undo","onScreen":true,"floatingToasts":0,"overlapsControls":0},"importButton":true,"importOpen":"Import a list Done Where is 
+{"vp":"1440x900-dark","saved":{"inKit":true,"line":"Planning around 2 now. Undo","onScreen":true,"floatingToasts":0,"overlapsControls":0},"importButton":true,"importOpen":"Import a list Done Where is 
+done: livecheck/premerge/pull_338_merge-bb5386b0
