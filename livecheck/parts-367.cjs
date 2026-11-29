@@ -48,8 +48,10 @@ async function openPart(p, re) {
           await p.keyboard.press('Escape'); await p.waitForTimeout(400); }
         await p.goBack().catch(() => {}); await p.waitForTimeout(800); r.backLeft = !(await p.locator('[data-part]:visible').count());
       }
-      r.errs = errs; r.ok = !!r.page && (r.question ? true : (r.now.length <= 1 && (r.now.length === 1 || r.steps.every((x) => x.s === 'done')) && !!r.action && !r.actErr && r.actionErrs === 0)) && r.unnamed === 0 && !r.side && errs.length === 0;
+      // The lit step must not sit after a step that is still 'later' (the path lights the first open step).
+      if (r.steps) { const ni = r.steps.findIndex((x) => x.s === 'now'); r.litPastOpen = ni > 0 && r.steps.slice(0, ni).some((x) => x.s === 'later'); }
+      r.errs = errs; r.ok = !r.litPastOpen && !!r.page && (r.question ? true : (r.now.length <= 1 && (r.now.length === 1 || r.steps.every((x) => x.s === 'done')) && !!r.action && !r.actErr && r.actionErrs === 0)) && r.unnamed === 0 && !r.side && errs.length === 0;
     } catch (e) { r.error = String(e.message).split('\n')[0].slice(0, 140); r.ok = false; r.errs = errs; }
-    res.push(r); console.log(r.ok ? 'ok  ' : 'BAD ', JSON.stringify({ QS: r.QS, W, key, how: r.how, page: r.page, q: r.question, steps: (r.steps || []).map((x) => x.k + ':' + x.s).join(' '), action: r.action, after: r.afterAction, actErrs: r.actionErrs, unnamed: r.unnamedList, small: r.small, side: r.side, backLeft: r.backLeft, errs: r.errs, err: r.error }).slice(0, 520));
+    res.push(r); console.log(r.ok ? 'ok  ' : 'BAD ', JSON.stringify({ QS: r.QS, W, key, how: r.how, page: r.page, q: r.question, steps: (r.steps || []).map((x) => x.k + ':' + x.s).join(' '), action: r.action, litPastOpen: r.litPastOpen, after: r.afterAction, actErrs: r.actionErrs, unnamed: r.unnamedList, small: r.small, side: r.side, backLeft: r.backLeft, errs: r.errs, err: r.error }).slice(0, 520));
     await c.close(); }
   fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(res, null, 1)); await b.close(); })();
