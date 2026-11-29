@@ -11,6 +11,8 @@ import { previewUrl } from './deployBase.mjs';
 const SELF_PINNED = [
   // Pins 390x844 (Food & drinks is found by its old word, 11/29/2026).
   '**/theFoodSectionIsFoundByItsOldWord.spec.mjs',
+  // Pins 390x844 (a sheet closes with a swipe down, UX_12 §2, 11/29/2026).
+  '**/aSheetClosesWithASwipeDown.spec.mjs',
   // Its own viewports, 390 and 1194 (the calendar opens on Today, calendar C2, 11/29/2026).
   '**/theCalendarOpensOnToday.spec.mjs',
   '**/theDayGoesInHerCalendar.spec.mjs',
