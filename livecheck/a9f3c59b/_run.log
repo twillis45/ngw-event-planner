@@ -96,3 +96,9 @@ viewport 1440x900
   [1440x900] PASS new-plan-open
   [1194x834] PASS board
   [1440x900] PASS board
+  [1194x834] PASS whats-counted
+  [1194x834] PASS menu
+  [1194x834] PASS section: Venue
+  [1440x900] PASS whats-counted
+  [1440x900] PASS menu
+  [1440x900] PASS section: Venue
