@@ -9726,7 +9726,8 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .stagewrap[data-shell="new"] > .app{ flex:1 1 auto; min-height:0; height:auto; order:1; }
 .stagewrap[data-shell="new"] > .shell-line{ flex:none; order:2; padding:0 20px; background:var(--bg); }
 .stagewrap[data-shell="new"] > .shell-line:empty{ display:none; }
-.stagewrap[data-shell="new"] > .shell-line .toast{ position:static; left:auto; bottom:auto; transform:none; width:auto; max-width:none; margin:8px 0 0; box-shadow:none; }
+/* In the flow it does not slide in: a slide would pass over the button below. */
+.stagewrap[data-shell="new"] > .shell-line .toast{ position:static; left:auto; bottom:auto; transform:none; width:auto; max-width:none; margin:8px 0 0; box-shadow:none; animation:none; }
 .stagewrap[data-shell="new"] > .shell-cta{ flex:none; order:3; padding:8px 20px 12px; background:var(--bg); }
 .stagewrap[data-shell="new"] > .shell-cta:empty{ display:none; }
 .stagewrap[data-shell="new"] > .shell-cta .cta{ display:block; width:100%; max-width:none; margin:0; }

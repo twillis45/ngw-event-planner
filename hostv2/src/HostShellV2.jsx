@@ -11828,7 +11828,7 @@ export default function HostShellV2() {
             <button key={id} type="button" className={'shell-tab' + (shellView === id ? ' on' : '')} data-shell-tab={id}
               aria-current={shellView === id ? 'page' : undefined} onClick={() => goShellTab(id)}>
               <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{glyph}</svg>
-              <span className="shell-tab-l">{label}</span>
+              <span>{label}</span>
             </button>
           ))}
         </nav>
