@@ -33,6 +33,7 @@ test('one guest’s email: the invite, from the host, replies to the host', asyn
   expect(commApi.createMessage).toHaveBeenCalledWith('cust-1', 'CLIENT', {
     invite_card_version: 3, message_type: 'standard', author_role: 'planner', author_name: 'Rosa',
     body: 'Come!', deliver_email: true, invite: true, recipient_email: 'ada@example.test', recipient_name: 'Ada', subject: 'You’re invited', reply_to: 'rosa@example.test',
+    guest_id: 'g1',   // her row: the server gives her her own reply link (migration 036)
   });
 });
 
