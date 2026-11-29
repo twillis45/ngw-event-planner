@@ -28,7 +28,7 @@
 // Alone: npx playwright test e2e/aRefusedSaveIsNotCalledSaved.spec.mjs --project=desktop
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
-import { openSectionByName } from './fixtures.mjs';
+import { openSectionByName, withGuestsOld } from './fixtures.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_SYNCTEST_PORT || 5244));
 const PROJECT = 'https://synctest.supabase.co';
@@ -124,8 +124,11 @@ const install = async (page, { mode }) => {
   return writes;
 };
 
-const boot = async (page) => {
-  await page.goto(BASE + '?elegant=1');
+// The edit these tests make is on the old Guests sheet (?guests=old, G2c-2c:
+// the kit is the default Guests door); what they test is the shell's save path,
+// which the kit's own test at the end of this file reaches from the kit.
+const boot = async (page, query = withGuestsOld('?elegant=1')) => {
+  await page.goto(BASE + query);
   await page.waitForFunction(() => {
     const s = document.querySelector('.splash');
     if (s && parseFloat(getComputedStyle(s).opacity) > 0.01) return false;
@@ -389,4 +392,28 @@ test.describe('a refused save is not called saved — the shell half', () => {
     await page.waitForTimeout(4500);   // past a toast's lifetime: it is still there
     await expect(err).toBeVisible();
   });
+});
+
+// ─── THE KIT HALF (G2c-2c: the Guests kit is the default Guests door) ──────
+// The kit saves through the same patchEvent and shows the shell's own save line
+// in its page ([data-done]), so a refused save must say so there too, never
+// "saved". The kit opens on its count question here, and "Plan for N" is the
+// edit. Made-up data; the account is the fake project above.
+test('the Guests kit says it too: a refused save is never called saved on the kit\'s own line', async ({ page }) => {
+  const writes = await install(page, { mode: 'conflict' });
+  await boot(page, '?elegant=1&guests=kit');
+  await openSectionByName(page, 'Guests');
+  const kit = page.locator('[data-guests-kit]');
+  await kit.waitFor({ state: 'visible', timeout: 10_000 });
+  await kit.getByRole('button', { name: 'More guests' }).click();
+  await kit.locator('.action .primary').click();
+  await page.waitForTimeout(2500);   // the write, the refusal probe, the line
+  expect(writes.some((w) => w.method === 'PATCH'), 'the edit reached the account as a conditional write').toBe(true);
+  // The line is read once, while it shows: it clears on its own, and a second
+  // look can find it gone (seen at 1440 in the flip run).
+  let said = '';
+  await expect.poll(async () => (said = (await kit.locator('[data-done]').textContent().catch(() => '')) || '')).toMatch(CONFLICT_TOAST);
+  // The conflict line rightly says "saved on this device only"; what it must
+  // never say is the plain claim: "Saved", or saved to the account.
+  expect(said).not.toMatch(/^\s*Saved\b|saved to your account/i);
 });

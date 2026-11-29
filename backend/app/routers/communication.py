@@ -25,6 +25,7 @@ from ..emailer import send_approval_email, send_thread_email, is_email_configure
 from ..email_frame import frame, hue_for, paragraphs_html
 from ..outward import host_name_for, real_host_name
 from ..invite_email import compose_invite_email, invite_gaps
+from ..guest_links import guest_in, link_token
 from .invite_cards import card_url, stored_card_version
 from .rsvp import _assert_event_studio_read
 from .. import host_email
@@ -64,7 +65,8 @@ class MessageCreate(BaseModel):
     subject: Optional[str] = None         # Email subject line (defaults to "Message from {author_name}")
     reply_to: Optional[str] = None        # Reply-to address (planner's email)
     invite: bool = False                  # the invite batch / one-guest send: the email is the invitation (11/19/2026)
-    invite_card_version: Optional[str] = None   # the invitation picture the host just uploaded (invite_cards); used only if it is the stored one
+    invite_card_version: Optional[str] = None
+    guest_id: Optional[str] = None        # the guest row this invite is for: her own reply link (guest_links, 11/29/2026)   # the invitation picture the host just uploaded (invite_cards); used only if it is the stored one
     # Sprint 58P.4c — portal-respond authorization
     portal_token: Optional[str] = None    # planner's event.portalToken; stored in metadata.portal_token
                                           # for approval_request messages so the public portal-respond
@@ -587,10 +589,17 @@ async def create_message(
             want = str(payload.invite_card_version or "").strip()
             v = await stored_card_version(event_id) if (code and want) else None
             v = v if v and v == want else None   # never a stale picture
+            # HER OWN REPLY LINK (owner, 11/29/2026): only for a guest on the
+            # SAVED event, and only to the address saved on her row.
+            g = guest_in(event_data, payload.guest_id)
+            link = None
+            if g and str(g.get("email") or "").strip().lower() == str(payload.recipient_email or "").strip().lower():
+                async with (await get_pool()).acquire() as lconn:
+                    link = await link_token(lconn, event_id, event_data, payload.guest_id)
             html, body_plain = compose_invite_email(
                 event_data, body_text, payload.recipient_name, sender,
                 email_stop_url(stop_token) if stop_token else None,
-                card_url=card_url(code, v) if v else None)
+                card_url=card_url(code, v) if v else None, guest_token=link)
         # EVERY EMAIL'S CARD AS A PICTURE (owner, 11/20/2026: "Do picture for
         # all emails"). An invite that leads with the host's own picture keeps
         # it; otherwise the server's picture of the card stands in. Fail-soft.

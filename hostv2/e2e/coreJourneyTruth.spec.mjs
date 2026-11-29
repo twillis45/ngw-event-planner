@@ -1,5 +1,11 @@
 import { test, expect, settled, dateIn, openSectionByName, openWhatsCounted } from './fixtures.mjs';
 
+// THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
+// sheet. The shared kit is now the default Guests door (its own specs cover the
+// same features); ?guests=old keeps the old sheet for one release, and this
+// spec with it, until the old sheet retires.
+test.use({ guestsOld: true });
+
 const base = (over = {}) => ({ id: 'c5-event', type: 'Birthday', name: 'Core journeys', date: dateIn(80), guestMode: 'count', guestCount: 40, guestCountSource: 'host', totalBudget: 5000, venue: 'Community Hall', venueKind: 'venue', venueCity: 'Baltimore', venueState: 'MD', startTime: '17:00', startTimeSource: 'derived', startTimeBasis: 'rule-of-thumb', guests: [], vendors: [], budget: [], timeline: [], ...over });
 const boot = async (page, ev) => {
   await page.addInitScript((e) => {

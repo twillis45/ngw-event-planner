@@ -163,6 +163,16 @@ export function keepSeparateGuest(guests, rowId) {
   });
 }
 
+// A REPLY THROUGH HER OWN LINK (owner, 11/29/2026; backend migration 036)
+// carries her row's id: it answers that row whatever name was typed, so a typo
+// is not a second guest and her link cannot answer for anyone else. An id the
+// list no longer has falls back to the name, as the shared link does.
+function rowFor(guests, sub, full) {
+  const id = sub && sub.guestId ? String(sub.guestId) : '';
+  const byId = id ? guests.findIndex((g) => g && String(g.id) === id) : -1;
+  return byId >= 0 ? byId : matchGuestIndexByName(guests, full);
+}
+
 export function mergeGuestReplies(existingGuests, submissions, opts = {}) {
   const guests = [...(existingGuests || [])];
   let added = 0;
@@ -196,7 +206,7 @@ export function mergeGuestReplies(existingGuests, submissions, opts = {}) {
     if (sub.withdrawn) {
       const own = sub.idempotencyKey ? guests.findIndex((g) => g && g.id === 'g-rsvp-' + sub.idempotencyKey) : -1;
       if (own >= 0) { guests.splice(own, 1); withdrawn += 1; removedAny = true; continue; }
-      const wx = matchGuestIndexByName(guests, full);
+      const wx = rowFor(guests, sub, full);
       if (wx < 0) continue;
       const g = guests[wx];
       const { picksCrabs: _pc, lodgingPick: _lp, datePicks: _dp, ...rest } = g;
@@ -208,7 +218,7 @@ export function mergeGuestReplies(existingGuests, submissions, opts = {}) {
       if (JSON.stringify(cleared) !== JSON.stringify(g)) { guests[wx] = cleared; clearedRefs.add(cleared); withdrawn += 1; }
       continue;
     }
-    const ix = matchGuestIndexByName(guests, full);
+    const ix = rowFor(guests, sub, full);
     if (ix >= 0) {
       const g = guests[ix];
       const next = {

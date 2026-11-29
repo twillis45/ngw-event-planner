@@ -36,12 +36,24 @@ export default function GuestsKitV2({ event, page, backTo, save, push, onBack, s
   const layout = useLayout();
   // hostv2's section rail (wide screens) stays the left column, as the approved
   // iPad render drew it: the layer starts at its right edge. No rail, no offset.
-  const [left, setLeft] = useState(0);
+  // And it stays inside the frame: at 1280 and up the frame is an inset card
+  // (frameCorners), so the layer takes its top, right and bottom edges, where a
+  // sheet sits, not the window's. A full-bleed frame gives 0s, as before.
+  const [box, setBox] = useState(null);
   useEffect(() => {
     const read = () => {
       const r = document.querySelector('.srail');
-      const box = r && getComputedStyle(r).display !== 'none' ? r.getBoundingClientRect() : null;
-      setLeft(box && box.width > 0 ? Math.round(box.right) : 0);
+      const rail = r && getComputedStyle(r).display !== 'none' ? r.getBoundingClientRect() : null;
+      const w = document.querySelector('.stagewrap');
+      // A scaled phone silhouette is the layer's own containing block: no inset.
+      const f = w && getComputedStyle(w).transform === 'none' ? w.getBoundingClientRect() : null;
+      const inset = f ? {
+        top: Math.round(f.top + w.clientTop), bottom: Math.round(window.innerHeight - f.bottom + w.clientTop),
+        right: Math.round(window.innerWidth - f.right + w.clientLeft),
+      } : {};
+      const left = rail && rail.width > 0 ? Math.round(rail.right) : 0;
+      const next = { ...(left ? { left } : {}), ...Object.fromEntries(Object.entries(inset).filter(([, v]) => v > 0)) };
+      setBox(Object.keys(next).length ? next : null);
     };
     read();
     window.addEventListener('resize', read);
@@ -67,7 +79,7 @@ export default function GuestsKitV2({ event, page, backTo, save, push, onBack, s
   );
   return (
     <KitHostContext.Provider value={actions || null}>
-      <div className="gk gk-v2" data-guests-kit={page} role="dialog" aria-modal="true" aria-label={TITLE[page]} style={left ? { left } : undefined}>
+      <div className="gk gk-v2" data-guests-kit={page} role="dialog" aria-modal="true" aria-label={TITLE[page]} style={box || undefined}>
         {layout === 'phone' ? body : <div className={'tablet ' + layout} data-layout={layout}>{body}</div>}
       </div>
     </KitHostContext.Provider>

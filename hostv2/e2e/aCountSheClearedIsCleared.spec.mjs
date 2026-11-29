@@ -7,6 +7,13 @@
 // Rail viewports only, as theCouplesSheSaidReachTheList explains.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 
+// THE OLD GUESTS SHEET (G2c-2c): this spec drives the old Guests sheet. The
+// shared kit is now the default Guests door; ?guests=old keeps the old sheet for
+// one release, and this spec with it, until the old sheet retires. The kit's
+// typed count: theKitKeepsTheOwnersRulings.
+test.use({ guestsOld: true });
+
+
 const RAIL = /tablet-land|tablet-tall|desktop|wide/;
 const EV = {
   id: 'E2E_clear_count', type: 'Game Night', name: 'Game night', date: '2027-03-12',

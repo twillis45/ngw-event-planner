@@ -33,6 +33,7 @@ from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Request
 from pydantic import BaseModel, Field, field_validator
 
 from ..going_count import going_count
+from ..guest_links import guest_for_token
 from ..db import get_pool
 from ..host_alerts import alert_host
 from ..outward import host_name_for
@@ -83,6 +84,12 @@ PUBLIC_EVENT_FIELDS = (
     # event — pure display logistics a guest needs (span line, calendar window,
     # live-vs-past tense). No PII; same class as `date`.
     "name", "type", "date", "endDate", "startTime", "timeOfDay", "endTime",
+    # startTimeMeans / arrivalLeadMin: INTENTIONAL (11/28/2026). What her typed
+    # time means (owner ruling 11/23, cause 5): for a meal, when it is served,
+    # with arrivals this many minutes before. Without them the guest page's own
+    # reader (lib/eventWhen.eventStartLabel) said 3:00 PM while the note said
+    # "2:00 PM (dinner at 3:00 PM)". No PII; the same class as startTime.
+    "startTimeMeans", "arrivalLeadMin",
     "venue", "venueAddress", "venueCity", "venueState", "address",
     "inviteStyle", "hostNames", "rsvpCode",
     # parkingNotes: the field hosts ACTUALLY write (both editors). The bare
@@ -336,6 +343,9 @@ class RsvpSubmit(BaseModel):
     # The date poll (migration 034): ids of the host's dateOptions this guest
     # said work. Kept only when they name a range the event offers.
     date_picks: Optional[list[str]] = None
+    # Her own link's token (?g=, migration 036): the reply is stored with her
+    # row's id. Missing or unknown, it is the shared link, never a refusal.
+    guest_token: Optional[str] = None
 
     @field_validator("name")
     @classmethod
@@ -457,8 +467,24 @@ _going_count = going_count
 
 
 # ── 1. GET /api/public/invite/{rsvp_code} — PUBLIC invite resolver ─────────────
+async def _linked_guest(conn, event_id, token):
+    """The guest her own link names (guest_links.py), or None. Reads the saved
+    list only when a token came, so the shared link costs nothing extra."""
+    if not token:
+        return None
+    row = await conn.fetchrow("select data from public.events where id = $1", event_id)
+    data = (row or {}).get("data") if row else None
+    if isinstance(data, str):
+        import json
+        try:
+            data = json.loads(data)
+        except ValueError:
+            data = {}
+    return await guest_for_token(conn, event_id, data or {}, token)
+
+
 @router.get("/api/public/invite/{rsvp_code}")
-async def public_invite(rsvp_code: str, request: Request):
+async def public_invite(rsvp_code: str, request: Request, g: Optional[str] = None):
     """Resolve an event to PUBLIC display fields only. No auth. Rate-limited per IP.
 
     This is what lets a STRANGER'S browser (with no local copy of the event) render
@@ -471,6 +497,11 @@ async def public_invite(rsvp_code: str, request: Request):
         resolved = await _resolve_event(conn, rsvp_code)
         if resolved and "goingCount" in resolved[1]:
             resolved[1]["goingCount"] = await _going_count(conn, resolved[0], resolved[1]["goingCount"])
+        # HER OWN LINK greets her by the name the host has for her, and only
+        # that: never her email, phone or anyone else on the list.
+        guest = await _linked_guest(conn, resolved[0], g) if resolved else None
+        if guest and guest["name"]:
+            resolved[1]["guest"] = {"name": guest["name"][:MAX_NAME]}
     if not resolved:
         raise HTTPException(404, "invite not found")
     _event_id, public = resolved
@@ -533,6 +564,7 @@ async def public_rsvp(rsvp_code: str, payload: RsvpSubmit, request: Request, bac
         # says what was dropped and why.
         rules = _reply_rules(_public, payload)
         kids, plus_one, plus_one_meal, plus_one_needs, mailing = rules["values"]
+        linked = await _linked_guest(conn, event_id, payload.guest_token)
 
         row = await conn.fetchrow(
             """
@@ -586,6 +618,13 @@ async def public_rsvp(rsvp_code: str, payload: RsvpSubmit, request: Request, bac
             _clip(payload.lodging_pick, MAX_KEY),
             picks,
         )
+        # Her row, by its id. Written only when her link resolved, which means
+        # migration 036 is in (the link lives in its table), so a deploy that
+        # reaches the server before the migration never touches the column.
+        if linked:
+            await conn.execute(
+                "update public.rsvp_submissions set guest_id = $3 where rsvp_code = $1 and idempotency_key = $2",
+                rsvp_code, idk, linked["id"])
     background.add_task(alert_host, event_id, "rsvp", _clip(payload.name, MAX_NAME), payload.rsvp)
     out = {"ok": True, "submitted_at": row["submitted_at"].isoformat()}
     if rules["dropped"]:
@@ -795,12 +834,14 @@ async def list_rsvps(
         # event_owners table (which is populated lazily and 404'd host read-backs for
         # events never touched in comms). See _assert_event_studio_read above.
         await _assert_event_studio_read(conn, event_id, principal)
+        # The per-guest link's row id (migration 036), once the column exists.
+        gid = ", guest_id" if await conn.fetchval("select to_regclass('public.guest_links')") else ""
         rows = await conn.fetch(
-            """select id, event_id, rsvp_code, guest_name, rsvp, meal, needs,
+            f"""select id, event_id, rsvp_code, guest_name, rsvp, meal, needs,
                       plus_one, plus_one_meal, plus_one_needs, kids, note,
                       allergens, diets, access, picks_crabs, phone, email, mailing_address,
                       lodging_pick, date_picks,
-                      submitted_at, updated_at
+                      submitted_at, updated_at{gid}
                from public.rsvp_submissions
                where event_id = $1
                order by submitted_at desc""",
