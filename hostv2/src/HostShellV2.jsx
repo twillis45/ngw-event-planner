@@ -18354,7 +18354,10 @@ export default function HostShellV2() {
                 <>
                   {placeRows.map(s => {
                     const isOpenRow = s.state === 'risk' || s.state === 'needs';
-                    const rowColor = s.state === 'risk' ? 'var(--danger)' : s.state === 'needs' ? 'var(--warn)' : 'var(--ok)';
+                    // Amber for any open row, risk included (owner, 11/29/2026: "switch
+                    // red to amber"; UX_12 green done, amber attention). The row's
+                    // words say how serious it is.
+                    const rowColor = isOpenRow ? 'var(--warn)' : 'var(--ok)';
                     const noteField = PLACE_NOTE_FIELD[s.key];
                     // Handled/na rows and 'rain' (routes to its own real sheet
                     // via the CTA below) stay plain text — nothing to tap.

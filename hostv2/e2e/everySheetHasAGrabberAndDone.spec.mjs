@@ -65,4 +65,21 @@ for (const vp of [[390, 844], [1194, 834]]) {
     await page.mouse.up();
     await expect(sheet).toHaveCount(0);
   });
+
+  // ── NO RED IN THE PLACE CHECK (owner, 11/29/2026: "switch red to amber";
+  // UX_12: green done, amber attention). A risk row reads amber, as an open
+  // row does; the words carry the difference.
+  test(`${vp[0]}: the Space place check paints open and risky rows amber, never red`, async ({ page }) => {
+    await boot(page, vp);
+    await openSectionByName(page, 'Space', { settle: 600 });
+    const c = await page.evaluate(() => {
+      const tok = (n) => { const d = document.createElement('div'); d.style.color = `var(${n})`; document.body.appendChild(d); const v = getComputedStyle(d).color; d.remove(); return v; };
+      const rows = [...document.querySelectorAll('.sheet .line strong, .sheet .place-line strong')].map((e) => getComputedStyle(e).color);
+      return { rows, danger: tok('--danger'), warn: tok('--warn') };
+    });
+    expect(c.rows.length, 'premise: the place check has rows').toBeGreaterThan(0);
+    expect(c.rows, 'premise: an open row is amber').toContain(c.warn);
+    expect(c.rows).not.toContain(c.danger);
+  });
 }
+
