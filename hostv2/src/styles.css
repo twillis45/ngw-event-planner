@@ -8510,7 +8510,7 @@ button.vc-pill::after{
 .cal-dots{ display:flex; align-items:center; gap:4px; min-height:8px; }
 .cal-mdot{ width:6px; height:6px; border-radius:50%; background:var(--muted); }
 .cal-mdot.is-late{ background:var(--warn); }
-.cal-more{ font-size:10px; font-weight:700; color:var(--muted); }
+.cal-more{ font-size:var(--t-caption-min); font-weight:700; color:var(--muted); }
 /* iPad: each day names its first two items. Hidden on a phone's narrow cells. */
 .cal-names{ display:none; }
 @media (min-width:700px){
