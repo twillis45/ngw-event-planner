@@ -50,3 +50,15 @@ test('a dated plan names the steps it cannot place, and each opens', async ({ pa
   await expect(sheet.getByRole('button', { name: /^Give it a date/ })).toBeVisible();
   await expect(cal.locator('[data-cal-pick-date]')).toHaveCount(0);
 });
+
+// Gap 14, the same screen's other quiet list: a step she extended waits under
+// "Set aside", folded, with the day it comes back.
+test('an extended step waits under Set aside, with the day it comes back', async ({ page }) => {
+  const cal = await boot(page, { ...base, id: 'cust-aside', name: 'Pie night', date: dateIn(18), timeline: [
+    { id: 'x', task: 'Book the caterer', leadDays: -24, snoozedUntil: dateIn(3) },
+  ] });
+  await expect(cal.locator('[data-cal-today] .cal-item', { hasText: 'Book the caterer' })).toHaveCount(0);
+  const aside = cal.locator('[data-cal-aside]');
+  await aside.locator('summary').click();
+  await expect(aside.locator('.cal-item', { hasText: 'Book the caterer' })).toContainText('Back');
+});

@@ -103,6 +103,25 @@ function TodayView({ event, forecast, step }) {
       {group('today', 'Today', t.today)}
       {group('week', 'Rest of this week', t.week)}
       {quiet && <p className="cal-empty" data-today-empty>Nothing due this week.</p>}
+      {/* Set aside (gap 14): steps she extended wait here, folded, with the day they come back. */}
+      {t.setAside.length > 0 && (
+        <details className="cal-aside" data-cal-aside>
+          <summary>Set aside · {t.setAside.length}</summary>
+          <ul className="cal-rows">
+            {t.setAside.map((it) => (
+              <li key={'aside' + it.id} className="cal-item cal-trow cal-task" data-kind="task">
+                {step && step.of(it) >= 0 ? <>
+                  <Check it={it} step={step} />
+                  <button type="button" className="cal-trow-nm cal-open" aria-label={it.label} onClick={() => step.open(it)}>
+                    {it.label}<small>Back {short(it.until)}</small>
+                  </button>
+                  <span className="cal-chev" aria-hidden="true">›</span>
+                </> : <span className="cal-trow-nm">{it.label}<small>Back {short(it.until)}</small></span>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </div>
   );
 }

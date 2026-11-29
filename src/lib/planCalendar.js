@@ -125,8 +125,12 @@ export function calendarItems(event, now) {
     }
     let overdue = false;
     try { overdue = taskIsOverdue(t, ev, now); } catch { overdue = false; }
+    // Set aside (gap 14): she extended it (the decision board's Extend), so it is
+    // not late until then. Only the step's own snooze counts; a card set down on
+    // the home board is not a set-aside step (lib/exhaleGate).
+    const until = /^\d{4}-\d{2}-\d{2}$/.test(String(t.snoozedUntil || '')) && t.snoozedUntil > localISO(getToday(now)) ? t.snoozedUntil : null;
     items.push({ id: 'task-' + (t.id || t.task), date: localISO(plus(start, lead)), kind: 'task',
-      label: String(t.task).trim(), done: Boolean(t.done), overdue });
+      label: String(t.task).trim(), done: Boolean(t.done), overdue, ...(until ? { setAside: true, until } : {}) });
   }
   const today = localISO(getToday(now));
   for (const v of Array.isArray(ev.vendors) ? ev.vendors : []) {
@@ -224,7 +228,9 @@ export function calendarToday(event, now) {
   const ev = event || {};
   const today = localISO(getToday(now));
   const weekEnd = localISO(plus(DAY(today), 6));
-  const open = calendarItems(ev, now).items.filter((it) => !it.done && it.kind !== 'sent');
+  const all = calendarItems(ev, now).items.filter((it) => !it.done && it.kind !== 'sent');
+  const setAside = all.filter((it) => it.setAside).sort((a, b) => (a.until < b.until ? -1 : a.until > b.until ? 1 : 0));
+  const open = all.filter((it) => !it.setAside);
   const late = open.filter((it) => it.overdue && it.date < today);
   const due = open.filter((it) => it.date === today && it.kind !== 'event');
   const week = open.filter((it) => it.date > today && it.date <= weekEnd && it.kind !== 'event');
@@ -234,7 +240,7 @@ export function calendarToday(event, now) {
   if (first && today >= localISO(first) && today <= localISO(last)) {
     try { run = dayReminders(ev).filter((r) => r.date === today); } catch (_e) { run = []; }
   }
-  return { date: today, late, today: due, week, run };
+  return { date: today, late, today: due, week, run, setAside };
 }
 
 /**
