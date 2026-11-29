@@ -1,0 +1,92 @@
+[
+ {
+  "vp": "390x844",
+  "shell": "hostv2",
+  "section": "/^Venue/i",
+  "questions": [],
+  "path": {
+   "questionsShown": [],
+   "q": null,
+   "controls": 6,
+   "fields": 1,
+   "screens": 1,
+   "steps": [],
+   "buttons": [
+    "Back to all sections",
+    "Close",
+    "Save",
+    "Write my venue inquiry",
+    "I’ll sort this"
+   ]
+  },
+  "first": {
+   "questionsShown": [],
+   "q": null,
+   "controls": 6,
+   "fields": 1,
+   "screens": 1,
+   "steps": [],
+   "buttons": [
+    "Back to all sections",
+    "Close",
+    "Save",
+    "Write my venue inquiry",
+    "I’ll sort this"
+   ]
+  },
+  "verdict": {
+   "oneQuestionAtATime": false,
+   "movesToNext": false,
+   "hasPath": false,
+   "oneCurrentStep": false,
+   "condensed": true,
+   "firstScreenControls": 6,
+   "firstScreenFields": 1,
+   "firstScreenScreens": 1
+  }
+ },
+ {
+  "vp": "1194x834",
+  "shell": "hostv2",
+  "section": "/^Venue/i",
+  "questions": [],
+  "path": {
+   "questionsShown": [],
+   "q": null,
+   "controls": 5,
+   "fields": 1,
+   "screens": 1,
+   "steps": [],
+   "buttons": [
+    "Close",
+    "Save",
+    "Write my venue inquiry",
+    "I’ll sort this"
+   ]
+  },
+  "first": {
+   "questionsShown": [],
+   "q": null,
+   "controls": 5,
+   "fields": 1,
+   "screens": 1,
+   "steps": [],
+   "buttons": [
+    "Close",
+    "Save",
+    "Write my venue inquiry",
+    "I’ll sort this"
+   ]
+  },
+  "verdict": {
+   "oneQuestionAtATime": false,
+   "movesToNext": false,
+   "hasPath": false,
+   "oneCurrentStep": false,
+   "condensed": true,
+   "firstScreenControls": 5,
+   "firstScreenFields": 1,
+   "firstScreenScreens": 1
+  }
+ }
+]

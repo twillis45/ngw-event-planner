@@ -1,0 +1,185 @@
+[
+ {
+  "vp": "390x844",
+  "shell": "hostv4",
+  "section": "/Guests/i",
+  "questions": [
+   {
+    "q": "About how many are coming?",
+    "controls": 7,
+    "fields": 0,
+    "screens": 1,
+    "undo": false
+   }
+  ],
+  "path": {
+   "questionsShown": [],
+   "q": null,
+   "controls": 11,
+   "fields": 0,
+   "screens": 1,
+   "steps": [],
+   "buttons": [
+    "The day’s run 14 steps, to",
+    "Check off: Food safety",
+    "Food safety",
+    "Check off: Allergy / dietary c",
+    "Allergy / dietary check",
+    "Check off: Everyone has a sobe",
+    "Everyone has a sober way home",
+    "3 more",
+    "Next step",
+    "Your plan",
+    "The Day"
+   ]
+  },
+  "first": {
+   "questionsShown": [
+    "About how many are coming?"
+   ],
+   "q": "About how many are coming?",
+   "controls": 7,
+   "fields": 0,
+   "screens": 1,
+   "steps": [],
+   "buttons": [
+    "Back to Your plan",
+    "Fewer guests",
+    "More guests",
+    "Plan for 20",
+    "Next step",
+    "Your plan",
+    "The Day"
+   ]
+  },
+  "verdict": {
+   "oneQuestionAtATime": false,
+   "movesToNext": false,
+   "hasPath": false,
+   "oneCurrentStep": false,
+   "condensed": true,
+   "firstScreenControls": 7,
+   "firstScreenFields": 0,
+   "firstScreenScreens": 1
+  }
+ },
+ {
+  "vp": "1194x834",
+  "shell": "hostv4",
+  "section": "/Guests/i",
+  "questions": [
+   {
+    "q": "About how many are coming?",
+    "controls": 9,
+    "fields": 0,
+    "screens": 1,
+    "undo": false
+   },
+   {
+    "q": "Do you want to track who’s coming by name?",
+    "controls": 9,
+    "fields": 0,
+    "screens": 1,
+    "undo": true
+   },
+   {
+    "q": "Can guests bring someone?",
+    "controls": 9,
+    "fields": 0,
+    "screens": 1,
+    "undo": true
+   },
+   {
+    "q": "Are kids welcome?",
+    "controls": 9,
+    "fields": 0,
+    "screens": 1,
+    "undo": true
+   },
+   {
+    "q": "When should replies be in by?",
+    "controls": 10,
+    "fields": 1,
+    "screens": 1,
+    "undo": true
+   }
+  ],
+  "path": {
+   "questionsShown": [],
+   "q": null,
+   "controls": 13,
+   "fields": 0,
+   "screens": 1,
+   "steps": [
+    {
+     "k": "answers",
+     "s": "done"
+    },
+    {
+     "k": "names",
+     "s": "done"
+    },
+    {
+     "k": "invite",
+     "s": "now"
+    },
+    {
+     "k": "replies",
+     "s": "later"
+    },
+    {
+     "k": "count",
+     "s": "later"
+    },
+    {
+     "k": "updates",
+     "s": null
+    }
+   ],
+   "buttons": [
+    "Next step",
+    "Your plan",
+    "The Day",
+    "Guests 0 named",
+    "Back to Your plan",
+    "More",
+    "Undo",
+    "✓ Your answers about 20 · by h",
+    "Your invite Not sent yet",
+    "Updates and questions",
+    "Switch to a list of names",
+    "Review your invite"
+   ]
+  },
+  "first": {
+   "questionsShown": [
+    "About how many are coming?"
+   ],
+   "q": "About how many are coming?",
+   "controls": 9,
+   "fields": 0,
+   "screens": 1,
+   "steps": [],
+   "buttons": [
+    "Next step",
+    "Your plan",
+    "The Day",
+    "Guests 0 named",
+    "Back to Your plan",
+    "Fewer guests",
+    "More guests",
+    "Plan for 20"
+   ]
+  },
+  "verdict": {
+   "oneQuestionAtATime": false,
+   "movesToNext": true,
+   "hasPath": true,
+   "oneCurrentStep": true,
+   "condensed": true,
+   "firstScreenControls": 9,
+   "firstScreenFields": 0,
+   "firstScreenScreens": 1
+  }
+ }
+]
