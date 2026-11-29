@@ -1,0 +1,28 @@
+390x844 hostv2 question       {"now":null,"n":0,"q":"About how many are coming?","head":null,"steps":"","ctl":5,"scr":1}
+390x844 hostv2 question       {"now":null,"n":0,"q":"Do you want to track who’s coming by name?","head":"Planning for 20","steps":"","ctl":4,"scr":1}
+390x844 hostv2 question       {"now":null,"n":0,"q":"Can guests bring someone?","head":"Planning for 20","steps":"","ctl":4,"scr":1}
+390x844 hostv2 question       {"now":null,"n":0,"q":"Are kids welcome?","head":"Planning for 20","steps":"","ctl":4,"scr":1}
+390x844 hostv2 question       {"now":null,"n":0,"q":"When should replies be in by?","head":"Planning for 20","steps":"","ctl":5,"scr":1}
+390x844 hostv2 question       {"now":"names","n":1,"q":null,"head":"Planning for 20 · 0 named · 0 coming","steps":"answers:done names:now invite:later replies:later count:later updates:null","ctl":9,"scr":1}
+390x844 hostv2 after-questions {"now":"names","n":1,"q":null,"head":"Planning for 20 · 0 named · 0 coming","steps":"answers:done names:now invite:later replies:later count:later updates:null","ctl":9,"scr":1}
+390x844 hostv2 after-names    {"now":"invite","n":1,"q":null,"head":"0 coming · 3 no reply · of 20","steps":"answers:done names:done invite:now replies:later count:later updates:null","ctl":9,"scr":1}
+390x844 hostv2 after-invite   {"now":"replies","n":1,"q":null,"head":"0 coming · 3 no reply · of 20","steps":"answers:done names:done invite:done replies:now count:later updates:null","ctl":10,"scr":1,"review":true,"sendSheet":"Send the invite Done Sending uses your account, so replies come back to this plan. Sign in","markedOther":false,"signedOutStopsAtSig
+390x844 hostv2 after-reply    {"now":"replies","n":1,"q":null,"head":"1 coming · 2 no reply · of 20","steps":"answers:done names:done invite:done replies:now count:later updates:null","ctl":24,"scr":1}
+390x844 hostv2 nudge          {"now":"replies","n":1,"q":null,"head":"1 coming · 2 no reply · of 20","steps":"answers:done names:done invite:done replies:now count:later updates:null","ctl":24,"scr":1,"nudgeButton":"Nudge the 2 who haven’t replied","nudgeSheet":"Nudge the 2 who haven’t replied Done Sending uses your account, so replies come back to this plan
+390x844 hostv2 after-reply-by {"now":"count","n":1,"q":null,"head":"1 coming · 2 no reply · of 20","steps":"answers:done names:done invite:done replies:done count:now updates:null","ctl":24,"scr":1}
+390x844 hostv2 after-lock     {"now":null,"n":0,"q":"How many of your 1 are kids?","head":null,"steps":"","ctl":4,"scr":1,"lockButton":"Lock the count","lockSheet":"Lock the count Done Replies were due by now. Lock the number so food and seats size to it. Set it at 1 Your confirmed yeses Set it at 20 The number you planned around Check the list first"}
+390x844 hostv2 updates        null
+1194x834 hostv2 question       {"now":null,"n":0,"q":"About how many are coming?","head":null,"steps":"","ctl":5,"scr":1}
+1194x834 hostv2 question       {"now":null,"n":0,"q":"Do you want to track who’s coming by name?","head":"Planning for 20","steps":"","ctl":4,"scr":1}
+1194x834 hostv2 question       {"now":null,"n":0,"q":"Can guests bring someone?","head":"Planning for 20","steps":"","ctl":4,"scr":1}
+1194x834 hostv2 question       {"now":null,"n":0,"q":"Are kids welcome?","head":"Planning for 20","steps":"","ctl":4,"scr":1}
+1194x834 hostv2 question       {"now":null,"n":0,"q":"When should replies be in by?","head":"Planning for 20","steps":"","ctl":5,"scr":1}
+1194x834 hostv2 question       {"now":"names","n":1,"q":null,"head":"Planning for 20 · 0 named · 0 coming","steps":"answers:done names:now invite:later replies:later count:later updates:null","ctl":9,"scr":1}
+1194x834 hostv2 after-questions {"now":"names","n":1,"q":null,"head":"Planning for 20 · 0 named · 0 coming","steps":"answers:done names:now invite:later replies:later count:later updates:null","ctl":9,"scr":1}
+1194x834 hostv2 after-names    {"now":"invite","n":1,"q":null,"head":"0 coming · 3 no reply · of 20","steps":"answers:done names:done invite:now replies:later count:later updates:null","ctl":44,"scr":1}
+1194x834 hostv2 after-invite   {"now":"replies","n":1,"q":null,"head":"0 coming · 3 no reply · of 20","steps":"answers:done names:done invite:done replies:now count:later updates:null","ctl":47,"scr":1,"review":true,"sendSheet":"Send the invite Done Sending uses your account, so replies come back to this plan. Sign in","markedOther":false,"signedOutStopsAtSig
+1194x834 hostv2 after-reply    {"now":"replies","n":1,"q":null,"head":"1 coming · 2 no reply · of 20","steps":"answers:done names:done invite:done replies:now count:later updates:null","ctl":29,"scr":1}
+1194x834 hostv2 nudge          {"now":"replies","n":1,"q":null,"head":"1 coming · 2 no reply · of 20","steps":"answers:done names:done invite:done replies:now count:later updates:null","ctl":29,"scr":1,"nudgeButton":"Nudge the 2 who haven’t replied","nudgeSheet":"Nudge the 2 who haven’t replied Done Sending uses your account, so replies come back to this plan
+1194x834 hostv2 after-reply-by {"now":"count","n":1,"q":null,"head":"1 coming · 2 no reply · of 20","steps":"answers:done names:done invite:done replies:done count:now updates:null","ctl":30,"scr":1}
+1194x834 hostv2 after-lock     {"now":null,"n":0,"q":"How many of your 1 are kids?","head":null,"steps":"","ctl":4,"scr":1,"lockButton":"Lock the count","lockSheet":"Lock the count Done Replies were due by now. Lock the number so food and seats size to it. Set it at 1 Your confirmed yeses Set it at 20 The number you planned around Check the list first"}
+1194x834 hostv2 updates        null
