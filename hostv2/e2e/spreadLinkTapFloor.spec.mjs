@@ -5,7 +5,7 @@
 //
 //   THE SWEEP'S FIXTURE SETTLES THE FOOD DECISION.
 //
-// "Open the spread (N items) ›" renders only while food is UNSETTLED, so the
+// "Open the menu (N items) ›" renders only while food is UNSETTLED, so the
 // sweep was honest and clean and the offender was simply never on screen. A
 // sweep is only as complete as the STATES its fixture reaches — a different
 // blind spot from the one mobileTapFloor was written to close.
@@ -61,7 +61,7 @@ test.describe('the spread link clears the tap floor', () => {
     // The blind spot was "the offender was never on screen". If this ever stops
     // rendering, the rest of the file proves nothing and must say so HERE.
     await expect(link(page)).toHaveCount(1);
-    await expect(link(page)).toContainText(/Open the spread/i);
+    await expect(link(page)).toContainText(/Open the menu/i);
   });
 
   test('the control itself is 44px — no pseudo-element, which .editor-slot clips', async ({ page }) => {
@@ -98,6 +98,6 @@ test.describe('the spread link clears the tap floor', () => {
     // Aim in the padding, 6px above the bottom edge — outside the text, inside
     // the control. The clipped ::after version failed exactly here.
     await page.mouse.click(box.x + 40, box.y + box.height - 6);
-    await expect(page.locator('#sheet-title')).toHaveText(/spread/i, { timeout: 10_000 });
+    await expect(page.locator('#sheet-title')).toHaveText('Food, drinks & supplies', { timeout: 10_000 });
   });
 });

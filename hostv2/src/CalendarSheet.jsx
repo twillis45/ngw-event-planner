@@ -329,6 +329,7 @@ function Subscribe({ event, signedIn, onSave, onLine, onSignIn }) {
           <p className="grounding" style={{ margin: 'var(--sp-2) 0 0' }}>
             Google Calendar: Other calendars → From URL, then paste the address. Outlook: Add calendar → Subscribe from web.
             Calendar apps check for changes on their own schedule — Apple every few hours, Google can take up to a day.
+            {' '}A subscribed calendar shows the dates; to hear its alerts on an iPhone or Mac, turn off “Remove Alerts” in that calendar’s settings.
           </p>
           {confirmOff ? (
             <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
@@ -533,6 +534,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
             <button className="mini" data-cal-ics onClick={() => addToCalendar(event)}>Add to my calendar</button>
             <p className="grounding" style={{ margin: 0 }}>
               Puts the event day and every open step into Apple, Google or Outlook Calendar. It’s a one-time copy — if the plan changes, add it again.
+              {' '}Each step rings at 9:00 AM on its day in Apple Calendar; Google Calendar keeps the dates but not the alerts.
             </p>
           </>
         )}

@@ -44,7 +44,7 @@ const boot = async (page, ev) => {
 const sheet = (page) => page.locator('.sheet').last();
 // The shopping list, on whichever layout this build has (tabs, or one page).
 const openShopList = async (page) => {
-  await openSectionByName(page, /spread/i);
+  await openSectionByName(page, /Food, drinks & supplies/);
   await sheetSettled(page);
   const shop = sheet(page).locator('.fmodes [role="tab"]', { hasText: 'Shop' });
   if (await shop.count()) { await shop.click(); await page.waitForTimeout(300); }
@@ -118,7 +118,7 @@ test('every group bought: the whole list shrinks to "All N bought" with a quiet 
 
 test('the Bringing list: everyone named shrinks it to one green row', async ({ page }) => {
   await boot(page, seed('e2e-fold-bring', { foodOwner: NAMED }));
-  await openSectionByName(page, /spread/i);
+  await openSectionByName(page, /Food, drinks & supplies/);
   await sheetSettled(page);
   const tab = sheet(page).locator('.fmodes [role="tab"]', { hasText: 'Bringing' });
   if (await tab.count()) { await tab.click(); await page.waitForTimeout(300); }

@@ -67,6 +67,10 @@ EMAILS = {
                  ["Review &amp; respond", "Menu &amp; budget"], None),
     "week_before": (lambda: hr.compose_week_before("Reyes Friendsgiving", dt.date(2026, 11, 21), "tok-r")[1:],
                     ["Open your plan"], "tok-r"),
+    # The Monday "This week" note (owner, 11/29/2026, call 3): a host email, so matte.
+    "this_week": (lambda: hr.compose_this_week("Reyes Friendsgiving", [(dt.date(2026, 11, 26), {"kind": "task", "label": "Order the turkey"})],
+                                               [(dt.date(2026, 12, 1), {"kind": "replies", "label": "Replies due"})], "tok-w")[1:],
+                  ["Open your plan", "Order the turkey", "Replies due"], "tok-w"),
     "host_alert": (lambda: ha.compose("rsvp", "Jordan", "Reyes Friendsgiving", "Yes")[1:],
                    ["Open your plan", "Jordan replied Yes for Reyes Friendsgiving."], None),
     "cohost_invite": (lambda: co.compose_cohost_invite("Reyes Friendsgiving", "sam.cohost@example.test", "Casey Rivera"),
@@ -171,7 +175,7 @@ def test_paper_is_light_and_matte_is_dark():
 # ── one mapping decides each email's theme ───────────────────────────────────
 def test_the_mapping_names_every_email_kind_and_the_owners_defaults():
     assert set(ef.THEME_FOR) == set(EMAILS)
-    assert {k for k, v in ef.THEME_FOR.items() if v == "matte"} == {"week_before", "host_alert", "cohost_invite"}
+    assert {k for k, v in ef.THEME_FOR.items() if v == "matte"} == {"week_before", "this_week", "host_alert", "cohost_invite"}
 
 
 @pytest.mark.parametrize("kind", sorted(EMAILS))

@@ -104,14 +104,14 @@ const walkTabs = async (page, where) => {
 
 test('the spread’s running total stays on screen and never keeps an action under it', async ({ page }) => {
   await boot(page);
-  await openSectionByName(page, 'The spread & shopping', { settle: 900 });
+  await openSectionByName(page, 'Food, drinks & supplies', { settle: 900 });
   await walkTabs(page, 'as opened');
 });
 
 test('turning the phone: the total and the actions still clear each other', async ({ page }) => {
   const vp = page.viewportSize();
   await boot(page);
-  await openSectionByName(page, 'The spread & shopping', { settle: 900 });
+  await openSectionByName(page, 'Food, drinks & supplies', { settle: 900 });
   // Portrait -> landscape (or the reverse, if this project starts landscape).
   await page.setViewportSize({ width: vp.height, height: vp.width });
   await page.waitForTimeout(500);

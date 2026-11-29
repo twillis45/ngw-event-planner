@@ -30,3 +30,14 @@ test('a per-guest invite record still decides who had it', () => {
   const ev = { ...EV, guests: [{ ...EV.guests[0], invitedAt: '2026-11-28T15:00:00.000Z' }, { ...EV.guests[1], invitedAt: '2026-11-28T15:00:00.000Z' }, EV.guests[2]] };
   expect(guestPathState(ev, { now: NOW }).noReach).toBe(1);        // Ida never had it
 });
+
+// THE BUTTON OPENS THE GUEST IT COUNTED (live-check session, 11/29/2026, on
+// bbf8c94b): pressing "Add how to reach them" threw. The count came from the
+// shared-invite rule, but the press opened the nudge list's first unreachable
+// guest, and that list is empty when nobody had a per-guest record. One list,
+// read by both.
+test('the guests counted are the ones the button opens, in list order', () => {
+  expect(guestPathState(EV, { now: NOW }).noReachIds).toEqual(['g2', 'g3']);
+  const ev = { ...EV, guests: [{ ...EV.guests[1], invitedAt: '2026-11-28T15:00:00.000Z' }, EV.guests[2]] };
+  expect(guestPathState(ev, { now: NOW }).noReachIds).toEqual(['g2']);
+});

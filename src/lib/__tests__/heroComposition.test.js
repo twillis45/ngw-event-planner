@@ -490,7 +490,7 @@ describe('re-sit — the heroInView subscription rides the node', () => {
 //
 //   "Settle: Who provides the food."
 //   "2 decisions are past their easy window — this one first.
-//    The spread and shopping list size from them."
+//    The menu and shopping list size from them."
 //
 // Both halves false. repast.js — same repo, verificationStatus:'researched' — records
 // why in its own culturalContext: "the family does NOT cook — a church, repast

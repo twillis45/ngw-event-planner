@@ -175,10 +175,10 @@ export function buildBudgetRecoveryPlan(event, priceFactor) {
       suggestions.push({
         id: `food-${i.id}`,
         class: 'tradeoff',
-        label: `Trim or swap "${i.short || i.item || i.id}" on the spread`,
+        label: `Trim or swap "${i.short || i.item || i.id}" on the menu`,
         why: boughtCount > 0
-          ? `Not bought yet. The spread already has ${boughtCount} item${boughtCount === 1 ? '' : 's'} covered — fewer options is the tradeoff, not an empty table.`
-          : 'Not bought yet. Trimming food thins the spread — a real tradeoff for your guests, so weigh it before skipping for now.',
+          ? `Not bought yet. The menu already has ${boughtCount} item${boughtCount === 1 ? '' : 's'} covered — fewer options is the tradeoff, not an empty table.`
+          : 'Not bought yet. Trimming food thins the menu — a real tradeoff for your guests, so weigh it before skipping for now.',
         estimatedSavings: i.saving,
         savingsConfidence: 'estimate-range',
         source: 'playbookFoodPlan (unbought line)',

@@ -1,0 +1,26 @@
+// ─── "FOOD & DRINKS", AND THE OLD WORD STILL FINDS IT (owner, 11/29/2026) ───
+// A host found "The spread & shopping" confusing; the section is "Food &
+// drinks". A host who learned the old name and types "spread" into Search
+// still lands on it, and so does "menu". Made-up plan.
+import { test, expect, settled, dateIn } from './fixtures.mjs';
+
+const EV = { id: 'cust-food-name', name: 'Pie night at ours', type: 'Dinner Party', createdAt: '2026-11-20', date: dateIn(18),
+  guestMode: 'count', guestEstimate: 10, guestCountSource: 'host', guests: [], vendors: [], budget: [], timeline: [] };
+
+for (const word of ['spread', 'menu'])
+test(`Search "${word}" lands on Food, drinks & supplies`, async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript((e) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, EV);
+  await page.goto('?elegant=1');
+  await settled(page);
+  await page.locator('[data-tt-bar]').getByRole('button', { name: 'Search' }).click();
+  await page.getByRole('textbox', { name: 'Search events and destinations' }).fill(word);
+  const row = page.locator('.palette-row', { hasText: 'Food, drinks & supplies' });
+  await expect(row).toHaveCount(1);
+  await row.click();
+  await expect(page.locator('#sheet-title')).toHaveText('Food, drinks & supplies');
+});

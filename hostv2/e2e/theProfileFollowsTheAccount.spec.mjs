@@ -194,7 +194,7 @@ test.describe('preferences follow the account', () => {
     // 11/19/2026); Tighter is the voice set here.
     await pa.keyboard.press('Escape');
     await pa.waitForTimeout(300);
-    await pa.locator('.srail-row', { hasText: 'spread' }).first().click();
+    await pa.locator('.srail-row', { hasText: 'Food, drinks & supplies' }).first().click();
     // One food page (owner, 11/24/2026): no Shop tab; Copy heads the list.
     await pa.locator('.sheet').last().getByText('Copy the shopping list').first().click({ timeout: 10000 });
     await pa.locator('.sheet').last().getByRole('radio', { name: 'Tighter' }).click();

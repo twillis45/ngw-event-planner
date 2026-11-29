@@ -53,7 +53,7 @@ const openBudget = async (page, pick) => {
   await settled(page);
 };
 
-// The food row's own sentence. It was the row label "Food & drinks" until
+// The food row's own sentence. It was the row label "Food, drinks & supplies" until
 // c6150d44 split money by category (rows now read "Food" and "Bar / Beverage");
 // after that the label matched nothing, so every ABSENCE check below passed
 // whatever the sheet showed. This is text only the priced food row renders.
