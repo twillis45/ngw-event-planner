@@ -23,6 +23,7 @@ import { parseMin } from './dayAlerts';
 import { isVendorBooked } from './workstreams';
 import { vendorDisplayName } from './vendorDisplayName';
 import { stepTitle } from './dayOfEdits';
+import { deriveHelperResponsibilities } from './helperResponsibility';
 
 const DAY = (iso) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
@@ -57,6 +58,50 @@ const eventStart = (ev) => {
  * @returns {{ items: Array<{date,kind,label,done,overdue,id}>, undated: number }}
  *   kind: 'event' | 'task' | 'vendor'. Sorted by date, the event first on its day.
  */
+// ─── HER OWN DATES (owner, 11/29/2026, gap 17) ───────────────────────────────
+// A cake tasting, a walkthrough, "pick up chairs Saturday 10 AM": a title, a
+// day, an optional time and note, saved in the plan as `ownDates`. Only a real
+// day and a title count; a bad time is dropped rather than guessed.
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
+const minsOf = (hm) => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3, 5));
+const OWN_HOURS = 1;   // a timed one is put in her calendar as an hour
+function ownDatesOf(ev) {
+  return (Array.isArray(ev.ownDates) ? ev.ownDates : [])
+    .filter((o) => o && String(o.title || '').trim() && ISO_DAY.test(String(o.date || '')) && DAY(o.date))
+    .map((o) => ({ id: String(o.id || o.title), title: String(o.title).trim(), date: o.date,
+      time: CLOCK.test(String(o.time || '')) ? o.time : '', note: String(o.note || '').trim(), who: String(o.who || '').trim() }));
+}
+
+/** Add one of her own dates: the plan patch, or null when the title or day isn't real. */
+export function addOwnDate(event, { title, date, time, note, who } = {}, makeId = () => 'own-' + Date.now().toString(36)) {
+  const t = String(title || '').trim();
+  const d = String(date || '');
+  const hm = String(time || '');
+  if (!t || !ISO_DAY.test(d) || !DAY(d) || (hm && !CLOCK.test(hm))) return null;
+  const n = String(note || '').trim();
+  const w = String(who || '').trim();
+  const row = { id: makeId(), title: t, date: d, ...(hm ? { time: hm } : {}), ...(n ? { note: n } : {}), ...(w ? { who: w } : {}) };
+  return { ownDates: [...(Array.isArray((event || {}).ownDates) ? event.ownDates : []), row] };
+}
+
+/** Remove one of her own dates by id: the plan patch. */
+export function removeOwnDate(event, id) {
+  return { ownDates: (Array.isArray((event || {}).ownDates) ? event.ownDates : []).filter((o) => !o || String(o.id) !== String(id)) };
+}
+
+/** A step's lead in words: "3 weeks before", "The day before", "On the day", "2 days after". */
+export function leadWords(lead) {
+  if (lead == null || !Number.isFinite(Number(lead))) return '';
+  const n = Number(lead);
+  if (n === 0) return 'On the day';
+  if (n === -1) return 'The day before';
+  if (n === 1) return 'The day after';
+  const d = Math.abs(n);
+  const span = d % 7 === 0 ? `${d / 7} week${d === 7 ? '' : 's'}` : `${d} days`;
+  return `${span} ${n < 0 ? 'before' : 'after'}`;
+}
+
 export function calendarItems(event, now) {
   const ev = event || {};
   const start = DAY(ev.date);
@@ -72,16 +117,30 @@ export function calendarItems(event, now) {
         ...(i === 1 && at ? { time: clockLabel(at.mins), timeSuggested: at.suggested } : {}) });
     }
   }
+  // Who has each handed-off step (gap 15), from the one reader of helpers' jobs.
+  const helperOf = new Map();
+  try {
+    for (const r of deriveHelperResponsibilities(ev).responsibilities || []) if (r && r.itemType === 'task') helperOf.set(r.itemId, r.helperName);
+  } catch (_e) { /* no helpers read */ }
   for (const t of Array.isArray(ev.timeline) ? ev.timeline : []) {
     // A retired step (a later decision cancelled it) is not work: the same check
     // helperResponsibility.js owes every timeline reader.
     if (!t || !String(t.task || '').trim() || t.retired) continue;
     const lead = taskLeadDays(t);
-    if (!start || lead == null) { undated += 1; undatedItems.push({ id: 'task-' + (t.id || t.task), label: String(t.task).trim() }); continue; }
+    if (!start || lead == null) {
+      undated += 1;
+      undatedItems.push({ id: 'task-' + (t.id || t.task), kind: 'task', label: String(t.task).trim(), lead: lead == null ? null : lead, done: Boolean(t.done) });
+      continue;
+    }
     let overdue = false;
     try { overdue = taskIsOverdue(t, ev, now); } catch { overdue = false; }
+    // Set aside (gap 14): she extended it (the decision board's Extend), so it is
+    // not late until then. Only the step's own snooze counts; a card set down on
+    // the home board is not a set-aside step (lib/exhaleGate).
+    const until = /^\d{4}-\d{2}-\d{2}$/.test(String(t.snoozedUntil || '')) && t.snoozedUntil > localISO(getToday(now)) ? t.snoozedUntil : null;
     items.push({ id: 'task-' + (t.id || t.task), date: localISO(plus(start, lead)), kind: 'task',
-      label: String(t.task).trim(), done: Boolean(t.done), overdue });
+      label: String(t.task).trim(), done: Boolean(t.done), overdue, ...(until ? { setAside: true, until } : {}),
+      ...(helperOf.get(t.id) ? { who: helperOf.get(t.id) } : {}) });
   }
   const today = localISO(getToday(now));
   for (const v of Array.isArray(ev.vendors) ? ev.vendors : []) {
@@ -94,8 +153,15 @@ export function calendarItems(event, now) {
     }
   }
   if (start) items.push(...hostWork(ev, start, today));
-  const rank = { event: 0, replies: 1, money: 2, vendor: 3, send: 4, task: 5, sent: 6 };
+  // Her own dates (gap 17): on their day, with or without the event's date.
+  for (const o of ownDatesOf(ev)) {
+    items.push({ id: 'own-' + o.id, date: o.date, kind: 'own', label: o.title, done: false, overdue: false,
+      ...(o.time ? { time: clockLabel(minsOf(o.time)), clock: o.time } : {}), ...(o.note ? { detail: o.note } : {}), ...(o.who ? { who: o.who } : {}) });
+  }
+  const rank = { event: 0, own: 1, replies: 2, money: 3, vendor: 4, send: 5, task: 6, sent: 7 };
   items.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : rank[a.kind] - rank[b.kind]));
+  // In order (gaps 8 and 11): the earliest lead first, steps with no lead last.
+  undatedItems.sort((a, b) => (a.lead == null) - (b.lead == null) || (a.lead ?? 0) - (b.lead ?? 0));
   return { items, undated, undatedItems };
 }
 
@@ -172,7 +238,9 @@ export function calendarToday(event, now) {
   const ev = event || {};
   const today = localISO(getToday(now));
   const weekEnd = localISO(plus(DAY(today), 6));
-  const open = calendarItems(ev, now).items.filter((it) => !it.done && it.kind !== 'sent');
+  const all = calendarItems(ev, now).items.filter((it) => !it.done && it.kind !== 'sent');
+  const setAside = all.filter((it) => it.setAside).sort((a, b) => (a.until < b.until ? -1 : a.until > b.until ? 1 : 0));
+  const open = all.filter((it) => !it.setAside);
   const late = open.filter((it) => it.overdue && it.date < today);
   const due = open.filter((it) => it.date === today && it.kind !== 'event');
   const week = open.filter((it) => it.date > today && it.date <= weekEnd && it.kind !== 'event');
@@ -182,7 +250,35 @@ export function calendarToday(event, now) {
   if (first && today >= localISO(first) && today <= localISO(last)) {
     try { run = dayReminders(ev).filter((r) => r.date === today); } catch (_e) { run = []; }
   }
-  return { date: today, late, today: due, week, run };
+  // Replies since the start of yesterday (gap C3), by each guest's own reply
+  // time; a reply with no time is never guessed in.
+  const since = plus(DAY(today), -1).getTime();
+  const repliesSince = (Array.isArray(ev.guests) ? ev.guests : [])
+    .filter((g) => g && Number.isFinite(Date.parse(g.repliedAt)) && Date.parse(g.repliedAt) >= since).length;
+  return { date: today, late, today: due, week, run, setAside, repliesSince };
+}
+
+/**
+ * One Month day's marks (owner, 11/29/2026: the calendar renders, "what the
+ * dots mean"): one dot per open thing due, up to three, then "+N". Late comes
+ * first, so an amber dot is never the one hidden in +N. Done and "sent" rows
+ * make no dot; the event day is marked on its own. `names` is the same order,
+ * for the iPad's first two labels.
+ */
+export function monthDayMarks(dayItems) {
+  const list = Array.isArray(dayItems) ? dayItems : [];
+  const open = list.filter((x) => x && !x.done && x.kind !== 'sent' && x.kind !== 'event')
+    .map((x, i) => ({ x, i }))
+    .sort((a, b) => (!!b.x.overdue - !!a.x.overdue) || (a.i - b.i))
+    .map(({ x }) => x);
+  return {
+    dots: open.slice(0, 3).map((x) => ({ kind: x.kind, late: !!x.overdue })),
+    more: Math.max(0, open.length - 3),
+    count: open.length,
+    late: open.some((x) => x.overdue),
+    event: list.some((x) => x && x.kind === 'event'),
+    names: open.slice(0, 2).map((x) => x.label),
+  };
 }
 
 /** The 7 days (Sunday first) of the week holding `anchor`. */
@@ -248,6 +344,14 @@ const compact = (iso) => String(iso).slice(0, 10).replace(/-/g, '');
 // host's calendar is. It ends after the playbook's authored run length; with
 // none authored it has a start and no end, rather than an invented length.
 function timedEntry(ev, it) {
+  if (it.kind === 'own') {
+    const day = DAY(it.date);
+    if (!it.clock || !day) return null;
+    const m = minsOf(it.clock);
+    const begin = new Date(day.getFullYear(), day.getMonth(), day.getDate(), Math.floor(m / 60), m % 60);
+    const st = (d) => `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}T${pad2(d.getHours())}${pad2(d.getMinutes())}00`;
+    return { lines: ['DTSTART:' + st(begin), 'DTEND:' + st(new Date(begin.getTime() + OWN_HOURS * 3600000))], start: it.clock, minutes: OWN_HOURS * 60 };
+  }
   if (it.kind !== 'event' || !it.time || it.timeSuggested) return null;
   const at = eventStart(ev); const day = DAY(it.date);
   if (!at || !day) return null;
@@ -278,7 +382,7 @@ export function calendarIcs(event, now) {
       'DTSTAMP:' + stamp,
       ...(when ? when.lines : ['DTSTART;VALUE=DATE:' + compact(it.date), 'DTEND;VALUE=DATE:' + compact(next)]),
       'SUMMARY:' + icsText(it.kind === 'vendor' ? 'Vendor: ' + it.label : it.kind === 'task' ? 'To do: ' + it.label : it.label),
-      'DESCRIPTION:' + icsText(`From your plan for ${name}.`),
+      'DESCRIPTION:' + icsText(it.kind === 'own' && it.detail ? it.detail : `From your plan for ${name}.`),
       'TRANSP:TRANSPARENT',
       'END:VEVENT');
   }
