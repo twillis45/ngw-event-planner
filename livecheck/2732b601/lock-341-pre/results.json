@@ -1,0 +1,52 @@
+[
+ {
+  "vp": "390x844",
+  "shell": "hostv2",
+  "case": "headcount",
+  "lockedText": "Locked at 40",
+  "planningText": null,
+  "countStep": {
+   "state": "done",
+   "text": "✓ The count Locked at 40"
+  },
+  "ok": false
+ },
+ {
+  "vp": "390x844",
+  "shell": "hostv2",
+  "case": "locked",
+  "lockedText": "Locked at 40",
+  "planningText": null,
+  "countStep": {
+   "state": "done",
+   "text": "✓ The count Locked at 40"
+  },
+  "ok": true
+ },
+ {
+  "vp": "1194x834",
+  "shell": "hostv2",
+  "case": "headcount",
+  "planRow": "Guests & invite",
+  "lockedText": "Locked at 40",
+  "planningText": null,
+  "countStep": {
+   "state": "done",
+   "text": "✓ The count Locked at 40"
+  },
+  "ok": false
+ },
+ {
+  "vp": "1194x834",
+  "shell": "hostv2",
+  "case": "locked",
+  "planRow": "Guests & invite",
+  "lockedText": "Locked at 40",
+  "planningText": null,
+  "countStep": {
+   "state": "done",
+   "text": "✓ The count Locked at 40"
+  },
+  "ok": true
+ }
+]
