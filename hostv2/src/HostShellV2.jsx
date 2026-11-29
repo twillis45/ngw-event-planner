@@ -6102,13 +6102,15 @@ export default function HostShellV2() {
     // A trip's days are its own (audit 2 lane C P1-4, P1-5): "DAY 3 OF 4"
     // while it runs, and "N DAYS AGO" counted from its LAST day.
     const agoEnd = (() => { try { return daysUntilEnd(event); } catch (_e) { return days; } })();
-    if (days != null && days > 0) parts.push(days === 1 ? '1 DAY' : days + ' DAYS');
-    else if (dayHero && dayHero.dayCount > 1) parts.push(`DAY ${dayHero.dayIndex} OF ${dayHero.dayCount}`);
-    else if (days === 0) parts.push('TODAY');
-    else if (agoEnd != null && agoEnd < 0) parts.push(agoEnd === -1 ? '1 DAY AGO' : Math.abs(agoEnd) + ' DAYS AGO');
-    else if (days != null && days < 0) parts.push('TODAY');
-    else if (targetMonthLabel(event)) { parts.push(String(targetMonthLabel(event)).toUpperCase()); parts.push('PICK A DAY'); }
-    else parts.push('NO DATE YET');
+    // Sentence case (type parity, UX_12 §4, 11/29/2026): these were typed in
+    // capitals ("18 DAYS", "NO DATE YET"); no line in the shell is capitals now.
+    if (days != null && days > 0) parts.push(days === 1 ? '1 day' : days + ' days');
+    else if (dayHero && dayHero.dayCount > 1) parts.push(`Day ${dayHero.dayIndex} of ${dayHero.dayCount}`);
+    else if (days === 0) parts.push('Today');
+    else if (agoEnd != null && agoEnd < 0) parts.push(agoEnd === -1 ? '1 day ago' : Math.abs(agoEnd) + ' days ago');
+    else if (days != null && days < 0) parts.push('Today');
+    else if (targetMonthLabel(event)) { parts.push(String(targetMonthLabel(event))); parts.push('Pick a day'); }
+    else parts.push('No date yet');
     // 2. identity — the name, unless the type slot is ALREADY showing
     //    it (eventTypeLabel falls back to event.name, so a typeless
     //    event would otherwise print its name twice).
@@ -12943,7 +12945,7 @@ export default function HostShellV2() {
                       "NO DATE YET" here; when the host named a month, say the month. */}
                   <span className="eb-text">{(() => {
                     const e = boardEyebrow();
-                    return [...e.urgency, e.name.toUpperCase(), e.type.toUpperCase(), e.when.toUpperCase()].filter(Boolean).join('  ·  ');
+                    return [...e.urgency, e.name, e.type, e.when].filter(Boolean).join('  ·  ');
                   })()}</span>
                   <span className="eb-caret" aria-hidden="true">▾</span>
                 </button>
@@ -16270,7 +16272,7 @@ export default function HostShellV2() {
                       landed on one. Every board layout carries this header, so the
                       label is here once per layout, beside the text the tests read. */}
                   {!eventIsTheHostsOwn && <span className="eb-sample" data-sample-event>Sample</span>}
-                  <span className="eb-text">MENU</span>
+                  <span className="eb-text">Menu</span>
                 </button>
               )}
               <div className="eyebrow">
@@ -16519,7 +16521,7 @@ export default function HostShellV2() {
                       landed on one. Every board layout carries this header, so the
                       label is here once per layout, beside the text the tests read. */}
                   {!eventIsTheHostsOwn && <span className="eb-sample" data-sample-event>Sample</span>}
-                  <span className="eb-text">MENU</span>
+                  <span className="eb-text">Menu</span>
                 </button>
               )}
               {/* ── BEFORE THE BIG DAY (audit item 3, 2026-08-21) ─────────────

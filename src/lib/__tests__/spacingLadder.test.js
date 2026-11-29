@@ -58,7 +58,9 @@ const LADDER = new Set([0, 1, 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 56, 64, 80]);
 // 263 -> 262 on 11/24/2026: .app.has-nextbar's `padding-bottom:calc(84px …)`
 // moved into the .app::after spacer's height (it shrank the hero's 100cqh
 // first screen). A height, not a spacing value; nothing was respaced.
-const BASELINE = 262;
+// 262 -> 261 on 11/29/2026 (type parity, UX_12 §4): the hero verdict's
+// `margin:14px 0 0` became 12px, on the ladder.
+const BASELINE = 261;
 
 const PROP = /\b(margin|padding|gap|row-gap|column-gap)(-top|-right|-bottom|-left|-block|-inline)?\s*:\s*([^;{}]+)/g;
 
