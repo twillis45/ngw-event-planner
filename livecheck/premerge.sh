@@ -3,7 +3,7 @@
 # same paths as production, and run the live-check probes against it. Read-only: probes abort every write, sign nothing in.
 #   livecheck/premerge.sh <ref> [probe-set]
 #     <ref>        branch name, pull/<N>/head, or a commit sha
-#     [probe-set]  full (default) | quick | import | sheets | lock | perguest | couples | rulings | pane | friends | section:<regex>[,<regex>...]
+#     [probe-set]  full (default) | quick | import | sheets | lock | default338 | perguest | couples | rulings | pane | friends | section:<regex>[,<regex>...]
 # Results: livecheck/premerge/<label>/  (label = PR number or short sha)
 set -euo pipefail
 REPO=$(git -C "$(dirname "$0")/.." rev-parse --show-toplevel)
@@ -32,6 +32,9 @@ case "$SET" in
   friends) run friends node livecheck/friends-345.cjs "$OUT/friends"; run e2e node livecheck/guests-e2e.cjs "$OUT/guests-e2e"; run e2e4 env SHELL_APP=hostv4 node livecheck/guests-e2e.cjs "$OUT/guests-e2e-v4"; run keys node livecheck/kit-keys-0068.cjs "$OUT/kit-keys"; run esc node livecheck/sheets-esc-0068.cjs "$OUT/sheets-esc";;
   rulings) for sh in hostv2 hostv4; do run "rulings-$sh" env SHELL_APP=$sh node livecheck/rulings-344.cjs "$OUT/rulings-$sh"; run "couples-$sh" env SHELL_APP=$sh node livecheck/couples-343.cjs "$OUT/couples-$sh"; run "lock-$sh" env SHELL_APP=$sh node livecheck/lock-341.cjs "$OUT/lock-$sh"; done
     run e2e node livecheck/guests-e2e.cjs "$OUT/guests-e2e"; run swipe node livecheck/hostv4-swipe.cjs "$OUT/hostv4-swipe"; run tags node livecheck/list-tags-d41e.cjs "$OUT/list-tags";;
+  default338) run v2kit node livecheck/v2kit-f3b6.cjs "$OUT/v2kit"; run wn node livecheck/whatsnew-338.cjs "$OUT/whatsnew"; run gk node livecheck/guests-kit-44ae.cjs "$OUT/guests-kit"; run keys node livecheck/kit-keys-0068.cjs "$OUT/kit-keys"; run floors node livecheck/kit-floors-0068.cjs "$OUT/kit-floors"; run esc node livecheck/sheets-esc-0068.cjs "$OUT/sheets-esc"
+    for sh in hostv2 hostv4; do run "sc-$sh" env SECTION=Guests SHELL_APP=$sh SIZES=390,1194 MAXOPEN=6 node livecheck/section-check.cjs "$OUT/sc-$sh"; run "wf-$sh" env SECTION=Guests SHELL_APP=$sh node livecheck/workflow-check.cjs "$OUT/wf-$sh"; run "rulings-$sh" env SHELL_APP=$sh node livecheck/rulings-344.cjs "$OUT/rulings-$sh"; done
+    run e2e node livecheck/guests-e2e.cjs "$OUT/guests-e2e"; run gs node livecheck/guest-sheet-fe7b.cjs "$OUT/guest-sheet"; run imp node livecheck/import-esc-1d8a.cjs "$OUT/import-esc";;
   perguest) run pg node livecheck/perguest-347.cjs "$OUT/perguest"; run fr node livecheck/friends-345.cjs "$OUT/friends"; run inv2 node livecheck/invite-332.cjs "$OUT/invite-v2";;
   couples) for sh in hostv2 hostv4; do run "couples-$sh" env SHELL_APP=$sh node livecheck/couples-343.cjs "$OUT/couples-$sh"; done; run keys node livecheck/kit-keys-0068.cjs "$OUT/kit-keys"; run tags node livecheck/list-tags-d41e.cjs "$OUT/list-tags";;
   lock) for sh in hostv2 hostv4; do run "lock-$sh" env SHELL_APP=$sh node livecheck/lock-341.cjs "$OUT/lock-$sh"; done; run v2kit node livecheck/v2kit-f3b6.cjs "$OUT/v2kit"; run l2 node livecheck/list2-27e9.cjs "$OUT/list2";;
