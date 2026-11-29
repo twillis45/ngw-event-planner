@@ -11,6 +11,7 @@ import { useMemo, useState } from 'react';
 import Sheet from '@app/guestsKit/Sheet';
 import { calendarItems, calendarToday, monthDayMarks, addOwnDate, removeOwnDate, leadWords, weekDays, monthWeeks, shiftAnchor, rangeLabel, calendarIcs } from '@app/lib/planCalendar';
 import { localISO, getToday } from '@app/lib/dates';
+import { datePollTally, datePollSettled } from '@app/lib/datePoll';
 import { weatherGlyph } from './weatherGlyphs';
 import { track as trackEvent, EVENTS as ANALYTICS } from '@app/lib/analytics';
 import { calendarFeedUrl, calendarWebcalUrl, newCalendarCode, isCalendarFeedConfigured } from '@app/lib/api/calendarFeed';
@@ -346,6 +347,31 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
           {onOpenDate && <button type="button" className="mini" onClick={onOpenDate}>Set the date</button>}
         </div>
       )}
+      {/* THE DATE POLL (gap 12): while it is open, the ranges she offered guests,
+          each with how many said it works (lib/datePoll, the guests' own ticks).
+          A tap opens Date & time, where "Use these dates" is. */}
+      {(() => {
+        if (datePollSettled(event)) return null;
+        const poll = datePollTally(event);
+        if (!poll.rows.length) return null;
+        const top = Math.max(...poll.rows.map((r) => r.count));
+        return (
+          <section className="cal-group" data-cal-poll>
+            <h3 className="cal-group-label">Dates you offered guests</h3>
+            <ul className="cal-rows">
+              {poll.rows.map((r) => (
+                <li key={r.id} className="cal-item cal-trow" data-kind="poll">
+                  <button type="button" className="cal-trow-nm cal-open" disabled={!onOpenDate} onClick={onOpenDate}>
+                    {r.label}<small>{poll.asked ? `${r.count} of ${poll.asked} said it works` : 'Guests answer on the invite'}</small>
+                  </button>
+                  {top > 0 && r.count === top && <span className="cal-tag cal-most">Most</span>}
+                  {onOpenDate && <span className="cal-chev" aria-hidden="true">›</span>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })()}
       {noDate.length > 0 && (
         <section className="cal-group" data-cal-undated>
           <h3 className="cal-group-label">{event.date ? `No date yet · ${noDate.length}` : 'Your steps, in order'}</h3>

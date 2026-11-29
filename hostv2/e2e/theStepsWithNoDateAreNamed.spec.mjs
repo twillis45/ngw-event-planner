@@ -62,3 +62,18 @@ test('an extended step waits under Set aside, with the day it comes back', async
   await aside.locator('summary').click();
   await expect(aside.locator('.cal-item', { hasText: 'Book the caterer' })).toContainText('Back');
 });
+
+// Gap 12: while the date poll is open, the ranges she offered guests are here,
+// each with how many said it works (lib/datePoll, the guests' own ticks).
+test('the ranges she offered guests, with how many said each works', async ({ page }) => {
+  const cal = await boot(page, { ...base, id: 'cust-poll', name: 'Lake weekend', date: '', guestMode: 'list', timeline: [],
+    dateOptions: [{ id: 'd1', start: dateIn(60), end: dateIn(63) }, { id: 'd2', start: dateIn(74), end: dateIn(77) }],
+    guests: [{ id: 'g1', name: 'Ada Pine', datePicks: ['d1', 'd2'] }, { id: 'g2', name: 'Bo Reed', datePicks: ['d2'] }, { id: 'g3', name: 'Cy Moss' }] });
+  const poll = cal.locator('[data-cal-poll]');
+  await expect(poll.locator('.cal-item')).toHaveCount(2);
+  await expect(poll.locator('.cal-item').nth(0)).toContainText('1 of 3 said it works');
+  await expect(poll.locator('.cal-item').nth(1)).toContainText('2 of 3 said it works');
+  await expect(poll.locator('.cal-item').nth(1)).toContainText('Most');
+  await poll.locator('.cal-item').nth(1).getByRole('button').click();
+  await expect(page.locator('#sheet-title')).toHaveText('Date & time');
+});
