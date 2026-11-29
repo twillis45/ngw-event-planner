@@ -46,14 +46,17 @@ for (const [name, open] of [
     let outside = 0;
     for (let i = 0; i < 12; i++) { await page.keyboard.press(i % 3 === 2 ? 'Shift+Tab' : 'Tab'); if (!(await inSheet(page))) outside++; }
     expect(outside).toBe(0);
-    // From a text field the first Escape leaves the field and keeps the sheet.
+    // From a field she has typed in, the first Escape leaves the field and keeps
+    // the sheet (her words stay); from an empty one it closes, below.
     const field = sheet.locator('input:not([type="file"]):not([type="checkbox"]), textarea').first();
     if (await field.count()) {
       await field.focus();
+      await page.keyboard.type('Jo');
       await page.keyboard.press('Escape');
       await expect(sheet).toBeVisible();
       expect(await field.evaluate((f) => f === document.activeElement)).toBe(false);
       expect(await inSheet(page)).toBe(true);
+      await field.fill('');
     }
     await page.keyboard.press('Escape');
     await expect(sheet).toHaveCount(0);
@@ -61,3 +64,16 @@ for (const [name, open] of [
     expect(await opener.evaluate((b) => b === document.activeElement)).toBe(true);
   });
 }
+
+test('Add names opens in its empty box, and one Escape closes it', async ({ page }) => {
+  const kit = await boot(page);
+  const opener = kit.locator('button[aria-label="Add names"]').first();
+  await opener.focus();
+  await page.keyboard.press('Enter');
+  const sheet = page.locator('.gk-sheet[role="dialog"]');
+  await expect(sheet).toBeVisible();
+  await sheet.locator('#addname').focus();
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+  expect(await opener.evaluate((b) => b === document.activeElement)).toBe(true);
+});
