@@ -3621,9 +3621,10 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
    hostv2/e2e/whereThisVendorStands.spec.mjs asserts scrollHeight <=
    clientHeight on the tallest seeded vendor, so the next block that outgrows
    this number turns a test red instead of quietly losing its own bottom.
-   2400 -> 2800 on 11/29/2026 (type parity): the larger labels and pills made
-   the tallest seeded fold 2451px at 390. */
-.vcard.open .vc-more{max-height:2800px; opacity:1; animation:vc-uncap 0s var(--ms-slow) forwards}
+   2400 -> 2470 on 11/29/2026 (type parity): the owner-approved type scale
+   (15px labels, 13px pills) made the tallest seeded fold 2451px, from 2381.
+   The cap keeps the old cap's 19px over the measured fold. */
+.vcard.open .vc-more{max-height:2470px; opacity:1; animation:vc-uncap 0s var(--ms-slow) forwards}
 /* THE CAP COMES OFF ONCE THE CARD IS OPEN (11/23/2026). 2400px clipped a
    FOURTH time, and this time nothing could see it: with "Send … the details"
    open, a caterer's fold measured scrollHeight 3054 at 390px, so "Mark it
