@@ -11,6 +11,8 @@ import { previewUrl } from './deployBase.mjs';
 const SELF_PINNED = [
   // Pins 390x844 (the calendar says where its alerts ring, 11/29/2026).
   '**/theCalendarSaysWhereAlertsRing.spec.mjs',
+  // Pins 390x844 (Food & drinks is found by its old word, 11/29/2026).
+  '**/theFoodSectionIsFoundByItsOldWord.spec.mjs',
   // Its own viewport, 390 (the steps with no date are named, calendar gaps 8 and 11, 11/29/2026).
   '**/theStepsWithNoDateAreNamed.spec.mjs',
   // Its own viewports, 390 and 1194 (she adds her own date, calendar C5, 11/29/2026).
