@@ -37,3 +37,11 @@ old-hostv4 exit=0
 leavekit exit=0
 pg exit=0
 fr exit=0
+cal-sc-hostv2 exit=0
+cal-wf-hostv2 exit=0
+cal-sc-hostv4 exit=0
+cal-wf-hostv4 exit=0
+swipe360 exit=0
+e2e exit=0
+calics exit=0
+ALLDONE
