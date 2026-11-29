@@ -178,7 +178,7 @@ function Subscribe({ event, signedIn, onSave, onLine, onSignIn }) {
   };
   return (
     <div className="cal-sub" data-cal-subscribe>
-      <div className="shelf-label" style={{ margin: '0 0 var(--sp-1)' }}>Keep it in your calendar</div>
+      <h3 className="cal-group-label cal-group-label--first">Keep it in your calendar</h3>
       {!signedIn ? (
         <>
           <p className="grounding" data-cal-sub-signed-out style={{ margin: '0 0 var(--sp-2)' }}>Sign in and keep this plan first — your calendar app reads the saved plan.</p>
@@ -264,7 +264,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
 
       {late.length > 0 && (
         <div className="cal-late" data-cal-late>
-          <div className="shelf-label" style={{ margin: 'var(--sp-3) 0 var(--sp-2)' }}>Past due · {late.length}</div>
+          <h3 className="cal-group-label">Past due · {late.length}</h3>
           <ul className="cal-items">
             {late.map((it) => (
               <li key={'late-' + it.id} className={'cal-item cal-' + it.kind + ' is-late'} data-kind={it.kind}>
@@ -327,7 +327,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
             ))}
           </div>
           <div className="cal-picked" data-cal-picked>
-            <div className="shelf-label" style={{ margin: 'var(--sp-4) 0 var(--sp-2)' }}>{dayName(picked, { weekday: 'long', month: 'long', day: 'numeric' })}</div>
+            <h3 className="cal-group-label">{dayName(picked, { weekday: 'long', month: 'long', day: 'numeric' })}</h3>
             {(byDate[picked] || []).length
               ? <ul className="cal-items">{byDate[picked].map((it) => <Item key={it.id} it={it} forecast={forecast} step={step} />)}</ul>
               : <p className="cal-empty">Nothing due that day.</p>}
