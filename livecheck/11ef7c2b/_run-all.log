@@ -23,3 +23,4 @@ couples-hostv2 exit=0
 lock-hostv2 exit=0
 sc-hostv2 exit=0
 couples-hostv4 exit=0
+lock-hostv4 exit=0
