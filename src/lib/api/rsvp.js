@@ -60,10 +60,13 @@ async function hasPlannerAuth() {
 // as "this link is dead." Compared by reference against the same import.
 export const INVITE_FETCH_FAILED = { fetchFailed: true };
 
-export async function fetchPublicInvite(code, options) {
+// guestToken: her own link's ?g= (migration 036); the event then carries
+// `guest: { name }`, the name the host has for her. Absent, the shared link.
+export async function fetchPublicInvite(code, options, guestToken) {
   if (!BASE || !code) return null;
   try {
-    const res = await fetch(`${BASE}/api/public/invite/${encodeURIComponent(code)}`, options);
+    const url = `${BASE}/api/public/invite/${encodeURIComponent(code)}`;
+    const res = await fetch(guestToken ? url + '?g=' + encodeURIComponent(guestToken) : url, options);
     if (res.status === 404) return null;          // genuinely not found
     if (!res.ok) return INVITE_FETCH_FAILED;      // 5xx / transient — retryable
     const data = await res.json();
@@ -290,6 +293,7 @@ async function flushOnce(eventId, code) {
         date_picks:      Array.isArray(item.datePicks) && item.datePicks.length ? item.datePicks : undefined,   // the date poll (migration 034)
         phone:          item.phone,
         email:          item.email,
+        guest_token:    item.guestToken || undefined,   // her own link (migration 036): a held reply keeps her row
       });
       flushed++;
     } catch {

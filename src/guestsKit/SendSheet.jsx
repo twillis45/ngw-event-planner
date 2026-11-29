@@ -14,7 +14,7 @@ import { useState } from 'react';
 import { isCommApiConfigured } from '@app/lib/commApi';
 import { emailInviteTo, invitesReachedEdit, inviteSentFields } from '@app/lib/inviteSend';
 import { useSendReady, NotReady } from './sendKit.jsx';
-import { inviteRecipients, inviteContacts, sendInviteEmails, smsHref, inviteSubjectAndBody } from '@app/lib/inviteBatch';
+import { inviteRecipients, inviteContacts, sendInviteEmails, smsHref, inviteSubjectAndBody, sendFailedLine } from '@app/lib/inviteBatch';
 import { guestToldMap } from '@app/lib/guestTold';
 import { withLink, textMessageBody, sentSnapshot } from '@app/lib/inviteMessageDraft';
 import { recordHandoff } from '@app/lib/sendLedger';
@@ -73,7 +73,10 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
 
   const gate = <NotReady acct={acct} link={link} check={check} />;
   let body;
-  if (!ready) body = gate;
+  // Signed out, "I already sent it another way" still records it (owner,
+  // 11/29/2026: "Yes, allow it"), so her path goes on to Replies and The count;
+  // replies come back once she signs in.
+  if (!ready) body = (<>{gate}<button className="link" data-another-way onClick={anotherWay}>I already sent it another way</button></>);
   else body = (<>
     {r.email.length > 0 && <div className="who" data-who="email"><b>Email · {plural(r.email.length, 'guest', 'guests')}</b><span>{names(r.email)}</span></div>}
     {r.text.length > 0 && <div className="who" data-who="text"><b>Text · {r.text.length}, one at a time</b><span>{names(r.text)}</span></div>}
@@ -86,7 +89,7 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
     {step === 'done' && result && (
       <p className={'done' + (result.failed.length || result.capped || !result.sent.length ? ' warnline' : '')} role="status" data-send-result>
         {result.sent.length ? 'Emailed ' + plural(result.sent.length, 'guest', 'guests') + '.' : 'No email went out.'}
-        {result.failed.length ? ' ' + result.failed.length + ' didn’t go out: ' + result.failed.map((f) => f.name || f.email).join(', ') + ' — try their phone instead, or fix the address.' : ''}
+        {result.failed.length ? ' ' + sendFailedLine(result.failed) : ''}
         {result.capped ? ' This event has sent its email for today. The other ' + result.notTried.length + ' can go tomorrow.' : ''}
       </p>
     )}
