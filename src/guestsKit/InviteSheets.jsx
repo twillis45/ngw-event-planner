@@ -9,6 +9,7 @@
 import { useState } from 'react';
 import { LINK_PLACEHOLDER, saveDraftEdit, withLink, sentRecipients } from '@app/lib/inviteMessageDraft';
 import { useSendReady, NotReady } from './sendKit.jsx';
+import Sheet from './Sheet.jsx';
 
 const VOICE = { 'as-written': 'As written', tighter: 'Tighter', warmer: 'Warmer', playful: 'Playful', formal: 'Formal' };
 const when = (iso) => {
@@ -19,15 +20,13 @@ const when = (iso) => {
     + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 };
 
-function Sheet({ label, onDone, children }) {
+function InviteSheet({ label, onDone, children }) {
   return (
-    <div className="scrim" onClick={onDone}>
-      <div className="gk-sheet" role="dialog" aria-label={label} onClick={(e) => e.stopPropagation()}>
-        <div className="grabber" aria-hidden="true" />
-        <div className="sheethead"><h2>{label}</h2><button className="link" onClick={onDone}>Done</button></div>
-        <div className="sendbody">{children}</div>
-      </div>
-    </div>
+    <Sheet label={label} onDone={onDone}>
+      <div className="grabber" aria-hidden="true" />
+      <div className="sheethead"><h2>{label}</h2><button className="link" onClick={onDone}>Done</button></div>
+      <div className="sendbody">{children}</div>
+    </Sheet>
   );
 }
 
@@ -40,13 +39,13 @@ export function WordsSheet({ ev, body, voice, save, onDone }) {
     onDone();
   };
   return (
-    <Sheet label="Edit the words" onDone={onDone}>
+    <InviteSheet label="Edit the words" onDone={onDone}>
       <textarea className="gk-field" data-words rows={10} aria-label="The message they get" value={text} onChange={(e) => setText(e.target.value)} />
       {noLink
         ? <p className="fine warn" role="alert" data-link-gone>Put back {LINK_PLACEHOLDER} where the reply link should go. Without it, guests can’t reply.</p>
         : <p className="fine">{LINK_PLACEHOLDER} becomes your reply link when it’s sent.</p>}
       <button className="primary" data-save-words disabled={noLink || text === body} onClick={keep}>Save these words</button>
-    </Sheet>
+    </InviteSheet>
   );
 }
 
@@ -61,14 +60,14 @@ export function CopySheet({ ev, body, onDone }) {
     try { navigator.clipboard.writeText(full).then(ok, no); } catch { no(); }
   };
   return (
-    <Sheet label="Copy the invite" onDone={onDone}>
+    <InviteSheet label="Copy the invite" onDone={onDone}>
       {!ready ? <NotReady acct={acct} link={link} check={check} /> : (<>
         <div className="msg" data-copy-text>{full}</div>
         <p className="fine">Copying sends nothing. Paste it into a message or a post.</p>
         {done ? <p className="done" role="status" data-copied>{done}</p> : null}
         <button className="primary" data-copy onClick={copy}>Copy</button>
       </>)}
-    </Sheet>
+    </InviteSheet>
   );
 }
 
@@ -77,7 +76,7 @@ export function SentSheet({ ev, onDone }) {
   const sent = ev.invitesSentMessage || {};
   const rows = sentRecipients(ev);
   return (
-    <Sheet label="What went out" onDone={onDone}>
+    <InviteSheet label="What went out" onDone={onDone}>
       <p className="fine">Read only. This is what your guests have.</p>
       <p className="fine" data-sent-at>{when(sent.at) ? 'Sent ' + when(sent.at) : 'Sent'} · {VOICE[sent.voice] || 'Your own words'}</p>
       <div className="msg" data-sent-words>{sent.subject ? sent.subject + '\n\n' : ''}{sent.body}</div>
@@ -93,6 +92,6 @@ export function SentSheet({ ev, onDone }) {
         </div>
       ) : <p className="fine">Nobody on your list is marked invited yet.</p>}
       <p className="fine">“Email” means the email service took it. “By you” is your word that you sent it yourself. To change something guests already have, post an update in Updates and questions.</p>
-    </Sheet>
+    </InviteSheet>
   );
 }
