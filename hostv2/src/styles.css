@@ -2949,6 +2949,9 @@ button:disabled, .cta:disabled{ pointer-events:none; }
    it (they belong together), and air between groups. */
 .inv2-label{ font-size:11px; font-weight:800; letter-spacing:.16em; color:var(--hue-deep);
   text-transform:uppercase; text-align:center; margin-top:13px; }
+/* Her own link's greeting (per-guest links, 11/29/2026), over the reply buttons:
+   a greeting at body size in sentence case, not a section label. */
+.inv2-hello{ margin:0 0 8px; font-size:16px; font-weight:600; color:var(--stock-ink); text-align:left; }
 /* THE BOLD RULE (owner, 11/24/2026): 400 is the default; only the scan
    targets carry weight — the date, the street line, the reply-by date. The
    time, the town and the supporting lines stay regular. */
@@ -9752,3 +9755,10 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 /* A contact field's one-line problem sits under its row (ContactInput, owner 11/26/2026). */
 .ged-li:has(.contact-problem){ flex-wrap:wrap; }
 .ged-li .contact-problem{ order:99; flex-basis:100%; margin:var(--sp-1) 0 0; font-size:var(--t-sm, .875rem); }
+
+/* Reminders in your calendar (The Day; owner 11/26/2026, calendar renders 11/29/2026). */
+.remind-row{ width:100%; display:flex; align-items:center; gap:var(--sp-3); text-align:left; margin:var(--sp-3) 0 }
+.remind-row .frow-l{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px }
+.remind-row .frow-t{ font-weight:600; color:var(--ink) }
+.remind-row .frow-s{ font-size:13px; color:var(--muted) }
+.remind-lead, .remind-list{ margin:var(--sp-2) 0 }

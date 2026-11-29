@@ -38,6 +38,8 @@ export async function emailInviteTo(event, guest, { subject, body, hostName, rep
       author_name: hostName || 'Your host',
       // invite: the email IS the invitation, its facts from the saved event (backend invite_email).
       body, deliver_email: true, invite: true, recipient_email: guest.email, recipient_name: guest.name || undefined, subject,
+      // Her row: the server gives her her own reply link (migration 036).
+      ...(guest.id ? { guest_id: String(guest.id) } : {}),
       ...(String(replyTo || '').trim() ? { reply_to: String(replyTo).trim() } : {}),
     });
     const d = res && res.metadata && res.metadata.delivery;

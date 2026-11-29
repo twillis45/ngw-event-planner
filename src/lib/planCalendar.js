@@ -104,7 +104,9 @@ export function calendarItems(event, now) {
     }
   }
   for (const t of Array.isArray(ev.timeline) ? ev.timeline : []) {
-    if (!t || !String(t.task || '').trim()) continue;
+    // A retired step (a later decision cancelled it) is not work: the same check
+    // helperResponsibility.js owes every timeline reader.
+    if (!t || !String(t.task || '').trim() || t.retired) continue;
     const lead = taskLeadDays(t);
     if (!start || lead == null) { undated += 1; undatedItems.push({ id: 'task-' + (t.id || t.task), label: String(t.task).trim() }); continue; }
     let overdue = false;
