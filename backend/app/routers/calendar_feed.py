@@ -69,6 +69,20 @@ def _when(it: dict, d: date) -> list:
     return out
 
 
+def _alarm(it: dict) -> list:
+    """9:00 AM on an all-day row the app marked to ring (owner, 11/29/2026,
+    call 1). The app decides which rows ring and what they say
+    (src/lib/planCalendar stepAlerts); a timed row and anything but text never ring."""
+    text = it.get("alert")
+    if not isinstance(text, str) or not text.strip() or _when_is_timed(it):
+        return []
+    return ["BEGIN:VALARM", "TRIGGER:PT9H", "ACTION:DISPLAY", "DESCRIPTION:" + _esc(text.strip()[:300]), "END:VALARM"]
+
+
+def _when_is_timed(it: dict) -> bool:
+    return any(l.startswith("DTSTART:") for l in _when(it, date(2000, 1, 1)))
+
+
 def feed_ics(data: dict, now: datetime | None = None) -> str:
     """The saved feed as an iCalendar document. PURE."""
     name = str(data.get("name") or "The event").strip()[:120]
@@ -101,7 +115,7 @@ def feed_ics(data: dict, now: datetime | None = None) -> str:
                   "DTSTAMP:" + stamp] + _when(it, d) + [
                   "SUMMARY:" + _esc(summary),
                   "DESCRIPTION:" + _esc(f"From your plan for {name}."),
-                  "TRANSP:TRANSPARENT",
+                  "TRANSP:TRANSPARENT"] + _alarm(it) + [
                   "END:VEVENT"]
     lines.append("END:VCALENDAR")
     return "\r\n".join(_fold(l) for l in lines) + "\r\n"

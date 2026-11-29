@@ -232,14 +232,15 @@ export const revealBar = async (page) => {
 // helper chooses its path: called right after `goto`, the choice was made on
 // an empty page and fell through to the ☰, which a phone no longer has (owner
 // ruling 1, 11/23/2026).
+// The new shell's four tabs (?shell=new, owner 11/29/2026) are a door too.
 const anyDoor = (page, timeout = 15_000) =>
-  page.locator('.srail-row, [data-tt-bar], .ev-eyebrow').first().waitFor({ state: 'attached', timeout });
+  page.locator('.srail-row, [data-tt-bar], [data-shell-tabs], .ev-eyebrow').first().waitFor({ state: 'attached', timeout });
 
 // The Guests kit covers the whole stage, the rail and the bar included, so a
 // helper that walks to another door closes it first: Escape closes a kit
 // sheet, then the kit (aKitSheetClosesBeforeItsPage).
 export const closeKitLayer = async (page) => {
-  for (let i = 0; i < 3 && await page.locator('[data-guests-kit]').count(); i++) {
+  for (let i = 0; i < 3 && await page.locator('[data-guests-kit], [data-parts-kit]').count(); i++) {
     await page.evaluate(() => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); });
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
@@ -267,6 +268,15 @@ export const openSectionByName = async (page, name, opts = {}) => {
   const rail = page.locator('.srail-row', { hasText: name });
   if (await page.locator('.srail-row').count()) {
     await rail.first().click({ timeout });
+  } else if (await page.locator('[data-shell-tabs]').count()) {
+    // THE NEW SHELL'S PHONE DOOR (?shell=new, #363): every section is a row on
+    // Your plan (theNewShellKeepsEveryFeature), so the walk is the tab, then the row.
+    if (await page.locator('.sheet').count()) {
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(250);
+    }
+    await page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }).click({ timeout });
+    await page.locator('[data-your-plan] [data-yp-section]', { hasText: name }).first().click({ timeout });
   } else if (await page.locator('[data-tt-bar]').count()) {
     // THE TALL IPAD'S DOOR (owner, 11/22/2026): a portrait tablet has no rail
     // and no eyebrow; its bar's "All sections" opens the index. Same sheet
@@ -339,6 +349,13 @@ export const goToStage = async (page, label, opts = {}) => {
     await closeSheets();
     await revealBar(page);
     await bar.getByRole('button', { name: label, exact: true }).click({ timeout });
+    return;
+  }
+  // The new shell's tabs (?shell=new): Plan is Next step, the question.
+  const tabs = page.locator('[data-shell-tabs]');
+  if (await tabs.count() && label !== 'Create') {
+    await closeSheets();
+    await tabs.getByRole('button', { name: label === 'Plan' ? 'Next step' : label, exact: true }).click({ timeout });
     return;
   }
   // The 13" iPad upright: the rail's Your event group (owner ruling 8, 11/23/2026).

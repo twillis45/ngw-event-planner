@@ -22,7 +22,7 @@ import { rsvpState } from '@app/lib/rsvp';
 import { guestRowTags, findGuests, households, partyTotals, FIND_FROM, turnoutLine, notToldYet, couplesHint } from '@app/lib/guestRows';
 import { proposeReplyBy } from '@app/lib/replyBy';
 import { ALLERGENS, DIET_RULES } from '@app/lib/dietOptions';
-import { nudgeRecipients, nudgeRowLine, nudgeDeliveryFor, wasInvited } from '@app/lib/replyNudge';
+import { nudgeRowLine, nudgeDeliveryFor, wasInvited } from '@app/lib/replyNudge';
 import { renamedGuestPatch } from '@app/lib/guestMerge';
 import { guestHelperRoles } from '@app/lib/helperResponsibility';
 import { isCommApiConfigured, listSentMessages } from '@app/lib/commApi';
@@ -508,7 +508,6 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   // The plan as the path reads it: one source, shared with hostv2 (lib/guestPath).
   const ps = guestPathState(ev, { waiting });
   const { byName, locked, replyByPassed, toNudge, noReach, invited, replied } = ps;
-  const reach = nudgeRecipients(ev);
 
   const add = () => {
     const lines = nameLines(text);
@@ -577,7 +576,9 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
     nudge: () => setSheet('nudge'),
     // The first waiting guest with no phone or email, cursor in Phone.
     reach: () => {
-      setOpen(reach.unreachable[0].id);
+      const id = ps.noReachIds[0];
+      if (id == null) return;
+      setOpen(id);
       setTimeout(() => { const f = document.querySelector('input[aria-label="Phone"]'); if (f) f.focus(); }, 0);
     },
   };
