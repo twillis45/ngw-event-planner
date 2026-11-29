@@ -34,7 +34,8 @@ case "$SET" in
   sheets) run esc node livecheck/sheets-esc-0068.cjs "$OUT/sheets-esc"; run keys node livecheck/kit-keys-0068.cjs "$OUT/kit-keys"; run floors node livecheck/kit-floors-0068.cjs "$OUT/kit-floors"
     for sh in hostv2 hostv4; do run "sc-$sh" env SECTION=Guests SHELL_APP=$sh EXTRA_QS='&guests=kit' SIZES=390,1194 MAXOPEN=6 node livecheck/section-check.cjs "$OUT/sc-$sh"; done
     run v2kit node livecheck/v2kit-f3b6.cjs "$OUT/v2kit"; run imp node livecheck/import-esc-1d8a.cjs "$OUT/import-esc"; run gs node livecheck/guest-sheet-fe7b.cjs "$OUT/guest-sheet";;
-  section:*) IFS=',' read -ra S <<< "${SET#section:}"; for s in "${S[@]}"; do for sh in hostv2 hostv4; do run "sc-$sh-${s//[^A-Za-z]/}" env SECTION="$s" SHELL_APP=$sh node livecheck/section-check.cjs "$OUT/sc-$sh-${s//[^A-Za-z]/}"; done; done;;
+  section:*) IFS=',' read -ra S <<< "${SET#section:}"; for s in "${S[@]}"; do for sh in hostv2 hostv4; do run "sc-$sh-${s//[^A-Za-z]/}" env SECTION="$s" SHELL_APP=$sh node livecheck/section-check.cjs "$OUT/sc-$sh-${s//[^A-Za-z]/}"; run "wf-$sh-${s//[^A-Za-z]/}" env SECTION="$s" SHELL_APP=$sh node livecheck/workflow-check.cjs "$OUT/wf-$sh-${s//[^A-Za-z]/}"; done; done
+    run e2e node livecheck/guests-e2e.cjs "$OUT/guests-e2e";;
   full)
     run run node livecheck/run.cjs; run hostv4 node livecheck/hostv4.cjs "$OUT/hostv4"; run gk node livecheck/guests-kit-44ae.cjs "$OUT/guests-kit"; run gs node livecheck/guest-sheet-fe7b.cjs "$OUT/guest-sheet"
     run ge node livecheck/hostv4-guests-e.cjs "$OUT/hostv4-guests-e"; run swipe node livecheck/hostv4-swipe.cjs "$OUT/hostv4-swipe"; run batch node livecheck/hostv4-batch-278.cjs "$OUT/hostv4-batch"; run reach node livecheck/hostv4-reach-289.cjs "$OUT/reach"
