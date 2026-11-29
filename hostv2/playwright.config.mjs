@@ -136,6 +136,7 @@ const SELF_PINNED = [
   '**/aKitSheetClosesBeforeItsPage.spec.mjs',
   '**/aKitSheetHoldsTheFocus.spec.mjs',
   '**/aGuestsFieldsFollowThePlan.spec.mjs',
+  '**/theInviteNamesItsEvent.spec.mjs',
 ];
 
 // VIEWPORT-INDEPENDENT specs — deliberately a separate list from SELF_PINNED,
