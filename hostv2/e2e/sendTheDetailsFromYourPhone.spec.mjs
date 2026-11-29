@@ -133,7 +133,8 @@ test('Who’s confirmed: one block on the event home, right counts, names still 
   expect(box.x + box.width).toBeLessThanOrEqual(390);
 
   await block.locator('[data-who-part="guests"]').click();
-  await expect(page.locator('#sheet-title')).toHaveText(/^Guest/);
+  // Guests opens the Guests kit (G2c-2c, the kit is the default Guests door).
+  await expect(page.locator('[data-guests-kit="guests"]')).toBeVisible();
 });
 
 test('Who’s confirmed reads the host’s confirm: with Jordan confirmed, the count moves and the name drops', async ({ page }) => {

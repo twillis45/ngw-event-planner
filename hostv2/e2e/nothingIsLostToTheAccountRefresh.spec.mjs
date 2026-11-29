@@ -28,6 +28,7 @@
 // RUN: cd hostv2 && npm run e2e:build
 //      npx playwright test e2e/nothingIsLostToTheAccountRefresh.spec.mjs --retries=0
 import { test, expect } from '@playwright/test';
+import { withGuestsOld } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_SYNCTEST_PORT || 5244));
@@ -154,7 +155,10 @@ const settle = async (page) => {
   }, null, { timeout: 20000 });
   await page.waitForTimeout(2500);   // past the account pull and the queue flush
 };
-const boot = async (page) => { await page.goto(BASE + '?elegant=1'); await settle(page); };
+// The edits here are on the old Guests sheet (?guests=old, G2c-2c: the kit is
+// the default Guests door); what is tested is the shell's sync, which the kit
+// shares.
+const boot = async (page) => { await page.goto(BASE + withGuestsOld('?elegant=1')); await settle(page); };
 const reload = async (page) => { await page.reload(); await settle(page); };
 
 // Sign-in and sign-out as the shell meets them at load: the session is in

@@ -52,6 +52,11 @@
 .gk.gk-v2 .gk-q{ font-size:28px; font-weight:800; letter-spacing:-.02em; line-height:1.12; }
 .gk.gk-v2 .lt{ letter-spacing:-.02em; }
 
+/* ONE RECTANGLE, ONE CORNER (frameCorners): the kit fills the frame edge to
+   edge, so with the rail up it takes the frame's 20px corner, and a touch
+   screen's square one, like the splash and a sheet (styles.css). */
+.stagewrap[data-rail="1"] .gk.gk-v2{ border-radius:var(--r-xl); }
+@media (pointer:coarse){ .stagewrap[data-rail="1"] .gk.gk-v2{ border-radius:0; } }
 /* ONE LOOK FOR SELECTED (owner, 11/29/2026, "All recommendations"): a chosen
    segment (Reply Yes / Maybe / No, the invite's voice and layout) wears hostv2's
    selected look, --sel-*, as every other selected control in the app does

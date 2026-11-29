@@ -104,6 +104,7 @@ expected_tables (source, tbl, policies, alt_policies) as (values
   ('supabase/migrations', 'email_stops',                array[]::text[], null),
   ('supabase/migrations', 'host_reminders_sent',        array[]::text[], null),
   ('supabase/migrations', 'push_subscriptions',         array['push_subscriptions_delete_own', 'push_subscriptions_insert_own', 'push_subscriptions_select_own'], null),
+  ('supabase/migrations', 'guest_links',                array[]::text[], null),
   -- backend/migrations (frozen legacy, hand-applied)
   ('backend/migrations', 'event_channels',      array[]::text[], null),
   ('backend/migrations', 'event_messages',      array[]::text[], null),
@@ -152,6 +153,7 @@ expected_definers (sig, authenticated_execute) as (values
   ('is_event_cohost(text)',               true),
   ('events_studio_locked()',              false),
   ('events_drop_guest_activity()',        false),
+  ('events_drop_guest_links()',           false),
   ('events_retire_id()',                  false),
   ('events_refuse_retired_id()',          false),
   ('events_pass_stamp_sticks()',          false)
@@ -334,7 +336,19 @@ migration_objects (migration, object, present) as (values
   ('030', 'an invitation is written only as planner or assistant, by its inviter',
      exists (select 1 from pg_policies p where p.schemaname = 'public' and p.tablename = 'studio_invitations'
                and p.policyname = 'invitations: owner write'
-               and p.with_check like '%invited_by%' and p.with_check like '%planner%'))
+               and p.with_check like '%invited_by%' and p.with_check like '%planner%')),
+  ('036', 'enabled trigger events_drop_guest_links on public.events',
+     exists (select 1 from pg_trigger t where t.tgname = 'events_drop_guest_links'
+               and t.tgrelid = to_regclass('public.events') and t.tgenabled = 'O')),
+  ('036', 'anon and authenticated cannot execute events_drop_guest_links()',
+     coalesce((select case when r.anon and r.authenticated then
+                 not has_function_privilege('anon', to_regprocedure('public.events_drop_guest_links()'), 'execute')
+                 and not has_function_privilege('authenticated', to_regprocedure('public.events_drop_guest_links()'), 'execute') end
+               from role_present r
+              where to_regprocedure('public.events_drop_guest_links()') is not null), false)),
+  ('036', 'no guest link is left from a deleted event',
+     coalesce((select not exists (select 1 from public.guest_links l where not exists (select 1 from public.events e where e.id = l.event_id))
+              where to_regclass('public.guest_links') is not null), false))
 ),
 
 -- supabase_migrations.schema_migrations may not exist; read it only through
