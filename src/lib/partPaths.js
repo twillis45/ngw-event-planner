@@ -1,0 +1,247 @@
+// THE PLAN PARTS' PATHS (owner, 11/29/2026: "Use your recommendations to finish
+// the development"; renders https://claude.ai/artifact/FgRvZoqgSx56wfua5etj1m).
+// Food, drinks & supplies, Venue and Your money, each declared for the shared
+// engine (lib/partPath) the way Guests is (lib/guestPath): the questions still
+// to ask, the steps start to finish, and the one button for the step that is
+// now. Every value is read from the lib the old sheet already reads, so the
+// page and the sheet never disagree (UX_11 rule 12).
+import { foodApproach, whoCooksCallId, openFoodChoices, dietaryNoted, isDietaryChoice, getPlaybook } from './playbooks';
+import { boardDecisionND } from './decisionND';
+import { decisionIdentityFor } from './selectedAction';
+import { actionRoute } from './taskRoute';
+import { resolveRoute } from './routeResolver';
+import { bringingTally } from './foodBringing';
+import { dietCountsFor } from './dietRows';
+import { venueFor } from './venueFor';
+import { venueParked } from './venuePark';
+import { derivePlaceIntelligence } from './placeIntelligence';
+import { isVendorBooked } from './workstreams';
+import { budgetFor } from './budgetFor';
+import { formatCurrency } from './currency';
+import { partQuestions } from './partPath';
+
+const picksOf = (ev) => ((ev && ev.foodChoices && typeof ev.foodChoices === 'object') ? ev.foodChoices : {});
+const safe = (fn, dflt) => { try { const v = fn(); return v == null ? dflt : v; } catch { return dflt; } };
+const plural = (n, one, many) => (n === 1 ? one : many);
+
+// ── FOOD, DRINKS & SUPPLIES ──────────────────────────────────────────────────
+// Cooking or potluck → the menu → dietary needs → who brings what → the
+// shopping list → bought. "Who brings what" only when someone else carries a
+// dish; the list steps only where there is a kitchen (lib/foodSpan).
+const approachIdOf = (ev) => safe(() => whoCooksCallId(ev && ev.type), null);
+/** The approach answer in a few words: "Potluck — host makes the main…" → "Potluck". */
+export const shortPick = (pick) => String(pick || '').split(/\s+—\s+|,\s+|;\s+/)[0].trim();
+
+export const FOOD_PART = {
+  key: 'food',
+  questions: [
+    // How the food happens is the playbook's own call; asked until she picks it
+    // (the authored default steers the list meanwhile, as it does today).
+    { k: 'approach', ask: (ev) => { const id = approachIdOf(ev); return !!id && picksOf(ev)[id] == null; } },
+  ],
+  steps: [
+    { k: 'approach', label: 'Cooking or potluck', when: (s) => !!s.approachCall, done: (s) => s.approachPicked,
+      value: (s) => shortPick(s.approach.pick) || 'Not decided' },
+    { k: 'menu', label: 'The menu', done: (s) => s.menuOpen.length === 0,
+      value: (s) => (s.menuOpen.length ? s.menuOpen.length + ' to decide' : 'All set') },
+    { k: 'diet', label: 'Dietary needs', done: (s) => s.dietNoted,
+      value: (s) => (s.dietNoted ? 'Noted' : s.dietLine || 'Not noted yet') },
+    { k: 'bring', label: 'Who brings what', when: (s) => s.bring.total > 0, done: (s) => s.bring.named >= s.bring.total,
+      value: (s) => s.bring.named + ' of ' + s.bring.total + ' named' },
+    { k: 'list', label: 'The shopping list', when: (s) => !s.noKitchen, done: (s) => s.lines > 0,
+      value: (s) => (s.lines ? s.lines + plural(s.lines, ' line', ' lines') : 'Nothing to buy yet') },
+    { k: 'bought', label: 'Bought', when: (s) => !s.noKitchen && s.lines > 0, done: (s) => s.bought >= s.lines,
+      value: (s) => s.bought + ' of ' + s.lines + ' bought' },
+  ],
+  action: (s, current) => {
+    if (current === 'menu') return { step: 'menu', kind: 'menu', label: s.menuOpen.length === 1 ? 'Make the menu call' : 'Make the ' + s.menuOpen.length + ' menu calls' };
+    if (current === 'diet') return { step: 'diet', kind: 'diet', label: 'Note dietary needs' };
+    if (current === 'bring') { const left = s.bring.total - s.bring.named; return { step: 'bring', kind: 'bring', label: left === 1 ? 'Name who brings the last dish' : 'Name who brings ' + left + ' dishes' }; }
+    if (current === 'list') return { step: 'list', kind: 'add', label: 'Add an item' };
+    if (current === 'bought') return { step: 'bought', kind: 'shop', label: 'Shop the list' };
+    return null;
+  },
+};
+
+/**
+ * The food plan as the path reads it. `plan` is playbookFoodPlan(ev), the one
+ * the shell already holds; `noKitchen` is foodSpanNote's listApplies === false.
+ */
+export function foodPathState(ev, plan, { noKitchen = false } = {}) {
+  const picks = picksOf(ev);
+  const approachId = approachIdOf(ev);
+  const approachCall = approachId ? ((plan && plan.choices) || []).find((c) => c && c.id === approachId) || null : null;
+  const approach = safe(() => foodApproach(ev), {});
+  const open = safe(() => openFoodChoices(ev, plan || null), []) || [];
+  const menuOpen = open.filter((c) => c && c.id !== approachId && !safe(() => isDietaryChoice(c), false)).map((c) => c.id);
+  const counts = safe(() => dietCountsFor(ev), {});
+  const dietLine = Object.keys(counts).map((k) => [k, Number(counts[k]) || 0]).filter(([, n]) => n > 0)
+    .slice(0, 2).map(([k, n]) => n + ' ' + String(k).toLowerCase()).join(' · ');
+  return {
+    qs: approachCall ? partQuestions(FOOD_PART, ev) : [],
+    approachId, approachCall, approach,
+    approachPicked: !!approachId && picks[approachId] != null,
+    menuOpen,
+    dietNoted: safe(() => dietaryNoted(ev), false),
+    dietLine,
+    bring: safe(() => bringingTally(plan), { named: 0, total: 0 }),
+    lines: Number(plan && plan.shoppingCount) || 0,
+    bought: Number(plan && plan.shoppingBought) || 0,
+    noKitchen: !!noKitchen,
+  };
+}
+
+// ── VENUE ────────────────────────────────────────────────────────────────────
+// Where → the address → the space and access → booked. At home there is
+// nothing to book: the last step is "Your home, confirmed".
+const venueBooked = (ev) => ((ev && ev.vendors) || []).some((x) => x && !x.isInformal && /venue/i.test(String(x.category || '')) && isVendorBooked(x));
+
+export const VENUE_PART = {
+  key: 'venue',
+  questions: [
+    { k: 'where', ask: (ev) => !venueFor(ev).display && !venueParked(ev) },
+    // The sheet's own question, under the same conditions (Wanda audit P1-2).
+    { k: 'kind', ask: (ev) => { const vf = venueFor(ev); return !!vf.display && !vf.confirmed && !venueBooked(ev); } },
+  ],
+  steps: [
+    { k: 'where', label: 'Where', done: (s) => !!s.vf.display, now: (s) => !s.vf.display && !s.parked,
+      value: (s) => (s.vf.display ? s.vf.name || s.vf.display : s.parked ? 'Later' : 'Not set') },
+    { k: 'address', label: 'The address', done: (s) => !!s.vf.display && !!s.vf.findable && !s.vf.needsCityForWeather,
+      now: (s) => !!s.vf.display && !(s.vf.findable && !s.vf.needsCityForWeather),
+      value: (s) => (s.vf.display ? s.vf.townLine || (s.vf.needsCityForWeather ? 'Add the town' : '') : ''),
+      sub: (s) => s.vf.address || '' },
+    { k: 'space', label: 'The space and access', done: (s) => s.place.status === 'handled', now: (s) => !!s.vf.display && s.place.status !== 'handled',
+      value: (s) => (s.place.missing ? s.place.missing + ' to check' : 'All set') },
+    { k: 'booked', label: (s) => (s.vf.isHome ? 'Confirmed' : 'Booked'), done: (s) => (s.vf.isHome ? !!s.vf.confirmed : s.booked),
+      now: (s) => !!s.vf.display && !(s.vf.isHome ? s.vf.confirmed : s.booked),
+      value: (s) => (s.vf.isHome ? (s.vf.confirmed ? 'Your home, confirmed' : 'Not confirmed') : s.booked ? 'Booked' : 'Not booked yet') },
+  ],
+  action: (s, current) => {
+    if (current === 'where') return { step: 'where', kind: 'where', label: 'Add the place' };
+    if (current === 'address') return { step: 'address', kind: 'address', label: 'Add the town' };
+    if (current === 'space') return { step: 'space', kind: 'space', label: 'Check the space' };
+    if (current === 'booked') return s.vf.isHome ? { step: 'booked', kind: 'kind', label: 'Confirm it’s your home' } : { step: 'booked', kind: 'book', label: 'Book the venue' };
+    if (!current && s.parked) return { step: null, kind: 'unpark', label: 'Put it back on my list' };
+    return null;
+  },
+};
+
+export function venuePathState(ev) {
+  const vf = venueFor(ev);
+  const pi = safe(() => derivePlaceIntelligence(ev), { status: 'attention', missingItems: [] });
+  return {
+    qs: partQuestions(VENUE_PART, ev),
+    vf,
+    parked: venueParked(ev),
+    booked: venueBooked(ev),
+    place: { status: pi.status, missing: (pi.missingItems || []).length, items: pi.missingItems || [] },
+  };
+}
+
+// ── YOUR MONEY ───────────────────────────────────────────────────────────────
+// Your budget → what it should cost → what's spent → owed to vendors. "Owed to
+// vendors" is vendorOutstanding (deposits and balances on booked vendors), not
+// "Still to pay" (expected − spent), which keeps its own name (MONEY_LABELS).
+const money = (n) => formatCurrency(Math.round(Number(n) || 0));
+
+export const MONEY_PART = {
+  key: 'money',
+  questions: [{ k: 'budget', ask: (ev) => !budgetFor(ev).isSet }],
+  steps: [
+    { k: 'budget', label: 'Your budget', done: (s) => s.isSet, value: (s) => (s.isSet ? money(s.budget) : 'Not set') },
+    { k: 'cost', label: 'What it should cost', done: (s) => s.isSet && s.expected <= s.budget, now: (s) => s.isSet && s.expected > s.budget,
+      value: (s) => (s.expected ? money(s.expected) : 'Nothing yet'),
+      sub: (s) => (!s.isSet ? '' : s.expected <= s.budget ? money(s.budget - s.expected) + ' left in your budget' : money(s.expected - s.budget) + ' over your budget') },
+    { k: 'spent', label: 'What’s spent', done: (s) => s.spent > 0, value: (s) => (s.spent > 0 ? money(s.spent) + ' so far' : 'Nothing yet') },
+    { k: 'owed', label: 'Owed to vendors', done: (s) => s.committed > 0 && s.owed <= 0, now: (s) => s.owed > 0,
+      value: (s) => (s.owed > 0 ? money(s.owed) : s.committed > 0 ? 'Nothing owed' : 'Nothing booked yet'),
+      sub: (s) => (s.owed > 0 ? 'Deposits and balances' : '') },
+  ],
+  action: (s, current) => {
+    if (current === 'budget') return { step: 'budget', kind: 'budget', label: 'Set your budget' };
+    if (current === 'cost') return { step: 'cost', kind: 'recover', label: 'Find a way back under' };
+    if (current === 'spent') return { step: 'spent', kind: 'pay', label: 'Log a payment' };
+    if (current === 'owed') return { step: 'owed', kind: 'vendors', label: 'Review vendor payments' };
+    return null;
+  },
+};
+
+/** `spend` is hostSpending(ev, …), the shell's memo: the sheet's own numbers. */
+export function moneyPathState(ev, spend) {
+  const b = budgetFor(ev);
+  const sp = spend || {};
+  return {
+    qs: partQuestions(MONEY_PART, ev),
+    isSet: !!b.isSet,
+    budget: Number(b.total) || 0,
+    expected: Number(sp.expected) || 0,
+    spent: Number(sp.spent) || 0,
+    committed: Number(sp.committed) || 0,
+    owed: Number(sp.vendorOwed) || 0,
+  };
+}
+
+// ── THE ENGINE'S RECOMMENDATIONS (owner, 11/29/2026: "For the step-by-step,
+// don't lose the application or engine recommended") ─────────────────────────
+// The pages carry what the engine recommends, read from the engine itself.
+
+/** A playbook call's options with the engine's pick and its reason (boardDecisionND, the board's own). */
+export function engineChoice(ev, id) {
+  const pb = safe(() => getPlaybook(ev && ev.type), null);
+  const dec = ((pb && pb.decisions) || []).find((d) => d && d.id === id);
+  const nd = dec ? safe(() => boardDecisionND(ev, dec), null) : null;
+  if (!nd) return null;
+  return { id, options: nd.options.map((o) => o.value), notes: Object.fromEntries(nd.options.map((o) => [o.value, o.note])), proposed: nd.proposed, why: nd.why };
+}
+
+const kindOf = (ev, a) => safe(() => resolveRoute(actionRoute(ev, a)), null);
+
+/**
+ * Which of a part's steps an engine action (a board queue row) is about, or
+ * null when it is not this part's. By the action's declared decision and its
+ * declared route only, never its title, except to tell a vendor payment from
+ * a vendor booking.
+ */
+export function engineStepFor(part, a, ev, plan) {
+  if (!a) return null;
+  const idn = safe(() => decisionIdentityFor(a), null);
+  const r = kindOf(ev, a);
+  const kind = r && r.kind;
+  if (part === 'food') {
+    if (idn && idn.source !== 'blocker') {
+      const approachId = approachIdOf(ev);
+      if (idn.decisionId === 'phase:food') return approachId && picksOf(ev)[approachId] == null ? 'approach' : 'menu';
+      if (idn.decisionId === approachId) return 'approach';
+      const c = ((plan && plan.choices) || []).find((x) => x && x.id === idn.decisionId);
+      if (c) return safe(() => isDietaryChoice(c), false) ? 'diet' : 'menu';
+      return null;
+    }
+    if (kind === 'bringing') return 'bring';
+    if (kind === 'food' || kind === 'foodplan') return r.focus === 'diet' ? 'diet' : 'bought';
+    return null;
+  }
+  if (part === 'venue') {
+    const vf = venueFor(ev);
+    if (a.blockerType === 'venue-selection' || kind === 'venue') return vf.display ? 'address' : 'where';
+    if (kind === 'space' || kind === 'rain') return 'space';
+    if (kind === 'vendors' && r.focus) {
+      const v = ((ev && ev.vendors) || []).find((x) => x && x.id === r.focus);
+      if (v && /venue/i.test(String(v.category || '')) && !/deposit|balance|pay/i.test(String(a.title || ''))) return 'booked';
+    }
+    return null;
+  }
+  if (part === 'money') {
+    if (idn) return null;
+    if (kind === 'budget' && r.focus !== 'sponsors') return budgetFor(ev).isSet ? 'cost' : 'budget';
+    if (kind === 'vendors' && /deposit|balance|pay/i.test(String(a.title || ''))) return 'owed';
+    if (kind === 'split' || kind === 'costshare') return 'spent';
+    return null;
+  }
+  return null;
+}
+
+/** "Go with <the pick>" (cohesion F1, owner 11/24/2026): the option's head, as the board's lit pick says it. */
+export function goWithLabel(label) {
+  const t = String(label || '').replace(/\s*\/.*$/, '').trim();
+  return 'Go with ' + (/^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+}
