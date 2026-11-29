@@ -9611,6 +9611,8 @@ export default function HostShellV2() {
           phone: r.phone, email: r.email, mailingAddress: r.mailing_address,
           // Each reply's own time, so the merge applies a changed answer last.
           at: r.updated_at || r.submitted_at,
+          // Her own link's row (migration 036): the merge answers that row by id.
+          guestId: r.guest_id || undefined,
         }));
         const { guests: gs, merged, added, yesCount, withdrawn } = mergeGuestReplies(event.guests || [], subs);
         if (!dead) announceReplies(gs, merged + added, yesCount, withdrawn);

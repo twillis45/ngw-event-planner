@@ -206,6 +206,13 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
   // retryable state, NOT "this link is dead." retryTick re-runs the effect.
   const [resolved, setResolved] = useState(undefined);
   const [retryTick, setRetryTick] = useState(0);
+  // HER OWN LINK (owner, 11/29/2026: "Per-guest link"; backend migration 036):
+  // an emailed invite carries ?g=<token>. The page greets her by the name the
+  // host has for her and fills it in, and her reply lands on her row by its id.
+  // Anything that isn't a token shape is the shared link.
+  const linkToken = useMemo(() => {
+    try { const g = new URLSearchParams(window.location.search).get('g') || ''; return /^[A-Za-z0-9_-]{22,64}$/.test(g) ? g : ''; } catch { return ''; }
+  }, []);
   useEffect(() => {
     let cancelled = false;
     if (localEvent === undefined) { setResolved(undefined); return undefined; }  // pool still loading
@@ -216,13 +223,13 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
       // fetchPublicInvite returns INVITE_FETCH_FAILED for a network/offline/5xx
       // failure (retryable) vs null for a genuine not-found — kept distinct so a
       // transient blip isn't shown as a dead link.
-      const remote = await fetchPublicInvite(code);
+      const remote = await fetchPublicInvite(code, undefined, linkToken);
       if (cancelled) return;
       if (remote === INVITE_FETCH_FAILED) setResolved({ event: null, failed: true });
       else setResolved({ event: adaptRemoteInvite(remote, code) });
     })();
     return () => { cancelled = true; };
-  }, [code, localEvent, retryTick]);
+  }, [code, localEvent, retryTick, linkToken]);
   const resolveFailed = !!(resolved && resolved.failed);
   const event = (resolved && resolved.event) || null;
   // What time to arrive — the one thing an invitation exists to say. See lib/eventWhen.
@@ -236,6 +243,15 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
     [event],
   );
   const [guestName, setGuestName] = useState('');
+  const linkedName = (linkToken && event && event.guest && String(event.guest.name || '').trim()) || '';
+  // Filled in once, from her link; she can still change it (a nickname, a typo
+  // the host made). Her row is found by the link, not by what is typed.
+  const filledRef = useRef(false);
+  useEffect(() => {
+    if (!linkedName || filledRef.current) return;
+    filledRef.current = true;
+    setGuestName((n) => n || linkedName);
+  }, [linkedName]);
   // A reply tapped in the invite EMAIL (backend invite_email: Yes / Can't make
   // it / Maybe) arrives as ?reply=; it only PRESELECTS. Nothing is sent until
   // the guest adds a name and taps send. Anything else picks nothing.
@@ -708,6 +724,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
       ...(dateChoices.length && datePicks.some((id) => dateChoices.some((o) => o.id === id))
         ? { datePicks: dateChoices.map((o) => o.id).filter((id) => datePicks.includes(id)) } : {}),
       note: note.trim(),
+      ...(linkedName ? { guestToken: linkToken } : {}),
       ...(event.collectAddresses && mailingAddress.trim() ? { mailingAddress: mailingAddress.trim() } : {}),
       // Contact rides along ONLY when it's real: a complete US-shaped phone
       // (stored in the roster's one display format) or an email-shaped email.
@@ -748,6 +765,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
           ...(payload.datePicks ? { date_picks: payload.datePicks } : {}),
           ...(payload.phone ? { phone: payload.phone } : {}),
           ...(payload.email ? { email: payload.email } : {}),
+          ...(payload.guestToken ? { guest_token: payload.guestToken } : {}),
         });
         delivered = true;
         setReplyNotice(String((sent && sent.notice) || ''));
@@ -809,7 +827,10 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
       setShareError('This invite is not verified for sharing. Nothing was shared — contact the host for an invitation.');
       return;
     }
-    const url = window.location.href;
+    // The SHARED link, never hers: her ?g= would let the friend answer as her,
+    // and her ?reply= would preselect her answer for him.
+    let url = window.location.href;
+    try { const u = new URL(url); u.searchParams.delete('g'); u.searchParams.delete('reply'); url = u.toString(); } catch { /* keep */ }
     const evName = event.name || 'the celebration';
     // Past events can't be RSVP'd to — "Share the memory" recruits nobody, it
     // passes along the recap. Branch the copy so we never tell someone to "RSVP
@@ -1274,6 +1295,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
                 {/* REPLY IS THE PRIMARY ACTION (owner, 11/11/2026): all three on one
                     row, and "Yes" filled until the guest picks — then the picked
                     one carries the fill, so two buttons never shout at once. */}
+                {linkedName && <p className="inv2-label lp" data-guest-hello style={{ margin: '0 0 8px' }}>Hi {linkedName.split(' ')[0]}</p>}
                 <div className={'chips inv2-replies' + (rsvp ? ' chosen' : '')} role="radiogroup" aria-label="Attendance">
                   {[['Yes', 'Yes, I’m in'], ['No', 'Can’t make it'], ['Maybe', 'Maybe']].map(([val, label]) =>
                     chip(rsvp === val, label, () => { if (!twoColumn) pinSheet(); setRsvp(val); if (attendInvalid) { setAttendInvalid(false); setErr(nameInvalid ? 'Add your name to send.' : ''); } }, val, true, val === 'Yes' ? 'inv2-yes' : ''))}
