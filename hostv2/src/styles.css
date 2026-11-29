@@ -8503,7 +8503,7 @@ button.vc-pill::after{
 .cal-cell.has-event{ border-width:2px; border-color:var(--steel, #4a6b7c); }
 .cal-num{ font-size:var(--t-meta); font-weight:700; }
 /* Month dots (owner, 11/29/2026): one per thing due, up to three, then +N; amber is late. */
-.cal-dots{ display:flex; align-items:center; gap:3px; min-height:8px; }
+.cal-dots{ display:flex; align-items:center; gap:4px; min-height:8px; }
 .cal-mdot{ width:6px; height:6px; border-radius:50%; background:var(--muted); }
 .cal-mdot.is-late{ background:var(--warn); }
 .cal-more{ font-size:10px; font-weight:700; color:var(--muted); }
