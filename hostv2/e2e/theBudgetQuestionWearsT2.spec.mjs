@@ -51,11 +51,12 @@ test(`the budget question in T2's sizes — 390x844 ${theme}`, async ({ page }) 
   // The card's "Your budget" title is gone: the question says it.
   await expect(hero.locator('.hero-card h3')).toHaveCount(0);
 
-  // The question: 28 / 800 / −0.02em, plain wrap (not balance).
+  // The question: the display role (type parity, UX_12 §4, 11/29/2026:
+  // clamp(36px, 6vw, 52px) / 800 / −0.02em, so 36 on a phone; was 28), plain wrap (not balance).
   const q = await style(page, '.hero h2.ask', ['font-size', 'font-weight', 'letter-spacing', 'text-wrap']);
-  expect(px(q['font-size'])).toBe(28);
+  expect(px(q['font-size'])).toBe(36);
   expect(q['font-weight']).toBe('800');
-  expect(px(q['letter-spacing'])).toBeCloseTo(-0.56, 2);   // the −0.02em floor, never tighter
+  expect(px(q['letter-spacing'])).toBeCloseTo(-0.72, 2);   // the −0.02em floor, never tighter
   expect(q['text-wrap']).not.toContain('balance');
 
   // The figure and its per-head.
@@ -63,9 +64,10 @@ test(`the budget question in T2's sizes — 390x844 ${theme}`, async ({ page }) 
     const cs = getComputedStyle(el); return { fs: cs.fontSize, fw: cs.fontWeight, ls: cs.letterSpacing, t: el.textContent.trim() };
   });
   expect(fig.t).toBe('$400');
-  expect(px(fig.fs)).toBe(52);
+  // The figure role (type parity, 11/29/2026): 44 on a phone, 52 from 1024; was 52 here.
+  expect(px(fig.fs)).toBe(44);
   expect(fig.fw).toBe('800');
-  expect(px(fig.ls)).toBeCloseTo(-1.04, 2);
+  expect(px(fig.ls)).toBeCloseTo(-0.88, 2);
   const per = await style(page, '.hero [data-budget-per]', ['font-size', 'font-weight']);
   expect(px(per['font-size'])).toBe(17);
   expect(per['font-weight']).toBe('600');

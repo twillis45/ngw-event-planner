@@ -37,7 +37,7 @@ test('the phone header: the name, then the date in plain words under it — 390x
   await expect(name).toHaveText('Thanksgiving at the Lanes');
   const n = await name.evaluate((el) => { const cs = getComputedStyle(el); return { fs: cs.fontSize, fw: cs.fontWeight, ls: cs.letterSpacing }; });
   expect(parseFloat(n.fs)).toBe(28);
-  expect(n.fw).toBe('700');
+  expect(n.fw).toBe('800');   // the screen-title role (type parity, UX_12 §4, 11/29/2026); was 700
   expect(parseFloat(n.ls)).toBeCloseTo(-0.56, 2);   // the −0.02em floor
 
   const line = page.locator('[data-tt-head] .tt-r1');
@@ -63,7 +63,7 @@ test('the phone header: the name, then the date in plain words under it — 390x
 test('the desktop header is not part of this decision — 1440x900', async ({ page }) => {
   await open(page, 1440, 900);
   const line = page.locator('[data-tt-head] .tt-r1');
-  await expect(line).toContainText(/\d+ DAYS/, { useInnerText: true });
+  await expect(line).toContainText(/\d+ days/, { useInnerText: true });
   const r = await page.evaluate(() => {
     const b = (s) => document.querySelector(s).getBoundingClientRect();
     return { t: b('[data-tt-title]'), d: b('[data-tt-head] .tt-r1') };
