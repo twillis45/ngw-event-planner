@@ -103,7 +103,10 @@ export function guestPathState(ev, { now = new Date(), waiting = 0 } = {}) {
     named,
     sent: !!ev.invitesSentAt,
     replyByPassed: !!ev.rsvpDeadline && String(ev.rsvpDeadline).slice(0, 10) < today,
-    locked: ev.guestMode === 'count' ? Number(ev.guestCount) || 0 : 0,
+    // Locked only when she locked it (guestCountLocked, the field the engine's
+    // turnout band already reads): a headcount plan is stored the same way,
+    // guestMode 'count' and a number, and was read as "Locked".
+    locked: ev.guestMode === 'count' && ev.guestCountLocked === true ? Number(ev.guestCount) || 0 : 0,
     toNudge: nudgeCount(reach),
     noReach: reach.unreachable.length,
     replied: guests.filter((g) => hadIt(g) && answered(g)).length,
