@@ -1,7 +1,7 @@
 [
   {
     "date": "2026-11-29",
-    "through": "v2026.11.29.5",
+    "through": "v2026.11.29.4",
     "headline": "A new Guests screen",
     "bullets": [
       "Guests has a new screen. You can type how many you're expecting, and if you're planning around a headcount, it won't chase replies until your invite goes out.",
