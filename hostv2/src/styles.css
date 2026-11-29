@@ -8433,7 +8433,7 @@ button.vc-pill::after{
 .cal-range{ font-size:var(--t-body); font-weight:700; color:var(--ink); text-align:center; }
 .cal-week{ list-style:none; margin:0; padding:0; }
 .cal-day{ padding:var(--sp-3) 0; border-top:1px solid var(--line-soft); }
-.cal-day-head{ display:flex; align-items:baseline; gap:var(--sp-2); font-size:var(--t-meta); font-weight:750; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+.cal-day-head{ display:flex; align-items:baseline; gap:var(--sp-2); font-size:15px; font-weight:700; color:var(--muted); }   /* plain, not small capitals (UX_12; calendar gap 9) */
 .cal-day-num{ color:var(--ink); }
 .cal-day.is-today .cal-day-head{ color:var(--ink); }   /* the "Today" pill marks it; steel failed 4.5:1 (a11yFloor) */
 .cal-today{ margin-left:auto; padding:2px 8px; border-radius:999px; background:var(--steel-tint); color:var(--ink); text-transform:none; letter-spacing:0; }
@@ -8462,6 +8462,7 @@ button.vc-pill::after{
 .cal-today-day{ font-size:13px; font-weight:650; color:var(--steel-soft, var(--ink)); }
 .cal-today-wx{ display:flex; align-items:center; gap:var(--sp-1); margin:2px 0 0; font-size:13px; color:var(--muted); }
 .cal-group-label{ margin:22px 0 0; font-size:20px; font-weight:700; letter-spacing:-.01em; color:var(--ink); }   /* plain, not small capitals (UX_12; calendar gap 9) */
+.cal-group-label--first{ margin-top:0; }
 .cal-rows{ list-style:none; margin:var(--sp-3) 0 0; padding:0; background:var(--card); border-radius:12px; overflow:hidden; }
 .cal-trow{ display:flex; align-items:center; gap:12px; padding:13px 16px; min-height:50px; border-bottom:1px solid var(--line-soft); font-size:16px; color:var(--ink); }
 .cal-trow:last-child{ border-bottom:0; }
