@@ -1,0 +1,1360 @@
+[
+ {
+  "vp": "390x844-dark",
+  "shell": "hostv4",
+  "section": "/Guests/i",
+  "base": "https://twillis45.github.io/ngw-event-planner/",
+  "page": {
+   "controls": 16,
+   "unnamed": [],
+   "small": [],
+   "tiny": [
+    "Next step 11px",
+    "Your plan 11px",
+    "The Day 11px"
+   ],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [
+   {
+    "opener": "Add names",
+    "risky": false,
+    "title": "Add names",
+    "floors": {
+     "controls": 2,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": false,
+    "tabOut": 10,
+    "escape": {
+     "sheetGone": false,
+     "sectionStays": true
+    },
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [],
+    "tried": [],
+    "pageErrs": [],
+    "ok": false
+   },
+   {
+    "opener": "More",
+    "risky": false,
+    "title": "More about guests",
+    "floors": {
+     "controls": 6,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": false,
+    "tabOut": 9,
+    "escape": {
+     "sheetGone": false,
+     "sectionStays": true
+    },
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [
+     {
+      "n": "Share the link",
+      "disabled": false,
+      "tried": [],
+      "pageErrs": [],
+      "said": "Your reply link isn’t ready. Your plan isn’t saved to your account yet. Open it once in the current app, signed in, and it saves."
+     },
+     {
+      "n": "Download the list",
+      "disabled": false,
+      "tried": [],
+      "pageErrs": [],
+      "said": "9 guests downloaded — the file re-imports as NGW Native. | Your reply link isn’t ready. Your plan isn’t saved to your account yet. Open it o"
+     },
+     {
+      "n": "Tell me when someone replies By email an",
+      "disabled": false,
+      "tried": [],
+      "pageErrs": [],
+      "said": "Reply alerts are off for this event. Undo | Your reply link isn’t ready. Your plan isn’t saved to your account yet. Open it once in the curr"
+     }
+    ],
+    "tried": [],
+    "pageErrs": [],
+    "ok": false
+   },
+   {
+    "opener": "✓ Your answers about 9 · by name · +1s w",
+    "risky": false,
+    "title": "Your answers",
+    "floors": {
+     "controls": 13,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": false,
+    "tabOut": 10,
+    "escape": {
+     "sheetGone": false,
+     "sectionStays": true
+    },
+    "actions": [],
+    "tried": [],
+    "pageErrs": [],
+    "ok": false
+   },
+   {
+    "opener": "✓ Names 9 named",
+    "risky": false,
+    "title": "Add names",
+    "floors": {
+     "controls": 2,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": false,
+    "tabOut": 8,
+    "escape": {
+     "sheetGone": false,
+     "sectionStays": true
+    },
+    "actions": [],
+    "tried": [],
+    "pageErrs": [],
+    "ok": false
+   },
+   {
+    "opener": "Replies 1 of 9",
+    "risky": false,
+    "title": "Nudge",
+    "floors": {
+     "controls": 2,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": false,
+    "tabOut": 8,
+    "escape": {
+     "sheetGone": false,
+     "sectionStays": true
+    },
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [
+     {
+      "n": "Sign in in the current app",
+      "disabled": false,
+      "tried": [
+       "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+      ],
+      "pageErrs": [],
+      "said": ""
+     }
+    ],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "ok": false
+   },
+   {
+    "opener": "Nudge the 2 who haven’t replied",
+    "risky": true,
+    "title": "Nudge",
+    "floors": {
+     "controls": 2,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": false,
+    "tabOut": 10,
+    "escape": {
+     "sheetGone": false,
+     "sectionStays": true
+    },
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [
+     {
+      "n": "Sign in in the current app",
+      "disabled": false,
+      "tried": [
+       "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+      ],
+      "pageErrs": [],
+      "said": ""
+     }
+    ],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "ok": false
+   }
+  ],
+  "presses": [
+   {
+    "opener": "How we got this",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "✓ Your invite Sent",
+    "risky": true,
+    "noSheet": true,
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Updates and questions",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Coming 1",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "No reply yet 8",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Next step",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "The Day",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   }
+  ],
+  "blocked": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+  ],
+  "errs": [],
+  "root": "Guests",
+  "candidates": 13,
+  "blockedAll": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+  ]
+ },
+ {
+  "vp": "834x1194-dark",
+  "shell": "hostv4",
+  "section": "/Guests/i",
+  "base": "https://twillis45.github.io/ngw-event-planner/",
+  "page": {
+   "controls": 18,
+   "unnamed": [],
+   "small": [],
+   "tiny": [],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [
+   {
+    "opener": "Add names",
+    "risky": false,
+    "title": "Add names",
+    "floors": {
+     "controls": 2,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": false,
+    "tabOut": 10,
+    "escape": {
+     "sheetGone": false,
+     "sectionStays": true
+    },
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [],
+    "tried": [],
+    "pageErrs": [],
+    "ok": false
+   },
+   {
+    "opener": "More",
+    "risky": false,
+    "title": "More about guests",
+    "floors": {
+     "controls": 6,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": false,
+    "tabOut": 9,
+    "escape": {
+     "sheetGone": false,
+     "sectionStays": true
+    },
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [
+     {
+      "n": "Share the link",
+      "disabled": false,
+      "tried": [],
+      "pageErrs": [],
+      "said": "Your reply link isn’t ready. Your plan isn’t saved to your account yet. Open it once in the current app, signed in, and it saves."
+     },
+     {
+      "n": "Download the list",
+      "disabled": false,
+      "tried": [],
+      "pageErrs": [],
+      "said": "9 guests downloaded — the file re-imports as NGW Native. | Your reply link isn’t ready. Your plan isn’t saved to your account yet. Open it o"
+     },
+     {
+      "n": "Tell me when someone replies By email an",
+      "disabled": false,
+      "tried": [],
+      "pageErrs": [],
+      "said": "Reply alerts are off for this event. Undo | Your reply link isn’t ready. Your plan isn’t saved to your account yet. Open it once in the curr"
+     }
+    ],
+    "tried": [],
+    "pageErrs": [],
+    "ok": false
+   },
+   {
+    "opener": "✓ Your answers about 9 · by name · +1s w",
+    "risky": false,
+    "title": "Your answers",
+    "floors": {
+     "controls": 13,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": false,
+    "tabOut": 10,
+    "escape": {
+     "sheetGone": false,
+     "sectionStays": true
+    },
+    "actions": [],
+    "tried": [],
+    "pageErrs": [],
+    "ok": false
+   },
+   {
+    "opener": "✓ Names 9 named",
+    "risky": false,
+    "title": "Add names",
+    "floors": {
+     "controls": 2,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": false,
+    "tabOut": 8,
+    "escape": {
+     "sheetGone": false,
+     "sectionStays": true
+    },
+    "actions": [],
+    "tried": [],
+    "pageErrs": [],
+    "ok": false
+   },
+   {
+    "opener": "Replies 1 of 9",
+    "risky": false,
+    "title": "Nudge",
+    "floors": {
+     "controls": 2,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": false,
+    "tabOut": 8,
+    "escape": {
+     "sheetGone": false,
+     "sectionStays": true
+    },
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [
+     {
+      "n": "Sign in in the current app",
+      "disabled": false,
+      "tried": [
+       "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+      ],
+      "pageErrs": [],
+      "said": ""
+     }
+    ],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "ok": false
+   },
+   {
+    "opener": "Nudge the 2 who haven’t replied",
+    "risky": true,
+    "title": "Nudge",
+    "floors": {
+     "controls": 2,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": false,
+    "tabOut": 10,
+    "escape": {
+     "sheetGone": false,
+     "sectionStays": true
+    },
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [
+     {
+      "n": "Sign in in the current app",
+      "disabled": false,
+      "tried": [
+       "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+      ],
+      "pageErrs": [],
+      "said": ""
+     }
+    ],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "ok": false
+   }
+  ],
+  "presses": [
+   {
+    "opener": "Next step",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "The Day",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Guests 2 coming",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "How we got this",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "✓ Your invite Sent",
+    "risky": true,
+    "noSheet": true,
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Updates and questions",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Coming 1",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "No reply yet 8",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   }
+  ],
+  "blocked": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+  ],
+  "errs": [],
+  "root": "E2E_TEST_ Dinner",
+  "candidates": 14,
+  "blockedAll": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+  ]
+ },
+ {
+  "vp": "1194x834-dark",
+  "shell": "hostv4",
+  "section": "/Guests/i",
+  "base": "https://twillis45.github.io/ngw-event-planner/",
+  "page": {
+   "controls": 41,
+   "unnamed": [],
+   "small": [],
+   "tiny": [],
+   "lowC": [
+    "2 coming 4.23",
+    "+1 Sam Pine 3.93"
+   ],
+   "sideways": 0
+  },
+  "sheets": [
+   {
+    "opener": "Add names",
+    "risky": false,
+    "title": "Add names",
+    "floors": {
+     "controls": 2,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": false,
+    "tabOut": 10,
+    "escape": {
+     "sheetGone": false,
+     "sectionStays": true
+    },
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [],
+    "tried": [],
+    "pageErrs": [],
+    "ok": false
+   },
+   {
+    "opener": "More",
+    "risky": false,
+    "title": "More about guests",
+    "floors": {
+     "controls": 6,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": false,
+    "tabOut": 10,
+    "escape": {
+     "sheetGone": false,
+     "sectionStays": true
+    },
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [
+     {
+      "n": "Share the link",
+      "disabled": false,
+      "tried": [],
+      "pageErrs": [],
+      "said": "Your reply link isn’t ready. Your plan isn’t saved to your account yet. Open it once in the current app, signed in, and it saves."
+     },
+     {
+      "n": "Download the list",
+      "disabled": false,
+      "tried": [],
+      "pageErrs": [],
+      "said": "9 guests downloaded — the file re-imports as NGW Native. | Your reply link isn’t ready. Your plan isn’t saved to your account yet. Open it o"
+     },
+     {
+      "n": "Tell me when someone replies By email an",
+      "disabled": false,
+      "tried": [],
+      "pageErrs": [],
+      "said": "Reply alerts are off for this event. Undo | Your reply link isn’t ready. Your plan isn’t saved to your account yet. Open it once in the curr"
+     }
+    ],
+    "tried": [],
+    "pageErrs": [],
+    "ok": false
+   },
+   {
+    "opener": "✓ Your answers about 9 · by name · +1s w",
+    "risky": false,
+    "title": "Your answers",
+    "floors": {
+     "controls": 13,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": false,
+    "tabOut": 10,
+    "escape": {
+     "sheetGone": false,
+     "sectionStays": true
+    },
+    "actions": [],
+    "tried": [],
+    "pageErrs": [],
+    "ok": false
+   },
+   {
+    "opener": "✓ Names 9 named",
+    "risky": false,
+    "title": "Add names",
+    "floors": {
+     "controls": 2,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": false,
+    "tabOut": 8,
+    "escape": {
+     "sheetGone": false,
+     "sectionStays": true
+    },
+    "actions": [],
+    "tried": [],
+    "pageErrs": [],
+    "ok": false
+   },
+   {
+    "opener": "Replies 1 of 9",
+    "risky": false,
+    "title": "Nudge",
+    "floors": {
+     "controls": 2,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": false,
+    "tabOut": 8,
+    "escape": {
+     "sheetGone": false,
+     "sectionStays": true
+    },
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [
+     {
+      "n": "Sign in in the current app",
+      "disabled": false,
+      "tried": [
+       "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+      ],
+      "pageErrs": [],
+      "said": ""
+     }
+    ],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "ok": false
+   },
+   {
+    "opener": "Nudge the 2 who haven’t replied",
+    "risky": true,
+    "title": "Nudge",
+    "floors": {
+     "controls": 2,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": false,
+    "tabOut": 10,
+    "escape": {
+     "sheetGone": false,
+     "sectionStays": true
+    },
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [
+     {
+      "n": "Sign in in the current app",
+      "disabled": false,
+      "tried": [
+       "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+      ],
+      "pageErrs": [],
+      "said": ""
+     }
+    ],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "ok": false
+   }
+  ],
+  "presses": [
+   {
+    "opener": "Next step",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "The Day",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Guests 2 coming",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "How we got this",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "✓ Your invite Sent",
+    "risky": true,
+    "noSheet": true,
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Updates and questions",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Coming 1",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ada Pine +1 Sam Pine",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "No reply yet 8",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Coming",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Ada Pine → Yes — 2 confirmed. Undo"
+   },
+   {
+    "opener": "Maybe",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Ada Pine → Maybe — 0 confirmed. Maybes stay pending until they land. Undo"
+   },
+   {
+    "opener": "No",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Ada Pine → No — 0 confirmed. Undo"
+   },
+   {
+    "opener": "No reply",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Ada Pine → no reply — 0 confirmed. Undo"
+   },
+   {
+    "opener": "Diet None",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Allergies None",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Remove a child from Ada Pine’s party",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Add a child to Ada Pine’s party",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "1 kids with Ada Pine — the food plan sizes them lighter. Undo"
+   },
+   {
+    "opener": "I told Ada myself A note for you. Nothin",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Noted: you told Ada. Nothing was sent from here. Undo"
+   },
+   {
+    "opener": "Remove from the list",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Ada Pine removed from the list. Undo"
+   }
+  ],
+  "blocked": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+  ],
+  "errs": [],
+  "root": "E2E_TEST_ Dinner",
+  "candidates": 25,
+  "blockedAll": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+  ]
+ },
+ {
+  "vp": "1440x900-dark",
+  "shell": "hostv4",
+  "section": "/Guests/i",
+  "base": "https://twillis45.github.io/ngw-event-planner/",
+  "page": {
+   "controls": 41,
+   "unnamed": [],
+   "small": [],
+   "tiny": [],
+   "lowC": [
+    "2 coming 4.23",
+    "+1 Sam Pine 3.93"
+   ],
+   "sideways": 0
+  },
+  "sheets": [
+   {
+    "opener": "Add names",
+    "risky": false,
+    "title": "Add names",
+    "floors": {
+     "controls": 2,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": false,
+    "tabOut": 10,
+    "escape": {
+     "sheetGone": false,
+     "sectionStays": true
+    },
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [],
+    "tried": [],
+    "pageErrs": [],
+    "ok": false
+   },
+   {
+    "opener": "More",
+    "risky": false,
+    "title": "More about guests",
+    "floors": {
+     "controls": 6,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": false,
+    "tabOut": 10,
+    "escape": {
+     "sheetGone": false,
+     "sectionStays": true
+    },
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [
+     {
+      "n": "Share the link",
+      "disabled": false,
+      "tried": [],
+      "pageErrs": [],
+      "said": "Your reply link isn’t ready. Your plan isn’t saved to your account yet. Open it once in the current app, signed in, and it saves."
+     },
+     {
+      "n": "Download the list",
+      "disabled": false,
+      "tried": [],
+      "pageErrs": [],
+      "said": "9 guests downloaded — the file re-imports as NGW Native. | Your reply link isn’t ready. Your plan isn’t saved to your account yet. Open it o"
+     },
+     {
+      "n": "Tell me when someone replies By email an",
+      "disabled": false,
+      "tried": [],
+      "pageErrs": [],
+      "said": "Reply alerts are off for this event. Undo | Your reply link isn’t ready. Your plan isn’t saved to your account yet. Open it once in the curr"
+     }
+    ],
+    "tried": [],
+    "pageErrs": [],
+    "ok": false
+   },
+   {
+    "opener": "✓ Your answers about 9 · by name · +1s w",
+    "risky": false,
+    "title": "Your answers",
+    "floors": {
+     "controls": 13,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": false,
+    "tabOut": 10,
+    "escape": {
+     "sheetGone": false,
+     "sectionStays": true
+    },
+    "actions": [],
+    "tried": [],
+    "pageErrs": [],
+    "ok": false
+   },
+   {
+    "opener": "✓ Names 9 named",
+    "risky": false,
+    "title": "Add names",
+    "floors": {
+     "controls": 2,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": false,
+    "tabOut": 8,
+    "escape": {
+     "sheetGone": false,
+     "sectionStays": true
+    },
+    "actions": [],
+    "tried": [],
+    "pageErrs": [],
+    "ok": false
+   },
+   {
+    "opener": "Replies 1 of 9",
+    "risky": false,
+    "title": "Nudge",
+    "floors": {
+     "controls": 2,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": false,
+    "tabOut": 8,
+    "escape": {
+     "sheetGone": false,
+     "sectionStays": true
+    },
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [
+     {
+      "n": "Sign in in the current app",
+      "disabled": false,
+      "tried": [
+       "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+      ],
+      "pageErrs": [],
+      "said": ""
+     }
+    ],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "ok": false
+   },
+   {
+    "opener": "Nudge the 2 who haven’t replied",
+    "risky": true,
+    "title": "Nudge",
+    "floors": {
+     "controls": 2,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": false,
+    "tabOut": 10,
+    "escape": {
+     "sheetGone": false,
+     "sectionStays": true
+    },
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [
+     {
+      "n": "Sign in in the current app",
+      "disabled": false,
+      "tried": [
+       "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+      ],
+      "pageErrs": [],
+      "said": ""
+     }
+    ],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "ok": false
+   }
+  ],
+  "presses": [
+   {
+    "opener": "Next step",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "The Day",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Guests 2 coming",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "How we got this",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "✓ Your invite Sent",
+    "risky": true,
+    "noSheet": true,
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Updates and questions",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Coming 1",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ada Pine +1 Sam Pine",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "No reply yet 8",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Coming",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Ada Pine → Yes — 2 confirmed. Undo"
+   },
+   {
+    "opener": "Maybe",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Ada Pine → Maybe — 0 confirmed. Maybes stay pending until they land. Undo"
+   },
+   {
+    "opener": "No",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Ada Pine → No — 0 confirmed. Undo"
+   },
+   {
+    "opener": "No reply",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Ada Pine → no reply — 0 confirmed. Undo"
+   },
+   {
+    "opener": "Diet None",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Allergies None",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Remove a child from Ada Pine’s party",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Add a child to Ada Pine’s party",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "1 kids with Ada Pine — the food plan sizes them lighter. Undo"
+   },
+   {
+    "opener": "I told Ada myself A note for you. Nothin",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Noted: you told Ada. Nothing was sent from here. Undo"
+   },
+   {
+    "opener": "Remove from the list",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Ada Pine removed from the list. Undo"
+   }
+  ],
+  "blocked": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+  ],
+  "errs": [],
+  "root": "E2E_TEST_ Dinner",
+  "candidates": 25,
+  "blockedAll": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+  ]
+ }
+]
