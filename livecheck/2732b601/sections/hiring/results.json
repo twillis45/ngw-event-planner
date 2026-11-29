@@ -1,0 +1,445 @@
+[
+ {
+  "vp": "390x844-dark",
+  "shell": "hostv2",
+  "section": "/hiring/i",
+  "base": "https://twillis45.github.io/ngw-event-planner/",
+  "page": {
+   "controls": 35,
+   "unnamed": [],
+   "small": [
+    "Booking status: considering. 115x22",
+    "Log that you reached out to  114x22"
+   ],
+   "tiny": [
+    "CONSIDERING▾ 11px",
+    "DECIDING 11px",
+    "GOT A PRICE 11px",
+    "AGREED 11px",
+    "DEPOSIT PAID 11px",
+    "LOCKED IN 11px",
+    "I REACHED OUT 11px"
+   ],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [],
+  "presses": [
+   {
+    "opener": "Which market National prices · no area s",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Booking status: considering. Tap to chan",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "not a paid vendor — friend or family hel",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "✓\nAll covered | E2E_TEST_ Caterer is a friend or family member helping out — no paperwork tracked.\nUndo"
+   },
+   {
+    "opener": "Deciding — you’re still deciding",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "E2E_TEST_ Caterer → Deciding — you’re still deciding.\nUndo"
+   },
+   {
+    "opener": "Got a price — they’ve given you a price",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "E2E_TEST_ Caterer → Got a price — they’ve given you a price.\nUndo"
+   },
+   {
+    "opener": "Agreed — they’ve said yes — you’ve agree",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "E2E_TEST_ Caterer → Agreed — they’ve said yes — you’ve agreed on the plan.\nUndo"
+   },
+   {
+    "opener": "Deposit paid — your deposit is in — one ",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "E2E_TEST_ Caterer → Deposit paid — your deposit is in — one more confirm to fully lock them in.\nUndo"
+   },
+   {
+    "opener": "Locked in — you’ve locked them in for yo",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "E2E_TEST_ Caterer → Locked in — you’ve locked them in for your date.\nUndo"
+   },
+   {
+    "opener": "Log that you reached out to E2E_TEST_ Ca",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Noted — you reached out to E2E_TEST_ Caterer. If they go quiet, this is what tells you.\nUndo"
+   },
+   {
+    "opener": "Write the ask →",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Is this a surprise?",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "E2E_TEST_ Caterer is a surprise — the family link leaves it out.\nUndo"
+   },
+   {
+    "opener": "Mark paid in full",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "E2E_TEST_ Caterer marked paid in full — payment reminders stop.\nUndo"
+   },
+   {
+    "opener": "Mark asked",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Mark asked — noted.\nUndo"
+   },
+   {
+    "opener": "Not needed",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "✓\nAll covered | Insurance waived for E2E_TEST_ Caterer.\nUndo"
+   },
+   {
+    "opener": "Mark proof on file",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Final guest count — marked done.\nUndo"
+   },
+   {
+    "opener": "Download the vendor list as a spreadshee",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "1 vendor downloaded as a CSV."
+   },
+   {
+    "opener": "Add",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Bar / Beverage added — open it to add what you know.\nUndo"
+   }
+  ],
+  "blocked": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+  ],
+  "errs": [],
+  "root": "sheet",
+  "candidates": 17,
+  "blockedAll": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+  ]
+ },
+ {
+  "vp": "1194x834-dark",
+  "shell": "hostv2",
+  "section": "/hiring/i",
+  "base": "https://twillis45.github.io/ngw-event-planner/",
+  "page": {
+   "controls": 36,
+   "unnamed": [],
+   "small": [
+    "Booking status: considering. 115x22",
+    "Log that you reached out to  114x22"
+   ],
+   "tiny": [
+    "CONSIDERING▾ 11px",
+    "DECIDING 11px",
+    "GOT A PRICE 11px",
+    "AGREED 11px",
+    "DEPOSIT PAID 11px",
+    "LOCKED IN 11px",
+    "I REACHED OUT 11px"
+   ],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [],
+  "presses": [
+   {
+    "opener": "Which market National prices · no area s",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Booking status: considering. Tap to chan",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "not a paid vendor — friend or family hel",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "✓\nAll covered | E2E_TEST_ Caterer is a friend or family member helping out — no paperwork tracked.\nUndo"
+   },
+   {
+    "opener": "Deciding — you’re still deciding",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "E2E_TEST_ Caterer → Deciding — you’re still deciding.\nUndo"
+   },
+   {
+    "opener": "Got a price — they’ve given you a price",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "E2E_TEST_ Caterer → Got a price — they’ve given you a price.\nUndo"
+   },
+   {
+    "opener": "Agreed — they’ve said yes — you’ve agree",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "E2E_TEST_ Caterer → Agreed — they’ve said yes — you’ve agreed on the plan.\nUndo"
+   },
+   {
+    "opener": "Deposit paid — your deposit is in — one ",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "E2E_TEST_ Caterer → Deposit paid — your deposit is in — one more confirm to fully lock them in.\nUndo"
+   },
+   {
+    "opener": "Locked in — you’ve locked them in for yo",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "E2E_TEST_ Caterer → Locked in — you’ve locked them in for your date.\nUndo"
+   },
+   {
+    "opener": "Log that you reached out to E2E_TEST_ Ca",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Noted — you reached out to E2E_TEST_ Caterer. If they go quiet, this is what tells you.\nUndo"
+   },
+   {
+    "opener": "Write the ask →",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Is this a surprise?",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "E2E_TEST_ Caterer is a surprise — the family link leaves it out.\nUndo"
+   },
+   {
+    "opener": "Mark paid in full",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "E2E_TEST_ Caterer marked paid in full — payment reminders stop.\nUndo"
+   },
+   {
+    "opener": "Mark asked",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Mark asked — noted.\nUndo"
+   },
+   {
+    "opener": "Not needed",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "✓\nAll covered | Insurance waived for E2E_TEST_ Caterer.\nUndo"
+   },
+   {
+    "opener": "Mark proof on file",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Final guest count — marked done.\nUndo"
+   },
+   {
+    "opener": "Paste their email or text",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Remove E2E_TEST_ Caterer from this event",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "✓\nAll covered | E2E_TEST_ Caterer removed from this event.\nUndo"
+   },
+   {
+    "opener": "Download the vendor list as a spreadshee",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "1 vendor downloaded as a CSV."
+   },
+   {
+    "opener": "Add",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Bar / Beverage added — open it to add what you know.\nUndo"
+   }
+  ],
+  "blocked": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+  ],
+  "errs": [],
+  "root": "sheet",
+  "candidates": 19,
+  "blockedAll": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+  ]
+ }
+]
