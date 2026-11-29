@@ -2949,8 +2949,9 @@ button:disabled, .cta:disabled{ pointer-events:none; }
    it (they belong together), and air between groups. */
 .inv2-label{ font-size:11px; font-weight:800; letter-spacing:.16em; color:var(--hue-deep);
   text-transform:uppercase; text-align:center; margin-top:13px; }
-/* Her own link's greeting (per-guest links, 11/29/2026), over the reply buttons. */
-.inv2-label[data-guest-hello]{ margin:0 0 8px; }
+/* Her own link's greeting (per-guest links, 11/29/2026), over the reply buttons:
+   a greeting at body size in sentence case, not a section label. */
+.inv2-hello{ margin:0 0 8px; font-size:16px; font-weight:600; color:var(--stock-ink); text-align:left; }
 /* THE BOLD RULE (owner, 11/24/2026): 400 is the default; only the scan
    targets carry weight — the date, the street line, the reply-by date. The
    time, the town and the supporting lines stay regular. */

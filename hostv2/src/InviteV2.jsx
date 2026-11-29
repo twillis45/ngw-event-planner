@@ -1295,7 +1295,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
                 {/* REPLY IS THE PRIMARY ACTION (owner, 11/11/2026): all three on one
                     row, and "Yes" filled until the guest picks — then the picked
                     one carries the fill, so two buttons never shout at once. */}
-                {linkedName && <p className="inv2-label lp" data-guest-hello>Hi {linkedName.split(' ')[0]}</p>}
+                {linkedName && <p className="inv2-hello" data-guest-hello>Hi {linkedName.split(' ')[0]}</p>}
                 <div className={'chips inv2-replies' + (rsvp ? ' chosen' : '')} role="radiogroup" aria-label="Attendance">
                   {[['Yes', 'Yes, I’m in'], ['No', 'Can’t make it'], ['Maybe', 'Maybe']].map(([val, label]) =>
                     chip(rsvp === val, label, () => { if (!twoColumn) pinSheet(); setRsvp(val); if (attendInvalid) { setAttendInvalid(false); setErr(nameInvalid ? 'Add your name to send.' : ''); } }, val, true, val === 'Yes' ? 'inv2-yes' : ''))}
