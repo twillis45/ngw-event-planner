@@ -9808,6 +9808,215 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .ged-li:has(.contact-problem){ flex-wrap:wrap; }
 .ged-li .contact-problem{ order:99; flex-basis:100%; margin:var(--sp-1) 0 0; font-size:var(--t-sm, .875rem); }
 
+/* ── THE NEW SHELL ON THE PHONE (?shell=new; owner 11/29/2026, UX_12 §1–§3) ──
+   Four places in a tab bar at the foot: Next step, Your plan, The Day, After.
+   Only the selected tab wears the accent; every tab is a 48px target; the bar
+   and the board stand clear of the home indicator (safe-area insets). The
+   board ends at the bar's top edge, so nothing scrolls under it. Without the
+   switch none of this matches: every rule is scoped to [data-shell="new"]. */
+.stagewrap[data-shell="new"]{ --shell-tabs-h:calc(56px + env(safe-area-inset-bottom,0px)); }
+.shell-tabs{ position:absolute; left:0; right:0; bottom:0; z-index:30; display:flex; box-sizing:border-box; height:var(--shell-tabs-h);
+  padding:4px max(8px, env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(8px, env(safe-area-inset-left,0px));
+  background:var(--bg); border-top:1px solid var(--line-soft); }
+.shell-tab{ flex:1 1 0; min-width:44px; min-height:48px; margin:0; padding:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  background:none; border:0; border-radius:var(--r-sm); color:var(--muted); font:inherit; font-size:var(--t-tag); font-weight:550; line-height:1.2; cursor:pointer;
+  -webkit-tap-highlight-color:transparent; transition:opacity .12s var(--ease-out); }
+.shell-tab svg{ width:24px; height:24px; flex:none; }
+.shell-tab.on{ color:var(--steel-soft); font-weight:650; }
+.shell-tab:active{ opacity:.6; }
+@media (prefers-reduced-motion: reduce){ .shell-tab{ transition:none; } }
+
+/* NEXT STEP: the one question. The board below it lives in Your plan. */
+.stagewrap:not([data-shell="side"]) .board[data-shell-view="next"] > .hero > :not(.escreen),
+.stagewrap:not([data-shell="side"]) .board[data-shell-view="next"] > :not(.hero):not(.keep-ask):not(.engine-error):not(#whats-counted),
+.board[data-shell-view="next"] .tt-fold-slot{ display:none !important; }
+/* The one primary button sits at the bottom, above the tab bar, where the thumb
+   is (UX_12 §1.2): the hero draws it into .shell-cta, between the board and
+   the bar, so the board ends above it and nothing scrolls under it. */
+.stagewrap[data-shell="new"]{ display:flex; flex-direction:column; }
+.stagewrap[data-shell="new"] > .app{ flex:1 1 auto; min-height:0; height:auto; order:1; }
+.stagewrap[data-shell="new"] > .shell-line{ flex:none; order:2; padding:0 20px; background:var(--bg); }
+.stagewrap[data-shell="new"] > .shell-line:empty{ display:none; }
+/* In the flow it does not slide in: a slide would pass over the button below. */
+.stagewrap[data-shell="new"] > .shell-line .toast{ position:static; left:auto; bottom:auto; transform:none; width:auto; max-width:none; margin:8px 0 0; box-shadow:none; animation:none; }
+.stagewrap[data-shell="new"] > .shell-cta{ flex:none; order:3; padding:8px 20px 12px; background:var(--bg); }
+.stagewrap[data-shell="new"] > .shell-cta:empty{ display:none; }
+.stagewrap[data-shell="new"] > .shell-cta .cta{ display:block; width:100%; max-width:none; margin:0; }
+.stagewrap[data-shell="new"] > .shell-tabs{ position:relative; order:4; flex:none; }
+/* The privacy note, a row in the page like the other notices. */
+.shell-note{ display:flex; align-items:flex-start; gap:12px; margin:12px 20px 0; padding:12px 12px 12px 16px; background:var(--card); border-radius:var(--r-md); }
+.shell-note-t{ flex:1 1 auto; margin:0; font-size:var(--t-meta); line-height:1.45; color:var(--muted); }
+.shell-note-t b{ color:var(--ink); font-weight:600; }
+.shell-note-acts{ display:flex; align-items:center; gap:4px; flex:none; }
+/* The lead under the question is detail, one tap down (UX_12 §1.4): the pick
+   row says "our pick" and the button says what happens. */
+.board[data-shell-view="next"] .decopts-lead{ display:none; }
+
+/* YOUR PLAN: the heading, the search field, every section, then the board. */
+.board[data-shell-view="plan"]{ display:flex; flex-direction:column; }
+.board[data-shell-view="plan"] > .hero,
+.board[data-shell-view="plan"] > .yp{ display:contents; }
+.board[data-shell-view="plan"] .escreen,
+.board[data-shell-view="plan"] .tt-fold-slot,
+.board[data-shell-view="plan"] > .hero > .efold{ display:none !important; }
+.board[data-shell-view="plan"] > *,
+.board[data-shell-view="plan"] > .hero > *{ order:7; }
+.board[data-shell-view="plan"] > .keep-ask{ order:0; }
+.board[data-shell-view="plan"] .yp-head{ order:1; }
+.board[data-shell-view="plan"] > .hero > .bento{ order:2; }
+.board[data-shell-view="plan"] > .hero > .then-fold{ order:3; }
+.board[data-shell-view="plan"] .yp-g{ order:4; }
+.board[data-shell-view="plan"] > .who-confirmed{ order:5; }
+.board[data-shell-view="plan"] > .hero > .ef-watch{ order:6; }
+.yp-head{ padding:16px 0 0; }
+/* Your plan's headings are sentence case, like every heading here (no
+   small capitals, UX_12 §3): the board's labels it reuses lose their caps. */
+.board[data-shell-view="plan"] .shelf-label,
+.board[data-shell-view="plan"] .bento-head,
+.board[data-shell-view="plan"] .ef-sect{ text-transform:none; letter-spacing:normal; font-size:20px; font-weight:700; color:var(--ink); }
+.yp-title{ margin:0; font-size:32px; font-weight:800; letter-spacing:-.02em; line-height:1.1; color:var(--ink); }
+.yp-sub{ margin:4px 0 0; font-size:var(--t-body-s); color:var(--muted); }
+.yp-search{ display:flex; align-items:center; gap:8px; width:100%; min-height:44px; margin:12px 0 0; padding:0 12px; box-sizing:border-box;
+  background:var(--card); border:0; border-radius:var(--r-md); color:var(--muted); font:inherit; font-size:var(--t-body-s); text-align:left; cursor:text; }
+.yp-search .srail-i{ width:18px; height:18px; flex:none; }
+.yp-prog{ display:block; min-height:44px; margin:4px 0 0; padding:0; background:none; border:0; color:var(--muted); font:inherit; font-size:var(--t-meta); text-align:left; cursor:pointer; }
+.yp-g{ margin-top:24px; }
+.yp-gt{ margin:0 0 8px; font-size:20px; font-weight:700; letter-spacing:-.01em; color:var(--ink); }
+.yp-panel{ background:var(--card); border-radius:var(--r-md); overflow:hidden; }
+.yp-row{ display:flex; align-items:center; gap:12px; width:100%; min-height:52px; margin:0; padding:12px 16px; box-sizing:border-box;
+  background:none; border:0; border-bottom:1px solid var(--line-soft); color:var(--ink); font:inherit; font-size:var(--t-body); text-align:left; cursor:pointer; }
+.yp-row:last-child{ border-bottom:0; }
+.yp-row:active{ opacity:.7; }
+.yp-row .srail-i{ width:20px; height:20px; flex:none; color:var(--muted); }
+.yp-name{ flex:1 1 auto; min-width:0; }
+.yp-name small{ display:block; margin-top:2px; font-size:var(--t-note); color:var(--muted); }
+.yp-st{ flex:none; font-size:var(--t-meta); color:var(--muted); white-space:nowrap; }
+.yp-st.is-done{ color:var(--ok); }
+.yp-st.is-now{ color:var(--warn); }
+.yp-row .chev{ flex:none; color:var(--muted); }
+.stagewrap[data-shell="new"] .yp-newplan .f-name{ color:var(--steel-soft); font-weight:650; }
+
+/* ── THE IPAD SHELL (?shell=new, S2/S3; owner 11/29/2026, UX_13 §1–§4) ──────
+   Landscape, 1024 and up ([data-shell="side"]): the sidebar (the rail's column,
+   260 wide) replaces the tab bar, and Next step is three panes, the sidebar,
+   the list (400) and the detail. Upright, 768-1023 ([data-shell="pane"]): one
+   pane, its bar with a menu button, and the same sidebar sliding in over the
+   page. Each pane's one action sits at the right of its own bar, at the top.
+   Every rule is scoped to [data-shell="side"] or [data-shell="pane"]; without
+   the switch, and on the phone, none of it matches. */
+.stagewrap[data-shell="side"]:not([data-railmin="1"]){ --rail-w:260px; }
+.stagewrap[data-shell="side"]{ --shell-list-w:400px; }
+/* The sidebar's labels are sentence case, like every heading here (UX_12 §9). */
+.stagewrap[data-shell] .srail .srail-t{ text-transform:none; letter-spacing:normal; font-size:var(--t-meta); font-weight:650; color:var(--muted); }
+.stagewrap[data-shell] .srail .srail-row .srail-l{ flex:1 1 auto; }
+.stagewrap[data-shell] .srail .yp-st{ flex:none; margin-left:auto; font-size:var(--t-tag); }
+.stagewrap[data-railmin="1"] .srail .yp-st,
+.stagewrap[data-railmin="1"] .srail .srail-kbd,
+.stagewrap[data-railmin="1"] .srail .srail-prog{ display:none; }
+.srail-head{ display:flex; flex-direction:column; gap:var(--sp-1); }
+.srail-plan b{ display:block; font-size:var(--t-body); font-weight:800; letter-spacing:-.01em; color:var(--ink); }
+.srail-plan small{ display:block; margin-top:2px; font-size:var(--t-tag); font-weight:500; color:var(--muted); }
+.srail-car{ font-size:var(--t-tag); color:var(--muted); font-weight:600; }
+.srail-find{ background:var(--bg); }
+.srail-kbd{ flex:none; margin-left:auto; padding:0 var(--sp-1); border:1px solid var(--line-soft); border-radius:var(--r-sm); font:inherit; font-size:var(--t-tag); color:var(--muted); }
+.stagewrap[data-shell] .srail-place{ font-size:var(--t-body); }
+.srail-prog{ display:block; width:100%; min-height:var(--tap-min); padding-top:0; padding-bottom:0; background:none; border:0; border-radius:var(--r-sm); font:inherit; text-align:left; cursor:pointer; }
+.srail-prog:hover{ color:var(--ink); background:var(--steel-tint); }
+.srail-prog:focus-visible{ outline:2px solid var(--steel-soft); outline-offset:-2px; }
+
+/* Each pane's bar: its name, and its one action at the right (UX_13 §2). */
+.shell-panebar{ display:flex; align-items:center; gap:var(--sp-3); min-height:56px; box-sizing:border-box; padding:var(--sp-2) var(--sp-5); background:var(--bg); }
+.shell-pane-t{ flex:1 1 auto; min-width:0; margin:0; font-size:var(--t-body); font-weight:700; color:var(--ink); }
+.shell-panebar .shell-cta{ flex:0 1 auto; min-width:0; max-width:60%; margin-left:auto; }
+.shell-panebar .shell-cta:empty{ display:none; }
+.shell-panebar .shell-cta .cta{ display:block; width:auto; max-width:100%; min-height:var(--tap-min); margin:0; padding:var(--sp-2) var(--sp-5); font-size:var(--t-body); line-height:1.25; text-align:center; white-space:normal; }
+
+/* LANDSCAPE: NEXT STEP IN THREE PANES. The board lays its own parts into two
+   columns beside the sidebar: the list (Then, in order) and the detail (the
+   question's first screen). The other parts of the board live in Your plan. */
+.stagewrap[data-shell="side"] .board[data-shell-view="next"]{ display:grid; grid-template-columns:var(--shell-list-w) minmax(0, 1fr);
+  grid-template-rows:auto auto auto auto 1fr; align-items:start; gap:0; max-width:none; margin:0; padding:0; }
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero.hero{ display:contents !important; }
+/* The panes run edge to edge beside the sidebar: the content column's measure
+   cap belongs to the one-column board, not to two panes. */
+.stagewrap[data-shell="side"]{ column-gap:0; }
+.stagewrap[data-shell="side"] .content:has(> .board[data-shell-view="next"]){ max-width:none; margin:0; padding:0; }
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > :not(.hero):not(.keep-ask):not(.engine-error):not(#whats-counted):not(.shell-pane):not(.shell-panebar):not(.shell-wc):not(.shell-pane-empty),
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > :not(.escreen):not(.then-fold){ display:none !important; }
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane{ align-self:stretch; }
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane-list{ grid-column:1 !important; grid-row:1 / -1 !important; border-right:1px solid var(--line-soft); }
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane-detail{ grid-column:2 !important; grid-row:1 / -1 !important; }
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-panebar{ position:sticky; top:0; z-index:5; }
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-panebar-list{ grid-column:1 !important; grid-row:1 !important; border-right:1px solid var(--line-soft); }
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-panebar-detail{ grid-column:2 !important; grid-row:1 !important; }
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > .keep-ask{ grid-column:2 !important; grid-row:2 !important; margin-inline:40px; }
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-wc,
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > #whats-counted{ grid-column:2 !important; grid-row:3 !important; margin-inline:40px; }
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > .escreen{ grid-column:2 !important; grid-row:4 !important; min-width:0; max-width:680px; min-height:0; padding:0 40px var(--sp-7); box-sizing:border-box; }
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > .then-fold{ grid-column:1 !important; grid-row:2 / span 4 !important; min-width:0; margin:0; padding:0 var(--sp-5) var(--sp-7); }
+/* The detail reads top-down under its bar: no full-screen bound, no centering
+   (those place the question on a one-pane board). */
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > .escreen.escreen{ display:flex !important; flex-direction:column; min-height:0 !important; }
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > .escreen > .ecenter{ justify-content:flex-start !important; flex:0 0 auto !important; }
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane-empty{ grid-column:1 !important; grid-row:2 !important; display:none; margin:0; padding:var(--sp-2) var(--sp-5); font-size:var(--t-meta); color:var(--muted); }
+.stagewrap[data-shell="side"] .board[data-shell-view="next"]:not(:has(.then-fold)) > .shell-pane-empty{ display:block; }
+/* The lead under the question is detail, one tap down (UX_12 §1.4), as on the phone. */
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] .decopts-lead{ display:none; }
+
+/* The pane's action is the one lit button (UX_12 §1, UX_13 §2): the board's
+   soft tier for buttons outside the hero does not reach it. */
+.stagewrap[data-shell] .board > .shell-panebar .shell-cta .cta:not(.ghost),
+.stagewrap[data-shell="pane"] > .shell-panebar .shell-cta .cta:not(.ghost){ background:var(--cta-grad); color:var(--on-steel); box-shadow:var(--cta-lift); }
+/* The panes reach the foot of the window, less the keys' line under them. */
+.stagewrap[data-shell="side"] .board[data-shell-view="next"]{ min-height:calc(100cqh - 64px); }
+
+/* YOUR PLAN ON AN IPAD: sentence-case labels (UX_12 §9), and one door to
+   What's counted, the progress line under the title (UX_11 rule 8). */
+.stagewrap:is([data-shell="side"], [data-shell="pane"]) .board[data-shell-view="plan"] .t-label,
+.stagewrap:is([data-shell="side"], [data-shell="pane"]) #whats-counted .wc-bar-t{ text-transform:none; letter-spacing:normal; }
+.stagewrap:is([data-shell="side"], [data-shell="pane"]) .board[data-shell-view="plan"] .bento .counted-caret{ display:none; }
+
+/* LANDSCAPE: YOUR PLAN. The sidebar already lists every part with its state
+   and holds Find, so the pane does not list them a second time (UX_11 rule 8,
+   one door): it keeps the heading, the progress line and the board's parts. */
+.stagewrap[data-shell="side"] .board[data-shell-view="plan"] > .hero.hero{ display:contents !important; }
+/* The landscape board's spacer (.hero::before, the first screen's height) is no
+   part of either pane: with the hero's box gone it would lay out as an item. */
+.stagewrap[data-shell="side"] .board[data-shell-view] > .hero::before,
+.stagewrap[data-shell="side"] .board[data-shell-view] > .hero::after{ display:none !important; }
+.stagewrap[data-shell="side"] .board[data-shell-view="plan"] .yp-g,
+.stagewrap[data-shell="side"] .board[data-shell-view="plan"] .yp-search{ display:none !important; }
+
+/* UPRIGHT: ONE PANE. The bar on top, the board under it, the sidebar off to
+   the left until the menu button slides it in over a dimmed page. */
+.stagewrap[data-shell="pane"]{ display:flex; flex-direction:column; }
+.stagewrap[data-shell="pane"] > .shell-panebar-top{ order:0; flex:none; position:relative; z-index:20; min-height:60px;
+  padding:calc(var(--sp-2) + env(safe-area-inset-top, 0px)) max(var(--sp-6), env(safe-area-inset-right, 0px)) var(--sp-2) max(var(--sp-4), env(safe-area-inset-left, 0px));
+  border-bottom:1px solid var(--line-soft); }
+.stagewrap[data-shell="pane"] > .shell-line{ order:1; flex:none; padding:0 var(--sp-6); background:var(--bg); }
+.stagewrap[data-shell="pane"] > .shell-line:empty{ display:none; }
+.stagewrap[data-shell="pane"] > .shell-line .toast{ position:static; left:auto; bottom:auto; transform:none; width:auto; max-width:none; margin:var(--sp-2) 0; box-shadow:none; animation:none; }
+.stagewrap[data-shell="pane"] > .app{ order:2; flex:1 1 auto; min-height:0; height:auto; }
+.shell-menu{ flex:none; display:flex; align-items:center; justify-content:center; width:var(--tap-min); height:var(--tap-min); margin:0; padding:0;
+  background:none; border:0; border-radius:var(--r-sm); color:var(--ink); cursor:pointer; }
+.shell-menu:hover{ background:var(--steel-tint); }
+.shell-menu:focus-visible{ outline:2px solid var(--steel-soft); outline-offset:2px; }
+.stagewrap[data-shell="pane"] > .srail{ display:block; position:absolute; top:0; bottom:0; left:0; z-index:41; width:300px; max-width:85%; box-sizing:border-box;
+  overflow-y:auto; overscroll-behavior:contain; padding:calc(var(--sp-6) + env(safe-area-inset-top, 0px)) var(--sp-2) 40px max(var(--sp-2), env(safe-area-inset-left, 0px));
+  background:var(--card); border-right:1px solid var(--line-soft); transform:translateX(-105%); visibility:hidden;
+  transition:transform .3s var(--ease-out), visibility 0s linear .3s; }
+.stagewrap[data-shell="pane"][data-shellmenu="1"] > .srail{ transform:none; visibility:visible; transition:transform .3s var(--ease-out), visibility 0s; }
+.stagewrap[data-shell="pane"] > .shell-scrim{ display:none; position:absolute; inset:0; z-index:40; background:var(--scrim); }
+.stagewrap[data-shell="pane"][data-shellmenu="1"] > .shell-scrim{ display:block; }
+@media (prefers-reduced-motion: reduce){ .stagewrap[data-shell="pane"] > .srail{ transition:none; } }
+
+/* The keys, once, quietly, at the foot of the pane (UX_13 §4). */
+.shell-keys{ margin:var(--sp-7) var(--sp-6) var(--sp-6); font-size:var(--t-caption-min); line-height:1.5; color:var(--muted); }
+.stagewrap[data-shell="side"] .shell-keys{ padding-left:var(--shell-list-w); }
+.stagewrap[data-shell="side"] .board:not([data-shell-view="next"]) ~ .shell-keys,
+.stagewrap[data-shell="side"]:not(:has(.board[data-shell-view="next"])) .shell-keys{ padding-left:0; }
+.shell-keys kbd{ font:inherit; padding:0 var(--sp-1); border:1px solid var(--line-soft); border-radius:var(--r-sm); }
+
 /* Reminders in your calendar (The Day; owner 11/26/2026, calendar renders 11/29/2026). */
 .remind-row{ width:100%; display:flex; align-items:center; gap:var(--sp-3); text-align:left; margin:var(--sp-3) 0 }
 .remind-row .frow-l{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px }
