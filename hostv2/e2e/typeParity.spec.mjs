@@ -34,7 +34,7 @@ const EVENT = {
 
 // Every section the rail lists for this plan (read off the 1194 rail; the first
 // test below fails if the rail and this list ever part).
-const SECTIONS = ['Venue', 'Guests & invite', 'The spread & shopping', 'Your money', 'People you’re hiring',
+const SECTIONS = ['Venue', 'Guests & invite', 'Food, drinks & supplies', 'Your money', 'People you’re hiring',
   'Space, seats & helpers', 'Who sits where', 'Your checklist', 'Calendar', 'Calls to make', 'What could go wrong',
   'Messages', 'Split the costs', 'Make it yours', 'Share with family', 'Co-hosts', 'Ask No Guesswork',
   'The One-Event Pass', 'You & settings', 'Feeling stuck?'];

@@ -116,7 +116,7 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
 
   test(`Food & drinks: "Your choices" and "Bringing" are sentence-case headings — ${w}x${h}`, async ({ page }) => {
     await boot(page, w, h);
-    await openSectionByName(page, /spread/i);
+    await openSectionByName(page, /Food, drinks/i);
     await settled(page);
     const sheet = page.locator('.sheet').last();
     const choices = sheet.locator('[data-food-section="choices"] .shelf-label').first();
