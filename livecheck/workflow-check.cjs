@@ -11,7 +11,7 @@ const SIZES = (process.env.SIZES || '390,1194').split(',').map(Number).map((w) =
 const EV = process.env.EVENT_JSON ? JSON.parse(fs.readFileSync(process.env.EVENT_JSON, 'utf8')) : { id: 'E2E_TEST_wf', name: 'E2E_TEST_ Dinner', type: 'Dinner Party', createdAt: '2026-11-20', date: '2026-12-19', vendors: [], budget: [], timeline: [], guests: [] };
 // Bars taken from the Guests kit reference (2732b601): per question ≤6 controls, ≤1 field, ≤1.1 screens; path with exactly one current step.
 const BAR = { qControls: 6, qFields: 1, qScreens: 1.1, pathScreens: 1.5 };
-const META = /Your plan|^Back|^Skip|^‹|^Undo|^Why|^More$|^Close$|^Done$|Fewer|More guests|^Sections/i;
+const META = /Your plan|^Back|^Skip|^‹|^Undo|^Why|^More$|^Close$|^Done$|Fewer|More guests|^Sections|^Next step$|^The Day$|^Show places/i;
 (async () => { const b = await chromium.launch(); const res = [];
   for (const [w, h] of SIZES) { const vp = w + 'x' + h; const r = { vp, shell: SHELL, section: String(SECTION), questions: [], path: null };
     const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: w < 700, timezoneId: 'America/New_York' }); await c.route('**/*', (rt) => ['GET', 'HEAD', 'OPTIONS'].includes(rt.request().method()) ? rt.continue() : rt.abort());
@@ -24,9 +24,11 @@ const META = /Your plan|^Back|^Skip|^‹|^Undo|^Why|^More$|^Close$|^Done$|Fewer|
       await p.waitForTimeout(1300);
       const snap = () => p.evaluate(() => { const vis = (e) => { const rr = e.getBoundingClientRect(); const cs = getComputedStyle(e); return rr.width > 0 && rr.height > 0 && cs.visibility !== 'hidden'; };
         const gk = document.querySelector('.gk'); const dl = [...document.querySelectorAll('[role=dialog]')].filter(vis).pop(); const root = (gk && vis(gk)) ? gk : dl || document.querySelector('main') || document.body;
-        const ctl = [...root.querySelectorAll('button,a[href],input,select,textarea,[role=button]')].filter(vis); const heads = [...root.querySelectorAll('h1,h2,h3,legend,label,.gk-q')].filter(vis).map((e) => e.innerText.trim().replace(/\s+/g, ' ')).filter((t) => /\?$/.test(t));
+        const ctl = [...root.querySelectorAll('button,a[href],input,select,textarea,[role=button]')].filter(vis).filter((e) => !e.closest('nav,[role=tablist],[role=navigation]')); const heads = [...root.querySelectorAll('h1,h2,h3,legend,label,.gk-q')].filter(vis).map((e) => e.innerText.trim().replace(/\s+/g, ' ')).filter((t) => /\?$/.test(t));
         const steps = [...root.querySelectorAll('[data-step]')].filter(vis).map((e) => ({ k: e.getAttribute('data-step'), s: e.getAttribute('data-state') }));
-        const sh = root === document.body ? document.documentElement.scrollHeight : Math.max(root.scrollHeight, root.getBoundingClientRect().height);
+        // Content height: the tallest scroll container inside the section (old sheets scroll inside themselves), or the root.
+        const scrollers = [root, ...root.querySelectorAll('*')].filter((e) => { const cs = getComputedStyle(e); return /(auto|scroll)/.test(cs.overflowY) && e.scrollHeight > e.clientHeight + 4; });
+        const sh = Math.max(root === document.body ? document.documentElement.scrollHeight : root.getBoundingClientRect().height, ...scrollers.map((e) => e.scrollHeight));
         return { questionsShown: heads, q: heads.length === 1 ? heads[0] : null, controls: ctl.length, fields: ctl.filter((e) => /INPUT|SELECT|TEXTAREA/.test(e.tagName)).length, screens: +(sh / innerHeight).toFixed(2), steps,
           buttons: ctl.filter((e) => e.tagName === 'BUTTON').map((e) => (e.getAttribute('aria-label') || e.innerText).trim().replace(/\s+/g, ' ').slice(0, 30)) }; });
       r.first = await snap(); await p.screenshot({ path: path.join(OUT, vp + '-' + SHELL + '-first.jpg'), type: 'jpeg', quality: 50 });

@@ -1,0 +1,84 @@
+[
+ {
+  "vp": "390x844",
+  "shell": "hostv2",
+  "section": "/checklist/i",
+  "questions": [],
+  "path": {
+   "questionsShown": [],
+   "q": null,
+   "controls": 3,
+   "fields": 0,
+   "screens": 1,
+   "steps": [],
+   "buttons": [
+    "Back to all sections",
+    "Close",
+    "Draft my checklist from the pl"
+   ]
+  },
+  "first": {
+   "questionsShown": [],
+   "q": null,
+   "controls": 3,
+   "fields": 0,
+   "screens": 1,
+   "steps": [],
+   "buttons": [
+    "Back to all sections",
+    "Close",
+    "Draft my checklist from the pl"
+   ]
+  },
+  "verdict": {
+   "oneQuestionAtATime": false,
+   "movesToNext": false,
+   "hasPath": false,
+   "oneCurrentStep": false,
+   "condensed": true,
+   "firstScreenControls": 3,
+   "firstScreenFields": 0,
+   "firstScreenScreens": 1
+  }
+ },
+ {
+  "vp": "1194x834",
+  "shell": "hostv2",
+  "section": "/checklist/i",
+  "questions": [],
+  "path": {
+   "questionsShown": [],
+   "q": null,
+   "controls": 2,
+   "fields": 0,
+   "screens": 1,
+   "steps": [],
+   "buttons": [
+    "Close",
+    "Draft my checklist from the pl"
+   ]
+  },
+  "first": {
+   "questionsShown": [],
+   "q": null,
+   "controls": 2,
+   "fields": 0,
+   "screens": 1,
+   "steps": [],
+   "buttons": [
+    "Close",
+    "Draft my checklist from the pl"
+   ]
+  },
+  "verdict": {
+   "oneQuestionAtATime": false,
+   "movesToNext": false,
+   "hasPath": false,
+   "oneCurrentStep": false,
+   "condensed": true,
+   "firstScreenControls": 2,
+   "firstScreenFields": 0,
+   "firstScreenScreens": 1
+  }
+ }
+]

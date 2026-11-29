@@ -1,0 +1,100 @@
+[
+ {
+  "vp": "390x844",
+  "shell": "hostv2",
+  "section": "/hiring/i",
+  "questions": [],
+  "path": {
+   "questionsShown": [],
+   "q": null,
+   "controls": 7,
+   "fields": 0,
+   "screens": 1.12,
+   "steps": [],
+   "buttons": [
+    "Back to all sections",
+    "Close",
+    "Which market National prices ·",
+    "Add",
+    "Add",
+    "Add",
+    "Add"
+   ]
+  },
+  "first": {
+   "questionsShown": [],
+   "q": null,
+   "controls": 7,
+   "fields": 0,
+   "screens": 1.12,
+   "steps": [],
+   "buttons": [
+    "Back to all sections",
+    "Close",
+    "Which market National prices ·",
+    "Add",
+    "Add",
+    "Add",
+    "Add"
+   ]
+  },
+  "verdict": {
+   "oneQuestionAtATime": false,
+   "movesToNext": false,
+   "hasPath": false,
+   "oneCurrentStep": false,
+   "condensed": true,
+   "firstScreenControls": 7,
+   "firstScreenFields": 0,
+   "firstScreenScreens": 1.12
+  }
+ },
+ {
+  "vp": "1194x834",
+  "shell": "hostv2",
+  "section": "/hiring/i",
+  "questions": [],
+  "path": {
+   "questionsShown": [],
+   "q": null,
+   "controls": 6,
+   "fields": 0,
+   "screens": 1,
+   "steps": [],
+   "buttons": [
+    "Close",
+    "Which market National prices ·",
+    "Add",
+    "Add",
+    "Add",
+    "Add"
+   ]
+  },
+  "first": {
+   "questionsShown": [],
+   "q": null,
+   "controls": 6,
+   "fields": 0,
+   "screens": 1,
+   "steps": [],
+   "buttons": [
+    "Close",
+    "Which market National prices ·",
+    "Add",
+    "Add",
+    "Add",
+    "Add"
+   ]
+  },
+  "verdict": {
+   "oneQuestionAtATime": false,
+   "movesToNext": false,
+   "hasPath": false,
+   "oneCurrentStep": false,
+   "condensed": true,
+   "firstScreenControls": 6,
+   "firstScreenFields": 0,
+   "firstScreenScreens": 1
+  }
+ }
+]

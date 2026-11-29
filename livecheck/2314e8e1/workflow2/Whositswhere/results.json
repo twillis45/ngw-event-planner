@@ -1,0 +1,80 @@
+[
+ {
+  "vp": "390x844",
+  "shell": "hostv2",
+  "section": "/Who sits where/i",
+  "questions": [],
+  "path": {
+   "questionsShown": [],
+   "q": null,
+   "controls": 2,
+   "fields": 0,
+   "screens": 1,
+   "steps": [],
+   "buttons": [
+    "Back to all sections",
+    "Close"
+   ]
+  },
+  "first": {
+   "questionsShown": [],
+   "q": null,
+   "controls": 2,
+   "fields": 0,
+   "screens": 1,
+   "steps": [],
+   "buttons": [
+    "Back to all sections",
+    "Close"
+   ]
+  },
+  "verdict": {
+   "oneQuestionAtATime": false,
+   "movesToNext": false,
+   "hasPath": false,
+   "oneCurrentStep": false,
+   "condensed": true,
+   "firstScreenControls": 2,
+   "firstScreenFields": 0,
+   "firstScreenScreens": 1
+  }
+ },
+ {
+  "vp": "1194x834",
+  "shell": "hostv2",
+  "section": "/Who sits where/i",
+  "questions": [],
+  "path": {
+   "questionsShown": [],
+   "q": null,
+   "controls": 1,
+   "fields": 0,
+   "screens": 1,
+   "steps": [],
+   "buttons": [
+    "Close"
+   ]
+  },
+  "first": {
+   "questionsShown": [],
+   "q": null,
+   "controls": 1,
+   "fields": 0,
+   "screens": 1,
+   "steps": [],
+   "buttons": [
+    "Close"
+   ]
+  },
+  "verdict": {
+   "oneQuestionAtATime": false,
+   "movesToNext": false,
+   "hasPath": false,
+   "oneCurrentStep": false,
+   "condensed": true,
+   "firstScreenControls": 1,
+   "firstScreenFields": 0,
+   "firstScreenScreens": 1
+  }
+ }
+]
