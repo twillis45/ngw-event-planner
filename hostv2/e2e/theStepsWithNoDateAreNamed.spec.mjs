@@ -57,7 +57,7 @@ test('an extended step waits under Set aside, with the day it comes back', async
   const cal = await boot(page, { ...base, id: 'cust-aside', name: 'Pie night', date: dateIn(18), timeline: [
     { id: 'x', task: 'Book the caterer', leadDays: -24, snoozedUntil: dateIn(3) },
   ] });
-  await expect(cal.locator('[data-cal-today] .cal-item', { hasText: 'Book the caterer' })).toHaveCount(0);
+  await expect(cal.locator('[data-today-group] .cal-item', { hasText: 'Book the caterer' })).toHaveCount(0);   // not in Late, Today or the week
   const aside = cal.locator('[data-cal-aside]');
   await aside.locator('summary').click();
   await expect(aside.locator('.cal-item', { hasText: 'Book the caterer' })).toContainText('Back');
