@@ -52,7 +52,8 @@ def _when(it: dict, d: date) -> list:
     """The event day at the start time the host set ("start": "HH:MM", with an
     optional run length in "minutes"), as a floating local time — the app only
     sends a start once the host has confirmed it. Anything else is all-day."""
-    start = str(it.get("start") or "") if it.get("kind") == "event" else ""
+    # The event, and her own dates (gap 17, 11/29/2026), carry a start; nothing else does.
+    start = str(it.get("start") or "") if it.get("kind") in ("event", "own") else ""
     try:
         h, m = (int(x) for x in start.split(":")) if len(start) == 5 and start[2] == ":" else (None, None)
     except ValueError:
