@@ -1270,6 +1270,10 @@ export default function HostShellV2() {
   // Next step's one primary button is drawn into this slot, between the board
   // and the tab bar, so it sits in the same place on every question.
   const [shellCtaSlot, setShellCtaSlot] = useState(null);
+  // The quiet line above the bar (toasts and Undo), in the page's flow, so it
+  // never covers a control; and the first-open privacy note as a page row.
+  const [shellLineSlot, setShellLineSlot] = useState(null);
+  const [privacyRow, setPrivacyRow] = useState(false);
   // EVERY event created here (array — creating a second never overwrites the
   // first). Each stores itself whole; edits land directly on the array entry.
   const [customs, setCustoms] = useState(CUSTOM_EVENTS_AT_LOAD);
@@ -4572,6 +4576,8 @@ export default function HostShellV2() {
       if (shouldShowAnalyticsNotice()) {
         t = setTimeout(() => {
           markAnalyticsNoticeSeen();
+          // ?shell=new: a row in the page, never over a control (UX_12, 11/29/2026).
+          if (shellTabs) { setPrivacyRow(true); return; }
           toast('We count which parts of the app get used so we can make them better. No ads, nothing sold, and your guests’ details never leave your plan.',
             // Owner call B (11/16/2026): the action does what it says.
             analyticsNoticeAction(() => {
@@ -11827,6 +11833,7 @@ export default function HostShellV2() {
           ))}
         </nav>
       )}
+      {shellTabs && <div className="shell-line" data-shell-line ref={setShellLineSlot} />}
       {shellTabs && shellView === 'next' && <div className="shell-cta" data-shell-cta ref={setShellCtaSlot} />}
       {barShown && !shellTabs && (
         <nav className={'tt-bar' + (phonePill ? ' tt-pill' + (dockHidden ? ' is-hidden' : '') : '')} data-tt-bar data-pill={phonePill ? '' : undefined} aria-label="Your plan" inert={phonePill && dockHidden ? true : undefined}>
@@ -11915,6 +11922,22 @@ export default function HostShellV2() {
             <div className="shell-update" role="status">
               <span>An update is ready.</span>
               <span className="shell-update-r">Close the app and open it again.</span>
+            </div>
+          )}
+          {/* THE FIRST-OPEN PRIVACY NOTE, IN THE PAGE (?shell=new; owner
+              11/29/2026): one row in the notices' place, shown once the sign-in
+              row is gone, with its one action and ✕. Same words as the toast
+              (docs/legal/CONSENT_AND_TRACKING_COPY_DRAFT.md §4). */}
+          {shellTabs && privacyRow && !keepAskEvent && stage !== 'create' && (
+            <div className="shell-note" data-privacy-row role="status">
+              <p className="shell-note-t"><b>A note about privacy.</b> We count which parts of the app get used so we can make them better. No ads, nothing sold, and your guests’ details never leave your plan.</p>
+              <div className="shell-note-acts">
+                <button type="button" className="mini" onClick={() => {
+                  const a = analyticsNoticeAction(() => { setAnalyticsOff(true); patchProfile({ analyticsOff: true }); });
+                  a.fn(); setPrivacyRow(false); toast('Analytics off — change it anytime in Settings.');
+                }}>Turn this off</button>
+                <button type="button" className="keep-ask-x" aria-label="Dismiss" onClick={() => setPrivacyRow(false)}>✕</button>
+              </div>
             </div>
           )}
           <header className={'appbar' + (elegantMode ? ' appbar-elegant' : '')}>
@@ -13401,7 +13424,7 @@ export default function HostShellV2() {
                         and misled a design review. */}
                     {statusNode}
                     {calmReceipt}
-                    <button className="cp-look" onClick={() => { try {
+                    <button className="cp-look" onClick={() => { if (shellTabs) { goShellTab('plan'); return; } try {
                       // The below-fold scrolls the .app container, which silently ignores
                       // scrollTo({behavior:'smooth'}) here — only a direct scrollTop assignment
                       // actually moves it. Try smooth first (harmless where honored), then set
@@ -30201,8 +30224,10 @@ export default function HostShellV2() {
       ))}
       {/* Inside the Guests kit the line is the kit's own, in the page (GuestsKitV2's
           status), so it never floats over a control (UX_12 §1.3). */}
-      {toastMsg && !guestsKitPage && toastMeta.spotlight && <div className="toast-dim" aria-hidden="true" data-toast-dim />}
-      {toastMsg && !guestsKitPage && (
+      {toastMsg && !guestsKitPage && toastMeta.spotlight && !shellTabs && <div className="toast-dim" aria-hidden="true" data-toast-dim />}
+      {/* ?shell=new: the same line, drawn into the page's flow above the bar
+          (.shell-line), so it never covers a control (UX_12 §1.3). */}
+      {toastMsg && !guestsKitPage && ((el) => (shellTabs && shellLineSlot ? createPortal(el, shellLineSlot) : el))(
         <div className={'toast on' + (toastTone === 'ok' ? ' ok' : '') + (toastMeta.spotlight ? ' spot' : '')} role="status" aria-live="polite">
           {toastMeta.title && <div className="toast-eye" data-toast-title>{toastMeta.title}</div>}
           {toastMeta.busy && <span className="busy-dot" aria-hidden="true" data-toast-busy />}

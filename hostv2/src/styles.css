@@ -9714,7 +9714,6 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .shell-tab.on{ color:var(--steel-soft); font-weight:650; }
 .shell-tab:active{ opacity:.6; }
 @media (prefers-reduced-motion: reduce){ .shell-tab{ transition:none; } }
-.stagewrap[data-shell="new"] .toast{ bottom:calc(var(--shell-tabs-h) + 88px); }
 
 /* NEXT STEP: the one question. The board below it lives in Your plan. */
 .board[data-shell-view="next"] > .hero > :not(.escreen),
@@ -9725,10 +9724,18 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
    the bar, so the board ends above it and nothing scrolls under it. */
 .stagewrap[data-shell="new"]{ display:flex; flex-direction:column; }
 .stagewrap[data-shell="new"] > .app{ flex:1 1 auto; min-height:0; height:auto; order:1; }
-.stagewrap[data-shell="new"] > .shell-cta{ flex:none; order:2; padding:8px 20px 12px; background:var(--bg); }
+.stagewrap[data-shell="new"] > .shell-line{ flex:none; order:2; padding:0 20px; background:var(--bg); }
+.stagewrap[data-shell="new"] > .shell-line:empty{ display:none; }
+.stagewrap[data-shell="new"] > .shell-line .toast{ position:static; left:auto; bottom:auto; transform:none; width:auto; max-width:none; margin:8px 0 0; box-shadow:none; }
+.stagewrap[data-shell="new"] > .shell-cta{ flex:none; order:3; padding:8px 20px 12px; background:var(--bg); }
 .stagewrap[data-shell="new"] > .shell-cta:empty{ display:none; }
 .stagewrap[data-shell="new"] > .shell-cta .cta{ display:block; width:100%; max-width:none; margin:0; }
-.stagewrap[data-shell="new"] > .shell-tabs{ position:relative; order:3; flex:none; }
+.stagewrap[data-shell="new"] > .shell-tabs{ position:relative; order:4; flex:none; }
+/* The privacy note, a row in the page like the other notices. */
+.shell-note{ display:flex; align-items:flex-start; gap:12px; margin:12px 20px 0; padding:12px 12px 12px 16px; background:var(--card); border-radius:var(--r-md); }
+.shell-note-t{ flex:1 1 auto; margin:0; font-size:var(--t-meta); line-height:1.45; color:var(--muted); }
+.shell-note-t b{ color:var(--ink); font-weight:600; }
+.shell-note-acts{ display:flex; align-items:center; gap:4px; flex:none; }
 /* The lead under the question is detail, one tap down (UX_12 §1.4): the pick
    row says "our pick" and the button says what happens. */
 .board[data-shell-view="next"] .decopts-lead{ display:none; }
