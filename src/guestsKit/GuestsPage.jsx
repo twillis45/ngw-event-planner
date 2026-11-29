@@ -114,7 +114,8 @@ function KidsCountCard({ ev, save }) {
   const of = Math.max(0, Number(guestCountFor(ev).count) || 0);
   const [n, setN] = useState(0);
   return (<>
-    <h2 className="gk-q">How many of your {of} are kids?</h2>
+    {/* One guest reads as one (live check, 11/29/2026: "How many of your 1 are kids?"). */}
+    <h2 className="gk-q">{of === 1 ? 'Is your one guest a kid?' : 'How many of your ' + of + ' are kids?'}</h2>
     <div className="grp"><div className="stepper">
       <span className="num" aria-live="polite" data-kids-count>{n}</span>
       <span className="btns">
