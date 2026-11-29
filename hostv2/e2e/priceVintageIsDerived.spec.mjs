@@ -52,7 +52,7 @@ test.describe('the price vintage is derived from the rows, not from a constant',
     // is the check the threshold-demo capture did not have, which is how it
     // photographed the home screen four times and reported four passes.
     await boot(page);
-    await openSectionByName(page, 'spread');
+    await openSectionByName(page, 'Food & drinks');
     await expect(page.locator('#sheet-title')).toBeVisible({ timeout: 8000 });
     const sheet = page.locator('.sheet').last();
     // The Shop hero led with "Bought so far / N of M" until 2026-09-24, when
@@ -65,7 +65,7 @@ test.describe('the price vintage is derived from the rows, not from a constant',
 
   test('THE REGRESSION — it does not show the fallback table\'s January date', async ({ page }) => {
     await boot(page);
-    await openSectionByName(page, 'spread');
+    await openSectionByName(page, 'Food & drinks');
     await expect(page.locator('#sheet-title')).toBeVisible({ timeout: 8000 });
     const text = await page.locator('.sheet').last().innerText();
     // Pinned as the literal the defect showed. If the price corpus is ever
@@ -80,7 +80,7 @@ test.describe('the price vintage is derived from the rows, not from a constant',
     // on some other wrong month, so the rendered month is checked against the
     // range the price rows were actually verified in.
     await boot(page);
-    await openSectionByName(page, 'spread');
+    await openSectionByName(page, 'Food & drinks');
     await expect(page.locator('#sheet-title')).toBeVisible({ timeout: 8000 });
     const text = await page.locator('.sheet').last().innerText();
     const m = text.match(/est\. prices (\w{3})[\s\u00A0](\d{4})/);

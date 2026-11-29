@@ -39,7 +39,7 @@ const pickNight = async (page, re) => {
   await settled(page);
 };
 const openPlanTab = async (page) => {
-  await openSectionByName(page, 'The spread');
+  await openSectionByName(page, 'Food & drinks');
   // One food page (owner, 11/24/2026): no Plan tab; Your choices is on the page.
   await page.waitForTimeout(400);
 };
