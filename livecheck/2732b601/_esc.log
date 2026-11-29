@@ -35,3 +35,6 @@ BAD  hostv4 1194x834 add    Back   {"view":null,"sheets":[],"detail":false}
 BAD  hostv4 1194x834 import Escape {"view":"guests","sheets":["Import a list"],"detail":true}
 BAD  hostv4 1194x834 import Back   {"view":null,"sheets":[],"detail":false}
 BAD  hostv4 1194x834 nudge  Escape {"view":"guests","sheets":["Nudge"],"detail":true}
+BAD  hostv4 1194x834 nudge  Back   {"view":null,"sheets":[],"detail":false}
+BAD  hostv4 1194x834 guest  Escape did not open {"view":"guests","sheets":[],"detail":true}
+BAD  hostv4 1194x834 guest  Back   did not open {"view":null,"sheets":[],"detail":false}

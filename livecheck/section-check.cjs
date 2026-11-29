@@ -13,8 +13,11 @@ const SECTION = new RegExp(process.env.SECTION || 'Guests', 'i');
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-section'); fs.mkdirSync(OUT, { recursive: true });
 const SIZES = (process.env.SIZES || '390,834,1194,1440').split(',').map(Number).map((w) => ({ 390: [390, 844], 834: [834, 1194], 1024: [1024, 1366], 1194: [1194, 834], 1440: [1440, 900] }[w]));
 const SCHEMES = SHELL === 'hostv4' ? ['dark'] : (process.env.SCHEMES || 'dark,light').split(',');
-const MAXOPEN = +(process.env.MAXOPEN || 8);
-const SKIP = /send|remove|delete|sign|pay|post|text it|email|call|share|nudge|invite \d|copy|download|log out|reset|clear|undo|lock|book|buy|order|checkout|upgrade|^done$|^close$|^back|your plan$/i;
+const MAXOPEN = +(process.env.MAXOPEN || 8); const MAXPRESS = +(process.env.MAXPRESS || 40);
+// Owner, 11/29: press everything, including sends, removes, sign-ins and pays. Only controls that just close or leave the
+// section are skipped. Safety stays at the network: every write and sms:/mailto:/tel: is aborted and recorded per press.
+const SKIP = new RegExp(process.env.SKIP || '^done$|^close$|^cancel$|^back|your plan$|^‹', 'i');
+const RISKY = /send|remove|delete|sign|pay|post|text|email|call|share|nudge|invite|copy|download|log out|reset|clear|undo|lock|book|buy|order|checkout|upgrade|bring them in|save|mark/i;
 const T = '2026-11-20T15:00:00.000Z'; const G = (id, name, x = {}) => ({ id, name, rsvp: 'pending', invitedAt: T, ...x });
 const EV = { id: 'E2E_TEST_sc', name: 'E2E_TEST_ Dinner', type: 'Dinner Party', createdAt: '2026-11-20', date: '2026-12-19', startTime: '18:00', startTimeSource: 'host', venueKind: 'home', venue: 'Our place', venueAddress: '123 Example St, Springfield, VA 22150',
   guestMode: 'list', guestCount: 9, guestEstimate: 9, guestCountSource: 'host', plusOnePolicy: 'plus_one_ok', kidsPolicy: 'kids_welcome', rsvpDeadline: '2026-12-09', invitesSentAt: T, budgetTotal: 1500,
@@ -56,7 +59,7 @@ const HELPERS = () => {
 
 (async () => { const b = await chromium.launch(); const res = [];
   for (const [w, h] of SIZES) for (const scheme of SCHEMES) {
-    const vp = w + 'x' + h + '-' + scheme; const r = { vp, shell: SHELL, section: String(SECTION), base: BASE, page: null, sheets: [], blocked: [], errs: [] };
+    const vp = w + 'x' + h + '-' + scheme; const r = { vp, shell: SHELL, section: String(SECTION), base: BASE, page: null, sheets: [], presses: [], blocked: [], errs: [] };
     const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: w < 1300, isMobile: w < 700, timezoneId: 'America/New_York' });
     await c.addInitScript(() => { navigator.share = async () => {}; try { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {}, write: async () => {}, readText: async () => '' }, configurable: true }); } catch (e) {} window.open = () => null; });
     await c.route('**/*', (rt) => { const q = rt.request(); if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(q.method()) || /^(sms|mailto|tel):/.test(q.url())) { r.blocked.push(q.method() + ' ' + q.url().replace(/^https?:\/\//, '').slice(0, 60)); return rt.abort(); } return rt.continue(); });
@@ -75,10 +78,11 @@ const HELPERS = () => {
       const cands = await p.evaluate((skip) => { const re = new RegExp(skip, 'i'); const root = __sc.root(); const seen = new Set();
         return [...root.querySelectorAll('[data-sc-i]')].map((e) => ({ i: +e.getAttribute('data-sc-i'), n: __sc.name(e).replace(/\s+/g, ' ').slice(0, 40) })).filter((x) => x.n && !re.test(x.n) && !seen.has(x.n) && seen.add(x.n)); }, SKIP.source);
       r.candidates = cands.length; let opened = 0;
-      for (const cand of cands) { if (opened >= MAXOPEN) break;
-        const s = { opener: cand.n };
+      for (const cand of cands) { if (opened >= MAXOPEN || r.presses.length + opened >= MAXPRESS) break;
+        const s = { opener: cand.n, risky: RISKY.test(cand.n) }; const b0 = r.blocked.length; const e0 = r.errs.length;
         try { await p.evaluate(() => __sc.mark()); const el = p.locator('[data-sc-i="' + cand.i + '"]'); if (!(await el.count())) continue; await el.focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(700);
-          const isNew = await p.evaluate(() => !!__sc.newDialog()); if (!isNew) { await open(); continue; } opened++;
+          const isNew = await p.evaluate(() => !!__sc.newDialog());
+          if (!isNew) { s.noSheet = true; await p.waitForTimeout(600); s.tried = r.blocked.slice(b0); s.pageErrs = r.errs.slice(e0); s.after = await p.evaluate(() => { const t = [...document.querySelectorAll('[role=status],[role=alert],.toast,[aria-live]')].map((e) => e.innerText.trim()).filter(Boolean); return t.join(' | ').slice(0, 160); }).catch(() => null); r.presses.push(s); await open(); continue; } opened++;
           s.title = await p.evaluate(() => { const d = __sc.newDialog(); return (d.getAttribute('aria-label') || (d.querySelector('h1,h2,h3') || {}).innerText || '').trim().slice(0, 40); });
           s.floors = await p.evaluate(() => __sc.floors(__sc.newDialog())); s.focusIn = await p.evaluate(() => { const d = __sc.newDialog(); return !!(d && d.contains(document.activeElement)); });
           let out = 0; for (let k = 0; k < 10; k++) { await p.keyboard.press('Tab'); if (!(await p.evaluate(() => { const d = __sc.newDialog(); return !!(d && d.contains(document.activeElement)); }))) out++; } s.tabOut = out;
@@ -88,12 +92,20 @@ const HELPERS = () => {
           await open(); await p.evaluate(() => __sc.mark()); const el2 = p.locator('[data-sc-i]').filter({ hasText: cand.n.slice(0, 20) }); const el3 = (await el2.count()) ? el2.first() : p.getByRole('button', { name: cand.n, exact: true }).first();
           await el3.click().catch(() => {}); await p.waitForTimeout(700);
           if (await p.evaluate(() => !!__sc.newDialog())) { await p.goBack().catch(() => {}); await p.waitForTimeout(900); await p.evaluate(HELPERS).catch(() => {}); s.back = await p.evaluate(() => ({ sheetGone: !__sc.newDialog(), sectionStays: __sc.rootStays() })).catch((e) => ({ error: String(e.message).slice(0, 60) })); }
+          // Press the sheet's own risky actions (Send, Remove, Sign in, Pay...) and record what they tried to do.
+          await open(); await p.evaluate(() => __sc.mark()); const el4 = p.locator('[data-sc-i="' + cand.i + '"]'); if (await el4.count()) { await el4.click().catch(() => {}); await p.waitForTimeout(700);
+            const acts = await p.evaluate((src) => { const re = new RegExp(src, 'i'); const d = __sc.newDialog(); if (!d) return []; return [...d.querySelectorAll('button, a[href]')].filter(__sc.vis).map((e, i) => { e.setAttribute('data-sc-a', String(i)); return { i, n: __sc.name(e).replace(/\s+/g, ' ').slice(0, 40), dis: e.disabled || e.getAttribute('aria-disabled') === 'true' }; }).filter((x) => re.test(x.n)); }, RISKY.source);
+            s.actions = []; for (const a of acts.slice(0, 4)) { const bb = r.blocked.length, ee = r.errs.length; if (!a.dis) await p.locator('[data-sc-a="' + a.i + '"]').click({ timeout: 3000 }).catch(() => {}); await p.waitForTimeout(900);
+              s.actions.push({ n: a.n, disabled: a.dis, tried: r.blocked.slice(bb), pageErrs: r.errs.slice(ee), said: await p.evaluate(() => [...document.querySelectorAll('[role=status],[role=alert],.toast,[aria-live]')].map((e) => e.innerText.trim()).filter(Boolean).join(' | ').slice(0, 140)).catch(() => null) }); } }
+          s.tried = r.blocked.slice(b0); s.pageErrs = r.errs.slice(e0);
           s.ok = s.focusIn && s.tabOut === 0 && s.escape.sheetGone && s.escape.sectionStays && s.back && s.back.sheetGone && s.back.sectionStays && !s.floors.unnamed.length && !s.floors.small.length && !s.floors.tiny.length && !s.floors.lowC.length && s.floors.sideways <= 0;
         } catch (e) { s.error = String(e.message).split('\n')[0].slice(0, 120); }
         r.sheets.push(s); await open(); }
     } catch (e) { r.fatal = String(e.message).split('\n')[0].slice(0, 160); }
-    r.blocked = [...new Set(r.blocked)]; res.push(r); await c.close();
-    const pg = r.page || {}; console.log(vp, SHELL, r.fatal ? 'FATAL ' + r.fatal : `page: unnamed ${pg.unnamed.length} small ${pg.small.length} tiny ${pg.tiny.length} lowC ${pg.lowC.length} side ${pg.sideways} | sheets ${r.sheets.length}/${r.candidates} ok ${r.sheets.filter((s) => s.ok).length} | errs ${r.errs.length}`);
+    r.blockedAll = [...new Set(r.blocked)]; res.push(r); await c.close();
+    const pg = r.page || {}; console.log(vp, SHELL, r.fatal ? 'FATAL ' + r.fatal : `page: unnamed ${pg.unnamed.length} small ${pg.small.length} tiny ${pg.tiny.length} lowC ${pg.lowC.length} side ${pg.sideways} | sheets ${r.sheets.length}/${r.candidates} ok ${r.sheets.filter((s) => s.ok).length} | presses ${r.presses.length} | writes stopped ${r.blocked.length} | errs ${r.errs.length}`);
+    for (const q of r.presses) if (q.tried.length || q.pageErrs.length || q.risky) console.log('   press', JSON.stringify({ o: q.opener, tried: q.tried, errs: q.pageErrs, said: q.after }));
+    for (const s of r.sheets) if (s.actions && s.actions.length) console.log('   in', JSON.stringify(s.title || s.opener), JSON.stringify(s.actions.map((a) => ({ n: a.n, off: a.disabled, tried: a.tried, errs: a.pageErrs, said: a.said }))));
     for (const s of r.sheets) if (!s.ok) console.log('   sheet', JSON.stringify({ o: s.opener, t: s.title, focusIn: s.focusIn, tabOut: s.tabOut, esc: s.escape, back: s.back, f: s.floors && { u: s.floors.unnamed.length, s: s.floors.small.slice(0, 3), t: s.floors.tiny.length, c: s.floors.lowC.slice(0, 3), side: s.floors.sideways }, err: s.error }));
   }
   fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(res, null, 1)); await b.close(); })();

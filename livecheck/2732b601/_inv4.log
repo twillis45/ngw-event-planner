@@ -1,0 +1,4 @@
+390x844 hostv4 FATAL locator.click: Timeout 8000ms exceeded.
+1440x900 hostv4 FATAL locator.click: Timeout 8000ms exceeded.
+390x844 hostv4 errs 0 blocked [] sent {"shared":0,"opened":null}
+1440x900 hostv4 errs 0 blocked [] sent {"shared":0,"opened":null}

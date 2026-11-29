@@ -1,0 +1,26 @@
+[
+ {
+  "vp": "390x844",
+  "shell": "hostv4",
+  "checks": {},
+  "blocked": [],
+  "errs": [],
+  "fatal": "locator.click: Timeout 8000ms exceeded.",
+  "sent": {
+   "shared": 0,
+   "opened": null
+  }
+ },
+ {
+  "vp": "1440x900",
+  "shell": "hostv4",
+  "checks": {},
+  "blocked": [],
+  "errs": [],
+  "fatal": "locator.click: Timeout 8000ms exceeded.",
+  "sent": {
+   "shared": 0,
+   "opened": null
+  }
+ }
+]

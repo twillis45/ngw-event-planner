@@ -1,0 +1,656 @@
+[
+ {
+  "shell": "hostv2",
+  "vp": "390x844",
+  "sheet": "more",
+  "how": "Escape",
+  "opened": true,
+  "closedSheet": true,
+  "onGuests": true,
+  "after": {
+   "view": "guests",
+   "sheets": [
+    "Guests"
+   ],
+   "detail": false
+  },
+  "ok": true
+ },
+ {
+  "shell": "hostv2",
+  "vp": "390x844",
+  "sheet": "more",
+  "how": "Back",
+  "opened": true,
+  "closedSheet": true,
+  "onGuests": true,
+  "after": {
+   "view": "guests",
+   "sheets": [
+    "Guests"
+   ],
+   "detail": false
+  },
+  "ok": true
+ },
+ {
+  "shell": "hostv2",
+  "vp": "390x844",
+  "sheet": "add",
+  "how": "Escape",
+  "opened": true,
+  "closedSheet": true,
+  "onGuests": true,
+  "after": {
+   "view": "guests",
+   "sheets": [
+    "Guests"
+   ],
+   "detail": false
+  },
+  "ok": true
+ },
+ {
+  "shell": "hostv2",
+  "vp": "390x844",
+  "sheet": "add",
+  "how": "Back",
+  "opened": true,
+  "closedSheet": true,
+  "onGuests": true,
+  "after": {
+   "view": "guests",
+   "sheets": [
+    "Guests"
+   ],
+   "detail": false
+  },
+  "ok": true
+ },
+ {
+  "shell": "hostv2",
+  "vp": "390x844",
+  "sheet": "import",
+  "how": "Escape",
+  "opened": true,
+  "closedSheet": true,
+  "onGuests": true,
+  "after": {
+   "view": "guests",
+   "sheets": [
+    "Guests"
+   ],
+   "detail": false
+  },
+  "ok": true
+ },
+ {
+  "shell": "hostv2",
+  "vp": "390x844",
+  "sheet": "import",
+  "how": "Back",
+  "opened": true,
+  "closedSheet": true,
+  "onGuests": true,
+  "after": {
+   "view": "guests",
+   "sheets": [
+    "Guests"
+   ],
+   "detail": false
+  },
+  "ok": true
+ },
+ {
+  "shell": "hostv2",
+  "vp": "390x844",
+  "sheet": "nudge",
+  "how": "Escape",
+  "opened": true,
+  "closedSheet": true,
+  "onGuests": true,
+  "after": {
+   "view": "guests",
+   "sheets": [
+    "Guests"
+   ],
+   "detail": false
+  },
+  "ok": true
+ },
+ {
+  "shell": "hostv2",
+  "vp": "390x844",
+  "sheet": "nudge",
+  "how": "Back",
+  "opened": true,
+  "closedSheet": true,
+  "onGuests": true,
+  "after": {
+   "view": "guests",
+   "sheets": [
+    "Guests"
+   ],
+   "detail": false
+  },
+  "ok": true
+ },
+ {
+  "shell": "hostv2",
+  "vp": "390x844",
+  "sheet": "guest",
+  "how": "Escape",
+  "opened": true,
+  "closedSheet": true,
+  "onGuests": true,
+  "after": {
+   "view": "guests",
+   "sheets": [
+    "Guests"
+   ],
+   "detail": false
+  },
+  "ok": true
+ },
+ {
+  "shell": "hostv2",
+  "vp": "390x844",
+  "sheet": "guest",
+  "how": "Back",
+  "opened": true,
+  "closedSheet": true,
+  "onGuests": true,
+  "after": {
+   "view": "guests",
+   "sheets": [
+    "Guests"
+   ],
+   "detail": false
+  },
+  "ok": true
+ },
+ {
+  "shell": "hostv2",
+  "vp": "1194x834",
+  "sheet": "more",
+  "how": "Escape",
+  "opened": true,
+  "closedSheet": true,
+  "onGuests": true,
+  "after": {
+   "view": "guests",
+   "sheets": [
+    "Guests"
+   ],
+   "detail": true
+  },
+  "ok": true
+ },
+ {
+  "shell": "hostv2",
+  "vp": "1194x834",
+  "sheet": "more",
+  "how": "Back",
+  "opened": true,
+  "closedSheet": true,
+  "onGuests": true,
+  "after": {
+   "view": "guests",
+   "sheets": [
+    "Guests"
+   ],
+   "detail": true
+  },
+  "ok": true
+ },
+ {
+  "shell": "hostv2",
+  "vp": "1194x834",
+  "sheet": "add",
+  "how": "Escape",
+  "opened": true,
+  "closedSheet": true,
+  "onGuests": true,
+  "after": {
+   "view": "guests",
+   "sheets": [
+    "Guests"
+   ],
+   "detail": true
+  },
+  "ok": true
+ },
+ {
+  "shell": "hostv2",
+  "vp": "1194x834",
+  "sheet": "add",
+  "how": "Back",
+  "opened": true,
+  "closedSheet": true,
+  "onGuests": true,
+  "after": {
+   "view": "guests",
+   "sheets": [
+    "Guests"
+   ],
+   "detail": true
+  },
+  "ok": true
+ },
+ {
+  "shell": "hostv2",
+  "vp": "1194x834",
+  "sheet": "import",
+  "how": "Escape",
+  "opened": true,
+  "closedSheet": true,
+  "onGuests": true,
+  "after": {
+   "view": "guests",
+   "sheets": [
+    "Guests"
+   ],
+   "detail": true
+  },
+  "ok": true
+ },
+ {
+  "shell": "hostv2",
+  "vp": "1194x834",
+  "sheet": "import",
+  "how": "Back",
+  "opened": true,
+  "closedSheet": true,
+  "onGuests": true,
+  "after": {
+   "view": "guests",
+   "sheets": [
+    "Guests"
+   ],
+   "detail": true
+  },
+  "ok": true
+ },
+ {
+  "shell": "hostv2",
+  "vp": "1194x834",
+  "sheet": "nudge",
+  "how": "Escape",
+  "opened": true,
+  "closedSheet": true,
+  "onGuests": true,
+  "after": {
+   "view": "guests",
+   "sheets": [
+    "Guests"
+   ],
+   "detail": true
+  },
+  "ok": true
+ },
+ {
+  "shell": "hostv2",
+  "vp": "1194x834",
+  "sheet": "nudge",
+  "how": "Back",
+  "opened": true,
+  "closedSheet": true,
+  "onGuests": true,
+  "after": {
+   "view": "guests",
+   "sheets": [
+    "Guests"
+   ],
+   "detail": true
+  },
+  "ok": true
+ },
+ {
+  "shell": "hostv2",
+  "vp": "1194x834",
+  "sheet": "guest",
+  "how": "Escape",
+  "opened": false,
+  "closedSheet": false,
+  "onGuests": false,
+  "after": {
+   "view": null,
+   "sheets": [],
+   "detail": false
+  },
+  "ok": false
+ },
+ {
+  "shell": "hostv2",
+  "vp": "1194x834",
+  "sheet": "guest",
+  "how": "Back",
+  "opened": false,
+  "closedSheet": false,
+  "onGuests": false,
+  "after": {
+   "view": null,
+   "sheets": [],
+   "detail": false
+  },
+  "ok": false
+ },
+ {
+  "shell": "hostv4",
+  "vp": "390x844",
+  "sheet": "more",
+  "how": "Escape",
+  "opened": true,
+  "closedSheet": false,
+  "onGuests": true,
+  "after": {
+   "view": "guests",
+   "sheets": [
+    "More about guests"
+   ],
+   "detail": false
+  },
+  "ok": false
+ },
+ {
+  "shell": "hostv4",
+  "vp": "390x844",
+  "sheet": "more",
+  "how": "Back",
+  "opened": true,
+  "closedSheet": true,
+  "onGuests": false,
+  "after": {
+   "view": null,
+   "sheets": [],
+   "detail": false
+  },
+  "ok": false
+ },
+ {
+  "shell": "hostv4",
+  "vp": "390x844",
+  "sheet": "add",
+  "how": "Escape",
+  "opened": true,
+  "closedSheet": false,
+  "onGuests": true,
+  "after": {
+   "view": "guests",
+   "sheets": [
+    "Add names"
+   ],
+   "detail": false
+  },
+  "ok": false
+ },
+ {
+  "shell": "hostv4",
+  "vp": "390x844",
+  "sheet": "add",
+  "how": "Back",
+  "opened": true,
+  "closedSheet": true,
+  "onGuests": false,
+  "after": {
+   "view": null,
+   "sheets": [],
+   "detail": false
+  },
+  "ok": false
+ },
+ {
+  "shell": "hostv4",
+  "vp": "390x844",
+  "sheet": "import",
+  "how": "Escape",
+  "opened": true,
+  "closedSheet": false,
+  "onGuests": true,
+  "after": {
+   "view": "guests",
+   "sheets": [
+    "Import a list"
+   ],
+   "detail": false
+  },
+  "ok": false
+ },
+ {
+  "shell": "hostv4",
+  "vp": "390x844",
+  "sheet": "import",
+  "how": "Back",
+  "opened": true,
+  "closedSheet": true,
+  "onGuests": false,
+  "after": {
+   "view": null,
+   "sheets": [],
+   "detail": false
+  },
+  "ok": false
+ },
+ {
+  "shell": "hostv4",
+  "vp": "390x844",
+  "sheet": "nudge",
+  "how": "Escape",
+  "opened": true,
+  "closedSheet": false,
+  "onGuests": true,
+  "after": {
+   "view": "guests",
+   "sheets": [
+    "Nudge"
+   ],
+   "detail": false
+  },
+  "ok": false
+ },
+ {
+  "shell": "hostv4",
+  "vp": "390x844",
+  "sheet": "nudge",
+  "how": "Back",
+  "opened": true,
+  "closedSheet": true,
+  "onGuests": false,
+  "after": {
+   "view": null,
+   "sheets": [],
+   "detail": false
+  },
+  "ok": false
+ },
+ {
+  "shell": "hostv4",
+  "vp": "390x844",
+  "sheet": "guest",
+  "how": "Escape",
+  "opened": true,
+  "closedSheet": false,
+  "onGuests": true,
+  "after": {
+   "view": "guests",
+   "sheets": [
+    "Bo Reed"
+   ],
+   "detail": false
+  },
+  "ok": false
+ },
+ {
+  "shell": "hostv4",
+  "vp": "390x844",
+  "sheet": "guest",
+  "how": "Back",
+  "opened": true,
+  "closedSheet": true,
+  "onGuests": false,
+  "after": {
+   "view": null,
+   "sheets": [],
+   "detail": false
+  },
+  "ok": false
+ },
+ {
+  "shell": "hostv4",
+  "vp": "1194x834",
+  "sheet": "more",
+  "how": "Escape",
+  "opened": true,
+  "closedSheet": false,
+  "onGuests": true,
+  "after": {
+   "view": "guests",
+   "sheets": [
+    "More about guests"
+   ],
+   "detail": true
+  },
+  "ok": false
+ },
+ {
+  "shell": "hostv4",
+  "vp": "1194x834",
+  "sheet": "more",
+  "how": "Back",
+  "opened": true,
+  "closedSheet": true,
+  "onGuests": false,
+  "after": {
+   "view": null,
+   "sheets": [],
+   "detail": false
+  },
+  "ok": false
+ },
+ {
+  "shell": "hostv4",
+  "vp": "1194x834",
+  "sheet": "add",
+  "how": "Escape",
+  "opened": true,
+  "closedSheet": false,
+  "onGuests": true,
+  "after": {
+   "view": "guests",
+   "sheets": [
+    "Add names"
+   ],
+   "detail": true
+  },
+  "ok": false
+ },
+ {
+  "shell": "hostv4",
+  "vp": "1194x834",
+  "sheet": "add",
+  "how": "Back",
+  "opened": true,
+  "closedSheet": true,
+  "onGuests": false,
+  "after": {
+   "view": null,
+   "sheets": [],
+   "detail": false
+  },
+  "ok": false
+ },
+ {
+  "shell": "hostv4",
+  "vp": "1194x834",
+  "sheet": "import",
+  "how": "Escape",
+  "opened": true,
+  "closedSheet": false,
+  "onGuests": true,
+  "after": {
+   "view": "guests",
+   "sheets": [
+    "Import a list"
+   ],
+   "detail": true
+  },
+  "ok": false
+ },
+ {
+  "shell": "hostv4",
+  "vp": "1194x834",
+  "sheet": "import",
+  "how": "Back",
+  "opened": true,
+  "closedSheet": true,
+  "onGuests": false,
+  "after": {
+   "view": null,
+   "sheets": [],
+   "detail": false
+  },
+  "ok": false
+ },
+ {
+  "shell": "hostv4",
+  "vp": "1194x834",
+  "sheet": "nudge",
+  "how": "Escape",
+  "opened": true,
+  "closedSheet": false,
+  "onGuests": true,
+  "after": {
+   "view": "guests",
+   "sheets": [
+    "Nudge"
+   ],
+   "detail": true
+  },
+  "ok": false
+ },
+ {
+  "shell": "hostv4",
+  "vp": "1194x834",
+  "sheet": "nudge",
+  "how": "Back",
+  "opened": true,
+  "closedSheet": true,
+  "onGuests": false,
+  "after": {
+   "view": null,
+   "sheets": [],
+   "detail": false
+  },
+  "ok": false
+ },
+ {
+  "shell": "hostv4",
+  "vp": "1194x834",
+  "sheet": "guest",
+  "how": "Escape",
+  "opened": false,
+  "closedSheet": true,
+  "onGuests": true,
+  "after": {
+   "view": "guests",
+   "sheets": [],
+   "detail": true
+  },
+  "ok": false
+ },
+ {
+  "shell": "hostv4",
+  "vp": "1194x834",
+  "sheet": "guest",
+  "how": "Back",
+  "opened": false,
+  "closedSheet": true,
+  "onGuests": false,
+  "after": {
+   "view": null,
+   "sheets": [],
+   "detail": false
+  },
+  "ok": false
+ }
+]

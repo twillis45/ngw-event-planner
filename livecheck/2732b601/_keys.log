@@ -1,0 +1,4 @@
+{"sheet":"More","opener":"More","focusMovedIn":false,"firstFocus":"More","sheetOpen":true,"tabEscapes":9,"sheetButtons":["Done","Share the link","Download the list","Tell me when someone","Show QR code","Import a list"],"returnedTo":"(page body)","returned":false}
+{"sheet":"Add","opener":"Add names","focusMovedIn":false,"firstFocus":"Add names","sheetOpen":true,"tabEscapes":10,"sheetButtons":["Done"],"returnedTo":"(page body)","returned":false}
+{"sheet":"Nudge","error":"locator.focus: Timeout 7000ms exceeded."}
+kit tab stops 30 without visible focus 0 []
