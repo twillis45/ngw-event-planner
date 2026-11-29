@@ -46,7 +46,7 @@ function TodayView({ event, forecast }) {
   const eventDay = t.run.length > 0 || (toGo !== null && toGo <= 0 && (!event.endDate ? toGo === 0 : t.date <= event.endDate));
   const group = (key, title, list, tag) => list.length > 0 && (
     <div className="cal-group" data-today-group={key}>
-      <div className="shelf-label cal-group-label">{title}</div>
+      <h3 className="cal-group-label">{title}</h3>
       <ul className="cal-items">
         {list.map((it) => (
           <li key={key + it.id + it.date} className={'cal-item cal-' + it.kind + (key === 'late' ? ' is-late' : '')} data-kind={it.kind}>
