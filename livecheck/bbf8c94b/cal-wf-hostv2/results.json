@@ -1,0 +1,108 @@
+[
+ {
+  "vp": "390x844",
+  "shell": "hostv2",
+  "section": "/Calendar/i",
+  "questions": [],
+  "path": {
+   "questionsShown": [],
+   "q": null,
+   "controls": 9,
+   "fields": 0,
+   "screens": 1,
+   "steps": [],
+   "buttons": [
+    "Back to all sections",
+    "Close",
+    "Today",
+    "Week",
+    "Month",
+    "+ Add a date",
+    "Add to my calendar",
+    "Sign in",
+    "Open the checklist"
+   ]
+  },
+  "first": {
+   "questionsShown": [],
+   "q": null,
+   "controls": 9,
+   "fields": 0,
+   "screens": 1,
+   "steps": [],
+   "buttons": [
+    "Back to all sections",
+    "Close",
+    "Today",
+    "Week",
+    "Month",
+    "+ Add a date",
+    "Add to my calendar",
+    "Sign in",
+    "Open the checklist"
+   ]
+  },
+  "verdict": {
+   "oneQuestionAtATime": false,
+   "movesToNext": false,
+   "hasPath": false,
+   "oneCurrentStep": false,
+   "condensed": true,
+   "firstScreenControls": 9,
+   "firstScreenFields": 0,
+   "firstScreenScreens": 1
+  }
+ },
+ {
+  "vp": "1194x834",
+  "shell": "hostv2",
+  "section": "/Calendar/i",
+  "questions": [],
+  "path": {
+   "questionsShown": [],
+   "q": null,
+   "controls": 8,
+   "fields": 0,
+   "screens": 1,
+   "steps": [],
+   "buttons": [
+    "Close",
+    "Today",
+    "Week",
+    "Month",
+    "+ Add a date",
+    "Add to my calendar",
+    "Sign in",
+    "Open the checklist"
+   ]
+  },
+  "first": {
+   "questionsShown": [],
+   "q": null,
+   "controls": 8,
+   "fields": 0,
+   "screens": 1,
+   "steps": [],
+   "buttons": [
+    "Close",
+    "Today",
+    "Week",
+    "Month",
+    "+ Add a date",
+    "Add to my calendar",
+    "Sign in",
+    "Open the checklist"
+   ]
+  },
+  "verdict": {
+   "oneQuestionAtATime": false,
+   "movesToNext": false,
+   "hasPath": false,
+   "oneCurrentStep": false,
+   "condensed": true,
+   "firstScreenControls": 8,
+   "firstScreenFields": 0,
+   "firstScreenScreens": 1
+  }
+ }
+]
