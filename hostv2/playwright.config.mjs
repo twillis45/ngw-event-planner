@@ -9,6 +9,8 @@ import { previewUrl } from './deployBase.mjs';
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Its own viewports, 390 and 1194 (the calendar's steps act, calendar C3, 11/29/2026).
+  '**/theCalendarRowsAct.spec.mjs',
   // Its own viewports, 390 and 1194 (the calendar opens on Today, calendar C2, 11/29/2026).
   '**/theCalendarOpensOnToday.spec.mjs',
   // Pins 1440x900 (a date change is undone, not confirmed, cohesion G #53, 11/24/2026).
