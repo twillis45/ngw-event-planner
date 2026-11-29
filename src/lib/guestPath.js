@@ -49,7 +49,8 @@ export function guestPath(s, planLabel = '') {
 export function guestQuestions(ev) {
   const q = [];
   if (!(Number(ev.guestEstimate) > 0) && ev.guestCountSource !== 'host') q.push('count');
-  if (!ev.guestMode) q.push('mode');
+  // Unanswered, or only Create's default (guestModeSource 'default', 11/29/2026).
+  if (!ev.guestMode || ev.guestModeSource === 'default') q.push('mode');
   // Unset or cleared (Undo writes null back) is unanswered: the question returns.
   if (ev.plusOnePolicy == null) q.push('plus');
   if (ev.kidsPolicy == null) q.push('kids');

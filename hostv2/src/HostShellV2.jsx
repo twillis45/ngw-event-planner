@@ -1459,13 +1459,16 @@ export default function HostShellV2() {
   // ONE door either way, so the Duplicate Surface Rule holds: the directory
   // still has exactly one Guests row.
   let peopleMode = false;
-  // THE GUESTS KIT (G2c-1, 11/28/2026): ?guests=kit opens Guests as the shared
-  // kit's screens (GuestsKitV2). The old sheet stays the default until its
-  // specs are ported (G2c-2); the switch is the one door either way.
-  let guestsKitOn = false;
+  // THE GUESTS KIT IS THE DEFAULT (G2c-2c; owner, 11/28/2026, UX_12 §8a): the
+  // plain Guests door opens the shared kit's screens (GuestsKitV2). The old
+  // sheet stays reachable with ?guests=old for one release after the switch,
+  // then retires (G2c-1 had it the other way round, behind ?guests=kit). One
+  // door either way. Focused doors (photos, questions, invites) still open the
+  // old sheet's focused view until each has its kit page.
+  let guestsKitOn = true;
   try {
     const q = new URLSearchParams(window.location.search);
-    guestsKitOn = q.get('guests') === 'kit';
+    guestsKitOn = q.get('guests') !== 'old';
     splashHold = q.has('splashhold');
     splashForceFull = q.has('splashfull');
     // Elegant is THE chosen hero direction (grounded-action loop) and is now the
@@ -10265,7 +10268,7 @@ export default function HostShellV2() {
             // Quiet text link (same idiom as "Open the spread") — the .mini pill
             // overflowed the column and read as a competing CTA.
             <button className="ask-textlink" style={{ alignSelf: 'flex-start', marginTop: ASK_RHYTHM.ctaToFoot, background: 'none', border: 'none', padding: 0, fontFamily: 'var(--sans)', fontSize: 'var(--t-meta)', fontWeight: 600, color: 'var(--steel-soft)', cursor: 'pointer', textAlign: 'left' }}
-              onClick={() => { patchEvent({ guestMode: 'list' }, 'Guest-list event — the roster drives the count.'); setSheet({ kind: 'guests' }); }}>
+              onClick={() => { patchEvent({ guestMode: 'list', guestModeSource: 'host' }, 'Guest-list event — the roster drives the count.'); setSheet({ kind: 'guests' }); }}>
               Rather track who’s coming by name? Start a guest list ›
             </button>
           )}
@@ -10335,7 +10338,7 @@ export default function HostShellV2() {
           <div className="chips hc-row">
             <span className="chip" aria-pressed="true" style={{ pointerEvents: 'none' }}>Confirmed at {confirmedAt}</span>
             <button className="chip" onClick={() => { const ed = reopenCountEdit(); patchEvent(ed.patch, ed.msg); }}>Reopen the count</button>
-            <button className="chip" onClick={() => { patchEvent({ guestMode: 'list' }, 'Switched to a guest list — the roster drives the count now.'); setSheet({ kind: 'guests' }); }}>Switch to a guest list</button>
+            <button className="chip" onClick={() => { patchEvent({ guestMode: 'list', guestModeSource: 'host' }, 'Switched to a guest list — the roster drives the count now.'); setSheet({ kind: 'guests' }); }}>Switch to a guest list</button>
           </div>
         );
       }

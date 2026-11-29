@@ -25,7 +25,7 @@ const boot = async (page, ev, { w = 390, h = 844, theme = 'dark', kit = true } =
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, ev);
-  await page.goto('?elegant=1&theme=' + theme + (kit ? '&guests=kit' : ''));
+  await page.goto('?elegant=1&theme=' + theme + (kit ? '&guests=kit' : '&guests=old'));   // the kit is the default door now; off is ?guests=old
   await settled(page);
   await openSectionByName(page, 'Guests', { settle: 700 });
 };
@@ -97,7 +97,7 @@ test('on an iPad in landscape, three panes: the path and list beside the guest â
   expect(list).toBeGreaterThanOrEqual(rail - 1);
 });
 
-test('NEGATIVE CONTROL: with the switch off, Guests is the sheet it was', async ({ page }) => {
+test('NEGATIVE CONTROL: with the switch off (?guests=old), Guests is the sheet it was', async ({ page }) => {
   await boot(page, ANSWERED, { kit: false });
   await expect(kit(page)).toHaveCount(0);
   await expect(page.locator('.sheet #sheet-title')).toBeVisible();

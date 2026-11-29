@@ -6,6 +6,14 @@
 // explains; two pages in one context share storage the way two tabs do.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 
+// THE OLD GUESTS SHEET (G2c-2c): this spec drives the old Guests sheet. The
+// shared kit is now the default Guests door; ?guests=old keeps the old sheet for
+// one release, and this spec with it, until the old sheet retires. The kit
+// re-renders from the same storage listener and adds names through the same
+// addNamesEdit, so the guard is the shell's.
+test.use({ guestsOld: true });
+
+
 const RAIL = /tablet-land|tablet-tall|desktop|wide/;
 const EV = { id: 'E2E_two_tabs', type: 'Get-Together', name: 'Book club', date: '2027-03-12', guestMode: 'list', guestEstimate: 6, budget: [], vendors: [], timeline: [], guests: [] };
 
