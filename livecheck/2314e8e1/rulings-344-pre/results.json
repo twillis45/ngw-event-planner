@@ -1,0 +1,88 @@
+[
+ {
+  "vp": "390x844",
+  "shell": "hostv2",
+  "case": "typed",
+  "field": 0,
+  "ok": false
+ },
+ {
+  "vp": "390x844",
+  "shell": "hostv2",
+  "case": "headcount",
+  "onList": null,
+  "replyBar": 1,
+  "groups": 1,
+  "rows": 0,
+  "noReplyText": false,
+  "swipeLeft": [],
+  "ok": false
+ },
+ {
+  "vp": "390x844",
+  "shell": "hostv2",
+  "case": "sent",
+  "replyBar": 1,
+  "onList": 0,
+  "ok": true
+ },
+ {
+  "vp": "390x844",
+  "shell": "hostv2",
+  "case": "selected",
+  "pressed": 1,
+  "bg": "color(srgb 0.182902 0.187137 0.199216)",
+  "want": "rgba(76, 102, 117, 0.16)",
+  "ok": false
+ },
+ {
+  "vp": "1194x834",
+  "shell": "hostv2",
+  "case": "typed",
+  "field": 0,
+  "ok": false
+ },
+ {
+  "vp": "1194x834",
+  "shell": "hostv2",
+  "case": "headcount",
+  "onList": null,
+  "replyBar": 1,
+  "groups": 1,
+  "rows": 5,
+  "noReplyText": false,
+  "swipeLeft": [
+   "Mark Rosa Lane can’t make it",
+   "Mark Rosa Lane no reply",
+   "Remove Rosa Lane",
+   "Mark Bo Reed can’t make it",
+   "Mark Bo Reed no reply",
+   "Remove Bo Reed",
+   "Mark Ava Lane can’t make it",
+   "Mark Ava Lane no reply",
+   "Remove Ava Lane",
+   "Mark Cy Lark can’t make it",
+   "Mark Cy Lark no reply",
+   "Remove Cy Lark",
+   "Mark Di Moss can’t make it",
+   "Mark Di Moss no reply",
+   "Remove Di Moss"
+  ],
+  "ok": false
+ },
+ {
+  "vp": "1194x834",
+  "shell": "hostv2",
+  "case": "sent",
+  "replyBar": 1,
+  "onList": 0,
+  "ok": true
+ },
+ {
+  "vp": "1194x834",
+  "shell": "hostv2",
+  "case": "selected",
+  "error": "locator.click: Timeout 7000ms exceeded.",
+  "ok": false
+ }
+]
