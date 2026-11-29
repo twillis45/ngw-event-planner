@@ -52,3 +52,5 @@ panel (hidden until a choice), not another guest's state.
   guests be able to forward at all, and only when the host allows +1s / an open list?
   **Owner decision (11/29): "Only when +1s allowed"** — forward button only when the host allows plus-ones or runs an
   open headcount; on a closed named list the guest gets Add to calendar instead. Sent to the build session.
+- **Owner decision on #3 (11/29): "Per-guest link"** — each emailed guest's link knows who they are (name prefilled,
+  reply lands on their row); the shared event link remains for open/forwarded invites. Sent to the build session.
