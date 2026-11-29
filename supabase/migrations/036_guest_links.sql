@@ -33,3 +33,21 @@ alter table public.rsvp_submissions
 
 comment on column public.rsvp_submissions.guest_id is
   'The host''s guest row a per-guest link reply belongs to (guest_links). NULL for a reply through the shared invite link.';
+
+-- DROPPED WITH THE EVENT (as 028 does for guest activity): deleting an event
+-- deletes its guests' links. A SECURITY DEFINER trigger, since the browser role
+-- that deletes the event has no privilege on guest_links; nobody can call it.
+create or replace function public.events_drop_guest_links()
+returns trigger language plpgsql security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+begin
+  delete from public.guest_links where event_id = old.id;
+  return old;
+end;
+$$;
+revoke all on function public.events_drop_guest_links() from public, anon, authenticated;
+
+drop trigger if exists events_drop_guest_links on public.events;
+create trigger events_drop_guest_links after delete on public.events
+  for each row execute function public.events_drop_guest_links();
