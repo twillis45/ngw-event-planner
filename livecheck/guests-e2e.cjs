@@ -61,9 +61,14 @@ const PREFER = [/list names/i, /plus-ones are welcome/i, /Kids are welcome/i, /O
       await snap('nudge', { nudgeButton: nudge, nudgeSheet });
       // #365: after "sent another way", guests with no email/phone who haven't replied get "Add how to reach them".
       const reach = await main(/Add how to reach/i); let reachSheet = null;
-      if (reach) { reachSheet = (await p.locator('.gk-sheet, [role=dialog]').last().innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 220);
-        await p.locator('.gk-sheet').last().getByRole('button', { name: /^(Done|Cancel|Close)$/ }).first().click().catch(() => p.keyboard.press('Escape')); await p.waitForTimeout(500);
-        await snap('reach', { reachButton: reach, reachSheet }); }
+      if (reach) { // It may open a sheet or leave the kit for the guest list; record where it lands, then come back.
+        reachSheet = await p.evaluate(() => { const vis = (e) => e && e.getBoundingClientRect().height > 0; const sh = [...document.querySelectorAll('.gk-sheet, [role=dialog], .sheet')].filter(vis).pop();
+          const h = [...document.querySelectorAll('#sheet-title, .gk h1, .gk h2, h1, h2')].filter(vis)[0]; return { inKit: !!document.querySelector('.gk'), title: h ? h.innerText.trim().slice(0, 60) : null, sheet: sh ? sh.innerText.replace(/\s+/g, ' ').slice(0, 200) : null,
+            fields: [...document.querySelectorAll('input[type=email], input[type=tel], input[inputmode=email], input[inputmode=tel]')].filter(vis).length }; });
+        await p.screenshot({ path: path.join(OUT, vp + '-' + SHELL + '-reach-landed.jpg'), type: 'jpeg', quality: 55 });
+        console.log(vp, SHELL, 'reach-landed  ', JSON.stringify({ reachButton: reach, ...reachSheet }));
+        await p.keyboard.press('Escape').catch(() => {}); await p.waitForTimeout(400); if (!(await p.locator('.gk').count())) await nav();
+        if (await p.locator('.gk').count()) await snap('reach', { reachButton: reach, reachLanded: reachSheet }); }
       // 5. The count: the day after the reply-by date (Dec 10), reload: current should be The count, action Lock the count.
       const saved = await p.evaluate(() => localStorage.getItem('ngw-hostv2-custom-events'));
       await p.clock.setFixedTime(new Date('2026-12-10T15:00:00-05:00')); await nav();

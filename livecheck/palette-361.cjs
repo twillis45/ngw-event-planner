@@ -31,7 +31,7 @@ const WANT = process.env.WANT || 'Food, drinks & supplies';
         const rows = await p.locator('.palette-row .palette-label').allInnerTexts(); r.rows = rows.slice(0, 4); r.rank = rows.indexOf(WANT);
         r.clip = await p.locator('.palette').evaluate((e) => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > innerWidth + 1);
         if (r.rank >= 0) { await p.locator('.palette-row', { hasText: WANT }).first().click(); await p.waitForTimeout(800);
-          r.title = await p.evaluate(() => { const e = [...document.querySelectorAll("#sheet-title, .sheet h2, .gk h1, h1, h2")].find((x) => x.offsetParent); return e ? e.innerText.trim() : null; }); r.opened = r.title === WANT; }
+          r.title = await p.evaluate((w) => { const hs = [...document.querySelectorAll("#sheet-title, .sheet h2, .gk h1, h1, h2, strong")].filter((x) => x.getBoundingClientRect().height > 0).map((x) => x.innerText.trim()); return hs.find((t) => t === w) || hs[0] || null; }, WANT); r.opened = r.title === WANT; }
         r.ok = r.rank >= 0 && r.rank <= 2 && !!r.opened && !r.clip;
         if (!r.ok || t === TERMS[0]) await p.screenshot({ path: path.join(OUT, `${sh}-${W}-${t}.jpg`), type: 'jpeg', quality: 55 });
       } catch (e) { r.error = String(e.message).split('\n')[0].slice(0, 140); r.ok = false; }

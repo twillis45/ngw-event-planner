@@ -1,0 +1,750 @@
+[
+ {
+  "vp": "390x844",
+  "shell": "hostv2",
+  "stages": [
+   {
+    "stage": "question",
+    "q": "About how many are coming?",
+    "head": null,
+    "steps": [],
+    "now": null,
+    "nowCount": 0,
+    "controls": 5,
+    "screens": 1
+   },
+   {
+    "stage": "question",
+    "q": "Do you want to track who’s coming by name?",
+    "head": "Planning for 20",
+    "steps": [],
+    "now": null,
+    "nowCount": 0,
+    "controls": 4,
+    "screens": 1
+   },
+   {
+    "stage": "question",
+    "q": "Can guests bring someone?",
+    "head": "Planning for 20",
+    "steps": [],
+    "now": null,
+    "nowCount": 0,
+    "controls": 4,
+    "screens": 1
+   },
+   {
+    "stage": "question",
+    "q": "Are kids welcome?",
+    "head": "Planning for 20",
+    "steps": [],
+    "now": null,
+    "nowCount": 0,
+    "controls": 4,
+    "screens": 1
+   },
+   {
+    "stage": "question",
+    "q": "When should replies be in by?",
+    "head": "Planning for 20",
+    "steps": [],
+    "now": null,
+    "nowCount": 0,
+    "controls": 5,
+    "screens": 1
+   },
+   {
+    "stage": "after-questions",
+    "q": null,
+    "head": "Planning for 20 · 0 named · 0 coming",
+    "steps": [
+     {
+      "k": "answers",
+      "s": "done",
+      "v": "✓ Your answers about 20 · by name · +1s welcome · "
+     },
+     {
+      "k": "names",
+      "s": "now",
+      "v": "Names None yet"
+     },
+     {
+      "k": "invite",
+      "s": "later",
+      "v": "Your invite Not sent yet"
+     },
+     {
+      "k": "replies",
+      "s": "later",
+      "v": "Replies After the invite"
+     },
+     {
+      "k": "count",
+      "s": "later",
+      "v": "The count After Dec 9"
+     },
+     {
+      "k": "updates",
+      "s": null,
+      "v": "Updates and questions"
+     }
+    ],
+    "now": "names",
+    "nowCount": 1,
+    "controls": 9,
+    "screens": 1
+   },
+   {
+    "stage": "after-names",
+    "q": null,
+    "head": "0 coming · 3 no reply · of 20",
+    "steps": [
+     {
+      "k": "answers",
+      "s": "done",
+      "v": "✓ Your answers about 20 · by name · +1s welcome · "
+     },
+     {
+      "k": "names",
+      "s": "done",
+      "v": "✓ Names 3 named"
+     },
+     {
+      "k": "invite",
+      "s": "now",
+      "v": "Your invite Not sent yet"
+     },
+     {
+      "k": "replies",
+      "s": "later",
+      "v": "Replies After the invite"
+     },
+     {
+      "k": "count",
+      "s": "later",
+      "v": "The count After Dec 9"
+     },
+     {
+      "k": "updates",
+      "s": null,
+      "v": "Updates and questions"
+     }
+    ],
+    "now": "invite",
+    "nowCount": 1,
+    "controls": 9,
+    "screens": 1
+   },
+   {
+    "stage": "after-invite",
+    "q": null,
+    "head": "0 coming · 3 no reply · of 20",
+    "steps": [
+     {
+      "k": "answers",
+      "s": "done",
+      "v": "✓ Your answers about 20 · by name · +1s welcome · "
+     },
+     {
+      "k": "names",
+      "s": "done",
+      "v": "✓ Names 3 named"
+     },
+     {
+      "k": "invite",
+      "s": "done",
+      "v": "✓ Your invite Sent"
+     },
+     {
+      "k": "replies",
+      "s": "now",
+      "v": "Replies 0 of 3"
+     },
+     {
+      "k": "count",
+      "s": "later",
+      "v": "The count After Dec 9"
+     },
+     {
+      "k": "updates",
+      "s": null,
+      "v": "Updates and questions"
+     }
+    ],
+    "now": "replies",
+    "nowCount": 1,
+    "controls": 10,
+    "screens": 1,
+    "review": true,
+    "sendSheet": "Send the invite Done Sending uses your account, so replies come back to this plan. Sign in I already sent it another way",
+    "markedOther": true,
+    "signedOutStopsAtSignIn": false,
+    "simulatedSend": false
+   },
+   {
+    "stage": "after-reply",
+    "q": null,
+    "head": "1 coming · 2 no reply · of 20",
+    "steps": [
+     {
+      "k": "answers",
+      "s": "done",
+      "v": "✓ Your answers about 20 · by name · +1s welcome · "
+     },
+     {
+      "k": "names",
+      "s": "done",
+      "v": "✓ Names 3 named"
+     },
+     {
+      "k": "invite",
+      "s": "done",
+      "v": "✓ Your invite Sent"
+     },
+     {
+      "k": "replies",
+      "s": "now",
+      "v": "Replies 1 of 3"
+     },
+     {
+      "k": "count",
+      "s": "later",
+      "v": "The count After Dec 9"
+     },
+     {
+      "k": "updates",
+      "s": null,
+      "v": "Updates and questions"
+     }
+    ],
+    "now": "replies",
+    "nowCount": 1,
+    "controls": 24,
+    "screens": 1
+   },
+   {
+    "stage": "nudge",
+    "q": null,
+    "head": "1 coming · 2 no reply · of 20",
+    "steps": [
+     {
+      "k": "answers",
+      "s": "done",
+      "v": "✓ Your answers about 20 · by name · +1s welcome · "
+     },
+     {
+      "k": "names",
+      "s": "done",
+      "v": "✓ Names 3 named"
+     },
+     {
+      "k": "invite",
+      "s": "done",
+      "v": "✓ Your invite Sent"
+     },
+     {
+      "k": "replies",
+      "s": "now",
+      "v": "Replies 1 of 3"
+     },
+     {
+      "k": "count",
+      "s": "later",
+      "v": "The count After Dec 9"
+     },
+     {
+      "k": "updates",
+      "s": null,
+      "v": "Updates and questions"
+     }
+    ],
+    "now": "replies",
+    "nowCount": 1,
+    "controls": 23,
+    "screens": 1,
+    "nudgeButton": null,
+    "nudgeSheet": null
+   },
+   {
+    "stage": "reach",
+    "q": null,
+    "head": "1 coming · 2 no reply · of 20",
+    "steps": [
+     {
+      "k": "answers",
+      "s": "done",
+      "v": "✓ Your answers about 20 · by name · +1s welcome · "
+     },
+     {
+      "k": "names",
+      "s": "done",
+      "v": "✓ Names 3 named"
+     },
+     {
+      "k": "invite",
+      "s": "done",
+      "v": "✓ Your invite Sent"
+     },
+     {
+      "k": "replies",
+      "s": "now",
+      "v": "Replies 1 of 3"
+     },
+     {
+      "k": "count",
+      "s": "later",
+      "v": "The count After Dec 9"
+     },
+     {
+      "k": "updates",
+      "s": null,
+      "v": "Updates and questions"
+     }
+    ],
+    "now": "replies",
+    "nowCount": 1,
+    "controls": 23,
+    "screens": 1,
+    "reachButton": "Add how to reach them",
+    "reachLanded": {
+     "inKit": true,
+     "title": "How much do you want to spend?",
+     "sheet": "Your plan Guests ＋ ⋯ 1 coming · 2 no reply · of 20 Your guests, start to finish ✓ Your answers about 20 · by name · +1s welcome · kids welcome · replies by Dec 9 ✓ Names 3 named ✓ Your invite Sent Rep",
+     "fields": 0
+    }
+   },
+   {
+    "stage": "after-reply-by",
+    "q": null,
+    "head": "1 coming · 2 no reply · of 20",
+    "steps": [
+     {
+      "k": "answers",
+      "s": "done",
+      "v": "✓ Your answers about 20 · by name · +1s welcome · "
+     },
+     {
+      "k": "names",
+      "s": "done",
+      "v": "✓ Names 3 named"
+     },
+     {
+      "k": "invite",
+      "s": "done",
+      "v": "✓ Your invite Sent"
+     },
+     {
+      "k": "replies",
+      "s": "done",
+      "v": "✓ Replies 1 of 3"
+     },
+     {
+      "k": "count",
+      "s": "now",
+      "v": "The count Not locked"
+     },
+     {
+      "k": "updates",
+      "s": null,
+      "v": "Updates and questions"
+     }
+    ],
+    "now": "count",
+    "nowCount": 1,
+    "controls": 24,
+    "screens": 1
+   },
+   {
+    "stage": "after-lock",
+    "q": "Is your one guest a kid?",
+    "head": null,
+    "steps": [],
+    "now": null,
+    "nowCount": 0,
+    "controls": 4,
+    "screens": 1,
+    "lockButton": "Lock the count",
+    "lockSheet": "Lock the count Done Replies were due by now. Lock the number so food and seats size to it. Set it at 1 Your confirmed yeses Set it at 20 The number you planned around Check the list first"
+   }
+  ],
+  "errs": [
+   "Cannot read properties of undefined (reading 'id')"
+  ],
+  "updates": null,
+  "savedPlanBytes": 1202
+ },
+ {
+  "vp": "1194x834",
+  "shell": "hostv2",
+  "stages": [
+   {
+    "stage": "question",
+    "q": "About how many are coming?",
+    "head": null,
+    "steps": [],
+    "now": null,
+    "nowCount": 0,
+    "controls": 5,
+    "screens": 1
+   },
+   {
+    "stage": "question",
+    "q": "Do you want to track who’s coming by name?",
+    "head": "Planning for 20",
+    "steps": [],
+    "now": null,
+    "nowCount": 0,
+    "controls": 4,
+    "screens": 1
+   },
+   {
+    "stage": "question",
+    "q": "Can guests bring someone?",
+    "head": "Planning for 20",
+    "steps": [],
+    "now": null,
+    "nowCount": 0,
+    "controls": 4,
+    "screens": 1
+   },
+   {
+    "stage": "question",
+    "q": "Are kids welcome?",
+    "head": "Planning for 20",
+    "steps": [],
+    "now": null,
+    "nowCount": 0,
+    "controls": 4,
+    "screens": 1
+   },
+   {
+    "stage": "question",
+    "q": "When should replies be in by?",
+    "head": "Planning for 20",
+    "steps": [],
+    "now": null,
+    "nowCount": 0,
+    "controls": 5,
+    "screens": 1
+   },
+   {
+    "stage": "after-questions",
+    "q": null,
+    "head": "Planning for 20 · 0 named · 0 coming",
+    "steps": [
+     {
+      "k": "answers",
+      "s": "done",
+      "v": "✓ Your answers about 20 · by name · +1s welcome · "
+     },
+     {
+      "k": "names",
+      "s": "now",
+      "v": "Names None yet"
+     },
+     {
+      "k": "invite",
+      "s": "later",
+      "v": "Your invite Not sent yet"
+     },
+     {
+      "k": "replies",
+      "s": "later",
+      "v": "Replies After the invite"
+     },
+     {
+      "k": "count",
+      "s": "later",
+      "v": "The count After Dec 9"
+     },
+     {
+      "k": "updates",
+      "s": null,
+      "v": "Updates and questions"
+     }
+    ],
+    "now": "names",
+    "nowCount": 1,
+    "controls": 9,
+    "screens": 1
+   },
+   {
+    "stage": "after-names",
+    "q": null,
+    "head": "0 coming · 3 no reply · of 20",
+    "steps": [
+     {
+      "k": "answers",
+      "s": "done",
+      "v": "✓ Your answers about 20 · by name · +1s welcome · "
+     },
+     {
+      "k": "names",
+      "s": "done",
+      "v": "✓ Names 3 named"
+     },
+     {
+      "k": "invite",
+      "s": "now",
+      "v": "Your invite Not sent yet"
+     },
+     {
+      "k": "replies",
+      "s": "later",
+      "v": "Replies After the invite"
+     },
+     {
+      "k": "count",
+      "s": "later",
+      "v": "The count After Dec 9"
+     },
+     {
+      "k": "updates",
+      "s": null,
+      "v": "Updates and questions"
+     }
+    ],
+    "now": "invite",
+    "nowCount": 1,
+    "controls": 44,
+    "screens": 1
+   },
+   {
+    "stage": "after-invite",
+    "q": null,
+    "head": "0 coming · 3 no reply · of 20",
+    "steps": [
+     {
+      "k": "answers",
+      "s": "done",
+      "v": "✓ Your answers about 20 · by name · +1s welcome · "
+     },
+     {
+      "k": "names",
+      "s": "done",
+      "v": "✓ Names 3 named"
+     },
+     {
+      "k": "invite",
+      "s": "done",
+      "v": "✓ Your invite Sent"
+     },
+     {
+      "k": "replies",
+      "s": "now",
+      "v": "Replies 0 of 3"
+     },
+     {
+      "k": "count",
+      "s": "later",
+      "v": "The count After Dec 9"
+     },
+     {
+      "k": "updates",
+      "s": null,
+      "v": "Updates and questions"
+     }
+    ],
+    "now": "replies",
+    "nowCount": 1,
+    "controls": 45,
+    "screens": 1,
+    "review": true,
+    "sendSheet": "Send the invite Done Sending uses your account, so replies come back to this plan. Sign in I already sent it another way",
+    "markedOther": true,
+    "signedOutStopsAtSignIn": false,
+    "simulatedSend": false
+   },
+   {
+    "stage": "after-reply",
+    "q": null,
+    "head": "1 coming · 2 no reply · of 20",
+    "steps": [
+     {
+      "k": "answers",
+      "s": "done",
+      "v": "✓ Your answers about 20 · by name · +1s welcome · "
+     },
+     {
+      "k": "names",
+      "s": "done",
+      "v": "✓ Names 3 named"
+     },
+     {
+      "k": "invite",
+      "s": "done",
+      "v": "✓ Your invite Sent"
+     },
+     {
+      "k": "replies",
+      "s": "now",
+      "v": "Replies 1 of 3"
+     },
+     {
+      "k": "count",
+      "s": "later",
+      "v": "The count After Dec 9"
+     },
+     {
+      "k": "updates",
+      "s": null,
+      "v": "Updates and questions"
+     }
+    ],
+    "now": "replies",
+    "nowCount": 1,
+    "controls": 28,
+    "screens": 1
+   },
+   {
+    "stage": "nudge",
+    "q": null,
+    "head": "1 coming · 2 no reply · of 20",
+    "steps": [
+     {
+      "k": "answers",
+      "s": "done",
+      "v": "✓ Your answers about 20 · by name · +1s welcome · "
+     },
+     {
+      "k": "names",
+      "s": "done",
+      "v": "✓ Names 3 named"
+     },
+     {
+      "k": "invite",
+      "s": "done",
+      "v": "✓ Your invite Sent"
+     },
+     {
+      "k": "replies",
+      "s": "now",
+      "v": "Replies 1 of 3"
+     },
+     {
+      "k": "count",
+      "s": "later",
+      "v": "The count After Dec 9"
+     },
+     {
+      "k": "updates",
+      "s": null,
+      "v": "Updates and questions"
+     }
+    ],
+    "now": "replies",
+    "nowCount": 1,
+    "controls": 28,
+    "screens": 1,
+    "nudgeButton": null,
+    "nudgeSheet": null
+   },
+   {
+    "stage": "reach",
+    "q": null,
+    "head": "1 coming · 2 no reply · of 20",
+    "steps": [
+     {
+      "k": "answers",
+      "s": "done",
+      "v": "✓ Your answers about 20 · by name · +1s welcome · "
+     },
+     {
+      "k": "names",
+      "s": "done",
+      "v": "✓ Names 3 named"
+     },
+     {
+      "k": "invite",
+      "s": "done",
+      "v": "✓ Your invite Sent"
+     },
+     {
+      "k": "replies",
+      "s": "now",
+      "v": "Replies 1 of 3"
+     },
+     {
+      "k": "count",
+      "s": "later",
+      "v": "The count After Dec 9"
+     },
+     {
+      "k": "updates",
+      "s": null,
+      "v": "Updates and questions"
+     }
+    ],
+    "now": "replies",
+    "nowCount": 1,
+    "controls": 28,
+    "screens": 1,
+    "reachButton": "Add how to reach them",
+    "reachLanded": {
+     "inKit": true,
+     "title": "How much do you want to spend?",
+     "sheet": "Your plan Guests ＋ ⋯ 1 coming · 2 no reply · of 20 Your guests, start to finish ✓ Your answers about 20 · by name · +1s welcome · kids welcome · replies by Dec 9 ✓ Names 3 named ✓ Your invite Sent Rep",
+     "fields": 2
+    }
+   },
+   {
+    "stage": "after-reply-by",
+    "q": null,
+    "head": "1 coming · 2 no reply · of 20",
+    "steps": [
+     {
+      "k": "answers",
+      "s": "done",
+      "v": "✓ Your answers about 20 · by name · +1s welcome · "
+     },
+     {
+      "k": "names",
+      "s": "done",
+      "v": "✓ Names 3 named"
+     },
+     {
+      "k": "invite",
+      "s": "done",
+      "v": "✓ Your invite Sent"
+     },
+     {
+      "k": "replies",
+      "s": "done",
+      "v": "✓ Replies 1 of 3"
+     },
+     {
+      "k": "count",
+      "s": "now",
+      "v": "The count Not locked"
+     },
+     {
+      "k": "updates",
+      "s": null,
+      "v": "Updates and questions"
+     }
+    ],
+    "now": "count",
+    "nowCount": 1,
+    "controls": 29,
+    "screens": 1
+   },
+   {
+    "stage": "after-lock",
+    "q": "Is your one guest a kid?",
+    "head": null,
+    "steps": [],
+    "now": null,
+    "nowCount": 0,
+    "controls": 4,
+    "screens": 1,
+    "lockButton": "Lock the count",
+    "lockSheet": "Lock the count Done Replies were due by now. Lock the number so food and seats size to it. Set it at 1 Your confirmed yeses Set it at 20 The number you planned around Check the list first"
+   }
+  ],
+  "errs": [
+   "Cannot read properties of undefined (reading 'id')"
+  ],
+  "updates": null,
+  "savedPlanBytes": 1202
+ }
+]
