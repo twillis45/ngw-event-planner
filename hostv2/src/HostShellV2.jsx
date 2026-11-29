@@ -6611,6 +6611,9 @@ export default function HostShellV2() {
     // already claimed focus (an autoFocus input in the sheet body).
     if (el && !el.contains(document.activeElement)) el.focus();
     const onKey = (e) => {
+      // A sheet on top of this one (the calendar's step sheet, the kit's one
+      // Sheet) handled the key first: Tab stays in it, Escape closes it only.
+      if (e.defaultPrevented) return;
       // FOCUS TRAP (a11y audit #12): aria-modal="true" promises containment, but
       // Tab used to walk out into the background behind the sheet. Keep Tab inside
       // the dialog — cycle first<->last, and pull focus back in if it's escaped.
@@ -18718,6 +18721,11 @@ export default function HostShellV2() {
             )}
             {sheet.kind === 'calendar' && (
               <CalendarSheet event={event} forecast={dayWx && forecastLine(dayWx) ? { date: dayWx.date, line: forecastLine(dayWx), kind: skyKind(dayWx) } : null} onOpenChecklist={() => setSheet({ kind: 'tasks' })}
+                onToggleStep={toggleTask}
+                onMoveStep={(i, lead, iso) => {
+                  const tl = (event.timeline || []).map((t, ix) => (ix === i ? { ...t, leadDays: lead } : t));
+                  patchEvent({ timeline: tl }, 'Moved to ' + new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + '.');
+                }}
                 signedIn={Boolean(session)} onSave={(patch, msg) => patchEvent(patch, msg)} onLine={(l) => toast(l)} onSignIn={signInFromSheet} />
             )}
             {/* The family link asks the one outward guard first (cause 6). */}
