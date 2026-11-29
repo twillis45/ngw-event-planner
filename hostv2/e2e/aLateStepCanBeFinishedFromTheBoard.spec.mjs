@@ -11,6 +11,12 @@
 // "Mark done" on the card ticks the step itself.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
 
+// THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
+// sheet. The shared kit is now the default Guests door (its own specs cover the
+// same features); ?guests=old keeps the old sheet for one release, and this
+// spec with it, until the old sheet retires.
+test.use({ guestsOld: true });
+
 const STEP_ID = 'pbt-e2e-late-t_invite';
 const INVITE = 'Send the invite with date, time, and a one-line "what we are playing"; ask for a rough RSVP to size food/seats';
 const ALL_FOOD = { game_type: 'Board games', food_model: 'Host provides snacks', drinks: 'Beer/wine/soda only', sourcing: 'cook' };
