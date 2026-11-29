@@ -89,7 +89,8 @@ test('a name set on Bringing is on Shop and on Plan', async ({ page }) => {
 });
 
 test('a name set on Shop is on Bringing, and on the guest\'s row', async ({ page }) => {
-  await boot(page, seed('e2e-bring-2', { foodChoices: ALL_SET }));
+  // The invite rules are answered, so the kit shows her list, not its next question.
+  await boot(page, seed('e2e-bring-2', { foodChoices: ALL_SET, plusOnePolicy: 'no_plus_ones', kidsPolicy: 'adults_only', rsvpDeadline: dateIn(5) }));
   await openSectionByName(page, /Food & drinks/);
   await settled(page);
   expect(await selectedTab(page)).toBe('Shop');
@@ -102,10 +103,18 @@ test('a name set on Shop is on Bringing, and on the guest\'s row', async ({ page
 
   // The guest list reads the same record: her row names the dish.
   // The door reads "Guests & invite" since 11/24/2026 (owner); was /^Guests$/.
-  await openSectionByName(page, /^Guests & invite$|Guest list|People/);
+  await openSectionByName(page, 'Guests');
   await settled(page);
-  await page.locator('.rrow', { hasText: 'Ana Reyes' }).locator('.grow button').first().click();
-  await expect(page.locator('.gdetail').first()).toContainText('Helping with: Green beans');
+  // The Guests kit (G2c-2c): her row is in one of the reply groups; her sheet
+  // (or, on an iPad, her pane) reads the same record.
+  const kit = page.locator('[data-guests-kit]');
+  const ana = kit.locator('[data-guest]', { hasText: 'Ana Reyes' }).first();
+  for (const g of await kit.locator('[data-group]').all()) {
+    if (await ana.isVisible()) break;
+    if ((await g.getAttribute('aria-expanded')) !== 'true') await g.click();
+  }
+  await ana.click();
+  await expect(page.locator('[data-helping]').first()).toContainText('Helping with: Green beans');
 });
 
 test('a brought dish is not bought, not skipped, and not in the counts; an old "skip" that meant brought is undone', async ({ page }) => {

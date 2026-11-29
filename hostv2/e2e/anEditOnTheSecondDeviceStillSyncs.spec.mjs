@@ -64,7 +64,8 @@ const install = async (page) => {
 };
 
 const boot = async (page) => {
-  await page.goto(BASE + '?elegant=1');
+  // The old Guests sheet: its header reads "Your people N" (the kit is the default door since #338).
+  await page.goto(BASE + '?elegant=1&guests=old');
   await page.waitForFunction(() => {
     const s = document.querySelector('.splash');
     if (s && parseFloat(getComputedStyle(s).opacity) > 0.01) return false;

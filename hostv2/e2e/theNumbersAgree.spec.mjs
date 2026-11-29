@@ -324,7 +324,10 @@ test(`a lit button never offers a figure its screen hasn’t named — ${who}, e
       await sheetSettled(page, 8000);
     } catch { continue; } // a row that opens a stage, not a sheet
     measured += 1;
-    for (const b of await page.evaluate(litWithContext, '.sheet')) lit.push({ where: name, ...b });
+    // Guests is the Guests kit (G2c-2c), a layer of its own: its lit button
+    // ("Plan for N", "Review your invite") is held to the same rule.
+    const root = (await page.locator('[data-guests-kit]').count()) ? '[data-guests-kit]' : '.sheet';
+    for (const b of await page.evaluate(litWithContext, root)) lit.push({ where: name, ...b });
     await page.keyboard.press('Escape');
     await page.waitForTimeout(250);
   }

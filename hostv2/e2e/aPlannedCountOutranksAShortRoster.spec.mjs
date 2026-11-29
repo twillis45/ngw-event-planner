@@ -9,6 +9,13 @@
 // (sizingGuests' own rule). The reply band stays a reply status.
 import { test, expect, openSectionByName } from './fixtures.mjs';
 
+// THE OLD GUESTS SHEET (G2c-2c): this spec drives the old Guests sheet. The
+// shared kit is now the default Guests door; ?guests=old keeps the old sheet for
+// one release, and this spec with it, until the old sheet retires. The kit
+// reads the same guestCountFor for "Planning for N".
+test.use({ guestsOld: true });
+
+
 const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const SIX = [
   { id: 'g1', name: 'Ana Cole', rsvp: 'Yes' }, { id: 'g2', name: 'Ben Diaz', rsvp: 'Yes' },

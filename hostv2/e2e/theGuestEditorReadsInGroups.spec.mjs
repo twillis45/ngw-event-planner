@@ -1,4 +1,6 @@
 // ─── THE GUEST EDITOR READS IN GROUPS (owner, 11/24/2026: "Combine 1A and 1B") ─
+// The old Guests sheet's own insides (the kit is the default door since #338;
+// its paths are covered by the kit's specs). Its page loads ask for it.
 //
 // A guest row in the Guests sheet opens in place to show, top to bottom:
 //   the name, editable where it stands; Reply (one full-width segmented
@@ -49,7 +51,7 @@ const boot = async (page, opts = {}) => {
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, EVENT);
   if (opts.reducedMotion) await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('?elegant=1');
+  await page.goto('?elegant=1&guests=old');
   await settled(page);
   await openSectionByName(page, 'Guests');
   await settled(page);

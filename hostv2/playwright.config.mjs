@@ -135,6 +135,7 @@ const SELF_PINNED = [
   '**/theKitImportsAList.spec.mjs',
   '**/theKitInviteKeepsItsWords.spec.mjs',
   '**/theKitUpdateIsWrittenFromThePlan.spec.mjs',
+  '**/theKitDetailsAndPhotosAreInUpdates.spec.mjs',
   '**/thePaneButtonClearsTheBackLink.spec.mjs',
   '**/aKitSheetClosesBeforeItsPage.spec.mjs',
   '**/aKitSheetHoldsTheFocus.spec.mjs',

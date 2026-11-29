@@ -86,7 +86,7 @@ export function planHeroCopy(event, priceFactor) {
       title: `Settle: ${endStop(first.title || first.label)}`,
       line: overdue.length === 1
         ? 'It’s past its easy window — the menu and shopping list size from it.'
-        : `${overdue.length} decisions are past their easy window — this one first. The spread and shopping list size from them.`,
+        : `${overdue.length} decisions are past their easy window — this one first. The menu and shopping list size from them.`,
       cta: 'Open what to settle',
       route: { tab: 'Planning', focusField: 'host-decisions' },
       reason: leadReason(first),

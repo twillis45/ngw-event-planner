@@ -21,6 +21,8 @@ const EVENT = {
   date: dateIn(9), startTime: '18:00', startTimeSource: 'host',
   venue: 'The Ironwood Room', venueAddress: '41 Market St, Annapolis, MD',
   guestMode: 'list', guestEstimate: 14, guestCountSource: 'host',
+  // Answered, so the Guests kit shows its list rather than a question (G2c-2c).
+  plusOnePolicy: 'no_plus_ones', kidsPolicy: 'adults_only', rsvpDeadline: dateIn(5),
   guests: [{ id: 'g1', name: 'Jordan Avery', rsvp: 'Yes' }, { id: 'g2', name: 'Riley Park', rsvp: 'Yes' }],
   vendors: [], budget: [{ id: 'food', category: 'Food', budgeted: 2500, actual: 0 }], timeline: [],
 };
@@ -43,7 +45,9 @@ const SURFACES = [
   // The invite rules' chips wear their own owner-approved look (render 10,
   // 11/24/2026: a green outline and a check, no fill), so the guest list's
   // one-look check reads its other chips.
-  { name: 'Guests', on: '.chip[aria-pressed="true"]:not(.invite-rules .chip)', off: '.chip[aria-pressed="false"]:not(.invite-rules .chip)' },
+  // The Guests kit (G2c-2c): a guest's Reply segment, in her sheet or, on an
+  // iPad, her pane (owner, 11/29/2026: the kit wears this one look too).
+  { name: 'Guests', kit: true, on: '.seg[aria-label="Reply"] button[aria-pressed="true"]', off: '.seg[aria-label="Reply"] button[aria-pressed="false"]' },
   { name: 'Who sits where', on: '.chip[aria-pressed="true"]', off: '.chip[aria-pressed="false"]' },
   // One food page (owner, 11/24/2026): the Plan / Shop tabs are gone; the
   // spread's selected control is now the menu's chips, behind its Menu row.
@@ -89,7 +93,14 @@ for (const theme of ['dark', 'light']) {
       }
       if (!inBar && !inRail) await sheetSettled(page);
       if (s.pick) { await page.locator('.sheet').last().locator(s.pick).first().click(); await page.waitForTimeout(400); }
-      const sel = inRail ? ['.srail-stage.is-stage', '.srail-stage:not(.is-stage)', '.srail'] : [s.on, s.off, inBar ? '[data-tt-bar]' : null];
+      if (s.kit) {
+        const kit = page.locator('[data-guests-kit]');
+        const yes = kit.locator('[data-group="yes"]');
+        if ((await yes.getAttribute('aria-expanded')) !== 'true') await yes.click();
+        await kit.locator('[data-guest="g1"]').click();
+        await page.waitForTimeout(400);
+      }
+      const sel = inRail ? ['.srail-stage.is-stage', '.srail-stage:not(.is-stage)', '.srail'] : [s.on, s.off, inBar ? '[data-tt-bar]' : s.kit ? '[data-guests-kit]' : null];
       const r = await page.evaluate(read, sel);
       const where = `${theme} · ${s.name === '__jump' ? (inBar ? 'the bar' : inRail ? 'the rail' : 'Jump to') : s.name}`;
       expect(r.on, `${where}: premise, a selected ${s.on} renders`).not.toBeNull();

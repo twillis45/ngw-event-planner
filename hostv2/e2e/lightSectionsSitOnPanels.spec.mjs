@@ -12,7 +12,12 @@
 // that skips the panel fails here without anyone having to list it.
 //
 // Dark keeps today's look; the last test holds it to that.
-import { test, expect, openSectionByName, dateIn, goToStage } from './fixtures.mjs';
+import { test, expect, openSectionByName, dateIn, goToStage, withGuestsOld } from './fixtures.mjs';
+
+// THE OLD GUESTS SHEET (G2c-2c): its Guests case reads the old Guests sheet's
+// sections (?guests=old for one release); the other sections are unchanged by
+// it. The Guests kit's grouped panels on --card: theGuestsKitOpensInHostv2.
+test.use({ guestsOld: true });
 
 const EVENT = {
   id: 'panels-ev', name: 'Maya’s 40th Birthday', type: 'Birthday', createdAt: '2026-11-01',
@@ -37,7 +42,7 @@ const boot = async (page, theme) => {
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.setItem('ngw-theme', th);
   }, [EVENT, theme]);
-  await page.goto('?elegant=1');
+  await page.goto(withGuestsOld('?elegant=1'));   // own contexts skip the fixture's pin
   await expect(page.locator('.app')).toBeVisible({ timeout: 20000 });
   await page.waitForTimeout(1200);
 };

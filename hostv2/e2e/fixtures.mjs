@@ -42,8 +42,25 @@ import { readFileSync } from 'node:fs';
 // ngw-preview-site-root plugin in vite.config.js; this route predates it.)
 const MANIFEST = readFileSync(new URL('../../public/hostv2-manifest.json', import.meta.url));
 
+// THE OLD GUESTS SHEET, ONE RELEASE MORE (G2c-2c, 11/28/2026). The kit is the
+// default Guests door; a spec written against the old sheet declares
+// `test.use({ guestsOld: true })` and every page load it makes carries
+// ?guests=old, the door hosts keep for one release. When the old sheet retires,
+// those specs go with it (their features are covered by the kit's own specs).
+export const withGuestsOld = (url) => {
+  const s = String(url == null ? '' : url);
+  const [path, hash] = s.split('#');
+  if (/[?&]guests=/.test(path)) return s;
+  const joined = path + (path.includes('?') ? '&' : '?') + 'guests=old';
+  return hash != null ? joined + '#' + hash : joined;
+};
 export const test = base.extend({
-  page: async ({ page }, use) => {
+  guestsOld: [false, { option: true }],
+  page: async ({ page, guestsOld }, use) => {
+    if (guestsOld) {
+      const go = page.goto.bind(page);
+      page.goto = (url, opts) => go(withGuestsOld(url), opts);
+    }
     await page.route('https://e2e-mock.invalid/**',
       (route) => route.fulfill({ status: 200, json: { ok: true } }));
     await page.route('**/ngw-event-planner/hostv2-manifest.json',
@@ -186,9 +203,12 @@ export const settled = (page) =>
 // assertion against a sheet at opacity 0.4 mid-slide reads a box that is
 // still moving — which is how a geometry spec goes flaky without ever being
 // wrong about the product.
+// THE GUESTS KIT IS A LAYER, NOT A .sheet (G2c-2c, the kit is the default
+// Guests door): it counts as the open section here, and closeKitLayer below
+// takes it down before a helper walks to the next door.
 export const sheetSettled = (page, timeout = 15_000) =>
   page.waitForFunction(() => {
-    const sh = document.querySelector('.sheet');
+    const sh = document.querySelector('.sheet') || document.querySelector('[data-guests-kit]');
     if (!sh) return false;
     const cs = getComputedStyle(sh);
     if (cs.display === 'none' || cs.visibility === 'hidden') return false;
@@ -215,6 +235,17 @@ export const revealBar = async (page) => {
 const anyDoor = (page, timeout = 15_000) =>
   page.locator('.srail-row, [data-tt-bar], .ev-eyebrow').first().waitFor({ state: 'attached', timeout });
 
+// The Guests kit covers the whole stage, the rail and the bar included, so a
+// helper that walks to another door closes it first: Escape closes a kit
+// sheet, then the kit (aKitSheetClosesBeforeItsPage).
+export const closeKitLayer = async (page) => {
+  for (let i = 0; i < 3 && await page.locator('[data-guests-kit]').count(); i++) {
+    await page.evaluate(() => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); });
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+  }
+};
+
 // ─── THE SECTION DOOR MOVES WITH THE VIEWPORT ───────────────────────────────
 //
 // Below the rail band, the way into a section is two taps: the eyebrow menu,
@@ -232,6 +263,7 @@ const anyDoor = (page, timeout = 15_000) =>
 export const openSectionByName = async (page, name, opts = {}) => {
   const timeout = opts.timeout || 8000;
   await anyDoor(page);
+  await closeKitLayer(page);
   const rail = page.locator('.srail-row', { hasText: name });
   if (await page.locator('.srail-row').count()) {
     await rail.first().click({ timeout });
@@ -298,6 +330,7 @@ export const openEventsSheet = async (page, opts = {}) => {
 export const goToStage = async (page, label, opts = {}) => {
   const timeout = opts.timeout || 8000;
   await anyDoor(page);
+  await closeKitLayer(page);
   const closeSheets = async () => {
     if (await page.locator('.sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
   };
