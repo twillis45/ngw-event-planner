@@ -9,7 +9,7 @@
 // for a phone); Month is a grid whose days open their list below it.
 import { useMemo, useState } from 'react';
 import Sheet from '@app/guestsKit/Sheet';
-import { calendarItems, calendarToday, weekDays, monthWeeks, shiftAnchor, rangeLabel, calendarIcs } from '@app/lib/planCalendar';
+import { calendarItems, calendarToday, monthDayMarks, weekDays, monthWeeks, shiftAnchor, rangeLabel, calendarIcs } from '@app/lib/planCalendar';
 import { localISO, getToday } from '@app/lib/dates';
 import { weatherGlyph } from './weatherGlyphs';
 import { track as trackEvent, EVENTS as ANALYTICS } from '@app/lib/analytics';
@@ -304,14 +304,22 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
                 {wk.map((c) => {
                   const its = byDate[c.date] || [];
                   const hasEvent = its.some((x) => x.kind === 'event');
-                  const late = its.some((x) => x.overdue);
+                  const m = monthDayMarks(its);
                   return (
                     <button key={c.date} role="gridcell" type="button" data-date={c.date}
                       className={'cal-cell' + (c.inMonth ? '' : ' is-out') + (c.date === today ? ' is-today' : '') + (c.date === picked ? ' is-picked' : '') + (hasEvent ? ' has-event' : '')}
                       aria-label={dayName(c.date, { weekday: 'long', month: 'long', day: 'numeric' }) + (its.length ? `, ${its.length} item${its.length === 1 ? '' : 's'}` : ', nothing due')}
                       aria-pressed={c.date === picked} onClick={() => setPicked(c.date)}>
                       <span className="cal-num">{Number(c.date.slice(8))}</span>
-                      {its.length > 0 && <span className={'cal-count' + (late ? ' is-late' : '')}>{its.length}</span>}
+                      {/* One dot per thing due, up to three, then +N; amber is late (owner, 11/29/2026). */}
+                      {m.count > 0 && (
+                        <span className="cal-dots" aria-hidden="true" data-cal-dots={m.count}>
+                          {m.dots.map((d, k) => <i key={k} className={'cal-mdot' + (d.late ? ' is-late' : '')} />)}
+                          {m.more > 0 && <span className="cal-more">+{m.more}</span>}
+                        </span>
+                      )}
+                      {/* On iPad each day names its first two items. */}
+                      {m.names.length > 0 && <span className="cal-names" aria-hidden="true">{m.names.map((n, k) => <span key={k}>{n}</span>)}</span>}
                     </button>
                   );
                 })}

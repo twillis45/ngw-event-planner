@@ -183,6 +183,29 @@ export function calendarToday(event, now) {
   return { date: today, late, today: due, week, run };
 }
 
+/**
+ * One Month day's marks (owner, 11/29/2026: the calendar renders, "what the
+ * dots mean"): one dot per open thing due, up to three, then "+N". Late comes
+ * first, so an amber dot is never the one hidden in +N. Done and "sent" rows
+ * make no dot; the event day is marked on its own. `names` is the same order,
+ * for the iPad's first two labels.
+ */
+export function monthDayMarks(dayItems) {
+  const list = Array.isArray(dayItems) ? dayItems : [];
+  const open = list.filter((x) => x && !x.done && x.kind !== 'sent' && x.kind !== 'event')
+    .map((x, i) => ({ x, i }))
+    .sort((a, b) => (!!b.x.overdue - !!a.x.overdue) || (a.i - b.i))
+    .map(({ x }) => x);
+  return {
+    dots: open.slice(0, 3).map((x) => ({ kind: x.kind, late: !!x.overdue })),
+    more: Math.max(0, open.length - 3),
+    count: open.length,
+    late: open.some((x) => x.overdue),
+    event: list.some((x) => x && x.kind === 'event'),
+    names: open.slice(0, 2).map((x) => x.label),
+  };
+}
+
 /** The 7 days (Sunday first) of the week holding `anchor`. */
 export function weekDays(anchor) {
   const d = DAY(anchor) || getToday();
