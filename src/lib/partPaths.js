@@ -217,7 +217,20 @@ export function engineStepFor(part, a, ev, plan) {
       return null;
     }
     if (kind === 'bringing') return 'bring';
-    if (kind === 'food' || kind === 'foodplan') return r.focus === 'diet' ? 'diet' : 'bought';
+    if (kind === 'food' || kind === 'foodplan') {
+      if (r.focus === 'diet') return 'diet';
+      // THE LIT STEP IS WHAT THE BUTTON DOES (live check of #367, 11/29/2026):
+      // "Plan the food." opens the food sheet with no focus, and fell through to
+      // 'bought' while the menu still had calls open. Only a shopping action is
+      // about buying; a planning action lights the first open planning step,
+      // and none when every call is made (the path then keeps its own order).
+      const words = String(a.title || '') + ' ' + String(a.cta || '');
+      if (/\b(buy|bought|shop|shopping|grocer(y|ies)|the list)\b/i.test(words)) return 'bought';
+      const st = safe(() => foodPathState(ev, plan), null);
+      if (st && st.approachId && !st.approachPicked) return 'approach';
+      if (st && st.menuOpen.length) return 'menu';
+      return null;
+    }
     return null;
   }
   if (part === 'venue') {
