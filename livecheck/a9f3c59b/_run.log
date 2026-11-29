@@ -102,3 +102,47 @@ viewport 1440x900
   [1440x900] PASS whats-counted
   [1440x900] PASS menu
   [1440x900] PASS section: Venue
+  [1194x834] PASS section: Guests & invite
+  [1440x900] PASS section: Guests & invite
+  [1194x834] PASS section: The spread & shopping
+  [1194x834] PASS section: Your money
+  [1440x900] PASS section: The spread & shopping
+  [1194x834] PASS section: People you’re hiring
+  [1440x900] PASS section: Your money
+  [1194x834] PASS section: Space, seats & helpers
+  [1194x834] PASS section: Who sits where
+  [1440x900] PASS section: People you’re hiring
+  [1194x834] PASS section: Your checklist
+  [1440x900] PASS section: Space, seats & helpers
+  [1194x834] PASS section: Calendar
+  [1440x900] PASS section: Who sits where
+  [1194x834] PASS section: Calls to make
+  [1440x900] PASS section: Your checklist
+  [1194x834] PASS section: What could go wrong
+  [1440x900] PASS section: Calendar
+  [1194x834] PASS section: Messages
+  [1440x900] PASS section: Calls to make
+  [1194x834] PASS section: Split the costs
+  [1440x900] PASS section: What could go wrong
+  [1194x834] PASS section: Make it yours
+  [1440x900] PASS section: Messages
+  [1194x834] PASS section: You & settings
+  [1440x900] PASS section: Split the costs
+  [1440x900] PASS section: Make it yours
+  [1440x900] PASS section: You & settings
+  [1194x834] PASS the-day
+  [1440x900] PASS the-day
+  [1194x834] PASS after
+  [1440x900] PASS after
+  [1194x834] PASS name-straight-seeded
+  [1440x900] PASS name-straight-seeded
+  [1194x834] PASS name-straight-created
+  [1440x900] PASS name-straight-created
+  [1194x834] PASS name-curly-seeded
+  [1440x900] PASS name-curly-seeded
+  [1194x834] PASS name-curly-created
+  [1194x834] PASS guest-invite
+  [1440x900] PASS name-curly-created
+  [1440x900] PASS guest-invite
+
+a9f3c59: 0 failing steps; weather ok; 208s → livecheck/a9f3c59

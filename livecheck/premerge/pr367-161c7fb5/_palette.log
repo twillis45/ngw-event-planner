@@ -1,0 +1,24 @@
+ok   {"sh":"hostv2","W":390,"t":"(names)","names":["Food, drinks & supplies"],"ok":true}
+ok   {"sh":"hostv2","W":390,"t":"spread","rows":["Food, drinks & supplies"],"rank":0,"clip":false,"title":"Food, drinks & supplies","opened":true,"ok":true}
+ok   {"sh":"hostv2","W":390,"t":"shopping","rows":["Food, drinks & supplies"],"rank":0,"clip":false,"title":"Food, drinks & supplies","opened":true,"ok":true}
+ok   {"sh":"hostv2","W":390,"t":"supplies","rows":["Food, drinks & supplies"],"rank":0,"clip":false,"title":"Food, drinks & supplies","opened":true,"ok":true}
+ok   {"sh":"hostv2","W":390,"t":"rentals","rows":["Food, drinks & supplies"],"rank":0,"clip":false,"title":"Food, drinks & supplies","opened":true,"ok":true}
+ok   {"sh":"hostv2","W":390,"t":"food","rows":["Food, drinks & supplies"],"rank":0,"clip":false,"title":"Food, drinks & supplies","opened":true,"ok":true}
+ok   {"sh":"hostv2","W":1194,"t":"(names)","names":["Food, drinks & supplies"],"ok":true}
+ok   {"sh":"hostv2","W":1194,"t":"spread","rows":["Food, drinks & supplies"],"rank":0,"clip":false,"title":"Food, drinks & supplies","opened":true,"ok":true}
+ok   {"sh":"hostv2","W":1194,"t":"shopping","rows":["Food, drinks & supplies"],"rank":0,"clip":false,"title":"Food, drinks & supplies","opened":true,"ok":true}
+ok   {"sh":"hostv2","W":1194,"t":"supplies","rows":["Food, drinks & supplies"],"rank":0,"clip":false,"title":"Food, drinks & supplies","opened":true,"ok":true}
+ok   {"sh":"hostv2","W":1194,"t":"rentals","rows":["Food, drinks & supplies"],"rank":0,"clip":false,"title":"Food, drinks & supplies","opened":true,"ok":true}
+ok   {"sh":"hostv2","W":1194,"t":"food","rows":["Food, drinks & supplies"],"rank":0,"clip":false,"title":"Food, drinks & supplies","opened":true,"ok":true}
+BAD  {"sh":"hostv4","W":390,"t":"(names)","names":[],"ok":false}
+BAD  {"sh":"hostv4","W":390,"t":"spread","error":"locator.waitFor: Timeout 4000ms exceeded.","ok":false}
+BAD  {"sh":"hostv4","W":390,"t":"shopping","error":"locator.waitFor: Timeout 4000ms exceeded.","ok":false}
+BAD  {"sh":"hostv4","W":390,"t":"supplies","error":"locator.waitFor: Timeout 4000ms exceeded.","ok":false}
+BAD  {"sh":"hostv4","W":390,"t":"rentals","error":"locator.waitFor: Timeout 4000ms exceeded.","ok":false}
+BAD  {"sh":"hostv4","W":390,"t":"food","error":"locator.waitFor: Timeout 4000ms exceeded.","ok":false}
+BAD  {"sh":"hostv4","W":1194,"t":"(names)","names":[],"ok":false}
+BAD  {"sh":"hostv4","W":1194,"t":"spread","error":"locator.waitFor: Timeout 4000ms exceeded.","ok":false}
+BAD  {"sh":"hostv4","W":1194,"t":"shopping","error":"locator.waitFor: Timeout 4000ms exceeded.","ok":false}
+BAD  {"sh":"hostv4","W":1194,"t":"supplies","error":"locator.waitFor: Timeout 4000ms exceeded.","ok":false}
+BAD  {"sh":"hostv4","W":1194,"t":"rentals","error":"locator.waitFor: Timeout 4000ms exceeded.","ok":false}
+BAD  {"sh":"hostv4","W":1194,"t":"food","error":"locator.waitFor: Timeout 4000ms exceeded.","ok":false}
