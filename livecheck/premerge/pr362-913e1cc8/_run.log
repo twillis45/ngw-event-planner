@@ -1,0 +1,72 @@
+viewport 390x844
+viewport 834x1194
+viewport 1024x1366
+  [390x844] PASS new-create-screen
+  [834x1194] PASS new-create-screen
+  [1024x1366] PASS new-create-screen
+  [390x844] PASS new-reveal
+  [834x1194] PASS new-reveal
+  [1024x1366] PASS new-reveal
+  [390x844] PASS new-plan-open
+  [834x1194] PASS new-plan-open
+  [1024x1366] PASS new-plan-open
+  [390x844] PASS board
+  [834x1194] PASS board
+  [1024x1366] PASS board
+  [834x1194] PASS whats-counted
+  [390x844] PASS whats-counted
+  [834x1194] PASS menu
+  [390x844] PASS menu
+  [1024x1366] PASS whats-counted
+  [1024x1366] PASS menu
+  [834x1194] PASS section: Venue
+  [1024x1366] PASS section: Venue
+  [390x844] PASS section: Venue
+  [1024x1366] PASS section: Guests & invite
+  [834x1194] PASS section: Guests & invite
+  [390x844] PASS section: Guests & invite
+  [1024x1366] PASS section: The spread & shopping
+  [1024x1366] PASS section: Your money
+  [834x1194] PASS section: The spread & shopping
+  [834x1194] PASS section: Your money
+  [1024x1366] PASS section: People you’re hiring
+  [390x844] PASS section: The spread & shopping
+  [1024x1366] PASS section: Space, seats & helpers
+  [834x1194] PASS section: People you’re hiring
+  [1024x1366] PASS section: Who sits where
+  [390x844] PASS section: Your money
+  [834x1194] PASS section: Space, seats & helpers
+  [1024x1366] PASS section: Your checklist
+  [834x1194] PASS section: Who sits where
+  [1024x1366] PASS section: Calendar
+  [1024x1366] PASS section: Calls to make
+  [390x844] PASS section: People you’re hiring
+  [834x1194] PASS section: Your checklist
+  [1024x1366] PASS section: What could go wrong
+  [834x1194] PASS section: Calendar
+  [390x844] PASS section: Space, seats & helpers
+  [1024x1366] PASS section: Messages
+  [834x1194] PASS section: Calls to make
+  [1024x1366] PASS section: Split the costs
+  [390x844] PASS section: Who sits where
+  [834x1194] PASS section: What could go wrong
+  [1024x1366] PASS section: Make it yours
+  [1024x1366] PASS section: You & settings
+  [834x1194] PASS section: Messages
+  [390x844] PASS section: Your checklist
+  [834x1194] PASS section: Split the costs
+  [390x844] PASS section: Calendar
+  [834x1194] PASS section: Make it yours
+  [1024x1366] PASS the-day
+  [390x844] PASS section: Calls to make
+  [834x1194] PASS section: You & settings
+  [390x844] PASS section: What could go wrong
+  [1024x1366] PASS after
+  [834x1194] PASS the-day
+  [390x844] PASS section: Messages
+  [390x844] PASS section: Split the costs
+  [834x1194] PASS after
+  [390x844] PASS section: Make it yours
+  [1024x1366] PASS name-straight-seeded
+  [390x844] PASS section: You & settings
+  [834x1194] PASS name-straight-seeded

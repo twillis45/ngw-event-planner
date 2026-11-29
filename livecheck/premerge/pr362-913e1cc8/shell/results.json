@@ -1,0 +1,255 @@
+[
+ {
+  "vp": "390x844",
+  "tabs": {
+   "Next step": {
+    "current": "page",
+    "sideways": false,
+    "controls": 11,
+    "unnamed": [],
+    "small": []
+   },
+   "Your plan": {
+    "current": "page",
+    "sideways": false,
+    "controls": 13,
+    "unnamed": [],
+    "small": []
+   },
+   "The Day": {
+    "current": "page",
+    "sideways": false,
+    "controls": 10,
+    "unnamed": [],
+    "small": []
+   },
+   "After": {
+    "current": "page",
+    "sideways": false,
+    "controls": 10,
+    "unnamed": [],
+    "small": []
+   }
+  },
+  "sections": [
+   {
+    "label": "Venue",
+    "opened": [
+     "Your plan",
+     "Where you stand"
+    ],
+    "sideways": false,
+    "backToYourPlan": true,
+    "tab": "Your plan"
+   },
+   {
+    "label": "Guests & invite",
+    "opened": [
+     "Your plan",
+     "Where you stand"
+    ],
+    "sideways": false,
+    "backToYourPlan": true,
+    "tab": "Your plan"
+   },
+   {
+    "label": "The spread & shopping",
+    "opened": [
+     "Your plan",
+     "Where you stand"
+    ],
+    "sideways": false,
+    "backToYourPlan": true,
+    "tab": "Your plan"
+   },
+   {
+    "label": "Your money",
+    "opened": [
+     "Your plan",
+     "Where you stand"
+    ],
+    "sideways": false,
+    "backToYourPlan": true,
+    "tab": "Your plan"
+   },
+   {
+    "label": "People you’re hiring",
+    "opened": [
+     "Your plan",
+     "Where you stand"
+    ],
+    "sideways": false,
+    "backToYourPlan": true,
+    "tab": "Your plan"
+   },
+   {
+    "label": "Space, seats & helpers",
+    "opened": [
+     "Your plan",
+     "Where you stand"
+    ],
+    "sideways": false,
+    "backToYourPlan": true,
+    "tab": "Your plan"
+   },
+   {
+    "label": "Who sits where",
+    "opened": [
+     "Your plan",
+     "Where you stand"
+    ],
+    "sideways": false,
+    "backToYourPlan": true,
+    "tab": "Your plan"
+   },
+   {
+    "label": "Your checklist",
+    "opened": [
+     "Your plan",
+     "Where you stand"
+    ],
+    "sideways": false,
+    "backToYourPlan": true,
+    "tab": "Your plan"
+   },
+   {
+    "label": "Calendar",
+    "opened": [
+     "Your plan",
+     "Where you stand"
+    ],
+    "sideways": false,
+    "backToYourPlan": true,
+    "tab": "Your plan"
+   },
+   {
+    "label": "Calls to make",
+    "opened": [
+     "Your plan",
+     "Where you stand"
+    ],
+    "sideways": false,
+    "backToYourPlan": true,
+    "tab": "Your plan"
+   },
+   {
+    "label": "What could go wrong",
+    "opened": [
+     "Your plan",
+     "Where you stand"
+    ],
+    "sideways": false,
+    "backToYourPlan": true,
+    "tab": "Your plan"
+   },
+   {
+    "label": "Messages",
+    "opened": [
+     "Your plan",
+     "Where you stand"
+    ],
+    "sideways": false,
+    "backToYourPlan": true,
+    "tab": "Your plan"
+   },
+   {
+    "label": "Split the costs",
+    "opened": [
+     "Your plan",
+     "Where you stand"
+    ],
+    "sideways": false,
+    "backToYourPlan": true,
+    "tab": "Your plan"
+   },
+   {
+    "label": "Make it yours",
+    "opened": [
+     "Your plan",
+     "Where you stand"
+    ],
+    "sideways": false,
+    "backToYourPlan": true,
+    "tab": "Your plan"
+   },
+   {
+    "label": "Share with family",
+    "opened": [
+     "Your plan",
+     "Where you stand"
+    ],
+    "sideways": false,
+    "backToYourPlan": true,
+    "tab": "Your plan"
+   },
+   {
+    "label": "Co-hosts",
+    "opened": [
+     "Your plan",
+     "Where you stand"
+    ],
+    "sideways": false,
+    "backToYourPlan": true,
+    "tab": "Your plan"
+   },
+   {
+    "label": "Ask No Guesswork",
+    "opened": [
+     "Your plan",
+     "Where you stand"
+    ],
+    "sideways": false,
+    "backToYourPlan": true,
+    "tab": "Your plan"
+   },
+   {
+    "label": "You & settings",
+    "opened": [
+     "Your plan",
+     "Where you stand"
+    ],
+    "sideways": false,
+    "backToYourPlan": true,
+    "tab": "Your plan"
+   },
+   {
+    "label": "The One-Event Pass",
+    "opened": [
+     "Your plan",
+     "Where you stand"
+    ],
+    "sideways": false,
+    "backToYourPlan": true,
+    "tab": "Your plan"
+   }
+  ],
+  "bar": [
+   "Next step",
+   "Your plan",
+   "The Day",
+   "After"
+  ],
+  "oldBar": 0,
+  "rail": 0,
+  "sectionRows": 19,
+  "pageErrors": []
+ },
+ {
+  "vp": "834x1194",
+  "tabs": {},
+  "sections": [],
+  "bar": null,
+  "oldBar": 1,
+  "rail": 0,
+  "pageErrors": []
+ },
+ {
+  "vp": "1194x834",
+  "tabs": {},
+  "sections": [],
+  "bar": null,
+  "oldBar": 0,
+  "rail": 27,
+  "pageErrors": []
+ }
+]
