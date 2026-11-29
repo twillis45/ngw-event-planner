@@ -134,3 +134,7 @@ viewport 1440x900
   [1440x900] PASS the-day
   [1194x834] PASS after
   [1440x900] PASS after
+  [1194x834] PASS name-straight-seeded
+  [1440x900] PASS name-straight-seeded
+  [1194x834] PASS name-straight-created
+  [1440x900] PASS name-straight-created
