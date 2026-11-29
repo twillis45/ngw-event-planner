@@ -23,3 +23,8 @@ every write aborted and recorded. These sections open inline (0 separate sheets)
 
 When a section is rebuilt on the shared frame, re-run this and diff: the sheet checks (focus, Tab, Escape, Back) will
 start to apply.
+
+## Guests kit, full press-everything baseline (guests-press/), all 4 sizes
+hostv2 (dark+light): 7 sheets; focus moves in on 1 of 7 (fixed by #342, not live); Escape keeps Guests on 6/7 at
+390/834, 4/7 at 1194/1440; 0 page errors; floors clean. hostv4: 6 sheets, focus in 0, Escape 0 (both fixed by #342);
+bottom tab labels Next step / Your plan / The Day are 11px at 390 (minor); the two selected-row contrast items at 1194+.
