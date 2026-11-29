@@ -85,12 +85,14 @@ for (const vp of [[390, 844], [1194, 834]]) {
     const kit = await open(page, FOOD, 'food');
     await expect(kit.locator('[data-question="approach"]')).toBeVisible();
     await expect(kit.getByRole('heading', { name: 'How is the food happening?' })).toBeVisible();
-    await expect(kit.locator('[data-part-action]')).toHaveCount(0);
+    // The question's button names the engine's pick (owner, 11/29/2026).
+    await expect(kit.locator('[data-part-action]')).toHaveText(/^Go with /);
     await kit.locator('[data-choice="Potluck"]').first().click();
     await expect(kit.locator('[data-path]')).toBeVisible();
     await expect(kit.locator('[data-step="approach"]')).toHaveAttribute('data-state', 'done');
     await expect(kit.locator('[data-step="approach"] .val')).toHaveText('Potluck');
-    await litIsTheButton(kit, 'menu', /^Make the (menu call|\d+ menu calls)$/);
+    // The engine's next food call leads: its step is lit and its button is the pick.
+    await litIsTheButton(kit, 'menu', /^Go with /);
   });
 
   test(`${at}: food keeps every feature reachable, and Back returns to the page`, async ({ page }) => {
@@ -140,9 +142,9 @@ for (const vp of [[390, 844], [1194, 834]]) {
     await kit.locator('[data-choice="A venue"]').click();
     await expect(kit.locator('[data-path]')).toBeVisible();
     await expect(kit.locator('[data-step]')).toHaveCount(4);
-    await litIsTheButton(kit, 'space', 'Check the space');
+    await litIsTheButton(kit, 'space', /\S/);
     await expect(kit.locator('[data-step="booked"] .val')).toHaveText('Not booked yet');
-    await kit.locator('[data-part-action]').click();
+    await kit.locator('[data-step="space"]').click();
     // Decor, cleanup and rentals stay on the shopping list; Space links to them.
     await page.locator('[data-decor-link]').click();
     await expect(page.locator('#sheet-title')).toHaveText(FOOD);
@@ -213,5 +215,59 @@ for (const vp of [[390, 844], [1194, 834]]) {
       expect(bad, part).toEqual([]);
       await page.close();
     }
+  });
+
+  // ── THE ENGINE'S RECOMMENDATIONS ARE KEPT (owner, 11/29/2026: "For the
+  // step-by-step, don't lose the application or engine recommended") ─────────
+  test(`${at}: food: the call shows our pick with its reason, and the button goes with it`, async ({ page }) => {
+    await boot(page, vp, PLANS.foodNew);
+    const kit = await open(page, FOOD, 'food');
+    const pick = kit.locator('[data-our-pick]');
+    await expect(pick).toHaveCount(1);
+    await expect(pick).toContainText('Our pick');
+    await expect(pick).toHaveAttribute('aria-checked', 'true');
+    await expect(kit.locator('[data-engine-why]')).not.toBeEmpty();
+    const label = await pick.locator('.nm').first().evaluate((n) => n.firstChild.textContent.trim());
+    await expect(kit.locator('[data-part-action]')).toHaveText('Go with ' + label.charAt(0).toLowerCase() + label.slice(1));
+    await kit.locator('[data-part-action]').click();
+    await expect(kit.locator('[data-step="approach"] .val')).toHaveText(label);
+  });
+
+  test(`${at}: food: the engine's next call lights its step, shows its pick and reason, and is the button`, async ({ page }) => {
+    await boot(page, vp, PLANS.food);
+    const kit = await open(page, FOOD, 'food');
+    const card = kit.locator('[data-engine-pick]');
+    await expect(card).toBeVisible();
+    await expect(card).toContainText('Our pick');
+    await expect(card.locator('[data-engine-why]')).not.toBeEmpty();
+    const step = await card.getAttribute('data-engine-step');
+    await expect(kit.locator('[data-step][data-state="now"]')).toHaveAttribute('data-step', step);
+    const pickName = (await card.locator('.row .nm').first().textContent()).trim();
+    const btn = kit.locator('[data-part-action="engine"]');
+    await expect(btn).toHaveText('Go with ' + pickName.charAt(0).toLowerCase() + pickName.slice(1));
+    const before = await kit.locator('[data-step="menu"] .val').textContent();
+    await btn.click();
+    await expect(kit.locator('[data-step="menu"] .val')).not.toHaveText(before);
+  });
+
+  test(`${at}: venue: the engine's next venue action lights its step and is the button`, async ({ page }) => {
+    await boot(page, vp, PLANS.venue);
+    const kit = await open(page, 'Venue', 'venue');
+    const btn = kit.locator('[data-part-action="engine"]');
+    await expect(btn).toBeVisible();
+    await expect(btn).not.toHaveText(/^(Continue|Next|Go)$/);
+    await expect(kit.locator('[data-step][data-state="now"]')).toHaveCount(1);
+    await expect(kit.locator('[data-step="space"]')).toHaveAttribute('data-state', 'now');
+    await btn.click();
+    await oldSheetThenBack(page, 'venue');
+  });
+
+  test(`${at}: money: the budget ask keeps "Covers your plan" and "Plan with $…"`, async ({ page }) => {
+    await boot(page, vp, PLANS.moneyNone);
+    const kit = await open(page, 'Your money', 'money');
+    const ask = kit.locator('[data-budget-ask]');
+    await expect(ask).toContainText('Covers your plan');
+    await expect(ask.getByRole('button', { name: /^Plan with \$[\d,]+$/ })).toBeVisible();
+    await expect(ask).toContainText('How we got these');
   });
 }

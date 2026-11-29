@@ -5,7 +5,7 @@
 // the step that is now. One engine (lib/partPath) for all of them, so the lit
 // step and the button always agree. Made-up plans only.
 import { partPath, partQuestions } from '../partPath';
-import { FOOD_PART, foodPathState, VENUE_PART, venuePathState, MONEY_PART, moneyPathState } from '../partPaths';
+import { FOOD_PART, foodPathState, VENUE_PART, venuePathState, MONEY_PART, moneyPathState, engineStepFor, engineChoice } from '../partPaths';
 import { playbookFoodPlan } from '../playbooks';
 import { hostSpending } from '../hostSpending';
 
@@ -44,6 +44,7 @@ describe('the engine', () => {
 });
 
 // ── FOOD, DRINKS & SUPPLIES ──────────────────────────────────────────────────
+const POT = 'Potluck — host makes the main, friends each bring an assigned dish';
 const FRIENDS = { id: 'f1', type: 'Friendsgiving', name: 'Friendsgiving at ours', date: '2099-12-01', guestCount: 14, guestCountSource: 'host', guests: [] };
 const food = (ev) => foodPathState(ev, playbookFoodPlan(ev));
 
@@ -171,5 +172,47 @@ describe('your money', () => {
     const ev = { ...PARTY, totalBudget: 2400, vendors: [{ id: 'v', name: 'Lakeside Pavilion', category: 'Venue', status: 'Paid', cost: 800, balancePaid: true }] };
     const p = partPath(MONEY_PART, money(ev));
     expect(p.steps.find((x) => x.k === 'owed')).toMatchObject({ state: 'done', val: 'Nothing owed' });
+  });
+});
+
+// ── THE ENGINE'S RECOMMENDATIONS (owner, 11/29/2026: "For the step-by-step,
+// don't lose the application or engine recommended") ─────────────────────────
+// The path never ranks on its own: when the engine's next action for a part
+// points at one of its steps, that step is lit and the button is the engine's.
+describe('the engine leads the path', () => {
+  test('an engine action on a step lights it and the button is the engine’s', () => {
+    const s = food({ ...FRIENDS, foodChoices: { hosting_model: POT } });
+    const own = partPath(FOOD_PART, s);
+    expect(own.current).toBe('menu');
+    const led = partPath(FOOD_PART, s, { engine: { step: 'diet', label: 'Note who has an allergy' } });
+    expect(led.current).toBe('diet');
+    expect(Object.values(states(led)).filter((x) => x === 'now')).toHaveLength(1);
+    expect(led.steps.find((x) => x.k === 'diet').state).toBe('now');
+    expect(led.action).toEqual({ step: 'diet', kind: 'engine', label: 'Note who has an allergy' });
+  });
+  test('an engine step the plan doesn’t have is ignored', () => {
+    const s = food({ ...FRIENDS, foodChoices: { hosting_model: POT } });
+    expect(partPath(FOOD_PART, s, { engine: { step: 'nope', label: 'x' } }).current).toBe('menu');
+  });
+  test('the approach call carries the engine’s pick and its reason', () => {
+    const c = engineChoice(FRIENDS, 'hosting_model');
+    expect(c.options.length).toBeGreaterThan(2);
+    expect(c.options).toContain(c.proposed.value);
+    expect(typeof c.proposed.why === 'string' || c.proposed.why === null).toBe(true);
+  });
+  test('engine actions map to the step they are about', () => {
+    const plan = playbookFoodPlan(FRIENDS);
+    expect(engineStepFor('food', { id: 'decision:hosting_model' }, FRIENDS, plan)).toBe('approach');
+    const menuId = (plan.choices || []).map((c) => c.id).find((id) => id !== 'hosting_model' && !/diet|allerg/i.test(id));
+    expect(engineStepFor('food', { id: 'decision:' + menuId }, FRIENDS, plan)).toBe('menu');
+    expect(engineStepFor('food', { id: 'x', route: { tab: 'Planning', focusField: 'fp-diet' } }, FRIENDS, plan)).toBe('diet');
+    expect(engineStepFor('food', { id: 'x', route: { focusField: 'bringing' } }, FRIENDS, plan)).toBe('bring');
+    expect(engineStepFor('food', { id: 'x', route: { tab: 'Budget' } }, FRIENDS, plan)).toBe(null);
+    expect(engineStepFor('venue', { id: 'blocker:venue', blockerType: 'venue-selection' }, PARTY)).toBe('where');
+    expect(engineStepFor('venue', { id: 'x', route: { focusField: 'rain-plan' } }, PARTY)).toBe('space');
+    expect(engineStepFor('money', { id: 'x', route: { tab: 'Budget' } }, PARTY)).toBe('budget');
+    expect(engineStepFor('money', { id: 'x', route: { tab: 'Budget' } }, { ...PARTY, totalBudget: 900 })).toBe('cost');
+    expect(engineStepFor('money', { id: 'x', title: 'Pay the venue deposit', route: { tab: 'Vendors', vendorId: 'v' } }, PARTY)).toBe('owed');
+    expect(engineStepFor('money', { id: 'decision:hosting_model' }, PARTY)).toBe(null);
   });
 });

@@ -35,17 +35,46 @@ export function PartRows({ rows, data }) {
 }
 
 /** A question answered by picking one row (UX_12 §6: rows with a radio). */
-export function ChoiceQuestion({ q, options, fine }) {
+export function ChoiceQuestion({ q, options, why, fine }) {
   return (<>
     <h2 className="gk-q">{q}</h2>
     <div className="grp" role="radiogroup" aria-label={q}>
       {options.map((o) => (
-        <button key={o.label} className="row choice" role="radio" aria-checked={!!o.on} data-choice={o.label} onClick={o.onPick}>
+        <button key={o.label} className={'row choice' + (o.pick ? ' pick' : '')} role="radio" aria-checked={!!o.on} data-choice={o.label} data-our-pick={o.pick || undefined} onClick={o.onPick}>
           <span className="radio" aria-hidden="true" /><span className="nm">{o.label}{o.sub && <small>{o.sub}</small>}</span>
+          {o.pick && <span className="ourpick">Our pick</span>}
         </button>
       ))}
     </div>
+    {why && <p className="fine" data-engine-why>{why}</p>}
     {fine && <p className="fine">{fine}</p>}
+  </>);
+}
+
+/**
+ * What the engine says about this part (owner, 11/29/2026: "don't lose the
+ * application or engine recommended"): our pick with its reason for the lit
+ * step, then the rest of its steps in order with their reasons, then the risks
+ * worth a plan. Read from the board's own queue (HostShellV2 engineFor).
+ */
+export function EngineBlock({ engine }) {
+  if (!engine) return null;
+  const { lead, then = [], risks = [] } = engine;
+  return (<>
+    {lead && (lead.pick || lead.reason) && (
+      <div className="gk-card enginepick" data-engine-pick data-engine-step={lead.step}>
+        {lead.pick ? (<>
+          <h3 className="lbl">{lead.ask || lead.title}</h3>
+          <div className="grp"><div className="row choice pick" aria-checked="true" role="note"><span className="radio" aria-hidden="true" /><span className="nm">{lead.pick}</span><span className="ourpick">Our pick</span></div></div>
+          {lead.pickWhy && <p className="fine" data-engine-why>{lead.pickWhy}</p>}
+          {lead.reason && <p className="fine" data-engine-reason>{lead.reason}</p>}
+        </>) : <p className="fine" data-engine-reason><b>{lead.title}</b>{lead.reason ? ' · ' + lead.reason : ''}</p>}
+      </div>
+    )}
+    {then.length > 0 && <><h2 className="psh">Then, in order</h2>
+      <PartRows data="then" rows={then.map((t, i) => ({ key: 'then-' + i, label: t.title, sub: t.reason, go: t.go }))} /></>}
+    {risks.length > 0 && <><h2 className="psh">Worth having a plan for</h2>
+      <PartRows data="risks" rows={risks.map((t, i) => ({ key: 'risk-' + i, label: t.title, sub: t.reason, go: t.go }))} /></>}
   </>);
 }
 
@@ -57,6 +86,7 @@ export function ChoiceQuestion({ q, options, fine }) {
  * @param {*} p.status           the shell's saved line with its Undo
  * @param {string|null} p.question  the question being asked (its key), or null
  * @param {*} p.questionEl       the question's card
+ * @param {object} p.questionAction  the question's button ({ label, go }), naming the engine's pick
  * @param {*} p.lead             a line above the path
  * @param {string} p.heading     "Your food, start to finish"
  * @param {object} p.path        partPath's { steps, current, action }
@@ -66,13 +96,16 @@ export function ChoiceQuestion({ q, options, fine }) {
  * @param {string} p.moreTitle   the ⋯ sheet's title
  * @param {Array} p.more         the ⋯ sheet's groups of rows: [[row, …], …]
  */
-export default function PartPage({ part, nav, sub, status, question, questionEl, lead, heading, path, tap = {}, go = {}, after, moreTitle, more }) {
+export default function PartPage({ part, nav, sub, status, question, questionEl, questionAction, lead, heading, path, tap = {}, go = {}, after, moreTitle, more }) {
   const [sheet, setSheet] = useState(false);
   const groups = (more || []).map((g) => (g || []).filter(Boolean)).filter((g) => g.length);
   const acts = !question && groups.length > 0 && (
     <span className="pageacts"><button className="ic" aria-label="More" onClick={() => setSheet(true)}>⋯</button></span>
   );
-  const action = !question && path.action && go[path.action.kind] ? { label: path.action.label, go: go[path.action.kind] } : null;
+  // A question's own button names the engine's pick ("Go with potluck"); the
+  // path's button is the lit step's, the engine's when it leads.
+  const action = question ? (questionAction || null)
+    : path.action && go[path.action.kind] ? { label: path.action.label, go: go[path.action.kind], kind: path.action.kind } : null;
   const stepRow = (st) => {
     const inner = (<>
       <span className={'mark s-' + st.state} aria-hidden="true">{st.state === 'done' ? '✓' : ''}</span>
@@ -108,7 +141,7 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
         )}
       </section>
     </main>
-    {action && <div className="action"><button className="primary" data-part-action={path.action.kind} onClick={action.go}>{action.label}</button></div>}
+    {action && <div className="action"><button className="primary" data-part-action={action.kind || 'question'} onClick={action.go}>{action.label}</button></div>}
   </>);
   // On iPad the frame (PartsKitV2) is one pane whose main button sits in the
   // pane's bar (UX_13 §2): the same markup, placed by the kit's tablet rules.

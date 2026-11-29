@@ -5,7 +5,8 @@
   "path": "A step on the part's path, or its bottom button",
   "row": "A row or line on the part's page",
   "more": "A row in the page's ⋯ sheet",
-  "oneTapDown": "Today's sheet section, opened over the page; Back returns to the page"
+  "oneTapDown": "Today's sheet section, opened over the page; Back returns to the page",
+  "engine": "Engine recommendations: the engine's pick, its reason, its order and its risks, shown at the step where it applies (owner, 11/29/2026: \"don't lose the application or engine recommended\")"
  },
  "features": [
   {
@@ -566,6 +567,146 @@
    "reach": {
     "file": "src/PartsKitV2.jsx",
     "contains": "key: 'split'"
+   }
+  },
+  {
+   "id": "engine-food-approach-pick",
+   "part": "food",
+   "home": "engine",
+   "where": "The approach question: our pick lit, with its reason; the button is 'Go with <pick>'",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "decopt-badge"
+   },
+   "reach": {
+    "file": "../src/guestsKit/PartPage.jsx",
+    "contains": "data-our-pick"
+   }
+  },
+  {
+   "id": "engine-food-next-call",
+   "part": "food",
+   "home": "engine",
+   "where": "The engine's next food call lights its step; its question, our pick and reason show under the path; the button is 'Go with <pick>'",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "foodDecisionND(event, guests"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "a.id === 'phase:food' ? foodND(a.records)"
+   }
+  },
+  {
+   "id": "engine-food-sourcing-default",
+   "part": "food",
+   "home": "engine",
+   "where": "'How it’s sourced' row: the current tier, marked our pick until she picks",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "sourcingSettled"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "'Our pick · '"
+   }
+  },
+  {
+   "id": "engine-food-estimate",
+   "part": "food",
+   "home": "engine",
+   "where": "The estimate line keeps all in, per head, guests and seating & gear, with 'How we got this'",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "perHeadRange(allInTotal(foodPlan, capacity)"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "perHeadRange(est.low, est.high, fp.guests)"
+   }
+  },
+  {
+   "id": "engine-venue-next",
+   "part": "venue",
+   "home": "engine",
+   "where": "The engine's next venue action (place, town, rain, space, booking) lights its step and is the button",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "venueLeadsStay"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "partPath(VENUE_PART, s, led(engine))"
+   }
+  },
+  {
+   "id": "engine-money-budget-tiers",
+   "part": "money",
+   "home": "engine",
+   "where": "The budget question is today's ask: Lean, Mid-range, All-out, 'Covers your plan', 'Plan with $X', 'How we got these'",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Covers your plan"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "data-budget-ask"
+   }
+  },
+  {
+   "id": "engine-money-next",
+   "part": "money",
+   "home": "engine",
+   "where": "The engine's next money action lights its step and is the button",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "GO_SPEND"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "partPath(MONEY_PART, s, led(engine))"
+   }
+  },
+  {
+   "id": "engine-then-in-order",
+   "part": "food",
+   "home": "engine",
+   "where": "Each part: the engine's other actions for it under 'Then, in order', each with its reason line (getActionReason)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Then, in order"
+   },
+   "reach": {
+    "file": "../src/guestsKit/PartPage.jsx",
+    "contains": "Then, in order"
+   }
+  },
+  {
+   "id": "engine-risks",
+   "part": "venue",
+   "home": "engine",
+   "where": "Each part: the engine's risks for it under 'Worth having a plan for'",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Worth having a plan for"
+   },
+   "reach": {
+    "file": "../src/guestsKit/PartPage.jsx",
+    "contains": "Worth having a plan for"
+   }
+  },
+  {
+   "id": "engine-one-source",
+   "part": "money",
+   "home": "engine",
+   "where": "One source: the board's queue and worries, filtered by engineStepFor; no second ranker",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "const queue = (() => {"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "mine(queue)"
    }
   }
  ]

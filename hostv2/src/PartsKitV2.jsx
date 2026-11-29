@@ -10,10 +10,12 @@
 // doesn't hold itself opens the old sheet's own section over the page ("one tap
 // down"), and its Back returns here, the way the Guests kit started (G2c-2a).
 import { useKitBox } from './GuestsKitV2.jsx';
-import PartPage, { PartRows, ChoiceQuestion } from '@app/guestsKit/PartPage.jsx';
+import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { useLayout } from '@app/guestsKit/layout.js';
 import { partPath } from '@app/lib/partPath';
-import { FOOD_PART, foodPathState, VENUE_PART, venuePathState, MONEY_PART, moneyPathState, shortPick } from '@app/lib/partPaths';
+import { FOOD_PART, foodPathState, VENUE_PART, venuePathState, MONEY_PART, moneyPathState, shortPick, engineChoice, goWithLabel } from '@app/lib/partPaths';
+import { perHeadText, perHeadRange } from '@app/lib/perHead';
+import { sourcingTier } from '@app/lib/sourcing';
 import { settleChoicePatch } from '@app/lib/choiceProvenance';
 import { allInTotal } from '@app/lib/planCosts';
 import { formatCurrency } from '@app/lib/currency';
@@ -28,19 +30,26 @@ const back = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6
 const usd = (n) => formatCurrency(Math.round(Number(n) || 0));
 const range = (lo, hi) => (Math.round(lo) === Math.round(hi) ? usd(lo) : usd(lo) + '–' + usd(hi));
 const cap = (t) => { const x = String(t || ''); return x.charAt(0).toUpperCase() + x.slice(1); };
+// The engine's lead for a part lights its step and is its button (lib/partPath).
+const led = (engine) => (engine && engine.lead ? { engine: { step: engine.lead.step, label: engine.lead.label } } : undefined);
+const engineGo = (engine) => (engine && engine.lead ? { engine: engine.lead.go } : {});
 const SOURCE = { vendor: 'Vendor record', budget: 'Your budget line', estimate: 'Estimated', price: 'Your price' };
 
 // ── FOOD, DRINKS & SUPPLIES ──────────────────────────────────────────────────
-function FoodPage({ event, save, foodPlan, noKitchen, capacity, a, common }) {
+function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, common }) {
   const s = foodPathState(event, foodPlan, { noKitchen });
-  const path = partPath(FOOD_PART, s);
+  const path = partPath(FOOD_PART, s, led(engine));
   const fp = foodPlan || {};
   const call = s.approachCall;
   const pick = (opt) => save({ patch: settleChoicePatch(event, call.id, opt, 'host', call), msg: 'Food: ' + shortPick(opt) + '.' });
+  // The engine's pick for the call, lit, with its reason beside it (boardDecisionND).
+  const choice = call ? engineChoice(event, call.id) : null;
+  const proposed = choice && choice.proposed ? choice.proposed.value : null;
   const questionEl = s.qs[0] === 'approach' && call ? (
-    <ChoiceQuestion q="How is the food happening?" fine="You can change this later."
-      options={(call.options || []).map((o) => ({ label: shortPick(o), sub: shortPick(o) !== o ? o : '', on: false, onPick: () => pick(o) }))} />
+    <ChoiceQuestion q="How is the food happening?" fine="You can change this later." why={choice && choice.proposed ? choice.proposed.why : null}
+      options={((choice && choice.options) || call.options || []).map((o) => ({ label: shortPick(o), sub: shortPick(o) !== o ? o : '', on: o === proposed, pick: o === proposed, onPick: () => pick(o) }))} />
   ) : null;
+  const questionAction = s.qs[0] === 'approach' && proposed ? { label: goWithLabel(shortPick(proposed)), go: () => pick(proposed) } : null;
   // The list, by group (the sheet's own count: what she buys, skipped lines aside).
   const items = (fp.list || []).filter((it) => it && !(it.broughtByCommunity && !it.skipped));
   const got = event.foodGot || {};
@@ -55,20 +64,23 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, a, common }) {
   const est = fp.hasRealCount ? (() => { try { return allInTotal(fp, capacity); } catch { return null; } })() : null;
   const lead = !s.qs.length && (
     <p className="fine" data-part-lead>
-      {est && (est.low || est.high) ? <><b>{range(est.low, est.high)}</b> all in · {fp.guests} guests. </> : 'Sized to a typical guess until you have a count. '}
+      {est && (est.low || est.high) ? <><b>{range(est.low, est.high)}</b> estimate, all in · {(() => { try { return perHeadText(perHeadRange(est.low, est.high, fp.guests), usd); } catch { return ''; } })()} · {fp.guests} guests{est.gearHigh > 0 ? ' · seating & gear included' : ''}. </> : 'Sized to a typical guess until you have a count. '}
       <button className="link" data-how onClick={a.estimate}>How we got this</button>
     </p>
   );
+  const tier = (fp.sourcingTiers || []).length ? (() => { try { return sourcingTier(event.sourcing); } catch { return null; } })() : null;
   const after = (<>
+    <EngineBlock engine={engine} />
+    {tier && <PartRows data="sourcing" rows={[{ key: 'sourcing-row', label: 'How it’s sourced', sub: event.sourcing ? tier.note : 'Our pick · ' + tier.note, val: tier.label, go: a.sourcing }]} />}
     {noKitchen && <p className="fine" data-no-kitchen>No shopping list here: no kitchen on this trip, so meals are eaten out.</p>}
     {groupRows.some(Boolean) && <><h2 className="psh">The list</h2><PartRows rows={groupRows} data="groups" /></>}
     {a.trip && <PartRows data="trip" rows={[{ key: 'trip', label: 'Food across the trip', go: a.trip }]} />}
   </>);
   return (
-    <PartPage {...common} part="food" sub="Menu, shopping list and who brings what" question={s.qs[0] || null} questionEl={questionEl}
+    <PartPage {...common} part="food" sub="Menu, shopping list and who brings what" question={s.qs[0] || null} questionEl={questionEl} questionAction={questionAction}
       lead={lead} heading="Your food, start to finish" path={path}
       tap={{ approach: a.choices, menu: a.choices, diet: a.diet, bring: a.bring, list: a.list, bought: a.list }}
-      go={{ menu: a.choices, diet: a.diet, bring: a.bring, add: a.add, shop: a.list }}
+      go={{ menu: a.choices, diet: a.diet, bring: a.bring, add: a.add, shop: a.list, ...engineGo(engine) }}
       after={after} moreTitle={PART_TITLE.food}
       more={[
         noKitchen ? [] : [
@@ -87,9 +99,9 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, a, common }) {
 }
 
 // ── VENUE ────────────────────────────────────────────────────────────────────
-function VenuePage({ event, save, a, common }) {
+function VenuePage({ event, save, engine, a, common }) {
   const s = venuePathState(event);
-  const path = partPath(VENUE_PART, s);
+  const path = partPath(VENUE_PART, s, led(engine));
   const vf = s.vf;
   const q = s.qs[0] || null;
   const questionEl = q === 'where' ? (<>
@@ -105,6 +117,7 @@ function VenuePage({ event, save, a, common }) {
   ) : null;
   const unpark = () => save({ patch: unparkVenuePatch(event), msg: 'The venue is back on your list.' });
   const after = (<>
+    <EngineBlock engine={engine} />
     {s.place.items.length > 0 && vf.display && <><h2 className="psh">The space</h2>
       <PartRows data="space" rows={s.place.items.map((x) => ({ key: 'space-' + x, label: x, val: 'To check', go: a.space }))} /></>}
     {a.stay && <PartRows data="stay" rows={[{ key: 'stay', label: 'Where everyone stays', val: a.stayName || 'Not picked yet', go: a.stay }]} />}
@@ -113,7 +126,7 @@ function VenuePage({ event, save, a, common }) {
     <PartPage {...common} part="venue" sub="Invites, maps, weather and the rain note all read from it." question={q} questionEl={questionEl}
       heading="Your venue, start to finish" path={path}
       tap={{ where: a.venue, address: a.venue, space: a.space, booked: vf.isHome ? a.venue : a.vendors }}
-      go={{ where: a.venue, address: a.venue, space: a.space, book: a.vendors, kind: () => save({ patch: confirmVenue(event, { kind: 'home' }), msg: 'Confirmed: the party is at a private home.' }), unpark }}
+      go={{ where: a.venue, address: a.venue, space: a.space, book: a.vendors, kind: () => save({ patch: confirmVenue(event, { kind: 'home' }), msg: 'Confirmed: the party is at a private home.' }), unpark, ...engineGo(engine) }}
       after={after} moreTitle={PART_TITLE.venue}
       more={[[
         { key: 'change', label: vf.display ? 'Change the place' : 'Add the place', go: a.venue },
@@ -124,9 +137,9 @@ function VenuePage({ event, save, a, common }) {
 }
 
 // ── YOUR MONEY ───────────────────────────────────────────────────────────────
-function MoneyPage({ event, spend, costRows, a, common }) {
+function MoneyPage({ event, spend, costRows, engine, a, common }) {
   const s = moneyPathState(event, spend);
-  const path = partPath(MONEY_PART, s);
+  const path = partPath(MONEY_PART, s, led(engine));
   const q = s.qs[0] || null;
   const questionEl = q === 'budget' ? (<>
     <h2 className="gk-q">How much do you want to spend?</h2>
@@ -147,6 +160,7 @@ function MoneyPage({ event, spend, costRows, a, common }) {
   const disagree = ((spend && spend.moneyDiscrepancies) || []).length > 0;
   const sponsors = (() => { try { return sponsorsOf(event).length > 0 || SPONSOR_TYPES.includes(event.type); } catch { return false; } })();
   const after = (<>
+    <EngineBlock engine={engine} />
     {disagree && <p className="fine warn" data-money-disagree>Your payment records disagree. <button className="link" onClick={a.vendors}>Review vendor payments</button></p>}
     {(costRows || []).length > 0 && <><h2 className="psh">Expected costs</h2>
       <PartRows data="costs" rows={costRows.map((r, i) => ({ key: 'cost-' + i, label: cap(r.label), sub: SOURCE[r.source] || '', val: usd(r.est), go: r.go || a.budget }))} /></>}
@@ -156,7 +170,7 @@ function MoneyPage({ event, spend, costRows, a, common }) {
     <PartPage {...common} part="money" sub="" question={q} questionEl={questionEl}
       lead={lead} heading="Your money, start to finish" path={path}
       tap={{ budget: a.budget, cost: a.budget, spent: a.pay, owed: a.vendors }}
-      go={{ budget: a.budget, recover: a.budget, pay: a.pay, vendors: a.vendors }}
+      go={{ budget: a.budget, recover: a.budget, pay: a.pay, vendors: a.vendors, ...engineGo(engine) }}
       after={after} moreTitle={PART_TITLE.money}
       more={[[
         { key: 'pay', label: 'Log a payment', go: a.pay },
@@ -177,7 +191,7 @@ function MoneyPage({ event, spend, costRows, a, common }) {
  * @param {object} p.status    the shell's saved line ({ msg, ok, action, onAction })
  * @param {object} p.actions   the shell's own sheets and closures for each step
  */
-export default function PartsKitV2({ event, page, backTo, onBack, save, status = null, foodPlan, noKitchen, capacity, spend, costRows, actions }) {
+export default function PartsKitV2({ event, page, backTo, onBack, save, status = null, foodPlan, noKitchen, capacity, spend, costRows, engine = null, actions }) {
   const layout = useLayout();
   const box = useKitBox();
   const a = actions || {};
@@ -193,9 +207,9 @@ export default function PartsKitV2({ event, page, backTo, onBack, save, status =
   const common = { nav, status: line };
   const body = (
     <div className="gk-app pushed" key={page}>
-      {page === 'food' && <FoodPage key={event.id} event={event} save={save} foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} a={a} common={common} />}
-      {page === 'venue' && <VenuePage key={event.id} event={event} save={save} a={a} common={common} />}
-      {page === 'money' && <MoneyPage key={event.id} event={event} spend={spend} costRows={costRows} a={a} common={common} />}
+      {page === 'food' && <FoodPage key={event.id} event={event} save={save} foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} engine={engine} a={a} common={common} />}
+      {page === 'venue' && <VenuePage key={event.id} event={event} save={save} engine={engine} a={a} common={common} />}
+      {page === 'money' && <MoneyPage key={event.id} event={event} spend={spend} costRows={costRows} engine={engine} a={a} common={common} />}
     </div>
   );
   return (

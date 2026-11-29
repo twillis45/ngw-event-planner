@@ -127,6 +127,7 @@ import { formatPhoneUS, isMalformedEmail } from '@app/lib/contactFormat';
 import ContactInput from './ContactInput.jsx';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
 import PartsKitV2 from './PartsKitV2.jsx';
+import { engineStepFor, goWithLabel } from '@app/lib/partPaths';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement, honoreeApplies } from '@app/lib/eventIdentity';
 import { daysUntil, daysUntilEnd, eventDateStatus, rsvpDeadlineFor , taskTimeStatus, isDuringEvent, dayIndexOf, spanNights, spanEnd, targetMonthLabel, saturdaysOfMonth, localISO, usShortDate } from '@app/lib/dates';
@@ -3174,12 +3175,7 @@ export default function HostShellV2() {
     if (!nd || !Array.isArray(nd.options) || !nd.options.length) return null;
     const proposedOpt = nd.proposed ? nd.options.find(o => o.value === nd.proposed.value) : null;
     const litPick = !!(opts.lit && proposedOpt);
-    const goWith = (label) => {
-      // The option's head ("Drop-off catering / buffet" says "drop-off catering"),
-      // as the owner-approved render reads.
-      const t = String(label || '').replace(/\s*\/.*$/, '').trim();
-      return 'Go with ' + (/^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
-    };
+    const goWith = goWithLabel;
     const alts = proposedOpt ? nd.options.filter(o => o !== proposedOpt) : nd.options;
     const open = decDiscloseId === nd.id;
     // THE ONE DISCLOSURE CONTROL (ruling A, 2026-07-30). It toggles
@@ -17464,12 +17460,52 @@ export default function HostShellV2() {
         };
         const keepHere = () => setSheet(s => (s && s.kind === 'draft' && !s.from ? { ...s, from: here } : s));
         const stayName = String((travel.lodging && travel.lodging.hotelName) || '').trim();
+        // THE ENGINE'S RECOMMENDATIONS, CARRIED (owner, 11/29/2026: "don't lose
+        // the application or engine recommended"). The board's own queue and
+        // worries, filtered to this part by lib/partPaths' engineStepFor: its
+        // first action lights its step and is the button ("Go with …" for a
+        // call with our pick), the rest are "Then, in order" with their reasons,
+        // and the part's risks are "Worth having a plan for". No second ranker.
+        const openAction = (a) => () => {
+          const res = (() => { try { return resolveRoute(actionRoute(event, a)); } catch { return null; } })();
+          if (res && res.kind) setSheet({ ...res, legacy: true, from: here });
+          else onCta(a, String(a.id || ''));
+        };
+        const reasonOf = (a) => { try { const r = getActionReason(a, { event }); return r && r.text ? r.text : null; } catch { return null; } };
+        const titleOf = (a) => String((a && a.title) || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, '');
+        const engineFor = (part) => {
+          const mine = (list) => (list || []).map((a) => ({ a, step: (() => { try { return engineStepFor(part, a, event, foodPlan); } catch { return null; } })() })).filter((x) => x.step);
+          const acts = mine(queue);
+          const lead = acts[0] ? (() => {
+            const { a, step } = acts[0];
+            // The food calls resolve as the board's hero resolves them: the next
+            // open call among the action's own records (foodDecisionND).
+            const nd = (() => { try { return a.id === 'phase:food' ? foodND(a.records) : decisionFor(a); } catch { return null; } })();
+            const pick = nd && nd.proposed && nd.selected == null ? (nd.options || []).find((o) => o.value === nd.proposed.value) : null;
+            return {
+              step,
+              label: pick ? goWithLabel(pick.label) : ctaLabelFor(a.cta, actionRoute(event, a), event),
+              go: pick ? () => decide(nd, pick.value) : openAction(a),
+              title: titleOf(a),
+              ask: pick ? (foodPanelQuestion(nd) || null) : null,
+              pick: pick ? pick.label : null,
+              pickWhy: pick ? (nd.proposed.why || null) : null,
+              reason: reasonOf(a),
+            };
+          })() : null;
+          return {
+            lead,
+            then: acts.slice(1).map(({ a }) => ({ title: titleOf(a), reason: reasonOf(a), go: openAction(a) })),
+            risks: mine(worries).map(({ a }) => ({ title: (() => { try { return worryLabel(a && a.title, { wide: true }); } catch { return titleOf(a); } })(), reason: reasonOf(a), go: () => { if (!(a.route && routeSheet(a.route))) setSheet({ kind: 'risks', from: here }); } })),
+          };
+        };
         return (
           <PartsKitV2 event={event} page={partsKitPage}
             backTo={here.from ? (here.from.kind === 'sections' ? 'All sections' : 'Back') : 'Your plan'}
             onBack={closeSheet}
             status={toastMsg ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction } : null}
             foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} spend={spend}
+            engine={engineFor(partsKitPage)}
             costRows={hostRows.map(r => ({ ...r, go: r.kind === 'budget' ? pay(r.budgetRowIds[0]) : r.kind === 'vendors' ? over({ kind: 'vendors', focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : r.kind === 'space' ? over({ kind: 'space' }) : legacy('budget') }))}
             actions={{
               // Food, drinks & supplies

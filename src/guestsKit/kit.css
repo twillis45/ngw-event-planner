@@ -336,3 +336,7 @@
 .gk .partbar .spent { background: var(--ok); }
 .gk .partbar .booked { background: var(--ink-3); opacity: .55; }
 .gk .partbar .room { background: var(--raised-2); }
+/* The engine's pick, as the board shows it: lit, with its reason beside it. */
+.gk .row.choice.pick { background: var(--gk-tint, rgba(241, 237, 230, .07)); }
+.gk .ourpick { margin-left: auto; flex: none; font-size: .8125rem; font-weight: 600; color: var(--accent); }
+.gk .enginepick .lbl { margin-top: 4px; }

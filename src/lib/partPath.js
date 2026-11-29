@@ -21,6 +21,11 @@
 //              order). Guests checks the count before the replies.
 //   action(s, current, ctx)  the bottom button for the current step, or null.
 //
+// THE ENGINE LEADS (owner, 11/29/2026: "don't lose the application or engine
+// recommended"). `ctx.engine` = { step, label }: the engine's next action for
+// this part (the board's own queue, never a second ranker). When it names a
+// step the plan has, that step is the one lit and the button is the engine's.
+//
 // The output keeps guestPath's shape: { steps, current, action }. Each step is
 // { k, label, val, state } with state 'done' | 'now' | 'later'.
 
@@ -43,19 +48,22 @@ export function partPath(part, s, ctx) {
   const byKey = Object.fromEntries(steps.map((st) => [st.k, st]));
   const order = (part.order || keys).filter((k) => byKey[k]);
   const isNow = (st) => (st.now ? !!st.now(s) : !(st.done && st.done(s)));
-  const current = order.find((k) => isNow(byKey[k])) || null;
+  const engine = ctx && typeof ctx === 'object' && ctx.engine && byKey[ctx.engine.step] ? ctx.engine : null;
+  const current = engine ? engine.step : order.find((k) => isNow(byKey[k])) || null;
   const at = current ? keys.indexOf(current) : keys.length;
   const out = steps.map((st, i) => {
     const o = {
       k: st.k,
       label: typeof st.label === 'function' ? st.label(s) : st.label,
       val: st.value ? st.value(s) || '' : '',
-      state: st.done ? (st.done(s) ? 'done' : i === at ? 'now' : 'later')
+      state: engine && st.k === current ? 'now'
+        : st.done ? (st.done(s) ? 'done' : i === at ? 'now' : 'later')
         : i < at ? 'done' : i === at ? 'now' : 'later',
     };
     if (st.sub) o.sub = st.sub(s) || '';
     return o;
   });
-  const action = part.action ? part.action(s, current, ctx) || null : null;
+  const action = engine ? { step: engine.step, kind: 'engine', label: engine.label }
+    : part.action ? part.action(s, current, ctx) || null : null;
   return { steps: out, current, action };
 }

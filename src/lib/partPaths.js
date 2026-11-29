@@ -5,7 +5,11 @@
 // to ask, the steps start to finish, and the one button for the step that is
 // now. Every value is read from the lib the old sheet already reads, so the
 // page and the sheet never disagree (UX_11 rule 12).
-import { foodApproach, whoCooksCallId, openFoodChoices, dietaryNoted, isDietaryChoice } from './playbooks';
+import { foodApproach, whoCooksCallId, openFoodChoices, dietaryNoted, isDietaryChoice, getPlaybook } from './playbooks';
+import { boardDecisionND } from './decisionND';
+import { decisionIdentityFor } from './selectedAction';
+import { actionRoute } from './taskRoute';
+import { resolveRoute } from './routeResolver';
 import { bringingTally } from './foodBringing';
 import { dietCountsFor } from './dietRows';
 import { venueFor } from './venueFor';
@@ -175,4 +179,69 @@ export function moneyPathState(ev, spend) {
     committed: Number(sp.committed) || 0,
     owed: Number(sp.vendorOwed) || 0,
   };
+}
+
+// ── THE ENGINE'S RECOMMENDATIONS (owner, 11/29/2026: "For the step-by-step,
+// don't lose the application or engine recommended") ─────────────────────────
+// The pages carry what the engine recommends, read from the engine itself.
+
+/** A playbook call's options with the engine's pick and its reason (boardDecisionND, the board's own). */
+export function engineChoice(ev, id) {
+  const pb = safe(() => getPlaybook(ev && ev.type), null);
+  const dec = ((pb && pb.decisions) || []).find((d) => d && d.id === id);
+  const nd = dec ? safe(() => boardDecisionND(ev, dec), null) : null;
+  if (!nd) return null;
+  return { id, options: nd.options.map((o) => o.value), notes: Object.fromEntries(nd.options.map((o) => [o.value, o.note])), proposed: nd.proposed, why: nd.why };
+}
+
+const kindOf = (ev, a) => safe(() => resolveRoute(actionRoute(ev, a)), null);
+
+/**
+ * Which of a part's steps an engine action (a board queue row) is about, or
+ * null when it is not this part's. By the action's declared decision and its
+ * declared route only, never its title, except to tell a vendor payment from
+ * a vendor booking.
+ */
+export function engineStepFor(part, a, ev, plan) {
+  if (!a) return null;
+  const idn = safe(() => decisionIdentityFor(a), null);
+  const r = kindOf(ev, a);
+  const kind = r && r.kind;
+  if (part === 'food') {
+    if (idn && idn.source !== 'blocker') {
+      const approachId = approachIdOf(ev);
+      if (idn.decisionId === 'phase:food') return approachId && picksOf(ev)[approachId] == null ? 'approach' : 'menu';
+      if (idn.decisionId === approachId) return 'approach';
+      const c = ((plan && plan.choices) || []).find((x) => x && x.id === idn.decisionId);
+      if (c) return safe(() => isDietaryChoice(c), false) ? 'diet' : 'menu';
+      return null;
+    }
+    if (kind === 'bringing') return 'bring';
+    if (kind === 'food' || kind === 'foodplan') return r.focus === 'diet' ? 'diet' : 'bought';
+    return null;
+  }
+  if (part === 'venue') {
+    const vf = venueFor(ev);
+    if (a.blockerType === 'venue-selection' || kind === 'venue') return vf.display ? 'address' : 'where';
+    if (kind === 'space' || kind === 'rain') return 'space';
+    if (kind === 'vendors' && r.focus) {
+      const v = ((ev && ev.vendors) || []).find((x) => x && x.id === r.focus);
+      if (v && /venue/i.test(String(v.category || '')) && !/deposit|balance|pay/i.test(String(a.title || ''))) return 'booked';
+    }
+    return null;
+  }
+  if (part === 'money') {
+    if (idn) return null;
+    if (kind === 'budget' && r.focus !== 'sponsors') return budgetFor(ev).isSet ? 'cost' : 'budget';
+    if (kind === 'vendors' && /deposit|balance|pay/i.test(String(a.title || ''))) return 'owed';
+    if (kind === 'split' || kind === 'costshare') return 'spent';
+    return null;
+  }
+  return null;
+}
+
+/** "Go with <the pick>" (cohesion F1, owner 11/24/2026): the option's head, as the board's lit pick says it. */
+export function goWithLabel(label) {
+  const t = String(label || '').replace(/\s*\/.*$/, '').trim();
+  return 'Go with ' + (/^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
 }
