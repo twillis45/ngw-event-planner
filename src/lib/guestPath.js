@@ -10,6 +10,8 @@ import { proposeReplyBy } from './replyBy';
 import { nudgeRecipients, nudgeCount, wasInvited } from './replyNudge';
 import { rsvpState } from './rsvp';
 import { guestCountFor } from './guestCountFor';
+import { isMalformedEmail } from './contactFormat';
+import { showsReplyTracking } from './guestMode';
 
 const STEPS = ['answers', 'names', 'invite', 'replies', 'count'];
 const day = (iso) => { try { return new Date(String(iso).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch { return ''; } };
@@ -96,6 +98,13 @@ export function guestPathState(ev, { now = new Date(), waiting = 0 } = {}) {
   const pad = (n) => String(n).padStart(2, '0');
   const today = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
   const reach = nudgeRecipients(ev);
+  // Sent another way (a shared link, no per-guest record): every guest had it,
+  // so those who haven't replied and can't be reached are counted here too, or
+  // Replies would offer no next step (live check, 11/29/2026). With records,
+  // the nudge list already decides.
+  const reachable = (g) => { const e = String(g.email || '').trim(); return (e && !isMalformedEmail(e)) || String(g.phone || '').replace(/\D/g, '').length >= 7; };
+  const noReach = anyRecord || !showsReplyTracking(ev) ? reach.unreachable.length
+    : guests.filter((g) => hadIt(g) && !answered(g) && !reachable(g)).length;
   return {
     qs: guestQuestions(ev),
     // Names stay on the page once there are any, even after the count is locked
@@ -109,7 +118,7 @@ export function guestPathState(ev, { now = new Date(), waiting = 0 } = {}) {
     // guestMode 'count' and a number, and was read as "Locked".
     locked: ev.guestMode === 'count' && ev.guestCountLocked === true ? Number(ev.guestCount) || 0 : 0,
     toNudge: nudgeCount(reach),
-    noReach: reach.unreachable.length,
+    noReach,
     replied: guests.filter((g) => hadIt(g) && answered(g)).length,
     invited: guests.filter(hadIt).length,
     waiting,
