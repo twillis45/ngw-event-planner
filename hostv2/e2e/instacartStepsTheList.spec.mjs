@@ -57,7 +57,7 @@ const boot = async (page) => {
   // your plan" drawer: the click focused the row and only SOMETIMES opened the
   // sheet (30 s timeouts at tablet / tablet-tall, 11/18/2026). The section door
   // is the route a host takes at every size.
-  await openSectionByName(page, /spread/i);
+  await openSectionByName(page, /Food & drinks/);
   await settled(page);
   const sheet = page.locator('.sheet').last();
   const shop = sheet.locator('.fmode', { hasText: /^Shop$/ }).first();

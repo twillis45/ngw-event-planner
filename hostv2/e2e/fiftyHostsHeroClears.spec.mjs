@@ -185,7 +185,7 @@ const sheetHead = (page) => page.evaluate(() => {
 // The index chip is the door when it is on screen; close to the day it can sit
 // folded away, so the part's own rail row is the second door.
 const PART_RAIL = {
-  Budget: 'Your money', Food: 'The spread & shopping', Shopping: 'The spread & shopping',
+  Budget: 'Your money', Food: 'Food & drinks', Shopping: 'Food & drinks',
   'Where it happens': 'Venue', 'Venue address': 'Venue', Guests: 'Guests',
   Vendors: 'People you’re hiring', 'Where everyone stays': 'Travel & where everyone stays',
 };

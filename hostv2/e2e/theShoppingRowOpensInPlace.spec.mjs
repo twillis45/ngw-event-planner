@@ -50,7 +50,7 @@ const sheet = (page) => page.locator('.sheet').last();
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
 const foodGroup = (page) => sheet(page).locator('.fgroup', { has: page.locator('.fg-label', { hasText: /^Food/ }) }).first();
 const openShopList = async (page) => {
-  await openSectionByName(page, /spread/i);
+  await openSectionByName(page, /Food & drinks/);
   await sheetSettled(page);
   const g = foodGroup(page);
   await expect(g).toBeVisible();
@@ -210,7 +210,7 @@ test('diet tags are plain English, on the list and on Bringing', async ({ page }
 
 test('Bringing: a typed name gets a lit Save; "Not serving it" sits alone at the bottom', async ({ page }) => {
   await boot(page, seed('e2e-row-bring', {}));
-  await openSectionByName(page, /spread/i);
+  await openSectionByName(page, /Food & drinks/);
   await sheetSettled(page);
   await sheet(page).locator('[data-bringer-row="p_mac"]').click();
   const card = sheet(page).locator('[data-bringer-row="p_mac"]');

@@ -120,7 +120,7 @@ test('the dinner sheet only links out, and shows the step-free check', async ({ 
     return [...root.querySelectorAll('button')].filter((b) => getComputedStyle(b).backgroundImage === g).length;
   });
   expect(lit, 'the dinner sheet lights nothing: it only links out').toBe(0);
-  const goes = { place: 'Venue', seats: 'Who sits where', food: 'The spread & shopping', drinks: 'The spread & shopping', cake: 'The spread & shopping' };
+  const goes = { place: 'Venue', seats: 'Who sits where', food: 'Food & drinks', drinks: 'Food & drinks', cake: 'Food & drinks' };
   for (const [part, title] of Object.entries(goes)) {
     const t = page.locator('#sheet-title');
     if (!(await t.count()) || !(await t.innerText()).includes('80th dinner')) await openDinner(page);

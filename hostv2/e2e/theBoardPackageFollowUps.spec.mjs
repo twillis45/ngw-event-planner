@@ -218,7 +218,7 @@ const MEALS = {
 test('5: the Dietary needs row says how many meals are unanswered, and is not settled while they are', async ({ browser }) => {
   test.setTimeout(90_000);
   const { ctx, page } = await seeded(browser, PHONE, MEALS, { touch: true });
-  await openSectionByName(page, /spread/i);
+  await openSectionByName(page, /Food & drinks/);
   await sheetSettled(page);
   await page.waitForTimeout(500);
   const row = page.locator('.sheet [data-food-section="choices"] .fstat', { hasText: 'Dietary needs' });

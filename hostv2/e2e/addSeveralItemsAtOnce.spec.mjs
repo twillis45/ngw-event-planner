@@ -93,7 +93,7 @@ test('scrolled to, the Add button clears the pinned total bar', async ({ page })
   });
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, /spread/i);
+  await openSectionByName(page, /Food & drinks/);
   await settled(page);
   // One food page (owner, 11/24/2026): no Plan/Shop tabs, and the list is always open.
   await page.getByRole('button', { name: /Add an item you/ }).first().click();

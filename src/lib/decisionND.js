@@ -77,7 +77,7 @@ export const FOOD_SOURCING_OPTIONS = [['We’ll cook it', 'host cooks'], ['A cat
 const FOOD_SOURCING_NOTES = {
   'host cooks': 'Most control, most work on the day — best when the count is small.',
   'caterer': 'Hands-off on the day; the biggest line in the food budget.',
-  'potluck': 'Low cost and communal — but you can’t plan the exact spread.',
+  'potluck': 'Low cost and communal — but you can’t plan the exact menu.',
 };
 
 // The food-approach decision for this event, whichever kind it is.

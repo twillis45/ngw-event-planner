@@ -81,7 +81,7 @@ const sweepSpread = async (page) => {
 
 test('a plan with every food row settled: every row value is green, and says settled', async ({ page }) => {
   await boot(page, seed('e2e-settled-green', { foodChoices: ALL_SET, dietaryNoted: true, sourcing: 'grocery', foodOwner: NAMED }));
-  await openSectionByName(page, /spread/i);
+  await openSectionByName(page, /Food & drinks/);
   await sheetSettled(page);
   const vals = await sweepSpread(page);
   const labels = vals.map((v) => v.label);
@@ -115,7 +115,7 @@ test('a plan with every food row settled: every row value is green, and says set
 
 test('a plan with nothing settled: no row value is green', async ({ page }) => {
   await boot(page, seed('e2e-settled-open', {}));
-  await openSectionByName(page, /spread/i);
+  await openSectionByName(page, /Food & drinks/);
   await sheetSettled(page);
   const vals = await sweepSpread(page);
   expect(vals.length).toBeGreaterThan(2);

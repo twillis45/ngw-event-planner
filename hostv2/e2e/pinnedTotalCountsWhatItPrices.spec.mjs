@@ -36,7 +36,7 @@ const boot = async (page, ev) => {
   }, ev);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'The spread & shopping');
+  await openSectionByName(page, 'Food & drinks');
   await settled(page);
   await page.locator('.sheet').first().waitFor({ state: 'visible', timeout: 8000 });
   // The section door opens on Plan while a menu question is open (foodSheetKind);

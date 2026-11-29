@@ -58,7 +58,7 @@ export const STEP_TARGETS = Object.freeze({
   'guest-list': { label: 'Open your guest list', route: { tab: 'Guests' } },
   // The spread and the list open the food plan. Neither is the food-APPROACH
   // call ("who's cooking?"), so neither gets that editor (P1-2).
-  spread: { label: 'Map the spread', route: FOOD },
+  spread: { label: 'Plan the menu', route: FOOD },
   list: { label: 'Open the list', route: FOOD },
   bringing: { label: 'Name who brings each dish', route: { tab: 'Planning', focusField: 'bringing' } },
   diet: { label: 'Open the allergy counts', route: { tab: 'Planning', focusField: 'fp-diet' }, editor: 'diet' },

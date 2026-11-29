@@ -6,7 +6,7 @@
 //
 // The audit of 11/24/2026 found the same fact printed as two numbers a tap
 // apart, each true of a different set under the same words:
-//   #4  the board's "Open the spread (31 items)" and The Day's "37 items still
+//   #4  the board's "Open the menu (31 items)" and The Day's "37 items still
 //       to get" (the day count added the rentals, which are not on the list);
 //   #5  Your money's "$4,380 left to spend" beside "$3,410 not yet spoken for";
 //   #6  "17 of 17 · Everyone's in a seat", in green, on a 75-guest plan;
@@ -17,7 +17,7 @@
 // This spec is the rule, not those five strings. It reads every screen a host
 // can reach on the richest sample (Wanda's, ev-x-wanda) at two moments (two
 // weeks out and the day itself) and on a host's own plan, then checks:
-//   1. items — every "Open the spread (N items)" is the spread's own list size;
+//   1. items — every "Open the menu (N items)" is the spread's own list size;
 //      every "N items still to get" / "N items to get" is what the spread has
 //      not bought yet;
 //   2. money — every "$X spoken for" on a screen is one figure; every
@@ -36,7 +36,7 @@
 // lists all of them.
 import { test, expect, settled, sheetSettled, openSectionByName, goToStage, openWhatsCounted, dateIn } from './fixtures.mjs';
 
-const SECTIONS = ['The spread & shopping', 'Your money', 'Who sits where', 'Space, seats & helpers', 'Your checklist', 'People you’re hiring'];
+const SECTIONS = ['Food & drinks', 'Your money', 'Who sits where', 'Space, seats & helpers', 'Your checklist', 'People you’re hiring'];
 
 const bootSample = async (page) => {
   await page.addInitScript(() => {
@@ -182,15 +182,15 @@ const violationsOf = ({ screens, lit }, label) => {
   const every = Object.entries(S);
 
   // 1. Items.
-  const spread = S['The spread & shopping'] || '';
+  const spread = S['Food & drinks'] || '';
   const bought = all(spread, /(\d+) of (\d+) bought/g).map((m) => [Number(m[1]), Number(m[2])]);
   if (bought.length) {
     // The list's own total is its largest "X of Y bought" (the whole list's line).
     const [gotAll, listAll] = bought.reduce((a, b) => (b[1] > a[1] ? b : a));
     const left = listAll - gotAll;
     for (const [where, t] of every) {
-      for (const m of all(t, /Open the spread \((\d+) items?\)/g)) {
-        if (Number(m[1]) !== listAll) say(`${where} says "Open the spread (${m[1]} items)" but the spread lists ${listAll}`);
+      for (const m of all(t, /Open the menu \((\d+) items?\)/g)) {
+        if (Number(m[1]) !== listAll) say(`${where} says "Open the menu (${m[1]} items)" but the spread lists ${listAll}`);
       }
       for (const m of all(t, /(\d+) items? (?:still )?to get/g)) {
         if (Number(m[1]) !== left) say(`${where} says "${m[0]}" but the spread has ${left} not bought`);
@@ -277,7 +277,7 @@ test(`every screen tells Wanda's plan the same numbers, ${moment}`, async ({ pag
   const read = await readScreens(page, `Wanda, ${moment}`);
   if (process.env.NUMBERS_DUMP) (await import('fs')).writeFileSync(`${process.env.NUMBERS_DUMP}/${moment.replace(/ /g, '_')}.json`, JSON.stringify(read, null, 1));
   expect(read.screens['Your money'], 'premise: Your money was read').toContain('spoken for');
-  expect(read.screens['The spread & shopping'], 'premise: the spread was read').toMatch(/of \d+ bought/);
+  expect(read.screens['Food & drinks'], 'premise: the spread was read').toMatch(/of \d+ bought/);
   expect(read.screens['Who sits where'], 'premise: Who sits where was read').toMatch(/\d+ of \d+/);
   expect(read.screens['Space, seats & helpers'], 'premise: Space was read').toMatch(/helping/i);
   expect(violationsOf(read, `Wanda, ${moment}`)).toEqual([]);
