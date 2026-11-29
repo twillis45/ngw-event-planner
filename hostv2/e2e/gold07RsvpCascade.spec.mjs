@@ -187,7 +187,7 @@ const readHost = async (browser, readbackRows) => {
   }
   const out = {
     board: await bodyText(page),
-    food: await openSection(page, 'The spread & shopping'),
+    food: await openSection(page, 'Food, drinks & supplies'),
     money: await openSection(page, 'Your money'),
     seating: await openSection(page, 'Who sits where'),
     guests: await openSection(page, 'Guests'),

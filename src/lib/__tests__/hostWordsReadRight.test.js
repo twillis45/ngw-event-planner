@@ -1,6 +1,6 @@
 // ─── WORDS A HOST SEES, READ RIGHT (audit 2, lane A P2, 11/22/2026) ──────────
 //
-//   (P2-3, "Open the spread (1 items) ›", is a render: theFoodAskSaysItOnce.spec.mjs.)
+//   (P2-3, "Open the menu (1 items) ›", is a render: theFoodAskSaysItOnce.spec.mjs.)
 //   P2-4 "Consider replacing" on rows with nothing to replace ("Write the vision
 //        brief", "Tour… venue", "Order the ballgown"). The chip is the rush
 //        grade for a step long past its window; it now says what is true of

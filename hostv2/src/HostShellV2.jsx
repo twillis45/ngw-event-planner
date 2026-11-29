@@ -8174,14 +8174,14 @@ export default function HostShellV2() {
       </div>
     );
   };
-  // "Open the spread (N items) ›" — under EVERY menu question, on every route
+  // "Open the menu (N items) ›" — under EVERY menu question, on every route
   // that shows one (owner ruling 3, 11/21/2026): the food editor had it, the
   // elegant hero's in-place question dropped it. One control, both places.
   // PARITY (Figma 369:60): a subtle steel-soft TEXT LINK, not a .chip pill — the
   // options are the CTAs; opening the detail is secondary.
   const spreadLink = () => (foodPlan ? (
     <button className="spread-link" style={{ alignSelf: 'flex-start', background: 'none', border: 'none', padding: 0, fontFamily: 'var(--sans)', fontSize: 'var(--t-meta)', fontWeight: 600, letterSpacing: 0, color: 'var(--steel-soft)', cursor: 'pointer' }}
-      onClick={openSpread}>Open the spread ({COUNT_LABELS.listItems(foodPlan.shoppingCount || 0)}) ›</button>
+      onClick={openSpread}>Open the menu ({COUNT_LABELS.listItems(foodPlan.shoppingCount || 0)}) ›</button>
   ) : null);
 
   // ── ONE PLACE ANSWERS "IS THERE ANYWHERE TO PUT THE SHOPPING" ────────────
@@ -10295,7 +10295,7 @@ export default function HostShellV2() {
       const setD = (k, delta) => {
         const n = Math.max(0, (Number(counts[k]) || 0) + delta);
         patchEvent({ dietCounts: { ...dc, [k]: n } },
-          n ? k + ' × ' + n + ' — spread adjusted.' : k + ' cleared.');
+          n ? k + ' × ' + n + ' — menu adjusted.' : k + ' cleared.');
       };
       // ── TWO AND A DOOR, NOT THIRTEEN (host ask 2026-09-22) ──────────────
       // This mapped the whole vocabulary, so a host opening "Allergies and
@@ -10333,7 +10333,7 @@ export default function HostShellV2() {
             <button className="cta" onClick={() => patchEvent({ dietaryNoted: true }, dietaryNotedReceipt(event))}>That’s everyone — noted</button>
           </div>
           <p className="grounding" style={{ margin: 0 }}>
-            Vegetarian and vegan counts add a real, priced main to the spread; the others flag which lines to double-check. Counts live on the plan — change them anytime.
+            Vegetarian and vegan counts add a real, priced main to the menu; the others flag which lines to double-check. Counts live on the plan — change them anytime.
           </p>
         </div>
       );
@@ -10916,7 +10916,7 @@ export default function HostShellV2() {
             onClick={() => setB(customN)}>Use it</button>
         </CtaRow>
         <Grounding gap={ASK_COMPACT.ctaToFoot}>
-          {est ? `For ${guests} at ${aOccasion(event.type)}: lean runs about ${fmt(est.lowTotal)}, all-out about ${fmt(est.highTotal)}.${est.nightsAdjusted ? ` That covers your ${spanNights(event) + 1} days — food and drinks for the extra days are in the range.` : spanNights(event) > 0 && !est.destinationAdjusted ? ` That prices the main day — your ${spanNights(event) + 1}-day stretch adds food and drinks for each extra day; the spread plan sizes those.` : ''}` : ''}
+          {est ? `For ${guests} at ${aOccasion(event.type)}: lean runs about ${fmt(est.lowTotal)}, all-out about ${fmt(est.highTotal)}.${est.nightsAdjusted ? ` That covers your ${spanNights(event) + 1} days — food and drinks for the extra days are in the range.` : spanNights(event) > 0 && !est.destinationAdjusted ? ` That prices the main day — your ${spanNights(event) + 1}-day stretch adds food and drinks for each extra day; the menu sizes those.` : ''}` : ''}
           {/* "run wider BECAUSE guests are traveling in" invites exactly the
               reading the proposal branch has a comment about having fixed — a
               host takes it to mean the travel is in the number. It is not: the
@@ -16078,7 +16078,7 @@ export default function HostShellV2() {
                   foodPlan && foodPlan.itemCount > 0 && foodPlan.boughtCount < foodPlan.itemCount
                     // The sub names the work on the tab the row opens (openSpread):
                     // the open menu questions while it lands on Plan.
-                    ? { key: 'food', label: 'The spread & shopping', sub: (() => {
+                    ? { key: 'food', label: 'Food, drinks & supplies', sub: (() => {
                       const k = foodSheetKind(event, foodPlan);
                       if (k === 'foodplan') return menuBoardRowSub(event, foodPlan); // one count with the hero (D-12)
                       return 'food & drinks · ' + foodPlan.boughtCount + ' of ' + foodPlan.itemCount + ' bought';
@@ -17142,7 +17142,7 @@ export default function HostShellV2() {
                   <div className="sect"><h2>The money</h2><div className="rule" /><span className="when">from your plan</span></div>
                   <div className="card no-hover"><div className="card-head">
                     {/* Same row-level CTA rule as the live Budget sheet — tapping
-                        "Food & drinks" here opens the same food/shopping sheet for
+                        "Food, drinks & supplies" here opens the same food/shopping sheet for
                         reference, even after the event. Used to be inert divs
                         (cursor:default, no onClick) — the one thing on this whole
                         screen you couldn't tap into. */}
@@ -17157,7 +17157,7 @@ export default function HostShellV2() {
                     ))}
                     {/* Same missing-on-purpose food row as the Budget sheet — this
                         block renders the identical hostRowsGo() and would
-                        otherwise just drop Food & drinks and Supplies silently. */}
+                        otherwise just drop Food, drinks & supplies and Supplies silently. */}
                     {spend.foodUnpriced ? (
                       <p className="grounding" style={{ margin: '6px 0 0' }}>
                         Food is not in this total — with no kitchen the meals are eaten out, and this app
@@ -17488,7 +17488,7 @@ export default function HostShellV2() {
                     ‹ Sections
                   </button>
                 )}
-              <strong id="sheet-title" role="heading" aria-level={2}>{sheet.kind === 'nav' ? 'Jump to' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'Everything in your plan' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? 'People you’re hiring' : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'The spread & shopping' : sheet.kind === 'bringing' ? 'The spread & shopping' : sheet.kind === 'foodplan' ? 'The spread & shopping' : sheet.kind === 'tasks' ? 'Your checklist' : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? 'Calls to make' : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? 'What could go wrong' : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your events' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
+              <strong id="sheet-title" role="heading" aria-level={2}>{sheet.kind === 'nav' ? 'Jump to' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'Everything in your plan' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? 'People you’re hiring' : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? 'Your checklist' : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? 'Calls to make' : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? 'What could go wrong' : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your events' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
               </div>
               {(() => {
                 // ── CLOSE EARNS ITS WEIGHT AS THE WORK LANDS (2026-09-17) ────────
@@ -19051,11 +19051,11 @@ export default function HostShellV2() {
                         <strong>{fmt(cm.low)}–{fmt(cm.high)}</strong>
                       </div>
                     ) : (
-                      <p className="v-meta">No number yet — the Spread prices it once there is a guest count.</p>
+                      <p className="v-meta">No number yet — Food, drinks & supplies prices it once there is a guest count.</p>
                     )}
                     <p className="grounding">{cm && cm.basis === 'restaurant'
                       ? `$${RESTAURANT_DINNER.low}–$${RESTAURANT_DINNER.high} a head before drinks, tax and tip — a mid-range three-course dinner, national figures.`
-                      : 'The Spread’s own estimate, now scoped to this dinner.'}{trip.meals.total ? ` The other ${trip.meals.total} meals are in Your days.` : ''}</p>
+                      : 'The food estimate, now scoped to this dinner.'}{trip.meals.total ? ` The other ${trip.meals.total} meals are in Your days.` : ''}</p>
                     <button type="button" className="spread-link trip-link" onClick={() => goToSection('days')}>Meals around the dinner, day by day ›</button>
                   </Panel>
                 </div>
@@ -24754,12 +24754,12 @@ export default function HostShellV2() {
                   const setD = (k, delta) => {
                     const n = Math.max(0, (Number(counts[k]) || 0) + delta);
                     patchEvent({ dietCounts: { ...dc, [k]: n } },
-                      n ? k + ' × ' + n + ' — spread adjusted.' : k + ' cleared.');
+                      n ? k + ' × ' + n + ' — menu adjusted.' : k + ' cleared.');
                   };
                   const setCount = (k, n) => {
                     const next = { ...dc };
                     if (n > 0) next[k] = n; else delete next[k];
-                    patchEvent({ dietCounts: next }, n ? k + ' × ' + n + ' — spread adjusted.' : k + ' cleared.');
+                    patchEvent({ dietCounts: next }, n ? k + ' × ' + n + ' — menu adjusted.' : k + ' cleared.');
                   };
                   const dietOpen = !!foodSect.diet || sheet.focus === 'diet';
                   if (!dietOpen) {
@@ -24989,8 +24989,8 @@ export default function HostShellV2() {
                                     multi
                                       ? d.label + ': ' + (now || 'nothing yet') + ' — noted.'
                                       : stillOpen === 0
-                                        ? d.label + ': ' + opt + ' — that was the last call. The spread is fully priced.'
-                                        : d.label + ': ' + opt + ' — the spread just re-sized.');
+                                        ? d.label + ': ' + opt + ' — that was the last call. The menu is fully priced.'
+                                        : d.label + ': ' + opt + ' — the menu just re-sized.');
                                   if (!multi) {
                                     setChoiceOpen(null);
                                     if (stillOpen === 0) setFoodSect(m => ({ ...m, choices: false }));
@@ -26446,7 +26446,7 @@ export default function HostShellV2() {
                     subtotal that quietly included an unreconciled shelf price is
                     the exact defect the board caught in the prototype. */}
               </>
-            ) : <div className="v-meta" style={{ padding: 'var(--pad-empty)' }}>No spread to build for this kind of event yet.</div>)}
+            ) : <div className="v-meta" style={{ padding: 'var(--pad-empty)' }}>No menu to build for this kind of event yet.</div>)}
             {sheet.kind === 'vendors' && (() => {
               // Queue item 6 — the promise-model engine (vendorAccountability):
               // cross-vendor conflicts up top, a per-vendor accountability line
@@ -30039,7 +30039,7 @@ export default function HostShellV2() {
           { label: 'Split the costs', sub: 'who paid, who owes whom', go: () => setSheet({ kind: 'split' }) },
           { label: 'Share with family', sub: 'a view-only link to the plan', go: () => setSheet({ kind: 'family' }) },
           { label: 'Co-hosts', sub: 'plan this event with someone', go: () => setSheet({ kind: 'cohosts' }) },
-          { label: 'The spread & shopping', sub: 'food', go: openSpread },
+          { label: 'Food, drinks & supplies', sub: 'menu, shopping, supplies, rentals, the spread', go: openSpread },
           { label: 'People you’re hiring', sub: 'vendors', go: () => setSheet({ kind: 'vendors' }) },
           { label: 'Who sits where', sub: 'seating', go: () => setSheet({ kind: 'seating' }) },
           // The menu's own words for this door (sectionDirectory, owner 11/24/2026), so "invite" finds it.

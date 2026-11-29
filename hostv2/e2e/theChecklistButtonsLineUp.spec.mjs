@@ -3,7 +3,7 @@
 // "Make sure the CTAs are balanced — they don't look good." On the 11/16
 // checklist screenshot one row's buttons started at two left edges: the row's
 // "Open the space list →" at the text column (62px), the helper buttons under it
-// 10px further left, and "Map the spread →" floated beside the due line at the
+// 10px further left, and "Plan the menu →" floated beside the due line at the
 // far right. Every button a row carries now starts where the row's title does.
 // Measured, not eyeballed: each button's left edge against its own row title.
 // Synthetic event (same as aHelperGetsTheirJobByLink).
@@ -13,7 +13,7 @@
 // with them: every button in an opened step (or the Up next card) starts at
 // one left edge, the block's own, with one even gap. One step opens at a time,
 // so the helper's row and a routed playbook row ("Assign each friend a dish",
-// "Map the spread") are each opened and measured in turn.
+// "Plan the menu") are each opened and measured in turn.
 import { test, expect, settled, openSectionByName, dateIn, revealChecklistStep } from './fixtures.mjs';
 
 const API = 'https://e2e-mock.invalid';
