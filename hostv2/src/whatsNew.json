@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-11-29",
+    "through": "v2026.11.29.9",
+    "headline": "Check things off on your calendar",
+    "bullets": [
+      "Every step on your calendar has a circle to check it off, and opens to mark it done, move it to another day, or jump to your checklist.",
+      "Month shows a dot for each thing due, amber when it's late. Add a date of your own, like a cake tasting, and it goes on the calendar too.",
+      "The food section is now Food, drinks & supplies: the menu, the shopping list and who brings what. Sheets close with a swipe down. And if you sent your invite another way, Guests helps you add how to reach anyone who hasn't replied."
+    ]
+  },
+  {
+    "date": "2026-11-29",
     "through": "v2026.11.29.7",
     "headline": "A calendar that opens on today",
     "bullets": [
