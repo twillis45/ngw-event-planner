@@ -145,7 +145,7 @@ import { reconcileChecklist, reconcileSummary } from '@app/lib/checklistReconcil
 import { measureRows, playReorder } from '@app/lib/flipReorder';
 import { tweenNumber } from '@app/lib/tweenNumber';
 import { isTold, guestToldMap, toldRollup } from '@app/lib/guestTold';
-import { lateInvite } from '@app/lib/guestRows';
+import { lateInvite, couplesHint } from '@app/lib/guestRows';
 import { rowsOn } from '@app/lib/spanEdit';
 import { proposeStartTime, defaultStartTime, startTimeIsConfirmed } from '@app/lib/startTime';
 import { startTimeReading } from '@app/lib/startTimeFieldsToPersist';
@@ -155,7 +155,7 @@ import { canSnooze, proposedSnoozeUntil, clampSnoozeUntil, snoozedUntil } from '
 import { vendorPricingHint } from '@app/lib/knowledge/vendorPricing';
 import { incidentPlanFor } from '@app/lib/knowledge/incidentContext';
 import MustHaves from './MustHaves';
-import { lodgingStage, lodgingIntel, kitchenConsequence, lodgingCompare, extractPhotoUrls, lodgingRecommendation, lodgingSearchLinks, appliedByEveryDoor, lodgingSearchBlocked, extractListingMeta, unfurlListing, isUnfurlConfigured, stayFromPick, backupFromRunnerUp, extractListingCandidates, candidatesFromGroups, rankCandidates, bedroomsNeeded, lodgingIsHeld, KITCHEN_ANSWERS } from '@app/lib/lodgingIntel';
+import { lodgingStage, lodgingIntel, kitchenConsequence, lodgingCompare, extractPhotoUrls, lodgingRecommendation, lodgingSearchLinks, appliedByEveryDoor, lodgingSearchBlocked, extractListingMeta, unfurlListing, isUnfurlConfigured, stayFromPick, backupFromRunnerUp, extractListingCandidates, candidatesFromGroups, rankCandidates, lodgingIsHeld, KITCHEN_ANSWERS } from '@app/lib/lodgingIntel';
 import { accessNeedsFor } from '@app/lib/accessNeeds';
 import { clausesNotUsed, heardNotUsedFor, acknowledgeClausePatch, heardVendorIntents, vendorRolesLine } from '@app/lib/heardClauses';
 import { timeOfDayFor } from '@app/lib/knownFacts';
@@ -28244,20 +28244,10 @@ export default function HostShellV2() {
                       guest rows would be inventing people; telling her the format
                       that already works costs nothing and is true. It shows only
                       while the roster does not yet record the pairing she stated. */}
-                  {(() => {
-                    const said = Number(event.guestPairs) || 0;
-                    if (!said) return null;
-                    let basis = null;
-                    try { basis = (bedroomsNeeded(event) || {}).basis; } catch { basis = null; }
-                    if (basis === 'roster') return null;   // the roster already has them
-                    return (
-                      <div className="of" style={{ marginTop: 6, fontSize: 'var(--t-meta)' }}>
-                        You said {said} {said === 1 ? 'couple' : 'couples'}. Type each pair on one
-                        line — “Denise &amp; Ray” — and they are counted as two people sharing a
-                        room, which is what sizes the bedrooms.
-                      </div>
-                    );
-                  })()}
+                  {/* The rule and its words: lib/guestRows couplesHint, which the kit reads too. */}
+                  {couplesHint(event) ? (
+                    <div className="of" style={{ marginTop: 6, fontSize: 'var(--t-meta)' }}>{couplesHint(event)}</div>
+                  ) : null}
                   {rosterCouples.length > 0 && (
                     // Suggest-and-confirm (never silent): the split is visible BEFORE
                     // commit, and one tap keeps a band name or duo as written.

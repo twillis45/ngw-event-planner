@@ -135,6 +135,7 @@ const SELF_PINNED = [
   '**/thePaneButtonClearsTheBackLink.spec.mjs',
   '**/aKitSheetClosesBeforeItsPage.spec.mjs',
   '**/aKitSheetHoldsTheFocus.spec.mjs',
+  '**/theKitAsksForTheCouplesSheSaid.spec.mjs',
 ];
 
 // VIEWPORT-INDEPENDENT specs — deliberately a separate list from SELF_PINNED,
