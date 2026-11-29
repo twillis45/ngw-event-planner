@@ -20,6 +20,7 @@ import {
   postingLine, postAndEmailLabel, firstName, inboxWhy, replyHintLine, UPDATE_PLACEHOLDER, replyPlaceholder,
 } from '@app/lib/guestUpdatesKit';
 import { useKitHost } from './kitHost.js';
+import Sheet from './Sheet.jsx';
 
 const when = (iso) => { try { return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch { return ''; } };
 const chev = <svg className="gk-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
@@ -68,24 +69,22 @@ function ThreadSheet({ q, onDone }) {
   const { open } = q;
   const t = open.thread; const f = firstName(t.guest_name);
   return (
-    <div className="scrim" onClick={onDone}>
-      <div className="gk-sheet" role="dialog" aria-label={'Conversation with ' + t.guest_name} onClick={(e) => e.stopPropagation()}>
-        <div className="grabber" aria-hidden="true" />
-        <div className="sheethead"><h2>{t.guest_name}</h2><button className="link" onClick={onDone}>Done</button></div>
-        <ol className="thread" data-thread-open>
-          {open.messages.map((m, i) => <li key={i} className={m.author === 'host' ? 'me' : 'them'}><b>{m.author === 'host' ? 'You' : f}</b>{m.body}</li>)}
-        </ol>
-        {!t.blocked && (<>
-          <textarea className="gk-field" rows={3} maxLength={1000} value={q.draft} onChange={(e) => q.setDraft(e.target.value)}
-            aria-label={'Your reply to ' + t.guest_name} placeholder={replyPlaceholder(t.guest_name)} />
-          <p className="fine" data-reply-email>{replyHintLine(t)}</p>
-          <button className="primary" data-reply-send disabled={!!q.busy || !q.draft.trim()} onClick={q.reply}>{q.busy === 'reply' ? 'Sending…' : 'Send your reply'}</button>
-        </>)}
-        {q.err && <p className="fine warn" role="alert">{q.err}</p>}
-        {q.line && <p className="done" role="status" data-reply-status>{q.line}</p>}
-        <button className="link" data-block disabled={!!q.busy} onClick={() => q.block(!t.blocked)}>{t.blocked ? 'Unblock ' + f : 'Block ' + f + '’s questions'}</button>
-      </div>
-    </div>
+    <Sheet label={'Conversation with ' + t.guest_name} onDone={onDone}>
+      <div className="grabber" aria-hidden="true" />
+      <div className="sheethead"><h2>{t.guest_name}</h2><button className="link" onClick={onDone}>Done</button></div>
+      <ol className="thread" data-thread-open>
+        {open.messages.map((m, i) => <li key={i} className={m.author === 'host' ? 'me' : 'them'}><b>{m.author === 'host' ? 'You' : f}</b>{m.body}</li>)}
+      </ol>
+      {!t.blocked && (<>
+        <textarea className="gk-field" rows={3} maxLength={1000} value={q.draft} onChange={(e) => q.setDraft(e.target.value)}
+          aria-label={'Your reply to ' + t.guest_name} placeholder={replyPlaceholder(t.guest_name)} />
+        <p className="fine" data-reply-email>{replyHintLine(t)}</p>
+        <button className="primary" data-reply-send disabled={!!q.busy || !q.draft.trim()} onClick={q.reply}>{q.busy === 'reply' ? 'Sending…' : 'Send your reply'}</button>
+      </>)}
+      {q.err && <p className="fine warn" role="alert">{q.err}</p>}
+      {q.line && <p className="done" role="status" data-reply-status>{q.line}</p>}
+      <button className="link" data-block disabled={!!q.busy} onClick={() => q.block(!t.blocked)}>{t.blocked ? 'Unblock ' + f : 'Block ' + f + '’s questions'}</button>
+    </Sheet>
   );
 }
 
