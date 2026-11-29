@@ -1,0 +1,89 @@
+{
+ "mode": "dry",
+ "act": "nudge",
+ "net": [
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST ngw-events-api.onrender.com/api/cohosts/claim [not the test plan]",
+  "BLOCK POST ngw-events-api.onrender.com/api/cohosts/claim [not the test plan]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST ngw-events-api.onrender.com/api/cohosts/claim [not the test plan]",
+  "BLOCK POST ngw-events-api.onrender.com/api/cohosts/claim [not the test plan]",
+  "BLOCK PATCH ewoggzxarpcwesqxsdoz.supabase.co/rest/v1/events [dry run]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK PATCH ewoggzxarpcwesqxsdoz.supabase.co/rest/v1/events [dry run]",
+  "BLOCK POST ngw-events-api.onrender.com/api/events/cust-mx132mb8-k2sm4z/communication/channels/CLIENT/messages [dry run]"
+ ],
+ "people": [
+  {
+   "tag": "PATCH ewoggzxarpcwesqxsdoz.supabase.co/rest/v1/events",
+   "mine": true,
+   "emails": [
+    "<guest-alias-1>",
+    "<guest-alias-2>"
+   ],
+   "phones": 0,
+   "wouldPass": true,
+   "body": "{\"data\":{\"id\":\"cust-mx132mb8-k2sm4z\",\"date\":\"2026-12-19\",\"name\":\"E2E_TEST_ Thanksgiving (delivery check)\",\"type\":\"Thanksgiving Hosting\",\"venue\":\"Home\",\"budget\":[],\"guests\":[{\"id\":\"g1\",\"name\":\"Ada Pine (test)\",\"rsvp\":\"Yes\",\"email\":\"<guest-alias-1>\",\"invitedAt\":\"2026-11-29T00:15:10.445Z\",\"invitedVia\":\"email\",\"meal\":\"Standard\"},{\"id\":\"g2\",\"name\":\"Bo Reed (test)\",\"rsvp\":\"pending\",\"email\":\"<guest-alias"
+  },
+  {
+   "tag": "PATCH ewoggzxarpcwesqxsdoz.supabase.co/rest/v1/events",
+   "mine": true,
+   "emails": [
+    "<guest-alias-1>",
+    "<guest-alias-2>"
+   ],
+   "phones": 0,
+   "wouldPass": true,
+   "body": "{\"data\":{\"id\":\"cust-mx132mb8-k2sm4z\",\"date\":\"2026-12-19\",\"name\":\"E2E_TEST_ Thanksgiving (delivery check)\",\"type\":\"Thanksgiving Hosting\",\"venue\":\"Home\",\"budget\":[],\"guests\":[{\"id\":\"g1\",\"name\":\"Ada Pine (test)\",\"rsvp\":\"Yes\",\"email\":\"<guest-alias-1>\",\"invitedAt\":\"2026-11-29T00:15:10.445Z\",\"invitedVia\":\"email\",\"meal\":\"Standard\"},{\"id\":\"g2\",\"name\":\"Bo Reed (test)\",\"rsvp\":\"pending\",\"email\":\"<guest-alias"
+  },
+  {
+   "tag": "POST ngw-events-api.onrender.com/api/events/cust-mx132mb8-k2sm4z/communication/channels/CLIENT/messages",
+   "mine": true,
+   "emails": [
+    "<guest-alias-2>",
+    "<host>"
+   ],
+   "phones": 0,
+   "wouldPass": true,
+   "body": "{\"message_type\":\"standard\",\"author_role\":\"planner\",\"author_name\":\"Vida Reyes\",\"body\":\"Hi! Just a friendly nudge — we’d love to have you at our thanksgiving hosting on Saturday, December 19 2:00 PM (dinner at 3:00 PM).\\nCould you let us know if you can make it when you get a sec?\\n\\nTap here to let us know:\\nhttps://twillis45.github.io/ngw-event-planner/hostv2/?rsvp=<code>\\n\\nThanks"
+  }
+ ],
+ "steps": [
+  {
+   "n": "on-test-plan",
+   "ok": true,
+   "v": {
+    "id": "cust-mx132mb8-k2sm4z"
+   }
+  },
+  {
+   "n": "open-nudge",
+   "ok": true,
+   "v": "Nudge the 1 who hasn’t replied Done Hi! Just a friendly nudge — we’d love to have you at our thanksgiving hosting on Saturday, December 19 2:00 PM (dinner at 3:00 PM). Could you let us know if you can make it when you get a sec? Tap here to let us know: https://twillis45.github.io/ngw-event-planner/"
+  },
+  {
+   "n": "list-buttons",
+   "ok": true,
+   "v": [
+    "Done",
+    "Email the nudge to 1 guest"
+   ]
+  },
+  {
+   "n": "press-nudge",
+   "ok": true,
+   "v": "Nudge the 1 who hasn’t replied Done Hi! Just a friendly nudge — we’d love to have you at our thanksgiving hosting on Saturday, December 19 2:00 PM (dinner at 3:00 PM). Could you let us know if you can make it when you get a sec? Tap here to let us know: https://twillis45.github.io/ngw-event-planner/"
+  }
+ ],
+ "errs": [],
+ "out": {
+  "share": [],
+  "clip": [],
+  "open": []
+ },
+ "after": "Create Plan The Day After Saturday, December 19 · 21 days E2E_TEST_ Thanksgiving (delivery check) ▾ ✎ Rename 3 of 5 handled · What’s counted ▾ How much do you want to spend? $200 $100 a head · est. Mid‑range $100 $50 a head Covers your plan Covers your plan $200 $100 a head A different amount How we got these · 5 things not included Plan with $200 The rest of your plan THEN, IN ORDER Plan the food other steps wait on this → 1 confirmed guest still needs a seat 0 of 1 confirmed guests are seated "
+}

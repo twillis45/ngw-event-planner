@@ -1,0 +1,87 @@
+{
+ "mode": "dry",
+ "act": "view",
+ "net": [
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST ngw-events-api.onrender.com/api/cohosts/claim [not the test plan]",
+  "BLOCK POST ngw-events-api.onrender.com/api/cohosts/claim [not the test plan]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST ngw-events-api.onrender.com/api/cohosts/claim [not the test plan]",
+  "BLOCK POST ngw-events-api.onrender.com/api/cohosts/claim [not the test plan]",
+  "BLOCK PATCH ewoggzxarpcwesqxsdoz.supabase.co/rest/v1/events [dry run]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK PATCH ewoggzxarpcwesqxsdoz.supabase.co/rest/v1/events [dry run]",
+  "BLOCK PATCH ewoggzxarpcwesqxsdoz.supabase.co/rest/v1/events [dry run]"
+ ],
+ "people": [
+  {
+   "tag": "PATCH ewoggzxarpcwesqxsdoz.supabase.co/rest/v1/events",
+   "mine": true,
+   "emails": [
+    "<guest-alias-1>",
+    "<guest-alias-2>"
+   ],
+   "phones": 0,
+   "wouldPass": true,
+   "body": "{\"data\":{\"id\":\"cust-mx132mb8-k2sm4z\",\"date\":\"2026-12-19\",\"name\":\"E2E_TEST_ Thanksgiving (delivery check)\",\"type\":\"Thanksgiving Hosting\",\"venue\":\"Home\",\"budget\":[],\"guests\":[{\"id\":\"g1\",\"name\":\"Ada Pine (test)\",\"rsvp\":\"Yes\",\"email\":\"<guest-alias-1>\",\"invitedAt\":\"2026-11-29T00:15:10.445Z\",\"invitedVia\":\"email\",\"meal\":\"Standard\"},{\"id\":\"g2\",\"name\":\"Bo Reed (test)\",\"rsvp\":\"pending\",\"email\":\"<guest-alias"
+  },
+  {
+   "tag": "PATCH ewoggzxarpcwesqxsdoz.supabase.co/rest/v1/events",
+   "mine": true,
+   "emails": [
+    "<guest-alias-1>",
+    "<guest-alias-2>"
+   ],
+   "phones": 0,
+   "wouldPass": true,
+   "body": "{\"data\":{\"id\":\"cust-mx132mb8-k2sm4z\",\"date\":\"2026-12-19\",\"name\":\"E2E_TEST_ Thanksgiving (delivery check)\",\"type\":\"Thanksgiving Hosting\",\"venue\":\"Home\",\"budget\":[],\"guests\":[{\"id\":\"g1\",\"name\":\"Ada Pine (test)\",\"rsvp\":\"Yes\",\"email\":\"<guest-alias-1>\",\"invitedAt\":\"2026-11-29T00:15:10.445Z\",\"invitedVia\":\"email\",\"meal\":\"Standard\"},{\"id\":\"g2\",\"name\":\"Bo Reed (test)\",\"rsvp\":\"pending\",\"email\":\"<guest-alias"
+  },
+  {
+   "tag": "PATCH ewoggzxarpcwesqxsdoz.supabase.co/rest/v1/events",
+   "mine": true,
+   "emails": [
+    "<guest-alias-1>",
+    "<guest-alias-2>"
+   ],
+   "phones": 0,
+   "wouldPass": true,
+   "body": "{\"data\":{\"id\":\"cust-mx132mb8-k2sm4z\",\"date\":\"2026-12-19\",\"name\":\"E2E_TEST_ Thanksgiving (delivery check)\",\"type\":\"Thanksgiving Hosting\",\"venue\":\"Home\",\"budget\":[],\"guests\":[{\"id\":\"g1\",\"name\":\"Ada Pine (test)\",\"rsvp\":\"Yes\",\"email\":\"<guest-alias-1>\",\"invitedAt\":\"2026-11-29T00:15:10.445Z\",\"invitedVia\":\"email\",\"meal\":\"Standard\"},{\"id\":\"g2\",\"name\":\"Bo Reed (test)\",\"rsvp\":\"pending\",\"email\":\"<guest-alias"
+  }
+ ],
+ "steps": [
+  {
+   "n": "on-test-plan",
+   "ok": true,
+   "v": {
+    "id": "cust-mx132mb8-k2sm4z"
+   }
+  },
+  {
+   "n": "host-view",
+   "ok": true,
+   "v": {
+    "head": "Your plan Guests ＋ ⋯ 1 coming · 1 no reply · of 2 Likely 1–2 on the day. How we got this Your guests, start to finish ✓ Your answers about 2 · by name · no +1s · adults only · replies by Dec 9 ✓ Names 2 named ✓ Your invite Sent Replies 1 of 2 The count After D",
+    "rows": []
+   }
+  },
+  {
+   "n": "saved-after-view",
+   "ok": true,
+   "v": [
+    "Ada Pine (test):pending",
+    "Bo Reed (test):pending"
+   ]
+  }
+ ],
+ "errs": [],
+ "out": {
+  "share": [],
+  "clip": [],
+  "open": []
+ },
+ "after": "Create Plan The Day After Saturday, December 19 · 21 days E2E_TEST_ Thanksgiving (delivery check) ▾ ✎ Rename 3 of 5 handled · What’s counted ▾ How much do you want to spend? $200 $100 a head · est. Mid‑range $100 $50 a head Covers your plan Covers your plan $200 $100 a head A different amount How we got these · 5 things not included Plan with $200 The rest of your plan THEN, IN ORDER Plan the food other steps wait on this → 1 confirmed guest still needs a seat 0 of 1 confirmed guests are seated "
+}

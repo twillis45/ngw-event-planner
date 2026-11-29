@@ -1,0 +1,84 @@
+{
+ "mode": "dry",
+ "act": "invite",
+ "net": [
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST ngw-events-api.onrender.com/api/cohosts/claim [not the test plan]",
+  "BLOCK POST ngw-events-api.onrender.com/api/cohosts/claim [not the test plan]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST ngw-events-api.onrender.com/api/cohosts/claim [not the test plan]",
+  "BLOCK POST ngw-events-api.onrender.com/api/cohosts/claim [not the test plan]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST ngw-events-api.onrender.com/api/cohosts/claim [not the test plan]",
+  "BLOCK POST ngw-events-api.onrender.com/api/events/cust-mx132mb8-k2sm4z/communication/channels/CLIENT/messages [dry run]",
+  "BLOCK POST ngw-events-api.onrender.com/api/events/cust-mx132mb8-k2sm4z/communication/channels/CLIENT/messages [dry run]"
+ ],
+ "people": [
+  {
+   "tag": "POST ngw-events-api.onrender.com/api/events/cust-mx132mb8-k2sm4z/communication/channels/CLIENT/messages",
+   "mine": true,
+   "emails": [
+    "<guest-alias-1>",
+    "<host>"
+   ],
+   "phones": 0,
+   "wouldPass": true,
+   "body": "{\"message_type\":\"standard\",\"author_role\":\"planner\",\"author_name\":\"Vida Reyes\",\"body\":\"You’re invited!\\nWe’re gathering for the holidays and hope you’ll join us.\\n\\nSaturday, December 19 · 2:00 PM (dinner at 3:00 PM)\\nour place, 123 Example St, Springfield, VA 22150\\n\\nTap to let us know if you can make it:\\nhttps://twillis45.github.io/ngw-event-planner/hostv2/?rsvp=<code>\\n\\n— Vida"
+  },
+  {
+   "tag": "POST ngw-events-api.onrender.com/api/events/cust-mx132mb8-k2sm4z/communication/channels/CLIENT/messages",
+   "mine": true,
+   "emails": [
+    "<guest-alias-2>",
+    "<host>"
+   ],
+   "phones": 0,
+   "wouldPass": true,
+   "body": "{\"message_type\":\"standard\",\"author_role\":\"planner\",\"author_name\":\"Vida Reyes\",\"body\":\"You’re invited!\\nWe’re gathering for the holidays and hope you’ll join us.\\n\\nSaturday, December 19 · 2:00 PM (dinner at 3:00 PM)\\nour place, 123 Example St, Springfield, VA 22150\\n\\nTap to let us know if you can make it:\\nhttps://twillis45.github.io/ngw-event-planner/hostv2/?rsvp=<code>\\n\\n— Vida"
+  }
+ ],
+ "steps": [
+  {
+   "n": "on-test-plan",
+   "ok": true,
+   "v": {
+    "id": "cust-mx132mb8-k2sm4z"
+   }
+  },
+  {
+   "n": "open-invite",
+   "ok": true,
+   "v": "Guests Your invite The message they get As written Tighter Warmer Playful Formal You’re invited! We’re gathering for the holidays and hope you’ll join us. Saturday, December 19 · 2:00 PM (dinner at 3:00 PM) our place, 123 Example St, Springfield, VA 22150 Tap to let us know if you can make it: [your"
+  },
+  {
+   "n": "open-send",
+   "ok": true,
+   "v": "Send the invite Done Email · 2 guests Ada Pine (test), Bo Reed (test) Each guest gets their own email. Nobody sees anyone else’s address, and replies come to you. Send to 2 by email Send to one guest instead (2) I already sent it another way"
+  },
+  {
+   "n": "list-send-buttons",
+   "ok": true,
+   "v": [
+    "Done",
+    "Send to 2 by email",
+    "Send to one guest instead (2)",
+    "I already sent it another way"
+   ]
+  },
+  {
+   "n": "press-send",
+   "ok": true,
+   "v": "Send the invite Done Email · 2 guests Ada Pine (test), Bo Reed (test) No email went out. 2 didn’t go out: Ada Pine (test), Bo Reed (test) — try their phone instead, or fix the address. Send to one guest instead (2) I already sent it another way"
+  }
+ ],
+ "errs": [],
+ "out": {
+  "share": [],
+  "clip": [],
+  "open": []
+ },
+ "after": "Create Plan The Day After Saturday, December 19 · 21 days E2E_TEST_ Thanksgiving (delivery check) ▾ ✎ Rename 3 of 5 handled · What’s counted ▾ How much do you want to spend? $200 $100 a head · est. Mid‑range $100 $50 a head Covers your plan Covers your plan $200 $100 a head A different amount How we got these · 5 things not included Plan with $200 The rest of your plan THEN, IN ORDER Plan the food other steps wait on this → WORTH HAVING A PLAN FOR If the turkey is still frozen on the morning If "
+}

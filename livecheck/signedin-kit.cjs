@@ -18,6 +18,7 @@ const realOk = (path, body, mine) => { if (!REAL || !GA.length || /\/sms|\/text/
   return !phones.length && ems.every((e) => GA.includes(e) || e === HOSTEMAIL); };
 const ev = { id: ID, name: 'E2E_TEST_ Thanksgiving (signed-in check)', type: 'Thanksgiving', date: '2026-12-19', startTime: '15:00', startTimeSource: 'host', venue: 'Our place', venueAddress: '123 Example St, Springfield, VA 22150', venueKind: 'home', guestMode: 'list', vendors: [], budget: [], timeline: [],
   guests: [{ id: 'g1', name: 'Ada Pine', email: 'ada.pine@example.com', rsvp: 'pending' }, { id: 'g2', name: 'Bo Reed', email: 'bo.reed@example.com', rsvp: 'pending' }, { id: 'g3', name: 'Cy Lark', phone: '(202) 555-0102', rsvp: 'pending' }] };
+if (process.env.TESTNAME) ev.name = process.env.TESTNAME;
 const OUT = path.resolve(OUTD, PHASE); fs.mkdirSync(OUT, { recursive: true });
 let PRIV = /$^/; // set from the session's own address at run time, so the address is never written into this file
 (async () => {

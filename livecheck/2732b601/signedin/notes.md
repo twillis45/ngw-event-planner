@@ -1,0 +1,36 @@
+# 2732b601 — signed in, REAL delivery (owner, 11/29 "Yes real delivery"), 7:10–7:25 PM EST Nov 28
+
+Demo account (address never written here). Sign-in: owner requested the email (Turnstile needs a human); code read
+from the alias's inbox and verified with the app's own auth call. Session kept only in the scratchpad (mode 600),
+signed out through the app (POST /auth/v1/logout reached the server), files deleted.
+
+Test plan: created through Create (cust-mx132…), then 2 guests whose only contact is a guest test alias, no phones —
+read back from the server before any send. Guard (livecheck/deliver.cjs): a person-reaching request passes only if it
+is about the test plan, every email in it is a guest alias or the host's own, no phone, not an SMS path. Dry run first.
+
+| Step | Request | Result |
+|---|---|---|
+| Invite, "Send to 2 by email" | 2 POST …/communication/channels/CLIENT/messages (one per guest; host as reply-to) | "Emailed 2 guests." Both arrived, each to its own alias |
+| Guest reply (Ada, signed-out browser, link from the email) | POST /api/public/rsvp/<code> | "You're in … See you there, Ada." Stored: Yes, Standard meal |
+| Host view after reply | — | "1 coming · 1 no reply · of 2", "Replies 1 of 2" |
+| Nudge, "Email the nudge to 1 guest" | 1 POST (Bo only) | Arrived at Bo's alias; Ada (already replied) not nudged |
+| Update, "Post the update" | POST …/announcements | "Posted — it's on every invite"; shows on the guest invite under "Updates from Vida, 7:18 PM" |
+| Delete test plan (picker) | DELETE events (test plan) | Server: only "My Friendsgiving" left, updated_at 2026-11-19 unchanged |
+
+Blocked throughout: studio_settings, cohosts/claim, telemetry, and one PATCH to a non-test plan during cleanup.
+
+## Findings
+1. **Two different times in one invite.** Card and "When:" say 3:00 PM; the host's note says "2:00 PM (dinner at 3:00 PM)".
+   Guest page says 3:00 PM. A guest can't tell when to arrive.
+2. **Invites and nudges land in Gmail's Promotions tab** (both test inboxes), not Primary.
+3. **One reply link for the whole event.** Both guests' emails carry the same ?rsvp= code. The email greets the guest by
+   name, but the page asks "Your name — first and last" and won't send without it; the reply is matched by typed name.
+4. **"I'm in — bring a friend"** on the guest's confirmation, on a plan set to no plus-ones. Needs a look: plus-one
+   offer or a forward/share prompt?
+5. **Nudge wording uses the event type, lowercased:** subject "Quick RSVP nudge — our thanksgiving hosting", body "we'd
+   love to have you at our thanksgiving hosting". The invite used the plan's name.
+6. Minor: with sends blocked (dry run), the invite sheet said "2 didn't go out … try their phone instead, or fix the
+   address" — the addresses were fine; the cause was the network.
+
+Retracted during the run: "Thanks for telling us straight" on a fresh guest page is text inside the collapsed answer
+panel (hidden until a choice), not another guest's state.
