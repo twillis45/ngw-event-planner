@@ -92,7 +92,8 @@ test('feed on: the save carries the open dated items; feed off: the list is drop
   expect(on.calendarFeed.map((i) => i.label)).toEqual(['Order the turkey', 'Send: the day’s details', 'Buy the wine', 'Vida’s Friendsgiving'].sort((a, b) => {
     const d = { 'Order the turkey': '2026-11-11', 'Send: the day’s details': '2026-11-19', 'Buy the wine': '2026-11-20', 'Vida’s Friendsgiving': '2026-11-21' }; return d[a] < d[b] ? -1 : 1;
   }));
-  expect(on.calendarFeed.every((i) => Object.keys(i).sort().join() === 'date,id,kind,label')).toBe(true);
+  // Only what the feed formats; a row that rings at 9 AM also carries its alert's words (call 1, 11/29/2026).
+  expect(on.calendarFeed.every((i) => Object.keys(i).filter((k) => k !== 'alert').sort().join() === 'date,id,kind,label' && (!('alert' in i) || typeof i.alert === 'string'))).toBe(true);
   expect(on.calendarFeed.some((i) => i.label === 'Send invites')).toBe(false);   // done: not in the feed
   const off = withCalendarFeed({ ...on, calendarCode: null });
   expect('calendarFeed' in off).toBe(false);

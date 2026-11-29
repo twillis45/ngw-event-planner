@@ -233,9 +233,34 @@ function timedEntry(ev, it) {
   return { lines, start: `${pad2(Math.floor(at.mins / 60))}:${pad2(at.mins % 60)}`, minutes: hours ? Math.round(hours * 60) : null };
 }
 
+// STEP ALERTS (owner, 11/29/2026, call 1): each open dated thing to do alerts
+// at 9:00 AM on its day; three or more on one day ring once, with the count. A
+// day that has passed gets none (it would ring the moment she adds it), and the
+// event itself keeps its own time. One rule for the file and the feed: the
+// server only formats the alert text it is given.
+const ALERT_KINDS = ['task', 'vendor', 'replies', 'money', 'send'];
+const summaryOf = (it) => (it.kind === 'vendor' ? 'Vendor: ' + it.label : it.kind === 'task' ? 'To do: ' + it.label : it.label);
+function stepAlerts(items, event, now) {
+  const today = localISO(getToday(now));
+  const name = String((event && event.name) || 'your event').trim();
+  const byDay = new Map();
+  for (const it of items) {
+    if (it.done || !ALERT_KINDS.includes(it.kind) || !it.date || it.date < today) continue;
+    (byDay.get(it.date) || byDay.set(it.date, []).get(it.date)).push(it);
+  }
+  const out = new Map();
+  for (const day of byDay.values()) {
+    if (day.length >= 3) out.set(day[0].id, `${day.length} things due today for ${name}`);
+    else for (const it of day) out.set(it.id, summaryOf(it));
+  }
+  return out;
+}
+const alarmLines = (text) => (text ? ['BEGIN:VALARM', 'TRIGGER:PT9H', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsText(text), 'END:VALARM'] : []);
+
 export function calendarIcs(event, now) {
   const ev = event || {};
   const { items } = calendarItems(ev, now);
+  const alerts = stepAlerts(items, ev, now);
   const name = String(ev.name || 'The event').trim();
   const stamp = new Date(now || Date.now()).toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//No Guesswork//Plan Calendar//EN', 'CALSCALE:GREGORIAN',
@@ -251,9 +276,10 @@ export function calendarIcs(event, now) {
       'UID:' + icsText(`${ev.id || 'event'}-${it.id}@ngw-plan`),
       'DTSTAMP:' + stamp,
       ...(when ? when.lines : ['DTSTART;VALUE=DATE:' + compact(it.date), 'DTEND;VALUE=DATE:' + compact(next)]),
-      'SUMMARY:' + icsText(it.kind === 'vendor' ? 'Vendor: ' + it.label : it.kind === 'task' ? 'To do: ' + it.label : it.label),
+      'SUMMARY:' + icsText(summaryOf(it)),
       'DESCRIPTION:' + icsText(`From your plan for ${name}.`),
       'TRANSP:TRANSPARENT',
+      ...(when ? [] : alarmLines(alerts.get(it.id))),
       'END:VEVENT');
   }
   lines.push('END:VCALENDAR');
@@ -267,12 +293,16 @@ export function calendarIcs(event, now) {
 // formats them and never re-derives a date (backend/app/routers/calendar_feed.py).
 // Feed off: the list is dropped from the saved plan.
 export function calendarFeedItems(event, now) {
-  return calendarItems(event, now).items
+  const { items } = calendarItems(event, now);
+  const alerts = stepAlerts(items, event, now);
+  return items
     .filter((it) => !it.done && it.kind !== 'sent')
     .map((it) => {
       const when = timedEntry(event || {}, it);
+      const alert = when ? null : alerts.get(it.id);
       return { id: it.id, date: it.date, kind: it.kind, label: it.label,
-        ...(when ? { start: when.start, ...(when.minutes ? { minutes: when.minutes } : {}) } : {}) };
+        ...(when ? { start: when.start, ...(when.minutes ? { minutes: when.minutes } : {}) } : {}),
+        ...(alert ? { alert } : {}) };
     });
 }
 
