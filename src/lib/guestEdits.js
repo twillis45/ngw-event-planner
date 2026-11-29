@@ -168,14 +168,14 @@ export function giftDetailEdit(event, detail) {
 /** Lock the count: at the confirmed yeses ('yes') or at the number planned around ('planned'). */
 export function lockCountEdit(n, why) {
   return {
-    patch: { guestCount: n, guestMode: 'count' },
+    patch: { guestCount: n, guestMode: 'count', guestCountLocked: true },
     msg: why === 'yes' ? 'Count set at ' + n + ' — your confirmed yeses. Food and seats now size to it.' : 'Count set at ' + n + ' — the number you planned around.',
   };
 }
 
 /** Reopen a locked count. */
 export function reopenCountEdit() {
-  return { patch: { guestCount: '' }, msg: 'Count reopened — settle it when the maybes answer.' };
+  return { patch: { guestCount: '', guestCountLocked: false }, msg: 'Count reopened — settle it when the maybes answer.' };
 }
 
 /** The meal choices a guest (or their +1) can have; '—' is unanswered. */

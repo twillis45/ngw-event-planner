@@ -8,7 +8,8 @@
 //   - it is a modal dialog (aria-modal) named by its label;
 //   - opening moves focus to the sheet, so the next Tab is its first control;
 //   - Tab and Shift+Tab stay inside it;
-//   - Escape closes the top sheet only (from a text field it first leaves it);
+//   - Escape closes the top sheet only (from a field she typed in, it first
+//     leaves the field);
 //   - closing puts focus back where it was when the sheet opened.
 // A tap on the scrim still closes it, and Back is the shell's (hostv2
 // closeKitSheet), which closes the top sheet the same way.
@@ -32,8 +33,12 @@ export default function Sheet({ label, onDone, children, ...rest }) {
       if (open[open.length - 1] !== el) return;
       if (e.key === 'Escape') {
         e.preventDefault(); e.stopPropagation();
-        // In a text field the first Escape leaves the field; the next closes.
-        if (isText(e.target)) { e.target.blur(); el.focus({ preventScroll: true }); return; }
+        // From a field she has typed in, the first Escape leaves the field and
+        // keeps her words; the next closes. An empty field (Add names opens in
+        // one) closes at once (live check of #342: one press seemed to do nothing).
+        if (isText(e.target) && String(e.target.value || e.target.textContent || '').trim()) {
+          e.target.blur(); el.focus({ preventScroll: true }); return;
+        }
         done.current();
       } else if (e.key === 'Tab') {
         const nodes = [...el.querySelectorAll(FOCUSABLE)].filter((n) => n.offsetParent !== null || n === document.activeElement);
