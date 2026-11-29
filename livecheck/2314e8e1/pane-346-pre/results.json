@@ -1,0 +1,26 @@
+[
+ {
+  "vp": "1194x834",
+  "shell": "hostv2",
+  "paneFor": "Ada Pine",
+  "emailBefore": "",
+  "paneForAfter": "Ada Pine",
+  "emailAfter": "",
+  "stored": [
+   "ada.pine@example.com"
+  ],
+  "ok": false
+ },
+ {
+  "vp": "1440x900",
+  "shell": "hostv2",
+  "paneFor": "Ada Pine",
+  "emailBefore": "",
+  "paneForAfter": "Ada Pine",
+  "emailAfter": "",
+  "stored": [
+   "ada.pine@example.com"
+  ],
+  "ok": false
+ }
+]
