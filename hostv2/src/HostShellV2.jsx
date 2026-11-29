@@ -6499,8 +6499,11 @@ export default function HostShellV2() {
   // sheet closed the whole Guests kit. "Close" is back one level. Every kit
   // sheet sits on a .scrim whose tap closes it (src/guestsKit), so the shell
   // closes the top one that way and keeps the page. One rule for all of them.
+  // The calendar's own sheets (a step, a date of her own, "Add a date") are the
+  // same kit Sheet, so Back closes them first too (live check of #358: it closed
+  // the calendar with them).
   const closeKitSheet = () => {
-    const scrims = document.querySelectorAll('[data-guests-kit] .scrim');
+    const scrims = document.querySelectorAll('[data-guests-kit] .scrim, [data-calendar] .scrim');
     const top = scrims[scrims.length - 1];
     if (!top) return false;
     top.click();

@@ -52,3 +52,29 @@ test(`a date of her own: added, shown, removed — ${w}x${h}`, async ({ page }) 
   await own.getByRole('button', { name: 'Remove this date' }).click();
   await expect.poll(async () => (await saved(page)).length).toBe(0);
 });
+
+// BACK CLOSES ONE LAYER (live-check session, 11/29/2026, on #358 at 77bf5612):
+// with "Add a date" open over the Calendar, the phone's Back closed BOTH and
+// landed on home, losing what she typed; Escape closed only the top. Back now
+// closes the calendar's own sheet first, as it does for the Guests kit's.
+for (const [w, h] of [[390, 844], [1194, 834]])
+test(`Back closes "Add a date" only, and the calendar stays — ${w}x${h}`, async ({ page }) => {
+  await page.setViewportSize({ width: w, height: h });
+  await page.addInitScript((e) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, EV);
+  await page.goto('?elegant=1');
+  await settled(page);
+  await openSectionByName(page, 'Calendar');
+  const cal = page.locator('[data-calendar]');
+  await cal.getByRole('button', { name: '+ Add a date' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Add a date' });
+  await expect(sheet).toBeVisible();
+  await page.goBack();
+  await expect(sheet).toHaveCount(0);
+  await expect(cal).toBeVisible();                                     // still in the calendar
+  await page.goBack();                                                 // the next Back leaves it
+  await expect(cal).toHaveCount(0);
+});
