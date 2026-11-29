@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-11-29",
+    "through": "v2026.11.29.5",
+    "headline": "A new Guests screen",
+    "bullets": [
+      "Guests has a new screen. You can type how many you're expecting, and if you're planning around a headcount, it won't chase replies until your invite goes out.",
+      "Importing a list fills in each guest's email and phone right away, and if your event is still named after its type, you can name it on the invite page.",
+      "Updates writes your message to everyone from your plan. Copy it, text it, or post it, and see everything that went out."
+    ]
+  },
+  {
     "date": "2026-11-28",
     "through": "v2026.11.28.16",
     "headline": "Deleting plans, and cleaner emails",
