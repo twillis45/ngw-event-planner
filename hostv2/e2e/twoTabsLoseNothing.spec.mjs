@@ -22,7 +22,10 @@ const addGuest = async (page, name) => {
   await openSectionByName(page, 'Guests', { settle: 0 });
   await page.getByLabel(/Add guest names/i).fill(name);
   await page.getByRole('button', { name: 'Add them' }).click();
-  await page.getByRole('button', { name: 'Close', exact: true }).first().click().catch(() => {});
+  // The sheet's Done (it read "Close" until the shared sheet frame, 11/29/2026).
+  // Not swallowed: a sheet left open hides the next door, and the second tab's
+  // add then timed out with no hint why.
+  await page.locator('.sheet .sheet-head').getByRole('button', { name: 'Done', exact: true }).click();
 };
 
 test('a guest added in one tab survives an edit in the other', async ({ page, context }, testInfo) => {

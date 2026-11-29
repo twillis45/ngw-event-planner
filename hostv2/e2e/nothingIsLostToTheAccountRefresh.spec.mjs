@@ -174,7 +174,7 @@ const openGuests = async (page) => {
   await page.locator('button', { hasText: 'planned around' }).first().click();
   await expect(page.locator('#sheet-title')).toBeVisible();
 };
-const closeSheet = (page) => page.getByRole('button', { name: /^(Close|Back)$/ }).first().click();
+const closeSheet = (page) => page.getByRole('button', { name: /^(Done|Back)$/ }).first().click();
 const shownGuests = async (page) => {
   await openGuests(page);
   const text = (await page.locator('body').innerText()).replace(/\s+/g, ' ');

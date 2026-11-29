@@ -2,7 +2,8 @@
 //
 // Doctrine 02, ruling 25 ("W1"): the light canvas is warm, and each distinct
 // block of a screen or sheet sits on a white --card panel with a --line edge
-// and a soft shadow, so sections read as separate objects. A sheet's ground is
+// and a soft shadow, so sections read as separate objects. Since wave 1
+// (11/29/2026) a sheet's panels are flat: the fill alone, no edge or shadow. A sheet's ground is
 // the page (--bg), not the panel.
 //
 // Measured, not looked at. For each listed block: its background is --card,
@@ -75,17 +76,26 @@ const probe = (sel) => {
   });
 };
 
-const onAPanel = (rows, where) => {
+// IN A SHEET, A PANEL IS FLAT (wave 1, owner 11/29/2026: "approve all seven";
+// UX_12 §3 grouped panels at 12px, no border, no shadow): the --card fill on the
+// --bg ground still sets each section apart, the way the kit's pages do. The
+// board's blocks and a sheet's vendor cards keep their --line edge.
+const onAPanel = (rows, where, { flatPanels = false } = {}) => {
   for (const r of rows) {
     expect.soft(r.bg, `${where}: ${r.what} fills with --card`).toBe(r.card);
-    expect.soft(r.border, `${where}: ${r.what} is edged with --line`).toBe(r.line);
-    expect.soft(r.width, `${where}: ${r.what} edge is at least 1px`).toBeGreaterThanOrEqual(1);
+    if (flatPanels && /\.panel\b/.test(r.what.split(' "')[0])) {
+      expect.soft(r.width, `${where}: ${r.what} is flat (no edge)`).toBe(0);
+    } else {
+      expect.soft(r.border, `${where}: ${r.what} is edged with --line`).toBe(r.line);
+      expect.soft(r.width, `${where}: ${r.what} edge is at least 1px`).toBeGreaterThanOrEqual(1);
+    }
     expect.soft(r.ground, `${where}: ${r.what} stands off its ground`).not.toBe(r.card);
   }
 };
 
 // Everything under a sheet's head is a panel, or a vendor card (its own object).
-const SHEET_BLOCKS = '.sheet-body > :not(.sheet-head):not(datalist)';
+// The grabber above the head is the sheet's frame, like the head (wave 1).
+const SHEET_BLOCKS = '.sheet-body > :not(.sheet-head):not(.sheet-grabber):not(datalist)';
 
 const SHEETS = ['Your money', 'Food, drinks & supplies', 'Your checklist', 'People you’re hiring', 'Space, seats', 'Guests'];
 
@@ -139,7 +149,7 @@ test('light: every section of the money, shopping, checklist, People, Space and 
       .filter((r) => !/\.fmodes\b/.test(r.what));
     expect(rows.length, `premise: ${name} has blocks under its head`).toBeGreaterThan(0);
     for (const r of rows) expect.soft(/\.(panel|vcard)\b/.test(r.what), `${name}: ${r.what} sits on a panel`).toBe(true);
-    onAPanel(rows, name);
+    onAPanel(rows, name, { flatPanels: true });
   }
 });
 

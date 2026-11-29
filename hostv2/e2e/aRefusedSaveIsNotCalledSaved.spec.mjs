@@ -159,7 +159,7 @@ const makeAnEdit = async (page) => {
   await byList.click();
   await page.waitForTimeout(2500);   // the write, the refusal probe, the toast
   // Leave the sheet so the settings opener below is not blocked by it.
-  const close = sheet.getByRole('button', { name: /^Close$/ }).first();
+  const close = sheet.getByRole('button', { name: /^Done$/ }).first();
   if (await close.count()) { await close.click(); await page.waitForTimeout(500); }
 };
 

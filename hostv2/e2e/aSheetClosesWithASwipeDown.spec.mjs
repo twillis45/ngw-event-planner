@@ -45,7 +45,7 @@ test('a short one springs back', async ({ page }) => {
   const sheet = await openMore(page);
   await drag(page, sheet, 30);
   await expect(sheet).toBeVisible();
-  await expect.poll(() => sheet.evaluate((n) => n.style.transform || '')).toBe('');
+  await expect.poll(() => sheet.evaluate((n) => (n.style.translate || n.style.transform || ''))).toBe('');
 });
 
 // A FINGER, NOT A MOUSE (live-check session, 11/29/2026, on 715d606b): real

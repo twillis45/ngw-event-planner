@@ -154,6 +154,8 @@ const SELF_PINNED = [
   '**/theGuestListSaysWhoIsComing.spec.mjs',
   '**/theGuestListAsksTheRest.spec.mjs',
   '**/theKitImportsAList.spec.mjs',
+  // Its own viewports, 390 and 1194 (every sheet has a grabber and Done, wave 1, 11/29/2026).
+  '**/everySheetHasAGrabberAndDone.spec.mjs',
   '**/theKitInviteKeepsItsWords.spec.mjs',
   '**/theKitUpdateIsWrittenFromThePlan.spec.mjs',
   '**/theKitDetailsAndPhotosAreInUpdates.spec.mjs',
