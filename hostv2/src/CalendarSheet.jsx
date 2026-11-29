@@ -9,7 +9,7 @@
 // for a phone); Month is a grid whose days open their list below it.
 import { useMemo, useState } from 'react';
 import Sheet from '@app/guestsKit/Sheet';
-import { calendarItems, calendarToday, monthDayMarks, weekDays, monthWeeks, shiftAnchor, rangeLabel, calendarIcs } from '@app/lib/planCalendar';
+import { calendarItems, calendarToday, monthDayMarks, addOwnDate, removeOwnDate, weekDays, monthWeeks, shiftAnchor, rangeLabel, calendarIcs } from '@app/lib/planCalendar';
 import { localISO, getToday } from '@app/lib/dates';
 import { weatherGlyph } from './weatherGlyphs';
 import { track as trackEvent, EVENTS as ANALYTICS } from '@app/lib/analytics';
@@ -35,10 +35,11 @@ function Check({ it, step }) {
 function Item({ it, forecast, step }) {
   const wx = forecast && it.kind === 'event' && forecast.date === it.date ? forecast : null;
   const own = step && step.of(it) >= 0 ? step : null;
+  const mine = step && it.kind === 'own';
   return (
     <li className={'cal-item cal-' + it.kind + (it.done ? ' is-done' : '') + (it.overdue ? ' is-late' : '')} data-kind={it.kind}>
       {own ? <Check it={it} step={own} /> : <span className="cal-dot" aria-hidden="true" />}
-      <span className="cal-text">{own ? <button type="button" className="cal-open" onClick={() => own.open(it)}>{it.label}</button> : it.label}{wx ? <span className="cal-wx" data-cal-wx>{weatherGlyph(wx.kind)}{wx.line}</span> : null}</span>
+      <span className="cal-text">{own || mine ? <button type="button" className="cal-open" onClick={() => step.open(it)}>{it.label}</button> : it.label}{wx ? <span className="cal-wx" data-cal-wx>{weatherGlyph(wx.kind)}{wx.line}</span> : null}</span>
       {/* The event's hour (owner, 11/18/2026: "Calendar should show on day and
           time of event"). A time the app set is marked as its suggestion. */}
       {it.time ? <span className="cal-tag cal-time" data-cal-time>{it.time}{it.timeSuggested ? ' · suggested' : ''}</span> : null}
@@ -56,11 +57,11 @@ function TodayView({ event, forecast, step }) {
   const long = (iso) => dayName(iso, { weekday: 'long', month: 'long', day: 'numeric' });
   const short = (iso) => dayName(iso, { weekday: 'long', month: 'short', day: 'numeric' });
   // The line under each name says where it comes from or when (the approved render).
-  const SOURCE = { task: 'Your checklist', vendor: 'Your vendor', send: 'Suggested · nothing sends by itself' };
+  const SOURCE = { task: 'Your checklist', vendor: 'Your vendor', send: 'Suggested · nothing sends by itself', own: 'Your date' };
   const sub = {
     late: (it) => 'Was due ' + long(it.date),
-    today: (it) => it.detail || SOURCE[it.kind] || '',
-    week: (it) => [short(it.date), it.detail].filter(Boolean).join(' · '),
+    today: (it) => [it.time, it.detail || SOURCE[it.kind]].filter(Boolean).join(' · '),
+    week: (it) => [short(it.date), it.time, it.detail].filter(Boolean).join(' · '),
     run: (r) => r.detail || '',
   };
   const group = (key, title, list) => list.length > 0 && (
@@ -72,6 +73,11 @@ function TodayView({ event, forecast, step }) {
             {key === 'run' ? <span className="cal-trow-time">{clock12(it.time)}</span> : null}
             {step && step.of(it) >= 0 ? <>
               <Check it={it} step={step} />
+              <button type="button" className="cal-trow-nm cal-open" aria-label={it.label} onClick={() => step.open(it)}>
+                {it.label}{sub[key](it) ? <small>{sub[key](it)}</small> : null}
+              </button>
+              <span className="cal-chev" aria-hidden="true">›</span>
+            </> : step && it.kind === 'own' ? <>
               <button type="button" className="cal-trow-nm cal-open" aria-label={it.label} onClick={() => step.open(it)}>
                 {it.label}{sub[key](it) ? <small>{sub[key](it)}</small> : null}
               </button>
@@ -143,6 +149,59 @@ function StepSheet({ it, eventDate, today, step, onOpenChecklist, onClose }) {
               <span className="cal-chev" aria-hidden="true">›</span>
             </li>
           )}
+        </ul>
+      </Sheet>
+    </div>
+  );
+}
+
+// HER OWN DATES (gap 17): "+ Add a date" (what, day, optional time and note),
+// saved in the plan and shown everywhere, the export and feed included
+// (lib/planCalendar addOwnDate). Tapping one opens it, with "Remove this date".
+function AddDateSheet({ event, today, onSave, onClose }) {
+  const [f, setF] = useState({ title: '', date: today, time: '', note: '' });
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const patch = addOwnDate(event, f);
+  const save = () => {
+    if (!patch) return;
+    onSave(patch, `Added ${f.title.trim()} on ${dayName(f.date, { weekday: 'long', month: 'long', day: 'numeric' })}.`);
+    onClose();
+  };
+  return (
+    <div className="cal-stepsheet">
+      <Sheet label="Add a date" onDone={onClose} data-cal-add-sheet>
+        <div className="cal-stepsheet-head">
+          <h3>Add a date</h3>
+          <button type="button" className="mini" onClick={onClose}>Cancel</button>
+          <button type="button" className="mini" data-cal-add-save disabled={!patch} onClick={save}>Save</button>
+        </div>
+        <ul className="cal-rows cal-form">
+          <li className="cal-trow"><label className="cal-field">What<input type="text" value={f.title} onChange={set('title')} placeholder="Cake tasting at Sweet Crumb" /></label></li>
+          <li className="cal-trow"><label className="cal-field">Day<input type="date" value={f.date} onChange={set('date')} /></label></li>
+          <li className="cal-trow"><label className="cal-field">Time (optional)<input type="time" value={f.time} onChange={set('time')} /></label></li>
+          <li className="cal-trow"><label className="cal-field">Note (optional)<input type="text" value={f.note} onChange={set('note')} /></label></li>
+        </ul>
+        <p className="cal-stepsheet-when">Saved in your plan. It shows in Today, Week and Month, and goes into your calendar app with the rest.</p>
+      </Sheet>
+    </div>
+  );
+}
+
+function OwnSheet({ it, event, onSave, onClose }) {
+  const id = it.id.replace(/^own-/, '');
+  return (
+    <div className="cal-stepsheet">
+      <Sheet label={it.label} onDone={onClose} data-cal-own-sheet>
+        <div className="cal-stepsheet-head">
+          <h3>{it.label}</h3>
+          <button type="button" className="mini" onClick={onClose}>Close</button>
+        </div>
+        <p className="cal-stepsheet-when">{[dayName(it.date, { weekday: 'long', month: 'long', day: 'numeric' }), it.time].filter(Boolean).join(' · ')}</p>
+        {it.detail ? <p className="cal-own-note">{it.detail}</p> : null}
+        <ul className="cal-rows">
+          <li className="cal-trow">
+            <button type="button" className="cal-trow-nm cal-open" onClick={() => { onSave(removeOwnDate(event, id), `Removed ${it.label}.`); onClose(); }}>Remove this date</button>
+          </li>
         </ul>
       </Sheet>
     </div>
@@ -225,6 +284,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
   const [view, setView] = useState(readView);
   // A calendar step is a checklist row: its index in the plan's timeline.
   const [opened, setOpened] = useState(null);
+  const [adding, setAdding] = useState(false);
   const step = onToggleStep ? {
     of: (it) => (it && it.kind === 'task' ? (event.timeline || []).findIndex((t) => t && 'task-' + (t.id || t.task) === it.id) : -1),
     toggle: (it) => { const i = step.of(it); if (i >= 0) onToggleStep(i); },
@@ -254,6 +314,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
           ))}
         </div>
         {view !== 'today' && anchor !== today && <button className="mini" data-cal-back onClick={() => { setAnchor(today); setPicked(today); }}>This {view}</button>}
+        {onSave && <button className="mini" data-cal-add onClick={() => setAdding(true)}>+ Add a date</button>}
       </div>
       {view === 'today' ? <TodayView event={event} forecast={forecast} step={step} /> : <>
       <div className="cal-nav">
@@ -352,9 +413,13 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
         {onSave && <Subscribe event={event} signedIn={signedIn} onSave={onSave} onLine={onLine} onSignIn={onSignIn} />}
         {onOpenChecklist && <button className="mini" onClick={onOpenChecklist}>Open the checklist</button>}
       </div>
-      {opened && step && (
+      {opened && step && opened.kind !== 'own' && (
         <StepSheet key={opened.id} it={opened} eventDate={event.date} today={today} step={step} onOpenChecklist={onOpenChecklist} onClose={() => setOpened(null)} />
       )}
+      {opened && opened.kind === 'own' && onSave && (
+        <OwnSheet key={opened.id} it={opened} event={event} onSave={onSave} onClose={() => setOpened(null)} />
+      )}
+      {adding && onSave && <AddDateSheet event={event} today={today} onSave={onSave} onClose={() => setAdding(false)} />}
     </div>
   );
 }

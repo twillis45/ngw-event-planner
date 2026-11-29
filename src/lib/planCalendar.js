@@ -57,6 +57,37 @@ const eventStart = (ev) => {
  * @returns {{ items: Array<{date,kind,label,done,overdue,id}>, undated: number }}
  *   kind: 'event' | 'task' | 'vendor'. Sorted by date, the event first on its day.
  */
+// ─── HER OWN DATES (owner, 11/29/2026, gap 17) ───────────────────────────────
+// A cake tasting, a walkthrough, "pick up chairs Saturday 10 AM": a title, a
+// day, an optional time and note, saved in the plan as `ownDates`. Only a real
+// day and a title count; a bad time is dropped rather than guessed.
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
+const minsOf = (hm) => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3, 5));
+const OWN_HOURS = 1;   // a timed one is put in her calendar as an hour
+function ownDatesOf(ev) {
+  return (Array.isArray(ev.ownDates) ? ev.ownDates : [])
+    .filter((o) => o && String(o.title || '').trim() && ISO_DAY.test(String(o.date || '')) && DAY(o.date))
+    .map((o) => ({ id: String(o.id || o.title), title: String(o.title).trim(), date: o.date,
+      time: CLOCK.test(String(o.time || '')) ? o.time : '', note: String(o.note || '').trim() }));
+}
+
+/** Add one of her own dates: the plan patch, or null when the title or day isn't real. */
+export function addOwnDate(event, { title, date, time, note } = {}, makeId = () => 'own-' + Date.now().toString(36)) {
+  const t = String(title || '').trim();
+  const d = String(date || '');
+  const hm = String(time || '');
+  if (!t || !ISO_DAY.test(d) || !DAY(d) || (hm && !CLOCK.test(hm))) return null;
+  const n = String(note || '').trim();
+  const row = { id: makeId(), title: t, date: d, ...(hm ? { time: hm } : {}), ...(n ? { note: n } : {}) };
+  return { ownDates: [...(Array.isArray((event || {}).ownDates) ? event.ownDates : []), row] };
+}
+
+/** Remove one of her own dates by id: the plan patch. */
+export function removeOwnDate(event, id) {
+  return { ownDates: (Array.isArray((event || {}).ownDates) ? event.ownDates : []).filter((o) => !o || String(o.id) !== String(id)) };
+}
+
 export function calendarItems(event, now) {
   const ev = event || {};
   const start = DAY(ev.date);
@@ -92,7 +123,12 @@ export function calendarItems(event, now) {
     }
   }
   if (start) items.push(...hostWork(ev, start, today));
-  const rank = { event: 0, replies: 1, money: 2, vendor: 3, send: 4, task: 5, sent: 6 };
+  // Her own dates (gap 17): on their day, with or without the event's date.
+  for (const o of ownDatesOf(ev)) {
+    items.push({ id: 'own-' + o.id, date: o.date, kind: 'own', label: o.title, done: false, overdue: false,
+      ...(o.time ? { time: clockLabel(minsOf(o.time)), clock: o.time } : {}), ...(o.note ? { detail: o.note } : {}) });
+  }
+  const rank = { event: 0, own: 1, replies: 2, money: 3, vendor: 4, send: 5, task: 6, sent: 7 };
   items.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : rank[a.kind] - rank[b.kind]));
   return { items, undated, undatedItems };
 }
@@ -269,6 +305,14 @@ const compact = (iso) => String(iso).slice(0, 10).replace(/-/g, '');
 // host's calendar is. It ends after the playbook's authored run length; with
 // none authored it has a start and no end, rather than an invented length.
 function timedEntry(ev, it) {
+  if (it.kind === 'own') {
+    const day = DAY(it.date);
+    if (!it.clock || !day) return null;
+    const m = minsOf(it.clock);
+    const begin = new Date(day.getFullYear(), day.getMonth(), day.getDate(), Math.floor(m / 60), m % 60);
+    const st = (d) => `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}T${pad2(d.getHours())}${pad2(d.getMinutes())}00`;
+    return { lines: ['DTSTART:' + st(begin), 'DTEND:' + st(new Date(begin.getTime() + OWN_HOURS * 3600000))], start: it.clock, minutes: OWN_HOURS * 60 };
+  }
   if (it.kind !== 'event' || !it.time || it.timeSuggested) return null;
   const at = eventStart(ev); const day = DAY(it.date);
   if (!at || !day) return null;
@@ -299,7 +343,7 @@ export function calendarIcs(event, now) {
       'DTSTAMP:' + stamp,
       ...(when ? when.lines : ['DTSTART;VALUE=DATE:' + compact(it.date), 'DTEND;VALUE=DATE:' + compact(next)]),
       'SUMMARY:' + icsText(it.kind === 'vendor' ? 'Vendor: ' + it.label : it.kind === 'task' ? 'To do: ' + it.label : it.label),
-      'DESCRIPTION:' + icsText(`From your plan for ${name}.`),
+      'DESCRIPTION:' + icsText(it.kind === 'own' && it.detail ? it.detail : `From your plan for ${name}.`),
       'TRANSP:TRANSPARENT',
       'END:VEVENT');
   }
