@@ -188,6 +188,11 @@ export function mergeGuestReplies(existingGuests, submissions, opts = {}) {
   // reply, and "K yes" is the number of those guests whose final answer is Yes
   // — the same figure the list shows.
   const changed = new Set();   // existing guests this batch changed, plus guests it added
+  // A reply's own time (11/29/2026): bookkeeping, not news. Compared without it,
+  // so an old reply gaining its stamp is not announced as a new one.
+  const sameish = (a, b) => JSON.stringify(a && { ...a, repliedAt: undefined }) === JSON.stringify(b && { ...b, repliedAt: undefined });
+  const atOf = (x) => (Number.isFinite(Date.parse(x && x.at)) ? x.at : null);
+  const later = (a, b) => (!a ? b : !b ? a : Date.parse(b) >= Date.parse(a) ? b : a);
   let withdrawn = 0;
   let removedAny = false;
   const clearedRefs = new Set();   // rows a deleted reply emptied (counted as withdrawn, not as replies)
@@ -249,6 +254,7 @@ export function mergeGuestReplies(existingGuests, submissions, opts = {}) {
         // The date poll (migration 034): the ranges she ticked, same rule — a
         // reply without ticks never blanks the ones she sent before.
         ...(Array.isArray(sub.datePicks) && sub.datePicks.length ? { datePicks: sub.datePicks.map(String) } : {}),
+        ...(atOf(sub) ? { repliedAt: later(g.repliedAt, atOf(sub)) } : {}),
       };
       // Server rows re-arrive on every visit — only count real changes.
       if (JSON.stringify(next) !== JSON.stringify(g)) guests[ix] = next;
@@ -282,6 +288,7 @@ export function mergeGuestReplies(existingGuests, submissions, opts = {}) {
         // The date poll (migration 034): the ranges she ticked, same rule — a
         // reply without ticks never blanks the ones she sent before.
         ...(Array.isArray(sub.datePicks) && sub.datePicks.length ? { datePicks: sub.datePicks.map(String) } : {}),
+        ...(atOf(sub) ? { repliedAt: atOf(sub) } : {}),
       });
       added += 1;
     }
@@ -292,19 +299,19 @@ export function mergeGuestReplies(existingGuests, submissions, opts = {}) {
   const start = existingGuests || [];
   let addedNow = added;
   if (!removedAny) {
-    start.forEach((g, ix) => { if (JSON.stringify(guests[ix]) !== JSON.stringify(g)) changed.add(ix); });
+    start.forEach((g, ix) => { if (!sameish(guests[ix], g)) changed.add(ix); });
     for (let ix = start.length; ix < guests.length; ix++) changed.add(ix);
   } else {
     // A deleted reply removed a row, so positions shifted: compare each row
     // with the starting row of the same id (same reference = untouched).
-    const was = new Map(start.filter((g) => g && g.id != null).map((g) => [g.id, JSON.stringify(g)]));
+    const was = new Map(start.filter((g) => g && g.id != null).map((g) => [g.id, g]));
     const kept = new Set(start);
     let fresh = 0;
     guests.forEach((g, ix) => {
       if (kept.has(g)) return;
       const before = g && g.id != null ? was.get(g.id) : undefined;
       if (before === undefined) { fresh += 1; changed.add(ix); }
-      else if (before !== JSON.stringify(g)) changed.add(ix);
+      else if (!sameish(before, g)) changed.add(ix);
     });
     addedNow = fresh;
   }

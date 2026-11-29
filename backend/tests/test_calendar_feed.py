@@ -121,3 +121,22 @@ def test_the_event_day_has_the_start_time_the_host_set():
     for bad in [{"kind": "event", "start": "25:00"}, {"kind": "event", "start": "4pm"}, {"kind": "task", "start": "16:00"}]:
         o = cf.feed_ics({**EVENT, "calendarFeed": [{"id": "x", "date": "2026-11-21", "label": "x", **bad}]}, stamp)
         assert "DTSTART;VALUE=DATE:20261121\r\n" in o
+
+
+def test_the_new_rows_keep_their_own_words(monkeypatch):
+    # The calendar's new rows (owner, 11/29/2026): reply-by, money and suggested
+    # sends are already worded; only a checklist step reads "To do:", only a
+    # vendor promise "Vendor:". A "sent" row is history and never served.
+    ev = {**EVENT, "calendarFeed": [
+        {"id": "replies", "date": "2026-12-07", "kind": "replies", "label": "Replies due"},
+        {"id": "deposit-v1", "date": "2026-12-04", "kind": "money", "label": "Deposit due · Caterer"},
+        {"id": "send-details", "date": "2026-12-15", "kind": "send", "label": "Send: the day’s details"},
+        {"id": "sent-invite", "date": "2026-11-20", "kind": "sent", "label": "Invite sent"},
+        {"id": "task-t1", "date": "2026-11-29", "kind": "task", "label": "Order the turkey"},
+    ]}
+    c, _ = client(monkeypatch, [ev])
+    body = c.get(f"/api/public/calendar/{CODE}.ics").text
+    for s in ("SUMMARY:Replies due", "SUMMARY:Deposit due · Caterer", "SUMMARY:Send: the day’s details", "SUMMARY:To do: Order the turkey"):
+        assert s in body, s
+    assert "To do: Replies" not in body and "To do: Send" not in body and "To do: Deposit" not in body
+    assert "Invite sent" not in body

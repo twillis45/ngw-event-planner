@@ -25,6 +25,8 @@ test('week and month: the steps on their days, the event marked, the view rememb
   await openSectionByName(page, 'Calendar');
   const cal = page.locator('[data-calendar]');
   await expect(cal).toBeVisible();
+  // The calendar opens on Today (calendar C2, 11/29/2026); Week is one tap.
+  await cal.getByRole('button', { name: 'Week', exact: true }).click();
 
   // WEEK: today's row says so; the overdue turkey sits on its day, marked.
   const week = cal.locator('[data-cal-week]');
