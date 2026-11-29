@@ -114,9 +114,11 @@ function StepSheet({ it, eventDate, today, step, onOpenChecklist, onClose }) {
   return (
     <div className="cal-stepsheet">
       <Sheet label={it.label} onDone={onClose} data-cal-step>
+        {/* A sheet shows a grabber and Done (UX_12 §2), as the kit's sheets do. */}
+        <div className="cal-grabber" aria-hidden="true" />
         <div className="cal-stepsheet-head">
           <h3>{it.label}</h3>
-          <button type="button" className="mini" onClick={onClose}>Close</button>
+          <button type="button" className="cal-done" onClick={onClose}>Done</button>
         </div>
         <p className="cal-stepsheet-when">{when}</p>
         <ul className="cal-rows">
