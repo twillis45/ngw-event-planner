@@ -137,7 +137,7 @@ test('every directory section is a row on Your plan, each with its state where t
   await boot(page);
   await tab(page, 'Your plan').click();
   const yp = page.locator('[data-your-plan]');
-  for (const name of ['Venue', 'Guests & invite', 'The spread & shopping', 'Your money', 'People you’re hiring', 'Space, seats & helpers',
+  for (const name of ['Venue', 'Guests & invite', 'Food, drinks & supplies', 'Your money', 'People you’re hiring', 'Space, seats & helpers',
     'Who sits where', 'Your checklist', 'Calendar', 'Calls to make', 'What could go wrong', 'Messages']) {
     await expect(yp.locator('[data-yp-section]', { hasText: name }).first(), name).toBeVisible();
   }

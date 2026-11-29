@@ -53,7 +53,7 @@ test('Your plan: search, every section, and the board below the fold', async ({ 
   await expect(page.locator('.ask').first()).toBeHidden();
   await expect(page.locator('[data-who-confirmed]')).toBeVisible();
   // Every section the rail lists is a row here (the old grid button's job).
-  for (const name of ['Guests & invite', 'The spread & shopping', 'Your money', 'Your checklist']) {
+  for (const name of ['Guests & invite', 'Food, drinks & supplies', 'Your money', 'Your checklist']) {
     await expect(yp.locator('[data-yp-section]', { hasText: name })).toBeVisible();
   }
   // Search (the old bar's magnifier) opens the same palette.
