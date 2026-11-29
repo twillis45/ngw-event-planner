@@ -9,7 +9,7 @@
 // for a phone); Month is a grid whose days open their list below it.
 import { useMemo, useState } from 'react';
 import Sheet from '@app/guestsKit/Sheet';
-import { calendarItems, calendarToday, monthDayMarks, addOwnDate, removeOwnDate, weekDays, monthWeeks, shiftAnchor, rangeLabel, calendarIcs } from '@app/lib/planCalendar';
+import { calendarItems, calendarToday, monthDayMarks, addOwnDate, removeOwnDate, leadWords, weekDays, monthWeeks, shiftAnchor, rangeLabel, calendarIcs } from '@app/lib/planCalendar';
 import { localISO, getToday } from '@app/lib/dates';
 import { weatherGlyph } from './weatherGlyphs';
 import { track as trackEvent, EVENTS as ANALYTICS } from '@app/lib/analytics';
@@ -113,8 +113,9 @@ function TodayView({ event, forecast, step }) {
 // the kit's one Sheet (focus in, Tab kept inside, Escape closes it only).
 function StepSheet({ it, eventDate, today, step, onOpenChecklist, onClose }) {
   const [moving, setMoving] = useState(false);
-  const [to, setTo] = useState(it.date);
-  const when = it.date === today ? 'Due today' : it.date < today ? 'Was due ' + dayName(it.date, { weekday: 'long', month: 'long', day: 'numeric' })
+  const [to, setTo] = useState(it.date || today);
+  const when = !it.date ? ['No date yet', leadWords(it.lead)].filter(Boolean).join(' · ')
+    : it.date === today ? 'Due today' : it.date < today ? 'Was due ' + dayName(it.date, { weekday: 'long', month: 'long', day: 'numeric' })
     : 'Due ' + dayName(it.date, { weekday: 'long', month: 'long', day: 'numeric' });
   const lead = (iso) => Math.round((new Date(iso + 'T00:00:00') - new Date(eventDate + 'T00:00:00')) / 864e5);
   return (
@@ -129,9 +130,9 @@ function StepSheet({ it, eventDate, today, step, onOpenChecklist, onClose }) {
           <li className="cal-trow">
             <button type="button" className="cal-trow-nm cal-open" onClick={() => { step.toggle(it); onClose(); }}>{it.done ? 'Mark not done' : 'Mark done'}</button>
           </li>
-          <li className="cal-trow cal-trow-col">
+          {eventDate && <li className="cal-trow cal-trow-col">
             <button type="button" className="cal-trow-nm cal-open" aria-expanded={moving} onClick={() => setMoving(!moving)}>
-              Change the date<small>Moves it in the checklist too</small>
+              {it.date ? 'Change the date' : 'Give it a date'}<small>Moves it in the checklist too</small>
             </button>
             {moving && (
               <div className="cal-move">
@@ -142,7 +143,7 @@ function StepSheet({ it, eventDate, today, step, onOpenChecklist, onClose }) {
                   onClick={() => { step.move(it, lead(to), to); onClose(); }}>Move it</button>
               </div>
             )}
-          </li>
+          </li>}
           {onOpenChecklist && (
             <li className="cal-trow">
               <button type="button" className="cal-trow-nm cal-open" onClick={() => { onClose(); onOpenChecklist(); }}>Open in your checklist</button>
@@ -273,9 +274,10 @@ function Subscribe({ event, signedIn, onSave, onLine, onSignIn }) {
   );
 }
 
-export default function CalendarSheet({ event, forecast = null, onOpenChecklist, signedIn = false, onSave, onLine = () => {}, onSignIn, onToggleStep, onMoveStep }) {
+export default function CalendarSheet({ event, forecast = null, onOpenChecklist, signedIn = false, onSave, onLine = () => {}, onSignIn, onToggleStep, onMoveStep, onOpenDate }) {
   const today = localISO(getToday());
-  const { items, undated } = useMemo(() => calendarItems(event), [event]);
+  const { items, undatedItems } = useMemo(() => calendarItems(event), [event]);
+  const noDate = undatedItems.filter((x) => !x.done);
   const byDate = useMemo(() => {
     const m = {};
     for (const it of items) (m[it.date] = m[it.date] || []).push(it);
@@ -316,6 +318,34 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
         {view !== 'today' && anchor !== today && <button className="mini" data-cal-back onClick={() => { setAnchor(today); setPicked(today); }}>This {view}</button>}
         {onSave && <button className="mini" data-cal-add onClick={() => setAdding(true)}>+ Add a date</button>}
       </div>
+      {/* NO DATE YET (gaps 8 and 11): the steps are named, in order, with their
+          lead, and each opens its step. With no event date, she is asked for
+          one first: every step's day counts back from it. */}
+      {!event.date && (
+        <div className="cal-notice" data-cal-pick-date>
+          <span><strong>Pick your date first.</strong> Every step’s day counts back from it.</span>
+          {onOpenDate && <button type="button" className="mini" onClick={onOpenDate}>Set the date</button>}
+        </div>
+      )}
+      {noDate.length > 0 && (
+        <section className="cal-group" data-cal-undated>
+          <h3 className="cal-group-label">{event.date ? `No date yet · ${noDate.length}` : 'Your steps, in order'}</h3>
+          <ul className="cal-rows">
+            {noDate.map((it) => (
+              <li key={it.id} className="cal-item cal-trow cal-task" data-kind="task">
+                {step && step.of(it) >= 0 ? <>
+                  <Check it={it} step={step} />
+                  <button type="button" className="cal-trow-nm cal-open" aria-label={it.label} onClick={() => step.open(it)}>
+                    {it.label}{leadWords(it.lead) ? <small>{leadWords(it.lead)}</small> : null}
+                  </button>
+                  <span className="cal-chev" aria-hidden="true">›</span>
+                </> : <span className="cal-trow-nm">{it.label}{leadWords(it.lead) ? <small>{leadWords(it.lead)}</small> : null}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {view === 'today' ? <TodayView event={event} forecast={forecast} step={step} /> : <>
       <div className="cal-nav">
         <button className="mini" aria-label={view === 'month' ? 'Previous month' : 'Previous week'} onClick={() => move(-1)}>‹</button>
@@ -400,7 +430,6 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
       <div className="cal-foot">
         <p className="grounding" style={{ margin: 0 }}>
           From your checklist and your vendors — change a step there and it moves here.
-          {undated > 0 ? ` ${undated} step${undated === 1 ? ' has' : 's have'} no date and ${undated === 1 ? 'is' : 'are'} only in the checklist.` : ''}
         </p>
         {items.length > 0 && (
           <>

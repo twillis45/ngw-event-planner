@@ -18722,6 +18722,7 @@ export default function HostShellV2() {
             {sheet.kind === 'calendar' && (
               <CalendarSheet event={event} forecast={dayWx && forecastLine(dayWx) ? { date: dayWx.date, line: forecastLine(dayWx), kind: skyKind(dayWx) } : null} onOpenChecklist={() => setSheet({ kind: 'tasks' })}
                 onToggleStep={toggleTask}
+                onOpenDate={() => setSheet({ kind: 'date' })}
                 onMoveStep={(i, lead, iso) => {
                   const tl = (event.timeline || []).map((t, ix) => (ix === i ? { ...t, leadDays: lead } : t));
                   patchEvent({ timeline: tl }, 'Moved to ' + new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + '.');

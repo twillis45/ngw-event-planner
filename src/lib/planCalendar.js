@@ -88,6 +88,18 @@ export function removeOwnDate(event, id) {
   return { ownDates: (Array.isArray((event || {}).ownDates) ? event.ownDates : []).filter((o) => !o || String(o.id) !== String(id)) };
 }
 
+/** A step's lead in words: "3 weeks before", "The day before", "On the day", "2 days after". */
+export function leadWords(lead) {
+  if (lead == null || !Number.isFinite(Number(lead))) return '';
+  const n = Number(lead);
+  if (n === 0) return 'On the day';
+  if (n === -1) return 'The day before';
+  if (n === 1) return 'The day after';
+  const d = Math.abs(n);
+  const span = d % 7 === 0 ? `${d / 7} week${d === 7 ? '' : 's'}` : `${d} days`;
+  return `${span} ${n < 0 ? 'before' : 'after'}`;
+}
+
 export function calendarItems(event, now) {
   const ev = event || {};
   const start = DAY(ev.date);
@@ -106,7 +118,11 @@ export function calendarItems(event, now) {
   for (const t of Array.isArray(ev.timeline) ? ev.timeline : []) {
     if (!t || !String(t.task || '').trim()) continue;
     const lead = taskLeadDays(t);
-    if (!start || lead == null) { undated += 1; undatedItems.push({ id: 'task-' + (t.id || t.task), label: String(t.task).trim() }); continue; }
+    if (!start || lead == null) {
+      undated += 1;
+      undatedItems.push({ id: 'task-' + (t.id || t.task), label: String(t.task).trim(), lead: lead == null ? null : lead, done: Boolean(t.done) });
+      continue;
+    }
     let overdue = false;
     try { overdue = taskIsOverdue(t, ev, now); } catch { overdue = false; }
     items.push({ id: 'task-' + (t.id || t.task), date: localISO(plus(start, lead)), kind: 'task',
@@ -130,6 +146,8 @@ export function calendarItems(event, now) {
   }
   const rank = { event: 0, own: 1, replies: 2, money: 3, vendor: 4, send: 5, task: 6, sent: 7 };
   items.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : rank[a.kind] - rank[b.kind]));
+  // In order (gaps 8 and 11): the earliest lead first, steps with no lead last.
+  undatedItems.sort((a, b) => (a.lead == null) - (b.lead == null) || (a.lead ?? 0) - (b.lead ?? 0));
   return { items, undated, undatedItems };
 }
 

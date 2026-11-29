@@ -1,0 +1,52 @@
+// ─── THE STEPS WITH NO DATE ARE NAMED (owner, 11/29/2026: the calendar
+// renders approved, gaps 8 and 11) ──────────────────────────────────────────
+// The calendar said "3 steps have no date and are only in the checklist"
+// without naming them, and a plan with no date showed an empty calendar. Now
+// a plan with no date is asked for one ("Pick your date first") and its steps
+// are listed in order with their lead; a dated plan lists the steps it can't
+// place under "No date yet", each opening its step. Made-up plans.
+import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+
+const boot = async (page, ev) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript((e) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, ev);
+  await page.goto('?elegant=1');
+  await settled(page);
+  await openSectionByName(page, 'Calendar');
+  const cal = page.locator('[data-calendar]');
+  await expect(cal).toBeVisible();
+  return cal;
+};
+const base = { type: 'Dinner Party', createdAt: new Date(Date.now() - 10 * 864e5).toISOString(), guestMode: 'count', guestEstimate: 10, guestCountSource: 'host', guests: [], vendors: [], budget: [] };
+
+test('no date: she is asked for one, and the steps read in order with their lead', async ({ page }) => {
+  const cal = await boot(page, { ...base, id: 'cust-nodate', name: 'Lake weekend', date: '', timeline: [
+    { id: 'a', task: 'Book the rental house', leadDays: -70 },
+    { id: 'c', task: 'Plan the meals', leadDays: -21 },
+  ] });
+  await expect(cal.locator('[data-cal-pick-date]')).toContainText('Pick your date first');
+  const list = cal.locator('[data-cal-undated]');
+  await expect(list.locator('.cal-group-label')).toHaveText('Your steps, in order');
+  await expect(list.locator('.cal-item').first()).toContainText('Book the rental house');
+  await expect(list.locator('.cal-item').first()).toContainText('10 weeks before');
+  await cal.locator('[data-cal-pick-date]').getByRole('button', { name: 'Set the date' }).click();
+  await expect(page.locator('#sheet-title')).toHaveText('Date & time');
+});
+
+test('a dated plan names the steps it cannot place, and each opens', async ({ page }) => {
+  const cal = await boot(page, { ...base, id: 'cust-undated', name: 'Pie night', date: dateIn(18), timeline: [
+    { id: 'u', task: 'Ask about the oven' },                        // no lead: no day
+    { id: 'd', task: 'Order the pies', leadDays: -18 },
+  ] });
+  const list = cal.locator('[data-cal-undated]');
+  await expect(list.locator('.cal-group-label')).toHaveText(/^No date yet · \d+$/);
+  await list.getByRole('button', { name: 'Ask about the oven', exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: 'Ask about the oven' });
+  await expect(sheet).toContainText('No date yet');
+  await expect(sheet.getByRole('button', { name: /^Give it a date/ })).toBeVisible();
+  await expect(cal.locator('[data-cal-pick-date]')).toHaveCount(0);
+});
