@@ -13,6 +13,8 @@ const SELF_PINNED = [
   '**/theFoodSectionIsFoundByItsOldWord.spec.mjs',
   // Its own viewport, 390 (the steps with no date are named, calendar gaps 8 and 11, 11/29/2026).
   '**/theStepsWithNoDateAreNamed.spec.mjs',
+  // Its own viewports, 390 and 1194 ("Add how to reach them" opens the guest, 11/29/2026).
+  '**/addHowToReachThemOpensTheGuest.spec.mjs',
   // Its own viewports, 390 and 1194 (she adds her own date, calendar C5, 11/29/2026).
   '**/sheAddsHerOwnDate.spec.mjs',
   // Its own viewports, 390 and 1194 (the month's dots, calendar C4, 11/29/2026).
