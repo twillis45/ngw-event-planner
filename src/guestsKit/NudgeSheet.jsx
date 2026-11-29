@@ -10,7 +10,7 @@
 import { useMemo, useState } from 'react';
 import { isCommApiConfigured } from '@app/lib/commApi';
 import { emailNudgeTo, nudgedEdit } from '@app/lib/inviteSend';
-import { sendInviteEmails, smsHref, inviteSubjectAndBody } from '@app/lib/inviteBatch';
+import { sendInviteEmails, smsHref, inviteSubjectAndBody, sendFailedLine } from '@app/lib/inviteBatch';
 import { nudgeRecipients, nudgeCount, nudgeTextBody, NUDGE_GAP_DAYS } from '@app/lib/replyNudge';
 import { draftRsvpChase } from '@app/lib/doItForMe';
 import { plainText } from '@app/lib/inviteMessageDraft';
@@ -65,7 +65,7 @@ export default function NudgeSheet({ ev, save, onDone, only = null }) {
     {step === 'done' && result && (
       <p className={'done' + (result.failed.length || result.capped || !result.sent.length ? ' warnline' : '')} role="status" data-nudge-result>
         {result.sent.length ? 'Emailed ' + plural(result.sent.length, 'guest', 'guests') + '.' : 'No email went out.'}
-        {result.failed.length ? ' ' + result.failed.length + ' didn’t go out: ' + result.failed.map((f) => (f.name || f.email) + ' (' + f.error + ')').join(', ') + '.' : ''}
+        {result.failed.length ? ' ' + sendFailedLine(result.failed) : ''}
         {result.capped ? ' This event has sent its email for today. The other ' + result.notTried.length + ' go tomorrow.' : ''}
       </p>
     )}
