@@ -16,7 +16,7 @@
 //
 // This asserts the rule instead: with the rail up the stage is a real canvas,
 // and every layer that fills the frame edge-to-edge takes the FRAME's corner.
-import { test, expect, settled } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName } from './fixtures.mjs';
 
 const radius = (page, sel) => page.locator(sel).evaluate((n) => getComputedStyle(n).borderRadius);
 
@@ -48,12 +48,35 @@ test.describe('frame corners at desktop', () => {
     });
     await page.goto('?elegant=1');
     await settled(page);
-    await page.getByRole('button', { name: /^Guests & invite$/ }) /* the door's name since 11/24/2026 (owner); was /^Guests$/ */.first().click();
-    await settled(page);
-
+    // Guests is the Guests kit now (G2c-2c), its own full-bleed layer, checked
+    // below; Venue is a door that still opens a sheet.
+    await openSectionByName(page, 'Venue');
+    await sheetSettled(page);
     const frame = await radius(page, '.stagewrap');
     const sheet = await radius(page, '.sheet');
     expect(sheet, `sheet ${sheet} does not match frame ${frame}`).toBe(frame);
+  });
+  test('the Guests kit takes it too, and stays inside the frame, not the window', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('ngw-hostv2-last-event', 'test-two-days');
+      localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
+      localStorage.setItem('ngw-welcomed', '1');
+      localStorage.setItem('ngw-v2-welcomed', '1');
+    });
+    await page.goto('?elegant=1');
+    await settled(page);
+    await page.getByRole('button', { name: /^Guests & invite$/ }).first().click();
+    await page.locator('[data-guests-kit]').waitFor();
+    const frame = await radius(page, '.stagewrap');
+    expect(await radius(page, '.gk.gk-v2'), 'kit corner').toBe(frame);
+    const r = await page.evaluate(() => {
+      // Inside the frame's border, from the rail's right edge (the approved
+      // iPad render): where a sheet sits, never out over the window.
+      const w = document.querySelector('.stagewrap'); const f = w.getBoundingClientRect(); const k = document.querySelector('.gk.gk-v2').getBoundingClientRect();
+      const rail = document.querySelector('.srail').getBoundingClientRect();
+      return { dx: Math.abs(rail.right - k.left) + Math.abs(f.right - w.clientLeft - k.right), dy: Math.abs(f.top + w.clientTop - k.top) + Math.abs(f.bottom - w.clientTop - k.bottom) };
+    });
+    expect(r.dx + r.dy, `kit box off the frame by ${JSON.stringify(r)}`).toBeLessThanOrEqual(1);
   });
 });
 
@@ -79,9 +102,12 @@ test.describe('frame corners on touch', () => {
       expect(await radius(page, '.stagewrap'), 'frame').toBe('0px');
       expect(await radius(page, '.splash'), 'splash').toBe('0px');
       await settled(page);
-      await page.getByRole('button', { name: /^Guests & invite$/ }) /* the door's name since 11/24/2026 (owner); was /^Guests$/ */.first().click();
-      await settled(page);
+      await openSectionByName(page, 'Venue');
+      await sheetSettled(page);
       expect(await radius(page, '.sheet'), 'sheet').toBe('0px');
+      await page.getByRole('button', { name: /^Guests & invite$/ }).first().click();
+      await page.locator('[data-guests-kit]').waitFor();
+      expect(await radius(page, '.gk.gk-v2'), 'Guests kit').toBe('0px');
     });
   }
 });

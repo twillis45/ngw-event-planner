@@ -1,4 +1,6 @@
 // ─── THE BOARD PACKAGE (owner-approved renders, 11/24/2026) ──────────────────
+// The old Guests sheet's own insides (the kit is the default door since #338;
+// its paths are covered by the kit's specs). Its page loads ask for it.
 // The owner approved rendered mock-ups of the board and ruled each piece. Each
 // is measured here, never eyeballed, on the owner's own plan typed into
 // creation, with the page clock pinned to Monday 11/23/2026 (Thursday 11/26 is
@@ -53,7 +55,7 @@ const created = async (browser, vp, { touch = vp.width < 1100, init, reducedMoti
   const page = await ctx.newPage();
   await page.clock.setFixedTime(new Date('2026-11-23T12:00:00'));
   if (init) await page.addInitScript(init);
-  await page.goto('./?elegant=1');
+  await page.goto('./?elegant=1&guests=old');
   await page.getByRole('button', { name: 'Start my event' }).first().click();
   await expect(page.getByText(/what are we planning/i)).toBeVisible({ timeout: 20_000 });
   await page.getByPlaceholder(/crab feast/i).first().fill(TEXT);
@@ -147,7 +149,7 @@ const seededPhone = async (browser, ev) => {
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, ev);
-  await page.goto('./?elegant=1&noanalytics=1');
+  await page.goto('./?elegant=1&noanalytics=1&guests=old');
   await settled(page);
   await page.waitForTimeout(600);
   return { ctx, page };

@@ -12,6 +12,13 @@
 import { test, expect, settled, sheetSettled, openSectionByName } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
 
+// THE OLD GUESTS SHEET (G2c-2c): this spec drives the old Guests sheet. The
+// shared kit is now the default Guests door; ?guests=old keeps the old sheet for
+// one release, and this spec with it, until the old sheet retires. The kit's
+// sign-in ask: theShareLinkAsksForSignInHere and theKitInviteKeepsItsWords.
+test.use({ guestsOld: true });
+
+
 const BASE = previewUrl(Number(process.env.PW_RSVPSYNC_PORT || 5277));
 const PROJECT = 'https://rsvpsync.supabase.co';
 const API = 'https://rsvpsync-mock.invalid';
