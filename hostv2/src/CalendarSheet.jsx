@@ -1,20 +1,27 @@
 // CalendarSheet — "Calendar" (owner, 11/16/2026: "yes to the calendar view.
-// Week and month toggle").
+// Week and month toggle"; 11/29/2026: the renders approved, Today first).
 //
 // A VIEW of the plan by date (lib/planCalendar): checklist steps on the day
 // their lead puts them, vendors' open promises on their due dates, and the
 // event day. Nothing is typed in here, so it cannot disagree with the
-// checklist. Week is a day-by-day list (made for a phone); Month is a grid
-// whose days open their list below it.
+// checklist. Today is what's late, what's due today and the rest of this week
+// (on the event day, the day's run by time); Week is a day-by-day list (made
+// for a phone); Month is a grid whose days open their list below it.
 import { useMemo, useState } from 'react';
-import { calendarItems, weekDays, monthWeeks, shiftAnchor, rangeLabel, calendarIcs } from '@app/lib/planCalendar';
+import { calendarItems, calendarToday, weekDays, monthWeeks, shiftAnchor, rangeLabel, calendarIcs } from '@app/lib/planCalendar';
 import { localISO, getToday } from '@app/lib/dates';
 import { weatherGlyph } from './weatherGlyphs';
 import { track as trackEvent, EVENTS as ANALYTICS } from '@app/lib/analytics';
 import { calendarFeedUrl, calendarWebcalUrl, newCalendarCode, isCalendarFeedConfigured } from '@app/lib/api/calendarFeed';
 
 const VIEW_KEY = 'ngw-calendar-view';
-const readView = () => { try { return localStorage.getItem(VIEW_KEY) === 'month' ? 'month' : 'week'; } catch { return 'week'; } };
+const VIEWS = ['today', 'week', 'month'];
+const readView = () => { try { const v = localStorage.getItem(VIEW_KEY); return VIEWS.includes(v) ? v : 'today'; } catch { return 'today'; } };
+const clock12 = (hm) => {
+  const [h, m] = String(hm || '').split(':').map(Number);
+  if (!Number.isFinite(h)) return '';
+  return `${(h % 12) || 12}:${String(m || 0).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
+};
 const dayName = (iso, opts) => new Date(iso + 'T00:00:00').toLocaleDateString('en-US', opts);
 
 function Item({ it, forecast }) {
@@ -28,6 +35,54 @@ function Item({ it, forecast }) {
       {it.time ? <span className="cal-tag cal-time" data-cal-time>{it.time}{it.timeSuggested ? ' · suggested' : ''}</span> : null}
       {it.done ? <span className="cal-tag">Done</span> : it.overdue ? <span className="cal-tag">Overdue</span> : null}
     </li>
+  );
+}
+
+// TODAY (11/29/2026, gap 1). The groups come from lib/planCalendar calendarToday,
+// so Today cannot disagree with Week, Month or the checklist.
+function TodayView({ event, forecast }) {
+  const t = calendarToday(event);
+  const toGo = event.date ? Math.round((new Date(event.date + 'T00:00:00') - new Date(t.date + 'T00:00:00')) / 864e5) : null;
+  const eventDay = t.run.length > 0 || (toGo !== null && toGo <= 0 && (!event.endDate ? toGo === 0 : t.date <= event.endDate));
+  const long = (iso) => dayName(iso, { weekday: 'long', month: 'long', day: 'numeric' });
+  const short = (iso) => dayName(iso, { weekday: 'long', month: 'short', day: 'numeric' });
+  // The line under each name says where it comes from or when (the approved render).
+  const SOURCE = { task: 'Your checklist', vendor: 'Your vendor', send: 'Suggested · nothing sends by itself' };
+  const sub = {
+    late: (it) => 'Was due ' + long(it.date),
+    today: (it) => it.detail || SOURCE[it.kind] || '',
+    week: (it) => [short(it.date), it.detail].filter(Boolean).join(' · '),
+    run: (r) => r.detail || '',
+  };
+  const group = (key, title, list) => list.length > 0 && (
+    <section className="cal-group" data-today-group={key}>
+      <h3 className="cal-group-label">{title}</h3>
+      <ul className="cal-rows">
+        {list.map((it) => (
+          <li key={key + it.id + it.date} className={'cal-item cal-trow cal-' + it.kind} data-kind={it.kind}>
+            {key === 'run' ? <span className="cal-trow-time">{clock12(it.time)}</span> : null}
+            <span className="cal-trow-nm">{it.label}{sub[key](it) ? <small>{sub[key](it)}</small> : null}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+  const quiet = !t.late.length && !t.today.length && !t.week.length && !t.run.length;
+  const wx = forecast && forecast.date === t.date ? forecast : null;
+  return (
+    <div className="cal-todayview" data-cal-today>
+      <div className="cal-today-head" data-today-head>
+        {long(t.date)}
+        {eventDay ? <span className="cal-today-day">The day</span>
+          : toGo > 0 ? <small>{toGo === 1 ? 'Tomorrow is the day' : `${toGo} days to go`}</small> : null}
+      </div>
+      {eventDay && wx ? <p className="cal-today-wx" data-cal-wx>{weatherGlyph(wx.kind)}{wx.line}</p> : null}
+      {group('run', 'The run', t.run)}
+      {group('late', `Late · ${t.late.length}`, t.late)}
+      {group('today', 'Today', t.today)}
+      {group('week', 'Rest of this week', t.week)}
+      {quiet && <p className="cal-empty" data-today-empty>Nothing due this week.</p>}
+    </div>
   );
 }
 
@@ -60,7 +115,7 @@ function Subscribe({ event, signedIn, onSave, onLine, onSignIn }) {
   };
   return (
     <div className="cal-sub" data-cal-subscribe>
-      <div className="shelf-label" style={{ margin: '0 0 var(--sp-1)' }}>Keep it in your calendar</div>
+      <h3 className="cal-group-label cal-group-label--first">Keep it in your calendar</h3>
       {!signedIn ? (
         <>
           <p className="grounding" data-cal-sub-signed-out style={{ margin: '0 0 var(--sp-2)' }}>Sign in and keep this plan first — your calendar app reads the saved plan.</p>
@@ -110,7 +165,9 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
   const [picked, setPicked] = useState(anchor);
   const pick = (v) => { setView(v); try { localStorage.setItem(VIEW_KEY, v); } catch { /* a convenience only */ } };
   const move = (n) => { const a = shiftAnchor(anchor, view, n); setAnchor(a); if (view === 'month') setPicked(a); };
-  const goToday = () => { setAnchor(today); setPicked(today); };
+  // Coming from Today, Week and Month open on today's week or month (what the
+  // old "Today" jump did).
+  const choose = (v) => { if (view === 'today' && v !== 'today') { setAnchor(today); setPicked(today); } pick(v); };
   // PAST DUE IS LISTED, NOT ONLY COUNTED (owner, 11/18/2026: "shows 8 overdue
   // but no list below"). Late steps sit on the past days their lead gave them,
   // so the month showed red counts on Nov 7, 14, 16, 17 while the list under it
@@ -122,11 +179,13 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
     <div data-calendar>
       <div className="cal-bar">
         <div className="cal-toggle" role="group" aria-label="Calendar view">
-          <button className={'mini' + (view === 'week' ? ' on' : '')} aria-pressed={view === 'week'} onClick={() => pick('week')}>Week</button>
-          <button className={'mini' + (view === 'month' ? ' on' : '')} aria-pressed={view === 'month'} onClick={() => pick('month')}>Month</button>
+          {[['today', 'Today'], ['week', 'Week'], ['month', 'Month']].map(([v, l]) => (
+            <button key={v} className={'mini' + (view === v ? ' on' : '')} aria-pressed={view === v} onClick={() => choose(v)}>{l}</button>
+          ))}
         </div>
-        <button className="mini" onClick={goToday}>Today</button>
+        {view !== 'today' && anchor !== today && <button className="mini" data-cal-back onClick={() => { setAnchor(today); setPicked(today); }}>This {view}</button>}
       </div>
+      {view === 'today' ? <TodayView event={event} forecast={forecast} /> : <>
       <div className="cal-nav">
         <button className="mini" aria-label={view === 'month' ? 'Previous month' : 'Previous week'} onClick={() => move(-1)}>‹</button>
         <strong className="cal-range" data-cal-range aria-live="polite">{rangeLabel(anchor, view)}</strong>
@@ -135,7 +194,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
 
       {late.length > 0 && (
         <div className="cal-late" data-cal-late>
-          <div className="shelf-label" style={{ margin: 'var(--sp-3) 0 var(--sp-2)' }}>Past due · {late.length}</div>
+          <h3 className="cal-group-label">Past due · {late.length}</h3>
           <ul className="cal-items">
             {late.map((it) => (
               <li key={'late-' + it.id} className={'cal-item cal-' + it.kind + ' is-late'} data-kind={it.kind}>
@@ -190,13 +249,14 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
             ))}
           </div>
           <div className="cal-picked" data-cal-picked>
-            <div className="shelf-label" style={{ margin: 'var(--sp-4) 0 var(--sp-2)' }}>{dayName(picked, { weekday: 'long', month: 'long', day: 'numeric' })}</div>
+            <h3 className="cal-group-label">{dayName(picked, { weekday: 'long', month: 'long', day: 'numeric' })}</h3>
             {(byDate[picked] || []).length
               ? <ul className="cal-items">{byDate[picked].map((it) => <Item key={it.id} it={it} forecast={forecast} />)}</ul>
               : <p className="cal-empty">Nothing due that day.</p>}
           </div>
         </>
       )}
+      </>}
 
       <div className="cal-foot">
         <p className="grounding" style={{ margin: 0 }}>
