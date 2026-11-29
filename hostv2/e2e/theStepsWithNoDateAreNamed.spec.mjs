@@ -88,3 +88,18 @@ test('each trip day lists its program, by slot', async ({ page }) => {
   await expect(cal.locator(`[data-cal-week] [data-date="${dateIn(2)}"] [data-cal-program]`)).toContainText('Afternoon');
   await expect(cal.locator(`[data-cal-week] [data-date="${dateIn(2)}"] [data-cal-program]`)).toContainText('Boat out on the lake');
 });
+
+// Gap 15: a handed-off step names its helper, and "Yours only" hides it.
+test('a helper\'s step names the helper; Yours only hides it', async ({ page }) => {
+  const cal = await boot(page, { ...base, id: 'cust-helpers', name: 'Pie night', date: dateIn(18), hostName: 'Casey Rivera',
+    guestMode: 'list', guests: [{ id: 'g1', name: 'Dana Ruiz' }], timeline: [
+      { id: 'a', task: 'Pick up the folding chairs', leadDays: -18, owner: 'Dana Ruiz' },
+      { id: 'b', task: 'Order the pies', leadDays: -18 },
+    ] });
+  const today = cal.locator('[data-today-group="today"]');
+  await expect(today.locator('.cal-item', { hasText: 'Pick up the folding chairs' })).toContainText('Dana Ruiz');
+  await cal.locator('[data-cal-mine]').click();
+  await expect(cal.locator('[data-cal-mine]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(today.locator('.cal-item', { hasText: 'Pick up the folding chairs' })).toHaveCount(0);
+  await expect(today.locator('.cal-item', { hasText: 'Order the pies' })).toHaveCount(1);
+});

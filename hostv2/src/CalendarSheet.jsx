@@ -40,7 +40,7 @@ function Item({ it, forecast, step }) {
   return (
     <li className={'cal-item cal-' + it.kind + (it.done ? ' is-done' : '') + (it.overdue ? ' is-late' : '')} data-kind={it.kind}>
       {own ? <Check it={it} step={own} /> : <span className="cal-dot" aria-hidden="true" />}
-      <span className="cal-text">{own || mine ? <button type="button" className="cal-open" onClick={() => step.open(it)}>{it.label}</button> : it.label}{wx ? <span className="cal-wx" data-cal-wx>{weatherGlyph(wx.kind)}{wx.line}</span> : null}</span>
+      <span className="cal-text">{own || mine ? <button type="button" className="cal-open" onClick={() => step.open(it)}>{it.label}</button> : it.label}{it.who ? <span className="cal-who"> · {it.who}</span> : null}{wx ? <span className="cal-wx" data-cal-wx>{weatherGlyph(wx.kind)}{wx.line}</span> : null}</span>
       {/* The event's hour (owner, 11/18/2026: "Calendar should show on day and
           time of event"). A time the app set is marked as its suggestion. */}
       {it.time ? <span className="cal-tag cal-time" data-cal-time>{it.time}{it.timeSuggested ? ' · suggested' : ''}</span> : null}
@@ -52,7 +52,12 @@ function Item({ it, forecast, step }) {
 // TODAY (11/29/2026, gap 1). The groups come from lib/planCalendar calendarToday,
 // so Today cannot disagree with Week, Month or the checklist.
 function TodayView({ event, forecast, step, program }) {
-  const t = calendarToday(event);
+  const all = calendarToday(event);
+  // "Yours only" (gap 15): hide the steps a helper has.
+  const [mine, setMine] = useState(false);
+  const anyHelper = [...all.late, ...all.today, ...all.week].some((x) => x.who);
+  const keep = (xs) => (mine ? xs.filter((x) => !x.who) : xs);
+  const t = { ...all, late: keep(all.late), today: keep(all.today), week: keep(all.week) };
   const toGo = event.date ? Math.round((new Date(event.date + 'T00:00:00') - new Date(t.date + 'T00:00:00')) / 864e5) : null;
   const eventDay = t.run.length > 0 || (toGo !== null && toGo <= 0 && (!event.endDate ? toGo === 0 : t.date <= event.endDate));
   const long = (iso) => dayName(iso, { weekday: 'long', month: 'long', day: 'numeric' });
@@ -60,9 +65,9 @@ function TodayView({ event, forecast, step, program }) {
   // The line under each name says where it comes from or when (the approved render).
   const SOURCE = { task: 'Your checklist', vendor: 'Your vendor', send: 'Suggested · nothing sends by itself', own: 'Your date' };
   const sub = {
-    late: (it) => 'Was due ' + long(it.date),
-    today: (it) => [it.time, it.detail || SOURCE[it.kind]].filter(Boolean).join(' · '),
-    week: (it) => [short(it.date), it.time, it.detail].filter(Boolean).join(' · '),
+    today: (it) => [it.time, it.who || it.detail || SOURCE[it.kind]].filter(Boolean).join(' · '),
+    week: (it) => [short(it.date), it.time, it.who || it.detail].filter(Boolean).join(' · '),
+    late: (it) => ['Was due ' + long(it.date), it.who].filter(Boolean).join(' · '),
     run: (r) => r.detail || '',
   };
   const group = (key, title, list) => list.length > 0 && (
@@ -98,6 +103,9 @@ function TodayView({ event, forecast, step, program }) {
         {eventDay ? <span className="cal-today-day">The day</span>
           : toGo > 0 ? <small>{toGo === 1 ? 'Tomorrow is the day' : `${toGo} days to go`}</small> : null}
       </div>
+      {anyHelper && (
+        <button type="button" className={'mini cal-mine' + (mine ? ' on' : '')} aria-pressed={mine} data-cal-mine onClick={() => setMine(!mine)}>Yours only</button>
+      )}
       {eventDay && wx ? <p className="cal-today-wx" data-cal-wx>{weatherGlyph(wx.kind)}{wx.line}</p> : null}
       {group('run', 'The run', t.run)}
       {eventDay && <Program program={program} eventDate={event.date} date={t.date} />}

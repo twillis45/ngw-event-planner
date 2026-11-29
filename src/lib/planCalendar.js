@@ -23,6 +23,7 @@ import { parseMin } from './dayAlerts';
 import { isVendorBooked } from './workstreams';
 import { vendorDisplayName } from './vendorDisplayName';
 import { stepTitle } from './dayOfEdits';
+import { deriveHelperResponsibilities } from './helperResponsibility';
 
 const DAY = (iso) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
@@ -115,6 +116,11 @@ export function calendarItems(event, now) {
         ...(i === 1 && at ? { time: clockLabel(at.mins), timeSuggested: at.suggested } : {}) });
     }
   }
+  // Who has each handed-off step (gap 15), from the one reader of helpers' jobs.
+  const helperOf = new Map();
+  try {
+    for (const r of deriveHelperResponsibilities(ev).responsibilities || []) if (r && r.itemType === 'task') helperOf.set(r.itemId, r.helperName);
+  } catch (_e) { /* no helpers read */ }
   for (const t of Array.isArray(ev.timeline) ? ev.timeline : []) {
     if (!t || !String(t.task || '').trim()) continue;
     const lead = taskLeadDays(t);
@@ -130,7 +136,8 @@ export function calendarItems(event, now) {
     // the home board is not a set-aside step (lib/exhaleGate).
     const until = /^\d{4}-\d{2}-\d{2}$/.test(String(t.snoozedUntil || '')) && t.snoozedUntil > localISO(getToday(now)) ? t.snoozedUntil : null;
     items.push({ id: 'task-' + (t.id || t.task), date: localISO(plus(start, lead)), kind: 'task',
-      label: String(t.task).trim(), done: Boolean(t.done), overdue, ...(until ? { setAside: true, until } : {}) });
+      label: String(t.task).trim(), done: Boolean(t.done), overdue, ...(until ? { setAside: true, until } : {}),
+      ...(helperOf.get(t.id) ? { who: helperOf.get(t.id) } : {}) });
   }
   const today = localISO(getToday(now));
   for (const v of Array.isArray(ev.vendors) ? ev.vendors : []) {
