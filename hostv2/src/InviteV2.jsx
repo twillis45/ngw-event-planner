@@ -1571,11 +1571,15 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
                       {needsJoined ? ' · needs noted: ' + needsJoined : ''}
                       {meal !== 'Standard' ? ' · ' + meal.toLowerCase() : ''}
                     </p>
+                    {/* "Bring a friend" shares the invite with "come too!", so a plan
+                        with no plus-ones doesn't offer it (real-delivery check, 11/28/2026). */}
+                    {allowPlusOne && (
                     <div className="actions-row" style={{ marginTop: 16, justifyContent: 'center' }}>
                       <button className="cta big" onClick={() => shareForward(true)}>
                         {shareState === 'shared' ? 'Shared!' : shareState === 'copied' ? 'Copied!' : 'I’m in — bring a friend'}
                       </button>
                     </div>
+                    )}
                   </>
                 ) : (
                   <>

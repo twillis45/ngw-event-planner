@@ -83,6 +83,12 @@ PUBLIC_EVENT_FIELDS = (
     # event — pure display logistics a guest needs (span line, calendar window,
     # live-vs-past tense). No PII; same class as `date`.
     "name", "type", "date", "endDate", "startTime", "timeOfDay", "endTime",
+    # startTimeMeans / arrivalLeadMin: INTENTIONAL (11/28/2026). What her typed
+    # time means (owner ruling 11/23, cause 5): for a meal, when it is served,
+    # with arrivals this many minutes before. Without them the guest page's own
+    # reader (lib/eventWhen.eventStartLabel) said 3:00 PM while the note said
+    # "2:00 PM (dinner at 3:00 PM)". No PII; the same class as startTime.
+    "startTimeMeans", "arrivalLeadMin",
     "venue", "venueAddress", "venueCity", "venueState", "address",
     "inviteStyle", "hostNames", "rsvpCode",
     # parkingNotes: the field hosts ACTUALLY write (both editors). The bare
