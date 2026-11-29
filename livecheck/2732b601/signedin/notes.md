@@ -34,3 +34,14 @@ Blocked throughout: studio_settings, cohosts/claim, telemetry, and one PATCH to 
 
 Retracted during the run: "Thanks for telling us straight" on a fresh guest page is text inside the collapsed answer
 panel (hidden until a choice), not another guest's state.
+
+## Where the findings live in the code (origin/main, traced after the run)
+- **#1 two times.** The client knows the typed 3:00 PM is the meal: `startTimeMeans: 'serve'` + `arrivalLeadMin`
+  (`src/lib/eventWhen.js:48-64`), so the host's note says "2:00 PM (dinner at 3:00 PM)" (`timePhrase`,
+  `src/lib/doItForMe.js:71`). The server email's `_when_parts` (`backend/app/invite_email.py:31-39`) prints raw
+  `startTime`, and nothing in `backend/app` reads `startTimeMeans`/`arrivalLeadMin` → "When: … 3:00 PM". The guest page
+  uses `eventStartLabel` (`hostv2/src/InviteV2.jsx:229`) but showed plain 3:00 PM, consistent with the public payload
+  lacking those two fields (payload not traced).
+- **#5 nudge wording.** `draftRsvpChase` (`src/lib/doItForMe.js:569-592`) names the event `` `our ${type}` `` with the
+  type lowercased; the invite drafts use `subjectThing(event)` (line 171). Same function joins a non-clock time phrase with
+  only a space: "on Saturday, December 19 2:00 PM (dinner at 3:00 PM)" (no "at").
