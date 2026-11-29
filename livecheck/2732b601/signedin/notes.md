@@ -45,3 +45,8 @@ panel (hidden until a choice), not another guest's state.
 - **#5 nudge wording.** `draftRsvpChase` (`src/lib/doItForMe.js:569-592`) names the event `` `our ${type}` `` with the
   type lowercased; the invite drafts use `subjectThing(event)` (line 171). Same function joins a non-clock time phrase with
   only a space: "on Saturday, December 19 2:00 PM (dinner at 3:00 PM)" (no "at").
+- **#4 "I'm in — bring a friend" is a forward-the-link button**, shown to every yes regardless of plus-one policy:
+  `shareForward(true)` (`hostv2/src/InviteV2.jsx:805-821`, button at 1574-1577) shares `window.location.href` — the
+  event-wide reply link (#3) — as "I'm going to <event> — come too! RSVP here: <link>". On a no-plus-ones, by-name plan
+  this invites guests to recruit uninvited people with a link that accepts replies. Product call for the owner: should
+  guests be able to forward at all, and only when the host allows +1s / an open list?
