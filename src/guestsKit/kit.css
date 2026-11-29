@@ -49,8 +49,8 @@
 .gk .scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, .5); display: flex; align-items: flex-end; justify-content: center; z-index: 10; animation: gk-fade .25s ease-out; }
 .gk .gk-sheet { width: 100%; max-width: 430px; max-height: 88vh; overflow-y: auto; background: var(--raised-2); border-radius: 14px 14px 0 0; padding: 8px 16px max(20px, env(safe-area-inset-bottom, 0px)); animation: gk-rise .35s cubic-bezier(0.22, 1, 0.36, 1); }
 .gk .gk-sheet .grp { background: var(--raised); }
-.gk .grabber { width: 36px; height: 5px; border-radius: 3px; background: var(--ink-3); opacity: .5; margin: 0 auto 6px; }
-.gk .sheethead { display: flex; align-items: center; justify-content: space-between; }
+.gk .grabber { width: 36px; height: 5px; border-radius: 3px; background: var(--ink-3); opacity: .5; margin: 0 auto 6px; touch-action: none; }
+.gk .sheethead { display: flex; align-items: center; justify-content: space-between; touch-action: none; } /* a drag here is the sheet's, not a scroll (swipe down closes) */
 .gk .sheethead h2 { font-size: 1.1875rem; margin: 0; }
 .gk .sh { display: flex; align-items: baseline; justify-content: space-between; margin: 18px 2px 8px; }
 .gk .sh h3 { font-size: 1rem; margin: 0; }

@@ -1,5 +1,23 @@
 # Where We Are -- live status board
 
+## November 29, 2026 (early morning) — the new Guests screen is the default, and the calendar becomes something you act on
+
+The shared Guests kit is now the Guests screen everyone opens. The old sheet stays one release behind `?guests=old`, and What's new finally tells hosts about it. It is on main and deploying.
+
+The owner handed over the remaining small calls ("Take your recommendations and don't stop"), and they are written into the design rules (UX_12 §8b). The food section is now "Food & drinks", because a host didn't know what "the spread" meant. The calendar is waiting in a stack of pull requests, each tested on today's main. It opens on Today. A step can be checked off, moved or opened there, and late steps show in amber, never red. The month shows a dot for each thing due. A host can add a date of her own, and a subscribed calendar alerts at 9 AM. A Monday "This week" note goes out at 9:23 AM Eastern. Each guest reply now keeps the time it came in, so Today can say how many arrived since yesterday. Every sheet now closes with a swipe down, as the design rules ask.
+
+## November 29, 2026 (overnight) — each emailed guest gets a link that knows her
+
+Every guest used to share one invite link, so a reply found its row by the name the guest typed: a typo made a second guest, and nothing kept one guest from answering as another. Now an invite emailed to a guest on the list carries her own link. The page greets her by name, and her reply lands on her own row whatever she types. The shared link still works for forwarded or posted invites, and "Bring a friend" passes on the shared link, never hers. The owner applied the new table in production; the feature waits its turn in the merge order, then a real signed-in send.
+
+Overnight, five more Guests kit fixes went live, each checked on phone and iPad. The kit as the default Guests door now waits on only one change (the shared "selected" look), and a hostv2 "What's new" entry for the four days since 11/25 is written.
+
+## November 28, 2026 (afternoon) — every piece of the old Guests sheet has its kit version
+
+By evening the shared Guests kit held everything the old sheet did: one guest (rename, call, text, nudge, group, helping), the list (tags, households, totals, turnout, "Same person?", who hasn't had the invite), import, the invite (edit the words, copy, what went out, the late guests, older gift choices) and updates (the update written from the plan, everything that went out, the day's details, guests' photos). Five of those are live, each checked on phone and iPad; the last four wait in order behind an iPad fix the live check found (a pane's button covering its back link). Next the kit becomes the default Guests door, with the old sheet one address away for a release.
+
+Two smaller finds along the way: an invite printed a home's street twice when the host had named the home by its street, and the app's own tests broke east of UTC because a test date was written in UTC. Both fixed with tests that fail first.
+
 ## November 28, 2026 — hostv2 becomes the redesign, and Guests moves into one shared kit
 
 After the Thanksgiving pass, the owner paused hostv4 and moved the redesign into hostv2 itself, choosing "A with T2": the Studio Matte surfaces with a steel accent, a light theme beside the dark one, and display type at weight 800 with the chosen figure shown large. hostv4 stays deployed as the reference for the UX_12 structure. Before the pause, its last pieces landed: the invite framed, Design this page, one shared builder for a new event from a sentence, The Day's weather, and one count of open steps. The Day was then checked for every type: every one of 47 has its own moments, the day-of list shows on the morning itself, and the day-of batch added rain backup, shopping marked bought, the day's calendar, and the day-of push window. The budget question came to hostv2 from cited prices only.

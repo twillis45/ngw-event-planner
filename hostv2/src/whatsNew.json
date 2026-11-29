@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-11-29",
+    "through": "v2026.11.29.7",
+    "headline": "A calendar that opens on today",
+    "bullets": [
+      "Your calendar opens on Today: what's late, what's due today, and the rest of this week. Steps you've retired stay off it.",
+      "The Day can put your day's run in your calendar, with a reminder before each step.",
+      "Each guest you email gets their own reply link, so their answer lands on their name. Invites show the time once, and a plan with no plus-ones doesn't offer \"bring a friend.\""
+    ]
+  },
+  {
+    "date": "2026-11-29",
     "through": "v2026.11.29.4",
     "headline": "A new Guests screen",
     "bullets": [

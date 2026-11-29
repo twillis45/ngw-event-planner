@@ -62,6 +62,7 @@ export function calendarItems(event, now) {
   const start = DAY(ev.date);
   const items = [];
   let undated = 0;
+  const undatedItems = [];
   if (start) {
     const end = DAY(ev.endDate) && DAY(ev.endDate) > start ? DAY(ev.endDate) : start;
     const at = eventStart(ev);
@@ -72,9 +73,11 @@ export function calendarItems(event, now) {
     }
   }
   for (const t of Array.isArray(ev.timeline) ? ev.timeline : []) {
-    if (!t || !String(t.task || '').trim()) continue;
+    // A retired step (a later decision cancelled it) is not work: the same check
+    // helperResponsibility.js owes every timeline reader.
+    if (!t || !String(t.task || '').trim() || t.retired) continue;
     const lead = taskLeadDays(t);
-    if (!start || lead == null) { undated += 1; continue; }
+    if (!start || lead == null) { undated += 1; undatedItems.push({ id: 'task-' + (t.id || t.task), label: String(t.task).trim() }); continue; }
     let overdue = false;
     try { overdue = taskIsOverdue(t, ev, now); } catch { overdue = false; }
     items.push({ id: 'task-' + (t.id || t.task), date: localISO(plus(start, lead)), kind: 'task',
@@ -90,9 +93,96 @@ export function calendarItems(event, now) {
         label: `${v.name || 'Vendor'}: ${p.promiseText || 'follow up'}`, done: false, overdue: String(p.dueDate).slice(0, 10) < today });
     }
   }
-  const rank = { event: 0, vendor: 1, task: 2 };
+  if (start) items.push(...hostWork(ev, start, today));
+  const rank = { event: 0, replies: 1, money: 2, vendor: 3, send: 4, task: 5, sent: 6 };
   items.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : rank[a.kind] - rank[b.kind]));
-  return { items, undated };
+  return { items, undated, undatedItems };
+}
+
+// ─── WHAT THE HOST DOES THAT THE PLAN ALREADY KNOWS (owner, 11/29/2026:
+// "Approve the renders, go with your recommendations"; UX_12 "The calendar").
+// Every row here reads a field the plan already holds; nothing is a date of the
+// calendar's own. kind:
+//   replies  the reply-by date, with how many are still out (a list host only:
+//            a headcount host is never chased);
+//   money    a vendor's deposit and balance due dates, until marked paid;
+//   sent     the invite going out, on the day it went (history: never exported);
+//   send     a suggestion to send something, on its date. It OPENS a send sheet
+//            (`opens`) and never sends; each leaves once it is done.
+const money = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
+const guestList = (ev) => (Array.isArray(ev.guests) ? ev.guests.filter((g) => g && String(g.name || '').trim()) : []);
+const answered = (g) => /^(yes|no|maybe)/i.test(String(g.rsvp || '').trim());
+const cameYes = (g) => /^y/i.test(String(g.rsvp || '').trim());
+
+function hostWork(ev, start, today) {
+  const out = [];
+  const listHost = ev.guestMode !== 'count';
+  const guests = guestList(ev);
+  const waiting = guests.filter((g) => !answered(g));
+  const deadline = DAY(ev.rsvpDeadline);
+  if (listHost && deadline && guests.length) {
+    out.push({ id: 'replies', date: localISO(deadline), kind: 'replies', label: 'Replies due',
+      detail: `${waiting.length} of ${guests.length} still out`, done: waiting.length === 0, overdue: false });
+  }
+  for (const v of Array.isArray(ev.vendors) ? ev.vendors : []) {
+    if (!v) continue;
+    const who = vendorDisplayName(v) || v.name || 'A vendor';
+    const dep = DAY(v.depositDueDate);
+    if (dep && !v.depositPaid && Number(v.depositAmt) > 0) {
+      out.push({ id: 'deposit-' + (v.id || who), date: localISO(dep), kind: 'money', label: 'Deposit due · ' + who,
+        detail: money(v.depositAmt), done: false, overdue: localISO(dep) < today });
+    }
+    const bal = DAY(v.payDueDate);
+    const owed = (Number(v.cost) || 0) - (Number(v.depositAmt) || 0);
+    if (bal && !v.balancePaid && owed > 0) {
+      out.push({ id: 'balance-' + (v.id || who), date: localISO(bal), kind: 'money', label: 'Balance due · ' + who,
+        detail: money(owed), done: false, overdue: localISO(bal) < today });
+    }
+  }
+  const sentDay = DAY(String(ev.invitesSentAt || '').slice(0, 10));
+  if (sentDay) out.push({ id: 'sent-invite', date: localISO(sentDay), kind: 'sent', label: 'Invite sent', done: true, overdue: false });
+  // Suggested sends. A nudge is due three days before the reply-by; once that
+  // day has passed with the reply-by still ahead, it comes to today.
+  if (listHost && deadline && sentDay && waiting.length && localISO(deadline) >= today) {
+    const at = localISO(plus(deadline, -3));
+    out.push({ id: 'send-nudge', date: at < today ? today : at, kind: 'send', opens: 'nudge',
+      label: `Send: nudge the ${waiting.length} who haven’t replied`, done: false, overdue: false });
+  }
+  const ledger = ev.sendLedger && typeof ev.sendLedger === 'object' ? ev.sendLedger : {};
+  if (!ledger['The guest brief']) {
+    const at = localISO(plus(start, -2));
+    out.push({ id: 'send-details', date: at, kind: 'send', opens: 'details',
+      label: 'Send: the day’s details', done: false, overdue: at < today });
+  }
+  const came = guests.filter(cameYes);
+  if (came.length && came.some((g) => !g.thankYouSent && !g.thankYouSkipped)) {
+    const at = localISO(plus(start, 1));
+    out.push({ id: 'send-thanks', date: at, kind: 'send', opens: 'thanks',
+      label: 'Send: thank-yous', done: false, overdue: at < today });
+  }
+  return out;
+}
+
+// ─── TODAY (owner, 11/29/2026, gap 1) ─────────────────────────────────────────
+// What she does today, from the same items: late (open, its day passed), today,
+// the rest of this week (the next six days), and on an event day the timed run
+// (dayReminders, every moment of the day, passed ones too). Sent rows are
+// history and never land in any group.
+export function calendarToday(event, now) {
+  const ev = event || {};
+  const today = localISO(getToday(now));
+  const weekEnd = localISO(plus(DAY(today), 6));
+  const open = calendarItems(ev, now).items.filter((it) => !it.done && it.kind !== 'sent');
+  const late = open.filter((it) => it.overdue && it.date < today);
+  const due = open.filter((it) => it.date === today && it.kind !== 'event');
+  const week = open.filter((it) => it.date > today && it.date <= weekEnd && it.kind !== 'event');
+  let run = [];
+  const first = DAY(ev.date);
+  const last = DAY(ev.endDate) && DAY(ev.endDate) > first ? DAY(ev.endDate) : first;
+  if (first && today >= localISO(first) && today <= localISO(last)) {
+    try { run = dayReminders(ev).filter((r) => r.date === today); } catch (_e) { run = []; }
+  }
+  return { date: today, late, today: due, week, run };
 }
 
 /** The 7 days (Sunday first) of the week holding `anchor`. */
@@ -178,7 +268,7 @@ export function calendarIcs(event, now) {
     // Non-standard, and apps disagree on unescaping it: drop , and ; instead.
     'X-WR-CALNAME:' + name.replace(/[,;\\]/g, ' ').split(/\s+/).filter(Boolean).join(' ') + ' — plan'];
   for (const it of items) {
-    if (it.done) continue;
+    if (it.done || it.kind === 'sent') continue;   // history stays in the app
     const day = DAY(it.date);
     if (!day) continue;
     const next = localISO(plus(day, 1));
@@ -187,7 +277,7 @@ export function calendarIcs(event, now) {
       'UID:' + icsText(`${ev.id || 'event'}-${it.id}@ngw-plan`),
       'DTSTAMP:' + stamp,
       ...(when ? when.lines : ['DTSTART;VALUE=DATE:' + compact(it.date), 'DTEND;VALUE=DATE:' + compact(next)]),
-      'SUMMARY:' + icsText(it.kind === 'event' ? it.label : (it.kind === 'vendor' ? 'Vendor: ' : 'To do: ') + it.label),
+      'SUMMARY:' + icsText(it.kind === 'vendor' ? 'Vendor: ' + it.label : it.kind === 'task' ? 'To do: ' + it.label : it.label),
       'DESCRIPTION:' + icsText(`From your plan for ${name}.`),
       'TRANSP:TRANSPARENT',
       'END:VEVENT');
@@ -204,7 +294,7 @@ export function calendarIcs(event, now) {
 // Feed off: the list is dropped from the saved plan.
 export function calendarFeedItems(event, now) {
   return calendarItems(event, now).items
-    .filter((it) => !it.done)
+    .filter((it) => !it.done && it.kind !== 'sent')
     .map((it) => {
       const when = timedEntry(event || {}, it);
       return { id: it.id, date: it.date, kind: it.kind, label: it.label,
