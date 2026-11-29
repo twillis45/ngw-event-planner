@@ -61,3 +61,7 @@ panel (hidden until a choice), not another guest's state.
   markers), an image-led HTML card with a large button CTA and background image, and "<Host> via No Guesswork" from a
   shared sending address. Proving which one matters needs A/B sends of variants to the test aliases (needs a code
   switch + a signed-in run). Note Gmail expects one-click unsubscribe from bulk senders, so dropping it needs care.
+- **#6 failed-send wording.** `src/guestsKit/SendSheet.jsx:55,88` (and the old sheet, `hostv2/src/InviteToTheList.jsx:133`):
+  every failure — a network error (`catch → error: 'request failed'`), not just a bounced address — ends "try their
+  phone instead, or fix the address." Suggest: when the error is the request itself, "Couldn't reach the server —
+  nothing was sent. Try again." and keep the address hint for real address rejections.
