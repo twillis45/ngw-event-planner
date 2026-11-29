@@ -43,7 +43,7 @@ const SECTIONS = ['Venue', 'Guests & invite', 'The spread & shopping', 'Your mon
 // short: each is read as letters, not as a word.
 const ABBREVIATIONS = ['RSVP', 'RSVPs', 'QR', 'AM', 'PM', 'TBD', 'ID', 'OK', 'USA', 'US', 'TX', 'VA', 'DMV', 'PDF', 'CSV', 'ICS', 'BYOB', 'FAQ'];
 
-// The guest's invite paper is the host's stationery, shown as the guest will
+// The guest's invite paper is the host's stationery (serif and italic allowed there), shown as the guest will
 // see it; its display serif is the invitation's, not the shell's.
 const STATIONERY = '.inv2-paper, .inv2-card, .invite-card, .pv-card, [data-invite-paper]';
 
@@ -82,6 +82,8 @@ const read = (page, where) => page.evaluate(({ where, ABBREVIATIONS, STATIONERY,
     const say = (why) => bad.push(`${where} · ${key} · ${why} · "${own.slice(0, 40)}"`);
     if (cs.textTransform === 'uppercase') say('text-transform: uppercase');
     if (/small-caps|unicase|titling-caps/.test(cs.fontVariantCaps)) say(`font-variant-caps: ${cs.fontVariantCaps}`);
+    // No italics (owner, 11/29/2026: "We can stop italicizing").
+    if (cs.fontStyle !== 'normal' && !el.closest(STATIONERY)) say(`font-style: ${cs.fontStyle}`);
     if (/newsreader|georgia|times|playfair|(^|,\s*)serif\s*($|,)/i.test(cs.fontFamily) && !el.closest(STATIONERY)) say(`serif: ${cs.fontFamily.split(',')[0]}`);
     // Words typed in capitals: all its letters are capitals and one word is not an abbreviation.
     const words = own.match(/[A-Za-z]{3,}/g) || [];

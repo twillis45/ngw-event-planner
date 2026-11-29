@@ -571,7 +571,7 @@ function VendorReplyParserV2({ vendor, event, writeVendor, signedIn, onSignIn })
                     <span style={{ color: 'var(--carbon-muted)' }}>{cur ? (cur + ' → ') : 'set to '}</span>
                     <strong style={{ color: 'var(--steel-soft)' }}>{next}</strong>
                   </div>
-                  {row.evidence && row.evidenceVerified !== false && <div style={{ fontSize: 12, color: 'var(--carbon-muted)', fontStyle: 'italic', marginTop: 2 }}>“{row.evidence}”</div>}
+                  {row.evidence && row.evidenceVerified !== false && <div style={{ fontSize: 12, color: 'var(--carbon-muted)', fontStyle: 'normal', marginTop: 2 }}>“{row.evidence}”</div>}
                   {/* PARSER CONTRACT: evidenceVerified is the lib's verbatim-
                       substring check. false = the model couldn't show its work,
                       so the quote (if any) is NOT displayed as if it were one,
@@ -586,7 +586,7 @@ function VendorReplyParserV2({ vendor, event, writeVendor, signedIn, onSignIn })
             <button className="mini" onClick={apply} disabled={acceptedCount === 0}>{acceptedCount === 0 ? 'Nothing selected' : ('Apply ' + acceptedCount + ' field' + (acceptedCount === 1 ? '' : 's'))}</button>
             <button className="mini" onClick={() => setResult(null)}>Discard</button>
           </div>
-          {result.disclaimer && <div style={{ fontSize: 12, color: 'var(--carbon-muted)', fontStyle: 'italic', marginTop: 8 }}>{result.disclaimer}</div>}
+          {result.disclaimer && <div style={{ fontSize: 12, color: 'var(--carbon-muted)', fontStyle: 'normal', marginTop: 8 }}>{result.disclaimer}</div>}
         </div>
       )}
       </>)}
@@ -16882,7 +16882,7 @@ export default function HostShellV2() {
                           ? { fontFamily: 'var(--serif-read)', fontWeight: 500, fontSize: 'var(--t-display-l)', letterSpacing: '-.01em', lineHeight: 1.12, margin: 'var(--sp-3) 0 0' }
                           : { fontFamily: 'var(--sans)', fontWeight: 750, fontSize: 'var(--t-display-l)', letterSpacing: '-.02em', lineHeight: 1.1, margin: 'var(--sp-3) 0 0' }}>{name}</h2>
                         {/* The guide sentence — the host GUIDE VOICE (Newsreader italic). */}
-                        {guide && <p style={{ fontFamily: 'var(--serif-read)', fontStyle: 'italic', color: 'var(--ink-soft)', fontSize: 'var(--t-input)', lineHeight: 1.45, margin: 'var(--sp-2) 0 0' }}>{guide}</p>}
+                        {guide && <p style={{ fontFamily: 'var(--serif-read)', fontStyle: 'normal', color: 'var(--ink-soft)', fontSize: 'var(--t-input)', lineHeight: 1.45, margin: 'var(--sp-2) 0 0' }}>{guide}</p>}
                         {/* ONE honest line — owner · time. Set → the clock; unset → "Set a time ›" (no fake clock).
                             The full time+owner editor lives in Full agenda; Walk it stays calm. */}
                         <p className="meta" style={{ margin: 'var(--sp-4) 0 0', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -17879,7 +17879,7 @@ export default function HostShellV2() {
                   })();
                   const meta = (rankWhy || approach || timingNote) ? (
                     <span style={{ flex: '1 0 100%' }}>
-                      {rankWhy && <span style={{ display: 'block', fontFamily: 'var(--serif-read)', fontStyle: 'italic', fontSize: 'var(--t-input)', lineHeight: 1.4, color: 'var(--ink-soft)' }}>{rankWhy}</span>}
+                      {rankWhy && <span style={{ display: 'block', fontFamily: 'var(--serif-read)', fontStyle: 'normal', fontSize: 'var(--t-input)', lineHeight: 1.4, color: 'var(--ink-soft)' }}>{rankWhy}</span>}
                       {approach && <span className="v-meta" style={{ display: 'block', marginTop: rankWhy ? 8 : 0 }}>{approach.note}</span>}
                       {timingNote && <span className="v-meta" style={{ display: 'block', marginTop: 8 }}>{timingNote}</span>}
                     </span>
@@ -27462,7 +27462,7 @@ export default function HostShellV2() {
                                   <p className="v-meta" style={{ margin: '0 0 var(--sp-2)' }}>{ex.cancellation_policy}</p>
                                 )}
                                 {ex.disclaimer && (
-                                  <p className="v-meta" style={{ margin: 0, fontStyle: 'italic' }}>{ex.disclaimer}</p>
+                                  <p className="v-meta" style={{ margin: 0, fontStyle: 'normal' }}>{ex.disclaimer}</p>
                                 )}
                               </div>
                             );

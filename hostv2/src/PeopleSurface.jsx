@@ -165,7 +165,7 @@ export function AttendanceDecision({ event, solemn, onConfirmCount, onAdjust, ad
     return (
       <div className="people-tight" style={{ padding: 'var(--sp-6) 0 var(--sp-5)' }}>
         <div className="mega" style={{ color: 'var(--faint)' }}>—</div>
-        <p style={{ margin: 0, fontFamily: 'var(--serif-read)', fontStyle: 'italic', fontSize: 'var(--t-sub)', color: 'var(--ink-soft)' }}>
+        <p style={{ margin: 0, fontFamily: 'var(--serif-read)', fontStyle: 'normal', fontSize: 'var(--t-sub)', color: 'var(--ink-soft)' }}>
           Nobody is counted yet.
         </p>
       </div>
@@ -177,7 +177,7 @@ export function AttendanceDecision({ event, solemn, onConfirmCount, onAdjust, ad
     <span className="mega" style={{ margin: 0, ...(solemn ? { fontFamily: 'var(--serif-read)', fontWeight: 600 } : null) }}>{children}</span>
   );
   const Guide = ({ children }) => (
-    <p style={{ margin: '4px 0 0', fontFamily: 'var(--serif-read)', fontStyle: 'italic', fontSize: 'var(--t-sub)', color: 'var(--ink-soft)' }}>{children}</p>
+    <p style={{ margin: '4px 0 0', fontFamily: 'var(--serif-read)', fontStyle: 'normal', fontSize: 'var(--t-sub)', color: 'var(--ink-soft)' }}>{children}</p>
   );
   const More = ({ label, children }) => (
     <>
@@ -307,7 +307,7 @@ export function StillUnknown({ needs }) {
         <div style={{ minWidth: 0, flex: 1 }}>
           <div style={{ fontSize: 'var(--t-row)', color: 'var(--ink)', lineHeight: 1.35 }}>{title}</div>
           {note ? (
-            <div style={{ marginTop: 2, fontFamily: 'var(--serif-read)', fontStyle: 'italic', fontSize: 'var(--t-body-s)', color: 'var(--ink-soft)' }}>
+            <div style={{ marginTop: 2, fontFamily: 'var(--serif-read)', fontStyle: 'normal', fontSize: 'var(--t-body-s)', color: 'var(--ink-soft)' }}>
               {note}
             </div>
           ) : null}
@@ -522,7 +522,7 @@ export function GetResponses({
       </div>
       <p style={{
         margin: '4px 0 var(--sp-4)', maxWidth: '34ch',
-        fontFamily: 'var(--serif-read)', fontStyle: 'italic',
+        fontFamily: 'var(--serif-read)', fontStyle: 'normal',
         fontSize: 'var(--t-sub)', lineHeight: 1.35, color: 'var(--ink-soft)',
       }}>{line}</p>
 
