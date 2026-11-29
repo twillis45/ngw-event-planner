@@ -140,3 +140,18 @@ def test_the_new_rows_keep_their_own_words(monkeypatch):
         assert s in body, s
     assert "To do: Replies" not in body and "To do: Send" not in body and "To do: Deposit" not in body
     assert "Invite sent" not in body
+
+
+def test_her_own_dated_things_keep_their_hour():
+    """Owner, 11/29/2026 (gap 17): her own dates (a cake tasting at 2:30 PM)
+    come from the app with their start and length and keep them in the feed;
+    an untimed one stays all-day. A start on a checklist step is still ignored."""
+    stamp = datetime(2026, 11, 29, tzinfo=timezone.utc)
+    ev = {**EVENT, "calendarFeed": [
+        {"id": "own-o1", "date": "2026-12-02", "kind": "own", "label": "Cake tasting", "start": "14:30", "minutes": 60},
+        {"id": "own-o2", "date": "2026-12-05", "kind": "own", "label": "Pick up the chairs"},
+    ]}
+    out = cf.feed_ics(ev, stamp)
+    assert "DTSTART:20261202T143000\r\nDTEND:20261202T153000\r\n" in out
+    assert "DTSTART;VALUE=DATE:20261205\r\n" in out
+    assert "SUMMARY:Cake tasting\r\n" in out   # her words, no prefix
