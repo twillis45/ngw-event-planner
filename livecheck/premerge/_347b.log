@@ -1,1 +1,11 @@
 ref pull/347/merge -> 39235f93 ; results in livecheck/premerge/pull_347_merge-39235f93
+== pg
+ok   1194  unknown token (pre-036)    {"hello":null,"filled":"","sentName":"Sam Ortiz","askedG":"g:E2eTestN"}
+ok   1194  friend forward             {"hello":"Hi Rosa","fs":16,"filled":"Rosa Lane","sentName":"Rosa Lane","token":"tok:E2eTestR","askedG":"g:E2eTestR","friendOk":true}
+== fr
+ok   open headcount                   {"when":"Thursday, November 25 · 3:00 PM","youreIn":true,"friend":1,"calendar":2,"fwd":1}
+ok   meal time (serve, 60 min lead)   {"when":"Thursday, November 25 · 2:00 PM, dinner at 3:00 PM"}
+== inv2
+1194x834 hostv2 errs 0 blocked [] sent {"shared":0,"opened":null}
+1440x900 hostv2 errs 0 blocked [] sent {"shared":0,"opened":null}
+done: livecheck/premerge/pull_347_merge-39235f93
