@@ -24,6 +24,7 @@ import { eventPlan } from '@app/CommandCenter';
 import { heroAskFor } from '@app/lib/heroAsk';
 import { deriveEventPhaseProgress } from '@app/lib/phaseProgress';
 import { holidayOn } from '@app/lib/holidayDates.mjs';
+import Sheet from '@app/guestsKit/Sheet.jsx';
 
 const LAST_EVENT_KEY = 'ngw-hostv2-last-event';
 
@@ -89,20 +90,18 @@ function BudgetChoices({ bc, pick, setPick }) {
 
 function HowWeGotThese({ bc, onDone }) {
   return (
-    <div className="scrim" onClick={onDone}>
-      <div className="gk-sheet" role="dialog" aria-label="How we got these" onClick={(e) => e.stopPropagation()}>
-        <div className="grabber" aria-hidden="true" />
-        <div className="sheethead"><h2>How we got these</h2><button className="link" onClick={onDone}>Done</button></div>
-        <p className="fine" data-why-grounding>{bc.ask.grounding}</p>
-        <p className="fine">Lean, Mid-range and All-out are the low, middle and high of our estimate for this kind of event with {bc.guests} guests.{bc.mustMark ? ' An estimate, not a quote.' : ''}</p>
-        {bc.notIncluded.length > 0 && (
-          <section>
-            <div className="sh"><h3>Not included</h3></div>
-            <div className="grp">{bc.notIncluded.map((l) => <div className="row" key={l}><span className="nm">{l}</span></div>)}</div>
-          </section>
-        )}
-      </div>
-    </div>
+    <Sheet label="How we got these" onDone={onDone}>
+      <div className="grabber" aria-hidden="true" />
+      <div className="sheethead"><h2>How we got these</h2><button className="link" onClick={onDone}>Done</button></div>
+      <p className="fine" data-why-grounding>{bc.ask.grounding}</p>
+      <p className="fine">Lean, Mid-range and All-out are the low, middle and high of our estimate for this kind of event with {bc.guests} guests.{bc.mustMark ? ' An estimate, not a quote.' : ''}</p>
+      {bc.notIncluded.length > 0 && (
+        <section>
+          <div className="sh"><h3>Not included</h3></div>
+          <div className="grp">{bc.notIncluded.map((l) => <div className="row" key={l}><span className="nm">{l}</span></div>)}</div>
+        </section>
+      )}
+    </Sheet>
   );
 }
 

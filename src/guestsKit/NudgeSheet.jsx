@@ -15,6 +15,7 @@ import { nudgeRecipients, nudgeCount, nudgeTextBody, NUDGE_GAP_DAYS } from '@app
 import { draftRsvpChase } from '@app/lib/doItForMe';
 import { plainText } from '@app/lib/inviteMessageDraft';
 import { useSendReady, NotReady, readProfile } from './sendKit.jsx';
+import Sheet from './Sheet.jsx';
 
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
@@ -84,12 +85,10 @@ export default function NudgeSheet({ ev, save, onDone, only = null }) {
   </>);
 
   return (
-    <div className="scrim" onClick={onDone}>
-      <div className="gk-sheet" role="dialog" aria-label="Nudge" data-nudge-only={only != null ? only : undefined} onClick={(e) => e.stopPropagation()}>
-        <div className="grabber" aria-hidden="true" />
-        <div className="sheethead"><h2>{oneName && n ? 'Nudge ' + oneName.split(/\s+/)[0] : n ? 'Nudge the ' + n + ' who ' + (n === 1 ? 'hasn’t' : 'haven’t') + ' replied' : 'Nobody to nudge'}</h2><button className="link" onClick={onDone}>Done</button></div>
-        <div className="sendbody">{body}</div>
-      </div>
-    </div>
+    <Sheet label="Nudge" onDone={onDone} data-nudge-only={only != null ? only : undefined}>
+      <div className="grabber" aria-hidden="true" />
+      <div className="sheethead"><h2>{oneName && n ? 'Nudge ' + oneName.split(/\s+/)[0] : n ? 'Nudge the ' + n + ' who ' + (n === 1 ? 'hasn’t' : 'haven’t') + ' replied' : 'Nobody to nudge'}</h2><button className="link" onClick={onDone}>Done</button></div>
+      <div className="sendbody">{body}</div>
+    </Sheet>
   );
 }
