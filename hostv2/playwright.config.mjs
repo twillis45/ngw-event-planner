@@ -14,6 +14,11 @@ const SELF_PINNED = [
   '**/theNewShellKeepsEveryFeature.spec.mjs',
   '**/theNextStepKeepsItsWordBudget.spec.mjs',
   '**/theNewShellsNoticesSitInThePage.spec.mjs',
+  // Pins 1194x834, 834x1194 and their neighbours (the iPad shell, ?shell=new,
+  // S2/S3; owner 11/29/2026, UX_13).
+  '**/theIpadShellHasASidebar.spec.mjs',
+  '**/theIpadPortraitShellHasAMenu.spec.mjs',
+  '**/theIpadShellKeepsItsKeysAndFeatures.spec.mjs',
   // Pins 1440x900 (a date change is undone, not confirmed, cohesion G #53, 11/24/2026).
   '**/aDateChangeIsUndoneNotConfirmed.spec.mjs',
   // Pins 390x844 (a bare city is a town, not a place, cohesion G4, 11/24/2026).

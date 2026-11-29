@@ -51,7 +51,9 @@ export default function GuestsKitV2({ event, page, backTo, save, push, onBack, s
         top: Math.round(f.top + w.clientTop), bottom: Math.round(window.innerHeight - f.bottom + w.clientTop),
         right: Math.round(window.innerWidth - f.right + w.clientLeft),
       } : {};
-      const left = rail && rail.width > 0 ? Math.round(rail.right) : 0;
+      // The portrait shell's sidebar (?shell=new) sits off the page until its menu
+      // opens it: off the page, it is no column.
+      const left = rail && rail.width > 0 && rail.left >= 0 ? Math.round(rail.right) : 0;
       const next = { ...(left ? { left } : {}), ...Object.fromEntries(Object.entries(inset).filter(([, v]) => v > 0)) };
       setBox(Object.keys(next).length ? next : null);
     };
