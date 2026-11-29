@@ -1571,11 +1571,17 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
                       {needsJoined ? ' · needs noted: ' + needsJoined : ''}
                       {meal !== 'Standard' ? ' · ' + meal.toLowerCase() : ''}
                     </p>
+                    {/* "Bring a friend" shares the invite with "come too!" (real-delivery
+                        check, 11/28/2026). Owner, 11/29: only when +1s are allowed or
+                        the plan is an open headcount; a closed list by name has the
+                        calendar links below and nothing that forwards the reply link. */}
+                    {(allowPlusOne || event.guestMode === 'count') && (
                     <div className="actions-row" style={{ marginTop: 16, justifyContent: 'center' }}>
                       <button className="cta big" onClick={() => shareForward(true)}>
                         {shareState === 'shared' ? 'Shared!' : shareState === 'copied' ? 'Copied!' : 'I’m in — bring a friend'}
                       </button>
                     </div>
+                    )}
                   </>
                 ) : (
                   <>

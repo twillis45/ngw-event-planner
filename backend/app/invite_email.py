@@ -35,8 +35,26 @@ def _when_parts(ev: dict):
     time_label = ""
     if t and str(ev.get("startTimeSource") or "") != "derived":
         mt = re.match(r"^(\d{1,2}):(\d{2})$", t)
-        time_label = f"{(int(mt.group(1)) % 12) or 12}:{mt.group(2)} {'PM' if int(mt.group(1)) >= 12 else 'AM'}" if mt else t
+        if not mt:
+            return date_label, t
+        typed = int(mt.group(1)) * 60 + int(mt.group(2))
+        # ONE TIME ON THE INVITE (owner ruling 11/23/2026, cause 5; seen in the
+        # 11/28 real-delivery check): a meal event's typed time is when dinner is
+        # served, and guests arrive before it by the plan's lead, as the app's
+        # eventClock reads it. The card and the note already said so.
+        lead = ev.get("arrivalLeadMin")
+        lead = int(lead) if isinstance(lead, (int, float)) and lead > 0 else 0
+        if ev.get("startTimeMeans") == "serve" and lead:
+            time_label = f"{_clock12(max(0, typed - lead))}, dinner at {_clock12(typed)}"
+        else:
+            time_label = _clock12(typed)
     return date_label, time_label
+
+
+def _clock12(minutes: int) -> str:
+    h, m = divmod(int(minutes), 60)
+    h %= 24
+    return f"{(h % 12) or 12}:{m:02d} {'PM' if h >= 12 else 'AM'}"
 
 
 def _note_lines(note: str, facts=()) -> list:
