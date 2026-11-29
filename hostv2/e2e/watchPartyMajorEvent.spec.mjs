@@ -183,7 +183,7 @@ test('the major_event pick, made on the board itself, reaches the spread', async
   // pick, so the next section's eyebrow click landed on its scrim instead and
   // timed out. At rail widths this sheet's Close is a no-op on the outcome —
   // the next section opens via the rail regardless — so it's safe everywhere.
-  await board.locator('.sheet-x').click();
+  await board.locator('.sheet-done').click();
   await page.waitForTimeout(250);
 
   const spread = await readSpread(page);

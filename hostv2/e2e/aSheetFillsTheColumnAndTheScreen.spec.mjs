@@ -65,7 +65,7 @@ const measure = (page) => page.evaluate(() => {
     return !!t && (t === el || el.contains(t)); };
   const sh = [...document.querySelectorAll('.sheet')].pop();
   const title = sh && sh.querySelector('#sheet-title');
-  const close = sh && sh.querySelector('.sheet-x');
+  const close = sh && sh.querySelector('.sheet-done');
   return {
     vw: innerWidth, vh: innerHeight, scrollY: Math.round(scrollY),
     sheet: B(sh), app: B(document.querySelector('.stagewrap > .app')),
