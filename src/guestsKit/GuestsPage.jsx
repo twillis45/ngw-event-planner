@@ -246,10 +246,26 @@ function GuestRow({ g, tags, onOpen, onReply, onRemove, selected, open, setOpen 
 }
 
 /** A text field that saves when she leaves it (no line, no save per keystroke). */
+// A FIELD SHOWS WHAT THE PLAN NOW SAYS (owner, live 2314e8e1, 11/29/2026: an
+// import gave Ada an email, her pane's Email button appeared, and her Email field
+// stayed empty). A field takes the plan's value whenever she isn't typing in it,
+// so an import, Undo, another tab or a guest's own reply shows at once.
+function useFollow(value) {
+  const ref = useRef(null);
+  const [v, setV] = useState(value || '');
+  useEffect(() => {
+    if (ref.current && ref.current === document.activeElement) return;
+    setV(value || '');
+  }, [value]);
+  return [ref, v, setV];
+}
+
 function Field({ label, value, onSave, type = 'text', placeholder, invalid, format }) {
+  const [ref, v, setV] = useFollow(value);
   return (
-    <input className="gk-field" type={type} aria-label={label} placeholder={placeholder || label} defaultValue={value || ''} aria-invalid={invalid || undefined}
-      onBlur={(e) => { const v = format ? format(e.target.value) : e.target.value.trim(); if (format) e.target.value = v; if (v !== String(value || '')) onSave(v); }} />
+    <input ref={ref} className="gk-field" type={type} aria-label={label} placeholder={placeholder || label} value={v} aria-invalid={invalid || undefined}
+      onChange={(e) => setV(e.target.value)}
+      onBlur={() => { const out = format ? format(v) : v.trim(); setV(out); if (out !== String(value || '')) onSave(out); }} />
   );
 }
 
@@ -260,11 +276,11 @@ function Field({ label, value, onSave, type = 'text', placeholder, invalid, form
 // saves it; what's wrong shows in one line once she has left it (lib/contactFormat,
 // the same rules hostv2 uses).
 function ContactField({ kind, label, value, onSave }) {
-  const [v, setV] = useState(value || '');
+  const [ref, v, setV] = useFollow(value);
   const [left, setLeft] = useState(false);
   const problem = left ? (kind === 'phone' ? phoneProblem(v) : emailProblem(v)) : null;
   return (<>
-    <input className="gk-field" type={kind === 'phone' ? 'tel' : 'email'} inputMode={kind === 'phone' ? 'tel' : 'email'} autoComplete="off"
+    <input ref={ref} className="gk-field" type={kind === 'phone' ? 'tel' : 'email'} inputMode={kind === 'phone' ? 'tel' : 'email'} autoComplete="off"
       aria-label={label} placeholder={label} value={v} aria-invalid={problem ? true : undefined}
       aria-describedby={problem ? 'cp-' + kind : undefined}
       onChange={(e) => setV(kind === 'phone' ? formatPhoneUS(e.target.value) : e.target.value)}
