@@ -1,0 +1,96 @@
+[
+ {
+  "vp": "390x844",
+  "which": "add",
+  "inCal": {
+   "cal": true,
+   "title": [
+    "Pay your caterer.",
+    "WHERE YOU STAND",
+    "WHO’S CONFIRMED"
+   ],
+   "sheets": 1
+  },
+  "open": {
+   "cal": true,
+   "title": [
+    "Pay your caterer.",
+    "WHERE YOU STAND",
+    "WHO’S CONFIRMED"
+   ],
+   "sheets": 2
+  },
+  "afterBack": {
+   "cal": false,
+   "title": [
+    "Pay your caterer.",
+    "WHERE YOU STAND",
+    "WHO’S CONFIRMED"
+   ],
+   "sheets": 0
+  },
+  "sheetGone": true,
+  "stillCal": true
+ },
+ {
+  "vp": "390x844",
+  "which": "step",
+  "inCal": {
+   "cal": true,
+   "title": [
+    "Pay your caterer.",
+    "WHERE YOU STAND",
+    "WHO’S CONFIRMED"
+   ],
+   "sheets": 1
+  },
+  "error": "locator.click: Timeout 8000ms exceeded."
+ },
+ {
+  "vp": "1194x834",
+  "which": "add",
+  "inCal": {
+   "cal": true,
+   "title": [
+    "Pay your caterer.",
+    "WHERE YOU STAND\n▾ what’s counted",
+    "WHO’S CONFIRMED"
+   ],
+   "sheets": 1
+  },
+  "open": {
+   "cal": true,
+   "title": [
+    "Pay your caterer.",
+    "WHERE YOU STAND\n▾ what’s counted",
+    "WHO’S CONFIRMED"
+   ],
+   "sheets": 2
+  },
+  "afterBack": {
+   "cal": false,
+   "title": [
+    "Pay your caterer.",
+    "Where you stand▾ what’s counted",
+    "WHO’S CONFIRMED"
+   ],
+   "sheets": 0
+  },
+  "sheetGone": true,
+  "stillCal": false
+ },
+ {
+  "vp": "1194x834",
+  "which": "step",
+  "inCal": {
+   "cal": true,
+   "title": [
+    "Pay your caterer.",
+    "WHERE YOU STAND\n▾ what’s counted",
+    "WHO’S CONFIRMED"
+   ],
+   "sheets": 1
+  },
+  "error": "locator.click: Timeout 8000ms exceeded."
+ }
+]
