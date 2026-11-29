@@ -19,7 +19,7 @@ import { detectCoupleNames } from '@app/lib/guestSplit';
 import { guestCountFor } from '@app/lib/guestCountFor';
 import { confirmedRsvpCovers } from '@app/lib/confirmedCovers';
 import { rsvpState } from '@app/lib/rsvp';
-import { guestRowTags, findGuests, households, partyTotals, FIND_FROM, turnoutLine, notToldYet } from '@app/lib/guestRows';
+import { guestRowTags, findGuests, households, partyTotals, FIND_FROM, turnoutLine, notToldYet, couplesHint } from '@app/lib/guestRows';
 import { proposeReplyBy } from '@app/lib/replyBy';
 import { ALLERGENS, DIET_RULES } from '@app/lib/dietOptions';
 import { nudgeRecipients, nudgeRowLine, nudgeDeliveryFor, wasInvited } from '@app/lib/replyNudge';
@@ -611,6 +611,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
       <textarea className="gk-field" id="addname" rows={text.includes('\n') ? 3 : 1} placeholder="For example: Jamie Lee" value={text} onChange={(e) => setText(e.target.value)} />
       {text.trim() && <button className="link" onClick={add}>Add</button>}
     </div>
+    {couplesHint(ev) && <p className="fine" data-couples-hint>{couplesHint(ev)}</p>}
     {couple && <p className="gk-line" data-couple>Couples count as two people. <button className="link" onClick={keepAsWritten}>Keep as written</button></p>}
   </>);
   // + and ⋯, beside the title: adding names and everything else, off the page.
