@@ -1,6 +1,6 @@
 # HANDOFF — NGW Event Planner
 
-**Measured reality, not intentions.** Updated 2026-11-29 overnight (latest entry: per-guest reply links built and migration 036 applied; #339–#343 live; the kit default waits only on #344). Before that, 2026-11-28 afternoon ( Guests kit steps 1–5 built, #326–#330 and #333 live, the kit becomes the default next). Before that, 2026-11-28 morning (hostv2 becomes the redesign — the shared Guests kit, the budget question, The Day for every type, a signed-in live pass; #281–#325 merged, #326–#330 open). Before that, 2026-11-26 (the path back, centering, no signed-out 401s, contact checks, #275–#280). Before that, 2026-11-26 (hostv4 on the iPad, and Guests folded, #268–#274). Before that, 2026-11-03 (sixty-first entry:
+**Measured reality, not intentions.** Updated 2026-11-29 early morning (latest entry: the Guests kit is the default on main, 715d606b; the calendar stack, Food & drinks, reply times and swipe-to-close open). Before that, 2026-11-29 overnight (per-guest reply links built and migration 036 applied; #339–#343 live; the kit default waits only on #344). Before that, 2026-11-28 afternoon ( Guests kit steps 1–5 built, #326–#330 and #333 live, the kit becomes the default next). Before that, 2026-11-28 morning (hostv2 becomes the redesign — the shared Guests kit, the budget question, The Day for every type, a signed-in live pass; #281–#325 merged, #326–#330 open). Before that, 2026-11-26 (the path back, centering, no signed-out 401s, contact checks, #275–#280). Before that, 2026-11-26 (hostv4 on the iPad, and Guests folded, #268–#274). Before that, 2026-11-03 (sixty-first entry:
 **the Path-to-Production command itself ran, not a handoff about it.**
 - **Instruments.** All three stage 4 instruments ran as dispatched subagents on `b056e170`:
   - a measurement pass at 390/1440/1920 with iPhone 13 device emulation;
@@ -17,7 +17,19 @@
 - 🔴 **Trap: the recertification ruled stage 4 on the wrong definition.** The spine's stage 4 critique P0/P1s block **stage 6**, not stage 4. Read the gate text, not the audit that summarized it.)
 
 Before that, 2026-11-02 (sixtieth entry:
-## November 29, 2026 (overnight, latest) — per-guest reply links; #339–#343 live; the kit default waits only on #344
+## November 29, 2026 (early morning, latest) — the Guests kit is the default (#336 carrying #338); the calendar stack, Food & drinks, reply times and swipe-to-close open
+
+- **On main:** `715d606b` (#336, merged 4:45 AM EST). It carries #338, which merged into #336's branch at 4:02 AM EST, not into main. The kit is the default Guests door, `?guests=old` keeps the old sheet one release, and What's new has the Nov 29 entry (`through` v2026.11.29.4). #348 shows merged through it. Live was still `c7cf752f` (#335) at 4:55 AM EST while main's Checks ran.
+- **Owner delegated the calls (4:00 AM EST: "Take your recommendations and don't stop").** They are recorded in the workspace's UX_12 §8b: Food & drinks; amber for late steps; plain calendar headings; the calendar step's check, sheet and new date; "+ Add a date" with Who (optional); 9 AM step alerts; the Monday note at 9:23 AM Eastern; reply times; and the sheet's grabber, Done and swipe down.
+- **Open, verified together on main (wt-batch: jest 997 suites, 14,642 passed; hostv2 vitest 204 passed):** #345, #347, #337 (these docs), #354 (a retired step is off the calendar), #350 (The Day's calendar reminders). Merge as one window once 715d606b is live and checked.
+- **Open, new tonight against main:** #359 (a reply keeps its server time, `repliedAt`; full jest green), #360 (swipe down from a sheet's grabber or head closes it; spec red on main's Sheet, green with it), #361 (the spread is "Food & drinks"; search still finds "spread"; full jest green; local e2e 302 of 1,666 with no failures before the browser was needed).
+- **Calendar stack (main merged into each, pushed 4:55 AM EST):** #349 → #352 → #355 → #356 → #357 → #358, with #351 → #353 off #349. On the merged tips, the calendar e2e passed: 50 + 4 on `v2-cal-nodate`, and 8 on `v2-cal-week-email`.
+- 🔴 **Trap: a stacked PR merged by its own button lands on its base branch, not main.** Check `base` before calling a merge "live".
+- 🔴 **Trap: the kit's ⋯ (More) shows only when the plan's guest questions are answered.** A spec that seeds a list plan must set `plusOnePolicy`, `kidsPolicy` and `rsvpDeadline`, or More never appears.
+- 🔴 **Trap: a kit sheet rises in (`gk-rise`).** Measure its grabber after `getAnimations()` finish; at 390 it starts below the screen.
+- 🔴 **Trap: the disk fills with worktrees (about 400 MB each).** Remove the ones whose branches are pushed before adding a new one.
+
+## November 29, 2026 (overnight) — per-guest reply links; #339–#343 live; the kit default waits only on #344
 
 - **Live:** `9dc89e6d` (#343) since 11:30 PM EST 11/28. Every deploy (#339–#343) was live-checked at 390 and 1194 (writes aborted, America/New_York, 0 page errors). The live-check session's full pass on `4989bcd0` (#342) found no regressions and confirmed its pre-merge result matched live.
 - **Merged overnight:** #339 (Back and Escape close a kit sheet before its page), #340 (an import that adds an email to a guest on the list updates her, no duplicate), #341 ("Locked at N" only when she locked it), #342 (one shared kit `Sheet`: focus in, Tab kept inside, focus back, Escape closes the top sheet only), #343 (the couples she said reach the kit's add box, `couplesHint`).

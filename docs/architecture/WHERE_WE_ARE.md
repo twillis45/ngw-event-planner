@@ -1,5 +1,11 @@
 # Where We Are -- live status board
 
+## November 29, 2026 (early morning) — the new Guests screen is the default, and the calendar becomes something you act on
+
+The shared Guests kit is now the Guests screen everyone opens. The old sheet stays one release behind `?guests=old`, and What's new finally tells hosts about it. It is on main and deploying.
+
+The owner handed over the remaining small calls ("Take your recommendations and don't stop"), and they are written into the design rules (UX_12 §8b). The food section is now "Food & drinks", because a host didn't know what "the spread" meant. The calendar is waiting in a stack of pull requests, each tested on today's main. It opens on Today. A step can be checked off, moved or opened there, and late steps show in amber, never red. The month shows a dot for each thing due. A host can add a date of her own, and a subscribed calendar alerts at 9 AM. A Monday "This week" note goes out at 9:23 AM Eastern. Each guest reply now keeps the time it came in, so Today can say how many arrived since yesterday. Every sheet now closes with a swipe down, as the design rules ask.
+
 ## November 29, 2026 (overnight) — each emailed guest gets a link that knows her
 
 Every guest used to share one invite link, so a reply found its row by the name the guest typed: a typo made a second guest, and nothing kept one guest from answering as another. Now an invite emailed to a guest on the list carries her own link. The page greets her by name, and her reply lands on her own row whatever she types. The shared link still works for forwarded or posted invites, and "Bring a friend" passes on the shared link, never hers. The owner applied the new table in production; the feature waits its turn in the merge order, then a real signed-in send.
