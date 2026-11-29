@@ -16,7 +16,7 @@
 // and Text wherever they have that contact, and how they were already invited.
 // The rules (who, how, nobody twice) are in lib/inviteBatch.js.
 import { useEffect, useState } from 'react';
-import { inviteRecipients, inviteContacts, sendInviteEmails, smsHref } from '@app/lib/inviteBatch';
+import { inviteRecipients, inviteContacts, sendInviteEmails, smsHref, sendFailedLine } from '@app/lib/inviteBatch';
 
 // ONE LIT BUTTON (11/21/2026, UX_05 "maximum ONE primary"): this block's lit
 // control is the step it is on. The email to the list (the send the app makes
@@ -130,7 +130,7 @@ export default function InviteToTheList({ guests, told, textBody, canEmail, send
         <div role="status" data-invite-result>
           <p className="grounding" style={{ margin: 'var(--sp-3) 0 0' }}>
             {result.sent.length ? `Emailed ${plural(result.sent.length, 'guest', 'guests')}.` : 'No email went out.'}
-            {result.failed.length ? ` ${result.failed.length} didn’t go out: ${result.failed.map((f) => f.name || f.email).join(', ')} — try their phone instead, or fix the address.` : ''}
+            {result.failed.length ? ' ' + sendFailedLine(result.failed) : ''}
             {result.capped ? ` This event has sent its email for today. The other ${result.notTried.length} can go tomorrow.` : ''}
           </p>
         </div>
