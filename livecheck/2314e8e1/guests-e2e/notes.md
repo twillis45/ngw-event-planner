@@ -29,3 +29,6 @@ Guests kit (hostv2, both sizes): 5 questions one at a time, path of 6, one curre
 All 9 old hostv2 sections: no question flow, no path (0/0). The "screens" figure is not meaningful for sheets that scroll
 inside themselves (to tighten). hostv4 Guests at 390 under-scored because the bottom tab bar trips the walker; the e2e
 walk above passes there.
+
+**Owner decision on #2 (11/29): "Yes, allow it"** — "I already sent it another way" also when signed out, so the path
+continues; replies come back once she signs in. Sent to the build session.
