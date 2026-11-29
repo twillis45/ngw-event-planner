@@ -90,7 +90,11 @@ def feed_ics(data: dict, now: datetime | None = None) -> str:
         if not label:
             continue
         kind = it.get("kind")
-        summary = label if kind == "event" else ("Vendor: " if kind == "vendor" else "To do: ") + label
+        if kind == "sent":   # history (src/lib/planCalendar): stays in the app, never in her calendar
+            continue
+        # Only a checklist step and a vendor promise get a prefix; the calendar's
+        # other rows (reply-by, money, suggested sends) are already worded.
+        summary = ("To do: " + label) if kind == "task" else ("Vendor: " + label) if kind == "vendor" else label
         lines += ["BEGIN:VEVENT",
                   "UID:" + _esc(f"{data.get('id') or 'event'}-{str(it.get('id') or label)[:120]}@ngw-plan"),
                   "DTSTAMP:" + stamp] + _when(it, d) + [
