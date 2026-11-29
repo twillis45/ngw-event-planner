@@ -45,6 +45,8 @@ const SECTIONS = ['Venue', 'Guests & invite', 'The spread & shopping', 'Your mon
   'Space, seats & helpers', 'Who sits where', 'Your checklist', 'Calendar', 'Calls to make', 'What could go wrong',
   'Messages', 'Split the costs', 'Make it yours', 'You & settings'];
 const MENU_DOORS = new Set(['You & settings']);
+// Renamed sections (#361: "The spread" is "Food & drinks"): match either name.
+const DOOR_NAME = { 'The spread & shopping': /The spread & shopping|Food & drinks/ };
 const RSVP_CODE = 'test-two-days';
 
 // ── page set-up: the guard and the stubs ─────────────────────────────────────
@@ -159,21 +161,22 @@ async function listSections(page) {
 }
 
 async function openSection(page, name) {
+  const label = DOOR_NAME[name] || name;
   await anyDoor(page);
   await closeSheets(page);
   if (await page.locator('.srail-row').count()) {
-    await page.locator('.srail-row', { hasText: name }).first().click({ timeout: 8000 });
+    await page.locator('.srail-row', { hasText: label }).first().click({ timeout: 8000 });
   } else if (await page.locator('[data-tt-bar]').count()) {
     await revealBar(page);
     await page.locator('[data-tt-bar]').getByRole('button', { name: 'All sections' }).click({ timeout: 8000 });
-    await page.locator('.sheet').last().locator('[data-door]', { hasText: name }).first().click({ timeout: 8000 });
+    await page.locator('.sheet').last().locator('[data-door]', { hasText: label }).first().click({ timeout: 8000 });
   } else if (MENU_DOORS.has(name)) {
     await page.locator('.ev-eyebrow').first().click({ timeout: 8000 });
-    await page.locator('.navrow', { hasText: name }).first().click({ timeout: 8000 });
+    await page.locator('.navrow', { hasText: label }).first().click({ timeout: 8000 });
   } else {
     await page.locator('.ev-eyebrow').first().click({ timeout: 8000 });
     await page.locator('.sheet').last().getByText('Jump to a section').first().click({ timeout: 8000 });
-    await page.locator('.sheet').last().getByText(name).first().click({ timeout: 8000 });
+    await page.locator('.sheet').last().getByText(label).first().click({ timeout: 8000 });
   }
   await sheetSettled(page);
   await page.waitForTimeout(300);
