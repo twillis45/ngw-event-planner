@@ -455,7 +455,10 @@ export function sameEventContent(a, b) {
   const canon = (v) => (Array.isArray(v) ? v.map(canon)
     : v && typeof v === 'object' ? Object.keys(v).sort().reduce((o, k) => { o[k] = canon(v[k]); return o; }, {})
       : v);
-  const strip = (e) => { if (!e || typeof e !== 'object') return e; const { _cloudUpdatedAt, _cohostOf, ...rest } = e; return rest; };
+  // calendarFeed is derived from the rest of the plan on every save (lib/planCalendar
+  // withCalendarFeed); like the version stamp, a copy that differs only there is
+  // the same plan.
+  const strip = (e) => { if (!e || typeof e !== 'object') return e; const { _cloudUpdatedAt, _cohostOf, calendarFeed, ...rest } = e; return rest; };
   return JSON.stringify(canon(strip(a))) === JSON.stringify(canon(strip(b)));
 }
 
