@@ -134,6 +134,9 @@ const SELF_PINNED = [
   '**/theKitInviteKeepsItsWords.spec.mjs',
   '**/theKitUpdateIsWrittenFromThePlan.spec.mjs',
   '**/theKitDetailsAndPhotosAreInUpdates.spec.mjs',
+  '**/thePaneButtonClearsTheBackLink.spec.mjs',
+  '**/aKitSheetClosesBeforeItsPage.spec.mjs',
+  '**/aKitSheetHoldsTheFocus.spec.mjs',
 ];
 
 // VIEWPORT-INDEPENDENT specs — deliberately a separate list from SELF_PINNED,
@@ -143,6 +146,8 @@ const SELF_PINNED = [
 // self-pinned ones, because a test has to run SOMEWHERE.
 const VIEWPORT_INDEPENDENT = [
   '**/crossDeviceSync.spec.mjs',
+  // Same 5244 harness: a plan from the account can be deleted on any device.
+  '**/aSyncedPlanCanBeDeleted.spec.mjs',
   // Same 5244 harness: a second device's edits must not pin over later account copies.
   '**/anEditOnTheSecondDeviceStillSyncs.spec.mjs',
   '**/aHostCanTurnAnalyticsOff.spec.mjs',

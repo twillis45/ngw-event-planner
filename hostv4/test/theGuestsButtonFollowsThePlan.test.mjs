@@ -33,7 +33,7 @@ describe('the Guests button follows the plan', () => {
     expect(button({ ...answered, rsvpDeadline: day(0), invitesSentAt: day(-10), guests })).not.toBe('Lock the count');
   });
   it('once locked, the button moves on', () => {
-    const b = button({ ...answered, rsvpDeadline: day(-1), invitesSentAt: day(-10), guests, guestMode: 'count', guestCount: 14 });
+    const b = button({ ...answered, rsvpDeadline: day(-1), invitesSentAt: day(-10), guests, guestMode: 'count', guestCount: 14, guestCountLocked: true }); // what lockCountEdit writes
     expect(b).not.toBe('Lock the count');
   });
   it('nobody left to nudge and nothing to lock: no button', () => {

@@ -1,0 +1,68 @@
+// ─── THE KIT'S ONE SHEET ────────────────────────────────────────────────────
+// Every Guests kit sheet (More, Add names, Import a list, Nudge, Lock the count,
+// a guest, the invite's words, the send, a conversation, your answers) is this
+// one, in hostv2 and hostv4 alike. Seen live 11/28/2026 by the live-check
+// session: each sheet was a role="dialog" that took no focus, let Tab wander to
+// the page behind (9 of 12 presses on More), dropped focus on the page body when
+// closed, and ignored Escape in hostv4. One place now does what a sheet owes:
+//   - it is a modal dialog (aria-modal) named by its label;
+//   - opening moves focus to the sheet, so the next Tab is its first control;
+//   - Tab and Shift+Tab stay inside it;
+//   - Escape closes the top sheet only (from a field she typed in, it first
+//     leaves the field);
+//   - closing puts focus back where it was when the sheet opened.
+// A tap on the scrim still closes it, and Back is the shell's (hostv2
+// closeKitSheet), which closes the top sheet the same way.
+import React, { useEffect, useRef } from 'react';
+
+const open = [];                       // the open sheets, the top one last
+const NOT_TEXT = ['file', 'checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'color', 'image'];
+const isText = (n) => !!n && ((n.tagName === 'INPUT' && !NOT_TEXT.includes(String(n.type).toLowerCase())) || n.tagName === 'TEXTAREA' || n.isContentEditable);
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+export default function Sheet({ label, onDone, children, ...rest }) {
+  const ref = useRef(null);
+  const done = useRef(onDone);
+  done.current = onDone;
+  useEffect(() => {
+    const el = ref.current;
+    const opener = document.activeElement;
+    open.push(el);
+    try { el.focus({ preventScroll: true }); } catch { /* not focusable */ }
+    const onKey = (e) => {
+      if (open[open.length - 1] !== el) return;
+      if (e.key === 'Escape') {
+        e.preventDefault(); e.stopPropagation();
+        // From a field she has typed in, the first Escape leaves the field and
+        // keeps her words; the next closes. An empty field (Add names opens in
+        // one) closes at once (live check of #342: one press seemed to do nothing).
+        if (isText(e.target) && String(e.target.value || e.target.textContent || '').trim()) {
+          e.target.blur(); el.focus({ preventScroll: true }); return;
+        }
+        done.current();
+      } else if (e.key === 'Tab') {
+        const nodes = [...el.querySelectorAll(FOCUSABLE)].filter((n) => n.offsetParent !== null || n === document.activeElement);
+        if (!nodes.length) { e.preventDefault(); el.focus(); return; }
+        const first = nodes[0], last = nodes[nodes.length - 1], a = document.activeElement;
+        if (!el.contains(a) || a === el) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+        else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+        else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => {
+      window.removeEventListener('keydown', onKey, true);
+      const i = open.indexOf(el); if (i >= 0) open.splice(i, 1);
+      if (opener && opener.isConnected && typeof opener.focus === 'function') {
+        try { opener.focus({ preventScroll: true }); } catch { /* gone */ }
+      }
+    };
+  }, []);
+  return (
+    <div className="scrim" onClick={onDone}>
+      <div ref={ref} className="gk-sheet" role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} onClick={(e) => e.stopPropagation()} {...rest}>
+        {children}
+      </div>
+    </div>
+  );
+}
