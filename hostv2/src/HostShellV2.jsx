@@ -6580,8 +6580,11 @@ export default function HostShellV2() {
   // sheet closed the whole Guests kit. "Close" is back one level. Every kit
   // sheet sits on a .scrim whose tap closes it (src/guestsKit), so the shell
   // closes the top one that way and keeps the page. One rule for all of them.
+  // The calendar's own sheets (a step, a date of her own, "Add a date") are the
+  // same kit Sheet, so Back closes them first too (live check of #358: it closed
+  // the calendar with them).
   const closeKitSheet = () => {
-    const scrims = document.querySelectorAll('[data-guests-kit] .scrim');
+    const scrims = document.querySelectorAll('[data-guests-kit] .scrim, [data-calendar] .scrim');
     const top = scrims[scrims.length - 1];
     if (!top) return false;
     top.click();
@@ -6733,6 +6736,9 @@ export default function HostShellV2() {
     // already claimed focus (an autoFocus input in the sheet body).
     if (el && !el.contains(document.activeElement)) el.focus();
     const onKey = (e) => {
+      // A sheet on top of this one (the calendar's step sheet, the kit's one
+      // Sheet) handled the key first: Tab stays in it, Escape closes it only.
+      if (e.defaultPrevented) return;
       // FOCUS TRAP (a11y audit #12): aria-modal="true" promises containment, but
       // Tab used to walk out into the background behind the sheet. Keep Tab inside
       // the dialog — cycle first<->last, and pull focus back in if it's escaped.
@@ -19070,6 +19076,24 @@ export default function HostShellV2() {
             {sheet.kind === 'remind' && <RemindersSheet event={event} />}
             {sheet.kind === 'calendar' && (
               <CalendarSheet event={event} forecast={dayWx && forecastLine(dayWx) ? { date: dayWx.date, line: forecastLine(dayWx), kind: skyKind(dayWx) } : null} onOpenChecklist={() => setSheet({ kind: 'tasks' })}
+                onToggleStep={toggleTask}
+                onOpenDate={() => setSheet({ kind: 'date' })}
+                questionsWaiting={guestQuestionsWaiting}
+                onOpenGuests={() => goToSection('guests')}
+                program={(() => {
+                  // Each trip day's program (calendar gap 13), from the one schedule
+                  // (lib/itinerary). The pass gates the destination toolkit: a locked
+                  // plan shows only rows she accepted herself.
+                  try {
+                    const it = guestItinerary(event, getPlaybook);
+                    if (!it.relevant || (destinationLocked(event) && it.source !== 'host')) return null;
+                    return { rows: it.rows, suggested: it.source === 'proposed' };
+                  } catch { return null; }
+                })()}
+                onMoveStep={(i, lead, iso) => {
+                  const tl = (event.timeline || []).map((t, ix) => (ix === i ? { ...t, leadDays: lead } : t));
+                  patchEvent({ timeline: tl }, 'Moved to ' + new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + '.');
+                }}
                 signedIn={Boolean(session)} onSave={(patch, msg) => patchEvent(patch, msg)} onLine={(l) => toast(l)} onSignIn={signInFromSheet} />
             )}
             {/* The family link asks the one outward guard first (cause 6). */}
