@@ -1,0 +1,54 @@
+[
+ {
+  "vp": "390x844-dark",
+  "shell": "hostv4",
+  "section": "/Food/i",
+  "base": "http://127.0.0.1:4319/ngw-event-planner/",
+  "page": null,
+  "sheets": [],
+  "presses": [],
+  "blocked": [],
+  "errs": [],
+  "fatal": "no plan row matches /Food/i",
+  "blockedAll": []
+ },
+ {
+  "vp": "834x1194-dark",
+  "shell": "hostv4",
+  "section": "/Food/i",
+  "base": "http://127.0.0.1:4319/ngw-event-planner/",
+  "page": null,
+  "sheets": [],
+  "presses": [],
+  "blocked": [],
+  "errs": [],
+  "fatal": "no plan row matches /Food/i",
+  "blockedAll": []
+ },
+ {
+  "vp": "1194x834-dark",
+  "shell": "hostv4",
+  "section": "/Food/i",
+  "base": "http://127.0.0.1:4319/ngw-event-planner/",
+  "page": null,
+  "sheets": [],
+  "presses": [],
+  "blocked": [],
+  "errs": [],
+  "fatal": "no plan row matches /Food/i",
+  "blockedAll": []
+ },
+ {
+  "vp": "1440x900-dark",
+  "shell": "hostv4",
+  "section": "/Food/i",
+  "base": "http://127.0.0.1:4319/ngw-event-planner/",
+  "page": null,
+  "sheets": [],
+  "presses": [],
+  "blocked": [],
+  "errs": [],
+  "fatal": "no plan row matches /Food/i",
+  "blockedAll": []
+ }
+]

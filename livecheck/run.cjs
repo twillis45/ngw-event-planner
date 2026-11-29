@@ -441,7 +441,7 @@ async function runViewport(browser, vp, runDir, meta) {
     await step(rec, vpRec, 'menu', page, async () => {
       await closeSheets(page);
       menu = await listSections(page);
-      const missing = SECTIONS.filter((n) => !MENU_DOORS.has(n) && !menu.names.some((x) => x.includes(n)));
+      const missing = SECTIONS.filter((n) => !MENU_DOORS.has(n) && !menu.names.some((x) => (DOOR_NAME[n] ? DOOR_NAME[n].test(x) : x.includes(n))));
       if (missing.length) throw new Error('menu lacks: ' + missing.join(', '));
       return { door: menu.door, names: menu.names };
     }, null);
