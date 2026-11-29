@@ -15,7 +15,7 @@ const floors = (p) => p.evaluate(() => { const vis = (e) => { const r = e.getBou
     small: ctl.filter((e) => { const r = e.getBoundingClientRect(); return (r.height < 44 && r.width < 44) || r.height < 24; }).map((e) => name(e).slice(0, 24) + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)).slice(0, 5) }; });
 const focusIn = (p) => p.evaluate(() => { const a = document.activeElement; const s = document.querySelector('[data-shell-side]'); return { inSide: !!(s && a && s.contains(a)), label: a ? (a.getAttribute('aria-label') || a.innerText || '').trim().split('\n')[0].slice(0, 30) : null, menuBtn: !!(a && a.hasAttribute('data-shell-menu')) }; });
 (async () => { const b = await chromium.launch(); const res = [];
-  for (const [W, H] of [[834, 1194], [1024, 1366], [1194, 834], [1440, 900]]) { const r = { vp: W + 'x' + H, keys: {}, rows: [] };
+  for (const [W, H] of (process.env.SIZES || '834x1194,1024x1366,1194x834,1440x900').split(',').map((v) => v.split('x').map(Number))) { const r = { vp: W + 'x' + H, keys: {}, rows: [] };
     const c = await b.newContext({ viewport: { width: W, height: H }, hasTouch: W < 1100 });
     await c.route('**/*', (rt) => ['GET', 'HEAD', 'OPTIONS'].includes(rt.request().method()) ? rt.continue() : rt.abort());
     await c.addInitScript((e) => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
@@ -46,6 +46,7 @@ const focusIn = (p) => p.evaluate(() => { const a = document.activeElement; cons
           s.changed = (await p.evaluate(() => location.href + '|' + document.querySelectorAll('.sheet, [role=dialog]').length)) !== before || (await row.getAttribute('aria-current')) === 'page';
           s.sideways = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
           const sheets = await p.locator('.sheet, .gk-sheet').count(); const kit = await p.locator('.gk').count();
+          if (!sheets && !kit && await p.locator('[role=dialog]').count()) { s.find = true; await p.keyboard.press('Escape'); await p.waitForTimeout(400); s.findClosed = (await p.locator('[role=dialog]').count()) === 0; }
           if (sheets || kit) { await p.goBack(); await p.waitForTimeout(800); s.backClosed = (await p.locator('.sheet, .gk-sheet').count()) < sheets || (await p.locator('.gk').count()) < kit; s.stillApp = (await p.locator('[data-shell-side]').count()) > 0; }
         } catch (e) { s.error = String(e.message).split('\n')[0].slice(0, 90); }
         r.rows.push(s); }
