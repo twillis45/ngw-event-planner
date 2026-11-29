@@ -64,7 +64,7 @@ const PREFER = [/list names/i, /plus-ones are welcome/i, /Kids are welcome/i, /O
       if (reach) { // It may open a sheet or leave the kit for the guest list; record where it lands, then come back.
         reachSheet = await p.evaluate(() => { const vis = (e) => e && e.getBoundingClientRect().height > 0; const sh = [...document.querySelectorAll('.gk-sheet, [role=dialog], .sheet')].filter(vis).pop();
           const h = [...document.querySelectorAll('#sheet-title, .gk h1, .gk h2, h1, h2')].filter(vis)[0]; return { inKit: !!document.querySelector('.gk'), title: h ? h.innerText.trim().slice(0, 60) : null, sheet: sh ? sh.innerText.replace(/\s+/g, ' ').slice(0, 200) : null,
-            fields: [...document.querySelectorAll('input[type=email], input[type=tel], input[inputmode=email], input[inputmode=tel]')].filter(vis).length }; });
+            fields: [...document.querySelectorAll('input[type=email], input[type=tel], input[inputmode=email], input[inputmode=tel]')].filter(vis).length, focus: document.activeElement ? (document.activeElement.getAttribute('aria-label') || document.activeElement.tagName) : null, openGuest: ((document.querySelector('[data-detail], .gk-sheet [data-guest-name], .ged-name, .gk-sheet h2') || {}).innerText || '').trim().slice(0, 40) }; });
         await p.screenshot({ path: path.join(OUT, vp + '-' + SHELL + '-reach-landed.jpg'), type: 'jpeg', quality: 55 });
         console.log(vp, SHELL, 'reach-landed  ', JSON.stringify({ reachButton: reach, ...reachSheet }));
         await p.keyboard.press('Escape').catch(() => {}); await p.waitForTimeout(400); if (!(await p.locator('.gk').count())) await nav();
