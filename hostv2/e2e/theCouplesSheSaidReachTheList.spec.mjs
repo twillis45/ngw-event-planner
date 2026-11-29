@@ -21,6 +21,13 @@
 // on either end passes whether or not a host ever sees this.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 
+// THE OLD GUESTS SHEET (G2c-2c): this spec drives the old Guests sheet. The
+// shared kit is now the default Guests door; ?guests=old keeps the old sheet for
+// one release, and this spec with it, until the old sheet retires. The kit's
+// add box: theKitAsksForTheCouplesSheSaid.
+test.use({ guestsOld: true });
+
+
 const EV = {
   id: 'E2E_couples', type: 'Reunion', name: 'Anaheim reunion',
   date: '2027-03-12', endDate: '2027-03-15',

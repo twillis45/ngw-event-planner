@@ -130,7 +130,8 @@ test('nothing sent yet: the honest line and the guest list, the app’s way to s
   await expect(sheet.locator('[data-messages-empty]')).toContainText('When you send the invite, a nudge or an update, it’s listed here: what went out, to whom, and when.');
   await expect(sheet.locator('[data-messages-note]')).toHaveCount(0);
   await sheet.getByRole('button', { name: 'Open your guest list' }).click();
-  await expect(page.locator('#sheet-title')).not.toHaveText('Messages');
+  // The guest list is the Guests kit (G2c-2c, the kit is the default Guests door).
+  await expect(page.locator('[data-guests-kit="guests"]')).toBeVisible();
 });
 
 test('signed out: only this device’s records, with the note — never "nothing sent"', async ({ page }) => {

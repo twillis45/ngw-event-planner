@@ -5,6 +5,12 @@
 // plan lives in guestEstimate, which that line never read.
 import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
 
+// THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
+// sheet. The shared kit is now the default Guests door (its own specs cover the
+// same features); ?guests=old keeps the old sheet for one release, and this
+// spec with it, until the old sheet retires.
+test.use({ guestsOld: true });
+
 const EV = { id: 'cust-shortlist', name: 'Marcus’s Friendsgiving', type: 'Friendsgiving', date: dateIn(6),
   guestEstimate: 20, guestMode: 'count', guestCountSource: 'host', budget: [], vendors: [], timeline: [],
   guests: ['Ana Ruiz', 'Leo Park', 'Mia Chen', 'Sam Lee'].map((name, i) => ({ id: 'g' + i, name, rsvp: '' })) };
