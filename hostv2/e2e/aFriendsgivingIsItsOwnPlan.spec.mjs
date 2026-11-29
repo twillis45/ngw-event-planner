@@ -40,7 +40,7 @@ test('typed in one sentence, a Friendsgiving becomes a potluck plan, not a famil
 
   // The shopping list: the host's turkey and the basics. Friends' dishes are
   // assigned, so they are not the host's buys.
-  await openSectionByName(page, 'Food & drinks');
+  await openSectionByName(page, 'Food, drinks & supplies');
   const spread = page.locator('.sheet').last();
   // One food page (owner, 11/24/2026): no Plan/Shop tabs, and the list is always open.
   // The list is grouped; open the Food and Supplies groups to reach the rows.

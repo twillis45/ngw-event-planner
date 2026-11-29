@@ -1,6 +1,6 @@
 // ─── ONE FOOD PAGE, NO TABS (owner-approved renders 9a, 9b, 9c, 11/24/2026) ──
 //
-// "Food & drinks" drops its Plan / Bringing / Shop tabs and is one
+// "Food, drinks & supplies" drops its Plan / Bringing / Shop tabs and is one
 // scroll, in this order:
 //   1. the estimate card;
 //   2. "Your choices" (menu, dietary needs, how it's sourced), which shrinks to
@@ -49,7 +49,7 @@ const boot = async (page, ev) => {
 };
 const sheet = (page) => page.locator('.sheet').last();
 const openSpread = async (page) => {
-  await openSectionByName(page, /Food & drinks/);
+  await openSectionByName(page, /Food, drinks & supplies/);
   await sheetSettled(page);
   await page.waitForTimeout(500);
 };
@@ -78,7 +78,7 @@ test('no tabs: one scroll, estimate → Your choices → Bringing → the list, 
   await boot(page, seed('e2e-onepage-order', { foodChoices: MENU_OPEN }));
   await openSpread(page);
   expect(await sheet(page).locator('[role="tab"], .fmodes').count()).toBe(0);
-  await expect(sheet(page).locator('#sheet-title')).toHaveText('Food & drinks');
+  await expect(sheet(page).locator('#sheet-title')).toHaveText('Food, drinks & supplies');
   const t = await tops(page);
   expect(t.estimate, JSON.stringify(t)).not.toBeNull();
   expect(t.choices).toBeGreaterThan(t.estimate);

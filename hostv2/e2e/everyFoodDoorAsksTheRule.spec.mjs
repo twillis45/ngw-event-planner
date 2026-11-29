@@ -74,7 +74,7 @@ for (const c of CASES) {
   test.describe(`${c.name}: the door opens ${c.want}`, () => {
     test('the section door (rail, or Jump to a section)', async ({ page }) => {
       await boot(page, seed('e2e-door-sec-' + c.want, { foodChoices: c.choices }));
-      await openSectionByName(page, /Food & drinks/);
+      await openSectionByName(page, /Food, drinks & supplies/);
       await landsOn(page, c.want);
     });
 

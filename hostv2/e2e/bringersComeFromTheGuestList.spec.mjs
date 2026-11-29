@@ -23,7 +23,7 @@ const boot = async (page) => {
   }, EV);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, /Food & drinks/);
+  await openSectionByName(page, /Food, drinks & supplies/);
   await settled(page);
 };
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);

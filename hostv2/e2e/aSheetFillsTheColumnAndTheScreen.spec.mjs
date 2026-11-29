@@ -37,7 +37,7 @@ const EV = {
 };
 
 const SIZES = [[1024, 768], [1279, 800], [1280, 800], [1280, 654], [1440, 900]];
-const SHEETS = [['spread', 'Food & drinks'], ['hiring', 'People you’re hiring']];
+const SHEETS = [['spread', 'Food, drinks & supplies'], ['hiring', 'People you’re hiring']];
 const FRAME_X = 24;   // the desktop frame's side inset (`width:min(100% - 48px, …)`)
 
 const open = async (page, w, h, name) => {

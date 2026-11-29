@@ -98,6 +98,6 @@ test.describe('the spread link clears the tap floor', () => {
     // Aim in the padding, 6px above the bottom edge — outside the text, inside
     // the control. The clipped ::after version failed exactly here.
     await page.mouse.click(box.x + 40, box.y + box.height - 6);
-    await expect(page.locator('#sheet-title')).toHaveText('Food & drinks', { timeout: 10_000 });
+    await expect(page.locator('#sheet-title')).toHaveText('Food, drinks & supplies', { timeout: 10_000 });
   });
 });

@@ -43,9 +43,9 @@ test('the money fix offers the cash bar before dropping the bar', async ({ page 
   await expect(sheet).toContainText('a cash bar');
 });
 
-test('Food & drinks prices the catering at the quote', async ({ page }) => {
+test('Food, drinks & supplies prices the catering at the quote', async ({ page }) => {
   await boot(page);
-  await openSectionByName(page, 'Food & drinks');
+  await openSectionByName(page, 'Food, drinks & supplies');
   const sheet = page.locator('.sheet').last();
   // One food page (owner, 11/24/2026): no Shop tab, and the list is always open.
   await settled(page);

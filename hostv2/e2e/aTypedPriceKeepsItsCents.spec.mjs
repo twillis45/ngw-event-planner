@@ -16,7 +16,7 @@ test('typing $42.50 for the turkey saves and shows $42.50', async ({ page }) => 
   }, EV);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Food & drinks');
+  await openSectionByName(page, 'Food, drinks & supplies');
   await settled(page);
   const sheet = page.locator('.sheet').last();
   // One food page (owner, 11/24/2026): no Plan/Shop tabs, and the list is always open.

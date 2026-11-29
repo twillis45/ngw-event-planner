@@ -8,7 +8,7 @@ const EV = { id: 'cust-food-name', name: 'Pie night at ours', type: 'Dinner Part
   guestMode: 'count', guestEstimate: 10, guestCountSource: 'host', guests: [], vendors: [], budget: [], timeline: [] };
 
 for (const word of ['spread', 'menu'])
-test(`Search "${word}" lands on Food & drinks`, async ({ page }) => {
+test(`Search "${word}" lands on Food, drinks & supplies`, async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript((e) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
@@ -19,8 +19,8 @@ test(`Search "${word}" lands on Food & drinks`, async ({ page }) => {
   await settled(page);
   await page.locator('[data-tt-bar]').getByRole('button', { name: 'Search' }).click();
   await page.getByRole('textbox', { name: 'Search events and destinations' }).fill(word);
-  const row = page.locator('.palette-row', { hasText: 'Food & drinks' });
+  const row = page.locator('.palette-row', { hasText: 'Food, drinks & supplies' });
   await expect(row).toHaveCount(1);
   await row.click();
-  await expect(page.locator('#sheet-title')).toHaveText('Food & drinks');
+  await expect(page.locator('#sheet-title')).toHaveText('Food, drinks & supplies');
 });

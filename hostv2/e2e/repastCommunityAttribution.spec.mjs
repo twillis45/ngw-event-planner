@@ -42,7 +42,7 @@ const boot = async (page) => {
   // The SPREAD sheet, not the seating one. The first cut of this opened
   // 'Space, seats' — copied from a sibling spec — and every assertion below
   // then searched a screen that never contained a shopping list.
-  await openSectionByName(page, 'Food & drinks');
+  await openSectionByName(page, 'Food, drinks & supplies');
   await settled(page);
   // WAIT FOR THE SHEET, don't assume the click opened it. `settled` waits for
   // the splash, not for a sheet, so without this the assertions can run
@@ -128,7 +128,7 @@ const bootCookout = async (page) => {
   });
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Food & drinks');
+  await openSectionByName(page, 'Food, drinks & supplies');
   await settled(page);
   await page.locator('.sheet').first().waitFor({ state: 'visible', timeout: 8000 });
 };

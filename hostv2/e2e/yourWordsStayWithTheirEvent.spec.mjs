@@ -33,7 +33,7 @@ const boot = async (page) => {
 };
 
 const openShoppingDraft = async (page) => {
-  await openSectionByName(page, 'Food & drinks');
+  await openSectionByName(page, 'Food, drinks & supplies');
   // One food page, no tabs (owner, 11/24/2026, 0a5dc641): the copy action
   // sits at the list's head on the same page. Was: tap the Shop tab first.
   const copy = page.locator('.sheet').last().getByText('Copy the shopping list').first();

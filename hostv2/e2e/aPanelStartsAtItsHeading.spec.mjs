@@ -15,7 +15,7 @@ import { test, expect, settled, openSectionByName, sheetSettled } from './fixtur
 test.use({ guestsOld: true });
 
 const DOORS = [
-  'Venue', 'Guests & invite', 'Food & drinks', 'Your money', 'People you’re hiring',
+  'Venue', 'Guests & invite', 'Food, drinks & supplies', 'Your money', 'People you’re hiring',
   'Space, seats & helpers', 'Who sits where', 'Your checklist', 'Calendar', 'Calls to make',
   'What could go wrong', 'Messages', 'Make it yours', 'You & settings',
 ];

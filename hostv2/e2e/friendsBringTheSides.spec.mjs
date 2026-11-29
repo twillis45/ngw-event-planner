@@ -22,7 +22,7 @@ const boot = async (page) => {
   });
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, /Food & drinks/);
+  await openSectionByName(page, /Food, drinks & supplies/);
   await settled(page);
 };
 

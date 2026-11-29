@@ -39,7 +39,7 @@ const pickNight = async (page, re) => {
   await settled(page);
 };
 const openPlanTab = async (page) => {
-  await openSectionByName(page, 'Food & drinks');
+  await openSectionByName(page, 'Food, drinks & supplies');
   // One food page (owner, 11/24/2026): no Plan tab; Your choices is on the page.
   await page.waitForTimeout(400);
 };
@@ -120,7 +120,7 @@ test('the dinner sheet only links out, and shows the step-free check', async ({ 
     return [...root.querySelectorAll('button')].filter((b) => getComputedStyle(b).backgroundImage === g).length;
   });
   expect(lit, 'the dinner sheet lights nothing: it only links out').toBe(0);
-  const goes = { place: 'Venue', seats: 'Who sits where', food: 'Food & drinks', drinks: 'Food & drinks', cake: 'Food & drinks' };
+  const goes = { place: 'Venue', seats: 'Who sits where', food: 'Food, drinks & supplies', drinks: 'Food, drinks & supplies', cake: 'Food, drinks & supplies' };
   for (const [part, title] of Object.entries(goes)) {
     const t = page.locator('#sheet-title');
     if (!(await t.count()) || !(await t.innerText()).includes('80th dinner')) await openDinner(page);

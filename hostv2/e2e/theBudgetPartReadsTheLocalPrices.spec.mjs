@@ -52,7 +52,7 @@ test('a host inside her number at local prices is not told she is over', async (
   const a = await browser.newPage();
   await mockPrices(a, 1);
   await boot(a, { ...EV, totalBudget: 999999 });
-  await a.locator('.srail-row', { hasText: 'Food & drinks' }).first().click();
+  await a.locator('.srail-row', { hasText: 'Food, drinks & supplies' }).first().click();
   const sheet = a.locator('.sheet').last();
   // One food page (owner, 11/24/2026): no Shop tab, and the list is always open.
   for (let k = 0; k < 8; k++) {
