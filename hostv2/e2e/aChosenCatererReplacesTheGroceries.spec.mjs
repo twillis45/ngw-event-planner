@@ -21,7 +21,7 @@ const boot = async (page, type = 'Dinner Party', days = 5) => {
 test('a chosen caterer replaces the homemade food and remains an unbooked vendor', async ({ page }, testInfo) => {
   await boot(page);
   await expect(page.getByRole('button', { name: /No catering booked yet/ })).toBeVisible();
-  await openSectionByName(page, 'The spread & shopping');
+  await openSectionByName(page, 'Food, drinks & supplies');
   const sheet = page.locator('.sheet').last();
   // One food page (owner, 11/24/2026): no Plan/Shop tabs, and the list is always open.
   await sheet.getByRole('button', { name: /Food.*0 of 1 bought/ }).click();

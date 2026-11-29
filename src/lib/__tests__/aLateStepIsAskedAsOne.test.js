@@ -30,7 +30,7 @@ test('a bunch that comes down to the budget still asks for the budget', () => {
   expect(heroAskFor(bunched('Set your budget', false), {})).toBe('Set your budget.');
 });
 
-// Owner's phone, 9:09 PM 11/19/2026: "Map the spread." over the late allergy
+// Owner's phone, 9:09 PM 11/19/2026: "Plan the menu." over the late allergy
 // step. The bunch of late steps reaches the board through eventPlan's rebuild
 // of its top action — a field whitelist that has dropped fields five times
 // before — and it dropped `leadIsStep`, so the headline fell to the CTA. Driven
