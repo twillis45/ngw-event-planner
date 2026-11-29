@@ -8,11 +8,11 @@
 import { test, expect } from './fixtures.mjs';
 
 const API = 'https://e2e-mock.invalid';
-const EV = (policy) => ({
-  id: 'cust-friend-' + policy, rsvpCode: 'public-friend-' + policy,
+const EV = (policy, mode = 'list') => ({
+  id: 'cust-friend-' + policy + '-' + mode, rsvpCode: 'public-friend-' + policy + '-' + mode,
   name: 'Thanksgiving at ours', type: 'Thanksgiving', date: '2027-11-25',
   startTime: '15:00', startTimeSource: 'host', venue: 'Our place', plusOnePolicy: policy,
-  guestEstimate: 12, guestMode: 'list', guests: [{ id: 'g1', name: 'Rosa Lane' }], vendors: [], budget: [], timeline: [],
+  guestEstimate: 12, guestMode: mode, guests: [{ id: 'g1', name: 'Rosa Lane' }], vendors: [], budget: [], timeline: [],
 });
 
 const reply = async (page, event) => {
@@ -39,4 +39,15 @@ test('no plus-ones: the yes page does not offer to bring a friend', async ({ pag
 test('plus-ones welcome: the offer stays', async ({ page }) => {
   await reply(page, EV('plus_one_ok'));
   await expect(page.getByRole('button', { name: /bring a friend/i })).toBeVisible();
+});
+
+test('an open headcount (no list by name) keeps the offer, as the owner ruled', async ({ page }) => {
+  await reply(page, EV('no_plus_ones', 'count'));
+  await expect(page.getByRole('button', { name: /bring a friend/i })).toBeVisible();
+});
+
+test('a closed list still offers the calendar, and nothing that forwards the link', async ({ page }) => {
+  await reply(page, EV('no_plus_ones'));
+  await expect(page.getByRole('link', { name: /Add to (Google|Apple) Calendar/ }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: /bring a friend|share|forward/i })).toHaveCount(0);
 });

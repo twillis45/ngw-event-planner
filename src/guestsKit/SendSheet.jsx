@@ -73,7 +73,10 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
 
   const gate = <NotReady acct={acct} link={link} check={check} />;
   let body;
-  if (!ready) body = gate;
+  // Signed out, "I already sent it another way" still records it (owner,
+  // 11/29/2026: "Yes, allow it"), so her path goes on to Replies and The count;
+  // replies come back once she signs in.
+  if (!ready) body = (<>{gate}<button className="link" data-another-way onClick={anotherWay}>I already sent it another way</button></>);
   else body = (<>
     {r.email.length > 0 && <div className="who" data-who="email"><b>Email · {plural(r.email.length, 'guest', 'guests')}</b><span>{names(r.email)}</span></div>}
     {r.text.length > 0 && <div className="who" data-who="text"><b>Text · {r.text.length}, one at a time</b><span>{names(r.text)}</span></div>}
