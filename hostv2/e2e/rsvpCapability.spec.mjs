@@ -1,5 +1,11 @@
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 
+// THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
+// sheet. The shared kit is now the default Guests door (its own specs cover the
+// same features); ?guests=old keeps the old sheet for one release, and this
+// spec with it, until the old sheet retires.
+test.use({ guestsOld: true });
+
 const EVENT = {
   id: 'cust-rsvp-capability', rsvpCode: 'public-rsvp-capability-code',
   name: 'RSVP capability birthday', type: 'Birthday Party', date: '2027-06-19',

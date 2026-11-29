@@ -13,7 +13,7 @@
 // Walks every visible text element, so a role added later on a moded token
 // fails here without anyone having to list it. Ground = translucent layers
 // composited down to the first opaque background.
-import { test, expect, openSectionByName } from './fixtures.mjs';
+import { test, expect, openSectionByName, withGuestsOld } from './fixtures.mjs';
 
 const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const EV = {
@@ -133,18 +133,20 @@ for (const theme of ['dark', 'light']) {
     const board = await page.evaluate(measure, [STEEL, null]);
     assertRows(board, theme, 'board');
     all.push(...board);
-    for (const name of ['Your money', 'Guests']) {
-      await openSectionByName(page, name, { settle: 800 });
-      // "Add them" is disabled (and exempt) until there is a name to add; a
-      // typed name enables it, which is the state a host taps it in.
-      if (name === 'Guests') await page.getByLabel('Add guest names').fill('Cy Evans');
-      const rows = await page.evaluate(measure, [STEEL, '.sheet']);
-      assertRows(rows, theme, name);
-      all.push(...rows);
-    }
+    await openSectionByName(page, 'Your money', { settle: 800 });
+    const money = await page.evaluate(measure, [STEEL, '.sheet']);
+    assertRows(money, theme, 'Your money');
+    all.push(...money);
+    // Guests is the Guests kit (G2c-2c): its steel-filled label is its one
+    // bottom button (.gk .primary), measured in the kit's layer.
+    await openSectionByName(page, 'Guests', { settle: 800 });
+    await page.locator('[data-guests-kit]').waitFor();
+    const guests = await page.evaluate(measure, [STEEL + ', .gk .primary', '[data-guests-kit]']);
+    assertRows(guests, theme, 'Guests');
+    all.push(...guests);
     // Premise: a steel-FILLED primary was among what got measured, not only
-    // ghosts. The atom's label is the one that read 3.26:1 in light.
-    expect(all.map((r) => r.what), 'premise: the steel-filled "Add them" was measured').toContain('cta "Add them"');
+    // ghosts: the kit's bottom button.
+    expect(guests.some((r) => /^primary "/.test(r.what)), 'premise: the kit\u2019s steel-filled primary was measured').toBe(true);
   });
 
   // Live axe, 11/13/2026: the one serious rule on the live build was
@@ -162,7 +164,9 @@ for (const theme of ['dark', 'light']) {
       localStorage.setItem('ngw-v2-welcomed', '1');
       localStorage.setItem('ngw-welcomed', '1');
     }, ev);
-    await page.goto(`./?theme=${theme}`);
+    // The filter chips are the old Guests sheet's (?guests=old for one release,
+    // G2c-2c); the kit's groups are rows, measured by the floor above.
+    await page.goto(withGuestsOld(`./?theme=${theme}`));
     await expect.poll(() => page.locator('.tile-b .t-num').first().innerText(), { timeout: 20000 }).toBe('40');
     await openSectionByName(page, 'Guests', { settle: 800 });
     const chips = await page.evaluate(measure, ['.chip[aria-pressed="false"]', '.sheet']);
