@@ -9,6 +9,7 @@ import { wasInvited } from './replyNudge';
 import { inviteRecipients, greetingName } from './inviteBatch';
 import { guestToldMap } from './guestTold';
 import { invitesOut } from './taskEngine';
+import { bedroomsNeeded } from './lodgingIntel';
 
 /** The find box shows from this many names (owner, 11/28/2026: from 8, was 21). */
 export const FIND_FROM = 8;
@@ -118,4 +119,23 @@ export function lateInvite(event) {
     label: all.length === 1 ? 'Invite 1 new guest' : 'Invite ' + all.length + ' new guests',
     line: who + ' added after your invite went out. ' + gets + ' the same message ' + how + '.',
   };
+}
+
+/**
+ * THE COUPLES SHE SAID, WHERE SHE TYPES NAMES (host 2026-10-03; found missing
+ * from the kit 11/28/2026). "8 couples" at the start is kept (guestPairs), and
+ * a pair typed on one line ("Denise & Ray") becomes two rows sharing a coupleId.
+ * Typed as sixteen separate names, the pairing is lost and the bedroom count
+ * drops from her own statement to an assumption. A format hint, never a row:
+ * inventing couples would be inventing people. Shown only while the list does
+ * not record the pairs (bedroomsNeeded's basis is not 'roster'). The old Guests
+ * sheet and the kit both read this.
+ */
+export function couplesHint(event) {
+  const said = Number(event && event.guestPairs) || 0;
+  if (!said) return '';
+  let basis = null;
+  try { basis = (bedroomsNeeded(event) || {}).basis; } catch { basis = null; }
+  if (basis === 'roster') return '';
+  return 'You said ' + said + ' ' + (said === 1 ? 'couple' : 'couples') + '. Type each pair on one line — “Denise & Ray” — and they are counted as two people sharing a room, which is what sizes the bedrooms.';
 }
