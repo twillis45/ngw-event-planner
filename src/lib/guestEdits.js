@@ -22,8 +22,8 @@ export function countEdit(event, n) {
 /** Track who's coming by name ('list') or by headcount ('count'). */
 export function modeEdit(mode) {
   return mode === 'count'
-    ? { patch: { guestMode: 'count' }, msg: 'By headcount — replies are optional and nobody gets chased.' }
-    : { patch: { guestMode: 'list' }, msg: 'By list — replies are tracked and the quiet ones can be nudged.' };
+    ? { patch: { guestMode: 'count', guestModeSource: 'host' }, msg: 'By headcount — replies are optional and nobody gets chased.' }
+    : { patch: { guestMode: 'list', guestModeSource: 'host' }, msg: 'By list — replies are tracked and the quiet ones can be nudged.' };
 }
 
 /** Pasted text → one name per line, trimmed, blanks dropped. */

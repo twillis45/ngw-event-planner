@@ -33,6 +33,15 @@ test('a headcount plan with kids welcome is asked how many are kids, and it save
   await expect.poll(async () => (await saved(page)).kidsCount).toBe(2);
 });
 
+// One guest reads as one (live check, 11/29/2026: a count locked at 1 asked
+// "How many of your 1 are kids?").
+test('a headcount of one is asked in the singular', async ({ page }) => {
+  const kit = await seed(page, { id: 'gk-kids1', name: 'Cookout', type: 'Backyard BBQ', createdAt: '2026-11-20', date: dateIn(20),
+    guestMode: 'count', guestCount: 1, guestCountSource: 'host', plusOnePolicy: 'no_plus_ones', kidsPolicy: 'kids_welcome', rsvpDeadline: dateIn(10),
+    vendors: [], budget: [], timeline: [] });
+  await expect(kit.locator('h2.gk-q')).toHaveText('Is your one guest a kid?');
+});
+
 const NAMES = ['Rosa Lane', 'Marcus Bell', 'Priya Shah', 'Dev Okafor', 'Ana Ruiz', 'Bo Reed', 'Cy Lark', 'Di Moss'];
 const LIST = {
   id: 'gk-rest', name: 'Thanksgiving at ours', type: 'Thanksgiving', createdAt: '2026-11-20', date: dateIn(0),
