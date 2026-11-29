@@ -46,7 +46,7 @@ const SECTIONS = ['Venue', 'Guests & invite', 'The spread & shopping', 'Your mon
   'Messages', 'Split the costs', 'Make it yours', 'You & settings'];
 const MENU_DOORS = new Set(['You & settings']);
 // Renamed sections (#361: "The spread" is "Food & drinks"): match either name.
-const DOOR_NAME = { 'The spread & shopping': /The spread & shopping|Food & drinks/ };
+const DOOR_NAME = { 'The spread & shopping': /The spread & shopping|Food & drinks|Food, drinks & supplies/ };
 const RSVP_CODE = 'test-two-days';
 
 // ── page set-up: the guard and the stubs ─────────────────────────────────────
