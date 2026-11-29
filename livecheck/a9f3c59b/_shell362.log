@@ -1,0 +1,7 @@
+390x844 bar ["Next step","Your plan","The Day","After"] old 0 rail 0 | bad tabs [] | rows 19 bad [] | errs 0 
+   tab Next step {"cur":"page","ctl":13,"side":false,"unnamed":0,"small":[]}
+   tab Your plan {"cur":"page","ctl":14,"side":false,"unnamed":0,"small":[]}
+   tab The Day {"cur":"page","ctl":10,"side":false,"unnamed":0,"small":[]}
+   tab After {"cur":"page","ctl":10,"side":false,"unnamed":0,"small":[]}
+834x1194 bar null old 0 rail 27 | bad tabs [] | rows undefined bad [] | errs 0 
+1194x834 bar null old 0 rail 28 | bad tabs [] | rows undefined bad [] | errs 0 

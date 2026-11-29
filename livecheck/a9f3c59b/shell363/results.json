@@ -1,0 +1,455 @@
+[
+ {
+  "vp": "834x1194",
+  "keys": {
+   "menuOpen": {
+    "inert": false,
+    "inSide": true,
+    "label": "Next step",
+    "menuBtn": false
+   },
+   "down": {
+    "inSide": true,
+    "label": "Your plan",
+    "menuBtn": false
+   },
+   "esc": {
+    "inert": true,
+    "inSide": false,
+    "label": "Show places",
+    "menuBtn": true
+   },
+   "slash": {
+    "input": true,
+    "ph": "Find food, vendors, seating, checklist, an event…",
+    "dialogs": 1
+   },
+   "slashEsc": {
+    "input": false,
+    "dialogs": 0
+   }
+  },
+  "rows": [
+   {
+    "label": "Your plans. This one: E2E_TEST",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Search your plan",
+    "changed": true,
+    "sideways": false,
+    "find": true,
+    "findClosed": true
+   },
+   {
+    "label": "Next step",
+    "changed": true,
+    "sideways": false
+   },
+   {
+    "label": "Your plan",
+    "changed": true,
+    "sideways": false
+   },
+   {
+    "label": "The Day",
+    "changed": true,
+    "sideways": false
+   },
+   {
+    "label": "After",
+    "changed": true,
+    "sideways": false
+   },
+   {
+    "label": "Date & time",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Venue",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Guests & invite",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Food, drinks & supplies",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Your money",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "People you’re hiring",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Space, seats & helpers",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Who sits where",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Your checklist",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Calendar",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Calls to make",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "What could go wrong",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Messages",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Split the costs",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Make it yours",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Share with family",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Co-hosts",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Ask No Guesswork",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "The One-Event Pass · $39 · one",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "You & settings",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Feeling stuck?",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   }
+  ],
+  "side": {
+   "w": 300,
+   "inert": true,
+   "x": -315
+  },
+  "menuBtn": true,
+  "tabs": false,
+  "oldBar": false,
+  "floors": {
+   "sideways": false,
+   "controls": 14,
+   "unnamed": [],
+   "small": []
+  },
+  "rowCount": 27,
+  "pageErrors": []
+ },
+ {
+  "vp": "1194x834",
+  "keys": {
+   "down1": {
+    "inSide": true,
+    "label": "Next step",
+    "menuBtn": false
+   },
+   "down2": {
+    "inSide": true,
+    "label": "Your plan",
+    "menuBtn": false
+   },
+   "slash": {
+    "input": true,
+    "ph": "Find food, vendors, seating, checklist, an event…",
+    "dialogs": 1
+   },
+   "slashEsc": {
+    "input": false,
+    "dialogs": 0
+   }
+  },
+  "rows": [
+   {
+    "label": "Your plans. This one: E2E_TEST",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Search your plan",
+    "changed": true,
+    "sideways": false,
+    "find": true,
+    "findClosed": true
+   },
+   {
+    "label": "Next step",
+    "changed": true,
+    "sideways": false
+   },
+   {
+    "label": "Your plan",
+    "changed": true,
+    "sideways": false
+   },
+   {
+    "label": "The Day",
+    "changed": true,
+    "sideways": false
+   },
+   {
+    "label": "After",
+    "changed": true,
+    "sideways": false
+   },
+   {
+    "label": "Date & time",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Venue",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Guests & invite",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Food, drinks & supplies",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Your money",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "People you’re hiring",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Space, seats & helpers",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Who sits where",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Your checklist",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Calendar",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Calls to make",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "What could go wrong",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Messages",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Split the costs",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Make it yours",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Share with family",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Co-hosts",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Ask No Guesswork",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "The One-Event Pass · $39 · one",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "You & settings",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   },
+   {
+    "label": "Feeling stuck?",
+    "changed": true,
+    "sideways": false,
+    "backClosed": true,
+    "stillApp": true
+   }
+  ],
+  "side": {
+   "w": 260,
+   "inert": false,
+   "x": 1
+  },
+  "menuBtn": false,
+  "tabs": false,
+  "oldBar": false,
+  "floors": {
+   "sideways": false,
+   "controls": 25,
+   "unnamed": [],
+   "small": []
+  },
+  "rowCount": 27,
+  "pageErrors": []
+ }
+]

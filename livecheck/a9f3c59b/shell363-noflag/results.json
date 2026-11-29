@@ -1,0 +1,54 @@
+[
+ {
+  "vp": "834x1194",
+  "keys": {
+   "slash": {
+    "input": false,
+    "dialogs": 0
+   },
+   "slashEsc": {
+    "input": false,
+    "dialogs": 0
+   }
+  },
+  "rows": [],
+  "side": null,
+  "menuBtn": false,
+  "tabs": false,
+  "oldBar": true,
+  "floors": {
+   "sideways": false,
+   "controls": 24,
+   "unnamed": [],
+   "small": []
+  },
+  "rowCount": 0,
+  "pageErrors": []
+ },
+ {
+  "vp": "1194x834",
+  "keys": {
+   "slash": {
+    "input": false,
+    "dialogs": 0
+   },
+   "slashEsc": {
+    "input": false,
+    "dialogs": 0
+   }
+  },
+  "rows": [],
+  "side": null,
+  "menuBtn": false,
+  "tabs": false,
+  "oldBar": false,
+  "floors": {
+   "sideways": false,
+   "controls": 31,
+   "unnamed": [],
+   "small": []
+  },
+  "rowCount": 0,
+  "pageErrors": []
+ }
+]
