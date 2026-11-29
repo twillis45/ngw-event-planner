@@ -126,6 +126,7 @@ import { orchestratorStreamTransport, isOrchestratorApiConfigured } from '@app/l
 import { formatPhoneUS, isMalformedEmail } from '@app/lib/contactFormat';
 import ContactInput from './ContactInput.jsx';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
+import PartsKitV2 from './PartsKitV2.jsx';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement, honoreeApplies } from '@app/lib/eventIdentity';
 import { daysUntil, daysUntilEnd, eventDateStatus, rsvpDeadlineFor , taskTimeStatus, isDuringEvent, dayIndexOf, spanNights, spanEnd, targetMonthLabel, saturdaysOfMonth, localISO, usShortDate } from '@app/lib/dates';
@@ -1467,9 +1468,14 @@ export default function HostShellV2() {
   // door either way. Focused doors (photos, questions, invites) still open the
   // old sheet's focused view until each has its kit page.
   let guestsKitOn = true;
+  // A PAGE FOR EACH PLAN PART (owner, 11/29/2026; PartsKitV2): Food, drinks &
+  // supplies, Venue and Your money as the Guests kit's page shape, behind
+  // ?parts=new until each is proven. Without the flag nothing changes.
+  let partsNew = false;
   try {
     const q = new URLSearchParams(window.location.search);
     guestsKitOn = q.get('guests') !== 'old';
+    partsNew = q.get('parts') === 'new';
     splashHold = q.has('splashhold');
     splashForceFull = q.has('splashfull');
     // Elegant is THE chosen hero direction (grounded-action loop) and is now the
@@ -6499,8 +6505,17 @@ export default function HostShellV2() {
   // sheet closed the whole Guests kit. "Close" is back one level. Every kit
   // sheet sits on a .scrim whose tap closes it (src/guestsKit), so the shell
   // closes the top one that way and keeps the page. One rule for all of them.
+  // The part pages (?parts=new): the plain Food, Venue and Money doors open the
+  // part's page. A focused door (the diet drill-in, a bringing row, sponsors)
+  // and anything the page opens "one tap down" (`legacy`) keep the old sheet,
+  // whose Back returns to the page (`from`).
+  const PART_OF_KIND = { food: 'food', foodplan: 'food', bringing: 'food', venue: 'venue', budget: 'money' };
+  const partsKitPage = !partsNew || !sheet || guestsKitPage ? null
+    : sheet.kind === 'parts-kit' ? sheet.page
+      : (!sheet.legacy && !sheet.focus && PART_OF_KIND[sheet.kind]) || null;
+  const kitLayer = !!(guestsKitPage || partsKitPage);
   const closeKitSheet = () => {
-    const scrims = document.querySelectorAll('[data-guests-kit] .scrim');
+    const scrims = document.querySelectorAll('[data-guests-kit] .scrim, [data-parts-kit] .scrim');
     const top = scrims[scrims.length - 1];
     if (!top) return false;
     top.click();
@@ -17433,8 +17448,71 @@ export default function HostShellV2() {
             return true;
           }} />
       )}
+      {/* ── A PAGE FOR EACH PLAN PART (?parts=new; PartsKitV2). What the page
+          doesn't hold itself opens the old sheet's own section over it
+          (`legacy`), and that sheet's Back returns here (`from`). ── */}
+      {partsKitPage && (() => {
+        const here = sheet;
+        const legacy = (kind, extra) => () => setSheet({ kind, legacy: true, ...(extra || {}), from: here });
+        const over = (s) => () => setSheet({ ...s, from: here });
+        const hostRows = hostRowsGo();
+        const pay = (rowId) => () => {
+          const manual = (event.budget || []).filter(r => hostRows.some(c => c.source === 'budget' && c.budgetRowIds.includes(r.id)));
+          const planCat = hostRows.find(c => c.source === 'estimate' && !['Lodging', 'Crab order'].includes(c.label));
+          setPaymentEntry({ eventId: event.id, rowId: rowId || (manual[0] ? manual[0].id : planCat ? 'est:' + planCat.label : 'new'), category: '', amount: '', error: '' });
+          legacy('budget')();
+        };
+        const keepHere = () => setSheet(s => (s && s.kind === 'draft' && !s.from ? { ...s, from: here } : s));
+        const stayName = String((travel.lodging && travel.lodging.hotelName) || '').trim();
+        return (
+          <PartsKitV2 event={event} page={partsKitPage}
+            backTo={here.from ? (here.from.kind === 'sections' ? 'All sections' : 'Back') : 'Your plan'}
+            onBack={closeSheet}
+            status={toastMsg ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction } : null}
+            foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} spend={spend}
+            costRows={hostRows.map(r => ({ ...r, go: r.kind === 'budget' ? pay(r.budgetRowIds[0]) : r.kind === 'vendors' ? over({ kind: 'vendors', focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : r.kind === 'space' ? over({ kind: 'space' }) : legacy('budget') }))}
+            actions={{
+              // Food, drinks & supplies
+              list: legacy('food'),
+              estimate: () => { setEstOpen(true); legacy('food')(); },
+              choices: () => { setFoodSect(m => ({ ...m, choices: true })); legacy('food')(); },
+              diet: over({ kind: 'food', focus: 'diet' }),
+              bring: legacy('bringing'),
+              add: () => { setFoodAddOpen(true); legacy('food')(); },
+              sourcing: () => { setFoodSect(m => ({ ...m, sourced: true })); legacy('food')(); },
+              everything: legacy('food'),
+              trip: trip ? legacy('food') : null,
+              copyList: () => {
+                let shopItems = []; try { shopItems = foodShopItems(foodPlan, event); } catch { shopItems = []; }
+                let anchor = ''; try { anchor = eventGeoQuery(event, profile); } catch { anchor = ''; }
+                openDraft('Your shopping list', draftShoppingList(event, profile, { items: shopItems, anchor }));
+                keepHere();
+              },
+              instacart: () => searchInstacart(),
+              // Venue
+              venue: legacy('venue'),
+              capture: renderVenueCapture(),
+              space: over({ kind: 'space' }),
+              vendors: over({ kind: 'vendors' }),
+              stay: travel.relevant ? () => goToLodgingCockpit() : null,
+              stayName,
+              // Your money
+              budget: legacy('budget'),
+              budgetAsk: budgetEditorBlock(),
+              pay: pay(null),
+              split: over({ kind: 'split' }),
+              sponsors: over({ kind: 'budget', focus: 'sponsors' }),
+            }}
+            save={(ed) => {
+              if (!ed) return false;
+              if (!Object.keys(ed.patch || {}).length) { if (ed.msg) toast(ed.msg); return true; }
+              patchEvent(ed.patch, ed.msg);
+              return true;
+            }} />
+        );
+      })()}
       {/* ── Deep-link landing sheet: routes land on the exact row ── */}
-      {sheet && !guestsKitPage && (
+      {sheet && !kitLayer && (
         <>
           <div className="sheet-scrim" onClick={closeSheet} />
           <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabIndex={-1} ref={sheetRef}>
@@ -18211,6 +18289,14 @@ export default function HostShellV2() {
               </>
             )}
             <Panel on={panels && sheet.kind === 'space'}>
+            {/* DECOR, CLEANUP AND RENTALS STAY ON THE SHOPPING LIST (part-path
+                renders, 11/29/2026): one home, under Supplies, with a link from
+                here. Behind ?parts=new with the part pages. */}
+            {sheet.kind === 'space' && partsNew && supplGroupName && !noKitchen && (
+              <button className="fold-btn" data-decor-link onClick={() => { setFoodGroupsOpen(m => ({ ...m, [supplGroupName]: true })); setSheet({ kind: 'food', legacy: true, from: sheet }); }}>
+                Decor, cleanup and rentals · on your shopping list ›
+              </button>
+            )}
             {sheet.kind === 'space' && (() => {
               // THE HERO FOLLOWS THE ORDER (owner ruling 11/18/2026). Since the
               // 2026-07-11 request the star was the helper count — "No helpers
@@ -30078,8 +30164,8 @@ export default function HostShellV2() {
       ))}
       {/* Inside the Guests kit the line is the kit's own, in the page (GuestsKitV2's
           status), so it never floats over a control (UX_12 §1.3). */}
-      {toastMsg && !guestsKitPage && toastMeta.spotlight && <div className="toast-dim" aria-hidden="true" data-toast-dim />}
-      {toastMsg && !guestsKitPage && (
+      {toastMsg && !kitLayer && toastMeta.spotlight && <div className="toast-dim" aria-hidden="true" data-toast-dim />}
+      {toastMsg && !kitLayer && (
         <div className={'toast on' + (toastTone === 'ok' ? ' ok' : '') + (toastMeta.spotlight ? ' spot' : '')} role="status" aria-live="polite">
           {toastMeta.title && <div className="toast-eye" data-toast-title>{toastMeta.title}</div>}
           {toastMeta.busy && <span className="busy-dot" aria-hidden="true" data-toast-busy />}

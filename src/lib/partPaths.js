@@ -37,7 +37,7 @@ export const FOOD_PART = {
   ],
   steps: [
     { k: 'approach', label: 'Cooking or potluck', when: (s) => !!s.approachCall, done: (s) => s.approachPicked,
-      value: (s) => shortPick(s.approach.pick) || 'Not decided', sub: (s) => (s.approachPicked && shortPick(s.approach.pick) !== String(s.approach.pick || '') ? String(s.approach.pick) : '') },
+      value: (s) => shortPick(s.approach.pick) || 'Not decided' },
     { k: 'menu', label: 'The menu', done: (s) => s.menuOpen.length === 0,
       value: (s) => (s.menuOpen.length ? s.menuOpen.length + ' to decide' : 'All set') },
     { k: 'diet', label: 'Dietary needs', done: (s) => s.dietNoted,

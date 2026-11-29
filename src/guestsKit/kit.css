@@ -322,3 +322,17 @@
 
 /* Reminders in your calendar: the lead switch sits above the list. */
 .gk .gk-sheet .seg { margin: 0 0 14px; }
+
+/* A PAGE FOR EACH PLAN PART (owner, 11/29/2026; PartPage.jsx). The Guests
+   page's shape for Food, drinks & supplies, Venue and Your money, in the new
+   type scale: screen title 28/800, section heading 20/700 sentence case. */
+.gk .gk-part .lt { font-size: 1.75rem; font-weight: 800; letter-spacing: -.02em; }
+.gk .partpage .psh { font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; margin: 20px 2px 8px; }
+.gk .partpage .grp { margin-bottom: 16px; }
+.gk .partpage .path { margin-bottom: 20px; }
+.gk .partmore .grp { margin-top: 12px; }
+.gk .partpage a.row.gk-go { color: var(--ink); text-decoration: none; }
+.gk .partpage .gk-card .grp { margin-bottom: 12px; }
+.gk .partbar .spent { background: var(--ok); }
+.gk .partbar .booked { background: var(--ink-3); opacity: .55; }
+.gk .partbar .room { background: var(--raised-2); }

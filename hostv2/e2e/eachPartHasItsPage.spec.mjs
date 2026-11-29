@@ -1,0 +1,217 @@
+// ─── EACH PLAN PART HAS ITS PAGE (owner, 11/29/2026: "Use your recommendations
+// to finish the development"; renders https://claude.ai/artifact/FgRvZoqgSx56wfua5etj1m)
+// Behind ?parts=new, Food, drinks & supplies, Venue and Your money open as the
+// Guests kit's page: the questions one at a time, then the path start to finish,
+// and one bottom button that is always the lit step. Without the flag the old
+// sheet opens, unchanged. Every feature of the old sheet stays reachable: what
+// the page doesn't hold opens the old sheet's own section over it, and Back
+// returns to the page. Phone 390×844 and iPad 1194×834. Made-up plans only.
+import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+
+// The food section's door: "The spread & shopping" on main, "Food & drinks"
+// or "Food, drinks & supplies" once #361 lands. One pattern for all three.
+const FOOD = /The spread|Food/;
+const BASE = {
+  createdAt: '2026-11-20', date: dateIn(20), guestCount: 14, guestCountSource: 'host', guestMode: 'list',
+  plusOnePolicy: 'no_plus_ones', kidsPolicy: 'adults_only', rsvpDeadline: dateIn(10), budget: [], timeline: [],
+  guests: [{ id: 'g0', name: 'Rosa Lane', email: 'rosa@example.com' }],
+};
+const POTLUCK = 'Potluck — host makes the main, friends each bring an assigned dish';
+const PLANS = {
+  foodNew: { ...BASE, id: 'pp-food-new', name: 'Friendsgiving at ours', type: 'Friendsgiving', vendors: [] },
+  food: { ...BASE, id: 'pp-food', name: 'Friendsgiving at ours', type: 'Friendsgiving', vendors: [], foodChoices: { hosting_model: POTLUCK } },
+  venueNone: { ...BASE, id: 'pp-venue-none', name: 'Rosa’s 40th', type: 'Birthday Party', vendors: [] },
+  venueAsk: { ...BASE, id: 'pp-venue-ask', name: 'Rosa’s 40th', type: 'Birthday Party', vendors: [], venue: 'Lakeside Pavilion', venueCity: 'Annapolis', venueState: 'MD' },
+  venue: { ...BASE, id: 'pp-venue', name: 'Rosa’s 40th', type: 'Birthday Party', vendors: [], venue: 'Lakeside Pavilion', venueCity: 'Annapolis', venueState: 'MD', venueKind: 'venue', venueConfirmed: true },
+  moneyNone: { ...BASE, id: 'pp-money-none', name: 'Rosa’s 40th', type: 'Birthday Party', vendors: [] },
+  money: { ...BASE, id: 'pp-money', name: 'Rosa’s 40th', type: 'Birthday Party', totalBudget: 2400,
+    vendors: [{ id: 'v1', name: 'Lakeside Pavilion', category: 'Venue', status: 'Booked', cost: 800, depositAmt: 200, depositPaid: true, email: 'events@example.com', phone: '(555) 010-4477' }] },
+};
+
+const boot = async (page, [w, h], ev, flag = true) => {
+  await page.setViewportSize({ width: w, height: h });
+  await page.addInitScript((e) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, ev);
+  await page.goto(flag ? '?elegant=1&parts=new' : '?elegant=1');
+  await settled(page);
+};
+const open = async (page, door, part) => {
+  await openSectionByName(page, door, { settle: 700 });
+  const kit = page.locator(`[data-parts-kit="${part}"]`);
+  await expect(kit).toBeVisible();
+  return kit;
+};
+// The old sheet is up and the page is not; Escape (its Back) returns to the page.
+const oldSheetThenBack = async (page, part, title) => {
+  await expect(page.locator(`[data-parts-kit="${part}"]`)).toHaveCount(0);
+  const sheet = page.locator('.sheet[role="dialog"]').last();
+  await expect(sheet).toBeVisible();
+  if (title) await expect(page.locator('#sheet-title')).toHaveText(title);
+  await page.evaluate(() => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); });
+  await page.keyboard.press('Escape');
+  await expect(page.locator(`[data-parts-kit="${part}"]`)).toBeVisible();
+};
+// The lit step and the bottom button are one source.
+const litIsTheButton = async (kit, step, label) => {
+  await expect(kit.locator('[data-step][data-state="now"]')).toHaveCount(1);
+  await expect(kit.locator(`[data-step="${step}"]`)).toHaveAttribute('data-state', 'now');
+  await expect(kit.locator('[data-part-action]')).toHaveText(label);
+};
+const more = async (page, kit, key) => {
+  await kit.getByRole('button', { name: 'More' }).click();
+  const row = page.locator(`[data-more] [data-row="${key}"]`);
+  await expect(row).toBeVisible();
+  await row.click();
+};
+
+for (const vp of [[390, 844], [1194, 834]]) {
+  const at = vp[0];
+
+  test(`${at}: without ?parts=new each door opens the old sheet, unchanged`, async ({ page }) => {
+    await boot(page, vp, PLANS.food, false);
+    for (const [door, title] of [[FOOD, FOOD], ['Venue', 'Venue'], ['Your money', 'Your money']]) {
+      await openSectionByName(page, door, { settle: 600 });
+      await expect(page.locator('#sheet-title')).toHaveText(title);
+      await expect(page.locator('[data-parts-kit]')).toHaveCount(0);
+      await page.keyboard.press('Escape');
+    }
+  });
+
+  test(`${at}: food asks how the food is happening, then shows the path`, async ({ page }) => {
+    await boot(page, vp, PLANS.foodNew);
+    const kit = await open(page, FOOD, 'food');
+    await expect(kit.locator('[data-question="approach"]')).toBeVisible();
+    await expect(kit.getByRole('heading', { name: 'How is the food happening?' })).toBeVisible();
+    await expect(kit.locator('[data-part-action]')).toHaveCount(0);
+    await kit.locator('[data-choice="Potluck"]').first().click();
+    await expect(kit.locator('[data-path]')).toBeVisible();
+    await expect(kit.locator('[data-step="approach"]')).toHaveAttribute('data-state', 'done');
+    await expect(kit.locator('[data-step="approach"] .val')).toHaveText('Potluck');
+    await litIsTheButton(kit, 'menu', /^Make the (menu call|\d+ menu calls)$/);
+  });
+
+  test(`${at}: food keeps every feature reachable, and Back returns to the page`, async ({ page }) => {
+    await boot(page, vp, PLANS.food);
+    let kit = await open(page, FOOD, 'food');
+    await expect(kit.locator('[data-step]')).toHaveCount(6);
+    await expect(kit.locator('[data-part-rows="groups"] [data-row]')).not.toHaveCount(0);
+    await expect(kit.locator('[data-part-rows="groups"]')).toContainText('Decor, cleanup and rentals');
+    // The steps: the menu's calls, dietary needs, who brings what, the list.
+    await kit.locator('[data-step="menu"]').click();
+    await oldSheetThenBack(page, 'food');
+    await kit.locator('[data-step="diet"]').click();
+    await expect(page.locator('.sheet').last()).toContainText('That’s everyone');
+    await oldSheetThenBack(page, 'food');
+    await kit.locator('[data-step="bring"]').click();
+    await oldSheetThenBack(page, 'food');
+    await kit.locator('[data-part-rows="groups"] [data-row]').first().click();
+    await oldSheetThenBack(page, 'food');
+    await kit.locator('[data-how]').click();
+    await oldSheetThenBack(page, 'food');
+    // The ⋯ sheet: the list's tools.
+    await more(page, kit, 'copy');
+    await expect(page.locator('#sheet-title')).toHaveText('Your shopping list');
+    await oldSheetThenBack(page, 'food');
+    await more(page, kit, 'add');
+    await expect(page.locator('.sheet').last().locator('textarea').first()).toBeVisible();
+    await oldSheetThenBack(page, 'food');
+    for (const key of ['prices', 'share', 'everything', 'sourcing']) {
+      await more(page, kit, key);
+      await oldSheetThenBack(page, 'food');
+    }
+    await kit.getByRole('button', { name: 'More' }).click();
+    await expect(page.locator('[data-more] [data-row="instacart"]')).toBeVisible();
+  });
+
+  test(`${at}: venue asks where it is, then home or venue, then shows the path`, async ({ page }) => {
+    await boot(page, vp, PLANS.venueNone);
+    let kit = await open(page, 'Venue', 'venue');
+    await expect(kit.locator('[data-question="where"]')).toBeVisible();
+    await expect(kit.locator('[data-venue-capture] input').first()).toBeVisible();
+  });
+
+  test(`${at}: venue, home or venue, then the path; the space and booking open their sheets`, async ({ page }) => {
+    await boot(page, vp, PLANS.venueAsk);
+    const kit = await open(page, 'Venue', 'venue');
+    await expect(kit.locator('[data-question="kind"]')).toBeVisible();
+    await kit.locator('[data-choice="A venue"]').click();
+    await expect(kit.locator('[data-path]')).toBeVisible();
+    await expect(kit.locator('[data-step]')).toHaveCount(4);
+    await litIsTheButton(kit, 'space', 'Check the space');
+    await expect(kit.locator('[data-step="booked"] .val')).toHaveText('Not booked yet');
+    await kit.locator('[data-part-action]').click();
+    // Decor, cleanup and rentals stay on the shopping list; Space links to them.
+    await page.locator('[data-decor-link]').click();
+    await expect(page.locator('#sheet-title')).toHaveText(FOOD);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#sheet-title')).toHaveText('Space, seats & helpers');
+    await oldSheetThenBack(page, 'venue', 'Space, seats & helpers');
+    await kit.locator('[data-step="booked"]').click();
+    await oldSheetThenBack(page, 'venue', 'People you’re hiring');
+    await kit.locator('[data-step="where"]').click();
+    await oldSheetThenBack(page, 'venue', 'Venue');
+    await kit.locator('[data-part-rows="space"] [data-row]').first().click();
+    await oldSheetThenBack(page, 'venue', 'Space, seats & helpers');
+    await more(page, kit, 'everything');
+    await oldSheetThenBack(page, 'venue', 'Venue');
+  });
+
+  test(`${at}: money asks how much, with today's budget ask`, async ({ page }) => {
+    await boot(page, vp, PLANS.moneyNone);
+    const kit = await open(page, 'Your money', 'money');
+    await expect(kit.locator('[data-question="budget"]')).toBeVisible();
+    await expect(kit.getByRole('heading', { name: 'How much do you want to spend?' })).toBeVisible();
+    await expect(kit.locator('[data-budget-ask]')).not.toBeEmpty();
+  });
+
+  test(`${at}: money shows the path; owed to vendors is lit; every door opens`, async ({ page }) => {
+    await boot(page, vp, PLANS.money);
+    const kit = await open(page, 'Your money', 'money');
+    await expect(kit.locator('[data-step]')).toHaveCount(4);
+    await expect(kit.locator('[data-step="budget"] .val')).toHaveText('$2,400');
+    await expect(kit.locator('[data-step="owed"] .val')).toHaveText('$600');
+    await litIsTheButton(kit, 'owed', 'Review vendor payments');
+    await kit.locator('[data-part-action]').click();
+    await oldSheetThenBack(page, 'money', 'People you’re hiring');
+    await expect(kit.locator('[data-part-rows="costs"] [data-row]')).not.toHaveCount(0);
+    await kit.locator('[data-step="spent"]').click();
+    await expect(page.locator('.sheet').last().getByRole('button', { name: 'Record payment' })).toBeVisible();
+    await oldSheetThenBack(page, 'money', 'Your money');
+    await kit.locator('[data-step="cost"]').click();
+    await oldSheetThenBack(page, 'money', 'Your money');
+    await more(page, kit, 'split');
+    await oldSheetThenBack(page, 'money', 'Split the costs');
+    await more(page, kit, 'everything');
+    await oldSheetThenBack(page, 'money', 'Your money');
+  });
+
+  test(`${at}: each page keeps the floors: 44px targets, 11px text, no sideways scroll`, async ({ context }) => {
+    for (const [ev, door, part] of [[PLANS.food, FOOD, 'food'], [PLANS.venue, 'Venue', 'venue'], [PLANS.money, 'Your money', 'money']]) {
+      const page = await context.newPage();
+      await boot(page, vp, ev);
+      const kit = await open(page, door, part);
+      await expect(kit.locator('[data-path]')).toBeVisible();
+      const bad = await kit.evaluate((root) => {
+        const out = [];
+        for (const el of root.querySelectorAll('button, a[href], [role="radio"]')) {
+          const r = el.getBoundingClientRect();
+          if (!r.width || !r.height || getComputedStyle(el).visibility === 'hidden') continue;
+          if (r.height < 43.5 || r.width < 43.5) out.push('target ' + (el.getAttribute('aria-label') || el.textContent.trim().slice(0, 30)) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+        }
+        for (const el of root.querySelectorAll('*')) {
+          if (!el.childNodes.length || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+          const fs = parseFloat(getComputedStyle(el).fontSize);
+          if (fs < 11) out.push('text ' + el.textContent.trim().slice(0, 30) + ' ' + fs);
+        }
+        const view = root.querySelector('.view');
+        if (view && view.scrollWidth > view.clientWidth + 1) out.push('sideways scroll ' + view.scrollWidth + ' > ' + view.clientWidth);
+        return out;
+      });
+      expect(bad, part).toEqual([]);
+      await page.close();
+    }
+  });
+}

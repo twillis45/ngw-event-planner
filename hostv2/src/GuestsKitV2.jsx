@@ -20,20 +20,8 @@ import './guestsKitSkin.css';
 const TITLE = { guests: 'Guests', invite: 'Your invite', 'invite-design': 'Design this page', updates: 'Updates and questions' };
 const back = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
-/**
- * @param {object} p
- * @param {object} p.event       the plan
- * @param {string} p.page        'guests' | 'invite' | 'invite-design' | 'updates'
- * @param {string} p.backTo      the label of where Back goes ("Your plan", or the page before)
- * @param {Function} p.save      a shared edit ({ patch, msg }) → saved through patchEvent
- * @param {Function} p.push      open a page over this one
- * @param {Function} p.onBack    back one page (closeSheet)
- * @param {boolean} p.sample     a sample plan
- * @param {object} p.actions     hostv2's own sheets for the kit's steps (kitHost.js), so nothing points elsewhere
- * @param {object} p.status      hostv2's saved line ({ msg, ok, action, onAction }), shown in the page where hostv4 shows its own
- */
-export default function GuestsKitV2({ event, page, backTo, save, push, onBack, sample, actions, status = null }) {
-  const layout = useLayout();
+/** Where the kit's layer sits: beside the rail, inside the frame (shared by the part pages). */
+export function useKitBox() {
   // hostv2's section rail (wide screens) stays the left column, as the approved
   // iPad render drew it: the layer starts at its right edge. No rail, no offset.
   // And it stays inside the frame: at 1280 and up the frame is an inset card
@@ -59,6 +47,24 @@ export default function GuestsKitV2({ event, page, backTo, save, push, onBack, s
     window.addEventListener('resize', read);
     return () => window.removeEventListener('resize', read);
   }, []);
+  return box;
+}
+
+/**
+ * @param {object} p
+ * @param {object} p.event       the plan
+ * @param {string} p.page        'guests' | 'invite' | 'invite-design' | 'updates'
+ * @param {string} p.backTo      the label of where Back goes ("Your plan", or the page before)
+ * @param {Function} p.save      a shared edit ({ patch, msg }) → saved through patchEvent
+ * @param {Function} p.push      open a page over this one
+ * @param {Function} p.onBack    back one page (closeSheet)
+ * @param {boolean} p.sample     a sample plan
+ * @param {object} p.actions     hostv2's own sheets for the kit's steps (kitHost.js), so nothing points elsewhere
+ * @param {object} p.status      hostv2's saved line ({ msg, ok, action, onAction }), shown in the page where hostv4 shows its own
+ */
+export default function GuestsKitV2({ event, page, backTo, save, push, onBack, sample, actions, status = null }) {
+  const layout = useLayout();
+  const box = useKitBox();
   // The saved line with its Undo, in the kit's own markup, where hostv4 puts it.
   const line = status ? (
     <p className={status.ok ? 'done' : 'fine'} role="status" aria-live="polite" data-done>

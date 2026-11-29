@@ -1,0 +1,572 @@
+{
+ "about": "Every feature of today's Food, Venue and Money sheets, with where it lands on the part pages (?parts=new; renders https://claude.ai/artifact/FgRvZoqgSx56wfua5etj1m). partEveryFeatureHasAHome.test.mjs checks each still exists in today's sheet (anchor) and that the page reaches it (reach). The e2e eachPartHasItsPage taps through them.",
+ "places": {
+  "question": "Asked once at the top of the part's page until answered",
+  "path": "A step on the part's path, or its bottom button",
+  "row": "A row or line on the part's page",
+  "more": "A row in the page's ⋯ sheet",
+  "oneTapDown": "Today's sheet section, opened over the page; Back returns to the page"
+ },
+ "features": [
+  {
+   "id": "food-approach",
+   "part": "food",
+   "home": "question",
+   "where": "Asked first while unanswered; then the 'Cooking or potluck' step",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "settleChoicePatch(event, r.id"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "How is the food happening?"
+   }
+  },
+  {
+   "id": "food-menu-choices",
+   "part": "food",
+   "home": "path",
+   "where": "'The menu' step and its button open the menu choices",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "setFoodSect(m => ({ ...m, choices: true }))"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "menu: a.choices"
+   }
+  },
+  {
+   "id": "food-diet",
+   "part": "food",
+   "home": "path",
+   "where": "'Dietary needs' step opens the diet drill-in (steppers, + Other, merge from replies, Undo, noted, draft a note)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Draft a dietary note"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "diet: a.diet"
+   }
+  },
+  {
+   "id": "food-sourcing",
+   "part": "food",
+   "home": "more",
+   "where": "⋯ 'How it’s sourced'",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "setFoodSect(m => ({ ...m, sourced: true }))"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "key: 'sourcing'"
+   }
+  },
+  {
+   "id": "food-bringing",
+   "part": "food",
+   "home": "path",
+   "where": "'Who brings what' step opens Bringing (editor, I'll make it myself, Not serving it, Hand it back)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Hand it back"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "bring: a.bring"
+   }
+  },
+  {
+   "id": "food-estimate",
+   "part": "food",
+   "home": "row",
+   "where": "The all-in line under the title",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "allInTotal(foodPlan, capacity)"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "allInTotal(fp, capacity)"
+   }
+  },
+  {
+   "id": "food-estimate-detail",
+   "part": "food",
+   "home": "oneTapDown",
+   "where": "'How we got this' opens the estimate's provenance",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "What’s in the estimate"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "onClick={a.estimate}"
+   }
+  },
+  {
+   "id": "food-groups",
+   "part": "food",
+   "home": "row",
+   "where": "'The list': one row per group with n of N bought; opens the list",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Check off all"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "data=\"groups\""
+   }
+  },
+  {
+   "id": "food-item-tune",
+   "part": "food",
+   "home": "oneTapDown",
+   "where": "Inside a group: an item's amount, price, store, buy instead, mark bought, skip",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Back to the estimate"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "list: a.list"
+   }
+  },
+  {
+   "id": "food-shopping-run",
+   "part": "food",
+   "home": "oneTapDown",
+   "where": "'Bought' step opens the list with Shopping at and mark all",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Shopping at"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "bought: a.list"
+   }
+  },
+  {
+   "id": "food-copy",
+   "part": "food",
+   "home": "more",
+   "where": "⋯ 'Copy the shopping list'",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "draftShoppingList(event, profile, { items: shopItems, anchor })"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "key: 'copy'"
+   }
+  },
+  {
+   "id": "food-instacart",
+   "part": "food",
+   "home": "more",
+   "where": "⋯ 'Search Instacart'",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Search Instacart"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "key: 'instacart'"
+   }
+  },
+  {
+   "id": "food-store-prices",
+   "part": "food",
+   "home": "more",
+   "where": "⋯ 'Check store prices' opens the store picker",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Check store prices"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "key: 'prices'"
+   }
+  },
+  {
+   "id": "food-typical-prices",
+   "part": "food",
+   "home": "oneTapDown",
+   "where": "With the store prices, in the list",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Use typical prices"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "key: 'prices'"
+   }
+  },
+  {
+   "id": "food-share-print-email",
+   "part": "food",
+   "home": "more",
+   "where": "⋯ 'Share, print or email the list'",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "printSheet('shop')"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "key: 'share'"
+   }
+  },
+  {
+   "id": "food-add-item",
+   "part": "food",
+   "home": "more",
+   "where": "⋯ 'Add an item you’re bringing or buying' opens the add form",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "+ Add an item you"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "key: 'add'"
+   }
+  },
+  {
+   "id": "food-trip",
+   "part": "food",
+   "home": "row",
+   "where": "'Food across the trip' on a multi-day plan",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Food across the trip"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "key: 'trip'"
+   }
+  },
+  {
+   "id": "food-no-kitchen",
+   "part": "food",
+   "home": "row",
+   "where": "The no-kitchen line in the page",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "No shopping list here"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "data-no-kitchen"
+   }
+  },
+  {
+   "id": "food-everything",
+   "part": "food",
+   "home": "more",
+   "where": "⋯ 'Everything on one page' opens today's whole sheet",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "sheet.kind === 'food' || sheet.kind === 'foodplan' || sheet.kind === 'bringing'"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "key: 'everything'"
+   }
+  },
+  {
+   "id": "venue-capture",
+   "part": "venue",
+   "home": "question",
+   "where": "'Where is it?' holds today's place field, suggestions, find venues, write my inquiry, I'll sort this",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "const renderVenueCapture"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "capture"
+   }
+  },
+  {
+   "id": "venue-kind",
+   "part": "venue",
+   "home": "question",
+   "where": "'Private home, or a venue?' under the sheet's own conditions",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "It’s a private home"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "A private home"
+   }
+  },
+  {
+   "id": "venue-inquiry",
+   "part": "venue",
+   "home": "question",
+   "where": "In the place field while no place is set",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Write my venue inquiry"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "data-venue-capture"
+   }
+  },
+  {
+   "id": "venue-park",
+   "part": "venue",
+   "home": "path",
+   "where": "Parked: steps wait, the button puts it back",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Put it back on my list"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "unpark"
+   }
+  },
+  {
+   "id": "venue-town",
+   "part": "venue",
+   "home": "path",
+   "where": "'The address' step opens the town ask",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "That’s it"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "address: a.venue"
+   }
+  },
+  {
+   "id": "venue-space",
+   "part": "venue",
+   "home": "path",
+   "where": "'The space and access' step and 'The space' rows open Space, seats & helpers",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "PLACE_NOTE_FIELD"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "space: a.space"
+   }
+  },
+  {
+   "id": "venue-booked",
+   "part": "venue",
+   "home": "path",
+   "where": "'Booked' opens People you're hiring",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "isVendorBooked(x)"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "book: a.vendors"
+   }
+  },
+  {
+   "id": "venue-stay",
+   "part": "venue",
+   "home": "row",
+   "where": "'Where everyone stays' on a trip",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "goToLodgingCockpit()"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "key: 'stay'"
+   }
+  },
+  {
+   "id": "venue-everything",
+   "part": "venue",
+   "home": "more",
+   "where": "⋯ 'Change the place' and 'Everything on one page'",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "sheet.kind === 'venue' && ("
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "key: 'change'"
+   }
+  },
+  {
+   "id": "money-budget-ask",
+   "part": "money",
+   "home": "question",
+   "where": "'How much do you want to spend?' holds today's budget ask",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "const budgetEditorBlock"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "budgetAsk"
+   }
+  },
+  {
+   "id": "money-budget-change",
+   "part": "money",
+   "home": "path",
+   "where": "'Your budget' opens the editor",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Change the number"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "budget: a.budget"
+   }
+  },
+  {
+   "id": "money-hero",
+   "part": "money",
+   "home": "path",
+   "where": "'What it should cost' with room left or over",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "expectedHeadroom"
+   },
+   "reach": {
+    "file": "../src/lib/partPaths.js",
+    "contains": "k: 'cost', label: 'What it should cost'"
+   }
+  },
+  {
+   "id": "money-bar",
+   "part": "money",
+   "home": "row",
+   "where": "The bar under the title",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "booked, not yet paid"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "data-money-bar"
+   }
+  },
+  {
+   "id": "money-recovery",
+   "part": "money",
+   "home": "path",
+   "where": "Over budget: 'Find a way back under' opens the recovery",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "A way back under"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "recover: a.budget"
+   }
+  },
+  {
+   "id": "money-log-payment",
+   "part": "money",
+   "home": "path",
+   "where": "'What’s spent' and ⋯ open the payment form",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Log a payment"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "pay: a.pay"
+   }
+  },
+  {
+   "id": "money-vendors",
+   "part": "money",
+   "home": "path",
+   "where": "'Owed to vendors' and its button open People you're hiring",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Review vendor payments"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "vendors: a.vendors"
+   }
+  },
+  {
+   "id": "money-disagree",
+   "part": "money",
+   "home": "row",
+   "where": "The payment records notice",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "moneyDiscrepancies"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "data-money-disagree"
+   }
+  },
+  {
+   "id": "money-costs",
+   "part": "money",
+   "home": "row",
+   "where": "'Expected costs' rows with their sources",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "hostRowsGo()"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "data=\"costs\""
+   }
+  },
+  {
+   "id": "money-sponsors",
+   "part": "money",
+   "home": "row",
+   "where": "'Sponsors' row, same conditions",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Add a sponsor"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "key: 'sponsors'"
+   }
+  },
+  {
+   "id": "money-extras",
+   "part": "money",
+   "home": "oneTapDown",
+   "where": "Food per head, price note, real prices, nice-to-haves, not in this total",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Nice-to-haves"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "key: 'everything'"
+   }
+  },
+  {
+   "id": "money-split",
+   "part": "money",
+   "home": "more",
+   "where": "⋯ 'Split the costs'",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "kind: 'split'"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "key: 'split'"
+   }
+  }
+ ]
+}

@@ -1,0 +1,116 @@
+// A PAGE FOR EACH PLAN PART (owner, 11/29/2026: "Use your recommendations to
+// finish the development"; UX_12 direction E; renders
+// https://claude.ai/artifact/FgRvZoqgSx56wfua5etj1m). The Guests page's shape,
+// for any part declared to the shared engine (lib/partPath):
+//   - the part's questions, one at a time, until each is answered;
+//   - then "<part>, start to finish": each step with its state and value;
+//   - one bottom button that always says the next thing.
+// The lit step and the button come from one source (the path's `action`).
+// What the page shows around the path (a line above it, rows below it, the ⋯
+// sheet's rows) is the part's own and is passed in; the page owns the layout.
+import { useState } from 'react';
+import Sheet from './Sheet.jsx';
+
+const chev = <svg className="gk-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+
+/** A list of rows that each go somewhere: [{ key, label, sub, val, warn, go, href }]. */
+export function PartRows({ rows, data }) {
+  const shown = (rows || []).filter(Boolean);
+  if (!shown.length) return null;
+  return (
+    <div className="grp" data-part-rows={data || undefined}>
+      {shown.map((r) => {
+        const inner = (<>
+          <span className="nm">{r.label}{r.sub && <small>{r.sub}</small>}</span>
+          {r.val && <span className={'val' + (r.warn ? ' warn' : '')}>{r.val}</span>}
+          {(r.go || r.href) && chev}
+        </>);
+        if (r.href) return <a key={r.key} className="row gk-go" data-row={r.key} href={r.href} target="_blank" rel="noopener noreferrer">{inner}</a>;
+        return r.go
+          ? <button key={r.key} className="row gk-go" data-row={r.key} onClick={r.go}>{inner}</button>
+          : <div key={r.key} className="row" data-row={r.key}>{inner}</div>;
+      })}
+    </div>
+  );
+}
+
+/** A question answered by picking one row (UX_12 §6: rows with a radio). */
+export function ChoiceQuestion({ q, options, fine }) {
+  return (<>
+    <h2 className="gk-q">{q}</h2>
+    <div className="grp" role="radiogroup" aria-label={q}>
+      {options.map((o) => (
+        <button key={o.label} className="row choice" role="radio" aria-checked={!!o.on} data-choice={o.label} onClick={o.onPick}>
+          <span className="radio" aria-hidden="true" /><span className="nm">{o.label}{o.sub && <small>{o.sub}</small>}</span>
+        </button>
+      ))}
+    </div>
+    {fine && <p className="fine">{fine}</p>}
+  </>);
+}
+
+/**
+ * @param {object} p
+ * @param {string} p.part        the part's key ('food' | 'venue' | 'money'), for tests and styles
+ * @param {Function} p.nav       (acts) => the navbar and large title, as GuestsKitV2 builds it
+ * @param {string} p.sub         the subtitle under the title
+ * @param {*} p.status           the shell's saved line with its Undo
+ * @param {string|null} p.question  the question being asked (its key), or null
+ * @param {*} p.questionEl       the question's card
+ * @param {*} p.lead             a line above the path
+ * @param {string} p.heading     "Your food, start to finish"
+ * @param {object} p.path        partPath's { steps, current, action }
+ * @param {object} p.tap         step key → what tapping the step opens
+ * @param {object} p.go          action kind → what the bottom button does
+ * @param {*} p.after            what sits below the path (rows, notices)
+ * @param {string} p.moreTitle   the ⋯ sheet's title
+ * @param {Array} p.more         the ⋯ sheet's groups of rows: [[row, …], …]
+ */
+export default function PartPage({ part, nav, sub, status, question, questionEl, lead, heading, path, tap = {}, go = {}, after, moreTitle, more }) {
+  const [sheet, setSheet] = useState(false);
+  const groups = (more || []).map((g) => (g || []).filter(Boolean)).filter((g) => g.length);
+  const acts = !question && groups.length > 0 && (
+    <span className="pageacts"><button className="ic" aria-label="More" onClick={() => setSheet(true)}>⋯</button></span>
+  );
+  const action = !question && path.action && go[path.action.kind] ? { label: path.action.label, go: go[path.action.kind] } : null;
+  const stepRow = (st) => {
+    const inner = (<>
+      <span className={'mark s-' + st.state} aria-hidden="true">{st.state === 'done' ? '✓' : ''}</span>
+      <span className="nm">{st.label}{st.sub && <small>{st.sub}</small>}</span>
+      {st.val && <span className={'val' + (st.state === 'now' ? ' next' : '')}>{st.val}</span>}
+    </>);
+    const a = { key: st.k, 'data-step': st.k, 'data-state': st.state, 'aria-current': st.state === 'now' ? 'step' : undefined };
+    return tap[st.k] ? <button className={'row gk-go step s-' + st.state} {...a} onClick={tap[st.k]}>{inner}{chev}</button>
+      : <div className={'row step s-' + st.state} {...a}>{inner}</div>;
+  };
+  // Every row in the ⋯ sheet closes it first, so what it opens is on top.
+  const close = (r) => (r.go ? { ...r, go: () => { setSheet(false); r.go(); } } : r);
+  const body = (<>
+    <main className="view" data-view={part}>
+      {nav(acts)}
+      <section className="partpage" data-part={part}>
+        {sub && <p className="sub">{sub}</p>}
+        {status}
+        {question ? <div className="gk-card" data-question={question}>{questionEl}</div> : (<>
+          {lead}
+          <h2 className="psh">{heading}</h2>
+          <div className="grp path" data-path aria-label={heading}>{path.steps.map(stepRow)}</div>
+          {after}
+        </>)}
+        {sheet && (
+          <Sheet label={moreTitle} onDone={() => setSheet(false)}>
+            <div className="grabber" aria-hidden="true" />
+            <div className="sheethead"><h2>{moreTitle}</h2><button className="link" onClick={() => setSheet(false)}>Done</button></div>
+            <div className="partmore" data-more={part}>
+              {groups.map((g, i) => <PartRows key={i} rows={g.map(close)} />)}
+            </div>
+          </Sheet>
+        )}
+      </section>
+    </main>
+    {action && <div className="action"><button className="primary" data-part-action={path.action.kind} onClick={action.go}>{action.label}</button></div>}
+  </>);
+  // On iPad the frame (PartsKitV2) is one pane whose main button sits in the
+  // pane's bar (UX_13 §2): the same markup, placed by the kit's tablet rules.
+  return body;
+}

@@ -239,7 +239,7 @@ const anyDoor = (page, timeout = 15_000) =>
 // helper that walks to another door closes it first: Escape closes a kit
 // sheet, then the kit (aKitSheetClosesBeforeItsPage).
 export const closeKitLayer = async (page) => {
-  for (let i = 0; i < 3 && await page.locator('[data-guests-kit]').count(); i++) {
+  for (let i = 0; i < 3 && await page.locator('[data-guests-kit], [data-parts-kit]').count(); i++) {
     await page.evaluate(() => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); });
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
