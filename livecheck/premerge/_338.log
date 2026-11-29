@@ -1,1 +1,8 @@
 ref pull/338/merge -> bb5386b0 ; results in livecheck/premerge/pull_338_merge-bb5386b0
+== v2kit
+  ok  no-flag-default
+  ok  guests-old-flag
+== wn
+ok   390 {"line":"Version dev · What’s new","first":{"h":"A new Guests screen","pre":"Nov 29, 2026","n":3,"clip":false},"count":26,"heads":["A new Guests screen","Deleting plans, and cleaner emails
+ok   1194 {"line":"Version dev · What’s new","first":{"h":"A new Guests screen","pre":"Nov 29, 2026","n":3,"clip":false},"count":26,"heads":["A new Guests screen","Deleting plans, and cleaner email
+== gk
