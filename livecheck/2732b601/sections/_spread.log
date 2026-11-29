@@ -2,3 +2,7 @@
    press {"o":"Copy the shopping list","tried":[],"errs":[],"said":""}
    press {"o":"Share the list","tried":[],"errs":[],"said":""}
    press {"o":"Email","tried":[],"errs":[],"said":"Opening your mail app · the full list is on your clipboard too"}
+1194x834-dark hostv2 page: unnamed 0 small 1 tiny 2 lowC 0 side 0 | sheets 0/21 ok 0 | presses 20 | writes stopped 42 | errs 0
+   press {"o":"Copy the shopping list","tried":[],"errs":[],"said":""}
+   press {"o":"Share the list","tried":[],"errs":[],"said":""}
+   press {"o":"Email","tried":[],"errs":[],"said":"Opening your mail app · the full list is on your clipboard too"}

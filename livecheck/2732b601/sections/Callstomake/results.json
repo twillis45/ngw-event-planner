@@ -1,0 +1,459 @@
+[
+ {
+  "vp": "390x844-dark",
+  "shell": "hostv2",
+  "section": "/Calls to make/i",
+  "base": "https://twillis45.github.io/ngw-event-planner/",
+  "page": {
+   "controls": 23,
+   "unnamed": [],
+   "small": [],
+   "tiny": [],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [],
+  "presses": [
+   {
+    "opener": "Vegetarian",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Dietary needs and allergies: Vegetarian — settled.\nUndo"
+   },
+   {
+    "opener": "Vegan",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Dietary needs and allergies: Vegan — settled.\nUndo"
+   },
+   {
+    "opener": "Gluten-free",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Dietary needs and allergies: Gluten-free — settled.\nUndo"
+   },
+   {
+    "opener": "Nut allergy",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Dietary needs and allergies: Nut allergy — settled.\nUndo"
+   },
+   {
+    "opener": "Dairy-free",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Dietary needs and allergies: Dairy-free — settled.\nUndo"
+   },
+   {
+    "opener": "Shellfish",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Dietary needs and allergies: Shellfish — settled.\nUndo"
+   },
+   {
+    "opener": "Halal",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Dietary needs and allergies: Halal — settled.\nUndo"
+   },
+   {
+    "opener": "Kosher",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Dietary needs and allergies: Kosher — settled.\nUndo"
+   },
+   {
+    "opener": "Pescatarian",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Dietary needs and allergies: Pescatarian — settled.\nUndo"
+   },
+   {
+    "opener": "Alcohol-free",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Dietary needs and allergies: Alcohol-free — settled.\nUndo"
+   },
+   {
+    "opener": "Why this call matters",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "More for this call",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Seated dinner or buffet / family-style? ",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "DIY, or bring in help? Good to lock — ab",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Alcohol strategy Good to lock — about 7 ",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Fully DIY OUR PICK Fully DIY is the defa",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "DIY, or bring in help: Fully DIY — settled.\nUndo"
+   },
+   {
+    "opener": "Other ways ▸",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Open the spread (26 items) ›",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Pin to top",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Moved to the top.\nUndo"
+   },
+   {
+    "opener": "Open seating or place cards? Waiting on ",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   }
+  ],
+  "blocked": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+  ],
+  "errs": [],
+  "root": "sheet",
+  "candidates": 21,
+  "blockedAll": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+  ]
+ },
+ {
+  "vp": "1194x834-dark",
+  "shell": "hostv2",
+  "section": "/Calls to make/i",
+  "base": "https://twillis45.github.io/ngw-event-planner/",
+  "page": {
+   "controls": 22,
+   "unnamed": [],
+   "small": [],
+   "tiny": [],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [],
+  "presses": [
+   {
+    "opener": "Vegetarian",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Dietary needs and allergies: Vegetarian — settled.\nUndo"
+   },
+   {
+    "opener": "Vegan",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Dietary needs and allergies: Vegan — settled.\nUndo"
+   },
+   {
+    "opener": "Gluten-free",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Dietary needs and allergies: Gluten-free — settled.\nUndo"
+   },
+   {
+    "opener": "Nut allergy",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Dietary needs and allergies: Nut allergy — settled.\nUndo"
+   },
+   {
+    "opener": "Dairy-free",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Dietary needs and allergies: Dairy-free — settled.\nUndo"
+   },
+   {
+    "opener": "Shellfish",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Dietary needs and allergies: Shellfish — settled.\nUndo"
+   },
+   {
+    "opener": "Halal",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Dietary needs and allergies: Halal — settled.\nUndo"
+   },
+   {
+    "opener": "Kosher",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Dietary needs and allergies: Kosher — settled.\nUndo"
+   },
+   {
+    "opener": "Pescatarian",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Dietary needs and allergies: Pescatarian — settled.\nUndo"
+   },
+   {
+    "opener": "Alcohol-free",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Dietary needs and allergies: Alcohol-free — settled.\nUndo"
+   },
+   {
+    "opener": "Why this call matters",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "More for this call",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Seated dinner or buffet / family-style? ",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "DIY, or bring in help? Good to lock — ab",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Alcohol strategy Good to lock — about 7 ",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Fully DIY OUR PICK Fully DIY is the defa",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "DIY, or bring in help: Fully DIY — settled.\nUndo"
+   },
+   {
+    "opener": "Other ways ▸",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Open the spread (26 items) ›",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Pin to top",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Moved to the top.\nUndo"
+   },
+   {
+    "opener": "Open seating or place cards? Waiting on ",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   }
+  ],
+  "blocked": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+  ],
+  "errs": [],
+  "root": "sheet",
+  "candidates": 21,
+  "blockedAll": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+  ]
+ }
+]
