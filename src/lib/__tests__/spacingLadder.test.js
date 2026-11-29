@@ -58,7 +58,9 @@ const LADDER = new Set([0, 1, 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 56, 64, 80]);
 // 263 -> 262 on 11/24/2026: .app.has-nextbar's `padding-bottom:calc(84px …)`
 // moved into the .app::after spacer's height (it shrank the hero's 100cqh
 // first screen). A height, not a spacing value; nothing was respaced.
-const BASELINE = 262;
+// 262 -> 260 on 11/29/2026 (wave 1, the shared sheet frame): .sheet-head's
+// `padding-bottom:10px` and `margin-bottom:6px` became 8px and 8px, on the ladder.
+const BASELINE = 260;
 
 const PROP = /\b(margin|padding|gap|row-gap|column-gap)(-top|-right|-bottom|-left|-block|-inline)?\s*:\s*([^;{}]+)/g;
 

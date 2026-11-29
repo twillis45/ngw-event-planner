@@ -58,7 +58,7 @@ for (const [section, ask] of SHEETS) {
     await expect(page.locator('[data-keep-signin]')).toBeVisible();
     await expect(page.locator('input[aria-label="Email for sign-in link"]')).toBeVisible();
     // And the way out of sign-in goes back to the sheet that asked.
-    await page.locator('.sheet .sheet-head .sheet-x').click();
+    await page.locator('.sheet .sheet-head .sheet-done').click();
     await expect(page.locator('#sheet-title')).toHaveText(section, { timeout: 8000 });
   });
 }

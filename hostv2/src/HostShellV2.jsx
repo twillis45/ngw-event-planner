@@ -132,6 +132,7 @@ import { runOrchestration } from '@app/lib/orchestrator';
 import { orchestratorStreamTransport, isOrchestratorApiConfigured } from '@app/lib/orchestratorClient';
 import { formatPhoneUS, isMalformedEmail } from '@app/lib/contactFormat';
 import ContactInput from './ContactInput.jsx';
+import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
 import PartsKitV2 from './PartsKitV2.jsx';
 import { engineStepFor, goWithLabel } from '@app/lib/partPaths';
@@ -6687,6 +6688,9 @@ export default function HostShellV2() {
       return null;
     });
   };
+  // A drag down from the grabber or the head closes the old section sheet the
+  // way the kit's sheets close (wave 1, owner 11/29/2026; UX_12 §8b).
+  const sheetSwipe = useSwipeToClose(closeSheet, '.sheet-grabber, .sheet-head');
   // Sheet modal a11y (per-screen audit, cross-cutting fix — all 22 sheets share
   // this one container). Adds what every sheet was missing: Escape-to-close,
   // initial focus into the dialog, and focus restore to whatever opened it.
@@ -17894,7 +17898,7 @@ export default function HostShellV2() {
       {sheet && !kitLayer && (
         <>
           <div className="sheet-scrim" onClick={closeSheet} />
-          <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabIndex={-1} ref={sheetRef}>
+          <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabIndex={-1} ref={sheetRef} {...sheetSwipe}>
             {/* ── THE FOOTER DOCKS BELOW THE SCROLLER (owner, 11/21/2026) ──────
                 A bar pinned OVER a scrolling sheet always has something under
                 it: at 860x430 and 1024x768 "Copy the shopping list", "Search
@@ -17908,6 +17912,10 @@ export default function HostShellV2() {
                 is a footer. Indentation inside is left as it was, so the diff
                 stays the size of the change. */}
             <div className="sheet-body" ref={sheetBodyRef}>
+            {/* ONE FRAME FOR EVERY SHEET (wave 1, owner 11/29/2026; UX_12 §8b):
+                a grabber, then the head with Done. A drag down from either
+                closes the sheet, the way the kit's sheets close. */}
+            <div className="sheet-grabber" aria-hidden="true" />
             <div className="sheet-head">
               <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0, flex: 1 }}>
                 {/* Audit #1: cross-nav — from a SECTION sheet, hop to the Sections
@@ -17964,7 +17972,12 @@ export default function HostShellV2() {
                     : started ? { color: 'var(--steel-soft)', background: 'var(--steel-tint)' }
                       : undefined;
                 }
-                return <button className="sheet-x" style={tone} onClick={closeSheet}>Close</button>;
+                // ONE DONE ON SCREEN: while a food drill-in is open the pinned bar's
+                // Done is its exit (oneWayOutOfASection). A second Done up here
+                // would close the whole sheet instead: one name, two meanings.
+                // The grabber, a swipe down, Escape and the scrim still close it.
+                if (barIsExit) return null;
+                return <button className="sheet-done" style={tone} onClick={closeSheet}>Done</button>;
               })()}
             </div>
             {/* Date & time area is a real door now (host report 2026-07-16: it was tappable
@@ -18805,7 +18818,10 @@ export default function HostShellV2() {
                 <>
                   {placeRows.map(s => {
                     const isOpenRow = s.state === 'risk' || s.state === 'needs';
-                    const rowColor = s.state === 'risk' ? 'var(--danger)' : s.state === 'needs' ? 'var(--warn)' : 'var(--ok)';
+                    // Amber for any open row, risk included (owner, 11/29/2026: "switch
+                    // red to amber"; UX_12 green done, amber attention). The row's
+                    // words say how serious it is.
+                    const rowColor = isOpenRow ? 'var(--warn)' : 'var(--ok)';
                     const noteField = PLACE_NOTE_FIELD[s.key];
                     // Handled/na rows and 'rain' (routes to its own real sheet
                     // via the CTA below) stay plain text — nothing to tap.

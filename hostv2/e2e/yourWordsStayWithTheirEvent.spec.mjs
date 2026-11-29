@@ -44,7 +44,7 @@ const openShoppingDraft = async (page) => {
 
 const closeAllSheets = async (page) => {
   for (let i = 0; i < 4; i += 1) {
-    const btn = page.locator('.sheet').last().getByRole('button', { name: /^(Close|Back)$/ }).first();
+    const btn = page.locator('.sheet').last().getByRole('button', { name: /^(Done|Back)$/ }).first();
     if (!(await btn.count()) || !(await btn.isVisible().catch(() => false))) break;
     await btn.click();
     await page.waitForTimeout(400);

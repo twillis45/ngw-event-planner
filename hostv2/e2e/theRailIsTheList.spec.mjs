@@ -49,7 +49,7 @@ for (const vp of SIZES) {
       expect(b.h, `"‹ Sections" is ${b.w}×${b.h}`).toBeGreaterThanOrEqual(44);
       expect(b.w).toBeGreaterThanOrEqual(44);
     }
-    const x = await box(page.locator('.sheet .sheet-head .sheet-x'));
+    const x = await box(page.locator('.sheet .sheet-head .sheet-done'));
     expect(x.h, `Close is ${x.w}×${x.h}`).toBeGreaterThanOrEqual(44);
     expect(x.w).toBeGreaterThanOrEqual(44);
     if (railUp) {

@@ -82,7 +82,7 @@ const shownGuests = async (page) => {
   const m = text.match(/Your people (\d+)/);
   if (!m) throw new Error('guest count not found in: ' + text.slice(0, 300));
   const n = Number(m[1]);
-  await page.getByRole('button', { name: /^(Close|Back)$/ }).first().click();
+  await page.getByRole('button', { name: /^(Done|Back)$/ }).first().click();
   return n;
 };
 
@@ -100,7 +100,7 @@ test('an event that came from the account still takes the account\'s later edits
   await page.locator('button', { hasText: 'planned around' }).first().click();
   await page.getByRole('button', { name: 'More guests' }).first().click();
   await page.waitForTimeout(1500);
-  await page.getByRole('button', { name: /^(Close|Back)$/ }).first().click();
+  await page.getByRole('button', { name: /^(Done|Back)$/ }).first().click();
   expect(cloud.guestEstimate, 'the edit should reach the account').toBe(7);
 
   // The phone sets it to 9 and saves. The laptop reloads.
