@@ -79,7 +79,7 @@ def invite_gaps(ev: dict) -> list:
     return gaps
 
 
-def compose_invite_email(ev: dict, note: str, recipient_name, sender: str, stop_url, card_url=None):
+def compose_invite_email(ev: dict, note: str, recipient_name, sender: str, stop_url, card_url=None, guest_token=None):
     ev = ev or {}
     e = _html.escape
     hue = hue_for(ev.get("type"), ev.get("name"))
@@ -94,7 +94,7 @@ def compose_invite_email(ev: dict, note: str, recipient_name, sender: str, stop_
     # reply". Then the event's host line, then "your host".
     host = real_host_name(sender, host_name_for(ev))
     first = host.split(" ")[0] if host else "your host"
-    url = invite_url(str(ev.get("rsvpCode") or ev.get("id") or ""))
+    url = invite_url(str(ev.get("rsvpCode") or ev.get("id") or ""), guest_token)
     hi = f"Hi {str(recipient_name).strip()}," if recipient_name and str(recipient_name).strip() else ""
     note_lines = _note_lines(note, (when, date_label, place, where))
     note_html = re.sub(r"(<br>){3,}", "<br><br>", "<br>".join(e(x) for x in note_lines).strip())
