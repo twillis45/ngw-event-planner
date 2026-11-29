@@ -9,6 +9,16 @@ import { previewUrl } from './deployBase.mjs';
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Pins 390x844 (the new shell, ?shell=new; owner 11/29/2026).
+  '**/theShellHasFourTabs.spec.mjs',
+  '**/theNewShellKeepsEveryFeature.spec.mjs',
+  '**/theNextStepKeepsItsWordBudget.spec.mjs',
+  '**/theNewShellsNoticesSitInThePage.spec.mjs',
+  // Pins 1194x834, 834x1194 and their neighbours (the iPad shell, ?shell=new,
+  // S2/S3; owner 11/29/2026, UX_13).
+  '**/theIpadShellHasASidebar.spec.mjs',
+  '**/theIpadPortraitShellHasAMenu.spec.mjs',
+  '**/theIpadShellKeepsItsKeysAndFeatures.spec.mjs',
   // Pins 390x844 (the calendar says where its alerts ring, 11/29/2026).
   '**/theCalendarSaysWhereAlertsRing.spec.mjs',
   // Pins 390x844 (Food & drinks is found by its old word, 11/29/2026).
