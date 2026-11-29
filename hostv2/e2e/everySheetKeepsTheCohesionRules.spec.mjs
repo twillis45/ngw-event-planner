@@ -30,6 +30,12 @@ import { test, expect, settled, sheetSettled, openSectionByName } from './fixtur
 import { underFloor, destructiveNotLast, unlabeledFields, clippedSideways } from './floorProbes.mjs';
 import { KNOWN } from './cohesionSweepKnown.mjs';
 
+// THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
+// sheet. The shared kit is now the default Guests door (its own specs cover the
+// same features); ?guests=old keeps the old sheet for one release, and this
+// spec with it, until the old sheet retires.
+test.use({ guestsOld: true });
+
 test.use({ hasTouch: true });
 
 const FLOOR = 44;
