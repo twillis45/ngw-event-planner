@@ -32,8 +32,10 @@ def _one_line(s, n: int = 80) -> str:
     return " ".join(str(s or "").split())[:n]
 
 
-def invite_url(rsvp_code: str) -> str:
-    return f"{APP_BASE_URL.rstrip('/')}/hostv2/?rsvp={rsvp_code}"
+def invite_url(rsvp_code: str, guest_token: str = None) -> str:
+    # guest_token: her own link (guest_links.py), so the page knows who she is.
+    g = f"&g={guest_token}" if guest_token else ""
+    return f"{APP_BASE_URL.rstrip('/')}/hostv2/?rsvp={rsvp_code}{g}"
 
 
 def unsubscribe_url(guest_token: str) -> str:
