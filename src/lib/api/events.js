@@ -213,8 +213,9 @@ function writeGuarded(sid, event, base) {
 
 async function writeGuardedNow(sid, event, base) {
   const { _cloudUpdatedAt: _carried, _cohostOf: cohostOf, ...raw } = event;
-  // The calendar subscription feed's list rides every save while the feed is
-  // on (lib/planCalendar.withCalendarFeed), so the server never derives a date.
+  // The plan's open dated items ride every save of a plan with a date
+  // (lib/planCalendar.withCalendarFeed): the feed and the Monday note read
+  // them, so the server never derives a date.
   const data = withCalendarFeed(raw);
   // PER-EVENT CO-HOST (026, 11/16/2026): a co-hosted event is written in its
   // HOST'S studio, never the co-host's own — `_cohostOf` is that studio, set
@@ -454,7 +455,10 @@ export function sameEventContent(a, b) {
   const canon = (v) => (Array.isArray(v) ? v.map(canon)
     : v && typeof v === 'object' ? Object.keys(v).sort().reduce((o, k) => { o[k] = canon(v[k]); return o; }, {})
       : v);
-  const strip = (e) => { if (!e || typeof e !== 'object') return e; const { _cloudUpdatedAt, _cohostOf, ...rest } = e; return rest; };
+  // calendarFeed is derived from the rest of the plan on every save (lib/planCalendar
+  // withCalendarFeed); like the version stamp, a copy that differs only there is
+  // the same plan.
+  const strip = (e) => { if (!e || typeof e !== 'object') return e; const { _cloudUpdatedAt, _cohostOf, calendarFeed, ...rest } = e; return rest; };
   return JSON.stringify(canon(strip(a))) === JSON.stringify(canon(strip(b)));
 }
 

@@ -87,7 +87,7 @@ const onAPanel = (rows, where) => {
 // Everything under a sheet's head is a panel, or a vendor card (its own object).
 const SHEET_BLOCKS = '.sheet-body > :not(.sheet-head):not(datalist)';
 
-const SHEETS = ['Your money', 'The spread & shopping', 'Your checklist', 'People you’re hiring', 'Space, seats', 'Guests'];
+const SHEETS = ['Your money', 'Food, drinks & supplies', 'Your checklist', 'People you’re hiring', 'Space, seats', 'Guests'];
 
 test('light: the board\'s below-fold blocks and the pick sit on white panels', async ({ page }) => {
   await boot(page, 'light');
@@ -185,7 +185,7 @@ const raised = (scopeSel) => {
   return n;
 };
 
-const PARITY = ['Your money', 'The spread & shopping', 'Your checklist', 'People you’re hiring', 'Space, seats', 'Guests'];
+const PARITY = ['Your money', 'Food, drinks & supplies', 'Your checklist', 'People you’re hiring', 'Space, seats', 'Guests'];
 
 test('dark sits its sections on the same panels as light, and The Day too', async ({ browser }, info) => {
   test.skip(info.project.name !== 'mobile', 'pins its own 390 contexts; one run is the whole check');

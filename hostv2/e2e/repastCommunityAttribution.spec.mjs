@@ -42,7 +42,7 @@ const boot = async (page) => {
   // The SPREAD sheet, not the seating one. The first cut of this opened
   // 'Space, seats' — copied from a sibling spec — and every assertion below
   // then searched a screen that never contained a shopping list.
-  await openSectionByName(page, 'The spread & shopping');
+  await openSectionByName(page, 'Food, drinks & supplies');
   await settled(page);
   // WAIT FOR THE SHEET, don't assume the click opened it. `settled` waits for
   // the splash, not for a sheet, so without this the assertions can run
@@ -128,7 +128,7 @@ const bootCookout = async (page) => {
   });
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'The spread & shopping');
+  await openSectionByName(page, 'Food, drinks & supplies');
   await settled(page);
   await page.locator('.sheet').first().waitFor({ state: 'visible', timeout: 8000 });
 };
@@ -171,7 +171,7 @@ test('NO DEAD CHROME: an event with nothing to bring gets no BRINGING tab', asyn
   // nobody in it — so it now asserts exactly that, and nothing more.
   await bootCookout(page);
   const t = (await page.locator('.sheet').first().innerText()).replace(/\s+/g, ' ');
-  expect(t).toMatch(/bought|spread|estimate/i);   // premise: the sheet really opened
+  expect(t).toMatch(/bought|menu|estimate/i);   // premise: the sheet really opened
   // ONE FOOD PAGE (11/24/2026): no tab control at all, no Bringing section for
   // the empty room, and the planning rows are on the page.
   expect(await page.locator('.fmode, [role="tab"]').count()).toBe(0);
