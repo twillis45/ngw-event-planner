@@ -28,14 +28,15 @@ const PLANS = {
     vendors: [{ id: 'v1', name: 'Lakeside Pavilion', category: 'Venue', status: 'Booked', cost: 800, depositAmt: 200, depositPaid: true, email: 'events@example.com', phone: '(555) 010-4477' }] },
 };
 
-const boot = async (page, [w, h], ev, flag = true) => {
+// vp is [width, height, shell]: shell runs the same page under ?shell=new (#363).
+const boot = async (page, [w, h, shell], ev, flag = true) => {
   await page.setViewportSize({ width: w, height: h });
   await page.addInitScript((e) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, ev);
-  await page.goto(flag ? '?elegant=1&parts=new' : '?elegant=1');
+  await page.goto((flag ? '?elegant=1&parts=new' : '?elegant=1') + (shell ? '&shell=new' : ''));
   await settled(page);
 };
 const open = async (page, door, part) => {
@@ -67,8 +68,11 @@ const more = async (page, kit, key) => {
   await row.click();
 };
 
-for (const vp of [[390, 844], [1194, 834]]) {
-  const at = vp[0];
+// THE PAGES HOLD IN THE NEW SHELL TOO (#363 merged 11/29/2026): every test runs
+// in today's shell and under ?shell=new, where the doors are the Your plan tab
+// (phone) and the sidebar (iPad).
+for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true]]) {
+  const at = vp[0] + (vp[2] ? ' new shell' : '');
 
   test(`${at}: without ?parts=new each door opens the old sheet, unchanged`, async ({ page }) => {
     await boot(page, vp, PLANS.food, false);

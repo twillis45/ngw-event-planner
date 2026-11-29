@@ -73,7 +73,7 @@ describe('UX-4 urgency ⇒ Primary', () => {
 });
 
 describe('UX-4 Upcoming Rail — dormant sections are reachable, never hidden', () => {
-  test('brand-new host ⇒ rail lists Vendors / Food & drinks with routes', () => {
+  test('brand-new host ⇒ rail lists Vendors / Food, drinks & supplies with routes', () => {
     const rail = upcomingRail(HOST());
     const sections = rail.map(r => r.section);
     expect(sections).toEqual(expect.arrayContaining(['vendors', 'foodDrinks']));

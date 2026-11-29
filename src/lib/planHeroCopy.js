@@ -58,7 +58,7 @@ export function planHeroCopy(event, priceFactor) {
     //  • "past its easy window" is shame grammar on a grief clock. Nobody was late;
     //    somebody died. The window framing measures backwards from a deadline the host
     //    never agreed to, and this file's own header already bans that register.
-    //  • "the spread and shopping list size from them" assumes the host is BUYING the
+    //  • "the menu and shopping list size from them" assumes the host is BUYING the
     //    food. repast.js states the opposite as researched cultural fact: the family
     //    does not cook — the church or committee carries the meal. So the sentence
     //    scolded a grieving family for being slow to accept help already on its way.
@@ -85,8 +85,8 @@ export function planHeroCopy(event, priceFactor) {
       state: 'settle_overdue',
       title: `Settle: ${endStop(first.title || first.label)}`,
       line: overdue.length === 1
-        ? 'It’s past its easy window — the spread and shopping list size from it.'
-        : `${overdue.length} decisions are past their easy window — this one first. The spread and shopping list size from them.`,
+        ? 'It’s past its easy window — the menu and shopping list size from it.'
+        : `${overdue.length} decisions are past their easy window — this one first. The menu and shopping list size from them.`,
       cta: 'Open what to settle',
       route: { tab: 'Planning', focusField: 'host-decisions' },
       reason: leadReason(first),
@@ -130,7 +130,7 @@ export function planHeroCopy(event, priceFactor) {
   return {
     state: 'allset',
     title: 'The plan’s handled.',
-    line: 'Spread settled, shopping done — nothing on this tab needs you.',
+    line: 'Menu settled, shopping done — nothing on this tab needs you.',
     cta: null,
     route: null,
     numbers: { open: open.length },

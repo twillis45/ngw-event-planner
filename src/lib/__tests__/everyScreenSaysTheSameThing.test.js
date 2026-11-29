@@ -530,7 +530,7 @@ agree('menu · hero "N open" = menuChoicesTally openNow', {}, (ev) => {
   expect(Number(m[1])).toBe(tally.openNow.length);
 });
 
-// D-12 (fixed): the board's below-fold row "The spread & shopping — the menu ·
+// D-12 (fixed): the board's below-fold row "Food, drinks & supplies — the menu ·
 // N to decide" counted openFoodChoices (every open call, parked ones too)
 // while the hero above it counted the calls due now (menuChoicesTally.openNow).
 // Wanda: hero "1 open", row "3 to decide". The row's words now come from

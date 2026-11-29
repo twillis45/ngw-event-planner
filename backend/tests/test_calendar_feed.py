@@ -142,6 +142,26 @@ def test_the_new_rows_keep_their_own_words(monkeypatch):
     assert "Invite sent" not in body
 
 
+def test_a_step_with_an_alert_rings_at_nine():
+    """Owner, 11/29/2026 (call 1): each open thing to do alerts at 9:00 AM on
+    its day, and three or more on a day ring once with the count. The app
+    decides which rows ring and what they say (src/lib/planCalendar); the feed
+    only formats the alert it is given, at 9:00 AM on that all-day entry."""
+    stamp = datetime(2026, 11, 29, tzinfo=timezone.utc)
+    ev = {**EVENT, "calendarFeed": [
+        {"id": "task-a1", "date": "2026-12-01", "kind": "task", "label": "Order the pies", "alert": "To do: Order the pies"},
+        {"id": "task-b1", "date": "2026-12-07", "kind": "task", "label": "Borrow the chairs", "alert": "3 things due today for Pie night"},
+        {"id": "task-b2", "date": "2026-12-07", "kind": "task", "label": "Buy the candles"},
+    ]}
+    out = cf.feed_ics(ev, stamp)
+    assert out.count("BEGIN:VALARM") == 2
+    assert "TRIGGER:PT9H\r\nACTION:DISPLAY\r\nDESCRIPTION:To do: Order the pies\r\nEND:VALARM" in out
+    assert "DESCRIPTION:3 things due today for Pie night\r\nEND:VALARM" in out
+    # Only text rings; anything else the saved list holds is ignored.
+    odd = cf.feed_ics({**EVENT, "calendarFeed": [{"id": "x", "date": "2026-12-01", "kind": "task", "label": "x", "alert": {"a": 1}}]}, stamp)
+    assert "VALARM" not in odd
+
+
 def test_her_own_dated_things_keep_their_hour():
     """Owner, 11/29/2026 (gap 17): her own dates (a cake tasting at 2:30 PM)
     come from the app with their start and length and keep them in the feed;

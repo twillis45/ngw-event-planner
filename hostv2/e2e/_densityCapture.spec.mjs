@@ -39,7 +39,7 @@ test('the shopping hero at 390px', async ({ page }) => {
     return !!a && (a.innerText || '').trim().length > 120;
   }, null, { timeout: 20000 });
 
-  await openSectionByName(page, 'spread');
+  await openSectionByName(page, 'Food, drinks & supplies');
   await expect(page.locator('#sheet-title')).toBeVisible({ timeout: 8000 });
   await page.waitForTimeout(600);
 

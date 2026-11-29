@@ -26,7 +26,7 @@ const boot = async (page) => {
 };
 
 const openPlan = async (page) => {
-  await openSectionByName(page, 'The spread & shopping');
+  await openSectionByName(page, 'Food, drinks & supplies');
   const sheet = page.locator('.sheet').last();
   // One food page (owner, 11/24/2026): no Plan tab; Your choices is on the page.
   await settled(page);

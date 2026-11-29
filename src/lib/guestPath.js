@@ -100,8 +100,10 @@ export function guestPathState(ev, { now = new Date(), waiting = 0 } = {}) {
   // Replies would offer no next step (live check, 11/29/2026). With records,
   // the nudge list already decides.
   const reachable = (g) => { const e = String(g.email || '').trim(); return (e && !isMalformedEmail(e)) || String(g.phone || '').replace(/\D/g, '').length >= 7; };
-  const noReach = anyRecord || !showsReplyTracking(ev) ? reach.unreachable.length
-    : guests.filter((g) => hadIt(g) && !answered(g) && !reachable(g)).length;
+  // The ids, not just the count: "Add how to reach them" opens the first of
+  // these, so the button and the guest it opens read one list (11/29/2026).
+  const noReachIds = anyRecord || !showsReplyTracking(ev) ? reach.unreachable.map((g) => g.id)
+    : guests.filter((g) => g && g.id != null && hadIt(g) && !answered(g) && !reachable(g)).map((g) => g.id);
   return {
     qs: guestQuestions(ev),
     // Names stay on the page once there are any, even after the count is locked
@@ -115,7 +117,8 @@ export function guestPathState(ev, { now = new Date(), waiting = 0 } = {}) {
     // guestMode 'count' and a number, and was read as "Locked".
     locked: ev.guestMode === 'count' && ev.guestCountLocked === true ? Number(ev.guestCount) || 0 : 0,
     toNudge: nudgeCount(reach),
-    noReach,
+    noReach: noReachIds.length,
+    noReachIds,
     replied: guests.filter((g) => hadIt(g) && answered(g)).length,
     invited: guests.filter(hadIt).length,
     waiting,

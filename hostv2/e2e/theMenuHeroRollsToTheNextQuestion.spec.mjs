@@ -55,12 +55,12 @@ const expectNoSettledMenu = async (page) => {
   expect(await page.locator('.hero h2.ask').first().innerText({ timeout: 1000 }).catch(() => '')).not.toMatch(/Decide the menu/);
 };
 const option = (page, label) => heroCard(page).locator('button.decopt').filter({ hasText: label }).first();
-// "Open the spread (N items) ›" under the menu question (owner ruling 3, 11/21/2026).
+// "Open the menu (N items) ›" under the menu question (owner ruling 3, 11/21/2026).
 const expectSpreadLink = async (page) => {
   const link = heroCard(page).locator('button.spread-link');
   await expect(link).toHaveCount(1);
   await expect(link).toBeVisible();
-  await expect(link).toHaveText(/^Open the spread \(\d+ items?\) ›$/);
+  await expect(link).toHaveText(/^Open the menu \(\d+ items?\) ›$/);
   // The tap floor holds here too (spreadLinkTapFloor measures the editor's copy).
   expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
 };
@@ -120,7 +120,7 @@ test('Thanksgiving: the turkey, then the table, then the hero moves on', async (
 
 // THE SPREAD LINK UNDER EVERY MENU QUESTION, ON EVERY ROUTE (owner ruling 3,
 // 11/21/2026). The elegant hero (the default) renders the menu question in place
-// and had dropped "Open the spread (N items) ›"; the v2 hero (?elegant=0) opens
+// and had dropped "Open the menu (N items) ›"; the v2 hero (?elegant=0) opens
 // the food editor, which kept it. Walk the turkey and the table on both, and the
 // link is under each question, and it opens the spread.
 for (const route of ['?elegant=1', '?elegant=0']) {

@@ -79,7 +79,7 @@ test('a cook, cater or potluck call is not headlined "Decide the menu."', async 
 });
 
 // ONE ITEM IS ONE ITEM (audit 2 lane A P2-3, 11/22/2026): Client Dinner read
-// "Open the spread (1 items) ›".
+// "Open the menu (1 items) ›".
 test('the spread link counts one item as one item', async ({ page }) => {
   await boot(page, seed('Client Dinner', 'ev-food-one-item'));
   const hero = await toFoodAsk(page, /We’ll cook it/);
@@ -87,5 +87,5 @@ test('the spread link counts one item as one item', async ({ page }) => {
   const link = hero.locator('.spread-link').first();
   await expect(link).toBeVisible();
   await expect(link).not.toHaveText(/\(1 items\)/);
-  await expect(link).toHaveText(/^Open the spread \((1 item|([2-9]|\d{2,}) items)\) ›$/);
+  await expect(link).toHaveText(/^Open the menu \((1 item|([2-9]|\d{2,}) items)\) ›$/);
 });

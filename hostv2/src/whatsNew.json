@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-11-29",
+    "through": "v2026.11.29.11",
+    "headline": "Your calendar reminds you at 9 AM",
+    "bullets": [
+      "Add your plan to Apple Calendar and each step rings at 9:00 AM on its day. A busy day rings once with how many things are due. Steps you've finished don't ring.",
+      "On Mondays in the weeks before your event, we email you a short note: what's late, then what's due this week. Every note has a link to stop plan reminders.",
+      "Fixed: in Guests, \"Add how to reach them\" now opens the first guest who hasn't replied, ready for their phone number."
+    ]
+  },
+  {
+    "date": "2026-11-29",
     "through": "v2026.11.29.9",
     "headline": "Check things off on your calendar",
     "bullets": [

@@ -3925,8 +3925,8 @@ export function _selectEventNextActionInner(event, prices = null) {
         decisionId: _over[0].id,
         settleCount: _over.length,
         consequence: _over.length === 1
-          ? 'It’s past its easy window — the spread and shopping list size from it.'
-          : `${_over.length} decisions are past their easy window — this one first. The spread and shopping list size from them.`,
+          ? 'It’s past its easy window — the menu and shopping list size from it.'
+          : `${_over.length} decisions are past their easy window — this one first. The menu and shopping list size from them.`,
         primaryCta: 'Settle it',
         primaryRoute: { tab: 'Planning', focusField: 'host-decisions' },
         // WAVE-5 RANKING (2026-07-15): the decision's authored lead, recovered
