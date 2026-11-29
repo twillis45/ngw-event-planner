@@ -54,3 +54,10 @@ panel (hidden until a choice), not another guest's state.
   open headcount; on a closed named list the guest gets Add to calendar instead. Sent to the build session.
 - **Owner decision on #3 (11/29): "Per-guest link"** — each emailed guest's link knows who they are (name prefilled,
   reply lands on their row); the shared event link remains for open/forwarded invites. Sent to the build session.
+- **#2 Promotions tab — authentication is NOT the cause.** Delivered invite headers: DKIM pass
+  (noguessworksystems.com via Resend, plus amazonses.com), SPF pass (send.noguessworksystems.com), DMARC pass
+  (p=QUARANTINE). Sent through Amazon SES. Reply-To is the host's own address (good).
+  Likely Promotions signals (hypotheses, not proven): `List-Unsubscribe` + `List-Unsubscribe-Post: One-Click` (bulk-mail
+  markers), an image-led HTML card with a large button CTA and background image, and "<Host> via No Guesswork" from a
+  shared sending address. Proving which one matters needs A/B sends of variants to the test aliases (needs a code
+  switch + a signed-in run). Note Gmail expects one-click unsubscribe from bulk senders, so dropping it needs care.
