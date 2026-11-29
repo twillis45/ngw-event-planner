@@ -44,35 +44,43 @@ function TodayView({ event, forecast }) {
   const t = calendarToday(event);
   const toGo = event.date ? Math.round((new Date(event.date + 'T00:00:00') - new Date(t.date + 'T00:00:00')) / 864e5) : null;
   const eventDay = t.run.length > 0 || (toGo !== null && toGo <= 0 && (!event.endDate ? toGo === 0 : t.date <= event.endDate));
-  const group = (key, title, list, tag) => list.length > 0 && (
-    <div className="cal-group" data-today-group={key}>
+  const long = (iso) => dayName(iso, { weekday: 'long', month: 'long', day: 'numeric' });
+  const short = (iso) => dayName(iso, { weekday: 'long', month: 'short', day: 'numeric' });
+  // The line under each name says where it comes from or when (the approved render).
+  const SOURCE = { task: 'Your checklist', vendor: 'Your vendor', send: 'Suggested · nothing sends by itself' };
+  const sub = {
+    late: (it) => 'Was due ' + long(it.date),
+    today: (it) => it.detail || SOURCE[it.kind] || '',
+    week: (it) => [short(it.date), it.detail].filter(Boolean).join(' · '),
+    run: (r) => r.detail || '',
+  };
+  const group = (key, title, list) => list.length > 0 && (
+    <section className="cal-group" data-today-group={key}>
       <h3 className="cal-group-label">{title}</h3>
-      <ul className="cal-items">
+      <ul className="cal-rows">
         {list.map((it) => (
-          <li key={key + it.id + it.date} className={'cal-item cal-' + it.kind + (key === 'late' ? ' is-late' : '')} data-kind={it.kind}>
-            <span className="cal-dot" aria-hidden="true" />
-            <span className="cal-text">{it.label}{it.detail ? <span className="cal-detail">{it.detail}</span> : null}</span>
-            {tag(it) ? <span className="cal-tag">{tag(it)}</span> : null}
+          <li key={key + it.id + it.date} className={'cal-item cal-row cal-' + it.kind} data-kind={it.kind}>
+            {key === 'run' ? <span className="cal-row-time">{clock12(it.time)}</span> : null}
+            <span className="cal-row-nm">{it.label}{sub[key](it) ? <small>{sub[key](it)}</small> : null}</span>
           </li>
         ))}
       </ul>
-    </div>
+    </section>
   );
-  const short = (iso) => dayName(iso, { weekday: 'short', month: 'short', day: 'numeric' });
   const quiet = !t.late.length && !t.today.length && !t.week.length && !t.run.length;
   const wx = forecast && forecast.date === t.date ? forecast : null;
   return (
     <div className="cal-todayview" data-cal-today>
       <div className="cal-today-head" data-today-head>
-        <strong>{dayName(t.date, { weekday: 'long', month: 'long', day: 'numeric' })}</strong>
-        {eventDay ? <span className="cal-today">The day</span>
-          : toGo > 0 ? <span className="cal-togo">{toGo === 1 ? 'Tomorrow is the day' : `${toGo} days to go`}</span> : null}
+        {long(t.date)}
+        {eventDay ? <span className="cal-today-day">The day</span>
+          : toGo > 0 ? <small>{toGo === 1 ? 'Tomorrow is the day' : `${toGo} days to go`}</small> : null}
       </div>
-      {eventDay && wx ? <p className="cal-empty" data-cal-wx>{weatherGlyph(wx.kind)}{wx.line}</p> : null}
-      {group('run', 'The run', t.run, (r) => clock12(r.time))}
-      {group('late', `Late · ${t.late.length}`, t.late, (it) => 'Was due ' + short(it.date))}
-      {group('today', 'Today', t.today, () => '')}
-      {group('week', 'Rest of this week', t.week, (it) => short(it.date))}
+      {eventDay && wx ? <p className="cal-today-wx" data-cal-wx>{weatherGlyph(wx.kind)}{wx.line}</p> : null}
+      {group('run', 'The run', t.run)}
+      {group('late', `Late · ${t.late.length}`, t.late)}
+      {group('today', 'Today', t.today)}
+      {group('week', 'Rest of this week', t.week)}
       {quiet && <p className="cal-empty" data-today-empty>Nothing due this week.</p>}
     </div>
   );
