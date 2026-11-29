@@ -8452,7 +8452,7 @@ button.vc-pill::after{
 .cal-vendor .cal-dot{ background:var(--hue-deep, #9a6a3a); }
 .cal-item.is-done .cal-text{ color:var(--muted); text-decoration:line-through; }
 .cal-tag{ margin-left:auto; flex:0 0 auto; font-size:var(--t-meta); font-weight:700; color:var(--muted); }
-.cal-item.is-late .cal-tag{ color:var(--danger); }
+.cal-item.is-late .cal-tag{ color:var(--warn); }   /* amber means late (UX_12 color; calendar decision 11/29/2026), not red */
 .cal-empty{ margin:var(--sp-1) 0 0; font-size:var(--t-meta); color:var(--muted); }
 /* Today (calendar C2, 11/29/2026), as the approved render draws it: the date
    and how far off the day is, then plain headings over grouped rows, each with
@@ -8467,6 +8467,7 @@ button.vc-pill::after{
 .cal-trow:last-child{ border-bottom:0; }
 .cal-trow-nm{ flex:1; min-width:0; overflow-wrap:anywhere; }
 .cal-trow-nm small{ display:block; margin-top:2px; font-size:13px; color:var(--muted); }
+[data-today-group="late"] .cal-trow-nm small{ color:var(--warn); }   /* the "Was due …" line carries the why, in amber */
 .cal-trow-time{ flex:none; width:68px; font-size:14px; color:var(--muted); font-variant-numeric:tabular-nums; }
 .cal-month{ display:flex; flex-direction:column; gap:4px; }
 .cal-row{ display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:4px; }
@@ -8480,7 +8481,7 @@ button.vc-pill::after{
 .cal-cell.has-event{ border-width:2px; border-color:var(--steel, #4a6b7c); }
 .cal-num{ font-size:var(--t-meta); font-weight:700; }
 .cal-count{ min-width:20px; padding:0 4px; border-radius:999px; background:var(--bg-band); font-size:11px; font-weight:750; }
-.cal-count.is-late{ color:var(--danger); }
+.cal-count.is-late{ color:var(--warn); }
 .cal-sub{ width:100%; padding:var(--sp-4); border:1px solid var(--line-soft); border-radius:var(--r-md); }
 .cal-sub .mini{ min-height:44px; }
 .cal-foot{ margin-top:var(--sp-5); display:flex; flex-direction:column; gap:var(--sp-2); align-items:flex-start; }
