@@ -5,3 +5,6 @@ gs exit=0
 ge exit=0
 swipe exit=0
 batch exit=0
+reach exit=0
+tags exit=0
+replies exit=0

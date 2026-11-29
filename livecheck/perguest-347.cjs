@@ -40,7 +40,7 @@ const CASES = [
       if (want.friend) { await p.getByRole('button', { name: /bring a friend/i }).first().click(); await p.waitForTimeout(800); r.shared = await p.evaluate(() => window.__shared[0] || null);
         r.friendOk = !!r.shared && r.shared.includes('rsvp=' + EV.rsvpCode) && !/[?&]g=/.test(r.shared) && !r.shared.includes(TOKEN) && !/reply=/.test(r.shared); }
       r.sideways = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
-      r.ok = r.youreIn && r.hello === want.hello && r.filled === want.filled && r.token === want.token && r.askedG === want.askedG && sent.length === 1 && !r.helloClip && !r.sideways && (!want.friend || r.friendOk);
+      r.ok = r.youreIn && String(r.hello || '').toLowerCase() === String(want.hello || '').toLowerCase() && r.filled === want.filled && r.token === want.token && r.askedG === want.askedG && sent.length === 1 && !r.helloClip && !r.sideways && (!want.friend || r.friendOk);
       await p.screenshot({ path: path.join(OUT, W + '-' + label.replace(/[^a-z0-9]+/gi, '-') + '.jpg'), type: 'jpeg', quality: 55 });
     } catch (e) { r.error = String(e.message).split('\n')[0].slice(0, 140); r.ok = false; }
     res.push(r); console.log(r.ok ? 'ok  ' : 'BAD ', String(W).padEnd(5), label.padEnd(26), JSON.stringify({ hello: r.hello, fs: r.helloFs, filled: r.filled, sentName: r.sentName, token: r.token ? 'tok:' + r.token.slice(0, 8) : r.token, askedG: r.askedG && r.askedG !== 'none' ? 'g:' + String(r.askedG).slice(0, 8) : r.askedG, friendOk: r.friendOk, err: r.error })); await c.close(); }

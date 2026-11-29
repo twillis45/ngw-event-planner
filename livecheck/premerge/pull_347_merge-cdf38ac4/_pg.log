@@ -1,0 +1,12 @@
+BAD  390   own link                   {"hello":"HI ROSA","fs":11,"filled":"Rosa Lane","sentName":"Rosa Lane","token":"tok:E2eTestR","askedG":"g:E2eTestR"}
+BAD  390   own link, typo typed       {"hello":"HI ROSA","fs":11,"filled":"Rosa Lane","sentName":"Rosa Lnae","token":"tok:E2eTestR","askedG":"g:E2eTestR"}
+ok   390   shared link                {"hello":null,"filled":"","sentName":"Sam Ortiz","askedG":null}
+ok   390   malformed token            {"hello":null,"filled":"","sentName":"Sam Ortiz","askedG":null}
+ok   390   unknown token (pre-036)    {"hello":null,"filled":"","sentName":"Sam Ortiz","askedG":"g:E2eTestN"}
+BAD  390   friend forward             {"hello":"HI ROSA","fs":11,"filled":"Rosa Lane","sentName":"Rosa Lane","token":"tok:E2eTestR","askedG":"g:E2eTestR","friendOk":true}
+BAD  1194  own link                   {"hello":"HI ROSA","fs":11,"filled":"Rosa Lane","sentName":"Rosa Lane","token":"tok:E2eTestR","askedG":"g:E2eTestR"}
+BAD  1194  own link, typo typed       {"hello":"HI ROSA","fs":11,"filled":"Rosa Lane","sentName":"Rosa Lnae","token":"tok:E2eTestR","askedG":"g:E2eTestR"}
+ok   1194  shared link                {"hello":null,"filled":"","sentName":"Sam Ortiz","askedG":null}
+ok   1194  malformed token            {"hello":null,"filled":"","sentName":"Sam Ortiz","askedG":null}
+ok   1194  unknown token (pre-036)    {"hello":null,"filled":"","sentName":"Sam Ortiz","askedG":"g:E2eTestN"}
+BAD  1194  friend forward             {"hello":"HI ROSA","fs":11,"filled":"Rosa Lane","sentName":"Rosa Lane","token":"tok:E2eTestR","askedG":"g:E2eTestR","friendOk":true}
