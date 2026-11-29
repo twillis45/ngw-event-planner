@@ -51,7 +51,7 @@ function Item({ it, forecast, step }) {
 
 // TODAY (11/29/2026, gap 1). The groups come from lib/planCalendar calendarToday,
 // so Today cannot disagree with Week, Month or the checklist.
-function TodayView({ event, forecast, step, program }) {
+function TodayView({ event, forecast, step, program, questionsWaiting = 0, onOpenGuests }) {
   const all = calendarToday(event);
   // "Yours only" (gap 15): hide the steps a helper has.
   const [mine, setMine] = useState(false);
@@ -103,6 +103,14 @@ function TodayView({ event, forecast, step, program }) {
         {eventDay ? <span className="cal-today-day">The day</span>
           : toGo > 0 ? <small>{toGo === 1 ? 'Tomorrow is the day' : `${toGo} days to go`}</small> : null}
       </div>
+      {/* What came in (gap C3): replies since yesterday, questions waiting. */}
+      {(t.repliesSince > 0 || questionsWaiting > 0) && (
+        <button type="button" className="cal-notice cal-incoming" data-cal-incoming disabled={!onOpenGuests} onClick={onOpenGuests}>
+          <span>{[t.repliesSince > 0 && `${t.repliesSince} ${t.repliesSince === 1 ? 'reply' : 'replies'} since yesterday`,
+            questionsWaiting > 0 && `${questionsWaiting} ${questionsWaiting === 1 ? 'question' : 'questions'} waiting`].filter(Boolean).join(' · ')}</span>
+          {onOpenGuests && <span className="cal-chev" aria-hidden="true">›</span>}
+        </button>
+      )}
       {anyHelper && (
         <button type="button" className={'mini cal-mine' + (mine ? ' on' : '')} aria-pressed={mine} data-cal-mine onClick={() => setMine(!mine)}>Yours only</button>
       )}
@@ -191,7 +199,9 @@ function StepSheet({ it, eventDate, today, step, onOpenChecklist, onClose }) {
 // saved in the plan and shown everywhere, the export and feed included
 // (lib/planCalendar addOwnDate). Tapping one opens it, with "Remove this date".
 function AddDateSheet({ event, today, onSave, onClose }) {
-  const [f, setF] = useState({ title: '', date: today, time: '', note: '' });
+  const [f, setF] = useState({ title: '', date: today, time: '', note: '', who: '' });
+  // Who (optional): you, or anyone on the guest list.
+  const people = (Array.isArray(event.guests) ? event.guests : []).map((g) => String((g && g.name) || '').trim()).filter(Boolean);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const patch = addOwnDate(event, f);
   const save = () => {
@@ -212,6 +222,14 @@ function AddDateSheet({ event, today, onSave, onClose }) {
           <li className="cal-trow"><label className="cal-field">What<input type="text" value={f.title} onChange={set('title')} placeholder="Cake tasting at Sweet Crumb" /></label></li>
           <li className="cal-trow"><label className="cal-field">Day<input type="date" value={f.date} onChange={set('date')} /></label></li>
           <li className="cal-trow"><label className="cal-field">Time (optional)<input type="time" value={f.time} onChange={set('time')} /></label></li>
+          {people.length > 0 && (
+            <li className="cal-trow"><label className="cal-field">Who (optional)
+              <select value={f.who} onChange={set('who')}>
+                <option value="">You</option>
+                {people.map((n) => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </label></li>
+          )}
           <li className="cal-trow"><label className="cal-field">Note (optional)<input type="text" value={f.note} onChange={set('note')} /></label></li>
         </ul>
         <p className="cal-stepsheet-when">Saved in your plan. It shows in Today, Week and Month, and goes into your calendar app with the rest.</p>
@@ -326,7 +344,7 @@ function Subscribe({ event, signedIn, onSave, onLine, onSignIn }) {
   );
 }
 
-export default function CalendarSheet({ event, forecast = null, onOpenChecklist, signedIn = false, onSave, onLine = () => {}, onSignIn, onToggleStep, onMoveStep, onOpenDate, program = null }) {
+export default function CalendarSheet({ event, forecast = null, onOpenChecklist, signedIn = false, onSave, onLine = () => {}, onSignIn, onToggleStep, onMoveStep, onOpenDate, program = null, questionsWaiting = 0, onOpenGuests }) {
   const today = localISO(getToday());
   const { items, undatedItems } = useMemo(() => calendarItems(event), [event]);
   const noDate = undatedItems.filter((x) => !x.done);
@@ -423,7 +441,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
         </section>
       )}
 
-      {view === 'today' ? <TodayView event={event} forecast={forecast} step={step} program={program} /> : <>
+      {view === 'today' ? <TodayView event={event} forecast={forecast} step={step} program={program} questionsWaiting={questionsWaiting} onOpenGuests={onOpenGuests} /> : <>
       <div className="cal-nav">
         <button className="mini" aria-label={view === 'month' ? 'Previous month' : 'Previous week'} onClick={() => move(-1)}>‹</button>
         <strong className="cal-range" data-cal-range aria-live="polite">{rangeLabel(anchor, view)}</strong>

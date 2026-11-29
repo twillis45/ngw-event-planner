@@ -18723,6 +18723,8 @@ export default function HostShellV2() {
               <CalendarSheet event={event} forecast={dayWx && forecastLine(dayWx) ? { date: dayWx.date, line: forecastLine(dayWx), kind: skyKind(dayWx) } : null} onOpenChecklist={() => setSheet({ kind: 'tasks' })}
                 onToggleStep={toggleTask}
                 onOpenDate={() => setSheet({ kind: 'date' })}
+                questionsWaiting={guestQuestionsWaiting}
+                onOpenGuests={() => goToSection('guests')}
                 program={(() => {
                   // Each trip day's program (calendar gap 13), from the one schedule
                   // (lib/itinerary). The pass gates the destination toolkit: a locked

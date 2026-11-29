@@ -53,3 +53,11 @@ test('adding and removing: a title and a real day are required, nothing else cha
   expect(added).toEqual({ ownDates: [...EV.ownDates, { id: 'o3', title: 'Walkthrough', date: '2026-12-03', time: '10:00' }] });
   expect(removeOwnDate(EV, 'o1')).toEqual({ ownDates: [EV.ownDates[1]] });
 });
+
+// "Who (optional)" (owner's render, 11/29/2026; built once helper names were):
+// a date she hands to someone carries their name, like a helper's step.
+test('a date can name who has it', () => {
+  const ev = { ...EV, ownDates: [{ id: 'o9', title: 'Pick up the chairs', date: '2026-12-05', who: 'Dana Ruiz' }] };
+  expect(calendarItems(ev, NOW).items.find((x) => x.kind === 'own')).toMatchObject({ label: 'Pick up the chairs', who: 'Dana Ruiz' });
+  expect(addOwnDate(EV, { title: 'Walkthrough', date: '2026-12-03', who: '  Dana Ruiz ' }, () => 'o4').ownDates.pop()).toEqual({ id: 'o4', title: 'Walkthrough', date: '2026-12-03', who: 'Dana Ruiz' });
+});

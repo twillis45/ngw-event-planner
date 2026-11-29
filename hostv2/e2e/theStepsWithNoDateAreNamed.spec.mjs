@@ -103,3 +103,27 @@ test('a helper\'s step names the helper; Yours only hides it', async ({ page }) 
   await expect(today.locator('.cal-item', { hasText: 'Pick up the folding chairs' })).toHaveCount(0);
   await expect(today.locator('.cal-item', { hasText: 'Order the pies' })).toHaveCount(1);
 });
+
+// Gap C3: Today opens with what came in, from each reply's own time.
+test('Today says how many replies came in since yesterday, and opens Guests', async ({ page }) => {
+  const recent = new Date(Date.now() - 2 * 3600e3).toISOString();
+  const cal = await boot(page, { ...base, id: 'cust-in', name: 'Pie night', date: dateIn(18), guestMode: 'list', timeline: [],
+    guests: [{ id: 'a', name: 'Ada Pine', rsvp: 'Yes', repliedAt: recent }, { id: 'b', name: 'Bo Reed', rsvp: 'No', repliedAt: recent }, { id: 'c', name: 'Cy Moss' }] });
+  const line = cal.locator('[data-cal-incoming]');
+  await expect(line).toContainText('2 replies since yesterday');
+  await line.click();
+  await expect(page.locator('[data-guests-kit], #sheet-title')).toBeVisible();
+});
+
+// Who (optional) on Add a date: the name rides on her date.
+test('Add a date can name who has it', async ({ page }) => {
+  const cal = await boot(page, { ...base, id: 'cust-who', name: 'Pie night', date: dateIn(18), guestMode: 'list', timeline: [],
+    guests: [{ id: 'a', name: 'Dana Ruiz' }] });
+  await cal.getByRole('button', { name: '+ Add a date' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Add a date' });
+  await sheet.getByLabel('What').fill('Pick up the chairs');
+  await sheet.getByLabel('Day').fill(dateIn(2));
+  await sheet.getByLabel('Who (optional)').selectOption('Dana Ruiz');
+  await sheet.getByRole('button', { name: 'Save' }).click();
+  await expect(cal.locator('[data-today-group="week"] .cal-item', { hasText: 'Pick up the chairs' })).toContainText('Dana Ruiz');
+});

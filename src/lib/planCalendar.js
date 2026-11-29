@@ -70,17 +70,18 @@ function ownDatesOf(ev) {
   return (Array.isArray(ev.ownDates) ? ev.ownDates : [])
     .filter((o) => o && String(o.title || '').trim() && ISO_DAY.test(String(o.date || '')) && DAY(o.date))
     .map((o) => ({ id: String(o.id || o.title), title: String(o.title).trim(), date: o.date,
-      time: CLOCK.test(String(o.time || '')) ? o.time : '', note: String(o.note || '').trim() }));
+      time: CLOCK.test(String(o.time || '')) ? o.time : '', note: String(o.note || '').trim(), who: String(o.who || '').trim() }));
 }
 
 /** Add one of her own dates: the plan patch, or null when the title or day isn't real. */
-export function addOwnDate(event, { title, date, time, note } = {}, makeId = () => 'own-' + Date.now().toString(36)) {
+export function addOwnDate(event, { title, date, time, note, who } = {}, makeId = () => 'own-' + Date.now().toString(36)) {
   const t = String(title || '').trim();
   const d = String(date || '');
   const hm = String(time || '');
   if (!t || !ISO_DAY.test(d) || !DAY(d) || (hm && !CLOCK.test(hm))) return null;
   const n = String(note || '').trim();
-  const row = { id: makeId(), title: t, date: d, ...(hm ? { time: hm } : {}), ...(n ? { note: n } : {}) };
+  const w = String(who || '').trim();
+  const row = { id: makeId(), title: t, date: d, ...(hm ? { time: hm } : {}), ...(n ? { note: n } : {}), ...(w ? { who: w } : {}) };
   return { ownDates: [...(Array.isArray((event || {}).ownDates) ? event.ownDates : []), row] };
 }
 
@@ -153,7 +154,7 @@ export function calendarItems(event, now) {
   // Her own dates (gap 17): on their day, with or without the event's date.
   for (const o of ownDatesOf(ev)) {
     items.push({ id: 'own-' + o.id, date: o.date, kind: 'own', label: o.title, done: false, overdue: false,
-      ...(o.time ? { time: clockLabel(minsOf(o.time)), clock: o.time } : {}), ...(o.note ? { detail: o.note } : {}) });
+      ...(o.time ? { time: clockLabel(minsOf(o.time)), clock: o.time } : {}), ...(o.note ? { detail: o.note } : {}), ...(o.who ? { who: o.who } : {}) });
   }
   const rank = { event: 0, own: 1, replies: 2, money: 3, vendor: 4, send: 5, task: 6, sent: 7 };
   items.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : rank[a.kind] - rank[b.kind]));
@@ -247,7 +248,12 @@ export function calendarToday(event, now) {
   if (first && today >= localISO(first) && today <= localISO(last)) {
     try { run = dayReminders(ev).filter((r) => r.date === today); } catch (_e) { run = []; }
   }
-  return { date: today, late, today: due, week, run, setAside };
+  // Replies since the start of yesterday (gap C3), by each guest's own reply
+  // time; a reply with no time is never guessed in.
+  const since = plus(DAY(today), -1).getTime();
+  const repliesSince = (Array.isArray(ev.guests) ? ev.guests : [])
+    .filter((g) => g && Number.isFinite(Date.parse(g.repliedAt)) && Date.parse(g.repliedAt) >= since).length;
+  return { date: today, late, today: due, week, run, setAside, repliesSince };
 }
 
 /**
