@@ -8471,10 +8471,11 @@ button.vc-pill::after{
 [data-today-group="late"] .cal-trow-nm small{ color:var(--warn); }   /* the "Was due …" line carries the why, in amber */
 .cal-trow-time{ flex:none; width:68px; font-size:14px; color:var(--muted); font-variant-numeric:tabular-nums; }
 /* Calendar steps act (gap 2): the check circle, the name that opens its sheet, the chevron. */
-.cal-check{ flex:none; width:24px; height:24px; padding:0; border-radius:50%; border:2px solid var(--muted); background:transparent; cursor:pointer; position:relative; }
-.cal-check::after{ content:""; position:absolute; inset:-10px; }   /* a 44px target around a 24px circle */
-.cal-check.is-on{ background:var(--ok); border-color:var(--ok); }
-.cal-open{ all:unset; cursor:pointer; color:inherit; }
+/* The check is a 44px tap target (UX_03 rule 2, cohesion rule 9) that draws a 24px circle. */
+.cal-check{ flex:none; width:44px; height:44px; margin:-12px -4px -12px -12px; padding:0; border:0; border-radius:50%; background:transparent; cursor:pointer; display:grid; place-items:center; }
+.cal-check::before{ content:""; width:24px; height:24px; box-sizing:border-box; border-radius:50%; border:2px solid var(--muted); }
+.cal-check.is-on::before{ background:var(--ok); border-color:var(--ok); }
+.cal-open{ all:unset; cursor:pointer; color:inherit; min-height:44px; display:inline-flex; flex-direction:column; justify-content:center; }
 .cal-trow .cal-open{ flex:1; min-width:0; }
 .cal-open:focus-visible, .cal-check:focus-visible{ outline:2px solid var(--sel-line); outline-offset:2px; border-radius:6px; }
 .cal-check:focus-visible{ border-radius:50%; }
