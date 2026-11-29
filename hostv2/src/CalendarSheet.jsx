@@ -59,9 +59,9 @@ function TodayView({ event, forecast }) {
       <h3 className="cal-group-label">{title}</h3>
       <ul className="cal-rows">
         {list.map((it) => (
-          <li key={key + it.id + it.date} className={'cal-item cal-row cal-' + it.kind} data-kind={it.kind}>
-            {key === 'run' ? <span className="cal-row-time">{clock12(it.time)}</span> : null}
-            <span className="cal-row-nm">{it.label}{sub[key](it) ? <small>{sub[key](it)}</small> : null}</span>
+          <li key={key + it.id + it.date} className={'cal-item cal-trow cal-' + it.kind} data-kind={it.kind}>
+            {key === 'run' ? <span className="cal-trow-time">{clock12(it.time)}</span> : null}
+            <span className="cal-trow-nm">{it.label}{sub[key](it) ? <small>{sub[key](it)}</small> : null}</span>
           </li>
         ))}
       </ul>
