@@ -1,4 +1,6 @@
 // ─── THE HOST APPROVES GUESTS' PHOTOS IN THE GUEST LIST (11/16/2026) ─────────
+// The old Guests sheet's own insides (the kit is the default door since #338;
+// its paths are covered by the kit's specs). Its page loads ask for it.
 //
 // Owner rulings B–D and the board's option C. Host side: a "Guest photos"
 // section in the existing Guest list sheet (no new tab), waiting-for-approval
@@ -64,7 +66,7 @@ const mock = async (page, photos) => {
 
 const openFromHome = async (page) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('?elegant=1');
+  await page.goto('?elegant=1&guests=old');
   await settled(page);
   const line = page.locator('[data-after-photos]');
   await expect(line).toBeVisible();
@@ -113,7 +115,7 @@ test('a photo its uploader kept private has no sharing control and no Share butt
   await mock(page, [photo('priv1', 'approved', { uploader_private: true, shareable: false }), photo('ok1', 'approved')]);
   const line = page.locator('[data-after-photos]');
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('?elegant=1');
+  await page.goto('?elegant=1&guests=old');
   await settled(page);
   await expect(line).toHaveCount(0);            // nothing waits: no line
   // Open the Guest list the ordinary way, and find the section in it.

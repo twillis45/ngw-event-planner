@@ -136,12 +136,15 @@ const SELF_PINNED = [
   '**/theGuestListAsksTheRest.spec.mjs',
   '**/theKitImportsAList.spec.mjs',
   '**/theKitInviteKeepsItsWords.spec.mjs',
+  '**/theKitUpdateIsWrittenFromThePlan.spec.mjs',
+  '**/theKitDetailsAndPhotosAreInUpdates.spec.mjs',
   '**/thePaneButtonClearsTheBackLink.spec.mjs',
   '**/aKitSheetClosesBeforeItsPage.spec.mjs',
   '**/aKitSheetHoldsTheFocus.spec.mjs',
   '**/aGuestsFieldsFollowThePlan.spec.mjs',
   '**/theInviteNamesItsEvent.spec.mjs',
   '**/theKitAsksForTheCouplesSheSaid.spec.mjs',
+  '**/theKitKeepsTheOwnersRulings.spec.mjs',
 ];
 
 // VIEWPORT-INDEPENDENT specs — deliberately a separate list from SELF_PINNED,

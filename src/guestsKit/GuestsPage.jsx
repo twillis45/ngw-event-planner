@@ -67,10 +67,22 @@ function Headcount({ counts, of }) {
 const longDay = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 const chev = <svg className="gk-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
+// THE NUMBER CAN BE TYPED (owner, 11/29/2026, "All recommendations"): from 10
+// to 150 took 140 taps of +. The number is a field; − and + still step it. While
+// she types, a blank or a 0 waits; leaving the field puts back the last good number.
 function Stepper({ value, onChange, label }) {
+  const [draft, setDraft] = useState(null);
+  const typed = (s) => {
+    const t = String(s).replace(/\D/g, '').slice(0, 5);
+    setDraft(t);
+    const n = parseInt(t, 10);
+    if (n >= 1) onChange(n);
+  };
   return (
     <div className="stepper">
-      <span className="num" aria-live="polite">{value}</span>
+      <input className="num" inputMode="numeric" pattern="[0-9]*" aria-label={'Number of ' + label}
+        value={draft != null ? draft : String(value)} onChange={(e) => typed(e.target.value)}
+        onFocus={(e) => e.target.select()} onBlur={() => setDraft(null)} />
       <span className="btns">
         <button aria-label={'Fewer ' + label} onClick={() => onChange(Math.max(1, value - 1))}>−</button>
         <button aria-label={'More ' + label} onClick={() => onChange(value + 1)}>+</button>
@@ -188,10 +200,12 @@ function AnswersSheet({ ev, save, onDone }) {
 // the way the drag starts, so scrolling never reveals anything. The same
 // actions are on the guest sheet and the iPad's Y/M/X keys.
 const OPEN_AT = 60; const FULL_AT = 200; const BTN = 84;
-function GuestRow({ g, tags, onOpen, onReply, onRemove, selected, open, setOpen }) {
+// `replies` false (a headcount host who isn't tracking them, owner 11/29/2026):
+// no reply on the row and no reply swipes; a swipe left offers Remove only.
+function GuestRow({ g, tags, onOpen, onReply, onRemove, selected, open, setOpen, replies = true }) {
   const ref = useRef(null); const st = useRef(null);
   const name = String(g.name || '').trim();
-  const rightW = BTN * 2; const leftW = BTN * 3;
+  const rightW = replies ? BTN * 2 : 0; const leftW = replies ? BTN * 3 : BTN;
   const rest = open === 'right' ? rightW : open === 'left' ? -leftW : 0;
   // Only the set on the side the row moves toward is shown, so the other set
   // never shows through (seen in the first render).
@@ -206,7 +220,7 @@ function GuestRow({ g, tags, onOpen, onReply, onRemove, selected, open, setOpen 
     const s = st.current; if (!s) return;
     const dx = e.clientX - s.x; const dy = e.clientY - s.y;
     if (!s.axis && Math.hypot(dx, dy) > 8) s.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; // locks to the axis it starts on
-    if (s.axis === 'x') { s.dx = dx; set(rest + dx, false); }
+    if (s.axis === 'x') { s.dx = replies ? dx : Math.min(dx, -rest); set(rest + s.dx, false); }
   };
   const up = () => {
     const s = st.current; st.current = null; if (!s) return;
@@ -216,9 +230,9 @@ function GuestRow({ g, tags, onOpen, onReply, onRemove, selected, open, setOpen 
       // the buttons, so nudging an open row never acts by accident.
       const fullRight = open === 'right' ? rightW + 40 : FULL_AT;
       const fullLeft = open === 'left' ? -(leftW + 40) : -FULL_AT;
-      if (x >= fullRight) { setOpen(null); set(0, true); onReply('Yes'); return; }
-      if (x <= fullLeft) { setOpen(null); set(0, true); onReply('No'); return; }
-      const side = x > OPEN_AT ? 'right' : x < -OPEN_AT ? 'left' : null;
+      if (replies && x >= fullRight) { setOpen(null); set(0, true); onReply('Yes'); return; }
+      if (replies && x <= fullLeft) { setOpen(null); set(0, true); onReply('No'); return; }
+      const side = x > OPEN_AT && rightW ? 'right' : x < -OPEN_AT ? 'left' : null;
       setOpen(side); set(side === 'right' ? rightW : side === 'left' ? -leftW : 0, true);
       return;
     }
@@ -229,18 +243,18 @@ function GuestRow({ g, tags, onOpen, onReply, onRemove, selected, open, setOpen 
   const hidden = (side) => open !== side;
   return (
     <div className="swipe">
-      <div className="acts right" aria-hidden={hidden('right') || undefined}>
+      {replies && <div className="acts right" aria-hidden={hidden('right') || undefined}>
         <button tabIndex={hidden('right') ? -1 : 0} className="a ok" aria-label={'Mark ' + name + ' coming'} onClick={act(() => onReply('Yes'))}>Coming</button>
         <button tabIndex={hidden('right') ? -1 : 0} className="a maybe" aria-label={'Mark ' + name + ' maybe'} onClick={act(() => onReply('Maybe'))}>Maybe</button>
-      </div>
+      </div>}
       <div className="acts left" aria-hidden={hidden('left') || undefined}>
-        <button tabIndex={hidden('left') ? -1 : 0} className="a no" aria-label={'Mark ' + name + ' can’t make it'} onClick={act(() => onReply('No'))}>Can’t make it</button>
-        <button tabIndex={hidden('left') ? -1 : 0} className="a none" aria-label={'Mark ' + name + ' no reply'} onClick={act(() => onReply(''))}>No reply</button>
+        {replies && <button tabIndex={hidden('left') ? -1 : 0} className="a no" aria-label={'Mark ' + name + ' can’t make it'} onClick={act(() => onReply('No'))}>Can’t make it</button>}
+        {replies && <button tabIndex={hidden('left') ? -1 : 0} className="a none" aria-label={'Mark ' + name + ' no reply'} onClick={act(() => onReply(''))}>No reply</button>}
         <button tabIndex={hidden('left') ? -1 : 0} className="a rm" aria-label={'Remove ' + name} onClick={act(onRemove)}>Remove</button>
       </div>
       <button ref={ref} className="row guest" data-guest={g.id} aria-selected={selected || undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { st.current = null; set(rest, true); }}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } }}>
-        <span className="nm">{g.name}{tags && tags.length > 0 && <small data-tags>{tags.join(' · ')}</small>}</span><span className={'val' + (r === 'yes' ? ' ok' : '')}>{REPLY[r]}</span>
+        <span className="nm">{g.name}{tags && tags.length > 0 && <small data-tags>{tags.join(' · ')}</small>}</span>{replies && <span className={'val' + (r === 'yes' ? ' ok' : '')}>{REPLY[r]}</span>}
       </button>
     </div>
   );
@@ -600,10 +614,14 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const actionEl = action && <div className="action">{action.href
       ? <a className="primary" href={action.href}>{action.label}</a>
       : <button className="primary" onClick={action.go}>{action.label}</button>}</div>;
+  // A HEADCOUNT HOST ISN'T CHASED FOR REPLIES (owner, 11/29/2026, "All
+  // recommendations"): she chose a headcount, so names she lists are just names
+  // until replies are something real: an invite went out, or someone answered.
+  const trackReplies = ev.guestMode !== 'count' || !!ev.invitesSentAt || guests.some((g) => rsvpState(g) !== 'pending');
   const row = (g) => (
     <GuestRow key={g.id || g.name} g={g} tags={guestRowTags(g, guests)} selected={tablet && g.id === selectedId} onOpen={() => setOpen(g.id)}
       open={swiped && swiped.id === g.id ? swiped.side : null} setOpen={(side) => setSwiped(side ? { id: g.id, side } : null)}
-      onReply={(v) => save(rsvpEdit(ev, indexOf(g), v))} onRemove={() => save(removeGuestEdit(ev, indexOf(g)))} />
+      onReply={(v) => save(rsvpEdit(ev, indexOf(g), v))} onRemove={() => save(removeGuestEdit(ev, indexOf(g)))} replies={trackReplies} />
   );
   const addBox = (<>
     <label className="lbl" htmlFor="addname">Names, one per line</label>
@@ -625,12 +643,13 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
     <main className="view" data-view="guests">
     {typeof nav === 'function' ? nav(acts) : <>{nav}{acts}</>}
     <section data-guests>
+      {!trackReplies && named > 0 && !qs.length && <p className="sub" data-on-list>{'Planning around ' + planned + ' · ' + named + ' on the list'}{sample ? ' · Sample' : ''}</p>}
       {planned && !(byName && named > 0 && !qs.length) && <p className="sub">{locked ? 'Locked at ' + locked : 'Planning for ' + planned}{byName && !qs.length ? ' · ' + named + ' named · ' + coming + ' coming' : ''}{sample ? ' · Sample' : ''}</p>}
       {status}
       {qs.length > 0 && <div className="gk-card" data-question={qs[0]}><QuestionCard k={qs[0]} ev={ev} count={count} setCount={setCount} save={save} /></div>}
 
       {answers && <AnswersSheet ev={ev} save={save} onDone={() => setAnswers(false)} />}
-      {named > 0 && byName && !qs.length && <Headcount counts={counts} of={locked || planned} />}
+      {named > 0 && byName && !qs.length && trackReplies && <Headcount counts={counts} of={locked || planned} />}
       {named > 0 && byName && !qs.length && (() => {
         const t = partyTotals(guests);
         const bits = [t.plusOnes ? '+' + t.plusOnes + (t.plusOnes === 1 ? ' plus-one' : ' plus-ones') : '', t.kids ? t.kids + (t.kids === 1 ? ' kid' : ' kids') : ''].filter(Boolean);
@@ -664,6 +683,8 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
         {named >= FIND_FROM && <input className="gk-field" id="findguest" type="search" placeholder="Find someone on the list" aria-label="Find someone on the list" value={find} onChange={(e) => setFind(e.target.value)} />}
         {finding ? (
           shown.length ? <div className="grp" data-names>{shown.map(row)}</div> : <p className="fine">No one here matches.</p>
+        ) : !trackReplies ? (
+          <div className="grp" data-names>{guests.map(row)}</div>
         ) : (
           <div className="grp" data-groups>
             {GROUPS.filter(([k]) => counts[k] > 0).map(([k, l]) => (

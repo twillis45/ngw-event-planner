@@ -6,6 +6,12 @@
 // viewports only, as theCouplesSheSaidReachTheList explains.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 
+// THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
+// sheet. The shared kit is now the default Guests door (its own specs cover the
+// same features); ?guests=old keeps the old sheet for one release, and this
+// spec with it, until the old sheet retires.
+test.use({ guestsOld: true });
+
 const RAIL = /tablet-land|tablet-tall|desktop|wide/;
 const EV = {
   id: 'E2E_short', type: 'Get-Together', name: 'Book club', date: '2027-03-12',

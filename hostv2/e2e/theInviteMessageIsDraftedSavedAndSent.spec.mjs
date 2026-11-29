@@ -20,7 +20,7 @@
 // every name and address is made up; nothing leaves the page.
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
-import { dateIn, settled, sheetSettled, openSectionByName } from './fixtures.mjs';
+import { dateIn, settled, sheetSettled, openSectionByName, withGuestsOld } from './fixtures.mjs';
 import { litButtons } from './tripDetailsFixture.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_RSVPSYNC_PORT || 5277));
@@ -91,7 +91,8 @@ const boot = async (page, ev, { signedIn = true, link = 'ok' } = {}) => {
     localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.setItem('ngw-profile', JSON.stringify({ name: 'Dana Reyes' }));
   }, [signedIn ? fakeSession() : null, ev, T_LOADED]);
-  await page.goto(BASE + '?elegant=1');
+  // The old Guests sheet (G2c-2c, 11/28/2026): ?guests=old keeps it one release.
+  await page.goto(withGuestsOld(BASE + '?elegant=1'));
   await settled(page);
   return state;
 };

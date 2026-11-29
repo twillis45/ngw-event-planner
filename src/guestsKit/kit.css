@@ -78,6 +78,7 @@
 .gk .gk-line { font-size: .9375rem; color: var(--ink-2); margin: 0 2px 12px; }
 .gk .stepper { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; min-height: 64px; }
 .gk .stepper .num { font-size: 1.75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.gk .stepper input.num { width: 5ch; min-height: 44px; padding: 0 6px; border: 1px solid var(--hair); border-radius: 10px; background: transparent; color: var(--ink); font-family: inherit; }
 .gk .stepper .btns { display: flex; gap: 10px; }
 .gk .stepper .btns button { width: 48px; height: 44px; border-radius: 10px; border: 0; background: var(--raised-2); color: var(--ink); font-size: 1.5rem; cursor: pointer; }
 .gk .stepper .btns button:active { transform: scale(.97); }
