@@ -1,5 +1,45 @@
 [
   {
+    "date": "2026-11-28",
+    "through": "v2026.11.28.16",
+    "headline": "Deleting plans, and cleaner emails",
+    "bullets": [
+      "You can delete one of your plans on any device you're signed in on, and a plan you delete while offline no longer comes back.",
+      "Emails about your own plan now match the app's look.",
+      "Importing a list that adds an email for a guest already on it updates that guest instead of adding them twice. If your place's name is your street, the invite prints it once."
+    ]
+  },
+  {
+    "date": "2026-11-27",
+    "through": "v2026.11.27.9",
+    "headline": "Your event's name first, and alerts with the count",
+    "bullets": [
+      "On your phone, your event's name comes first at the top of your plan, with the date in plain words under it.",
+      "A reply alert on your phone says how many have said yes.",
+      "Thanksgiving asks what you're pouring: wine with dinner, guests bring the wine, or no alcohol."
+    ]
+  },
+  {
+    "date": "2026-11-26",
+    "through": "v2026.11.26.15",
+    "headline": "The Day, the weather, and your budget",
+    "bullets": [
+      "The Day shows the weather, and its list stays up until guests arrive, with finished checks folded away. If rain is likely, it asks for a spot for wet coats and offers a note for your guests.",
+      "Every kind of event now suggests its own moments, and a plan with drinks asks you to check that everyone has a sober way home. A late vendor's alert has \"They're here\" to clear it.",
+      "Your budget is one question, \"How much do you want to spend?\" Each choice shows its cost per head, and one button plans with it."
+    ]
+  },
+  {
+    "date": "2026-11-25",
+    "through": "v2026.11.25.13",
+    "headline": "Boxes that don't look filled in",
+    "bullets": [
+      "The box for an update to everyone shows an example that starts with \"For example:\", and a reply box says who you're writing to, so neither looks like an answer already written.",
+      "On your invite page, the box where a guest asks you something now says \"Type your question\" instead of a sample question.",
+      "A guest list you import can mark a guest Pescatarian, and your seating shortens it to \"Pesc\"."
+    ]
+  },
+  {
     "date": "2026-11-25",
     "through": "v2026.11.25.3",
     "headline": "Clearer pages, everywhere",
