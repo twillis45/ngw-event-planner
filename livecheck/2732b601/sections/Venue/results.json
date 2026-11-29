@@ -1,0 +1,116 @@
+[
+ {
+  "vp": "390x844-dark",
+  "shell": "hostv2",
+  "section": "/^Venue/i",
+  "base": "https://twillis45.github.io/ngw-event-planner/",
+  "page": {
+   "controls": 6,
+   "unnamed": [],
+   "small": [],
+   "tiny": [],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [],
+  "presses": [
+   {
+    "opener": "It’s a private home",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Confirmed — the party is at a private home.\nUndo"
+   },
+   {
+    "opener": "It’s a venue",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Confirmed — the party is at a venue.\nUndo"
+   },
+   {
+    "opener": "Save",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   }
+  ],
+  "blocked": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+  ],
+  "errs": [],
+  "root": "sheet",
+  "candidates": 3,
+  "blockedAll": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+  ]
+ },
+ {
+  "vp": "1194x834-dark",
+  "shell": "hostv2",
+  "section": "/^Venue/i",
+  "base": "https://twillis45.github.io/ngw-event-planner/",
+  "page": {
+   "controls": 5,
+   "unnamed": [],
+   "small": [],
+   "tiny": [],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [],
+  "presses": [
+   {
+    "opener": "It’s a private home",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Confirmed — the party is at a private home.\nUndo"
+   },
+   {
+    "opener": "It’s a venue",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Confirmed — the party is at a venue.\nUndo"
+   },
+   {
+    "opener": "Save",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   }
+  ],
+  "blocked": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+  ],
+  "errs": [],
+  "root": "sheet",
+  "candidates": 3,
+  "blockedAll": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+  ]
+ }
+]

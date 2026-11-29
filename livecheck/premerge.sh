@@ -3,7 +3,7 @@
 # same paths as production, and run the live-check probes against it. Read-only: probes abort every write, sign nothing in.
 #   livecheck/premerge.sh <ref> [probe-set]
 #     <ref>        branch name, pull/<N>/head, or a commit sha
-#     [probe-set]  full (default) | quick | import | sheets | lock | section:<regex>[,<regex>...]
+#     [probe-set]  full (default) | quick | import | sheets | lock | couples | section:<regex>[,<regex>...]
 # Results: livecheck/premerge/<label>/  (label = PR number or short sha)
 set -euo pipefail
 REPO=$(git -C "$(dirname "$0")/.." rev-parse --show-toplevel)
@@ -28,6 +28,7 @@ export BASE="http://127.0.0.1:$PORT/ngw-event-planner/"
 cd "$REPO"; run() { local n=$1; shift; echo "== $n"; "$@" > "$OUT/_$n.log" 2>&1 || echo "   ($n exited $?)"; tail -2 "$OUT/_$n.log" | cut -c1-200; }
 case "$SET" in
   quick) run v2kit node livecheck/v2kit-f3b6.cjs "$OUT/v2kit"; run esc node livecheck/sheets-esc-0068.cjs "$OUT/sheets-esc"; run floors node livecheck/kit-floors-0068.cjs "$OUT/kit-floors";;
+  couples) for sh in hostv2 hostv4; do run "couples-$sh" env SHELL_APP=$sh node livecheck/couples-343.cjs "$OUT/couples-$sh"; done; run keys node livecheck/kit-keys-0068.cjs "$OUT/kit-keys"; run tags node livecheck/list-tags-d41e.cjs "$OUT/list-tags";;
   lock) for sh in hostv2 hostv4; do run "lock-$sh" env SHELL_APP=$sh node livecheck/lock-341.cjs "$OUT/lock-$sh"; done; run v2kit node livecheck/v2kit-f3b6.cjs "$OUT/v2kit"; run l2 node livecheck/list2-27e9.cjs "$OUT/list2";;
   import) run if node livecheck/import-flow-0068.cjs "$OUT/import-flow"; run imp node livecheck/import-esc-1d8a.cjs "$OUT/import-esc"; run tags node livecheck/list-tags-d41e.cjs "$OUT/list-tags";;
   sheets) run esc node livecheck/sheets-esc-0068.cjs "$OUT/sheets-esc"; run keys node livecheck/kit-keys-0068.cjs "$OUT/kit-keys"; run floors node livecheck/kit-floors-0068.cjs "$OUT/kit-floors"

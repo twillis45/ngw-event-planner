@@ -1,0 +1,56 @@
+[
+ {
+  "vp": "390x844",
+  "shell": "hostv2",
+  "case": "pairs",
+  "addBox": true,
+  "hintCount": 0,
+  "ok": false,
+  "sideways": 0
+ },
+ {
+  "vp": "390x844",
+  "shell": "hostv2",
+  "case": "paired",
+  "addBox": true,
+  "hintCount": 0,
+  "ok": true,
+  "sideways": 0
+ },
+ {
+  "vp": "390x844",
+  "shell": "hostv2",
+  "case": "nopairs",
+  "addBox": true,
+  "hintCount": 0,
+  "ok": true,
+  "sideways": 0
+ },
+ {
+  "vp": "1194x834",
+  "shell": "hostv2",
+  "case": "pairs",
+  "addBox": true,
+  "hintCount": 0,
+  "ok": false,
+  "sideways": 0
+ },
+ {
+  "vp": "1194x834",
+  "shell": "hostv2",
+  "case": "paired",
+  "addBox": true,
+  "hintCount": 0,
+  "ok": true,
+  "sideways": 0
+ },
+ {
+  "vp": "1194x834",
+  "shell": "hostv2",
+  "case": "nopairs",
+  "addBox": true,
+  "hintCount": 0,
+  "ok": true,
+  "sideways": 0
+ }
+]
