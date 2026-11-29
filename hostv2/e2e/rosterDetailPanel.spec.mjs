@@ -17,6 +17,13 @@
 // deliberate layout in a screenshot and only measurement catches it.
 import { test, expect, settled } from './fixtures.mjs';
 
+// THE OLD GUESTS SHEET (G2c-2c): this spec drives the old Guests sheet. The
+// shared kit is now the default Guests door; ?guests=old keeps the old sheet for
+// one release, and this spec with it, until the old sheet retires. The kit's
+// split panes: theGuestsKitOpensInHostv2.
+test.use({ guestsOld: true });
+
+
 const ROSTER = Array.from({ length: 8 }, (_, k) => ({
   id: 'g-d' + k,
   name: 'Detail Person ' + String(k).padStart(2, '0'),

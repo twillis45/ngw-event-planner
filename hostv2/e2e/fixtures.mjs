@@ -203,9 +203,12 @@ export const settled = (page) =>
 // assertion against a sheet at opacity 0.4 mid-slide reads a box that is
 // still moving — which is how a geometry spec goes flaky without ever being
 // wrong about the product.
+// THE GUESTS KIT IS A LAYER, NOT A .sheet (G2c-2c, the kit is the default
+// Guests door): it counts as the open section here, and closeKitLayer below
+// takes it down before a helper walks to the next door.
 export const sheetSettled = (page, timeout = 15_000) =>
   page.waitForFunction(() => {
-    const sh = document.querySelector('.sheet');
+    const sh = document.querySelector('.sheet') || document.querySelector('[data-guests-kit]');
     if (!sh) return false;
     const cs = getComputedStyle(sh);
     if (cs.display === 'none' || cs.visibility === 'hidden') return false;
@@ -232,6 +235,17 @@ export const revealBar = async (page) => {
 const anyDoor = (page, timeout = 15_000) =>
   page.locator('.srail-row, [data-tt-bar], .ev-eyebrow').first().waitFor({ state: 'attached', timeout });
 
+// The Guests kit covers the whole stage, the rail and the bar included, so a
+// helper that walks to another door closes it first: Escape closes a kit
+// sheet, then the kit (aKitSheetClosesBeforeItsPage).
+export const closeKitLayer = async (page) => {
+  for (let i = 0; i < 3 && await page.locator('[data-guests-kit]').count(); i++) {
+    await page.evaluate(() => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); });
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+  }
+};
+
 // ─── THE SECTION DOOR MOVES WITH THE VIEWPORT ───────────────────────────────
 //
 // Below the rail band, the way into a section is two taps: the eyebrow menu,
@@ -249,6 +263,7 @@ const anyDoor = (page, timeout = 15_000) =>
 export const openSectionByName = async (page, name, opts = {}) => {
   const timeout = opts.timeout || 8000;
   await anyDoor(page);
+  await closeKitLayer(page);
   const rail = page.locator('.srail-row', { hasText: name });
   if (await page.locator('.srail-row').count()) {
     await rail.first().click({ timeout });
@@ -315,6 +330,7 @@ export const openEventsSheet = async (page, opts = {}) => {
 export const goToStage = async (page, label, opts = {}) => {
   const timeout = opts.timeout || 8000;
   await anyDoor(page);
+  await closeKitLayer(page);
   const closeSheets = async () => {
     if (await page.locator('.sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
   };
