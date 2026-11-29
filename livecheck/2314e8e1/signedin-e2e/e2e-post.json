@@ -1,0 +1,37 @@
+{
+ "phase": "post",
+ "stages": [
+  {
+   "stage": "after-post",
+   "gk": true,
+   "q": null,
+   "steps": [],
+   "now": null,
+   "head": null,
+   "controls": 5,
+   "pressed": "Post the update",
+   "text": [
+    "Posted — it’s on every invite."
+   ]
+  }
+ ],
+ "net": [
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST ngw-events-api.onrender.com/api/cohosts/claim [not the test plan]",
+  "BLOCK POST ngw-events-api.onrender.com/api/cohosts/claim [not the test plan]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST ngw-events-api.onrender.com/api/cohosts/claim [not the test plan]",
+  "BLOCK POST ngw-events-api.onrender.com/api/cohosts/claim [not the test plan]",
+  "ALLOW POST ngw-events-api.onrender.com/api/events/cust-mx16rgng-8sv7jx/announcements [REAL to test aliases]"
+ ],
+ "people": [
+  {
+   "tag": "POST ngw-events-api.onrender.com/api/events/cust-mx16rgng-8sv7jx/announcements",
+   "ok": true,
+   "emails": [],
+   "phones": 0
+  }
+ ],
+ "errs": []
+}

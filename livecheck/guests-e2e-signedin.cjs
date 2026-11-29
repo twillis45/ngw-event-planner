@@ -24,7 +24,7 @@ fs.mkdirSync(OUTD, { recursive: true });
     else if (/supabase\.co$/.test(u.host) && /^\/auth\/v1\//.test(u.pathname)) ok = true; else if (mine && (/supabase\.co$/.test(u.host) || /onrender\.com$/.test(u.host))) ok = true; else why = 'not the test plan';
     r.net.push((ok ? 'ALLOW ' : 'BLOCK ') + tag + (why ? ' [' + why + ']' : '')); return ok ? rt.continue() : rt.abort(); });
   await ctx.addInitScript(() => { try { Object.defineProperty(navigator, 'share', { value: async () => {}, configurable: true }); Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} }, configurable: true }); } catch {} window.open = () => null; });
-  if (PHASE === 'lock') await ctx.addInitScript(() => { const T = new Date('2026-12-10T15:00:00-05:00').getTime(); const D = Date; class F extends D { constructor(...a) { super(...(a.length ? a : [T])); } static now() { return T; } } window.Date = F; });
+  if (PHASE === 'lock') await ctx.addInitScript((at) => { const T = new Date(at).getTime(); const D = Date; class F extends D { constructor(...a) { super(...(a.length ? a : [T])); } static now() { return T; } } window.Date = F; }, process.env.LOCK_AT || '2026-12-14T15:00:00-05:00');
   const p = await ctx.newPage(); p.setDefaultTimeout(10000); p.on('pageerror', (e) => r.errs.push(String(e.message).slice(0, 140)));
   const snap = async (stage, extra = {}) => { const s = await p.evaluate(() => { const root = document.querySelector('.gk'); if (!root) return { gk: false }; const vis = (e) => e.getBoundingClientRect().width > 0;
       const steps = [...root.querySelectorAll('[data-step]')].filter(vis).map((e) => e.getAttribute('data-step') + ':' + e.getAttribute('data-state') + ':' + e.innerText.replace(/\s+/g, ' ').trim().slice(0, 30)); const q = (root.querySelector('.gk-q') || {}).innerText || null;
@@ -42,16 +42,18 @@ fs.mkdirSync(OUTD, { recursive: true });
       await snap('start');
       for (const re of [/list names/i, /^Not this time$/i, /^Adults only$/i, /Our sugg|December/i, /^Plan for/i]) { const s = await p.evaluate(() => (document.querySelector('.gk .gk-q') || {}).innerText || null); if (!s) break; if (!(await click(re))) { const t = await click(/^Plan for|list names|Not this time|Adults only|Our sugg/i); if (!t) break; } }
       await snap('after-questions');
-      await click(/^Add names$/); await p.locator('#addname').fill(NAMES.join('\n')); await p.waitForTimeout(300); await p.locator('.gk-sheet button:visible, .gk button:visible').filter({ hasText: /^Add (\d+|names|them)/ }).last().click().catch(() => {}); await p.waitForTimeout(1200);
+      const named = await p.evaluate(() => /\d+ named/.test((document.querySelector('.gk [data-step="names"]') || {}).innerText || '')); if (!named) {
+      if (!(await p.locator('#addname').count())) { const sw = await click(/Switch to a list of names/); await snap('switched-to-names', { switched: sw }); }
+      if (!(await p.locator('#addname').isVisible().catch(() => false))) await click(/^Add names$/); await p.locator('#addname').fill(NAMES.join('\n')); await p.waitForTimeout(300); await p.locator('.gk-sheet button:visible, .gk button:visible').filter({ hasText: /^Add (\d+|names|them)/ }).last().click().catch(() => {}); await p.waitForTimeout(1200);
       await p.locator('.gk-sheet').last().getByRole('button', { name: /^Done$/ }).click().catch(() => {}); await p.waitForTimeout(800); await snap('after-names');
       for (let i = 0; i < NAMES.length; i++) { const grp = p.locator('.gk button[data-group]', { hasText: /No reply/ }); if (await grp.count() && !(await p.locator('[data-guest]').filter({ hasText: NAMES[i] }).first().isVisible().catch(() => false))) { await grp.first().click(); await p.waitForTimeout(400); }
         await p.locator('[data-guest]').filter({ hasText: NAMES[i] }).first().click(); await p.waitForTimeout(900); const em = p.locator('.gk-sheet input[type=email], .gk-sheet input[aria-label="Email"], [data-detail] input[type=email]').first(); await em.fill(GA[i]); await em.press('Tab'); await p.waitForTimeout(900);
         await p.locator('.gk-sheet').last().getByRole('button', { name: /^Done$/ }).click().catch(() => {}); await p.waitForTimeout(700); }
-      await snap('after-emails');
+      await snap('after-emails'); }
       // Before any real send: the server copy of the plan must hold only alias emails and no phones.
       const srv = await p.evaluate((id) => { const e = JSON.parse(localStorage.getItem('ngw-events') || '[]').find((x) => x.id === id); return e ? e.guests.map((g) => ({ e: (g.email || '').toLowerCase(), ph: !!g.phone })) : null; }, ID);
       const safe = srv && srv.length === NAMES.length && srv.every((g) => GA.includes(g.e) && !g.ph); console.log('alias-only guests before send:', safe); if (!safe) throw new Error('guest list not alias-only; refusing to send');
-      await click(/^Review your invite$/); const send = p.locator('[data-open-send]'); if (await send.count()) { await send.first().click(); await p.waitForTimeout(1500); }
+      await click(/^Review your invite$/); console.log('invite page:', mask((await p.locator('.gk').innerText()).replace(/\s+/g, ' ')).slice(0, 200)); const send = p.locator('[data-open-send]'); if (await send.count()) { await send.first().click(); await p.waitForTimeout(1500); }
       const sheet = (await p.locator('.gk-sheet').last().innerText().catch(() => '')).replace(/\s+/g, ' '); console.log('send sheet:', mask(sheet).slice(0, 220));
       const sent = await click(/^Send to \d+ by email$/, '.gk-sheet button:visible'); await p.waitForTimeout(2500); const result = (await p.locator('[data-send-result]').first().innerText().catch(() => '')).trim();
       await p.locator('.gk-sheet').last().getByRole('button', { name: /^Done$/ }).click().catch(() => {}); await p.waitForTimeout(700); const bk = p.locator('.gk').getByRole('button', { name: /Back to Guests/ }); if (await bk.count()) { await bk.first().click(); await p.waitForTimeout(900); }

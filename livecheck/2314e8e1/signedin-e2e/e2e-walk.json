@@ -1,0 +1,109 @@
+{
+ "phase": "walk",
+ "stages": [
+  {
+   "stage": "start",
+   "gk": true,
+   "q": null,
+   "steps": [
+    "answers:done:✓ Your answers about 12 · by n",
+    "names:done:✓ Names 2 named",
+    "invite:now:Your invite Not sent yet",
+    "replies:later:Replies After the invite",
+    "count:later:The count After Dec 13",
+    "updates:null:Updates and questions"
+   ],
+   "now": "invite",
+   "head": "0 coming · 2 no reply · of 12",
+   "controls": 9
+  },
+  {
+   "stage": "after-questions",
+   "gk": true,
+   "q": null,
+   "steps": [
+    "answers:done:✓ Your answers about 12 · by n",
+    "names:done:✓ Names 2 named",
+    "invite:now:Your invite Not sent yet",
+    "replies:later:Replies After the invite",
+    "count:later:The count After Dec 13",
+    "updates:null:Updates and questions"
+   ],
+   "now": "invite",
+   "head": "0 coming · 2 no reply · of 12",
+   "controls": 9
+  },
+  {
+   "stage": "after-send",
+   "gk": true,
+   "q": null,
+   "steps": [
+    "answers:done:✓ Your answers about 12 · by n",
+    "names:done:✓ Names 2 named",
+    "invite:done:✓ Your invite Sent",
+    "replies:now:Replies 0 of 2",
+    "count:later:The count After Dec 13",
+    "updates:null:Updates and questions"
+   ],
+   "now": "replies",
+   "head": "0 coming · 2 no reply · of 12",
+   "controls": 10,
+   "pressed": "Send to 2 by email",
+   "result": "Emailed 2 guests."
+  }
+ ],
+ "net": [
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST ngw-events-api.onrender.com/api/cohosts/claim [not the test plan]",
+  "BLOCK POST ngw-events-api.onrender.com/api/cohosts/claim [not the test plan]",
+  "BLOCK POST ewoggzxarpcwesqxsdoz.supabase.co/rest/v1/studio_settings [studio settings never]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST ewoggzxarpcwesqxsdoz.supabase.co/rest/v1/studio_settings [studio settings never]",
+  "BLOCK POST ewoggzxarpcwesqxsdoz.supabase.co/rest/v1/studio_settings [studio settings never]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST ngw-events-api.onrender.com/api/cohosts/claim [not the test plan]",
+  "BLOCK POST ngw-events-api.onrender.com/api/cohosts/claim [not the test plan]",
+  "BLOCK POST ewoggzxarpcwesqxsdoz.supabase.co/rest/v1/studio_settings [studio settings never]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST ewoggzxarpcwesqxsdoz.supabase.co/rest/v1/studio_settings [studio settings never]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST ngw-events-api.onrender.com/api/cohosts/claim [not the test plan]",
+  "BLOCK POST ewoggzxarpcwesqxsdoz.supabase.co/rest/v1/studio_settings [studio settings never]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "ALLOW POST ngw-events-api.onrender.com/api/events/cust-mx16rgng-8sv7jx/communication/channels/CLIENT/messages [REAL to test aliases]",
+  "ALLOW POST ngw-events-api.onrender.com/api/events/cust-mx16rgng-8sv7jx/communication/channels/CLIENT/messages [REAL to test aliases]",
+  "ALLOW PATCH ewoggzxarpcwesqxsdoz.supabase.co/rest/v1/events [test plan]",
+  "ALLOW PATCH ewoggzxarpcwesqxsdoz.supabase.co/rest/v1/events [test plan]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST ngw-events-api.onrender.com/api/cohosts/claim [not the test plan]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/ [telemetry]",
+  "BLOCK POST ngw-events-api.onrender.com/api/cohosts/claim [not the test plan]",
+  "BLOCK POST ewoggzxarpcwesqxsdoz.supabase.co/rest/v1/studio_settings [studio settings never]",
+  "BLOCK POST ewoggzxarpcwesqxsdoz.supabase.co/rest/v1/studio_settings [studio settings never]"
+ ],
+ "people": [
+  {
+   "tag": "POST ngw-events-api.onrender.com/api/events/cust-mx16rgng-8sv7jx/communication/channels/CLIENT/messages",
+   "ok": true,
+   "emails": [
+    "<guest-alias-1>",
+    "<host>"
+   ],
+   "phones": 0
+  },
+  {
+   "tag": "POST ngw-events-api.onrender.com/api/events/cust-mx16rgng-8sv7jx/communication/channels/CLIENT/messages",
+   "ok": true,
+   "emails": [
+    "<guest-alias-2>",
+    "<host>"
+   ],
+   "phones": 0
+  }
+ ],
+ "errs": []
+}
