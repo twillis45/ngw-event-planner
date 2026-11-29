@@ -9794,6 +9794,7 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
    Every rule is scoped to [data-shell="side"] or [data-shell="pane"]; without
    the switch, and on the phone, none of it matches. */
 .stagewrap[data-shell="side"]:not([data-railmin="1"]){ --rail-w:260px; }
+.stagewrap[data-shell="side"]{ --shell-list-w:400px; }
 /* The sidebar's labels are sentence case, like every heading here (UX_12 §9). */
 .stagewrap[data-shell] .srail .srail-t{ text-transform:none; letter-spacing:normal; font-size:var(--t-meta); font-weight:650; color:var(--muted); }
 .stagewrap[data-shell] .srail .srail-row .srail-l{ flex:1 1 auto; }
@@ -9808,7 +9809,7 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .srail-find{ background:var(--bg); }
 .srail-kbd{ flex:none; margin-left:auto; padding:0 var(--sp-1); border:1px solid var(--line-soft); border-radius:var(--r-sm); font:inherit; font-size:var(--t-tag); color:var(--muted); }
 .stagewrap[data-shell] .srail-place{ font-size:var(--t-body); }
-.srail-prog{ display:block; width:100%; min-height:var(--tap-min); padding:0 10px; background:none; border:0; border-radius:var(--r-sm); font:inherit; text-align:left; cursor:pointer; }
+.srail-prog{ display:block; width:100%; min-height:var(--tap-min); padding-top:0; padding-bottom:0; background:none; border:0; border-radius:var(--r-sm); font:inherit; text-align:left; cursor:pointer; }
 .srail-prog:hover{ color:var(--ink); background:var(--steel-tint); }
 .srail-prog:focus-visible{ outline:2px solid var(--steel-soft); outline-offset:-2px; }
 
@@ -9822,7 +9823,7 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 /* LANDSCAPE: NEXT STEP IN THREE PANES. The board lays its own parts into two
    columns beside the sidebar: the list (Then, in order) and the detail (the
    question's first screen). The other parts of the board live in Your plan. */
-.stagewrap[data-shell="side"] .board[data-shell-view="next"]{ display:grid; grid-template-columns:400px minmax(0, 1fr);
+.stagewrap[data-shell="side"] .board[data-shell-view="next"]{ display:grid; grid-template-columns:var(--shell-list-w) minmax(0, 1fr);
   grid-template-rows:auto auto auto auto 1fr; align-items:start; gap:0; max-width:none; margin:0; padding:0; }
 .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero.hero{ display:contents !important; }
 /* The panes run edge to edge beside the sidebar: the content column's measure
@@ -9890,7 +9891,7 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .shell-menu:hover{ background:var(--steel-tint); }
 .shell-menu:focus-visible{ outline:2px solid var(--steel-soft); outline-offset:2px; }
 .stagewrap[data-shell="pane"] > .srail{ display:block; position:absolute; top:0; bottom:0; left:0; z-index:41; width:300px; max-width:85%; box-sizing:border-box;
-  overflow-y:auto; overscroll-behavior:contain; padding:calc(var(--sp-6) + env(safe-area-inset-top, 0px)) 10px 40px max(10px, env(safe-area-inset-left, 0px));
+  overflow-y:auto; overscroll-behavior:contain; padding:calc(var(--sp-6) + env(safe-area-inset-top, 0px)) var(--sp-2) 40px max(var(--sp-2), env(safe-area-inset-left, 0px));
   background:var(--card); border-right:1px solid var(--line-soft); transform:translateX(-105%); visibility:hidden;
   transition:transform .3s var(--ease-out), visibility 0s linear .3s; }
 .stagewrap[data-shell="pane"][data-shellmenu="1"] > .srail{ transform:none; visibility:visible; transition:transform .3s var(--ease-out), visibility 0s; }
@@ -9900,7 +9901,7 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 
 /* The keys, once, quietly, at the foot of the pane (UX_13 §4). */
 .shell-keys{ margin:var(--sp-7) var(--sp-6) var(--sp-6); font-size:var(--t-caption-min); line-height:1.5; color:var(--muted); }
-.stagewrap[data-shell="side"] .shell-keys{ padding-left:400px; }
+.stagewrap[data-shell="side"] .shell-keys{ padding-left:var(--shell-list-w); }
 .stagewrap[data-shell="side"] .board:not([data-shell-view="next"]) ~ .shell-keys,
 .stagewrap[data-shell="side"]:not(:has(.board[data-shell-view="next"])) .shell-keys{ padding-left:0; }
 .shell-keys kbd{ font:inherit; padding:0 var(--sp-1); border:1px solid var(--line-soft); border-radius:var(--r-sm); }

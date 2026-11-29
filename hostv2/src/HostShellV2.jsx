@@ -11848,7 +11848,7 @@ export default function HostShellV2() {
             /* THE FOUR PLACES (?shell=new; owner 11/29/2026, UX_13 §1): the tab
                bar's places, never actions. Create is "+ New plan" in her plans.
                The selected place takes a faint tint of the accent. */
-            <div className="srail-g srail-places" key="__places" role="group" aria-label="Places">
+            <div className="srail-g" key="__places" role="group" aria-label="Places">
               {SHELL_TABS.map(([id, label, glyph]) => {
                 const here = shellView === id && !sheet;
                 return (
