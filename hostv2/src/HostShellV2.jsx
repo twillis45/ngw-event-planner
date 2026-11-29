@@ -10265,7 +10265,7 @@ export default function HostShellV2() {
             // Quiet text link (same idiom as "Open the spread") — the .mini pill
             // overflowed the column and read as a competing CTA.
             <button className="ask-textlink" style={{ alignSelf: 'flex-start', marginTop: ASK_RHYTHM.ctaToFoot, background: 'none', border: 'none', padding: 0, fontFamily: 'var(--sans)', fontSize: 'var(--t-meta)', fontWeight: 600, color: 'var(--steel-soft)', cursor: 'pointer', textAlign: 'left' }}
-              onClick={() => { patchEvent({ guestMode: 'list' }, 'Guest-list event — the roster drives the count.'); setSheet({ kind: 'guests' }); }}>
+              onClick={() => { patchEvent({ guestMode: 'list', guestModeSource: 'host' }, 'Guest-list event — the roster drives the count.'); setSheet({ kind: 'guests' }); }}>
               Rather track who’s coming by name? Start a guest list ›
             </button>
           )}
@@ -10335,7 +10335,7 @@ export default function HostShellV2() {
           <div className="chips hc-row">
             <span className="chip" aria-pressed="true" style={{ pointerEvents: 'none' }}>Confirmed at {confirmedAt}</span>
             <button className="chip" onClick={() => { const ed = reopenCountEdit(); patchEvent(ed.patch, ed.msg); }}>Reopen the count</button>
-            <button className="chip" onClick={() => { patchEvent({ guestMode: 'list' }, 'Switched to a guest list — the roster drives the count now.'); setSheet({ kind: 'guests' }); }}>Switch to a guest list</button>
+            <button className="chip" onClick={() => { patchEvent({ guestMode: 'list', guestModeSource: 'host' }, 'Switched to a guest list — the roster drives the count now.'); setSheet({ kind: 'guests' }); }}>Switch to a guest list</button>
           </div>
         );
       }
