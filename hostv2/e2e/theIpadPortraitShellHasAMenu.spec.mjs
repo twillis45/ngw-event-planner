@@ -55,6 +55,7 @@ test('one pane: the bar has the menu button, the place\'s name and the action; n
   // The question is on the pane; the rest of the board is on Your plan.
   await expect(page.locator('.hero .ask')).toBeVisible();
   await expect(page.locator('[data-who-confirmed]')).toBeHidden();
+  await expect(page.locator('.bento')).toBeHidden();
   // The board starts below the bar: the bar covers nothing.
   const app = await box(page.locator('.app'));
   expect(app.y).toBeGreaterThanOrEqual(b.y + b.height - 1);
@@ -72,6 +73,9 @@ test('the menu slides the sidebar in with the four places, and choosing one clos
   await expect(page.locator('[data-your-plan]')).toBeVisible();
   await expect(page.locator('[data-who-confirmed]')).toBeVisible();
   await expect(page.locator('.hero .ask')).toBeHidden();
+  // Where you stand lives on Your plan, not on the question's pane.
+  await expect(page.locator('.bento')).toBeVisible();
+  await expect(page.locator('.bento')).toContainText('$900');
   for (const [id, label] of [['day', 'The Day'], ['after', 'After'], ['next', 'Next step']]) {
     await menu(page).click();
     await place(page, id).click();

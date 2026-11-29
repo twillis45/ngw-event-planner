@@ -15301,7 +15301,9 @@ export default function HostShellV2() {
               {/* THE TALL IPAD MOVES "WHERE YOU STAND" UP (owner, 11/22/2026): onto
                   the first screen, under the pick, in a slot inside .escreen. The
                   same element, portaled — never a second copy. */}
-              {((el) => (tallTablet && ttStandSlot ? createPortal(el, ttStandSlot) : el))(
+              {/* ?shell=new: Where you stand belongs to Your plan, so it stays in the
+                  board's flow there instead of on the question's first screen. */}
+              {((el) => (tallTablet && ttStandSlot && !shellOn ? createPortal(el, ttStandSlot) : el))(
               <div className="bento" style={elegantMode && isPast ? { display: 'none' } : undefined}>
                 {/* "WHERE YOU STAND" WAS A PSEUDO-ELEMENT (board, 2026-08-07).
                     styles.css:889 carried it as `.bento::before{content:"Where
