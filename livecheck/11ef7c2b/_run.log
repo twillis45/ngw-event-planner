@@ -1,0 +1,6 @@
+viewport 390x844
+viewport 834x1194
+viewport 1024x1366
+  [1024x1366] PASS new-create-screen
+  [834x1194] PASS new-create-screen
+  [390x844] PASS new-create-screen
