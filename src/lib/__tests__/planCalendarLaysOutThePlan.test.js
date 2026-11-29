@@ -69,7 +69,8 @@ test('the calendar file: the event and every open step, all-day, nothing already
   const ics = calendarIcs(EV, NOW);
   expect(ics.startsWith('BEGIN:VCALENDAR\r\nVERSION:2.0\r\n')).toBe(true);
   expect(ics.trimEnd().endsWith('END:VCALENDAR')).toBe(true);
-  expect((ics.match(/BEGIN:VEVENT/g) || []).length).toBe(3);            // event + 2 open steps (invites are done)
+  expect((ics.match(/BEGIN:VEVENT/g) || []).length).toBe(4);            // event + 2 open steps + the suggested send (invites are done)
+  expect(ics).toContain('SUMMARY:Send: the day’s details');               // suggested, two days before (owner, 11/29/2026)
   expect(ics).toContain('DTSTART;VALUE=DATE:20261121\r\nDTEND;VALUE=DATE:20261122');
   expect(ics).toContain('SUMMARY:To do: Order the turkey');
   expect(ics).toContain('SUMMARY:Vida’s Friendsgiving');
@@ -88,8 +89,8 @@ import { withCalendarFeed } from '../planCalendar';
 
 test('feed on: the save carries the open dated items; feed off: the list is dropped', () => {
   const on = withCalendarFeed({ ...EV, calendarCode: 'cal-' + 'x'.repeat(28) }, NOW);
-  expect(on.calendarFeed.map((i) => i.label)).toEqual(['Order the turkey', 'Buy the wine', 'Vida’s Friendsgiving'].sort((a, b) => {
-    const d = { 'Order the turkey': '2026-11-11', 'Buy the wine': '2026-11-20', 'Vida’s Friendsgiving': '2026-11-21' }; return d[a] < d[b] ? -1 : 1;
+  expect(on.calendarFeed.map((i) => i.label)).toEqual(['Order the turkey', 'Send: the day’s details', 'Buy the wine', 'Vida’s Friendsgiving'].sort((a, b) => {
+    const d = { 'Order the turkey': '2026-11-11', 'Send: the day’s details': '2026-11-19', 'Buy the wine': '2026-11-20', 'Vida’s Friendsgiving': '2026-11-21' }; return d[a] < d[b] ? -1 : 1;
   }));
   expect(on.calendarFeed.every((i) => Object.keys(i).sort().join() === 'date,id,kind,label')).toBe(true);
   expect(on.calendarFeed.some((i) => i.label === 'Send invites')).toBe(false);   // done: not in the feed
