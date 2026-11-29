@@ -4125,12 +4125,15 @@ export default function HostShellV2() {
     // version is fine"): under the name, "Thursday, December 17 · 21 days",
     // not capitals above it. Same facts as the eyebrow; only the wording and
     // place change, and only on the phone (theHeaderWearsT2).
+    // NO CAPITALS ON ANY WIDTH (UX_12, eyebrows banned): the iPad and desktop
+    // keep their short date above the name, in sentence case ("Thu, Dec 17 ·
+    // 18 days"), never "THU, DEC 17 · 18 DAYS" (noSmallCapitalsOnTheBoard).
     const plain = bp === 'mobile';
     const cap = (t) => { const l = String(t).toLowerCase(); return l.charAt(0).toUpperCase() + l.slice(1); };
     const when = (plain && event.date && !(spanNights(event) > 0))
       ? (() => { try { return new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); } catch { return e.when; } })()
       : e.when;
-    const urgency = plain ? e.urgency.map(cap) : e.urgency;
+    const urgency = e.urgency.map(cap);
     return (
       <header className="tt-head" data-tt-head>
         <div className="tt-r1">
@@ -15576,7 +15579,7 @@ export default function HostShellV2() {
                   )}
                   {phaseCues && Array.isArray(phaseCues.items) && phaseCues.items.length > 0 && (
                     <>
-                      <div className="shelf-label" style={{ margin: '6px 0 var(--sp-1)' }}>Your plan, part by part</div>
+                      <div className="shelf-label sect-h" style={{ margin: '6px 0 var(--sp-1)' }}>Your plan, part by part</div>
                       {/* Every part is a door to its section (owner, 11/24/2026),
                           through openPart, the chips' and the ribbon's one opener. */}
                       {phaseCues.items.map((c, i) => c.handled ? (
@@ -24679,7 +24682,7 @@ export default function HostShellV2() {
                     <Panel on={panels}>
                     <div data-food-section="choices">
                         <>
-                          <div className="shelf-label" style={{ margin: '0 0 var(--sp-1)' }}>Your choices</div>
+                          <div className="shelf-label sect-h" style={{ margin: '0 0 var(--sp-1)' }}>Your choices</div>
                           <div className="fstat-list">
                             {/* THE CHOICE THAT BUILDS THE LIST GOES FIRST (2026-09-17):
                                 the menu's answers produce the list and its totals. */}
@@ -24869,7 +24872,7 @@ export default function HostShellV2() {
                 {trip && !drillOpen && tripLayers('spread')}
                 {(foodPlan.choices || []).length > 0 && !!foodSect.choices && (
                   <>
-                    <div className="shelf-label" style={{ margin: '10px 0 var(--sp-2)' }}>
+                    <div className="shelf-label sect-h" style={{ margin: '10px 0 var(--sp-2)' }}>
                       Your choices
                       {(() => {
                         // ── THE BUTTON DID NOT MOVE WHEN THE HOST DID (2026-09-17) ──
@@ -25077,7 +25080,7 @@ export default function HostShellV2() {
                         <DoneFold text={`Bringing · all ${bringingTally.total} spoken for`} onOpen={() => reopened.reopen('bring')} />
                       ) : (
                         <>
-                          <div className="shelf-label" style={{ margin: '0 0 var(--sp-1)' }}>
+                          <div className="shelf-label sect-h" style={{ margin: '0 0 var(--sp-1)' }}>
                             {rows.length ? `Bringing · ${bringingTally.named} of ${bringingTally.total} spoken for` : 'Bringing'}
                           </div>
                           {rows.length ? (

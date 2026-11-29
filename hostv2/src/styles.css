@@ -773,10 +773,10 @@ button{font-family:inherit}
 /* BUNDLE HERO → pure button (#2): a bundle's h3 just restates the ask (the count lives in the
    CTA), so drop it — leaving the one action, like F13. Wired cards keep h3 (the vendor NAME). */
 .hero.elegant .hero-card.bundle-hero > .card-head > h3{ display:none; }
-/* THE GUIDE VOICE — the verdict/status sentence, in Newsreader italic (host human voice).
-   font-optical-sizing:auto so the family reads right at text size; .voice-sans is the A/B
-   escape hatch. */
-.hero.elegant .verdict{ font-size:19px; font-weight:500; font-style:italic; font-family:var(--serif-read); font-optical-sizing:auto; line-height:1.4; letter-spacing:0; color:var(--ink-soft); margin:14px 0 0; max-width:24em; }
+/* THE GUIDE VOICE — the verdict/status sentence under the question. UX_12 T2 (owner,
+   11/26/2026): all sans, no serif guide line on question screens. It was Newsreader italic
+   at 19px; it is the secondary line now: system sans, upright, 15px, muted. Same words. */
+.hero.elegant .verdict{ font-size:var(--t-body-s); font-weight:500; font-style:normal; font-family:var(--sans); line-height:1.45; letter-spacing:0; color:var(--muted); margin:12px 0 0; max-width:24em; }
 /* SEVERITY COLOR PRESERVED (regression fix 2026-07-17): the calm voice is warm steel, but a
    slipping/critical verdict keeps its warning color and the beat stays green — the wave-6
    honesty rule (non-calm verdicts keep their color) survives the serif restyle. */
@@ -947,7 +947,9 @@ button{font-family:inherit}
 /* BELOW-FOLD "Then, in order" (host redesign 2026-07-18): one section header, hairline-
    ruled rows (order by position, no repeated "then" eyebrow), a bundle keeps its count. */
 .hero.elegant .then-fold.ef-do{ margin-top:22px; }
-.hero.elegant .ef-sect{ font-size:12px; font-weight:650; letter-spacing:.4px; color:var(--muted); text-transform:uppercase; margin:0 0 2px; }
+/* A sentence-case heading over its rows (UX_12 §3; eyebrows banned): "Then, in order",
+   not "THEN, IN ORDER". */
+.hero.elegant .ef-sect{ font-size:17px; font-weight:700; letter-spacing:-.01em; color:var(--ink); text-transform:none; margin:0 0 4px; }
 .hero.elegant .ef-list{ display:flex; flex-direction:column; }
 .hero.elegant .ef-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; background:none; border:none; border-top:1px solid var(--hair-07); padding:14px 0; cursor:pointer; text-align:left; color:var(--ink); font:inherit; transition:opacity var(--ms-fast) var(--ease-out); }
 .hero.elegant .ef-list .ef-row:first-child{ border-top:none; }
@@ -2089,6 +2091,13 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
   padding-bottom:var(--sp-2); border-bottom:1px solid var(--line);
 }
 .sheet .shelf-label:not(.srail-t):first-child{margin-top:var(--sp-2) !important}
+/* A SENTENCE-CASE SECTION HEADING (UX_12 §3: a sentence-case heading over its own
+   panel; eyebrows banned). Opt-in per heading, so the rest of .shelf-label keeps
+   its look until it is moved over: Food & drinks' "Your choices" and "Bringing",
+   What's counted's "Your plan, part by part". In a sheet it keeps the AB-1 gap
+   and hairline above; only the case, size and tracking change. */
+.shelf-label.sect-h,
+.sheet .shelf-label.sect-h:not(.srail-t){ font-size:17px; font-weight:700; letter-spacing:-.01em; text-transform:none; color:var(--ink); }
 /* The celebration dinner's steps, one part of the checklist (queued from #222):
    its title above, a hairline under its last step, so the rows after it do not
    read as the dinner's. */
@@ -4557,7 +4566,6 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
      ~120ch paragraphs. 720px keeps their denser sections breathing. */
   .content{ max-width:720px; margin-inline:auto; }
   .hero.elegant .ask{ font-size:clamp(40px,7.5cqw,56px); }
-  .hero.elegant .verdict{ font-size:22px; }
 }
 /* ORIENTATION GUARD (host ruling 2026-08-02: "port doesn't need 2 columns").
    This block is the tablet-LANDSCAPE ruling, but `min-width:1024px` alone does
@@ -8951,7 +8959,7 @@ button.vc-pill::after{
 
 /* THE HEADER — no fill, scrolls with the page. */
 .tt-head{ margin:0 0 8px; padding:16px 0 0; background:none; border:0; }
-.tt-r1{ display:flex; align-items:center; gap:12px; color:var(--muted); font-size:12px; font-weight:650; letter-spacing:.12em; text-transform:uppercase; }
+.tt-r1{ display:flex; align-items:center; gap:12px; color:var(--muted); font-size:13px; font-weight:600; letter-spacing:0; text-transform:none; }   /* "Thu, Dec 17 · 18 days": sentence case on every width (UX_12) */
 .tt-r1-solo{ margin:16px 0 8px; }
 /* THE WEATHER ON THE DATE LINE (owner ruling 11/23/2026): the pill, placed in
    the header, is the line's last item, in the line's own quiet voice. It opens
@@ -9033,7 +9041,7 @@ button.vc-pill::after{
 
 /* BELOW THE FOLD: one treatment for Worth having a plan for and Who's confirmed. */
 .stagewrap[data-tall="1"] .hero.elegant .ef-watch{ margin-top:32px; background:none; border:0; box-shadow:none; padding:0; border-radius:0; }
-.stagewrap[data-tall="1"] .hero.elegant .ef-sect,
+.stagewrap[data-tall="1"] .hero.elegant .ef-sect{ margin:0 0 8px !important; }
 .stagewrap[data-tall="1"] .who-confirmed > h2.shelf-label{ font-size:12px; font-weight:650; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:0 0 8px !important; }
 .stagewrap[data-tall="1"] .hero.elegant .ef-watch .watch-dot{ display:none; }
 .stagewrap[data-tall="1"] .hero.elegant .ef-watch .watch-row{ align-items:center; gap:12px; min-height:52px; padding:12px 0; margin:0; border-top:1px solid var(--line-soft); color:var(--ink); font-size:15px; }
@@ -9545,7 +9553,7 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .wc-slot{ width:100% }
 #whats-counted .wc-bar{ display:flex; width:100%; justify-content:space-between; align-items:center; min-height:44px;
   background:none; border:0; border-bottom:1px solid var(--line); padding:0; margin:0 0 12px; color:inherit; font:inherit; cursor:pointer; text-align:left }
-#whats-counted .wc-bar-t{ font-size:var(--t-eyebrow, 12px); font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft) }
+#whats-counted .wc-bar-t{ font-size:var(--t-body-s); font-weight:700; letter-spacing:0; text-transform:none; color:var(--ink-soft) }   /* "What’s counted", not capitals (UX_12) */
 #whats-counted .wc-bar-c{ color:var(--ink-soft); font-weight:600 }
 #whats-counted .wc-close{ display:block; width:100%; text-align:center; min-height:44px; background:none; border:0;
   border-top:1px solid var(--line); margin-top:12px; color:var(--ink-soft); font:inherit; cursor:pointer }
