@@ -19,6 +19,13 @@
 // claim is unchanged; only the element that holds the offset moved.
 import { test, expect, settled, sheetSettled, dateIn } from './fixtures.mjs';
 
+// THE OLD GUESTS SHEET (G2c-2c): this spec drives the old Guests sheet. The
+// shared kit is now the default Guests door; ?guests=old keeps the old sheet for
+// one release, and this spec with it, until the old sheet retires. Guests was
+// only the long, scrolled door here; the kit mounts fresh at its top.
+test.use({ guestsOld: true });
+
+
 const EVENT = {
   id: 'sheettop-ev', name: 'Maya’s 40th Birthday', type: 'Birthday', createdAt: '2026-11-01',
   date: dateIn(9), startTime: '18:00', startTimeSource: 'host',

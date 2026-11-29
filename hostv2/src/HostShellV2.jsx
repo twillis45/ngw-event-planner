@@ -1459,13 +1459,16 @@ export default function HostShellV2() {
   // ONE door either way, so the Duplicate Surface Rule holds: the directory
   // still has exactly one Guests row.
   let peopleMode = false;
-  // THE GUESTS KIT (G2c-1, 11/28/2026): ?guests=kit opens Guests as the shared
-  // kit's screens (GuestsKitV2). The old sheet stays the default until its
-  // specs are ported (G2c-2); the switch is the one door either way.
-  let guestsKitOn = false;
+  // THE GUESTS KIT IS THE DEFAULT (G2c-2c; owner, 11/28/2026, UX_12 §8a): the
+  // plain Guests door opens the shared kit's screens (GuestsKitV2). The old
+  // sheet stays reachable with ?guests=old for one release after the switch,
+  // then retires (G2c-1 had it the other way round, behind ?guests=kit). One
+  // door either way. Focused doors (photos, questions, invites) still open the
+  // old sheet's focused view until each has its kit page.
+  let guestsKitOn = true;
   try {
     const q = new URLSearchParams(window.location.search);
-    guestsKitOn = q.get('guests') === 'kit';
+    guestsKitOn = q.get('guests') !== 'old';
     splashHold = q.has('splashhold');
     splashForceFull = q.has('splashfull');
     // Elegant is THE chosen hero direction (grounded-action loop) and is now the
