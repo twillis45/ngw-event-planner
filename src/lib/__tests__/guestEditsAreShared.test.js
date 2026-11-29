@@ -15,8 +15,8 @@ test('the count: the host’s number, and the caterer count follows only if one 
 });
 
 test('counting by name or by headcount', () => {
-  expect(modeEdit('list')).toEqual({ patch: { guestMode: 'list' }, msg: 'By list — replies are tracked and the quiet ones can be nudged.' });
-  expect(modeEdit('count')).toEqual({ patch: { guestMode: 'count' }, msg: 'By headcount — replies are optional and nobody gets chased.' });
+  expect(modeEdit('list')).toEqual({ patch: { guestMode: 'list', guestModeSource: 'host' }, msg: 'By list — replies are tracked and the quiet ones can be nudged.' });
+  expect(modeEdit('count')).toEqual({ patch: { guestMode: 'count', guestModeSource: 'host' }, msg: 'By headcount — replies are optional and nobody gets chased.' });
 });
 
 test('names: one per line, blanks dropped, a couple split into two linked people', () => {

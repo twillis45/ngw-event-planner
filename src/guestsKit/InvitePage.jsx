@@ -21,6 +21,7 @@ import { draftInvite, inviteVoicesFor } from '@app/lib/doItForMe';
 import { LINK_PLACEHOLDER, savedInviteDraft, saveDraftEdit, sentSummary } from '@app/lib/inviteMessageDraft';
 import { plusOneEdit, kidsEdit, addressesEdit, giftEdit, giftDetailEdit, giftChoices, GIFT_DETAIL } from '@app/lib/guestEdits';
 import { lateInvite } from '@app/lib/guestRows';
+import { isPlaceholderName } from '@app/lib/outwardReady';
 import { WordsSheet, CopySheet, SentSheet } from './InviteSheets.jsx';
 import SendSheet from './SendSheet.jsx';
 import InvitePreview from './InvitePreview.jsx';
@@ -46,6 +47,13 @@ function Seg({ label, value, options, pick }) {
 export default function InvitePage({ ev, save, nav, status, onDesign }) {
   const host = useKitHost();
   const gaps = inviteGaps(ev);
+  // THE NAME IS SET HERE (live check, 11/29/2026): a plan made through Create
+  // is named after its type ("Thanksgiving Hosting"), which the gate counts as
+  // missing, and the page had no way to fix it short of leaving Guests.
+  const [name, setName] = useState('');
+  const nameIsReal = !!name.trim() && !isPlaceholderName({ ...ev, name: name.trim() });
+  const saveName = () => { if (nameIsReal) { save({ patch: { name: name.trim() }, msg: 'Named “' + name.trim() + '”.' }); setName(''); } };
+  const focusName = () => { const f = document.getElementById('eventname'); if (f) f.focus(); };
   const saved = savedInviteDraft(ev);
   const voices = useMemo(() => { try { return inviteVoicesFor(ev); } catch { return ['as-written']; } }, [ev]);
   const [voice, setVoice] = useState(() => (saved && voices.includes(saved.voice) ? saved.voice : 'as-written'));
@@ -78,6 +86,14 @@ export default function InvitePage({ ev, save, nav, status, onDesign }) {
               </div>
             ))}
           </div>
+          {gaps.includes('name') && (
+            <div className="addrow" data-name-it>
+              <input className="gk-field" id="eventname" aria-label="The event’s name" placeholder="Name it, like “Thanksgiving at ours”" value={name}
+                onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') saveName(); }} />
+              {name.trim() && <button className="link" disabled={!nameIsReal} onClick={saveName}>Save</button>}
+            </div>
+          )}
+          {gaps.includes('name') && name.trim() && !nameIsReal && <p className="fine warn" data-name-plain>Give it its own name, not just the kind of event.</p>}
           {host && host.date && host.venue ? null : <p className="fine">Add these in the current app for now. <a className="link" href="../hostv2/">Open the current app</a></p>}
         </>)}
 
@@ -114,7 +130,9 @@ export default function InvitePage({ ev, save, nav, status, onDesign }) {
     </main>
     <div className="action">{gaps.length
       ? (host && host.date && host.venue
-        ? <button className="primary" onClick={(gaps.includes('date') || gaps.includes('time')) ? host.date : host.venue}>{(gaps.includes('date') || gaps.includes('time')) ? 'Set the day and time' : 'Set where it is'}</button>
+        ? (gaps.length === 1 && gaps[0] === 'name'
+          ? <button className="primary" data-name-it-go onClick={focusName}>Name your event</button>
+          : <button className="primary" onClick={(gaps.includes('date') || gaps.includes('time')) ? host.date : host.venue}>{(gaps.includes('date') || gaps.includes('time')) ? 'Set the day and time' : 'Set where it is'}</button>)
         : <a className="primary" href="../hostv2/">Add what’s missing in the current app</a>)
       : (<>
         {late && <p className="fine" data-late-guests>{late.line}</p>}

@@ -203,6 +203,9 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
       return townFieldsToPersist(fCity, parsed);
     })()),
     guestMode: 'count',
+    // A default she never chose (signed-in walk, 11/29/2026): the Guests kit asks
+    // "by name?" while the mode is only this (lib/guestPath guestQuestions).
+    guestModeSource: 'default',
     guestEstimate: effGuests || '',
     // WHOSE NUMBER IS THIS (2026-09-18). `effGuests` is
     // `(fGuests ?? parsed.guests) ?? pbTypical` (~:1370) — so when BOTH host
