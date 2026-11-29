@@ -1,0 +1,130 @@
+[
+ {
+  "W": 390,
+  "label": "own link",
+  "hello": null,
+  "filled": "",
+  "youreIn": false,
+  "askedG": null,
+  "sideways": false,
+  "ok": false
+ },
+ {
+  "W": 390,
+  "label": "own link, typo typed",
+  "hello": null,
+  "filled": "",
+  "youreIn": true,
+  "sentName": "Rosa Lnae",
+  "askedG": null,
+  "sideways": false,
+  "ok": false
+ },
+ {
+  "W": 390,
+  "label": "shared link",
+  "hello": null,
+  "filled": "",
+  "youreIn": true,
+  "sentName": "Sam Ortiz",
+  "askedG": null,
+  "sideways": false,
+  "ok": true
+ },
+ {
+  "W": 390,
+  "label": "malformed token",
+  "hello": null,
+  "filled": "",
+  "youreIn": true,
+  "sentName": "Sam Ortiz",
+  "askedG": null,
+  "sideways": false,
+  "ok": true
+ },
+ {
+  "W": 390,
+  "label": "unknown token (pre-036)",
+  "hello": null,
+  "filled": "",
+  "youreIn": true,
+  "sentName": "Sam Ortiz",
+  "askedG": null,
+  "sideways": false,
+  "ok": false
+ },
+ {
+  "W": 390,
+  "label": "friend forward",
+  "hello": null,
+  "filled": "",
+  "youreIn": false,
+  "askedG": null,
+  "error": "locator.click: Timeout 8000ms exceeded.",
+  "ok": false
+ },
+ {
+  "W": 1194,
+  "label": "own link",
+  "hello": null,
+  "filled": "",
+  "youreIn": false,
+  "askedG": null,
+  "sideways": false,
+  "ok": false
+ },
+ {
+  "W": 1194,
+  "label": "own link, typo typed",
+  "hello": null,
+  "filled": "",
+  "youreIn": true,
+  "sentName": "Rosa Lnae",
+  "askedG": null,
+  "sideways": false,
+  "ok": false
+ },
+ {
+  "W": 1194,
+  "label": "shared link",
+  "hello": null,
+  "filled": "",
+  "youreIn": true,
+  "sentName": "Sam Ortiz",
+  "askedG": null,
+  "sideways": false,
+  "ok": true
+ },
+ {
+  "W": 1194,
+  "label": "malformed token",
+  "hello": null,
+  "filled": "",
+  "youreIn": true,
+  "sentName": "Sam Ortiz",
+  "askedG": null,
+  "sideways": false,
+  "ok": true
+ },
+ {
+  "W": 1194,
+  "label": "unknown token (pre-036)",
+  "hello": null,
+  "filled": "",
+  "youreIn": true,
+  "sentName": "Sam Ortiz",
+  "askedG": null,
+  "sideways": false,
+  "ok": false
+ },
+ {
+  "W": 1194,
+  "label": "friend forward",
+  "hello": null,
+  "filled": "",
+  "youreIn": false,
+  "askedG": null,
+  "error": "locator.click: Timeout 8000ms exceeded.",
+  "ok": false
+ }
+]
