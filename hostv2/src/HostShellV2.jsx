@@ -133,6 +133,8 @@ import { orchestratorStreamTransport, isOrchestratorApiConfigured } from '@app/l
 import { formatPhoneUS, isMalformedEmail } from '@app/lib/contactFormat';
 import ContactInput from './ContactInput.jsx';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
+import PartsKitV2 from './PartsKitV2.jsx';
+import { engineStepFor, goWithLabel } from '@app/lib/partPaths';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement, honoreeApplies } from '@app/lib/eventIdentity';
 import { daysUntil, daysUntilEnd, eventDateStatus, rsvpDeadlineFor , taskTimeStatus, isDuringEvent, dayIndexOf, spanNights, spanEnd, targetMonthLabel, saturdaysOfMonth, localISO, usShortDate } from '@app/lib/dates';
@@ -1488,6 +1490,10 @@ export default function HostShellV2() {
   // door either way. Focused doors (photos, questions, invites) still open the
   // old sheet's focused view until each has its kit page.
   let guestsKitOn = true;
+  // A PAGE FOR EACH PLAN PART (owner, 11/29/2026; PartsKitV2): Food, drinks &
+  // supplies, Venue and Your money as the Guests kit's page shape, behind
+  // ?parts=new until each is proven. Without the flag nothing changes.
+  let partsNew = false;
   // THE NEW SHELL, OPT-IN WHILE EACH PIECE EARNS THE DOOR (owner, 11/29/2026;
   // UX_12 "hostv2's shell and home"): ?shell=new puts the phone on four tabs
   // (Next step, Your plan, The Day, After). Without it nothing changes. S1 is
@@ -1496,6 +1502,7 @@ export default function HostShellV2() {
   try {
     const q = new URLSearchParams(window.location.search);
     guestsKitOn = q.get('guests') !== 'old';
+    partsNew = q.get('parts') === 'new';
     shellNew = q.get('shell') === 'new';
     splashHold = q.has('splashhold');
     splashForceFull = q.has('splashfull');
@@ -3203,12 +3210,7 @@ export default function HostShellV2() {
     if (!nd || !Array.isArray(nd.options) || !nd.options.length) return null;
     const proposedOpt = nd.proposed ? nd.options.find(o => o.value === nd.proposed.value) : null;
     const litPick = !!(opts.lit && proposedOpt);
-    const goWith = (label) => {
-      // The option's head ("Drop-off catering / buffet" says "drop-off catering"),
-      // as the owner-approved render reads.
-      const t = String(label || '').replace(/\s*\/.*$/, '').trim();
-      return 'Go with ' + (/^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
-    };
+    const goWith = goWithLabel;
     const alts = proposedOpt ? nd.options.filter(o => o !== proposedOpt) : nd.options;
     const open = decDiscloseId === nd.id;
     // THE ONE DISCLOSURE CONTROL (ruling A, 2026-07-30). It toggles
@@ -6580,11 +6582,20 @@ export default function HostShellV2() {
   // sheet closed the whole Guests kit. "Close" is back one level. Every kit
   // sheet sits on a .scrim whose tap closes it (src/guestsKit), so the shell
   // closes the top one that way and keeps the page. One rule for all of them.
+  // The part pages (?parts=new): the plain Food, Venue and Money doors open the
+  // part's page. A focused door (the diet drill-in, a bringing row, sponsors)
+  // and anything the page opens "one tap down" (`legacy`) keep the old sheet,
+  // whose Back returns to the page (`from`).
+  const PART_OF_KIND = { food: 'food', foodplan: 'food', bringing: 'food', venue: 'venue', budget: 'money' };
+  const partsKitPage = !partsNew || !sheet || guestsKitPage ? null
+    : sheet.kind === 'parts-kit' ? sheet.page
+      : (!sheet.legacy && !sheet.focus && PART_OF_KIND[sheet.kind]) || null;
+  const kitLayer = !!(guestsKitPage || partsKitPage);
   // The calendar's own sheets (a step, a date of her own, "Add a date") are the
   // same kit Sheet, so Back closes them first too (live check of #358: it closed
   // the calendar with them).
   const closeKitSheet = () => {
-    const scrims = document.querySelectorAll('[data-guests-kit] .scrim, [data-calendar] .scrim');
+    const scrims = document.querySelectorAll('[data-guests-kit] .scrim, [data-parts-kit] .scrim, [data-calendar] .scrim');
     const top = scrims[scrims.length - 1];
     if (!top) return false;
     top.click();
@@ -10828,7 +10839,10 @@ export default function HostShellV2() {
   // low / mid / high; custom numbers split across the same real shares).
   // forceChange: open straight into the CHANGE drawer (skip the AGREED read-only display and
   // the PROPOSED lead) — used by the money-sheet fold, whose whole intent is "change the number".
-  const budgetEditorBlock = (forceChange = false) => {
+  // inPage: the block is drawn inside a plan-part page (?parts=new), so its
+  // button stays on that page; the new shell's Next-step bar is for the hero's
+  // ask only (#363 x #367, measured 11/29/2026 at 1194 with both flags).
+  const budgetEditorBlock = (forceChange = false, { inPage = false } = {}) => {
     // `lodgingFloor` carries what the stay alone costs, when the host has
     // shortlisted or picked one, so the estimate can say whether the rooms
     // already exceed everything it allows for. Null whenever nothing is
@@ -10990,7 +11004,7 @@ export default function HostShellV2() {
               keeps the whole ring inside the slot (styles.css, "THE BUDGET QUESTION").
               Pinned: theBudgetAskSaysItInFewWords. */}
           <CtaRow>
-            {toShellCta(<button className="cta" data-budget-plan onClick={() => setB(picked)}>Plan with {fmt(picked)}</button>)}
+            {(inPage ? (el) => el : toShellCta)(<button className="cta" data-budget-plan onClick={() => setB(picked)}>Plan with {fmt(picked)}</button>)}
           </CtaRow>
         </AskColumn>
       );
@@ -17773,8 +17787,111 @@ export default function HostShellV2() {
             return true;
           }} />
       )}
+      {/* ── A PAGE FOR EACH PLAN PART (?parts=new; PartsKitV2). What the page
+          doesn't hold itself opens the old sheet's own section over it
+          (`legacy`), and that sheet's Back returns here (`from`). ── */}
+      {partsKitPage && (() => {
+        const here = sheet;
+        const legacy = (kind, extra) => () => setSheet({ kind, legacy: true, ...(extra || {}), from: here });
+        const over = (s) => () => setSheet({ ...s, from: here });
+        const hostRows = hostRowsGo();
+        const pay = (rowId) => () => {
+          const manual = (event.budget || []).filter(r => hostRows.some(c => c.source === 'budget' && c.budgetRowIds.includes(r.id)));
+          const planCat = hostRows.find(c => c.source === 'estimate' && !['Lodging', 'Crab order'].includes(c.label));
+          setPaymentEntry({ eventId: event.id, rowId: rowId || (manual[0] ? manual[0].id : planCat ? 'est:' + planCat.label : 'new'), category: '', amount: '', error: '' });
+          legacy('budget')();
+        };
+        const keepHere = () => setSheet(s => (s && s.kind === 'draft' && !s.from ? { ...s, from: here } : s));
+        const stayName = String((travel.lodging && travel.lodging.hotelName) || '').trim();
+        // THE ENGINE'S RECOMMENDATIONS, CARRIED (owner, 11/29/2026: "don't lose
+        // the application or engine recommended"). The board's own queue and
+        // worries, filtered to this part by lib/partPaths' engineStepFor: its
+        // first action lights its step and is the button ("Go with …" for a
+        // call with our pick), the rest are "Then, in order" with their reasons,
+        // and the part's risks are "Worth having a plan for". No second ranker.
+        const openAction = (a) => () => {
+          const res = (() => { try { return resolveRoute(actionRoute(event, a)); } catch { return null; } })();
+          if (res && res.kind) setSheet({ ...res, legacy: true, from: here });
+          else onCta(a, String(a.id || ''));
+        };
+        const reasonOf = (a) => { try { const r = getActionReason(a, { event }); return r && r.text ? r.text : null; } catch { return null; } };
+        const titleOf = (a) => String((a && a.title) || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, '');
+        const engineFor = (part) => {
+          const mine = (list) => (list || []).map((a) => ({ a, step: (() => { try { return engineStepFor(part, a, event, foodPlan); } catch { return null; } })() })).filter((x) => x.step);
+          const acts = mine(queue);
+          const lead = acts[0] ? (() => {
+            const { a, step } = acts[0];
+            // The food calls resolve as the board's hero resolves them: the next
+            // open call among the action's own records (foodDecisionND).
+            const nd = (() => { try { return a.id === 'phase:food' ? foodND(a.records) : decisionFor(a); } catch { return null; } })();
+            const pick = nd && nd.proposed && nd.selected == null ? (nd.options || []).find((o) => o.value === nd.proposed.value) : null;
+            return {
+              step,
+              label: pick ? goWithLabel(pick.label) : ctaLabelFor(a.cta, actionRoute(event, a), event),
+              go: pick ? () => decide(nd, pick.value) : openAction(a),
+              title: titleOf(a),
+              ask: pick ? (foodPanelQuestion(nd) || null) : null,
+              pick: pick ? pick.label : null,
+              pickWhy: pick ? (nd.proposed.why || null) : null,
+              reason: reasonOf(a),
+            };
+          })() : null;
+          return {
+            lead,
+            then: acts.slice(1).map(({ a }) => ({ title: titleOf(a), reason: reasonOf(a), go: openAction(a) })),
+            risks: mine(worries).map(({ a }) => ({ title: (() => { try { return worryLabel(a && a.title, { wide: true }); } catch { return titleOf(a); } })(), reason: reasonOf(a), go: () => { if (!(a.route && routeSheet(a.route))) setSheet({ kind: 'risks', from: here }); } })),
+          };
+        };
+        return (
+          <PartsKitV2 event={event} page={partsKitPage}
+            backTo={here.from ? (here.from.kind === 'sections' ? 'All sections' : 'Back') : 'Your plan'}
+            onBack={closeSheet}
+            status={toastMsg ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction } : null}
+            foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} spend={spend}
+            engine={engineFor(partsKitPage)}
+            costRows={hostRows.map(r => ({ ...r, go: r.kind === 'budget' ? pay(r.budgetRowIds[0]) : r.kind === 'vendors' ? over({ kind: 'vendors', focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : r.kind === 'space' ? over({ kind: 'space' }) : legacy('budget') }))}
+            actions={{
+              // Food, drinks & supplies
+              list: legacy('food'),
+              estimate: () => { setEstOpen(true); legacy('food')(); },
+              choices: () => { setFoodSect(m => ({ ...m, choices: true })); legacy('food')(); },
+              diet: over({ kind: 'food', focus: 'diet' }),
+              bring: legacy('bringing'),
+              add: () => { setFoodAddOpen(true); legacy('food')(); },
+              sourcing: () => { setFoodSect(m => ({ ...m, sourced: true })); legacy('food')(); },
+              everything: legacy('food'),
+              trip: trip ? legacy('food') : null,
+              copyList: () => {
+                let shopItems = []; try { shopItems = foodShopItems(foodPlan, event); } catch { shopItems = []; }
+                let anchor = ''; try { anchor = eventGeoQuery(event, profile); } catch { anchor = ''; }
+                openDraft('Your shopping list', draftShoppingList(event, profile, { items: shopItems, anchor }));
+                keepHere();
+              },
+              instacart: () => searchInstacart(),
+              // Venue
+              venue: legacy('venue'),
+              capture: renderVenueCapture(),
+              space: over({ kind: 'space' }),
+              vendors: over({ kind: 'vendors' }),
+              stay: travel.relevant ? () => goToLodgingCockpit() : null,
+              stayName,
+              // Your money
+              budget: legacy('budget'),
+              budgetAsk: budgetEditorBlock(false, { inPage: true }),
+              pay: pay(null),
+              split: over({ kind: 'split' }),
+              sponsors: over({ kind: 'budget', focus: 'sponsors' }),
+            }}
+            save={(ed) => {
+              if (!ed) return false;
+              if (!Object.keys(ed.patch || {}).length) { if (ed.msg) toast(ed.msg); return true; }
+              patchEvent(ed.patch, ed.msg);
+              return true;
+            }} />
+        );
+      })()}
       {/* ── Deep-link landing sheet: routes land on the exact row ── */}
-      {sheet && !guestsKitPage && (
+      {sheet && !kitLayer && (
         <>
           <div className="sheet-scrim" onClick={closeSheet} />
           <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabIndex={-1} ref={sheetRef}>
@@ -18551,6 +18668,14 @@ export default function HostShellV2() {
               </>
             )}
             <Panel on={panels && sheet.kind === 'space'}>
+            {/* DECOR, CLEANUP AND RENTALS STAY ON THE SHOPPING LIST (part-path
+                renders, 11/29/2026): one home, under Supplies, with a link from
+                here. Behind ?parts=new with the part pages. */}
+            {sheet.kind === 'space' && partsNew && supplGroupName && !noKitchen && (
+              <button className="fold-btn" data-decor-link onClick={() => { setFoodGroupsOpen(m => ({ ...m, [supplGroupName]: true })); setSheet({ kind: 'food', legacy: true, from: sheet }); }}>
+                Decor, cleanup and rentals · on your shopping list ›
+              </button>
+            )}
             {sheet.kind === 'space' && (() => {
               // THE HERO FOLLOWS THE ORDER (owner ruling 11/18/2026). Since the
               // 2026-07-11 request the star was the helper count — "No helpers
@@ -30445,10 +30570,11 @@ export default function HostShellV2() {
       ))}
       {/* Inside the Guests kit the line is the kit's own, in the page (GuestsKitV2's
           status), so it never floats over a control (UX_12 §1.3). */}
-      {toastMsg && !guestsKitPage && toastMeta.spotlight && !shellOn && <div className="toast-dim" aria-hidden="true" data-toast-dim />}
+      {/* kitLayer: the Guests kit or a plan-part page (?parts=new) owns the line. */}
+      {toastMsg && !kitLayer && toastMeta.spotlight && !shellOn && <div className="toast-dim" aria-hidden="true" data-toast-dim />}
       {/* ?shell=new: the same line, drawn into the page's flow above the bar
           (.shell-line), so it never covers a control (UX_12 §1.3). */}
-      {toastMsg && !guestsKitPage && ((el) => (shellOn && shellLineSlot ? createPortal(el, shellLineSlot) : el))(
+      {toastMsg && !kitLayer && ((el) => (shellOn && shellLineSlot ? createPortal(el, shellLineSlot) : el))(
         <div className={'toast on' + (toastTone === 'ok' ? ' ok' : '') + (toastMeta.spotlight ? ' spot' : '')} role="status" aria-live="polite">
           {toastMeta.title && <div className="toast-eye" data-toast-title>{toastMeta.title}</div>}
           {toastMeta.busy && <span className="busy-dot" aria-hidden="true" data-toast-busy />}

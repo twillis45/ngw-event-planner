@@ -1,0 +1,221 @@
+// ─── A PAGE FOR EACH PLAN PART, IN HOSTV2 (owner, 11/29/2026: "Use your
+// recommendations to finish the development"; renders
+// https://claude.ai/artifact/FgRvZoqgSx56wfua5etj1m) ───────────────────────────
+// Food, drinks & supplies, Venue and Your money as the Guests kit's page shape
+// (src/guestsKit/PartPage.jsx), behind ?parts=new. Each reads its path from the
+// shared engine (lib/partPath, lib/partPaths) and the plan the shell already
+// holds (its food plan, its spending memo), so the page and the sheet agree.
+//
+// Nothing the old sheets do is lost (test/partFeatureMap.json): what the page
+// doesn't hold itself opens the old sheet's own section over the page ("one tap
+// down"), and its Back returns here, the way the Guests kit started (G2c-2a).
+import { useKitBox } from './GuestsKitV2.jsx';
+import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/PartPage.jsx';
+import { useLayout } from '@app/guestsKit/layout.js';
+import { partPath } from '@app/lib/partPath';
+import { FOOD_PART, foodPathState, VENUE_PART, venuePathState, MONEY_PART, moneyPathState, shortPick, engineChoice, goWithLabel } from '@app/lib/partPaths';
+import { perHeadText, perHeadRange } from '@app/lib/perHead';
+import { sourcingTier } from '@app/lib/sourcing';
+import { settleChoicePatch } from '@app/lib/choiceProvenance';
+import { allInTotal } from '@app/lib/planCosts';
+import { formatCurrency } from '@app/lib/currency';
+import { confirmVenue } from '@app/lib/venueFor';
+import { unparkVenuePatch } from '@app/lib/venuePark';
+import { sponsorsOf, SPONSOR_TYPES } from '@app/lib/sponsors';
+import '@app/guestsKit/kit.css';
+import './guestsKitSkin.css';
+
+export const PART_TITLE = { food: 'Food, drinks & supplies', venue: 'Venue', money: 'Your money' };
+const back = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+const usd = (n) => formatCurrency(Math.round(Number(n) || 0));
+const range = (lo, hi) => (Math.round(lo) === Math.round(hi) ? usd(lo) : usd(lo) + '–' + usd(hi));
+const cap = (t) => { const x = String(t || ''); return x.charAt(0).toUpperCase() + x.slice(1); };
+// The engine's lead for a part lights its step and is its button (lib/partPath).
+const led = (engine) => (engine && engine.lead ? { engine: { step: engine.lead.step, label: engine.lead.label } } : undefined);
+const engineGo = (engine) => (engine && engine.lead ? { engine: engine.lead.go } : {});
+const SOURCE = { vendor: 'Vendor record', budget: 'Your budget line', estimate: 'Estimated', price: 'Your price' };
+
+// ── FOOD, DRINKS & SUPPLIES ──────────────────────────────────────────────────
+function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, common }) {
+  const s = foodPathState(event, foodPlan, { noKitchen });
+  const path = partPath(FOOD_PART, s, led(engine));
+  const fp = foodPlan || {};
+  const call = s.approachCall;
+  const pick = (opt) => save({ patch: settleChoicePatch(event, call.id, opt, 'host', call), msg: 'Food: ' + shortPick(opt) + '.' });
+  // The engine's pick for the call, lit, with its reason beside it (boardDecisionND).
+  const choice = call ? engineChoice(event, call.id) : null;
+  const proposed = choice && choice.proposed ? choice.proposed.value : null;
+  const questionEl = s.qs[0] === 'approach' && call ? (
+    <ChoiceQuestion q="How is the food happening?" fine="You can change this later." why={choice && choice.proposed ? choice.proposed.why : null}
+      options={((choice && choice.options) || call.options || []).map((o) => ({ label: shortPick(o), sub: shortPick(o) !== o ? o : '', on: o === proposed, pick: o === proposed, onPick: () => pick(o) }))} />
+  ) : null;
+  const questionAction = s.qs[0] === 'approach' && proposed ? { label: goWithLabel(shortPick(proposed)), go: () => pick(proposed) } : null;
+  // The list, by group (the sheet's own count: what she buys, skipped lines aside).
+  const items = (fp.list || []).filter((it) => it && !(it.broughtByCommunity && !it.skipped));
+  const got = event.foodGot || {};
+  const groupRows = noKitchen ? [] : (fp.groups || []).map((g) => {
+    const act = items.filter((it) => (it.group || 'Other') === g && !it.skipped);
+    if (!act.length) return null;
+    const lo = act.reduce((t, it) => t + (it.locked != null ? Number(it.locked) : Number(it.low) || 0), 0);
+    const hi = act.reduce((t, it) => t + (it.locked != null ? Number(it.locked) : Number(it.high) || 0), 0);
+    const what = /suppl/i.test(g) ? 'Decor, cleanup and rentals · ' : '';
+    return { key: 'group-' + g, label: g, sub: what + (lo || hi ? 'about ' + range(lo, hi) : ''), val: act.filter((it) => got[it.id]).length + ' of ' + act.length, go: a.list };
+  });
+  const est = fp.hasRealCount ? (() => { try { return allInTotal(fp, capacity); } catch { return null; } })() : null;
+  const lead = !s.qs.length && (
+    <p className="fine" data-part-lead>
+      {est && (est.low || est.high) ? <><b>{range(est.low, est.high)}</b> estimate, all in · {(() => { try { return perHeadText(perHeadRange(est.low, est.high, fp.guests), usd); } catch { return ''; } })()} · {fp.guests} guests{est.gearHigh > 0 ? ' · seating & gear included' : ''}. </> : 'Sized to a typical guess until you have a count. '}
+      <button className="link" data-how onClick={a.estimate}>How we got this</button>
+    </p>
+  );
+  const tier = (fp.sourcingTiers || []).length ? (() => { try { return sourcingTier(event.sourcing); } catch { return null; } })() : null;
+  const after = (<>
+    <EngineBlock engine={engine} />
+    {tier && <PartRows data="sourcing" rows={[{ key: 'sourcing-row', label: 'How it’s sourced', sub: event.sourcing ? tier.note : 'Our pick · ' + tier.note, val: tier.label, go: a.sourcing }]} />}
+    {noKitchen && <p className="fine" data-no-kitchen>No shopping list here: no kitchen on this trip, so meals are eaten out.</p>}
+    {groupRows.some(Boolean) && <><h2 className="psh">The list</h2><PartRows rows={groupRows} data="groups" /></>}
+    {a.trip && <PartRows data="trip" rows={[{ key: 'trip', label: 'Food across the trip', go: a.trip }]} />}
+  </>);
+  return (
+    <PartPage {...common} part="food" sub="Menu, shopping list and who brings what" question={s.qs[0] || null} questionEl={questionEl} questionAction={questionAction}
+      lead={lead} heading="Your food, start to finish" path={path}
+      tap={{ approach: a.choices, menu: a.choices, diet: a.diet, bring: a.bring, list: a.list, bought: a.list }}
+      go={{ menu: a.choices, diet: a.diet, bring: a.bring, add: a.add, shop: a.list, ...engineGo(engine) }}
+      after={after} moreTitle={PART_TITLE.food}
+      more={[
+        noKitchen ? [] : [
+          { key: 'copy', label: 'Copy the shopping list', go: a.copyList },
+          { key: 'instacart', label: 'Search Instacart', go: a.instacart },
+          { key: 'prices', label: 'Check store prices', go: a.list },
+          { key: 'share', label: 'Share, print or email the list', go: a.list },
+        ],
+        [
+          { key: 'add', label: 'Add an item you’re bringing or buying', go: a.add },
+          (fp.sourcingTiers || []).length ? { key: 'sourcing', label: 'How it’s sourced', go: a.sourcing } : null,
+          { key: 'everything', label: 'Everything on one page', sub: 'The full list, each item’s amount, price and store', go: a.everything },
+        ],
+      ]} />
+  );
+}
+
+// ── VENUE ────────────────────────────────────────────────────────────────────
+function VenuePage({ event, save, engine, a, common }) {
+  const s = venuePathState(event);
+  const path = partPath(VENUE_PART, s, led(engine));
+  const vf = s.vf;
+  const q = s.qs[0] || null;
+  const questionEl = q === 'where' ? (<>
+    <h2 className="gk-q">Where is it?</h2>
+    <div className="partcapture" data-venue-capture>{a.capture}</div>
+    <p className="fine">A name or a street address. Invites, maps and the weather read from it.</p>
+  </>) : q === 'kind' ? (
+    <ChoiceQuestion q={'Is ' + (vf.name || vf.display) + ' a private home, or a venue?'}
+      options={[
+        { label: 'A venue', sub: 'You may book it and pay a deposit', onPick: () => save({ patch: confirmVenue(event, { kind: 'venue' }), msg: 'Confirmed: the party is at a venue.' }) },
+        { label: 'A private home', sub: 'Nothing to book', onPick: () => save({ patch: confirmVenue(event, { kind: 'home' }), msg: 'Confirmed: the party is at a private home.' }) },
+      ]} />
+  ) : null;
+  const unpark = () => save({ patch: unparkVenuePatch(event), msg: 'The venue is back on your list.' });
+  const after = (<>
+    <EngineBlock engine={engine} />
+    {s.place.items.length > 0 && vf.display && <><h2 className="psh">The space</h2>
+      <PartRows data="space" rows={s.place.items.map((x) => ({ key: 'space-' + x, label: x, val: 'To check', go: a.space }))} /></>}
+    {a.stay && <PartRows data="stay" rows={[{ key: 'stay', label: 'Where everyone stays', val: a.stayName || 'Not picked yet', go: a.stay }]} />}
+  </>);
+  return (
+    <PartPage {...common} part="venue" sub="Invites, maps, weather and the rain note all read from it." question={q} questionEl={questionEl}
+      heading="Your venue, start to finish" path={path}
+      tap={{ where: a.venue, address: a.venue, space: a.space, booked: vf.isHome ? a.venue : a.vendors }}
+      go={{ where: a.venue, address: a.venue, space: a.space, book: a.vendors, kind: () => save({ patch: confirmVenue(event, { kind: 'home' }), msg: 'Confirmed: the party is at a private home.' }), unpark, ...engineGo(engine) }}
+      after={after} moreTitle={PART_TITLE.venue}
+      more={[[
+        { key: 'change', label: vf.display ? 'Change the place' : 'Add the place', go: a.venue },
+        { key: 'space-sheet', label: 'Space, seats & helpers', go: a.space },
+        { key: 'everything', label: 'Everything on one page', go: a.venue },
+      ]]} />
+  );
+}
+
+// ── YOUR MONEY ───────────────────────────────────────────────────────────────
+function MoneyPage({ event, spend, costRows, engine, a, common }) {
+  const s = moneyPathState(event, spend);
+  const path = partPath(MONEY_PART, s, led(engine));
+  const q = s.qs[0] || null;
+  const questionEl = q === 'budget' ? (<>
+    <h2 className="gk-q">How much do you want to spend?</h2>
+    <div className="partcapture" data-budget-ask>{a.budgetAsk}</div>
+  </>) : null;
+  const booked = Math.max(0, s.committed - s.spent);
+  // The bar: spent, booked but not paid, and the room left (the sheet's money bar).
+  const scale = Math.max(s.budget, s.committed, s.spent, 1);
+  const bar = [['spent', s.spent], ['booked', booked], ['room', Math.max(0, s.budget - Math.max(s.committed, s.spent))]].filter(([, n]) => n > 0);
+  const lead = !q && (<>
+    {s.isSet && bar.length > 0 && <div className="hbar partbar" data-money-bar role="img" aria-label={usd(s.spent) + ' spent, ' + usd(booked) + ' booked, of ' + usd(s.budget)}>
+      {bar.map(([k, n]) => <i key={k} className={k} style={{ flex: n / scale }} />)}
+    </div>}
+    <p className="fine" data-part-lead>
+      <b>{usd(s.spent)}</b> spent · <b>{usd(booked)}</b> booked, not paid{s.isSet ? <> · of <b>{usd(s.budget)}</b></> : null}. <button className="link" data-how onClick={a.budget}>How we got this</button>
+    </p>
+  </>);
+  const disagree = ((spend && spend.moneyDiscrepancies) || []).length > 0;
+  const sponsors = (() => { try { return sponsorsOf(event).length > 0 || SPONSOR_TYPES.includes(event.type); } catch { return false; } })();
+  const after = (<>
+    <EngineBlock engine={engine} />
+    {disagree && <p className="fine warn" data-money-disagree>Your payment records disagree. <button className="link" onClick={a.vendors}>Review vendor payments</button></p>}
+    {(costRows || []).length > 0 && <><h2 className="psh">Expected costs</h2>
+      <PartRows data="costs" rows={costRows.map((r, i) => ({ key: 'cost-' + i, label: cap(r.label), sub: SOURCE[r.source] || '', val: usd(r.est), go: r.go || a.budget }))} /></>}
+    {sponsors && <PartRows data="sponsors" rows={[{ key: 'sponsors', label: 'Sponsors', go: a.sponsors }]} />}
+  </>);
+  return (
+    <PartPage {...common} part="money" sub="" question={q} questionEl={questionEl}
+      lead={lead} heading="Your money, start to finish" path={path}
+      tap={{ budget: a.budget, cost: a.budget, spent: a.pay, owed: a.vendors }}
+      go={{ budget: a.budget, recover: a.budget, pay: a.pay, vendors: a.vendors, ...engineGo(engine) }}
+      after={after} moreTitle={PART_TITLE.money}
+      more={[[
+        { key: 'pay', label: 'Log a payment', go: a.pay },
+        { key: 'vendors', label: 'Review vendor payments', go: a.vendors },
+        { key: 'split', label: 'Split the costs', go: a.split },
+        { key: 'everything', label: 'Everything on one page', go: a.budget },
+      ]]} />
+  );
+}
+
+/**
+ * @param {object} p
+ * @param {object} p.event     the plan
+ * @param {string} p.page      'food' | 'venue' | 'money'
+ * @param {string} p.backTo    where Back goes
+ * @param {Function} p.onBack  back one page (closeSheet)
+ * @param {Function} p.save    a shared edit ({ patch, msg }) → patchEvent
+ * @param {object} p.status    the shell's saved line ({ msg, ok, action, onAction })
+ * @param {object} p.actions   the shell's own sheets and closures for each step
+ */
+export default function PartsKitV2({ event, page, backTo, onBack, save, status = null, foodPlan, noKitchen, capacity, spend, costRows, engine = null, actions }) {
+  const layout = useLayout();
+  const box = useKitBox();
+  const a = actions || {};
+  const line = status ? (
+    <p className={status.ok ? 'done' : 'fine'} role="status" aria-live="polite" data-done>
+      {status.msg}{status.action && <> <button className="link" onClick={status.onAction}>{status.action}</button></>}
+    </p>
+  ) : null;
+  const nav = (acts) => (<>
+    <div className="navbar"><button className="backbtn" onClick={onBack} aria-label={'Back to ' + backTo}>{back}{backTo}</button></div>
+    <div className="ltrow"><h1 className="lt">{PART_TITLE[page]}</h1>{acts}</div>
+  </>);
+  const common = { nav, status: line };
+  const body = (
+    <div className="gk-app pushed" key={page}>
+      {page === 'food' && <FoodPage key={event.id} event={event} save={save} foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} engine={engine} a={a} common={common} />}
+      {page === 'venue' && <VenuePage key={event.id} event={event} save={save} engine={engine} a={a} common={common} />}
+      {page === 'money' && <MoneyPage key={event.id} event={event} spend={spend} costRows={costRows} engine={engine} a={a} common={common} />}
+    </div>
+  );
+  return (
+    <div className="gk gk-v2 gk-part" data-parts-kit={page} role="dialog" aria-modal="true" aria-label={PART_TITLE[page]} style={box || undefined}>
+      {layout === 'phone' ? body : <div className={'tablet compact'} data-layout={layout}>{body}</div>}
+    </div>
+  );
+}
+

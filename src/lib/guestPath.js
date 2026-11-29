@@ -12,61 +12,58 @@ import { rsvpState } from './rsvp';
 import { guestCountFor } from './guestCountFor';
 import { isMalformedEmail } from './contactFormat';
 import { showsReplyTracking } from './guestMode';
+import { partPath, partQuestions } from './partPath';
 
-const STEPS = ['answers', 'names', 'invite', 'replies', 'count'];
 const day = (iso) => { try { return new Date(String(iso).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch { return ''; } };
 
-export function guestPath(s, planLabel = '') {
-  const current = s.qs.length ? 'answers'
-    : s.byName && !s.named ? 'names'
-      : !s.sent ? 'invite'
-        : s.replyByPassed && !s.locked ? 'count'
-          : s.toNudge || !s.replyByPassed ? 'replies'
-            : null;
-  const action = current === 'answers' ? (s.qs[0] === 'count' ? { step: 'answers', kind: 'plan', label: planLabel } : null)
+// THE GUESTS PART, declared for the shared engine (lib/partPath, 11/29/2026).
+// The order `now` is checked is the button's order: the count is checked
+// before the replies, so "Lock the count" wins once the reply-by date passes.
+export const GUESTS_PART = {
+  key: 'guests',
+  steps: [
+    { k: 'answers', label: 'Your answers', now: (s) => s.qs.length > 0, value: (s) => (s.qs.length ? s.qs.length + ' to answer' : '') },
+    { k: 'names', label: 'Names', now: (s) => s.byName && !s.named, value: (s) => (!s.byName ? 'Count only' : s.named ? s.named + ' named' : 'None yet') },
+    { k: 'invite', label: 'Your invite', now: (s) => !s.sent, value: (s) => (s.sent ? 'Sent' : 'Not sent yet') },
+    { k: 'replies', label: 'Replies', now: (s) => !!s.toNudge || !s.replyByPassed, value: (s) => (s.sent ? s.replied + ' of ' + s.invited : 'After the invite') },
+    { k: 'count', label: 'The count', now: (s) => s.replyByPassed && !s.locked, done: (s) => !!s.locked,
+      value: (s) => (s.locked ? 'Locked at ' + s.locked : s.replyByPassed ? 'Not locked' : s.deadline ? 'After ' + day(s.deadline) : 'After the reply-by date') },
+  ],
+  order: ['answers', 'names', 'invite', 'count', 'replies'],
+  action: (s, current, planLabel) => (current === 'answers' ? (s.qs[0] === 'count' ? { step: 'answers', kind: 'plan', label: planLabel } : null)
     : current === 'names' ? { step: 'names', kind: 'add', label: 'Add names' }
       : current === 'invite' ? { step: 'invite', kind: 'invite', label: 'Review your invite' }
         : current === 'count' ? { step: 'count', kind: 'lock', label: 'Lock the count' }
           : current === 'replies' && s.toNudge ? { step: 'replies', kind: 'nudge', label: s.toNudge === 1 ? 'Nudge the one who hasn’t replied' : 'Nudge the ' + s.toNudge + ' who haven’t replied' }
             // No one to nudge because no phone or email is on file (owner, 11/26/2026: "Yes add button").
             : current === 'replies' && s.noReach ? { step: 'replies', kind: 'reach', label: 'Add how to reach them' }
-              : null;
-  const at = current ? STEPS.indexOf(current) : STEPS.length;
-  const val = {
-    answers: s.qs.length ? s.qs.length + ' to answer' : '',
-    names: !s.byName ? 'Count only' : s.named ? s.named + ' named' : 'None yet',
-    invite: s.sent ? 'Sent' : 'Not sent yet',
-    replies: s.sent ? s.replied + ' of ' + s.invited : 'After the invite',
-    count: s.locked ? 'Locked at ' + s.locked : s.replyByPassed ? 'Not locked' : s.deadline ? 'After ' + day(s.deadline) : 'After the reply-by date',
-  };
-  const LABEL = { answers: 'Your answers', names: 'Names', invite: 'Your invite', replies: 'Replies', count: 'The count' };
-  const steps = STEPS.map((k, i) => ({
-    k, label: LABEL[k], val: val[k],
-    state: k === 'count' && s.locked ? 'done' : i < at ? 'done' : i === at ? 'now' : 'later',
-  }));
-  return { steps, current, action };
+              : null),
+};
+
+export function guestPath(s, planLabel = '') {
+  return partPath(GUESTS_PART, s, planLabel);
 }
+
+// THE GUESTS QUESTIONS, in the prototype's order. An answer is a saved field.
+const replyByTooClose = (ev) => { try { const p = proposeReplyBy(ev); return !!(p && p.tooClose); } catch { return false; } };
+GUESTS_PART.questions = [
+  { k: 'count', ask: (ev) => !(Number(ev.guestEstimate) > 0) && ev.guestCountSource !== 'host' },
+  // Unanswered, or only Create's default (guestModeSource 'default', 11/29/2026).
+  { k: 'mode', ask: (ev) => !ev.guestMode || ev.guestModeSource === 'default' },
+  // Unset or cleared (Undo writes null back) is unanswered: the question returns.
+  { k: 'plus', ask: (ev) => ev.plusOnePolicy == null },
+  { k: 'kids', ask: (ev) => ev.kidsPolicy == null },
+  // How many are kids: a headcount plan with kids welcome (owner, 11/28/2026,
+  // call A). The field the old sheet's stepper wrote; the food engine reads it.
+  { k: 'kidsCount', ask: (ev) => ev.guestMode === 'count' && ev.kidsPolicy === 'kids_welcome' && ev.kidsCount == null },
+  // Too close for an honest reply-by date (owner's Thanksgiving, 11/25/2026:
+  // the party was the next day), the question has no answer, so it isn't asked.
+  { k: 'replyBy', ask: (ev) => !String(ev.rsvpDeadline || '').trim() && !replyByTooClose(ev) },
+];
 
 /** The questions still to ask, in the prototype's order. An answer is a saved field. */
 export function guestQuestions(ev) {
-  const q = [];
-  if (!(Number(ev.guestEstimate) > 0) && ev.guestCountSource !== 'host') q.push('count');
-  // Unanswered, or only Create's default (guestModeSource 'default', 11/29/2026).
-  if (!ev.guestMode || ev.guestModeSource === 'default') q.push('mode');
-  // Unset or cleared (Undo writes null back) is unanswered: the question returns.
-  if (ev.plusOnePolicy == null) q.push('plus');
-  if (ev.kidsPolicy == null) q.push('kids');
-  // How many are kids: a headcount plan with kids welcome (owner, 11/28/2026,
-  // call A). The field the old sheet's stepper wrote; the food engine reads it.
-  if (ev.guestMode === 'count' && ev.kidsPolicy === 'kids_welcome' && ev.kidsCount == null) q.push('kidsCount');
-  // Too close for an honest reply-by date (owner's Thanksgiving, 11/25/2026:
-  // the party was the next day), the question has no answer, so it isn't asked.
-  if (!String(ev.rsvpDeadline || '').trim()) {
-    let close = false;
-    try { const p = proposeReplyBy(ev); close = !!(p && p.tooClose); } catch { close = false; }
-    if (!close) q.push('replyBy');
-  }
-  return q;
+  return partQuestions(GUESTS_PART, ev);
 }
 
 // The count is the plan's own number (guestCountFor, the canonical reader); with
