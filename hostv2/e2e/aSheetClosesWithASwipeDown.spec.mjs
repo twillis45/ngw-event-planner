@@ -47,3 +47,24 @@ test('a short one springs back', async ({ page }) => {
   await expect(sheet).toBeVisible();
   await expect.poll(() => sheet.evaluate((n) => n.style.transform || '')).toBe('');
 });
+
+// A FINGER, NOT A MOUSE (live-check session, 11/29/2026, on 715d606b): real
+// touch drags on the More sheet fired pointercancel. The grabber and head had no
+// `touch-action: none` inside a scrolling sheet, so the browser took the drag as
+// a scroll and cancelled it before the close distance. Driven here with real
+// touch events (CDP), as a phone sends them.
+test.describe('on a touch screen', () => {
+test.use({ hasTouch: true, isMobile: true });
+test('a finger swiping down from the head closes the sheet', async ({ page }) => {
+  const sheet = await openMore(page);
+  await sheet.evaluate((n) => Promise.all(n.getAnimations().map((a) => a.finished)));
+  const box = await sheet.locator('.sheethead h2').boundingBox();
+  const x = Math.round(box.x + 4), y = Math.round(box.y + box.height / 2);
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type, yy) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: yy, id: 1 }] });
+  await touch('touchStart', y);
+  for (let i = 1; i <= 8; i += 1) await touch('touchMove', y + (220 * i) / 8);
+  await touch('touchEnd', y + 220);
+  await expect(sheet).toHaveCount(0);
+});
+});
