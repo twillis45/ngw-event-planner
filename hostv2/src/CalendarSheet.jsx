@@ -51,7 +51,7 @@ function Item({ it, forecast, step }) {
 
 // TODAY (11/29/2026, gap 1). The groups come from lib/planCalendar calendarToday,
 // so Today cannot disagree with Week, Month or the checklist.
-function TodayView({ event, forecast, step }) {
+function TodayView({ event, forecast, step, program }) {
   const t = calendarToday(event);
   const toGo = event.date ? Math.round((new Date(event.date + 'T00:00:00') - new Date(t.date + 'T00:00:00')) / 864e5) : null;
   const eventDay = t.run.length > 0 || (toGo !== null && toGo <= 0 && (!event.endDate ? toGo === 0 : t.date <= event.endDate));
@@ -100,6 +100,7 @@ function TodayView({ event, forecast, step }) {
       </div>
       {eventDay && wx ? <p className="cal-today-wx" data-cal-wx>{weatherGlyph(wx.kind)}{wx.line}</p> : null}
       {group('run', 'The run', t.run)}
+      {eventDay && <Program program={program} eventDate={event.date} date={t.date} />}
       {group('late', `Late · ${t.late.length}`, t.late)}
       {group('today', 'Today', t.today)}
       {group('week', 'Rest of this week', t.week)}
@@ -229,6 +230,25 @@ function OwnSheet({ it, event, onSave, onClose }) {
   );
 }
 
+// A TRIP DAY'S PROGRAM (gap 13): what happens that day, by slot ("Saturday
+// afternoon"), from the one schedule (lib/itinerary via the shell). Never an
+// invented clock; a time shows only where she typed one. A suggested arc says so.
+const SLOT_WORD = { morning: 'Morning', midday: 'Midday', afternoon: 'Afternoon', evening: 'Evening', night: 'Night' };
+function Program({ program, eventDate, date }) {
+  if (!program || !eventDate || !date) return null;
+  const idx = Math.round((new Date(date + 'T00:00:00') - new Date(eventDate + 'T00:00:00')) / 864e5) + 1;
+  const rows = program.rows.filter((r) => r.day === idx);
+  if (!rows.length) return null;
+  return (
+    <ul className="cal-program" data-cal-program>
+      {rows.map((r, k) => (
+        <li key={k}><span className="cal-program-when">{r.time || SLOT_WORD[r.slot] || 'All day'}</span>{r.title}</li>
+      ))}
+      {program.suggested && <li className="cal-program-note">Suggested · edit it in Your days</li>}
+    </ul>
+  );
+}
+
 // "Add to my calendar" (11/16/2026): the dated plan as one .ics file. On a
 // phone it opens the calendar app's own "Add all" screen; on a computer it
 // downloads, and the calendar app opens it.
@@ -294,7 +314,7 @@ function Subscribe({ event, signedIn, onSave, onLine, onSignIn }) {
   );
 }
 
-export default function CalendarSheet({ event, forecast = null, onOpenChecklist, signedIn = false, onSave, onLine = () => {}, onSignIn, onToggleStep, onMoveStep, onOpenDate }) {
+export default function CalendarSheet({ event, forecast = null, onOpenChecklist, signedIn = false, onSave, onLine = () => {}, onSignIn, onToggleStep, onMoveStep, onOpenDate, program = null }) {
   const today = localISO(getToday());
   const { items, undatedItems } = useMemo(() => calendarItems(event), [event]);
   const noDate = undatedItems.filter((x) => !x.done);
@@ -391,7 +411,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
         </section>
       )}
 
-      {view === 'today' ? <TodayView event={event} forecast={forecast} step={step} /> : <>
+      {view === 'today' ? <TodayView event={event} forecast={forecast} step={step} program={program} /> : <>
       <div className="cal-nav">
         <button className="mini" aria-label={view === 'month' ? 'Previous month' : 'Previous week'} onClick={() => move(-1)}>‹</button>
         <strong className="cal-range" data-cal-range aria-live="polite">{rangeLabel(anchor, view)}</strong>
@@ -426,6 +446,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
               {(byDate[d] || []).length
                 ? <ul className="cal-items">{byDate[d].map((it) => <Item key={it.id} it={it} forecast={forecast} step={step} />)}</ul>
                 : <p className="cal-empty">Nothing due</p>}
+              <Program program={program} eventDate={event.date} date={d} />
             </li>
           ))}
         </ol>
@@ -467,6 +488,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
             {(byDate[picked] || []).length
               ? <ul className="cal-items">{byDate[picked].map((it) => <Item key={it.id} it={it} forecast={forecast} step={step} />)}</ul>
               : <p className="cal-empty">Nothing due that day.</p>}
+            <Program program={program} eventDate={event.date} date={picked} />
           </div>
         </>
       )}

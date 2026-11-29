@@ -77,3 +77,14 @@ test('the ranges she offered guests, with how many said each works', async ({ pa
   await poll.locator('.cal-item').nth(1).getByRole('button').click();
   await expect(page.locator('#sheet-title')).toHaveText('Date & time');
 });
+
+// Gap 13: a trip's days carry their program, by slot, from the one schedule.
+test('each trip day lists its program, by slot', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('ngw-calendar-view', 'week'); } catch { /* seeded below */ } });
+  const cal = await boot(page, { ...base, id: 'cust-trip', name: 'Lake weekend', type: 'Group Trip', date: dateIn(1), endDate: dateIn(3), timeline: [],
+    itinerary: [{ day: 1, slot: 'evening', title: 'Arrive and settle in' }, { day: 2, slot: 'afternoon', title: 'Boat out on the lake' }] });
+  const day2 = cal.locator(`[data-cal-week] [data-date="${dateIn(2)}"]`);
+  if (!(await day2.count())) await cal.getByRole('button', { name: 'Next week' }).click();
+  await expect(cal.locator(`[data-cal-week] [data-date="${dateIn(2)}"] [data-cal-program]`)).toContainText('Afternoon');
+  await expect(cal.locator(`[data-cal-week] [data-date="${dateIn(2)}"] [data-cal-program]`)).toContainText('Boat out on the lake');
+});

@@ -18723,6 +18723,16 @@ export default function HostShellV2() {
               <CalendarSheet event={event} forecast={dayWx && forecastLine(dayWx) ? { date: dayWx.date, line: forecastLine(dayWx), kind: skyKind(dayWx) } : null} onOpenChecklist={() => setSheet({ kind: 'tasks' })}
                 onToggleStep={toggleTask}
                 onOpenDate={() => setSheet({ kind: 'date' })}
+                program={(() => {
+                  // Each trip day's program (calendar gap 13), from the one schedule
+                  // (lib/itinerary). The pass gates the destination toolkit: a locked
+                  // plan shows only rows she accepted herself.
+                  try {
+                    const it = guestItinerary(event, getPlaybook);
+                    if (!it.relevant || (destinationLocked(event) && it.source !== 'host')) return null;
+                    return { rows: it.rows, suggested: it.source === 'proposed' };
+                  } catch { return null; }
+                })()}
                 onMoveStep={(i, lead, iso) => {
                   const tl = (event.timeline || []).map((t, ix) => (ix === i ? { ...t, leadDays: lead } : t));
                   patchEvent({ timeline: tl }, 'Moved to ' + new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + '.');
