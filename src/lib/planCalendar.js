@@ -148,15 +148,39 @@ function hostWork(ev, start, today) {
   }
   const ledger = ev.sendLedger && typeof ev.sendLedger === 'object' ? ev.sendLedger : {};
   if (!ledger['The guest brief']) {
-    out.push({ id: 'send-details', date: localISO(plus(start, -2)), kind: 'send', opens: 'details',
-      label: 'Send: the day’s details', done: false, overdue: false });
+    const at = localISO(plus(start, -2));
+    out.push({ id: 'send-details', date: at, kind: 'send', opens: 'details',
+      label: 'Send: the day’s details', done: false, overdue: at < today });
   }
   const came = guests.filter(cameYes);
   if (came.length && came.some((g) => !g.thankYouSent && !g.thankYouSkipped)) {
-    out.push({ id: 'send-thanks', date: localISO(plus(start, 1)), kind: 'send', opens: 'thanks',
-      label: 'Send: thank-yous', done: false, overdue: false });
+    const at = localISO(plus(start, 1));
+    out.push({ id: 'send-thanks', date: at, kind: 'send', opens: 'thanks',
+      label: 'Send: thank-yous', done: false, overdue: at < today });
   }
   return out;
+}
+
+// ─── TODAY (owner, 11/29/2026, gap 1) ─────────────────────────────────────────
+// What she does today, from the same items: late (open, its day passed), today,
+// the rest of this week (the next six days), and on an event day the timed run
+// (dayReminders, every moment of the day, passed ones too). Sent rows are
+// history and never land in any group.
+export function calendarToday(event, now) {
+  const ev = event || {};
+  const today = localISO(getToday(now));
+  const weekEnd = localISO(plus(DAY(today), 6));
+  const open = calendarItems(ev, now).items.filter((it) => !it.done && it.kind !== 'sent');
+  const late = open.filter((it) => it.overdue && it.date < today);
+  const due = open.filter((it) => it.date === today && it.kind !== 'event');
+  const week = open.filter((it) => it.date > today && it.date <= weekEnd && it.kind !== 'event');
+  let run = [];
+  const first = DAY(ev.date);
+  const last = DAY(ev.endDate) && DAY(ev.endDate) > first ? DAY(ev.endDate) : first;
+  if (first && today >= localISO(first) && today <= localISO(last)) {
+    try { run = dayReminders(ev).filter((r) => r.date === today); } catch (_e) { run = []; }
+  }
+  return { date: today, late, today: due, week, run };
 }
 
 /** The 7 days (Sunday first) of the week holding `anchor`. */
