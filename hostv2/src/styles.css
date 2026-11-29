@@ -8454,6 +8454,11 @@ button.vc-pill::after{
 .cal-tag{ margin-left:auto; flex:0 0 auto; font-size:var(--t-meta); font-weight:700; color:var(--muted); }
 .cal-item.is-late .cal-tag{ color:var(--danger); }
 .cal-empty{ margin:var(--sp-1) 0 0; font-size:var(--t-meta); color:var(--muted); }
+/* Today (calendar C2, 11/29/2026): the date and how far off the day is, then late, today, the rest of the week. */
+.cal-today-head{ display:flex; align-items:baseline; gap:var(--sp-2); margin:var(--sp-3) 0 0; font-size:var(--t-body); color:var(--ink); }
+.cal-togo{ margin-left:auto; font-size:var(--t-meta); font-weight:700; color:var(--muted); }
+.cal-todayview .shelf-label.cal-group-label{ margin:var(--sp-5) 0 var(--sp-1); }
+.cal-detail{ display:block; margin-top:2px; font-size:var(--t-meta); color:var(--muted); }
 .cal-month{ display:flex; flex-direction:column; gap:4px; }
 .cal-row{ display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:4px; }
 .cal-dow span{ text-align:center; font-size:var(--t-meta); font-weight:750; color:var(--muted); }
