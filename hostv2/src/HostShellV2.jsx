@@ -145,6 +145,7 @@ import { reconcileChecklist, reconcileSummary } from '@app/lib/checklistReconcil
 import { measureRows, playReorder } from '@app/lib/flipReorder';
 import { tweenNumber } from '@app/lib/tweenNumber';
 import { isTold, guestToldMap, toldRollup } from '@app/lib/guestTold';
+import { lateInvite, couplesHint } from '@app/lib/guestRows';
 import { rowsOn } from '@app/lib/spanEdit';
 import { proposeStartTime, defaultStartTime, startTimeIsConfirmed } from '@app/lib/startTime';
 import { startTimeReading } from '@app/lib/startTimeFieldsToPersist';
@@ -154,7 +155,7 @@ import { canSnooze, proposedSnoozeUntil, clampSnoozeUntil, snoozedUntil } from '
 import { vendorPricingHint } from '@app/lib/knowledge/vendorPricing';
 import { incidentPlanFor } from '@app/lib/knowledge/incidentContext';
 import MustHaves from './MustHaves';
-import { lodgingStage, lodgingIntel, kitchenConsequence, lodgingCompare, extractPhotoUrls, lodgingRecommendation, lodgingSearchLinks, appliedByEveryDoor, lodgingSearchBlocked, extractListingMeta, unfurlListing, isUnfurlConfigured, stayFromPick, backupFromRunnerUp, extractListingCandidates, candidatesFromGroups, rankCandidates, bedroomsNeeded, lodgingIsHeld, KITCHEN_ANSWERS } from '@app/lib/lodgingIntel';
+import { lodgingStage, lodgingIntel, kitchenConsequence, lodgingCompare, extractPhotoUrls, lodgingRecommendation, lodgingSearchLinks, appliedByEveryDoor, lodgingSearchBlocked, extractListingMeta, unfurlListing, isUnfurlConfigured, stayFromPick, backupFromRunnerUp, extractListingCandidates, candidatesFromGroups, rankCandidates, lodgingIsHeld, KITCHEN_ANSWERS } from '@app/lib/lodgingIntel';
 import { accessNeedsFor } from '@app/lib/accessNeeds';
 import { clausesNotUsed, heardNotUsedFor, acknowledgeClausePatch, heardVendorIntents, vendorRolesLine } from '@app/lib/heardClauses';
 import { timeOfDayFor } from '@app/lib/knownFacts';
@@ -6489,6 +6490,18 @@ export default function HostShellV2() {
   const guestsKitPage = !guestsKitOn || !sheet ? null
     : sheet.kind === 'guests-kit' ? sheet.page
       : (sheet.kind === 'guests' && !sheet.focus && !peopleMode) ? 'guests' : null;
+  // THE KIT'S OWN SHEETS CLOSE FIRST (seen live 11/28/2026 on 006820cb):
+  // Escape or Back on the kit's More, Import a list, Nudge, Lock or a guest
+  // sheet closed the whole Guests kit. "Close" is back one level. Every kit
+  // sheet sits on a .scrim whose tap closes it (src/guestsKit), so the shell
+  // closes the top one that way and keeps the page. One rule for all of them.
+  const closeKitSheet = () => {
+    const scrims = document.querySelectorAll('[data-guests-kit] .scrim');
+    const top = scrims[scrims.length - 1];
+    if (!top) return false;
+    top.click();
+    return true;
+  };
   const overlayOpen = !!sheet || paletteOpen;
   const overlayPushedRef = useRef(false);
   useEffect(() => {
@@ -6505,6 +6518,12 @@ export default function HostShellV2() {
       // Back was pressed. If our entry was live, swallow it and close the overlay
       // instead of letting the browser leave the app.
       if (overlayPushedRef.current) {
+        // A Guests kit sheet over its page closes first, and the entry is put
+        // back so the next Back still leaves Guests (closeKitSheet, above).
+        if (closeKitSheet()) {
+          try { window.history.pushState({ ngwOverlay: true }, ''); } catch { /* history blocked */ }
+          return;
+        }
         overlayPushedRef.current = false;
         setPaletteOpen(false);
         closeSheet();
@@ -6625,6 +6644,7 @@ export default function HostShellV2() {
       const NOT_TEXT = ['file', 'checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'color', 'image'];
       const isField = (n) => n && ((n.tagName === 'INPUT' && !NOT_TEXT.includes(String(n.type).toLowerCase())) || n.tagName === 'TEXTAREA' || n.isContentEditable);
       if (isField(e.target) || isField(document.activeElement)) return;
+      if (closeKitSheet()) return;
       closeSheet();
     };
     window.addEventListener('keydown', onKey, false);
@@ -28224,20 +28244,10 @@ export default function HostShellV2() {
                       guest rows would be inventing people; telling her the format
                       that already works costs nothing and is true. It shows only
                       while the roster does not yet record the pairing she stated. */}
-                  {(() => {
-                    const said = Number(event.guestPairs) || 0;
-                    if (!said) return null;
-                    let basis = null;
-                    try { basis = (bedroomsNeeded(event) || {}).basis; } catch { basis = null; }
-                    if (basis === 'roster') return null;   // the roster already has them
-                    return (
-                      <div className="of" style={{ marginTop: 6, fontSize: 'var(--t-meta)' }}>
-                        You said {said} {said === 1 ? 'couple' : 'couples'}. Type each pair on one
-                        line — “Denise &amp; Ray” — and they are counted as two people sharing a
-                        room, which is what sizes the bedrooms.
-                      </div>
-                    );
-                  })()}
+                  {/* The rule and its words: lib/guestRows couplesHint, which the kit reads too. */}
+                  {couplesHint(event) ? (
+                    <div className="of" style={{ marginTop: 6, fontSize: 'var(--t-meta)' }}>{couplesHint(event)}</div>
+                  ) : null}
                   {rosterCouples.length > 0 && (
                     // Suggest-and-confirm (never silent): the split is visible BEFORE
                     // commit, and one tap keeps a band name or duo as written.
@@ -28520,18 +28530,10 @@ export default function HostShellV2() {
                 const guestsN = (event.guests || []).filter(Boolean);
                 const invited = guestsN.filter((g) => wasInvited(event, g));
                 const replied = invited.filter((g) => rsvpHasResponded(g)).length;
+                const late = lateInvite(event);
                 const send = n > 0
-                  ? (out
-                    ? {
-                      kind: 'new', label: n === 1 ? 'Invite 1 new guest' : `Invite ${n} new guests`,
-                      line: (() => {
-                        const all = [...r.email, ...r.text];
-                        const names = all.map((x) => x.name || 'A guest');
-                        const who = names.length === 1 ? names[0] + ' was' : (names.length === 2 ? names.join(' and ') : names.slice(0, 2).join(', ') + ' and ' + (names.length - 2) + ' more') + ' were';
-                        const how = r.email.length && r.text.length ? 'by email or text' : r.email.length ? 'by email' : 'by text';
-                        return `${who} added after your invite went out. ${all.length === 1 ? callName(all[0].name) + ' gets' : 'They get'} the same message ${how}.`;
-                      })(),
-                    }
+                  ? (out && late
+                    ? { kind: 'new', label: late.label, line: late.line }
                     : { kind: 'first', label: `Invite your guest list (${n})`, line: 'You check it before anything goes. ' + whoGets(r.email, r.text) })
                   : (out && invited.length ? { kind: 'done', line: 'Add someone and this lights up to invite just them.' }
                     : { kind: 'none', line: guestsN.length ? 'Add a phone or email to a guest and this lights up to invite them.' : 'Add your guests and this lights up to invite them.' });

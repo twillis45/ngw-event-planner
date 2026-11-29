@@ -88,9 +88,9 @@ test('saving the invite words sends nothing, and says so', () => {
 
 test('locking the count, and reopening it', () => {
   const { lockCountEdit, reopenCountEdit } = require('../guestEdits');
-  expect(lockCountEdit(14, 'yes')).toEqual({ patch: { guestCount: 14, guestMode: 'count' }, msg: 'Count set at 14 — your confirmed yeses. Food and seats now size to it.' });
-  expect(lockCountEdit(20, 'planned')).toEqual({ patch: { guestCount: 20, guestMode: 'count' }, msg: 'Count set at 20 — the number you planned around.' });
-  expect(reopenCountEdit()).toEqual({ patch: { guestCount: '' }, msg: 'Count reopened — settle it when the maybes answer.' });
+  expect(lockCountEdit(14, 'yes')).toEqual({ patch: { guestCount: 14, guestMode: 'count', guestCountLocked: true }, msg: 'Count set at 14 — your confirmed yeses. Food and seats now size to it.' });
+  expect(lockCountEdit(20, 'planned')).toEqual({ patch: { guestCount: 20, guestMode: 'count', guestCountLocked: true }, msg: 'Count set at 20 — the number you planned around.' });
+  expect(reopenCountEdit()).toEqual({ patch: { guestCount: '', guestCountLocked: false }, msg: 'Count reopened — settle it when the maybes answer.' });
 });
 
 describe('one guest’s details', () => {

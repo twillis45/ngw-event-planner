@@ -19,7 +19,7 @@ import { detectCoupleNames } from '@app/lib/guestSplit';
 import { guestCountFor } from '@app/lib/guestCountFor';
 import { confirmedRsvpCovers } from '@app/lib/confirmedCovers';
 import { rsvpState } from '@app/lib/rsvp';
-import { guestRowTags, findGuests, households, partyTotals, FIND_FROM, turnoutLine, notToldYet } from '@app/lib/guestRows';
+import { guestRowTags, findGuests, households, partyTotals, FIND_FROM, turnoutLine, notToldYet, couplesHint } from '@app/lib/guestRows';
 import { proposeReplyBy } from '@app/lib/replyBy';
 import { ALLERGENS, DIET_RULES } from '@app/lib/dietOptions';
 import { nudgeRecipients, nudgeRowLine, nudgeDeliveryFor, wasInvited } from '@app/lib/replyNudge';
@@ -38,6 +38,7 @@ import { readOpenGroup, writeOpenGroup } from './viewMemory.js';
 import { questionsWaitingLine } from '@app/lib/guestInbox';
 import { guestPath, guestQuestions, answersLine, guestPathState } from '@app/lib/guestPath';
 import { useKitHost } from './kitHost.js';
+import Sheet from './Sheet.jsx';
 // Re-exported for the page's own tests, which read them from here.
 export { guestQuestions, answersLine };
 
@@ -164,18 +165,16 @@ function ReplyByCard({ ev, save }) {
 function AnswersSheet({ ev, save, onDone }) {
   const [count, setCount] = useState(Number(ev.guestEstimate) || 20);
   return (
-    <div className="scrim" onClick={onDone}>
-      <div className="gk-sheet" role="dialog" aria-label="Your answers" onClick={(e) => e.stopPropagation()}>
-        <div className="grabber" aria-hidden="true" />
-        <div className="sheethead"><h2>Your answers</h2><button className="link" onClick={onDone}>Done</button></div>
-        {['count', 'mode', 'plus', 'kids', 'replyBy'].map((k) => (
-          <div key={k} className="gk-card" data-answer={k}>
-            <QuestionCard k={k} ev={ev} count={count} setCount={setCount} save={save} />
-            {k === 'count' && Number(ev.guestEstimate) !== count && <button className="link" onClick={() => save(countEdit(ev, count))}>Plan for {count}</button>}
-          </div>
-        ))}
-      </div>
-    </div>
+    <Sheet label="Your answers" onDone={onDone}>
+      <div className="grabber" aria-hidden="true" />
+      <div className="sheethead"><h2>Your answers</h2><button className="link" onClick={onDone}>Done</button></div>
+      {['count', 'mode', 'plus', 'kids', 'replyBy'].map((k) => (
+        <div key={k} className="gk-card" data-answer={k}>
+          <QuestionCard k={k} ev={ev} count={count} setCount={setCount} save={save} />
+          {k === 'count' && Number(ev.guestEstimate) !== count && <button className="link" onClick={() => save(countEdit(ev, count))}>Plan for {count}</button>}
+        </div>
+      ))}
+    </Sheet>
   );
 }
 
@@ -419,13 +418,11 @@ export function GuestDetail({ ev, g, i, save, onDone, keys, onNudge }) {
 function GuestSheet({ ev, g, i, save, onDone, onNudge }) {
   const name = String(g.name || '').trim();
   return (
-    <div className="scrim" onClick={onDone}>
-      <div className="gk-sheet" role="dialog" aria-label={name} onClick={(e) => e.stopPropagation()}>
-        <div className="grabber" aria-hidden="true" />
-        <div className="sheethead"><h2>{name}</h2><button className="link" onClick={onDone}>Done</button></div>
-        <GuestDetail ev={ev} g={g} i={i} save={save} onDone={onDone} onNudge={onNudge} />
-      </div>
-    </div>
+    <Sheet label={name} onDone={onDone}>
+      <div className="grabber" aria-hidden="true" />
+      <div className="sheethead"><h2>{name}</h2><button className="link" onClick={onDone}>Done</button></div>
+      <GuestDetail ev={ev} g={g} i={i} save={save} onDone={onDone} onNudge={onNudge} />
+    </Sheet>
   );
 }
 
@@ -597,6 +594,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
       <textarea className="gk-field" id="addname" rows={text.includes('\n') ? 3 : 1} placeholder="For example: Jamie Lee" value={text} onChange={(e) => setText(e.target.value)} />
       {text.trim() && <button className="link" onClick={add}>Add</button>}
     </div>
+    {couplesHint(ev) && <p className="fine" data-couples-hint>{couplesHint(ev)}</p>}
     {couple && <p className="gk-line" data-couple>Couples count as two people. <button className="link" onClick={keepAsWritten}>Keep as written</button></p>}
   </>);
   // + and ⋯, beside the title: adding names and everything else, off the page.
@@ -685,36 +683,32 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
       </>)}
 
       {sheet === 'add' && (
-        <div className="scrim" onClick={() => setSheet(null)}>
-          <div className="gk-sheet" role="dialog" aria-label="Add names" onClick={(e) => e.stopPropagation()}>
-            <div className="grabber" aria-hidden="true" />
-            <div className="sheethead"><h2>Add names</h2><button className="link" onClick={() => setSheet(null)}>Done</button></div>
-            {addBox}
-          </div>
-        </div>
+        <Sheet label="Add names" onDone={() => setSheet(null)}>
+          <div className="grabber" aria-hidden="true" />
+          <div className="sheethead"><h2>Add names</h2><button className="link" onClick={() => setSheet(null)}>Done</button></div>
+          {addBox}
+        </Sheet>
       )}
 
       {sheet === 'more' && (
-        <div className="scrim" onClick={() => setSheet(null)}>
-          <div className="gk-sheet" role="dialog" aria-label="More about guests" onClick={(e) => e.stopPropagation()}>
-            <div className="grabber" aria-hidden="true" />
-            <div className="sheethead"><h2>Guests</h2><button className="link" onClick={() => setSheet(null)}>Done</button></div>
-            {byName && (<div className="grp" data-more>
-              <button className="row gk-go" data-share-link onClick={shareLink}><span>Share the link</span>{chev}</button>
-              {named > 0 && <button className="row gk-go" data-download onClick={download}><span>Download the list</span>{chev}</button>}
-              <button className="row gk-go" role="switch" aria-checked={ev.hostAlerts !== false} data-alerts onClick={() => save(replyAlertsEdit(ev))}>
-                <span className="nm">Tell me when someone replies<small>By email and notifications, at most once an hour</small></span>
-                <span className={'switch' + (ev.hostAlerts !== false ? ' on' : '')} aria-hidden="true" />
-              </button>
-            </div>)}
-            <div className="grp" data-more-host>
-              {host && host.qr && <button className="row gk-go" data-show-qr onClick={() => { setSheet(null); host.qr(); }}><span>Show QR code</span>{chev}</button>}
-              {byName && <button className="row gk-go" data-import onClick={() => setSheet('import')}><span>Import a list</span>{chev}</button>}
-            </div>
-            {shareLine && <p className="fine" role="status" data-share-line>{typeof shareLine === 'string' ? shareLine : <>{shareLine.text}{shareLine.signIn && <> <button className="link" onClick={() => { setSheet(null); host.openSignIn(); }}>Sign in</button></>}</>}</p>}
-            {!host && <p className="fine">The QR code is in the current app for now. <a className="link" href="../hostv2/">Open the current app</a></p>}
+        <Sheet label="More about guests" onDone={() => setSheet(null)}>
+          <div className="grabber" aria-hidden="true" />
+          <div className="sheethead"><h2>Guests</h2><button className="link" onClick={() => setSheet(null)}>Done</button></div>
+          {byName && (<div className="grp" data-more>
+            <button className="row gk-go" data-share-link onClick={shareLink}><span>Share the link</span>{chev}</button>
+            {named > 0 && <button className="row gk-go" data-download onClick={download}><span>Download the list</span>{chev}</button>}
+            <button className="row gk-go" role="switch" aria-checked={ev.hostAlerts !== false} data-alerts onClick={() => save(replyAlertsEdit(ev))}>
+              <span className="nm">Tell me when someone replies<small>By email and notifications, at most once an hour</small></span>
+              <span className={'switch' + (ev.hostAlerts !== false ? ' on' : '')} aria-hidden="true" />
+            </button>
+          </div>)}
+          <div className="grp" data-more-host>
+            {host && host.qr && <button className="row gk-go" data-show-qr onClick={() => { setSheet(null); host.qr(); }}><span>Show QR code</span>{chev}</button>}
+            {byName && <button className="row gk-go" data-import onClick={() => setSheet('import')}><span>Import a list</span>{chev}</button>}
           </div>
-        </div>
+          {shareLine && <p className="fine" role="status" data-share-line>{typeof shareLine === 'string' ? shareLine : <>{shareLine.text}{shareLine.signIn && <> <button className="link" onClick={() => { setSheet(null); host.openSignIn(); }}>Sign in</button></>}</>}</p>}
+          {!host && <p className="fine">The QR code is in the current app for now. <a className="link" href="../hostv2/">Open the current app</a></p>}
+        </Sheet>
       )}
       {sheet === 'nudge' && <NudgeSheet ev={ev} save={save} onDone={() => setSheet(null)} />}
       {sheet === 'import' && <ImportSheet ev={ev} save={save} onDone={() => setSheet(null)} />}

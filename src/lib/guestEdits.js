@@ -137,6 +137,18 @@ export function addressesEdit(v) {
 }
 
 /** The gift note: null (none), 'no_gifts', 'registry', or a kept older mode. Its detail stays when the mode does. */
+/**
+ * The gift note's choices. A gift wish stored before these three (a donation, a
+ * potluck, a chip-in) is shown as its own chosen option, so nothing she set
+ * looks lost (owner, 11/28/2026, call D); picking another replaces it.
+ */
+export const LEGACY_GIFT = { charity: 'A donation', potluck: 'Potluck', contribution: 'Chip in' };
+export const GIFT_DETAIL = { registry: 'Paste the registry link', charity: 'Cause name or link', potluck: 'Dish assignments — optional', contribution: '$ per person' };
+export function giftChoices(mode) {
+  return [['None', null], ['No gifts, please', 'no_gifts'], ['Registry link', 'registry'],
+    ...(LEGACY_GIFT[mode] ? [[LEGACY_GIFT[mode], mode]] : [])];
+}
+
 export function giftEdit(event, v) {
   const gw = (event && event.giftWish && typeof event.giftWish === 'object') ? event.giftWish : {};
   return {
@@ -156,14 +168,14 @@ export function giftDetailEdit(event, detail) {
 /** Lock the count: at the confirmed yeses ('yes') or at the number planned around ('planned'). */
 export function lockCountEdit(n, why) {
   return {
-    patch: { guestCount: n, guestMode: 'count' },
+    patch: { guestCount: n, guestMode: 'count', guestCountLocked: true },
     msg: why === 'yes' ? 'Count set at ' + n + ' — your confirmed yeses. Food and seats now size to it.' : 'Count set at ' + n + ' — the number you planned around.',
   };
 }
 
 /** Reopen a locked count. */
 export function reopenCountEdit() {
-  return { patch: { guestCount: '' }, msg: 'Count reopened — settle it when the maybes answer.' };
+  return { patch: { guestCount: '', guestCountLocked: false }, msg: 'Count reopened — settle it when the maybes answer.' };
 }
 
 /** The meal choices a guest (or their +1) can have; '—' is unanswered. */

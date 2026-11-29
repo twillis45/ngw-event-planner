@@ -36,6 +36,7 @@ import { checkInEdit } from '@app/lib/guestEdits';
 import { tableNeeds } from '@app/lib/dietRows';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
 import { readProfile, useSendReady, NotReady } from '@app/guestsKit/sendKit.jsx';
+import Sheet from '@app/guestsKit/Sheet.jsx';
 
 const chev = <svg className="gk-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const lowerFirst = (s) => String(s || '').replace(/^\w/, (c) => c.toLowerCase());
@@ -92,21 +93,15 @@ function useDay(ev, now) {
   return { ros, st: dayState(ev, ros, now), list: dayOfList(ev) };
 }
 
-function Sheet({ title, onDone, children }) {
-  // Escape closes it, as Done does (live check of 31b2dd20, 834 wide).
-  useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') onDone(); };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onDone]);
+// Escape closes it, as Done does (live check of 31b2dd20, 834 wide): the kit's
+// one Sheet does that now, with the focus, for every sheet.
+function DaySheet({ title, onDone, children }) {
   return (
-    <div className="scrim" onClick={onDone}>
-      <div className="gk-sheet" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}>
-        <div className="grabber" aria-hidden="true" />
-        <div className="sheethead"><h2>{title}</h2><button className="link" onClick={onDone}>Done</button></div>
-        {children}
-      </div>
-    </div>
+    <Sheet label={title} onDone={onDone}>
+      <div className="grabber" aria-hidden="true" />
+      <div className="sheethead"><h2>{title}</h2><button className="link" onClick={onDone}>Done</button></div>
+      {children}
+    </Sheet>
   );
 }
 
@@ -128,7 +123,7 @@ export function RemindSheet({ ev, onDone, now }) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   return (
-    <Sheet title="Reminders in your calendar" onDone={onDone}>
+    <DaySheet title="Reminders in your calendar" onDone={onDone}>
       <p className="qhelp" data-remind>Your calendar app reminds you, even with this app closed.</p>
       <div className="seg">{[[10, '10 minutes before'], [0, 'At the time']].map(([m, l]) => <button key={m} data-remind-lead={m} aria-pressed={lead === m} onClick={() => setLead(m)}>{l}</button>)}</div>
       <div className="grp run">
@@ -137,7 +132,7 @@ export function RemindSheet({ ev, onDone, now }) {
       </div>
       <p className="fine">If the day moves (Running late), add them again so the times match.</p>
       <div className="action"><button className="primary" data-remind-add onClick={add}>Add {all.length} reminder{all.length === 1 ? '' : 's'}</button></div>
-    </Sheet>
+    </DaySheet>
   );
 }
 
@@ -145,7 +140,7 @@ function HelpSheet({ ev, onDone }) {
   const plan = (() => { try { return incidentPlanFor(ev); } catch { return null; } })();
   const [open, setOpen] = useState(null);
   return (
-    <Sheet title="If something goes wrong" onDone={onDone}>
+    <DaySheet title="If something goes wrong" onDone={onDone}>
       <div className="grp">
         {(plan ? plan.lines : []).map((l) => (
           <div key={l.key}>
@@ -155,7 +150,7 @@ function HelpSheet({ ev, onDone }) {
         ))}
       </div>
       {plan && plan.boundary && <p className="fine">{plan.boundary}</p>}
-    </Sheet>
+    </DaySheet>
   );
 }
 
@@ -279,7 +274,7 @@ export default function DayPage({ ev, save, now: fixed, status, onRun, onCounter
   const vendorRow = vendorOpen ? vendors.find((r) => r.id === vendorOpen) : null;
   const sheets = (<>
     {vendorRow && (
-      <Sheet title={vendorRow.name} onDone={() => setVendorOpen(null)}>
+      <DaySheet title={vendorRow.name} onDone={() => setVendorOpen(null)}>
         <p className="qhelp">{vendorRow.category ? vendorRow.category + ' · ' : ''}due {clock12(vendorRow.time)}{vendorSaid(vendorRow) ? ' · ' + vendorSaid(vendorRow) : ''}</p>
         <button className="primary" data-vendor-here onClick={() => { markVendor(vendorRow.id, 'arrived'); setVendorOpen(null); }}>{vendorRow.status === 'arrived' ? 'Not here yet' : 'They’re here'}</button>
         <div className="grp gap">
@@ -287,21 +282,21 @@ export default function DayPage({ ev, save, now: fixed, status, onRun, onCounter
           {String(vendorRow.phone || '').replace(/[^+\d]/g, '') && <a className="row gk-go" href={'tel:' + String(vendorRow.phone).replace(/[^+\d]/g, '')}><span className="nm">Call</span>{chev}</a>}
           <a className="row gk-go" data-vendor-brief href="../hostv2/"><span className="nm">Send the details<small>In the current app, where their brief and its link live.</small></span>{chev}</a>
         </div>
-      </Sheet>
+      </DaySheet>
     )}
     {moment && momentAt !== null && (
-      <Sheet title={moment.label} onDone={() => setMomentAt(null)}>
+      <DaySheet title={moment.label} onDone={() => setMomentAt(null)}>
         <p className="qhelp">{moment.owner ? 'Usually led by: ' + moment.owner + '.' : 'A moment worth a spot on the day.'}{moment.note ? ' ' + moment.note : ''}</p>
         <input className="gk-field" type="time" aria-label="When" data-moment-time value={momentAt} onChange={(e) => setMomentAt(e.target.value)} />
         <button className="primary" data-moment-add onClick={() => { if (save(addMomentEdit(ev, moment, momentAt, now))) setMomentAt(null); }}>Add it to the run</button>
-      </Sheet>
+      </DaySheet>
     )}
     {late && <LateSheet ev={ev} save={save} now={now} onDone={() => setLate(false)} onUpdates={onUpdates} />}
     {tell && <TellSheet ev={ev} onDone={() => setTell(false)} onUpdates={onUpdates} />}
     {sheet === 'help' && <HelpSheet ev={ev} onDone={() => setSheet(null)} />}
     {sheet === 'remind' && <RemindSheet ev={ev} now={now} onDone={() => setSheet(null)} />}
     {sheet === 'alerts' && (
-      <Sheet title="Needs you today" onDone={() => setSheet(null)}>
+      <DaySheet title="Needs you today" onDone={() => setSheet(null)}>
         <div className="grp">{alerts.map((a) => (
           <div key={a.id} className={'row alert ' + a.tier} data-alert-row={a.id}>
             <span className="nm"><b className="tier">{tierWord(a)}</b> {a.headline}{a.move && <small>{a.move}</small>}</span>
@@ -313,27 +308,27 @@ export default function DayPage({ ev, save, now: fixed, status, onRun, onCounter
           </div>
         ))}</div>
         {alerts.some((a) => a.navTo !== 'Guests') && <p className="fine">Open takes you to the current app, where that part lives for now.</p>}
-      </Sheet>
+      </DaySheet>
     )}
     {sheet === 'note' && note && (
-      <Sheet title="Weather note to guests" onDone={() => setSheet(null)}>
+      <DaySheet title="Weather note to guests" onDone={() => setSheet(null)}>
         <p className="qhelp" data-wx-note-text>{note}</p>
         <button className="primary" onClick={copyNote}>{copied ? 'Copied' : 'Copy the note'}</button>
         <p className="fine">Paste it into your group text, or post it to everyone’s invite from Updates.</p>
-      </Sheet>
+      </DaySheet>
     )}
     {sheet === 'list' && list && (
-      <Sheet title={'Before guests arrive · ' + list.done + ' of ' + list.items.length} onDone={() => setSheet(null)}>
+      <DaySheet title={'Before guests arrive · ' + list.done + ' of ' + list.items.length} onDone={() => setSheet(null)}>
         <div className="grp">{list.items.map((i) => <CheckRow key={i.key} item={i} onTick={() => tick(i)} onDetail={() => setSheet({ detail: i.key })} />)}</div>
-      </Sheet>
+      </DaySheet>
     )}
     {detailItem && (
-      <Sheet title={detailItem.label} onDone={() => setSheet(null)}>
+      <DaySheet title={detailItem.label} onDone={() => setSheet(null)}>
         {detailItem.detail && <p className="qhelp">{detailItem.detail}</p>}
         {detailItem.via === 'rain' && !detailItem.checked
           ? <p className="fine">Your rain plan is set in the current app. <a className="link" href="../hostv2/">Open the current app</a></p>
           : <button className="primary" onClick={() => { tick(detailItem); setSheet(null); }}>{detailItem.checked ? 'Reopen it' : 'Check it off'}</button>}
-      </Sheet>
+      </DaySheet>
     )}
   </>);
 
@@ -659,7 +654,7 @@ export function CrewPage({ ev, save, nav, status }) {
       </>)}
     </main>
     {send && row && (
-      <Sheet title={send.m ? 'Send ' + row.first + ' their job' : row.first + '’s job'} onDone={() => setSend(null)}>
+      <DaySheet title={send.m ? 'Send ' + row.first + ' their job' : row.first + '’s job'} onDone={() => setSend(null)}>
         {send.busy && <p className="fine" role="status">Making {row.first}’s link…</p>}
         {send.error && <p className="qhelp" role="alert">{send.error}</p>}
         {send.m && (<>
@@ -673,14 +668,14 @@ export function CrewPage({ ev, save, nav, status }) {
             : <button className="link" data-crew-email onClick={email} disabled={!!(mail && mail.busy)}>{mail && mail.busy ? 'Emailing…' : 'Email ' + row.first + ' their job'}</button>)}
           <p className="fine">Nothing goes out until you send it from your phone{send.m.hasEmail ? ' or tap Email' : ''}.</p>
         </>)}
-      </Sheet>
+      </DaySheet>
     )}
     {brief && (
-      <Sheet title="Everyone’s part today" onDone={() => setBrief(false)}>
+      <DaySheet title="Everyone’s part today" onDone={() => setBrief(false)}>
         <p className="qhelp" style={{ whiteSpace: 'pre-line' }}>{briefText}</p>
         <button className="primary" onClick={async () => { try { await navigator.clipboard.writeText(briefText); setCopied(true); } catch { setCopied(false); } }}>{copied ? 'Copied' : 'Copy it'}</button>
         <p className="fine">Paste it into your group text with your helpers.</p>
-      </Sheet>
+      </DaySheet>
     )}
   </>);
 }
@@ -698,14 +693,14 @@ function LateSheet({ ev, save, now, onDone, onUpdates }) {
     .sort((a, b) => (parseMin(a.t) || 0) - (parseMin(b.t) || 0));
   const go = () => { if (plan.edit && save(plan.edit)) setMoved(plan.edit.msg); };
   if (moved) return (
-    <Sheet title="The rest of today moved" onDone={onDone}>
+    <DaySheet title="The rest of today moved" onDone={onDone}>
       <p className="qhelp" role="status">{moved}</p>
       {onUpdates && <button className="primary" data-late-tell onClick={() => { onDone(); onUpdates(); }}>Tell your guests in Updates</button>}
       <p className="fine">Guests see a change only when you tell them.</p>
-    </Sheet>
+    </DaySheet>
   );
   return (
-    <Sheet title="Running late?" onDone={onDone}>
+    <DaySheet title="Running late?" onDone={onDone}>
       {!plan.moved.length ? <p className="qhelp">Nothing left today to move.</p> : (<>
         <p className="qhelp">Move the rest of today later by</p>
         <div className="seg">{[15, 30, 45].map((m) => <button key={m} data-late-by aria-pressed={by === m} onClick={() => setBy(m)}>{m} min</button>)}</div>
@@ -715,7 +710,7 @@ function LateSheet({ ev, save, now, onDone, onUpdates }) {
         {rows.length > 4 && <p className="fine">And {rows.length - 4} more after that.</p>}
         <button className="primary" data-late-go onClick={go}>Move the rest {by} minutes</button>
       </>)}
-    </Sheet>
+    </DaySheet>
   );
 }
 
@@ -742,7 +737,7 @@ function TellSheet({ ev, onDone, onUpdates }) {
   const blanks = /\[[^\]]+\]/.test(shown);
   const copy = async () => { if (blanks) return; try { await navigator.clipboard.writeText(shown); setCopied(true); } catch { setCopied(false); } };
   if (view) return (
-    <Sheet title={view === 'parking' ? 'Parking note' : 'The details'} onDone={onDone}>
+    <DaySheet title={view === 'parking' ? 'Parking note' : 'The details'} onDone={onDone}>
       {view === 'brief' && !send.ready ? <NotReady acct={send.acct} link={send.link} check={send.check} /> : (<>
         <textarea className="gk-field" rows={8} aria-label="The words" data-tell-text value={shown} onChange={(e) => { setDraft(e.target.value); setCopied(false); }} />
         {blanks && <p className="fine warn">Fill in the [ ] parts first.</p>}
@@ -750,15 +745,15 @@ function TellSheet({ ev, onDone, onUpdates }) {
         <p className="fine">Paste it into your group text or email. Nothing is sent from here.</p>
       </>)}
       <button className="link" onClick={() => { setView(null); setCopied(false); setDraft(null); }}>Back</button>
-    </Sheet>
+    </DaySheet>
   );
   return (
-    <Sheet title="Tell your guests" onDone={onDone}>
+    <DaySheet title="Tell your guests" onDone={onDone}>
       <div className="grp">
         <button className="row gk-go" data-tell-brief onClick={() => setView('brief')}><span className="nm">Send the details<small>Where, when, what to bring, and their reply link.</small></span>{chev}</button>
         {hasPlace && <button className="row gk-go" data-tell-parking onClick={() => setView('parking')}><span className="nm">Parking note<small>Where to park and how to find the door.</small></span>{chev}</button>}
         {onUpdates && <button className="row gk-go" data-tell-updates onClick={() => { onDone(); onUpdates(); }}><span className="nm">Post it to everyone’s invite<small>In Updates; emailed to guests who asked for updates.</small></span>{chev}</button>}
       </div>
-    </Sheet>
+    </DaySheet>
   );
 }
