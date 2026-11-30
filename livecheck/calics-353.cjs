@@ -11,8 +11,8 @@ const EV = { id: 'E2E_TEST_calics', name: 'E2E_TEST_ Pie night', type: 'Dinner P
   timeline: [{ id: 's1', task: 'Book the room', leadDays: -20 }, { id: 's2', task: 'Order the pies', leadDays: -10 }, { id: 's3', task: 'Buy candles', leadDays: -10 },
     { id: 's4', task: 'Rent chairs', leadDays: -10 }, { id: 's5', task: 'Confirm the count', leadDays: -5 }, { id: 's6', task: 'Pick a date', leadDays: -15, done: true }] };
 (async () => { const b = await chromium.launch(); const res = [];
-  for (const W of [390, 1194]) { const r = { W };
-    const c = await b.newContext({ viewport: { width: W, height: W === 390 ? 844 : 834 }, hasTouch: true, isMobile: W === 390, acceptDownloads: true, timezoneId: 'America/New_York' });
+  for (const W of (process.env.WIDTHS || '390,1194').split(',').map(Number)) { const r = { W };
+    const c = await b.newContext({ viewport: { width: W, height: ({ 390: 844, 1194: 834, 1440: 900, 1920: 1080 })[W] || 900 }, hasTouch: true, isMobile: W === 390, acceptDownloads: true, timezoneId: 'America/New_York' });
     await c.route('**/*', (rt) => ['GET', 'HEAD', 'OPTIONS'].includes(rt.request().method()) ? rt.continue() : rt.abort());
     await c.addInitScript((e) => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
       localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); window.open = () => null; }, EV);

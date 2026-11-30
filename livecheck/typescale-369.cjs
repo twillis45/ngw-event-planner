@@ -18,8 +18,8 @@ async function go(p, re) {
   return null;
 }
 (async () => { const b = await chromium.launch(); const res = [];
-  for (const W of [390, 1194]) for (const [name, re] of SCREENS) { const r = { W, name };
-    const c = await b.newContext({ viewport: { width: W, height: W === 390 ? 844 : 834 }, hasTouch: true, isMobile: W === 390 });
+  for (const W of (process.env.WIDTHS || '390,1194').split(',').map(Number)) for (const [name, re] of SCREENS) { const r = { W, name };
+    const c = await b.newContext({ viewport: { width: W, height: ({ 390: 844, 1194: 834, 1440: 900, 1920: 1080 })[W] || 900 }, hasTouch: true, isMobile: W === 390 });
     await c.route('**/*', (rt) => ['GET', 'HEAD', 'OPTIONS'].includes(rt.request().method()) ? rt.continue() : rt.abort());
     await c.addInitScript((e) => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
       localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); }, EV);

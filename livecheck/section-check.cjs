@@ -11,7 +11,7 @@ const BASE = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner
 const U = BASE + SHELL + '/?noanalytics=1';
 const SECTION = new RegExp(process.env.SECTION || 'Guests', 'i');
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-section'); fs.mkdirSync(OUT, { recursive: true });
-const SIZES = (process.env.SIZES || '390,834,1194,1440').split(',').map(Number).map((w) => ({ 390: [390, 844], 834: [834, 1194], 1024: [1024, 1366], 1194: [1194, 834], 1440: [1440, 900] }[w]));
+const SIZES = (process.env.SIZES || '390,834,1194,1440').split(',').map(Number).map((w) => ({ 390: [390, 844], 834: [834, 1194], 1024: [1024, 1366], 1194: [1194, 834], 1440: [1440, 900], 1920: [1920, 1080] }[w]));
 const SCHEMES = SHELL === 'hostv4' ? ['dark'] : (process.env.SCHEMES || 'dark,light').split(',');
 const MAXOPEN = +(process.env.MAXOPEN || 8); const MAXPRESS = +(process.env.MAXPRESS || 40);
 // Owner, 11/29: press everything, including sends, removes, sign-ins and pays. Only controls that just close or leave the
