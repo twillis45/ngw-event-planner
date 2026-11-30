@@ -49,7 +49,11 @@
 
 /* The question in T2's size (owner, 11/27/2026: "T2 applied version is fine";
    UX_12 A + T2): 28 / 800, tracking at the -0.02em floor. */
-.gk.gk-v2 .gk-q{ font-size:28px; font-weight:800; letter-spacing:-.02em; line-height:1.12; }
+/* RAISED TO THE DISPLAY SIZE (owner, 11/29/2026: "keep the strong hero large
+   headlines for each section"; UX_12 §4): the open question is the page's
+   headline, the same --t-display as the home question (36 on a phone, 52 large). */
+.gk.gk-v2 .gk-q{ font-size:var(--t-display); font-weight:800; letter-spacing:-.02em; line-height:1.08; }
+.gk.gk-v2 .gk-sheet .gk-q{ font-size:28px; line-height:1.12; }   /* a question inside a sheet keeps T2 */
 .gk.gk-v2 .lt{ letter-spacing:-.02em; }
 
 /* ONE RECTANGLE, ONE CORNER (frameCorners): the kit fills the frame edge to
