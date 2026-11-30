@@ -1,0 +1,12 @@
+{"vp":"390x844","which":"add","inCal":{"cal":true,"title":["Pay your caterer.","Where you stand","Who’s confirmed"],"sheets":1},"open":{"cal":true,"title":["Pay your caterer.","Where you stand","Who’s confirmed"],"sheets":2},"afterBack":{"cal":true,"title":["Pay your caterer.","Where you stand","Who’s confirmed"],"sheets":1},"sheetGone":true,"stillCal":true}
+{"vp":"390x844","which":"step","inCal":{"cal":true,"title":["Pay your caterer.","Where you stand","Who’s confirmed"],"sheets":1},"error":"locator.click: Target page, context or browser has been closed"}
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+browser.newContext: Target page, context or browser has been closed
+    at async /home/user/ngw-event-planner/livecheck/calback-358.cjs:13:15 {
+  log: []
+}
+
+Node.js v22.23.5
