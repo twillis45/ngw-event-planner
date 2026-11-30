@@ -75,3 +75,5 @@ viewport 1024x1366
   [390x844] PASS after
   [834x1194] PASS name-straight-created
   [1024x1366] PASS name-curly-seeded
+  [390x844] PASS name-straight-seeded
+  [834x1194] PASS name-curly-seeded
