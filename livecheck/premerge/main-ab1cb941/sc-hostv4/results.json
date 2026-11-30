@@ -1,0 +1,28 @@
+[
+ {
+  "vp": "390x844-dark",
+  "shell": "hostv4",
+  "section": "/Guests/i",
+  "base": "http://127.0.0.1:4319/ngw-event-planner/",
+  "page": null,
+  "sheets": [],
+  "presses": [],
+  "blocked": [],
+  "errs": [],
+  "fatal": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:4319/ngw-event-planner/hostv4/?noanalytics=1",
+  "blockedAll": []
+ },
+ {
+  "vp": "1194x834-dark",
+  "shell": "hostv4",
+  "section": "/Guests/i",
+  "base": "http://127.0.0.1:4319/ngw-event-planner/",
+  "page": null,
+  "sheets": [],
+  "presses": [],
+  "blocked": [],
+  "errs": [],
+  "fatal": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:4319/ngw-event-planner/hostv4/?noanalytics=1",
+  "blockedAll": []
+ }
+]

@@ -1,0 +1,8 @@
+{ "id": "E2E_TEST_trip", "name": "E2E_TEST_ Lake weekend", "type": "Family Reunion", "createdAt": "2026-11-20", "date": "2027-01-16", "startTime": "12:00", "startTimeSource": "host",
+  "venue": "Example Lake House", "venueAddress": "9 Example Shore Rd, Lakeview, NC 28700",
+  "guestMode": "list", "guestCount": 6, "guestEstimate": 6, "guestCountSource": "host", "budgetTotal": 3000,
+  "vendors": [], "budget": [], "timeline": [],
+  "guests": [{ "id": "g1", "name": "Ada Pine", "email": "ada.pine@example.com", "rsvp": "Yes" }, { "id": "g2", "name": "Bo Reed", "email": "bo.reed@example.com" }],
+  "lodging": [{ "id": "s1", "address": "9 Example Shore Rd, Lakeview, NC 28700", "who": "Ada, Bo", "notes": "Check-in 4 PM" },
+              { "id": "s2", "address": "12 Example Pine Ln, Lakeview, NC 28700", "who": "Cousins", "notes": "Two nights" }],
+  "lodgingOptions": [{ "id": "o1", "name": "E2E_TEST_ Cabin", "url": "https://example.com/cabin", "price": 220 }] }

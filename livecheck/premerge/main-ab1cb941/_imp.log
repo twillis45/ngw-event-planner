@@ -1,0 +1,16 @@
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:4319/ngw-event-planner/hostv2/?noanalytics=1
+Call log:
+[2m  - navigating to "http://127.0.0.1:4319/ngw-event-planner/hostv2/?noanalytics=1", waiting until "load"[22m
+
+    at /home/user/ngw-event-planner/livecheck/import-esc-1d8a.cjs:15:13 {
+  log: [
+    '  - navigating to "http://127.0.0.1:4319/ngw-event-planner/hostv2/?noanalytics=1", waiting until "load"'
+  ],
+  name: 'Error'
+}
+
+Node.js v22.23.5

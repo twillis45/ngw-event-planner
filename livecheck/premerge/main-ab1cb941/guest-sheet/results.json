@@ -1,0 +1,110 @@
+[
+ {
+  "vp": "390x844-dark",
+  "error": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:4319/ngw-event-planner/hostv2/?noanalytics=1",
+  "errs": [],
+  "blocked": [],
+  "sideways": null,
+  "checks": {
+   "name": false,
+   "call": false,
+   "text": false,
+   "email": false,
+   "group": false,
+   "nudge": false,
+   "rename": false,
+   "noOverlap": true
+  },
+  "ok": false
+ },
+ {
+  "vp": "390x844-light",
+  "error": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:4319/ngw-event-planner/hostv2/?noanalytics=1",
+  "errs": [],
+  "blocked": [],
+  "sideways": null,
+  "checks": {
+   "name": false,
+   "call": false,
+   "text": false,
+   "email": false,
+   "group": false,
+   "nudge": false,
+   "rename": false,
+   "noOverlap": true
+  },
+  "ok": false
+ },
+ {
+  "vp": "834x1194-dark",
+  "error": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:4319/ngw-event-planner/hostv2/?noanalytics=1",
+  "errs": [],
+  "blocked": [],
+  "sideways": null,
+  "checks": {
+   "name": false,
+   "call": false,
+   "text": false,
+   "email": false,
+   "group": false,
+   "nudge": false,
+   "rename": false,
+   "noOverlap": true
+  },
+  "ok": false
+ },
+ {
+  "vp": "1024x1366-dark",
+  "error": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:4319/ngw-event-planner/hostv2/?noanalytics=1",
+  "errs": [],
+  "blocked": [],
+  "sideways": null,
+  "checks": {
+   "name": false,
+   "call": false,
+   "text": false,
+   "email": false,
+   "group": false,
+   "nudge": false,
+   "rename": false,
+   "noOverlap": true
+  },
+  "ok": false
+ },
+ {
+  "vp": "1194x834-dark",
+  "error": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:4319/ngw-event-planner/hostv2/?noanalytics=1",
+  "errs": [],
+  "blocked": [],
+  "sideways": null,
+  "checks": {
+   "name": false,
+   "call": false,
+   "text": false,
+   "email": false,
+   "group": false,
+   "nudge": false,
+   "rename": false,
+   "noOverlap": true
+  },
+  "ok": false
+ },
+ {
+  "vp": "1440x900-dark",
+  "error": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:4319/ngw-event-planner/hostv2/?noanalytics=1",
+  "errs": [],
+  "blocked": [],
+  "sideways": null,
+  "checks": {
+   "name": false,
+   "call": false,
+   "text": false,
+   "email": false,
+   "group": false,
+   "nudge": false,
+   "rename": false,
+   "noOverlap": true
+  },
+  "ok": false
+ }
+]
