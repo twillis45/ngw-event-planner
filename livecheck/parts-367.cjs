@@ -33,6 +33,18 @@ async function openPart(p, re) {
       r.how = await openPart(p, re); await p.waitForTimeout(1200);
       const pg = p.locator('[data-part]').last(); r.page = (await pg.count()) ? await pg.getAttribute('data-part') : null;
       if (r.page) {
+        // #379 hybrid: headline, one guide sentence, content, then the path folded to one row. Read the shape, then open the fold.
+        r.hybrid = await p.evaluate(() => { const vis = (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0; }; const root = [...document.querySelectorAll('[data-part]')].filter(vis).pop();
+          const fold = root.querySelector('[data-path-fold] button'); const guide = root.querySelector('[data-part-guide]'); const rb = root.getBoundingClientRect();
+          const pane = root.closest('.view') || root.parentElement; const pb = pane.getBoundingClientRect(); const side = document.querySelector('.srail, [data-shell-side], aside');
+          const sideR = side && vis(side) ? Math.round(side.getBoundingClientRect().right) : null;
+          const back = [...document.querySelectorAll('button,a')].filter(vis).find((e) => /^(‹\s*)?Back|^‹/.test((e.innerText || e.getAttribute('aria-label') || '').trim()));
+          const act = document.querySelector('[data-part-action]');
+          const order = fold ? { guideBeforeFold: guide ? !!(guide.compareDocumentPosition(fold) & 4) : null } : {};
+          return { fold: fold ? fold.innerText.replace(/\s+/g, ' ').trim() : null, expanded: fold ? fold.getAttribute('aria-expanded') : null, guide: guide ? guide.innerText.replace(/\s+/g, ' ').trim().slice(0, 70) : null, ...order,
+            left: Math.round(rb.left), width: Math.round(rb.width), paneLeft: Math.round(pb.left), sideR, fromSide: sideR !== null ? Math.round(rb.left - sideR) : null,
+            backL: back ? Math.round(back.getBoundingClientRect().left) : null, actL: act && vis(act) ? Math.round(act.getBoundingClientRect().left) : null, actW: act && vis(act) ? Math.round(act.getBoundingClientRect().width) : null }; });
+        if (r.hybrid.fold && r.hybrid.expanded !== 'true') { await p.locator('[data-path-fold] button').last().click().catch(() => {}); await p.waitForTimeout(500); }
         const s = await p.evaluate(() => { const vis = (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0; }; const root = [...document.querySelectorAll('[data-part]')].filter(vis).pop();
           const steps = [...root.querySelectorAll('[data-step]')].filter(vis).map((e) => ({ k: e.getAttribute('data-step'), s: e.getAttribute('data-state') }));
           const ctl = [...root.querySelectorAll('button,a[href],input,select,textarea')].filter(vis);
@@ -52,6 +64,6 @@ async function openPart(p, re) {
       if (r.steps) { const ni = r.steps.findIndex((x) => x.s === 'now'); r.litPastOpen = ni > 0 && r.steps.slice(0, ni).some((x) => x.s === 'later'); }
       r.errs = errs; const groupA = ['vendors', 'calls'].includes(key); r.ok = !r.litPastOpen && !!r.page && (groupA ? true : r.question ? true : (r.now.length <= 1 && (r.now.length === 1 || r.steps.every((x) => x.s === 'done')) && !!r.action && !r.actErr && r.actionErrs === 0)) && r.unnamed === 0 && !r.side && errs.length === 0;
     } catch (e) { r.error = String(e.message).split('\n')[0].slice(0, 140); r.ok = false; r.errs = errs; }
-    res.push(r); console.log(r.ok ? 'ok  ' : 'BAD ', JSON.stringify({ QS: r.QS, W, key, how: r.how, page: r.page, q: r.question, steps: (r.steps || []).map((x) => x.k + ':' + x.s).join(' '), heroes: r.heroes, big: r.bigHeads, rows: r.rows, action: r.action, litPastOpen: r.litPastOpen, after: r.afterAction, actErrs: r.actionErrs, unnamed: r.unnamedList, small: r.small, side: r.side, backLeft: r.backLeft, errs: r.errs, err: r.error }).slice(0, 520));
+    res.push(r); console.log(r.ok ? 'ok  ' : 'BAD ', JSON.stringify({ QS: r.QS, W, key, how: r.how, page: r.page, q: r.question, steps: (r.steps || []).map((x) => x.k + ':' + x.s).join(' '), heroes: r.heroes, hybrid: r.hybrid, big: r.bigHeads, rows: r.rows, action: r.action, litPastOpen: r.litPastOpen, after: r.afterAction, actErrs: r.actionErrs, unnamed: r.unnamedList, small: r.small, side: r.side, backLeft: r.backLeft, errs: r.errs, err: r.error }).slice(0, 520));
     await c.close(); }
   fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(res, null, 1)); await b.close(); })();
