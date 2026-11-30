@@ -1,0 +1,142 @@
+[
+ {
+  "shell": "hostv2",
+  "W": 390,
+  "plan": "sample",
+  "key": "venue",
+  "how": "doors",
+  "root": "sheet",
+  "heads": 0,
+  "head": null,
+  "fig": null,
+  "question": null,
+  "big": {
+   "px": 28,
+   "w": 800,
+   "t": "Venue",
+   "title": true,
+   "inHead": false
+  },
+  "side": false,
+  "errs": [],
+  "ok": false
+ },
+ {
+  "shell": "hostv2",
+  "W": 390,
+  "plan": "sample",
+  "key": "guests",
+  "how": "doors",
+  "root": "view",
+  "heads": 0,
+  "head": null,
+  "fig": null,
+  "question": {
+   "t": "Can guests bring someone?",
+   "px": 28,
+   "w": 800
+  },
+  "big": {
+   "px": 28,
+   "w": 800,
+   "t": "Guests",
+   "title": true,
+   "inHead": false
+  },
+  "side": false,
+  "errs": [],
+  "ok": false
+ },
+ {
+  "shell": "hostv2",
+  "W": 390,
+  "plan": "sample",
+  "key": "calendar",
+  "how": "doors",
+  "root": "sheet",
+  "heads": 0,
+  "head": null,
+  "fig": null,
+  "question": null,
+  "big": {
+   "px": 28,
+   "w": 800,
+   "t": "Calendar",
+   "title": true,
+   "inHead": false
+  },
+  "side": false,
+  "errs": [],
+  "ok": false
+ },
+ {
+  "shell": "hostv2",
+  "W": 390,
+  "plan": "mine",
+  "key": "venue",
+  "how": "doors",
+  "root": "sheet",
+  "heads": 0,
+  "head": null,
+  "fig": null,
+  "question": null,
+  "big": {
+   "px": 28,
+   "w": 800,
+   "t": "Venue",
+   "title": true,
+   "inHead": false
+  },
+  "side": false,
+  "errs": [],
+  "ok": false
+ },
+ {
+  "shell": "hostv2",
+  "W": 390,
+  "plan": "mine",
+  "key": "guests",
+  "how": "doors",
+  "root": "view",
+  "heads": 0,
+  "head": null,
+  "fig": null,
+  "question": {
+   "t": "Can guests bring someone?",
+   "px": 28,
+   "w": 800
+  },
+  "big": {
+   "px": 28,
+   "w": 800,
+   "t": "Guests",
+   "title": true,
+   "inHead": false
+  },
+  "side": false,
+  "errs": [],
+  "ok": false
+ },
+ {
+  "shell": "hostv2",
+  "W": 390,
+  "plan": "mine",
+  "key": "calendar",
+  "how": "doors",
+  "root": "sheet",
+  "heads": 0,
+  "head": null,
+  "fig": null,
+  "question": null,
+  "big": {
+   "px": 28,
+   "w": 800,
+   "t": "Calendar",
+   "title": true,
+   "inHead": false
+  },
+  "side": false,
+  "errs": [],
+  "ok": false
+ }
+]
