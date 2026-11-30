@@ -23,6 +23,9 @@ const PLANS = {
   venueNone: { ...BASE, id: 'pp-venue-none', name: 'Rosa’s 40th', type: 'Birthday Party', vendors: [] },
   venueAsk: { ...BASE, id: 'pp-venue-ask', name: 'Rosa’s 40th', type: 'Birthday Party', vendors: [], venue: 'Lakeside Pavilion', venueCity: 'Annapolis', venueState: 'MD' },
   venue: { ...BASE, id: 'pp-venue', name: 'Rosa’s 40th', type: 'Birthday Party', vendors: [], venue: 'Lakeside Pavilion', venueCity: 'Annapolis', venueState: 'MD', venueKind: 'venue', venueConfirmed: true },
+  // The live check's plan (a dinner with nothing decided yet).
+  dinner: { id: 'E2E_TEST_parts', name: 'E2E_TEST_ Parts dinner', type: 'Dinner Party', createdAt: dateIn(-3), date: dateIn(30),
+    startTime: '18:00', guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], vendors: [], budget: [], timeline: [] },
   moneyNone: { ...BASE, id: 'pp-money-none', name: 'Rosa’s 40th', type: 'Birthday Party', vendors: [] },
   money: { ...BASE, id: 'pp-money', name: 'Rosa’s 40th', type: 'Birthday Party', totalBudget: 2400,
     vendors: [{ id: 'v1', name: 'Lakeside Pavilion', category: 'Venue', status: 'Booked', cost: 800, depositAmt: 200, depositPaid: true, email: 'events@example.com', phone: '(555) 010-4477' }] },
@@ -252,6 +255,21 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true]])
     const before = await kit.locator('[data-step="menu"] .val').textContent();
     await btn.click();
     await expect(kit.locator('[data-step="menu"] .val')).not.toHaveText(before);
+  });
+
+  // THE LIT STEP IS WHAT THE BUTTON DOES (live check of #367 on 957c3707): on
+  // this dinner the engine's next action was "Plan food" (gx_catering) and the
+  // path lit Bought while the menu read later. The lit step is the menu or the
+  // approach, never Bought, and the button's words belong to it.
+  test(`${at}: food: a "Plan food" next action lights the menu or the approach, never Bought`, async ({ page }) => {
+    await boot(page, vp, PLANS.dinner);
+    const kit = await open(page, FOOD, 'food');
+    const lit = kit.locator('[data-step][data-state="now"]');
+    await expect(lit).toHaveCount(1);
+    const step = await lit.getAttribute('data-step');
+    const label = ((await kit.locator('[data-part-action]').textContent()) || '').trim();
+    expect({ step, label }).toEqual({ step: expect.stringMatching(/^(menu|approach)$/), label });
+    expect({ step, label, fits: /food|menu|plan|decide|cook|cater|potluck|go with/i.test(label) }).toEqual({ step, label, fits: true });
   });
 
   test(`${at}: venue: the engine's next venue action lights its step and is the button`, async ({ page }) => {
