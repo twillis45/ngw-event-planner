@@ -1,0 +1,69 @@
+// ─── PEOPLE YOU'RE HIRING, AS A PART PAGE (Wave 2 group A; spec frozen
+// 11/30/2026, §3 A1) ──────────────────────────────────────────────────────────
+// Behind ?parts=new. Who you need → booked → deposits paid → insurance → they
+// have the details → confirmed for the day (lib/partPaths VENDORS_PART), with
+// one button for the lit step, naming the vendor it is about. The engine leads
+// when its next action is about a vendor (engineStepFor 'vendors').
+//
+// The vendor cards stay exactly as they are this wave (spec decision 4): every
+// row and every step opens the old sheet on that vendor ("one tap down",
+// `legacy`), whose Back returns here. test/partFeatureMap.json maps each of the
+// sheet's features to where the page reaches it.
+import PartPage, { PartRows, EngineBlock } from '@app/guestsKit/PartPage.jsx';
+import { partPath } from '@app/lib/partPath';
+import { VENDORS_PART, vendorsPathState } from '@app/lib/partPaths';
+import { vendorDepositOwed } from '@app/lib/workstreams';
+import { led, engineGo } from './partsEngine.js';
+
+export const VENDORS_TITLE = 'People you’re hiring';
+
+export default function VendorsPartPage({ event, engine, a, common }) {
+  const s = vendorsPathState(event);
+  const path = partPath(VENDORS_PART, s, led(engine));
+  // Each step's own target: the vendor that step is about, on their card.
+  const target = (k) => {
+    const act = VENDORS_PART.action(s, k);
+    if (!act || !act.id) return a.vendors;
+    return () => a.openVendor(act.id, act.section);
+  };
+  const keys = VENDORS_PART.steps.map((st) => st.k);
+  const tap = Object.fromEntries(keys.map((k) => [k, target(k)]));
+  const go = { ...tap, ...engineGo(engine) };
+  const all = Array.isArray(event.vendors) ? event.vendors.filter(Boolean) : [];
+  const hired = all.filter((v) => !v.isInformal);
+  const helping = all.filter((v) => v.isInformal);
+  // The sheet's own host words for a status ("Locked in", "Agreed"), never the stored value.
+  const said = (st) => (st ? (a.statusLabel ? a.statusLabel(st) : st) : 'No status yet');
+  const row = (v) => ({
+    key: 'vendor-' + v.id,
+    label: String(v.name || v.category || 'Unnamed').trim(),
+    sub: [v.category && v.name ? v.category : '', !v.isInformal && vendorDepositOwed(v) ? said(v.status) : ''].filter(Boolean).join(' · '),
+    // Amber is for what needs her (UX_12): a deposit owed, not the status.
+    val: v.isInformal ? 'Helping out' : vendorDepositOwed(v) ? 'Deposit owed' : said(v.status),
+    warn: !v.isInformal && vendorDepositOwed(v),
+    go: () => a.openVendor(v.id, null),
+  });
+  const after = (<>
+    <EngineBlock engine={engine} />
+    {hired.length > 0 && <PartRows data="vendors" rows={hired.map(row)} />}
+    {helping.length > 0 && <><h2 className="psh">Helping, not hired</h2><PartRows data="helping" rows={helping.map(row)} /></>}
+    <PartRows data="suggest" rows={[{ key: 'suggest', label: 'People this kind of event usually needs', go: a.vendors }]} />
+  </>);
+  return (
+    <PartPage {...common} part="vendors" sub="Bookings, deposits, day-of arrival" question={null}
+      // The old sheet's own guide sentence (HostShellV2, the vendors hero), one per state.
+      guide={s.booked < s.total ? (s.total - s.booked) + ' not booked yet — their rows below say which.'
+        : s.booked - s.confirmed > 0 ? 'All booked — ' + (s.booked - s.confirmed) + ' still to confirm before the day.'
+        : s.owed.length ? 'All locked in — ' + (s.owed.length === 1 ? 'one deposit' : s.owed.length + ' deposits') + ' still to pay.'
+        : s.total ? 'Everyone’s locked in.' : null}
+      hero={s.total ? { label: 'Booked so far', figure: s.booked + ' of ' + s.total } : { label: 'Who you’re hiring', figure: 'No one yet' }}
+      heading="Who you’re hiring, start to finish" path={path}
+      tap={tap} go={go} after={after} moreTitle={VENDORS_TITLE}
+      more={[[
+        { key: 'everyone', label: 'Everyone, card by card', sub: 'Status, contact, the day, money and paperwork', go: a.vendors },
+        { key: 'market', label: 'Which market you’re in', sub: 'Sets the price ranges', go: a.vendors },
+        { key: 'suggest', label: 'People this kind of event usually needs', go: a.vendors },
+        { key: 'csv', label: 'Download the vendor list as a spreadsheet', go: a.exportCsv },
+      ]]} />
+  );
+}

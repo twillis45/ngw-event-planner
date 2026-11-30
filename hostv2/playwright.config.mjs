@@ -11,6 +11,8 @@ import { previewUrl } from './deployBase.mjs';
 const SELF_PINNED = [
   // Its own viewports, 390, 1194, 1440 and 1920 (every section opens with a display-size headline, UX_12 §4, 11/30/2026).
   '**/everySectionHasADisplayHeadline.spec.mjs',
+  // Its own viewport, 390 ("Pay via" shows once on a vendor card, 11/29/2026).
+  '**/payViaShowsOnce.spec.mjs',
   // Its own viewports, 390 and 1194 (the vendor sheet reads in sentence case, 11/29/2026).
   '**/theVendorSheetReadsInSentenceCase.spec.mjs',
   // Its own viewports, 390 and 1194 (no small capitals and no serif guide line, UX_12, 11/29/2026).
@@ -172,6 +174,10 @@ const SELF_PINNED = [
   '**/everySheetHasAGrabberAndDone.spec.mjs',
   // Its own viewports, 390 and 1194 (a page for each plan part, 11/29/2026).
   '**/eachPartHasItsPage.spec.mjs',
+  // Its own viewports, 390 and 1194 (the bundle hero answers its own question, owner 11/30/2026).
+  '**/aBundleHeroAnswersItsQuestion.spec.mjs',
+  // Its own viewports, 390 and 1194, both shells (Wave 2 group A pages, 11/30/2026).
+  '**/groupAHasItsPages.spec.mjs',
   '**/theKitInviteKeepsItsWords.spec.mjs',
   '**/theKitUpdateIsWrittenFromThePlan.spec.mjs',
   '**/theKitDetailsAndPhotosAreInUpdates.spec.mjs',
