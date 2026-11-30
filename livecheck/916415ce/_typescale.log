@@ -1,1 +1,3 @@
 ok   390 home       {"how":"home","roles":{"title":{},"display":{"36/800":1},"section":{"20/700":4,"19/750":1},"label":{"15/600":4}},"off":["section 19/750 \"Venue\""],"caps":[],"errs":[]}
+ok   390 guests     {"how":"doors","roles":{"title":{"28/800":1},"display":{"36/800":1,"28/800":1},"section":{"20/700":4,"19/750":1},"label":{"15/600":4}},"off":["section 19/750 \"Venue\""],"caps":[],"errs":[]}
+ok   390 food       {"how":"doors","roles":{"title":{"28/800":1},"display":{"36/800":1},"section":{"20/700":7,"19/750":1},"label":{"15/600":4}},"off":["section 19/750 \"Venue\""],"caps":[],"errs":[]}
