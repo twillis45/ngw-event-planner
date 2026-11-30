@@ -472,7 +472,12 @@ const ROOT = path.join(__dirname, '..', '..', '..');
 // parses hostv2/src for WORDS (owner: "Host doesn't use run of show
 // language"). A vocabulary census, not a behavior claim; what the host sees
 // is the e2e hostWordsOnEveryStage sweep, reading the same hostWords.json.
-const MAX_HOSTV2_TEXT_GATES = 73;
+// 73 → 74 (11/30/2026, type parity follow-up): noCapitalsInTheShell.test.js
+// reads styles.css and hostv2/src for capitals (text-transform:uppercase,
+// inline textTransform, labels typed in capitals). A content census of rules
+// and strings, not a behavior claim; what the host sees is the e2e
+// typeParity walk, which reads rendered text on every stage and section.
+const MAX_HOSTV2_TEXT_GATES = 74;
 
 const walk = (d, out = []) => {
   if (!fs.existsSync(d)) return out;

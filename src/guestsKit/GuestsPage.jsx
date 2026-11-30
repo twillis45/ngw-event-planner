@@ -58,11 +58,15 @@ function Headcount({ counts, of }) {
   const open = Math.max(0, (of || 0) - named);
   const parts = [[counts.yes, 'coming'], [counts.maybe, 'maybe'], [counts.pending, 'no reply'], [counts.no, 'can’t make it']].filter(([n], k) => k === 0 || n > 0);
   const said = parts.map(([n, w]) => n + ' ' + w).join(', ') + (of ? ', of ' + of : '');
+  // SAID ONCE (owner, 11/30/2026): the headline above already says who's
+  // coming of the plan and who hasn't replied (lib/sectionHeadlines), so the
+  // line under the bar says only the rest. The bar's spoken label stays whole.
+  const rest = parts.filter(([, w]) => w !== 'coming' && w !== 'no reply');
   return (<>
     <div className="hbar" data-headcount role="img" aria-label={said}>
       {[['yes', counts.yes], ['maybe', counts.maybe], ['pending', counts.pending], ['no', counts.no], ['open', open]].filter(([, n]) => n > 0).map(([k, n]) => <i key={k} className={k} style={{ flex: n }} />)}
     </div>
-    <p className="legend" aria-hidden="true">{parts.map(([n, w], k) => <Fragment key={w}>{k ? ' · ' : ''}<b>{n}</b> {w}</Fragment>)}{of ? ' · of ' + of : ''}</p>
+    {rest.length > 0 && <p className="legend" aria-hidden="true">{rest.map(([n, w], k) => <Fragment key={w}>{k ? ' · ' : ''}<b>{n}</b> {w}</Fragment>)}</p>}
   </>);
 }
 const longDay = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });

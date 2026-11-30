@@ -1,5 +1,11 @@
 # Where We Are -- live status board
 
+## November 30, 2026 (overnight) — the redesign's second night: headlines, the bundle hero, hybrid part pages
+
+Eleven PRs went live one deploy at a time (#373–#380, #382), each checked live at phone, iPad, desktop and wide. The owner's rule that every section keeps a strong hero headline is now measured: twelve sections and home open with a display-size line, held by `everySectionHasADisplayHeadline`. Three new figures come from one helper, `lib/sectionHeadlines`, so the sheet and the part page can't word them twice. A bundle on the home board has one lead, so its question and its button are about the same call. The five part pages share the hybrid shape the owner chose side by side with the old sheets. The last eyebrows (capitals in component code) are gone, held by a gate that reads the components rather than the screens.
+
+Two test traps cost a cycle each, and both are recorded in HANDOFF: a UTC test date under CI's UTC+14 jest run, and a WebKit smooth scroll outrunning a fixed wait. Still open: #381 (three columns, waiting on the owner's 1024 call), seven sections whose headline depends on the plan or is missing, and the new shell's empty middle column before the cutover.
+
 ## November 29, 2026 (evening) — the redesign's shared frame is in, and the app starts to look like one product
 
 The owner approved a plan to redesign the rest of hostv2 in six waves, building what every screen shares first. Wave 1 is merged. A new shell with four tabs (Next step, Your plan, The Day, After) and an iPad sidebar is live behind a switch, and so is a step-by-step page for each plan part, starting with Food, Venue and Your money. For everyone, every old sheet now opens in the same frame — a grabber, a Done button, swipe to close — and the whole app uses one type scale with no small capitals, serif or italics. The food section is "Food, drinks & supplies", the calendar alerts at 9 AM, and a Monday note lists what's due.

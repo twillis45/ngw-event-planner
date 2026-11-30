@@ -3940,8 +3940,7 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
   /* The one heavy rule on the sheet — masthead closes with 2pt, sections with 0.75pt. */
   .printsheet .p-sub{ font-size:9pt; line-height:1.35; color:#4a4f57;
     margin:3pt 0 0; padding-bottom:7pt; border-bottom:2pt solid #14161a }
-  .printsheet .p-head{ font-size:7.5pt; font-weight:700; letter-spacing:.155em;
-    text-transform:uppercase; color:#14161a; margin:15pt 0 0; padding-bottom:3.5pt;
+  .printsheet .p-head{ font-size:9pt; font-weight:700; letter-spacing:0; color:#14161a; margin:15pt 0 0; padding-bottom:3.5pt;
     border-bottom:.75pt solid #14161a; break-after:avoid }
   .printsheet .p-row{ display:flex; gap:11pt; padding:5.5pt 0;
     border-bottom:.5pt solid #cfd2d6; align-items:baseline; break-inside:avoid }
@@ -10064,7 +10063,10 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
      answer stays in the first screen (aShortLandscapeFitsEveryAsk). */
 .tt-title-row.has-nameit .tt-name{ font-size:21px !important; }
 @media (max-height:860px){
-  .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .board:has(> .keep-ask) .hero.elegant{ --t-display:clamp(36px,5vh,48px); }
+  /* Not the budget question (live check of 916415ce, 11/30/2026): it is a
+     scrolling page, not a one-screen ask, and the shrink read 42 at 1194x834
+     where the scale says 52 (typeParity, under the sign-in row). */
+  .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .board:has(> .keep-ask) .hero.elegant:not(:has([data-budget-plan])){ --t-display:clamp(36px,5vh,48px); }
 }
 /* A landscape phone (430 tall): the question takes the role's 36px floor, not
    6vw (52 at 860 wide), so the hero's own action keeps its place at the first

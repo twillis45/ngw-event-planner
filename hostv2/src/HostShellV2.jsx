@@ -13033,7 +13033,7 @@ export default function HostShellV2() {
                       const resolved = revealPhase === 'rest';
                       return (
                         <div className={'rv-spinewrap' + (resolved ? ' resolved' : '')}>
-                          <div className="rv-seyebrow" aria-live="polite">YOUR EVENT, STARTED</div>
+                          <div className="rv-seyebrow" aria-live="polite">Your event, started</div>
                           <h1 className="rv-sname">{revealEv?.name}<span className="reveal-dot" aria-hidden="true" /></h1>
                           <p className="rv-ssub">{identityStatement(revealEv)}</p>
                           <div className="rv-spine-col">
@@ -13738,11 +13738,11 @@ export default function HostShellV2() {
                   // "~7 came · a couple more likely walked in" — but attendance was
                   // never OBSERVED; walk-ins are a planning model, and "came" is a
                   // past-tense fact claim. The recap states only what's on file.
-                  const rowL = { fontSize: 'var(--t-pill)', fontWeight: 600, letterSpacing: '.08em', textTransform: 'uppercase', color: 'var(--muted)' };
+                  const rowL = { fontSize: 'var(--t-pill)', fontWeight: 600, color: 'var(--muted)' };
                   const rowV = { fontSize: 26, fontWeight: 750, letterSpacing: '-.02em', fontVariantNumeric: 'tabular-nums' };
                   const rowSub = { margin: '3px 0 0', fontSize: 'var(--t-meta)', color: 'var(--muted)', lineHeight: 1.4 };
                   return (<>
-                    <Eyebrow tone="ok" style={{ display: 'block', letterSpacing: '.1em' }}>BEHIND YOU</Eyebrow>
+                    <Eyebrow tone="ok" style={{ display: 'block' }}>Behind you</Eyebrow>
                     {/* "The day, done." on a four-day trip (audit 2 lane C P2-3). */}
                     <h2 className="ask">{nDays > 1
                       ? (first ? first + '’s ' + nDays + ' days, done.' : 'All ' + nDays + ' days, done.')
@@ -16717,7 +16717,7 @@ export default function HostShellV2() {
                       --danger-solid stay fill anchors). */}
                   <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     {(a.tier === 'critical' || a.tier === 'warning') && (
-                      <span style={{ flexShrink: 0, fontSize: 'var(--t-caption-min)', fontWeight: 800, letterSpacing: 'var(--tracking-2)', textTransform: 'uppercase', padding: '2px 7px', borderRadius: 'var(--r-pill)', color: a.tier === 'critical' ? 'var(--danger-text)' : 'var(--warn)', background: 'var(--bg-band)' }}>
+                      <span style={{ flexShrink: 0, fontSize: 'var(--t-caption-min)', fontWeight: 800, padding: '2px 7px', borderRadius: 'var(--r-pill)', color: a.tier === 'critical' ? 'var(--danger-text)' : 'var(--warn)', background: 'var(--bg-band)' }}>
                         {a.tier === 'critical' ? 'Can’t wait' : 'Watch'}
                       </span>
                     )}
@@ -19994,7 +19994,7 @@ export default function HostShellV2() {
                           return (
                             <div style={{ margin: '4px 0 var(--sp-4)', padding: 'var(--sp-3)',
                               border: '1px solid var(--line)', borderRadius: 'var(--r-md)' }}>
-                              <p className="eyebrow" style={{ margin: '0 0 6px' }}>THE KITCHEN DECIDES THE FOOD PLAN</p>
+                              <p className="eyebrow" style={{ margin: '0 0 6px' }}>The kitchen decides the food plan</p>
                               <p style={{ margin: 0, fontSize: 'var(--t-row)', fontWeight: 650, color: 'var(--ink)' }}>{kc.headline}</p>
                               <p className="grounding" style={{ margin: '4px 0 0', color: tone }}>{kc.detail}</p>
                               {!kc.answered && (
@@ -21841,7 +21841,7 @@ export default function HostShellV2() {
                           <button type="button" className="floor-door" style={{ left: (ddp.x * 100) + '%', top: (ddp.y * 100) + '%' }}
                             onPointerDown={startDoorDrag}
                             onClick={() => { if (!doorDrag) patchEvent({ doorPos: null }, 'Door marker removed.'); }}
-                            aria-label="Door — drag to move it; tap to remove it.">DOOR</button>
+                            aria-label="Door — drag to move it; tap to remove it.">Door</button>
                         );
                       })()}
                       <span className="floorplan-hint">Drag to arrange · tap to {picked ? 'seat ' + picked.name : 'see who’s here'}</span>
@@ -23002,7 +23002,7 @@ export default function HostShellV2() {
                     const m = COV[crab.coverageStatus] || null;
                     return (
                       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', padding: '0 2px 6px' }}>
-                        {m && <span style={{ flex: '0 0 auto', fontSize: 11, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: m.color, background: m.tint, borderRadius: 999, padding: '2px 9px', lineHeight: 1.5 }}>{m.label}</span>}
+                        {m && <span style={{ flex: '0 0 auto', fontSize: 11, fontWeight: 800, color: m.color, background: m.tint, borderRadius: 999, padding: '2px 9px', lineHeight: 1.5 }}>{m.label}</span>}
                         <span className="v-meta" style={{ margin: 0, color: m ? m.color : undefined }}>{crab.coverageCopy}</span>
                       </div>
                     );
@@ -26610,7 +26610,7 @@ export default function HostShellV2() {
                                 const settledRec = rec.recommendationState === 'recommended';
                                 return (
                                   <div style={{ marginTop: 'var(--sp-2)' }}>
-                                    <div className="of" style={{ letterSpacing: 'var(--tracking-2)' }}>WHERE THIS NUMBER CAME FROM</div>
+                                    <div className="of">Where this number came from</div>
                                     <p className="v-meta" style={{ margin: '2px 0 0' }}>
                                       {rec.perGuest} {it.unitBase || 'lb'} per guest
                                       {rec.total != null ? ` × ${foodPlan.guests} ${foodPlan.guests === 1 ? 'guest' : 'guests'} = ${rec.total} ${it.unitBase || 'lb'}` : ''}
@@ -28015,7 +28015,7 @@ export default function HostShellV2() {
                             return (
                               <div style={{ border: '1px solid var(--line-soft)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3)', margin: 'var(--sp-1) 0' }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--sp-2)' }}>
-                                  <span className="v-meta" style={{ textTransform: 'uppercase', letterSpacing: '.06em' }}>AI-extracted — verify against the original</span>
+                                  <span className="v-meta">AI-extracted — verify against the original</span>
                                   <button className="vd-link" onClick={() => setContractExtracted(m => ({ ...m, [v.id]: null }))}>Dismiss</button>
                                 </div>
                                 {Array.isArray(ex.action_items) && ex.action_items.length > 0 && (

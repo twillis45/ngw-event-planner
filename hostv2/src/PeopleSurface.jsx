@@ -103,7 +103,7 @@ export function PeopleHero({ event, src, fixture }) {
             /* NON-PRODUCTION, AND IT SAYS SO. A review fixture that could be
                mistaken for a host's own uploaded cover would be exactly the
                fabricated truth this project forbids. */
-            <div className="people-plate-fix">DESIGN FIXTURE — NOT YOUR PHOTO</div>
+            <div className="people-plate-fix">Design fixture — not your photo</div>
           ) : null}
         </div>
       ) : null}
@@ -195,7 +195,7 @@ export function AttendanceDecision({ event, solemn, onConfirmCount, onAdjust, ad
         <>
           {/* THE DECISION, not the form. The recommended number is the hero;
               the band is its evidence, one line above. */}
-          <div className="of" style={{ letterSpacing: '.1em', textTransform: 'uppercase' }}>
+          <div className="of">
             Plan around
           </div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
@@ -352,7 +352,7 @@ export function StillUnknown({ needs }) {
 
       {open.length ? (
         <>
-          <div className="of" style={{ letterSpacing: '.1em', textTransform: 'uppercase', marginTop: known.length ? 'var(--sp-4)' : 0 }}>
+          <div className="of" style={{ marginTop: known.length ? 'var(--sp-4)' : 0 }}>
             Still unknown
           </div>
           {byLabel(open).map(([k, group]) => {
@@ -517,7 +517,7 @@ export function GetResponses({
 
   return (
     <div style={{ margin: 'var(--sp-6) 0 var(--sp-3)' }}>
-      <div className="of" style={{ letterSpacing: '.1em', textTransform: 'uppercase' }}>
+      <div className="of">
         {n > 0 || !asked ? 'Get responses' : 'Invites'}
       </div>
       <p style={{
@@ -655,7 +655,7 @@ export function PeopleRail({ event, subtitle, counts, unknowns, needs, onShowUna
           </div>
         ) : unknowns > 0 ? (
           <div className="prl-unknown">
-            <div className="of" style={{ letterSpacing: '.1em', textTransform: 'uppercase' }}>Still unknown</div>
+            <div className="of">Still unknown</div>
             <div className="prl-unknown-l">
               {unknowns === 1 ? 'One need with no name on it.' : unknowns + ' needs with no name on them.'}
             </div>
