@@ -64,7 +64,8 @@ const more = async (page, kit, key) => {
 // lib/partPaths goWithLabel: the option's head, its first letter lowered.
 const goWith = (label) => { const t = String(label).replace(/\s*\/.*$/, '').trim(); return 'Go with ' + (/^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t); };
 
-for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true]]) {
+// Phone and iPad in both shells, plus desktop and wide (owner, 11/30/2026: every check).
+for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], [1440, 900], [1920, 1080]]) {
   const at = vp[0] + (vp[2] ? ' new shell' : '');
 
   test(`${at}: without ?parts=new both doors open the old sheet, unchanged`, async ({ page }) => {
@@ -152,6 +153,28 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true]])
     }
     const settled = kit.locator('[data-part-rows="later"] [data-row="settled"]');
     if (await settled.count()) { await settled.click(); await oldSheetThenBack(page, 'calls', CALLS); }
+  });
+
+  // THE STRONG HERO HEADLINE (owner, 11/29/2026; UX_12 §4): each page opens
+  // with one large headline at the big-figure size (44, 52 from 1024) · 800,
+  // above the path, and nothing else on the screen is that large.
+  test(`${at}: each page opens with one display-size headline at the top`, async ({ context }) => {
+    for (const [door, part, figure] of [[VENDORS, 'vendors', /^1 of 2$/], [CALLS, 'calls', /^\d+ to settle$/]]) {
+      const page = await context.newPage();
+      await boot(page, vp, PLANS.some);
+      const kit = await open(page, door, part);
+      const fig = kit.locator('[data-part-hero] .fig');
+      await expect(fig).toHaveText(figure);
+      const m = await kit.evaluate((root) => {
+        const f = root.querySelector('[data-part-hero] .fig');
+        const cs = getComputedStyle(f);
+        const big = [...root.querySelectorAll('*')].filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())
+          && el.getBoundingClientRect().height && parseFloat(getComputedStyle(el).fontSize) >= 36);
+        return { size: parseFloat(cs.fontSize), weight: cs.fontWeight, big: big.length, above: f.getBoundingClientRect().bottom <= root.querySelector('[data-path]').getBoundingClientRect().top };
+      });
+      expect(m, part).toEqual({ size: vp[0] >= 1024 ? 52 : 44, weight: '800', big: 1, above: true });
+      await page.close();
+    }
   });
 
   test(`${at}: both pages keep the floors: 44px targets, 11px text, no sideways scroll`, async ({ context }) => {

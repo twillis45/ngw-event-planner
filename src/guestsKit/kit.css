@@ -327,6 +327,11 @@
    page's shape for Food, drinks & supplies, Venue and Your money, in the new
    type scale: screen title 28/800, section heading 20/700 sentence case. */
 .gk .gk-part .lt { font-size: 1.75rem; font-weight: 800; letter-spacing: -.02em; }
+/* The page's one large headline (UX_12 §4, owner 11/29/2026): the big-figure
+   tier, 44px (52px from 1024 through --t-figure) · 800, never a section heading. */
+.gk .partpage .parthero { display: flex; flex-direction: column; gap: 2px; margin: 6px 2px 14px; }
+.gk .partpage .parthero .lbl { margin: 0; font-size: var(--t-label, 15px); font-weight: 600; color: var(--ink-3); }
+.gk .partpage .parthero .fig { margin: 0; font-size: var(--t-figure, 2.75rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.05; text-wrap: balance; }
 .gk .partpage .psh { font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; margin: 20px 2px 8px; }
 .gk .partpage .grp { margin-bottom: 16px; }
 .gk .partpage .path { margin-bottom: 20px; }

@@ -68,6 +68,7 @@ export default function CallsPartPage({ event, board, ordered, ndFor, engine, a,
   };
   return (
     <PartPage {...common} part="calls" sub="Open choices the plan is waiting on" question={null}
+      hero={{ label: 'Open now', figure: s.open ? s.open + ' to settle' : s.deferred ? 'Nothing needs you yet' : 'All settled' }}
       lead={lead} heading="Your calls, start to finish" path={path}
       tap={{ now: leadRow ? openCall(leadRow.id) : a.calls, soon: a.calls, settled: a.calls }}
       go={go} after={after} moreTitle={CALLS_TITLE}

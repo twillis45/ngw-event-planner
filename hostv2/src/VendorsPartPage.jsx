@@ -57,6 +57,7 @@ export default function VendorsPartPage({ event, engine, a, common }) {
   </>);
   return (
     <PartPage {...common} part="vendors" sub="Bookings, deposits, day-of arrival" question={null}
+      hero={s.total ? { label: 'Booked so far', figure: s.booked + ' of ' + s.total } : { label: 'Who you’re hiring', figure: 'No one yet' }}
       lead={lead} heading="Who you’re hiring, start to finish" path={path}
       tap={tap} go={go} after={after} moreTitle={VENDORS_TITLE}
       more={[[
