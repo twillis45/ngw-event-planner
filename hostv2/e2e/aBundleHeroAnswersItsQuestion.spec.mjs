@@ -6,12 +6,13 @@
 // from its lead child and its panel from its first child (lib aBundleHeadline
 // IsItsButton.test.js has the measurement). Now one lead: the question shows
 // its options, our pick with its reason, and the button is "Go with <the
-// pick>", which answers that question. Phone 390×844 and iPad 1194×834.
+// pick>", which answers that question. Phone 390×844, iPad 1194×834, desktop 1440×900 and wide 1920×1080.
 import { test, expect, settled } from './fixtures.mjs';
 
 const goWith = (label) => { const t = String(label).replace(/\s*\/.*$/, '').trim(); return 'Go with ' + (/^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t); };
 
-for (const [w, h] of [[390, 844], [1194, 834]]) {
+// Phone, iPad, desktop and wide (owner, 11/30/2026: every check).
+for (const [w, h] of [[390, 844], [1194, 834], [1440, 900], [1920, 1080]]) {
   test(`${w}: the sample dinner's hero asks one call and its button answers it`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     await page.addInitScript(() => {
