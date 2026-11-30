@@ -23,6 +23,9 @@ const PLANS = {
   venueNone: { ...BASE, id: 'pp-venue-none', name: 'Rosa’s 40th', type: 'Birthday Party', vendors: [] },
   venueAsk: { ...BASE, id: 'pp-venue-ask', name: 'Rosa’s 40th', type: 'Birthday Party', vendors: [], venue: 'Lakeside Pavilion', venueCity: 'Annapolis', venueState: 'MD' },
   venue: { ...BASE, id: 'pp-venue', name: 'Rosa’s 40th', type: 'Birthday Party', vendors: [], venue: 'Lakeside Pavilion', venueCity: 'Annapolis', venueState: 'MD', venueKind: 'venue', venueConfirmed: true },
+  // The live check's plan (a dinner with nothing decided yet).
+  dinner: { id: 'E2E_TEST_parts', name: 'E2E_TEST_ Parts dinner', type: 'Dinner Party', createdAt: dateIn(-3), date: dateIn(30),
+    startTime: '18:00', guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], vendors: [], budget: [], timeline: [] },
   moneyNone: { ...BASE, id: 'pp-money-none', name: 'Rosa’s 40th', type: 'Birthday Party', vendors: [] },
   money: { ...BASE, id: 'pp-money', name: 'Rosa’s 40th', type: 'Birthday Party', totalBudget: 2400,
     vendors: [{ id: 'v1', name: 'Lakeside Pavilion', category: 'Venue', status: 'Booked', cost: 800, depositAmt: 200, depositPaid: true, email: 'events@example.com', phone: '(555) 010-4477' }] },
@@ -71,7 +74,8 @@ const more = async (page, kit, key) => {
 // THE PAGES HOLD IN THE NEW SHELL TOO (#363 merged 11/29/2026): every test runs
 // in today's shell and under ?shell=new, where the doors are the Your plan tab
 // (phone) and the sidebar (iPad).
-for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true]]) {
+// Phone and iPad in both shells, plus desktop and wide (owner, 11/30/2026: every check).
+for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], [1440, 900], [1920, 1080]]) {
   const at = vp[0] + (vp[2] ? ' new shell' : '');
 
   test(`${at}: without ?parts=new each door opens the old sheet, unchanged`, async ({ page }) => {
@@ -194,6 +198,39 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true]])
     await oldSheetThenBack(page, 'money', 'Your money');
   });
 
+  // THE STRONG HERO HEADLINE (owner, 11/29/2026; UX_12 §4): each page opens
+  // with one large headline, the figure its sheet's hero shows (44, 52 from
+  // 1024 · 800), above the path; a page that opens on a question asks it at
+  // display size. Nothing else on the screen is that large.
+  test(`${at}: each page opens with one large headline: its sheet's figure, or its question`, async ({ context }) => {
+    const measure = (kit, sel) => kit.evaluate((root, s) => {
+      const f = root.querySelector(s);
+      const cs = getComputedStyle(f);
+      const big = [...root.querySelectorAll('*')].filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())
+        && el.getBoundingClientRect().height && parseFloat(getComputedStyle(el).fontSize) >= 36);
+      const path = root.querySelector('[data-path]');
+      return { size: parseFloat(cs.fontSize), weight: cs.fontWeight, big: big.length, above: !path || f.getBoundingClientRect().bottom <= path.getBoundingClientRect().top };
+    }, sel);
+    const fig = vp[0] >= 1024 ? 52 : 44;
+    for (const [ev, door, part, text] of [[PLANS.food, FOOD, 'food', /^\$[\d,]+–\$[\d,]+$/], [PLANS.venue, 'Venue', 'venue', /^Lakeside Pavilion$/], [PLANS.money, 'Your money', 'money', /^\$[\d,]+$/]]) {
+      const page = await context.newPage();
+      await boot(page, vp, ev);
+      const kit = await open(page, door, part);
+      await expect(kit.locator('[data-part-hero] .fig')).toHaveText(text);
+      expect(await measure(kit, '[data-part-hero] .fig'), part).toEqual({ size: fig, weight: '800', big: 1, above: true });
+      await page.close();
+    }
+    // A page that opens on a question: "Where is it?" is the headline.
+    const page = await context.newPage();
+    await boot(page, vp, PLANS.venueNone);
+    const kit = await open(page, 'Venue', 'venue');
+    await expect(kit.locator('[data-question] .gk-q')).toHaveText('Where is it?');
+    const m = await measure(kit, '[data-question] .gk-q');
+    expect(m.size, 'question size').toBeGreaterThanOrEqual(36);
+    expect({ weight: m.weight, big: m.big }).toEqual({ weight: '800', big: 1 });
+    await page.close();
+  });
+
   test(`${at}: each page keeps the floors: 44px targets, 11px text, no sideways scroll`, async ({ context }) => {
     for (const [ev, door, part] of [[PLANS.food, FOOD, 'food'], [PLANS.venue, 'Venue', 'venue'], [PLANS.money, 'Your money', 'money']]) {
       const page = await context.newPage();
@@ -252,6 +289,21 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true]])
     const before = await kit.locator('[data-step="menu"] .val').textContent();
     await btn.click();
     await expect(kit.locator('[data-step="menu"] .val')).not.toHaveText(before);
+  });
+
+  // THE LIT STEP IS WHAT THE BUTTON DOES (live check of #367 on 957c3707): on
+  // this dinner the engine's next action was "Plan food" (gx_catering) and the
+  // path lit Bought while the menu read later. The lit step is the menu or the
+  // approach, never Bought, and the button's words belong to it.
+  test(`${at}: food: a "Plan food" next action lights the menu or the approach, never Bought`, async ({ page }) => {
+    await boot(page, vp, PLANS.dinner);
+    const kit = await open(page, FOOD, 'food');
+    const lit = kit.locator('[data-step][data-state="now"]');
+    await expect(lit).toHaveCount(1);
+    const step = await lit.getAttribute('data-step');
+    const label = ((await kit.locator('[data-part-action]').textContent()) || '').trim();
+    expect({ step, label }).toEqual({ step: expect.stringMatching(/^(menu|approach)$/), label });
+    expect({ step, label, fits: /food|menu|plan|decide|cook|cater|potluck|go with/i.test(label) }).toEqual({ step, label, fits: true });
   });
 
   test(`${at}: venue: the engine's next venue action lights its step and is the button`, async ({ page }) => {

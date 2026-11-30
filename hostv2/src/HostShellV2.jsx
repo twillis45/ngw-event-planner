@@ -6592,10 +6592,13 @@ export default function HostShellV2() {
   // part's page. A focused door (the diet drill-in, a bringing row, sponsors)
   // and anything the page opens "one tap down" (`legacy`) keep the old sheet,
   // whose Back returns to the page (`from`).
-  const PART_OF_KIND = { food: 'food', foodplan: 'food', bringing: 'food', venue: 'venue', budget: 'money' };
+  // Wave 2 group A (spec frozen 11/30/2026): People you're hiring and Calls to
+  // make join them. A vendor route with a section (payment, insurance) is a
+  // focused door too, so it keeps the old sheet's card.
+  const PART_OF_KIND = { food: 'food', foodplan: 'food', bringing: 'food', venue: 'venue', budget: 'money', vendors: 'vendors', decisions: 'calls' };
   const partsKitPage = !partsNew || !sheet || guestsKitPage ? null
     : sheet.kind === 'parts-kit' ? sheet.page
-      : (!sheet.legacy && !sheet.focus && PART_OF_KIND[sheet.kind]) || null;
+      : (!sheet.legacy && !sheet.focus && !sheet.vendorSection && PART_OF_KIND[sheet.kind]) || null;
   const kitLayer = !!(guestsKitPage || partsKitPage);
   // The calendar's own sheets (a step, a date of her own, "Add a date") are the
   // same kit Sheet, so Back closes them first too (live check of #358: it closed
@@ -17836,6 +17839,10 @@ export default function HostShellV2() {
             const pick = nd && nd.proposed && nd.selected == null ? (nd.options || []).find((o) => o.value === nd.proposed.value) : null;
             return {
               step,
+              // Which call the engine leads with, so Calls to make shows that
+              // call's card rather than a second one (CallsPartPage).
+              // The food phase resolves to the board's own call (foodND), so that id.
+              decisionId: (nd && nd.id) || (() => { try { const idn = decisionIdentityFor(a); return idn ? idn.decisionId : null; } catch { return null; } })(),
               label: pick ? goWithLabel(pick.label) : ctaLabelFor(a.cta, actionRoute(event, a), event),
               go: pick ? () => decide(nd, pick.value) : openAction(a),
               title: titleOf(a),
@@ -17858,7 +17865,21 @@ export default function HostShellV2() {
             status={toastMsg ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction } : null}
             foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} spend={spend}
             engine={engineFor(partsKitPage)}
-            costRows={hostRows.map(r => ({ ...r, go: r.kind === 'budget' ? pay(r.budgetRowIds[0]) : r.kind === 'vendors' ? over({ kind: 'vendors', focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : r.kind === 'space' ? over({ kind: 'space' }) : legacy('budget') }))}
+            costRows={hostRows.map(r => ({ ...r, go: r.kind === 'budget' ? pay(r.budgetRowIds[0]) : r.kind === 'vendors' ? legacy('vendors', { focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : r.kind === 'space' ? over({ kind: 'space' }) : legacy('budget') }))}
+            calls={{ board: decisionBoard, ordered: callsOrdered, ndFor: playbookDecisionND }}
+            // THE STRONG HERO HEADLINE (owner, 11/29/2026; UX_12 §4): each part
+            // page opens with the figure its sheet's hero shows, from the SAME
+            // expressions (no second formula): Food's all-in range (or "Eaten
+            // out" with no kitchen), Money's room left or over.
+            heroes={{
+              food: noKitchen ? { label: 'Food for the trip', figure: 'Eaten out' }
+                : (foodPlan && foodPlan.hasRealCount) ? (() => { try { const t = allInTotal(foodPlan, capacity); return { figure: fmt(t.low) + '–' + fmt(t.high) }; } catch { return null; } })()
+                : null,
+              money: (() => {
+                const left = expectedHeadroom(money);
+                return left == null ? null : { label: headroomLabel(moneyFigures(money)), figure: fmt(Math.abs(left)), tone: left < 0 ? 'warn' : null };
+              })(),
+            }}
             actions={{
               // Food, drinks & supplies
               list: legacy('food'),
@@ -17881,7 +17902,10 @@ export default function HostShellV2() {
               venue: legacy('venue'),
               capture: renderVenueCapture(),
               space: over({ kind: 'space' }),
-              vendors: over({ kind: 'vendors' }),
+              // The old vendor sheet, one tap down (Venue's "Book the venue",
+              // Money's "Review vendor payments", and People you're hiring's
+              // own rows), never the vendors page over itself.
+              vendors: legacy('vendors'),
               stay: travel.relevant ? () => goToLodgingCockpit() : null,
               stayName,
               // Your money
@@ -17890,6 +17914,14 @@ export default function HostShellV2() {
               pay: pay(null),
               split: over({ kind: 'split' }),
               sponsors: over({ kind: 'budget', focus: 'sponsors' }),
+              // People you're hiring: a vendor's own card, at its section.
+              openVendor: (id, section) => legacy('vendors', { focus: id, vendorSection: section || null })(),
+              exportCsv: () => exportVendorsCsv(),
+              statusLabel: vendorStatusLabel,
+              // Calls to make: a call's own card; the whole sheet; settle in place.
+              openCall: (id) => legacy('decisions', { focus: id })(),
+              calls: legacy('decisions'),
+              decide: (nd, v) => decide(nd, v),
             }}
             save={(ed) => {
               if (!ed) return false;
@@ -27029,10 +27061,11 @@ export default function HostShellV2() {
                 const crit = top.readiness.level === 'critical';
                 return (
                   <button className="fstat" data-vtop={top.vendor.id}
-                    style={{ width: '100%', textAlign: 'left', border: '1px solid var(--line)',
-                      borderLeft: '2px solid ' + (crit ? 'var(--warn)' : 'var(--steel-soft)'),
-                      borderRadius: 'var(--r-sm, 6px)', background: 'var(--card)',
-                      margin: '0 0 var(--sp-3)', alignItems: 'flex-start', gap: 10 }}
+                    // A plain row like "Which market" under it (owner, 11/29/2026):
+                    // the boxed card's side stripe was an eyebrow (UX_12 §9), and its
+                    // name sat flush against the stripe, out of line with the rows.
+                    // The status color stays in the words (RowValue status).
+                    style={{ width: '100%', textAlign: 'left', alignItems: 'flex-start', gap: 10 }}
                     onClick={() => setSheet(s => ({ ...s, focus: top.vendor.id }))}
                     aria-label={'Open ' + (top.vendor.name || 'this vendor') + ' — ' + (top.readiness.summary || top.readiness.label)}>
                     <span className="fstat-l" style={{ flex: '0 0 auto' }}>{top.vendor.name || 'A vendor'}</span>
@@ -27740,11 +27773,6 @@ export default function HostShellV2() {
                             {Number(v.cost) > 0 && !v.balancePaid && (
                               <button className="mini" onClick={() => { try { openDraft('Payment reminder', draftVendorPaymentReminder(event, v, profile), null, { vendorId: v.id }); } catch { toast('Couldn’t draft it.'); } }}>Payment note</button>
                             )}
-                            {(() => { try {
-                              const m = getSuggestedPayMethod(v); if (!m) return null;
-                              const link = buildPayLink(m, v, null); if (!link) return null;
-                              return <a className="mini" style={{ textDecoration: 'none' }} href={link} target="_blank" rel="noreferrer">Pay via {m}</a>;
-                            } catch { return null; } })()}
                             {(() => { try {
                               const m = getSuggestedPayMethod(v); if (!m) return null;
                               const link = buildPayLink(m, v, null); if (!link) return null;

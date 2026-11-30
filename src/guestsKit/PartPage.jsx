@@ -87,6 +87,7 @@ export function EngineBlock({ engine }) {
  * @param {string|null} p.question  the question being asked (its key), or null
  * @param {*} p.questionEl       the question's card
  * @param {object} p.questionAction  the question's button ({ label, go }), naming the engine's pick
+ * @param {object} p.hero         the page's one large headline ({ label, figure, tone }), under the title (UX_12 §4)
  * @param {*} p.lead             a line above the path
  * @param {string} p.heading     "Your food, start to finish"
  * @param {object} p.path        partPath's { steps, current, action }
@@ -96,7 +97,7 @@ export function EngineBlock({ engine }) {
  * @param {string} p.moreTitle   the ⋯ sheet's title
  * @param {Array} p.more         the ⋯ sheet's groups of rows: [[row, …], …]
  */
-export default function PartPage({ part, nav, sub, status, question, questionEl, questionAction, lead, heading, path, tap = {}, go = {}, after, moreTitle, more }) {
+export default function PartPage({ part, nav, sub, status, question, questionEl, questionAction, hero, lead, heading, path, tap = {}, go = {}, after, moreTitle, more }) {
   const [sheet, setSheet] = useState(false);
   const groups = (more || []).map((g) => (g || []).filter(Boolean)).filter((g) => g.length);
   const acts = !question && groups.length > 0 && (
@@ -125,6 +126,16 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
         {sub && <p className="sub">{sub}</p>}
         {status}
         {question ? <div className="gk-card" data-question={question}>{questionEl}</div> : (<>
+          {/* THE STRONG HERO HEADLINE (owner, 11/29/2026: "I want to keep the
+              strong hero large headlines for each section"; UX_12 §4): one
+              large figure at the top of the page, the way the old sheet's hero
+              said "Booked so far · 1 of 2". One per screen. */}
+          {hero && (
+            <div className="parthero" data-part-hero>
+              {hero.label && <p className="lbl">{hero.label}</p>}
+              <p className={'fig' + (hero.tone === 'warn' ? ' warn' : '')} role="heading" aria-level={2}>{hero.figure}</p>
+            </div>
+          )}
           {lead}
           <h2 className="psh">{heading}</h2>
           <div className="grp path" data-path aria-label={heading}>{path.steps.map(stepRow)}</div>

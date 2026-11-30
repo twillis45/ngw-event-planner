@@ -22,21 +22,21 @@ import { formatCurrency } from '@app/lib/currency';
 import { confirmVenue } from '@app/lib/venueFor';
 import { unparkVenuePatch } from '@app/lib/venuePark';
 import { sponsorsOf, SPONSOR_TYPES } from '@app/lib/sponsors';
+import VendorsPartPage, { VENDORS_TITLE } from './VendorsPartPage.jsx';
+import CallsPartPage, { CALLS_TITLE } from './CallsPartPage.jsx';
+import { led, engineGo } from './partsEngine.js';
 import '@app/guestsKit/kit.css';
 import './guestsKitSkin.css';
 
-export const PART_TITLE = { food: 'Food, drinks & supplies', venue: 'Venue', money: 'Your money' };
+export const PART_TITLE = { food: 'Food, drinks & supplies', venue: 'Venue', money: 'Your money', vendors: VENDORS_TITLE, calls: CALLS_TITLE };
 const back = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const usd = (n) => formatCurrency(Math.round(Number(n) || 0));
 const range = (lo, hi) => (Math.round(lo) === Math.round(hi) ? usd(lo) : usd(lo) + '–' + usd(hi));
 const cap = (t) => { const x = String(t || ''); return x.charAt(0).toUpperCase() + x.slice(1); };
-// The engine's lead for a part lights its step and is its button (lib/partPath).
-const led = (engine) => (engine && engine.lead ? { engine: { step: engine.lead.step, label: engine.lead.label } } : undefined);
-const engineGo = (engine) => (engine && engine.lead ? { engine: engine.lead.go } : {});
 const SOURCE = { vendor: 'Vendor record', budget: 'Your budget line', estimate: 'Estimated', price: 'Your price' };
 
 // ── FOOD, DRINKS & SUPPLIES ──────────────────────────────────────────────────
-function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, common }) {
+function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, common, hero }) {
   const s = foodPathState(event, foodPlan, { noKitchen });
   const path = partPath(FOOD_PART, s, led(engine));
   const fp = foodPlan || {};
@@ -64,7 +64,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
   const est = fp.hasRealCount ? (() => { try { return allInTotal(fp, capacity); } catch { return null; } })() : null;
   const lead = !s.qs.length && (
     <p className="fine" data-part-lead>
-      {est && (est.low || est.high) ? <><b>{range(est.low, est.high)}</b> estimate, all in · {(() => { try { return perHeadText(perHeadRange(est.low, est.high, fp.guests), usd); } catch { return ''; } })()} · {fp.guests} guests{est.gearHigh > 0 ? ' · seating & gear included' : ''}. </> : 'Sized to a typical guess until you have a count. '}
+      {est && (est.low || est.high) ? <>{hero ? 'Estimate' : <><b>{range(est.low, est.high)}</b> estimate</>}, all in · {(() => { try { return perHeadText(perHeadRange(est.low, est.high, fp.guests), usd); } catch { return ''; } })()} · {fp.guests} guests{est.gearHigh > 0 ? ' · seating & gear included' : ''}. </> : 'Sized to a typical guess until you have a count. '}
       <button className="link" data-how onClick={a.estimate}>How we got this</button>
     </p>
   );
@@ -77,7 +77,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
     {a.trip && <PartRows data="trip" rows={[{ key: 'trip', label: 'Food across the trip', go: a.trip }]} />}
   </>);
   return (
-    <PartPage {...common} part="food" sub="Menu, shopping list and who brings what" question={s.qs[0] || null} questionEl={questionEl} questionAction={questionAction}
+    <PartPage {...common} part="food" sub="Menu, shopping list and who brings what" question={s.qs[0] || null} questionEl={questionEl} questionAction={questionAction} hero={hero}
       lead={lead} heading="Your food, start to finish" path={path}
       tap={{ approach: a.choices, menu: a.choices, diet: a.diet, bring: a.bring, list: a.list, bought: a.list }}
       go={{ menu: a.choices, diet: a.diet, bring: a.bring, add: a.add, shop: a.list, ...engineGo(engine) }}
@@ -124,6 +124,7 @@ function VenuePage({ event, save, engine, a, common }) {
   </>);
   return (
     <PartPage {...common} part="venue" sub="Invites, maps, weather and the rain note all read from it." question={q} questionEl={questionEl}
+      hero={vf.display ? { figure: vf.name || vf.display } : null}
       heading="Your venue, start to finish" path={path}
       tap={{ where: a.venue, address: a.venue, space: a.space, booked: vf.isHome ? a.venue : a.vendors }}
       go={{ where: a.venue, address: a.venue, space: a.space, book: a.vendors, kind: () => save({ patch: confirmVenue(event, { kind: 'home' }), msg: 'Confirmed: the party is at a private home.' }), unpark, ...engineGo(engine) }}
@@ -137,7 +138,7 @@ function VenuePage({ event, save, engine, a, common }) {
 }
 
 // ── YOUR MONEY ───────────────────────────────────────────────────────────────
-function MoneyPage({ event, spend, costRows, engine, a, common }) {
+function MoneyPage({ event, spend, costRows, engine, a, common, hero }) {
   const s = moneyPathState(event, spend);
   const path = partPath(MONEY_PART, s, led(engine));
   const q = s.qs[0] || null;
@@ -167,7 +168,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common }) {
     {sponsors && <PartRows data="sponsors" rows={[{ key: 'sponsors', label: 'Sponsors', go: a.sponsors }]} />}
   </>);
   return (
-    <PartPage {...common} part="money" sub="" question={q} questionEl={questionEl}
+    <PartPage {...common} part="money" sub="" question={q} questionEl={questionEl} hero={hero}
       lead={lead} heading="Your money, start to finish" path={path}
       tap={{ budget: a.budget, cost: a.budget, spent: a.pay, owed: a.vendors }}
       go={{ budget: a.budget, recover: a.budget, pay: a.pay, vendors: a.vendors, ...engineGo(engine) }}
@@ -184,14 +185,14 @@ function MoneyPage({ event, spend, costRows, engine, a, common }) {
 /**
  * @param {object} p
  * @param {object} p.event     the plan
- * @param {string} p.page      'food' | 'venue' | 'money'
+ * @param {string} p.page      'food' | 'venue' | 'money' | 'vendors' | 'calls'
  * @param {string} p.backTo    where Back goes
  * @param {Function} p.onBack  back one page (closeSheet)
  * @param {Function} p.save    a shared edit ({ patch, msg }) → patchEvent
  * @param {object} p.status    the shell's saved line ({ msg, ok, action, onAction })
  * @param {object} p.actions   the shell's own sheets and closures for each step
  */
-export default function PartsKitV2({ event, page, backTo, onBack, save, status = null, foodPlan, noKitchen, capacity, spend, costRows, engine = null, actions }) {
+export default function PartsKitV2({ event, page, backTo, onBack, save, status = null, foodPlan, noKitchen, capacity, spend, costRows, calls = null, heroes = null, engine = null, actions }) {
   const layout = useLayout();
   const box = useKitBox();
   const a = actions || {};
@@ -207,9 +208,11 @@ export default function PartsKitV2({ event, page, backTo, onBack, save, status =
   const common = { nav, status: line };
   const body = (
     <div className="gk-app pushed" key={page}>
-      {page === 'food' && <FoodPage key={event.id} event={event} save={save} foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} engine={engine} a={a} common={common} />}
+      {page === 'food' && <FoodPage key={event.id} event={event} save={save} foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} engine={engine} a={a} common={common} hero={heroes && heroes.food} />}
       {page === 'venue' && <VenuePage key={event.id} event={event} save={save} engine={engine} a={a} common={common} />}
-      {page === 'money' && <MoneyPage key={event.id} event={event} spend={spend} costRows={costRows} engine={engine} a={a} common={common} />}
+      {page === 'money' && <MoneyPage key={event.id} event={event} spend={spend} costRows={costRows} engine={engine} a={a} common={common} hero={heroes && heroes.money} />}
+      {page === 'vendors' && <VendorsPartPage key={event.id} event={event} engine={engine} a={a} common={common} />}
+      {page === 'calls' && <CallsPartPage key={event.id} event={event} board={calls && calls.board} ordered={calls && calls.ordered} ndFor={calls && calls.ndFor} engine={engine} a={a} common={common} />}
     </div>
   );
   return (
