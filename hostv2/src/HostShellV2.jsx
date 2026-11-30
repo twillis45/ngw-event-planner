@@ -17867,6 +17867,19 @@ export default function HostShellV2() {
             engine={engineFor(partsKitPage)}
             costRows={hostRows.map(r => ({ ...r, go: r.kind === 'budget' ? pay(r.budgetRowIds[0]) : r.kind === 'vendors' ? legacy('vendors', { focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : r.kind === 'space' ? over({ kind: 'space' }) : legacy('budget') }))}
             calls={{ board: decisionBoard, ordered: callsOrdered, ndFor: playbookDecisionND }}
+            // THE STRONG HERO HEADLINE (owner, 11/29/2026; UX_12 §4): each part
+            // page opens with the figure its sheet's hero shows, from the SAME
+            // expressions (no second formula): Food's all-in range (or "Eaten
+            // out" with no kitchen), Money's room left or over.
+            heroes={{
+              food: noKitchen ? { label: 'Food for the trip', figure: 'Eaten out' }
+                : (foodPlan && foodPlan.hasRealCount) ? (() => { try { const t = allInTotal(foodPlan, capacity); return { figure: fmt(t.low) + '–' + fmt(t.high) }; } catch { return null; } })()
+                : null,
+              money: (() => {
+                const left = expectedHeadroom(money);
+                return left == null ? null : { label: headroomLabel(moneyFigures(money)), figure: fmt(Math.abs(left)), tone: left < 0 ? 'warn' : null };
+              })(),
+            }}
             actions={{
               // Food, drinks & supplies
               list: legacy('food'),

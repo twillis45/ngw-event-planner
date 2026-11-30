@@ -87,7 +87,7 @@ export function EngineBlock({ engine }) {
  * @param {string|null} p.question  the question being asked (its key), or null
  * @param {*} p.questionEl       the question's card
  * @param {object} p.questionAction  the question's button ({ label, go }), naming the engine's pick
- * @param {object} p.hero         the page's one large headline ({ label, figure }), under the title (UX_12 §4)
+ * @param {object} p.hero         the page's one large headline ({ label, figure, tone }), under the title (UX_12 §4)
  * @param {*} p.lead             a line above the path
  * @param {string} p.heading     "Your food, start to finish"
  * @param {object} p.path        partPath's { steps, current, action }
@@ -133,7 +133,7 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
           {hero && (
             <div className="parthero" data-part-hero>
               {hero.label && <p className="lbl">{hero.label}</p>}
-              <p className="fig" role="heading" aria-level={2}>{hero.figure}</p>
+              <p className={'fig' + (hero.tone === 'warn' ? ' warn' : '')} role="heading" aria-level={2}>{hero.figure}</p>
             </div>
           )}
           {lead}
