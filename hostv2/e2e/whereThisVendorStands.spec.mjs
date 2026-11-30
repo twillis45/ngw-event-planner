@@ -210,7 +210,11 @@ test('THE FOLD DOES NOT CLIP IT — .vc-more is height-capped', async ({ page })
   });
   console.log('FOLD >>>', JSON.stringify(fit));
   expect(fit).toBeTruthy();
-  expect(fit.scroll).toBeLessThanOrEqual(2400);
+  // The fold grew because the owner-approved type scale made the text larger
+  // (type parity, UX_12 §4, 11/29/2026), not because of a bug: Ironwood measured
+  // 2381 before and 2451 after, at every viewport. The cap is still a guard
+  // against a runaway fold: 2400 -> 2470, the same 19px over the measured fold.
+  expect(fit.scroll).toBeLessThanOrEqual(2470);
   // …and the cap is actually letting it all through, not just fitting by luck.
   expect(fit.client).toBeGreaterThanOrEqual(fit.scroll - 1);
 });

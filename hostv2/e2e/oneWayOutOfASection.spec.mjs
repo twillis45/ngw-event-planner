@@ -39,7 +39,10 @@ const tapText = (page, src) => page.evaluate((s) => {
   // Inside the open sheet when there is one: the phone's pill has its own
   // "Plan" (owner ruling 4, 11/23/2026), and these taps mean the sheet's.
   const root = [...document.querySelectorAll('.sheet')].pop() || document;
+  // Not the sheet's own head: its Done closes the whole sheet (the shared
+  // sheet frame, 11/29/2026), and these taps mean the section's.
   const el = [...root.querySelectorAll('button,[role="button"],a')]
+    .filter((x) => !x.closest('.sheet-head'))
     .find((x) => rx.test((x.innerText || x.textContent || '').trim()));
   if (!el) return null;
   el.click();
@@ -54,6 +57,9 @@ const countDone = (page) => page.evaluate(() => {
   const sheet = document.querySelector('.sheet') || document.body;
   return [...sheet.querySelectorAll('button,[role="button"]')]
     .filter((b) => {
+      // The sheet head's Done closes the whole sheet, not a section: it is the
+      // sheet's way out, counted by its own test (everySheetHasAGrabberAndDone).
+      if (b.closest('.sheet-head')) return false;
       if (/^done$/i.test((b.innerText || '').trim()) === false) return false;
       const r = b.getBoundingClientRect();
       return r.width > 0 && r.height > 0;   // a hidden button is not an exit
@@ -112,6 +118,12 @@ test('on Shop the exit is the pinned bar, and there is exactly one', async ({ pa
     return !!b;
   });
   expect(inBar).toBe(true);
+  // ONE DONE ON SCREEN (the shared sheet frame, 11/29/2026). While the bar is
+  // the section's exit, the sheet head does not show a second "Done" that
+  // would close the whole sheet instead: two buttons with one name and two
+  // meanings. The grabber, a swipe down, Escape and the scrim still close it.
+  await expect(page.locator('.sheet .sheet-head').getByRole('button', { name: 'Done', exact: true })).toHaveCount(0);
+  await expect(page.locator('.sheet .sheet-grabber')).toBeVisible();
 });
 
 test('and it actually closes the section', async ({ page }) => {

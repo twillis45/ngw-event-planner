@@ -8,7 +8,7 @@
 // and Your events, which are not sections and are not in that directory.
 //
 // The rule now: a sheet opened from inside another has ONE control in its
-// header, "Close", and it returns to the sheet it came from. "‹ Sections" shows
+// header, "Done" (was "Close" until wave 1, 11/29/2026), and it returns to the sheet it came from. "‹ Sections" shows
 // only where the sheet is a section. Checked again after the phone turns.
 import { test, expect, settled, sheetSettled, openSectionByName, dateIn, openEventsSheet } from './fixtures.mjs';
 
@@ -60,16 +60,16 @@ const headControls = (page) => page.locator('.sheet .sheet-head button:visible')
 const closeLabelOfASection = async (page) => {
   await openSectionByName(page, 'Your money');
   await sheetSettled(page);
-  return page.locator('.sheet .sheet-head .sheet-x').innerText();
+  return page.locator('.sheet .sheet-head .sheet-done').innerText();
 };
 
 test('the draft note has one way back, labeled like the rest, to where it came from', async ({ page }) => {
   await boot(page);
   const label = await closeLabelOfASection(page);
-  expect(label).toBe('Close');
+  expect(label).toBe('Done');
   await openDraft(page);
   expect(await headControls(page)).toEqual([label]);
-  await page.locator('.sheet .sheet-head .sheet-x').click();
+  await page.locator('.sheet .sheet-head .sheet-done').click();
   await expect(page.locator('#sheet-title')).toHaveText('People you’re hiring', { timeout: 8000 });
 });
 
@@ -81,8 +81,8 @@ test('turning the device keeps one way back on the draft note', async ({ page })
   await page.setViewportSize({ width: vp.height, height: vp.width });
   await page.waitForTimeout(400);
   await expect(page.locator('#sheet-title')).toHaveText(/Harvest Table Catering/);
-  expect(await headControls(page)).toEqual(['Close']);
-  await page.locator('.sheet .sheet-head .sheet-x').click();
+  expect(await headControls(page)).toEqual(['Done']);
+  await page.locator('.sheet .sheet-head .sheet-done').click();
   await expect(page.locator('#sheet-title')).toHaveText('People you’re hiring', { timeout: 8000 });
 });
 
@@ -111,5 +111,5 @@ test('"‹ Sections" is on a section, and not on sheets that are not one', async
   }
   await expect(page.locator('#sheet-title')).toHaveText('Your events', { timeout: 8000 });
   await expect(page.locator('.sheet .sheet-back')).toHaveCount(0);
-  await expect(page.locator('.sheet .sheet-head .sheet-x')).toHaveText('Close');
+  await expect(page.locator('.sheet .sheet-head .sheet-done')).toHaveText('Done');
 });

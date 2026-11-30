@@ -17,9 +17,9 @@
 // head follows the finger and closes the sheet past DISMISS_PX; a shorter one
 // springs back. Rows and fields inside keep their own scrolling and taps.
 import React, { useEffect, useRef } from 'react';
+import useSwipeToClose from './useSwipeToClose';
 
 const open = [];                       // the open sheets, the top one last
-const DISMISS_PX = 90;
 const HANDLE = '.grabber, .sheethead, .cal-grabber, .cal-stepsheet-head';
 const NOT_TEXT = ['file', 'checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'color', 'image'];
 const isText = (n) => !!n && ((n.tagName === 'INPUT' && !NOT_TEXT.includes(String(n.type).toLowerCase())) || n.tagName === 'TEXTAREA' || n.isContentEditable);
@@ -63,29 +63,11 @@ export default function Sheet({ label, onDone, children, ...rest }) {
       }
     };
   }, []);
-  const drag = useRef(null);
-  const onPointerDown = (e) => {
-    if (e.button > 0 || !e.target.closest(HANDLE) || e.target.closest('button, a, input, select, textarea')) return;
-    drag.current = { y: e.clientY, dy: 0, id: e.pointerId };
-    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* not capturable */ }
-  };
-  const onPointerMove = (e) => {
-    const d = drag.current;
-    if (!d || d.id !== e.pointerId) return;
-    d.dy = Math.max(0, e.clientY - d.y);
-    e.currentTarget.style.transform = d.dy ? `translateY(${d.dy}px)` : '';
-  };
-  const onPointerUp = (e) => {
-    const d = drag.current;
-    if (!d || d.id !== e.pointerId) return;
-    drag.current = null;
-    e.currentTarget.style.transform = '';
-    if (d.dy > DISMISS_PX) done.current();
-  };
+  const swipe = useSwipeToClose(onDone, HANDLE);
   return (
     <div className="scrim" onClick={onDone}>
       <div ref={ref} className="gk-sheet" role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} onClick={(e) => e.stopPropagation()}
-        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} {...rest}>
+        {...swipe} {...rest}>
         {children}
       </div>
     </div>

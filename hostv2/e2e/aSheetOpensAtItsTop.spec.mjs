@@ -111,7 +111,7 @@ const openFromAScrolledSheet = async (page, name) => {
 const header = (page) => page.evaluate(() => {
   const sh = [...document.querySelectorAll('.sheet')].pop();
   const t = document.querySelector('#sheet-title').getBoundingClientRect();
-  const x = sh.querySelector('.sheet-head .sheet-x');
+  const x = sh.querySelector('.sheet-head .sheet-done');
   const xr = x ? x.getBoundingClientRect() : null;
   const s = sh.getBoundingClientRect();
   return { title: Math.round(t.top), sheetTop: Math.round(s.top), close: xr ? Math.round(xr.top) : null,

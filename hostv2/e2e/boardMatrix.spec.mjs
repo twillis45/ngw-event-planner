@@ -260,7 +260,7 @@ for (const state of STATES) {
         expect(after !== before, `settle #${i + 1} changed nothing (dead-end)`).toBe(true);
         steps++;
         // A settle that opened a sheet advanced the flow — close it and walk on.
-        const closer = page.locator('.sheet-x:visible');
+        const closer = page.locator('.sheet-done:visible');
         if (await closer.count() > 0) { await closer.first().click({ timeout: 800 }).catch(() => {}); await page.waitForTimeout(400); }
         // Let the receipt toast clear before the next tap targets anything.
         await page.locator('.toast.on').waitFor({ state: 'hidden', timeout: 7000 }).catch(() => {});

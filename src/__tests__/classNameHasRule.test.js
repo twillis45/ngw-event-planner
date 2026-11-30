@@ -79,7 +79,6 @@ const KNOWN_PHANTOMS = new Set([
   'agenda',        // 1 use
   'cvb-brief',     // 1 use
   'draft-body',    // 1 use
-  'eb-text',       // 1 use
   'latercard',     // 1 use
 ]);
 

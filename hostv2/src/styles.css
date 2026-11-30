@@ -18,7 +18,16 @@
   --t-hero-star:38px;    /* SheetHero stat number (sheet headline figure) */
   --t-stat:38px;         /* tile stat numbers, card corner index — bumped 34→38 for legibility (host request 2026-07-14); 38 JOINS the existing --t-hero-star tier rather than minting a bespoke 37 one pixel off it */
   --t-stat-sm:24px;      /* compact stat (CTA tile number) */
-  --t-section:22px;      /* section heads (.sect h2) */
+  /* ── ONE SCALE (type parity, UX_12 §4, owner 11/29/2026) ── one sans,
+     three weights (800/700/600), no capitals, no serif. Every title, question,
+     figure, section heading, small label, pill and verdict reads one of these
+     (the role block at the end of this file points them here; typeParity.spec). */
+  --t-title:28px;        /* screen title: #sheet-title, the event name, kit h1.lt · 800 */
+  --t-display:clamp(36px,6vw,52px); /* question / display: h2.ask, h1.mega · 800 */
+  --t-figure:44px;       /* big figure ($400, "0 of 10") · 800; 52px from 1024 (below) */
+  --t-section:20px;      /* section heading: .shelf-label, .bento-head, .ef-sect, .sect h2 · 700 */
+  --t-label:15px;        /* small label: .t-label, .eyebrow, the date line, .wc-bar-t · 600 */
+  --t-verdict:17px;      /* the verdict line under the question · 400, upright */
   --t-card-title:19px;   /* card titles (h3) */
   --t-sheet-title:22px;  /* sheet header title. 18 -> 22 (owner, 11/22/2026, "B with the C touches", both themes): it was smaller than a board section heading (19), so the page title did not lead */
   --t-sub:17px;          /* mega-sub deck lines, question labels */
@@ -593,7 +602,7 @@ button{font-family:inherit}
   background:#B01E17; color:var(--ink); font-size:var(--t-body-s); padding:var(--sp-3) var(--sp-4); border-radius:var(--r-md); margin-bottom:18px;/* audit Cr3: --ink not the Day-only --carbon-text (same value, right family) */
 }
 
-.eyebrow{font-size:var(--t-overline); font-weight:700; letter-spacing:var(--tracking-6); text-transform:uppercase; color:var(--muted); line-height:var(--lh-body)}
+.eyebrow{font-size:var(--t-overline); font-weight:700; color:var(--muted); line-height:var(--lh-body)}
 .mega{font-size:clamp(52px,17cqw,68px); font-weight:800; letter-spacing:-.045em; line-height:.95; margin:var(--sp-3) 0 6px; font-variant-numeric:tabular-nums}
 .mega-sub{font-size:var(--t-sub); font-weight:650; letter-spacing:-.02em; color:var(--ink-soft); margin:0 0 6px; line-height:1.45; min-height:1.3em}
 
@@ -698,7 +707,7 @@ button{font-family:inherit}
    reading serif is Newsreader (Playfair is display-only, spindly at 20px);
    scoped here so nothing bleeds into the doctrine-locked --serif. Production
    is untouched unless the flag is on. ?voice=serif|sans flips the guide voice. */
-:root{ --serif-read:'Newsreader',Georgia,'Times New Roman',serif; } /* Newsreader — the host human-voice optical superfamily */
+:root{ --serif-read:var(--sans); } /* Was Newsreader, the guide voice's serif. Type parity (UX_12 T2 and §4, 11/29/2026): all sans in the shell, so the reading-serif token now names the sans and every use of it follows. Playfair (--serif) stays on the guest's invite paper only. */
 /* F13 MASTHEAD → EYEBROW: one tiny uppercase line (countdown · event name), the only thing
    up top. The big serif name + venue + kicker leave the ask screen entirely. */
 /* The eyebrow IS the menu (host "menu is not accessible yet"): a clear hamburger + caret so it
@@ -773,10 +782,10 @@ button{font-family:inherit}
 /* BUNDLE HERO → pure button (#2): a bundle's h3 just restates the ask (the count lives in the
    CTA), so drop it — leaving the one action, like F13. Wired cards keep h3 (the vendor NAME). */
 .hero.elegant .hero-card.bundle-hero > .card-head > h3{ display:none; }
-/* THE GUIDE VOICE — the verdict/status sentence, in Newsreader italic (host human voice).
-   font-optical-sizing:auto so the family reads right at text size; .voice-sans is the A/B
-   escape hatch. */
-.hero.elegant .verdict{ font-size:19px; font-weight:500; font-style:italic; font-family:var(--serif-read); font-optical-sizing:auto; line-height:1.4; letter-spacing:0; color:var(--ink-soft); margin:14px 0 0; max-width:24em; }
+/* THE GUIDE VOICE — the verdict/status sentence under the question. UX_12 T2 (owner,
+   11/26/2026): all sans, no serif guide line on question screens. It was Newsreader italic
+   at 19px; it is the secondary line now: system sans, upright, 15px, muted. Same words. */
+.hero.elegant .verdict{ font-size:var(--t-body-s); font-weight:500; font-style:normal; font-family:var(--sans); line-height:1.45; letter-spacing:0; color:var(--muted); margin:12px 0 0; max-width:24em; }
 /* SEVERITY COLOR PRESERVED (regression fix 2026-07-17): the calm voice is warm steel, but a
    slipping/critical verdict keeps its warning color and the beat stays green — the wave-6
    honesty rule (non-calm verdicts keep their color) survives the serif restyle. */
@@ -947,7 +956,9 @@ button{font-family:inherit}
 /* BELOW-FOLD "Then, in order" (host redesign 2026-07-18): one section header, hairline-
    ruled rows (order by position, no repeated "then" eyebrow), a bundle keeps its count. */
 .hero.elegant .then-fold.ef-do{ margin-top:22px; }
-.hero.elegant .ef-sect{ font-size:12px; font-weight:650; letter-spacing:.4px; color:var(--muted); text-transform:uppercase; margin:0 0 2px; }
+/* A sentence-case heading over its rows (UX_12 §3; eyebrows banned): "Then, in order",
+   not "THEN, IN ORDER". */
+.hero.elegant .ef-sect{ font-size:17px; font-weight:700; letter-spacing:-.01em; color:var(--ink); text-transform:none; margin:0 0 4px; }
 .hero.elegant .ef-list{ display:flex; flex-direction:column; }
 .hero.elegant .ef-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; background:none; border:none; border-top:1px solid var(--hair-07); padding:14px 0; cursor:pointer; text-align:left; color:var(--ink); font:inherit; transition:opacity var(--ms-fast) var(--ease-out); }
 .hero.elegant .ef-list .ef-row:first-child{ border-top:none; }
@@ -1043,7 +1054,7 @@ button{font-family:inherit}
    design audit 2). */
 /* "OUR PICK" in 12px tracked caps (owner, 11/22/2026, the C touch, both themes):
    at 11px / 650 the recommendation was the smallest type in its card. */
-.decopt-badge{ background:var(--card); color:var(--steel-soft); border-radius:999px; padding:4px 10px; font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; flex:0 0 auto; }
+.decopt-badge{ background:var(--card); color:var(--steel-soft); border-radius:999px; padding:4px 10px; font-size:12px; font-weight:800; flex:0 0 auto; }
 .decopt-note{ font-size:13px; color:var(--muted); font-weight:400; }
 
 /* ── SECTIONS ON PANELS (owner ruling 25, 11/21/2026: "W1"; dark too since
@@ -1056,6 +1067,9 @@ button{font-family:inherit}
   background:var(--card); border:1px solid var(--line); border-radius:var(--r-lg);
   box-shadow:var(--panel-shadow); padding:var(--sp-4); margin:0 0 var(--sp-3); min-width:0;
 }
+/* FLAT IN A SHEET (wave 1, owner 11/29/2026; UX_12 §3: grouped panels at 12px,
+   no border, no shadow). The --card fill still sets each section apart. */
+.sheet .panel{ border:0; box-shadow:none; border-radius:12px; }
 .panel:empty, .panel:has(> :only-child:empty){ display:none; }
 .panel > :first-child{ margin-top:0 !important; }
 .panel > :last-child{ margin-bottom:0 !important; }
@@ -1188,7 +1202,7 @@ button{font-family:inherit}
 .hero.elegant .allclear{ display:flex; flex-direction:column; align-items:flex-start; animation:askin 320ms var(--ease-out) both; }
 /* The payoff headline is its OWN larger tier than the ask — Figma node is 44px XBold. */
 .hero.elegant .ac-head{ font-family:var(--sans); font-size:clamp(36px,11cqw,44px); font-weight:700; letter-spacing:-.03em; line-height:1.02; margin:0 0 12px; color:var(--ink); }
-.hero.elegant .ac-voice{ font-family:var(--serif-read); font-style:italic; font-size:19px; line-height:1.4; color:var(--ink-soft); margin:0 0 4px; max-width:30ch; }
+.hero.elegant .ac-voice{ font-family:var(--serif-read); font-style:normal; font-size:19px; line-height:1.4; color:var(--ink-soft); margin:0 0 4px; max-width:30ch; }
 /* MINIMAL CALM POLE (Figma 14 · ELEGANT): ALL QUIET label · big headline (payoff tier) · the
    guide verdict (reuses .verdict) · a quiet "Look around anyway" disclosure · on-track line. */
 .hero.elegant .cp-label{ font-family:var(--sans); font-size:11.5px; font-weight:700; letter-spacing:.9px; color:var(--muted); margin:0 0 14px; }
@@ -1227,7 +1241,7 @@ button{font-family:inherit}
 /* Was `.bento::before{content:"Where you stand"}` — a section header that was
    not text. Now a real <h2 class="bento-head"> in the DOM (HostShellV2.jsx
    :7893), styled identically. Same pixels, and a screen reader can read it. */
-.hero.elegant .bento-head{ font-size:12px; font-weight:650; letter-spacing:.4px; color:var(--muted); text-transform:uppercase; margin:0 0 2px; }
+.hero.elegant .bento-head{ font-size:12px; font-weight:650; color:var(--muted); margin:0 0 2px; }
 .hero.elegant .bento .tile{ display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:12px; width:100%; background:none; border:none; border-top:1px solid var(--hair-07); border-radius:0; padding:14px 0; text-align:left; box-shadow:none; min-height:0; }
 .hero.elegant .bento .tile-a, .hero.elegant .bento .tile-d{ display:none !important; }
 .hero.elegant .bento .tile-b{ border-top:none; }
@@ -1368,7 +1382,7 @@ button{font-family:inherit}
    pinned .next-bar owns the role), so its sticky/compact styling was unreachable.
    The retirement rule itself lives below, per the "hidden, not deleted" ruling. */
 .tile{border-radius:var(--r-xl); padding:var(--pad-card); display:flex; flex-direction:column; justify-content:space-between; min-height:100px; border:none; text-align:left; color:var(--ink); font-family:inherit}
-.tile .t-label{font-size:var(--t-overline); font-weight:700; letter-spacing:var(--tracking-4); text-transform:uppercase; color:var(--muted)}
+.tile .t-label{font-size:var(--t-overline); font-weight:700; color:var(--muted)}
 .tile .t-num{font-size:var(--t-stat); font-weight:800; letter-spacing:-.04em; line-height:1; margin:var(--sp-2) 0 6px; font-variant-numeric:tabular-nums}
 /* Found in the typography audit: this class had NO rule anywhere — the
    NEXT tile's directive text (the single most important line on the whole
@@ -1917,7 +1931,7 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
   background:var(--carbon-panel); border:1px solid var(--carbon-line); border-radius:var(--r-xl); padding:var(--sp-6) var(--sp-6) 22px;
   box-shadow:inset 0 1px 0 var(--sheen), 0 20px 60px -20px var(--shadow-60);
 }
-.now-label{font-size:var(--t-caption); font-weight:800; letter-spacing:var(--tracking-8); text-transform:uppercase; color:var(--steel-soft)}/* audit C2: was --steel-muted 4.0:1 */
+.now-label{font-size:var(--t-caption); font-weight:800; color:var(--steel-soft)}/* audit C2: was --steel-muted 4.0:1 */
 .now-card h2{font-size:26px/*one-off day-of headline*/; font-weight:750; margin:var(--sp-3) 0 var(--sp-2); line-height:1.22; letter-spacing:-.02em}
 .now-card .meta{font-size:var(--t-body-s); color:var(--carbon-muted); margin:0 0 10px; line-height:var(--lh-body)}
 .then{margin-top:var(--sp-5); position:relative}
@@ -2019,7 +2033,7 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
   border-radius:var(--r-md); padding:10px var(--sp-3); cursor:pointer; color:inherit; font:inherit; }
 .palette-row:hover, .palette-row:focus-visible{ background:var(--bg-band); }
 .palette-row:active{ transform:scale(.99); }
-.palette-kind{ flex-shrink:0; font-size:var(--t-caption-min); font-weight:800; letter-spacing:var(--tracking-3); text-transform:uppercase;
+.palette-kind{ flex-shrink:0; font-size:var(--t-caption-min); font-weight:800;
   color:var(--steel-soft); background:var(--steel-tint); border-radius:var(--r-sm); padding:3px 7px; }
 .palette-main{ display:flex; flex-direction:column; min-width:0; }
 .palette-label{ font-size:var(--t-body-s); font-weight:650; color:var(--ink); }
@@ -2038,7 +2052,12 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
   padding:18px var(--sp-5) calc(var(--sheet-pad-b) + env(safe-area-inset-bottom, 0px));
 }
 @media(min-width:700px){ .sheet{border-radius:26px 26px 46px 46px} }
-.sheet-head{display:flex; align-items:baseline; justify-content:space-between; padding-bottom:10px; border-bottom:1px solid var(--line-soft); margin-bottom:6px}
+.sheet-head{display:flex; align-items:center; justify-content:space-between; padding-bottom:8px; margin-bottom:8px; touch-action:none; user-select:none; -webkit-user-select:none}
+/* ONE FRAME FOR EVERY SHEET (wave 1, owner 11/29/2026; UX_12 §8b): the kit's
+   grabber and its Done, the same color (the kit's --accent is --steel-soft and its
+   grabber --ink-3 is --muted, guestsKitSkin.css). No hairline under the head. */
+.sheet-grabber{width:36px; height:4px; border-radius:2px; background:var(--muted); opacity:.5; margin:0 auto 8px; touch-action:none; user-select:none; -webkit-user-select:none}
+.sheet-done{background:none; border:0; padding:0 4px; min-height:44px; min-width:44px; font:inherit; font-size:var(--t-body); font-weight:600; color:var(--steel-soft); cursor:pointer; flex:0 0 auto}
 .sheet-head strong{font-size:var(--t-sheet-title); font-weight:800; letter-spacing:-.02em}
 .sheet-x{background:var(--bg-band); border:none; border-radius:var(--r-pill); padding:6px 14px; font-size:var(--t-pill); font-weight:700; color:var(--ink-soft); cursor:pointer}
 .vrow{display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); padding:13px var(--sp-2); border-radius:var(--r-md); border-top:1px solid var(--line-soft)}
@@ -2073,7 +2092,7 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
 /* Overlines name sections; at --faint they measured 4.85:1 and read as small
    print. Lit to the primary ink 2026-09-27 (host) — same change as the
    cockpit's .lc-label, because the two carry the same job on two surfaces. */
-.shelf-label{font-size:var(--t-caption); font-weight:700; letter-spacing:var(--tracking-4); text-transform:uppercase; color:var(--ink); margin-bottom:var(--sp-2)}
+.shelf-label{font-size:var(--t-caption); font-weight:700; color:var(--ink); margin-bottom:var(--sp-2)}
 /* SECTION TITLES INSIDE A SHEET (owner ruling 11/18/2026: "AB-1", chosen from
    rendered options on the real Space, Guests and Money sheets at 390px).
    Measured before: the 11.5px caps title sat under 15-16px rows, 38px above it
@@ -2084,11 +2103,18 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
    this rule is the one place the rhythm is decided (sheetSectionsStandOut.spec
    guards it). The sections rail (.srail-t) keeps its own small label. */
 .sheet .shelf-label:not(.srail-t){
-  font-size:var(--t-body-s); font-weight:700; letter-spacing:var(--tracking-2); text-transform:uppercase; color:var(--ink);
+  font-size:var(--t-body-s); font-weight:700; color:var(--ink);
   margin:var(--break-section) 0 var(--sp-3) !important;
   padding-bottom:var(--sp-2); border-bottom:1px solid var(--line);
 }
 .sheet .shelf-label:not(.srail-t):first-child{margin-top:var(--sp-2) !important}
+/* A SENTENCE-CASE SECTION HEADING (UX_12 §3: a sentence-case heading over its own
+   panel; eyebrows banned). Opt-in per heading, so the rest of .shelf-label keeps
+   its look until it is moved over: Food & drinks' "Your choices" and "Bringing",
+   What's counted's "Your plan, part by part". In a sheet it keeps the AB-1 gap
+   and hairline above; only the case, size and tracking change. */
+.shelf-label.sect-h,
+.sheet .shelf-label.sect-h:not(.srail-t){ font-size:17px; font-weight:700; letter-spacing:-.01em; text-transform:none; color:var(--ink); }
 /* The celebration dinner's steps, one part of the checklist (queued from #222):
    its title above, a hairline under its last step, so the rows after it do not
    read as the dinner's. */
@@ -2574,7 +2600,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .rv-truthwrap{text-align:center; margin:26px auto 0; max-width:30rem}
 .rv-t-title{font-size:var(--t-overline); font-weight:650; letter-spacing:.1em; text-transform:uppercase;
   color:var(--carbon-ink-quiet); animation:rvrise .48s cubic-bezier(.22,1,.36,1) both}
-.rv-t-what{font-family:var(--serif-read); font-style:italic; font-weight:500; font-optical-sizing:auto;
+.rv-t-what{font-family:var(--serif-read); font-style:normal; font-weight:500; font-optical-sizing:auto;
   font-size:clamp(22px,6.4cqw,27px); line-height:1.32; color:var(--ink); margin-top:10px;
   animation:rvrise .48s cubic-bezier(.22,1,.36,1) .05s both}
 .rv-t-why{font-size:var(--t-meta); color:var(--carbon-ink-faint); margin-top:10px; animation:rvrise .48s cubic-bezier(.22,1,.36,1) .12s both}
@@ -3550,7 +3576,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
   white-space:normal; overflow-wrap:anywhere;
   display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
 .vc-cat{font-size:var(--t-row-sub); color:var(--muted); margin-top:1px}
-.vc-pill{flex-shrink:0; font-size:var(--t-caption-min); font-weight:800; letter-spacing:var(--tracking-2); text-transform:uppercase;
+.vc-pill{flex-shrink:0; font-size:var(--t-caption-min); font-weight:800;
   padding:var(--sp-1) 10px; border-radius:var(--r-pill); color:var(--muted); background:var(--bg-band)}
 .vc-pill.good{color:var(--ok); background:var(--ok-tint)}
 .vc-pill.mid{color:var(--progress); background:var(--progress-tint)}/* audit S1: in-progress, not identity */
@@ -3602,8 +3628,11 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
    ships with the tripwire the other two never had:
    hostv2/e2e/whereThisVendorStands.spec.mjs asserts scrollHeight <=
    clientHeight on the tallest seeded vendor, so the next block that outgrows
-   this number turns a test red instead of quietly losing its own bottom. */
-.vcard.open .vc-more{max-height:2400px; opacity:1; animation:vc-uncap 0s var(--ms-slow) forwards}
+   this number turns a test red instead of quietly losing its own bottom.
+   2400 -> 2470 on 11/29/2026 (type parity): the owner-approved type scale
+   (15px labels, 13px pills) made the tallest seeded fold 2451px, from 2381.
+   The cap keeps the old cap's 19px over the measured fold. */
+.vcard.open .vc-more{max-height:2470px; opacity:1; animation:vc-uncap 0s var(--ms-slow) forwards}
 /* THE CAP COMES OFF ONCE THE CARD IS OPEN (11/23/2026). 2400px clipped a
    FOURTH time, and this time nothing could see it: with "Send … the details"
    open, a caterer's fold measured scrollHeight 3054 at 390px, so "Mark it
@@ -4557,7 +4586,6 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
      ~120ch paragraphs. 720px keeps their denser sections breathing. */
   .content{ max-width:720px; margin-inline:auto; }
   .hero.elegant .ask{ font-size:clamp(40px,7.5cqw,56px); }
-  .hero.elegant .verdict{ font-size:22px; }
 }
 /* ORIENTATION GUARD (host ruling 2026-08-02: "port doesn't need 2 columns").
    This block is the tablet-LANDSCAPE ruling, but `min-width:1024px` alone does
@@ -4862,13 +4890,21 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
    handled above. Press feedback is unaffected — :active is what should confirm a
    tap on touch, and a prior audit already wired it across these same surfaces. */
 @media (hover:none){
-  .chip:hover, .cta:hover:not(:disabled), .cta.soft:hover, .cta.ghost:hover,
+  /* The button family is NOT in the background reset below (11/29/2026, CI on
+     #369): .cta's hover never changes its background, so `background:inherit`
+     there took the parent's transparent and blanked a lit button's gradient
+     whenever a tap landed where it then appeared (the invite sheet's "Send to
+     1 by email" on a phone). Only filter and lift are undone; .ghost, whose
+     hover does tint, goes back to its own transparent. */
+  .cta:hover:not(:disabled), .cta.soft:hover, .hero.elegant .cta:hover:not(:disabled){ filter:none; transform:none; }
+  .cta.ghost:hover{ background:transparent; filter:none; transform:none; }
+  .chip:hover,
   .card:hover, .lens:hover, .grow:hover, .frow:hover, .fold-btn:hover,
   .tile-d:hover:not(:disabled), .tile-d.allset:hover, .wchip:hover,
   .food-act:hover, .settled-card:hover, .toast-undo:hover, .next-bar:hover,
   .floor-addland:hover, .palette-row:hover, .decopt:hover,
   .app-elegant .decopt:hover, .app-elegant .decopt.pick:hover,
-  .app-elegant .decopt-disc:hover, .hero.elegant .cta:hover:not(:disabled),
+  .app-elegant .decopt-disc:hover,
   .hero.elegant .confrow:hover,
   .hero.elegant .confrow.confrow-open:hover, .hero.elegant .ef-row:hover,
   .hero.elegant .bento .tile-b:hover, .hero.elegant .bento .tile-c:hover,
@@ -5390,6 +5426,7 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
   .stagewrap--responsive-food > .sheet > .sheet-body > *,
   .stagewrap--responsive-food > .sheet > .sheet-foot{ max-width:820px; }
   .stagewrap--responsive-food > .sheet > .sheet-body > .sheet-head,
+  .stagewrap--responsive-food > .sheet > .sheet-body > .sheet-grabber,
   .stagewrap--responsive-food > .sheet > .sheet-body > .fstat-list,
   .stagewrap--responsive-food > .sheet > .sheet-body > .food-act,
   .stagewrap--responsive-food > .sheet > .sheet-body > .shelf,
@@ -5404,6 +5441,7 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
      grid used to move into column 2, so the list of "what is a dense row" is
      unchanged and verified — only what happens to it is different. */
   .stagewrap--responsive-data > .sheet > .sheet-body > .sheet-head,
+  .stagewrap--responsive-data > .sheet > .sheet-body > .sheet-grabber,
   .stagewrap--responsive-data > .sheet > .sheet-body > .brow,
   .stagewrap--responsive-data > .sheet > .sheet-body > .later-row,
   .stagewrap--responsive-data > .sheet > .sheet-body > .frow,
@@ -7889,7 +7927,7 @@ button.vc-pill::after{
 .people-move-body{ min-width:0; flex:1 1 auto; }
 .people-move-t{ font-size:var(--t-row); font-weight:700; color:var(--ink); line-height:1.3; }
 .people-move-l{
-  margin-top:2px; font-family:var(--serif-read); font-style:italic;
+  margin-top:2px; font-family:var(--serif-read); font-style:normal;
   font-size:var(--t-body-s); color:var(--ink-soft); line-height:1.4;
 }
 .people-move-cta{ flex:0 0 auto; white-space:nowrap; }
@@ -9005,7 +9043,7 @@ button.vc-pill::after{
 
 /* THE HEADER — no fill, scrolls with the page. */
 .tt-head{ margin:0 0 8px; padding:16px 0 0; background:none; border:0; }
-.tt-r1{ display:flex; align-items:center; gap:12px; color:var(--muted); font-size:12px; font-weight:650; letter-spacing:.12em; text-transform:uppercase; }
+.tt-r1{ display:flex; align-items:center; gap:12px; color:var(--muted); font-size:13px; font-weight:600; letter-spacing:0; text-transform:none; }   /* "Thu, Dec 17 · 18 days": sentence case on every width (UX_12) */
 .tt-r1-solo{ margin:16px 0 8px; }
 /* THE WEATHER ON THE DATE LINE (owner ruling 11/23/2026): the pill, placed in
    the header, is the line's last item, in the line's own quiet voice. It opens
@@ -9087,8 +9125,8 @@ button.vc-pill::after{
 
 /* BELOW THE FOLD: one treatment for Worth having a plan for and Who's confirmed. */
 .stagewrap[data-tall="1"] .hero.elegant .ef-watch{ margin-top:32px; background:none; border:0; box-shadow:none; padding:0; border-radius:0; }
-.stagewrap[data-tall="1"] .hero.elegant .ef-sect,
-.stagewrap[data-tall="1"] .who-confirmed > h2.shelf-label{ font-size:12px; font-weight:650; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:0 0 8px !important; }
+.stagewrap[data-tall="1"] .hero.elegant .ef-sect{ margin:0 0 8px !important; }
+.stagewrap[data-tall="1"] .who-confirmed > h2.shelf-label{ font-size:12px; font-weight:650; color:var(--muted); margin:0 0 8px !important; }
 .stagewrap[data-tall="1"] .hero.elegant .ef-watch .watch-dot{ display:none; }
 .stagewrap[data-tall="1"] .hero.elegant .ef-watch .watch-row{ align-items:center; gap:12px; min-height:52px; padding:12px 0; margin:0; border-top:1px solid var(--line-soft); color:var(--ink); font-size:15px; }
 .stagewrap[data-tall="1"] .hero.elegant .ef-watch .watch-row .t{ flex:1; color:var(--ink); }
@@ -9394,7 +9432,7 @@ input[data-cue], textarea[data-cue]{ outline:revert-layer; border-color:color-mi
 /* "See the full invite" opens the same draft whole, in place (owner report, 11/24/2026). */
 .ivd-pv-frame.full{ max-height:none; }
 .ivd-h{ margin:var(--sp-5) 0 4px; font-size:var(--t-card-title, 19px); font-weight:750; letter-spacing:-.01em; }
-.ivd-why{ margin:0 0 var(--sp-3); font-family:var(--serif-read); font-style:italic; color:var(--muted); line-height:1.4; }
+.ivd-why{ margin:0 0 var(--sp-3); font-family:var(--serif-read); font-style:normal; color:var(--muted); line-height:1.4; }
 .ivd-lab{ display:flex; justify-content:space-between; align-items:baseline; margin:0 0 8px; font-weight:650; }
 .ivd-n{ font-size:var(--t-tag, 12px); color:var(--muted); font-weight:600; }
 .ivd-msg{ max-width:none; width:100%; min-height:112px; resize:vertical; line-height:1.45; font-size:var(--t-input); }
@@ -9520,7 +9558,7 @@ input[data-cue], textarea[data-cue]{ outline:revert-layer; border-color:color-mi
 .fo-stepper button{width:52px; height:48px; border:none; background:none; color:var(--ink); font:inherit; font-size:22px; cursor:pointer}
 .fo-stepper .fo-qty{min-width:110px; padding:0 var(--sp-2); text-align:center; font-size:var(--t-sub); font-weight:750; font-variant-numeric:tabular-nums;
   border-left:1px solid var(--line-soft); border-right:1px solid var(--line-soft); line-height:48px; white-space:nowrap}
-.fo-why{font-family:var(--serif-read); font-style:italic; font-size:var(--t-body-s); color:var(--muted); line-height:1.45; margin:var(--sp-3) 0 0}
+.fo-why{font-family:var(--serif-read); font-style:normal; font-size:var(--t-body-s); color:var(--muted); line-height:1.45; margin:var(--sp-3) 0 0}
 .plist{border:1px solid var(--line); border-radius:var(--r-md); overflow:clip}
 .prow{display:flex; gap:var(--sp-3); align-items:flex-start; padding:var(--sp-3); border-top:1px solid var(--line-soft)}
 .prow:first-child{border-top:none}
@@ -9551,7 +9589,7 @@ input[data-cue], textarea[data-cue]{ outline:revert-layer; border-color:color-mi
 .field-label{ display:block; font-size:var(--t-body-s, 14px); font-weight:650; color:var(--ink); margin:0 0 8px; }
 .field-wrap{ display:flex; flex-direction:column; min-width:0; }
 .field-wrap > .field-label{ margin-bottom:8px; }
-.ex-ph::placeholder{ font-style:italic; color:var(--faint); font-weight:400; opacity:1; }
+.ex-ph::placeholder{ font-style:normal; color:var(--faint); font-weight:400; opacity:1; }
 /* The finder's label wrapper takes the search field's place in the toolbar. */
 .rtoolbar > .rtool-qwrap{ flex:1 1 220px; min-width:0; }
 .rtoolbar > .rtool-qwrap > .rtool-q{ flex:none; width:100%; }
@@ -9599,7 +9637,7 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .wc-slot{ width:100% }
 #whats-counted .wc-bar{ display:flex; width:100%; justify-content:space-between; align-items:center; min-height:44px;
   background:none; border:0; border-bottom:1px solid var(--line); padding:0; margin:0 0 12px; color:inherit; font:inherit; cursor:pointer; text-align:left }
-#whats-counted .wc-bar-t{ font-size:var(--t-eyebrow, 12px); font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft) }
+#whats-counted .wc-bar-t{ font-size:var(--t-body-s); font-weight:700; letter-spacing:0; text-transform:none; color:var(--ink-soft) }   /* "What’s counted", not capitals (UX_12) */
 #whats-counted .wc-bar-c{ color:var(--ink-soft); font-weight:600 }
 #whats-counted .wc-close{ display:block; width:100%; text-align:center; min-height:44px; background:none; border:0;
   border-top:1px solid var(--line); margin-top:12px; color:var(--ink-soft); font:inherit; cursor:pointer }
@@ -9985,3 +10023,56 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .remind-row .frow-t{ font-weight:600; color:var(--ink) }
 .remind-row .frow-s{ font-size:13px; color:var(--muted) }
 .remind-lead, .remind-list{ margin:var(--sp-2) 0 }
+
+/* ══ TYPE PARITY: ONE SCALE (UX_12 §4; owner, 11/29/2026) ═══════════════════
+   Header and font parity across the whole app. Every role below reads its
+   token from :root and nothing else. The scattered rules above still set
+   spacing, color and layout; size, weight, tracking and case are decided here,
+   once, so a breakpoint or a sheet variant cannot drift a heading off the scale.
+   !important is deliberate and limited to those four properties: dozens of
+   variant rules (tall iPad, rail widths, sheets) set them at higher specificity.
+   typeParity.spec walks the board, The Day, After and every section and
+   measures each role against its token. */
+@media (min-width:1024px){ :root{ --t-figure:52px; } }
+/* Screen title — 28 / 800. */
+.sheet-head #sheet-title, .tt-name, .gk.gk-v2 .lt{
+  font-size:var(--t-title) !important; font-weight:800 !important; letter-spacing:-.02em !important; text-transform:none !important;
+}
+/* Question / display — clamp(36px, 6vw, 52px) / 800. */
+.hero .ask, h2.ask, h1.mega{
+  font-size:var(--t-display) !important; font-weight:800 !important; letter-spacing:-.02em !important; line-height:1.08 !important; text-transform:none !important;
+}
+/* Big figure — 44 on a phone, 52 from 1024 / 800. */
+[data-budget-fig], .bigval-input{ font-size:var(--t-figure) !important; font-weight:800 !important; letter-spacing:-.02em !important; }
+/* Section heading — 20 / 700, sentence case, ink. */
+.shelf-label:not(.srail-t), .bento-head, .hero .ef-sect, .sect > h2, .cal-group-label, .gk.gk-v2 h3.sh, .gk.gk-v2 .sh h3{
+  font-size:var(--t-section) !important; font-weight:700 !important; letter-spacing:-.01em !important; text-transform:none !important; color:var(--ink);
+}
+/* Small label — 15 / 600, no tracking, sentence case, muted. */
+.t-label, #whats-counted .wc-bar-t, .palette-kind, .now-label, .eyebrow, .counted-caret, .eb-text, [data-tt-head] .tt-r1, .shelf-label.srail-t{
+  font-size:var(--t-label) !important; font-weight:600 !important; letter-spacing:0 !important; text-transform:none !important;
+}
+.t-label, .palette-kind, .now-label, .eyebrow, .eb-text, [data-tt-head] .tt-r1, .shelf-label.srail-t{ color:var(--muted); }
+/* Pill or badge — 13 / 600, sentence case. */
+.vc-pill, .decopt-badge{ font-size:var(--t-pill) !important; font-weight:600 !important; letter-spacing:0 !important; text-transform:none !important; }
+/* No italics in the shell (owner, 11/29/2026: "We can stop italicizing").
+   The guest's invite paper and the brand splash keep their stationery voice. */
+/* The verdict line under the question — 17 / 400, upright system sans, muted. */
+.hero .verdict, p.verdict{
+  font-family:var(--sans) !important; font-style:normal !important; font-size:var(--t-verdict) !important; font-weight:400 !important; letter-spacing:0 !important;
+}
+.hero.elegant .verdict:not(.slipping):not(.beat){ color:var(--muted); }
+/* Two height-aware exceptions the scale keeps, each from an earlier ruling:
+   - A placeholder name on the board's title shrinks so "Name it" stays on its
+     line (theBoardPackage test 4); her own name is the full title size.
+   - Under the "Not saved yet" row on a short landscape iPad, the question
+     takes a height-sized display, never under the role's 36px floor, so every
+     answer stays in the first screen (aShortLandscapeFitsEveryAsk). */
+.tt-title-row.has-nameit .tt-name{ font-size:21px !important; }
+@media (max-height:860px){
+  .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .board:has(> .keep-ask) .hero.elegant{ --t-display:clamp(36px,5vh,48px); }
+}
+/* A landscape phone (430 tall): the question takes the role's 36px floor, not
+   6vw (52 at 860 wide), so the hero's own action keeps its place at the first
+   screen's edge, where it sat before the scale (ignitionBudget, CI on #369). */
+@media (max-height:500px){ :root{ --t-display:36px; } }

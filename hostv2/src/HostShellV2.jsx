@@ -132,6 +132,7 @@ import { runOrchestration } from '@app/lib/orchestrator';
 import { orchestratorStreamTransport, isOrchestratorApiConfigured } from '@app/lib/orchestratorClient';
 import { formatPhoneUS, isMalformedEmail } from '@app/lib/contactFormat';
 import ContactInput from './ContactInput.jsx';
+import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
 import PartsKitV2 from './PartsKitV2.jsx';
 import { engineStepFor, goWithLabel } from '@app/lib/partPaths';
@@ -580,7 +581,7 @@ function VendorReplyParserV2({ vendor, event, writeVendor, signedIn, onSignIn })
                     <span style={{ color: 'var(--carbon-muted)' }}>{cur ? (cur + ' → ') : 'set to '}</span>
                     <strong style={{ color: 'var(--steel-soft)' }}>{next}</strong>
                   </div>
-                  {row.evidence && row.evidenceVerified !== false && <div style={{ fontSize: 12, color: 'var(--carbon-muted)', fontStyle: 'italic', marginTop: 2 }}>“{row.evidence}”</div>}
+                  {row.evidence && row.evidenceVerified !== false && <div style={{ fontSize: 12, color: 'var(--carbon-muted)', fontStyle: 'normal', marginTop: 2 }}>“{row.evidence}”</div>}
                   {/* PARSER CONTRACT: evidenceVerified is the lib's verbatim-
                       substring check. false = the model couldn't show its work,
                       so the quote (if any) is NOT displayed as if it were one,
@@ -595,7 +596,7 @@ function VendorReplyParserV2({ vendor, event, writeVendor, signedIn, onSignIn })
             <button className="mini" onClick={apply} disabled={acceptedCount === 0}>{acceptedCount === 0 ? 'Nothing selected' : ('Apply ' + acceptedCount + ' field' + (acceptedCount === 1 ? '' : 's'))}</button>
             <button className="mini" onClick={() => setResult(null)}>Discard</button>
           </div>
-          {result.disclaimer && <div style={{ fontSize: 12, color: 'var(--carbon-muted)', fontStyle: 'italic', marginTop: 8 }}>{result.disclaimer}</div>}
+          {result.disclaimer && <div style={{ fontSize: 12, color: 'var(--carbon-muted)', fontStyle: 'normal', marginTop: 8 }}>{result.disclaimer}</div>}
         </div>
       )}
       </>)}
@@ -4163,12 +4164,15 @@ export default function HostShellV2() {
     // version is fine"): under the name, "Thursday, December 17 · 21 days",
     // not capitals above it. Same facts as the eyebrow; only the wording and
     // place change, and only on the phone (theHeaderWearsT2).
+    // NO CAPITALS ON ANY WIDTH (UX_12, eyebrows banned): the iPad and desktop
+    // keep their short date above the name, in sentence case ("Thu, Dec 17 ·
+    // 18 days"), never "THU, DEC 17 · 18 DAYS" (noSmallCapitalsOnTheBoard).
     const plain = bp === 'mobile';
     const cap = (t) => { const l = String(t).toLowerCase(); return l.charAt(0).toUpperCase() + l.slice(1); };
     const when = (plain && event.date && !(spanNights(event) > 0))
       ? (() => { try { return new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); } catch { return e.when; } })()
       : e.when;
-    const urgency = plain ? e.urgency.map(cap) : e.urgency;
+    const urgency = e.urgency.map(cap);
     return (
       <header className="tt-head" data-tt-head>
         <div className="tt-r1">
@@ -6182,13 +6186,15 @@ export default function HostShellV2() {
     // A trip's days are its own (audit 2 lane C P1-4, P1-5): "DAY 3 OF 4"
     // while it runs, and "N DAYS AGO" counted from its LAST day.
     const agoEnd = (() => { try { return daysUntilEnd(event); } catch (_e) { return days; } })();
-    if (days != null && days > 0) parts.push(days === 1 ? '1 DAY' : days + ' DAYS');
-    else if (dayHero && dayHero.dayCount > 1) parts.push(`DAY ${dayHero.dayIndex} OF ${dayHero.dayCount}`);
-    else if (days === 0) parts.push('TODAY');
-    else if (agoEnd != null && agoEnd < 0) parts.push(agoEnd === -1 ? '1 DAY AGO' : Math.abs(agoEnd) + ' DAYS AGO');
-    else if (days != null && days < 0) parts.push('TODAY');
-    else if (targetMonthLabel(event)) { parts.push(String(targetMonthLabel(event)).toUpperCase()); parts.push('PICK A DAY'); }
-    else parts.push('NO DATE YET');
+    // Sentence case (type parity, UX_12 §4, 11/29/2026): these were typed in
+    // capitals ("18 DAYS", "NO DATE YET"); no line in the shell is capitals now.
+    if (days != null && days > 0) parts.push(days === 1 ? '1 day' : days + ' days');
+    else if (dayHero && dayHero.dayCount > 1) parts.push(`Day ${dayHero.dayIndex} of ${dayHero.dayCount}`);
+    else if (days === 0) parts.push('Today');
+    else if (agoEnd != null && agoEnd < 0) parts.push(agoEnd === -1 ? '1 day ago' : Math.abs(agoEnd) + ' days ago');
+    else if (days != null && days < 0) parts.push('Today');
+    else if (targetMonthLabel(event)) { parts.push(String(targetMonthLabel(event))); parts.push('Pick a day'); }
+    else parts.push('No date yet');
     // 2. identity — the name, unless the type slot is ALREADY showing
     //    it (eventTypeLabel falls back to event.name, so a typeless
     //    event would otherwise print its name twice).
@@ -6687,6 +6693,9 @@ export default function HostShellV2() {
       return null;
     });
   };
+  // A drag down from the grabber or the head closes the old section sheet the
+  // way the kit's sheets close (wave 1, owner 11/29/2026; UX_12 §8b).
+  const sheetSwipe = useSwipeToClose(closeSheet, '.sheet-grabber, .sheet-head');
   // Sheet modal a11y (per-screen audit, cross-cutting fix — all 22 sheets share
   // this one container). Adds what every sheet was missing: Escape-to-close,
   // initial focus into the dialog, and focus restore to whatever opened it.
@@ -13284,7 +13293,7 @@ export default function HostShellV2() {
                       "NO DATE YET" here; when the host named a month, say the month. */}
                   <span className="eb-text">{(() => {
                     const e = boardEyebrow();
-                    return [...e.urgency, e.name.toUpperCase(), e.type.toUpperCase(), e.when.toUpperCase()].filter(Boolean).join('  ·  ');
+                    return [...e.urgency, e.name, e.type, e.when].filter(Boolean).join('  ·  ');
                   })()}</span>
                   <span className="eb-caret" aria-hidden="true">▾</span>
                 </button>
@@ -15923,7 +15932,7 @@ export default function HostShellV2() {
                   )}
                   {phaseCues && Array.isArray(phaseCues.items) && phaseCues.items.length > 0 && (
                     <>
-                      <div className="shelf-label" style={{ margin: '6px 0 var(--sp-1)' }}>Your plan, part by part</div>
+                      <div className="shelf-label sect-h" style={{ margin: '6px 0 var(--sp-1)' }}>Your plan, part by part</div>
                       {/* Every part is a door to its section (owner, 11/24/2026),
                           through openPart, the chips' and the ribbon's one opener. */}
                       {phaseCues.items.map((c, i) => c.handled ? (
@@ -16614,7 +16623,7 @@ export default function HostShellV2() {
                       landed on one. Every board layout carries this header, so the
                       label is here once per layout, beside the text the tests read. */}
                   {!eventIsTheHostsOwn && <span className="eb-sample" data-sample-event>Sample</span>}
-                  <span className="eb-text">MENU</span>
+                  <span className="eb-text">Menu</span>
                 </button>
               )}
               <div className="eyebrow">
@@ -16863,7 +16872,7 @@ export default function HostShellV2() {
                       landed on one. Every board layout carries this header, so the
                       label is here once per layout, beside the text the tests read. */}
                   {!eventIsTheHostsOwn && <span className="eb-sample" data-sample-event>Sample</span>}
-                  <span className="eb-text">MENU</span>
+                  <span className="eb-text">Menu</span>
                 </button>
               )}
               {/* ── BEFORE THE BIG DAY (audit item 3, 2026-08-21) ─────────────
@@ -17224,7 +17233,7 @@ export default function HostShellV2() {
                           ? { fontFamily: 'var(--serif-read)', fontWeight: 500, fontSize: 'var(--t-display-l)', letterSpacing: '-.01em', lineHeight: 1.12, margin: 'var(--sp-3) 0 0' }
                           : { fontFamily: 'var(--sans)', fontWeight: 750, fontSize: 'var(--t-display-l)', letterSpacing: '-.02em', lineHeight: 1.1, margin: 'var(--sp-3) 0 0' }}>{name}</h2>
                         {/* The guide sentence — the host GUIDE VOICE (Newsreader italic). */}
-                        {guide && <p style={{ fontFamily: 'var(--serif-read)', fontStyle: 'italic', color: 'var(--ink-soft)', fontSize: 'var(--t-input)', lineHeight: 1.45, margin: 'var(--sp-2) 0 0' }}>{guide}</p>}
+                        {guide && <p style={{ fontFamily: 'var(--serif-read)', fontStyle: 'normal', color: 'var(--ink-soft)', fontSize: 'var(--t-input)', lineHeight: 1.45, margin: 'var(--sp-2) 0 0' }}>{guide}</p>}
                         {/* ONE honest line — owner · time. Set → the clock; unset → "Set a time ›" (no fake clock).
                             The full time+owner editor lives in Full agenda; Walk it stays calm. */}
                         <p className="meta" style={{ margin: 'var(--sp-4) 0 0', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -17894,7 +17903,7 @@ export default function HostShellV2() {
       {sheet && !kitLayer && (
         <>
           <div className="sheet-scrim" onClick={closeSheet} />
-          <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabIndex={-1} ref={sheetRef}>
+          <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabIndex={-1} ref={sheetRef} {...sheetSwipe}>
             {/* ── THE FOOTER DOCKS BELOW THE SCROLLER (owner, 11/21/2026) ──────
                 A bar pinned OVER a scrolling sheet always has something under
                 it: at 860x430 and 1024x768 "Copy the shopping list", "Search
@@ -17908,6 +17917,10 @@ export default function HostShellV2() {
                 is a footer. Indentation inside is left as it was, so the diff
                 stays the size of the change. */}
             <div className="sheet-body" ref={sheetBodyRef}>
+            {/* ONE FRAME FOR EVERY SHEET (wave 1, owner 11/29/2026; UX_12 §8b):
+                a grabber, then the head with Done. A drag down from either
+                closes the sheet, the way the kit's sheets close. */}
+            <div className="sheet-grabber" aria-hidden="true" />
             <div className="sheet-head">
               <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0, flex: 1 }}>
                 {/* Audit #1: cross-nav — from a SECTION sheet, hop to the Sections
@@ -17964,7 +17977,12 @@ export default function HostShellV2() {
                     : started ? { color: 'var(--steel-soft)', background: 'var(--steel-tint)' }
                       : undefined;
                 }
-                return <button className="sheet-x" style={tone} onClick={closeSheet}>Close</button>;
+                // ONE DONE ON SCREEN: while a food drill-in is open the pinned bar's
+                // Done is its exit (oneWayOutOfASection). A second Done up here
+                // would close the whole sheet instead: one name, two meanings.
+                // The grabber, a swipe down, Escape and the scrim still close it.
+                if (barIsExit) return null;
+                return <button className="sheet-done" style={tone} onClick={closeSheet}>Done</button>;
               })()}
             </div>
             {/* Date & time area is a real door now (host report 2026-07-16: it was tappable
@@ -18331,7 +18349,7 @@ export default function HostShellV2() {
                   })();
                   const meta = (rankWhy || approach || timingNote) ? (
                     <span style={{ flex: '1 0 100%' }}>
-                      {rankWhy && <span style={{ display: 'block', fontFamily: 'var(--serif-read)', fontStyle: 'italic', fontSize: 'var(--t-input)', lineHeight: 1.4, color: 'var(--ink-soft)' }}>{rankWhy}</span>}
+                      {rankWhy && <span style={{ display: 'block', fontFamily: 'var(--serif-read)', fontStyle: 'normal', fontSize: 'var(--t-input)', lineHeight: 1.4, color: 'var(--ink-soft)' }}>{rankWhy}</span>}
                       {approach && <span className="v-meta" style={{ display: 'block', marginTop: rankWhy ? 8 : 0 }}>{approach.note}</span>}
                       {timingNote && <span className="v-meta" style={{ display: 'block', marginTop: 8 }}>{timingNote}</span>}
                     </span>
@@ -18805,7 +18823,10 @@ export default function HostShellV2() {
                 <>
                   {placeRows.map(s => {
                     const isOpenRow = s.state === 'risk' || s.state === 'needs';
-                    const rowColor = s.state === 'risk' ? 'var(--danger)' : s.state === 'needs' ? 'var(--warn)' : 'var(--ok)';
+                    // Amber for any open row, risk included (owner, 11/29/2026: "switch
+                    // red to amber"; UX_12 green done, amber attention). The row's
+                    // words say how serious it is.
+                    const rowColor = isOpenRow ? 'var(--warn)' : 'var(--ok)';
                     const noteField = PLACE_NOTE_FIELD[s.key];
                     // Handled/na rows and 'rain' (routes to its own real sheet
                     // via the CTA below) stay plain text — nothing to tap.
@@ -25169,7 +25190,7 @@ export default function HostShellV2() {
                     <Panel on={panels}>
                     <div data-food-section="choices">
                         <>
-                          <div className="shelf-label" style={{ margin: '0 0 var(--sp-1)' }}>Your choices</div>
+                          <div className="shelf-label sect-h" style={{ margin: '0 0 var(--sp-1)' }}>Your choices</div>
                           <div className="fstat-list">
                             {/* THE CHOICE THAT BUILDS THE LIST GOES FIRST (2026-09-17):
                                 the menu's answers produce the list and its totals. */}
@@ -25359,7 +25380,7 @@ export default function HostShellV2() {
                 {trip && !drillOpen && tripLayers('spread')}
                 {(foodPlan.choices || []).length > 0 && !!foodSect.choices && (
                   <>
-                    <div className="shelf-label" style={{ margin: '10px 0 var(--sp-2)' }}>
+                    <div className="shelf-label sect-h" style={{ margin: '10px 0 var(--sp-2)' }}>
                       Your choices
                       {(() => {
                         // ── THE BUTTON DID NOT MOVE WHEN THE HOST DID (2026-09-17) ──
@@ -25567,7 +25588,7 @@ export default function HostShellV2() {
                         <DoneFold text={`Bringing · all ${bringingTally.total} spoken for`} onOpen={() => reopened.reopen('bring')} />
                       ) : (
                         <>
-                          <div className="shelf-label" style={{ margin: '0 0 var(--sp-1)' }}>
+                          <div className="shelf-label sect-h" style={{ margin: '0 0 var(--sp-1)' }}>
                             {rows.length ? `Bringing · ${bringingTally.named} of ${bringingTally.total} spoken for` : 'Bringing'}
                           </div>
                           {rows.length ? (
@@ -27947,7 +27968,7 @@ export default function HostShellV2() {
                                   <p className="v-meta" style={{ margin: '0 0 var(--sp-2)' }}>{ex.cancellation_policy}</p>
                                 )}
                                 {ex.disclaimer && (
-                                  <p className="v-meta" style={{ margin: 0, fontStyle: 'italic' }}>{ex.disclaimer}</p>
+                                  <p className="v-meta" style={{ margin: 0, fontStyle: 'normal' }}>{ex.disclaimer}</p>
                                 )}
                               </div>
                             );

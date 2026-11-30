@@ -156,7 +156,7 @@ test.describe('try first, sign in to keep', () => {
     await createSignedOut(page);
     await page.getByRole('button', { name: 'Check and share invite' }).click();
     await expect(page.locator('[data-keep-signin]')).toHaveText(LINE);
-    await page.getByRole('button', { name: 'Close', exact: true }).click();
+    await page.getByRole('button', { name: 'Done', exact: true }).click();
     await expect(page.locator('#sheet-title')).toHaveCount(0);
     // Still on screen, in memory only.
     await expect(page.locator('.rv-sname')).toContainText(/Game Night/);
@@ -175,7 +175,7 @@ test.describe('try first, sign in to keep', () => {
     const calls = await install(page);
     await createSignedOut(page);
     await page.getByRole('button', { name: 'Keep this plan' }).click();
-    await page.getByRole('button', { name: 'Close', exact: true }).click();
+    await page.getByRole('button', { name: 'Done', exact: true }).click();
     await page.reload();
     await page.waitForTimeout(2500);
     expect(await stored(page)).toEqual([]);

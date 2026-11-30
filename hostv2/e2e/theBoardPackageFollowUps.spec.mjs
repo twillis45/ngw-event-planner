@@ -54,7 +54,7 @@ for (const vp of DESKS) {
     await expect(page.locator('[data-tt-head]')).toBeVisible();
     await expect(page.locator('[data-tt-title] .tt-name')).toHaveText('Rosa’s Harvest Dinner');
     // The date line: the same values the phone's first row prints.
-    await expect(page.locator('[data-tt-head] .tt-r1')).toContainText(/\d+ DAYS/, { useInnerText: true });
+    await expect(page.locator('[data-tt-head] .tt-r1')).toContainText(/\d+ days/, { useInnerText: true });
     // The name once: the ☰ no longer repeats it in capitals.
     const board = (await page.locator('.escreen.on').innerText()).toUpperCase();
     expect(board.split('ROSA’S HARVEST DINNER').length - 1, 'the name is printed once').toBe(1);
