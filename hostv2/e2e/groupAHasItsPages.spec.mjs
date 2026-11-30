@@ -1,0 +1,179 @@
+// ─── WAVE 2 GROUP A: PEOPLE YOU'RE HIRING AND CALLS TO MAKE HAVE THEIR PAGES ──
+// (Wave 2 spec, frozen 11/30/2026, §3.) Behind ?parts=new both open as a part
+// page: the path start to finish, one bottom button that is the lit step, and
+// the engine's pick with its reason. Without the flag the old sheet opens,
+// unchanged. Every feature of the old sheet stays reachable: rows and steps open
+// the old sheet over the page (the vendor's own card, a call's own card), and
+// Back returns to the page. Phone 390×844 and iPad 1194×834, in today's shell
+// and under ?shell=new. Made-up plans and people only.
+import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+
+const BASE = {
+  createdAt: '2026-11-20', date: dateIn(40), guestCount: 40, guestCountSource: 'host', guestMode: 'list',
+  plusOnePolicy: 'no_plus_ones', kidsPolicy: 'adults_only', rsvpDeadline: dateIn(25), budget: [], timeline: [],
+  guests: [{ id: 'g0', name: 'Rosa Lane', email: 'rosa@example.com' }],
+  venue: 'The Grange Hall', venueCity: 'Annapolis', venueState: 'MD', venueKind: 'venue', venueConfirmed: true,
+};
+const PLANS = {
+  none: { ...BASE, id: 'ga-none', name: 'Dana’s send-off', type: 'Retirement Party', vendors: [] },
+  some: { ...BASE, id: 'ga-some', name: 'Dana’s send-off', type: 'Retirement Party', vendors: [
+    { id: 'a', name: 'Sam’s Sound', category: 'DJ', status: 'Inquired', phone: '(555) 010-2211' },
+    { id: 'b', name: 'Lena Photo', category: 'Photographer', status: 'Booked', depositAmt: 200, cost: 900, email: 'lena@example.com' },
+    { id: 'c', name: 'Uncle Ray', category: 'Grill', isInformal: true },
+  ] },
+};
+const VENDORS = 'People you’re hiring';
+const CALLS = 'Calls to make';
+
+const boot = async (page, [w, h, shell], ev, flag = true) => {
+  await page.setViewportSize({ width: w, height: h });
+  await page.addInitScript((e) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, ev);
+  await page.goto((flag ? '?elegant=1&parts=new' : '?elegant=1') + (shell ? '&shell=new' : ''));
+  await settled(page);
+};
+const open = async (page, door, part) => {
+  await openSectionByName(page, door, { settle: 700 });
+  const kit = page.locator(`[data-parts-kit="${part}"]`);
+  await expect(kit).toBeVisible();
+  return kit;
+};
+// The old sheet is up and the page is not; Escape (its Back) returns to the page.
+const oldSheetThenBack = async (page, part, title) => {
+  await expect(page.locator(`[data-parts-kit="${part}"]`)).toHaveCount(0);
+  await expect(page.locator('.sheet[role="dialog"]').last()).toBeVisible();
+  await expect(page.locator('#sheet-title')).toHaveText(title);
+  await page.evaluate(() => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); });
+  await page.keyboard.press('Escape');
+  await expect(page.locator(`[data-parts-kit="${part}"]`)).toBeVisible();
+};
+const litIsTheButton = async (kit, step, label) => {
+  await expect(kit.locator('[data-step][data-state="now"]')).toHaveCount(1);
+  await expect(kit.locator(`[data-step="${step}"]`)).toHaveAttribute('data-state', 'now');
+  await expect(kit.locator('[data-part-action]')).toHaveText(label);
+};
+const more = async (page, kit, key) => {
+  await kit.getByRole('button', { name: 'More' }).click();
+  const row = page.locator(`[data-more] [data-row="${key}"]`);
+  await expect(row).toBeVisible();
+  await row.click();
+};
+// lib/partPaths goWithLabel: the option's head, its first letter lowered.
+const goWith = (label) => { const t = String(label).replace(/\s*\/.*$/, '').trim(); return 'Go with ' + (/^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t); };
+
+for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true]]) {
+  const at = vp[0] + (vp[2] ? ' new shell' : '');
+
+  test(`${at}: without ?parts=new both doors open the old sheet, unchanged`, async ({ page }) => {
+    await boot(page, vp, PLANS.some, false);
+    for (const door of [VENDORS, CALLS]) {
+      await openSectionByName(page, door, { settle: 600 });
+      await expect(page.locator('[data-parts-kit]')).toHaveCount(0);
+      await expect(page.locator('#sheet-title')).toHaveText(door);
+      await page.keyboard.press('Escape');
+      await expect(page.locator('.sheet[role="dialog"]')).toHaveCount(0);
+    }
+  });
+
+  test(`${at}: people you’re hiring: no one yet, the one step is the button and opens the sheet`, async ({ page }) => {
+    await boot(page, vp, PLANS.none);
+    const kit = await open(page, VENDORS, 'vendors');
+    await expect(kit.locator('[data-step]')).toHaveCount(1);
+    await litIsTheButton(kit, 'who', 'Add who you’re hiring');
+    await kit.locator('[data-part-action]').click();
+    await oldSheetThenBack(page, 'vendors', VENDORS);
+  });
+
+  test(`${at}: people you’re hiring: the path, the named button, and every vendor one tap down`, async ({ page }) => {
+    await boot(page, vp, PLANS.some);
+    const kit = await open(page, VENDORS, 'vendors');
+    await expect(kit.locator('[data-step]')).toHaveText([/Who you need.*2 on your list/s, /Booked.*1 of 2 booked/s, /Deposits paid.*1 owed/s, /They have the details.*0 of 1 sent/s, /Confirmed for the day.*1 of 2 confirmed/s]);
+    await expect(kit.locator('[data-step="who"]')).toHaveAttribute('data-state', 'done');
+    await litIsTheButton(kit, 'booked', 'Book Sam’s Sound');
+    await expect(kit.locator('[data-part-lead]')).toContainText('Counted from your vendor list');
+    // The button opens Sam's card on the old sheet; Back returns here.
+    await kit.locator('[data-part-action]').click();
+    await oldSheetThenBack(page, 'vendors', VENDORS);
+    // Amber says what needs her: Lena's deposit, not her status.
+    const lena = kit.locator('[data-part-rows="vendors"] [data-row="vendor-b"]');
+    await expect(lena.locator('.val')).toHaveText('Deposit owed');
+    await expect(lena.locator('.val')).toHaveClass(/warn/);
+    await expect(kit.locator('[data-part-rows="vendors"] [data-row="vendor-a"] .val')).toHaveText('Inquired');
+    await expect(kit.locator('[data-part-rows="helping"] [data-row="vendor-c"]')).toContainText('Uncle Ray');
+    await lena.click();
+    await oldSheetThenBack(page, 'vendors', VENDORS);
+    // A later step opens the vendor it is about, at its section.
+    await kit.locator('[data-step="paid"]').click();
+    await oldSheetThenBack(page, 'vendors', VENDORS);
+    await kit.locator('[data-part-rows="suggest"] [data-row="suggest"]').click();
+    await oldSheetThenBack(page, 'vendors', VENDORS);
+    await more(page, kit, 'everyone');
+    await oldSheetThenBack(page, 'vendors', VENDORS);
+    await kit.getByRole('button', { name: 'More' }).click();
+    for (const k of ['market', 'suggest', 'csv']) await expect(page.locator(`[data-more] [data-row="${k}"]`)).toBeVisible();
+  });
+
+  test(`${at}: calls to make: one call leads with our pick and its reason, and the button goes with it`, async ({ page }) => {
+    await boot(page, vp, PLANS.some);
+    const kit = await open(page, CALLS, 'calls');
+    await expect(kit.locator('[data-step="now"]')).toHaveAttribute('data-state', 'now');
+    await expect(kit.locator('[data-step][data-state="now"]')).toHaveCount(1);
+    const card = kit.locator('[data-next-call]');
+    await expect(card).toHaveCount(1);
+    const id = await card.getAttribute('data-next-call');
+    const pick = card.locator('[data-our-pick]');
+    await expect(pick).toHaveCount(1);
+    await expect(card.locator('[data-engine-why]')).not.toBeEmpty();
+    const label = await pick.getAttribute('data-choice');
+    await expect(kit.locator('[data-part-action]')).toHaveText(goWith(label));
+    // The lead call is said once: not again under "Also open".
+    await expect(kit.locator(`[data-part-rows="open"] [data-row="call-${id}"]`)).toHaveCount(0);
+    const before = Number((await kit.locator('[data-step="now"] .val').innerText()).match(/\d+/)[0]);
+    await kit.locator('[data-part-action]').click();
+    await expect(kit.locator('[data-step="now"] .val')).toHaveText(before - 1 ? (before - 1) + ' to settle' : 'None');
+    await expect(kit.locator(`[data-next-call="${id}"]`)).toHaveCount(0);
+  });
+
+  test(`${at}: calls to make: every other call, the shelf and the settled fold are one tap down`, async ({ page }) => {
+    await boot(page, vp, PLANS.some);
+    const kit = await open(page, CALLS, 'calls');
+    await kit.locator('[data-part-rows="open"] [data-row]').first().click();
+    await oldSheetThenBack(page, 'calls', CALLS);
+    for (const k of ['everything', 'pin', 'why']) {
+      await more(page, kit, k);
+      await oldSheetThenBack(page, 'calls', CALLS);
+    }
+    const settled = kit.locator('[data-part-rows="later"] [data-row="settled"]');
+    if (await settled.count()) { await settled.click(); await oldSheetThenBack(page, 'calls', CALLS); }
+  });
+
+  test(`${at}: both pages keep the floors: 44px targets, 11px text, no sideways scroll`, async ({ context }) => {
+    for (const [door, part] of [[VENDORS, 'vendors'], [CALLS, 'calls']]) {
+      const page = await context.newPage();
+      await boot(page, vp, PLANS.some);
+      const kit = await open(page, door, part);
+      await expect(kit.locator('[data-path]')).toBeVisible();
+      const bad = await kit.evaluate((root) => {
+        const out = [];
+        for (const el of root.querySelectorAll('button, a[href], [role="radio"]')) {
+          const r = el.getBoundingClientRect();
+          if (!r.width || !r.height || getComputedStyle(el).visibility === 'hidden') continue;
+          if (r.height < 43.5 || r.width < 43.5) out.push('target ' + (el.getAttribute('aria-label') || el.textContent.trim().slice(0, 30)) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+        }
+        for (const el of root.querySelectorAll('*')) {
+          if (!el.childNodes.length || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+          const fs = parseFloat(getComputedStyle(el).fontSize);
+          if (fs < 11) out.push('text ' + el.textContent.trim().slice(0, 30) + ' ' + fs);
+        }
+        const view = root.querySelector('.view');
+        if (view && view.scrollWidth > view.clientWidth + 1) out.push('sideways scroll ' + view.scrollWidth + ' > ' + view.clientWidth);
+        return out;
+      });
+      expect(bad, part).toEqual([]);
+      await page.close();
+    }
+  });
+}

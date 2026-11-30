@@ -1,0 +1,77 @@
+// ─── CALLS TO MAKE, AS A PART PAGE (Wave 2 group A; spec frozen 11/30/2026,
+// §3 A2) ─────────────────────────────────────────────────────────────────────
+// Behind ?parts=new. Open now → comes up closer to the date → settled (lib/
+// partPaths CALLS_PART), read from the board's own playbookDecisionBoard. The
+// page leads with one call, the engine's when its next action is a call on the
+// board, else the first in the sheet's own order (pins first): our pick lit
+// with its reason, and the button "Go with <our pick>" settles it in place.
+//
+// Pinning, "Note why", reopening a settled call and the deferred shelf stay on
+// the old sheet, one tap down (`legacy`); its Back returns here.
+import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/PartPage.jsx';
+import { partPath } from '@app/lib/partPath';
+import { CALLS_PART, callsPathState } from '@app/lib/partPaths';
+import { led, engineGo } from './partsEngine.js';
+
+export const CALLS_TITLE = 'Calls to make';
+
+export default function CallsPartPage({ event, board, ordered, ndFor, engine, a, common }) {
+  const list = ordered || [];
+  const engineCall = engine && engine.lead && engine.lead.decisionId;
+  // The call the page leads with. When the engine leads with a call that is
+  // not on this board (the food approach), its own block says it instead.
+  const leadRow = engineCall ? (list.find((r) => r.id === engineCall) || null) : (list[0] || null);
+  const nd = leadRow ? (() => { try { return ndFor(leadRow); } catch { return null; } })() : null;
+  const pick = nd && nd.proposed ? (nd.options || []).find((o) => o.value === nd.proposed.value) || null : null;
+  const s = callsPathState(board, { pick: pick ? pick.label : null });
+  const path = partPath(CALLS_PART, s, led(engine));
+  const openCall = (id) => () => a.openCall(id);
+  const lead = (
+    <p className="fine" data-part-lead>
+      The calls in your plan, from the {String(event.type || 'event').toLowerCase()} playbook. Our pick is marked; you can change any of them later.
+    </p>
+  );
+  const card = leadRow && (
+    <div className="gk-card" data-next-call={leadRow.id}>
+      {nd && (nd.options || []).length ? (
+        <ChoiceQuestion q={leadRow.label} why={nd.proposed ? nd.proposed.why : null}
+          options={nd.options.map((o) => ({ label: o.label, sub: o.note || '', on: false, pick: !!(pick && o.value === pick.value), onPick: () => a.decide(nd, o.value) }))} />
+      ) : (<>
+        <h2 className="gk-q">{leadRow.label}</h2>
+        <button className="link" onClick={openCall(leadRow.id)}>Make the call</button>
+      </>)}
+      {leadRow.because && <p className="fine" data-call-because>{leadRow.because}</p>}
+    </div>
+  );
+  const rest = list.filter((r) => r !== leadRow);
+  const deferred = (board && board.deferred) || [];
+  const locked = (board && board.locked) || [];
+  // The engine block carries its order and risks; its lead is the card above
+  // when it is a call on this board, so it is not said twice.
+  const engineRest = engine && leadRow && engineCall ? { ...engine, lead: null } : engine;
+  const after = (<>
+    {card}
+    <EngineBlock engine={engineRest} />
+    {rest.length > 0 && <><h2 className="psh">Also open</h2>
+      <PartRows data="open" rows={rest.map((r) => ({ key: 'call-' + r.id, label: r.label, sub: r.because || '', go: openCall(r.id) }))} /></>}
+    <PartRows data="later" rows={[
+      deferred.length ? { key: 'soon', label: 'Comes up closer to the date', val: String(deferred.length), go: a.calls } : null,
+      locked.length ? { key: 'settled', label: 'Settled', sub: 'Change a call or note why you chose it', val: String(locked.length), go: a.calls } : null,
+    ]} />
+  </>);
+  const go = {
+    call: pick ? () => a.decide(nd, pick.value) : leadRow ? openCall(leadRow.id) : a.calls,
+    ...engineGo(engine),
+  };
+  return (
+    <PartPage {...common} part="calls" sub="Open choices the plan is waiting on" question={null}
+      lead={lead} heading="Your calls, start to finish" path={path}
+      tap={{ now: leadRow ? openCall(leadRow.id) : a.calls, soon: a.calls, settled: a.calls }}
+      go={go} after={after} moreTitle={CALLS_TITLE}
+      more={[[
+        { key: 'everything', label: 'Every call on one page', go: a.calls },
+        { key: 'pin', label: 'Pin a call to the top', go: a.calls },
+        { key: 'why', label: 'Note why you chose', go: a.calls },
+      ]]} />
+  );
+}

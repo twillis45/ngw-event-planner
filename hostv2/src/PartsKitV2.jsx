@@ -22,17 +22,17 @@ import { formatCurrency } from '@app/lib/currency';
 import { confirmVenue } from '@app/lib/venueFor';
 import { unparkVenuePatch } from '@app/lib/venuePark';
 import { sponsorsOf, SPONSOR_TYPES } from '@app/lib/sponsors';
+import VendorsPartPage, { VENDORS_TITLE } from './VendorsPartPage.jsx';
+import CallsPartPage, { CALLS_TITLE } from './CallsPartPage.jsx';
+import { led, engineGo } from './partsEngine.js';
 import '@app/guestsKit/kit.css';
 import './guestsKitSkin.css';
 
-export const PART_TITLE = { food: 'Food, drinks & supplies', venue: 'Venue', money: 'Your money' };
+export const PART_TITLE = { food: 'Food, drinks & supplies', venue: 'Venue', money: 'Your money', vendors: VENDORS_TITLE, calls: CALLS_TITLE };
 const back = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const usd = (n) => formatCurrency(Math.round(Number(n) || 0));
 const range = (lo, hi) => (Math.round(lo) === Math.round(hi) ? usd(lo) : usd(lo) + '–' + usd(hi));
 const cap = (t) => { const x = String(t || ''); return x.charAt(0).toUpperCase() + x.slice(1); };
-// The engine's lead for a part lights its step and is its button (lib/partPath).
-const led = (engine) => (engine && engine.lead ? { engine: { step: engine.lead.step, label: engine.lead.label } } : undefined);
-const engineGo = (engine) => (engine && engine.lead ? { engine: engine.lead.go } : {});
 const SOURCE = { vendor: 'Vendor record', budget: 'Your budget line', estimate: 'Estimated', price: 'Your price' };
 
 // ── FOOD, DRINKS & SUPPLIES ──────────────────────────────────────────────────
@@ -184,14 +184,14 @@ function MoneyPage({ event, spend, costRows, engine, a, common }) {
 /**
  * @param {object} p
  * @param {object} p.event     the plan
- * @param {string} p.page      'food' | 'venue' | 'money'
+ * @param {string} p.page      'food' | 'venue' | 'money' | 'vendors' | 'calls'
  * @param {string} p.backTo    where Back goes
  * @param {Function} p.onBack  back one page (closeSheet)
  * @param {Function} p.save    a shared edit ({ patch, msg }) → patchEvent
  * @param {object} p.status    the shell's saved line ({ msg, ok, action, onAction })
  * @param {object} p.actions   the shell's own sheets and closures for each step
  */
-export default function PartsKitV2({ event, page, backTo, onBack, save, status = null, foodPlan, noKitchen, capacity, spend, costRows, engine = null, actions }) {
+export default function PartsKitV2({ event, page, backTo, onBack, save, status = null, foodPlan, noKitchen, capacity, spend, costRows, calls = null, engine = null, actions }) {
   const layout = useLayout();
   const box = useKitBox();
   const a = actions || {};
@@ -210,6 +210,8 @@ export default function PartsKitV2({ event, page, backTo, onBack, save, status =
       {page === 'food' && <FoodPage key={event.id} event={event} save={save} foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} engine={engine} a={a} common={common} />}
       {page === 'venue' && <VenuePage key={event.id} event={event} save={save} engine={engine} a={a} common={common} />}
       {page === 'money' && <MoneyPage key={event.id} event={event} spend={spend} costRows={costRows} engine={engine} a={a} common={common} />}
+      {page === 'vendors' && <VendorsPartPage key={event.id} event={event} engine={engine} a={a} common={common} />}
+      {page === 'calls' && <CallsPartPage key={event.id} event={event} board={calls && calls.board} ordered={calls && calls.ordered} ndFor={calls && calls.ndFor} engine={engine} a={a} common={common} />}
     </div>
   );
   return (
