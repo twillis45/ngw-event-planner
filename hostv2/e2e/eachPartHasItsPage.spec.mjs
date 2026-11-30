@@ -268,13 +268,11 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
       const btn = root.querySelector('[data-part-action]');
       const b = btn ? btn.getBoundingClientRect() : null;
       return { inset: Math.round(pp.left - pane.left), width: Math.round(pp.width), room: Math.round(pane.width), btnRight: b ? Math.round(b.right - pp.right) : null,
-        aside: aside ? Math.round(aside.getBoundingClientRect().width) + 40 : 0 };
+        aside: aside ? Math.round(aside.getBoundingClientRect().width) + 32 : 0 };
     });
     expect(m.inset, 'starts against the pane edge').toBeLessThanOrEqual(36);
-    // The old sheet's measure, sharing the room with the path's column from 1440.
-    if (m.aside) expect(m.width, 'the page beside its path').toBeGreaterThanOrEqual(Math.min(780, Math.max(640, m.room - 64 - m.aside)) - 1);
-    if (m.aside) expect(m.width).toBeLessThanOrEqual(780);
-    else expect(m.width, 'the old sheet’s measure').toBe(Math.min(780, m.room - 64));
+    // The old sheet's measure, beside the path's column from 1440 too.
+    expect(m.width, 'the old sheet’s measure').toBe(Math.min(780, m.room - 64 - m.aside));
     if (m.btnRight != null) expect(Math.abs(m.btnRight), 'button on the same column').toBeLessThanOrEqual(2);
   });
 
@@ -309,7 +307,7 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
       expect(m.gap, 'beside the page, not under it').toBeGreaterThanOrEqual(24);
       expect(Math.abs(m.top), 'level with the headline').toBeLessThanOrEqual(80);
       expect(m.inside).toBe(true);
-      expect(m.width).toBeGreaterThanOrEqual(280);
+      expect(m.width).toBeGreaterThanOrEqual(260);
       expect(m.sideways).toBe(false);
     }
   });

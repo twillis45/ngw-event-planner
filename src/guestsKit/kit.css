@@ -381,7 +381,10 @@
 /* THE PATH IS ITS OWN COLUMN FROM 1440 (owner, 11/30/2026): the page keeps the
    old sheet's measure (780) and "Start to finish" stands beside it, open, level
    with the headline, and stays in view as the page scrolls. */
-.gk.gk-part .tablet .view > .partpage.with-aside { max-width: 1180px; display: grid; grid-template-columns: minmax(0, 780px) minmax(280px, 360px); column-gap: 40px; align-items: start; }
+.gk.gk-part .tablet .view > .partpage.with-aside { max-width: 1180px; display: grid; grid-template-columns: min(780px, calc(100% - 292px)) minmax(260px, 1fr); column-gap: 32px; align-items: start; }
 .gk .partpage.with-aside > * { grid-column: 1; min-width: 0; }
 .gk .partpage.with-aside > .pathside { grid-column: 2; grid-row: 1 / span 60; position: sticky; top: 0; }
 .gk .partpage .pathside > .psh { margin-top: 0; }
+/* The pane's button stays on the page's column (the same expression as the
+   grid's first track, in the pane's terms: 64px of padding, 292px of path). */
+.gk.gk-part .tablet.compact:has(.partpage.with-aside) .action { right: max(24px, calc(100% - 32px - min(780px, 100% - 356px))); }
