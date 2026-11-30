@@ -38,7 +38,16 @@ const boot = async (page) => {
   await openSectionByName(page, 'People you’re hiring');
   await settled(page);
   await page.locator('.vcard', { hasText: 'Harbor Rotisserie' }).first().evaluate((c) => c.click());
-  await page.waitForTimeout(600);   // the opening scroll is allowed — and finished
+  // The opening scroll is allowed: wait until it has FINISHED, not a fixed
+  // 600ms. WebKit's smooth scroll can run past 600ms on a busy runner, and its
+  // last 15px then landed inside the measurement (main, 34a25c9a, webkit-phone;
+  // passed on re-run). Still = the same scrollTop across 4 checks 100ms apart.
+  let last = null, same = 0;
+  for (let i = 0; i < 40 && same < 4; i++) {
+    await page.waitForTimeout(100);
+    const now = await scrollTop(page);
+    same = now === last ? same + 1 : 0; last = now;
+  }
 };
 
 // The nearest scrolling ancestor of the open card, and its scrollTop.
