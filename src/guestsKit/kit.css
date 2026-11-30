@@ -377,3 +377,11 @@
 .gk.gk-part .tablet .view > * { max-width: 780px; }
 .gk.gk-part .tablet.compact .view > .navbar { left: 24px; }
 .gk.gk-part .tablet.compact .action { right: max(24px, calc(100% - 32px - 780px)); }
+
+/* THE PATH IS ITS OWN COLUMN FROM 1440 (owner, 11/30/2026): the page keeps the
+   old sheet's measure (780) and "Start to finish" stands beside it, open, level
+   with the headline, and stays in view as the page scrolls. */
+.gk.gk-part .tablet .view > .partpage.with-aside { max-width: 1180px; display: grid; grid-template-columns: minmax(0, 780px) minmax(280px, 360px); column-gap: 40px; align-items: start; }
+.gk .partpage.with-aside > * { grid-column: 1; min-width: 0; }
+.gk .partpage.with-aside > .pathside { grid-column: 2; grid-row: 1 / span 60; position: sticky; top: 0; }
+.gk .partpage .pathside > .psh { margin-top: 0; }
