@@ -13,6 +13,8 @@ import { calendarItems, calendarToday, monthDayMarks, addOwnDate, removeOwnDate,
 import { localISO, getToday } from '@app/lib/dates';
 import { datePollTally, datePollSettled } from '@app/lib/datePoll';
 import { weatherGlyph } from './weatherGlyphs';
+import { calendarHeadline } from '@app/lib/sectionHeadlines';
+import { Eyebrow, BigValue, GuideLine } from './parity/askKit';
 import { track as trackEvent, EVENTS as ANALYTICS } from '@app/lib/analytics';
 import { calendarFeedUrl, calendarWebcalUrl, newCalendarCode, isCalendarFeedConfigured } from '@app/lib/api/calendarFeed';
 
@@ -380,6 +382,15 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
 
   return (
     <div data-calendar>
+      {/* THE STRONG HEADLINE (owner, 11/29/2026; UX_12 §4): late, else due today,
+          else this week, from calendarToday (the Today view's own groups). */}
+      {(() => { const h = calendarHeadline(event); return (
+        <div className="cal-headline" data-section-headline>
+          <Eyebrow>{h.label}</Eyebrow>
+          <BigValue>{h.figure}</BigValue>
+          {h.sub ? <GuideLine>{h.sub}</GuideLine> : null}
+        </div>
+      ); })()}
       <div className="cal-bar">
         <div className="cal-toggle" role="group" aria-label="Calendar view">
           {[['today', 'Today'], ['week', 'Week'], ['month', 'Month']].map(([v, l]) => (

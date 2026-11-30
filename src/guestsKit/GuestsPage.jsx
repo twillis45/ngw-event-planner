@@ -38,6 +38,7 @@ import { readOpenGroup, writeOpenGroup } from './viewMemory.js';
 import { questionsWaitingLine } from '@app/lib/guestInbox';
 import { guestPath, guestQuestions, answersLine, guestPathState } from '@app/lib/guestPath';
 import { useKitHost } from './kitHost.js';
+import { guestsHeadline } from '@app/lib/sectionHeadlines';
 import Sheet from './Sheet.jsx';
 // Re-exported for the page's own tests, which read them from here.
 export { guestQuestions, answersLine };
@@ -507,6 +508,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   // (locking writes guestMode 'count', as hostv2's lock does).
   // The plan as the path reads it: one source, shared with hostv2 (lib/guestPath).
   const ps = guestPathState(ev, { waiting });
+  const head = guestsHeadline(ev);
   const { byName, locked, replyByPassed, toNudge, noReach, invited, replied } = ps;
 
   const add = () => {
@@ -644,6 +646,14 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
     <main className="view" data-view="guests">
     {typeof nav === 'function' ? nav(acts) : <>{nav}{acts}</>}
     <section data-guests>
+      {/* THE STRONG HEADLINE (owner, 11/29/2026; UX_12 §4): who's coming of the
+          plan, or the number she plans for; while a question is open, the
+          question leads instead (lib/sectionHeadlines). */}
+      {head && <div className="gk-head" data-section-headline>
+        <p className="gk-head-label">{head.label}</p>
+        <p className="gk-head-fig">{head.figure}</p>
+        {head.sub && <p className="gk-head-sub">{head.sub}</p>}
+      </div>}
       {!trackReplies && named > 0 && !qs.length && <p className="sub" data-on-list>{'Planning around ' + planned + ' · ' + named + ' on the list'}{sample ? ' · Sample' : ''}</p>}
       {planned && !(byName && named > 0 && !qs.length) && <p className="sub">{locked ? 'Locked at ' + locked : 'Planning for ' + planned}{byName && !qs.length ? ' · ' + named + ' named · ' + coming + ' coming' : ''}{sample ? ' · Sample' : ''}</p>}
       {status}

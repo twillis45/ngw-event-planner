@@ -46,6 +46,8 @@ const open = async (page, door, part) => {
   await openSectionByName(page, door, { settle: 700 });
   const kit = page.locator(`[data-parts-kit="${part}"]`);
   await expect(kit).toBeVisible();
+  // A page that is not asking a question opens with its path folded: open it.
+  if (!(await kit.locator('[data-question]').count())) await ensurePath(kit);
   return kit;
 };
 // The old sheet is up and the page is not; Escape (its Back) returns to the page.
@@ -59,7 +61,16 @@ const oldSheetThenBack = async (page, part, title) => {
   await expect(page.locator(`[data-parts-kit="${part}"]`)).toBeVisible();
 };
 // The lit step and the bottom button are one source.
+// THE HYBRID PAGE (owner, 11/30/2026): the path is folded to one row, "Start
+// to finish · N of M done", that opens in place and stays open for the visit.
+const ensurePath = async (kit) => {
+  const fold = kit.locator('[data-path-fold] button');
+  await expect(fold).toBeVisible();
+  if ((await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
+  await expect(kit.locator('[data-path]')).toBeVisible();
+};
 const litIsTheButton = async (kit, step, label) => {
+  await ensurePath(kit);
   await expect(kit.locator('[data-step][data-state="now"]')).toHaveCount(1);
   await expect(kit.locator(`[data-step="${step}"]`)).toHaveAttribute('data-state', 'now');
   await expect(kit.locator('[data-part-action]')).toHaveText(label);
@@ -74,7 +85,8 @@ const more = async (page, kit, key) => {
 // THE PAGES HOLD IN THE NEW SHELL TOO (#363 merged 11/29/2026): every test runs
 // in today's shell and under ?shell=new, where the doors are the Your plan tab
 // (phone) and the sidebar (iPad).
-for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true]]) {
+// Phone and iPad in both shells, plus desktop and wide (owner, 11/30/2026: every check).
+for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], [1440, 900], [1920, 1080]]) {
   const at = vp[0] + (vp[2] ? ' new shell' : '');
 
   test(`${at}: without ?parts=new each door opens the old sheet, unchanged`, async ({ page }) => {
@@ -95,7 +107,7 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true]])
     // The question's button names the engine's pick (owner, 11/29/2026).
     await expect(kit.locator('[data-part-action]')).toHaveText(/^Go with /);
     await kit.locator('[data-choice="Potluck"]').first().click();
-    await expect(kit.locator('[data-path]')).toBeVisible();
+    await ensurePath(kit);
     await expect(kit.locator('[data-step="approach"]')).toHaveAttribute('data-state', 'done');
     await expect(kit.locator('[data-step="approach"] .val')).toHaveText('Potluck');
     // The engine's next food call leads: its step is lit and its button is the pick.
@@ -147,7 +159,7 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true]])
     const kit = await open(page, 'Venue', 'venue');
     await expect(kit.locator('[data-question="kind"]')).toBeVisible();
     await kit.locator('[data-choice="A venue"]').click();
-    await expect(kit.locator('[data-path]')).toBeVisible();
+    await ensurePath(kit);
     await expect(kit.locator('[data-step]')).toHaveCount(4);
     await litIsTheButton(kit, 'space', /\S/);
     await expect(kit.locator('[data-step="booked"] .val')).toHaveText('Not booked yet');
@@ -197,12 +209,64 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true]])
     await oldSheetThenBack(page, 'money', 'Your money');
   });
 
+  // THE STRONG HERO HEADLINE (owner, 11/29/2026; UX_12 §4): each page opens
+  // with one large headline, the figure its sheet's hero shows (44, 52 from
+  // 1024 · 800), above the path; a page that opens on a question asks it at
+  // display size. Nothing else on the screen is that large.
+  test(`${at}: each page opens with one large headline: its sheet's figure, or its question`, async ({ context }) => {
+    const measure = (kit, sel) => kit.evaluate((root, s) => {
+      const f = root.querySelector(s);
+      const cs = getComputedStyle(f);
+      const big = [...root.querySelectorAll('*')].filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())
+        && el.getBoundingClientRect().height && parseFloat(getComputedStyle(el).fontSize) >= 36);
+      const path = root.querySelector('[data-path]');
+      return { size: parseFloat(cs.fontSize), weight: cs.fontWeight, big: big.length, above: !path || f.getBoundingClientRect().bottom <= path.getBoundingClientRect().top };
+    }, sel);
+    const fig = vp[0] >= 1024 ? 52 : 44;
+    for (const [ev, door, part, text] of [[PLANS.food, FOOD, 'food', /^\$[\d,]+–\$[\d,]+$/], [PLANS.venue, 'Venue', 'venue', /^Lakeside Pavilion$/], [PLANS.money, 'Your money', 'money', /^\$[\d,]+$/]]) {
+      const page = await context.newPage();
+      await boot(page, vp, ev);
+      const kit = await open(page, door, part);
+      await expect(kit.locator('[data-part-hero] .fig')).toHaveText(text);
+      expect(await measure(kit, '[data-part-hero] .fig'), part).toEqual({ size: fig, weight: '800', big: 1, above: true });
+      await page.close();
+    }
+    // A page that opens on a question: "Where is it?" is the headline.
+    const page = await context.newPage();
+    await boot(page, vp, PLANS.venueNone);
+    const kit = await open(page, 'Venue', 'venue');
+    await expect(kit.locator('[data-question] .gk-q')).toHaveText('Where is it?');
+    const m = await measure(kit, '[data-question] .gk-q');
+    expect(m.size, 'question size').toBeGreaterThanOrEqual(36);
+    expect({ weight: m.weight, big: m.big }).toEqual({ weight: '800', big: 1 });
+    await page.close();
+  });
+
+  // THE PART PAGES SIT AGAINST THE SIDEBAR (owner, 11/30/2026): on iPad
+  // landscape, desktop and wide, the page starts 32px from the pane's edge and
+  // runs up to the old sheet's 780px, never a centred column with a gap.
+  test(`${at}: on a wide layout the page sits against the sidebar at the old sheet's width`, async ({ page }) => {
+    test.skip(vp[0] < 1024, 'phone and portrait keep their own frame');
+    await boot(page, vp, PLANS.money);
+    const kit = await open(page, 'Your money', 'money');
+    const m = await kit.evaluate((root) => {
+      const pane = root.querySelector('.gk-app').getBoundingClientRect();
+      const pp = root.querySelector('.partpage').getBoundingClientRect();
+      const btn = root.querySelector('[data-part-action]');
+      const b = btn ? btn.getBoundingClientRect() : null;
+      return { inset: Math.round(pp.left - pane.left), width: Math.round(pp.width), room: Math.round(pane.width), btnRight: b ? Math.round(b.right - pp.right) : null };
+    });
+    expect(m.inset, 'starts against the pane edge').toBeLessThanOrEqual(36);
+    expect(m.width, 'the old sheet’s measure').toBe(Math.min(780, m.room - 64));
+    if (m.btnRight != null) expect(Math.abs(m.btnRight), 'button on the same column').toBeLessThanOrEqual(2);
+  });
+
   test(`${at}: each page keeps the floors: 44px targets, 11px text, no sideways scroll`, async ({ context }) => {
     for (const [ev, door, part] of [[PLANS.food, FOOD, 'food'], [PLANS.venue, 'Venue', 'venue'], [PLANS.money, 'Your money', 'money']]) {
       const page = await context.newPage();
       await boot(page, vp, ev);
       const kit = await open(page, door, part);
-      await expect(kit.locator('[data-path]')).toBeVisible();
+      await ensurePath(kit);
       const bad = await kit.evaluate((root) => {
         const out = [];
         for (const el of root.querySelectorAll('button, a[href], [role="radio"]')) {
@@ -237,6 +301,8 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true]])
     const label = await pick.locator('.nm').first().evaluate((n) => n.firstChild.textContent.trim());
     await expect(kit.locator('[data-part-action]')).toHaveText('Go with ' + label.charAt(0).toLowerCase() + label.slice(1));
     await kit.locator('[data-part-action]').click();
+    // Answered, the page leaves the question for the hybrid page; its path is folded.
+    await ensurePath(kit);
     await expect(kit.locator('[data-step="approach"] .val')).toHaveText(label);
   });
 
