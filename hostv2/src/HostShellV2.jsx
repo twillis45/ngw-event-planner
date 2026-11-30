@@ -3214,13 +3214,19 @@ export default function HostShellV2() {
     const litPick = !!(opts.lit && proposedOpt);
     const goWith = goWithLabel;
     const alts = proposedOpt ? nd.options.filter(o => o !== proposedOpt) : nd.options;
-    const open = decDiscloseId === nd.id;
+    // A QUESTION THAT NAMES ITS ANSWERS SHOWS THEM (owner, 11/30/2026, "Go with
+    // recommendations"): "Seated dinner or buffet / family-style?" over one
+    // card read as a question and an answer that don’t match. With four
+    // options or fewer, every one is a row (ours first and tagged, its "Go
+    // with" right under it); "Other ways" folds only a longer list.
+    const showAll = !!proposedOpt && nd.options.length <= 4;
+    const open = showAll || decDiscloseId === nd.id;
     // THE ONE DISCLOSURE CONTROL (ruling A, 2026-07-30). It toggles
     // decDiscloseId IN PLACE — it settles nothing and routes nowhere — so it
     // wears the disclosure triangle (▸ closed, ▾ open), never a navigation
     // glyph, and no count (the rows it reveals carry their own). Defined once;
     // with a lit pick (F1) it shares the "Go with …" row.
-    const disc = alts.length > 0 ? (open
+    const disc = alts.length > 0 && !showAll ? (open
       ? <button className="decopt-disc" onClick={() => setDecDiscloseId(null)}>Other ways  ▾</button>
       : <button className="decopt-disc" onClick={() => setDecDiscloseId(nd.id)}>Other ways  ▸</button>) : null;
     const optRow = (o, isPick) => (
@@ -3333,6 +3339,7 @@ export default function HostShellV2() {
                 {disc}
               </div>
             ) : disc}
+            {/* The lit act stays right under our pick; the other answers follow it. */}
             {open && alts.map(o => optRow(o, false))}
           </>
         ) : (
