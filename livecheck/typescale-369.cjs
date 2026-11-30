@@ -24,7 +24,7 @@ async function go(p, re) {
     await c.addInitScript((e) => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
       localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); }, EV);
     const p = await c.newPage(); p.setDefaultTimeout(8000); const errs = []; p.on('pageerror', (e) => errs.push(String(e.message).slice(0, 100)));
-    try { await p.goto(B, { waitUntil: 'networkidle' }).catch(() => {}); await p.waitForTimeout(1500); r.how = await go(p, re); await p.waitForTimeout(1200);
+    try { await p.goto(B + (process.env.EXTRA_QS || ''), { waitUntil: 'networkidle' }).catch(() => {}); await p.waitForTimeout(1500); r.how = await go(p, re); await p.waitForTimeout(1200);
       Object.assign(r, await p.evaluate((ROLES) => {
         const cs = getComputedStyle(document.documentElement); const scale = new Set();
         for (const n of ['--t-body', '--t-body-s', '--t-btn', '--t-caption', '--t-caption-min', '--t-card-title', '--t-chip', '--t-cta', '--t-cta-big', '--t-display', '--t-display-l', '--t-display-xl', '--t-figure', '--t-hero-star', '--t-input', '--t-input-lg', '--t-label', '--t-meta', '--t-note', '--t-overline', '--t-pill', '--t-row', '--t-row-sub', '--t-section', '--t-sheet-title', '--t-stat', '--t-stat-sm', '--t-sub', '--t-tag', '--t-title', '--t-toast', '--t-verdict']) {
