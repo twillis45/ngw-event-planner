@@ -9,6 +9,8 @@ import { previewUrl } from './deployBase.mjs';
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Its own viewport, 390 ("Pay via" shows once on a vendor card, 11/29/2026).
+  '**/payViaShowsOnce.spec.mjs',
   // Its own viewports, 390 and 1194 (no small capitals and no serif guide line, UX_12, 11/29/2026).
   '**/noSmallCapitalsOnTheBoard.spec.mjs',
   // Its own viewports, 390 and 1194 (type parity: one scale, no capitals, no serif, UX_12 §4, 11/29/2026).
