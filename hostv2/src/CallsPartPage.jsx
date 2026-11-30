@@ -11,6 +11,7 @@
 import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { partPath } from '@app/lib/partPath';
 import { CALLS_PART, callsPathState } from '@app/lib/partPaths';
+import { questionFrom } from '@app/lib/askVoice';
 import { led, engineGo } from './partsEngine.js';
 
 export const CALLS_TITLE = 'Calls to make';
@@ -26,6 +27,8 @@ export default function CallsPartPage({ event, board, ordered, ndFor, engine, a,
   const s = callsPathState(board, { pick: pick ? pick.label : null });
   const path = partPath(CALLS_PART, s, led(engine));
   const openCall = (id) => () => a.openCall(id);
+  // The call asked as the hero asks it (lib/selectedAction): its authored ask, else its label as a question.
+  const askOf = (r) => String(r.ask || questionFrom(r.label) || r.label);
   const lead = (
     <p className="fine" data-part-lead>
       The calls in your plan, from the {String(event.type || 'event').toLowerCase()} playbook. Our pick is marked; you can change any of them later.
@@ -34,10 +37,10 @@ export default function CallsPartPage({ event, board, ordered, ndFor, engine, a,
   const card = leadRow && (
     <div className="gk-card" data-next-call={leadRow.id}>
       {nd && (nd.options || []).length ? (
-        <ChoiceQuestion q={leadRow.label} why={nd.proposed ? nd.proposed.why : null}
+        <ChoiceQuestion q={askOf(leadRow)} why={nd.proposed ? nd.proposed.why : null}
           options={nd.options.map((o) => ({ label: o.label, sub: o.note || '', on: false, pick: !!(pick && o.value === pick.value), onPick: () => a.decide(nd, o.value) }))} />
       ) : (<>
-        <h2 className="gk-q">{leadRow.label}</h2>
+        <h2 className="gk-q">{askOf(leadRow)}</h2>
         <button className="link" onClick={openCall(leadRow.id)}>Make the call</button>
       </>)}
       {leadRow.because && <p className="fine" data-call-because>{leadRow.because}</p>}

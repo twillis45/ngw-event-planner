@@ -32,6 +32,8 @@ export default function VendorsPartPage({ event, engine, a, common }) {
   const all = Array.isArray(event.vendors) ? event.vendors.filter(Boolean) : [];
   const hired = all.filter((v) => !v.isInformal);
   const helping = all.filter((v) => v.isInformal);
+  // The sheet's own host words for a status ("Locked in", "Agreed"), never the stored value.
+  const said = (st) => (st ? (a.statusLabel ? a.statusLabel(st) : st) : 'No status yet');
   // Where each number comes from, said once (spec §2: sources for every number).
   const lead = s.total > 0 && (
     <p className="fine" data-part-lead>
@@ -41,9 +43,9 @@ export default function VendorsPartPage({ event, engine, a, common }) {
   const row = (v) => ({
     key: 'vendor-' + v.id,
     label: String(v.name || v.category || 'Unnamed').trim(),
-    sub: [v.category && v.name ? v.category : '', !v.isInformal && vendorDepositOwed(v) ? (v.status || 'No status yet') : ''].filter(Boolean).join(' · '),
+    sub: [v.category && v.name ? v.category : '', !v.isInformal && vendorDepositOwed(v) ? said(v.status) : ''].filter(Boolean).join(' · '),
     // Amber is for what needs her (UX_12): a deposit owed, not the status.
-    val: v.isInformal ? 'Helping out' : vendorDepositOwed(v) ? 'Deposit owed' : (v.status || 'No status yet'),
+    val: v.isInformal ? 'Helping out' : vendorDepositOwed(v) ? 'Deposit owed' : said(v.status),
     warn: !v.isInformal && vendorDepositOwed(v),
     go: () => a.openVendor(v.id, null),
   });

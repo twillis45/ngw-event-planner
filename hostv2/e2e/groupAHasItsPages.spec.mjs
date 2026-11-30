@@ -102,6 +102,8 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true]])
     await expect(lena.locator('.val')).toHaveText('Deposit owed');
     await expect(lena.locator('.val')).toHaveClass(/warn/);
     await expect(kit.locator('[data-part-rows="vendors"] [data-row="vendor-a"] .val')).toHaveText('Inquired');
+    // The sheet's host words for a status, not the stored value (Booked reads "Locked in").
+    await expect(lena).toContainText('Locked in');
     await expect(kit.locator('[data-part-rows="helping"] [data-row="vendor-c"]')).toContainText('Uncle Ray');
     await lena.click();
     await oldSheetThenBack(page, 'vendors', VENDORS);
@@ -124,6 +126,8 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true]])
     const card = kit.locator('[data-next-call]');
     await expect(card).toHaveCount(1);
     const id = await card.getAttribute('data-next-call');
+    // Asked as the hero asks it: a question.
+    await expect(card.locator('.gk-q')).toHaveText(/\?$/);
     const pick = card.locator('[data-our-pick]');
     await expect(pick).toHaveCount(1);
     await expect(card.locator('[data-engine-why]')).not.toBeEmpty();

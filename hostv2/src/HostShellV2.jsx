@@ -17904,6 +17904,7 @@ export default function HostShellV2() {
               // People you're hiring: a vendor's own card, at its section.
               openVendor: (id, section) => legacy('vendors', { focus: id, vendorSection: section || null })(),
               exportCsv: () => exportVendorsCsv(),
+              statusLabel: vendorStatusLabel,
               // Calls to make: a call's own card; the whole sheet; settle in place.
               openCall: (id) => legacy('decisions', { focus: id })(),
               calls: legacy('decisions'),
