@@ -7,3 +7,9 @@ viewport 1024x1366
   [834x1194] PASS new-reveal
   [390x844] PASS new-reveal
   [1024x1366] PASS new-reveal
+  [390x844] PASS new-plan-open
+  [834x1194] PASS new-plan-open
+  [1024x1366] PASS new-plan-open
+  [390x844] PASS board
+  [834x1194] PASS board
+  [1024x1366] PASS board
