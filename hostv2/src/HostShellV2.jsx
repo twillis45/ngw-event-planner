@@ -14871,7 +14871,11 @@ export default function HostShellV2() {
                   </div>
                 );
               })()}
-              {elegantMode && askMode && !(nearDayPlan && !queueOpen) && (() => {
+              {elegantMode && askMode && (!(nearDayPlan && !queueOpen) || (shellSide && planView === 'next')) && (() => {
+                // THE NEW SHELL'S MIDDLE COLUMN (owner, 11/30/2026, "Go with
+                // recommendations"; UX_13 §1): in ?shell=new's Next step view this
+                // list IS the column, so it shows the engine's next three in every
+                // state, the day-before plan included. The default shell is unchanged.
                 // Include a SECOND bundle here (host 2026-07-18): "Resolve 9 decisions" behind
                 // the conflict hero drops below the fold as a path-row, so the first screen isn't
                 // two stacked bundles. A bundle routes to its own sheet on tap.
@@ -14886,6 +14890,7 @@ export default function HostShellV2() {
                 const thenItems = (queue || []).slice(1).map(a => (a && !a.route && actionRoute(event, a) ? { ...a, route: actionRoute(event, a) } : a))
                   .filter(a => a && a.level !== 'critical' && !!resolveRoute(actionRoute(event, a)) && !(venueBoxOnBoard && asksForTheVenue(a)));
                 if (!thenItems.length) return null;
+                if (shellSide && planView === 'next') thenItems.splice(3);
                 // Dated money obligations, read ONCE for the whole list — the reason
                 // service matches a row to an action by key/vendorId. Never an estimate.
                 const moneyRows = (() => { try { return (moneyDatesFor(event) || {}).rows || null; } catch { return null; } })();
