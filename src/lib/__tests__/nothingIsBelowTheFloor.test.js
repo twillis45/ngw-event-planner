@@ -55,7 +55,8 @@ const scan = (file) => {
 // spacingLadder.test.js, which this repo already runs for exactly this reason.
 // The tab strip is one fewer as of today, and this is what stops the next one.
 // 9 -> 8 on 2026-11-11: the reveal's .rv-sprov confidence line moved 9px -> --t-overline (M1).
-const BASELINE = { 'styles.css': 8, 'LodgingCockpit.jsx': 0 };
+// 8 -> 7 on 11/30/2026: the reveal's .rv-tile-t went 9.5px -> --t-caption-min when its capitals came off.
+const BASELINE = { 'styles.css': 7, 'LodgingCockpit.jsx': 0 };
 
 describe('type below the stated floor never increases', () => {
   for (const file of FILES) {
