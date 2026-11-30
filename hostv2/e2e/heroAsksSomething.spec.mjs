@@ -43,7 +43,15 @@ const CASES = [
   // The fixture carries totalBudget 6000, so "Agree total budget" was a re-ask
   // and is now settled by the data (decisionSettledByData, 11/21/2026). The head
   // is the wedding's own authored question, as heroAskNeverPlaceholder asserts.
-  ['a wedding four months out', { type: 'Wedding', date: isoIn(120) }, /what kind of ceremony/i],
+  //
+  // 11/30/2026 (owner, live: "This question and cta or response don't match";
+  // PR #378): the decisions bundle now has ONE lead, the child whose priority
+  // put the bundle first (the same child its `ask` already named,
+  // bundleCarriesConsequence). Here that is "Who pays?", so the hero asks it,
+  // with its own options. Before, the hero asked items[0] (the ceremony) while
+  // the bundle's ask said "Who pays?": the card named a different call from
+  // the one that ranked it. Still a real, specific question, as this file guards.
+  ['a wedding four months out', { type: 'Wedding', date: isoIn(120) }, /who pays/i],
   // 11/16/2026 (owner's live hunt, item 4): this fixture books a venue, and a
   // booked venue now SETTLES the venue call — asking "at home, a restaurant, or
   // the workplace?" over a booked venue was a decision that could never

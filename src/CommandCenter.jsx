@@ -2664,6 +2664,19 @@ export function eventPlan(event, ctx = null) {
       const meta = surfaceMeta(surfaceId);
       const dues = group.map((a) => a.dueInDays).filter((n) => Number.isFinite(n));
       const leads = group.map((a) => a.leadDays).filter((n) => Number.isFinite(n));
+      // ── ONE LEAD (owner, live 11/30/2026: "This question and cta or response
+      // don't match"). The bundle's ask came from its most consequential child
+      // and its decision identity from items[0], so the hero asked one call
+      // ("Seated dinner or buffet / family-style?") while the panel looked up
+      // another ("Lock the menu", no options) and fell back to "Resolve 6
+      // decisions". The lead is chosen once, here, and declared (`leadId`): the
+      // ask, the identity (selectedAction) and the bundle's own wording
+      // (heroAsk) all read this one child. Stable: first of a tie wins.
+      const leadChild = (() => {
+        let lead = null, best = -Infinity;
+        for (const a of group) { const c = actionConsequence(a); if (c > best) { best = c; lead = a; } }
+        return lead;
+      })();
       merged.push({
         id: 'bundle:' + surfaceId,
         kind: 'bundle',
@@ -2749,14 +2762,8 @@ export function eventPlan(event, ctx = null) {
         // exactly the relation the single-decision ladder already has
         // ("N decisions are past their easy window — this one first").
         // Null when no child authored one; nothing is manufactured here.
-        ask: (() => {
-          let lead = null, best = -Infinity;
-          for (const a of group) {                       // stable: first of a tie wins
-            const c = actionConsequence(a);
-            if (c > best) { best = c; lead = a; }
-          }
-          return (lead && lead.ask) || null;
-        })(),
+        ask: (leadChild && leadChild.ask) || null,
+        leadId: leadChild ? leadChild.id : null,
       });
     }
     for (const action of merged) {
