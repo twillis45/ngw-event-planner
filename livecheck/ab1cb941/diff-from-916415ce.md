@@ -30,4 +30,6 @@ In wide/. Parts pages: food/venue/money at 390/1194/1440/1920 with &parts=new an
   flags on and off.
 - Guests end-to-end (answers → names → invite → replies → reach → reply-by → lock): 1440/1920 identical to 1194.
   With flags the "Add how to reach them" landing reads the shell header "Next step" as the page title; same sheet.
-- Type scale at 1440/1920: 14/14 ok plain; flags see the results file.
+- Type scale at 1440/1920: 14/14 ok plain, 14/14 ok with flags; no uppercase headings.
+- Calendar .ics at 1440/1920: 2/2 ok (9 AM alerts, day rule, done step silent).
+- Toast at 390/1194/1440/1920, flags off and on: 8/8 ok; even 1px edge, in view, same spot both ways.
