@@ -27029,10 +27029,11 @@ export default function HostShellV2() {
                 const crit = top.readiness.level === 'critical';
                 return (
                   <button className="fstat" data-vtop={top.vendor.id}
-                    style={{ width: '100%', textAlign: 'left', border: '1px solid var(--line)',
-                      borderLeft: '2px solid ' + (crit ? 'var(--warn)' : 'var(--steel-soft)'),
-                      borderRadius: 'var(--r-sm, 6px)', background: 'var(--card)',
-                      margin: '0 0 var(--sp-3)', alignItems: 'flex-start', gap: 10 }}
+                    // A plain row like "Which market" under it (owner, 11/29/2026):
+                    // the boxed card's side stripe was an eyebrow (UX_12 §9), and its
+                    // name sat flush against the stripe, out of line with the rows.
+                    // The status color stays in the words (RowValue status).
+                    style={{ width: '100%', textAlign: 'left', alignItems: 'flex-start', gap: 10 }}
                     onClick={() => setSheet(s => ({ ...s, focus: top.vendor.id }))}
                     aria-label={'Open ' + (top.vendor.name || 'this vendor') + ' — ' + (top.readiness.summary || top.readiness.label)}>
                     <span className="fstat-l" style={{ flex: '0 0 auto' }}>{top.vendor.name || 'A vendor'}</span>
