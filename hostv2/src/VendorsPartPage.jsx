@@ -9,6 +9,7 @@
 // row and every step opens the old sheet on that vendor ("one tap down",
 // `legacy`), whose Back returns here. test/partFeatureMap.json maps each of the
 // sheet's features to where the page reaches it.
+import { useEffect } from 'react';
 import PartPage, { PartRows, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { partPath } from '@app/lib/partPath';
 import { VENDORS_PART, vendorsPathState } from '@app/lib/partPaths';
@@ -16,9 +17,13 @@ import { vendorDepositOwed } from '@app/lib/workstreams';
 import { led, engineGo } from './partsEngine.js';
 
 export const VENDORS_TITLE = 'People you’re hiring';
+// "A, B and C" — the roles as the playbook names them.
+const listed = (xs) => (xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);
 
-export default function VendorsPartPage({ event, engine, a, common }) {
+export default function VendorsPartPage({ event, engine, a, common, auto = false }) {
   const s = vendorsPathState(event);
+  // Everyone she needs: her list plus the key roles with no one on it yet.
+  const need = s.total + s.toBook.length;
   const path = partPath(VENDORS_PART, s, led(engine));
   // Each step's own target: the vendor that step is about, on their card.
   const target = (k) => {
@@ -26,6 +31,16 @@ export default function VendorsPartPage({ event, engine, a, common }) {
     if (!act || !act.id) return a.vendors;
     return () => a.openVendor(act.id, act.section);
   };
+  // THE LEAD ITEM (owner, 11/30/2026: "Open the lead item"): from 1194 beside
+  // the sidebar, with nothing open beside the list, the third column shows the
+  // vendor the lit step is about (`auto`, HostShellV2). No such vendor, no card.
+  const lit = (path.steps.find((st) => st.state === 'now') || {}).k;
+  const leadAct = lit ? VENDORS_PART.action(s, lit) : null;
+  const leadId = leadAct && leadAct.id ? leadAct.id : null;
+  const leadSection = leadAct ? leadAct.section || null : null;
+  useEffect(() => {
+    if (auto && leadId) a.openVendor(leadId, leadSection, { lead: true });
+  }, [auto, leadId]); // eslint-disable-line react-hooks/exhaustive-deps
   const keys = VENDORS_PART.steps.map((st) => st.k);
   const tap = Object.fromEntries(keys.map((k) => [k, target(k)]));
   const go = { ...tap, ...engineGo(engine) };
@@ -52,11 +67,17 @@ export default function VendorsPartPage({ event, engine, a, common }) {
   return (
     <PartPage {...common} part="vendors" sub="Bookings, deposits, day-of arrival" question={null}
       // The old sheet's own guide sentence (HostShellV2, the vendors hero), one per state.
-      guide={s.booked < s.total ? (s.total - s.booked) + ' not booked yet — their rows below say which.'
+      // The key roles the engine says are still open come first, named, so the
+      // sentence never says "all booked" over its "not booked yet" (one source:
+      // vendorsPathState's toBook, from the engine's own vendor-unbooked list).
+      guide={s.toBook.length ? 'Still to book: ' + listed(s.toBook) + '.'
+        : s.booked < s.total ? (s.total - s.booked) + ' not booked yet — their rows below say which.'
         : s.booked - s.confirmed > 0 ? 'All booked — ' + (s.booked - s.confirmed) + ' still to confirm before the day.'
         : s.owed.length ? 'All locked in — ' + (s.owed.length === 1 ? 'one deposit' : s.owed.length + ' deposits') + ' still to pay.'
-        : s.total ? 'Everyone’s locked in.' : null}
-      hero={s.total ? { label: 'Booked so far', figure: s.booked + ' of ' + s.total } : { label: 'Who you’re hiring', figure: 'No one yet' }}
+        : s.total ? 'Everyone’s locked in.'
+        // No one yet: the old sheet's own empty line, so every state has its sentence.
+        : 'No vendors on this event yet.'}
+      hero={need ? { label: 'Booked so far', figure: s.booked + ' of ' + need } : { label: 'Who you’re hiring', figure: 'No one yet' }}
       heading="Who you’re hiring, start to finish" path={path}
       tap={tap} go={go} after={after} moreTitle={VENDORS_TITLE}
       more={[[

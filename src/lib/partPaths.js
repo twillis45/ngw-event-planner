@@ -17,6 +17,7 @@ import { venueParked } from './venuePark';
 import { derivePlaceIntelligence } from './placeIntelligence';
 import { isVendorBooked, isVendorConfirmed, hiredVendors, vendorCounts, vendorDepositOwed } from './workstreams';
 import { coiNextAction } from './vendorIntelligence';
+import { SURFACES } from './surfaceRegistry';
 import { budgetFor } from './budgetFor';
 import { formatCurrency } from './currency';
 import { partQuestions } from './partPath';
@@ -196,11 +197,15 @@ export const VENDORS_PART = {
   key: 'vendors',
   questions: [],
   steps: [
-    { k: 'who', label: 'Who you need', done: (s) => s.total > 0,
+    // Who she needs is her list AND the key roles the engine says are still
+    // open with no one on it (s.toBook, surfaceRegistry 'vendor-unbooked'), so
+    // the page never reads "all booked" over the engine's "not booked yet".
+    { k: 'who', label: 'Who you need', done: (s) => s.total > 0 && !(s.toBook || []).length,
       value: (s) => (s.total ? s.total + ' on your list' : 'No one yet'),
-      sub: (s) => (s.helping ? s.helping + ' helping, not hired' : '') },
-    { k: 'booked', label: 'Booked', when: (s) => s.total > 0, done: (s) => s.booked === s.total,
-      value: (s) => s.booked + ' of ' + s.total + ' booked' },
+      sub: (s) => [(s.toBook || []).length ? (s.toBook.length === 1 ? '1 key role to fill' : s.toBook.length + ' key roles to fill') : '',
+        s.helping ? s.helping + ' helping, not hired' : ''].filter(Boolean).join(' · ') },
+    { k: 'booked', label: 'Booked', when: (s) => s.total > 0, done: (s) => s.booked === s.total + (s.toBook || []).length,
+      value: (s) => s.booked + ' of ' + (s.total + (s.toBook || []).length) + ' booked' },
     { k: 'paid', label: 'Deposits paid', when: (s) => s.withDeposit > 0, done: (s) => !s.owed.length,
       value: (s) => (s.owed.length ? s.owed.length + ' owed' : 'All paid') },
     { k: 'paperwork', label: 'Insurance', when: (s) => s.coi.length > 0 || s.coiDone, done: (s) => !s.coi.length,
@@ -229,8 +234,13 @@ export function vendorsPathState(ev) {
   const shared = new Set(Array.isArray(ev && ev.briefSharedVendorIds) ? ev.briefSharedVendorIds : []);
   const bookedList = hired.filter(isVendorBooked);
   const coiAll = bookedList.map((v) => ({ v, act: safe(() => coiNextAction(v, ev, vname(v)), null) }));
+  // The key roles the engine says should be booked by now with no one on her
+  // list (a shortlisted vendor is already on it, so it is not counted twice).
+  const toBook = safe(() => (SURFACES.find((x) => x.id === 'vendor-unbooked').raise(ev) || [])
+    .filter((r) => r && !(r.route && r.route.vendorId)).map((r) => String(r.key || '').replace(/^vendor-unbooked:/, '')).filter(Boolean), []);
   return {
     qs: [],
+    toBook,
     total: c.total,
     booked: c.booked,
     confirmed: c.confirmed,

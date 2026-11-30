@@ -9,6 +9,7 @@
 // Nothing the old sheets do is lost (test/partFeatureMap.json): what the page
 // doesn't hold itself opens the old sheet's own section over the page ("one tap
 // down"), and its Back returns here, the way the Guests kit started (G2c-2a).
+import { useLayoutEffect, useRef } from 'react';
 import { useKitBox } from './GuestsKitV2.jsx';
 import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { useLayout } from '@app/guestsKit/layout.js';
@@ -193,9 +194,27 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero }) {
  * @param {object} p.status    the shell's saved line ({ msg, ok, action, onAction })
  * @param {object} p.actions   the shell's own sheets and closures for each step
  */
-export default function PartsKitV2({ event, page, backTo, onBack, save, status = null, foodPlan, noKitchen, capacity, spend, costRows, calls = null, heroes = null, engine = null, actions }) {
+export default function PartsKitV2({ event, page, backTo, onBack, save, status = null, foodPlan, noKitchen, capacity, spend, costRows, calls = null, heroes = null, engine = null, beside = false, under = false, auto = false, actions }) {
   const layout = useLayout();
   const box = useKitBox();
+  // THREE COLUMNS (owner, 11/30/2026): beside an open card the page is the list
+  // column, and the card (the shell's old sheet) starts where it ends. The page
+  // publishes its right edge, in the frame's own coordinates, so the two meet
+  // exactly whatever the sidebar's width.
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const wrap = document.querySelector('.stagewrap');
+    if (!beside || !wrap || !ref.current) return undefined;
+    const put = () => {
+      const w = wrap.getBoundingClientRect();
+      wrap.style.setProperty('--parts-beside-x', Math.round(ref.current.getBoundingClientRect().right - w.left - wrap.clientLeft) + 'px');
+    };
+    put();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(put) : null;
+    if (ro) ro.observe(ref.current);
+    window.addEventListener('resize', put);
+    return () => { if (ro) ro.disconnect(); window.removeEventListener('resize', put); wrap.style.removeProperty('--parts-beside-x'); };
+  }, [beside]);
   const a = actions || {};
   const line = status ? (
     <p className={status.ok ? 'done' : 'fine'} role="status" aria-live="polite" data-done>
@@ -212,12 +231,16 @@ export default function PartsKitV2({ event, page, backTo, onBack, save, status =
       {page === 'food' && <FoodPage key={event.id} event={event} save={save} foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} engine={engine} a={a} common={common} hero={heroes && heroes.food} />}
       {page === 'venue' && <VenuePage key={event.id} event={event} save={save} engine={engine} a={a} common={common} />}
       {page === 'money' && <MoneyPage key={event.id} event={event} spend={spend} costRows={costRows} engine={engine} a={a} common={common} hero={heroes && heroes.money} />}
-      {page === 'vendors' && <VendorsPartPage key={event.id} event={event} engine={engine} a={a} common={common} />}
-      {page === 'calls' && <CallsPartPage key={event.id} event={event} board={calls && calls.board} ordered={calls && calls.ordered} ndFor={calls && calls.ndFor} engine={engine} a={a} common={common} />}
+      {page === 'vendors' && <VendorsPartPage key={event.id} event={event} engine={engine} a={a} common={common} auto={auto} />}
+      {page === 'calls' && <CallsPartPage key={event.id} event={event} board={calls && calls.board} ordered={calls && calls.ordered} ndFor={calls && calls.ndFor} engine={engine} a={a} common={common} auto={auto} />}
     </div>
   );
   return (
-    <div className="gk gk-v2 gk-part" data-parts-kit={page} role="dialog" aria-modal="true" aria-label={PART_TITLE[page]} style={box || undefined}>
+    <div ref={ref} className="gk gk-v2 gk-part" data-parts-kit={page} data-beside={beside ? '' : undefined}
+      // Under a card opened over it: there, but out of reach until the card closes.
+      data-under={under ? '' : undefined} inert={under ? true : undefined} aria-hidden={under ? 'true' : undefined}
+      role="dialog" aria-modal={beside || under ? 'false' : 'true'} aria-label={PART_TITLE[page]}
+      style={beside ? { ...(box || {}), right: 'auto', width: 'var(--parts-list-w)' } : (box || undefined)}>
       {layout === 'phone' ? body : <div className={'tablet compact'} data-layout={layout}>{body}</div>}
     </div>
   );

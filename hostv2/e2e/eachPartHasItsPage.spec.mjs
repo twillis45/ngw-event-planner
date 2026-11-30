@@ -50,15 +50,19 @@ const open = async (page, door, part) => {
   if (!(await kit.locator('[data-question]').count())) await ensurePath(kit);
   return kit;
 };
-// The old sheet is up and the page is not; Escape (its Back) returns to the page.
+// The old sheet is up OVER the page, which stays behind it out of reach (owner,
+// 11/30/2026: a card opened from a part page never floats over the home board);
+// Escape (its Back) returns to the page.
 const oldSheetThenBack = async (page, part, title) => {
-  await expect(page.locator(`[data-parts-kit="${part}"]`)).toHaveCount(0);
+  await expect(page.locator(`[data-parts-kit="${part}"]`)).toHaveAttribute('data-under', '');
+  await expect(page.locator(`[data-parts-kit="${part}"]`)).toHaveAttribute('inert', '');
   const sheet = page.locator('.sheet[role="dialog"]').last();
   await expect(sheet).toBeVisible();
   if (title) await expect(page.locator('#sheet-title')).toHaveText(title);
   await page.evaluate(() => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); });
   await page.keyboard.press('Escape');
   await expect(page.locator(`[data-parts-kit="${part}"]`)).toBeVisible();
+  await expect(page.locator(`[data-parts-kit="${part}"]`)).not.toHaveAttribute('data-under', '');
 };
 // The lit step and the bottom button are one source.
 // THE HYBRID PAGE (owner, 11/30/2026): the path is folded to one row, "Start
