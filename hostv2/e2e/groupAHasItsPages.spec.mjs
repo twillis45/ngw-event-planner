@@ -39,6 +39,8 @@ const open = async (page, door, part) => {
   await openSectionByName(page, door, { settle: 700 });
   const kit = page.locator(`[data-parts-kit="${part}"]`);
   await expect(kit).toBeVisible();
+  // A page that is not asking a question opens with its path folded: open it.
+  if (!(await kit.locator('[data-question]').count())) await ensurePath(kit);
   return kit;
 };
 // The old sheet is up and the page is not; Escape (its Back) returns to the page.
@@ -50,7 +52,16 @@ const oldSheetThenBack = async (page, part, title) => {
   await page.keyboard.press('Escape');
   await expect(page.locator(`[data-parts-kit="${part}"]`)).toBeVisible();
 };
+// THE HYBRID PAGE (owner, 11/30/2026): the path is folded to one row, "Start
+// to finish · N of M done", that opens in place and stays open for the visit.
+const ensurePath = async (kit) => {
+  const fold = kit.locator('[data-path-fold] button');
+  await expect(fold).toBeVisible();
+  if ((await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
+  await expect(kit.locator('[data-path]')).toBeVisible();
+};
 const litIsTheButton = async (kit, step, label) => {
+  await ensurePath(kit);
   await expect(kit.locator('[data-step][data-state="now"]')).toHaveCount(1);
   await expect(kit.locator(`[data-step="${step}"]`)).toHaveAttribute('data-state', 'now');
   await expect(kit.locator('[data-part-action]')).toHaveText(label);
@@ -94,7 +105,10 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
     await expect(kit.locator('[data-step]')).toHaveText([/Who you need.*2 on your list/s, /Booked.*1 of 2 booked/s, /Deposits paid.*1 owed/s, /They have the details.*0 of 1 sent/s, /Confirmed for the day.*1 of 2 confirmed/s]);
     await expect(kit.locator('[data-step="who"]')).toHaveAttribute('data-state', 'done');
     await litIsTheButton(kit, 'booked', 'Book Sam’s Sound');
-    await expect(kit.locator('[data-part-lead]')).toContainText('Counted from your vendor list');
+    // The hybrid page: the headline, then the old sheet's own sentence under it.
+    await expect(kit.locator('[data-part-hero] .fig')).toHaveText('1 of 2');
+    await expect(kit.locator('[data-part-guide]')).toHaveText('1 not booked yet — their rows below say which.');
+    await expect(kit.locator('.sub')).toHaveCount(0);
     // The button opens Sam's card on the old sheet; Back returns here.
     await kit.locator('[data-part-action]').click();
     await oldSheetThenBack(page, 'vendors', VENDORS);
@@ -177,12 +191,36 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
     }
   });
 
+  // THE HYBRID PAGE (owner, 11/30/2026: "go with the hybrid for all five pages").
+  // Headline and one sentence, the content, then the path folded to one row;
+  // folded, the lit button is still the lit step, and the list stays open after
+  // a card is opened and closed.
+  test(`${at}: the hybrid page folds its path to one row that opens in place`, async ({ page }) => {
+    await boot(page, vp, PLANS.some);
+    await openSectionByName(page, VENDORS, { settle: 700 });
+    const kit = page.locator('[data-parts-kit="vendors"]');
+    await expect(kit).toBeVisible();
+    const fold = kit.locator('[data-path-fold] button');
+    await expect(fold).toHaveText(/Start to finish\s*1 of 5 done/);
+    await expect(fold).toHaveAttribute('aria-expanded', 'false');
+    await expect(kit.locator('[data-path]')).toHaveCount(0);
+    await expect(kit.locator('[data-part-action]')).toHaveText('Book Sam’s Sound');
+    // The content comes before the folded path.
+    const order = await kit.evaluate((r) => r.querySelector('[data-part-rows="vendors"]').compareDocumentPosition(r.querySelector('[data-path-fold]')) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(order).toBeTruthy();
+    await fold.click();
+    await litIsTheButton(kit, 'booked', 'Book Sam’s Sound');
+    await kit.locator('[data-step="booked"]').click();
+    await oldSheetThenBack(page, 'vendors', VENDORS);
+    await expect(kit.locator('[data-path]')).toBeVisible();
+  });
+
   test(`${at}: both pages keep the floors: 44px targets, 11px text, no sideways scroll`, async ({ context }) => {
     for (const [door, part] of [[VENDORS, 'vendors'], [CALLS, 'calls']]) {
       const page = await context.newPage();
       await boot(page, vp, PLANS.some);
       const kit = await open(page, door, part);
-      await expect(kit.locator('[data-path]')).toBeVisible();
+      await ensurePath(kit);
       const bad = await kit.evaluate((root) => {
         const out = [];
         for (const el of root.querySelectorAll('button, a[href], [role="radio"]')) {

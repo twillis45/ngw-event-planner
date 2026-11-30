@@ -755,14 +755,14 @@
    "id": "vendors-hero-guide",
    "part": "vendors",
    "home": "row",
-   "where": "The step values say booked / confirmed / owed; the lead line says where the counts come from",
+   "where": "The headline (booked of total) and the old sheet's guide sentence under it, one per state (not booked / to confirm / deposits / all locked in)",
    "anchor": {
     "file": "src/HostShellV2.jsx",
     "contains": "Booked so far"
    },
    "reach": {
     "file": "src/VendorsPartPage.jsx",
-    "contains": "Counted from your vendor list"
+    "contains": "not booked yet — their rows below say which"
    }
   },
   {
@@ -1295,6 +1295,20 @@
    "reach": {
     "file": "src/HostShellV2.jsx",
     "contains": "openCall: (id) => legacy('decisions'"
+   }
+  },
+  {
+   "id": "parts-path-folded",
+   "part": "food",
+   "home": "path",
+   "where": "Every part page folds its path to one row, 'Start to finish · N of M done', which opens the steps in place; the lit button is still the path's lit step",
+   "anchor": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "partPath(FOOD_PART"
+   },
+   "reach": {
+    "file": "../src/guestsKit/PartPage.jsx",
+    "contains": "data-path-fold"
    }
   }
  ]

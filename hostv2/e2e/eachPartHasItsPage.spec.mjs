@@ -43,6 +43,8 @@ const open = async (page, door, part) => {
   await openSectionByName(page, door, { settle: 700 });
   const kit = page.locator(`[data-parts-kit="${part}"]`);
   await expect(kit).toBeVisible();
+  // A page that is not asking a question opens with its path folded: open it.
+  if (!(await kit.locator('[data-question]').count())) await ensurePath(kit);
   return kit;
 };
 // The old sheet is up and the page is not; Escape (its Back) returns to the page.
@@ -56,7 +58,16 @@ const oldSheetThenBack = async (page, part, title) => {
   await expect(page.locator(`[data-parts-kit="${part}"]`)).toBeVisible();
 };
 // The lit step and the bottom button are one source.
+// THE HYBRID PAGE (owner, 11/30/2026): the path is folded to one row, "Start
+// to finish · N of M done", that opens in place and stays open for the visit.
+const ensurePath = async (kit) => {
+  const fold = kit.locator('[data-path-fold] button');
+  await expect(fold).toBeVisible();
+  if ((await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
+  await expect(kit.locator('[data-path]')).toBeVisible();
+};
 const litIsTheButton = async (kit, step, label) => {
+  await ensurePath(kit);
   await expect(kit.locator('[data-step][data-state="now"]')).toHaveCount(1);
   await expect(kit.locator(`[data-step="${step}"]`)).toHaveAttribute('data-state', 'now');
   await expect(kit.locator('[data-part-action]')).toHaveText(label);
@@ -93,7 +104,7 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
     // The question's button names the engine's pick (owner, 11/29/2026).
     await expect(kit.locator('[data-part-action]')).toHaveText(/^Go with /);
     await kit.locator('[data-choice="Potluck"]').first().click();
-    await expect(kit.locator('[data-path]')).toBeVisible();
+    await ensurePath(kit);
     await expect(kit.locator('[data-step="approach"]')).toHaveAttribute('data-state', 'done');
     await expect(kit.locator('[data-step="approach"] .val')).toHaveText('Potluck');
     // The engine's next food call leads: its step is lit and its button is the pick.
@@ -145,7 +156,7 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
     const kit = await open(page, 'Venue', 'venue');
     await expect(kit.locator('[data-question="kind"]')).toBeVisible();
     await kit.locator('[data-choice="A venue"]').click();
-    await expect(kit.locator('[data-path]')).toBeVisible();
+    await ensurePath(kit);
     await expect(kit.locator('[data-step]')).toHaveCount(4);
     await litIsTheButton(kit, 'space', /\S/);
     await expect(kit.locator('[data-step="booked"] .val')).toHaveText('Not booked yet');
@@ -233,7 +244,7 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
       const page = await context.newPage();
       await boot(page, vp, ev);
       const kit = await open(page, door, part);
-      await expect(kit.locator('[data-path]')).toBeVisible();
+      await ensurePath(kit);
       const bad = await kit.evaluate((root) => {
         const out = [];
         for (const el of root.querySelectorAll('button, a[href], [role="radio"]')) {
@@ -268,6 +279,8 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
     const label = await pick.locator('.nm').first().evaluate((n) => n.firstChild.textContent.trim());
     await expect(kit.locator('[data-part-action]')).toHaveText('Go with ' + label.charAt(0).toLowerCase() + label.slice(1));
     await kit.locator('[data-part-action]').click();
+    // Answered, the page leaves the question for the hybrid page; its path is folded.
+    await ensurePath(kit);
     await expect(kit.locator('[data-step="approach"] .val')).toHaveText(label);
   });
 

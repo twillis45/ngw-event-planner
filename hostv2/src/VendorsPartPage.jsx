@@ -34,12 +34,6 @@ export default function VendorsPartPage({ event, engine, a, common }) {
   const helping = all.filter((v) => v.isInformal);
   // The sheet's own host words for a status ("Locked in", "Agreed"), never the stored value.
   const said = (st) => (st ? (a.statusLabel ? a.statusLabel(st) : st) : 'No status yet');
-  // Where each number comes from, said once (spec §2: sources for every number).
-  const lead = s.total > 0 && (
-    <p className="fine" data-part-lead>
-      Counted from your vendor list, by each one’s status. Friends helping out aren’t counted as hires.
-    </p>
-  );
   const row = (v) => ({
     key: 'vendor-' + v.id,
     label: String(v.name || v.category || 'Unnamed').trim(),
@@ -51,14 +45,19 @@ export default function VendorsPartPage({ event, engine, a, common }) {
   });
   const after = (<>
     <EngineBlock engine={engine} />
-    {hired.length > 0 && <><h2 className="psh">Each of them</h2><PartRows data="vendors" rows={hired.map(row)} /></>}
+    {hired.length > 0 && <PartRows data="vendors" rows={hired.map(row)} />}
     {helping.length > 0 && <><h2 className="psh">Helping, not hired</h2><PartRows data="helping" rows={helping.map(row)} /></>}
     <PartRows data="suggest" rows={[{ key: 'suggest', label: 'People this kind of event usually needs', go: a.vendors }]} />
   </>);
   return (
     <PartPage {...common} part="vendors" sub="Bookings, deposits, day-of arrival" question={null}
+      // The old sheet's own guide sentence (HostShellV2, the vendors hero), one per state.
+      guide={s.booked < s.total ? (s.total - s.booked) + ' not booked yet — their rows below say which.'
+        : s.booked - s.confirmed > 0 ? 'All booked — ' + (s.booked - s.confirmed) + ' still to confirm before the day.'
+        : s.owed.length ? 'All locked in — ' + (s.owed.length === 1 ? 'one deposit' : s.owed.length + ' deposits') + ' still to pay.'
+        : s.total ? 'Everyone’s locked in.' : null}
       hero={s.total ? { label: 'Booked so far', figure: s.booked + ' of ' + s.total } : { label: 'Who you’re hiring', figure: 'No one yet' }}
-      lead={lead} heading="Who you’re hiring, start to finish" path={path}
+      heading="Who you’re hiring, start to finish" path={path}
       tap={tap} go={go} after={after} moreTitle={VENDORS_TITLE}
       more={[[
         { key: 'everyone', label: 'Everyone, card by card', sub: 'Status, contact, the day, money and paperwork', go: a.vendors },
