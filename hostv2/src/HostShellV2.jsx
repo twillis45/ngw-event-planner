@@ -27746,11 +27746,6 @@ export default function HostShellV2() {
                               const link = buildPayLink(m, v, null); if (!link) return null;
                               return <a className="mini" style={{ textDecoration: 'none' }} href={link} target="_blank" rel="noreferrer">Pay via {m}</a>;
                             } catch { return null; } })()}
-                            {(() => { try {
-                              const m = getSuggestedPayMethod(v); if (!m) return null;
-                              const link = buildPayLink(m, v, null); if (!link) return null;
-                              return <a className="mini" style={{ textDecoration: 'none' }} href={link} target="_blank" rel="noreferrer">Pay via {m}</a>;
-                            } catch { return null; } })()}
                             </div>
                             {axesBy.closeout && axesBy.closeout.level !== 'not_tracked' && <p className="grounding" style={{ margin: 'var(--sp-2) 0 0' }}>{axesBy.closeout.note}</p>}
                           </div>
