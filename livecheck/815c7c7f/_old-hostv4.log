@@ -1,0 +1,48 @@
+390x844-dark hostv4 page: unnamed 0 small 0 tiny 3 lowC 0 side 0 | sheets 6/13 ok 4 | presses 5 | writes stopped 3 | errs 0
+   press {"o":"✓ Your invite Sent","tried":["POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"],"errs":[],"said":""}
+   in "More about guests" [{"n":"Share the link","off":false,"tried":[],"errs":[],"said":"Your reply link isn’t ready. Your plan isn’t saved to your account yet. Open it once in the current app, signed in, and it saves."},{"n":"Download the list","off":false,"tried":[],"errs":[],"said":"9 guests downloaded — the file re-imports as NGW Native. | Your reply link isn’t ready. Your plan isn’t saved to your account yet. Open it o"},{"n":"Tell me when someone replies By email an","off":false,"tried":[],"errs":[],"said":"Reply alerts are off for this event. Undo | Your reply link isn’t ready. Your plan isn’t saved to your account yet. Open it once in the curr"}]
+   in "Nudge" [{"n":"Sign in in the current app","off":false,"tried":["POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"],"errs":[],"said":""}]
+   in "Nudge" [{"n":"Sign in in the current app","off":false,"tried":["POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"],"errs":[],"said":""}]
+   sheet {"o":"✓ Your answers about 9 · by name · +1s w","t":"Your answers","focusIn":true,"tabOut":0,"esc":{"sheetGone":true,"sectionStays":true},"f":{"u":0,"s":[],"t":0,"c":[],"side":0}}
+   sheet {"o":"✓ Names 9 named","t":"Add names","focusIn":true,"tabOut":0,"esc":{"sheetGone":true,"sectionStays":true},"f":{"u":0,"s":[],"t":0,"c":[],"side":0}}
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+browserContext.close: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/tmp/playwright_chromiumdev_profile-VQWIAj --remote-debugging-pipe --no-startup-window
+<launched> pid=31451
+[pid=31451][err] [1130/091234.702504:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[pid=31451][err] [1130/091234.702568:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=31451][err] [1130/091234.703006:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[pid=31451][err] [1130/091234.703031:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[pid=31451][err] [1130/091234.705188:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=31451][err] [1130/091234.705206:WARNING:dbus/object_proxy.cc:439] Failed to connect to NameOwnerChanged signal for object: /org/freedesktop/portal/desktop
+[pid=31451][err] [1130/091234.705421:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=31451][err] [1130/091234.705447:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=31451][err] [1130/091234.710796:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[pid=31451][err] [1130/091234.710841:WARNING:device/bluetooth/dbus/bluez_dbus_manager.cc:209] Floss manager service not available, cannot set Floss enable/disable.
+[pid=31451][err] [1130/091234.711121:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=31451][err] [1130/091234.714880:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[pid=31451][err] [1130/091234.723791:WARNING:media/gpu/vaapi/vaapi_wrapper.cc:1652] drmGetDevices2() has not found any devices
+[pid=31451][err] [1130/091234.725229:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.
+[pid=31451][err] [1130/091430.764772:INFO:CONSOLE:66] "[v2ctx] E2E_TEST_sc ctx: true · identity: Dinner Party · blockers: 0 · priority: Set your budget. · compound: false · reasoning: Dinner Party · activeRisks: 0", source: https://twillis45.github.io/ngw-event-planner/hostv2/assets/index-38a39410.js (66)
+[pid=31451][err] [1130/091430.837156:INFO:CONSOLE:66] "[PostHog.js] You have already initialized PostHog! Re-initializing is a no-op", source: https://twillis45.github.io/ngw-event-planner/hostv2/assets/index-38a39410.js (66)
+[pid=31451][err] [1130/091430.837228:INFO:CONSOLE:66] "[PostHog.js] You have already initialized PostHog! Re-initializing is a no-op", source: https://twillis45.github.io/ngw-event-planner/hostv2/assets/index-38a39410.js (66)
+[pid=31451][err] [1130/091430.837259:INFO:CONSOLE:66] "[PostHog.js] You have already initialized PostHog! Re-initializing is a no-op", source: https://twillis45.github.io/ngw-event-planner/hostv2/assets/index-38a39410.js (66)
+[pid=31451][err] [1130/091430.837276:INFO:CONSOLE:66] "[PostHog.js] You have already initialized PostHog! Re-initializing is a no-op", source: https://twillis45.github.io/ngw-event-planner/hostv2/assets/index-38a39410.js (66)
+[pid=31451][err] [1130/091431.030828:INFO:CONSOLE:66] "[v2ctx] E2E_TEST_sc ctx: true · identity: Dinner Party · blockers: 0 · priority: Set your budget. · compound: false · reasoning: Dinner Party · activeRisks: 0", source: https://twillis45.github.io/ngw-event-planner/hostv2/assets/index-38a39410.js (66)
+[pid=31451][err] [1130/091507.121770:INFO:CONSOLE:66] "[v2ctx] E2E_TEST_sc ctx: true · identity: Dinner Party · blockers: 0 · priority: Set your budget. · compound: false · reasoning: Dinner Party · activeRisks: 0", source: https://twillis45.github.io/ngw-event-planner/hostv2/assets/index-38a39410.js (66)
+[pid=31451][err] [1130/091507.182030:INFO:CONSOLE:66] "[PostHog.js] You have already initialized PostHog! Re-initializing is a no-op", source: https://twillis45.github.io/ngw-event-planner/hostv2/assets/index-38a39410.js (66)
+[pid=31451][err] [1130/091507.182183:INFO:CONSOLE:66] "[PostHog.js] You have already initialized PostHog! Re-initializing is a no-op", source: https://twillis45.github.io/ngw-event-planner/hostv2/assets/index-38a39410.js (66)
+[pid=31451][err] [1130/091507.182271:INFO:CONSOLE:66] "[PostHog.js] You have already initialized PostHog! Re-initializing is a no-op", source: https://twillis45.github.io/ngw-event-planner/hostv2/assets/index-38a39410.js (66)
+[pid=31451][err] [1130/091507.182343:INFO:CONSOLE:66] "[PostHog.js] You have already initialized PostHog! Re-initializing is a no-op", source: https://twillis45.github.io/ngw-event-planner/hostv2/assets/index-38a39410.js (66)
+[pid=31451][err] [1130/091507.374200:INFO:CONSOLE:66] "[v2ctx] E2E_TEST_sc ctx: true · identity: Dinner Party · blockers: 0 · priority: Set your budget. · compound: false · reasoning: Dinner Party · activeRisks: 0", source: https://twillis45.github.io/ngw-event-planner/hostv2/assets/index-38a39410.js (66)
+[pid=31451] <gracefully close start>
+    at async /home/user/ngw-event-planner/livecheck/section-check.cjs:105:58 {
+  log: []
+}
+
+Node.js v22.23.5
