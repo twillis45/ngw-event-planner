@@ -239,6 +239,25 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
     await page.close();
   });
 
+  // THE PART PAGES SIT AGAINST THE SIDEBAR (owner, 11/30/2026): on iPad
+  // landscape, desktop and wide, the page starts 32px from the pane's edge and
+  // runs up to the old sheet's 780px, never a centred column with a gap.
+  test(`${at}: on a wide layout the page sits against the sidebar at the old sheet's width`, async ({ page }) => {
+    test.skip(vp[0] < 1024, 'phone and portrait keep their own frame');
+    await boot(page, vp, PLANS.money);
+    const kit = await open(page, 'Your money', 'money');
+    const m = await kit.evaluate((root) => {
+      const pane = root.querySelector('.gk-app').getBoundingClientRect();
+      const pp = root.querySelector('.partpage').getBoundingClientRect();
+      const btn = root.querySelector('[data-part-action]');
+      const b = btn ? btn.getBoundingClientRect() : null;
+      return { inset: Math.round(pp.left - pane.left), width: Math.round(pp.width), room: Math.round(pane.width), btnRight: b ? Math.round(b.right - pp.right) : null };
+    });
+    expect(m.inset, 'starts against the pane edge').toBeLessThanOrEqual(36);
+    expect(m.width, 'the old sheet’s measure').toBe(Math.min(780, m.room - 64));
+    if (m.btnRight != null) expect(Math.abs(m.btnRight), 'button on the same column').toBeLessThanOrEqual(2);
+  });
+
   test(`${at}: each page keeps the floors: 44px targets, 11px text, no sideways scroll`, async ({ context }) => {
     for (const [ev, door, part] of [[PLANS.food, FOOD, 'food'], [PLANS.venue, 'Venue', 'venue'], [PLANS.money, 'Your money', 'money']]) {
       const page = await context.newPage();

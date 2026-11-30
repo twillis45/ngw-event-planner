@@ -355,3 +355,15 @@
 .gk .row.choice.pick { background: var(--gk-tint, rgba(241, 237, 230, .07)); }
 .gk .ourpick { margin-left: auto; flex: none; font-size: .8125rem; font-weight: 600; color: var(--accent); }
 .gk .enginepick .lbl { margin-top: 4px; }
+
+/* THE PART PAGES SIT AGAINST THE SIDEBAR (owner, 11/30/2026: the hybrid,
+   reviewed at every size). On iPad landscape, desktop and wide the kit's
+   compact frame centred a 680px column, which floated a band of empty space
+   between the sidebar and the page. The part pages take the old sheet's
+   frame instead: left-aligned 32px from the pane's edge, up to 780px wide,
+   with the back link and the main button on the same column. The Guests kit
+   keeps its own frame. */
+.gk.gk-part .tablet.compact .view { padding-left: 32px; padding-right: 32px; }
+.gk.gk-part .tablet .view > * { max-width: 780px; }
+.gk.gk-part .tablet.compact .view > .navbar { left: 24px; }
+.gk.gk-part .tablet.compact .action { right: max(24px, calc(100% - 32px - 780px)); }
