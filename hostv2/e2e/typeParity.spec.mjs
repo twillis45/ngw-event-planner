@@ -14,6 +14,7 @@
 // the rail lists, at 390x844 and 1194x834, and reads every visible element that
 // carries words. Made-up plan; no real names.
 import { test, expect, settled, dateIn, openSectionByName, goToStage } from './fixtures.mjs';
+import { previewUrl } from '../deployBase.mjs';
 
 const ALL_SET = {
   hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts',
@@ -140,5 +141,34 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
     const { bad, off } = await walk(page, w);
     expect(bad, 'no capitals, small caps or serif in the shell').toEqual([]);
     expect(off, 'titles, section headings, labels, pills and the verdict measure their tokens').toEqual([]);
+  });
+}
+
+// THE HOME QUESTION KEEPS THE DISPLAY SIZE UNDER THE SIGN-IN ROW (live check of
+// 916415ce, 11/30/2026). Signed out at 1194x834, the "Not saved yet" row turned
+// on a height-sized question meant for the card and three-answer asks
+// (aShortLandscapeFitsEveryAsk), and "How much do you want to spend?" read 42
+// while it is 52 at 1194 everywhere else. The budget question is a scrolling
+// page, not a one-screen ask; shrinking it fit nothing. The synctest harness
+// (a fake account service, signed out) is where the row shows.
+const SYNC = previewUrl(Number(process.env.PW_SYNCTEST_PORT || 5244));
+const BUDGET_ASK = { ...EVENT, id: 'type-parity-budget', totalBudget: undefined, budget: [], foodChoices: undefined };
+for (const withRow of [false, true]) {
+  test(`the home question is the display size at 1194x834${withRow ? ', under the sign-in row' : ''}`, async ({ page }) => {
+    if (withRow) await page.route('https://synctest.supabase.co/**', (r) => r.fulfill({ status: 200, contentType: 'application/json',
+      body: r.request().url().includes('/auth/v1/') ? '{}' : '[]' }));
+    await page.setViewportSize({ width: 1194, height: 834 });
+    await page.addInitScript((e) => {
+      localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e]));
+      localStorage.setItem('ngw-hostv2-last-event', e.id);
+      localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
+      localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+    }, BUDGET_ASK);
+    await page.goto(withRow ? SYNC + '?elegant=1' : '?elegant=1');
+    if (withRow) await expect(page.locator('[data-keep-ask]'), 'the sign-in row is up').toBeVisible({ timeout: 20000 });
+    await settled(page);
+    const ask = page.locator('.hero h2.ask');
+    await expect(ask).toHaveText('How much do you want to spend?');
+    expect(parseFloat(await ask.evaluate((el) => getComputedStyle(el).fontSize))).toBe(52);
   });
 }
