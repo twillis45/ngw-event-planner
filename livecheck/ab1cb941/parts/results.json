@@ -1,0 +1,350 @@
+[
+ {
+  "QS": "&parts=new",
+  "W": 390,
+  "key": "food",
+  "how": "doors",
+  "page": "food",
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "menu",
+    "s": "now"
+   },
+   {
+    "k": "diet",
+    "s": "later"
+   },
+   {
+    "k": "list",
+    "s": "done"
+   },
+   {
+    "k": "bought",
+    "s": "later"
+   }
+  ],
+  "now": [
+   "menu"
+  ],
+  "action": "Make the 2 menu calls",
+  "ctl": 10,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Your food, start to finish",
+  "afterAction": {
+   "sheets": 1,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 390,
+  "key": "venue",
+  "how": "doors",
+  "page": "venue",
+  "question": "Where is it?",
+  "unnamedList": [],
+  "steps": [],
+  "now": [],
+  "action": null,
+  "ctl": 4,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Where is it?",
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 390,
+  "key": "money",
+  "how": "doors",
+  "page": "money",
+  "question": "How much do you want to spend?",
+  "unnamedList": [],
+  "steps": [],
+  "now": [],
+  "action": null,
+  "ctl": 5,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "How much do you want to spend?",
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1194,
+  "key": "food",
+  "how": "rail",
+  "page": "food",
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "menu",
+    "s": "now"
+   },
+   {
+    "k": "diet",
+    "s": "later"
+   },
+   {
+    "k": "list",
+    "s": "done"
+   },
+   {
+    "k": "bought",
+    "s": "later"
+   }
+  ],
+  "now": [
+   "menu"
+  ],
+  "action": "Make the 2 menu calls",
+  "ctl": 10,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Your food, start to finish",
+  "afterAction": {
+   "sheets": 1,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1194,
+  "key": "venue",
+  "how": "rail",
+  "page": "venue",
+  "question": "Where is it?",
+  "unnamedList": [],
+  "steps": [],
+  "now": [],
+  "action": null,
+  "ctl": 4,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Where is it?",
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1194,
+  "key": "money",
+  "how": "rail",
+  "page": "money",
+  "question": "How much do you want to spend?",
+  "unnamedList": [],
+  "steps": [],
+  "now": [],
+  "action": null,
+  "ctl": 5,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "How much do you want to spend?",
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 390,
+  "key": "food",
+  "how": "shell-tab",
+  "page": "food",
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "menu",
+    "s": "now"
+   },
+   {
+    "k": "diet",
+    "s": "later"
+   },
+   {
+    "k": "list",
+    "s": "done"
+   },
+   {
+    "k": "bought",
+    "s": "later"
+   }
+  ],
+  "now": [
+   "menu"
+  ],
+  "action": "Make the 2 menu calls",
+  "ctl": 10,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Your food, start to finish",
+  "afterAction": {
+   "sheets": 1,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 390,
+  "key": "venue",
+  "how": "shell-tab",
+  "page": "venue",
+  "question": "Where is it?",
+  "unnamedList": [],
+  "steps": [],
+  "now": [],
+  "action": null,
+  "ctl": 4,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Where is it?",
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 390,
+  "key": "money",
+  "how": "shell-tab",
+  "page": "money",
+  "question": "How much do you want to spend?",
+  "unnamedList": [],
+  "steps": [],
+  "now": [],
+  "action": null,
+  "ctl": 5,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "How much do you want to spend?",
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1194,
+  "key": "food",
+  "how": "shell-side",
+  "page": "food",
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "menu",
+    "s": "now"
+   },
+   {
+    "k": "diet",
+    "s": "later"
+   },
+   {
+    "k": "list",
+    "s": "done"
+   },
+   {
+    "k": "bought",
+    "s": "later"
+   }
+  ],
+  "now": [
+   "menu"
+  ],
+  "action": "Make the 2 menu calls",
+  "ctl": 10,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Your food, start to finish",
+  "afterAction": {
+   "sheets": 1,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1194,
+  "key": "venue",
+  "how": "shell-side",
+  "page": "venue",
+  "question": "Where is it?",
+  "unnamedList": [],
+  "steps": [],
+  "now": [],
+  "action": null,
+  "ctl": 4,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Where is it?",
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1194,
+  "key": "money",
+  "how": "shell-side",
+  "page": "money",
+  "question": "How much do you want to spend?",
+  "unnamedList": [],
+  "steps": [],
+  "now": [],
+  "action": null,
+  "ctl": 5,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "How much do you want to spend?",
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ }
+]
