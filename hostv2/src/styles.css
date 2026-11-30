@@ -10074,7 +10074,7 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 @media (max-height:500px){ :root{ --t-display:36px; } }
 
 /* ── THREE COLUMNS: SIDEBAR · LIST · OPEN CARD (owner, 11/30/2026) ──────────
-   From 1194 with the sidebar up, a card that People you're hiring or Calls to
+   From 1024 with the sidebar up, a card that People you're hiring or Calls to
    make opens one tap down docks beside the page (HostShellV2 partsBeside). The
    page is the list column (PartsKitV2 `beside`), at most 440px and at least
    360px, about two fifths of what the sidebar leaves; the card, the same old
@@ -10094,3 +10094,7 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 /* The list's own sheets (More, a nudge) dim and sit over the whole screen,
    card included, the way they sit over the page alone. */
 .gk.gk-v2[data-beside]:has(.scrim){ z-index:55; }
+
+/* A part page under its card (below 1024): it sits under the card's scrim, so
+   the card is dimmed over the page it came from, never over the home board. */
+.gk.gk-v2[data-under]{ z-index:35; }

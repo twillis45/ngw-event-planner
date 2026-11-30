@@ -34,7 +34,7 @@ const biggest = (page) => page.evaluate(() => {
   return best;
 });
 
-for (const [w, h] of [[390, 844], [1194, 834], [1440, 900], [1920, 1080]]) {
+for (const [w, h] of [[390, 844], [1024, 768], [1194, 834], [1440, 900], [1920, 1080]]) {
   test(`every section opens with a display-size headline — ${w}`, async ({ page }) => {
     test.setTimeout(180000);
     await page.setViewportSize({ width: w, height: h });

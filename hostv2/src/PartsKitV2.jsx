@@ -194,7 +194,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero }) {
  * @param {object} p.status    the shell's saved line ({ msg, ok, action, onAction })
  * @param {object} p.actions   the shell's own sheets and closures for each step
  */
-export default function PartsKitV2({ event, page, backTo, onBack, save, status = null, foodPlan, noKitchen, capacity, spend, costRows, calls = null, heroes = null, engine = null, beside = false, auto = false, actions }) {
+export default function PartsKitV2({ event, page, backTo, onBack, save, status = null, foodPlan, noKitchen, capacity, spend, costRows, calls = null, heroes = null, engine = null, beside = false, under = false, auto = false, actions }) {
   const layout = useLayout();
   const box = useKitBox();
   // THREE COLUMNS (owner, 11/30/2026): beside an open card the page is the list
@@ -236,7 +236,10 @@ export default function PartsKitV2({ event, page, backTo, onBack, save, status =
     </div>
   );
   return (
-    <div ref={ref} className="gk gk-v2 gk-part" data-parts-kit={page} data-beside={beside ? '' : undefined} role="dialog" aria-modal={beside ? 'false' : 'true'} aria-label={PART_TITLE[page]}
+    <div ref={ref} className="gk gk-v2 gk-part" data-parts-kit={page} data-beside={beside ? '' : undefined}
+      // Under a card opened over it: there, but out of reach until the card closes.
+      data-under={under ? '' : undefined} inert={under ? true : undefined} aria-hidden={under ? 'true' : undefined}
+      role="dialog" aria-modal={beside || under ? 'false' : 'true'} aria-label={PART_TITLE[page]}
       style={beside ? { ...(box || {}), right: 'auto', width: 'var(--parts-list-w)' } : (box || undefined)}>
       {layout === 'phone' ? body : <div className={'tablet compact'} data-layout={layout}>{body}</div>}
     </div>

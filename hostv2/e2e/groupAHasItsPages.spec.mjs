@@ -43,26 +43,37 @@ const open = async (page, door, part) => {
   if (!(await kit.locator('[data-question]').count())) await ensurePath(kit);
   return kit;
 };
-// THREE COLUMNS FROM 1194 (owner, 11/30/2026): beside the sidebar, the page
-// stays up as the list and its card docks to its right. Below that the card is
-// the screen, as before.
-const SPLIT = 1194;
+// THREE COLUMNS FROM 1024 (owner, 11/30/2026; first 1194, then "Go with
+// recommendations": iPad mini and Air landscape too): beside the sidebar, the
+// page stays up as the list and its card docks to its right. Below that the
+// card opens over the page, which stays behind it.
+const SPLIT = 1024;
 const split = (page) => page.viewportSize().width >= SPLIT;
-// The old sheet is up (beside the page from 1194, over it below); Escape (its
+// The old sheet is up (beside the page from 1024, over it below); Escape (its
 // Back) returns to the page alone. Beside the list, a card opened on one item
 // shows that item alone, titled with its name (`item`; owner, 11/30/2026:
-// "Selected item only"); below 1194 it is the whole sheet, as before.
+// "Selected item only"); below 1024 it is the whole sheet, as before.
 const oldSheetThenBack = async (page, part, title, item = null) => {
   if (split(page)) await besideThePage(page, part);
-  else await expect(page.locator(`[data-parts-kit="${part}"]`)).toHaveCount(0);
+  else await overThePage(page, part);
   await expect(page.locator('.sheet[role="dialog"]').last()).toBeVisible();
   await expect(page.locator('#sheet-title')).toHaveText(split(page) && item ? item : title);
   await page.evaluate(() => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); });
   await page.keyboard.press('Escape');
   // Beside the sidebar the page goes back to its lead item (if it has one);
-  // below 1194, to the page alone.
+  // below 1024, to the page alone.
   if (!split(page)) await expect(page.locator('.sheet[role="dialog"]')).toHaveCount(0);
   await expect(page.locator(`[data-parts-kit="${part}"]`)).toBeVisible();
+};
+// Below 1024 the card opens OVER the page it came from (owner, 11/30/2026: at
+// 834 it floated over the home board): the page stays mounted behind it, out
+// of reach until the card closes, and the board is not what shows around it.
+const overThePage = async (page, part) => {
+  const under = page.locator(`[data-parts-kit="${part}"]`);
+  await expect(under).toHaveCount(1);
+  await expect(under).toHaveAttribute('data-under', '');
+  await expect(under).toHaveAttribute('inert', '');
+  await expect(under).toBeVisible();
 };
 // The list and the card side by side: the card starts where the list ends, runs
 // to the pane's right edge, is the wider of the two, nothing covers the list,
@@ -117,7 +128,7 @@ const more = async (page, kit, key) => {
 const goWith = (label) => { const t = String(label).replace(/\s*\/.*$/, '').trim(); return 'Go with ' + (/^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t); };
 
 // Phone and iPad in both shells, plus desktop and wide (owner, 11/30/2026: every check).
-for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], [1440, 900], [1920, 1080]]) {
+for (const vp of [[390, 844], [834, 1194], [1024, 768], [1180, 820], [1194, 834], [390, 844, true], [1194, 834, true], [1440, 900], [1920, 1080]]) {
   const at = vp[0] + (vp[2] ? ' new shell' : '');
 
   test(`${at}: without ?parts=new both doors open the old sheet, unchanged`, async ({ page }) => {
@@ -215,10 +226,10 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
     if (await settled.count()) { await settled.click(); await oldSheetThenBack(page, 'calls', CALLS); }
   });
 
-  // THREE COLUMNS FROM 1194 (owner, 11/30/2026: sidebar · list · open card).
+  // THREE COLUMNS FROM 1024 (owner, 11/30/2026: sidebar · list · open card).
   // A row opens its card beside the list; another row swaps the card in place;
   // Back closes the card and leaves the list as it was.
-  test(`${at}: a row opens its card beside the list from 1194, over it below`, async ({ page }) => {
+  test(`${at}: a row opens its card beside the list from 1024, over it below`, async ({ page }) => {
     await boot(page, vp, PLANS.some);
     for (const [door, part, rows] of [[VENDORS, 'vendors', '[data-part-rows="vendors"] [data-row]'], [CALLS, 'calls', '[data-part-rows="open"] [data-row]']]) {
       const kit = await open(page, door, part);
@@ -226,7 +237,7 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
       // THE LEAD ITEM (owner, 11/30/2026: "Open the lead item"): beside the
       // sidebar the third column is never empty. Before any tap it shows the
       // vendor the lit button is about, or the first call still open after the
-      // one the page asks; below 1194 nothing opens by itself.
+      // one the page asks; below 1024 nothing opens by itself.
       if (split(page)) {
         await besideThePage(page, part);
         await expect(page.locator('#sheet-title')).toHaveText(part === 'vendors' ? 'Sam’s Sound' : await name(0));

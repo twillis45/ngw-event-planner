@@ -1444,12 +1444,13 @@ export default function HostShellV2() {
   // No rail, no ☰ eyebrow; a header-switcher, the parts ribbon, a full-width
   // board and a docked bottom bar instead. lib/responsiveSurface owns the rule.
   const portrait = usePortrait();
-  // THREE COLUMNS FROM 1194 (owner, 11/30/2026: "Should landscape for iPad be
-  // 3 column?", yes: sidebar · list · open card). Below 1194 a part page's card
-  // is the screen, as before.
-  const [splitWide, setSplitWide] = useState(() => { try { return window.matchMedia('(min-width: 1194px)').matches; } catch { return false; } });
+  // THREE COLUMNS FROM 1024 (owner, 11/30/2026: "Should landscape for iPad be
+  // 3 column?", yes: sidebar · list · open card; first from 1194, then from 1024
+  // so iPad mini and Air landscape have them too). Below 1024 a part page's
+  // card opens over the page, which stays behind it.
+  const [splitWide, setSplitWide] = useState(() => { try { return window.matchMedia('(min-width: 1024px)').matches; } catch { return false; } });
   useEffect(() => {
-    let mq; try { mq = window.matchMedia('(min-width: 1194px)'); } catch { return undefined; }
+    let mq; try { mq = window.matchMedia('(min-width: 1024px)'); } catch { return undefined; }
     const on = () => setSplitWide(mq.matches);
     on();
     mq.addEventListener ? mq.addEventListener('change', on) : mq.addListener(on);
@@ -6624,6 +6625,11 @@ export default function HostShellV2() {
   // "Everyone, card by card", "Every call on one page") it is the whole sheet.
   const besideOne = partsBeside && sheet && sheet.focus ? String(sheet.focus) : null;
   const besideVendor = besideOne && sheet.kind === 'vendors' ? ((event && event.vendors) || []).find(v => v && String(v.id) === besideOne) || null : null;
+  // THE CARD OPENS OVER ITS PAGE (owner, 11/30/2026: at 834 a vendor's card
+  // floated over the home board): with no room beside it, the page it came
+  // from stays mounted under the card, out of reach (inert) until it closes.
+  // (Any sheet the page opened: `legacy` one tap down, or `over` it, like Food's diet.)
+  const partsUnder = partsNew && !partsBeside && !partsKitPage && sheet && !guestsKitPage && partOf(sheet.from) ? partOf(sheet.from) : null;
   const kitLayer = !!(guestsKitPage || partsKitPage);
   // The calendar's own sheets (a step, a date of her own, "Add a date") are the
   // same kit Sheet, so Back closes them first too (live check of #358: it closed
@@ -17832,10 +17838,10 @@ export default function HostShellV2() {
       {/* ── A PAGE FOR EACH PLAN PART (?parts=new; PartsKitV2). What the page
           doesn't hold itself opens the old sheet's own section over it
           (`legacy`), and that sheet's Back returns here (`from`). ── */}
-      {(partsKitPage || partsBeside) && (() => {
-        // Beside a card (three columns), the page is the sheet the card came from.
-        const here = partsBeside ? sheet.from : sheet;
-        const partPage = partsKitPage || partsBeside;
+      {(partsKitPage || partsBeside || partsUnder) && (() => {
+        // Beside a card (three columns) or under it, the page is the sheet the card came from.
+        const here = partsBeside || partsUnder ? sheet.from : sheet;
+        const partPage = partsKitPage || partsBeside || partsUnder;
         const legacy = (kind, extra) => () => setSheet({ kind, legacy: true, ...(extra || {}), from: here });
         const over = (s) => () => setSheet({ ...s, from: here });
         const hostRows = hostRowsGo();
@@ -17891,12 +17897,12 @@ export default function HostShellV2() {
           };
         };
         return (
-          <PartsKitV2 event={event} page={partPage} beside={!!partsBeside}
+          <PartsKitV2 event={event} page={partPage} beside={!!partsBeside} under={!!partsUnder}
             backTo={here.from ? (here.from.kind === 'sections' ? 'All sections' : 'Back') : 'Your plan'}
             onBack={partsBeside ? () => setSheet(here.from || null) : closeSheet}
             // From 1194 beside the sidebar the third column is always showing: a
             // page with nothing beside it opens its lead item there (PartsKitV2).
-            auto={!partsBeside && partsNew && splitWide && (railUp || shellSide)}
+            auto={!partsBeside && !partsUnder && partsNew && splitWide && (railUp || shellSide)}
             status={toastMsg ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction } : null}
             foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} spend={spend}
             engine={engineFor(partPage)}
