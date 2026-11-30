@@ -25,6 +25,8 @@ const EV = { id: 'E2E_TEST_payonce', name: 'E2E_TEST_ Pay once wedding', type: '
         if (await t.count()) { await t.first().click(); await p.waitForTimeout(500); const s = p.locator('[data-yp-section]:visible').filter({ hasText: re }); if (await s.count()) { await s.first().click(); how = 'shell-tab'; } } }
       if (!how) { const a = p.locator('[data-tt-bar]').getByRole('button', { name: 'All sections' }); if (await a.count()) { await a.first().click(); await p.waitForTimeout(500); const d = p.locator('.sheet').last().locator('[data-door]').filter({ hasText: re }); if (await d.count()) { await d.first().click(); how = 'doors'; } } }
       r.how = how; await p.waitForTimeout(1200);
+      // With ?parts=new People you're hiring is a part page (#374/#379): the vendor's row opens its card.
+      if (!(await p.locator('.vcard', { hasText: 'Fired Up' }).count())) { const row = p.locator('[data-part] [data-row], [data-part] button').filter({ hasText: /Fired Up/ }).filter({ hasText: /Catering|Deposit/ }); if (await row.count()) { await row.first().click(); r.viaRow = true; await p.waitForTimeout(1000); } }
       const card = p.locator('.vcard', { hasText: 'Fired Up' }).first(); r.card = await card.count();
       if (r.card) { await card.click().catch(() => {}); await p.waitForTimeout(800);
         r.inCard = await card.evaluate((e) => [...e.querySelectorAll('a')].filter((a) => /^Pay via /.test(a.innerText.trim())).map((a) => a.innerText.trim() + ' ' + (a.getAttribute('href') || '').replace(/^(https?:\/\/[^/]+).*$/, '$1')));
@@ -33,5 +35,5 @@ const EV = { id: 'E2E_TEST_payonce', name: 'E2E_TEST_ Pay once wedding', type: '
       r.errs = errs; r.ok = !!r.card && r.inCard.length === 1 && /Venmo/.test(r.inCard[0]) && errs.length === 0;
       await p.screenshot({ path: path.join(OUT, `${QS.replace(/\W+/g, '_') || 'plain'}-${W}.jpg`), type: 'jpeg', quality: 55 });
     } catch (e) { r.error = String(e.message).split('\n')[0].slice(0, 140); r.ok = false; r.errs = errs; }
-    res.push(r); console.log(r.ok ? 'ok  ' : 'BAD ', JSON.stringify({ QS: r.QS, W, how: r.how, card: r.card, inCard: r.inCard, onPage: r.onPage, errs: r.errs, err: r.error })); await c.close(); }
+    res.push(r); console.log(r.ok ? 'ok  ' : 'BAD ', JSON.stringify({ QS: r.QS, W, how: r.how, viaRow: r.viaRow, card: r.card, inCard: r.inCard, onPage: r.onPage, errs: r.errs, err: r.error })); await c.close(); }
   fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(res, null, 1)); await b.close(); })();
