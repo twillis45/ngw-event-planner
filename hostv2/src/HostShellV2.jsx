@@ -3222,13 +3222,17 @@ export default function HostShellV2() {
     // The board's hero only (a sheet keeps its fold), and not on a short wide
     // screen (1024x768 to 1180x820): there every answer it offers must start
     // and end in the first screen (aShortLandscapeFitsEveryAsk), so the fold stays.
+    // Tablets keep it too: a tall iPad's first screen ends at the fold, above
+    // the bar (aTallIPadGetsItsOwnBoard), and the extra rows ran 22-61px past it.
+    // The owner's approved render was the phone (390) and the desktop (1440).
     const shortWide = typeof window !== 'undefined' && window.innerWidth >= 1024 && window.innerHeight < 900;
+    const roomForAll = bp === 'mobile' || (bp === 'desktop' && !shortWide);
     // And only while the other answers are short (10 words or fewer in all):
     // Thanksgiving's four 12-word answers ran Next step to 85 words against
     // UX_12's 40-word budget (theNextStepKeepsItsWordBudget, a ratchet that may
     // only fall), so long answers keep the fold.
     const altWords = alts.reduce((n, o) => n + String(o.label || '').split(/\s+/).filter((w) => /[A-Za-z0-9$]/.test(w)).length, 0);
-    const showAll = !!(opts.lit && proposedOpt) && nd.options.length <= 4 && !shortWide && altWords <= 10;
+    const showAll = !!(opts.lit && proposedOpt) && nd.options.length <= 4 && roomForAll && altWords <= 10;
     const open = showAll || decDiscloseId === nd.id;
     // THE ONE DISCLOSURE CONTROL (ruling A, 2026-07-30). It toggles
     // decDiscloseId IN PLACE — it settles nothing and routes nowhere — so it
