@@ -1,5 +1,11 @@
 # Where We Are -- live status board
 
+## November 29, 2026 (evening) — the redesign's shared frame is in, and the app starts to look like one product
+
+The owner approved a plan to redesign the rest of hostv2 in six waves, building what every screen shares first. Wave 1 is merged. A new shell with four tabs (Next step, Your plan, The Day, After) and an iPad sidebar is live behind a switch, and so is a step-by-step page for each plan part, starting with Food, Venue and Your money. For everyone, every old sheet now opens in the same frame — a grabber, a Done button, swipe to close — and the whole app uses one type scale with no small capitals, serif or italics. The food section is "Food, drinks & supplies", the calendar alerts at 9 AM, and a Monday note lists what's due.
+
+Looking at the live app, the owner found what the checks missed: capitals still showed on a plan the tests never seeded, and a colored side stripe on a vendor row. The owner calls both "eyebrows", and both are now banned by tests that read the stylesheet itself. The owner also caught the board asking one question while its button named another job; the cause, two parts of the engine picking from the same bundle differently, is being fixed with a test first. Wave 2's spec is frozen, and its first group, People you're hiring and Calls to make, is open.
+
 ## November 29, 2026 (early morning) — the new Guests screen is the default, and the calendar becomes something you act on
 
 The shared Guests kit is now the Guests screen everyone opens. The old sheet stays one release behind `?guests=old`, and What's new finally tells hosts about it. It is on main and deploying.
