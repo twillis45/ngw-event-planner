@@ -16,7 +16,8 @@ const MINE = { id: 'E2E_TEST_head', name: 'E2E_TEST_ Headline dinner', type: 'Di
   timeline: [{ id: 's1', task: 'Order the pies', leadDays: -14 }, { id: 's2', task: 'Buy candles', leadDays: -10 }, { id: 's3', task: 'Confirm the count', leadDays: -3 }],
   guests: [{ id: 'g1', name: 'Ada Pine', email: 'ada.pine@example.com', rsvp: 'Yes', invitedAt: T }, { id: 'g2', name: 'Bo Reed', email: 'bo.reed@example.com', rsvp: 'pending', invitedAt: T },
     { id: 'g3', name: 'Cy Lark', email: 'cy.lark@example.com', rsvp: 'No', invitedAt: T }, { id: 'g4', name: 'Di Moss', email: 'di.moss@example.com', rsvp: 'Yes', invitedAt: T }] };
-const PLANS = [['sample', null], ['mine', MINE]];
+const ANSWERED = { ...MINE, id: 'E2E_TEST_head2', name: 'E2E_TEST_ Headline dinner answered', plusOnePolicy: 'no_plus_ones', kidsPolicy: 'adults_only', venueKind: 'home', venue: 'Our place', venueAddress: '123 Example St, Springfield, VA 22150' };
+const PLANS = [['sample', null], ['mine', MINE], ['answered', ANSWERED]];
 const SECTIONS = [['venue', /^Venue|Where/i], ['guests', /Guests/i], ['calendar', /Calendar/i]];
 async function openSection(p, shell, re) {
   if (shell === 'hostv4') { const tab = p.getByRole('tab', { name: 'Your plan' }); if ((await tab.count()) && (await tab.first().isVisible())) await tab.first().click();
@@ -54,7 +55,10 @@ async function openSection(p, shell, re) {
       const figOk = r.fig && r.fig.px >= min - 0.5 && r.fig.w >= 800;
       const qOk = key === 'guests' && r.question && r.question.px >= qmin - 0.5;
       const textOk = !r.fig ? true : key === 'venue' ? true : key === 'calendar' ? /^\d+ (late|due today|this week)$|^Nothing|^All|^\d+/i.test(r.fig.t) : /coming|\d/i.test(r.fig.t);
-      r.errs = errs; r.ok = r.recordOnly ? (!!r.how && !r.side && errs.length === 0) : (!!r.how && (figOk || qOk) && textOk && !(r.big && r.big.title) && !r.side && errs.length === 0);
+      // With ?parts=new Venue opens its part page (#367/#379), not the sheet: no [data-section-headline] there, so hold its
+      // biggest line to the same display size instead.
+      const partBig = !r.fig && r.root === 'partpage' && r.big && !r.big.title && r.big.px >= (W >= 1024 ? 52 : 36) - 0.5 && r.big.w >= 800; r.viaPart = partBig || undefined;
+      r.errs = errs; r.ok = partBig ? (!r.side && errs.length === 0) : r.recordOnly ? (!r.side && errs.length === 0) : (!!r.how && (figOk || qOk) && textOk && !(r.big && r.big.title) && !r.side && errs.length === 0);
       await p.screenshot({ path: path.join(OUT, `${shell.replace('+', '_')}-${W}-${plan}-${key}.jpg`), type: 'jpeg', quality: 50 });
     } catch (e) { r.error = String(e.message).split('\n')[0].slice(0, 140); r.ok = false; r.errs = errs; }
     res.push(r); console.log(r.ok ? (r.recordOnly ? 'rec ' : 'ok  ') : 'BAD ', JSON.stringify({ shell, W, plan, key, how: r.how, root: r.root, fig: r.fig, q: r.question, head: r.head, big: r.big, side: r.side, errs: r.errs, err: r.error }).slice(0, 520)); await c.close(); }

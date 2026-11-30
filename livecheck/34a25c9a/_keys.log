@@ -1,0 +1,12 @@
+{"sheet":"More","opener":"More","focusMovedIn":true,"firstFocus":"More about guests","sheetOpen":true,"tabEscapes":0,"sheetButtons":["Done","Share the link","Download the list","Tell me when someone","Show QR code","Import a list"],"returnedTo":"BUTTON More","returned":true}
+{"sheet":"Add","opener":"Add names","focusMovedIn":true,"firstFocus":"Add names","sheetOpen":true,"tabEscapes":0,"sheetButtons":["Done"],"returnedTo":"BUTTON Add names","returned":true}
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.waitForTimeout: Target page, context or browser has been closed
+    at /home/user/ngw-event-planner/livecheck/kit-keys-0068.cjs:35:140 {
+  log: []
+}
+
+Node.js v22.23.5
