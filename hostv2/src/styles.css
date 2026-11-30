@@ -474,7 +474,7 @@ button{font-family:inherit}
   align-self:flex-end; margin-bottom:2px; background:var(--steel);
   box-shadow:inset 0 1px 1px rgba(255,255,255,.38), inset 0 -1px 2px var(--shadow-40), 0 0 3px var(--steel-tint);
 }
-.appbar-note{font-size:var(--t-caption); font-weight:700; letter-spacing:var(--tracking-6); text-transform:uppercase; color:var(--faint)}
+.appbar-note{font-size:var(--t-caption); font-weight:700; letter-spacing:0; color:var(--faint)}
 
 .picker{display:flex; gap:var(--gap-chip); flex-wrap:wrap; margin-bottom:30px}
 /* Used in ~20 places across the app (Create's recognition chips, Draft's
@@ -618,7 +618,7 @@ button{font-family:inherit}
 .card.hero-card{margin-top:14px}
 .horizon{margin-top:12px; padding-top:10px; border-top:1px solid var(--hair-07); font-size:13px; color:var(--faint)}
 .path-row{animation:rowin var(--ms-base) var(--ease-out) var(--ms-micro) both; display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:10px 2px; background:none; border:none; border-top:1px solid var(--hair-07); cursor:pointer; font:inherit; -webkit-appearance:none; appearance:none}
-.path-row .then{font-size:11px; font-weight:750; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); flex:0 0 auto}
+.path-row .then{font-size:11px; font-weight:700; letter-spacing:0; color:var(--faint); flex:0 0 auto}
 .path-row .t{font-size:14.5px; font-weight:550; color:var(--faint); letter-spacing:-.01em; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 /* C2 — progressive ink, AA-safe (critique 2026-07-17): recession comes from
    pre-blended tokens (--faint: 5.13:1 card / 4.72:1 band), never opacity
@@ -725,14 +725,14 @@ button{font-family:inherit}
      of layout. The rule is about what a finger can hit, not how tall the ink
      is. */
   position:relative;
-  font-size:11.5px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); line-height:1.4; }
+  font-size:11.5px; font-weight:700; letter-spacing:0; color:var(--muted); line-height:1.4; }
 .eb-menu{ display:inline-flex; flex-direction:column; justify-content:center; gap:3.5px; width:16px; flex:0 0 auto; }
 .eb-menu > span{ display:block; height:1.5px; border-radius:1px; background:var(--muted); transition:background .16s var(--ease-out); }
 .eb-menu > span:nth-child(2){ width:11px; }
 .eb-caret{ font-size:9px; color:var(--faint); margin-left:-2px; }
 /* "Sample" on a built-in sample event's header (owner, 11/16/2026): a quiet
    steel chip, never a warning color — it labels, it does not alarm. */
-.eb-sample{ flex:0 0 auto; font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase;
+.eb-sample{ flex:0 0 auto; font-size:11px; font-weight:700; letter-spacing:0;
   color:var(--steel-soft); background:var(--steel-tint); border-radius:var(--r-pill); padding:2px 8px; }
 /* The same chip on a Your events row (design audit batch 1, 11/20/2026): it was
    an inline-styled pill dimmed to opacity .7 — 3.42:1. Reused here, in the row's
@@ -1736,7 +1736,7 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
 /* B — LABELED (opts.title): an eyebrow with a steel dot names the kind of note
    before the sentence. Only where a toast is given a title. */
 .toast-eye{ display:flex; align-items:center; gap:8px; font-size:var(--t-overline, 11px); font-weight:700;
-  letter-spacing:.09em; text-transform:uppercase; color:var(--steel-soft); margin-bottom:4px; }
+  letter-spacing:0; color:var(--steel-soft); margin-bottom:4px; }
 .toast-eye::before{ content:''; width:7px; height:7px; border-radius:50%; background:var(--steel-soft);
   box-shadow:0 0 0 3px color-mix(in srgb, var(--steel-soft) 25%, transparent); }
 .toast.ok .toast-eye{ color:inherit; }
@@ -2475,7 +2475,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .rv-tile{background:color-mix(in srgb, var(--card) 82%, transparent); border:1px solid var(--line);
   border-radius:10px; padding:8px 10px; opacity:0; transform:scale(.965)}
 .rv-tile.in{opacity:1; transform:none; transition:opacity .7s cubic-bezier(.33,0,.2,1), transform .7s cubic-bezier(.33,0,.2,1)}
-.rv-tile-t{font-size:9.5px; font-weight:650; letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
+.rv-tile-t{font-size:var(--t-caption-min); font-weight:600; letter-spacing:0; color:var(--muted)}
 .rv-tile-v{font-size:11.5px; font-weight:600; color:var(--ink); line-height:1.35; margin-top:3px;
   display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
 .rv-grid-rest .rv-tile{opacity:1; transform:none}
@@ -2542,7 +2542,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 /* Was opacity:.82 on top of the line's own fade: 4.32:1 at the reveal glow's
    worst stop (audit 2, lane F, P1-6). The line's own fade is the hierarchy. */
 .rv-swhy{color:inherit}
-.rv-sprov{margin-top:3px; font-size:var(--t-overline); font-weight:600; letter-spacing:.5px; text-transform:uppercase;
+.rv-sprov{margin-top:3px; font-size:var(--t-overline); font-weight:600; letter-spacing:0;
   color:var(--carbon-ink-soft); opacity:.05; transition:opacity .7s}
 
 /* visited (lit) — quiet, legible, on the record */
@@ -2598,7 +2598,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .reveal-stage.rv-snap .reveal-inner{transform:scale(1.016)}
 .rv-think{text-align:center; animation:rvfade .4s var(--ease-out) both}
 .rv-truthwrap{text-align:center; margin:26px auto 0; max-width:30rem}
-.rv-t-title{font-size:var(--t-overline); font-weight:650; letter-spacing:.1em; text-transform:uppercase;
+.rv-t-title{font-size:var(--t-overline); font-weight:600; letter-spacing:0;
   color:var(--carbon-ink-quiet); animation:rvrise .48s cubic-bezier(.22,1,.36,1) both}
 .rv-t-what{font-family:var(--serif-read); font-style:normal; font-weight:500; font-optical-sizing:auto;
   font-size:clamp(22px,6.4cqw,27px); line-height:1.32; color:var(--ink); margin-top:10px;
@@ -3252,7 +3252,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .fstatus-row{display:flex; gap:var(--sp-2); margin:0 0 var(--sp-3)}
 .fstatus{flex:1; text-align:left; background:var(--card); border:1px solid var(--line-soft);
   border-radius:var(--r-md); padding:9px var(--sp-3); font:inherit; cursor:pointer; color:inherit; box-shadow:inset 0 1px 0 var(--sheen)}
-.fstatus .fs-l{font-size:var(--t-caption-min); font-weight:700; letter-spacing:var(--tracking-1); text-transform:uppercase; color:var(--muted)}
+.fstatus .fs-l{font-size:var(--t-caption-min); font-weight:700; letter-spacing:0; color:var(--muted)}
 .fstatus .fs-v{font-size:var(--t-row-sub); font-weight:650; margin-top:2px}
 
 /* ── Food sheet · Figma 378:60 parity ──────────────────────────────────
@@ -3448,8 +3448,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
   color:var(--ink); box-shadow:inset 0 1px 0 var(--sheen);
   transition:transform var(--ms-press) var(--ease-out), background var(--ms-press) var(--ease-out)}
 .hero-next:active{transform:scale(.985)}
-.hero-next .hn-label{font-size:var(--t-overline); font-weight:700; letter-spacing:var(--tracking-4);
-  text-transform:uppercase; color:var(--muted); flex-shrink:0}
+.hero-next .hn-label{font-size:var(--t-overline); font-weight:700; letter-spacing:0; color:var(--muted); flex-shrink:0}
 .hero-next .hn-title{flex:1; min-width:0; font-size:var(--t-row-sub); font-weight:650;
   letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .hero-next .chev{position:static; color:var(--faint); flex-shrink:0}
@@ -3491,7 +3490,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
   padding:9px 14px; font:inherit; cursor:pointer; color:var(--ink);
   transition:border-color var(--ms-press) var(--ease-out)}
 .wchip:hover{border-color:var(--steel)}
-.wchip .wl{font-size:var(--t-caption); font-weight:700; letter-spacing:var(--tracking-2); text-transform:uppercase; color:var(--muted)}
+.wchip .wl{font-size:var(--t-caption); font-weight:700; letter-spacing:0; color:var(--muted)}
 .wchip .wn{font-size:var(--t-body-s); font-weight:750; font-variant-numeric:tabular-nums}
 .wchip.done .wn{color:var(--ok)}
 .wchip.attn{border-color:var(--warn-tint); background:var(--warn-tint)}
@@ -3691,7 +3690,7 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
   overflow:hidden; animation:cardin 380ms var(--ease-out) both;
 }
 .sweepcard::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--warn); }
-.sweepcard .sc-eyebrow{ font-size:var(--t-caption-min); font-weight:800; letter-spacing:var(--tracking-7); text-transform:uppercase; color:var(--warn); }
+.sweepcard .sc-eyebrow{ font-size:var(--t-caption-min); font-weight:800; letter-spacing:0; color:var(--warn); }
 .sweepcard h3{ font-size:var(--t-card-title); font-weight:800; letter-spacing:-.02em; margin:5px 0 3px; }
 .sweepcard p{ font-size:var(--t-body-s); color:var(--muted); margin:0 0 11px; line-height:var(--lh-body); }
 .sweep-row{
@@ -3701,7 +3700,7 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
 .sweep-row.ready{ border-color:var(--progress-tint); }/* audit S1 */
 .sweep-row.answered{ border-color:var(--ok-tint); background:var(--ok-tint); }
 .sweep-state{
-  flex-shrink:0; font-size:var(--t-caption-min); font-weight:800; letter-spacing:var(--tracking-2); text-transform:uppercase;
+  flex-shrink:0; font-size:var(--t-caption-min); font-weight:800; letter-spacing:0;
   padding:3px 9px; border-radius:var(--r-pill); color:var(--muted); background:var(--bg-band); white-space:nowrap;
   transition:all var(--ms-ambient) var(--ease-standard);
 }
@@ -3876,7 +3875,7 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
 .ev-head{margin:var(--sp-1) 0 6px}
 .ev-kicker{
   display:inline-flex; align-items:center; gap:var(--sp-1);
-  font:inherit; font-size:var(--t-tag); font-weight:750; letter-spacing:var(--tracking-5); text-transform:uppercase;
+  font:inherit; font-size:var(--t-tag); font-weight:700; letter-spacing:0;
   /* Color audit C1: --steel on --steel-tint was 2.44:1 (illegible). --steel-soft
      is the text-legible steel (5.4:1), matching every other steel pill. */
   color:var(--steel-soft); background:var(--steel-tint); border:none; border-radius:var(--r-pill); padding:var(--sp-1) 11px;
@@ -3942,8 +3941,7 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
   /* The one heavy rule on the sheet — masthead closes with 2pt, sections with 0.75pt. */
   .printsheet .p-sub{ font-size:9pt; line-height:1.35; color:#4a4f57;
     margin:3pt 0 0; padding-bottom:7pt; border-bottom:2pt solid #14161a }
-  .printsheet .p-head{ font-size:7.5pt; font-weight:700; letter-spacing:.155em;
-    text-transform:uppercase; color:#14161a; margin:15pt 0 0; padding-bottom:3.5pt;
+  .printsheet .p-head{ font-size:9pt; font-weight:700; letter-spacing:0; color:#14161a; margin:15pt 0 0; padding-bottom:3.5pt;
     border-bottom:.75pt solid #14161a; break-after:avoid }
   .printsheet .p-row{ display:flex; gap:11pt; padding:5.5pt 0;
     border-bottom:.5pt solid #cfd2d6; align-items:baseline; break-inside:avoid }
@@ -4072,7 +4070,7 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
 .app.has-nextbar.has-wxpill::after{height:calc(160px + 84px + 2 * env(safe-area-inset-bottom,0px))}
 .next-bar:hover{filter:brightness(1.05)}
 .next-bar:active{transform:scale(.99)}
-.next-bar .nb-label{font-size:var(--t-overline); font-weight:700; letter-spacing:var(--tracking-4); text-transform:uppercase; color:var(--muted)}
+.next-bar .nb-label{font-size:var(--t-overline); font-weight:700; letter-spacing:0; color:var(--muted)}
 .next-bar .nb-title{flex:1; min-width:0; font-size:var(--t-row-sub); font-weight:700; line-height:1.3;
   display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; text-overflow:ellipsis}
 .next-bar .nb-more{flex:0 0 auto; font-size:var(--t-overline); font-weight:800; letter-spacing:.02em; color:var(--ink-soft); background:var(--steel-tint); border-radius:var(--r-pill); padding:2px 8px}
@@ -4113,7 +4111,7 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
 .lodge-form{display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px 10px; margin:var(--sp-2) 0 2px}
 .lodge-form .full{grid-column:1 / -1}
 .lodge-f{display:flex; flex-direction:column; gap:5px}
-.lodge-f .of{font-size:var(--t-caption-min); font-weight:700; letter-spacing:var(--tracking-3); text-transform:uppercase; color:var(--faint)}
+.lodge-f .of{font-size:var(--t-caption-min); font-weight:700; letter-spacing:0; color:var(--faint)}
 .tag.lodge-not_started{color:var(--muted); background:var(--bg-band)}
 .tag.lodge-booked{color:var(--progress); background:var(--progress-tint)}/* audit S1 */
 .tag.lodge-confirmed{color:var(--ok); background:var(--ok-tint)}
@@ -6596,8 +6594,7 @@ button.vc-pill::after{
 .ged-top .gav{ width:var(--tap-min); height:var(--tap-min); flex:0 0 auto; }
 .ged-who{ flex:1 1 auto; min-width:0; }
 .ged-cap{
-  display:block; font-size:var(--t-caption-min); font-weight:600; letter-spacing:.04em;
-  text-transform:uppercase; color:var(--muted);
+  display:block; font-size:var(--t-caption-min); font-weight:600; letter-spacing:0; color:var(--muted);
 }
 .ged-name{
   max-width:none; font-size:var(--t-card-title); font-weight:700; background:transparent;
@@ -6685,8 +6682,7 @@ button.vc-pill::after{
   padding:0 0 6px 8px;
   border-bottom:1px solid var(--line-soft);
   margin:var(--sp-3) 0 2px;
-  font-size:10.5px; font-weight:600; letter-spacing:.08em;
-  text-transform:uppercase; color:var(--faint);
+  font-size:10.5px; font-weight:600; letter-spacing:0; color:var(--faint);
 }
 /* NO "REPLY" HEADER, deliberately. The reply chip is the row's last flex child
    and its x is set by how the button flexes, not by this track chain — measured
@@ -7196,7 +7192,7 @@ button.vc-pill::after{
   display:none;
 }
 .cpane-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
-.cpane-eyebrow{ font-size:12px; font-weight:650; letter-spacing:.4px; color:var(--muted); text-transform:uppercase; }
+.cpane-eyebrow{ font-size:12px; font-weight:600; letter-spacing:0; color:var(--muted); }
 .cpane-x{ background:none; border:none; color:var(--faint); font-size:16px; line-height:1;
   cursor:pointer; padding:4px 8px; margin:-4px -8px 0 0; font-family:inherit; }
 .cpane-x:hover{ color:var(--ink-soft); }
@@ -7681,7 +7677,7 @@ button.vc-pill::after{
 
 /* Group headings join the eyebrow register the rest of the surface speaks. */
 .people-roster .rgroup-l{
-  font-size:var(--t-pill); letter-spacing:.1em; text-transform:uppercase;
+  font-size:var(--t-pill); letter-spacing:0;
   color:var(--steel-soft); font-weight:700;
 }
 
@@ -7871,8 +7867,7 @@ button.vc-pill::after{
   padding:var(--sp-5) calc(var(--sp-4) + var(--sp-5));
 }
 .people-plate-eyebrow{
-  font-size:var(--t-pill); font-weight:700; letter-spacing:.18em;
-  text-transform:uppercase; color:rgba(255,255,255,.66);
+  font-size:var(--t-pill); font-weight:700; letter-spacing:0; color:rgba(255,255,255,.66);
 }
 .people-plate-h{
   margin:var(--sp-2) 0 0;
@@ -8261,8 +8256,7 @@ button.vc-pill::after{
 }
 .people-fld > .field{ max-width:none!important; width:100%; }
 .people-fld{
-  font-size:var(--t-caption-min); font-weight:600; letter-spacing:.04em;
-  text-transform:uppercase; color:var(--faint);
+  font-size:var(--t-caption-min); font-weight:600; letter-spacing:0; color:var(--faint);
 }
 .people-destructive{
   margin-left:auto; color:var(--danger); border-color:transparent; background:none;
@@ -8277,8 +8271,7 @@ button.vc-pill::after{
    one caption, and `.of` stays exactly as it is on the legacy surface. */
 .people-cap{
   flex:0 0 100%;
-  font-size:var(--t-caption-min); font-weight:600; letter-spacing:.04em;
-  text-transform:uppercase; color:var(--faint); line-height:1.4;
+  font-size:var(--t-caption-min); font-weight:600; letter-spacing:0; color:var(--faint); line-height:1.4;
 }
 
 /* ── A PRIMARY THAT DOES NOT READ AS DISABLED ──────────────────────────────
@@ -9404,7 +9397,7 @@ input[data-cue], textarea[data-cue]{ outline:revert-layer; border-color:color-mi
 
 /* ── "Your invite" panel and the host's photo (owner, 11/24/2026: r3-3, r3-4) ── */
 .ivd-sub{ margin:0 0 var(--sp-4); }
-.ivd-cap{ font-size:var(--t-overline, 12px); font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:0 0 var(--sp-2); }
+.ivd-cap{ font-size:var(--t-overline, 12px); font-weight:700; letter-spacing:0; color:var(--muted); margin:0 0 var(--sp-2); }
 .ivd-gap{ margin-top:var(--sp-4); }
 .ivd-pick{ display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-2); }
 .ivd-lo{ display:flex; flex-direction:column; align-items:stretch; gap:0; padding:8px 8px 0; border-radius:var(--r-md);
@@ -9425,7 +9418,7 @@ input[data-cue], textarea[data-cue]{ outline:revert-layer; border-color:color-mi
 .ivd-thumb .t-btns{ width:92%; height:10px; opacity:.6; background:var(--steel-soft); border-radius:4px; }
 .ivd-pv{ margin:var(--sp-3) 0 var(--sp-5); border:1px solid var(--line); border-radius:var(--r-lg); background:var(--field); padding:var(--sp-3) var(--sp-3) 0; overflow:hidden; }
 .ivd-pv-top{ display:flex; justify-content:space-between; align-items:center; gap:var(--sp-2); margin:0 4px var(--sp-2); }
-.ivd-live{ display:inline-flex; align-items:center; gap:8px; font-size:var(--t-overline, 12px); font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.ivd-live{ display:inline-flex; align-items:center; gap:8px; font-size:var(--t-overline, 12px); font-weight:700; letter-spacing:0; color:var(--muted); }
 .ivd-live i{ width:7px; height:7px; border-radius:50%; background:var(--ok); }
 .ivd-full{ min-height:44px; }
 .ivd-pv-frame{ max-height:440px; overflow:hidden; border-radius:var(--r-lg) var(--r-lg) 0 0; }
@@ -9569,7 +9562,7 @@ input[data-cue], textarea[data-cue]{ outline:revert-layer; border-color:color-mi
 .prow .v{font-size:var(--t-row); font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; text-align:right}
 .prow .v small{display:block; font-size:var(--t-caption-min); color:var(--muted); font-weight:600; margin-top:2px}
 .prow.mine{background:var(--steel-tint)}
-.fo-cap{display:block; margin:var(--sp-3) 0 var(--sp-2); font-size:var(--t-caption-min); font-weight:700; letter-spacing:var(--tracking-1); text-transform:uppercase; color:var(--muted)}
+.fo-cap{display:block; margin:var(--sp-3) 0 var(--sp-2); font-size:var(--t-caption-min); font-weight:700; letter-spacing:0; color:var(--muted)}
 .fo-paid{width:100%; max-width:none}
 .fo-foot{padding:var(--sp-4); display:flex; flex-direction:column; gap:var(--sp-2)}
 .fo-foot .cta, .fo-foot .mini{width:100%}
@@ -9667,7 +9660,7 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
   --pv-phone:#000000; --pv-phone-dim:#a3a3aa; --pv-bubble:#1f6fe5; --pv-bubble-ink:#ffffff;
   --si-warn-tint:rgba(236,161,63,.1);
 }
-.si-step{display:flex; align-items:center; gap:8px; margin:var(--sp-5) 0 var(--sp-2); font-size:var(--t-overline); font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted)}
+.si-step{display:flex; align-items:center; gap:8px; margin:var(--sp-5) 0 var(--sp-2); font-size:var(--t-overline); font-weight:700; letter-spacing:0; color:var(--muted)}
 .si > .si-step:first-child{margin-top:var(--sp-2)}
 .si-n{display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:50%; border:1px solid var(--line); font-size:var(--t-tag); letter-spacing:0; color:var(--ink-soft)}
 .si-wide{width:100%}
