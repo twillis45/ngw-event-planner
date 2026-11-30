@@ -47,12 +47,15 @@ async function openSection(p, shell, re) {
         const q = [...root.querySelectorAll('[data-question] .gk-q, .gk-q, h2.ask')].filter(vis)[0];
         let big = null; for (const e of root.querySelectorAll('*')) { if (!vis(e) || own(e).length < 2) continue; if (e.closest('.srail, aside, nav, [data-shell-side]')) continue; const cs = getComputedStyle(e); const fs = parseFloat(cs.fontSize); if (!big || fs > big.px) big = { px: Math.round(fs), w: Number(cs.fontWeight), t: own(e).slice(0, 40), title: e.id === 'sheet-title' || e.classList.contains('lt'), inHead: !!e.closest('[data-section-headline]') }; }
         return { root: (root.className || root.tagName).toString().slice(0, 30), heads: hs.length + (hd ? 1 : 0), head: hd ? hd.innerText.replace(/\s+/g, ' ').trim().slice(0, 90) : null, fig, question: q ? { t: q.innerText.trim().slice(0, 50), px: Math.round(parseFloat(getComputedStyle(q).fontSize)), w: Number(getComputedStyle(q).fontWeight) } : null, big, side: document.documentElement.scrollWidth > innerWidth + 1 }; }));
-      const min = W >= 1024 ? 52 : 44; const qmin = W >= 1024 ? 52 : 36;
+      // hostv4 (paused 11/26): only Guests gets the headline, at 44px at every width (no --t-figure/--t-display there), and its
+      // open question stays 28px. Venue and Calendar on hostv4 are recorded, not judged (parent session, 11/30).
+      const v4 = app === 'hostv4'; r.recordOnly = v4 && key !== 'guests';
+      const min = v4 ? 44 : W >= 1024 ? 52 : 44; const qmin = v4 ? 28 : W >= 1024 ? 52 : 36;
       const figOk = r.fig && r.fig.px >= min - 0.5 && r.fig.w >= 800;
       const qOk = key === 'guests' && r.question && r.question.px >= qmin - 0.5;
       const textOk = !r.fig ? true : key === 'venue' ? true : key === 'calendar' ? /^\d+ (late|due today|this week)$|^Nothing|^All|^\d+/i.test(r.fig.t) : /coming|\d/i.test(r.fig.t);
-      r.errs = errs; r.ok = !!r.how && (figOk || qOk) && textOk && !(r.big && r.big.title) && !r.side && errs.length === 0;
+      r.errs = errs; r.ok = r.recordOnly ? (!!r.how && !r.side && errs.length === 0) : (!!r.how && (figOk || qOk) && textOk && !(r.big && r.big.title) && !r.side && errs.length === 0);
       await p.screenshot({ path: path.join(OUT, `${shell.replace('+', '_')}-${W}-${plan}-${key}.jpg`), type: 'jpeg', quality: 50 });
     } catch (e) { r.error = String(e.message).split('\n')[0].slice(0, 140); r.ok = false; r.errs = errs; }
-    res.push(r); console.log(r.ok ? 'ok  ' : 'BAD ', JSON.stringify({ shell, W, plan, key, how: r.how, root: r.root, fig: r.fig, q: r.question, head: r.head, big: r.big, side: r.side, errs: r.errs, err: r.error }).slice(0, 520)); await c.close(); }
+    res.push(r); console.log(r.ok ? (r.recordOnly ? 'rec ' : 'ok  ') : 'BAD ', JSON.stringify({ shell, W, plan, key, how: r.how, root: r.root, fig: r.fig, q: r.question, head: r.head, big: r.big, side: r.side, errs: r.errs, err: r.error }).slice(0, 520)); await c.close(); }
   fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(res, null, 1)); await b.close(); })();
