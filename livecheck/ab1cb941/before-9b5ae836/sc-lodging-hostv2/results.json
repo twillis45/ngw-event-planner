@@ -1,0 +1,378 @@
+[
+ {
+  "vp": "390x844-dark",
+  "shell": "hostv2",
+  "section": "/Travel|where everyone stays/i",
+  "base": "http://127.0.0.1:4323/ngw-event-planner/",
+  "page": {
+   "controls": 5,
+   "unnamed": [],
+   "small": [],
+   "tiny": [],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [],
+  "presses": [
+   {
+    "opener": "Ada, Bo Check-in 4 PM ▸",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Cousins Two nights ▸",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Add a stay",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   }
+  ],
+  "blocked": [],
+  "errs": [],
+  "root": "sheet",
+  "candidates": 3,
+  "blockedAll": []
+ },
+ {
+  "vp": "390x844-light",
+  "shell": "hostv2",
+  "section": "/Travel|where everyone stays/i",
+  "base": "http://127.0.0.1:4323/ngw-event-planner/",
+  "page": {
+   "controls": 5,
+   "unnamed": [],
+   "small": [],
+   "tiny": [],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [],
+  "presses": [
+   {
+    "opener": "Ada, Bo Check-in 4 PM ▸",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Cousins Two nights ▸",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Add a stay",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   }
+  ],
+  "blocked": [],
+  "errs": [],
+  "root": "sheet",
+  "candidates": 3,
+  "blockedAll": []
+ },
+ {
+  "vp": "1194x834-dark",
+  "shell": "hostv2",
+  "section": "/Travel|where everyone stays/i",
+  "base": "http://127.0.0.1:4323/ngw-event-planner/",
+  "page": {
+   "controls": 4,
+   "unnamed": [],
+   "small": [],
+   "tiny": [],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [],
+  "presses": [
+   {
+    "opener": "Ada, Bo Check-in 4 PM ▸",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Cousins Two nights ▸",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Add a stay",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   }
+  ],
+  "blocked": [],
+  "errs": [],
+  "root": "sheet",
+  "candidates": 3,
+  "blockedAll": []
+ },
+ {
+  "vp": "1194x834-light",
+  "shell": "hostv2",
+  "section": "/Travel|where everyone stays/i",
+  "base": "http://127.0.0.1:4323/ngw-event-planner/",
+  "page": {
+   "controls": 4,
+   "unnamed": [],
+   "small": [],
+   "tiny": [],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [],
+  "presses": [
+   {
+    "opener": "Ada, Bo Check-in 4 PM ▸",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Cousins Two nights ▸",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Add a stay",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   }
+  ],
+  "blocked": [],
+  "errs": [],
+  "root": "sheet",
+  "candidates": 3,
+  "blockedAll": []
+ },
+ {
+  "vp": "1440x900-dark",
+  "shell": "hostv2",
+  "section": "/Travel|where everyone stays/i",
+  "base": "http://127.0.0.1:4323/ngw-event-planner/",
+  "page": {
+   "controls": 4,
+   "unnamed": [],
+   "small": [
+    "Add a stay 95x32"
+   ],
+   "tiny": [],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [],
+  "presses": [
+   {
+    "opener": "Ada, Bo Check-in 4 PM ▸",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Cousins Two nights ▸",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Add a stay",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   }
+  ],
+  "blocked": [],
+  "errs": [],
+  "root": "sheet",
+  "candidates": 3,
+  "blockedAll": []
+ },
+ {
+  "vp": "1440x900-light",
+  "shell": "hostv2",
+  "section": "/Travel|where everyone stays/i",
+  "base": "http://127.0.0.1:4323/ngw-event-planner/",
+  "page": {
+   "controls": 4,
+   "unnamed": [],
+   "small": [
+    "Add a stay 95x32"
+   ],
+   "tiny": [],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [],
+  "presses": [
+   {
+    "opener": "Ada, Bo Check-in 4 PM ▸",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Cousins Two nights ▸",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Add a stay",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   }
+  ],
+  "blocked": [],
+  "errs": [],
+  "root": "sheet",
+  "candidates": 3,
+  "blockedAll": []
+ },
+ {
+  "vp": "1920x1080-dark",
+  "shell": "hostv2",
+  "section": "/Travel|where everyone stays/i",
+  "base": "http://127.0.0.1:4323/ngw-event-planner/",
+  "page": {
+   "controls": 4,
+   "unnamed": [],
+   "small": [
+    "Add a stay 95x32"
+   ],
+   "tiny": [],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [],
+  "presses": [
+   {
+    "opener": "Ada, Bo Check-in 4 PM ▸",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Cousins Two nights ▸",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Add a stay",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   }
+  ],
+  "blocked": [],
+  "errs": [],
+  "root": "sheet",
+  "candidates": 3,
+  "blockedAll": []
+ },
+ {
+  "vp": "1920x1080-light",
+  "shell": "hostv2",
+  "section": "/Travel|where everyone stays/i",
+  "base": "http://127.0.0.1:4323/ngw-event-planner/",
+  "page": {
+   "controls": 4,
+   "unnamed": [],
+   "small": [
+    "Add a stay 95x32"
+   ],
+   "tiny": [],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [],
+  "presses": [
+   {
+    "opener": "Ada, Bo Check-in 4 PM ▸",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Cousins Two nights ▸",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Add a stay",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   }
+  ],
+  "blocked": [],
+  "errs": [],
+  "root": "sheet",
+  "candidates": 3,
+  "blockedAll": []
+ }
+]

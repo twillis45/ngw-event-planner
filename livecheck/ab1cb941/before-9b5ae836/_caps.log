@@ -1,0 +1,16 @@
+BAD  390 vendor        {"how":"doors","err":"locator.click: Timeout 8000ms exceeded."}
+ok   390 lodging       {"how":"doors","caps":[],"tracked":[],"stripes":[],"errs":[]}
+BAD  390 people        {"how":"doors","caps":["People","Get responses"],"tracked":["People 2.34px","Get responses 1.35px"],"stripes":[],"errs":[]}
+ok   390 guest-detail  {"how":"doors","caps":[],"tracked":[],"stripes":[],"errs":[]}
+BAD  1194 vendor        {"how":"rail","err":"locator.click: Timeout 8000ms exceeded."}
+ok   1194 lodging       {"how":"rail","caps":[],"tracked":[],"stripes":[],"errs":[]}
+BAD  1194 people        {"how":"rail","caps":["People","Get responses"],"tracked":["People 2.34px","Get responses 1.35px"],"stripes":[],"errs":[]}
+ok   1194 guest-detail  {"how":"rail","caps":[],"tracked":[],"stripes":[],"errs":[]}
+BAD  1440 vendor        {"how":"rail","err":"locator.click: Timeout 8000ms exceeded."}
+ok   1440 lodging       {"how":"rail","caps":[],"tracked":[],"stripes":[],"errs":[]}
+BAD  1440 people        {"how":"rail","caps":["People","Get responses"],"tracked":["People 2.34px","Get responses 1.35px"],"stripes":[],"errs":[]}
+ok   1440 guest-detail  {"how":"rail","caps":[],"tracked":[],"stripes":[],"errs":[]}
+BAD  1920 vendor        {"how":"rail","err":"locator.click: Timeout 8000ms exceeded."}
+ok   1920 lodging       {"how":"rail","caps":[],"tracked":[],"stripes":[],"errs":[]}
+BAD  1920 people        {"how":"rail","caps":["People","Get responses"],"tracked":["People 2.34px","Get responses 1.35px"],"stripes":[],"errs":[]}
+ok   1920 guest-detail  {"how":"rail","caps":[],"tracked":[],"stripes":[],"errs":[]}

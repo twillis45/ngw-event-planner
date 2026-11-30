@@ -1,0 +1,54 @@
+[
+ {
+  "vp": "390x844-dark",
+  "shell": "hostv4",
+  "section": "/Travel|where everyone stays/i",
+  "base": "https://twillis45.github.io/ngw-event-planner/",
+  "page": null,
+  "sheets": [],
+  "presses": [],
+  "blocked": [],
+  "errs": [],
+  "fatal": "no plan row matches /Travel|where everyone stays/i",
+  "blockedAll": []
+ },
+ {
+  "vp": "1194x834-dark",
+  "shell": "hostv4",
+  "section": "/Travel|where everyone stays/i",
+  "base": "https://twillis45.github.io/ngw-event-planner/",
+  "page": null,
+  "sheets": [],
+  "presses": [],
+  "blocked": [],
+  "errs": [],
+  "fatal": "no plan row matches /Travel|where everyone stays/i",
+  "blockedAll": []
+ },
+ {
+  "vp": "1440x900-dark",
+  "shell": "hostv4",
+  "section": "/Travel|where everyone stays/i",
+  "base": "https://twillis45.github.io/ngw-event-planner/",
+  "page": null,
+  "sheets": [],
+  "presses": [],
+  "blocked": [],
+  "errs": [],
+  "fatal": "no plan row matches /Travel|where everyone stays/i",
+  "blockedAll": []
+ },
+ {
+  "vp": "1920x1080-dark",
+  "shell": "hostv4",
+  "section": "/Travel|where everyone stays/i",
+  "base": "https://twillis45.github.io/ngw-event-planner/",
+  "page": null,
+  "sheets": [],
+  "presses": [],
+  "blocked": [],
+  "errs": [],
+  "fatal": "no plan row matches /Travel|where everyone stays/i",
+  "blockedAll": []
+ }
+]

@@ -1,0 +1,2550 @@
+[
+ {
+  "vp": "390x844-dark",
+  "shell": "hostv2",
+  "section": "/Guests/i",
+  "base": "http://127.0.0.1:4323/ngw-event-planner/",
+  "page": {
+   "controls": 38,
+   "unnamed": [],
+   "small": [
+    "Who’s counted 95x28",
+    "Ada Pine: Yes — open to chan 26x26",
+    "Bo Reed: pending — open to c 26x26",
+    "Cy Lark: pending — open to c 26x26",
+    "Di Moss: pending — open to c 26x26",
+    "Eli Moss: pending — open to  26x26",
+    "Fay Hart: pending — open to  26x26",
+    "Gus Bay: pending — open to c 26x26",
+    "Hal Fir: pending — open to c 26x26",
+    "Ivy Oak: pending — open to c 26x26"
+   ],
+   "tiny": [],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [],
+  "presses": [
+   {
+    "opener": "Who’s counted",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Open seating →",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Add names →",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Everyone",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Coming 1",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "No reply 0",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Maybe 0",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Can’t make it 0",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ada Pine Coming +1 Sam Pine",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ada Pine: Yes — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Bo Reed pending 2 kids",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Bo Reed: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Cy Lark pending •Peanut",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Cy Lark: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Di Moss pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Di Moss: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Eli Moss pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Eli Moss: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Fay Hart pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Fay Hart: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Gus Bay pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Gus Bay: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Hal Fir pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Hal Fir: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ivy Oak pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ivy Oak: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Draft guest update",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Dismiss",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Noted.\nUndo"
+   },
+   {
+    "opener": "Add more names ›",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Update everyone",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Share the link",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Online RSVPs are not available for this event. Copy a plain invitation and collect replies yourself."
+   },
+   {
+    "opener": "Show QR code",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Online RSVPs are not available for this event. Copy a plain invitation and collect replies yourself."
+   },
+   {
+    "opener": "Replies close December 9 — change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "More ways to reach people ›",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "How the invite looks, and your list ›",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   }
+  ],
+  "blocked": [],
+  "errs": [],
+  "root": "Know who’s coming.",
+  "candidates": 35,
+  "blockedAll": []
+ },
+ {
+  "vp": "390x844-light",
+  "shell": "hostv2",
+  "section": "/Guests/i",
+  "base": "http://127.0.0.1:4323/ngw-event-planner/",
+  "page": {
+   "controls": 38,
+   "unnamed": [],
+   "small": [
+    "Who’s counted 95x28",
+    "Ada Pine: Yes — open to chan 26x26",
+    "Bo Reed: pending — open to c 26x26",
+    "Cy Lark: pending — open to c 26x26",
+    "Di Moss: pending — open to c 26x26",
+    "Eli Moss: pending — open to  26x26",
+    "Fay Hart: pending — open to  26x26",
+    "Gus Bay: pending — open to c 26x26",
+    "Hal Fir: pending — open to c 26x26",
+    "Ivy Oak: pending — open to c 26x26"
+   ],
+   "tiny": [],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [],
+  "presses": [
+   {
+    "opener": "Who’s counted",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Open seating →",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Add names →",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Everyone",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Coming 1",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "No reply 0",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Maybe 0",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Can’t make it 0",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ada Pine Coming +1 Sam Pine",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ada Pine: Yes — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Bo Reed pending 2 kids",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Bo Reed: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Cy Lark pending •Peanut",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Cy Lark: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Di Moss pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Di Moss: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Eli Moss pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Eli Moss: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Fay Hart pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Fay Hart: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Gus Bay pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Gus Bay: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Hal Fir pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Hal Fir: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ivy Oak pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ivy Oak: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Draft guest update",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Dismiss",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Noted.\nUndo"
+   },
+   {
+    "opener": "Add more names ›",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Update everyone",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Share the link",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Online RSVPs are not available for this event. Copy a plain invitation and collect replies yourself."
+   },
+   {
+    "opener": "Show QR code",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Online RSVPs are not available for this event. Copy a plain invitation and collect replies yourself."
+   },
+   {
+    "opener": "Replies close December 9 — change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "More ways to reach people ›",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "How the invite looks, and your list ›",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   }
+  ],
+  "blocked": [],
+  "errs": [],
+  "root": "Know who’s coming.",
+  "candidates": 35,
+  "blockedAll": []
+ },
+ {
+  "vp": "1194x834-dark",
+  "shell": "hostv2",
+  "section": "/Guests/i",
+  "base": "http://127.0.0.1:4323/ngw-event-planner/",
+  "page": {
+   "controls": 37,
+   "unnamed": [],
+   "small": [
+    "Who’s counted 95x28",
+    "Ada Pine: Yes — open to chan 96x26",
+    "Bo Reed: pending — open to c 96x26",
+    "Cy Lark: pending — open to c 96x26",
+    "Di Moss: pending — open to c 96x26",
+    "Eli Moss: pending — open to  96x26",
+    "Fay Hart: pending — open to  96x26",
+    "Gus Bay: pending — open to c 96x26",
+    "Hal Fir: pending — open to c 96x26",
+    "Ivy Oak: pending — open to c 96x26"
+   ],
+   "tiny": [],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [],
+  "presses": [
+   {
+    "opener": "Who’s counted",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Open seating →",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Add names →",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Everyone",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Coming 1",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "No reply 0",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Maybe 0",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Can’t make it 0",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ada Pine Coming +1 Sam Pine",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ada Pine: Yes — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Bo Reed pending 2 kids",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Bo Reed: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Cy Lark pending •Peanut",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Cy Lark: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Di Moss pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Di Moss: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Eli Moss pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Eli Moss: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Fay Hart pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Fay Hart: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Gus Bay pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Gus Bay: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Hal Fir pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Hal Fir: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ivy Oak pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ivy Oak: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Draft guest update",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Dismiss",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Noted.\nUndo"
+   },
+   {
+    "opener": "Add more names ›",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Update everyone",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Share the link",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Online RSVPs are not available for this event. Copy a plain invitation and collect replies yourself."
+   },
+   {
+    "opener": "Show QR code",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Online RSVPs are not available for this event. Copy a plain invitation and collect replies yourself."
+   },
+   {
+    "opener": "Replies close December 9 — change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "More ways to reach people ›",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "How the invite looks, and your list ›",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   }
+  ],
+  "blocked": [],
+  "errs": [],
+  "root": "Know who’s coming.",
+  "candidates": 35,
+  "blockedAll": []
+ },
+ {
+  "vp": "1194x834-light",
+  "shell": "hostv2",
+  "section": "/Guests/i",
+  "base": "http://127.0.0.1:4323/ngw-event-planner/",
+  "page": {
+   "controls": 37,
+   "unnamed": [],
+   "small": [
+    "Who’s counted 95x28",
+    "Ada Pine: Yes — open to chan 96x26",
+    "Bo Reed: pending — open to c 96x26",
+    "Cy Lark: pending — open to c 96x26",
+    "Di Moss: pending — open to c 96x26",
+    "Eli Moss: pending — open to  96x26",
+    "Fay Hart: pending — open to  96x26",
+    "Gus Bay: pending — open to c 96x26",
+    "Hal Fir: pending — open to c 96x26",
+    "Ivy Oak: pending — open to c 96x26"
+   ],
+   "tiny": [],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [],
+  "presses": [
+   {
+    "opener": "Who’s counted",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Open seating →",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Add names →",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Everyone",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Coming 1",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "No reply 0",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Maybe 0",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Can’t make it 0",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ada Pine Coming +1 Sam Pine",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ada Pine: Yes — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Bo Reed pending 2 kids",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Bo Reed: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Cy Lark pending •Peanut",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Cy Lark: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Di Moss pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Di Moss: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Eli Moss pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Eli Moss: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Fay Hart pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Fay Hart: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Gus Bay pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Gus Bay: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Hal Fir pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Hal Fir: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ivy Oak pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ivy Oak: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Draft guest update",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Dismiss",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Noted.\nUndo"
+   },
+   {
+    "opener": "Add more names ›",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Update everyone",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Share the link",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Online RSVPs are not available for this event. Copy a plain invitation and collect replies yourself."
+   },
+   {
+    "opener": "Show QR code",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Online RSVPs are not available for this event. Copy a plain invitation and collect replies yourself."
+   },
+   {
+    "opener": "Replies close December 9 — change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "More ways to reach people ›",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "How the invite looks, and your list ›",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   }
+  ],
+  "blocked": [],
+  "errs": [],
+  "root": "Know who’s coming.",
+  "candidates": 35,
+  "blockedAll": []
+ },
+ {
+  "vp": "1440x900-dark",
+  "shell": "hostv2",
+  "section": "/Guests/i",
+  "base": "http://127.0.0.1:4323/ngw-event-planner/",
+  "page": {
+   "controls": 37,
+   "unnamed": [],
+   "small": [
+    "Who’s counted 95x28",
+    "Add names → 116x32",
+    "A name 320x40",
+    "Everyone 60x34",
+    "Coming 1 57x34",
+    "No reply 0 64x34",
+    "Maybe 0 54x34",
+    "Can’t make it 0 93x34",
+    "Ada Pine: Yes — open to chan 96x26",
+    "Bo Reed: pending — open to c 96x26",
+    "Cy Lark: pending — open to c 96x26",
+    "Di Moss: pending — open to c 96x26",
+    "Eli Moss: pending — open to  96x26",
+    "Fay Hart: pending — open to  96x26",
+    "Gus Bay: pending — open to c 96x26",
+    "Hal Fir: pending — open to c 96x26",
+    "Ivy Oak: pending — open to c 96x26",
+    "Draft guest update 149x32",
+    "Dismiss 78x32",
+    "Share the link 116x32",
+    "Show QR code 121x32"
+   ],
+   "tiny": [],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [],
+  "presses": [
+   {
+    "opener": "Who’s counted",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Open seating →",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Add names →",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Everyone",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Coming 1",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "No reply 0",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Maybe 0",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Can’t make it 0",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ada Pine Coming +1 Sam Pine",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ada Pine: Yes — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Bo Reed pending 2 kids",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Bo Reed: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Cy Lark pending •Peanut",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Cy Lark: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Di Moss pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Di Moss: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Eli Moss pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Eli Moss: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Fay Hart pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Fay Hart: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Gus Bay pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Gus Bay: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Hal Fir pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Hal Fir: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ivy Oak pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ivy Oak: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Draft guest update",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Dismiss",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Noted.\nUndo"
+   },
+   {
+    "opener": "Add more names ›",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Update everyone",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Share the link",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Online RSVPs are not available for this event. Copy a plain invitation and collect replies yourself."
+   },
+   {
+    "opener": "Show QR code",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Online RSVPs are not available for this event. Copy a plain invitation and collect replies yourself."
+   },
+   {
+    "opener": "Replies close December 9 — change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "More ways to reach people ›",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "How the invite looks, and your list ›",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   }
+  ],
+  "blocked": [],
+  "errs": [],
+  "root": "Know who’s coming.",
+  "candidates": 35,
+  "blockedAll": []
+ },
+ {
+  "vp": "1440x900-light",
+  "shell": "hostv2",
+  "section": "/Guests/i",
+  "base": "http://127.0.0.1:4323/ngw-event-planner/",
+  "page": {
+   "controls": 37,
+   "unnamed": [],
+   "small": [
+    "Who’s counted 95x28",
+    "Add names → 116x32",
+    "A name 320x40",
+    "Everyone 60x34",
+    "Coming 1 57x34",
+    "No reply 0 64x34",
+    "Maybe 0 54x34",
+    "Can’t make it 0 93x34",
+    "Ada Pine: Yes — open to chan 96x26",
+    "Bo Reed: pending — open to c 96x26",
+    "Cy Lark: pending — open to c 96x26",
+    "Di Moss: pending — open to c 96x26",
+    "Eli Moss: pending — open to  96x26",
+    "Fay Hart: pending — open to  96x26",
+    "Gus Bay: pending — open to c 96x26",
+    "Hal Fir: pending — open to c 96x26",
+    "Ivy Oak: pending — open to c 96x26",
+    "Draft guest update 149x32",
+    "Dismiss 78x32",
+    "Share the link 116x32",
+    "Show QR code 121x32"
+   ],
+   "tiny": [],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [],
+  "presses": [
+   {
+    "opener": "Who’s counted",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Open seating →",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Add names →",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Everyone",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Coming 1",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "No reply 0",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Maybe 0",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Can’t make it 0",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ada Pine Coming +1 Sam Pine",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ada Pine: Yes — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Bo Reed pending 2 kids",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Bo Reed: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Cy Lark pending •Peanut",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Cy Lark: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Di Moss pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Di Moss: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Eli Moss pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Eli Moss: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Fay Hart pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Fay Hart: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Gus Bay pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Gus Bay: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Hal Fir pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Hal Fir: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ivy Oak pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ivy Oak: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Draft guest update",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Dismiss",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Noted.\nUndo"
+   },
+   {
+    "opener": "Add more names ›",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Update everyone",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Share the link",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Online RSVPs are not available for this event. Copy a plain invitation and collect replies yourself."
+   },
+   {
+    "opener": "Show QR code",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Online RSVPs are not available for this event. Copy a plain invitation and collect replies yourself."
+   },
+   {
+    "opener": "Replies close December 9 — change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "More ways to reach people ›",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "How the invite looks, and your list ›",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   }
+  ],
+  "blocked": [],
+  "errs": [],
+  "root": "Know who’s coming.",
+  "candidates": 35,
+  "blockedAll": []
+ },
+ {
+  "vp": "1920x1080-dark",
+  "shell": "hostv2",
+  "section": "/Guests/i",
+  "base": "http://127.0.0.1:4323/ngw-event-planner/",
+  "page": {
+   "controls": 37,
+   "unnamed": [],
+   "small": [
+    "Who’s counted 95x28",
+    "Add names → 116x32",
+    "A name 320x40",
+    "Everyone 60x34",
+    "Coming 1 57x34",
+    "No reply 0 64x34",
+    "Maybe 0 54x34",
+    "Can’t make it 0 93x34",
+    "Ada Pine: Yes — open to chan 96x26",
+    "Bo Reed: pending — open to c 96x26",
+    "Cy Lark: pending — open to c 96x26",
+    "Di Moss: pending — open to c 96x26",
+    "Eli Moss: pending — open to  96x26",
+    "Fay Hart: pending — open to  96x26",
+    "Gus Bay: pending — open to c 96x26",
+    "Hal Fir: pending — open to c 96x26",
+    "Ivy Oak: pending — open to c 96x26",
+    "Draft guest update 149x32",
+    "Dismiss 78x32",
+    "Share the link 116x32",
+    "Show QR code 121x32"
+   ],
+   "tiny": [],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [],
+  "presses": [
+   {
+    "opener": "Who’s counted",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Open seating →",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Add names →",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Everyone",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Coming 1",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "No reply 0",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Maybe 0",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Can’t make it 0",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ada Pine Coming +1 Sam Pine",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ada Pine: Yes — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Bo Reed pending 2 kids",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Bo Reed: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Cy Lark pending •Peanut",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Cy Lark: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Di Moss pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Di Moss: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Eli Moss pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Eli Moss: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Fay Hart pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Fay Hart: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Gus Bay pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Gus Bay: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Hal Fir pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Hal Fir: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ivy Oak pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ivy Oak: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Draft guest update",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Dismiss",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Noted.\nUndo"
+   },
+   {
+    "opener": "Add more names ›",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Update everyone",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Share the link",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Online RSVPs are not available for this event. Copy a plain invitation and collect replies yourself."
+   },
+   {
+    "opener": "Show QR code",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Online RSVPs are not available for this event. Copy a plain invitation and collect replies yourself."
+   },
+   {
+    "opener": "Replies close December 9 — change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "More ways to reach people ›",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "How the invite looks, and your list ›",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   }
+  ],
+  "blocked": [],
+  "errs": [],
+  "root": "Know who’s coming.",
+  "candidates": 35,
+  "blockedAll": []
+ },
+ {
+  "vp": "1920x1080-light",
+  "shell": "hostv2",
+  "section": "/Guests/i",
+  "base": "http://127.0.0.1:4323/ngw-event-planner/",
+  "page": {
+   "controls": 37,
+   "unnamed": [],
+   "small": [
+    "Who’s counted 95x28",
+    "Add names → 116x32",
+    "A name 320x40",
+    "Everyone 60x34",
+    "Coming 1 57x34",
+    "No reply 0 64x34",
+    "Maybe 0 54x34",
+    "Can’t make it 0 93x34",
+    "Ada Pine: Yes — open to chan 96x26",
+    "Bo Reed: pending — open to c 96x26",
+    "Cy Lark: pending — open to c 96x26",
+    "Di Moss: pending — open to c 96x26",
+    "Eli Moss: pending — open to  96x26",
+    "Fay Hart: pending — open to  96x26",
+    "Gus Bay: pending — open to c 96x26",
+    "Hal Fir: pending — open to c 96x26",
+    "Ivy Oak: pending — open to c 96x26",
+    "Draft guest update 149x32",
+    "Dismiss 78x32",
+    "Share the link 116x32",
+    "Show QR code 121x32"
+   ],
+   "tiny": [],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [],
+  "presses": [
+   {
+    "opener": "Who’s counted",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Open seating →",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Add names →",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Everyone",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Coming 1",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "No reply 0",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Maybe 0",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Can’t make it 0",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ada Pine Coming +1 Sam Pine",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ada Pine: Yes — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Bo Reed pending 2 kids",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Bo Reed: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Cy Lark pending •Peanut",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Cy Lark: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Di Moss pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Di Moss: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Eli Moss pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Eli Moss: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Fay Hart pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Fay Hart: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Gus Bay pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Gus Bay: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Hal Fir pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Hal Fir: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ivy Oak pending",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ivy Oak: pending — open to change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Draft guest update",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Dismiss",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Noted.\nUndo"
+   },
+   {
+    "opener": "Add more names ›",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Update everyone",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Share the link",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Online RSVPs are not available for this event. Copy a plain invitation and collect replies yourself."
+   },
+   {
+    "opener": "Show QR code",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Online RSVPs are not available for this event. Copy a plain invitation and collect replies yourself."
+   },
+   {
+    "opener": "Replies close December 9 — change it",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "More ways to reach people ›",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "How the invite looks, and your list ›",
+    "risky": true,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   }
+  ],
+  "blocked": [],
+  "errs": [],
+  "root": "Know who’s coming.",
+  "candidates": 35,
+  "blockedAll": []
+ }
+]

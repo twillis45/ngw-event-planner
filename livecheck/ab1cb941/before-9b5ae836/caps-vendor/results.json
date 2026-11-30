@@ -1,0 +1,42 @@
+[
+ {
+  "W": 390,
+  "name": "vendor",
+  "how": "doors",
+  "caps": [],
+  "tracked": [],
+  "stripes": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "W": 1194,
+  "name": "vendor",
+  "how": "rail",
+  "caps": [],
+  "tracked": [],
+  "stripes": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "W": 1440,
+  "name": "vendor",
+  "how": "rail",
+  "caps": [],
+  "tracked": [],
+  "stripes": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "W": 1920,
+  "name": "vendor",
+  "how": "rail",
+  "caps": [],
+  "tracked": [],
+  "stripes": [],
+  "errs": [],
+  "ok": true
+ }
+]

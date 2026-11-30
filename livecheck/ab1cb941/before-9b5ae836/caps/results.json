@@ -1,0 +1,174 @@
+[
+ {
+  "W": 390,
+  "name": "vendor",
+  "how": "doors",
+  "error": "locator.click: Timeout 8000ms exceeded.",
+  "ok": false
+ },
+ {
+  "W": 390,
+  "name": "lodging",
+  "how": "doors",
+  "caps": [],
+  "tracked": [],
+  "stripes": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "W": 390,
+  "name": "people",
+  "how": "doors",
+  "caps": [
+   "People",
+   "Get responses"
+  ],
+  "tracked": [
+   "People 2.34px",
+   "Get responses 1.35px"
+  ],
+  "stripes": [],
+  "errs": [],
+  "ok": false
+ },
+ {
+  "W": 390,
+  "name": "guest-detail",
+  "how": "doors",
+  "caps": [],
+  "tracked": [],
+  "stripes": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "W": 1194,
+  "name": "vendor",
+  "how": "rail",
+  "error": "locator.click: Timeout 8000ms exceeded.",
+  "ok": false
+ },
+ {
+  "W": 1194,
+  "name": "lodging",
+  "how": "rail",
+  "caps": [],
+  "tracked": [],
+  "stripes": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "W": 1194,
+  "name": "people",
+  "how": "rail",
+  "caps": [
+   "People",
+   "Get responses"
+  ],
+  "tracked": [
+   "People 2.34px",
+   "Get responses 1.35px"
+  ],
+  "stripes": [],
+  "errs": [],
+  "ok": false
+ },
+ {
+  "W": 1194,
+  "name": "guest-detail",
+  "how": "rail",
+  "caps": [],
+  "tracked": [],
+  "stripes": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "W": 1440,
+  "name": "vendor",
+  "how": "rail",
+  "error": "locator.click: Timeout 8000ms exceeded.",
+  "ok": false
+ },
+ {
+  "W": 1440,
+  "name": "lodging",
+  "how": "rail",
+  "caps": [],
+  "tracked": [],
+  "stripes": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "W": 1440,
+  "name": "people",
+  "how": "rail",
+  "caps": [
+   "People",
+   "Get responses"
+  ],
+  "tracked": [
+   "People 2.34px",
+   "Get responses 1.35px"
+  ],
+  "stripes": [],
+  "errs": [],
+  "ok": false
+ },
+ {
+  "W": 1440,
+  "name": "guest-detail",
+  "how": "rail",
+  "caps": [],
+  "tracked": [],
+  "stripes": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "W": 1920,
+  "name": "vendor",
+  "how": "rail",
+  "error": "locator.click: Timeout 8000ms exceeded.",
+  "ok": false
+ },
+ {
+  "W": 1920,
+  "name": "lodging",
+  "how": "rail",
+  "caps": [],
+  "tracked": [],
+  "stripes": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "W": 1920,
+  "name": "people",
+  "how": "rail",
+  "caps": [
+   "People",
+   "Get responses"
+  ],
+  "tracked": [
+   "People 2.34px",
+   "Get responses 1.35px"
+  ],
+  "stripes": [],
+  "errs": [],
+  "ok": false
+ },
+ {
+  "W": 1920,
+  "name": "guest-detail",
+  "how": "rail",
+  "caps": [],
+  "tracked": [],
+  "stripes": [],
+  "errs": [],
+  "ok": true
+ }
+]

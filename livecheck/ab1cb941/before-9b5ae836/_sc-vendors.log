@@ -1,0 +1,76 @@
+390x844-dark hostv2 page: unnamed 0 small 2 tiny 0 lowC 0 side 0 | sheets 0/17 ok 0 | presses 17 | writes stopped 0 | errs 0
+   press {"o":"Which market National prices · no area s","tried":[],"errs":[],"said":""}
+   press {"o":"Booking status: considering. Tap to chan","tried":[],"errs":[],"said":""}
+   press {"o":"Locked in — you’ve locked them in for yo","tried":[],"errs":[],"said":"E2E_TEST_ Caterer → Locked in — you’ve locked them in for your date.\nUndo"}
+   press {"o":"Mark paid in full","tried":[],"errs":[],"said":"E2E_TEST_ Caterer marked paid in full — payment reminders stop.\nUndo"}
+   press {"o":"Mark asked","tried":[],"errs":[],"said":"Mark asked — noted.\nUndo"}
+   press {"o":"Mark proof on file","tried":[],"errs":[],"said":"Final guest count — marked done.\nUndo"}
+   press {"o":"Download the vendor list as a spreadshee","tried":[],"errs":[],"said":"1 vendor downloaded as a CSV."}
+390x844-light hostv2 page: unnamed 0 small 2 tiny 0 lowC 0 side 0 | sheets 0/17 ok 0 | presses 17 | writes stopped 0 | errs 0
+   press {"o":"Which market National prices · no area s","tried":[],"errs":[],"said":""}
+   press {"o":"Booking status: considering. Tap to chan","tried":[],"errs":[],"said":""}
+   press {"o":"Locked in — you’ve locked them in for yo","tried":[],"errs":[],"said":"E2E_TEST_ Caterer → Locked in — you’ve locked them in for your date.\nUndo"}
+   press {"o":"Mark paid in full","tried":[],"errs":[],"said":"E2E_TEST_ Caterer marked paid in full — payment reminders stop.\nUndo"}
+   press {"o":"Mark asked","tried":[],"errs":[],"said":"Mark asked — noted.\nUndo"}
+   press {"o":"Mark proof on file","tried":[],"errs":[],"said":"Final guest count — marked done.\nUndo"}
+   press {"o":"Download the vendor list as a spreadshee","tried":[],"errs":[],"said":"1 vendor downloaded as a CSV."}
+1194x834-dark hostv2 page: unnamed 0 small 2 tiny 0 lowC 0 side 0 | sheets 0/19 ok 0 | presses 19 | writes stopped 0 | errs 0
+   press {"o":"Which market National prices · no area s","tried":[],"errs":[],"said":""}
+   press {"o":"Booking status: considering. Tap to chan","tried":[],"errs":[],"said":""}
+   press {"o":"Locked in — you’ve locked them in for yo","tried":[],"errs":[],"said":"E2E_TEST_ Caterer → Locked in — you’ve locked them in for your date.\nUndo"}
+   press {"o":"Mark paid in full","tried":[],"errs":[],"said":"E2E_TEST_ Caterer marked paid in full — payment reminders stop.\nUndo"}
+   press {"o":"Mark asked","tried":[],"errs":[],"said":"Mark asked — noted.\nUndo"}
+   press {"o":"Mark proof on file","tried":[],"errs":[],"said":"Final guest count — marked done.\nUndo"}
+   press {"o":"Paste their email or text","tried":[],"errs":[],"said":""}
+   press {"o":"Remove E2E_TEST_ Caterer from this event","tried":[],"errs":[],"said":"✓\nAll covered | E2E_TEST_ Caterer removed from this event.\nUndo"}
+   press {"o":"Download the vendor list as a spreadshee","tried":[],"errs":[],"said":"1 vendor downloaded as a CSV."}
+1194x834-light hostv2 page: unnamed 0 small 2 tiny 0 lowC 0 side 0 | sheets 0/19 ok 0 | presses 19 | writes stopped 0 | errs 0
+   press {"o":"Which market National prices · no area s","tried":[],"errs":[],"said":""}
+   press {"o":"Booking status: considering. Tap to chan","tried":[],"errs":[],"said":""}
+   press {"o":"Locked in — you’ve locked them in for yo","tried":[],"errs":[],"said":"E2E_TEST_ Caterer → Locked in — you’ve locked them in for your date.\nUndo"}
+   press {"o":"Mark paid in full","tried":[],"errs":[],"said":"E2E_TEST_ Caterer marked paid in full — payment reminders stop.\nUndo"}
+   press {"o":"Mark asked","tried":[],"errs":[],"said":"Mark asked — noted.\nUndo"}
+   press {"o":"Mark proof on file","tried":[],"errs":[],"said":"Final guest count — marked done.\nUndo"}
+   press {"o":"Paste their email or text","tried":[],"errs":[],"said":""}
+   press {"o":"Remove E2E_TEST_ Caterer from this event","tried":[],"errs":[],"said":"✓\nAll covered | E2E_TEST_ Caterer removed from this event.\nUndo"}
+   press {"o":"Download the vendor list as a spreadshee","tried":[],"errs":[],"said":"1 vendor downloaded as a CSV."}
+1440x900-dark hostv2 page: unnamed 0 small 10 tiny 0 lowC 0 side 0 | sheets 0/19 ok 0 | presses 19 | writes stopped 0 | errs 0
+   press {"o":"Which market National prices · no area s","tried":[],"errs":[],"said":""}
+   press {"o":"Booking status: considering. Tap to chan","tried":[],"errs":[],"said":""}
+   press {"o":"Locked in — you’ve locked them in for yo","tried":[],"errs":[],"said":"E2E_TEST_ Caterer → Locked in — you’ve locked them in for your date.\nUndo"}
+   press {"o":"Mark paid in full","tried":[],"errs":[],"said":"E2E_TEST_ Caterer marked paid in full — payment reminders stop.\nUndo"}
+   press {"o":"Mark asked","tried":[],"errs":[],"said":"Mark asked — noted.\nUndo"}
+   press {"o":"Mark proof on file","tried":[],"errs":[],"said":"Final guest count — marked done.\nUndo"}
+   press {"o":"Paste their email or text","tried":[],"errs":[],"said":""}
+   press {"o":"Remove E2E_TEST_ Caterer from this event","tried":[],"errs":[],"said":"✓\nAll covered | E2E_TEST_ Caterer removed from this event.\nUndo"}
+   press {"o":"Download the vendor list as a spreadshee","tried":[],"errs":[],"said":"1 vendor downloaded as a CSV."}
+1440x900-light hostv2 page: unnamed 0 small 10 tiny 0 lowC 0 side 0 | sheets 0/19 ok 0 | presses 19 | writes stopped 0 | errs 0
+   press {"o":"Which market National prices · no area s","tried":[],"errs":[],"said":""}
+   press {"o":"Booking status: considering. Tap to chan","tried":[],"errs":[],"said":""}
+   press {"o":"Locked in — you’ve locked them in for yo","tried":[],"errs":[],"said":"E2E_TEST_ Caterer → Locked in — you’ve locked them in for your date.\nUndo"}
+   press {"o":"Mark paid in full","tried":[],"errs":[],"said":"E2E_TEST_ Caterer marked paid in full — payment reminders stop.\nUndo"}
+   press {"o":"Mark asked","tried":[],"errs":[],"said":"Mark asked — noted.\nUndo"}
+   press {"o":"Mark proof on file","tried":[],"errs":[],"said":"Final guest count — marked done.\nUndo"}
+   press {"o":"Paste their email or text","tried":[],"errs":[],"said":""}
+   press {"o":"Remove E2E_TEST_ Caterer from this event","tried":[],"errs":[],"said":"✓\nAll covered | E2E_TEST_ Caterer removed from this event.\nUndo"}
+   press {"o":"Download the vendor list as a spreadshee","tried":[],"errs":[],"said":"1 vendor downloaded as a CSV."}
+1920x1080-dark hostv2 page: unnamed 0 small 10 tiny 0 lowC 0 side 0 | sheets 0/19 ok 0 | presses 19 | writes stopped 0 | errs 0
+   press {"o":"Which market National prices · no area s","tried":[],"errs":[],"said":""}
+   press {"o":"Booking status: considering. Tap to chan","tried":[],"errs":[],"said":""}
+   press {"o":"Locked in — you’ve locked them in for yo","tried":[],"errs":[],"said":"E2E_TEST_ Caterer → Locked in — you’ve locked them in for your date.\nUndo"}
+   press {"o":"Mark paid in full","tried":[],"errs":[],"said":"E2E_TEST_ Caterer marked paid in full — payment reminders stop.\nUndo"}
+   press {"o":"Mark asked","tried":[],"errs":[],"said":"Mark asked — noted.\nUndo"}
+   press {"o":"Mark proof on file","tried":[],"errs":[],"said":"Final guest count — marked done.\nUndo"}
+   press {"o":"Paste their email or text","tried":[],"errs":[],"said":""}
+   press {"o":"Remove E2E_TEST_ Caterer from this event","tried":[],"errs":[],"said":"✓\nAll covered | E2E_TEST_ Caterer removed from this event.\nUndo"}
+   press {"o":"Download the vendor list as a spreadshee","tried":[],"errs":[],"said":"1 vendor downloaded as a CSV."}
+1920x1080-light hostv2 page: unnamed 0 small 10 tiny 0 lowC 0 side 0 | sheets 0/19 ok 0 | presses 19 | writes stopped 0 | errs 0
+   press {"o":"Which market National prices · no area s","tried":[],"errs":[],"said":""}
+   press {"o":"Booking status: considering. Tap to chan","tried":[],"errs":[],"said":""}
+   press {"o":"Locked in — you’ve locked them in for yo","tried":[],"errs":[],"said":"E2E_TEST_ Caterer → Locked in — you’ve locked them in for your date.\nUndo"}
+   press {"o":"Mark paid in full","tried":[],"errs":[],"said":"E2E_TEST_ Caterer marked paid in full — payment reminders stop.\nUndo"}
+   press {"o":"Mark asked","tried":[],"errs":[],"said":"Mark asked — noted.\nUndo"}
+   press {"o":"Mark proof on file","tried":[],"errs":[],"said":"Final guest count — marked done.\nUndo"}
+   press {"o":"Paste their email or text","tried":[],"errs":[],"said":""}
+   press {"o":"Remove E2E_TEST_ Caterer from this event","tried":[],"errs":[],"said":"✓\nAll covered | E2E_TEST_ Caterer removed from this event.\nUndo"}
+   press {"o":"Download the vendor list as a spreadshee","tried":[],"errs":[],"said":"1 vendor downloaded as a CSV."}
