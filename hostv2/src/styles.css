@@ -10072,3 +10072,7 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
    6vw (52 at 860 wide), so the hero's own action keeps its place at the first
    screen's edge, where it sat before the scale (ignitionBudget, CI on #369). */
 @media (max-height:500px){ :root{ --t-display:36px; } }
+
+/* A section's strong headline outside SheetHero (Split the costs, Co-hosts):
+   SheetHero's own spacing (UX_12 §4, 11/30/2026). */
+.sect-headline{ padding:2px 0 var(--sp-3); }
