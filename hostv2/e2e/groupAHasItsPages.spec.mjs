@@ -49,12 +49,14 @@ const open = async (page, door, part) => {
 const SPLIT = 1194;
 const split = (page) => page.viewportSize().width >= SPLIT;
 // The old sheet is up (beside the page from 1194, over it below); Escape (its
-// Back) returns to the page alone.
-const oldSheetThenBack = async (page, part, title) => {
+// Back) returns to the page alone. Beside the list, a card opened on one item
+// shows that item alone, titled with its name (`item`; owner, 11/30/2026:
+// "Selected item only"); below 1194 it is the whole sheet, as before.
+const oldSheetThenBack = async (page, part, title, item = null) => {
   if (split(page)) await besideThePage(page, part);
   else await expect(page.locator(`[data-parts-kit="${part}"]`)).toHaveCount(0);
   await expect(page.locator('.sheet[role="dialog"]').last()).toBeVisible();
-  await expect(page.locator('#sheet-title')).toHaveText(title);
+  await expect(page.locator('#sheet-title')).toHaveText(split(page) && item ? item : title);
   await page.evaluate(() => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); });
   await page.keyboard.press('Escape');
   await expect(page.locator('.sheet[role="dialog"]')).toHaveCount(0);
@@ -148,7 +150,7 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
     await expect(kit.locator('.sub')).toHaveCount(0);
     // The button opens Sam's card on the old sheet; Back returns here.
     await kit.locator('[data-part-action]').click();
-    await oldSheetThenBack(page, 'vendors', VENDORS);
+    await oldSheetThenBack(page, 'vendors', VENDORS, 'Sam’s Sound');
     // Amber says what needs her: Lena's deposit, not her status.
     const lena = kit.locator('[data-part-rows="vendors"] [data-row="vendor-b"]');
     await expect(lena.locator('.val')).toHaveText('Deposit owed');
@@ -158,10 +160,10 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
     await expect(lena).toContainText('Locked in');
     await expect(kit.locator('[data-part-rows="helping"] [data-row="vendor-c"]')).toContainText('Uncle Ray');
     await lena.click();
-    await oldSheetThenBack(page, 'vendors', VENDORS);
+    await oldSheetThenBack(page, 'vendors', VENDORS, 'Lena Photo');
     // A later step opens the vendor it is about, at its section.
     await kit.locator('[data-step="paid"]').click();
-    await oldSheetThenBack(page, 'vendors', VENDORS);
+    await oldSheetThenBack(page, 'vendors', VENDORS, 'Lena Photo');
     await kit.locator('[data-part-rows="suggest"] [data-row="suggest"]').click();
     await oldSheetThenBack(page, 'vendors', VENDORS);
     await more(page, kit, 'everyone');
@@ -196,8 +198,10 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
   test(`${at}: calls to make: every other call, the shelf and the settled fold are one tap down`, async ({ page }) => {
     await boot(page, vp, PLANS.some);
     const kit = await open(page, CALLS, 'calls');
-    await kit.locator('[data-part-rows="open"] [data-row]').first().click();
-    await oldSheetThenBack(page, 'calls', CALLS);
+    const first = kit.locator('[data-part-rows="open"] [data-row]').first();
+    const label = await first.locator('.nm').evaluate((n) => (n.firstChild && n.firstChild.nodeType === 3 ? n.firstChild.textContent : '').trim() || null);
+    await first.click();
+    await oldSheetThenBack(page, 'calls', CALLS, label);
     for (const k of ['everything', 'pin', 'why']) {
       await more(page, kit, k);
       await oldSheetThenBack(page, 'calls', CALLS);
@@ -213,17 +217,25 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
     await boot(page, vp, PLANS.some);
     for (const [door, part, rows] of [[VENDORS, 'vendors', '[data-part-rows="vendors"] [data-row]'], [CALLS, 'calls', '[data-part-rows="open"] [data-row]']]) {
       const kit = await open(page, door, part);
+      const name = (i) => kit.locator(rows).nth(i).locator('.nm').evaluate((n) => (n.firstChild && n.firstChild.nodeType === 3 ? n.firstChild.textContent : '').trim());
+      let shown = await name(0);
       await kit.locator(rows).first().click();
       if (!split(page)) { await oldSheetThenBack(page, part, door); }
       else {
         await besideThePage(page, part);
+        // The card is that one item, not the sheet again: its name is the
+        // title, and the page's own headline is not repeated beside it.
+        await expect(page.locator('#sheet-title')).toHaveText(shown);
+        await expect(page.locator('.sheet[role="dialog"]')).not.toContainText(part === 'vendors' ? 'Booked so far' : /\d+ to settle/);
         const n = await kit.locator(rows).count();
         if (n > 1) {
+          shown = await name(1);
           await kit.locator(rows).nth(1).click();
           await besideThePage(page, part);
           await expect(page.locator('.sheet[role="dialog"]')).toHaveCount(1);
+          await expect(page.locator('#sheet-title')).toHaveText(shown);
         }
-        await oldSheetThenBack(page, part, door);
+        await oldSheetThenBack(page, part, door, shown);
       }
       await page.keyboard.press('Escape');
       await expect(page.locator('[data-parts-kit]')).toHaveCount(0);
@@ -272,7 +284,7 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
     await fold.click();
     await litIsTheButton(kit, 'booked', 'Book Sam’s Sound');
     await kit.locator('[data-step="booked"]').click();
-    await oldSheetThenBack(page, 'vendors', VENDORS);
+    await oldSheetThenBack(page, 'vendors', VENDORS, 'Sam’s Sound');
     await expect(kit.locator('[data-path]')).toBeVisible();
   });
 
