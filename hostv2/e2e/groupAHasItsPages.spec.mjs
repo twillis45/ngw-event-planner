@@ -43,14 +43,51 @@ const open = async (page, door, part) => {
   if (!(await kit.locator('[data-question]').count())) await ensurePath(kit);
   return kit;
 };
-// The old sheet is up and the page is not; Escape (its Back) returns to the page.
+// THREE COLUMNS FROM 1194 (owner, 11/30/2026): beside the sidebar, the page
+// stays up as the list and its card docks to its right. Below that the card is
+// the screen, as before.
+const SPLIT = 1194;
+const split = (page) => page.viewportSize().width >= SPLIT;
+// The old sheet is up (beside the page from 1194, over it below); Escape (its
+// Back) returns to the page alone.
 const oldSheetThenBack = async (page, part, title) => {
-  await expect(page.locator(`[data-parts-kit="${part}"]`)).toHaveCount(0);
+  if (split(page)) await besideThePage(page, part);
+  else await expect(page.locator(`[data-parts-kit="${part}"]`)).toHaveCount(0);
   await expect(page.locator('.sheet[role="dialog"]').last()).toBeVisible();
   await expect(page.locator('#sheet-title')).toHaveText(title);
   await page.evaluate(() => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); });
   await page.keyboard.press('Escape');
+  await expect(page.locator('.sheet[role="dialog"]')).toHaveCount(0);
   await expect(page.locator(`[data-parts-kit="${part}"]`)).toBeVisible();
+};
+// The list and the card side by side: the card starts where the list ends, runs
+// to the pane's right edge, is the wider of the two, nothing covers the list,
+// and nothing scrolls sideways.
+const besideThePage = async (page, part) => {
+  const kit = page.locator(`[data-parts-kit="${part}"]`);
+  await expect(kit).toBeVisible();
+  const sheet = page.locator('.sheet[role="dialog"]').last();
+  await expect(sheet).toBeVisible();
+  await expect(page.locator('.sheet-scrim')).toBeHidden();
+  const m = await page.evaluate(({ part }) => {
+    const r = (el) => el.getBoundingClientRect();
+    const k = r(document.querySelector(`[data-parts-kit="${part}"]`));
+    const s = r([...document.querySelectorAll('.sheet[role="dialog"]')].pop());
+    const w = r(document.querySelector('.stagewrap'));
+    // What is on top in the middle of the list is the list.
+    const hit = document.elementFromPoint(k.left + k.width / 2, k.top + k.height / 2);
+    return { gap: Math.round(s.left - k.right), toEdge: Math.round(w.right - s.right), top: Math.round(s.top - k.top),
+      list: Math.round(k.width), card: Math.round(s.width), listOnTop: !!(hit && hit.closest(`[data-parts-kit="${part}"]`)),
+      sideways: document.scrollingElement.scrollWidth > window.innerWidth };
+  }, { part });
+  expect(m.gap, 'the card starts where the list ends').toBeGreaterThanOrEqual(0);
+  expect(m.gap).toBeLessThanOrEqual(2);
+  expect(Math.abs(m.toEdge), 'the card runs to the pane’s edge').toBeLessThanOrEqual(2);
+  expect(Math.abs(m.top), 'list and card share a top').toBeLessThanOrEqual(2);
+  expect(m.list, 'the list column').toBeGreaterThanOrEqual(340);
+  expect(m.card, 'the card is the wider column').toBeGreaterThan(m.list);
+  expect(m.listOnTop, 'nothing covers the list').toBe(true);
+  expect(m.sideways).toBe(false);
 };
 // THE HYBRID PAGE (owner, 11/30/2026): the path is folded to one row, "Start
 // to finish · N of M done", that opens in place and stays open for the visit.
@@ -167,6 +204,30 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
     }
     const settled = kit.locator('[data-part-rows="later"] [data-row="settled"]');
     if (await settled.count()) { await settled.click(); await oldSheetThenBack(page, 'calls', CALLS); }
+  });
+
+  // THREE COLUMNS FROM 1194 (owner, 11/30/2026: sidebar · list · open card).
+  // A row opens its card beside the list; another row swaps the card in place;
+  // Back closes the card and leaves the list as it was.
+  test(`${at}: a row opens its card beside the list from 1194, over it below`, async ({ page }) => {
+    await boot(page, vp, PLANS.some);
+    for (const [door, part, rows] of [[VENDORS, 'vendors', '[data-part-rows="vendors"] [data-row]'], [CALLS, 'calls', '[data-part-rows="open"] [data-row]']]) {
+      const kit = await open(page, door, part);
+      await kit.locator(rows).first().click();
+      if (!split(page)) { await oldSheetThenBack(page, part, door); }
+      else {
+        await besideThePage(page, part);
+        const n = await kit.locator(rows).count();
+        if (n > 1) {
+          await kit.locator(rows).nth(1).click();
+          await besideThePage(page, part);
+          await expect(page.locator('.sheet[role="dialog"]')).toHaveCount(1);
+        }
+        await oldSheetThenBack(page, part, door);
+      }
+      await page.keyboard.press('Escape');
+      await expect(page.locator('[data-parts-kit]')).toHaveCount(0);
+    }
   });
 
   // THE STRONG HERO HEADLINE (owner, 11/29/2026; UX_12 §4): each page opens

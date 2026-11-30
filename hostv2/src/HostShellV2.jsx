@@ -1443,6 +1443,17 @@ export default function HostShellV2() {
   // No rail, no ☰ eyebrow; a header-switcher, the parts ribbon, a full-width
   // board and a docked bottom bar instead. lib/responsiveSurface owns the rule.
   const portrait = usePortrait();
+  // THREE COLUMNS FROM 1194 (owner, 11/30/2026: "Should landscape for iPad be
+  // 3 column?", yes: sidebar · list · open card). Below 1194 a part page's card
+  // is the screen, as before.
+  const [splitWide, setSplitWide] = useState(() => { try { return window.matchMedia('(min-width: 1194px)').matches; } catch { return false; } });
+  useEffect(() => {
+    let mq; try { mq = window.matchMedia('(min-width: 1194px)'); } catch { return undefined; }
+    const on = () => setSplitWide(mq.matches);
+    on();
+    mq.addEventListener ? mq.addEventListener('change', on) : mq.addListener(on);
+    return () => (mq.removeEventListener ? mq.removeEventListener('change', on) : mq.removeListener(on));
+  }, []);
   const splashTimer = useRef(null);
   const endSplash = () => setSplash(s => {
     if (s !== 'up') return s;
@@ -6596,9 +6607,16 @@ export default function HostShellV2() {
   // make join them. A vendor route with a section (payment, insurance) is a
   // focused door too, so it keeps the old sheet's card.
   const PART_OF_KIND = { food: 'food', foodplan: 'food', bringing: 'food', venue: 'venue', budget: 'money', vendors: 'vendors', decisions: 'calls' };
-  const partsKitPage = !partsNew || !sheet || guestsKitPage ? null
-    : sheet.kind === 'parts-kit' ? sheet.page
-      : (!sheet.legacy && !sheet.focus && !sheet.vendorSection && PART_OF_KIND[sheet.kind]) || null;
+  const partOf = (s) => (!s ? null : s.kind === 'parts-kit' ? s.page
+    : (!s.legacy && !s.focus && !s.vendorSection && PART_OF_KIND[s.kind]) || null);
+  const partsKitPage = !partsNew || !sheet || guestsKitPage ? null : partOf(sheet);
+  // THREE COLUMNS (owner, 11/30/2026): from 1194 with the sidebar up, a card
+  // that People you're hiring or Calls to make opens one tap down docks beside
+  // the page, which stays up as the list. The card is the same old sheet, and
+  // its Back still returns to the page alone. A sheet opened from the card
+  // (from is the card, not the page) is the screen, as before.
+  const partsBeside = partsNew && splitWide && (railUp || shellSide) && sheet && sheet.legacy && !guestsKitPage
+    && ['vendors', 'calls'].includes(partOf(sheet.from)) ? partOf(sheet.from) : null;
   const kitLayer = !!(guestsKitPage || partsKitPage);
   // The calendar's own sheets (a step, a date of her own, "Add a date") are the
   // same kit Sheet, so Back closes them first too (live check of #358: it closed
@@ -11824,7 +11842,8 @@ export default function HostShellV2() {
       data-bp={bp} data-wide={isWideScreen ? '1' : '0'} data-rail={railUp ? '1' : '0'}
       data-railmin={railUp && railMin ? '1' : '0'} data-tall={tallTablet ? '1' : '0'} data-pill={phonePill ? '1' : '0'}
       data-shell={shellTabs ? 'new' : shellSide ? 'side' : shellPane ? 'pane' : undefined}
-      data-shellmenu={shellPane ? (shellMenu ? '1' : '0') : undefined}>
+      data-shellmenu={shellPane ? (shellMenu ? '1' : '0') : undefined}
+      data-parts-beside={partsBeside || undefined}>
       {/* ── THE PERSISTENT SECTION RAIL (VIEWPORT_PORT_RULING step 3) ─────────
           Six of six leaders (Motion, Height, Wrike, Bonsai, Asana, Plane) put
           global nav in a persistent left rail and never behind a hamburger at
@@ -17802,8 +17821,10 @@ export default function HostShellV2() {
       {/* ── A PAGE FOR EACH PLAN PART (?parts=new; PartsKitV2). What the page
           doesn't hold itself opens the old sheet's own section over it
           (`legacy`), and that sheet's Back returns here (`from`). ── */}
-      {partsKitPage && (() => {
-        const here = sheet;
+      {(partsKitPage || partsBeside) && (() => {
+        // Beside a card (three columns), the page is the sheet the card came from.
+        const here = partsBeside ? sheet.from : sheet;
+        const partPage = partsKitPage || partsBeside;
         const legacy = (kind, extra) => () => setSheet({ kind, legacy: true, ...(extra || {}), from: here });
         const over = (s) => () => setSheet({ ...s, from: here });
         const hostRows = hostRowsGo();
@@ -17859,12 +17880,12 @@ export default function HostShellV2() {
           };
         };
         return (
-          <PartsKitV2 event={event} page={partsKitPage}
+          <PartsKitV2 event={event} page={partPage} beside={!!partsBeside}
             backTo={here.from ? (here.from.kind === 'sections' ? 'All sections' : 'Back') : 'Your plan'}
-            onBack={closeSheet}
+            onBack={partsBeside ? () => setSheet(here.from || null) : closeSheet}
             status={toastMsg ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction } : null}
             foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} spend={spend}
-            engine={engineFor(partsKitPage)}
+            engine={engineFor(partPage)}
             costRows={hostRows.map(r => ({ ...r, go: r.kind === 'budget' ? pay(r.budgetRowIds[0]) : r.kind === 'vendors' ? legacy('vendors', { focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : r.kind === 'space' ? over({ kind: 'space' }) : legacy('budget') }))}
             calls={{ board: decisionBoard, ordered: callsOrdered, ndFor: playbookDecisionND }}
             // THE STRONG HERO HEADLINE (owner, 11/29/2026; UX_12 §4): each part
@@ -17935,7 +17956,7 @@ export default function HostShellV2() {
       {sheet && !kitLayer && (
         <>
           <div className="sheet-scrim" onClick={closeSheet} />
-          <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabIndex={-1} ref={sheetRef} {...sheetSwipe}>
+          <div className="sheet" role="dialog" aria-modal={partsBeside ? 'false' : 'true'} aria-labelledby="sheet-title" tabIndex={-1} ref={sheetRef} {...sheetSwipe}>
             {/* ── THE FOOTER DOCKS BELOW THE SCROLLER (owner, 11/21/2026) ──────
                 A bar pinned OVER a scrolling sheet always has something under
                 it: at 860x430 and 1024x768 "Copy the shopping list", "Search

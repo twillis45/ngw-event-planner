@@ -10068,3 +10068,22 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
    6vw (52 at 860 wide), so the hero's own action keeps its place at the first
    screen's edge, where it sat before the scale (ignitionBudget, CI on #369). */
 @media (max-height:500px){ :root{ --t-display:36px; } }
+
+/* ── THREE COLUMNS: SIDEBAR · LIST · OPEN CARD (owner, 11/30/2026) ──────────
+   From 1194 with the sidebar up, a card that People you're hiring or Calls to
+   make opens one tap down docks beside the page (HostShellV2 partsBeside). The
+   page is the list column (PartsKitV2 `beside`), at most 440px and at least
+   360px, about two fifths of what the sidebar leaves; the card, the same old
+   sheet, takes the rest. It starts at the page's measured right edge
+   (--parts-beside-x) and nothing dims the list, so another row swaps the card
+   in place. A hairline between them, as between the sidebar and the page. */
+.stagewrap[data-parts-beside]{ --parts-list-w:clamp(360px, calc((100vw - var(--rail-w)) * .4), 440px); }
+.stagewrap[data-parts-beside] .sheet-scrim{ display:none; }
+.stagewrap[data-parts-beside] .sheet{
+  left:var(--parts-beside-x, calc(var(--rail-w) + var(--sp-5) + var(--parts-list-w)));
+  border-left:1px solid var(--line-soft); box-shadow:none;
+  /* A column, not a card rising over the board: it is simply there. */
+  animation:none;
+}
+/* Nothing to drag: a column does not slide away. Done and Escape close it. */
+.stagewrap[data-parts-beside] .sheet-grabber{ display:none; }
