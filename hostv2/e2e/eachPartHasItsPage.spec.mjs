@@ -226,7 +226,9 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
       const big = [...root.querySelectorAll('*')].filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())
         && el.getBoundingClientRect().height && parseFloat(getComputedStyle(el).fontSize) >= 36);
       const path = root.querySelector('[data-path]');
-      return { size: parseFloat(cs.fontSize), weight: cs.fontWeight, big: big.length, above: !path || f.getBoundingClientRect().bottom <= path.getBoundingClientRect().top };
+      return { size: parseFloat(cs.fontSize), weight: cs.fontWeight, big: big.length, above: !path || f.getBoundingClientRect().bottom <= path.getBoundingClientRect().top
+        // From 1440 the path is its own column beside the page: first by reading order, not below.
+        || f.getBoundingClientRect().right <= path.getBoundingClientRect().left };
     }, sel);
     const fig = vp[0] >= 1024 ? 52 : 44;
     for (const [ev, door, part, text] of [[PLANS.food, FOOD, 'food', /^\$[\d,]+–\$[\d,]+$/], [PLANS.venue, 'Venue', 'venue', /^Lakeside Pavilion$/], [PLANS.money, 'Your money', 'money', /^\$[\d,]+$/]]) {
@@ -257,14 +259,22 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
     const kit = await open(page, 'Your money', 'money');
     const m = await kit.evaluate((root) => {
       const pane = root.querySelector('.gk-app').getBoundingClientRect();
-      // The page's own column (the headline's width); from 1440 the path sits beside it.
-      const pp = root.querySelector('[data-part-hero]').getBoundingClientRect();
+      // The page's own column; from 1440 the path is a second grid column beside it.
+      const sec = root.querySelector('.partpage');
+      const box = sec.getBoundingClientRect();
+      const col = sec.classList.contains('with-aside') ? parseFloat(getComputedStyle(sec).gridTemplateColumns) : box.width;
+      const pp = { left: box.left, width: col, right: box.left + col };
+      const aside = sec.querySelector('[data-path-aside]');
       const btn = root.querySelector('[data-part-action]');
       const b = btn ? btn.getBoundingClientRect() : null;
-      return { inset: Math.round(pp.left - pane.left), width: Math.round(pp.width), room: Math.round(pane.width), btnRight: b ? Math.round(b.right - pp.right) : null };
+      return { inset: Math.round(pp.left - pane.left), width: Math.round(pp.width), room: Math.round(pane.width), btnRight: b ? Math.round(b.right - pp.right) : null,
+        aside: aside ? Math.round(aside.getBoundingClientRect().width) + 40 : 0 };
     });
     expect(m.inset, 'starts against the pane edge').toBeLessThanOrEqual(36);
-    expect(m.width, 'the old sheet’s measure').toBe(Math.min(780, m.room - 64));
+    // The old sheet's measure, sharing the room with the path's column from 1440.
+    if (m.aside) expect(m.width, 'the page beside its path').toBeGreaterThanOrEqual(Math.min(780, Math.max(640, m.room - 64 - m.aside)) - 1);
+    if (m.aside) expect(m.width).toBeLessThanOrEqual(780);
+    else expect(m.width, 'the old sheet’s measure').toBe(Math.min(780, m.room - 64));
     if (m.btnRight != null) expect(Math.abs(m.btnRight), 'button on the same column').toBeLessThanOrEqual(2);
   });
 
