@@ -133,6 +133,9 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
     await boot(page, vp, PLANS.none);
     const kit = await open(page, VENDORS, 'vendors');
     await expect(kit.locator('[data-step]')).toHaveCount(1);
+    // Every state has its one sentence under the headline (live check of
+    // #379, 11/30/2026): no one yet reads the old sheet's own empty line.
+    await expect(kit.locator('[data-part-guide]')).toHaveText('No vendors on this event yet.');
     await litIsTheButton(kit, 'who', 'Add who you’re hiring');
     await kit.locator('[data-part-action]').click();
     await oldSheetThenBack(page, 'vendors', VENDORS);
@@ -281,7 +284,12 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
     // The content comes before the folded path.
     const order = await kit.evaluate((r) => r.querySelector('[data-part-rows="vendors"]').compareDocumentPosition(r.querySelector('[data-path-fold]')) & Node.DOCUMENT_POSITION_FOLLOWING);
     expect(order).toBeTruthy();
+    // The chevron says which way the row goes: across while folded, down once
+    // open (live check of #379, 11/30/2026).
+    const turn = () => fold.locator('.gk-chev').evaluate((c) => Math.round(Math.atan2(...(() => { const m = new DOMMatrix(getComputedStyle(c).transform); return [m.b, m.a]; })()) * 180 / Math.PI));
+    expect(await turn()).toBe(0);
     await fold.click();
+    await expect.poll(turn).toBe(90);
     await litIsTheButton(kit, 'booked', 'Book Sam’s Sound');
     await kit.locator('[data-step="booked"]').click();
     await oldSheetThenBack(page, 'vendors', VENDORS, 'Sam’s Sound');

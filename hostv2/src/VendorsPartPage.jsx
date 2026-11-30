@@ -55,7 +55,9 @@ export default function VendorsPartPage({ event, engine, a, common }) {
       guide={s.booked < s.total ? (s.total - s.booked) + ' not booked yet — their rows below say which.'
         : s.booked - s.confirmed > 0 ? 'All booked — ' + (s.booked - s.confirmed) + ' still to confirm before the day.'
         : s.owed.length ? 'All locked in — ' + (s.owed.length === 1 ? 'one deposit' : s.owed.length + ' deposits') + ' still to pay.'
-        : s.total ? 'Everyone’s locked in.' : null}
+        : s.total ? 'Everyone’s locked in.'
+        // No one yet: the old sheet's own empty line, so every state has its sentence.
+        : 'No vendors on this event yet.'}
       hero={s.total ? { label: 'Booked so far', figure: s.booked + ' of ' + s.total } : { label: 'Who you’re hiring', figure: 'No one yet' }}
       heading="Who you’re hiring, start to finish" path={path}
       tap={tap} go={go} after={after} moreTitle={VENDORS_TITLE}
