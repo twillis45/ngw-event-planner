@@ -5,7 +5,9 @@
 // behind "Other ways ▸" — a question and an answer that didn't match. With
 // four options or fewer, every one is a row: ours first and tagged, its lit
 // "Go with …" right under it (on the phone's first screen), the others after.
-// "Other ways" folds only a longer list. The owner's sample, at 390 and 1194.
+// "Other ways" folds only a longer list — and stays on a short wide screen
+// (1024x768 to 1194x834), where every answer the hero offers must start and end
+// in the first screen (aShortLandscapeFitsEveryAsk). The owner's sample.
 import { test, expect, settled } from './fixtures.mjs';
 
 const boot = async (page, w, h) => {
@@ -19,7 +21,7 @@ const boot = async (page, w, h) => {
   await settled(page);
 };
 
-for (const [w, h] of [[390, 844], [1194, 834]]) {
+for (const [w, h] of [[390, 844], [1440, 900]]) {
   test(`every answer is a row, ours first, "Go with" right under it — ${w}`, async ({ page }) => {
     await boot(page, w, h);
     const hero = page.locator('.hero.elegant');
@@ -38,3 +40,14 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
     expect(goBox.y + goBox.height).toBeLessThanOrEqual(h);
   });
 }
+
+test('a short wide screen keeps the fold, with the lit act on the first screen — 1194x834', async ({ page }) => {
+  await boot(page, 1194, 834);
+  const hero = page.locator('.hero.elegant');
+  await expect(hero.locator('.decopts .decopt')).toHaveCount(1);
+  await expect(hero.locator('.decopt-disc')).toHaveText(/Other ways/);
+  const go = hero.locator('[data-pick-go]');
+  await expect(go).toHaveText(/Go with family-style/);
+  const box = await go.boundingBox();
+  expect(box.y + box.height).toBeLessThanOrEqual(834);
+});
