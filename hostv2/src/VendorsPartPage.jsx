@@ -9,6 +9,7 @@
 // row and every step opens the old sheet on that vendor ("one tap down",
 // `legacy`), whose Back returns here. test/partFeatureMap.json maps each of the
 // sheet's features to where the page reaches it.
+import { useEffect } from 'react';
 import PartPage, { PartRows, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { partPath } from '@app/lib/partPath';
 import { VENDORS_PART, vendorsPathState } from '@app/lib/partPaths';
@@ -17,7 +18,7 @@ import { led, engineGo } from './partsEngine.js';
 
 export const VENDORS_TITLE = 'People you’re hiring';
 
-export default function VendorsPartPage({ event, engine, a, common }) {
+export default function VendorsPartPage({ event, engine, a, common, auto = false }) {
   const s = vendorsPathState(event);
   const path = partPath(VENDORS_PART, s, led(engine));
   // Each step's own target: the vendor that step is about, on their card.
@@ -26,6 +27,16 @@ export default function VendorsPartPage({ event, engine, a, common }) {
     if (!act || !act.id) return a.vendors;
     return () => a.openVendor(act.id, act.section);
   };
+  // THE LEAD ITEM (owner, 11/30/2026: "Open the lead item"): from 1194 beside
+  // the sidebar, with nothing open beside the list, the third column shows the
+  // vendor the lit step is about (`auto`, HostShellV2). No such vendor, no card.
+  const lit = (path.steps.find((st) => st.state === 'now') || {}).k;
+  const leadAct = lit ? VENDORS_PART.action(s, lit) : null;
+  const leadId = leadAct && leadAct.id ? leadAct.id : null;
+  const leadSection = leadAct ? leadAct.section || null : null;
+  useEffect(() => {
+    if (auto && leadId) a.openVendor(leadId, leadSection, { lead: true });
+  }, [auto, leadId]); // eslint-disable-line react-hooks/exhaustive-deps
   const keys = VENDORS_PART.steps.map((st) => st.k);
   const tap = Object.fromEntries(keys.map((k) => [k, target(k)]));
   const go = { ...tap, ...engineGo(engine) };

@@ -6715,6 +6715,10 @@ export default function HostShellV2() {
           overlayPushedRef.current = true;
           try { window.history.pushState({ ngwOverlay: true }, ''); } catch { /* history blocked */ }
         }
+        // THE LEAD CARD IS THE PAGE'S OWN THIRD COLUMN (owner, 11/30/2026: "Open
+        // the lead item"): closing it leaves the page with it, since the page
+        // would only open it again. Any other card returns to the page.
+        if (s.lead) return s.from.from || null;
         return s.from;
       }
       return null;
@@ -17889,6 +17893,9 @@ export default function HostShellV2() {
           <PartsKitV2 event={event} page={partPage} beside={!!partsBeside}
             backTo={here.from ? (here.from.kind === 'sections' ? 'All sections' : 'Back') : 'Your plan'}
             onBack={partsBeside ? () => setSheet(here.from || null) : closeSheet}
+            // From 1194 beside the sidebar the third column is always showing: a
+            // page with nothing beside it opens its lead item there (PartsKitV2).
+            auto={!partsBeside && partsNew && splitWide && (railUp || shellSide)}
             status={toastMsg ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction } : null}
             foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} spend={spend}
             engine={engineFor(partPage)}
@@ -17942,11 +17949,11 @@ export default function HostShellV2() {
               split: over({ kind: 'split' }),
               sponsors: over({ kind: 'budget', focus: 'sponsors' }),
               // People you're hiring: a vendor's own card, at its section.
-              openVendor: (id, section) => legacy('vendors', { focus: id, vendorSection: section || null })(),
+              openVendor: (id, section, extra) => legacy('vendors', { focus: id, vendorSection: section || null, ...(extra || {}) })(),
               exportCsv: () => exportVendorsCsv(),
               statusLabel: vendorStatusLabel,
               // Calls to make: a call's own card; the whole sheet; settle in place.
-              openCall: (id) => legacy('decisions', { focus: id })(),
+              openCall: (id, extra) => legacy('decisions', { focus: id, ...(extra || {}) })(),
               calls: legacy('decisions'),
               decide: (nd, v) => decide(nd, v),
             }}

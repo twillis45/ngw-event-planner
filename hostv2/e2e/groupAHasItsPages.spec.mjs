@@ -59,7 +59,9 @@ const oldSheetThenBack = async (page, part, title, item = null) => {
   await expect(page.locator('#sheet-title')).toHaveText(split(page) && item ? item : title);
   await page.evaluate(() => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); });
   await page.keyboard.press('Escape');
-  await expect(page.locator('.sheet[role="dialog"]')).toHaveCount(0);
+  // Beside the sidebar the page goes back to its lead item (if it has one);
+  // below 1194, to the page alone.
+  if (!split(page)) await expect(page.locator('.sheet[role="dialog"]')).toHaveCount(0);
   await expect(page.locator(`[data-parts-kit="${part}"]`)).toBeVisible();
 };
 // The list and the card side by side: the card starts where the list ends, runs
@@ -221,6 +223,14 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
     for (const [door, part, rows] of [[VENDORS, 'vendors', '[data-part-rows="vendors"] [data-row]'], [CALLS, 'calls', '[data-part-rows="open"] [data-row]']]) {
       const kit = await open(page, door, part);
       const name = (i) => kit.locator(rows).nth(i).locator('.nm').evaluate((n) => (n.firstChild && n.firstChild.nodeType === 3 ? n.firstChild.textContent : '').trim());
+      // THE LEAD ITEM (owner, 11/30/2026: "Open the lead item"): beside the
+      // sidebar the third column is never empty. Before any tap it shows the
+      // vendor the lit button is about, or the first call still open after the
+      // one the page asks; below 1194 nothing opens by itself.
+      if (split(page)) {
+        await besideThePage(page, part);
+        await expect(page.locator('#sheet-title')).toHaveText(part === 'vendors' ? 'Sam’s Sound' : await name(0));
+      } else await expect(page.locator('.sheet[role="dialog"]')).toHaveCount(0);
       let shown = await name(0);
       await kit.locator(rows).first().click();
       if (!split(page)) { await oldSheetThenBack(page, part, door); }
@@ -239,6 +249,9 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
           await expect(page.locator('#sheet-title')).toHaveText(shown);
         }
         await oldSheetThenBack(page, part, door, shown);
+        // Closing a tapped card returns to the lead; closing the lead leaves.
+        await besideThePage(page, part);
+        await expect(page.locator('#sheet-title')).toHaveText(part === 'vendors' ? 'Sam’s Sound' : await name(0));
       }
       await page.keyboard.press('Escape');
       await expect(page.locator('[data-parts-kit]')).toHaveCount(0);
