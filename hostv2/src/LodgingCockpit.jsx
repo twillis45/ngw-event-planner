@@ -3764,7 +3764,7 @@ const CSS = `
    the colour budget allows one meaning per token. A hairline rule rather than a
    filled panel keeps it a note beside the work instead of a slab over it. */
 .lc-venuegap{font:400 13px/1.6 Inter,sans-serif;color:var(--ink-soft);margin:16px 0 0;
-  border-left:2px solid var(--warn); padding:2px 0 2px 12px; max-width:62ch;}
+  max-width:62ch;}
 .lc-venuegap strong{color:var(--ink);font-weight:650;}
 
 /* The folded panel: its label IS the control, so it gets the tap target and a
@@ -4200,7 +4200,7 @@ const CSS = `
    background is rgba(...,0.1) and reading it as opaque reports nonsense.
    The rule is the same idiom .lc-note.lc-warn already uses two hundred lines
    up, and it leaves every word on --card where the tokens were designed. */
-.lc-pv-gaps{margin:12px 0 0;padding:2px 0 2px 12px;border-left:2px solid var(--line);}
+.lc-pv-gaps{margin:12px 0 0;}
 .lc-pv-gaps-h{margin:0 0 8px;}
 /* Stacked, not a two-column flex: at 390px the heading and its reason both
    wrapped and interleaved into a ragged block. */
@@ -4418,7 +4418,7 @@ const CSS = `
   /* Same token as the phone rule above, not a second raw 12 — the two
      breakpoints were already agreeing on the number by coincidence, which is
      the state a token exists to replace. */
-  .lc-step{border-bottom:none;border-left:2px solid var(--line);padding:10px 0 10px 12px;width:100%;text-align:left;font-size:var(--t-overline);letter-spacing:.02em;}
+  .lc-step{border-bottom:1px solid var(--line);padding:10px 0;width:100%;text-align:left;font-size:var(--t-overline);letter-spacing:.02em;}
   .lc-step.is-done{border-left-color:var(--steel-soft);}
   .lc-step.is-on{border-left-color:var(--ok);}
   /* A rail-less state (no event, not a destination) has ONE child; the two-column

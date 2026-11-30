@@ -30,7 +30,31 @@ for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
   if (ls && em(ls[1]) >= 0.05) rules.push(`${sel} — letter-spacing ${ls[1].trim()}`);
 }
 
+// SIDE STRIPES ARE EYEBROWS TOO (owner, 11/29/2026: "I'm also referring to that
+// vertical bar as the eyebrow"). UX_12 §9 bans "side-stripe or thick top borders
+// on panels". A left border thicker than a hairline, in the stylesheet or in a
+// component's own style (inline borderLeft, LodgingCockpit's style block), is one.
+const SOURCES = ['../src/HostShellV2.jsx', '../src/LodgingCockpit.jsx', '../src/PeopleSurface.jsx']
+  .map((f) => readFileSync(fileURLToPath(new URL(f, import.meta.url)), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''));
+// A checkmark drawn with two rotated borders on ::after is a glyph, not a stripe.
+const GLYPH = /::?(after|before)/;
+const stripes = [];
+for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+  const sel = m[1].trim();
+  if (sel.startsWith('@') || STATIONERY.test(sel) || GLYPH.test(sel)) continue;
+  const b = m[2].match(/border-left(?:-width)?\s*:\s*(\d+(?:\.\d+)?)px/);
+  if (b && parseFloat(b[1]) >= 2) stripes.push(`${sel} — border-left ${b[1]}px`);
+}
+SOURCES.forEach((src) => {
+  for (const m of src.matchAll(/borderLeft(?:Width)?\s*:\s*['"`](\d+(?:\.\d+)?)px/g)) if (parseFloat(m[1]) >= 2) stripes.push(`inline borderLeft ${m[1]}px`);
+  for (const m of src.matchAll(/([.#][\w-]+[^{}]*)\{([^{}]*border-left\s*:\s*(\d+(?:\.\d+)?)px[^{}]*)\}/g)) if (parseFloat(m[3]) >= 2 && !GLYPH.test(m[1])) stripes.push(`${m[1].trim().split(/\s+/).slice(-3).join(' ')} — border-left ${m[3]}px`);
+});
+
 describe('the app stylesheet has no eyebrow type', () => {
+  it('no side stripe: no left border thicker than a hairline', () => {
+    expect(stripes).toEqual([]);
+  });
+
   it('no rule sets capitals, small capitals or eyebrow tracking', () => {
     expect(rules).toEqual([]);
   });
