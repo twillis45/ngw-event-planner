@@ -9,6 +9,8 @@ import { previewUrl } from './deployBase.mjs';
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Its own viewports, 390, 1194, 1440 and 1920 (every section opens with a display-size headline, UX_12 §4, 11/30/2026).
+  '**/everySectionHasADisplayHeadline.spec.mjs',
   // Its own viewports, 390 and 1194 (the vendor sheet reads in sentence case, 11/29/2026).
   '**/theVendorSheetReadsInSentenceCase.spec.mjs',
   // Its own viewports, 390 and 1194 (no small capitals and no serif guide line, UX_12, 11/29/2026).
