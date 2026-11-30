@@ -20,8 +20,12 @@ import { decisionIdentityFor, resolveSelection } from '../selectedAction';
 import { heroAskFor, ASK_KINDS } from '../heroAsk';
 import { playbookDecisionBoard } from '../playbooks';
 import { boardDecisionND } from '../decisionND';
+import { localISO } from '../dates';
 
-const iso = (d) => { const x = new Date(); x.setDate(x.getDate() + d); return x.toISOString().slice(0, 10); };
+// The device's own calendar day, as the app reads it (lib/dates localISO), not
+// the UTC day: under CI's TZ=Pacific/Kiritimati (UTC+14) from 10:00 UTC,
+// toISOString's day is a day behind, so "tomorrow" landed on today.
+const iso = (d) => { const x = new Date(); x.setDate(x.getDate() + d); return localISO(x); };
 // The owner's sample (hostv2/src/eventPool.js TEST_DAY_BEFORE_VENDORS), made up.
 const DINNER_T1 = {
   id: 'hero-bundle-dinner', type: 'Dinner Party', name: 'Test — Dinner (tomorrow, vendors)', date: iso(1),

@@ -206,7 +206,7 @@ test.describe('lodging reaches the account', () => {
     const { writes } = await install(page, { mode: 'ok', seed: null });
     await openCockpit(page);
     await page.getByRole('button', { name: /Load the Santa Fe example/i }).click();
-    await expect(page.locator('.lc-eyebrow')).toContainText(/EXAMPLE/);
+    await expect(page.locator('.lc-eyebrow')).toContainText(/Example/);   // sentence case, no capitals (11/30/2026)
     await page.waitForTimeout(500);
     await addTwoHotels(page);
     expect((await stored(page, SAMPLE_ID)).options, 'premise: the example changed on this device').toBe(2);

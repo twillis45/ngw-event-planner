@@ -255,7 +255,7 @@ export default function LodgingCockpit() {
   // offering it. The app IS on this origin — one link away.
   if (!event) return (
     <Frame><Solo>
-      <p className="lc-eyebrow">WHERE EVERYONE STAYS</p>
+      <p className="lc-eyebrow">Where everyone stays</p>
       <h1 className="lc-h1">Nothing to plan yet.</h1>
       <p className="lc-why">
         Events live on the device that made them, so this one starts empty. Make an
@@ -298,7 +298,7 @@ export default function LodgingCockpit() {
     };
     return (
       <Frame><Solo>
-        <p className="lc-eyebrow">WHERE EVERYONE STAYS</p>
+        <p className="lc-eyebrow">Where everyone stays</p>
         <p className="grounding" style={{ margin: '0 0 var(--sp-3)' }}>Where everyone stays lives here — the stay, who needs a room, and the lodging plan for a multi-day event. It’s part of the destination toolkit, which the One-Event Pass unlocks for this event.</p>
         <button className="cta" style={{ width: '100%' }} onClick={goSeePass}>{withPassPrice('See the One-Event Pass')}</button>
         <EventPicker events={events} eventId={eventId} onPick={(id) => { setEventId(id); setViewing(null); }} />
@@ -310,7 +310,7 @@ export default function LodgingCockpit() {
   // and the booking code always reach the account (G10's save) and cannot be
   // lost with the browser. The worked example stays open: it is never the
   // host's work. Builds with no accounts at all keep this device's copy.
-  if (isSupabaseConfigured() && !event.demoSeed && !authKnown) return <Frame><Solo><p className="lc-eyebrow">WHERE EVERYONE STAYS</p></Solo></Frame>;
+  if (isSupabaseConfigured() && !event.demoSeed && !authKnown) return <Frame><Solo><p className="lc-eyebrow">Where everyone stays</p></Solo></Frame>;
   if (isSupabaseConfigured() && !event.demoSeed && !session) {
     const goSignIn = () => {
       try { localStorage.setItem(LS_LAST_EVENT, event.id); } catch { /* the shell falls back to its own last event */ }
@@ -326,7 +326,7 @@ export default function LodgingCockpit() {
     };
     return (
       <Frame><Solo>
-        <p className="lc-eyebrow">WHERE EVERYONE STAYS</p>
+        <p className="lc-eyebrow">Where everyone stays</p>
         <p className="grounding" data-lodging-signin style={{ margin: '0 0 var(--sp-3)' }}>Sign in to plan where everyone stays. Your places, your pick and your booking code save to your account, so they can’t be lost.</p>
         <button className="cta" style={{ width: '100%' }} onClick={goSignIn}>Sign in</button>
         <EventPicker events={events} eventId={eventId} onPick={(id) => { setEventId(id); setViewing(null); }} />
@@ -335,7 +335,7 @@ export default function LodgingCockpit() {
   }
   if (!derived) return (
     <Frame><Solo>
-      <p className="lc-eyebrow">WHERE EVERYONE STAYS</p>
+      <p className="lc-eyebrow">Where everyone stays</p>
       <h1 className="lc-h1">Not a destination event.</h1>
       {/* UX_06 planner-friendly-language: the raw internal field name was
           leaking straight into host-facing copy (found live, host-panel
@@ -402,10 +402,10 @@ export default function LodgingCockpit() {
             <span aria-hidden="true">‹</span> The rest of the plan
           </button>
           <p className="lc-eyebrow">
-            WHERE EVERYONE STAYS
+            Where everyone stays
             {/* A seeded example must SAY it is one, everywhere it is on screen —
                 otherwise the first honest-looking number a host reads is fiction. */}
-            {event.demoSeed ? <span className="lc-demo"> · EXAMPLE</span> : null}
+            {event.demoSeed ? <span className="lc-demo"> · Example</span> : null}
           </p>
           {/* Where the last change lives. Signed in: the shell's own status
               words, read off the same queue and stamps. Otherwise — signed
@@ -1633,7 +1633,7 @@ function Looking({ event, patch }) {
           </div>
         )}
       </Panel>
-      <Panel label={wentLooking ? 'NOW BRING ONE BACK' : 'BRING ONE BACK'}>
+      <Panel label={wentLooking ? 'Now bring one back' : 'Bring one back'}>
         {/* THE WAIT, SAID OUT LOUD. Twenty reads take about eighteen seconds,
             which is a long time to watch a button say "Reading…". The host
             agreed to the longer wait for more places; this is the half of
@@ -1858,7 +1858,7 @@ function AlreadySorted({ event, patch, link = '' }) {
     },
   });
   return (
-    <Wrap label={link ? 'SAVE IT AS THE PLACE' : 'ALREADY SORTED IT YOURSELF?'}>
+    <Wrap label={link ? 'Save it as the place' : 'Already sorted it yourself?'}>
       {link && (
         <p className="lc-note" data-stay-save-link>
           That site can’t be read here, but you can keep it: name the place, and the link stays with it.
@@ -2002,7 +2002,7 @@ function Choices({ opts, event, intel, scores, recPick, basis, onPick, onGone, o
   // renders for one. A label reading "the ones" over a single card is a small
   // lie of exactly the kind this surface exists not to tell.
   return (
-    <Panel label={live.length === 1 ? 'THE ONE YOU BROUGHT BACK' : 'THE ONES THAT FIT'}>
+    <Panel label={live.length === 1 ? 'The one you brought back' : 'The ones that fit'}>
       <p className="lc-deck-head">
         <span className="lc-deck-name">{live[at] ? live[at].label : ''}</span>
         <span className="lc-deck-count">{at + 1} of {live.length}</span>
@@ -2366,7 +2366,7 @@ function Choices({ opts, event, intel, scores, recPick, basis, onPick, onGone, o
                   const fromListing = pv.lookedUp + pv.read;
                   return (
                     <>
-                      <p className="lc-card-eyebrow">WHERE THIS CAME FROM</p>
+                      <p className="lc-card-eyebrow">Where this came from</p>
                       {shown > 0 && (
                         <p className="lc-pv-claim">
                           {fromListing > 0 && (
@@ -2389,7 +2389,7 @@ function Choices({ opts, event, intel, scores, recPick, basis, onPick, onGone, o
                               would be the surface lying in the other
                               direction. */}
                           <p className="lc-pv-gaps-h">
-                            <b>NOBODY HAS SAID</b>
+                            <b>Nobody has said</b>
                             <span>
                               {gaps.length === 1
                                 ? 'This one changes what the stay costs.'
@@ -2768,7 +2768,7 @@ function Weighing({ event, intel, patch }) {
         </p>
       )}
       {(deckShown ? shelved : opts.filter(isLiveOption)).length > 0 && (
-      <Panel label={deckShown ? 'NO LONGER ON THE TABLE' : 'MAKE THE CALL'}>
+      <Panel label={deckShown ? 'No longer on the table' : 'Make the call'}>
         {(deckShown ? shelved : opts.filter(isLiveOption)).map((o) => {
           const isGone = o.status === 'gone';
           // Removed by the host, not lost to the market. Same shelf, opposite
@@ -3689,7 +3689,7 @@ function EventPicker({ events, eventId, onPick }) {
   if (events.length < 2) return null;
   return (
     <section className="lc-panel lc-picker">
-      <p className="lc-label">DRIVING WHICH EVENT</p>
+      <p className="lc-label">Driving which event</p>
       <div className="lc-ctas">
         {events.map((e) => (
           <button key={e.id} onClick={() => onPick(e.id)}
@@ -3715,7 +3715,7 @@ const CSS = `
   padding-right:max(clamp(16px,5vw,48px), var(--safe-r));}
 .lc-grid{width:min(100%,1180px);margin:0 auto;display:grid;grid-template-columns:1fr;gap:0;}
 .lc-main{min-width:0;max-width:68ch;}
-.lc-eyebrow{font:650 11px/1 Inter,sans-serif;letter-spacing:.09em;color:var(--muted);margin:0;}
+.lc-eyebrow{font:600 11px/1 Inter,sans-serif;letter-spacing:0;color:var(--muted);margin:0;}
 /* NOBODY WRAPS (multi-option research, 2026-08-01: "Eighteen apps. Zero
    wrapped pill rows"). This rail DID wrap — "On the books" fell to a second
    line, giving a ragged edge and a height that changes with the label set.
@@ -3791,7 +3791,7 @@ const CSS = `
    neutral text ramp has no middle step (#eef0f4, #9a9ca0, and a blue
    #849eb8), and --faint sits within 2% alpha of --muted, so the only real
    lift available without inventing a colour is the primary ink. */
-.lc-label{font:600 var(--t-caption-min)/1 Inter,sans-serif;letter-spacing:.09em;color:var(--ink);margin:0 0 var(--sp-2);}
+.lc-label{font:600 var(--t-caption-min)/1 Inter,sans-serif;letter-spacing:0;color:var(--ink);margin:0 0 var(--sp-2);}
 .lc-body{color:var(--ink-soft);margin:0 0 6px;}
 .lc-strong{font:650 17px/1.3 Inter,sans-serif;margin:0 0 6px;}
 .lc-note{font:400 11px/1.5 Inter,sans-serif;color:var(--faint);margin:10px 0 0;}
@@ -3915,7 +3915,7 @@ const CSS = `
    target this repo's own QA bar requires, so stating it fixes the raggedness
    and satisfies the rule at once. */
 .lc-warn{color:var(--warn);}
-.lc-demo{color:var(--warn);letter-spacing:.09em;}
+.lc-demo{color:var(--warn);letter-spacing:0;}
 /* Quiet and tertiary: leaving is always available and never the point of the
    screen. UX_05 — a navigation link is text, not a filled control. */
 .lc-back{display:inline-flex;align-items:center;gap:var(--sp-1);margin:0 0 var(--sp-2);
@@ -4185,7 +4185,7 @@ const CSS = `
 .lc-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;}
 .lc-chip{font:400 12px/1 Inter,sans-serif;color:var(--ink-soft);padding:7px 10px;
   border:1px solid var(--line);border-radius:999px;}
-.lc-card-eyebrow{font:500 11px/1.2 Inter,sans-serif;letter-spacing:.08em;color:var(--muted);
+.lc-card-eyebrow{font:500 11px/1.2 Inter,sans-serif;letter-spacing:0;color:var(--muted);
   margin:16px 0 2px;}
 /* ── WHERE THIS CAME FROM · the claim, the gaps, then the receipts ─────── */
 .lc-pv-claim{font:400 15px/1.45 Inter,sans-serif;color:var(--ink);margin:0;}
