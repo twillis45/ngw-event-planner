@@ -8456,6 +8456,8 @@ button.vc-pill::after{
 /* THE PHOTO WALL + VIEWER (11/16/2026): a tight grid of small thumbnails, made
    to be looked at; tapping one opens the full-screen viewer (PhotoViewer.jsx). */
 /* CALENDAR (11/16/2026): week list + month grid */
+/* The Calendar's strong headline (UX_12 §4), the SheetHero spacing. */
+.cal-headline{ padding:2px 0 16px; }
 .cal-bar, .cal-nav{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2); }
 .cal-nav{ margin:var(--sp-3) 0 var(--sp-3); }
 .cal-toggle{ display:inline-flex; gap:4px; padding:4px; border:1px solid var(--line-soft); border-radius:999px; }

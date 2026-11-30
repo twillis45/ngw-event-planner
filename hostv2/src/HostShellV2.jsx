@@ -380,6 +380,7 @@ import { stepToggleEdit } from '@app/lib/stepToggle';
 import { voiceDraft, voicesFor, draftAudience } from '@app/lib/draftVoice';
 import { worryLabel } from '@app/lib/worryLabel';
 import { venueFor, setVenue, confirmVenue, formatVenueAddress, venueGeoQuery } from '@app/lib/venueFor';
+import { venueHeadline } from '@app/lib/sectionHeadlines';
 import { moneyDatesFor, settleUpDraft } from '@app/lib/moneyDates';
 import { guestItinerary, dayLabelFor } from '@app/lib/itinerary';
 import { tripDays, celebrationNight, celebrationTitle, celebrationPlace, aroundMeals, mealsOutPayer, placeWithArticle, MEAL_PLANS, MEAL_MODES, MEAL_PAYERS, MEAL_LABEL, tripIsMultiDay, DINNER_GROUP, groupDinnerSteps } from '@app/lib/tripMeals';
@@ -18141,6 +18142,9 @@ export default function HostShellV2() {
                 venue be changed here. */}
             {sheet.kind === 'venue' && (
               <div style={{ padding: 'var(--sp-2) 0' }}>
+                {/* THE STRONG HEADLINE (owner, 11/29/2026; UX_12 §4): the place's
+                    name, or the question when there is none (lib/sectionHeadlines). */}
+                {(() => { const h = venueHeadline(event); return <div data-section-headline><SheetHero eyebrow={h.label} star={h.figure} sub={h.sub || null} /></div>; })()}
                 <p className="v-meta" style={{ margin: '0 0 var(--sp-3)' }}>Where the event happens — invites, maps, weather, and the rain note all read from it.</p>
                 {/* THE PLACE SHE GAVE IS SHOWN, AND SHE CAN SAY WHAT IT IS (owner acceptance run
                     11/5/2026, issue #100 D-4): an address from Creation rendered as an empty box
