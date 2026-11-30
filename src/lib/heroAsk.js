@@ -142,7 +142,8 @@ export function heroAskFor(a, event) {
     // item is the one "this one first" points at. Its own ask when it has a
     // specific one, else its own words — a generic "Catch up on this step."
     // names no step either.
-    const first = a && Array.isArray(a.items) && a.items.length ? a.items[0] : null;
+    // …the LEAD it declares (`leadId`), the same child its decision identity is.
+    const first = a && Array.isArray(a.items) && a.items.length ? ((a.leadId != null && a.items.find((x) => x && x.id === a.leadId)) || a.items[0]) : null;
     if (first) {
       const fa = heroAskFor(first, event);
       if (fa && fa !== 'Your next step.' && fa !== ASK_KINDS['catch-up']) return fa;

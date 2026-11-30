@@ -26,9 +26,18 @@
 // PURE: no React, no event mutation. The shell injects the resolvers, so the
 // identity rules are the same ones the gates run.
 import { normalizeAsk, questionFrom } from './askVoice';
+import { ASK_KINDS } from './heroAsk';
 import { evidenceFromDecisionRow } from './decisionEvidence';
 
 export const DECISION_SOURCE = { BOARD: 'board', PHASE: 'phase', BLOCKER: 'blocker' };
+
+/** A bundle's lead child: the one it declares (`leadId`), else its first. */
+export function bundleLead(action) {
+  const items = (action && Array.isArray(action.items)) ? action.items : [];
+  if (!items.length) return null;
+  const id = action.leadId;
+  return (id != null && items.find((x) => x && x.id === id)) || items[0];
+}
 
 // A DECLARED decision identity, or null. The whole point is the list of things
 // it will NOT look at: titles, categories, domains, route row-pointers.
@@ -51,8 +60,10 @@ export function decisionIdentityFor(action) {
   // declaration the bundle actually carries. (The old rule read the bundle's
   // TITLE for the word "decision" and then rendered a globally-ranked
   // callsOrdered[0] that the bundle need not even contain.)
+  // A bundle that DECLARES its lead (CommandCenter's `leadId`, the child its
+  // ask speaks for) is that child; one that declares none is its first, as before.
   if (action.kind === 'bundle' && Array.isArray(action.items) && action.items.length) {
-    return decisionIdentityFor(action.items[0]);
+    return decisionIdentityFor(bundleLead(action));
   }
   return null;
 }
@@ -89,7 +100,18 @@ export function resolveSelection(action, resolvers = {}) {
   // The ladder below may only answer "how should this be phrased". It may never
   // answer "which decision is this" — a title-derived fallback can change the
   // words on screen and must leave decisionId, options and route untouched.
-  const fallback = normalizeAsk(call(actionAsk, action));
+  // A BUNDLE WITHOUT ITS PANEL SPEAKS AS ITSELF (owner, live 11/30/2026). Its
+  // `ask` and its wording ladder speak for ONE child; with no panel for that
+  // child, that question sat over the bundle's own button ("Seated dinner or
+  // buffet / family-style?" over "Resolve 6 decisions"). So it is asked by
+  // what it declares it is (askKind), else its own title, never a child's words.
+  // Only a kind with bundle-level wording ("Settle your decisions."): a
+  // per-vendor verb ("Reconfirm your vendor.") over three vendors is one
+  // child's words again, so that bundle reads its own title ("Reconfirm 3
+  // vendors for the day").
+  const asItself = !active && action.kind === 'bundle';
+  const bundleKind = asItself && Object.prototype.hasOwnProperty.call(ASK_KINDS, action.askKind) ? action.askKind : null;
+  const fallback = normalizeAsk(call(actionAsk, asItself ? { ...action, ask: null, items: [], askKind: bundleKind } : action));
   const ask = active
     ? (normalizeAsk(row && row.ask) || (row && questionFrom(row.label)) || fallback || 'Your next step.')
     : (fallback || 'Your next step.');
