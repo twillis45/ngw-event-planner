@@ -12,3 +12,5 @@ ok   hostv2 1194x834 more   Escape {"view":"guests","sheets":["Guests"],"detail"
 ok   hostv2 1194x834 more   Back   {"view":"guests","sheets":["Guests"],"detail":true}
 ok   hostv2 1194x834 add    Escape {"view":"guests","sheets":["Guests"],"detail":true}
 ok   hostv2 1194x834 add    Back   {"view":"guests","sheets":["Guests"],"detail":true}
+ok   hostv2 1194x834 import Escape {"view":"guests","sheets":["Guests"],"detail":true}
+ok   hostv2 1194x834 import Back   {"view":"guests","sheets":["Guests"],"detail":true}
