@@ -1,0 +1,98 @@
+[
+ {
+  "QS": "",
+  "W": 390,
+  "how": "doors",
+  "card": 1,
+  "inCard": [
+   "Pay via Venmo https://venmo.com"
+  ],
+  "onPage": 1,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "",
+  "W": 1194,
+  "how": ".srail-row:visible",
+  "card": 1,
+  "inCard": [
+   "Pay via Venmo https://venmo.com"
+  ],
+  "onPage": 1,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "",
+  "W": 1440,
+  "how": ".srail-row:visible",
+  "card": 1,
+  "inCard": [
+   "Pay via Venmo https://venmo.com"
+  ],
+  "onPage": 1,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "",
+  "W": 1920,
+  "how": ".srail-row:visible",
+  "card": 1,
+  "inCard": [
+   "Pay via Venmo https://venmo.com"
+  ],
+  "onPage": 1,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&shell=new&parts=new",
+  "W": 390,
+  "how": "shell-tab",
+  "card": 1,
+  "inCard": [
+   "Pay via Venmo https://venmo.com"
+  ],
+  "onPage": 1,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&shell=new&parts=new",
+  "W": 1194,
+  "how": "[data-shell-row]:visible",
+  "card": 1,
+  "inCard": [
+   "Pay via Venmo https://venmo.com"
+  ],
+  "onPage": 1,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&shell=new&parts=new",
+  "W": 1440,
+  "how": "[data-shell-row]:visible",
+  "card": 1,
+  "inCard": [
+   "Pay via Venmo https://venmo.com"
+  ],
+  "onPage": 1,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&shell=new&parts=new",
+  "W": 1920,
+  "how": "[data-shell-row]:visible",
+  "card": 1,
+  "inCard": [
+   "Pay via Venmo https://venmo.com"
+  ],
+  "onPage": 1,
+  "errs": [],
+  "ok": true
+ }
+]
