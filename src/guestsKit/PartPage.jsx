@@ -11,6 +11,9 @@
 import { useState } from 'react';
 import Sheet from './Sheet.jsx';
 
+// Which parts' paths are open, for this visit: a card opened from the list
+// and closed again comes back to the list as it was left.
+const openPaths = new Set();
 const chev = <svg className="gk-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
 /** A list of rows that each go somewhere: [{ key, label, sub, val, warn, go, href }]. */
@@ -88,17 +91,20 @@ export function EngineBlock({ engine }) {
  * @param {*} p.questionEl       the question's card
  * @param {object} p.questionAction  the question's button ({ label, go }), naming the engine's pick
  * @param {object} p.hero         the page's one large headline ({ label, figure, tone }), under the title (UX_12 §4)
- * @param {*} p.lead             a line above the path
+ * @param {*} p.guide            the one sentence under the headline (what it means, where it comes from)
+ * @param {*} p.lead             the guide, under its older name
  * @param {string} p.heading     "Your food, start to finish"
  * @param {object} p.path        partPath's { steps, current, action }
  * @param {object} p.tap         step key → what tapping the step opens
  * @param {object} p.go          action kind → what the bottom button does
- * @param {*} p.after            what sits below the path (rows, notices)
+ * @param {*} p.after            the page's own content, above the folded path
  * @param {string} p.moreTitle   the ⋯ sheet's title
  * @param {Array} p.more         the ⋯ sheet's groups of rows: [[row, …], …]
  */
-export default function PartPage({ part, nav, sub, status, question, questionEl, questionAction, hero, lead, heading, path, tap = {}, go = {}, after, moreTitle, more }) {
+export default function PartPage({ part, nav, sub, status, question, questionEl, questionAction, hero, guide, lead, heading, path, tap = {}, go = {}, after, moreTitle, more }) {
   const [sheet, setSheet] = useState(false);
+  const [pathOpen, setPathOpenState] = useState(() => openPaths.has(part));
+  const setPathOpen = (fn) => setPathOpenState((o) => { const n = fn(o); if (n) openPaths.add(part); else openPaths.delete(part); return n; });
   const groups = (more || []).map((g) => (g || []).filter(Boolean)).filter((g) => g.length);
   const acts = !question && groups.length > 0 && (
     <span className="pageacts"><button className="ic" aria-label="More" onClick={() => setSheet(true)}>⋯</button></span>
@@ -123,23 +129,34 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
     <main className="view" data-view={part}>
       {nav(acts)}
       <section className="partpage" data-part={part}>
-        {sub && <p className="sub">{sub}</p>}
+        {/* THE HYBRID PAGE (owner, 11/30/2026: "go with the hybrid for all
+            five pages"; the old sheets read less busy). One strong headline and
+            one sentence, then the page's own content, then the path folded to a
+            single row that opens in place. The lit button is unchanged: it is
+            still the path's lit step (or the engine's), so nothing is lost by
+            folding the list. The subtitle stays only where there is no headline. */}
+        {sub && !hero && <p className="sub">{sub}</p>}
         {status}
         {question ? <div className="gk-card" data-question={question}>{questionEl}</div> : (<>
-          {/* THE STRONG HERO HEADLINE (owner, 11/29/2026: "I want to keep the
-              strong hero large headlines for each section"; UX_12 §4): one
-              large figure at the top of the page, the way the old sheet's hero
-              said "Booked so far · 1 of 2". One per screen. */}
+          {/* THE STRONG HERO HEADLINE (owner, 11/29/2026; UX_12 §4): one large
+              figure at the top, the way the old sheet's hero said "Booked so
+              far · 1 of 2". One per screen. */}
           {hero && (
             <div className="parthero" data-part-hero>
               {hero.label && <p className="lbl">{hero.label}</p>}
               <p className={'fig' + (hero.tone === 'warn' ? ' warn' : '')} role="heading" aria-level={2}>{hero.figure}</p>
             </div>
           )}
-          {lead}
-          <h2 className="psh">{heading}</h2>
-          <div className="grp path" data-path aria-label={heading}>{path.steps.map(stepRow)}</div>
+          {/* The one sentence under it: what the figure means and where it comes from. */}
+          {(guide || lead) && <div className="guide" data-part-guide>{guide || lead}</div>}
           {after}
+          <div className="grp" data-path-fold>
+            <button className="row gk-go" aria-expanded={pathOpen} aria-label={heading} onClick={() => setPathOpen((o) => !o)}>
+              <span className="nm">Start to finish</span>
+              <span className="val">{path.steps.filter((x) => x.state === 'done').length} of {path.steps.length} done</span>{chev}
+            </button>
+          </div>
+          {pathOpen && <div className="grp path" data-path aria-label={heading}>{path.steps.map(stepRow)}</div>}
         </>)}
         {sheet && (
           <Sheet label={moreTitle} onDone={() => setSheet(false)}>

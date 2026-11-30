@@ -29,11 +29,6 @@ export default function CallsPartPage({ event, board, ordered, ndFor, engine, a,
   const openCall = (id) => () => a.openCall(id);
   // The call asked as the hero asks it (lib/selectedAction): its authored ask, else its label as a question.
   const askOf = (r) => String(r.ask || questionFrom(r.label) || r.label);
-  const lead = (
-    <p className="fine" data-part-lead>
-      The calls in your plan, from the {String(event.type || 'event').toLowerCase()} playbook. Our pick is marked; you can change any of them later.
-    </p>
-  );
   const card = leadRow && (
     <div className="gk-card" data-next-call={leadRow.id}>
       {nd && (nd.options || []).length ? (
@@ -68,8 +63,18 @@ export default function CallsPartPage({ event, board, ordered, ndFor, engine, a,
   };
   return (
     <PartPage {...common} part="calls" sub="Open choices the plan is waiting on" question={null}
+      // The old sheet's own guide sentence (HostShellV2, the Calls hero sub line).
+      guide={(() => {
+        const open = (board && board.open) || [];
+        const od = open.filter((r) => r && r.status === 'overdue');
+        const blocked = od.filter((r) => !r.assurance).length;
+        const n = od.length;
+        if (!open.length) return null;
+        if (!n) return 'Each one settles in a tap below and reshapes the plan.';
+        return n + (n === 1 ? ' is past its easy window' : ' are past their easy window') + (blocked ? ' — start there.' : ', so the plan is using our pick for now.');
+      })()}
       hero={{ label: 'Open now', figure: s.open ? s.open + ' to settle' : s.deferred ? 'Nothing needs you yet' : 'All settled' }}
-      lead={lead} heading="Your calls, start to finish" path={path}
+      heading="Your calls, start to finish" path={path}
       tap={{ now: leadRow ? openCall(leadRow.id) : a.calls, soon: a.calls, settled: a.calls }}
       go={go} after={after} moreTitle={CALLS_TITLE}
       more={[[

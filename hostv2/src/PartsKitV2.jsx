@@ -125,6 +125,7 @@ function VenuePage({ event, save, engine, a, common }) {
   return (
     <PartPage {...common} part="venue" sub="Invites, maps, weather and the rain note all read from it." question={q} questionEl={questionEl}
       hero={vf.display ? { figure: vf.name || vf.display } : null}
+      guide={vf.display ? (vf.address && vf.address !== (vf.name || vf.display) ? vf.address : vf.townLine) || null : null}
       heading="Your venue, start to finish" path={path}
       tap={{ where: a.venue, address: a.venue, space: a.space, booked: vf.isHome ? a.venue : a.vendors }}
       go={{ where: a.venue, address: a.venue, space: a.space, book: a.vendors, kind: () => save({ patch: confirmVenue(event, { kind: 'home' }), msg: 'Confirmed: the party is at a private home.' }), unpark, ...engineGo(engine) }}
