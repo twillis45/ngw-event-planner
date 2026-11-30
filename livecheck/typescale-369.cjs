@@ -27,7 +27,7 @@ async function go(p, re) {
     try { await p.goto(B, { waitUntil: 'networkidle' }).catch(() => {}); await p.waitForTimeout(1500); r.how = await go(p, re); await p.waitForTimeout(1200);
       Object.assign(r, await p.evaluate((ROLES) => {
         const cs = getComputedStyle(document.documentElement); const scale = new Set();
-        for (const n of ['--t-title', '--t-display', '--t-figure', '--t-section', '--t-label', '--t-verdict', '--t-body', '--t-body-s', '--t-caption', '--t-caption-min', '--t-overline']) {
+        for (const n of ['--t-body', '--t-body-s', '--t-btn', '--t-caption', '--t-caption-min', '--t-card-title', '--t-chip', '--t-cta', '--t-cta-big', '--t-display', '--t-display-l', '--t-display-xl', '--t-figure', '--t-hero-star', '--t-input', '--t-input-lg', '--t-label', '--t-meta', '--t-note', '--t-overline', '--t-pill', '--t-row', '--t-row-sub', '--t-section', '--t-sheet-title', '--t-stat', '--t-stat-sm', '--t-sub', '--t-tag', '--t-title', '--t-toast', '--t-verdict']) {
           const v = cs.getPropertyValue(n).trim(); if (!v) continue; const probe = document.createElement('span'); probe.style.fontSize = 'var(' + n + ')'; document.body.appendChild(probe); scale.add(Math.round(parseFloat(getComputedStyle(probe).fontSize))); probe.remove(); }
         const vis = (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && b.bottom > 0 && b.top < innerHeight * 3; };
         const out = { scale: [...scale].sort((a, b) => a - b), roles: {}, off: [], caps: [] }; const seen = new Set();
