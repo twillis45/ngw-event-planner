@@ -3219,7 +3219,11 @@ export default function HostShellV2() {
     // card read as a question and an answer that don’t match. With four
     // options or fewer, every one is a row (ours first and tagged, its "Go
     // with" right under it); "Other ways" folds only a longer list.
-    const showAll = !!proposedOpt && nd.options.length <= 4;
+    // The board's hero only (a sheet keeps its fold), and not on a short wide
+    // screen (1024x768 to 1180x820): there every answer it offers must start
+    // and end in the first screen (aShortLandscapeFitsEveryAsk), so the fold stays.
+    const shortWide = typeof window !== 'undefined' && window.innerWidth >= 1024 && window.innerHeight < 900;
+    const showAll = !!(opts.lit && proposedOpt) && nd.options.length <= 4 && !shortWide;
     const open = showAll || decDiscloseId === nd.id;
     // THE ONE DISCLOSURE CONTROL (ruling A, 2026-07-30). It toggles
     // decDiscloseId IN PLACE — it settles nothing and routes nowhere — so it
