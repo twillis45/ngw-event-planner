@@ -32,7 +32,9 @@ const violations = [];
 // Each rule: a kit atom's signature that must NOT appear re-inlined in HostShellV2,
 // plus the atom to use instead. `mustDefineInKit` guards the atom from silent removal.
 const RULES = [
-  { sig: "fontSize: 44\\b",       atom: 'BigValue', label: 'the BigValue type scale (fontSize: 44)' },
+  // The figure is a token now (type parity, UX_12 §4, 11/29/2026): 44 on a
+  // phone, 52 from 1024. The lock moves with it; it is not loosened.
+  { sig: "fontSize: 'var\\(--t-figure\\)'", atom: 'BigValue', label: "the BigValue type scale (fontSize: 'var(--t-figure)')" },
   // kitOnly: `.mega` headings legitimately use 1.08 inline (they are CSS-class
   // surfaces, exempt); the guard here is only that the kit never loses the fix.
   { sig: "lineHeight: 1\\.08",    atom: 'BigValue', kitOnly: true, label: 'the BigValue wrap leading (lineHeight: 1.08 — the hero/voice overlap fix)' },

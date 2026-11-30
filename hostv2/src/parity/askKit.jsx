@@ -94,9 +94,11 @@ export function BigValue({ children, suffix, tone = 'default', gap = ASK_RHYTHM.
         // 1.08, not 1: word stars wrap ("No place picked yet") and at 44px a unit
         // line box gives wrapped lines zero leading and lets descenders collide
         // with the guide voice below (hero/voice overlap audit, 2026-07-28).
-        fontSize: 44, fontWeight: t.serifValue ? 600 : 750, letterSpacing: '-.03em', lineHeight: 1.08,
+        // Type parity (UX_12 §4, 11/29/2026): the big figure is a token, 44 on
+        // a phone and 52 from 1024, weight 800, sans (no serif value any more).
+        fontSize: 'var(--t-figure)', fontWeight: 800, letterSpacing: '-.02em', lineHeight: 1.08,
         fontVariantNumeric: 'tabular-nums',
-        color: t.value, ...(t.serifValue ? { fontFamily: 'var(--serif-read)' } : null), ...style,
+        color: t.value, ...style,
       }}>{disp}</span>
       {suffix ? <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--muted)' }}>{suffix}</span> : null}
     </div>
@@ -115,7 +117,7 @@ export function BigValueInput({ value, onChange, onFocus, onCommit, suffix, aria
         onKeyDown={(e) => { if (e.key === 'Enter' && onCommit) onCommit(); }}
         onBlur={onCommit}
         style={{
-          fontSize: 44, fontWeight: 750, letterSpacing: '-.03em', lineHeight: 1.08,
+          fontSize: 'var(--t-figure)', fontWeight: 800, letterSpacing: '-.02em', lineHeight: 1.08,
           color: 'var(--ink)', background: 'none', border: 'none', padding: 0,
           width: Math.max(2, String(value ?? '').length) + 'ch', textAlign: 'center',
           fontVariantNumeric: 'tabular-nums', ...style,
@@ -133,7 +135,7 @@ export function BigValueInput({ value, onChange, onFocus, onCommit, suffix, aria
 // an eyebrow/heading instead pass gap={ASK_RHYTHM.eyebrowToValue} explicitly.
 export function GuideLine({ children, gap = ASK_RHYTHM.valueToWhy, style }) {
   return (
-    <p style={{ margin: `${gap}px 0 0`, fontFamily: 'var(--serif-read)', fontStyle: 'italic', fontSize: 'var(--t-input)', color: 'var(--ink-soft)', ...style }}>
+    <p style={{ margin: `${gap}px 0 0`, fontFamily: 'var(--sans)', fontStyle: 'normal', fontSize: 'var(--t-input)', color: 'var(--ink-soft)', ...style }}>
       {children}
     </p>
   );

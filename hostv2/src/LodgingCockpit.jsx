@@ -3758,7 +3758,7 @@ const CSS = `
    --t-display-l tier that renders 38px at the same width. The dominant
    element of the stage was smaller than the scale's hero. */
 .lc-h1{font:700 var(--t-display-l)/1.12 Inter,sans-serif;letter-spacing:-.03em;margin:var(--sp-6) 0 0;text-wrap:balance;}
-.lc-why{font:italic 400 var(--t-sub)/1.5 Newsreader,Georgia,serif;color:var(--muted);margin:var(--sp-3) 0 0;max-width:52ch;}
+.lc-why{font:400 var(--t-sub)/1.5 var(--sans);color:var(--muted);margin:var(--sp-3) 0 0;max-width:52ch;}
 /* The spend guard. Amber per UX_02 ("needs attention, incomplete") — NOT crit:
    both event seats ruled a red gate here is alarm a host learns to ignore, and
    the colour budget allows one meaning per token. A hairline rule rather than a
@@ -3778,7 +3778,7 @@ const CSS = `
 /* The no-regional line: a plain note, never styled like the band it replaces
    — it is the absence of a number, not a quieter number. */
 .lc-noband{margin:var(--sp-3) 0 0;}
-.lc-venuegap em{font-style:italic;}
+.lc-venuegap em{font-style:normal;}
 .lc-venuegap .lc-link{margin-left:0;display:inline-block;margin-top:6px;}
 .lc-peek{font:400 12px/1.5 Inter,sans-serif;color:var(--muted);margin:16px 0 0;}
 .lc-peek strong{color:var(--ink-soft);}
