@@ -1,0 +1,4 @@
+{"sheet":"More","opener":"More","focusMovedIn":true,"firstFocus":"More about guests","sheetOpen":true,"tabEscapes":0,"sheetButtons":["Done","Share the link","Download the list","Tell me when someone","Show QR code","Import a list"],"returnedTo":"BUTTON More","returned":true}
+{"sheet":"Add","opener":"Add names","focusMovedIn":true,"firstFocus":"Add names","sheetOpen":true,"tabEscapes":0,"sheetButtons":["Done"],"returnedTo":"BUTTON Add names","returned":true}
+{"sheet":"Nudge","error":"locator.focus: Timeout 7000ms exceeded."}
+kit tab stops 30 without visible focus 0 []

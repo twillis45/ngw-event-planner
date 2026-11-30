@@ -1,0 +1,37 @@
+BAD  hostv2 390x844 {"sh":"hostv2","vp":"390x844","error":"page.waitForTimeout: Target page, context or browser has been closed","ok":false}
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+browserContext.close: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/tmp/playwright_chromiumdev_profile-i8MvYY --remote-debugging-pipe --no-startup-window
+<launched> pid=17900
+[pid=17900][err] [1130/112016.373352:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[pid=17900][err] [1130/112016.373418:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=17900][err] [1130/112016.374193:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[pid=17900][err] [1130/112016.375254:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[pid=17900][err] [1130/112016.375322:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=17900][err] [1130/112016.375326:WARNING:dbus/object_proxy.cc:439] Failed to connect to NameOwnerChanged signal for object: /org/freedesktop/portal/desktop
+[pid=17900][err] [1130/112016.375335:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=17900][err] [1130/112016.375370:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=17900][err] [1130/112016.381615:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[pid=17900][err] [1130/112016.381698:WARNING:device/bluetooth/dbus/bluez_dbus_manager.cc:209] Floss manager service not available, cannot set Floss enable/disable.
+[pid=17900][err] [1130/112016.381715:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=17900][err] [1130/112016.384364:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[pid=17900][err] [1130/112016.395556:WARNING:media/gpu/vaapi/vaapi_wrapper.cc:1652] drmGetDevices2() has not found any devices
+[pid=17900][err] [1130/112016.398181:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.
+[pid=17900][err] [1130/112017.411352:INFO:CONSOLE:66] "[v2ctx] ev-x-retirement-party ctx: true · identity: Retirement Party · blockers: 0 · priority: Send payment to Hearthstone Catering Co.. · compound: false · reasoning: Retirement Party · activeRisks: 0", source: https://twillis45.github.io/ngw-event-planner/hostv2/assets/index-db42fa5e.js (66)
+[pid=17900][err] [1130/112017.438139:INFO:CONSOLE:47] "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.", source: https://twillis45.github.io/ngw-event-planner/hostv2/assets/HostShellV2-0694f487.js (47)
+[pid=17900][err] [1130/112017.439449:INFO:CONSOLE:47] "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.", source: https://twillis45.github.io/ngw-event-planner/hostv2/assets/HostShellV2-0694f487.js (47)
+[pid=17900][err] [1130/112017.439531:INFO:CONSOLE:47] "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.", source: https://twillis45.github.io/ngw-event-planner/hostv2/assets/HostShellV2-0694f487.js (47)
+[pid=17900][err] [1130/112017.510409:INFO:CONSOLE:66] "[v2ctx] ev-x-retirement-party ctx: true · identity: Retirement Party · blockers: 0 · priority: Send payment to Hearthstone Catering Co.. · compound: false · reasoning: Retirement Party · activeRisks: 0", source: https://twillis45.github.io/ngw-event-planner/hostv2/assets/index-db42fa5e.js (66)
+[pid=17900][err] [1130/112017.511709:INFO:CONSOLE:47] "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.", source: https://twillis45.github.io/ngw-event-planner/hostv2/assets/HostShellV2-0694f487.js (47)
+[pid=17900][err] [1130/112017.587933:INFO:CONSOLE:66] "[v2ctx] ev-x-retirement-party ctx: true · identity: Retirement Party · blockers: 0 · priority: Send payment to Hearthstone Catering Co.. · compound: false · reasoning: Retirement Party · activeRisks: 0", source: https://twillis45.github.io/ngw-event-planner/hostv2/assets/index-db42fa5e.js (66)
+[pid=17900] <gracefully close start>
+    at async /home/user/ngw-event-planner/livecheck/leave-kit-338.cjs:34:84 {
+  log: []
+}
+
+Node.js v22.23.5
