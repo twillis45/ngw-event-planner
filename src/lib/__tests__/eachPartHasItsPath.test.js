@@ -216,3 +216,78 @@ describe('the engine leads the path', () => {
     expect(engineStepFor('money', { id: 'decision:hosting_model' }, PARTY)).toBe(null);
   });
 });
+
+// ─── THE LIT STEP IS WHAT THE BUTTON DOES (live check of #367 at 161c7fb,
+// 11/29/2026) ─────────────────────────────────────────────────────────────────
+// On the Food page the engine's next action was "Plan the food." (button "Plan
+// food"), and the path lit "Bought · 0 of 26 bought" while the menu still had
+// 2 to decide: any food-sheet action without a focus fell through to 'bought'.
+// The owner's rule: the lit step is the engine's next action, and the button is
+// that step's own action. So a planning action lights a planning step, and only
+// a shopping action lights "Bought".
+describe('the lit step matches the engine action the button shows', () => {
+  const T = 'Thanksgiving Hosting';
+  const base = { id: 'tg', name: 'Thanksgiving at ours', type: T, createdAt: '2026-11-20', date: '2026-12-24',
+    guestCount: 26, guestCountSource: 'host', guestMode: 'count', budget: [], timeline: [], vendors: [], guests: [] };
+  const DECIDED = { ...base, foodChoices: { hosting_model: 'Host cooks the whole meal' } };
+  const UNDECIDED = { ...base };
+  // The engine's food action as the board builds it (CommandCenter "Plan the food.").
+  const PLAN_FOOD = { id: 'food', domain: 'food', title: 'Plan the food.', askKind: 'menu', cta: 'Plan food',
+    route: { tab: 'Planning', focusField: 'food-plan' } };
+  const SHOP = { id: 'shop', domain: 'food', title: 'Buy the groceries.', cta: 'Open the shopping list',
+    route: { tab: 'Planning', focusField: 'food-plan' } };
+
+  // What each food step does, in the words a button for it may use.
+  const STEP_WORDS = {
+    approach: /food|cook|cater|potluck|plan|go with/i,
+    menu: /food|menu|plan|decide|go with/i,
+    diet: /diet|allerg|need/i,
+    bring: /bring|dish|potluck/i,
+    list: /list|shop/i,
+    bought: /buy|bought|shop|grocer|list/i,
+  };
+
+  test('"Plan food" with the menu still open lights The menu, not Bought (the live-check plan)', () => {
+    const plan = playbookFoodPlan(DECIDED);
+    expect(foodPathState(DECIDED, plan).menuOpen.length).toBeGreaterThan(0);   // premise: 2 to decide
+    expect(engineStepFor('food', PLAN_FOOD, DECIDED, plan)).toBe('menu');
+  });
+  test('"Plan food" before the approach is chosen lights the approach', () => {
+    const plan = playbookFoodPlan(UNDECIDED);
+    expect(engineStepFor('food', PLAN_FOOD, UNDECIDED, plan)).toBe('approach');
+  });
+  test('"Plan food" with every call made lights nothing of its own; the path keeps its order', () => {
+    const plan = playbookFoodPlan(DECIDED);
+    const all = Object.fromEntries((plan.choices || []).map((c) => [c.id, (c.options || [])[0]]));
+    const done = { ...DECIDED, foodChoices: { ...all, hosting_model: 'Host cooks the whole meal' } };
+    const plan2 = playbookFoodPlan(done);
+    expect(foodPathState(done, plan2).menuOpen).toEqual([]);   // premise
+    expect(engineStepFor('food', PLAN_FOOD, done, plan2)).not.toBe('bought');
+  });
+  // The live check's own action: the gender-reveal template's task, routed to the food sheet.
+  const GX = { id: 'gx_catering', title: 'Plan food / cake / drinks', cta: 'Plan food', route: { tab: 'Planning', focusField: 'food-plan' } };
+  test('the template task gx_catering ("Plan food / cake / drinks") lights The menu, not Bought', () => {
+    const ev = { ...base, id: 'gr', type: 'Gender Reveal', foodChoices: { food_style: 'Host makes finger food' } };
+    const plan = playbookFoodPlan(ev);
+    expect(foodPathState(ev, plan).menuOpen.length).toBeGreaterThan(0);   // premise
+    expect(engineStepFor('food', GX, ev, plan)).toBe('menu');
+  });
+  test('a shopping action lights Bought', () => {
+    expect(engineStepFor('food', SHOP, DECIDED, playbookFoodPlan(DECIDED))).toBe('bought');
+  });
+  test('guard: for every food action, the lit step is one its button words belong to', () => {
+    const cases = [[PLAN_FOOD, DECIDED], [PLAN_FOOD, UNDECIDED], [SHOP, DECIDED], [GX, DECIDED],
+      [{ id: 'x', title: 'Note the dietary needs.', cta: 'Add dietary needs', route: { tab: 'Planning', focusField: 'fp-diet' } }, DECIDED],
+      [{ id: 'x', title: 'Hand out the dishes.', cta: 'Assign dishes', route: { focusField: 'bringing' } }, DECIDED]];
+    for (const [a, ev] of cases) {
+      const plan = playbookFoodPlan(ev);
+      const step = engineStepFor('food', a, ev, plan);
+      if (!step) continue;
+      const lit = partPath(FOOD_PART, foodPathState(ev, plan), { engine: { step, label: a.cta } });
+      // A step this plan doesn't have is ignored (the engine test above); the rest must light.
+      if (!lit.steps.some((x) => x.k === step)) continue;
+      expect({ cta: a.cta, lit: lit.current }).toEqual({ cta: a.cta, lit: step });
+      expect({ cta: a.cta, step, fits: STEP_WORDS[step].test(a.cta) }).toEqual({ cta: a.cta, step, fits: true });
+    }
+  });
+});

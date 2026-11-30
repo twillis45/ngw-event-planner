@@ -598,6 +598,20 @@
    }
   },
   {
+   "id": "engine-food-lit-step-is-the-button",
+   "part": "food",
+   "home": "engine",
+   "where": "The engine's next food action lights the step it does: a planning action ('Plan the food.') lights the approach or the menu, only a shopping action lights Bought (live check of #367, 11/29/2026)",
+   "anchor": {
+    "file": "../src/lib/partPaths.js",
+    "contains": "if (st && st.menuOpen.length) return 'menu';"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "engineStepFor(part, a, event, foodPlan)"
+   }
+  },
+  {
    "id": "engine-food-sourcing-default",
    "part": "food",
    "home": "engine",
