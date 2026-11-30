@@ -15,7 +15,8 @@ import { dietCountsFor } from './dietRows';
 import { venueFor } from './venueFor';
 import { venueParked } from './venuePark';
 import { derivePlaceIntelligence } from './placeIntelligence';
-import { isVendorBooked } from './workstreams';
+import { isVendorBooked, isVendorConfirmed, hiredVendors, vendorCounts, vendorDepositOwed } from './workstreams';
+import { coiNextAction } from './vendorIntelligence';
 import { budgetFor } from './budgetFor';
 import { formatCurrency } from './currency';
 import { partQuestions } from './partPath';
@@ -181,6 +182,99 @@ export function moneyPathState(ev, spend) {
   };
 }
 
+// ── PEOPLE YOU'RE HIRING (Wave 2 spec §3, frozen 11/30/2026) ─────────────────
+// Who you need → booked → deposits paid → insurance → they have the details →
+// confirmed for the day. The counts are lib/workstreams' one vendor count
+// (hired vendors only: a friend helping out is help, not a hire), the deposit
+// rule is vendorDepositOwed, insurance is coiNextAction: the same readers the
+// sheet's hero and cards use. A step shows done only from a saved fact; "They
+// have the details" counts the shared details link (briefSharedVendorIds) and
+// nothing else, since a note sent by hand leaves no record to read.
+const vname = (v) => String((v && (v.name || v.category)) || 'this vendor').trim();
+const possessive = (n) => n + (/s$/i.test(n) ? '’' : '’s');
+export const VENDORS_PART = {
+  key: 'vendors',
+  questions: [],
+  steps: [
+    { k: 'who', label: 'Who you need', done: (s) => s.total > 0,
+      value: (s) => (s.total ? s.total + ' on your list' : 'No one yet'),
+      sub: (s) => (s.helping ? s.helping + ' helping, not hired' : '') },
+    { k: 'booked', label: 'Booked', when: (s) => s.total > 0, done: (s) => s.booked === s.total,
+      value: (s) => s.booked + ' of ' + s.total + ' booked' },
+    { k: 'paid', label: 'Deposits paid', when: (s) => s.withDeposit > 0, done: (s) => !s.owed.length,
+      value: (s) => (s.owed.length ? s.owed.length + ' owed' : 'All paid') },
+    { k: 'paperwork', label: 'Insurance', when: (s) => s.coi.length > 0 || s.coiDone, done: (s) => !s.coi.length,
+      value: (s) => (s.coi.length ? s.coi.length + ' to get' : 'All set') },
+    { k: 'details', label: 'They have the details', when: (s) => s.bookedList.length > 0, done: (s) => !s.unsent.length,
+      value: (s) => (s.bookedList.length - s.unsent.length) + ' of ' + s.bookedList.length + ' sent' },
+    { k: 'confirmed', label: 'Confirmed for the day', when: (s) => s.total > 0, done: (s) => s.confirmed === s.total,
+      value: (s) => s.confirmed + ' of ' + s.total + ' confirmed' },
+  ],
+  action: (s, current) => {
+    const one = (step, list, label, section) => (list[0] ? { step, kind: step, label: label(vname(list[0])), id: list[0].id, section: section || null } : null);
+    if (current === 'who') return { step: 'who', kind: 'who', label: 'Add who you’re hiring' };
+    if (current === 'booked') return one('booked', s.unbooked, (n) => 'Book ' + n);
+    if (current === 'paid') return one('paid', s.owed, (n) => 'Pay ' + possessive(n) + ' deposit', 'payment');
+    if (current === 'paperwork') return one('paperwork', s.coi, (n) => 'Get ' + possessive(n) + ' insurance', 'coi');
+    if (current === 'details') return one('details', s.unsent, (n) => 'Send ' + n + ' the details');
+    if (current === 'confirmed') return one('confirmed', s.unconfirmed, (n) => 'Confirm ' + n);
+    return null;
+  },
+};
+
+export function vendorsPathState(ev) {
+  const all = Array.isArray(ev && ev.vendors) ? ev.vendors.filter(Boolean) : [];
+  const hired = hiredVendors(all);
+  const c = vendorCounts(all);
+  const shared = new Set(Array.isArray(ev && ev.briefSharedVendorIds) ? ev.briefSharedVendorIds : []);
+  const bookedList = hired.filter(isVendorBooked);
+  const coiAll = bookedList.map((v) => ({ v, act: safe(() => coiNextAction(v, ev, vname(v)), null) }));
+  return {
+    qs: [],
+    total: c.total,
+    booked: c.booked,
+    confirmed: c.confirmed,
+    helping: all.length - hired.length,
+    unbooked: hired.filter((v) => !isVendorBooked(v)),
+    bookedList,
+    unconfirmed: hired.filter((v) => !isVendorConfirmed(v)),
+    withDeposit: hired.filter((v) => Number(v.depositAmt) > 0).length,
+    owed: hired.filter(vendorDepositOwed),
+    coi: coiAll.filter((x) => x.act).map((x) => x.v),
+    // An insurance step stays on the path once one was asked and handled.
+    coiDone: bookedList.some((v) => v.coiVerified === true || v.coiStatus === 'received'),
+    unsent: bookedList.filter((v) => !shared.has(v.id)),
+  };
+}
+
+// ── CALLS TO MAKE (Wave 2 spec §3) ───────────────────────────────────────────
+// Open now → comes up closer to the date → settled. The board's own
+// playbookDecisionBoard: `open`, `deferred`, `locked`. The calls are the
+// questions, so the part asks none of its own. `lead.pick` is our pick for the
+// call the page leads with (the board's boardDecisionND), "Go with <it>".
+export const CALLS_PART = {
+  key: 'calls',
+  questions: [],
+  steps: [
+    { k: 'now', label: 'Open now', done: (s) => !s.open, value: (s) => (s.open ? s.open + ' to settle' : 'None') },
+    { k: 'soon', label: 'Comes up closer to the date', when: (s) => s.deferred > 0, now: () => false, done: () => false,
+      value: (s) => String(s.deferred) },
+    { k: 'settled', label: 'Settled', now: () => false, done: (s) => !s.open && s.locked > 0,
+      value: (s) => s.locked + ' of ' + s.total },
+  ],
+  action: (s, current) => (current === 'now'
+    ? { step: 'now', kind: 'call', label: s.pick ? goWithLabel(s.pick) : 'Make the call' }
+    : null),
+};
+
+/** `board` is playbookDecisionBoard(ev, …), the shell's memo; `lead` = { pick } for the call shown first. */
+export function callsPathState(board, lead) {
+  const b = board || {};
+  const n = (k) => (Array.isArray(b[k]) ? b[k].length : 0);
+  const open = n('open'), deferred = n('deferred'), locked = n('locked');
+  return { qs: [], open, deferred, locked, total: open + deferred + locked, pick: (lead && lead.pick) || null };
+}
+
 // ── THE ENGINE'S RECOMMENDATIONS (owner, 11/29/2026: "For the step-by-step,
 // don't lose the application or engine recommended") ─────────────────────────
 // The pages carry what the engine recommends, read from the engine itself.
@@ -242,6 +336,22 @@ export function engineStepFor(part, a, ev, plan) {
       if (v && /venue/i.test(String(v.category || '')) && !/deposit|balance|pay/i.test(String(a.title || ''))) return 'booked';
     }
     return null;
+  }
+  // People you're hiring: by the route's vendor and its section, never the title.
+  if (part === 'vendors') {
+    if (idn || kind !== 'vendors') return null;
+    const vs = r.vendorSection;
+    if (vs === 'payment') return 'paid';
+    if (vs === 'coi' || vs === 'documents') return 'paperwork';
+    if (vs === 'promises') return 'confirmed';
+    const v = r.focus ? ((ev && ev.vendors) || []).find((x) => x && x.id === r.focus) : null;
+    if (v) return !isVendorBooked(v) ? 'booked' : 'confirmed';
+    return vendorCounts(ev).total ? 'booked' : 'who';
+  }
+  // Calls to make: a call on the board (not a blocker), or the Calls sheet's own route.
+  if (part === 'calls') {
+    if (idn) return idn.source === 'blocker' ? null : 'now';
+    return kind === 'decisions' ? 'now' : null;
   }
   if (part === 'money') {
     if (idn) return null;

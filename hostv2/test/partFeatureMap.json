@@ -1,5 +1,5 @@
 {
- "about": "Every feature of today's Food, Venue and Money sheets, with where it lands on the part pages (?parts=new; renders https://claude.ai/artifact/FgRvZoqgSx56wfua5etj1m). partEveryFeatureHasAHome.test.mjs checks each still exists in today's sheet (anchor) and that the page reaches it (reach). The e2e eachPartHasItsPage taps through them.",
+ "about": "Every feature of today's Food, Venue, Money, People you're hiring and Calls to make sheets, with where it lands on the part pages (?parts=new; renders https://claude.ai/artifact/FgRvZoqgSx56wfua5etj1m). partEveryFeatureHasAHome.test.mjs checks each still exists in today's sheet (anchor) and that the page reaches it (reach). The e2e eachPartHasItsPage taps through them.",
  "places": {
   "question": "Asked once at the top of the part's page until answered",
   "path": "A step on the part's path, or its bottom button",
@@ -721,6 +721,594 @@
    "reach": {
     "file": "src/HostShellV2.jsx",
     "contains": "mine(queue)"
+   }
+  },
+  {
+   "id": "vendors-path",
+   "part": "vendors",
+   "home": "path",
+   "where": "Who you need → booked → deposits paid → insurance → they have the details → confirmed, each step lit from lib/partPaths VENDORS_PART",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Booked so far"
+   },
+   "reach": {
+    "file": "src/VendorsPartPage.jsx",
+    "contains": "partPath(VENDORS_PART"
+   }
+  },
+  {
+   "id": "vendors-step-target",
+   "part": "vendors",
+   "home": "path",
+   "where": "Each step and the bottom button open the vendor that step is about, at its section (payment, insurance)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "vendorSection"
+   },
+   "reach": {
+    "file": "src/VendorsPartPage.jsx",
+    "contains": "a.openVendor(act.id, act.section)"
+   }
+  },
+  {
+   "id": "vendors-engine",
+   "part": "vendors",
+   "home": "engine",
+   "where": "The engine's next vendor action lights its step and is the button; its order and risks below",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "getHostHighestRiskVendor"
+   },
+   "reach": {
+    "file": "src/VendorsPartPage.jsx",
+    "contains": "<EngineBlock engine={engine} />"
+   }
+  },
+  {
+   "id": "vendors-hero-guide",
+   "part": "vendors",
+   "home": "row",
+   "where": "The step values say booked / confirmed / owed; the lead line says where the counts come from",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Booked so far"
+   },
+   "reach": {
+    "file": "src/VendorsPartPage.jsx",
+    "contains": "Counted from your vendor list"
+   }
+  },
+  {
+   "id": "vendors-needs-you-most",
+   "part": "vendors",
+   "home": "engine",
+   "where": "'Which one needs you most' becomes the engine's lead and the lit step's named vendor",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "data-vtop"
+   },
+   "reach": {
+    "file": "src/VendorsPartPage.jsx",
+    "contains": "VENDORS_PART.action(s, k)"
+   }
+  },
+  {
+   "id": "vendors-market",
+   "part": "vendors",
+   "home": "more",
+   "where": "⋯ 'Which market you’re in' opens the sheet's market picker",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Which market are you in?"
+   },
+   "reach": {
+    "file": "src/VendorsPartPage.jsx",
+    "contains": "key: 'market'"
+   }
+  },
+  {
+   "id": "vendors-workstreams",
+   "part": "vendors",
+   "home": "oneTapDown",
+   "where": "Workstream chips stay on the old sheet ('Everyone, card by card')",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "wchip"
+   },
+   "reach": {
+    "file": "src/VendorsPartPage.jsx",
+    "contains": "key: 'everyone'"
+   }
+  },
+  {
+   "id": "vendors-conflicts",
+   "part": "vendors",
+   "home": "oneTapDown",
+   "where": "'N things between vendors need a look' stays on the old sheet",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "deriveVendorPromiseConflicts("
+   },
+   "reach": {
+    "file": "src/VendorsPartPage.jsx",
+    "contains": "key: 'everyone'"
+   }
+  },
+  {
+   "id": "vendors-search-lenses",
+   "part": "vendors",
+   "home": "oneTapDown",
+   "where": "Search and lenses (6+ vendors) stay on the old sheet",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Find someone you"
+   },
+   "reach": {
+    "file": "src/VendorsPartPage.jsx",
+    "contains": "key: 'everyone'"
+   }
+  },
+  {
+   "id": "vendors-settled-fold",
+   "part": "vendors",
+   "home": "oneTapDown",
+   "where": "The settled fold stays on the old sheet",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "settled — nothing owed"
+   },
+   "reach": {
+    "file": "src/VendorsPartPage.jsx",
+    "contains": "key: 'everyone'"
+   }
+  },
+  {
+   "id": "vendors-each-row",
+   "part": "vendors",
+   "home": "row",
+   "where": "'Each of them': one row per hired vendor (status, or 'Deposit owed' in amber) opens their card",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "set status"
+   },
+   "reach": {
+    "file": "src/VendorsPartPage.jsx",
+    "contains": "a.openVendor(v.id, null)"
+   }
+  },
+  {
+   "id": "vendors-helping",
+   "part": "vendors",
+   "home": "row",
+   "where": "'Helping, not hired' rows open the friend's card",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "not a paid vendor"
+   },
+   "reach": {
+    "file": "src/VendorsPartPage.jsx",
+    "contains": "data=\"helping\""
+   }
+  },
+  {
+   "id": "vendors-status-ladder",
+   "part": "vendors",
+   "home": "oneTapDown",
+   "where": "Status picker, on the vendor's card",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "setVendorStatus(v, s)"
+   },
+   "reach": {
+    "file": "src/VendorsPartPage.jsx",
+    "contains": "a.openVendor(v.id, null)"
+   }
+  },
+  {
+   "id": "vendors-reach-them",
+   "part": "vendors",
+   "home": "oneTapDown",
+   "where": "Phone, email, contact; Call / Text / Email; 'I reached out'",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "I reached out"
+   },
+   "reach": {
+    "file": "src/VendorsPartPage.jsx",
+    "contains": "a.openVendor(v.id, null)"
+   }
+  },
+  {
+   "id": "vendors-confirm-back",
+   "part": "vendors",
+   "home": "oneTapDown",
+   "where": "Their confirm-back block",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "They confirmed the details"
+   },
+   "reach": {
+    "file": "src/VendorsPartPage.jsx",
+    "contains": "a.openVendor(v.id, null)"
+   }
+  },
+  {
+   "id": "vendors-the-day",
+   "part": "vendors",
+   "home": "oneTapDown",
+   "where": "Arrives, 'Write the ask →', the note for them, 'Is this a surprise?'",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Is this a surprise?"
+   },
+   "reach": {
+    "file": "src/VendorsPartPage.jsx",
+    "contains": "a.openVendor(v.id, null)"
+   }
+  },
+  {
+   "id": "vendors-money",
+   "part": "vendors",
+   "home": "oneTapDown",
+   "where": "Agreed cost, estimate, Mark deposit paid (Undo), paid in full, balance due, payment note, Pay via; the 'Deposits paid' step opens it at the payment",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Mark deposit paid"
+   },
+   "reach": {
+    "file": "src/VendorsPartPage.jsx",
+    "contains": "a.openVendor(act.id, act.section)"
+   }
+  },
+  {
+   "id": "vendors-insurance",
+   "part": "vendors",
+   "home": "oneTapDown",
+   "where": "Insurance row with its engine button and 'Not needed'; the 'Insurance' step opens it",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Mark proof on file"
+   },
+   "reach": {
+    "file": "src/VendorsPartPage.jsx",
+    "contains": "a.openVendor(act.id, act.section)"
+   }
+  },
+  {
+   "id": "vendors-contract",
+   "part": "vendors",
+   "home": "oneTapDown",
+   "where": "Open / attach / link the contract, 'Analyze with AI', the AI summary",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Analyze with AI"
+   },
+   "reach": {
+    "file": "src/VendorsPartPage.jsx",
+    "contains": "a.openVendor(v.id, null)"
+   }
+  },
+  {
+   "id": "vendors-promises",
+   "part": "vendors",
+   "home": "oneTapDown",
+   "where": "Open promises: 'Mark done' / 'Mark proof on file'",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Mark proof on file"
+   },
+   "reach": {
+    "file": "src/VendorsPartPage.jsx",
+    "contains": "a.openVendor(v.id, null)"
+   }
+  },
+  {
+   "id": "vendors-reply-parser",
+   "part": "vendors",
+   "home": "oneTapDown",
+   "where": "'Paste their email or text'",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "VendorReplyParserV2"
+   },
+   "reach": {
+    "file": "src/VendorsPartPage.jsx",
+    "contains": "a.openVendor(v.id, null)"
+   }
+  },
+  {
+   "id": "vendors-send-details",
+   "part": "vendors",
+   "home": "path",
+   "where": "'Send {name} the details' is the 'They have the details' step's button; the send block stays on the card (Text, Email, Share, Copy, Mark it sent, Copy link, Show QR)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Draft a note instead"
+   },
+   "reach": {
+    "file": "src/VendorsPartPage.jsx",
+    "contains": "a.openVendor(act.id, act.section)"
+   }
+  },
+  {
+   "id": "vendors-dayof-contact",
+   "part": "vendors",
+   "home": "oneTapDown",
+   "where": "Day-of contact fields on the send block",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "briefContactName"
+   },
+   "reach": {
+    "file": "src/VendorsPartPage.jsx",
+    "contains": "a.openVendor(v.id, null)"
+   }
+  },
+  {
+   "id": "vendors-remove",
+   "part": "vendors",
+   "home": "oneTapDown",
+   "where": "Remove from this event (Undo), on the card",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "from this event"
+   },
+   "reach": {
+    "file": "src/VendorsPartPage.jsx",
+    "contains": "a.openVendor(v.id, null)"
+   }
+  },
+  {
+   "id": "vendors-suggestions",
+   "part": "vendors",
+   "home": "row",
+   "where": "'People this kind of event usually needs' row opens the sheet's suggestions with Add",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "People this kind of event usually needs"
+   },
+   "reach": {
+    "file": "src/VendorsPartPage.jsx",
+    "contains": "key: 'suggest'"
+   }
+  },
+  {
+   "id": "vendors-csv",
+   "part": "vendors",
+   "home": "more",
+   "where": "⋯ 'Download the vendor list as a spreadsheet'",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "exportVendorsCsv}"
+   },
+   "reach": {
+    "file": "src/VendorsPartPage.jsx",
+    "contains": "go: a.exportCsv"
+   }
+  },
+  {
+   "id": "vendors-empty",
+   "part": "vendors",
+   "home": "path",
+   "where": "No one yet: the 'Who you need' step and its button 'Add who you’re hiring' open the sheet's empty state and suggestions",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "No vendors on this event yet."
+   },
+   "reach": {
+    "file": "src/VendorsPartPage.jsx",
+    "contains": "target(k)"
+   }
+  },
+  {
+   "id": "vendors-legacy-door",
+   "part": "vendors",
+   "home": "oneTapDown",
+   "where": "The old sheet opens over the page and Back returns to it",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "kind: 'vendors'"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "openVendor: (id, section) => legacy('vendors'"
+   }
+  },
+  {
+   "id": "calls-path",
+   "part": "calls",
+   "home": "path",
+   "where": "Open now → comes up closer to the date → settled, from the board's playbookDecisionBoard",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Open now"
+   },
+   "reach": {
+    "file": "src/CallsPartPage.jsx",
+    "contains": "partPath(CALLS_PART"
+   }
+  },
+  {
+   "id": "calls-next-call",
+   "part": "calls",
+   "home": "path",
+   "where": "The page leads with one call (the engine's, else the sheet's order with pins first): options, our pick lit, its reason; a tap settles it",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Why this call matters"
+   },
+   "reach": {
+    "file": "src/CallsPartPage.jsx",
+    "contains": "a.decide(nd, o.value)"
+   }
+  },
+  {
+   "id": "calls-go-with",
+   "part": "calls",
+   "home": "path",
+   "where": "The button 'Go with <our pick>' settles the lead call in place",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "goWithLabel"
+   },
+   "reach": {
+    "file": "src/CallsPartPage.jsx",
+    "contains": "call: pick ?"
+   }
+  },
+  {
+   "id": "calls-engine",
+   "part": "calls",
+   "home": "engine",
+   "where": "The engine's next call is the lead card; its order and risks below",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "rankReasonForV2(r)"
+   },
+   "reach": {
+    "file": "src/CallsPartPage.jsx",
+    "contains": "engineRest"
+   }
+  },
+  {
+   "id": "calls-because",
+   "part": "calls",
+   "home": "row",
+   "where": "The call's because / window line",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "r.because"
+   },
+   "reach": {
+    "file": "src/CallsPartPage.jsx",
+    "contains": "data-call-because"
+   }
+  },
+  {
+   "id": "calls-also-open",
+   "part": "calls",
+   "home": "row",
+   "where": "'Also open': every other open call opens its own card on the sheet",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "callsOrdered"
+   },
+   "reach": {
+    "file": "src/CallsPartPage.jsx",
+    "contains": "a.openCall(id)"
+   }
+  },
+  {
+   "id": "calls-pin",
+   "part": "calls",
+   "home": "more",
+   "where": "⋯ 'Pin a call to the top' opens the sheet, where the ⋯ menu pins",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "toggleDecisionPin(r.id)"
+   },
+   "reach": {
+    "file": "src/CallsPartPage.jsx",
+    "contains": "key: 'pin'"
+   }
+  },
+  {
+   "id": "calls-deferred",
+   "part": "calls",
+   "home": "row",
+   "where": "'Comes up closer to the date' row (count) opens the sheet's shelf",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "deferredN"
+   },
+   "reach": {
+    "file": "src/CallsPartPage.jsx",
+    "contains": "key: 'soon'"
+   }
+  },
+  {
+   "id": "calls-settled",
+   "part": "calls",
+   "home": "row",
+   "where": "'Settled' row (count) opens the settled fold: change a call, 'Note why'",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Settled · all"
+   },
+   "reach": {
+    "file": "src/CallsPartPage.jsx",
+    "contains": "key: 'settled'"
+   }
+  },
+  {
+   "id": "calls-note-why",
+   "part": "calls",
+   "home": "more",
+   "where": "⋯ 'Note why you chose' opens the settled fold's 'Note why'",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Why this call? — in your own words"
+   },
+   "reach": {
+    "file": "src/CallsPartPage.jsx",
+    "contains": "key: 'why'"
+   }
+  },
+  {
+   "id": "calls-pacing",
+   "part": "calls",
+   "home": "oneTapDown",
+   "where": "The pacing line and the fold ('+ N more — show the rest') stay on the sheet",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "a lot with the clock ticking"
+   },
+   "reach": {
+    "file": "src/CallsPartPage.jsx",
+    "contains": "key: 'everything'"
+   }
+  },
+  {
+   "id": "calls-inline-editor",
+   "part": "calls",
+   "home": "oneTapDown",
+   "where": "A call with an inline editor (the guest count) opens on the sheet",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "wiredKind("
+   },
+   "reach": {
+    "file": "src/CallsPartPage.jsx",
+    "contains": "a.openCall(id)"
+   }
+  },
+  {
+   "id": "calls-empty",
+   "part": "calls",
+   "home": "path",
+   "where": "Nothing open: 'Open now' reads None and is done; no button",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Nothing waiting on you."
+   },
+   "reach": {
+    "file": "src/CallsPartPage.jsx",
+    "contains": "CALLS_PART"
+   }
+  },
+  {
+   "id": "calls-legacy-door",
+   "part": "calls",
+   "home": "oneTapDown",
+   "where": "The old sheet opens over the page and Back returns to it",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "kind: 'decisions'"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "openCall: (id) => legacy('decisions'"
    }
   }
  ]
