@@ -47,6 +47,9 @@ const componentCapitals = (name, src) => {
     // Words typed in capitals: a JSX text node, or a quoted label of two or more capital words.
     const texts = [...code.matchAll(/>\s*([^<>{}]*[A-Z]{3,}[^<>{}]*)\s*</g)].map((m) => m[1])
       .concat([...code.matchAll(/'([A-Z][A-Z’'?,&·:—-]*(?: [A-Z][A-Z’'?,&·:—-]*)+)'/g)].map((m) => m[1]));
+    // JSX text on its own line, under an opening tag: <p className="x">\n  WORDS
+    const prev = (lines[i - 1] || '').trim();
+    if (/>$/.test(prev) && !/^\s*\{?\/\*/.test(prev) && /^[A-Z][A-Z’'?,&·:— -]+$/.test(code.trim())) texts.push(code.trim());
     for (const t of texts) {
       if (/[a-z]/.test(t)) continue;
       const words = t.match(/[A-Z]{2,}/g) || [];
@@ -82,5 +85,7 @@ describe('the shell sets no capitals', () => {
     expect(componentCapitals('x', "<b>RSVP by Friday</b><span>QR</span>")).toHaveLength(0);
     expect(componentCapitals('x', "style={{ textTransform: 'uppercase' }}")).toHaveLength(1);
     expect(componentCapitals('x', "{/* THE INVITE'S MESSAGE moved */}")).toHaveLength(0);
+    expect(componentCapitals('x', '<p className="a">\n  WHERE EVERYONE STAYS\n</p>')).toHaveLength(1);
+    expect(componentCapitals('x', 'a comment line:\n  WHAT CHANGED, AND WHY')).toHaveLength(0);
   });
 });

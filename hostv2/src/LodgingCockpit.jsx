@@ -402,7 +402,7 @@ export default function LodgingCockpit() {
             <span aria-hidden="true">‹</span> The rest of the plan
           </button>
           <p className="lc-eyebrow">
-            WHERE EVERYONE STAYS
+            Where everyone stays
             {/* A seeded example must SAY it is one, everywhere it is on screen —
                 otherwise the first honest-looking number a host reads is fiction. */}
             {event.demoSeed ? <span className="lc-demo"> · Example</span> : null}
