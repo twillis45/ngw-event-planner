@@ -25,3 +25,26 @@ test('opening the Calendar and adding the plan to a calendar are counted, kind o
     expect(Object.keys(t).sort().join()).toMatch(/^(event,section|event,how)$/);
   }
 });
+
+// WAVE 3 PR 0 (owner, 12/1/2026, Wave 3 spec Q1: "count stage opens"): The Day
+// and After are stages, not sheets, so section_opened never saw them and no
+// usage could order Wave 4. Opening each stage is counted, kind only.
+test('opening The Day and After is counted, kind only', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(() => {
+    localStorage.setItem('ngw-hostv2-last-event', 'ev-x-retirement-party');
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
+    localStorage.setItem('ngw-welcomed', '1');
+    localStorage.setItem('ngw-v2-welcomed', '1');
+  });
+  await page.goto('?elegant=1');
+  await settled(page);
+  for (const [name, section] of [['The Day', 'stage-day'], ['After', 'stage-after']]) {
+    await page.getByRole('button', { name, exact: true }).first().click();
+    await page.waitForTimeout(400);
+    const tap = await page.evaluate(() => window.__NGW_TRACK__ || []);
+    expect(tap.filter((t) => t.event === 'section_opened' && t.section === section), name).toHaveLength(1);
+  }
+  const tap = await page.evaluate(() => window.__NGW_TRACK__ || []);
+  for (const t of tap.filter((x) => x.event === 'section_opened')) expect(Object.keys(t).sort().join()).toBe('event,section');
+});
