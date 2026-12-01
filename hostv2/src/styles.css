@@ -2658,6 +2658,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .welcome section > *:nth-child(3){animation-delay:.18s}
 .welcome section > *:nth-child(4){animation-delay:.3s}
 .welcome section > *:nth-child(5){animation-delay:.4s}
+.welcome section > *:nth-child(6){animation-delay:.48s}
 @keyframes welcomein{to{opacity:1; transform:none}}
 @media(prefers-reduced-motion:reduce){
   .welcome section > *{animation:none; opacity:1; transform:none}
@@ -2714,6 +2715,14 @@ button:disabled, .cta:disabled{ pointer-events:none; }
   box-shadow:inset 0 1px 1px rgba(255,255,255,.38), inset 0 -1.5px 2.5px rgba(15,26,34,.5), 0 0 6px rgba(111,147,168,.42), 0 0 12px rgba(78,104,119,.2)}
 .welcome-ctas{display:flex; flex-direction:column; gap:10px; margin-top:30px}
 .welcome-ctas .cta.big{width:100%}
+/* Signed in (bug 4, 12/1/2026): who she is, and the way to her account and out
+   of it. Below the one decision, quiet, never competing with Start. Carbon
+   tokens, as every line on the welcome reads. */
+.welcome-account{align-self:stretch; text-align:center; margin-top:24px; padding-top:16px; border-top:1px solid var(--carbon-line)}
+.welcome-account-who{margin:0 0 12px; font-size:var(--t-body); font-weight:500; line-height:1.5;
+  color:var(--carbon-ink-soft); overflow-wrap:anywhere}
+.welcome-account-who strong{color:var(--carbon-ink); font-weight:650}
+.welcome-account-actions{display:flex; flex-wrap:wrap; justify-content:center; gap:12px}
 /* secondary path: quiet ghost — present, never competing with Start */
 .cta.ghost{background:transparent; color:var(--steel-soft); font-weight:650;
   font-size:var(--t-sub); padding:var(--sp-3) 22px; border-radius:var(--r-row);

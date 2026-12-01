@@ -368,6 +368,9 @@ const VIEWPORT_INDEPENDENT = [
   // Toast text and the sign-in sheet only, on its own 5277 bundle (an
   // unsaved plan's RSVP check asks to sign in, owner 11/24/2026).
   '**/anUnsavedPlanAsksToSignInForRsvps.spec.mjs',
+  // Its own viewports, 390 and 1440, on its own 5277 bundle (a signed-in
+  // welcome can sign out, real-delivery run 12/1/2026).
+  '**/aSignedInWelcomeCanSignOut.spec.mjs',
 ];
 
 const NON_RESPONSIVE = [...SELF_PINNED, ...VIEWPORT_INDEPENDENT];

@@ -1366,6 +1366,23 @@ export default function HostShellV2() {
     setWelcome(false);
     if (dest === 'create') setStage('create');
   };
+  // THE ONE SIGN-OUT (real-delivery run 12/1/2026, bug 4): You & settings'
+  // "Sign out" and the welcome's call this, so there is one path and one set of
+  // words after it.
+  const signOutHere = async () => {
+    try { await signOutThisDevice(() => supabase.auth.signOut()); toast('Signed out. Changes you make here are kept and saved to your account when you sign in.'); } catch { toast('Couldn’t sign out.'); }
+  };
+  // A SIGNED-IN WELCOME HAS AN ACCOUNT (bug 4): a host signed in with no plans
+  // opens on the welcome, which has no appbar, so she had no way to her account.
+  // "Account settings" opens You & settings at Your account over the shell
+  // WITHOUT marking the welcome seen, and closing it brings the welcome back
+  // while she still has no plan of her own (effect below).
+  const sheetFromWelcome = useRef(false);
+  const openAccountFromWelcome = () => {
+    sheetFromWelcome.current = true;
+    setWelcome(false);
+    setSheet({ kind: 'settings', account: true });
+  };
   // Host report 2026-09-13: "when in an event need to create new events on
   // occasion." Every apparent way to start a second event while one is
   // already loaded — the dock's Create tab, the command palette's "New
@@ -11348,6 +11365,22 @@ export default function HostShellV2() {
   // row, which adds no notice and no line to the first screen.)
   // The sign-in sits below the profile rows: bring it to her. A declined ask
   // (the sheet closed signed out) forgets where she was going.
+  // Opened from the welcome (openAccountFromWelcome): bring Your account to her,
+  // and when the sheet closes with still no plan of hers, the welcome comes back
+  // rather than leaving her inside the sample (bug 4, 12/1/2026).
+  useEffect(() => {
+    if (sheet && sheet.kind === 'settings' && sheet.account) {
+      const t = setTimeout(() => {
+        try { const el = document.getElementById('your-account'); if (el) el.scrollIntoView({ block: 'start' }); } catch { /* scrolling is a courtesy */ }
+      }, 350);
+      return () => clearTimeout(t);
+    }
+    if (!sheet && sheetFromWelcome.current) {
+      sheetFromWelcome.current = false;
+      if (!(customs || []).some(Boolean)) setWelcome(true);
+    }
+    return undefined;
+  }, [sheet]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!sheet || sheet.kind !== 'settings' || !sheet.keep) { keepIntentRef.current = null; return undefined; }
     const t = setTimeout(() => {
@@ -11719,9 +11752,26 @@ export default function HostShellV2() {
                 <button className="cta ghost" onClick={() => dismissWelcome()}>Explore a sample first</button>
               </div>
               <p className="welcome-note">The sample’s a demo — yours starts fresh.</p>
+              {isSupabaseConfigured() && session && (
+                <div className="welcome-account" data-welcome-account>
+                  <p className="welcome-account-who">Signed in as <strong>{(session.user && session.user.email) || 'your account'}</strong></p>
+                  <div className="welcome-account-actions">
+                    <button className="cta ghost" onClick={openAccountFromWelcome}>Account settings</button>
+                    <button className="cta ghost" onClick={signOutHere}>Sign out</button>
+                  </div>
+                </div>
+              )}
             </section>
           </div>
         </div>
+        {/* The welcome's own line (bug 4, 12/1/2026): signing out here says so,
+            the same words the settings sheet's sign-out leaves. The shell's
+            toast below never renders on this gate. */}
+        {toastMsg && (
+          <div className={'toast on' + (toastTone === 'ok' ? ' ok' : '')} role="status" aria-live="polite" data-welcome-toast>
+            {toastMsg}
+          </div>
+        )}
         {splashEl}
       </div>
     );
@@ -23627,7 +23677,7 @@ export default function HostShellV2() {
                         <p className="grounding" style={{ margin: '0 0 var(--sp-2)' }}>You’re set up as a planner. This is the host view; your client roster and planner tools are in the full app.</p>
                       )}
                       <div className="actions-row">
-                        <button className="mini" onClick={async () => { try { await signOutThisDevice(() => supabase.auth.signOut()); toast('Signed out. Changes you make here are kept and saved to your account when you sign in.'); } catch { toast('Couldn’t sign out.'); } }}>Sign out</button>
+                        <button className="mini" onClick={signOutHere}>Sign out</button>
                       </div>
                       {isAccountDeletionAvailable() && !acctDelete && (
                         <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
