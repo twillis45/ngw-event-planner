@@ -1,0 +1,130 @@
+// ─── CREATE, ON THE WAVE 1 FRAME (owner, 12/1/2026: "go with recommendations") ──
+//
+// The "+ New plan" page approved from renders: the question at the display size,
+// the sentence in a field that shows all of it, and "What I heard" as rows (one
+// per fact, a label and a value) instead of a chip row. From 1280 wide the rows
+// and the button sit in Next step's panel beside the question; on the phone the
+// button spans the screen and stays in view. A past date says why the button is
+// off, right above it. Both shells, phone and desktop.
+// Made-up plans; no real names.
+import { test, expect } from '@playwright/test';
+import { settled } from './fixtures.mjs';
+
+const PHONE = { width: 390, height: 844 };
+const DESK = { width: 1440, height: 900 };
+const SENTENCE = "Mom's 80th birthday in Santa Fe, NM, 30 people, June 20 to June 24, sit-down lunch, she uses a walker, and a mariachi band";
+
+const open = async (page, size, shell) => {
+  await page.addInitScript(() => { try { localStorage.clear(); } catch { /* private mode */ } });
+  await page.setViewportSize(size);
+  await page.goto('./?elegant=1' + (shell === 'new' ? '&shell=new' : ''));
+  await page.getByRole('button', { name: 'Start my event' }).first().click();
+  await expect(page.getByRole('heading', { name: 'What are we planning?' })).toBeVisible({ timeout: 20000 });
+  await settled(page);
+};
+const type = async (page, text) => {
+  await page.fill('#smart-text-input', text);
+  await page.waitForTimeout(700);
+};
+
+for (const shell of ['default', 'new']) {
+  test.describe(`${shell} shell`, () => {
+    test('empty: the question at the display size, no label above it, the approved words', async ({ page }) => {
+      await open(page, PHONE, shell);
+      const stage = page.locator('.create-stage');
+      await expect(stage).not.toContainText('New event');
+      const sizes = await page.evaluate(() => {
+        const h = document.querySelector('.create-stage h1');
+        const probe = document.createElement('div');
+        probe.style.fontSize = 'var(--t-display)';
+        document.body.appendChild(probe);
+        const want = getComputedStyle(probe).fontSize;
+        probe.remove();
+        return { got: getComputedStyle(h).fontSize, want, weight: getComputedStyle(h).fontWeight };
+      });
+      expect(sizes.got).toBe(sizes.want);
+      expect(sizes.weight).toBe('800');
+      await expect(page.getByRole('button', { name: 'Or speak it instead' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Answer a few quick questions instead ›' })).toBeVisible();
+      await expect(stage).toContainText('You get a real plan — guests, food, budget, the day. Change anything.');
+      await expect(stage).not.toContainText('Rather answer');
+    });
+
+    test('a sentence that parses reads back as rows, and the field shows all of it', async ({ page }) => {
+      await open(page, PHONE, shell);
+      await type(page, SENTENCE);
+      await expect(page.getByRole('heading', { name: 'What I heard' })).toBeVisible();
+      const labels = await page.locator('[data-heard-row] .heard-t').allTextContents();
+      expect(labels).toEqual(['Occasion', 'Guests', 'Dates', 'Who it’s for', 'Town', 'Budget', 'Travel', 'Staying over']);
+      await expect(page.locator('[data-heard-row="type"]')).toContainText('Birthday');
+      await expect(page.locator('[data-heard-row="date"]')).toContainText('Jun 20 – Jun 24');
+      await expect(page.locator('[data-heard-row="budget"]')).toContainText('Add');
+      const field = await page.locator('#smart-text-input').evaluate((el) => ({
+        tag: el.tagName, overflowY: el.scrollHeight - el.clientHeight, overflowX: el.scrollWidth - el.clientWidth,
+      }));
+      expect(field.tag).toBe('TEXTAREA');
+      expect(field.overflowY).toBeLessThanOrEqual(2);
+      expect(field.overflowX).toBeLessThanOrEqual(2);
+      await expect(page.getByRole('heading', { name: 'Didn’t make it into the plan' })).toBeVisible();
+      await expect(page.locator('.create-stage')).toContainText('Handle them yourself.');
+      // The button spans the column and is on screen without scrolling.
+      const geo = await page.evaluate(() => {
+        const b = document.querySelector('button.cta.big').getBoundingClientRect();
+        const f = document.getElementById('smart-text-input').getBoundingClientRect();
+        return { bw: b.width, fw: f.width, top: b.top, bottom: b.bottom, vh: innerHeight };
+      });
+      expect(geo.bw).toBeGreaterThanOrEqual(geo.fw - 2);
+      expect(geo.bottom).toBeLessThanOrEqual(geo.vh);
+    });
+
+    test('a row opens its editor under it', async ({ page }) => {
+      await open(page, PHONE, shell);
+      await type(page, SENTENCE);
+      const row = page.locator('[data-heard-row="budget"]');
+      await row.click();
+      const tier = page.getByRole('button', { name: /^Lean / });
+      await expect(tier).toBeVisible();
+      const [r, t] = [await row.boundingBox(), await tier.boundingBox()];
+      expect(t.y).toBeGreaterThanOrEqual(r.y + r.height - 1);
+    });
+
+    test('a sentence that cannot be read asks for the occasion and offers no button', async ({ page }) => {
+      await open(page, PHONE, shell);
+      await type(page, 'something nice for my sister');
+      await expect(page.getByRole('heading', { name: 'Which occasion is it?' })).toBeVisible();
+      await expect(page.locator('button.cta.big')).toHaveCount(0);
+      await expect(page.locator('[data-heard-row="type"]')).toContainText('Pick one');
+      await expect(page.getByRole('button', { name: 'Watch Party', exact: true })).toBeVisible();
+      // Return does not add a line to her sentence.
+      await page.locator('#smart-text-input').press('Enter');
+      await expect(page.locator('#smart-text-input')).toHaveValue('something nice for my sister');
+    });
+
+    test('a past date: the button is off and says why, right above it', async ({ page }) => {
+      await open(page, PHONE, shell);
+      await type(page, 'birthday dinner for 12 on March 3, 2025');
+      const cta = page.locator('button.cta.big');
+      await expect(cta).toBeDisabled();
+      const why = page.locator('.create-submitbar [role="alert"]');
+      await expect(why).toContainText('pick a future date');
+      const [w, c] = [await why.boundingBox(), await cta.boundingBox()];
+      expect(w.y + w.height).toBeLessThanOrEqual(c.y + 1);
+      await expect(page.locator('[data-heard-row="date"]')).toContainText('Mar 3, 2025');
+    });
+
+    test('from 1280 wide, what I heard and the button sit beside the question', async ({ page }) => {
+      await open(page, DESK, shell);
+      await type(page, SENTENCE);
+      const geo = await page.evaluate(() => {
+        const f = document.getElementById('smart-text-input').getBoundingClientRect();
+        const p = document.querySelector('.heard-panel').getBoundingClientRect();
+        const b = document.querySelector('button.cta.big').getBoundingClientRect();
+        return { fr: f.right, pl: p.left, pt: p.top, ft: f.top, bl: b.left, br: b.right, pr: p.right };
+      });
+      expect(geo.pl).toBeGreaterThanOrEqual(geo.fr);
+      expect(geo.pt).toBeLessThanOrEqual(geo.ft);
+      expect(geo.bl).toBeGreaterThanOrEqual(geo.pl - 1);
+      expect(geo.br).toBeLessThanOrEqual(geo.pr + 1);
+    });
+  });
+}
