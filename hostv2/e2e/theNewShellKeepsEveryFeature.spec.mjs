@@ -104,7 +104,7 @@ test('deciding says so once with Undo, and the next question takes the same plac
 test('the plan name opens your plans: switch, rename, and + New plan', async ({ page }) => {
   await boot(page);
   await page.locator('[data-tt-title]').click();
-  await expect(page.locator('#sheet-title')).toHaveText('Your events');
+  await expect(page.locator('#sheet-title')).toHaveText('Your plans');
   await expect(page.locator('.sheet .frow', { hasText: 'Thanksgiving at ours' }).first()).toBeVisible();
   await expect(page.locator('.sheet [data-rename-open]').first()).toBeVisible();
   await expect(page.getByRole('button', { name: '+ New plan' })).toBeVisible();

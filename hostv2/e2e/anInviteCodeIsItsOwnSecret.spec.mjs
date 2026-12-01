@@ -37,7 +37,7 @@ test('a "Run it again" copy gets its own invite code', async ({ page }) => {
   }, SRC);
   await page.goto('?elegant=1');
   await openEventsSheet(page);
-  await expect(page.getByRole('heading', { name: 'Your events' })).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole('heading', { name: 'Your plans' })).toBeVisible({ timeout: 15000 });
   await page.locator('.runagain').first().click();
   await expect.poll(async () => (await stored(page)).length).toBe(2);
   const [src, copy] = await stored(page);

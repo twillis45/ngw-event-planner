@@ -32,7 +32,7 @@ const seed = async (page, lastEvent) => {
 
 const openTheList = async (page) => {
   await openEventsSheet(page);
-  await expect(page.getByRole('heading', { name: 'Your events' })).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole('heading', { name: 'Your plans' })).toBeVisible({ timeout: 15000 });
 };
 
 const searchFor = async (page, q) => {
@@ -68,7 +68,7 @@ test('a visitor finds no Test fixture in Search', async ({ page }) => {
   await expect(page.locator('.palette-row .palette-label', { hasText: TEST_ROW })).toHaveCount(0);
   // PREMISE: Search does list sample events.
   await page.locator('.palette-input').fill('Wedding');
-  await expect(page.locator('.palette-row .palette-kind', { hasText: 'Event' }).first()).toBeVisible();
+  await expect(page.locator('[data-palette-group="plans"] .palette-row').first()).toBeVisible();
 });
 
 test('with the demo tools on, all six fixtures list in both places', async ({ page }) => {

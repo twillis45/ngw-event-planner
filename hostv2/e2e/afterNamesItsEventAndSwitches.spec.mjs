@@ -40,7 +40,7 @@ for (const [w, h, touch] of [[390, 844, true], [834, 1194, true], [1440, 900, fa
     await expect(page.locator('[data-tt-head]:visible')).toContainText('3 days ago', { ignoreCase: true });
     // The title is the switcher: the same events sheet, holding her other plan.
     await title.click();
-    await expect(page.locator('#sheet-title')).toHaveText('Your events', { timeout: 8000 });
+    await expect(page.locator('#sheet-title')).toHaveText('Your plans', { timeout: 8000 });
     await expect(page.locator('.sheet').last()).toContainText('Sam’s Graduation');
     await ctx.close();
   });

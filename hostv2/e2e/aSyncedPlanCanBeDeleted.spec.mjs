@@ -72,7 +72,7 @@ test(`a plan from the account has Delete, asks first, and stays gone after a rel
   await install(page, deletes, { deleteFails });
   await boot(page);
   await openEventsSheet(page);
-  await expect(page.locator('.sheet')).toContainText('synced to your account');
+  await expect(page.locator('.sheet')).toContainText('Synced to your account');
   await expect(rowNames(page).filter({ hasText: 'Bell Housewarming' })).toHaveCount(1);
   // Both of her synced plans offer it, named.
   await expect(page.getByRole('button', { name: 'Delete Lane Family Reunion' })).toBeVisible();
@@ -98,7 +98,7 @@ test('deleting the plan that is open leaves her on her other plan, not a sample'
   await install(page, deletes);
   await boot(page);
   await openEventsSheet(page);
-  await expect(page.locator('.sheet .tag.plan')).toHaveCount(1);
+  await expect(page.locator('.sheet .sl-item.is-cur')).toHaveCount(1);
   await page.getByRole('button', { name: 'Delete Lane Family Reunion' }).click();
   await page.getByRole('button', { name: 'Delete Lane Family Reunion for good' }).click();
   await expect(page.locator('[data-tt-title], .ev-eyebrow').first()).toContainText('Bell Housewarming');
