@@ -137,7 +137,10 @@ export function moneyCategories(event, estimates = []) {
     const source = contract > 0 || (!g.rows.length && g.vendors.length && !g.estimates.length) ? 'vendor' : g.rows.length ? 'budget' : 'estimate';
     // The group's key is a normalized category ("catering") when a vendor opened
     // it; an estimate's display label ("Catering") is the one a host reads.
-    const label = !g.rows.length && g.estimates.length && g.label === normalizeCategory(g.label) ? g.estimates[0].label : g.label;
+    // With no estimate, the first vendor's own category ("DJ", never "dj_entertainment").
+    const keyed = !g.rows.length && g.label === normalizeCategory(g.label);
+    const label = keyed && g.estimates.length ? g.estimates[0].label
+      : keyed && g.vendors.length ? (g.vendors[0].category || g.vendors[0].name || g.label) : g.label;
     // An allocation owns the forecast, not the shopping receipt. Unpriced
     // bookings cannot replace known payments with an invented zero.
     const spent = Math.max(0, source === 'vendor' && contract > 0 ? paid : actual, bought, paid);
