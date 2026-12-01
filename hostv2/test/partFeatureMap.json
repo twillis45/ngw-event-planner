@@ -1,5 +1,5 @@
 {
- "about": "Every feature of today's Food, Venue, Money, People you're hiring and Calls to make and Your checklist sheets, with where it lands on the part pages (?parts=new; renders https://claude.ai/artifact/FgRvZoqgSx56wfua5etj1m). partEveryFeatureHasAHome.test.mjs checks each still exists in today's sheet (anchor) and that the page reaches it (reach). The e2e eachPartHasItsPage taps through them.",
+ "about": "Every feature of today's Food, Venue, Money, People you're hiring and Calls to make, Your checklist, Date & time, Space, seats & helpers and Who sits where sheets, with where it lands on the part pages (?parts=new; renders https://claude.ai/artifact/FgRvZoqgSx56wfua5etj1m). partEveryFeatureHasAHome.test.mjs checks each still exists in today's sheet (anchor) and that the page reaches it (reach). The e2e eachPartHasItsPage taps through them.",
  "places": {
   "question": "Asked once at the top of the part's page until answered",
   "path": "A step on the part's path, or its bottom button",
@@ -1091,7 +1091,7 @@
    "id": "vendors-empty",
    "part": "vendors",
    "home": "path",
-   "where": "No one yet: the 'Who you need' step and its button 'Add who you’re hiring' open the sheet's empty state and suggestions",
+   "where": "No one hired yet: the 'Who you need' step and its button 'Add who you’re hiring' open the sheet's empty state and suggestions",
    "anchor": {
     "file": "src/HostShellV2.jsx",
     "contains": "No vendors on this event yet."
@@ -1483,7 +1483,7 @@
    "id": "checklist-draft",
    "part": "checklist",
    "home": "path",
-   "where": "No steps yet: the button drafts the checklist from the playbook",
+   "where": "No checklist yet: the button drafts the checklist from the playbook",
    "anchor": {
     "file": "src/HostShellV2.jsx",
     "contains": ">Draft my checklist from the playbook<"
@@ -1491,6 +1491,636 @@
    "reach": {
     "file": "src/HostShellV2.jsx",
     "contains": "draftTasks: () => draftTimeline()"
+   }
+  },
+  {
+   "id": "date-intro",
+   "part": "date",
+   "home": "row",
+   "where": "The sheet's intro line, as the page's one sentence when there is no forecast",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "every countdown, deadline, and shopping window in the plan counts back from it"
+   },
+   "reach": {
+    "file": "src/DatePartPage.jsx",
+    "contains": "Every countdown, deadline and shopping window counts back from it."
+   }
+  },
+  {
+   "id": "date-forecast",
+   "part": "date",
+   "home": "row",
+   "where": "The forecast line (forecastLine, with its source) as the page's one sentence",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Forecast for {new Date(dayWx.date"
+   },
+   "reach": {
+    "file": "src/DatePartPage.jsx",
+    "contains": "'Forecast: ' + a.forecast"
+   }
+  },
+  {
+   "id": "date-saturdays",
+   "part": "date",
+   "home": "question",
+   "where": "A month without a day: the month's Saturdays, in the day question (the sheet's own editor)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "pick a Saturday, or set the exact day"
+   },
+   "reach": {
+    "file": "src/DatePartPage.jsx",
+    "contains": "a.dateEditor('day')"
+   }
+  },
+  {
+   "id": "date-range",
+   "part": "date",
+   "home": "question",
+   "where": "'Which dates?', From / To and the span line: the day question, then the page's own editor",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Which dates? Set the first and last day."
+   },
+   "reach": {
+    "file": "src/DatePartPage.jsx",
+    "contains": "a.dateEditor(null)"
+   }
+  },
+  {
+   "id": "date-move",
+   "part": "date",
+   "home": "row",
+   "where": "'Move everything to this date' with the stranded-rows note and Undo, in the page's editor",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Move everything to this date"
+   },
+   "reach": {
+    "file": "src/DatePartPage.jsx",
+    "contains": "data-date-editor=\"all\""
+   }
+  },
+  {
+   "id": "date-start-time",
+   "part": "date",
+   "home": "question",
+   "where": "The start time: asked after the day, then the 'Arrival time' step and its button",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "writeStartTime({ startTime: e.target.value }"
+   },
+   "reach": {
+    "file": "src/DatePartPage.jsx",
+    "contains": "a.dateEditor('time')"
+   }
+  },
+  {
+   "id": "date-use-proposal",
+   "part": "date",
+   "home": "path",
+   "where": "'use {proposal}': the time question's button and the time step's 'Use {time}'",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "use {prop.label}"
+   },
+   "reach": {
+    "file": "src/DatePartPage.jsx",
+    "contains": "'Use ' + s.proposal.label"
+   }
+  },
+  {
+   "id": "date-thats-right",
+   "part": "date",
+   "home": "path",
+   "where": "'that's right': the time step's button 'Yes, {time} is right'; done only when she says",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "that’s right"
+   },
+   "reach": {
+    "file": "../src/lib/partPathsB.js",
+    "contains": "'Yes, ' + s.time + ' is right'"
+   }
+  },
+  {
+   "id": "date-we-set-this",
+   "part": "date",
+   "home": "row",
+   "where": "'We set this one, not you' with its reason, in the page's editor; the step reads '· our pick'",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "We set this one, not you."
+   },
+   "reach": {
+    "file": "../src/lib/partPathsB.js",
+    "contains": "' · our pick'"
+   }
+  },
+  {
+   "id": "date-poll",
+   "part": "date",
+   "home": "path",
+   "where": "Dates to offer (ranges A–C, sign-in / offline / answered status): the poll on the page and its step",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Dates to offer"
+   },
+   "reach": {
+    "file": "src/DatePartPage.jsx",
+    "contains": "{a.datePoll}"
+   }
+  },
+  {
+   "id": "date-poll-use",
+   "part": "date",
+   "home": "path",
+   "where": "'Use these dates': the poll step's button, for the range most guests ticked",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Use these dates"
+   },
+   "reach": {
+    "file": "../src/lib/partPathsB.js",
+    "contains": "label: 'Use these dates'"
+   }
+  },
+  {
+   "id": "date-poll-tally",
+   "part": "date",
+   "home": "path",
+   "where": "The tally of names and 'X of Y answered': on the poll and the step's value",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "can make it — "
+   },
+   "reach": {
+    "file": "../src/lib/partPathsB.js",
+    "contains": "' answered'"
+   }
+  },
+  {
+   "id": "date-poll-edit",
+   "part": "date",
+   "home": "row",
+   "where": "'Add a range' and 'Take it off the invite': on the poll, held by the page",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Take it off the invite"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "datePoll: renderDatePoll()"
+   }
+  },
+  {
+   "id": "date-calendar",
+   "part": "date",
+   "home": "more",
+   "where": "The calendar and Your days, from Date & time's ⋯",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "onOpenDate={() => setSheet({ kind: 'date' })}"
+   },
+   "reach": {
+    "file": "src/DatePartPage.jsx",
+    "contains": "key: 'calendar'"
+   }
+  },
+  {
+   "id": "space-place",
+   "part": "space",
+   "home": "row",
+   "where": "The place checks: Venue owns them (spec §7); 'The place' row and step open Venue",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "eyebrow=\"The place\""
+   },
+   "reach": {
+    "file": "src/SpacePartPage.jsx",
+    "contains": "key: 'place', label: 'The place'"
+   }
+  },
+  {
+   "id": "space-indoors",
+   "part": "space",
+   "home": "more",
+   "where": "Indoors / Outside / Both and the outdoors guess: ⋯ 'Indoors or outside', one tap down",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Indoors — no rain backup needed."
+   },
+   "reach": {
+    "file": "src/SpacePartPage.jsx",
+    "contains": "key: 'indoors'"
+   }
+  },
+  {
+   "id": "space-destination",
+   "part": "space",
+   "home": "more",
+   "where": "Destination event: ⋯ 'Destination event', one tap down",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Destination event <span"
+   },
+   "reach": {
+    "file": "src/SpacePartPage.jsx",
+    "contains": "key: 'destination'"
+   }
+  },
+  {
+   "id": "space-dates",
+   "part": "space",
+   "home": "row",
+   "where": "Dates · Change: the Dates row opens the Date & time page",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "aria-label=\"Change the dates in Date & time\""
+   },
+   "reach": {
+    "file": "src/SpacePartPage.jsx",
+    "contains": "key: 'dates'"
+   }
+  },
+  {
+   "id": "space-days",
+   "part": "space",
+   "home": "row",
+   "where": "Your days (a span of nights): its row",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "data-space-days"
+   },
+   "reach": {
+    "file": "src/SpacePartPage.jsx",
+    "contains": "key: 'days'"
+   }
+  },
+  {
+   "id": "space-place-notes",
+   "part": "space",
+   "home": "oneTapDown",
+   "where": "Address, parking, load-in, venue contact and house rules notes: Venue's space rows open the Space sheet's place rows",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "aria-label={'Add note for ' + s.label}"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "space: legacy('space')"
+   }
+  },
+  {
+   "id": "space-rain",
+   "part": "space",
+   "home": "row",
+   "where": "The rain row: 'If it rains' opens the rain sheet (backup, notes for guests, helpers and vendors, watch the sky)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "onClick={() => setSheet({ kind: 'rain' })}"
+   },
+   "reach": {
+    "file": "src/SpacePartPage.jsx",
+    "contains": "key: 'rain'"
+   }
+  },
+  {
+   "id": "space-tables",
+   "part": "space",
+   "home": "row",
+   "where": "Seating basis and tables: Who sits where owns the count; the Tables row and step open it",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "data-seat-check"
+   },
+   "reach": {
+    "file": "src/SpacePartPage.jsx",
+    "contains": "key: 'tables'"
+   }
+  },
+  {
+   "id": "space-bring",
+   "part": "space",
+   "home": "row",
+   "where": "What to bring: a row per item with covered / who brings N / $lo–$hi est. / still need N (lib/bringRows)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "What to bring</div>"
+   },
+   "reach": {
+    "file": "src/SpacePartPage.jsx",
+    "contains": "data=\"bring\""
+   }
+  },
+  {
+   "id": "space-bring-have",
+   "part": "space",
+   "home": "oneTapDown",
+   "where": "You have / helper brings: the item's row opens the sheet unfolded on it",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "aria-label={'How many ' + (it.short || it.item) + ' you have'}"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "openBring: (key)"
+   }
+  },
+  {
+   "id": "space-games",
+   "part": "space",
+   "home": "oneTapDown",
+   "where": "The game library: the item's row, one tap down",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Add a game you have — e.g. Codenames"
+   },
+   "reach": {
+    "file": "src/SpacePartPage.jsx",
+    "contains": "bringOpen(r.key)"
+   }
+  },
+  {
+   "id": "space-rentals",
+   "part": "space",
+   "home": "oneTapDown",
+   "where": "Find rentals nearby and buy links: the item's row, one tap down",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Find rentals nearby"
+   },
+   "reach": {
+    "file": "src/SpacePartPage.jsx",
+    "contains": "bringOpen(r.key)"
+   }
+  },
+  {
+   "id": "space-bring-source",
+   "part": "space",
+   "home": "row",
+   "where": "Where the counts come from: the guest count, prices labelled our estimate",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "est.' : 'still need ' + remaining"
+   },
+   "reach": {
+    "file": "src/SpacePartPage.jsx",
+    "contains": "prices are our estimate"
+   }
+  },
+  {
+   "id": "space-borrowed",
+   "part": "space",
+   "home": "path",
+   "where": "Borrowed · X of N back, Mark returned, add What / From whom: the Borrowed row and step open the list",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Borrowed · {b.back} of {b.total} back"
+   },
+   "reach": {
+    "file": "src/SpacePartPage.jsx",
+    "contains": "data=\"borrowed\""
+   }
+  },
+  {
+   "id": "space-helpers",
+   "part": "space",
+   "home": "row",
+   "where": "Who's helping · N and each job's status",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Who’s helping{helpers.length"
+   },
+   "reach": {
+    "file": "src/SpacePartPage.jsx",
+    "contains": "data=\"helpers\""
+   }
+  },
+  {
+   "id": "space-helper-confirm",
+   "part": "space",
+   "home": "path",
+   "where": "Confirm a helper: the helpers step's button marks the next one confirmed (the sheet's chip)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "onClick={() => confirmHelper(h.itemId, h.helperName)}"
+   },
+   "reach": {
+    "file": "src/SpacePartPage.jsx",
+    "contains": "a.confirmHelper(path.action.itemId, path.action.name)"
+   }
+  },
+  {
+   "id": "space-helper-add",
+   "part": "space",
+   "home": "oneTapDown",
+   "where": "Add a helper (a timeline row with an owner): the 'Add a helper' row, one tap down",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Add this helper"
+   },
+   "reach": {
+    "file": "src/SpacePartPage.jsx",
+    "contains": "key: 'add-helper'"
+   }
+  },
+  {
+   "id": "space-helper-messages",
+   "part": "space",
+   "home": "more",
+   "where": "Draft helper messages: ⋯",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Draft helper messages"
+   },
+   "reach": {
+    "file": "src/SpacePartPage.jsx",
+    "contains": "key: 'messages'"
+   }
+  },
+  {
+   "id": "space-decor",
+   "part": "space",
+   "home": "row",
+   "where": "Decor, cleanup and rentals · on your shopping list (flag only): its row",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Decor, cleanup and rentals · on your shopping list"
+   },
+   "reach": {
+    "file": "src/SpacePartPage.jsx",
+    "contains": "key: 'decor'"
+   }
+  },
+  {
+   "id": "space-empty",
+   "part": "space",
+   "home": "row",
+   "where": "The empty state",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Nothing to set up or borrow for this one."
+   },
+   "reach": {
+    "file": "src/SpacePartPage.jsx",
+    "contains": "Nothing to set up or borrow for this one."
+   }
+  },
+  {
+   "id": "seating-empty",
+   "part": "seating",
+   "home": "row",
+   "where": "The empty state until someone says yes",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "const h = seatingEmptyHeadline();"
+   },
+   "reach": {
+    "file": "src/SeatingPartPage.jsx",
+    "contains": "const empty = seatingEmptyHeadline();"
+   }
+  },
+  {
+   "id": "seating-hero",
+   "part": "seating",
+   "home": "row",
+   "where": "Seated so far, {seated} of {confirmed}, tables, about X a table, even / uneven",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "eyebrow=\"Seated so far\""
+   },
+   "reach": {
+    "file": "src/SeatingPartPage.jsx",
+    "contains": "label: 'Seated so far'"
+   }
+  },
+  {
+   "id": "seating-diets",
+   "part": "seating",
+   "home": "row",
+   "where": "Diet chips",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "sp.dietChips.map(c =>"
+   },
+   "reach": {
+    "file": "src/SeatingPartPage.jsx",
+    "contains": "data-seat-diets"
+   }
+  },
+  {
+   "id": "seating-access",
+   "part": "seating",
+   "home": "row",
+   "where": "Seat with easy access: names",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Seat with easy access:"
+   },
+   "reach": {
+    "file": "src/SeatingPartPage.jsx",
+    "contains": "Seat with easy access:"
+   }
+  },
+  {
+   "id": "seating-tables",
+   "part": "seating",
+   "home": "row",
+   "where": "Tables −/+ (un-seats anyone on a removed table): on the page, the one owner",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "onClick={() => stepTableCount(+1)}"
+   },
+   "reach": {
+    "file": "src/SeatingPartPage.jsx",
+    "contains": "a.stepTables(+1)"
+   }
+  },
+  {
+   "id": "seating-basis",
+   "part": "seating",
+   "home": "row",
+   "where": "Where the table count came from",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "a standard round or banquet table seats 8"
+   },
+   "reach": {
+    "file": "src/SeatingPartPage.jsx",
+    "contains": "A standard round or banquet table seats 8."
+   }
+  },
+  {
+   "id": "seating-seats-per",
+   "part": "seating",
+   "home": "oneTapDown",
+   "where": "Seats per table: one tap down",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Seats per table <span"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "seating: legacy('seating')"
+   }
+  },
+  {
+   "id": "seating-pick",
+   "part": "seating",
+   "home": "oneTapDown",
+   "where": "Tap to seat, Never mind, the tray (drag or tap), unseat: 'Still need a seat' and each table open the sheet",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Never mind</button>"
+   },
+   "reach": {
+    "file": "src/SeatingPartPage.jsx",
+    "contains": "data=\"tray\""
+   }
+  },
+  {
+   "id": "seating-spread",
+   "part": "seating",
+   "home": "path",
+   "where": "Spread everyone across tables: the button while nobody is seated, and ⋯",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Spread everyone across tables</button>"
+   },
+   "reach": {
+    "file": "../src/lib/partPathsB.js",
+    "contains": "label: 'Spread everyone across tables'"
+   }
+  },
+  {
+   "id": "seating-seat-more",
+   "part": "seating",
+   "home": "path",
+   "where": "'Seat N more': the button once someone is seated, opening the sheet",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Still need a seat — drag a name"
+   },
+   "reach": {
+    "file": "../src/lib/partPathsB.js",
+    "contains": "'Seat ' + left + ' more'"
+   }
+  },
+  {
+   "id": "seating-floor",
+   "part": "seating",
+   "home": "more",
+   "where": "List / Floor plan: pucks, honoree, door, table panel, type, seats, name: ⋯ 'The floor plan'",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "setSeatView("
+   },
+   "reach": {
+    "file": "src/SeatingPartPage.jsx",
+    "contains": "key: 'floor'"
    }
   }
  ]

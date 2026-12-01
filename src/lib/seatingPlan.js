@@ -219,19 +219,29 @@ export function filterGuestsByName(list, query) {
 // local binding, and this module calls it twice below (:203, :221).
 export const guestNeedsAccessibleSeat = guestNeedsStepFree;
 
+// Read the guest's plate AND their structured diet array (redesigned invite),
+// so a veg/GF pick counts no matter where it was recorded. The plus-one's
+// recorded plate/needs ride the same row (they have no row of their own).
+const dietHayOf = (g) => [String((g && g.meal) || ''),
+  String((g && g.plusOne) ? (g.plusOneMeal || '') : ''),
+  String((g && g.plusOne) ? (g.plusOneNeeds || '') : ''),
+  ...(Array.isArray(g && g.diets) ? g.diets : [])].join(' ');
+const isVeg = (hay) => /veg(etarian|an)?/i.test(hay);
+const isGf = (hay) => /gluten|^gf$/i.test(hay);
+
+/** A confirmed guest the diet chips count (vegetarian, vegan or gluten-free). */
+export function guestHasDietNeed(g) {
+  const hay = dietHayOf(g);
+  return isVeg(hay) || isGf(hay);
+}
+
 export function dietChipsFor(confirmed) {
   if (!Array.isArray(confirmed) || !confirmed.length) return [];
   let veg = 0, gf = 0, kids = 0, wheel = 0;
   for (const g of confirmed) {
-    // Read the guest's plate AND their structured diet array (redesigned invite),
-    // so a veg/GF pick counts no matter where it was recorded. The plus-one's
-    // recorded plate/needs ride the same row (they have no row of their own).
-    const dietHay = [String((g && g.meal) || ''),
-      String((g && g.plusOne) ? (g.plusOneMeal || '') : ''),
-      String((g && g.plusOne) ? (g.plusOneNeeds || '') : ''),
-      ...(Array.isArray(g && g.diets) ? g.diets : [])].join(' ');
-    if (/veg(etarian|an)?/i.test(dietHay)) veg++;
-    if (/gluten|^gf$/i.test(dietHay)) gf++;
+    const dietHay = dietHayOf(g);
+    if (isVeg(dietHay)) veg++;
+    if (isGf(dietHay)) gf++;
     if (g && g.kids) kids += Number(g.kids) || 0;
     if (guestNeedsAccessibleSeat(g)) wheel++;
   }
