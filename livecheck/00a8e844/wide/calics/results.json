@@ -1,0 +1,422 @@
+[
+ {
+  "W": 1440,
+  "note": "Each step rings at 9:00 AM on its day in Apple Calendar; Google Calendar keeps the dates but not the alerts.",
+  "events": [
+   {
+    "sum": "To do: Book the room",
+    "start": "20261211",
+    "alarms": 1,
+    "trig": "PT9H",
+    "desc": "To do: Book the room"
+   },
+   {
+    "sum": "To do: Text/email invite with date\\, time\\, address\\, dietary-ask\\, and a soft RSVP-by date",
+    "start": "20261213",
+    "alarms": 1,
+    "trig": "PT9H",
+    "desc": "To do: Text/email invite with date\\, time\\, address\\, dietary-ask\\, and a soft RSVP-by date"
+   },
+   {
+    "sum": "To do: Order the pies",
+    "start": "20261221",
+    "alarms": 1,
+    "trig": "PT9H",
+    "desc": "3 things due today for E2E_TEST_ Pie night"
+   },
+   {
+    "sum": "To do: Buy candles",
+    "start": "20261221",
+    "alarms": 0,
+    "trig": null,
+    "desc": null
+   },
+   {
+    "sum": "To do: Rent chairs",
+    "start": "20261221",
+    "alarms": 0,
+    "trig": null,
+    "desc": null
+   },
+   {
+    "sum": "To do: Confirm the count",
+    "start": "20261226",
+    "alarms": 1,
+    "trig": "PT9H",
+    "desc": "To do: Confirm the count"
+   },
+   {
+    "sum": "To do: Chase non-responders\\; lock the seated count",
+    "start": "20261228",
+    "alarms": 1,
+    "trig": "PT9H",
+    "desc": "To do: Chase non-responders\\; lock the seated count"
+   },
+   {
+    "sum": "To do: Pantry + alcohol + paper goods run (non-perishables\\, can buy early)",
+    "start": "20261228",
+    "alarms": 1,
+    "trig": "PT9H",
+    "desc": "To do: Pantry + alcohol + paper goods run (non-perishables\\, can buy early)"
+   },
+   {
+    "sum": "Send: the day’s details",
+    "start": "20261229",
+    "alarms": 1,
+    "trig": "PT9H",
+    "desc": "Send: the day’s details"
+   },
+   {
+    "sum": "To do: Produce\\, proteins\\, bread\\, dairy\\, flowers (buy 24-36h out\\, not sooner)",
+    "start": "20261230",
+    "alarms": 1,
+    "trig": "PT9H",
+    "desc": "4 things due today for E2E_TEST_ Pie night"
+   },
+   {
+    "sum": "To do: Cook anything that's better reheated (braises\\, stews\\, sauces\\, soups)",
+    "start": "20261230",
+    "alarms": 0,
+    "trig": null,
+    "desc": null
+   },
+   {
+    "sum": "To do: Make dessert ahead (tart/cake/set custard chill overnight)",
+    "start": "20261230",
+    "alarms": 0,
+    "trig": null,
+    "desc": null
+   },
+   {
+    "sum": "To do: Mise en place: chop\\, marinate\\, portion\\, label containers",
+    "start": "20261230",
+    "alarms": 0,
+    "trig": null,
+    "desc": null
+   },
+   {
+    "sum": "E2E_TEST_ Pie night",
+    "start": "20261231T180000",
+    "alarms": 0,
+    "trig": null,
+    "desc": null
+   },
+   {
+    "sum": "To do: Set the table: linens\\, plates\\, glasses\\, flatware\\, napkins\\, place cards\\, centerpiece\\, candles",
+    "start": "20261231",
+    "alarms": 1,
+    "trig": "PT9H",
+    "desc": "7 things due today for E2E_TEST_ Pie night"
+   },
+   {
+    "sum": "To do: Chill white wine + sparkling 2-3h before\\; set up the bar/drinks station + ice",
+    "start": "20261231",
+    "alarms": 0,
+    "trig": null,
+    "desc": null
+   },
+   {
+    "sum": "To do: Pre-clean: empty dishwasher\\, clear sink\\, set up a bus tub / trash + recycling station",
+    "start": "20261231",
+    "alarms": 0,
+    "trig": null,
+    "desc": null
+   },
+   {
+    "sum": "To do: Plate/serve appetizer as guests arrive (room-temp friendly)",
+    "start": "20261231",
+    "alarms": 0,
+    "trig": null,
+    "desc": null
+   },
+   {
+    "sum": "To do: Reheat + plate mains\\; rest proteins\\; dress salad last-minute",
+    "start": "20261231",
+    "alarms": 0,
+    "trig": null,
+    "desc": null
+   },
+   {
+    "sum": "To do: Coffee/tea + dessert + digestifs",
+    "start": "20261231",
+    "alarms": 0,
+    "trig": null,
+    "desc": null
+   },
+   {
+    "sum": "To do: Post-party reset: leftovers into containers\\, run dishwasher\\, hand-wash delicates\\, trash out\\, linens to soak",
+    "start": "20261231",
+    "alarms": 0,
+    "trig": null,
+    "desc": null
+   }
+  ],
+  "stepDays": 8,
+  "stepsWithAlarm": 9,
+  "trig9": true,
+  "maxPerDay": 2,
+  "doneAlarmed": false,
+  "errs": [],
+  "dayRule": [
+   {
+    "d": "20261211",
+    "n": 1,
+    "al": 1,
+    "ok": true
+   },
+   {
+    "d": "20261213",
+    "n": 1,
+    "al": 1,
+    "ok": true
+   },
+   {
+    "d": "20261221",
+    "n": 3,
+    "al": 1,
+    "ok": true
+   },
+   {
+    "d": "20261226",
+    "n": 1,
+    "al": 1,
+    "ok": true
+   },
+   {
+    "d": "20261228",
+    "n": 2,
+    "al": 2,
+    "ok": true
+   },
+   {
+    "d": "20261229",
+    "n": 1,
+    "al": 1,
+    "ok": true
+   },
+   {
+    "d": "20261230",
+    "n": 4,
+    "al": 1,
+    "ok": true
+   },
+   {
+    "d": "20261231",
+    "n": 7,
+    "al": 1,
+    "ok": true
+   }
+  ],
+  "ok": true
+ },
+ {
+  "W": 1920,
+  "note": "Each step rings at 9:00 AM on its day in Apple Calendar; Google Calendar keeps the dates but not the alerts.",
+  "events": [
+   {
+    "sum": "To do: Book the room",
+    "start": "20261211",
+    "alarms": 1,
+    "trig": "PT9H",
+    "desc": "To do: Book the room"
+   },
+   {
+    "sum": "To do: Text/email invite with date\\, time\\, address\\, dietary-ask\\, and a soft RSVP-by date",
+    "start": "20261213",
+    "alarms": 1,
+    "trig": "PT9H",
+    "desc": "To do: Text/email invite with date\\, time\\, address\\, dietary-ask\\, and a soft RSVP-by date"
+   },
+   {
+    "sum": "To do: Order the pies",
+    "start": "20261221",
+    "alarms": 1,
+    "trig": "PT9H",
+    "desc": "3 things due today for E2E_TEST_ Pie night"
+   },
+   {
+    "sum": "To do: Buy candles",
+    "start": "20261221",
+    "alarms": 0,
+    "trig": null,
+    "desc": null
+   },
+   {
+    "sum": "To do: Rent chairs",
+    "start": "20261221",
+    "alarms": 0,
+    "trig": null,
+    "desc": null
+   },
+   {
+    "sum": "To do: Confirm the count",
+    "start": "20261226",
+    "alarms": 1,
+    "trig": "PT9H",
+    "desc": "To do: Confirm the count"
+   },
+   {
+    "sum": "To do: Chase non-responders\\; lock the seated count",
+    "start": "20261228",
+    "alarms": 1,
+    "trig": "PT9H",
+    "desc": "To do: Chase non-responders\\; lock the seated count"
+   },
+   {
+    "sum": "To do: Pantry + alcohol + paper goods run (non-perishables\\, can buy early)",
+    "start": "20261228",
+    "alarms": 1,
+    "trig": "PT9H",
+    "desc": "To do: Pantry + alcohol + paper goods run (non-perishables\\, can buy early)"
+   },
+   {
+    "sum": "Send: the day’s details",
+    "start": "20261229",
+    "alarms": 1,
+    "trig": "PT9H",
+    "desc": "Send: the day’s details"
+   },
+   {
+    "sum": "To do: Produce\\, proteins\\, bread\\, dairy\\, flowers (buy 24-36h out\\, not sooner)",
+    "start": "20261230",
+    "alarms": 1,
+    "trig": "PT9H",
+    "desc": "4 things due today for E2E_TEST_ Pie night"
+   },
+   {
+    "sum": "To do: Cook anything that's better reheated (braises\\, stews\\, sauces\\, soups)",
+    "start": "20261230",
+    "alarms": 0,
+    "trig": null,
+    "desc": null
+   },
+   {
+    "sum": "To do: Make dessert ahead (tart/cake/set custard chill overnight)",
+    "start": "20261230",
+    "alarms": 0,
+    "trig": null,
+    "desc": null
+   },
+   {
+    "sum": "To do: Mise en place: chop\\, marinate\\, portion\\, label containers",
+    "start": "20261230",
+    "alarms": 0,
+    "trig": null,
+    "desc": null
+   },
+   {
+    "sum": "E2E_TEST_ Pie night",
+    "start": "20261231T180000",
+    "alarms": 0,
+    "trig": null,
+    "desc": null
+   },
+   {
+    "sum": "To do: Set the table: linens\\, plates\\, glasses\\, flatware\\, napkins\\, place cards\\, centerpiece\\, candles",
+    "start": "20261231",
+    "alarms": 1,
+    "trig": "PT9H",
+    "desc": "7 things due today for E2E_TEST_ Pie night"
+   },
+   {
+    "sum": "To do: Chill white wine + sparkling 2-3h before\\; set up the bar/drinks station + ice",
+    "start": "20261231",
+    "alarms": 0,
+    "trig": null,
+    "desc": null
+   },
+   {
+    "sum": "To do: Pre-clean: empty dishwasher\\, clear sink\\, set up a bus tub / trash + recycling station",
+    "start": "20261231",
+    "alarms": 0,
+    "trig": null,
+    "desc": null
+   },
+   {
+    "sum": "To do: Plate/serve appetizer as guests arrive (room-temp friendly)",
+    "start": "20261231",
+    "alarms": 0,
+    "trig": null,
+    "desc": null
+   },
+   {
+    "sum": "To do: Reheat + plate mains\\; rest proteins\\; dress salad last-minute",
+    "start": "20261231",
+    "alarms": 0,
+    "trig": null,
+    "desc": null
+   },
+   {
+    "sum": "To do: Coffee/tea + dessert + digestifs",
+    "start": "20261231",
+    "alarms": 0,
+    "trig": null,
+    "desc": null
+   },
+   {
+    "sum": "To do: Post-party reset: leftovers into containers\\, run dishwasher\\, hand-wash delicates\\, trash out\\, linens to soak",
+    "start": "20261231",
+    "alarms": 0,
+    "trig": null,
+    "desc": null
+   }
+  ],
+  "stepDays": 8,
+  "stepsWithAlarm": 9,
+  "trig9": true,
+  "maxPerDay": 2,
+  "doneAlarmed": false,
+  "errs": [],
+  "dayRule": [
+   {
+    "d": "20261211",
+    "n": 1,
+    "al": 1,
+    "ok": true
+   },
+   {
+    "d": "20261213",
+    "n": 1,
+    "al": 1,
+    "ok": true
+   },
+   {
+    "d": "20261221",
+    "n": 3,
+    "al": 1,
+    "ok": true
+   },
+   {
+    "d": "20261226",
+    "n": 1,
+    "al": 1,
+    "ok": true
+   },
+   {
+    "d": "20261228",
+    "n": 2,
+    "al": 2,
+    "ok": true
+   },
+   {
+    "d": "20261229",
+    "n": 1,
+    "al": 1,
+    "ok": true
+   },
+   {
+    "d": "20261230",
+    "n": 4,
+    "al": 1,
+    "ok": true
+   },
+   {
+    "d": "20261231",
+    "n": 7,
+    "al": 1,
+    "ok": true
+   }
+  ],
+  "ok": true
+ }
+]

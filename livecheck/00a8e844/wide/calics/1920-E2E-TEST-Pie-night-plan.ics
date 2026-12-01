@@ -1,0 +1,251 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Guesswork//Plan Calendar//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:E2E_TEST_ Pie night — plan
+BEGIN:VEVENT
+UID:E2E_TEST_calics-task-s1@ngw-plan
+DTSTAMP:20261201T153740Z
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20261212
+SUMMARY:To do: Book the room
+DESCRIPTION:From your plan for E2E_TEST_ Pie night.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:To do: Book the room
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:E2E_TEST_calics-task-pbt-E2E_TEST_calics-t_invite@ngw-plan
+DTSTAMP:20261201T153740Z
+DTSTART;VALUE=DATE:20261213
+DTEND;VALUE=DATE:20261214
+SUMMARY:To do: Text/email invite with date\, time\, address\, dietary-ask\
+ , and a soft RSVP-by date
+DESCRIPTION:From your plan for E2E_TEST_ Pie night.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:To do: Text/email invite with date\, time\, address\, dietary-
+ ask\, and a soft RSVP-by date
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:E2E_TEST_calics-task-s2@ngw-plan
+DTSTAMP:20261201T153740Z
+DTSTART;VALUE=DATE:20261221
+DTEND;VALUE=DATE:20261222
+SUMMARY:To do: Order the pies
+DESCRIPTION:From your plan for E2E_TEST_ Pie night.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:3 things due today for E2E_TEST_ Pie night
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:E2E_TEST_calics-task-s3@ngw-plan
+DTSTAMP:20261201T153740Z
+DTSTART;VALUE=DATE:20261221
+DTEND;VALUE=DATE:20261222
+SUMMARY:To do: Buy candles
+DESCRIPTION:From your plan for E2E_TEST_ Pie night.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:E2E_TEST_calics-task-s4@ngw-plan
+DTSTAMP:20261201T153740Z
+DTSTART;VALUE=DATE:20261221
+DTEND;VALUE=DATE:20261222
+SUMMARY:To do: Rent chairs
+DESCRIPTION:From your plan for E2E_TEST_ Pie night.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:E2E_TEST_calics-task-s5@ngw-plan
+DTSTAMP:20261201T153740Z
+DTSTART;VALUE=DATE:20261226
+DTEND;VALUE=DATE:20261227
+SUMMARY:To do: Confirm the count
+DESCRIPTION:From your plan for E2E_TEST_ Pie night.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:To do: Confirm the count
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:E2E_TEST_calics-task-pbt-E2E_TEST_calics-t_rsvp_chase@ngw-plan
+DTSTAMP:20261201T153740Z
+DTSTART;VALUE=DATE:20261228
+DTEND;VALUE=DATE:20261229
+SUMMARY:To do: Chase non-responders\; lock the seated count
+DESCRIPTION:From your plan for E2E_TEST_ Pie night.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:To do: Chase non-responders\; lock the seated count
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:E2E_TEST_calics-task-pbt-E2E_TEST_calics-t_pantry_shop@ngw-plan
+DTSTAMP:20261201T153740Z
+DTSTART;VALUE=DATE:20261228
+DTEND;VALUE=DATE:20261229
+SUMMARY:To do: Pantry + alcohol + paper goods run (non-perishables\, can b
+ uy early)
+DESCRIPTION:From your plan for E2E_TEST_ Pie night.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:To do: Pantry + alcohol + paper goods run (non-perishables\, c
+ an buy early)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:E2E_TEST_calics-send-details@ngw-plan
+DTSTAMP:20261201T153740Z
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20261230
+SUMMARY:Send: the day’s details
+DESCRIPTION:From your plan for E2E_TEST_ Pie night.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:Send: the day’s details
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:E2E_TEST_calics-task-pbt-E2E_TEST_calics-t_fresh_shop@ngw-plan
+DTSTAMP:20261201T153740Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:To do: Produce\, proteins\, bread\, dairy\, flowers (buy 24-36h ou
+ t\, not sooner)
+DESCRIPTION:From your plan for E2E_TEST_ Pie night.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:4 things due today for E2E_TEST_ Pie night
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:E2E_TEST_calics-task-pbt-E2E_TEST_calics-t_braise@ngw-plan
+DTSTAMP:20261201T153740Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:To do: Cook anything that's better reheated (braises\, stews\, sau
+ ces\, soups)
+DESCRIPTION:From your plan for E2E_TEST_ Pie night.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:E2E_TEST_calics-task-pbt-E2E_TEST_calics-t_dessert@ngw-plan
+DTSTAMP:20261201T153740Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:To do: Make dessert ahead (tart/cake/set custard chill overnight)
+DESCRIPTION:From your plan for E2E_TEST_ Pie night.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:E2E_TEST_calics-task-pbt-E2E_TEST_calics-t_mise@ngw-plan
+DTSTAMP:20261201T153740Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:To do: Mise en place: chop\, marinate\, portion\, label containers
+DESCRIPTION:From your plan for E2E_TEST_ Pie night.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:E2E_TEST_calics-event-1@ngw-plan
+DTSTAMP:20261201T153740Z
+DTSTART:20261231T180000
+DTEND:20261231T220000
+SUMMARY:E2E_TEST_ Pie night
+DESCRIPTION:From your plan for E2E_TEST_ Pie night.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:E2E_TEST_calics-task-pbt-E2E_TEST_calics-t_table@ngw-plan
+DTSTAMP:20261201T153740Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:To do: Set the table: linens\, plates\, glasses\, flatware\, napki
+ ns\, place cards\, centerpiece\, candles
+DESCRIPTION:From your plan for E2E_TEST_ Pie night.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+TRIGGER:PT9H
+ACTION:DISPLAY
+DESCRIPTION:7 things due today for E2E_TEST_ Pie night
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:E2E_TEST_calics-task-pbt-E2E_TEST_calics-t_chill@ngw-plan
+DTSTAMP:20261201T153740Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:To do: Chill white wine + sparkling 2-3h before\; set up the bar/d
+ rinks station + ice
+DESCRIPTION:From your plan for E2E_TEST_ Pie night.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:E2E_TEST_calics-task-pbt-E2E_TEST_calics-t_clean_pre@ngw-plan
+DTSTAMP:20261201T153740Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:To do: Pre-clean: empty dishwasher\, clear sink\, set up a bus tub
+  / trash + recycling station
+DESCRIPTION:From your plan for E2E_TEST_ Pie night.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:E2E_TEST_calics-task-pbt-E2E_TEST_calics-t_appetizer@ngw-plan
+DTSTAMP:20261201T153740Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:To do: Plate/serve appetizer as guests arrive (room-temp friendly)
+DESCRIPTION:From your plan for E2E_TEST_ Pie night.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:E2E_TEST_calics-task-pbt-E2E_TEST_calics-t_main@ngw-plan
+DTSTAMP:20261201T153740Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:To do: Reheat + plate mains\; rest proteins\; dress salad last-min
+ ute
+DESCRIPTION:From your plan for E2E_TEST_ Pie night.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:E2E_TEST_calics-task-pbt-E2E_TEST_calics-t_coffee@ngw-plan
+DTSTAMP:20261201T153740Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:To do: Coffee/tea + dessert + digestifs
+DESCRIPTION:From your plan for E2E_TEST_ Pie night.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:E2E_TEST_calics-task-pbt-E2E_TEST_calics-t_reset@ngw-plan
+DTSTAMP:20261201T153740Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:To do: Post-party reset: leftovers into containers\, run dishwashe
+ r\, hand-wash delicates\, trash out\, linens to soak
+DESCRIPTION:From your plan for E2E_TEST_ Pie night.
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
