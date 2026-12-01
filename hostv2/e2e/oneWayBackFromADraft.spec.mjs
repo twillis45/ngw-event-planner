@@ -96,7 +96,7 @@ test('"‹ Sections" is on a section, and not on sheets that are not one', async
   const railUp = (await page.locator('.srail').count()) > 0;
   await expect(page.locator('.sheet .sheet-back')).toHaveCount(railUp ? 0 : 1);
   await page.keyboard.press('Escape');
-  // Your events is a list of events, not a section of this one.
+  // Your plans is a list of plans, not a section of this one.
   const rail = page.locator('.srail-row[aria-label="This event"]');
   if (await rail.count()) await rail.first().click();
   // A tall iPad's events list opens from the board's title (11/22/2026).
@@ -105,11 +105,11 @@ test('"‹ Sections" is on a section, and not on sheets that are not one', async
     await page.locator('[aria-label="Menu"]').first().click();
     await sheetSettled(page);
     // Jump to is the menu itself, not a section.
-    await expect(page.locator('#sheet-title')).toHaveText('Jump to');
+    await expect(page.locator('#sheet-title')).toHaveText('Menu');
     await expect(page.locator('.sheet .sheet-back')).toHaveCount(0);
-    await page.locator('.sheet').last().locator('button', { hasText: /^This event/ }).first().click();
+    await page.locator('.sheet').last().locator('button', { hasText: /^Your plans/ }).first().click();
   }
-  await expect(page.locator('#sheet-title')).toHaveText('Your events', { timeout: 8000 });
+  await expect(page.locator('#sheet-title')).toHaveText('Your plans', { timeout: 8000 });
   await expect(page.locator('.sheet .sheet-back')).toHaveCount(0);
   await expect(page.locator('.sheet .sheet-head .sheet-done')).toHaveText('Done');
 });

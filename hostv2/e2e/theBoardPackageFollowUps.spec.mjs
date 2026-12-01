@@ -81,7 +81,7 @@ for (const vp of DESKS) {
     // One click is still the events sheet.
     await page.locator('[data-tt-title]').click();
     await sheetSettled(page);
-    await expect(page.locator('#sheet-title')).toHaveText('Your events');
+    await expect(page.locator('#sheet-title')).toHaveText('Your plans');
     await ctx.close();
   });
 }

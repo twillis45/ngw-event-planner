@@ -417,6 +417,10 @@ import { parseMin } from '@app/lib/dayAlerts';
 import { useBreakpoint, useWideScreen, usePortrait } from '@app/lib/viewport';
 import { sectionGroups, ASK_LABEL, LODGING_LABEL } from '@app/lib/sectionDirectory';
 import { sectionIcon } from './sectionIcons';
+import PlanSwitcherSheet from './PlanSwitcherSheet.jsx';
+import SearchPalette from './SearchPalette.jsx';
+import AllSectionsSheet from './AllSectionsSheet.jsx';
+import ShellMenuSheet from './ShellMenuSheet.jsx';
 
 // Which engine tiers are NOT actually asks. The calm check used to fingerprint the
 // engine's PROSE — /on track|nothing urgent|good shape/ against actions[0].title —
@@ -6645,7 +6649,8 @@ export default function HostShellV2() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [paletteOpen]);
-  useEffect(() => { if (paletteOpen) { setPaletteQ(''); setTimeout(() => { try { paletteInputRef.current?.focus(); } catch { /* not mounted */ } }, 20); } }, [paletteOpen]);
+  // The field is emptied as Search closes, so it opens empty on its first frame (Enter there opens the first place).
+  useEffect(() => { if (!paletteOpen) { setPaletteQ(''); return; } setTimeout(() => { try { paletteInputRef.current?.focus(); } catch { /* not mounted */ } }, 20); }, [paletteOpen]);
   // Audit #1/#2 (host review board): on a phone the Back gesture must CLOSE an
   // open overlay (a sheet or the command palette), not exit the app. Push ONE
   // history entry when an overlay opens; Back pops it and we close the overlay.
@@ -18219,7 +18224,7 @@ export default function HostShellV2() {
                     ‹ Sections
                   </button>
                 )}
-              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask ? '' : undefined}>{sheet.kind === 'nav' ? 'Jump to' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'Everything in your plan' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : 'People you’re hiring') : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? 'What could go wrong' : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your events' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
+              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : 'People you’re hiring') : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? 'What could go wrong' : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
               </div>
               {(() => {
                 // ── CLOSE EARNS ITS WEIGHT AS THE WORK LANDS (2026-09-17) ────────
@@ -22360,113 +22365,15 @@ export default function HostShellV2() {
                 </div>
               </>
             )}
-            {sheet.kind === 'sections' && (() => {
-              // WAYFINDING FIX (host friction audit #1): the guaranteed, labeled
-              // door to EVERY surface. A directory only — it holds no event data,
-              // just named rows that route into the existing specialist sheets, so
-              // it's a nav layer at L3, not a duplicate surface. Conditional groups
-              // (travel/crab/cost-share/rain) show only when the event actually has
-              // them, but the CORE eight always have a door, on-track or not — the
-              // whole point (before this, checklist/decisions/vendors/etc. had no
-              // visible entry when the event was calm).
-              const go = goToSection;   // hoisted — the rail routes through this too
-              // THE LIST NOW LIVES IN lib/sectionDirectory.js (2026-08-07).
-              // VIEWPORT_PORT_RULING step 3 puts a persistent section rail at
-              // tablet-land and above, and a rail needs these same rows. Building
-              // the list twice gives the app two answers to “what is in my plan”
-              // the first time someone adds a door to one and not the other — the
-              // Duplicate Surface Rule, and a claim (“a door to EVERY surface”)
-              // only one list can keep. The sheet renders it below tablet-land,
-              // the rail at and above; both call the same function.
-              const groups = sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() });
-              // ── THE TALL IPAD'S INDEX (owner rulings, 11/22/2026) ──────────
-              // "All sections" on the bar opens THIS sheet, laid out as the index:
-              // the search field (the same palette as the bar's Search), the
-              // same doors as tiles, "Feeling stuck?" beside Ask in More (the
-              // old menu's rows land here), and the pass as a row at the foot.
-              // Every door appears once; nothing here is a second list.
-              // The phone's pill opens the same index (owner ruling 4, 11/23/2026).
-              if (ttHead) {
-                const passRow = groups.flatMap((g) => g.rows).find((r) => r.k === 'pass');
-                return (
-                  <>
-                    <button type="button" className="tt-index-search" data-tt-index-search onClick={() => { setSheet(null); setPaletteOpen(true); }}>
-                      {sectionIcon('search')}<span>Search your plan</span>
-                    </button>
-                    {groups.map((g) => {
-                      const rows = g.rows.filter((r) => r.k !== 'pass').flatMap((r) => (r.k === 'ask' ? [r, { k: 'help', label: 'Feeling stuck?' }] : [r]));
-                      return rows.length ? (
-                        <div key={g.title} className="tt-index-g">
-                          <div className="shelf-label">{g.title}</div>
-                          <div className="tt-tiles">
-                            {rows.map((r) => (
-                              <button key={r.k} type="button" className="tt-tile" data-door={r.k} onClick={() => go(r.k)}>
-                                {sectionIcon(r.k)}<span>{r.label}</span>
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      ) : null;
-                    })}
-                    {passRow && (
-                      <button type="button" className="tt-index-pass" data-door="pass" onClick={() => go('pass')}>
-                        {sectionIcon('pass')}<span className="tt-ip-l">{passRow.label}</span>
-                        <span className="tt-ip-r">{passNote()}<span className="chev" aria-hidden="true">›</span></span>
-                      </button>
-                    )}
-                  </>
-                );
-              }
-              return (
-                <>
-                  {/* SAME HERO TREATMENT AS EVERY OTHER SHEET (host, 2026-08-07).
-                      Sections opened with a bare grounding line while money, guests,
-                      space, lodging, air and ground all open with SheetHero
-                      (Eyebrow -> BigValue -> Newsreader guide line). That made the one
-                      surface the host reaches MOST OFTEN the only one that did not
-                      look like the app — and it is the door to everything else, so it
-                      sets the expectation for whatever it opens.
-
-                      The star is the count of doors, which is a real number derived
-                      from the same `groups` the list renders — not a decorative
-                      figure. Conditional groups drop out when the event lacks them,
-                      so this number genuinely moves. */}
-                  <SheetHero
-                    /* The eyebrow LABELS THE NUMBER — it must not repeat the sheet
-                       title. Shipped as "Everything in your plan", which is exactly
-                       what the sheet head already says one line above, so the surface
-                       printed the same six words twice. Every other hero does this
-                       correctly: money reads "Left to spend" over "$3,165". Caught by
-                       driving it, not by the suite. */
-                    eyebrow="Places to go"
-                    star={String(groups.reduce((n, g) => n + g.rows.length, 0))}
-                    tone="ink"
-                    sub="Every part of your plan, in one place — tap any to open it."
-                  />
-                  {groups.map(g => g.rows.length ? (
-                    <div key={g.title} style={{ marginBottom: 'var(--sp-3)' }}>
-                      <div className="shelf-label" style={{ margin: '0 0 4px' }}>{g.title}</div>
-                      {g.rows.map(r => (
-                        <button key={r.k} className="later-row sec-row" style={{ width: '100%', textAlign: 'left', cursor: 'pointer' }} onClick={() => go(r.k)}>
-                          {/* THE SAME MARK THE RAIL USES (host, 2026-08-07:
-                              "bring the icons to mobile as well"). One glyph per
-                              door across every viewport — so the icon a host
-                              learns on the phone is the icon they scan in the
-                              rail on a laptop. Same sectionIcon(), same kinds,
-                              no second set to drift. */}
-                          {sectionIcon(r.k)}
-                          <span className="f-main">
-                            <span className="f-name">{r.label}</span>
-                            <span className="v-meta">{r.sub}</span>
-                          </span>
-                          <span className="chev" aria-hidden="true">›</span>
-                        </button>
-                      ))}
-                    </div>
-                  ) : null)}
-                </>
-              );
-            })()}
+            {sheet.kind === 'sections' && (
+              // WAYFINDING FIX (host friction audit #1): the labeled door to every
+              // surface, from lib/sectionDirectory (the list the rail reads too).
+              // Its body is AllSectionsSheet (Wave 1 leftovers, owner 12/1/2026).
+              <AllSectionsSheet
+                groups={sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() })}
+                index={ttHead} go={goToSection} passNote={passNote} Hero={SheetHero}
+                onSearch={() => { setSheet(null); setPaletteOpen(true); }} />
+            )}
             {sheet.kind === 'pass' && (() => {
               // #2 COMMERCE — the One-Event Pass surface (wedge: DIY host, one
               // event, one price — NO subscription). CTA TRUTHFULNESS: only offer
@@ -22911,203 +22818,30 @@ export default function HostShellV2() {
                 </>
               );
             })()}
-            {/* NAV SHEET (Figma Nav B) — summoned from the eyebrow ▾; replaces the floating
-                dock in elegant mode. Phase segmented control + the quiet rows. */}
+            {/* THE ☰ MENU (Figma Nav B): its body is ShellMenuSheet (Wave 1
+                leftovers, owner 12/1/2026). ?shell=new drops the stage row. */}
             {sheet.kind === 'nav' && (
-              <>
-                <div className="shelf-label" style={{ margin: '0 0 9px' }}>Where in the event</div>
-                <div className="navseg">
-                  {[['create', 'Create'], ['plan', 'Plan'], ['day', 'The Day'], ['after', 'After']].map(([s, label]) => (
-                    <button key={s} className={'navseg-b' + (stage === s ? ' on' : '')} onClick={() => goPhase(s)}>{label}</button>
-                  ))}
-                </div>
-                <div className="navrows">
-                  <button className="navrow" onClick={() => setSheet({ kind: 'events' })}>
-                    <span className="nr-l">This event</span>
-                    <span className="nr-r">{event.name}<span className="chev" aria-hidden="true">›</span></span>
-                  </button>
-                  {/* NOT WHEN THE RAIL IS UP (host, 2026-08-21). At desktop and
-                      widescreen the left rail already lists every section, so
-                      this row opened a sheet whose only content was a second
-                      copy of the rail — a door to the thing already on screen.
-                      Below the rail band it is the ONLY way in, so it stays. */}
-                  {!railUp && (
-                    <button className="navrow" onClick={() => setSheet({ kind: 'sections' })}>
-                      <span className="nr-l">Jump to a section</span>
-                      <span className="nr-r">vendors · food · guests…<span className="chev" aria-hidden="true">›</span></span>
-                    </button>
-                  )}
-                  <button className="navrow" onClick={() => { setSheet(null); setPaletteOpen(true); }}>
-                    <span className="nr-l">Search</span>
-                    <span className="nr-r"><span className="chev" aria-hidden="true">›</span></span>
-                  </button>
-                  <button className="navrow" onClick={() => { setAskQ(''); setAskResult(null); setAskLLM(null); setSheet({ kind: 'ask' }); }}>
-                    <span className="nr-l">{ASK_LABEL}</span>
-                    <span className="nr-r"><span className="chev" aria-hidden="true">›</span></span>
-                  </button>
-                  <button className="navrow" onClick={() => setSheet({ kind: 'help' })}>
-                    <span className="nr-l">Feeling stuck?</span>
-                    <span className="nr-r"><span className="chev" aria-hidden="true">›</span></span>
-                  </button>
-                  {/* THE PASS, ONE TAP FROM ANY EVENT (owner decision, 11/9/2026).
-                      Only while billing is live; the right side says the truth
-                      for THIS event, from passStatus. */}
-                  {isBillingLive() && (() => {
-                    const note = passNote();
-                    return (
-                      <button className="navrow nav-pass" onClick={() => setSheet({ kind: 'pass' })}>
-                        <span className="nr-l">The One-Event Pass</span>
-                        <span className="nr-r">{note}<span className="chev" aria-hidden="true">›</span></span>
-                      </button>
-                    );
-                  })()}
-                  <button className="navrow" onClick={() => setSheet({ kind: 'settings' })}>
-                    <span className="nr-l">You &amp; settings</span>
-                    <span className="nr-r"><span className="chev" aria-hidden="true">›</span></span>
-                  </button>
-                </div>
-              </>
+              <ShellMenuSheet shellOn={shellOn} stage={stage} goPhase={goPhase} eventName={event.name} railUp={railUp} askLabel={ASK_LABEL}
+                onPlans={() => setSheet({ kind: 'events' })}
+                onSections={() => setSheet({ kind: 'sections' })}
+                onSearch={() => { setSheet(null); setPaletteOpen(true); }}
+                onAsk={() => { setAskQ(''); setAskResult(null); setAskLLM(null); setSheet({ kind: 'ask' }); }}
+                onHelp={() => setSheet({ kind: 'help' })}
+                onSettings={() => setSheet({ kind: 'settings' })}
+                billingLive={isBillingLive()} passNote={passNote} onPass={() => setSheet({ kind: 'pass' })} />
             )}
+            {/* YOUR PLANS: the plan switcher's body is PlanSwitcherSheet (Wave 1
+                leftovers, owner 12/1/2026). What counts as "yours" is told there. */}
             {sheet.kind === 'events' && (
-              <>
-                {/* ── WHAT COUNTS AS "YOURS" ─────────────────────────────────
-                    A host's own event used to be the hardest row to find in
-                    this list. Measured 2026-09-27: 17 rows, 13 tagged Sample,
-                    and "My Graduation · current" at index 15 — past a
-                    Retirement Party, a Wedding, a Repast, a Crab Feast, The
-                    Cookout, Game Night, a Team Retreat, a Dinner Party and two
-                    Reunions to reach the only real event on the device. Sitting
-                    directly under it: "Delete this event."
-
-                    It was not an ordering mistake. REAL_EVENTS is built with
-                    `!isStoredCustomId(e.id)`, so an event the host CREATED HERE
-                    is excluded from this shelf by construction and can only
-                    render in the sample list below. The old comment down there
-                    said "a locally-created event is no less the host's" while
-                    putting it last.
-
-                    Storage is not ownership. Synced, seeded-real, or minted on
-                    this phone five minutes ago — if it is the host's, it is on
-                    this shelf, and nothing of theirs renders under "Samples". */}
-                {(REAL_EVENTS.length > 0 || hydratedEvents.length > 0 || customs.length > 0) && (
-                  <>
-                    <div className="shelf-label" style={{ margin: '0 0 6px' }}>Yours{hydratedEvents.length ? ' — synced to your account' : ' — on this device'}</div>
-                    {(() => {
-                      const seen = new Set();
-                      return [
-                        ...REAL_EVENTS,
-                        ...hydratedEvents,
-                        ...customs.map(c => ({ ...c, _custom: true })),
-                      ].filter(e => e && e.id && !seen.has(e.id) && seen.add(e.id));
-                    })().map((e, i) => {
-                      const isActive = e.id === eventId;
-                      const d = daysUntil(e.date);
-                      // RUN IT AGAIN sits only on events that have ALREADY HAPPENED — the
-                      // case this exists for (the annual feast, the reunion that rotates
-                      // hosts). Gating it there keeps the list calm rather than hanging a
-                      // second control off every future event a host is mid-way through.
-                      // It is a SIBLING of the row, never nested: the row is itself a
-                      // <button>, and interactive content inside interactive content is
-                      // invalid and reads unpredictably to a screen reader — the same
-                      // defect the "our pick" badge had.
-                      const isPast = d !== null && d < 0;
-                      // RENAME, ON THE CURRENT EVENT (owner, render 4b, 11/24/2026):
-                      // the same field as the board's title, in place of the row.
-                      if (isActive && renaming === 'sheet') return (
-                        <Fragment key={e.id}>
-                          <div className="frow evname-row">
-                            <EventNameField mode="sheet" name={e.name} saveLabel="Save" onSave={renameTo} onCancel={() => setRenaming(null)} />
-                            <span className="v-meta">{[eventTypeLabel(e), venueFor(e).name].filter(Boolean).join(' · ')}</span>
-                          </div>
-                        </Fragment>
-                      );
-                      return (
-                        <Fragment key={e.id}>
-                        <button className={'frow' + (isActive ? ' rowfocus' : '')} style={{ animation: rowEnter(i, 30) }}
-                          onClick={() => { switchEvent(e.id); setSheet(null); }}>
-                          <span className="f-main">
-                            <span className="f-name">{e.name}{isActive ? <span className="tag plan">current</span> : null}</span>
-                            <span className="v-meta">{[eventTypeLabel(e), venueFor(e).name].filter(Boolean).join(' · ')}</span>
-                          </span>
-                          <span className="of" style={{ whiteSpace: 'nowrap' }}>{d === null ? 'no date' : d === 0 ? 'today' : d < 0 ? `${-d}d ago` : 'in ' + d + 'd'}</span>
-                        </button>
-                        {isActive && (
-                          <button className="mini evrename" data-rename-open onClick={() => setRenaming('sheet')}
-                            aria-label={'Rename ' + (e.name || 'this event')}>Rename</button>
-                        )}
-                        {isPast && (
-                          <button className="mini runagain" onClick={() => runItAgain(e)}
-                            aria-label={'Start a new event from ' + (e.name || 'this one')}>
-                            Run it again
-                          </button>
-                        )}
-                        {/* DELETE — moved up with the events it acts on. Still the
-                            host's own only, still two steps, and still NAMING the
-                            event: "Delete?" with a bare Yes is how the wrong plan
-                            goes from a list where four rows look alike. */}
-                        {/* A co-hosted event (026) is the host's: it is labeled, and
-                            there is no Delete — the database refuses it anyway. */}
-                        {e._cohostOf && <span className="of" data-cohosting>Co-hosting</span>}
-                        {/* Hers wherever it came from: made on this device, or
-                            from the account on another (owner, 11/28/2026). */}
-                        {(e._custom || hydratedEvents.some(h => h && h.id === e.id)) && !e._cohostOf && (confirmDelete === e.id ? (
-                          <span className="frow-confirm">
-                            <span className="v-meta">Delete “{e.name || 'this event'}” for good?</span>
-                            <button className="mini danger" onClick={() => deleteThisEvent(e)}
-                              aria-label={'Delete ' + (e.name || 'this event') + ' for good'}>Delete it</button>
-                            <button className="mini" onClick={() => setConfirmDelete(null)}>Keep it</button>
-                          </span>
-                        ) : (
-                          <button className="delrow" onClick={() => setConfirmDelete(e.id)}
-                            aria-label={'Delete ' + (e.name || 'this event')}>Delete this event</button>
-                        ))}
-                        </Fragment>
-                      );
-                    })}
-                    <div className="shelf-label" style={{ margin: '10px 0 6px' }}>Samples</div>
-                  </>
-                )}
-                {/* ROSTER ONLY. The host's own events all render on the shelf
-                    above now, including the ones minted on this device, so
-                    nothing here belongs to anybody. Every `_custom` branch this
-                    block used to carry went up with them. */}
-                {LISTED_ROSTER.map((e, i) => {
-                  const isActive = e.id === eventId;
-                  const src = e;
-                  const d = daysUntil(src.date);
-                  const label = e === MY_CRAB_FEAST ? 'My Crab Feast' : eventTypeLabel(e);
-                  // DISAMBIGUATION-1: a seed/sample event can share a name+venue with the
-                  // host's own real event (e.g. both default to "My Crab Feast" / "Backyard"),
-                  // reading as an unlabeled duplicate. Every row on this shelf is synthetic
-                  // EXCEPT MY_CRAB_FEAST when it's been promoted to the host's real
-                  // crab-feast event (appCrab) — a real "Sample" tag, not invented.
-                  const isSample = !(e === MY_CRAB_FEAST && appCrab);
-                  return (
-                    <Fragment key={e.id}>
-                    <button className={'frow' + (isActive ? ' rowfocus' : '')} style={{ animation: rowEnter(i, 30) }}
-                      onClick={() => { switchEvent(e.id); setSheet(null); }}>
-                      <span className="f-main">
-                        <span className="f-name">{label}{isSample ? <span className="eb-sample">Sample</span> : null}{isActive ? <span className="tag plan">current</span> : null}</span>
-                        <span className="v-meta">{src.name === label ? '' : src.name}{src.venue ? (src.name === label ? '' : ' · ') + src.venue : ''}</span>
-                      </span>
-                      <span className="of" style={{ whiteSpace: 'nowrap' }}>{d === null ? 'no date' : d === 0 ? 'today' : d < 0 ? `${-d}d ago` : 'in ' + d + 'd'}</span>
-                    </button>
-                    </Fragment>
-                  );
-                })}
-                {!activeCustom && Object.keys(patch).length > 0 && (
-                  <div className="actions-row" style={{ marginTop: 'var(--sp-3)' }}>
-                    <button className="mini" onClick={() => { setPatch({}); toast('Your changes to this event were cleared.'); }}>Reset changes to this event</button>
-                  </div>
-                )}
-                {/* CREATE IS AN ACTION, NOT A PLACE (?shell=new; owner 11/29/2026):
-                    the bar's Create moves here, beside her other plans. */}
-                {shellOn && (
-                  <button type="button" className="frow yp-newplan" data-new-plan onClick={startNewEvent}>
-                    <span className="f-main"><span className="f-name">+ New plan</span></span>
-                  </button>
-                )}
-              </>
+              <PlanSwitcherSheet eventId={eventId} realEvents={REAL_EVENTS} hydratedEvents={hydratedEvents} customs={customs}
+                roster={LISTED_ROSTER} crabSample={MY_CRAB_FEAST} appCrab={appCrab}
+                onSwitch={(id) => { switchEvent(id); setSheet(null); }}
+                renaming={renaming} setRenaming={setRenaming} onRename={renameTo} runItAgain={runItAgain}
+                confirmDelete={confirmDelete} setConfirmDelete={setConfirmDelete} deleteThisEvent={deleteThisEvent}
+                eventTypeLabel={eventTypeLabel} venueFor={venueFor} daysUntil={daysUntil} rowEnter={rowEnter}
+                canReset={!activeCustom && Object.keys(patch).length > 0}
+                onReset={() => { setPatch({}); toast('Your changes to this event were cleared.'); }}
+                shellOn={shellOn} startNewEvent={startNewEvent} />
             )}
             {sheet.kind === 'crabs' && (() => {
               const cp = (event.crabPlan && typeof event.crabPlan === 'object') ? event.crabPlan : {};
@@ -30792,7 +30526,8 @@ export default function HostShellV2() {
       </nav>
 
       {paletteOpen && (() => {
-        const q = paletteQ.trim().toLowerCase();
+        // Search (⌘K): the plans and the places it finds. Its sheet is
+        // SearchPalette (Wave 1 leftovers, owner 12/1/2026: places first).
         const seen = new Set();
         const evList = [...REAL_EVENTS, ...hydratedEvents, ...LISTED_ROSTER, ...customs].filter(e => e && e.id && !seen.has(e.id) && seen.add(e.id));
         const events = evList.map(e => ({
@@ -30828,30 +30563,7 @@ export default function HostShellV2() {
           { label: 'You & settings', sub: 'your name, your area', go: () => setSheet({ kind: 'settings' }) },
         ];
         const dests = dRaw.map(d => ({ kind: 'go', label: d.label, sub: d.sub, run: () => { d.go(); setPaletteOpen(false); } }));
-        const match = (it) => !q || (it.label + ' ' + (it.sub || '')).toLowerCase().includes(q);
-        const results = [...events, ...dests].filter(match).slice(0, 40);
-        return (
-          <div className="palette-scrim" onMouseDown={() => setPaletteOpen(false)}>
-            <div className="palette" role="dialog" aria-modal="true" aria-label="Jump to" onMouseDown={e => e.stopPropagation()}>
-              <input ref={paletteInputRef} className="palette-input" placeholder="Find food, vendors, seating, checklist, an event…" value={paletteQ}
-                onChange={e => setPaletteQ(e.target.value)}
-                onKeyDown={e => { if (e.key === 'Enter' && results[0]) { e.preventDefault(); results[0].run(); } }}
-                aria-label="Search events and destinations" />
-              <div className="palette-list">
-                {results.length === 0
-                  ? <div className="palette-empty">Nothing matches “{paletteQ}”.</div>
-                  : results.map((it, i) => (
-                    <button key={it.kind + '-' + (it.id || it.label) + i} className="palette-row" onClick={it.run}>
-                      <span className="palette-kind">{it.kind === 'event' ? 'Event' : 'Go'}</span>
-                      <span className="palette-main"><span className="palette-label">{it.label}</span>{it.sub ? <span className="palette-sub">{it.sub}</span> : null}</span>
-                    </button>
-                  ))}
-              </div>
-              {/* touch-truthful (was keyboard-only "Enter…/Esc…" on a touch-first palette) */}
-              <div className="palette-hint">Tap a result to jump there</div>
-            </div>
-          </div>
-        );
+        return <SearchPalette plans={events} places={dests} q={paletteQ} setQ={setPaletteQ} inputRef={paletteInputRef} onClose={() => setPaletteOpen(false)} />;
       })()}
       {/* Demo tools — QA/demo chrome, never product UI. Renders only when the
           operator armed it with ?demo=1 (disarm: ?demo=0). Plain inline style
