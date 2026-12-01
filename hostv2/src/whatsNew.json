@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-01",
+    "through": "v2026.12.01.10",
+    "headline": "Every reply reaches you",
+    "bullets": [
+      "We still send at most one reply alert an hour for each event, but replies that come in meanwhile are no longer skipped. The next alert lists all of them, and if nothing else comes in, they arrive in one note when the hour is up."
+    ]
+  },
+  {
+    "date": "2026-12-01",
     "through": "v2026.12.01.9",
     "headline": "Seven more sections open with what matters",
     "bullets": [

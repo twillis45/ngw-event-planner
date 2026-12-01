@@ -107,7 +107,7 @@ describe('draftRsvpChase', () => {
   test('gentle nudge with the date + RSVP link', () => {
     const url = 'https://x/?rsvp=maya7';
     const { subject, body } = draftRsvpChase(maya, profile, { rsvpUrl: url });
-    expect(subject).toMatch(/nudge/i);
+    expect(subject).toMatch(/^Can you make it to /);
     expect(body).toMatch(/nudge|let us know/i);
     expect(body).toContain('Tuesday, July 7');
     expect(body).toContain(url);
