@@ -388,3 +388,7 @@
 /* The pane's button stays on the page's column (the same expression as the
    grid's first track, in the pane's terms: 64px of padding, 292px of path). */
 .gk.gk-part .tablet.compact:has(.partpage.with-aside) .action { right: max(24px, calc(100% - 32px - min(780px, 100% - 356px))); }
+
+/* A card's question under the page's headline is section-size (Your checklist's
+   Up next; Wave 2 group C). */
+.gk .gk-card .gk-q.sec { font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
