@@ -332,7 +332,7 @@ export const openEventsSheet = async (page, opts = {}) => {
   const title = page.locator('[data-tt-title]');
   if (await title.count()) { await title.first().click({ timeout }); return; }
   await page.locator('.ev-eyebrow').first().click({ timeout });
-  await page.locator('.navrow', { hasText: 'This event' }).first().click({ timeout });
+  await page.locator('.navrow', { hasText: 'Your plans' }).first().click({ timeout });
 };
 
 // The phases (Create · Plan · The Day · After): the tall iPad's bar, or the
@@ -403,11 +403,11 @@ export const openJumpTo = async (page) => {
   if (await bar.count()) {
     await revealBar(page);
     await bar.getByRole('button', { name: 'All sections' }).click();
-    await expect(page.locator('#sheet-title')).toHaveText('Everything in your plan');
+    await expect(page.locator('#sheet-title')).toHaveText('All sections');
     return;
   }
   await page.locator('[aria-label="Menu"]').first().click();
-  await expect(page.locator('#sheet-title')).toHaveText('Jump to');
+  await expect(page.locator('#sheet-title')).toHaveText('Menu');
 };
 export const passRow = (page) => page.locator('.nav-pass, .tt-index-pass, .srail:has([data-rail-stage]) .srail-pass');
 

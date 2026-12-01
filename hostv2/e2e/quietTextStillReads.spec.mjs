@@ -121,7 +121,7 @@ test('Your events: the Sample tag clears AA', async ({ page }) => {
   const rail = page.locator('.srail-row[aria-label="This event"]');
   if (await rail.count()) await rail.first().click();
   else await openEventsSheet(page);
-  await expect(page.locator('#sheet-title')).toHaveText('Your events', { timeout: 8000 });
+  await expect(page.locator('#sheet-title')).toHaveText('Your plans', { timeout: 8000 });
   await sheetSettled(page);
   const tag = page.locator('.sheet .frow .f-name > span', { hasText: /^sample$/i }).first();
   await expect(tag).toBeVisible();

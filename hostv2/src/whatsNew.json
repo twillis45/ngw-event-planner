@@ -1,11 +1,21 @@
 [
   {
     "date": "2026-12-01",
-    "through": "v2026.12.01.14",
+    "through": "v2026.12.01.15",
     "headline": "Starting a new plan reads more clearly",
     "bullets": [
       "After you describe your event, \"What I heard\" lists each detail on its own line: the occasion, how many, the date, who it's for, the town, the budget and travel. Tap a line to change it; anything you didn't mention says \"Add\".",
       "The box shows your whole sentence, and on a phone the \"Put my plan together\" button stays in view. If the date has already passed, the reason shows right above the button."
+    ]
+  },
+  {
+    "date": "2026-12-01",
+    "through": "v2026.12.01.13",
+    "headline": "Your plans, Search and All sections look like the rest of the app",
+    "bullets": [
+      "Your plans shows your own plans first, says when each one is in words, like \"in 11 days\", and keeps Rename, Run it again and Delete on one quiet line.",
+      "Search lists the parts of your plan before your plans. On a keyboard, the up and down arrows move through the results and Enter opens one.",
+      "All sections and the Menu now use the same titles, headings and panels as Your plan."
     ]
   },
   {
