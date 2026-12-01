@@ -49,7 +49,7 @@ import { AskColumn, Eyebrow, BigValue, BigValueInput, GuideLine, Grounding, CtaR
 // the legacy body as the default until parity closes.
 import { PeopleHero, AttendanceDecision, StillUnknown, OneMove, GetResponses, PeopleRail, SectionHead } from './PeopleSurface';
 import { eventPlan, applicableReadinessAxes } from '@app/CommandCenter';
-import { replyLinkUrl, emailInviteTo, invitesReachedEdit, inviteSentFields, emailNudgeTo, nudgedEdit, linkSharedFields } from '@app/lib/inviteSend';
+import { replyLinkUrl, emailInviteTo, invitesReachedEdit, inviteSentFields, emailNudgeTo, nudgedEdit, linkSharedFields, markedSentFields } from '@app/lib/inviteSend';
 import { countEdit, modeEdit, addNamesEdit, rsvpEdit, removeGuestEdit, replyByEdit, lockCountEdit, reopenCountEdit, guestFieldEdit, mealEdit, kidsAddedLine, toldEdit, MEAL_CHOICES, guestListCsv, replyAlertsEdit } from '@app/lib/guestEdits';
 import { saveCustomEvents, patchSavedEvent, exportCustomEvents, listBackups, restoreBackup, importCustomEvents, durabilityStatus, readCustomEvents } from '@app/lib/customEventStore';
 import { buildCrabProcurement } from '@app/lib/procurement';
@@ -8034,7 +8034,7 @@ export default function HostShellV2() {
       // A copy is not a send, so the host says when it went out — one tap, and
       // only then is "Send the invite" credited (issue #100, D-10).
       toast('Invite link copied — guests can open it and reply.',
-        invitesOut(event) ? null : { label: 'I sent it', fn: () => patchEvent({ invitesSentAt: new Date().toISOString() }, 'Invite marked as sent.') });
+        invitesOut(event) ? null : { label: 'I sent it', fn: () => patchEvent(markedSentFields(event, new Date().toISOString()), 'Invite marked as sent.') });
       feedback('act');
     } catch { toast('Couldn’t copy on this browser — nothing was shared.'); }
   };
@@ -29016,7 +29016,7 @@ export default function HostShellV2() {
               // myself" — shown only until it is recorded.
               const markInviteSent = invitesOut(event) ? null : {
                 label: 'I already sent it',
-                onClick: () => patchEvent({ invitesSentAt: new Date().toISOString() }, 'Invite marked as sent — the plan moves on.'),
+                onClick: () => patchEvent(markedSentFields(event, new Date().toISOString()), 'Invite marked as sent — the plan moves on.'),
               };
               const countInviteTools = (<>
                     {markInviteSent && <button className="mini" data-invite-sent onClick={markInviteSent.onClick}>{markInviteSent.label}</button>}
@@ -29094,7 +29094,7 @@ export default function HostShellV2() {
                     : { kind: 'first', label: `Invite your guest list (${n})`, line: 'You check it before anything goes. ' + whoGets(r.email, r.text) })
                   : (out && invited.length ? { kind: 'done', line: 'Add someone and this lights up to invite just them.' }
                     : { kind: 'none', line: guestsN.length ? 'Add a phone or email to a guest and this lights up to invite them.' : 'Add your guests and this lights up to invite them.' });
-                if (!out) send.onMarkSent = () => patchEvent({ invitesSentAt: new Date().toISOString() }, 'Invite marked as sent — the plan moves on.');
+                if (!out) send.onMarkSent = () => patchEvent(markedSentFields(event, new Date().toISOString()), 'Invite marked as sent — the plan moves on.');
                 if (send.kind === 'first' || send.kind === 'new') send.onSend = () => openInviteDraft('Your invite', draftInvite, { sendsInvite: true, mode: 'confirm' });
                 const nr = showsReplyTracking(event) ? nudgeRecipients(event) : null;
                 const nc = nr ? nudgeCount(nr) : 0;
