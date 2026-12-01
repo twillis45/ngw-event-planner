@@ -7,6 +7,7 @@
 // e2e twin: hostv2/e2e/aCashBarAsksWhatTheHostStillCovers.spec.mjs.
 import { getPlaybook, playbookFoodPlan, playbookDecisionBoard, injectedDecisionsFor } from '../playbooks';
 import { cashBarCoverSets, NOTHING, BAR_COVER_ID } from '../playbooks/cashBarCover';
+import { addDaysISO } from '../dateChips';
 
 const EXPECT = {
   'Engagement Party': { decision: 'bar', pick: 'Cash/limited bar', full: [535, 1395], after: [
@@ -25,7 +26,7 @@ const EXPECT = {
     ['Water and coffee only', 44, 126],
     [NOTHING, 0, 0]] },
 };
-const ev = (type, picks) => ({ id: 'cb', type, date: '2026-12-12', guestEstimate: 40, guestMode: 'count', guestCountSource: 'host', foodChoices: picks || {} });
+const ev = (type, picks) => ({ id: 'cb', type, date: addDaysISO(null, 11), guestEstimate: 40, guestMode: 'count', guestCountSource: 'host', foodChoices: picks || {} });
 const drinks = (fp) => fp.list.filter((l) => l.cat === 'beverage' && !l.skipped);
 const band = (fp) => { const d = drinks(fp); return [Math.round(d.reduce((t, l) => t + l.low, 0)), Math.round(d.reduce((t, l) => t + l.high, 0))]; };
 
