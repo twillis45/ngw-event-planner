@@ -25,11 +25,12 @@ import { unparkVenuePatch } from '@app/lib/venuePark';
 import { sponsorsOf, SPONSOR_TYPES } from '@app/lib/sponsors';
 import VendorsPartPage, { VENDORS_TITLE } from './VendorsPartPage.jsx';
 import CallsPartPage, { CALLS_TITLE } from './CallsPartPage.jsx';
+import ChecklistPartPage, { CHECKLIST_TITLE } from './ChecklistPartPage.jsx';
 import { led, engineGo } from './partsEngine.js';
 import '@app/guestsKit/kit.css';
 import './guestsKitSkin.css';
 
-export const PART_TITLE = { food: 'Food, drinks & supplies', venue: 'Venue', money: 'Your money', vendors: VENDORS_TITLE, calls: CALLS_TITLE };
+export const PART_TITLE = { food: 'Food, drinks & supplies', venue: 'Venue', money: 'Your money', vendors: VENDORS_TITLE, calls: CALLS_TITLE, checklist: CHECKLIST_TITLE };
 const back = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const usd = (n) => formatCurrency(Math.round(Number(n) || 0));
 const range = (lo, hi) => (Math.round(lo) === Math.round(hi) ? usd(lo) : usd(lo) + '–' + usd(hi));
@@ -243,6 +244,7 @@ export default function PartsKitV2({ event, page, backTo, onBack, save, status =
       {page === 'venue' && <VenuePage key={event.id} event={event} save={save} engine={engine} a={a} common={common} />}
       {page === 'money' && <MoneyPage key={event.id} event={event} spend={spend} costRows={costRows} engine={engine} a={a} common={common} hero={heroes && heroes.money} />}
       {page === 'vendors' && <VendorsPartPage key={event.id} event={event} engine={engine} a={a} common={common} auto={auto} />}
+      {page === 'checklist' && <ChecklistPartPage key={event.id} event={event} a={a} common={common} auto={auto} split={!!(auto || beside)} />}
       {page === 'calls' && <CallsPartPage key={event.id} event={event} board={calls && calls.board} ordered={calls && calls.ordered} ndFor={calls && calls.ndFor} engine={engine} a={a} common={common} auto={auto} />}
     </div>
   );
