@@ -38,6 +38,13 @@ const boot = async (page, { date = DAY, at = null, flag = true } = {}) => {
   await settled(page);
 };
 const step = (page, k) => page.locator(`[data-day-path] [data-step="${k}"]`);
+// On the live day the path is one folded row; it opens in place.
+const openPath = async (page) => {
+  const fold = page.locator('[data-day-path-fold]');
+  await expect(fold).toHaveAttribute('aria-expanded', 'false');
+  await fold.click();
+  await expect(fold).toHaveAttribute('aria-expanded', 'true');
+};
 
 // "Lit" is the measure oneLitButtonOnTheDay uses: computed background-image IS
 // --cta-grad. The stage is walked top to bottom through every scroll container.
@@ -91,6 +98,8 @@ const toTop = (page) => page.evaluate(() => { for (const el of [document.scrolli
 test('7 AM on the day: the day-of list is the lit step, and its button is the one lit', async ({ page }) => {
   await boot(page, { at: '07:00:00' });
   await expect(page.locator('[data-day-path]')).toBeVisible();
+  await expect(page.locator('[data-day-path-fold]')).toContainText('Now: Before guests arrive');
+  await openPath(page);
   await expect(step(page, 'before')).toHaveAttribute('data-state', 'now');
   await expect(step(page, 'before')).toContainText('Before guests arrive');
   for (const k of ['setup', 'doors', 'program']) await expect(step(page, k)).toHaveAttribute('data-state', 'later');
@@ -105,6 +114,9 @@ test('7 AM on the day: the day-of list is the lit step, and its button is the on
 
 test('7:10 PM: the phase holding the cue the clock is on is lit; its button is the cue’s', async ({ page }) => {
   await boot(page, { at: '19:10:00' });
+  await expect(page.locator('[data-day-path-fold]')).toContainText('Now: The event');
+  await expect(page.locator('[data-day-path-fold]')).toContainText('2 to go');
+  await openPath(page);
   await expect(step(page, 'program')).toHaveAttribute('data-state', 'now');
   await expect(step(page, 'program')).toHaveAttribute('aria-current', 'step');
   await expect(page.locator('[data-day-path] [data-state="now"]')).toHaveCount(1);
@@ -118,7 +130,7 @@ test('a cue marked done moves the count, from the record', async ({ page }) => {
   await boot(page, { at: '19:10:00' });
   await page.getByRole('button', { name: 'Done — what’s next' }).click();
   await settled(page);
-  await expect(step(page, 'program')).toContainText('1 to go');
+  await expect(page.locator('[data-day-path-fold]')).toContainText('1 to go');
 });
 
 test('preview: the same path, nothing lit as now', async ({ page }) => {
@@ -132,4 +144,17 @@ test('without ?parts=new, The Day is as it was', async ({ page }) => {
   await boot(page, { at: '07:00:00', flag: false });
   await expect(page.locator('.dayof-card')).toBeVisible();
   await expect(page.locator('[data-day-path]')).toHaveCount(0);
+});
+
+test('the live day is uncluttered: the now card comes before the path, and the extras fold', async ({ page }) => {
+  await boot(page, { at: '19:10:00' });
+  const nowTop = await page.locator('#ros-now').evaluate((e) => e.getBoundingClientRect().top);
+  const pathTop = await page.locator('[data-day-path]').evaluate((e) => e.getBoundingClientRect().top);
+  expect(nowTop).toBeLessThan(pathTop);
+  await expect(page.locator('[data-day-path] [data-step]')).toHaveCount(0);
+  const more = page.locator('details[data-day-more]');
+  await expect(more).toHaveCount(1);
+  expect(await more.evaluate((d) => d.open)).toBe(false);
+  await more.locator(':scope > summary').click();
+  await expect(more.getByText('Reminders in your calendar')).toBeVisible();
 });
