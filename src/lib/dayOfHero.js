@@ -65,3 +65,26 @@ export function dayOfHero(event, now = new Date()) {
   const { state, cue } = cueByTheClock(ros, now.getHours() * 60 + now.getMinutes());
   return { ...base, state, label: cueLabel(state), cue };
 }
+
+/**
+ * The day's run after the hero's cue (owner, 11/30/2026: the new shell's list
+ * column shows "the day's run on the day"): the next `n` open cues in time
+ * order (or list order for an untimed run), never the cue the hero names.
+ * [] on any other day, or when nothing is left.
+ */
+export function dayRunAfter(event, now = new Date(), n = 3) {
+  const hero = dayOfHero(event, now);
+  if (!hero || !hero.cue) return [];
+  let all = [];
+  try { all = effectiveRos(event) || []; } catch (_e) { all = []; }
+  const nights = spanNights(event);
+  const ros = (nights > 0 ? all.filter((r) => r && (r.day || 1) === hero.dayIndex) : all).filter(Boolean);
+  const open = ros.filter((r) => !r.done && r !== hero.cue && !(hero.cue.id && r.id === hero.cue.id));
+  if (hero.state === 'untimed') {
+    const at = ros.indexOf(hero.cue);
+    return open.filter((r) => ros.indexOf(r) > at).slice(0, n);
+  }
+  const from = mins(hero.cue);
+  return open.filter((r) => mins(r) != null && (from == null || mins(r) >= from))
+    .sort((a, b) => mins(a) - mins(b)).slice(0, n);
+}

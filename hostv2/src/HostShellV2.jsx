@@ -139,7 +139,7 @@ import { engineStepFor, goWithLabel } from '@app/lib/partPaths';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement, honoreeApplies } from '@app/lib/eventIdentity';
 import { daysUntil, daysUntilEnd, eventDateStatus, rsvpDeadlineFor , taskTimeStatus, isDuringEvent, dayIndexOf, spanNights, spanEnd, targetMonthLabel, saturdaysOfMonth, localISO, usShortDate } from '@app/lib/dates';
-import { dayOfHero } from '@app/lib/dayOfHero';
+import { dayOfHero, dayRunAfter } from '@app/lib/dayOfHero';
 import { dayState } from '@app/lib/dayState';
 import { todaysRos, dayOfList, dayOfTickEdit, addMomentEdit, vendorArrivalEdit } from '@app/lib/dayOfEdits';
 import { afterOwed } from '@app/lib/afterOwed';
@@ -13080,7 +13080,24 @@ export default function HostShellV2() {
                   <div className="shell-cta" data-shell-cta ref={setShellCtaSlot} />
                 </div>
                 {handledOpen && !dayHero && !isPast && <div className="wc-slot shell-wc" ref={setWcSlot} />}
-                <p className="shell-pane-empty" data-shell-empty>What comes next shows here, in order.</p>
+                {/* When "Then, in order" is not in the column (styles.css hides this then):
+                    on the day, the day's run after the hero's cue (lib/dayOfHero); otherwise
+                    an honest line, never a promise (owner, 11/30/2026). */}
+                {(() => {
+                  const run = dayHero ? dayRunAfter(event, new Date(dayClock)) : [];
+                  if (run.length) return (
+                    <div className="shell-pane-run" data-shell-run>
+                      <div className="ef-sect">Then, today</div>
+                      {run.map((r, i) => (
+                        <button key={String(r.id || i)} className="ef-row" onClick={() => setStage('day')}>
+                          <span className="t">{r.segment}</span>
+                          <span className="ef-r">{r.time ? <span className="ef-why">{fmt12h(r.time)}</span> : null}<span className="ef-g" aria-hidden="true">→</span></span>
+                        </button>
+                      ))}
+                    </div>
+                  );
+                  return <p className="shell-pane-empty" data-shell-empty>{dayHero ? 'Nothing else on today’s schedule.' : 'Nothing else is waiting.'}</p>;
+                })()}
               </>)}
               {/* Event switching lives in the app-bar switcher (events sheet) —
                   the always-on shelf drew more attention than the plan itself. */}
