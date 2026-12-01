@@ -43,10 +43,11 @@ describe('Share with family', () => {
 });
 
 describe('Feeling stuck?', () => {
-  test('the next move is the headline', () => {
-    expect(helpHeadline({ label: 'Set a budget' }).figure).toBe('Set a budget');
-    expect(helpHeadline({ label: 'Are you cooking the whole meal, or is it a potluck? · 4 open' }).figure).toBe('Are you cooking the whole meal, or is it a potluck?');
-    expect(helpHeadline(null).figure).toBe('Nothing is waiting on you');
+  test('its own question leads; the next move is the line under it', () => {
+    const h = helpHeadline({ label: 'Are you cooking the whole meal, or is it a potluck? · 4 open' });
+    expect(h.figure).toBe('Have a specific question?');
+    expect(h.sub).toBe('Your next move: Are you cooking the whole meal, or is it a potluck?');
+    expect(helpHeadline(null).sub).toBe('Nothing is waiting on you right now.');
   });
 });
 

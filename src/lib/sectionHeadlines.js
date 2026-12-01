@@ -104,11 +104,12 @@ export function familyHeadline(event) {
     : { label: 'The family link', figure: 'Share it with family?', sub: '' };
 }
 
-/** Feeling stuck?: the one next move (the hero's own nextCue), or that nothing is waiting. */
+/** Feeling stuck?: its own question leads (owner, 11/30/2026); the one next move
+ *  (the hero's own nextCue) is the line under it. */
 export function helpHeadline(nextCue) {
-  // The cue's own count rides its label on the board (" · 4 open"); the headline is the move alone.
-  if (nextCue && nextCue.label) return { label: 'Your next move', figure: String(nextCue.label).replace(/\s*·\s*\d+ open$/, ''), sub: '' };
-  return { label: 'Your next move', figure: 'Nothing is waiting on you', sub: '' };
+  // The cue's own count rides its label on the board (" · 4 open"); the line is the move alone.
+  const move = nextCue && nextCue.label ? String(nextCue.label).replace(/\s*·\s*\d+ open$/, '') : '';
+  return { label: '', figure: 'Have a specific question?', sub: move ? 'Your next move: ' + move : 'Nothing is waiting on you right now.' };
 }
 
 /** People you're hiring, before anyone is on the list: how many the sheet suggests below. */

@@ -22456,7 +22456,7 @@ export default function HostShellV2() {
               const hh = helpHeadline(nc);
               return (
                 <>
-                  <div data-section-headline><SheetHero eyebrow={hh.label} star={hh.figure} sub={null} /></div>
+                  <div data-section-headline><SheetHero eyebrow={hh.label} star={hh.figure} sub={hh.sub} /></div>
                   <p className="grounding" style={{ margin: '0 0 14px' }}>Take a breath — you don’t have to figure this out alone. Here’s exactly where you stand and the next move.{ready ? ` So far, ${ready}.` : ''}</p>
                   {nc && (
                     <div className="brow" style={{ borderTop: 'none', background: 'var(--steel-tint)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3) 14px', marginBottom: 'var(--sp-3)' }}>
@@ -22482,7 +22482,7 @@ export default function HostShellV2() {
                       ))}
                     </>
                   )}
-                  <div className="shelf-label" style={{ margin: '14px 0 6px' }}>Have a specific question?</div>
+                  {/* "Have a specific question?" is the headline above; its button stays here. */}
                   <button className="cta" style={{ background: 'var(--bg-band)', color: 'var(--ink)' }}
                     onClick={() => { setAskQ(''); setAskResult(null); setAskLLM(null); setSheet({ kind: 'ask' }); }}>
                     {ASK_LABEL} — answered from your own numbers
