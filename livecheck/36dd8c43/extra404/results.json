@@ -1,0 +1,166 @@
+[
+ {
+  "test": "enter",
+  "shell": "default",
+  "W": 1194,
+  "opened": "Your money",
+  "paletteGone": true,
+  "third": {
+   "want": "Your checklist",
+   "got": "Your checklist",
+   "sheet": 1
+  },
+  "errs": [],
+  "posts": [],
+  "ok": true
+ },
+ {
+  "test": "enter",
+  "shell": "default",
+  "W": 1440,
+  "opened": "Your money",
+  "paletteGone": true,
+  "third": {
+   "want": "Your checklist",
+   "got": "Your checklist",
+   "sheet": 1
+  },
+  "errs": [],
+  "posts": [],
+  "ok": true
+ },
+ {
+  "test": "enter",
+  "shell": "default",
+  "W": 1920,
+  "opened": "Your money",
+  "paletteGone": true,
+  "third": {
+   "want": "Your checklist",
+   "got": "Your checklist",
+   "sheet": 1
+  },
+  "errs": [],
+  "posts": [],
+  "ok": true
+ },
+ {
+  "test": "landscape",
+  "shell": "default",
+  "W": 860,
+  "H": 430,
+  "menuBtn": 1,
+  "menuTitle": "Menu",
+  "jump": 1,
+  "title": "All sections",
+  "doors": 19,
+  "unique": 19,
+  "names": [
+   "Venue",
+   "Guests & invite",
+   "Food, drinks & supplies",
+   "Your money",
+   "People you’re hiring",
+   "Space, seats & helpers",
+   "Who sits where",
+   "Your checklist",
+   "Calendar",
+   "Calls to make",
+   "What could go wrong",
+   "Messages",
+   "Split the costs",
+   "Make it yours",
+   "Share with family",
+   "Co-hosts",
+   "Ask No Guesswork",
+   "The One-Event Pass",
+   "You & settings"
+  ],
+  "side": false,
+  "errs": [],
+  "posts": [],
+  "ok": true
+ },
+ {
+  "test": "enter",
+  "shell": "flags",
+  "W": 1194,
+  "opened": "Your money",
+  "paletteGone": true,
+  "third": {
+   "want": "Your checklist",
+   "got": "Your checklist",
+   "sheet": 1
+  },
+  "errs": [],
+  "posts": [],
+  "ok": true
+ },
+ {
+  "test": "enter",
+  "shell": "flags",
+  "W": 1440,
+  "opened": "Your money",
+  "paletteGone": true,
+  "third": {
+   "want": "Your checklist",
+   "got": "Your checklist",
+   "sheet": 1
+  },
+  "errs": [],
+  "posts": [],
+  "ok": true
+ },
+ {
+  "test": "enter",
+  "shell": "flags",
+  "W": 1920,
+  "opened": "Your money",
+  "paletteGone": true,
+  "third": {
+   "want": "Your checklist",
+   "got": "Your checklist",
+   "sheet": 1
+  },
+  "errs": [],
+  "posts": [],
+  "ok": true
+ },
+ {
+  "test": "landscape",
+  "shell": "flags",
+  "W": 860,
+  "H": 430,
+  "menuBtn": 1,
+  "menuTitle": "Menu",
+  "jump": 1,
+  "title": "All sections",
+  "doors": 19,
+  "unique": 19,
+  "names": [
+   "Venue",
+   "Guests & invite",
+   "Food, drinks & supplies",
+   "Your money",
+   "People you’re hiring",
+   "Space, seats & helpers",
+   "Who sits where",
+   "Your checklist",
+   "Calendar",
+   "Calls to make",
+   "What could go wrong",
+   "Messages",
+   "Split the costs",
+   "Make it yours",
+   "Share with family",
+   "Co-hosts",
+   "Ask No Guesswork",
+   "The One-Event Pass",
+   "You & settings"
+  ],
+  "side": false,
+  "errs": [],
+  "posts": [],
+  "ok": true
+ }
+]
