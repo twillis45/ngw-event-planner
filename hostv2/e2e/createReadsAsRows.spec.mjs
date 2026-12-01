@@ -126,5 +126,20 @@ for (const shell of ['default', 'new']) {
       expect(geo.bl).toBeGreaterThanOrEqual(geo.pl - 1);
       expect(geo.br).toBeLessThanOrEqual(geo.pr + 1);
     });
+
+    test('the panel knows whether it has a button from a class, not :has()', async ({ page }) => {
+      // Owner, 12/1/2026: the panel's closing border reads a stage class
+      // (has-submit), so WebKit never evaluates a :has() rule on Create.
+      await open(page, DESK, shell);
+      await type(page, 'something nice for my sister');
+      const stage = page.locator('.create-stage');
+      await expect(stage).not.toHaveClass(/has-submit/);
+      const noButton = await page.locator('.heard-panel').evaluate((el) => getComputedStyle(el).borderBottomWidth);
+      expect(noButton).toBe('1px');
+      await type(page, SENTENCE);
+      await expect(stage).toHaveClass(/has-submit/);
+      const withButton = await page.locator('.heard-panel').evaluate((el) => getComputedStyle(el).borderBottomWidth);
+      expect(withButton).toBe('0px');
+    });
   });
 }

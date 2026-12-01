@@ -10243,7 +10243,8 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
   .create-stage.has-heard > .create-notes{ grid-area:notes; }
   .create-stage.has-heard > .heard-panel{ grid-area:panel; margin-top:var(--sp-2); padding:var(--sp-4) var(--sp-5) var(--sp-2);
     border:1px solid var(--line-soft); border-bottom:none; border-radius:var(--r-md) var(--r-md) 0 0; background:var(--bg-band); }
-  .create-stage.has-heard:not(:has(> .create-submitbar)) > .heard-panel{ border-bottom:1px solid var(--line-soft); border-radius:var(--r-md); }
+  /* A stage class, not :has() (owner, 12/1/2026): CreatePage sets has-submit when it draws the button. */
+  .create-stage.has-heard:not(.has-submit) > .heard-panel{ border-bottom:1px solid var(--line-soft); border-radius:var(--r-md); }
   .create-stage.has-heard > .create-submitbar{ grid-area:submit; position:static; margin:0; padding:var(--sp-2) var(--sp-5) var(--sp-4);
     border:1px solid var(--line-soft); border-top:none; border-radius:0 0 var(--r-md) var(--r-md); background:var(--bg-band); }
 }

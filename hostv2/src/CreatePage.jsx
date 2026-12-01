@@ -285,7 +285,7 @@ export default function CreatePage({ c }) {
   const vendorLine = empty ? null : vendorRolesLine(heardVendorIntents(smartText));
 
   return (
-    <div className={'create-stage' + (empty ? ' centered' : ' has-heard')}>
+    <div className={'create-stage' + (empty ? ' centered' : ' has-heard') + (!empty && effType ? ' has-submit' : '')}>
       <div className="create-head">
         {/* A WAY BACK (P1-1): Create opened over a plan of hers keeps it one tap away. */}
         {eventIsTheHostsOwn && (
