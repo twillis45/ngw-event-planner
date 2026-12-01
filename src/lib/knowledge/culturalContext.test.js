@@ -5,6 +5,7 @@ import { ALL_PLAYBOOKS } from '../playbooks';
 import { isGroundedCulture, CULTURAL_SOURCES, culturalSourcesFor } from './culturalContext';
 import { detectGapsInPlaybook } from './playbookSchema';
 import { playbookDecisionBoard } from '../playbooks/index.js';
+import { addDaysISO } from '../dateChips';
 
 describe('cultural axis', () => {
   test('grounds a meaningful set of tradition-steered decisions, every one sourced', () => {
@@ -54,7 +55,7 @@ describe('cultural axis', () => {
   });
 
   test('the board surfaces culturalContext + culturalGrounded (reaches runtime)', () => {
-    const b = playbookDecisionBoard({ id: 'e', type: 'Kwanzaa Gathering', date: '2026-12-20', guests: [], guestEstimate: 20 });
+    const b = playbookDecisionBoard({ id: 'e', type: 'Kwanzaa Gathering', date: addDaysISO(null, 19), guests: [], guestEstimate: 20 });
     const rows = [...b.open, ...b.locked, ...(b.deferred || [])];
     const grounded = rows.filter((r) => r.culturalGrounded);
     expect(grounded.length).toBeGreaterThan(0);
