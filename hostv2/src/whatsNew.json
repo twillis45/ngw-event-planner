@@ -10,6 +10,16 @@
   },
   {
     "date": "2026-12-01",
+    "through": "v2026.12.01.7",
+    "headline": "Your invite says one arrival time, and your account and dates are easier to reach",
+    "bullets": [
+      "For a dinner, the invite email's card now says when to arrive and when dinner is served, matching your note and the invite page, even when you typed the time as \"3pm\". Helpers see the same time.",
+      "Signed in with no plans yet? The welcome screen now shows your account, with Account settings and Sign out.",
+      "On a phone, tap the date under your event's name to open Date & time."
+    ]
+  },
+  {
+    "date": "2026-12-01",
     "through": "v2026.12.01.5",
     "headline": "Start-time hints read naturally",
     "bullets": [
