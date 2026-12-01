@@ -218,9 +218,11 @@ export function proposeStartTime(event, weather) {
   const rotBucket = ruleOfThumbBucket(ev);
   const rotMin = ANCHOR_HOUR[rotBucket] != null ? ANCHOR_HOUR[rotBucket] * 60 : 15 * 60;
   const typeWord = String(ev.type || 'event').toLowerCase();
+  // Plain English plural of the type's last word: parties, brunches, showers.
+  const typesWord = typeWord.replace(/([^aeiou])y$/, '$1ie').replace(/(s|x|z|ch|sh)$/, '$1e') + 's';
   return {
     hhmm: hhmm(rotMin), minutes: rotMin, label: pretty(rotMin),
-    basis: 'rule-of-thumb', grounded: false, drivers: [`most ${typeWord}s are ${rotBucket}`],
-    why: `Most ${typeWord}s are ${rotBucket} gatherings, so we set a ${pretty(rotMin)} start to plan around — this is a starting point, not your plan. Change it to whatever is true.`,
+    basis: 'rule-of-thumb', grounded: false, drivers: [`most ${typesWord} are ${rotBucket}`],
+    why: `Most ${typesWord} are ${rotBucket} gatherings, so we set a ${pretty(rotMin)} start to plan around — this is a starting point, not your plan. Change it to whatever is true.`,
   };
 }

@@ -88,3 +88,21 @@ export function upNextStep(phases, isHandled = () => false) {
   for (const p of phases || []) for (const r of p.rows) if (!isHandled(r.t)) return { phase: p.key, ...r };
   return null;
 }
+
+/** The dinner's steps stay ONE group (owner, 11/24/2026: "one group under the
+ *  dinner"): the whole group sits in the phase of its earliest OPEN step, and a
+ *  phase left empty drops out. One source for the old sheet and the part page
+ *  (owner, 12/1/2026), so their phase counts always match. */
+export function keepDinnerTogether(phases, dinnerIds) {
+  const ids = dinnerIds instanceof Set ? dinnerIds : new Set(dinnerIds || []);
+  if (!ids.size) return phases;
+  const isDinner = (r) => r && r.t && ids.has(r.t.id);
+  const home = phases.find((p) => p.rows.some((r) => isDinner(r) && !r.t.done)) || phases.find((p) => p.rows.some(isDinner));
+  if (!home) return phases;
+  const out = phases.map((p) => ({ ...p, rows: [...p.rows] }));
+  const at = phases.indexOf(home);
+  const moved = [];
+  out.forEach((p, k) => { if (k !== at) { moved.push(...p.rows.filter(isDinner)); p.rows = p.rows.filter((r) => !isDinner(r)); } });
+  out[at].rows = [...out[at].rows, ...moved];
+  return out.filter((p) => p.rows.length);
+}

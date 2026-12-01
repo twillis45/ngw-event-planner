@@ -1,5 +1,5 @@
 {
- "about": "Every feature of today's Food, Venue, Money, People you're hiring and Calls to make sheets, with where it lands on the part pages (?parts=new; renders https://claude.ai/artifact/FgRvZoqgSx56wfua5etj1m). partEveryFeatureHasAHome.test.mjs checks each still exists in today's sheet (anchor) and that the page reaches it (reach). The e2e eachPartHasItsPage taps through them.",
+ "about": "Every feature of today's Food, Venue, Money, People you're hiring and Calls to make and Your checklist sheets, with where it lands on the part pages (?parts=new; renders https://claude.ai/artifact/FgRvZoqgSx56wfua5etj1m). partEveryFeatureHasAHome.test.mjs checks each still exists in today's sheet (anchor) and that the page reaches it (reach). The e2e eachPartHasItsPage taps through them.",
  "places": {
   "question": "Asked once at the top of the part's page until answered",
   "path": "A step on the part's path, or its bottom button",
@@ -1323,6 +1323,174 @@
    "reach": {
     "file": "../src/guestsKit/PartPage.jsx",
     "contains": "data-path-fold"
+   }
+  },
+  {
+   "id": "checklist-count",
+   "part": "checklist",
+   "home": "path",
+   "where": "The headline: 'Checked off · N of M', from checklistProgress, as the sheet's hero",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "eyebrow=\"Checked off\""
+   },
+   "reach": {
+    "file": "src/ChecklistPartPage.jsx",
+    "contains": "label: 'Checked off'"
+   }
+  },
+  {
+   "id": "checklist-sentence",
+   "part": "checklist",
+   "home": "row",
+   "where": "The sheet's own sentence under the count, word for word (still open · already handled by your plan)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "already handled by your plan — tap to confirm."
+   },
+   "reach": {
+    "file": "src/ChecklistPartPage.jsx",
+    "contains": "already handled by your plan — tap to confirm."
+   }
+  },
+  {
+   "id": "checklist-phases",
+   "part": "checklist",
+   "home": "path",
+   "where": "Start to finish stands open; its steps are the phases, each its name with its dates under it",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "renderChecklistPhases("
+   },
+   "reach": {
+    "file": "src/ChecklistPartPage.jsx",
+    "contains": "checklistPhases(event, live"
+   }
+  },
+  {
+   "id": "checklist-up-next",
+   "part": "checklist",
+   "home": "row",
+   "where": "Up next: the step to do now, its date and who has it; from 1024 it docks beside the list",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "data-up-next-step"
+   },
+   "reach": {
+    "file": "src/ChecklistPartPage.jsx",
+    "contains": "data-up-next="
+   }
+  },
+  {
+   "id": "checklist-check-off",
+   "part": "checklist",
+   "home": "path",
+   "where": "The bottom button checks off the step up next; every step's own circle is one tap down",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "data-step-check"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "checkTask: (id) =>"
+   }
+  },
+  {
+   "id": "checklist-give",
+   "part": "checklist",
+   "home": "oneTapDown",
+   "where": "Give a step to someone (helper link, email, call, confirm): on the step, one tap down",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": ">Give this to someone<"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "openTask: (id, extra) => legacy('tasks'"
+   }
+  },
+  {
+   "id": "checklist-row-action",
+   "part": "checklist",
+   "home": "oneTapDown",
+   "where": "A step's own action (add the album link, open its section): on the step, one tap down",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "data-row-action"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "openTask: (id, extra) => legacy('tasks'"
+   }
+  },
+  {
+   "id": "checklist-photos",
+   "part": "checklist",
+   "home": "oneTapDown",
+   "where": "The photo-share row on a photos step: on the step, one tap down",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "data-row-photos"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "openTask: (id, extra) => legacy('tasks'"
+   }
+  },
+  {
+   "id": "checklist-retired",
+   "part": "checklist",
+   "home": "more",
+   "where": "Steps no longer needed: a row in More, only when there are some",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "setRetiredOpen(o => !o)"
+   },
+   "reach": {
+    "file": "src/ChecklistPartPage.jsx",
+    "contains": "key: 'retired'"
+   }
+  },
+  {
+   "id": "checklist-done",
+   "part": "checklist",
+   "home": "more",
+   "where": "The done fold ('the plan has them'): Every step on one page, in More",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "setDoneOpen(false)"
+   },
+   "reach": {
+    "file": "src/ChecklistPartPage.jsx",
+    "contains": "key: 'all'"
+   }
+  },
+  {
+   "id": "checklist-vendor-owed",
+   "part": "checklist",
+   "home": "more",
+   "where": "What vendors are owed: Every step on one page, in More",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "vendorObligations(event)"
+   },
+   "reach": {
+    "file": "src/ChecklistPartPage.jsx",
+    "contains": "key: 'all'"
+   }
+  },
+  {
+   "id": "checklist-draft",
+   "part": "checklist",
+   "home": "path",
+   "where": "No steps yet: the button drafts the checklist from the playbook",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": ">Draft my checklist from the playbook<"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "draftTasks: () => draftTimeline()"
    }
   }
  ]
