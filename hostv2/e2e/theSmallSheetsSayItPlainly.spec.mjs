@@ -112,7 +112,18 @@ test('What could go wrong: grouped by its tags, the quiet groups folded with the
     if (quiet) {
       expect(await g.evaluate((d) => d.tagName === 'DETAILS' && !d.open), `${n} is folded`).toBe(true);
       expect((await g.locator('summary').boundingBox()).height).toBeGreaterThanOrEqual(44);
+      // THE FOLD SAYS IT OPENS (owner, 11/30/2026, live on a Watch Party: "Seems
+      // to be missing items"): a lone ▸ at the row's far edge read as an empty
+      // heading. Folded, the heading says "Show N ›" right after its name;
+      // open, "Hide".
+      const show = g.locator('summary [data-risk-show]');
+      await expect(show).toBeVisible();
+      await expect(show).toHaveText(`Show ${count} ›`);
+      const gap = await g.locator('summary').evaluate((sm) => sm.querySelector('[data-risk-show]').getBoundingClientRect().left - sm.querySelector('[data-risk-name]').getBoundingClientRect().right);
+      expect(gap, 'next to the name, not at the far edge').toBeLessThanOrEqual(16);
       await g.locator('summary').click();
+      await expect(g.locator('summary [data-risk-hide]')).toHaveText('Hide');
+      await expect(show).toBeHidden();
     }
     for (let i = 0; i < count; i++) {
       const btns = rows.nth(i).locator('.actions-row button');

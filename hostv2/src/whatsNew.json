@@ -1,5 +1,21 @@
 [
   {
+    "date": "2026-12-01",
+    "through": "v2026.12.01.2",
+    "headline": "What's new shows when each change reached you",
+    "bullets": [
+      "Each entry now shows the day and time it reached you, in your own time zone, even when a change went out just after midnight."
+    ]
+  },
+  {
+    "date": "2026-11-30",
+    "through": "v2026.11.30.15",
+    "headline": "Every risk is listed, folded ones too",
+    "bullets": [
+      "In What could go wrong, the quieter groups now say how many they hold and open with \"Show\", next to their name."
+    ]
+  },
+  {
     "date": "2026-11-30",
     "through": "v2026.11.30.13",
     "headline": "Every section opens with what matters",
