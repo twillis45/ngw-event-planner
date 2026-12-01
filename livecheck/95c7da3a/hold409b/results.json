@@ -1,0 +1,94 @@
+[
+ {
+  "shell": "default",
+  "W": 390,
+  "mode": "noanchor",
+  "drift": 0,
+  "errs": [],
+  "posts": [],
+  "ok": true
+ },
+ {
+  "shell": "default",
+  "W": 390,
+  "mode": "noanchor-late",
+  "drift": 0,
+  "errs": [],
+  "posts": [],
+  "ok": true
+ },
+ {
+  "shell": "default",
+  "W": 390,
+  "mode": "noanchor-scroll",
+  "drift": 0,
+  "moved": 300,
+  "scrollOk": true,
+  "errs": [],
+  "posts": [],
+  "ok": true
+ },
+ {
+  "shell": "default",
+  "W": 390,
+  "mode": "anchor",
+  "drift": 0,
+  "errs": [],
+  "posts": [],
+  "ok": true
+ },
+ {
+  "shell": "default",
+  "W": 390,
+  "mode": "phone",
+  "drift": 0,
+  "errs": [],
+  "posts": [],
+  "ok": true
+ },
+ {
+  "shell": "flags",
+  "W": 390,
+  "mode": "noanchor",
+  "error": "locator.click: Timeout 8000ms exceeded.",
+  "errs": [],
+  "posts": [],
+  "ok": false
+ },
+ {
+  "shell": "flags",
+  "W": 390,
+  "mode": "noanchor-late",
+  "error": "locator.click: Timeout 8000ms exceeded.",
+  "errs": [],
+  "posts": [],
+  "ok": false
+ },
+ {
+  "shell": "flags",
+  "W": 390,
+  "mode": "noanchor-scroll",
+  "error": "locator.click: Timeout 8000ms exceeded.",
+  "errs": [],
+  "posts": [],
+  "ok": false
+ },
+ {
+  "shell": "flags",
+  "W": 390,
+  "mode": "anchor",
+  "error": "locator.click: Timeout 8000ms exceeded.",
+  "errs": [],
+  "posts": [],
+  "ok": false
+ },
+ {
+  "shell": "flags",
+  "W": 390,
+  "mode": "phone",
+  "error": "locator.click: Timeout 8000ms exceeded.",
+  "errs": [],
+  "posts": [],
+  "ok": false
+ }
+]

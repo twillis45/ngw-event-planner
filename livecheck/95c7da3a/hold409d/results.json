@@ -1,0 +1,57 @@
+[
+ {
+  "shell": "flags",
+  "W": 390,
+  "mode": "noanchor",
+  "where": "part",
+  "partRow": 4,
+  "error": "locator.click: Timeout 8000ms exceeded.",
+  "errs": [],
+  "posts": [],
+  "ok": false
+ },
+ {
+  "shell": "flags",
+  "W": 390,
+  "mode": "noanchor-late",
+  "where": "part",
+  "partRow": 4,
+  "error": "locator.click: Timeout 8000ms exceeded.",
+  "errs": [],
+  "posts": [],
+  "ok": false
+ },
+ {
+  "shell": "flags",
+  "W": 390,
+  "mode": "noanchor-scroll",
+  "where": "part",
+  "partRow": 4,
+  "error": "locator.click: Timeout 8000ms exceeded.",
+  "errs": [],
+  "posts": [],
+  "ok": false
+ },
+ {
+  "shell": "flags",
+  "W": 390,
+  "mode": "anchor",
+  "where": "part",
+  "partRow": 4,
+  "error": "locator.click: Timeout 8000ms exceeded.",
+  "errs": [],
+  "posts": [],
+  "ok": false
+ },
+ {
+  "shell": "flags",
+  "W": 390,
+  "mode": "phone",
+  "where": "part",
+  "partRow": 4,
+  "error": "locator.click: Timeout 8000ms exceeded.",
+  "errs": [],
+  "posts": [],
+  "ok": false
+ }
+]

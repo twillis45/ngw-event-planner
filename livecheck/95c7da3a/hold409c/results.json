@@ -1,0 +1,104 @@
+[
+ {
+  "shell": "shellnew",
+  "W": 390,
+  "mode": "noanchor",
+  "where": "sheet",
+  "drift": 0,
+  "errs": [],
+  "posts": [],
+  "ok": true
+ },
+ {
+  "shell": "shellnew",
+  "W": 390,
+  "mode": "noanchor-late",
+  "where": "sheet",
+  "drift": 0,
+  "errs": [],
+  "posts": [],
+  "ok": true
+ },
+ {
+  "shell": "shellnew",
+  "W": 390,
+  "mode": "noanchor-scroll",
+  "where": "sheet",
+  "drift": 0,
+  "moved": 300,
+  "scrollOk": true,
+  "errs": [],
+  "posts": [],
+  "ok": true
+ },
+ {
+  "shell": "shellnew",
+  "W": 390,
+  "mode": "anchor",
+  "where": "sheet",
+  "drift": 0,
+  "errs": [],
+  "posts": [],
+  "ok": true
+ },
+ {
+  "shell": "shellnew",
+  "W": 390,
+  "mode": "phone",
+  "where": "sheet",
+  "drift": 0,
+  "errs": [],
+  "posts": [],
+  "ok": true
+ },
+ {
+  "shell": "flags",
+  "W": 390,
+  "mode": "noanchor",
+  "where": "part",
+  "error": "locator.evaluate: Timeout 8000ms exceeded.",
+  "errs": [],
+  "posts": [],
+  "ok": false
+ },
+ {
+  "shell": "flags",
+  "W": 390,
+  "mode": "noanchor-late",
+  "where": "part",
+  "error": "locator.evaluate: Timeout 8000ms exceeded.",
+  "errs": [],
+  "posts": [],
+  "ok": false
+ },
+ {
+  "shell": "flags",
+  "W": 390,
+  "mode": "noanchor-scroll",
+  "where": "part",
+  "error": "locator.evaluate: Timeout 8000ms exceeded.",
+  "errs": [],
+  "posts": [],
+  "ok": false
+ },
+ {
+  "shell": "flags",
+  "W": 390,
+  "mode": "anchor",
+  "where": "part",
+  "error": "locator.evaluate: Timeout 8000ms exceeded.",
+  "errs": [],
+  "posts": [],
+  "ok": false
+ },
+ {
+  "shell": "flags",
+  "W": 390,
+  "mode": "phone",
+  "where": "part",
+  "error": "locator.evaluate: Timeout 8000ms exceeded.",
+  "errs": [],
+  "posts": [],
+  "ok": false
+ }
+]
