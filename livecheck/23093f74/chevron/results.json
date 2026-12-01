@@ -1,0 +1,180 @@
+[
+ {
+  "QS": "&parts=new",
+  "W": 1440,
+  "part": "/Food, drinks|Food & drinks/i",
+  "before": []
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1440,
+  "part": "/Your money/i",
+  "before": []
+ },
+ {
+  "QS": "&parts=new",
+  "W": 390,
+  "part": "/Food, drinks|Food & drinks/i",
+  "before": [
+   {
+    "sel": "[data-path-fold] button.row.gk-go",
+    "text": "Start to finish 1 of 4 done",
+    "exp": "false",
+    "glyphs": [
+     {
+      "tag": "span",
+      "cls": "nm",
+      "t": "Sta",
+      "tf": "none",
+      "rot": "none",
+      "tr": "0s"
+     },
+     {
+      "tag": "span",
+      "cls": "val",
+      "t": "1 o",
+      "tf": "none",
+      "rot": "none",
+      "tr": "0s"
+     },
+     {
+      "tag": "svg",
+      "cls": "gk-chev",
+      "t": "",
+      "tf": "none",
+      "rot": "none",
+      "tr": "0.16s"
+     }
+    ]
+   }
+  ],
+  "after": [
+   {
+    "sel": "[data-path-fold] button.row.gk-go",
+    "text": "Start to finish 1 of 4 done",
+    "exp": "true",
+    "glyphs": [
+     {
+      "tag": "span",
+      "cls": "nm",
+      "t": "Sta",
+      "tf": "none",
+      "rot": "none",
+      "tr": "0s"
+     },
+     {
+      "tag": "span",
+      "cls": "val",
+      "t": "1 o",
+      "tf": "none",
+      "rot": "none",
+      "tr": "0s"
+     },
+     {
+      "tag": "svg",
+      "cls": "gk-chev",
+      "t": "",
+      "tf": "matrix(0, 1, -1, 0, 0, 0)",
+      "rot": "none",
+      "tr": "0.16s"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "QS": "&parts=new",
+  "W": 390,
+  "part": "/Your money/i",
+  "before": []
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1440,
+  "part": "/Food, drinks|Food & drinks/i",
+  "before": []
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1440,
+  "part": "/Your money/i",
+  "before": []
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 390,
+  "part": "/Food, drinks|Food & drinks/i",
+  "before": [
+   {
+    "sel": "[data-path-fold] button.row.gk-go",
+    "text": "Start to finish 1 of 4 done",
+    "exp": "false",
+    "glyphs": [
+     {
+      "tag": "span",
+      "cls": "nm",
+      "t": "Sta",
+      "tf": "none",
+      "rot": "none",
+      "tr": "0s"
+     },
+     {
+      "tag": "span",
+      "cls": "val",
+      "t": "1 o",
+      "tf": "none",
+      "rot": "none",
+      "tr": "0s"
+     },
+     {
+      "tag": "svg",
+      "cls": "gk-chev",
+      "t": "",
+      "tf": "none",
+      "rot": "none",
+      "tr": "0.16s"
+     }
+    ]
+   }
+  ],
+  "after": [
+   {
+    "sel": "[data-path-fold] button.row.gk-go",
+    "text": "Start to finish 1 of 4 done",
+    "exp": "true",
+    "glyphs": [
+     {
+      "tag": "span",
+      "cls": "nm",
+      "t": "Sta",
+      "tf": "none",
+      "rot": "none",
+      "tr": "0s"
+     },
+     {
+      "tag": "span",
+      "cls": "val",
+      "t": "1 o",
+      "tf": "none",
+      "rot": "none",
+      "tr": "0s"
+     },
+     {
+      "tag": "svg",
+      "cls": "gk-chev",
+      "t": "",
+      "tf": "matrix(0, 1, -1, 0, 0, 0)",
+      "rot": "none",
+      "tr": "0.16s"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 390,
+  "part": "/Your money/i",
+  "before": []
+ }
+]

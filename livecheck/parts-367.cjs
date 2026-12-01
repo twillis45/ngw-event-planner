@@ -6,7 +6,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
 const B = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/?noanalytics=1&elegant=1';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-parts367'); fs.mkdirSync(OUT, { recursive: true });
 const QSS = (process.env.QSS || '&parts=new|&parts=new&shell=new').split('|');
-const PARTS = (process.env.GROUPA === '0' ? [] : [['vendors', /People you.re hiring|Vendors/i], ['calls', /Calls to make/i]]).concat([['food', /Food, drinks & supplies|Food & drinks|spread/i], ['venue', /^Venue|Where/i], ['money', /Your money|Money|Budget/i]]);
+const PARTS = (process.env.GROUPA === '0' ? [] : [['vendors', /People you.re hiring|Vendors/i], ['calls', /Calls to make/i]]).concat([['food', /Food, drinks & supplies|Food & drinks|spread/i], ['venue', /^Venue|Where/i], ['money', /Your money|Money|Budget/i], ['checklist', /Your checklist|Checklist/i]]).filter(([k]) => !process.env.ONLY || process.env.ONLY.split(',').includes(k));
 const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 const EV = { id: 'E2E_TEST_parts', name: 'E2E_TEST_ Parts dinner', type: 'Dinner Party', createdAt: day(-3), date: day(30), startTime: '18:00',
   guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], vendors: [], budget: [], timeline: [] };
@@ -26,8 +26,8 @@ async function openPart(p, re) {
     const c = await b.newContext({ viewport: { width: W, height: ({ 390: 844, 1194: 834, 1440: 900, 1920: 1080 })[W] || 900 }, hasTouch: true, isMobile: W === 390, timezoneId: 'America/New_York' });
     await c.route('**/*', (rt) => ['GET', 'HEAD', 'OPTIONS'].includes(rt.request().method()) ? rt.continue() : rt.abort());
     await c.addInitScript((e) => { navigator.share = async () => {}; try { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} }, configurable: true }); } catch (x) {} window.open = () => null;
-      if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
-      localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); }, EV);
+      let ss; try { ss = sessionStorage; } catch (x) { return; } if (ss.getItem('seeded')) return; ss.setItem('seeded', '1'); if (e) localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e ? e.id : 'test-day-before-vendors');
+      localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); }, process.env.SAMPLE ? null : EV);
     const p = await c.newPage(); p.setDefaultTimeout(8000); const errs = []; p.on('pageerror', (e) => errs.push(String(e.message).slice(0, 120)));
     try { await p.goto(B + QS, { waitUntil: 'networkidle' }).catch(() => {}); await p.waitForTimeout(1500);
       r.how = await openPart(p, re); await p.waitForTimeout(1200);
@@ -57,7 +57,7 @@ async function openPart(p, re) {
         if (r.action) { const before = errs.length; await p.locator('[data-part-action]').first().click().catch((e) => { r.actErr = String(e.message).slice(0, 80); });
           await p.waitForTimeout(900); r.afterAction = await p.evaluate(() => ({ sheets: document.querySelectorAll('[data-parts-kit] .scrim, .sheet, [role=dialog]').length, focus: document.activeElement ? (document.activeElement.getAttribute('aria-label') || document.activeElement.tagName) : null }));
           r.actionErrs = errs.length - before; await p.screenshot({ path: path.join(OUT, `${QS.replace(/\W+/g, '_')}-${W}-${key}-action.jpg`), type: 'jpeg', quality: 50 });
-          await p.keyboard.press('Escape'); await p.waitForTimeout(400); }
+          if (await p.locator('.sheet:visible, [role=dialog]:visible').count()) { await p.keyboard.press('Escape'); await p.waitForTimeout(400); } }
         await p.goBack().catch(() => {}); await p.waitForTimeout(800); r.backLeft = !(await p.locator('[data-part]:visible').count());
       }
       // The lit step must not sit after a step that is still 'later' (the path lights the first open step).

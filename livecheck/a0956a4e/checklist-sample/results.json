@@ -1,0 +1,490 @@
+[
+ {
+  "QS": "&parts=new",
+  "W": 390,
+  "key": "checklist",
+  "how": "doors",
+  "page": "checklist",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "6 still open · 1 already handled by your plan — tap to confirm.",
+   "left": 16,
+   "width": 358,
+   "paneLeft": 0,
+   "sideR": null,
+   "fromSide": null,
+   "backL": null,
+   "actL": 16,
+   "actW": 358
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "m-2026-11",
+    "s": "done"
+   },
+   {
+    "k": "week",
+    "s": "done"
+   },
+   {
+    "k": "day",
+    "s": "now"
+   },
+   {
+    "k": "nodate",
+    "s": "later"
+   }
+  ],
+  "now": [
+   "day"
+  ],
+  "action": "Check it off",
+  "ctl": 5,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Start to finish",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 0,
+  "afterAction": {
+   "sheets": 1,
+   "focus": "BUTTON"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1194,
+  "key": "checklist",
+  "how": "rail",
+  "page": "checklist",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "6 still open · 1 already handled by your plan — tap to confirm.",
+   "left": 233,
+   "width": 334,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 444,
+   "actW": 130
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "m-2026-11",
+    "s": "done"
+   },
+   {
+    "k": "week",
+    "s": "done"
+   },
+   {
+    "k": "day",
+    "s": "now"
+   },
+   {
+    "k": "nodate",
+    "s": "later"
+   }
+  ],
+  "now": [
+   "day"
+  ],
+  "action": "Check it off",
+  "ctl": 4,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Start to finish",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 0,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "BUTTON"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1440,
+  "key": "checklist",
+  "how": "rail",
+  "page": "checklist",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "6 still open · 1 already handled by your plan — tap to confirm.",
+   "left": 233,
+   "width": 376,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 487,
+   "actW": 130
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "m-2026-11",
+    "s": "done"
+   },
+   {
+    "k": "week",
+    "s": "done"
+   },
+   {
+    "k": "day",
+    "s": "now"
+   },
+   {
+    "k": "nodate",
+    "s": "later"
+   }
+  ],
+  "now": [
+   "day"
+  ],
+  "action": "Check it off",
+  "ctl": 4,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Start to finish",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 0,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "BUTTON"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1920,
+  "key": "checklist",
+  "how": "rail",
+  "page": "checklist",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "6 still open · 1 already handled by your plan — tap to confirm.",
+   "left": 233,
+   "width": 376,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 487,
+   "actW": 130
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "m-2026-11",
+    "s": "done"
+   },
+   {
+    "k": "week",
+    "s": "done"
+   },
+   {
+    "k": "day",
+    "s": "now"
+   },
+   {
+    "k": "nodate",
+    "s": "later"
+   }
+  ],
+  "now": [
+   "day"
+  ],
+  "action": "Check it off",
+  "ctl": 4,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Start to finish",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 0,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "BUTTON"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 390,
+  "key": "checklist",
+  "how": "shell-tab",
+  "page": "checklist",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "6 still open · 1 already handled by your plan — tap to confirm.",
+   "left": 16,
+   "width": 358,
+   "paneLeft": 0,
+   "sideR": null,
+   "fromSide": null,
+   "backL": null,
+   "actL": 16,
+   "actW": 358
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "m-2026-11",
+    "s": "done"
+   },
+   {
+    "k": "week",
+    "s": "done"
+   },
+   {
+    "k": "day",
+    "s": "now"
+   },
+   {
+    "k": "nodate",
+    "s": "later"
+   }
+  ],
+  "now": [
+   "day"
+  ],
+  "action": "Check it off",
+  "ctl": 5,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Start to finish",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 0,
+  "afterAction": {
+   "sheets": 1,
+   "focus": "BUTTON"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1194,
+  "key": "checklist",
+  "how": "shell-side",
+  "page": "checklist",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "6 still open · 1 already handled by your plan — tap to confirm.",
+   "left": 293,
+   "width": 310,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 480,
+   "actW": 130
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "m-2026-11",
+    "s": "done"
+   },
+   {
+    "k": "week",
+    "s": "done"
+   },
+   {
+    "k": "day",
+    "s": "now"
+   },
+   {
+    "k": "nodate",
+    "s": "later"
+   }
+  ],
+  "now": [
+   "day"
+  ],
+  "action": "Check it off",
+  "ctl": 4,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Start to finish",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 0,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "BUTTON"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1440,
+  "key": "checklist",
+  "how": "shell-side",
+  "page": "checklist",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "6 still open · 1 already handled by your plan — tap to confirm.",
+   "left": 293,
+   "width": 376,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 547,
+   "actW": 130
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "m-2026-11",
+    "s": "done"
+   },
+   {
+    "k": "week",
+    "s": "done"
+   },
+   {
+    "k": "day",
+    "s": "now"
+   },
+   {
+    "k": "nodate",
+    "s": "later"
+   }
+  ],
+  "now": [
+   "day"
+  ],
+  "action": "Check it off",
+  "ctl": 4,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Start to finish",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 0,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "BUTTON"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1920,
+  "key": "checklist",
+  "how": "shell-side",
+  "page": "checklist",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "6 still open · 1 already handled by your plan — tap to confirm.",
+   "left": 293,
+   "width": 376,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 547,
+   "actW": 130
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "m-2026-11",
+    "s": "done"
+   },
+   {
+    "k": "week",
+    "s": "done"
+   },
+   {
+    "k": "day",
+    "s": "now"
+   },
+   {
+    "k": "nodate",
+    "s": "later"
+   }
+  ],
+  "now": [
+   "day"
+  ],
+  "action": "Check it off",
+  "ctl": 4,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Start to finish",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 0,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "BUTTON"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ }
+]
