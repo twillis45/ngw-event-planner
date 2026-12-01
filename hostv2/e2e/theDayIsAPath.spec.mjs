@@ -1,0 +1,135 @@
+// ─── THE DAY IS A PATH (Wave 3 session 1, spec frozen 12/1/2026, §4a) ────────
+//
+// Behind ?parts=new The Day reads as a path, the way the plan parts do: before
+// (the day-of list), then the day's phases (Setup · Doors · The event ·
+// Send-off), each with its count. The lit step is the phase that holds the cue
+// the clock is on (dayState.nowCue); before the doors open with day-of items
+// still open, the list is lit and its button is the page's one lit button.
+// Preview lights nothing. Without the flag nothing changes.
+//
+// Drives the screen with the clock set, on a plan whose rows are the host's
+// own: a 6 PM birthday, set-up at 2, doors at 6, dinner at 7, cake at 8:30.
+import { test, expect, settled, goToStage, dateIn } from './fixtures.mjs';
+
+const DAY = '2026-12-12';
+const party = (date) => ({
+  id: 'day-path-probe', type: 'Birthday', name: 'Path probe', date, startTime: '18:00', startTimeSource: 'host',
+  guestMode: 'count', guestCount: 20, guests: [], vendors: [], budget: [], timeline: [],
+  rosEdited: true,
+  ros: [
+    { id: 'p1', time: '14:00', segment: 'Set up the tables' },
+    { id: 'p2', time: '18:00', segment: 'Guests arrive' },
+    { id: 'p3', time: '19:00', segment: 'Dinner' },
+    { id: 'p4', time: '20:30', segment: 'Cake' },
+  ],
+});
+const boot = async (page, { date = DAY, at = null, flag = true } = {}) => {
+  if (at) await page.clock.setFixedTime(new Date(DAY + 'T' + at));
+  await page.addInitScript((e) => {
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
+    localStorage.setItem('ngw-welcomed', '1');
+    localStorage.setItem('ngw-v2-welcomed', '1');
+    localStorage.setItem('ngw-hostv2-last-event', e.id);
+    if (!localStorage.getItem('ngw-hostv2-custom-events')) localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e]));
+  }, party(date));
+  await page.goto(flag ? '?elegant=1&parts=new' : '?elegant=1');
+  await settled(page);
+  await goToStage(page, 'The Day');
+  await settled(page);
+};
+const step = (page, k) => page.locator(`[data-day-path] [data-step="${k}"]`);
+
+// "Lit" is the measure oneLitButtonOnTheDay uses: computed background-image IS
+// --cta-grad. The stage is walked top to bottom through every scroll container.
+const litAll = () => {
+  const probe = document.createElement('div');
+  probe.style.backgroundImage = 'var(--cta-grad)';
+  document.body.appendChild(probe);
+  const lit = getComputedStyle(probe).backgroundImage;
+  probe.remove();
+  return [...document.querySelectorAll('button, a, [role="button"]')].filter((e) => {
+    if (!e.getClientRects().length || e.closest('.sheet, [inert], [aria-hidden="true"], details:not([open]) > :not(summary)')) return false;
+    const cs = getComputedStyle(e);
+    return cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.01 && cs.backgroundImage === lit;
+  }).map((e) => {
+    const b = e.getBoundingClientRect();
+    return { label: (e.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 40),
+      onScreen: b.bottom > 0 && b.top < innerHeight && b.right > 0 && b.left < innerWidth };
+  });
+};
+const oneLitAtEveryScrollStop = async (page) => {
+  const seen = new Set();
+  const take = async () => {
+    const found = await page.evaluate(litAll);
+    const on = found.filter((f) => f.onScreen);
+    expect(on.length, `lit at once: ${on.map((f) => f.label).join(' | ')}`).toBeLessThanOrEqual(1);
+    on.forEach((f) => seen.add(f.label));
+  };
+  await take();
+  for (let i = 0; i < 40; i++) {
+    const moved = await page.evaluate(() => {
+      let any = false;
+      for (const el of [document.scrollingElement, ...document.querySelectorAll('*')]) {
+        if (!el || el.closest('.sheet')) continue;
+        const cs = el === document.scrollingElement ? null : getComputedStyle(el);
+        if (cs && !/(auto|scroll)/.test(cs.overflowY)) continue;
+        if (el.scrollHeight - el.clientHeight <= 4) continue;
+        const before = el.scrollTop;
+        el.scrollTop = Math.min(el.scrollHeight, before + Math.max(200, el.clientHeight * 0.8));
+        if (el.scrollTop !== before) any = true;
+      }
+      return any;
+    });
+    await page.waitForTimeout(120);
+    await take();
+    if (!moved) break;
+  }
+  return [...seen];
+};
+const toTop = (page) => page.evaluate(() => { for (const el of [document.scrollingElement, ...document.querySelectorAll('*')]) if (el && el.scrollTop) el.scrollTop = 0; });
+
+test('7 AM on the day: the day-of list is the lit step, and its button is the one lit', async ({ page }) => {
+  await boot(page, { at: '07:00:00' });
+  await expect(page.locator('[data-day-path]')).toBeVisible();
+  await expect(step(page, 'before')).toHaveAttribute('data-state', 'now');
+  await expect(step(page, 'before')).toContainText('Before guests arrive');
+  for (const k of ['setup', 'doors', 'program']) await expect(step(page, k)).toHaveAttribute('data-state', 'later');
+  await expect(step(page, 'setup')).toContainText('1 to go');
+  await expect(step(page, 'program')).toContainText('2 to go');
+  const lit = await oneLitAtEveryScrollStop(page);
+  expect(lit).toEqual(['Check the day-of list']);
+  await toTop(page);
+  await page.getByRole('button', { name: 'Check the day-of list' }).click();
+  await expect(page.locator('.dayof-card [data-dayof-item]').first()).toBeInViewport();
+});
+
+test('7:10 PM: the phase holding the cue the clock is on is lit; its button is the cue’s', async ({ page }) => {
+  await boot(page, { at: '19:10:00' });
+  await expect(step(page, 'program')).toHaveAttribute('data-state', 'now');
+  await expect(step(page, 'program')).toHaveAttribute('aria-current', 'step');
+  await expect(page.locator('[data-day-path] [data-state="now"]')).toHaveCount(1);
+  // Nothing on the record is done, so nothing reads done by its place.
+  await expect(step(page, 'setup')).not.toHaveAttribute('data-state', 'done');
+  const lit = await oneLitAtEveryScrollStop(page);
+  expect(lit).toEqual(['Done — what’s next']);
+});
+
+test('a cue marked done moves the count, from the record', async ({ page }) => {
+  await boot(page, { at: '19:10:00' });
+  await page.getByRole('button', { name: 'Done — what’s next' }).click();
+  await settled(page);
+  await expect(step(page, 'program')).toContainText('1 to go');
+});
+
+test('preview: the same path, nothing lit as now', async ({ page }) => {
+  await boot(page, { date: dateIn(10) });
+  await expect(page.locator('[data-day-path]')).toBeVisible();
+  await expect(page.locator('[data-day-path] [data-step]')).toHaveCount(4);
+  await expect(page.locator('[data-day-path] [data-state="now"]')).toHaveCount(0);
+});
+
+test('without ?parts=new, The Day is as it was', async ({ page }) => {
+  await boot(page, { at: '07:00:00', flag: false });
+  await expect(page.locator('.dayof-card')).toBeVisible();
+  await expect(page.locator('[data-day-path]')).toHaveCount(0);
+});

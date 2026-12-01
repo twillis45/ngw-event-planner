@@ -25,12 +25,14 @@ import { parseStartMinutes, startTimeFieldWords } from '@app/lib/eventWhen';
 import { proposeStartTime, startTimeIsConfirmed } from '@app/lib/startTime';
 import { startTimeReading } from '@app/lib/startTimeFieldsToPersist';
 import { suggestableMoments } from '@app/lib/momentLibrary';
+import { partPath } from '@app/lib/partPath';
+import { DAY_PART, dayPathState, cueDoneLabel } from '@app/lib/partPathsDay';
 
 export default function DayPage(props) {
   const {
     SheetHero, cueMins, cuesAfterNow, dayAlerts, dayAllDone, dayHelpers, dayIdx, dayStarted, dayView,
     dayWeatherCard, dayofDoneOpen, dayofHidden, days, doorsOpen, elegantMode, event, eventIsTheHostsOwn,
-    feedback, fmt12h, foodPlan, guests, isPast, liveDay, money, moveRosRow, nowActive, nowCue, nowMin,
+    feedback, fmt12h, partsNew, foodPlan, guests, isPast, liveDay, money, moveRosRow, nowActive, nowCue, nowMin,
     nudgeFor, openCues, openDraft, outdoor, patchEvent, profile, ros, rosBasis, rosDragId, rosNudge,
     rosOverId, rosOverlaps, rosRowFromPoint, rosState, rowEnter, setDayIdx, setDayView, setDayofDoneOpen,
     setDayofHidden, setRosDragId, setRosOverId, setSheet, setTimeEditIds, solemn, stage, timeEditIds, toast,
@@ -194,6 +196,45 @@ export default function DayPage(props) {
                   </div>
                 );
   };
+  // ── THE DAY AS A PATH (?parts=new; Wave 3, spec frozen 12/1/2026 §4a) ──
+  // lib/partPathsDay over dayState's own reads: the day-of list, then the
+  // day's phases with their counts. The lit step is the phase holding the cue
+  // the clock is on; before the doors open with the list open, the list is lit
+  // and its button is the page's one lit button (the cue's steps down).
+  // Preview lights nothing. Without the flag none of this renders.
+  const dayPath = partsNew ? (() => {
+    let list = null; try { list = dayOfList(event); } catch { list = null; }
+    try { return partPath(DAY_PART, dayPathState(event, ros, { nowCue, doorsOpen }, { live: liveDay, list, solemn })); } catch { return null; }
+  })() : null;
+  const pathLitsTheList = !!(dayPath && dayPath.action && dayPath.action.kind === 'day-of-list');
+  // The list is on the page until the doors open (live), and always in preview.
+  const listOnPage = !liveDay || !doorsOpen;
+  const openDayOfList = () => {
+    setDayofHidden(false);
+    requestAnimationFrame(() => { const el = document.querySelector('[data-dayof-item]'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+  };
+  const dayPathEl = dayPath && dayPath.steps.length > 0 ? (
+    <div className="card dayof-card" data-day-path aria-label="The day, start to finish">
+      <p className="eyebrow">Start to finish</p>
+      {dayPath.steps.map((st) => {
+        const sub = [st.sub, st.state === 'now' ? 'Now' : null].filter(Boolean).join(' · ');
+        const inner = (<>
+          <span className="fcheck" aria-hidden="true" />
+          <span className="f-main"><span className="f-name">{st.label}</span>{sub ? <span className="f-sub">{sub}</span> : null}</span>
+          {st.val ? <span className="amt">{st.val}</span> : null}
+        </>);
+        const a = { className: 'frow' + (st.state === 'done' ? ' got' : ''), 'data-step': st.k, 'data-state': st.state, 'aria-current': st.state === 'now' ? 'step' : undefined };
+        return st.k === 'before' && listOnPage
+          ? <button key={st.k} type="button" {...a} onClick={openDayOfList}>{inner}</button>
+          : <div key={st.k} {...a}>{inner}</div>;
+      })}
+      {pathLitsTheList && (
+        <div className="actions-row">
+          <button className="cta" data-day-action="day-of-list" onClick={openDayOfList}>{dayPath.action.label}</button>
+        </div>
+      )}
+    </div>
+  ) : null;
   return (<>
           {/* ══════════ THE DAY — live command surface on the day itself,
               walkthrough preview any other day ══════════ */}
@@ -237,6 +278,7 @@ export default function DayPage(props) {
                   {dayWhispers.map(w => <span key={w} className="pill p-ok" style={{ cursor: 'default' }}>{w}</span>)}
                 </div>
               )}
+              {dayPathEl}
               {/* Until the doors open: once the event is under way the timeline leads. */}
               {dayWeatherCard()}
               {dayRemindersRow()}
@@ -334,7 +376,7 @@ export default function DayPage(props) {
                       </p>
                     );
                   })()}
-                  <button className="cta" style={{ marginTop: 6 }} onClick={() => {
+                  <button className={'cta' + (pathLitsTheList ? ' soft' : '')} style={{ marginTop: 6 }} onClick={() => {
                     // Same single-truth write as ever: per-cue rosDone only; the
                     // NOW cue re-derives, so this IS the advance.
                     if (nowCue.id) {
@@ -342,7 +384,7 @@ export default function DayPage(props) {
                       if (!solemn && openCues.length === 1) feedback('magic');
                     }
                   }}>
-                    {solemn ? 'Continue when ready' : (openCues.length === 1 ? 'Done — that’s the last one' : 'Done — what’s next')}
+                    {cueDoneLabel({ solemn, last: openCues.length === 1 })}
                   </button>
                 </div>
               )}
@@ -488,6 +530,7 @@ export default function DayPage(props) {
                   the borrowed playbook does: 32 of 39 playbooks author no
                   day-of list, and a generic safety floor presented as this
                   event's own would be a claim we have not earned. */}
+              {dayPathEl}
               {dayWeatherCard()}
               {dayRemindersRow()}
               {dayOfCard('Before the big day')}
@@ -859,7 +902,7 @@ export default function DayPage(props) {
                           }
                           setDayIdx(i => i + 1);
                         }}>
-                          {solemn ? 'Continue when ready' : (dayIdx === ros.length - 1 ? 'Done — that’s the last one' : 'Done — next')}
+                          {cueDoneLabel({ solemn, last: dayIdx === ros.length - 1, walk: true })}
                         </button>
                       </div>
                     );
