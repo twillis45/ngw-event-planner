@@ -99,6 +99,16 @@ export function inviteSentLabel(ev) {
   return e.invitesSentVia === 'marked' ? 'You marked it sent' : 'Link shared';
 }
 
+/** The claim with a surface's own date: "Link shared on Dec 1". One wording for
+ *  every surface (the invite row, the calendar, What went out). */
+export function sentLineFor(label, dateText) {
+  return (label || 'Link shared') + (dateText ? ' on ' + dateText : '');
+}
+/** inviteSentLabel with a date, for a surface that shows one. */
+export function inviteSentLine(ev, dateText) {
+  return sentLineFor(inviteSentLabel(ev), dateText);
+}
+
 export function guestPathState(ev, { now = new Date(), waiting = 0 } = {}) {
   const guests = Array.isArray(ev.guests) ? ev.guests : [];
   // Who had the invite (live signed-in check, 11/28/2026: "Replies 0 of 0" beside

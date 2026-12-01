@@ -240,6 +240,7 @@ import { foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, men
 import InviteToTheList from './InviteToTheList';
 import ShareInviteCard from './ShareInviteCard';
 import InviteSentRecord from './InviteSentRecord';
+import { inviteSentLabel } from '@app/lib/guestPath';
 import MessagePreview from './MessagePreview';
 import { publicHostPhotoUrl } from '@app/lib/api/hostPhoto';
 import InviteDesignSheet from './InviteDesignSheet.jsx';
@@ -18276,7 +18277,7 @@ export default function HostShellV2() {
                 preview of the guest's own invite. */}
             {/* WHAT WENT OUT (owner, 11/24/2026: render s2-5): read only. */}
             {sheet.kind === 'invite-sent' && event.invitesSentMessage && (
-              <InviteSentRecord sent={event.invitesSentMessage} recipients={sentRecipients(event)}
+              <InviteSentRecord sent={event.invitesSentMessage} recipients={sentRecipients(event)} label={inviteSentLabel(event)}
                 onUpdate={() => { try { openDraft('Update to everyone', draftGuestUpdate(event, {}, profile)); } catch { toast('Couldn’t draft it.'); } }} />
             )}
             {sheet.kind === 'invite-design' && (

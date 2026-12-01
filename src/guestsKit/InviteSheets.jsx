@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { LINK_PLACEHOLDER, saveDraftEdit, withLink, sentRecipients } from '@app/lib/inviteMessageDraft';
 import { useSendReady, NotReady } from './sendKit.jsx';
 import Sheet from './Sheet.jsx';
+import { inviteSentLine } from '@app/lib/guestPath';
 
 const VOICE = { 'as-written': 'As written', tighter: 'Tighter', warmer: 'Warmer', playful: 'Playful', formal: 'Formal' };
 const when = (iso) => {
@@ -78,7 +79,7 @@ export function SentSheet({ ev, onDone }) {
   return (
     <InviteSheet label="What went out" onDone={onDone}>
       <p className="fine">Read only. This is what your guests have.</p>
-      <p className="fine" data-sent-at>{when(sent.at) ? 'Sent ' + when(sent.at) : 'Sent'} · {VOICE[sent.voice] || 'Your own words'}</p>
+      <p className="fine" data-sent-at>{inviteSentLine(ev, when(sent.at))} · {VOICE[sent.voice] || 'Your own words'}</p>
       <div className="msg" data-sent-words>{sent.subject ? sent.subject + '\n\n' : ''}{sent.body}</div>
       <h3 className="sh">Who got it</h3>
       {rows.length ? (
