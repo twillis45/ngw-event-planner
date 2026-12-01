@@ -21,7 +21,7 @@ import { GUEST_DATA_NOTICE } from '@app/lib/guestDataNotice';
 import { track as trackInvite, EVENTS as INVITE_EVENTS } from '@app/lib/analytics';
 import { isRsvpApiConfigured, checkRsvpCapability, submitRsvp, rsvpIdempotencyKey, existingRsvpKey, fetchMyRsvp, withdrawRsvp, flushRsvpOutbox, fetchPublicInvite, INVITE_FETCH_FAILED } from '@app/lib/api/rsvp';
 import { rsvpDeadlineFor, daysUntil, daysUntilEnd, spanEnd } from '@app/lib/dates';
-import { eventStartLabel } from '@app/lib/eventWhen';
+import { eventTimeLine } from '@app/lib/eventWhen';
 import { inviteTone, invitePalette, invitePaletteFor, inviteSheetVars } from '@app/lib/inviteTone';
 // Optional contact at RSVP (host-approved 2026-07-14): ONE formatter/validator
 // with the host shell (lib/contactFormat — zero imports, so the guest bundle
@@ -233,7 +233,8 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
   const resolveFailed = !!(resolved && resolved.failed);
   const event = (resolved && resolved.event) || null;
   // What time to arrive — the one thing an invitation exists to say. See lib/eventWhen.
-  const whenLabel = useMemo(() => { try { return eventStartLabel(event); } catch { return null; } }, [event]);
+  // The one time line every outward surface prints (lib/eventWhen.eventTimeLine).
+  const timeLine = useMemo(() => { try { return eventTimeLine(event); } catch { return ''; } }, [event]);
   // A crab feast's biggest cost is sized by how many people PICK, not how many come
   // (lib/playbooks — pickers size the shellfish). That count is currently the HOST's
   // guess. The guests are the only ones who know, and they are already right here
@@ -930,7 +931,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
   const mapsHref = place && place.mapsQuery ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place.mapsQuery) : '';
   const dayText = event.date ? (dfmt(event.date, { weekday: 'long', month: 'long', day: 'numeric' })
     + (spanEnd(event) !== String(event.date).slice(0, 10) ? ' – ' + dfmt(spanEnd(event), { weekday: 'long', month: 'long', day: 'numeric' }) : '')) : '';
-  const timeText = whenLabel ? whenLabel.label + (whenLabel.serveLabel ? `, dinner at ${whenLabel.serveLabel}` : '') : '';
+  const timeText = timeLine;
   const replyByLive = !isPast && rsvpByIsReal && rsvpBy.days != null && rsvpBy.days >= 0;
   // "Add to calendar" before a reply: the SAME Google and Apple links the
   // confirmation offers (gcalUrl / icsHref above), shown on a tap.
