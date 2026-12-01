@@ -31,6 +31,10 @@ const boot = async (page, { w = 390, h = 844, shell = false } = {}) => {
   await settled(page);
 };
 const font = (l) => l.evaluate((e) => { const c = getComputedStyle(e); return `${parseFloat(c.fontSize)}/${c.fontWeight}`; });
+// Closing a sheet pops the history entry it pushed (HostShellV2's overlay
+// Back). Wait for that to land before opening Search, as a person's pause would;
+// a Back that lands after ⌘K closes Search (seen under four parallel workers).
+const backSettled = (page) => page.waitForFunction(() => !(window.history.state && window.history.state.ngwOverlay));
 const openPlans = async (page) => {
   const side = page.locator('[data-shell-plan]');
   if (await side.count() && await side.first().isVisible()) await side.first().click();
@@ -113,6 +117,7 @@ for (const shell of [false, true]) {
       await expect(rows.first()).toHaveAttribute('aria-selected', 'true');
       await page.keyboard.press('Escape');
       await expect(pal).toHaveCount(0);
+      await backSettled(page);
       // Enter on an empty field opens a place, not a plan.
       await page.keyboard.press('Control+k');
       await expect(pal.locator('.palette-input')).toBeFocused();
@@ -120,18 +125,25 @@ for (const shell of [false, true]) {
       await expect(pal).toHaveCount(0);
       expect(await page.evaluate(() => localStorage.getItem('ngw-hostv2-last-event'))).toBe('cust-sl2');
       await expect(page.locator('#sheet-title')).toHaveText('Ask No Guesswork', { timeout: 8000 });
-      await page.keyboard.press('Escape');
+      // Its question field has focus, so Done closes it.
+      await page.locator('.sheet .sheet-done').click();
+      await expect(page.locator('.sheet')).toHaveCount(0);
+      await backSettled(page);
       // Down to Your money, then Enter.
       await page.keyboard.press('Control+k');
       await expect(pal.locator('.palette-input')).toBeFocused();
       await page.keyboard.type('your money');
       await page.keyboard.press('Enter');
       await expect(page.locator('#sheet-title')).toHaveText('Your money', { timeout: 8000 });
-      await page.keyboard.press('Escape');
+      await page.locator('.sheet .sheet-done').click();
+      await expect(page.locator('.sheet')).toHaveCount(0);
+      await backSettled(page);
       // Done closes it.
       await page.keyboard.press('Control+k');
+      await expect(pal.locator('.palette-input')).toBeFocused();
       await pal.getByRole('button', { name: 'Done' }).click();
       await expect(pal).toHaveCount(0);
+      await backSettled(page);
       // The phone's is a sheet from the bottom with a grabber; the iPad's a centered panel.
       await page.keyboard.press('Control+k');
       await pal.evaluate((e) => Promise.all(e.getAnimations({ subtree: true }).map((a) => a.finished)));

@@ -97,7 +97,9 @@ export default function PlanSwitcherSheet({
     const d = daysUntil(e.date);
     const label = e === crabSample ? 'My Crab Feast' : eventTypeLabel(e);
     const isSample = !(e === crabSample && appCrab);
-    const meta = `${e.name === label ? '' : e.name}${e.venue ? (e.name === label ? '' : ' · ') + e.venue : ''}`;
+    // The venue through venueFor, the one reader (venueSourceProof).
+    const where = venueFor(e).name;
+    const meta = `${e.name === label ? '' : e.name}${where ? (e.name === label ? '' : ' · ') + where : ''}`;
     return (
       <div key={e.id} className={'sl-item' + (isActive ? ' is-cur' : '')}>
         <button type="button" className="frow sl-row" style={{ animation: rowEnter(i, 30) }} aria-current={isActive ? 'true' : undefined}

@@ -28,7 +28,7 @@ export default function ShellMenuSheet({
           <h3 className="sl-gt">Where in the event</h3>
           <div className="navseg sl-panel sl-stages" role="group" aria-label="Where in the event">
             {STAGES.map(([s, label]) => (
-              <button key={s} type="button" className={'navseg-b sl-row' + (stage === s ? ' on' : '')} aria-pressed={stage === s} onClick={() => goPhase(s)}>
+              <button key={s} type="button" className={'navseg-b' + (stage === s ? ' on' : '') + ' sl-row'} aria-pressed={stage === s} onClick={() => goPhase(s)}>
                 {label}
                 {stage === s ? <span className="sl-when">✓ You’re here</span> : <span className="chev" aria-hidden="true">›</span>}
               </button>
