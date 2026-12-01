@@ -4239,7 +4239,7 @@ export default function HostShellV2() {
                same handler and name as the wide header's "Date & time" chip. */
             <button type="button" className="tt-when-door" data-tt-when-door onClick={() => openPart(dateDoor)}
               aria-label={areaLabelFor(dateDoor.id) + (dateDoor.handled ? ' — handled' : ' — still open') + '. Open it.'}>
-              {when}{when && urgency.length ? ' · ' : ''}<span data-tt-urgency>{urgency.join(' · ')}</span>
+              <span className="tt-when-text">{when}{when && urgency.length ? ' · ' : ''}<span data-tt-urgency>{urgency.join(' · ')}</span></span>
             </button>
           ) : (
             <span>{when}{when && urgency.length ? ' · ' : ''}<span data-tt-urgency>{urgency.join(' · ')}</span></span>
