@@ -210,3 +210,168 @@ def test_a_catch_up_a_later_reply_already_covered_does_not_reopen_the_hour(out):
         assert out["clock"].t == stamp + ha.WINDOW_SECONDS
     asyncio.run(run())
     assert out["email"][2] == "Di Moss replied No — Friendsgiving"
+
+
+# ── held lines survive a restart (owner decision 12/1/2026: "add the table now") ──
+class _Table:
+    """public.held_host_alerts (migration 037), as the server's statements meet it."""
+    def __init__(self, clock): self.rows, self.clock = {}, clock
+
+    def run(self, q, a):
+        q = " ".join(q.split())
+        if "to_regclass('public.held_host_alerts')" in q:
+            return True
+        if q.startswith("insert into public.held_host_alerts"):
+            ev, kind, who, line = a
+            k = (ev, kind, who)
+            held_at = self.rows[k]["held_at"] if k in self.rows else self.clock.t
+            self.rows[k] = {"event_id": ev, "kind": kind, "who_key": who, "line": line, "held_at": held_at}
+            return None
+        if q.startswith("delete from public.held_host_alerts where event_id = $1 returning"):
+            out = sorted((r for k, r in self.rows.items() if k[0] == a[0]), key=lambda r: r["held_at"])
+            for r in out:
+                del self.rows[(r["event_id"], r["kind"], r["who_key"])]
+            return [dict(r) for r in out]
+        if q.startswith("delete from public.held_host_alerts where event_id = $1"):
+            for k in [k for k in self.rows if k[0] == a[0]]:
+                del self.rows[k]
+            return None
+        if q.startswith("select exists (select 1 from public.held_host_alerts"):
+            return any(k[0] == a[0] for k in self.rows)
+        if q.startswith("select event_id, extract(epoch from now() - min(held_at))"):
+            first = {}
+            for r in self.rows.values():
+                first[r["event_id"]] = min(first.get(r["event_id"], r["held_at"]), r["held_at"])
+            return [{"event_id": e, "age": self.clock.t - t} for e, t in first.items()]
+        raise AssertionError("unexpected statement: " + q)
+
+
+@pytest.fixture
+def table(out, monkeypatch):
+    t = _Table(out["clock"])
+
+    class C(_Conn):
+        async def fetchval(self, q, *a):
+            if "held_host_alerts" in q:
+                return t.run(q, a)
+            return await super().fetchval(q, *a)
+        async def execute(self, q, *a):
+            t.run(q, a)
+        async def fetch(self, q, *a):
+            return t.run(q, a)
+
+    class P:
+        def acquire(self):
+            class _Ctx:
+                async def __aenter__(self): return C()
+                async def __aexit__(self, *a): return False
+            return _Ctx()
+    async def gp(): return P()
+    monkeypatch.setattr(ha, "get_pool", gp)
+    return t
+
+
+def _restart():
+    """A deploy: everything in the process is gone; the table is not."""
+    ha._reset()
+
+
+def test_a_held_line_is_written_to_the_table(out, table):
+    async def run():
+        await ha.alert_host("ev1", "rsvp", "Ada Pine", "Yes")
+        out["clock"].t += 60
+        await ha.alert_host("ev1", "rsvp", "Bo Reed", "No")
+        assert [r["line"] for r in table.rows.values()] == ["Bo Reed replied No"]
+        _restart()
+    asyncio.run(run())
+
+
+def test_a_restart_inside_the_window_still_delivers_the_held_reply_exactly_once(out, table):
+    async def run():
+        await ha.alert_host("ev1", "rsvp", "Ada Pine", "Yes")
+        out["clock"].t += 600
+        await ha.alert_host("ev1", "rsvp", "Bo Reed", "No")     # held, then the server restarts
+        _restart()
+        out["clock"].t += 60
+        await ha.resume_held()                                   # the new process's startup sweep
+        await _settle()
+        await ha.resume_held()                                   # a second sweep finds nothing left
+        await _settle()
+    asyncio.run(run())
+    assert out["email"] == ["Ada Pine replied Yes — Friendsgiving", "Bo Reed replied No — Friendsgiving"]
+    assert table.rows == {}
+    # Never before the hour that held it was up: Bo was held at +600, and the
+    # last send can only have been earlier, so the window ends no sooner than
+    # +600 + 1h. That is when it went.
+    assert out["clock"].t == 10_000.0 + 600 + ha.WINDOW_SECONDS
+
+
+def test_after_a_restart_a_new_reply_inside_the_window_is_held_not_sent(out, table):
+    async def run():
+        await ha.alert_host("ev1", "rsvp", "Ada Pine", "Yes")
+        out["clock"].t += 600
+        await ha.alert_host("ev1", "rsvp", "Bo Reed", "No")
+        _restart()
+        await ha.resume_held()
+        out["clock"].t += 60
+        await ha.alert_host("ev1", "rsvp", "Cy Lane", "Maybe")  # still inside the hour
+        assert out["email"] == ["Ada Pine replied Yes — Friendsgiving"]
+        await _settle()
+    asyncio.run(run())
+    assert len(out["email"]) == 2
+    assert "Bo Reed replied No" in out["text"][1] and "Cy Lane replied Maybe" in out["text"][1]
+
+
+def test_a_window_that_ended_during_the_restart_sends_at_once(out, table):
+    async def run():
+        await ha.alert_host("ev1", "rsvp", "Ada Pine", "Yes")
+        out["clock"].t += 60
+        await ha.alert_host("ev1", "rsvp", "Bo Reed", "No")
+        _restart()
+        out["clock"].t += 2 * ha.WINDOW_SECONDS                 # down for two hours
+        before = out["clock"].t
+        await ha.resume_held()
+        await _settle()
+        assert out["clock"].t == before                          # no wait: the hour is long over
+    asyncio.run(run())
+    assert out["email"][-1] == "Bo Reed replied No — Friendsgiving"
+
+
+def test_two_processes_never_send_the_same_held_line(out, table):
+    async def run():
+        await ha.alert_host("ev1", "rsvp", "Ada Pine", "Yes")
+        out["clock"].t += 60
+        await ha.alert_host("ev1", "rsvp", "Bo Reed", "No")
+        old_tasks = list(ha._flush_tasks.values())               # the old instance's timer
+        ha._last_sent.clear(); ha._flush_tasks.clear()           # the new instance starts beside it
+        await ha.resume_held()
+        await asyncio.gather(*old_tasks, *ha._flush_tasks.values())
+    asyncio.run(run())
+    assert sum("Bo Reed" in s for s in out["email"]) == 1
+
+
+def test_a_host_who_turned_alerts_off_has_her_held_lines_dropped_at_start(out, table):
+    async def run():
+        await ha.alert_host("ev1", "rsvp", "Ada Pine", "Yes")
+        out["clock"].t += 60
+        await ha.alert_host("ev1", "rsvp", "Bo Reed", "No")
+        _restart()
+        ROW["alerts"] = "false"
+        try:
+            await ha.resume_held()
+            await _settle()
+        finally:
+            ROW["alerts"] = None
+    asyncio.run(run())
+    assert out["email"] == ["Ada Pine replied Yes — Friendsgiving"] and table.rows == {}
+
+
+def test_the_migration_is_server_only_and_safe_to_reapply():
+    import pathlib
+    sql = (pathlib.Path(__file__).resolve().parents[2] / "supabase/migrations/037_held_host_alerts.sql").read_text()
+    assert "create table if not exists public.held_host_alerts" in sql
+    assert "primary key (event_id, kind, who_key)" in sql
+    assert "enable row level security" in sql
+    assert "revoke all on public.held_host_alerts from public, anon, authenticated" in sql
+    assert "create policy" not in sql                            # no browser role reads or writes it
+    assert "drop trigger if exists held_host_alerts_drop_for_event" in sql

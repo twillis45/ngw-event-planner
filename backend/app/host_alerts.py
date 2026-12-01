@@ -14,11 +14,19 @@ RULES
     comes to carry them, ONE catch-up alert goes out the moment the window ends
     (_flush_later), so the cap still holds and nothing waits forever. One person
     who answers twice is listed once, with her latest answer.
-    The held list and its timer live in this process's memory, beside the
-    throttle. A restart (a deploy) inside a window loses what was held for that
-    window's alert; the answers themselves are saved (rsvp_submissions, the
-    question threads, the vendor brief) and shown in the app. Keeping held
-    answers across a restart needs a table; not done here.
+    HELD LINES SURVIVE A RESTART (owner decision 12/1/2026): they live in
+    public.held_host_alerts (migration 037). The alert that sends them deletes
+    them in the statement that reads them, so of two processes (a deploy's old
+    and new instance) only one sends a line. At start, resume_held() re-arms
+    each event's catch-up. The last send is NOT stored, so the window is taken
+    from the first held line: the last send came before it, so first held +
+    window is never early and the cap holds.
+    LIMIT, PLAINLY: until 037 is applied the held lines are in this process's
+    memory only (logged once: "migration 037 ... is missing"), and a restart
+    inside a window loses them, as before. The answers themselves are always
+    saved (rsvp_submissions, the question threads, the vendor brief) and shown
+    in the app. The window itself (_last_sent) stays in memory: a restart can
+    cost at most one extra alert, as it always could.
   · THE HOST CAN TURN IT OFF per event (`hostAlerts: false` in the event's own
     data, written by the guests sheet's switch).
   · WHAT THE EMAIL SAYS is who answered and what kind of answer — never the
@@ -76,8 +84,10 @@ async def _sleep(seconds: float) -> None:
 
 def _reset() -> None:
     """Forget every window, held answer and pending catch-up (tests)."""
+    global _table_ok
     _last_sent.clear()
     _held.clear()
+    _table_ok = False
     for t in _flush_tasks.values():
         if not t.done():
             t.cancel()
@@ -148,10 +158,14 @@ def _what(kind: str, who: str, answer: str | None) -> str:
     raise ValueError(kind)
 
 
-def _hold(event_id: str, kind: str, who: str, line: str) -> None:
-    """Keep an answer the window held back. One line per person and kind: a
-    later answer from her replaces the earlier one, in its first place."""
-    key = kind + ":" + _one_line(who).lower()
+def _who_key(who) -> str:
+    return _one_line(who).lower()
+
+
+def _mem_hold(event_id: str, kind: str, who_key: str, line: str) -> None:
+    """In memory: one line per person and kind; a later answer from her
+    replaces the earlier one, in its first place."""
+    key = kind + ":" + who_key
     lines = _held.setdefault(event_id, [])
     for i, (k, _l) in enumerate(lines):
         if k == key:
@@ -160,8 +174,64 @@ def _hold(event_id: str, kind: str, who: str, line: str) -> None:
     lines.append((key, line))
 
 
-def _take_held(event_id: str) -> list[tuple[str, str]]:
+# ── WHERE HELD LINES LIVE (owner decision 12/1/2026: "add the table now") ────
+# public.held_host_alerts (migration 037) when it exists, so a restart or a
+# deploy inside a window loses nothing; this process's memory until then, as
+# before 037. The table is read and emptied in ONE statement (delete ...
+# returning), so of two processes (a deploy's old and new instance) only the
+# one that took the rows sends them.
+HOLD_SQL = ("insert into public.held_host_alerts (event_id, kind, who_key, line) values ($1, $2, $3, $4) "
+            "on conflict (event_id, kind, who_key) do update set line = excluded.line")
+TAKE_SQL = "delete from public.held_host_alerts where event_id = $1 returning kind, who_key, line, held_at"
+HAS_SQL = "select exists (select 1 from public.held_host_alerts where event_id = $1)"
+DROP_SQL = "delete from public.held_host_alerts where event_id = $1"
+SWEEP_SQL = ("select event_id, extract(epoch from now() - min(held_at)) as age "
+             "from public.held_host_alerts group by event_id")
+_table_ok = False
+_warned = False
+
+
+async def _table(conn) -> bool:
+    global _table_ok
+    if _table_ok:
+        return True
+    try:
+        _table_ok = (await conn.fetchval("select to_regclass('public.held_host_alerts') is not null")) is True
+    except Exception:  # noqa: BLE001 — no table, no database: memory, as before 037
+        _table_ok = False
+    global _warned
+    if not _table_ok and not _warned:
+        _warned = True
+        log.warning("host alerts: migration 037 (held_host_alerts) is missing; held replies are kept in memory")
+    return _table_ok
+
+
+async def _store_hold(conn, event_id: str, kind: str, who_key: str, line: str) -> None:
+    if await _table(conn):
+        await conn.execute(HOLD_SQL, event_id, kind, who_key, line[:200])
+    else:
+        _mem_hold(event_id, kind, who_key, line)
+
+
+async def _store_take(conn, event_id: str) -> list[tuple[str, str]]:
+    """Every line held for this event, oldest first, removed as it is read."""
+    if await _table(conn):
+        rows = await conn.fetch(TAKE_SQL, event_id)
+        rows = sorted(rows or [], key=lambda r: r["held_at"])
+        return [(r["kind"] + ":" + r["who_key"], r["line"]) for r in rows]
     return _held.pop(event_id, [])
+
+
+async def _store_has(conn, event_id: str) -> bool:
+    if await _table(conn):
+        return bool(await conn.fetchval(HAS_SQL, event_id))
+    return bool(_held.get(event_id))
+
+
+async def _store_drop(conn, event_id: str) -> None:
+    if await _table(conn):
+        await conn.execute(DROP_SQL, event_id)
+    _held.pop(event_id, None)
 
 
 def _merge(held: list[tuple[str, str]], key: str | None, line: str | None) -> list[str]:
@@ -296,65 +366,106 @@ async def _deliver(event_id: str, row, host, lines: list[str], kind: str | None,
 
 
 async def _alert(event_id: str, kind: str | None, who, answer, catch_up: bool = False) -> None:
-    held_back: list[tuple[str, str]] = []
     try:
         email_on, push_on = is_email_configured(), web_push.is_configured()
         if not (email_on or push_on) or not event_id:
             return
-        if catch_up and not _held.get(event_id):
-            return   # a later alert already carried them: the window is untouched
         pool = await get_pool()
         async with pool.acquire() as conn:
+            if catch_up and not await _store_has(conn, event_id):
+                return   # a later alert already carried them: the window is untouched
             found = await _look_up(conn, event_id)
             if not found:
                 if catch_up:
-                    _held.pop(event_id, None)   # alerts turned off, or no host: nothing to send
+                    await _store_drop(conn, event_id)   # alerts turned off, or no host: nothing to send
                 return
             row, host, tz = found
             if kind == "vendor":  # `who` is the vendor id; the name is the host's own
                 who = await conn.fetchval(
                     "select v->>'name' from public.events e, jsonb_array_elements(coalesce(e.data->'vendors','[]'::jsonb)) v "
                     "where e.id = $1 and v->>'id' = $2 limit 1", event_id, who) or "A vendor"
-            rsvp_in = kind == "rsvp" or any(k.startswith("rsvp:") for k, _l in _held.get(event_id, []))
-            going = await going_count(conn, event_id, roster_yes(row.get("guests"))) if rsvp_in else None
+            going = (await going_count(conn, event_id, roster_yes(row.get("guests")))
+                     if kind == "rsvp" or catch_up or await _store_has(conn, event_id) else None)
         if not host or not host["email"]:
             return
         window = _window_for(row, tz)
         key = line = None
         if kind is not None:
             line = _what(kind, who, answer)
-            key = kind + ":" + _one_line(who).lower()
+            key = kind + ":" + _who_key(who)
         if not _claim(event_id, window=window):
             # The cap holds this one back: keep it, and make sure it goes out.
-            if line:
-                _hold(event_id, kind, who, line)
-            if _held.get(event_id):
-                _schedule_flush(event_id, window)
+            async with pool.acquire() as conn:
+                if line:
+                    await _store_hold(conn, event_id, kind, _who_key(who), line)
+                if line or await _store_has(conn, event_id):
+                    _schedule_flush(event_id, window)
             return
-        held_back = _take_held(event_id)
+        async with pool.acquire() as conn:
+            held_back = await _store_take(conn, event_id)
         if not catch_up:
             t = _flush_tasks.pop(event_id, None)   # this alert carries what was held
             if t is not None and not t.done():
                 t.cancel()
         lines = _merge(held_back, key, line)
         if not lines:
-            _last_sent.pop(event_id, None)    # a catch-up with nothing left to say
+            _last_sent.pop(event_id, None)    # another process sent them: give the window back
             return
+        if not any(k.startswith("rsvp:") for k, _l in held_back) and kind != "rsvp":
+            going = None
         delivered, failure = await _deliver(event_id, row, host, lines,
                                             kind if len(lines) == 1 and not held_back else None, who, answer, going)
         if not delivered:
             # Nothing reached the host, so nothing used up the hour (11/16/2026:
             # two hours of refused sends would each have blocked the next), and
-            # every answer it carried is held again for the next alert.
+            # every answer it carried is held again for the next alert, which
+            # waits one full window: never faster than the cap.
             _last_sent.pop(event_id, None)
-            for k, l in held_back + ([(key, line)] if line else []):
-                _hold(event_id, k.split(":", 1)[0], k.split(":", 1)[1], l)
-            if _held.get(event_id):
-                _schedule_flush(event_id, window, delay=window)
+            async with pool.acquire() as conn:
+                for k, l in held_back + ([(key, line)] if line else []):
+                    kk, wk = k.split(":", 1)
+                    await _store_hold(conn, event_id, kk, wk, l)
+            _schedule_flush(event_id, window, delay=window)
         if failure is not None:
             raise failure
     except Exception as e:  # noqa: BLE001 — fail-soft by design
         log.error("host alert failed event=%s kind=%s error=%s", event_id, kind or "catch-up", failure_reason(e))
+
+
+async def resume_held() -> int:
+    """THE STARTUP SWEEP (owner decision 12/1/2026). On a fresh process, every
+    event with lines held in public.held_host_alerts gets its catch-up armed.
+    The last send is not stored, but it came BEFORE the first line it held, so
+    the window it opened ends no later than first held + window. That is the
+    safe rule: the catch-up fires then (at once if it has passed), never early,
+    so the cap holds; and the window is recorded, so a new answer inside it is
+    held, not sent. Returns how many events were armed. Fail-soft."""
+    try:
+        if not (is_email_configured() or web_push.is_configured()):
+            return 0
+        pool = await get_pool()
+        async with pool.acquire() as conn:
+            if not await _table(conn):
+                return 0
+            rows = await conn.fetch(SWEEP_SQL)
+            armed = 0
+            for r in rows or []:
+                event_id, age = r["event_id"], max(0.0, float(r["age"] or 0))
+                found = await _look_up(conn, event_id)
+                if not found or not found[1] or not found[1]["email"]:
+                    await _store_drop(conn, event_id)
+                    continue
+                window = _window_for(found[0], found[2])
+                if event_id not in _last_sent:
+                    _last_sent[event_id] = _mono() - age
+                _schedule_flush(event_id, window)
+                armed += 1
+        if armed:
+            log.info("host alerts: %d held catch-up(s) re-armed at start", armed)
+        return armed
+    except Exception as e:  # noqa: BLE001 — a sweep never stops the server starting
+        log.error("host alerts: startup sweep failed error=%s", failure_reason(e))
+        return 0
 
 
 async def alert_host(event_id: str, kind: str, who: str, answer: str | None = None) -> None:
