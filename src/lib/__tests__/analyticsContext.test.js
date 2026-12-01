@@ -118,8 +118,10 @@ describe('impression guard matches the render guard', () => {
   const has = (re) => re.test(SRC);
 
   test('the effect uses the same three conditions as the rendered block', () => {
-    expect(has(/const blockRendered = elegantMode && askMode && !\(nearDayPlan && !queueOpen\);/)).toBe(true);
-    expect(has(/\{elegantMode && askMode && !\(nearDayPlan && !queueOpen\) && \(\(\) => \{/)).toBe(true);
+    // 12/1/2026: the new shell's Next step shows the list in every state (owner,
+    // option B), so both copies gained the same shell clause.
+    expect(has(/const blockRendered = elegantMode && askMode && \(!\(nearDayPlan && !queueOpen\) \|\| \(shellSide && planView === 'next'\)\);/)).toBe(true);
+    expect(has(/\{elegantMode && askMode && \(!\(nearDayPlan && !queueOpen\) \|\| \(shellSide && planView === 'next'\)\) && \(\(\) => \{/)).toBe(true);
   });
 
   test('reason_shown fires only inside that guard', () => {

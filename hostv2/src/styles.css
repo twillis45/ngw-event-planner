@@ -9938,7 +9938,7 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
    cap belongs to the one-column board, not to two panes. */
 .stagewrap[data-shell="side"]{ column-gap:0; }
 .stagewrap[data-shell="side"] .content:has(> .board[data-shell-view="next"]){ max-width:none; margin:0; padding:0; }
-.stagewrap[data-shell="side"] .board[data-shell-view="next"] > :not(.hero):not(.keep-ask):not(.engine-error):not(#whats-counted):not(.shell-pane):not(.shell-panebar):not(.shell-wc):not(.shell-pane-empty),
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > :not(.hero):not(.keep-ask):not(.engine-error):not(#whats-counted):not(.shell-pane):not(.shell-panebar):not(.shell-wc):not(.shell-pane-empty):not(.shell-pane-run),
 .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > :not(.escreen):not(.then-fold){ display:none !important; }
 .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane{ align-self:stretch; }
 .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane-list{ grid-column:1 !important; grid-row:1 / -1 !important; border-right:1px solid var(--line-soft); }
@@ -9957,6 +9957,17 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > .escreen > .ecenter{ justify-content:flex-start !important; flex:0 0 auto !important; }
 .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane-empty{ grid-column:1 !important; grid-row:2 !important; display:none; margin:0; padding:var(--sp-2) var(--sp-5); font-size:var(--t-meta); color:var(--muted); }
 .stagewrap[data-shell="side"] .board[data-shell-view="next"]:not(:has(.then-fold)) > .shell-pane-empty{ display:block; }
+/* On the day, the day's run after the hero's cue fills the column (owner,
+   11/30/2026), in the list's own row style (the .hero.elegant rows above). */
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane-run{ grid-column:1 !important; grid-row:2 / span 4 !important; min-width:0; margin:0; padding:0 var(--sp-5) var(--sp-7); }
+.stagewrap[data-shell="side"] .board[data-shell-view="next"]:has(.then-fold) > .shell-pane-run{ display:none; }
+.shell-pane-run .ef-sect{ font-size:var(--t-section); font-weight:700; letter-spacing:-.01em; color:var(--ink); margin:0 0 var(--sp-1); }
+.shell-pane-run .ef-row{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); width:100%; min-height:var(--tap-min); background:none; border:none; border-top:1px solid var(--hair-07); padding:var(--sp-3) 0; color:var(--ink); font:inherit; text-align:left; cursor:pointer; }
+.shell-pane-run .ef-row:first-of-type{ border-top:none; }
+.shell-pane-run .ef-row .t{ flex:1 1 auto; min-width:0; font-size:var(--t-label); font-weight:600; }
+.shell-pane-run .ef-row .ef-r{ display:flex; align-items:center; gap:var(--sp-2); flex:0 0 auto; }
+.shell-pane-run .ef-row .ef-why{ font-size:var(--t-meta); color:var(--muted); white-space:nowrap; }
+.shell-pane-run .ef-row .ef-g{ color:var(--faint); font-weight:800; }
 /* The lead under the question is detail, one tap down (UX_12 §1.4), as on the phone. */
 .stagewrap[data-shell="side"] .board[data-shell-view="next"] .decopts-lead{ display:none; }
 
@@ -10077,6 +10088,56 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
    screen's edge, where it sat before the scale (ignitionBudget, CI on #369). */
 @media (max-height:500px){ :root{ --t-display:36px; } }
 
+/* TWO COLUMNS, NOT THREE (owner, 12/1/2026: "Still don't like the middle row
+   design. 2 columns"). Next step is the sidebar and one column: the question,
+   then what comes next under it, in the same measure. The list pane and its
+   bar go; the detail's bar (the area and the one lit action) spans the column. */
+.stagewrap[data-shell="side"] .board[data-shell-view="next"]{ grid-template-columns:minmax(0, 1fr); grid-template-rows:auto auto auto auto auto 1fr; }
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane-list,
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-panebar-list{ display:none !important; }
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane-detail,
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-panebar-detail,
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > .keep-ask,
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-wc,
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > #whats-counted,
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > .escreen{ grid-column:1 !important; }
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > .escreen{ padding-bottom:var(--sp-5); }
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > .then-fold,
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane-run,
+.stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane-empty{ grid-column:1 !important; grid-row:5 !important; max-width:680px; box-sizing:border-box; padding:0 40px var(--sp-7); }
+
+/* THE QUESTION AND A QUIET PANEL BESIDE IT (owner, 12/1/2026: "How can we achieve
+   the same and improve the layout?", option B). From 1280 wide, what comes next
+   sits in a narrow panel to the right of the question, top-aligned with it; the
+   question stays first in reading order and the loudest thing on screen. Under
+   1280 it falls under the question (the two-column layout above). */
+@media (min-width:1280px){
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"]{ grid-template-columns:minmax(0, 760px) 320px minmax(0, 1fr); }
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane-detail,
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-panebar-detail{ grid-column:1 / -1 !important; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > .escreen{ grid-row:4 / span 2 !important; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > .then-fold,
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane-run,
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane-empty{ grid-column:2 !important; grid-row:4 !important; max-width:none;
+    margin:var(--sp-6) var(--sp-6) 0 0; padding:var(--sp-4) var(--sp-5); border:1px solid var(--line-soft); border-radius:var(--r-md); background:var(--bg-band); }
+  /* In the panel's narrow measure a row's reason goes under its title, so the
+     title keeps its line. */
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > .then-fold .ef-row{ flex-wrap:wrap; row-gap:var(--sp-1); }
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > .then-fold .ef-row .t{ flex:1 1 0; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > .then-fold .ef-row .ef-r{ order:2; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > .then-fold .ef-row .ef-why{ order:3; flex:1 1 100%; max-width:none; text-align:left; white-space:normal; }
+}
+
+/* Option B's panel carries where you stand and the other calls on a wide screen
+   only; everywhere else the question's own screen keeps them (owner, 12/1/2026). */
+.panel-prog, .panel-calls{ display:none; }
+@media (min-width:1280px){
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] .then-fold > .panel-prog{ display:block; margin:0 0 var(--sp-4); padding:0 0 var(--sp-3); border-bottom:1px solid var(--line-soft); }
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] .then-fold > .panel-prog > .eprog{ margin:0; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] .then-fold > .panel-calls{ display:flex; border-top:1px solid var(--line-soft); margin-top:var(--sp-2); }
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"]:has(.then-fold) > .hero > .escreen > .eprog,
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"]:has(.then-fold) [data-calls-link]{ display:none !important; }
+}
 /* ── THREE COLUMNS: SIDEBAR · LIST · OPEN CARD (owner, 11/30/2026) ──────────
    From 1024 with the sidebar up, a card that People you're hiring or Calls to
    make opens one tap down docks beside the page (HostShellV2 partsBeside). The

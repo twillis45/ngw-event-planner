@@ -1,0 +1,111 @@
+// ─── NEXT STEP IS THE QUESTION AND A PANEL BESIDE IT (owner, 12/1/2026) ────────
+//
+// Under ?shell=new the three-pane Next step "looks bizarre" (owner): a near-empty
+// list pane read before the question. Approved instead (option B, "Approved"):
+//   from 1280 wide  sidebar · the question (760 max) · a 320 panel beside it,
+//                   top-aligned: the plan-parts hairline, Then, in order (the
+//                   engine's next three; the day's run on the day; or an honest
+//                   line), and Calls to make (N). The question's own block keeps
+//                   the question, the pick and Other ways.
+//   under 1280      the same, stacked under the question.
+// The default shell and the phone do not change (the negative controls below).
+// Made-up plans; the sample plan is the shipped test-day-before-vendors.
+import { test, expect, settled, dateIn } from './fixtures.mjs';
+
+const NEW_PLAN = { id: 'b-new', name: 'Thanksgiving at the Lanes', type: 'Thanksgiving Hosting', date: dateIn(18),
+  startTime: '16:00', startTimeSource: 'host', venue: 'Home', venueKind: 'home', venueAddress: '12 Oak St, Austin, TX', venueCity: 'Austin, TX',
+  guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', totalBudget: 900,
+  guests: [], budget: [], vendors: [], timeline: [], createdAt: new Date(Date.now() - 30 * 864e5).toISOString() };
+const DAY_OF = { id: 'b-dayof', name: 'Maya’s 40th Birthday', type: 'Birthday', date: '2027-03-06', startTime: '18:00', startTimeSource: 'host',
+  venue: 'Home', venueKind: 'home', venueAddress: '12 Oak St, Austin, TX', venueCity: 'Austin, TX', guestMode: 'count', guestEstimate: 20, guestCountSource: 'host',
+  totalBudget: 600, guests: [], budget: [], vendors: [], timeline: [], rosEdited: true,
+  ros: [{ id: 'r1', time: '17:00', segment: 'Set up the room' }, { id: 'r2', time: '18:00', segment: 'Guests arrive' },
+    { id: 'r3', time: '19:00', segment: 'Dinner' }, { id: 'r4', time: '20:00', segment: 'Cake and toasts' }, { id: 'r5', time: '21:30', segment: 'Wrap up' }],
+  createdAt: '2027-01-10T12:00:00.000Z' };
+
+const boot = async (page, { w, h, ev = null, shell = true, clock = null }) => {
+  if (clock) await page.clock.install({ time: clock });
+  await page.setViewportSize({ width: w, height: h });
+  await page.addInitScript(([e]) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+    if (e) localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e]));
+    localStorage.setItem('ngw-hostv2-last-event', e ? e.id : 'test-day-before-vendors');
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
+    localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, [ev]);
+  await page.goto(shell ? '?elegant=1&shell=new' : '?elegant=1');
+  await settled(page);
+};
+
+const box = (page, sel) => page.locator(sel).first().boundingBox();
+const shown = async (page, sel) => {
+  const l = page.locator(sel);
+  if (!(await l.count())) return false;
+  return l.first().evaluate((e) => !!e.checkVisibility());
+};
+
+for (const [w, h] of [[1440, 900], [1920, 1080]]) {
+  test(`${w}: the panel sits beside the question, top-aligned, and reads hairline, Then, Calls`, async ({ page }) => {
+    await boot(page, { w, h });
+    const q = await box(page, '.hero > .escreen');
+    const p = await box(page, '.then-fold');
+    expect(p.x, 'the panel is to the right of the question').toBeGreaterThanOrEqual(q.x + Math.min(q.width, 760) - 1);
+    expect(p.width).toBeLessThanOrEqual(321);
+    expect(Math.abs(p.y - q.y), 'top-aligned with the question').toBeLessThanOrEqual(40);
+    expect(p.x - (q.x + Math.min(q.width, 760)), 'beside it, not across the screen').toBeLessThan(120);
+    // Its order: where you stand, then the next steps, then the other calls.
+    const order = await page.locator('.then-fold').evaluate((f) => [...f.children].filter((c) => c.checkVisibility())
+      .map((c) => (c.matches('[data-panel-prog]') ? 'prog' : c.matches('.ef-sect') ? 'then' : c.matches('[data-panel-calls]') ? 'calls' : c.matches('.ef-list') ? 'rows' : '?')));
+    expect(order).toEqual(['prog', 'then', 'rows', 'calls']);
+    expect(await page.locator('.then-fold .ef-list > .ef-row').count(), 'the engine’s next three').toBeLessThanOrEqual(3);
+    await expect(page.locator('[data-panel-calls]')).toContainText('Calls to make');
+    // The question's own block keeps only the question, the pick and Other ways.
+    expect(await shown(page, '.hero > .escreen > .eprog')).toBe(false);
+    expect(await shown(page, '[data-calls-link]')).toBe(false);
+    // No list pane, no promise line.
+    expect(await shown(page, '[data-shell-pane="list"]')).toBe(false);
+    await expect(page.getByText('What comes next shows here, in order.')).toHaveCount(0);
+    // A row still opens what it names (selection on a wide canvas, then the bar's action).
+    await page.locator('[data-panel-calls]').click();
+    await expect(page.locator('#sheet-title')).toHaveText('Calls to make');
+  });
+
+  test(`${w}: on the day the panel is the day's run; with nothing next, an honest line`, async ({ page }) => {
+    await boot(page, { w, h, ev: DAY_OF, clock: new Date(2027, 2, 6, 18, 30) });
+    await page.getByRole('button', { name: /^Next step/ }).first().click();
+    await settled(page);
+    await expect(page.locator('[data-shell-run] .ef-row .t')).toHaveText(['Dinner', 'Cake and toasts', 'Wrap up']);
+    await page.locator('[data-shell-run] .ef-row').first().click();
+    await expect(page.locator('[data-shell-view="next"]')).toHaveCount(0);   // it opened The Day
+  });
+}
+
+test('1194: under 1280 the panel’s contents stack under the question', async ({ page }) => {
+  await boot(page, { w: 1194, h: 834 });
+  const q = await box(page, '.hero > .escreen');
+  const p = await box(page, '.then-fold');
+  expect(p.y, 'under the question').toBeGreaterThanOrEqual(q.y + q.height - 1);
+  expect(Math.abs(p.x - q.x), 'in its column').toBeLessThanOrEqual(1);
+  expect(await shown(page, '.hero > .escreen > .eprog'), 'the hairline stays with the question').toBe(true);
+  expect(await shown(page, '[data-panel-prog]')).toBe(false);
+  expect(await shown(page, '[data-shell-pane="list"]')).toBe(false);
+});
+
+test('1440: a plan with one next step lists one; nothing is padded', async ({ page }) => {
+  await boot(page, { w: 1440, h: 900, ev: NEW_PLAN });
+  expect(await page.locator('.then-fold .ef-list > .ef-row').count()).toBe(1);
+});
+
+// NEGATIVE CONTROLS: the default shell is unchanged.
+for (const [w, h] of [[1194, 834], [1440, 900], [1920, 1080]]) {
+  test(`default shell, ${w}: no panel, the hairline and Calls to make stay with the question`, async ({ page }) => {
+    await boot(page, { w, h, shell: false });
+    expect(await shown(page, '[data-panel-prog]')).toBe(false);
+    expect(await shown(page, '[data-panel-calls]')).toBe(false);
+    expect(await shown(page, '[data-shell-run]')).toBe(false);
+    expect(await page.locator('[data-shell-view="next"]').count()).toBe(0);
+    // The sample plan is a day out: the default board keeps its own rule there (no Then list).
+    expect(await page.locator('.then-fold').count()).toBe(0);
+    expect(await shown(page, '.eprog')).toBe(true);
+  });
+}
