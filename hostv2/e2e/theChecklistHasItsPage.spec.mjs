@@ -13,7 +13,7 @@ import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs
 
 const STEPS = [
   { id: 's1', task: 'Pick the cake flavor', leadDays: -30, done: true },
-  { id: 's2', task: 'Choose the playlist', leadDays: -30 },
+  { id: 's2', task: 'Choose the playlist (dinner sets, then the dancing) and send it to whoever runs the music', leadDays: -30 },
   { id: 's3', task: 'Print the place cards', leadDays: -12 },
   { id: 's4', task: 'Charge the speaker', leadDays: -3 },
   { id: 's5', task: 'Set out the guest book', leadDays: 0 },
@@ -102,7 +102,15 @@ for (const vp of [[390, 844], [834, 1194], [1024, 768], [1194, 834], [390, 844, 
     if (threeCols(page)) {
       // The step up next is docked beside the list on arrival, alone, titled with its name.
       await expect(sheet).toBeVisible();
-      await expect(page.locator('#sheet-title')).toHaveText('Choose the playlist');
+      // Titled with the step's short name, the bold part the sheet shows, at
+      // section size on one line (owner, 12/1/2026: "Yes"); its details stay in the card.
+      const title = page.locator('#sheet-title');
+      await expect(title).toHaveText('Choose the playlist');
+      const t = await title.evaluate((el) => { const cs = getComputedStyle(el); const lh = parseFloat(cs.lineHeight); const r = document.createRange(); r.selectNodeContents(el); const lines = new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size; return { size: cs.fontSize, weight: cs.fontWeight, lines, lh }; });
+      expect(t.size).toBe('20px');
+      expect(t.weight).toBe('700');
+      expect(t.lines, 'the title is one line').toBeLessThanOrEqual(1);
+      await expect(sheet.locator('[data-up-next]')).toContainText('dinner sets, then the dancing');
       // The one step, as the old sheet's Up next card, and no other row.
       await expect(sheet.locator('[data-up-next]')).toHaveCount(1);
       await expect(sheet.locator('[data-step-row]')).toHaveCount(0);
