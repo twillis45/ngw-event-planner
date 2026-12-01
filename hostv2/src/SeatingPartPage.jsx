@@ -13,6 +13,7 @@ import PartPage, { PartRows, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { partPath } from '@app/lib/partPath';
 import { SEATING_PART, seatingPathState } from '@app/lib/partPathsB';
 import { tableCountBasis } from '@app/lib/seatingPlan';
+import { seatingEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { led, engineGo } from './partsEngine.js';
 
 export const SEATING_TITLE = 'Who sits where';
@@ -21,6 +22,8 @@ const plural = (n, one, many) => (n === 1 ? one : many);
 export default function SeatingPartPage({ event, engine, a, common }) {
   const sp = a.seatingPlan || { tables: [], totals: {}, confirmed: [], unassigned: [], dietChips: [], accessibleSeats: [] };
   const s = seatingPathState(event, sp);
+  // Before anyone says yes, the sheet's own empty headline (lib/sectionHeadlines, one source).
+  const empty = seatingEmptyHeadline();
   const path = partPath(SEATING_PART, s, led(engine));
   const t = sp.totals || {};
   // Where the count came from (the sheet's own words), so the number is never bare.
@@ -56,11 +59,11 @@ export default function SeatingPartPage({ event, engine, a, common }) {
         val: tableVal(tb), warn: !!tb.over, go: a.seating,
       }))} />
     </>}
-    {!s.confirmed && <p className="fine" data-seat-empty>Seating works from your guest list — once someone says yes, their name shows up here to be seated.</p>}
+    {!s.confirmed && <p className="fine" data-seat-empty>{empty.sub}</p>}
   </>);
   return (
     <PartPage {...common} part="seating" sub="" question={null}
-      hero={s.confirmed ? { label: 'Seated so far', figure: s.seated + ' of ' + s.confirmed } : { label: 'Who sits where', figure: 'No one to seat yet' }}
+      hero={s.confirmed ? { label: 'Seated so far', figure: s.seated + ' of ' + s.confirmed } : { label: empty.label, figure: empty.figure }}
       guide={tableBits + '.'}
       heading="Your seating, start to finish" path={path}
       tap={{ tables: a.seating, seated: a.seating, needs: a.seating }}
