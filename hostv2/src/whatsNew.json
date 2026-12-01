@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-01",
+    "headline": "A full bar now buys the liquor",
+    "bullets": [
+      "Picking a full bar now adds the liquor and mixers to your list and your total.",
+      "Lime and lemon garnish comes with it too. A cooler bar skips the garnish, and if your guests are bringing the drinks, the liquor goes on their list, not yours."
+    ]
+  },
+  {
+    "date": "2026-12-01",
     "through": "v2026.12.01.13",
     "headline": "Your plans, Search and All sections look like the rest of the app",
     "bullets": [
