@@ -2,9 +2,11 @@
 // Shell S2 (UX_12 "hostv2's shell and home"; UX_13 §1–§2, which wins on
 // tablets). Behind ?shell=new. At 1024 and up the sidebar replaces the tab bar:
 // the plan's name, search, the four places (Next step, Your plan, The Day,
-// After), then the plan's parts with their one-glance state. Next step is three
-// panes: the sidebar, the list (what comes next, in order) and the detail (the
-// one question). Each pane's action sits at the right of its own top bar.
+// After), then the plan's parts with their one-glance state. Next step WAS three
+// panes; the owner ruled it out on 12/1/2026 ("The three columns looks bizarre",
+// option B approved): under 1280 Next step is the sidebar and the question, with
+// what comes next under it; from 1280 a panel beside it
+// (nextStepIsTheQuestionAndAPanel). The pane's action sits at the right of its top bar.
 // Approved renders: https://claude.ai/artifact/2txZ675EydzRP4v2jFH7Ey.
 // The last test is the negative control: without the switch the rail is today's.
 // Made-up plan; no real names, addresses or numbers.
@@ -55,30 +57,28 @@ test('the sidebar replaces the tab bar: the four places, and none of them is an 
   }
 });
 
-test('Next step is three panes: sidebar, what comes next, and the one question', async ({ page }) => {
+test('Next step is the sidebar and the question, with what comes next under it', async ({ page }) => {
   await boot(page);
-  // The panes are the board's two columns beside the sidebar, each with its bar.
-  const list = page.locator('[data-shell-pane="list"]');
+  // No list pane (owner, 12/1/2026); the detail runs from the sidebar to the window's edge.
+  await expect(page.locator('[data-shell-pane="list"]')).toBeHidden();
+  await expect(page.locator('[data-shell-panebar="list"]')).toBeHidden();
   const detail = page.locator('[data-shell-pane="detail"]');
-  await expect(list).toBeVisible();
   await expect(detail).toBeVisible();
-  await expect(page.locator('[data-shell-panebar="list"]')).toHaveText('Next step');
-  const sb = await box(side(page)); const lb = await box(list); const db = await box(detail);
-  expect(lb.x).toBeGreaterThanOrEqual(sb.x + sb.width - 1);
-  expect(db.x).toBeGreaterThanOrEqual(lb.x + lb.width - 1);
-  // UX_13 §1: list 400, detail the rest, to the window's edge.
-  expect(Math.round(lb.width)).toBe(400);
+  const sb = await box(side(page)); const db = await box(detail);
+  expect(db.x).toBeGreaterThanOrEqual(sb.x + sb.width - 1);
   expect(Math.round(db.x + db.width)).toBeGreaterThanOrEqual(1194 - 1);
   const inside = (b, p) => b.x >= p.x - 1 && b.x + b.width <= p.x + p.width + 1;
-  // The list holds what comes after the question, in order; the detail, the question.
-  await expect(page.locator('.then-fold')).toBeVisible();
-  expect(inside(await box(page.locator('.then-fold')), lb)).toBe(true);
-  expect(inside(await box(page.locator('[data-shell-panebar="list"]')), lb)).toBe(true);
   await expect(page.locator('.hero .ask')).toBeVisible();
-  expect(inside(await box(page.locator('.hero .ask')), db)).toBe(true);
+  const ask = await box(page.locator('.hero .ask'));
+  expect(inside(ask, db)).toBe(true);
   expect(inside(await box(page.locator('[data-shell-panebar="detail"]')), db)).toBe(true);
+  // What comes after the question, in order, is under it in the same column.
+  await expect(page.locator('.then-fold')).toBeVisible();
+  const then = await box(page.locator('.then-fold'));
+  expect(then.y).toBeGreaterThan(ask.y + ask.height);
+  expect(inside(then, db)).toBe(true);
   // The question reads from the top of its pane, under the bar.
-  expect((await box(page.locator('.hero .ask'))).y).toBeLessThan(400);
+  expect(ask.y).toBeLessThan(400);
   // Your plan's board is not on Next step.
   await expect(page.locator('[data-who-confirmed]')).toBeHidden();
 });
@@ -149,10 +149,11 @@ test('Your plan, The Day and After are places in the sidebar', async ({ page }) 
 });
 
 for (const [w, h] of [[1024, 768], [1180, 820], [1366, 1024]]) {
-  test(`at ${w}x${h}: the sidebar, three panes, and no sideways scroll`, async ({ page }) => {
+  test(`at ${w}x${h}: the sidebar, the question's pane, and no sideways scroll`, async ({ page }) => {
     await boot(page, { w, h });
     await expect(side(page)).toBeVisible();
-    await expect(page.locator('[data-shell-pane="list"]')).toBeVisible();
+    await expect(page.locator('[data-shell-pane="detail"]')).toBeVisible();
+    await expect(page.locator('[data-shell-pane="list"]')).toBeHidden();
     await expect(page.locator('[data-shell-panebar="detail"] .cta')).toBeVisible();
     const sx = await page.evaluate(() => [document.documentElement.scrollWidth - innerWidth,
       ...[...document.querySelectorAll('.app, .board')].map((e) => e.scrollWidth - e.clientWidth)]);
