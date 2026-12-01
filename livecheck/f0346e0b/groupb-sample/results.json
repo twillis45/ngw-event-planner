@@ -1,0 +1,1273 @@
+[
+ {
+  "QS": "&parts=new",
+  "W": 390,
+  "key": "date",
+  "how": "aria",
+  "page": "date",
+  "hybrid": {
+   "fold": "Start to finish 1 of 2 done",
+   "expanded": "false",
+   "guide": "Forecast: Broken clouds · 37°–53°F · 0% chance of rain or snow.",
+   "guideBeforeFold": true,
+   "left": 16,
+   "width": 358,
+   "paneLeft": 0,
+   "sideR": null,
+   "fromSide": null,
+   "backL": null,
+   "actL": 16,
+   "actW": 358
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "day",
+    "s": "done"
+   },
+   {
+    "k": "time",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "time"
+  ],
+  "action": "Confirm time",
+  "ctl": 7,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "The day and the time",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 0,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 390,
+  "key": "space",
+  "how": "doors",
+  "page": "space",
+  "hybrid": {
+   "fold": "Start to finish 0 of 3 done",
+   "expanded": "false",
+   "guide": "Still to get: plates, glasses, flatware and 2 more.",
+   "guideBeforeFold": true,
+   "left": 16,
+   "width": 358,
+   "paneLeft": 0,
+   "sideR": null,
+   "fromSide": null,
+   "backL": null,
+   "actL": 16,
+   "actW": 358
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "place",
+    "s": "later"
+   },
+   {
+    "k": "tables",
+    "s": "later"
+   },
+   {
+    "k": "bring",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "bring"
+  ],
+  "action": "Get the plates",
+  "ctl": 16,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "What to bring",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 11,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 390,
+  "key": "seating",
+  "how": "doors",
+  "page": "seating",
+  "hybrid": {
+   "fold": "Start to finish 0 of 2 done",
+   "expanded": "false",
+   "guide": "1 table · about 2 a table.",
+   "guideBeforeFold": true,
+   "left": 16,
+   "width": 358,
+   "paneLeft": 0,
+   "sideR": null,
+   "fromSide": null,
+   "backL": null,
+   "actL": 16,
+   "actW": 358
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "tables",
+    "s": "later"
+   },
+   {
+    "k": "seated",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "seated"
+  ],
+  "action": "Open seating",
+  "ctl": 7,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Tables",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 2,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1194,
+  "key": "date",
+  "how": "aria",
+  "page": "date",
+  "hybrid": {
+   "fold": "Start to finish 1 of 2 done",
+   "expanded": "false",
+   "guide": "Forecast: Broken clouds · 37°–53°F · 0% chance of rain or snow.",
+   "guideBeforeFold": true,
+   "left": 233,
+   "width": 780,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 870,
+   "actW": 143
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "day",
+    "s": "done"
+   },
+   {
+    "k": "time",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "time"
+  ],
+  "action": "Confirm time",
+  "ctl": 7,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "The day and the time",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 0,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1194,
+  "key": "space",
+  "how": "rail",
+  "page": "space",
+  "hybrid": {
+   "fold": "Start to finish 0 of 3 done",
+   "expanded": "false",
+   "guide": "Still to get: plates, glasses, flatware and 2 more.",
+   "guideBeforeFold": true,
+   "left": 233,
+   "width": 780,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 863,
+   "actW": 150
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "place",
+    "s": "later"
+   },
+   {
+    "k": "tables",
+    "s": "later"
+   },
+   {
+    "k": "bring",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "bring"
+  ],
+  "action": "Get the plates",
+  "ctl": 16,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "What to bring",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 11,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1194,
+  "key": "seating",
+  "how": "rail",
+  "page": "seating",
+  "hybrid": {
+   "fold": "Start to finish 0 of 2 done",
+   "expanded": "false",
+   "guide": "1 table · about 2 a table.",
+   "guideBeforeFold": true,
+   "left": 233,
+   "width": 780,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 868,
+   "actW": 145
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "tables",
+    "s": "later"
+   },
+   {
+    "k": "seated",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "seated"
+  ],
+  "action": "Open seating",
+  "ctl": 7,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Tables",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 2,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1440,
+  "key": "date",
+  "how": "aria",
+  "page": "date",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "Forecast: Broken clouds · 37°–53°F · 0% chance of rain or snow.",
+   "left": 233,
+   "width": 1174,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 870,
+   "actW": 143
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "day",
+    "s": "done"
+   },
+   {
+    "k": "time",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "time"
+  ],
+  "action": "Confirm time",
+  "ctl": 6,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "The day and the time",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 0,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1440,
+  "key": "space",
+  "how": "rail",
+  "page": "space",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "Still to get: plates, glasses, flatware and 2 more.",
+   "left": 233,
+   "width": 1174,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 863,
+   "actW": 150
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "place",
+    "s": "later"
+   },
+   {
+    "k": "tables",
+    "s": "later"
+   },
+   {
+    "k": "bring",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "bring"
+  ],
+  "action": "Get the plates",
+  "ctl": 15,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "What to bring",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 11,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1440,
+  "key": "seating",
+  "how": "rail",
+  "page": "seating",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "1 table · about 2 a table.",
+   "left": 233,
+   "width": 1174,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 868,
+   "actW": 145
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "tables",
+    "s": "later"
+   },
+   {
+    "k": "seated",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "seated"
+  ],
+  "action": "Open seating",
+  "ctl": 6,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Tables",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 2,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1920,
+  "key": "date",
+  "how": "aria",
+  "page": "date",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "Forecast: Broken clouds · 37°–53°F · 0% chance of rain or snow.",
+   "left": 233,
+   "width": 1180,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 870,
+   "actW": 143
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "day",
+    "s": "done"
+   },
+   {
+    "k": "time",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "time"
+  ],
+  "action": "Confirm time",
+  "ctl": 6,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "The day and the time",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 0,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1920,
+  "key": "space",
+  "how": "rail",
+  "page": "space",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "Still to get: plates, glasses, flatware and 2 more.",
+   "left": 233,
+   "width": 1180,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 863,
+   "actW": 150
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "place",
+    "s": "later"
+   },
+   {
+    "k": "tables",
+    "s": "later"
+   },
+   {
+    "k": "bring",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "bring"
+  ],
+  "action": "Get the plates",
+  "ctl": 15,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "What to bring",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 11,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1920,
+  "key": "seating",
+  "how": "rail",
+  "page": "seating",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "1 table · about 2 a table.",
+   "left": 233,
+   "width": 1180,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 868,
+   "actW": 145
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "tables",
+    "s": "later"
+   },
+   {
+    "k": "seated",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "seated"
+  ],
+  "action": "Open seating",
+  "ctl": 6,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Tables",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 2,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 390,
+  "key": "date",
+  "how": null,
+  "page": null,
+  "errs": [],
+  "ok": false
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 390,
+  "key": "space",
+  "how": "shell-tab",
+  "page": "space",
+  "hybrid": {
+   "fold": "Start to finish 0 of 3 done",
+   "expanded": "false",
+   "guide": "Still to get: plates, glasses, flatware and 2 more.",
+   "guideBeforeFold": true,
+   "left": 16,
+   "width": 358,
+   "paneLeft": 0,
+   "sideR": null,
+   "fromSide": null,
+   "backL": null,
+   "actL": 16,
+   "actW": 358
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "place",
+    "s": "later"
+   },
+   {
+    "k": "tables",
+    "s": "later"
+   },
+   {
+    "k": "bring",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "bring"
+  ],
+  "action": "Get the plates",
+  "ctl": 16,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "What to bring",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 11,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 390,
+  "key": "seating",
+  "how": "shell-tab",
+  "page": "seating",
+  "hybrid": {
+   "fold": "Start to finish 0 of 2 done",
+   "expanded": "false",
+   "guide": "1 table · about 2 a table.",
+   "guideBeforeFold": true,
+   "left": 16,
+   "width": 358,
+   "paneLeft": 0,
+   "sideR": null,
+   "fromSide": null,
+   "backL": null,
+   "actL": 16,
+   "actW": 358
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "tables",
+    "s": "later"
+   },
+   {
+    "k": "seated",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "seated"
+  ],
+  "action": "Open seating",
+  "ctl": 7,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Tables",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 2,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1194,
+  "key": "date",
+  "how": "shell-side",
+  "page": "date",
+  "hybrid": {
+   "fold": "Start to finish 1 of 2 done",
+   "expanded": "false",
+   "guide": "Forecast: Broken clouds · 37°–53°F · 0% chance of rain or snow.",
+   "guideBeforeFold": true,
+   "left": 293,
+   "width": 780,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 930,
+   "actW": 143
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "day",
+    "s": "done"
+   },
+   {
+    "k": "time",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "time"
+  ],
+  "action": "Confirm time",
+  "ctl": 7,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "The day and the time",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 0,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1194,
+  "key": "space",
+  "how": "shell-side",
+  "page": "space",
+  "hybrid": {
+   "fold": "Start to finish 0 of 3 done",
+   "expanded": "false",
+   "guide": "Still to get: plates, glasses, flatware and 2 more.",
+   "guideBeforeFold": true,
+   "left": 293,
+   "width": 780,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 923,
+   "actW": 150
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "place",
+    "s": "later"
+   },
+   {
+    "k": "tables",
+    "s": "later"
+   },
+   {
+    "k": "bring",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "bring"
+  ],
+  "action": "Get the plates",
+  "ctl": 16,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "What to bring",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 11,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1194,
+  "key": "seating",
+  "how": "shell-side",
+  "page": "seating",
+  "hybrid": {
+   "fold": "Start to finish 0 of 2 done",
+   "expanded": "false",
+   "guide": "1 table · about 2 a table.",
+   "guideBeforeFold": true,
+   "left": 293,
+   "width": 780,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 928,
+   "actW": 145
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "tables",
+    "s": "later"
+   },
+   {
+    "k": "seated",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "seated"
+  ],
+  "action": "Open seating",
+  "ctl": 7,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Tables",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 2,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1440,
+  "key": "date",
+  "how": "shell-side",
+  "page": "date",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "Forecast: Broken clouds · 37°–53°F · 0% chance of rain or snow.",
+   "left": 293,
+   "width": 1114,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 930,
+   "actW": 143
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "day",
+    "s": "done"
+   },
+   {
+    "k": "time",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "time"
+  ],
+  "action": "Confirm time",
+  "ctl": 6,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "The day and the time",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 0,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1440,
+  "key": "space",
+  "how": "shell-side",
+  "page": "space",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "Still to get: plates, glasses, flatware and 2 more.",
+   "left": 293,
+   "width": 1114,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 923,
+   "actW": 150
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "place",
+    "s": "later"
+   },
+   {
+    "k": "tables",
+    "s": "later"
+   },
+   {
+    "k": "bring",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "bring"
+  ],
+  "action": "Get the plates",
+  "ctl": 15,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "What to bring",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 11,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1440,
+  "key": "seating",
+  "how": "shell-side",
+  "page": "seating",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "1 table · about 2 a table.",
+   "left": 293,
+   "width": 1114,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 928,
+   "actW": 145
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "tables",
+    "s": "later"
+   },
+   {
+    "k": "seated",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "seated"
+  ],
+  "action": "Open seating",
+  "ctl": 6,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Tables",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 2,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1920,
+  "key": "date",
+  "how": "shell-side",
+  "page": "date",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "Forecast: Broken clouds · 37°–53°F · 0% chance of rain or snow.",
+   "left": 293,
+   "width": 1180,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 930,
+   "actW": 143
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "day",
+    "s": "done"
+   },
+   {
+    "k": "time",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "time"
+  ],
+  "action": "Confirm time",
+  "ctl": 6,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "The day and the time",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 0,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1920,
+  "key": "space",
+  "how": "shell-side",
+  "page": "space",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "Still to get: plates, glasses, flatware and 2 more.",
+   "left": 293,
+   "width": 1180,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 923,
+   "actW": 150
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "place",
+    "s": "later"
+   },
+   {
+    "k": "tables",
+    "s": "later"
+   },
+   {
+    "k": "bring",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "bring"
+  ],
+  "action": "Get the plates",
+  "ctl": 15,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "What to bring",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 11,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1920,
+  "key": "seating",
+  "how": "shell-side",
+  "page": "seating",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "1 table · about 2 a table.",
+   "left": 293,
+   "width": 1180,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 928,
+   "actW": 145
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "tables",
+    "s": "later"
+   },
+   {
+    "k": "seated",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "seated"
+  ],
+  "action": "Open seating",
+  "ctl": 6,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Tables",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 2,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": true,
+  "errs": [],
+  "ok": true
+ }
+]

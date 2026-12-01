@@ -6,7 +6,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
 const B = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/?noanalytics=1&elegant=1';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-parts367'); fs.mkdirSync(OUT, { recursive: true });
 const QSS = (process.env.QSS || '&parts=new|&parts=new&shell=new').split('|');
-const PARTS = (process.env.GROUPA === '0' ? [] : [['vendors', /People you.re hiring|Vendors/i], ['calls', /Calls to make/i]]).concat([['food', /Food, drinks & supplies|Food & drinks|spread/i], ['venue', /^Venue|Where/i], ['money', /Your money|Money|Budget/i], ['checklist', /Your checklist|Checklist/i]]).filter(([k]) => !process.env.ONLY || process.env.ONLY.split(',').includes(k));
+const PARTS = (process.env.GROUPA === '0' ? [] : [['vendors', /People you.re hiring|Vendors/i], ['calls', /Calls to make/i]]).concat([['food', /Food, drinks & supplies|Food & drinks|spread/i], ['venue', /^Venue|Where/i], ['money', /Your money|Money|Budget/i], ['checklist', /Your checklist|Checklist/i], ['date', /^Date & time/i], ['space', /Space, seats & helpers/i], ['seating', /Who sits where/i]]).filter(([k]) => !process.env.ONLY || process.env.ONLY.split(',').includes(k));
 const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 const EV = { id: 'E2E_TEST_parts', name: 'E2E_TEST_ Parts dinner', type: 'Dinner Party', createdAt: day(-3), date: day(30), startTime: '18:00',
   guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], vendors: [], budget: [], timeline: [] };
@@ -18,6 +18,8 @@ async function openPart(p, re) {
     async () => { const r = p.locator('.srail-row:visible').filter({ hasText: re }); if (await r.count()) { await r.first().click(); return 'rail'; } },
     async () => { const a = p.locator('[data-tt-bar]').getByRole('button', { name: 'All sections' }); if (await a.count()) { await a.first().click(); await p.waitForTimeout(500);
       const d = p.locator('.sheet').last().locator('[data-door]').filter({ hasText: re }); if (await d.count()) { await d.first().click(); return 'doors'; } } },
+    // Date & time's door on the default shell is the header's date button (#396), not a section row.
+    async () => { if (await p.locator('.sheet:visible').count()) { await p.keyboard.press('Escape'); await p.waitForTimeout(400); } const b = p.locator('button[aria-label]:visible'); const n = await b.count(); for (let i = 0; i < n; i++) { const l = await b.nth(i).getAttribute('aria-label'); if (re.test(l || '')) { await b.nth(i).click(); return 'aria'; } } },
   ];
   for (const t of tries) { const how = await t().catch(() => null); if (how) return how; } return null;
 }
@@ -62,7 +64,7 @@ async function openPart(p, re) {
       }
       // The lit step must not sit after a step that is still 'later' (the path lights the first open step).
       if (r.steps) { const ni = r.steps.findIndex((x) => x.s === 'now'); r.litPastOpen = ni > 0 && r.steps.slice(0, ni).some((x) => x.s === 'later'); }
-      r.errs = errs; const groupA = ['vendors', 'calls'].includes(key); r.ok = !r.litPastOpen && !!r.page && (groupA ? true : r.question ? true : (r.now.length <= 1 && (r.now.length === 1 || r.steps.every((x) => x.s === 'done')) && !!r.action && !r.actErr && r.actionErrs === 0)) && r.unnamed === 0 && !r.side && errs.length === 0;
+      r.errs = errs; const groupA = ['vendors', 'calls'].includes(key); const ordered = ['space', 'seating'].includes(key); /* group B lights by its own order (partPathsB .order), on purpose */ r.ok = (ordered || !r.litPastOpen) && !!r.page && (groupA ? true : r.question ? true : (r.now.length <= 1 && (r.now.length === 1 || r.steps.every((x) => x.s === 'done')) && (!!r.action || r.steps.every((x) => x.s === 'done')) && !r.actErr && !r.actionErrs)) && r.unnamed === 0 && !r.side && errs.length === 0;
     } catch (e) { r.error = String(e.message).split('\n')[0].slice(0, 140); r.ok = false; r.errs = errs; }
     res.push(r); console.log(r.ok ? 'ok  ' : 'BAD ', JSON.stringify({ QS: r.QS, W, key, how: r.how, page: r.page, q: r.question, steps: (r.steps || []).map((x) => x.k + ':' + x.s).join(' '), heroes: r.heroes, hybrid: r.hybrid, big: r.bigHeads, rows: r.rows, action: r.action, litPastOpen: r.litPastOpen, after: r.afterAction, actErrs: r.actionErrs, unnamed: r.unnamedList, small: r.small, side: r.side, backLeft: r.backLeft, errs: r.errs, err: r.error }).slice(0, 520));
     await c.close(); }
