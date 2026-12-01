@@ -66,6 +66,13 @@ const READS_AS = [
   ['Client Dinner', 'Full bar', 'venue', 'At a restaurant: the bar is on the check (the restaurant vendor\'s food-and-beverage minimum), not bought at a store.'],
 ];
 
+// A full bar whose liquor is priced inside one cited line for the WHOLE bar
+// (per drink, every kind), not a cocktail batch. Listed so the exception is
+// read, not inferred. [type, option, line, why]
+const WHOLE_BAR_LINE = [
+  ['Wedding', 'Open bar (full)', 'p_bar_alcohol', 'The self-supplied bar is one cited per-drink line ($2-6 a drink, 7 a guest) whose own note splits it ~30% spirits. OWNER CALL: "Beer + wine + signature" buys the same line, so the two price alike until a source splits a beer-and-wine bar from a full one at a wedding.'],
+];
+
 const SPIRITS_LINE = /\b(spirits?|liquor|whiskey|bourbon|vodka|rum|tequila|gin|cognac)\b/i;
 const MIXERS_LINE = /\b(mixers?|tonic|club soda|ginger ale|ginger beer|punch base)\b/i;
 const GARNISH_LINE = /\b(garnish|citrus|lemons?|limes?|mint)\b/i;
@@ -93,7 +100,10 @@ const hostBought = (fp) => {
 };
 // A line that may pour liquor or wine or beer ("their go-to spirit / wine /
 // regional beer") promises no liquor, so it does not count as one.
-const isSpirits = (l) => SPIRITS_LINE.test(l.item) && !/\b(zero-proof|non-alcoholic|mocktail|wine|beer)\b/i.test(l.item);
+// A mixers line that names the liquor it is for ("Mixers for the brown liquor")
+// is a mixers line.
+const isMixers = (l) => MIXERS_LINE.test(l.item);
+const isSpirits = (l) => SPIRITS_LINE.test(l.item) && !isMixers(l) && !/\b(zero-proof|non-alcoholic|mocktail|wine|beer)\b/i.test(l.item);
 
 const census = () => {
   const out = [];
@@ -104,7 +114,7 @@ const census = () => {
       const cls = classify(pb.type, option);
       const rows = hostBought(plan(pb.type, { [d.id]: option }));
       const spirits = rows.filter(isSpirits);
-      const mixers = rows.filter((l) => !isSpirits(l) && MIXERS_LINE.test(l.item));
+      const mixers = rows.filter(isMixers);
       const garnish = rows.filter((l) => GARNISH_LINE.test(l.item));
       out.push({ type: pb.type, option, cls, spirits, mixers, garnish });
     }
@@ -117,7 +127,8 @@ const fault = ({ type, option, cls, spirits, mixers, garnish }) => {
   if (cls === 'spirits') {
     const miss = [];
     if (!spirits.length) miss.push('no priced spirits line');
-    else if (FULL_BAR.test(option) && !spirits.some((l) => l.high > 0)) miss.push('no bar spirits line of its own (only a cocktail batch)');
+    else if (FULL_BAR.test(option) && !spirits.some((l) => l.high > 0)
+      && !WHOLE_BAR_LINE.some(([t, o, id]) => t === type && o === option && spirits.some((l) => l.pricedWith === id))) miss.push('no bar spirits line of its own (only a cocktail batch)');
     if (!mixers.length) miss.push('no mixers line');
     if (NEEDS_GARNISH.test(option) && !/cooler bar/i.test(option) && !garnish.length) miss.push('no garnish line');
     return miss.length ? `${type} · "${option}": ${miss.join(', ')}` : null;
@@ -129,6 +140,15 @@ const fault = ({ type, option, cls, spirits, mixers, garnish }) => {
 test('every drinks option is classified, and buys the spirits it promises and none it does not', () => {
   const faults = census().map(fault).filter(Boolean);
   expect(faults).toEqual([]);
+});
+
+test('every WHOLE_BAR_LINE entry names a real option and line, and says why', () => {
+  for (const [type, option, id, why] of WHOLE_BAR_LINE) {
+    const pb = ALL_PLAYBOOKS.find((p) => p.type === type);
+    const d = pb && (pb.decisions || []).find((x) => x && x.drinksCall === true);
+    expect([type, option, !!d && d.options.includes(option), (pb.purchases || []).some((p) => p.id === id)]).toEqual([type, option, true, true]);
+    expect(why.length).toBeGreaterThan(20);
+  }
 });
 
 test('every READS_AS entry names a real option and says why', () => {
