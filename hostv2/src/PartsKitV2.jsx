@@ -25,11 +25,14 @@ import { unparkVenuePatch } from '@app/lib/venuePark';
 import { sponsorsOf, SPONSOR_TYPES } from '@app/lib/sponsors';
 import VendorsPartPage, { VENDORS_TITLE } from './VendorsPartPage.jsx';
 import CallsPartPage, { CALLS_TITLE } from './CallsPartPage.jsx';
+import DatePartPage, { DATE_TITLE } from './DatePartPage.jsx';
+import SpacePartPage, { SPACE_TITLE } from './SpacePartPage.jsx';
+import SeatingPartPage, { SEATING_TITLE } from './SeatingPartPage.jsx';
 import { led, engineGo } from './partsEngine.js';
 import '@app/guestsKit/kit.css';
 import './guestsKitSkin.css';
 
-export const PART_TITLE = { food: 'Food, drinks & supplies', venue: 'Venue', money: 'Your money', vendors: VENDORS_TITLE, calls: CALLS_TITLE };
+export const PART_TITLE = { food: 'Food, drinks & supplies', venue: 'Venue', money: 'Your money', vendors: VENDORS_TITLE, calls: CALLS_TITLE, date: DATE_TITLE, space: SPACE_TITLE, seating: SEATING_TITLE };
 const back = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const usd = (n) => formatCurrency(Math.round(Number(n) || 0));
 const range = (lo, hi) => (Math.round(lo) === Math.round(hi) ? usd(lo) : usd(lo) + '–' + usd(hi));
@@ -233,16 +236,20 @@ export default function PartsKitV2({ event, page, backTo, onBack, save, status =
     <div className="navbar"><button className="backbtn" onClick={onBack} aria-label={'Back to ' + backTo}>{back}{backTo}</button></div>
     <div className="ltrow"><h1 className="lt">{PART_TITLE[page]}</h1>{acts}</div>
   </>);
-  // From 1440 a one-column page (Food, Venue, Money) shows its path as its own
+  // From 1440 a one-column page (Food, Venue, Money, and group B's Date & time,
+  // Space and Who sits where) shows its path as its own
   // column (PartPage pathAside); People you're hiring and Calls to make have
   // their card column there instead.
-  const common = { nav, status: line, pathAside: wide1440 && layout !== 'phone' && !beside && !under && ['food', 'venue', 'money'].includes(page) };
+  const common = { nav, status: line, pathAside: wide1440 && layout !== 'phone' && !beside && !under && ['food', 'venue', 'money', 'date', 'space', 'seating'].includes(page) };
   const body = (
     <div className="gk-app pushed" key={page}>
       {page === 'food' && <FoodPage key={event.id} event={event} save={save} foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} engine={engine} a={a} common={common} hero={heroes && heroes.food} />}
       {page === 'venue' && <VenuePage key={event.id} event={event} save={save} engine={engine} a={a} common={common} />}
       {page === 'money' && <MoneyPage key={event.id} event={event} spend={spend} costRows={costRows} engine={engine} a={a} common={common} hero={heroes && heroes.money} />}
       {page === 'vendors' && <VendorsPartPage key={event.id} event={event} engine={engine} a={a} common={common} auto={auto} />}
+      {page === 'date' && <DatePartPage key={event.id} event={event} engine={engine} a={a} common={common} />}
+      {page === 'space' && <SpacePartPage key={event.id} event={event} capacity={capacity} engine={engine} a={a} common={common} />}
+      {page === 'seating' && <SeatingPartPage key={event.id} event={event} engine={engine} a={a} common={common} />}
       {page === 'calls' && <CallsPartPage key={event.id} event={event} board={calls && calls.board} ordered={calls && calls.ordered} ndFor={calls && calls.ndFor} engine={engine} a={a} common={common} auto={auto} />}
     </div>
   );
