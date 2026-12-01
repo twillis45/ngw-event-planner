@@ -18,6 +18,7 @@ import { fmtLongSpan } from '@app/lib/doItForMe';
 import { formatVenueAddress } from '@app/lib/venueFor';
 import { toneVarsFor } from './inviteShared.js';
 import { clock12 } from '@app/lib/clock';
+import { eventTimeLine } from '@app/lib/eventWhen';
 import { trackHelperAnswered } from '@app/lib/flowAnalytics';
 
 const TONE = toneVarsFor(invitePalette('light'));
@@ -61,7 +62,10 @@ function HelperPage({ h, code }) {
   // City, ST ZIP, as the host sees it (audit 2, lane E P0-4, P1-1).
   const ev = { date: h.eventDate, endDate: h.endDate, venue: h.venue, venueAddress: h.venueAddress, venueStreet: h.venueStreet,
     venueCity: h.venueCity, venueState: h.venueState, venueZip: h.venueZip, venueKind: h.venueKind, venueConfirmed: h.venueConfirmed };
-  const when = [fmtLongSpan(ev), fmtTime12(h.startTime)].filter(Boolean).join(' · ');
+  // The time guests are told (lib/eventWhen.eventTimeLine; the helper email
+  // reads outward.time_line): a meal's helper sees arrival and dinner, not the
+  // dinner hour alone (real-delivery run 12/1/2026).
+  const when = [fmtLongSpan(ev), eventTimeLine({ startTime: h.startTime, startTimeMeans: h.startTimeMeans, arrivalLeadMin: h.arrivalLeadMin })].filter(Boolean).join(' · ');
   const where = formatVenueAddress(ev);
   const jobs = h.jobs || [];
   return (
