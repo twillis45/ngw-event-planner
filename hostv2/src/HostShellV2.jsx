@@ -11421,7 +11421,7 @@ export default function HostShellV2() {
     // Previously this read `if (!elegantMode) return;` alone, which left two
     // states — !askMode, and the day-before collapse — where the effect could run
     // over a block that was never on screen.
-    const blockRendered = elegantMode && askMode && !(nearDayPlan && !queueOpen);
+    const blockRendered = elegantMode && askMode && (!(nearDayPlan && !queueOpen) || (shellSide && planView === 'next'));
     const rows = (queue || []).slice(1).filter(a => a && a.level !== 'critical' && !!resolveRoute(a.route));
     const moneyRows = (() => { try { return (moneyDatesFor(event) || {}).rows || null; } catch { return null; } })();
 
@@ -13200,12 +13200,16 @@ export default function HostShellV2() {
                   if (run.length) return (
                     <div className="shell-pane-run" data-shell-run>
                       <div className="ef-sect">Then, today</div>
-                      {run.map((r, i) => (
-                        <button key={String(r.id || i)} className="ef-row" onClick={() => setStage('day')}>
-                          <span className="t">{r.segment}</span>
-                          <span className="ef-r">{r.time ? <span className="ef-why">{fmt12h(r.time)}</span> : null}<span className="ef-g" aria-hidden="true">→</span></span>
-                        </button>
-                      ))}
+                      {run.map((r, i) => {
+                        // A cue opens The Day, which holds the run of show while the day is on.
+                        const goes = !!dayHero;
+                        return (
+                          <button key={String(r.id || i)} className="ef-row" onClick={() => setStage('day')}>
+                            <span className="t">{r.segment}</span>
+                            <span className="ef-r">{r.time ? <span className="ef-why">{fmt12h(r.time)}</span> : null}{goes && <span className="ef-g" aria-hidden="true">→</span>}</span>
+                          </button>
+                        );
+                      })}
                     </div>
                   );
                   return <p className="shell-pane-empty" data-shell-empty>{dayHero ? 'Nothing else on today’s schedule.' : 'Nothing else is waiting.'}</p>;
@@ -15013,7 +15017,8 @@ export default function HostShellV2() {
                     {shellSide && planView === 'next' && (() => {
                       const q0 = queue[0];
                       const n = q0 && q0.kind === 'bundle' ? (q0.count != null ? q0.count : (Array.isArray(q0.items) ? q0.items.length : 0)) - 1 : 0;
-                      return n >= 1 ? <button className="ef-row panel-calls" data-panel-calls onClick={() => setSheet({ kind: 'decisions' })}><span className="t">Calls to make</span><span className="ef-r"><span className="ef-cnt">{n}</span><span className="ef-g" aria-hidden="true">→</span></span></button> : null;
+                      const goes = n >= 1;   // the decisions sheet lists them
+                      return n >= 1 ? <button className="ef-row panel-calls" data-panel-calls onClick={() => setSheet({ kind: 'decisions' })}><span className="t">Calls to make</span><span className="ef-r"><span className="ef-cnt">{n}</span>{goes && <span className="ef-g" aria-hidden="true">→</span>}</span></button> : null;
                     })()}
                   </div>
                 );
