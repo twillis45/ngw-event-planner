@@ -120,7 +120,8 @@ export function vendorsEmptyHeadline(suggested) {
 
 /** Who sits where, before anyone has said yes. */
 export function seatingEmptyHeadline() {
-  return { label: 'Seated so far', figure: 'No one to seat yet', sub: 'Once someone says yes, their name shows up here to be seated.' };
+  // No "Seated so far" label: nothing is seated because nothing is confirmed (gold07).
+  return { label: '', figure: 'No one to seat yet', sub: 'Once someone says yes, their name shows up here to be seated.' };
 }
 
 /** Your checklist, before it has steps. */
