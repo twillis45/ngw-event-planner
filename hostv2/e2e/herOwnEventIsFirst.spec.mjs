@@ -43,7 +43,7 @@ const openTheList = async (page) => {
   await seed(page);
   await page.goto('?elegant=1');
   await openEventsSheet(page);
-  await expect(page.getByRole('heading', { name: 'Your events' })).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole('heading', { name: 'Your plans' })).toBeVisible({ timeout: 15000 });
 };
 
 // Every row in the sheet, in the order a host scrolls them.
@@ -77,7 +77,7 @@ test('it is the FIRST row, and it is not itself tagged Sample', async ({ page })
   await openTheList(page);
   const first = rows(page).first();
   await expect(first).toContainText(MINE);
-  await expect(first).toContainText('current');
+  await expect(first).toContainText('Open now');
   await expect(first).not.toContainText('Sample');
 });
 
@@ -94,7 +94,7 @@ test('NEGATIVE CONTROL: no sample offers to be deleted', async ({ page }) => {
   // "Samples" divider, whatever the counts happen to be.
   const pos = await page.evaluate(() => {
     const sheet = document.querySelector('.sheet');
-    const labels = [...sheet.querySelectorAll('.shelf-label')];
+    const labels = [...sheet.querySelectorAll('.sl-gt')];
     // CASE-INSENSITIVE: the shelf label is uppercased by CSS, so innerText
     // reads "SAMPLES". A case-sensitive match found nothing and failed the
     // whole test on its own premise.
@@ -103,8 +103,8 @@ test('NEGATIVE CONTROL: no sample offers to be deleted', async ({ page }) => {
     const at = (el) => nodes.indexOf(el);
     return {
       samplesAt: samples ? at(samples) : -1,
-      deletesAt: [...sheet.querySelectorAll('button')]
-        .filter((b) => /Delete this event/.test(b.innerText || ''))
+      // Every Delete control (it reads "Delete…" since 12/1/2026; its label names the plan).
+      deletesAt: [...sheet.querySelectorAll('button.delrow')]
         .map(at),
       sampleRows: [...sheet.querySelectorAll('.frow')]
         .filter((r) => /\bSample\b/.test(r.innerText || '')).length,

@@ -18,7 +18,7 @@ test(`Search "${word}" lands on Food, drinks & supplies`, async ({ page }) => {
   await page.goto('?elegant=1');
   await settled(page);
   await page.locator('[data-tt-bar]').getByRole('button', { name: 'Search' }).click();
-  await page.getByRole('textbox', { name: 'Search events and destinations' }).fill(word);
+  await page.getByRole('combobox', { name: 'Search places and plans' }).fill(word);
   const row = page.locator('.palette-row', { hasText: 'Food, drinks & supplies' });
   await expect(row).toHaveCount(1);
   await row.click();

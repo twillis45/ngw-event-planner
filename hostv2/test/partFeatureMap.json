@@ -1091,7 +1091,7 @@
    "id": "vendors-empty",
    "part": "vendors",
    "home": "path",
-   "where": "No one yet: the 'Who you need' step and its button 'Add who you’re hiring' open the sheet's empty state and suggestions",
+   "where": "No one hired yet: the 'Who you need' step and its button 'Add who you’re hiring' open the sheet's empty state and suggestions",
    "anchor": {
     "file": "src/HostShellV2.jsx",
     "contains": "No vendors on this event yet."
@@ -1483,7 +1483,7 @@
    "id": "checklist-draft",
    "part": "checklist",
    "home": "path",
-   "where": "No steps yet: the button drafts the checklist from the playbook",
+   "where": "No checklist yet: the button drafts the checklist from the playbook",
    "anchor": {
     "file": "src/HostShellV2.jsx",
     "contains": ">Draft my checklist from the playbook<"
