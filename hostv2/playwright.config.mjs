@@ -74,6 +74,7 @@ const SELF_PINNED = [
   '**/upNextGoesWhereTheRowGoes.spec.mjs',
   '**/theChecklistOpensInPlace.spec.mjs',
   '**/theChecklistHasItsPage.spec.mjs',
+  '**/whatCouldGoWrongHasItsPage.spec.mjs',
   // Five wide viewports itself (every wide board: stages in the rail, the title; 11/24/2026).
   '**/everyWideBoardKnowsItsEventAndStages.spec.mjs',
   // Six viewports itself, phone to desktop, including iPad Safari landscape (nothing tappable is clipped, 11/24/2026).
