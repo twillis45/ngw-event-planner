@@ -7,6 +7,9 @@
 // (owner, 11/28/2026: "go with your recommendations"; UX_12 §8a). Signed out,
 // as a new host is. Made-up names only.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const NAMES = ['Rosa Lane', 'Marcus Bell', 'Priya Shah', 'Dev Okafor'];
 const EV = {

@@ -5,6 +5,9 @@
 // and Apple strips alerts from subscribed calendars unless "Remove Alerts" is
 // off. The calendar says so, so a host isn't promised a reminder she won't get.
 import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EV = { id: 'cust-alert-note', name: 'Pie night', type: 'Dinner Party', createdAt: '2026-11-20', date: dateIn(18),
   guestMode: 'count', guestEstimate: 10, guestCountSource: 'host', guests: [], vendors: [], budget: [],

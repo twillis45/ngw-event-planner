@@ -13,6 +13,9 @@
 // Case-insensitive on the date line: the phone writes it in plain words
 // (T2, owner 11/27/2026), wider screens in capitals; the words are the check.
 import { test, expect, settled, identityLine } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const WEDDING = {
   id: 'aud-wedding', name: 'Maya & Jordan’s Wedding', type: 'Wedding', date: '2027-10-16', startTime: '16:00', startTimeSource: 'host',

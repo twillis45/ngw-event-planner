@@ -12,7 +12,7 @@
 // #48: the Where you stand line is "4 of 7 handled. Food, vendors and 1 more
 // still need you.", not the engine's "Active planning · … — Your plan is moving."
 import { test, expect } from '@playwright/test';
-import { settled } from './fixtures.mjs';
+import { settled, withOldViews } from './fixtures.mjs';
 
 const boot = async (browser, [w, h, touch]) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch });
@@ -24,7 +24,7 @@ const boot = async (browser, [w, h, touch]) => {
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.setItem('ngw-theme', 'light');
   });
-  await page.goto('./?elegant=1&noanalytics=1&theme=light');
+  await page.goto(withOldViews('./?elegant=1&noanalytics=1&theme=light'));
   await settled(page);
   await page.waitForTimeout(700);
   return { ctx, page };

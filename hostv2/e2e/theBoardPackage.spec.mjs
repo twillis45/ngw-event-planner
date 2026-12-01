@@ -41,7 +41,7 @@
 //      search reads "Guests & invite" (same destination); search for "invite"
 //      lands there.
 import { test, expect } from '@playwright/test';
-import { settled, sheetSettled, openSectionByName } from './fixtures.mjs';
+import { settled, sheetSettled, openSectionByName, withOldViews } from './fixtures.mjs';
 
 const dateIn = (d) => { const t = new Date(); t.setDate(t.getDate() + d); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
 
@@ -55,7 +55,7 @@ const created = async (browser, vp, { touch = vp.width < 1100, init, reducedMoti
   const page = await ctx.newPage();
   await page.clock.setFixedTime(new Date('2026-11-23T12:00:00'));
   if (init) await page.addInitScript(init);
-  await page.goto('./?elegant=1&guests=old');
+  await page.goto(withOldViews('./?elegant=1&guests=old'));
   await page.getByRole('button', { name: 'Start my event' }).first().click();
   await expect(page.getByText(/what are we planning/i)).toBeVisible({ timeout: 20_000 });
   await page.getByPlaceholder(/crab feast/i).first().fill(TEXT);
@@ -149,7 +149,7 @@ const seededPhone = async (browser, ev) => {
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, ev);
-  await page.goto('./?elegant=1&noanalytics=1&guests=old');
+  await page.goto(withOldViews('./?elegant=1&noanalytics=1&guests=old'));
   await settled(page);
   await page.waitForTimeout(600);
   return { ctx, page };

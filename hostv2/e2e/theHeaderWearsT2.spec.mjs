@@ -7,7 +7,10 @@
 // name). Everything the date line carries still rides on it: the "Sample" tag
 // and the weather. The desktop header is not part of this decision and stays
 // as it was; the last test pins that. Made-up names only.
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, withOldViews } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EVENT = {
   id: 't2-head', name: 'Thanksgiving at the Lanes', type: 'Thanksgiving', createdAt: '2026-11-20',
@@ -24,7 +27,7 @@ const open = async (page, w, h) => {
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, EVENT);
-  await page.goto('?elegant=1');
+  await page.goto(withOldViews('?elegant=1'));
   await settled(page);
   await expect(page.locator('[data-tt-head]')).toBeVisible();
 };
@@ -89,7 +92,7 @@ const touchPhone = async (browser, ev) => {
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, ev);
-  await page.goto('?elegant=1');
+  await page.goto(withOldViews('?elegant=1'));
   await settled(page);
   await expect(page.locator('[data-tt-head]')).toBeVisible();
   return { ctx, page };

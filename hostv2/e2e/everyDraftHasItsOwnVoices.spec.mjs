@@ -5,6 +5,9 @@
 // pleasantries, and the facts are kept word for word (lib/draftVoice). This
 // drives the real "Draft note" on a vendor and reads what the host would send.
 import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EV = { id: 'cust-voices', name: 'My Friendsgiving', type: 'Friendsgiving', date: dateIn(10),
   guestEstimate: 12, guestMode: 'count', guestCountSource: 'host', budget: [], guests: [], timeline: [],

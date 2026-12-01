@@ -6,6 +6,9 @@
 // are listed in order with their lead; a dated plan lists the steps it can't
 // place under "No date yet", each opening its step. Made-up plans.
 import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const boot = async (page, ev) => {
   await page.setViewportSize({ width: 390, height: 844 });

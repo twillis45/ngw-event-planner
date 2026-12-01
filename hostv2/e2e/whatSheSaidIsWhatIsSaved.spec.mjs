@@ -4,6 +4,9 @@
 // the host never said, dropped something she did, or dead-ended — each with
 // nothing on screen. Driven through the host's own creation route.
 import { test, expect } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const type = async (page, seed) => {
   await page.addInitScript(() => { try { localStorage.clear(); } catch { /* private */ } });

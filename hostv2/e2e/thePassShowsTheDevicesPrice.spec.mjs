@@ -14,6 +14,9 @@
 import { readFileSync } from 'node:fs';
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const API = 'https://passgate-mock.invalid';
 const VECTORS = JSON.parse(readFileSync(new URL('../../backend/tests/pass_price_vectors.json', import.meta.url), 'utf8'));

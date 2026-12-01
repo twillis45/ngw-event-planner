@@ -17,6 +17,7 @@
 // either is answered below; nothing leaves the machine.
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
+import { withOldViews } from './fixtures.mjs';
 
 const BASE = previewUrl(5277);
 const PROJECT = 'https://rsvpsync.supabase.co';
@@ -82,7 +83,7 @@ const install = async (page, { signedIn, locals, stamped = [], cloud = [], failU
 };
 
 const boot = async (page) => {
-  await page.goto(BASE + '?elegant=1');
+  await page.goto(withOldViews(BASE + '?elegant=1'));
   await page.waitForFunction(() => {
     const s = document.querySelector('.splash');
     if (s && parseFloat(getComputedStyle(s).opacity) > 0.01) return false;

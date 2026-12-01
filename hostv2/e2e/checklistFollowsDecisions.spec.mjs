@@ -13,6 +13,9 @@
 // forever. A render loop does not look like a crash — it looks like a warm
 // laptop and a battery going flat.
 import { test, expect, settled, RAIL_MIN_WIDTH, openSectionByName, checklistText } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // The app's own crab feast, not a hand-seeded one. The first version invented
 // an event id and localStorage shape; the shell ignored both and booted the

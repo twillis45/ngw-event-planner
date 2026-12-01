@@ -13,6 +13,9 @@
 // This spec measures the rendered pixels, not the source, so a dim that comes
 // back from anywhere — an inline style, a class, an ancestor — fails it.
 import { test, expect, settled, sheetSettled, openSectionByName, dateIn, openEventsSheet } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // Composited WCAG contrast of an element's text against what is really behind it.
 // Waits for any finite animation on the element or an ancestor first: a row

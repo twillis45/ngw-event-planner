@@ -9,6 +9,9 @@
 // The token itself is gated in hostv2/test/revealProvenanceToken.test.mjs and
 // demo/src/theme/__tests__/revealProvenanceContrast.test.js; this pins the CSS.
 import { test, expect } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const SEED = 'Backyard cookout for 30 people on July 4 2027 in Annapolis';
 // Brightest ground any line can sit on: both stage glows composited at full

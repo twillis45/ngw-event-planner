@@ -10,7 +10,7 @@
 // 44 px tall everywhere. The rail's "Narrow" says what she will see: "Icons
 // only" (F5).
 import { test, expect } from '@playwright/test';
-import { settled, openSectionByName, sheetSettled } from './fixtures.mjs';
+import { settled, openSectionByName, sheetSettled, withOldViews } from './fixtures.mjs';
 
 const SIZES = [[390, 844, true], [834, 1194, true], [1024, 1366, true], [1194, 834, true], [1440, 900, false]];
 
@@ -24,7 +24,7 @@ const boot = async (browser, [w, h, touch]) => {
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.setItem('ngw-theme', 'light');
   });
-  await page.goto('./?elegant=1&noanalytics=1&theme=light');
+  await page.goto(withOldViews('./?elegant=1&noanalytics=1&theme=light'));
   await settled(page);
   await page.waitForTimeout(700);
   return { ctx, page };

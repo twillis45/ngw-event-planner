@@ -1,4 +1,7 @@
 import { test, expect } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // Owner ruling 11/22/2026, verbatim: "Resolve to the next one with the date
 // shown so she can fix it as well." A bare weekday is its next occurrence; the

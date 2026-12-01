@@ -27,6 +27,9 @@
 // "Toast BEFORE navigating ... the sticky notice has to already be in the DOM
 // so the bfcache restore brings it back with the host."
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // These checks drive the NEW-TAB path (Android, desktop). On iPhone and iPad the
 // search opens in this tab instead, so the app can take the link without

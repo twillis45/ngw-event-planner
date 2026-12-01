@@ -6,7 +6,10 @@
 // proves the routes agree for every step of every playbook; this proves the
 // button wears that route and goes there. Wanda's next step is the album:
 // its route is the After stage's album field.
-import { test, expect, settled } from './fixtures.mjs';
+import { test, expect, settled, withOldViews } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 test('1440x900: Up next wears its step\'s route and goes there', async ({ browser }) => {
   test.setTimeout(60_000);
@@ -18,7 +21,7 @@ test('1440x900: Up next wears its step\'s route and goes there', async ({ browse
     localStorage.setItem('ngw-hostv2-last-event', 'ev-x-wanda');
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   });
-  await page.goto('./?elegant=1');
+  await page.goto(withOldViews('./?elegant=1'));
   await settled(page);
   await page.locator('.srail-row', { hasText: 'Your checklist' }).first().click();
   const go = page.locator('[data-up-next] [data-up-next-go]');
@@ -47,7 +50,7 @@ test('1440x900: a step with nowhere to go says "Check it off" and wears no route
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, EV);
-  await page.goto('./?elegant=1');
+  await page.goto(withOldViews('./?elegant=1'));
   await settled(page);
   await page.locator('.srail-row', { hasText: 'Your checklist' }).first().click();
   const card = page.locator('[data-up-next]');

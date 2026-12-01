@@ -15,7 +15,7 @@
 //            name; each stay is a row that opens in place to edit; names in ink.
 //   #52      Make it yours: the intro names where her words go.
 import { test, expect } from '@playwright/test';
-import { settled, openSectionByName, sheetSettled } from './fixtures.mjs';
+import { settled, openSectionByName, sheetSettled, withOldViews } from './fixtures.mjs';
 
 const boot = async (browser, [w, h, touch] = [390, 844, true], custom = null) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch });
@@ -28,7 +28,7 @@ const boot = async (browser, [w, h, touch] = [390, 844, true], custom = null) =>
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.setItem('ngw-theme', 'light');
   }, custom);
-  await page.goto('./?elegant=1&noanalytics=1&theme=light');
+  await page.goto(withOldViews('./?elegant=1&noanalytics=1&theme=light'));
   await settled(page);
   await page.waitForTimeout(600);
   return { ctx, page };

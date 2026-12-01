@@ -11,6 +11,9 @@
 // open. Measured, not clicked-and-expected: the scroll container's scrollTop
 // before and after an action inside the open card. Synthetic event.
 import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EVENT = {
   id: 'cust-hold-still', name: 'Harbor Retirement Dinner', type: 'Retirement Party', date: dateIn(40),

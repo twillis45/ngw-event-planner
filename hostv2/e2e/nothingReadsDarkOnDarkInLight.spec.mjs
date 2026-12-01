@@ -13,6 +13,9 @@
 // Fixed with theme tokens (--seg-track, --seg-on, --card, --carbon-ink,
 // --carbon-muted), so every role is measured in BOTH themes, at every project.
 import { test, expect, openSectionByName, dateIn, goToStage } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EVENT = {
   id: 'quietlight-ev', name: 'Maya’s 40th Birthday', type: 'Birthday', createdAt: '2026-11-01',

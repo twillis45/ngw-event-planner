@@ -15,7 +15,7 @@
 // held 1.2s so it lands after the reply has merged, the order measured live.
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
-import { dateIn } from './fixtures.mjs';
+import { dateIn, withOldViews } from './fixtures.mjs';
 
 const BASE = previewUrl(5277);
 const PROJECT = 'https://rsvpsync.supabase.co';
@@ -79,7 +79,7 @@ test('a reply that merged on sign-in is still there after the pull lands', async
     localStorage.setItem('ngw-v2-welcomed', '1');
   }, [fakeSession(), event(), T_LOADED]);
 
-  await page.goto(BASE + '?elegant=1');
+  await page.goto(withOldViews(BASE + '?elegant=1'));
   // Past the held pull and its adopt loop, with margin.
   await page.waitForTimeout(5000);
 

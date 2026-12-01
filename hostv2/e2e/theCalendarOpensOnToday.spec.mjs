@@ -6,6 +6,9 @@
 // week (lib/planCalendar calendarToday). On the event day it is the day's run
 // by time. Week and Month are as they were. Made-up plan.
 import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const plan = (over) => ({
   id: 'cust-today-view', name: 'Pie night at ours', type: 'Dinner Party', createdAt: new Date(Date.now() - 40 * 864e5).toISOString(),

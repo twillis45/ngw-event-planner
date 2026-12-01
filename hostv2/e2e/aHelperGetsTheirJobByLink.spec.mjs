@@ -11,6 +11,9 @@
 // The API is mocked at the e2e bundle's fake host, as the vendor-page spec
 // does. Everything here is synthetic.
 import { test, expect, settled, openSectionByName, dateIn, revealChecklistStep, openAllPhases } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const API = 'https://e2e-mock.invalid';
 const CODE = 'helpercodeabcdef123456';

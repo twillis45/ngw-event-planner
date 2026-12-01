@@ -5,6 +5,9 @@
 // and on any other event a named dish was lost. Driven through the host's own
 // creation route; the stored event is what the menu reads.
 import { test, expect } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const create = async (page, seed) => {
   await page.addInitScript(() => { try { localStorage.clear(); } catch { /* private */ } });

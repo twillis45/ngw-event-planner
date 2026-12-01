@@ -19,6 +19,9 @@
 // owns the surface's own behaviour once populated: the tallies, the access
 // instruction, and what assignment actually does.
 import { test, expect, settled, dateIn, openSectionByName, openWhatsCounted } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // One roster, carrying one of each thing the seating surface claims to know
 // about: a guest bringing kids, a vegetarian, a wheelchair user, and a NO that

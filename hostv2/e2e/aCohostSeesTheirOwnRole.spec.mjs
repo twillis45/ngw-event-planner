@@ -5,6 +5,9 @@
 // first; an event this device co-hosts (loaded with `_cohostOf`, the host's
 // studio) says so, offers Leave, and has no Delete in the events list.
 import { test, expect, settled, openSectionByName, openEventsSheet } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const boot = (page, ev) => page.addInitScript((e) => {
   if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');

@@ -29,6 +29,9 @@
 // RED-PROOFED by `.food-act{min-height:0}`: the four buttons dropped back to
 // 40/34/34/34 and this spec went red on all four, then passed again on restore.
 import { test, expect, settled, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EV = 'e2e-tap-44';
 const MIN = 44;

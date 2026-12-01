@@ -13,6 +13,9 @@
 // Self-pinned to 390px: the list is reached the phone way, as in
 // herOwnEventIsFirst.spec.mjs.
 import { test, expect, openEventsSheet } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // The board's header: the tall header on a phone since owner ruling 1
 // (11/23/2026), the ☰ eyebrow where it remains.

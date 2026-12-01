@@ -15,6 +15,9 @@
 // the whole point. A true sentence three screens away from the "Use $300"
 // button would not have prevented the tap.
 import { test, expect, settled, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const tapText = (page, src) => page.evaluate((s) => {
   const rx = new RegExp(s, 'i');

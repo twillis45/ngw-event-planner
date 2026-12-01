@@ -13,7 +13,10 @@
 // that skips the panel fails here without anyone having to list it.
 //
 // Dark keeps today's look; the last test holds it to that.
-import { test, expect, openSectionByName, dateIn, goToStage, withGuestsOld } from './fixtures.mjs';
+import { test, expect, openSectionByName, dateIn, goToStage, withGuestsOld, withOldViews } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // THE OLD GUESTS SHEET (G2c-2c): its Guests case reads the old Guests sheet's
 // sections (?guests=old for one release); the other sections are unchanged by
@@ -43,7 +46,7 @@ const boot = async (page, theme) => {
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.setItem('ngw-theme', th);
   }, [EVENT, theme]);
-  await page.goto(withGuestsOld('?elegant=1'));   // own contexts skip the fixture's pin
+  await page.goto(withOldViews(withGuestsOld('?elegant=1')));   // own contexts skip the fixture's pin
   await expect(page.locator('.app')).toBeVisible({ timeout: 20000 });
   await page.waitForTimeout(1200);
 };

@@ -25,6 +25,9 @@
 // node — the lesson heroVoid.spec.mjs already paid for — so every assertion
 // here reads computed `display` or a measured box.
 import { test, expect } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EV = {
   id: 'E2E_TEST_statchips', type: 'Birthday', name: 'Stat Chips', isDestination: true,

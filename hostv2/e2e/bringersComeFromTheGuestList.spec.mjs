@@ -5,6 +5,9 @@
 // church kitchen or a neighbor. With no named guests it stays a text field
 // (friendsBringTheSides covers that).
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EV = {
   id: 'e2e-bringers', name: 'My Friendsgiving', type: 'Friendsgiving', date: dateIn(10), startTime: '16:00',

@@ -4,6 +4,9 @@
 // both widths, so a drift judgment is made against artefacts rather than memory.
 // Not an assertion suite — its output is the PNGs.
 import { test } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const OUT = 'review-shots/drift';
 

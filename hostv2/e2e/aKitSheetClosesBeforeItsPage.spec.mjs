@@ -6,6 +6,9 @@
 // kit's sheets (More, Import a list, a guest on a phone) are its own, so the
 // shell's Escape and Back must close them before the page. Made-up names.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EV = {
   id: 'gk-esc', name: 'Thanksgiving at ours', type: 'Thanksgiving', createdAt: '2026-11-20',

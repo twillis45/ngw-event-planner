@@ -26,6 +26,7 @@
 //      npx playwright test e2e/lodgingReachesTheAccount.spec.mjs --retries=0
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
+import { withOldViews } from './fixtures.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_SYNCTEST_PORT || 5244));
 const PROJECT = 'https://synctest.supabase.co';
@@ -123,7 +124,7 @@ const install = async (page, { mode = 'ok', seed = hostEvent(), signedIn = true 
 // The plan, booted and hydrated: the sign-in pull stamps the event synced at
 // T1 — the state every signed-in host's device is in before opening lodging.
 const bootShell = async (page) => {
-  await page.goto(BASE + '?elegant=1');
+  await page.goto(withOldViews(BASE + '?elegant=1'));
   await page.waitForFunction(() => {
     const s = document.querySelector('.splash');
     if (s && parseFloat(getComputedStyle(s).opacity) > 0.01) return false;
@@ -134,7 +135,7 @@ const bootShell = async (page) => {
 };
 
 const openCockpit = async (page) => {
-  await page.goto(BASE + '?demo=lodging');
+  await page.goto(withOldViews(BASE + '?demo=lodging'));
   await expect(page.locator('.lc-h1')).toBeVisible({ timeout: 15000 });
   await page.waitForTimeout(500);   // the session read
 };
@@ -219,7 +220,7 @@ test.describe('lodging reaches the account', () => {
   // and its door lands on You & settings in the plan.
   test('signed out: lodging asks you to sign in, and nothing is kept on this device only', async ({ page }) => {
     const { writes } = await install(page, { mode: 'ok', signedIn: false });
-    await page.goto(BASE + '?demo=lodging');
+    await page.goto(withOldViews(BASE + '?demo=lodging'));
     const ask = page.locator('[data-lodging-signin]');
     await expect(ask).toBeVisible({ timeout: 15000 });
     await expect(ask).toContainText('Sign in to plan where everyone stays');

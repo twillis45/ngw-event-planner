@@ -8,6 +8,9 @@
 // (Ruling 3, that the kit's section titles follow UX_12 rather than the older
 // ruled-title rule, changes nothing here.) Made-up names only.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const base = {
   name: 'Thanksgiving at ours', type: 'Thanksgiving', createdAt: '2026-11-20', date: dateIn(20),

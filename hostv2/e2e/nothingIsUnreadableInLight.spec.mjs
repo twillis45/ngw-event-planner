@@ -16,6 +16,9 @@
 // Dark is measured on the same pass, deliberately. The whole lesson of light
 // mode here is that one mode passing proves nothing about the other.
 import { test, expect, settled } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const AUDIT = () => {
   const px = (c) => { const m = String(c).match(/[\d.]+/g); return m ? m.slice(0, 3).map(Number) : null; };

@@ -7,6 +7,9 @@
 // ("1 can't make it"), and nothing when there is nothing more to say. The bar
 // itself keeps its full spoken label. A made-up plan, at 390 and 1194.
 import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const NAMES = ['Rosa Lane', 'Theo Park', 'Ida Moss', 'Ben Ruiz', 'Ana Cole', 'Lee Fox', 'Max Hart', 'Eve Dunn'];
 const plan = (rsvp) => ({

@@ -7,6 +7,9 @@
 // have. So this asserts the sentence reaches the screen, and just as
 // importantly that it stays off the 39 authored types.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const boot = async (page, type) => {
   await page.addInitScript(([t, SEED_DATE]) => {

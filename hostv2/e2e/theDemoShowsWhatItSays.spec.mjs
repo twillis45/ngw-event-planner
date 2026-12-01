@@ -14,6 +14,9 @@
 // The pure rules are pinned in src/lib/__tests__/theDemoReadsTrue.test.js;
 // this proves the shell. Synthetic data only (the demo seed).
 import { test, expect, settled, openSectionByName, revealChecklistStep } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const API = 'https://e2e-mock.invalid';
 const CODE = 'abcdefghij1234567890xy';

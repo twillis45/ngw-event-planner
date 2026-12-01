@@ -34,7 +34,7 @@
 // .env.passgate) because the shared one has billing dormant by design.
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
-import { openSectionByName } from './fixtures.mjs';
+import { openSectionByName, withOldViews } from './fixtures.mjs';
 
 // Only the passgate bundle has REACT_APP_BILLING_LIVE=1. Addressing 5233 here
 // would measure a dormant paywall and pass vacuously.
@@ -101,7 +101,7 @@ const boot = async (page, { event = eventFixture(), id = EVENT_ID } = {}) => {
     localStorage.setItem('ngw-welcomed', '1');
     localStorage.setItem('ngw-v2-welcomed', '1');
   }, [event, id]);
-  await page.goto(BASE, { waitUntil: 'load' });
+  await page.goto(withOldViews(BASE), { waitUntil: 'load' });
   await page.waitForTimeout(1200);
 };
 
@@ -258,7 +258,7 @@ test.describe('GOLD-09 — the pass entitlement reaches the shell', () => {
         if (t && !window.__toastsSeen.includes(t)) window.__toastsSeen.push(t);
       }, 80);
     }, [eventFixture(), EVENT_ID]);
-    await page.goto(`${BASE}?pass_paid=1&event_id=${encodeURIComponent(EVENT_ID)}`, { waitUntil: 'load' });
+    await page.goto(withOldViews(`${BASE}?pass_paid=1&event_id=${encodeURIComponent(EVENT_ID)}`), { waitUntil: 'load' });
     // WAIT FOR THE NOTICE, NOT A FIXED 9s (CI #240, WebKit phone, 11/23/2026).
     // The notice comes after three asks spaced by CLAIM_RETRY_DELAYS_MS
     // ([2000, 4000] in src/lib/passEntitlement.js) plus boot and three round
@@ -286,9 +286,9 @@ test.describe('GOLD-09 — the pass entitlement reaches the shell', () => {
     const returnUrl = `${BASE}?pass_paid=1&event_id=${encodeURIComponent(EVENT_ID)}`;
     await stubPass(page, [true]);
     await boot(page);
-    await page.goto(returnUrl, { waitUntil: 'load' });
+    await page.goto(withOldViews(returnUrl), { waitUntil: 'load' });
     await expect.poll(confirmedSteps, { timeout: 10_000, message: 'a confirmed return recorded no purchase step' }).toBe(1);
-    await page.goto(returnUrl, { waitUntil: 'load' });
+    await page.goto(withOldViews(returnUrl), { waitUntil: 'load' });
     await page.waitForTimeout(3000);
     expect(await confirmedSteps(), 'reopening the return link counted a second purchase').toBe(0);
   });
@@ -296,7 +296,7 @@ test.describe('GOLD-09 — the pass entitlement reaches the shell', () => {
   test('an unconfirmed return records no purchase step', async ({ page }) => {
     await stubPass(page, [false, false, false]);
     await boot(page);
-    await page.goto(`${BASE}?pass_paid=1&event_id=${encodeURIComponent(EVENT_ID)}`, { waitUntil: 'load' });
+    await page.goto(withOldViews(`${BASE}?pass_paid=1&event_id=${encodeURIComponent(EVENT_ID)}`), { waitUntil: 'load' });
     await page.waitForTimeout(9000);
     const steps = await page.evaluate(() => (window.__NGW_TRACK__ || []).map((row) => row.event));
     expect(steps).not.toContain('pass_purchase_confirmed');
@@ -332,7 +332,7 @@ test('back from a checkout that did not finish: "nothing was charged", once', as
       if (t && !window.__toastsSeen.includes(t)) window.__toastsSeen.push(t);
     }, 80);
   }, [eventFixture(), EVENT_ID]);
-  await page.goto(`${BASE}?pass_cancel=1`, { waitUntil: 'load' });
+  await page.goto(withOldViews(`${BASE}?pass_cancel=1`), { waitUntil: 'load' });
   await page.waitForTimeout(5000);
   const toasts = await page.evaluate(() => window.__toastsSeen);
   expect(toasts.filter((t) => /Checkout closed — nothing was charged\./.test(t)), JSON.stringify(toasts)).toHaveLength(1);
@@ -366,7 +366,7 @@ test('a checkout return shows the check, then a result that stays', async ({ pag
       if (t && !window.__toastsSeen.includes(t)) window.__toastsSeen.push(t);
     }, 50);
   }, [eventFixture(), EVENT_ID]);
-  await page.goto(`${BASE}?pass_paid=1&event_id=${encodeURIComponent(EVENT_ID)}`, { waitUntil: 'load' });
+  await page.goto(withOldViews(`${BASE}?pass_paid=1&event_id=${encodeURIComponent(EVENT_ID)}`), { waitUntil: 'load' });
   await expect(page.locator('div.toast')).toContainText(/pass is yours/i, { timeout: 15000 });
   const seen = await page.evaluate(() => window.__toastsSeen);
   expect(seen.some((t) => /^\[busy\] Confirming your pass/.test(t)), JSON.stringify(seen)).toBe(true);

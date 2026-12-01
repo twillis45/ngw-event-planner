@@ -4,6 +4,9 @@
 // against 33px between rows (16px on Guests), no divider; and row totals broke
 // at the edge ("$8–" / "$12", "still need" / "8").
 import { test, expect, settled, dateIn, openSectionByName, withGuestsOld } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const seed = (page) => page.addInitScript((e) => {
   if (sessionStorage.getItem('seeded')) return;

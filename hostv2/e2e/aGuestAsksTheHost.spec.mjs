@@ -11,6 +11,9 @@
 // at the e2e bundle's fake host, as aGuestCanChangeOrDeleteHerReply does.
 // Measured at 390px where layout matters. Everything here is synthetic.
 import { test, expect, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const API = 'https://e2e-mock.invalid';
 const CODE = 'guest-asks-host-0001';

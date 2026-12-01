@@ -18,6 +18,9 @@
 // and it must be GONE once the shell mounts. A skeleton that outlives the mount
 // is a worse bug than the white screen, because it says "still working" forever.
 import { test, expect } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 test.describe('the pre-mount state', () => {
   test('ships in the HTML itself, not in a bundle', async ({ page }) => {

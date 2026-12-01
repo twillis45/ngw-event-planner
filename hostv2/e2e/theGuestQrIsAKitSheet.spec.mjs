@@ -7,6 +7,9 @@
 // the flag the old QR sheet opens. The reply-link check is a mocked GET; every
 // non-GET request is aborted. Made-up names only.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const CODE = 'w2dqrcode00000001';
 const NAMES = ['Rosa Lane', 'Marcus Bell'];

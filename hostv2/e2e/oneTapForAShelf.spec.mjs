@@ -19,6 +19,9 @@
 // is tapped — which is also why an earlier spec that read the landing page
 // "proved" the list was absent. That test could not fail.
 import { test, expect, settled, sheetSettled } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // Click by visible text. `getByRole` cannot see these — the labels are
 // multi-line and the accessible name does not match the innerText.

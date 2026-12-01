@@ -6,6 +6,9 @@
 // on the board is the same number, in the same words, and the run-through says
 // how many are left in all.
 import { test, expect, settled, goToStage } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const DAY = '2026-11-26';
 const step = (id, leadDays, done = false) => ({ id, task: 'Probe step ' + id, leadDays, done });

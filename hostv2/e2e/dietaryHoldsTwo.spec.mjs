@@ -23,6 +23,9 @@
 // is the geometry the behavior was driven at. Running it at six viewports
 // would buy six identical results.
 import { test, expect, settled } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EV = 'my-crab-feast';
 

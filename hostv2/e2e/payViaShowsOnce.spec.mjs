@@ -3,6 +3,9 @@
 // one block pasted two times in HostShellV2. A host saw two identical links to
 // the same payment page. Made-up plan; nothing is sent.
 import { test, expect, settled, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EV = { id: 'e2e-payonce', name: 'The Wedding', type: 'Wedding', date: dateIn(21), createdAt: '2026-11-20',
   guestMode: 'count', guestCount: 80, totalBudget: 40000, budget: [], guests: [], timeline: [],

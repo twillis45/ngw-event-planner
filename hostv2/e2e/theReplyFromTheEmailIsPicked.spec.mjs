@@ -4,6 +4,9 @@
 // ?reply=. The page preselects that answer; nothing is sent until the guest
 // adds a name and taps send. Anything else in ?reply= picks nothing.
 import { test, expect, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const API = 'https://e2e-mock.invalid';
 const CODE = 'public-reply-from-email-01';

@@ -11,7 +11,7 @@
 // API base. Every request is answered here. Everything is synthetic.
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
-import { settled, sheetSettled, openSectionByName, checklistStepAction } from './fixtures.mjs';
+import { settled, sheetSettled, openSectionByName, checklistStepAction, withOldViews } from './fixtures.mjs';
 import { tripEvent, litButtons } from './tripDetailsFixture.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_RSVPSYNC_PORT || 5277));
@@ -63,7 +63,7 @@ const boot = async (page, { ev = tripEvent(ID), emailGuests = 2, today = 0, post
     localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.setItem('ngw-profile', JSON.stringify({ name: 'Vida Ramos' }));
   }, [fakeSession(), ev, T_LOADED]);
-  await page.goto(BASE + '?elegant=1');
+  await page.goto(withOldViews(BASE + '?elegant=1'));
   await settled(page);
   await openSectionByName(page, 'Your checklist');
   await sheetSettled(page);

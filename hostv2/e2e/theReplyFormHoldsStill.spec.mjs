@@ -1,5 +1,8 @@
 import { test, expect } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // ─── THE REPLY FORM HOLDS STILL WHILE IT OPENS (G28, root-caused 11/16/2026) ──
 //

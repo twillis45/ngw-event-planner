@@ -8,6 +8,9 @@
 //     directly above "Guest arrival — Add your street address so guests know
 //     exactly where to go." The street she typed is the address.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const openSpace = async (page) => {
   await page.addInitScript((e) => {

@@ -14,6 +14,9 @@
 // uppercase transform and no small-caps variant, and the guide line in the
 // sans. Made-up plan; no real names.
 import { test, expect, settled, dateIn, openSectionByName, openWhatsCounted } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const ALL_SET = {
   hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts',

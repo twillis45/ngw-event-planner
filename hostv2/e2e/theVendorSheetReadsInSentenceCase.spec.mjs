@@ -6,6 +6,9 @@
 // flush against the stripe, out of line with the rows around it. Read on the
 // sample plan the owner was looking at, at 390 and 1194.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const boot = async (page, w, h) => {
   await page.setViewportSize({ width: w, height: h });

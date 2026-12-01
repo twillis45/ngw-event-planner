@@ -24,6 +24,7 @@
 // column, fit on its own line, and amenities filtered to what was asked for
 // with the remainder as a count.
 import { test, expect } from '@playwright/test';
+import { withOldViews } from './fixtures.mjs';
 
 const DEMO = './?demo=lodging';
 // Six amenities. The Santa Fe example's own must-haves are what decides which
@@ -54,7 +55,7 @@ const stage = async (page, { theme } = {}) => {
       price: 2180 + beds * 40, image: '', facts: { beds, bedrooms: Math.ceil(beds / 2) },
       sleeps: beds, rating: 4.86, ratingCount: 214, amenities: AMENITIES } });
   });
-  await page.goto(theme === 'light' ? `${DEMO}&theme=light` : DEMO);
+  await page.goto(withOldViews(theme === 'light' ? `${DEMO}&theme=light` : DEMO));
   await page.getByRole('button', { name: /Load the Santa Fe example/i }).click();
   await page.locator('textarea').fill([...Object.keys(BEDS), DEAD]
     .map((id) => `https://www.airbnb.com/rooms/${id}`).join('\n'));

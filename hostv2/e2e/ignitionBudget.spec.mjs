@@ -11,6 +11,7 @@
 // but the first boot may not exceed it, and it may not grow with how much the
 // app understood.
 import { test, expect } from '@playwright/test';
+import { withOldViews } from './fixtures.mjs';
 
 const RICH = {
   id: 'E2E_TEST_ignition', type: 'Birthday', name: 'A rich parse', isDestination: true,
@@ -33,7 +34,7 @@ test('a warm boot reaches the primary action fast', async ({ page }) => {
     localStorage.setItem('ngw-hostv2-last-event', ev.id);
   }, RICH);
   const t0 = Date.now();
-  await page.goto('./');
+  await page.goto(withOldViews('./'));
   // `Save` joined the verb list 2026-08-14. This fixture is a destination event
   // with a town and no named venue, and the board's venue split made that state
   // lead with the venue capture — whose primary action is an input plus a

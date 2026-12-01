@@ -13,6 +13,7 @@
 // RUN: PW_SYNCTEST_PORT=<port> npx playwright test e2e/theSignInIsOneRow.spec.mjs
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
+import { withOldViews } from './fixtures.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_SYNCTEST_PORT || 5244));
 const PROJECT = 'https://synctest.supabase.co';
@@ -36,7 +37,7 @@ const boot = async (page, theme, { width, height }) => {
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.setItem('ngw-theme', th);
   }, [OLDER, theme]);
-  await page.goto(BASE + '?elegant=1');
+  await page.goto(withOldViews(BASE + '?elegant=1'));
   await expect(page.locator('[data-keep-ask]')).toBeVisible({ timeout: 20000 });
   await page.waitForTimeout(400);
 };

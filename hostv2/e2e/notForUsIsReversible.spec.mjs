@@ -14,6 +14,9 @@
 //    was the obvious reuse; it drives "Casa Verde fell through", which is a
 //    lie about a decision the host made on purpose.
 import { test, expect } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EV = {
   id: 'E2E_remove', type: 'Reunion', name: 'Anaheim reunion',

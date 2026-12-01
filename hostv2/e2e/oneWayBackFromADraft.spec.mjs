@@ -11,6 +11,9 @@
 // header, "Done" (was "Close" until wave 1, 11/29/2026), and it returns to the sheet it came from. "‹ Sections" shows
 // only where the sheet is a section. Checked again after the phone turns.
 import { test, expect, settled, sheetSettled, openSectionByName, dateIn, openEventsSheet } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EVENT = {
   id: 'oneback-ev', name: 'Maya’s 40th Birthday', type: 'Birthday', createdAt: '2026-11-01',

@@ -12,6 +12,9 @@
 // and dropped the card's own "Your budget" title, which repeated the question.
 // Measured, not eyeballed: every number here is the mockup's. Made-up names only.
 import { test, expect, settled } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // A DATE WITH NO PRICE PREMIUM. The estimate carries a holiday premium
 // (lib/estimatorFactors: Christmas week, New Year's Eve, the holiday weekends),

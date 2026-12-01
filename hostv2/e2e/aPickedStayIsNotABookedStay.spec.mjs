@@ -8,6 +8,9 @@
 //     nothing on the board asks about the stay again;
 // Unit proof of the ledger: src/lib/__tests__/aPickedStayIsAskedToBeBooked.test.js.
 import { test, expect, dateIn, settled } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const TRIP = {
   id: 'E2E_picked_stay', name: 'Santa Fe weekend', type: 'Bachelorette Party', date: dateIn(30),

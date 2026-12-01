@@ -18,6 +18,9 @@
 // show it being acted on. The negative assertion is the one that would have
 // caught the bug this slice exists to fix.
 import { test, expect, settled, dateIn, openWhatsCounted } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // Exactly the sentence the measured case used, carrying three clauses of
 // three different kinds: one the parser reads (the town), one a SEAM consumer

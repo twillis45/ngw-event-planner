@@ -6,6 +6,9 @@
 //   · the vendor sheet's "Booked so far" counts the seven hired vendors, not
 //     the two friends on the list — "3 of 7", the board's own numbers.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
 // sheet. The shared kit is now the default Guests door (its own specs cover the

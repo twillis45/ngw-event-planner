@@ -1,4 +1,4 @@
-import { settled } from './fixtures.mjs';
+import { settled, withOldViews } from './fixtures.mjs';
 // ─── THE TWO-COLUMN SPLIT MUST ALSO FIT (2026-08-06, board P0) ─────────────
 //
 // At 1024x768 landscape the ask/answer split fired into a ~680px content column
@@ -42,7 +42,7 @@ for (const [w, h] of WIDTHS) {
       localStorage.setItem('ngw-v2-welcomed', '1');
     }, EV);
     await page.setViewportSize({ width: w, height: h });
-    await page.goto('./');
+    await page.goto(withOldViews('./'));
     await settled(page);
 
     const r = await page.evaluate(() => {

@@ -15,6 +15,9 @@
 //   5. Her own plan, after its day, opens on After (owner, 11/24/2026:
 //      indefinitely); "foundation facts" and "wrap-up meter" are gone.
 import { test, expect, settled, goToStage, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const litOnStage = () => {
   const probe = document.createElement('div');

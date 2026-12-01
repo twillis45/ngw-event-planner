@@ -17,6 +17,9 @@
 // notes, another vendor — so "the page renders only the whitelist" is checked
 // against a server that misbehaves, not one that is polite.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const API = 'https://e2e-mock.invalid';
 const CODE = 'abcdefghij1234567890xy';

@@ -19,6 +19,9 @@
 // Self-pinned: drives a 390 phone and a 1440 desktop itself.
 // Made-up names, 555-01xx phones and @example.com emails only.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const FIRST = ['Ana Cole', 'Ben Diaz', 'Cy Evans', 'Di Fox', 'Ed Gray', 'Flo Hart', 'Gus Ives', 'Hal Jett'];
 const LAST = ['Ivy Kent', 'Jo Lund', 'Kai Moss', 'Lu Nash'];

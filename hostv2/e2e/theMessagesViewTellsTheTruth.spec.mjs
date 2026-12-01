@@ -9,6 +9,9 @@
 // signed-in host; a 401 is the server's answer to a signed-out one.
 // Everything here is synthetic.
 import { test, expect, settled, sheetSettled, dateIn, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const API = 'https://e2e-mock.invalid';
 const EVENT_ID = 'msgs-e2e';

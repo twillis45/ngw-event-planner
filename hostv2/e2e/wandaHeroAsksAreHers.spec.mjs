@@ -16,6 +16,9 @@
 //         Host cooks: the engine's lead reason under the shell's other item.
 //   P0-3  Undo after "Host cooks" restored the checklist and kept the pick.
 import { test, expect, settled } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const ID = 'ev-x-wanda';
 const PATCH = 'ngw-hostv2-patch-' + ID;

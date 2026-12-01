@@ -6,6 +6,9 @@
 // received, Mark thanked; Draft their report. Pledged vs in hand, never spend.
 // Jest twin: src/lib/__tests__/sponsorsAreMoneyComingIn.test.js.
 import { test, expect, settled, sheetSettled, dateIn, openSectionByName, checklistStepAction, openAllPhases } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const ASK = 'Ask local businesses to sponsor, with a one-page ask that names the goal and what their name goes on';
 const THANKS = 'Thank the sponsors, the volunteers, and the custodian by name, and send sponsors a photo of their name on the banner';

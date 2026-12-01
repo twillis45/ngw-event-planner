@@ -4,6 +4,9 @@
 // survive a reload, and turn back on. Red-proofed against the shell without
 // the row (nothing to press).
 import { test, expect } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const KEY = 'ngw-analytics-optout';
 

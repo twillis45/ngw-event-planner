@@ -9,6 +9,9 @@
 // handle. Made-up events only.
 import { test, expect, settled, dateIn } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // WITH THE SIGN-IN ROW (live check of 19841da0, 11/25/2026). A signed-out
 // host's own plan opens with the "Not saved yet. Sign in to save" row above

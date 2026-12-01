@@ -7,6 +7,9 @@
 // that invites only them; and a gift choice set before the three current ones
 // shown as its own option with its detail (call D). Signed out, made-up names.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const SENT = new Date(Date.now() - 4 * 864e5).toISOString();
 const EV = {

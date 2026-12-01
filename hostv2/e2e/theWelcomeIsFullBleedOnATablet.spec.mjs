@@ -6,6 +6,7 @@
 // surface that paints the carbon atmosphere. Its words are already held to a
 // 30rem column by `.content.welcome section`, so the surface itself spans.
 import { test, expect } from '@playwright/test';
+import { withOldViews } from './fixtures.mjs';
 
 for (const [name, vp] of [
   ['iPad 11" portrait', { width: 834, height: 1100 }],
@@ -20,7 +21,7 @@ for (const [name, vp] of [
       if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
       localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     });
-    await page.goto('./');
+    await page.goto(withOldViews('./'));
     const w = page.locator('.content.welcome');
     await expect(w).toBeVisible({ timeout: 20_000 });
     await expect(page.getByRole('button', { name: 'Start my event' })).toBeVisible();

@@ -17,6 +17,9 @@
 //   · the app does not answer it — it names who to ask;
 //   · answering closes it, INCLUDING answering no, and the answer sticks.
 import { test, expect, settled, dateIn, openWhatsCounted } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // Exactly what heardAccessNeeds writes from "…, she uses a walker".
 const WALKER = [{ kind: 'step-free', phrase: 'she uses a walker', source: 'host-said' }];

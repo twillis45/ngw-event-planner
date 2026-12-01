@@ -7,6 +7,9 @@
 // row checks off once everything is back.
 // Jest twin: src/lib/__tests__/theBorrowedListGoesBack.test.js.
 import { test, expect, settled, sheetSettled, dateIn, openSectionByName, checklistStepAction, openAllPhases } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const STEP = 'Return every borrowed platter, urn, and folding chair, and write down what you owe whom before you forget whose is whose';
 const EVENT = {

@@ -23,6 +23,9 @@
 // Pinned to 390px: the market sheet is the mobile-flagship surface, and running
 // this at six viewports would buy six identical results.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // A LEGACY hostv2 save — the market id under the OLD field name only. This is
 // what every event this shell wrote before 2026-09-19 looks like on disk.

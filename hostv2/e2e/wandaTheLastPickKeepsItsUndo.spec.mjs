@@ -11,6 +11,9 @@
 //      open": open, under a board that just said nothing needs her. The open
 //      parts are real and not due yet; the line says so.
 import { test, expect, settled } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const ID = 'ev-x-wanda';
 const PATCH = 'ngw-hostv2-patch-' + ID;

@@ -7,6 +7,9 @@
 // room the row checks off.
 // Jest twin: src/lib/__tests__/oneRoomPlanSaysWhoSleepsWhere.test.js.
 import { test, expect, settled, sheetSettled, dateIn, openSectionByName, checklistStepAction, openAllPhases } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const STEP = 'Settle who sleeps where: draw lots for the best rooms, and keep the early risers apart from the night owls';
 const NAMES = ['Ana Ruiz', 'Bree Cole', 'Cam Ito', 'Dee Park'];

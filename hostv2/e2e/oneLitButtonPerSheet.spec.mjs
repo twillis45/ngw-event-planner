@@ -14,6 +14,9 @@
 // from .mini into .cta fails it with "Your money: Use $2,200 | Change".
 import { test, expect, settled, sheetSettled, openSectionByName, dateIn } from './fixtures.mjs';
 import { OWN, MOMENTS } from './theDayStageFixture.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EVENT = {
   id: 'one-lit', name: 'Maya’s 40th Birthday', type: 'Birthday', createdAt: '2026-11-01',

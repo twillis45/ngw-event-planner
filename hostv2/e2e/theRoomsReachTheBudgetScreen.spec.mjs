@@ -12,6 +12,9 @@
 // DEFAULT case. Wiring the boolean alone would have left the real shortlist
 // silent on the screen where one tap commits.
 import { test, expect, settled } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const SANTA_FE = [
   { name: 'Private backyard with BBQ near the Plaza', priceShown: 2180, url: 'https://www.airbnb.com/rooms/1' },

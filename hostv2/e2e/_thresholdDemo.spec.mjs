@@ -32,6 +32,9 @@
 import { test, expect } from './fixtures.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // Alongside the other capture output, under a dated folder, so the evidence for
 // a given sitting stays together instead of accumulating in one bucket.

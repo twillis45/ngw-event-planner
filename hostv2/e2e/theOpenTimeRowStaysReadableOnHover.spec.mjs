@@ -12,6 +12,9 @@
 // `inherit` by the hover-parity block, so that project measures the resting
 // row: still a valid floor, just not the pointer path.
 import { test, expect, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // A venue that opens at 10:00 AM and three vendors booked to arrive before it:
 // conflicts.js's arrival_before_access rule, the one that carries the

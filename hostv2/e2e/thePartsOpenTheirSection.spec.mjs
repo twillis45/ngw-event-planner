@@ -6,7 +6,7 @@
 // a door to its section (the one opener the chips and the tall iPad's ribbon
 // use), and the panel says what a host needs and nothing about the engine.
 import { test, expect } from '@playwright/test';
-import { settled, dateIn } from './fixtures.mjs';
+import { settled, dateIn, withOldViews } from './fixtures.mjs';
 
 const EV = { id: 'ev-parts-open', name: 'Rosa’s Harvest Dinner', type: 'Dinner Party', date: dateIn(24), startTime: '18:00', startTimeSource: 'host',
   venue: 'Home', venueKind: 'home', venueAddress: '42 Elm Ct, Springfield, VA 22150', venueCity: 'Springfield', venueState: 'VA',
@@ -20,7 +20,7 @@ const boot = async (browser) => {
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, EV);
-  await page.goto('./?elegant=1&noanalytics=1');
+  await page.goto(withOldViews('./?elegant=1&noanalytics=1'));
   await settled(page);
   await expect(page.locator('[data-pp-line]')).toBeVisible({ timeout: 15_000 });
   return { ctx, page };

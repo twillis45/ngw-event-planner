@@ -8,7 +8,7 @@
 // and planner auth, so the host's read-back is actually attempted.
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
-import { dateIn } from './fixtures.mjs';
+import { dateIn, withOldViews } from './fixtures.mjs';
 
 const BASE = previewUrl(5255);
 const API = 'https://gold07-mock.invalid';
@@ -31,7 +31,7 @@ const boot = async (page, rsvpsStatus) => {
     localStorage.setItem('ngw-welcomed', '1');
     localStorage.setItem('ngw-v2-welcomed', '1');
   }, [EVENT_ID, dateIn(10)]);
-  await page.goto(`${BASE}?elegant=1`);
+  await page.goto(withOldViews(`${BASE}?elegant=1`));
   await page.waitForTimeout(5000);
   return page.evaluate(() => window.__t);
 };

@@ -18,6 +18,9 @@
 // is a creation screen that names none of the three things the plan actually
 // needs, and the return of the over-promise.
 import { test, expect } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 test('THE SCREEN SAYS WHAT TO TYPE', async ({ page }) => {
   await page.addInitScript(() => { try { localStorage.clear(); } catch { /* private */ } });

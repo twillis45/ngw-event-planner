@@ -21,6 +21,7 @@
 //      npx playwright test e2e/tryFirstSignInToKeep.spec.mjs --retries=0
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
+import { withOldViews } from './fixtures.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_SYNCTEST_PORT || 5244));
 const PROJECT = 'https://synctest.supabase.co';
@@ -79,7 +80,7 @@ const install = async (page, { locals = [] } = {}) => {
 };
 
 const boot = async (page, q = '?elegant=1') => {
-  await page.goto(BASE + q);
+  await page.goto(withOldViews(BASE + q));
   await page.waitForFunction(() => {
     const s = document.querySelector('.splash');
     if (s && parseFloat(getComputedStyle(s).opacity) > 0.01) return false;
@@ -245,7 +246,7 @@ test.describe('try first, sign in to keep', () => {
 
   test('the guest invite opens with no session and never asks anyone to sign in', async ({ page }) => {
     await install(page, { locals: [older()] });
-    await page.goto(BASE + '?rsvp=older-brunch-code');
+    await page.goto(withOldViews(BASE + '?rsvp=older-brunch-code'));
     await expect(page.getByRole('radio', { name: /Yes, I.m in/i }).first()).toBeVisible({ timeout: 20000 });
     await expect(page.locator('[data-keep-ask], [data-keep-signin]')).toHaveCount(0);
     expect(await page.locator('body').innerText()).not.toMatch(/Sign in to keep|free account/i);

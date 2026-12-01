@@ -6,6 +6,9 @@
 // its call (`answeredBy`), and checklistRouteFor sends it there.
 // Jest twin: src/__tests__/everyChecklistRowHasADestination.test.js.
 import { test, expect, settled, sheetSettled, dateIn, openSectionByName, checklistStepAction } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const ID = 'e2e-nye-call';
 const STEP = 'Decide whose midnight it is: the late adult party, the family countdown at 9, or the early-then-late double';

@@ -4,7 +4,10 @@
 // when tab B — still holding the older list — added one of its own. B wrote its
 // stale guests array over A's. Rail viewports, as theCouplesSheSaidReachTheList
 // explains; two pages in one context share storage the way two tabs do.
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, withOldViews } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // THE OLD GUESTS SHEET (G2c-2c): this spec drives the old Guests sheet. The
 // shared kit is now the default Guests door; ?guests=old keeps the old sheet for
@@ -37,9 +40,9 @@ test('a guest added in one tab survives an edit in the other', async ({ page, co
     localStorage.setItem('ngw-v2-splash-seen', '1');
     localStorage.setItem('ngw-v2-welcomed', '1');
   }, EV);
-  await page.goto('./');
+  await page.goto(withOldViews('./'));
   const tabB = await context.newPage();
-  await tabB.goto(page.url());
+  await tabB.goto(withOldViews(page.url()));
   await settled(page);
   await settled(tabB);
   await addGuest(page, 'Tab One Tina');

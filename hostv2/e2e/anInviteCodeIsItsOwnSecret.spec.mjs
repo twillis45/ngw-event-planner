@@ -6,6 +6,9 @@
 // also kept its source's code, so one link stood for two events (the server
 // resolves a code to ONE). Both now mint a 22-character token.
 import { test, expect, openEventsSheet } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]'));
 const TOKEN = /^[A-Za-z0-9]{22}$/;

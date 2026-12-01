@@ -2,6 +2,9 @@ import { test, expect, settled } from './fixtures.mjs';
 // The one sentence for this ask, read from where the app reads it, so a change
 // of wording is a change in one place (heroAsk's ASK_KINDS.town).
 import { readFileSync } from 'node:fs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 // Read as text, not imported: CI's Node loads src/lib as CommonJS (11/23/2026, shard 4).
 const HERO_ASK_SRC = readFileSync(new URL('../../src/lib/heroAsk.js', import.meta.url), 'utf8');
 

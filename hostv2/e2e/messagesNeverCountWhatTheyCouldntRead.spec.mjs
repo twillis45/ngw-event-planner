@@ -6,6 +6,9 @@
 // to be empty. A real empty answer still says "Nothing yet". Made-up plan; the
 // history is a mocked GET, every non-GET request is aborted.
 import { test, expect, settled, sheetSettled, dateIn, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const API = 'https://e2e-mock.invalid';
 const EV = {

@@ -2,6 +2,9 @@
 // vendor when their number is on file (owner, 11/20/2026). Without a number,
 // the composer opens with no recipient and the host picks one.
 import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EV = (phone) => ({ id: 'cust-vtext', name: 'My Friendsgiving', type: 'Friendsgiving', date: dateIn(10),
   guestEstimate: 12, guestMode: 'count', guestCountSource: 'host', budget: [], guests: [], timeline: [],

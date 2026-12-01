@@ -23,6 +23,9 @@
 // the honoree rarely RSVPs to her own party. A redesign that renders this as a
 // named guest would be inventing one.
 import { test, expect, settled, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const SANTA_FE = (over = {}) => ({
   id: 'e2e-walker', name: "Mom's 80th", type: 'Birthday',

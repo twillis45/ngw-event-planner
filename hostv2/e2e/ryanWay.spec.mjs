@@ -21,7 +21,7 @@
 // in src/lib/__tests__/creationAddressCarries.test.js, which is the right shape
 // for a claim about code rather than behavior.
 import { test, expect } from '@playwright/test';
-import { settled } from './fixtures.mjs';
+import { settled, withOldViews } from './fixtures.mjs';
 
 const SEED = 'Big game this Sunday at 1 pm at 8100 Ryan Way, Greenbelt MD. For 5 people.';
 
@@ -39,7 +39,7 @@ const VENUE_ASKS = [
 
 const create = async (page, text) => {
   await page.addInitScript(() => { try { localStorage.clear(); } catch (e) { /* private mode */ } });
-  await page.goto('./');
+  await page.goto(withOldViews('./'));
   await settled(page);
   await page.getByText('Start my event', { exact: false }).first().click();
   // The mic click that used to sit here is gone with the control. It was a

@@ -22,6 +22,9 @@
 // here writes localStorage in an init script; the whole point of this one is
 // the empty device, so it asserts on what the app writes unprompted.
 import { test, expect } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const onTheWelcomeScreen = async (page) => {
   await page.goto('?welcome=1');

@@ -9,6 +9,9 @@
 // Chrome's window minimum bottoms out around 500 CSS px, so a resized desktop
 // window CANNOT reach 390. These run under real device geometry instead.
 import { test, expect } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // The host's own Game Night, exactly as it sits in storage — a real created
 // event in 'ngw-events' plus its shell patch. sourcing:'host cooks' is the

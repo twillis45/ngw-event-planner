@@ -10,6 +10,9 @@
 // Silence was the defect: the control genuinely cannot render without an
 // address, but the host can be told why and handed the field that fixes it.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const boot = async (page) => {
   await page.addInitScript(() => {

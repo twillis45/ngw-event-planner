@@ -20,6 +20,9 @@
 // plan"; a body-text assertion without it passes on a page that never showed the
 // row. Learned by writing this test the wrong way first.
 import { test, expect, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EV = 'test-day-before-vendors';
 

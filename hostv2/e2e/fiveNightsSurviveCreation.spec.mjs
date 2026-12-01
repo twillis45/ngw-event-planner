@@ -19,13 +19,14 @@
 // repo has already paid for once. So the seed goes in the box a host types in,
 // and the assertion reads the screen that host lands on.
 import { test, expect } from '@playwright/test';
+import { withOldViews } from './fixtures.mjs';
 
 const SEED = '50th birthday nov 2027 8 couples 5 nights Disneyland 2 excursions airbnb accomodations';
 
 test('a month, no day, and five nights — the reveal still knows it is five nights', async ({ page }) => {
   test.setTimeout(120000);
   await page.addInitScript(() => { try { localStorage.clear(); } catch { /* private mode */ } });
-  await page.goto('./?elegant=1');
+  await page.goto(withOldViews('./?elegant=1'));
 
   await page.getByText(/Start my event/i).first().click();
   // The mic click that used to sit here is gone with the control. It was a
@@ -54,7 +55,7 @@ test('and it never invents one — a seed with no duration says nothing about ni
   // hardcoded the sentence, and "5 nights to cover" would be decoration.
   test.setTimeout(120000);
   await page.addInitScript(() => { try { localStorage.clear(); } catch { /* private mode */ } });
-  await page.goto('./?elegant=1');
+  await page.goto(withOldViews('./?elegant=1'));
 
   await page.getByText(/Start my event/i).first().click();
   await page.getByPlaceholder(/crab feast/i).first()
@@ -79,7 +80,7 @@ test('and it never invents one — a seed with no duration says nothing about ni
 test('the PAIRING survives creation too — "8 couples" is a fact, not just a multiplier', async ({ page }) => {
   test.setTimeout(120000);
   await page.addInitScript(() => { try { localStorage.clear(); } catch { /* private mode */ } });
-  await page.goto('./?elegant=1');
+  await page.goto(withOldViews('./?elegant=1'));
 
   await page.getByText(/Start my event/i).first().click();
   await page.getByPlaceholder(/crab feast/i).first().fill(SEED);

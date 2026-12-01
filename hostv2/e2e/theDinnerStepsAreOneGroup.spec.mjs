@@ -5,6 +5,9 @@
 // together in Your checklist under the dinner's title, and each opens where its
 // part is owned. Picking the night ticks its step.
 import { test, expect, settled, openSectionByName, openAllPhases, checklistActionByTitle } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const SANTA_FE = "Mom's 80th birthday in Santa Fe New Mexico on June 14 2027, about 30 people flying in for 3 nights, dinner at an adobe courtyard, she uses a walker and the altitude is hard on her";
 const API = 'https://e2e-mock.invalid';

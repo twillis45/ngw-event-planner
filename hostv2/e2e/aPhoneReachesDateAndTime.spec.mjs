@@ -8,6 +8,9 @@
 // the same handler and the same accessible name pattern ("Date & time — still
 // open. Open it."). ?shell=new is not touched (its Your plan tab reaches it).
 import { test, expect } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const WHY = 'Most dinner parties are evening gatherings.';

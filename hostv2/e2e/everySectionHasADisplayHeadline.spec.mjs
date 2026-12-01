@@ -6,6 +6,9 @@
 // words in every section are at least the display size (36 on a phone, 52 from
 // 1024), heavy, and are not the section's title.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const SECTIONS = ['Venue', 'Guests & invite', 'Food, drinks & supplies', 'Your money', 'People you’re hiring',
   'Space, seats & helpers', 'Who sits where', 'Your checklist', 'Calendar', 'Calls to make', 'What could go wrong', 'Make it yours',

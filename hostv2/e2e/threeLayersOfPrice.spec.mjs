@@ -38,6 +38,9 @@
 //
 // Measured 2026-09-23, all 7 viewport projects green on the configured build.
 import { test, expect, settled, sheetSettled } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // ─── THE SHELF PRICE'S DETAIL IS IN THE OPENED ITEM (owner, 11/24/2026) ─────
 // The row keeps the store, the shelf price, its size and "sale"; the "was"

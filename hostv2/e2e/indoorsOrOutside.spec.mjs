@@ -3,6 +3,9 @@
 // the rain backup was guessed from the venue name. The host's answer now sets
 // it: "Indoors" takes the rain backup off, "Outside" puts it on.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const openSpace = async (page) => {
   await page.addInitScript((e) => {

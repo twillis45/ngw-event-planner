@@ -40,6 +40,7 @@
 // RUN: cd hostv2 && npm run e2e:build && npm run test:e2e
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
+import { withOldViews } from './fixtures.mjs';
 
 const BASE = previewUrl(5233);
 
@@ -93,7 +94,7 @@ const boot = async (page, { breakPatchWrites = false } = {}) => {
     }, 80);
   }, [breakPatchWrites, SAMPLE_ID]);
 
-  await page.goto(BASE, { waitUntil: 'load' });
+  await page.goto(withOldViews(BASE), { waitUntil: 'load' });
   await page.waitForTimeout(9000);   // past boot, the patch effect, and dismissal
 };
 
@@ -162,7 +163,7 @@ test.describe('GOLD-10 — a failure the host cannot see is the worst kind', () 
       localStorage.setItem('ngw-welcomed', '1');
       localStorage.setItem('ngw-v2-welcomed', '1');
     });
-    await page.goto(BASE, { waitUntil: 'load' });
+    await page.goto(withOldViews(BASE), { waitUntil: 'load' });
     await page.waitForTimeout(4000);
 
     const text = await page.evaluate(() => (document.body.innerText || '').trim());

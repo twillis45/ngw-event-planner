@@ -13,6 +13,7 @@
 import { test, expect } from '@playwright/test';
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
+import { withOldViews } from './fixtures.mjs';
 
 const PAGE = pathToFileURL(
   path.resolve(process.cwd(), '../docs/artifact/the-first-recorded-gate.html'),
@@ -46,7 +47,7 @@ const state = (page) => page.evaluate(() => {
 
 test.describe('path artifact — hide completed', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await page.goto(withOldViews(PAGE));
     await page.evaluate(() => localStorage.clear());
     await page.reload();
   });

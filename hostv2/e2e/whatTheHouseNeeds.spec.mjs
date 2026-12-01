@@ -12,6 +12,9 @@
 // Nothing covered this control anywhere in e2e before this file, which is how
 // ~90 lines of it could be extracted with nothing to catch a mistake.
 import { test, expect, settled } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const DEMO = './?demo=lodging';
 

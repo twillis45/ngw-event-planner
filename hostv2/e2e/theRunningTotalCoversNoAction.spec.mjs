@@ -24,6 +24,9 @@
 // 1024x768). The `--ftotal-h` scroll padding this file used to name is gone
 // with the overlap it compensated for.
 import { test, expect, openSectionByName, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EVENT = {
   id: 'ftotal-ev', name: 'Maya’s 40th Birthday', type: 'Birthday', createdAt: '2026-11-01',

@@ -24,6 +24,9 @@
 // it exists is the grocery aisle, where the host IS offline and the numbers
 // on screen were priced whenever she last had bars.
 import { test, expect } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const BANNER = /No signal — showing your saved plan/;
 

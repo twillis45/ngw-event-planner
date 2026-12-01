@@ -9,7 +9,7 @@
 // writing the invite needs (the link in it is verified first).
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
-import { dateIn } from './fixtures.mjs';
+import { dateIn, withOldViews } from './fixtures.mjs';
 
 const BASE = previewUrl(5255);
 const API = 'https://gold07-mock.invalid';
@@ -38,7 +38,7 @@ test('a missing place and an unconfirmed time are asked for before the invite is
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, EVENT);
-  await page.goto(`${BASE}?elegant=1`);
+  await page.goto(withOldViews(`${BASE}?elegant=1`));
   await page.waitForFunction(() => (document.querySelector('.app')?.innerText || '').trim().length > 120, null, { timeout: 20_000 });
   const tap = (re) => page.evaluate((s) => {
     const el = [...document.querySelectorAll('button,[role="button"],a')].filter((x) => new RegExp(s).test((x.innerText || '').trim())).pop();
@@ -102,7 +102,7 @@ test('a complete invite skips the check', async ({ page }) => {
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, ready);
-  await page.goto(`${BASE}?elegant=1`);
+  await page.goto(withOldViews(`${BASE}?elegant=1`));
   await page.waitForFunction(() => (document.querySelector('.app')?.innerText || '').trim().length > 120, null, { timeout: 20_000 });
   const tap = (re) => page.evaluate((s) => {
     const el = [...document.querySelectorAll('button,[role="button"],a')].filter((x) => new RegExp(s).test((x.innerText || '').trim())).pop();

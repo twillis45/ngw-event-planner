@@ -8,6 +8,9 @@
 // It measures rather than screenshots — an amber count and a collapsed height
 // are facts; "looks calmer" is not.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const VENDORS = [
   // One of each state the ranked selector has to choose between, so the

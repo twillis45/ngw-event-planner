@@ -8,6 +8,9 @@
 // the host who deletes her last event: she gets the welcome a new visitor gets
 // ("Start my event" / "Explore a sample first"), and chooses.
 import { test, expect, settled, openEventsSheet } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // The board's header: the tall header on a phone since owner ruling 1
 // (11/23/2026), the ☰ eyebrow where it remains.

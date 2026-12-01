@@ -7,6 +7,9 @@
 // nothing new is stored), Open in your checklist. The sheet is the kit's one
 // Sheet (focus in, Tab kept inside, Escape closes it). Made-up plan.
 import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EV = {
   id: 'cust-cal-rows', name: 'Pie night at ours', type: 'Dinner Party', createdAt: new Date(Date.now() - 40 * 864e5).toISOString(),

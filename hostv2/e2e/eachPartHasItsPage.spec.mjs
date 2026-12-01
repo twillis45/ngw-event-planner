@@ -6,7 +6,10 @@
 // sheet opens, unchanged. Every feature of the old sheet stays reachable: what
 // the page doesn't hold opens the old sheet's own section over it, and Back
 // returns to the page. Phone 390×844 and iPad 1194×834. Made-up plans only.
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, withOldViews } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // The food section's door: "The spread & shopping" on main, "Food & drinks"
 // or "Food, drinks & supplies" once #361 lands. One pattern for all three.
@@ -39,7 +42,7 @@ const boot = async (page, [w, h, shell], ev, flag = true) => {
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, ev);
-  await page.goto((flag ? '?elegant=1&parts=new' : '?elegant=1') + (shell ? '&shell=new' : ''));
+  await page.goto(withOldViews((flag ? '?elegant=1&parts=new' : '?elegant=1') + (shell ? '&shell=new' : '')));
   await settled(page);
 };
 const open = async (page, door, part) => {

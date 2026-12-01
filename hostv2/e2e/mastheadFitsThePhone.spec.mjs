@@ -18,6 +18,9 @@
 // and a character budget would pass a long name that happens to break well and
 // fail a short one that does not. This measures the thing the host saw.
 import { test, expect, settled, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const boot = async (page, ev) => {
   await page.setViewportSize({ width: 390, height: 844 });

@@ -19,6 +19,9 @@
 // width-only rule was written for. Cheap — one context, setViewportSize, no new
 // project multiplying all 19 minutes of the matrix.
 import { test, expect } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EV = {
   id: 'E2E_TEST_boundary', type: 'Birthday', name: 'Boundary', isDestination: true,

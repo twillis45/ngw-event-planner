@@ -14,6 +14,9 @@
 // one frame, at each geometry, plus the two unambiguous states either side of it.
 import { test } from './fixtures.mjs';
 import fs from 'fs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const OUT = new URL('../../review-artifacts/2026-08-14_venue_reader/', import.meta.url).pathname;
 const VIEWPORTS = [

@@ -9,6 +9,9 @@
 import { test, expect, settled } from './fixtures.mjs';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const BASE = process.env.AUDIT_OUT || '/tmp/audit80';
 

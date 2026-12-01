@@ -11,6 +11,9 @@
 // the call is still shown, opened to change it, it says "Chosen already".
 // Jest twin: src/lib/__tests__/aChosenCallIsNotACatchUp.test.js.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const ID = 'e2e-chosen-call';
 const PICK = 'Host cooks the whole meal';

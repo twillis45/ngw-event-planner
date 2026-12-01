@@ -20,7 +20,10 @@
 // sides of 1280, and the screen-height cap is the screen itself.
 //
 // SELF-PINNED: every test sets its own viewport.
-import { test, expect, settled, sheetSettled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, dateIn, withOldViews } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EV = {
   id: 'E2E_TEST_sheet-column', name: 'Maya’s 40th Birthday', type: 'Birthday', createdAt: '2026-11-01',
@@ -49,7 +52,7 @@ const open = async (page, w, h, name) => {
     localStorage.setItem('ngw-v2-welcomed', '1');
   }, EV);
   await page.setViewportSize({ width: w, height: h });
-  await page.goto('./?elegant=1');
+  await page.goto(withOldViews('./?elegant=1'));
   await settled(page);
   await page.locator('.srail-row', { hasText: name }).first().click({ timeout: 8000 });
   await sheetSettled(page);

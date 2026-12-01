@@ -11,6 +11,9 @@
 // reason's text fits its box (scrollWidth <= clientWidth) and no reason is
 // set to ellipsis.
 import { test, expect, settled, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // Vendors at three stages, guests with no seats, and a near date — the seed
 // that produced the four truncated reasons in the audit.

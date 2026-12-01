@@ -13,7 +13,10 @@
 // "Event Boss", and "Ask the Boss" survived the sweep in five host-visible
 // places because the guard proving the rename read the frozen CRA shell and
 // matched the two-word name only. This is the screen it was wrong about.
-import { test, expect, settled, dateIn, openSectionByName, openJumpTo, checklistText } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, openJumpTo, checklistText, withOldViews } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const boot = async (page, { id, type, choices }) => {
   await page.addInitScript(([evId, evType, evChoices, SEED_DATE]) => {
@@ -38,7 +41,7 @@ const boot = async (page, { id, type, choices }) => {
       }]));
     }
   }, [id, type, choices || null, dateIn(40)]);
-  await page.goto('?elegant=1');
+  await page.goto(withOldViews('?elegant=1'));
   await settled(page);
 };
 
@@ -182,7 +185,7 @@ test.describe('the air-travel invite floor reaches the shipping shell', () => {
           guests: [], vendors: [], budget: [], timeline: [],
         }]));
       }, [isDest, dateIn(300)]);
-      await page.goto('?elegant=1');
+      await page.goto(withOldViews('?elegant=1'));
       await settled(page);
       await openSection(page, 'Your checklist');
       await draftChecklist(page);
@@ -230,7 +233,7 @@ test.describe('the rename reached the door that says the name', () => {
       localStorage.setItem('ngw-welcomed', '1');
       localStorage.setItem('ngw-v2-welcomed', '1');
     });
-    await page.goto('?elegant=1');
+    await page.goto(withOldViews('?elegant=1'));
     const splash = page.locator('.sp-stack').first();
     await splash.waitFor({ state: 'visible', timeout: 8000 });
     const carved = (await splash.innerText()).replace(/\s+/g, ' ').trim();

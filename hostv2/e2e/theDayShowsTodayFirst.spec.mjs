@@ -16,6 +16,9 @@
 // Self-pinned (playwright.config.mjs) to the four approved widths.
 import { test, expect } from './fixtures.mjs';
 import { EVENTS, MOMENTS, boot, openStage } from './theDayStageFixture.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const WIDTHS = [390, 834, 1024, 1440];
 

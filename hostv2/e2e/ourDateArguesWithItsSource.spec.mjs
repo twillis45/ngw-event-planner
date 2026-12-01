@@ -28,6 +28,9 @@
 // src/lib/knowledge/timingProvenance.test.js prove the carry, the sentence and
 // the empty population; only a browser proves a host is no longer shown it.
 import { test, expect, settled, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const tapText = (page, src) => page.evaluate((s) => {
   const rx = new RegExp(s, 'i');

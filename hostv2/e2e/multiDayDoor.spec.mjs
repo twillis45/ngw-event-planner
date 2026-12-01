@@ -9,6 +9,9 @@
 // This is the third instance of that pattern today (three engines with zero
 // hostv2 imports were the others), so the seed gets a gate rather than a note.
 import { test, expect, settled, RAIL_MIN_WIDTH, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const boot = async (page, id) => {
   await page.addInitScript((eid) => {

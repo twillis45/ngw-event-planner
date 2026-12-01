@@ -12,6 +12,9 @@
 //         "Open now · N to settle" (NYE, Reunion, Elopement…).
 //   P1-1  The hero's Undo on a food pick put the data back but not the ask.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const dateIn = (d) => { const t = new Date(); t.setDate(t.getDate() + d); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
 const mk = (id, type, name, guestCount, days = 86) => ({ id, name, type, date: dateIn(days), guestMode: 'count', guestCount,

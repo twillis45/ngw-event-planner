@@ -18,6 +18,7 @@
 // request is answered below and nothing leaves the machine.
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
+import { withOldViews } from './fixtures.mjs';
 
 const BASE = previewUrl(5244);
 const PROJECT = 'https://synctest.supabase.co';
@@ -65,7 +66,7 @@ const install = async (page) => {
 
 const boot = async (page) => {
   // The old Guests sheet: its header reads "Your people N" (the kit is the default door since #338).
-  await page.goto(BASE + '?elegant=1&guests=old');
+  await page.goto(withOldViews(BASE + '?elegant=1&guests=old'));
   await page.waitForFunction(() => {
     const s = document.querySelector('.splash');
     if (s && parseFloat(getComputedStyle(s).opacity) > 0.01) return false;

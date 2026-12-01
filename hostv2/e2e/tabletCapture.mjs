@@ -6,6 +6,7 @@ import { chromium } from 'playwright';
 import { previewUrl } from '../deployBase.mjs';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
+import { withOldViews } from './fixtures.mjs';
 
 const OUT = process.argv[2] || 'tablet-refs';
 mkdirSync(OUT, { recursive: true });
@@ -76,7 +77,7 @@ try {
         localStorage.setItem('ngw-welcomed', '1');
         localStorage.setItem('ngw-v2-welcomed', '1');
       }, [state.id, state.patch || null]);
-      await page.goto(BASE + '?elegant=1');
+      await page.goto(withOldViews(BASE + '?elegant=1'));
       await page.waitForTimeout(1600);
       await page.locator('.splash').waitFor({ state: 'detached', timeout: 8000 }).catch(() => {});
       await page.waitForTimeout(300);

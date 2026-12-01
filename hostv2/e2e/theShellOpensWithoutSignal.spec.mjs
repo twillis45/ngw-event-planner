@@ -27,6 +27,9 @@
 // third test here is the proof: navigation is NETWORK-FIRST, so a cache can
 // only ever answer when the network did not.
 import { test, expect } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // ── WAIT FOR CONTROL, NOT JUST FOR AN ACTIVE WORKER ───────────────────────
 // Measured 2026-09-27: after the FIRST load `navigator.serviceWorker.controller`

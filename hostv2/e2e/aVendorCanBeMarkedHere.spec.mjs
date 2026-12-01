@@ -6,6 +6,9 @@
 // "They're here" (lib/dayOfEdits vendorArrivalEdit, the write hostv4's Vendors
 // today makes): one tap, saved, and the alert is gone.
 import { test, expect, settled, goToStage } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const DAY = '2026-11-26';
 test('a late vendor’s alert: "They’re here" marks them arrived and the alert clears', async ({ page }) => {

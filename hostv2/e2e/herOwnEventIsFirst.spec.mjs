@@ -16,6 +16,9 @@
 // This gate is about POSITION, not about the string. It fails if the host's own
 // event sits below any sample, however the shelves are labeled.
 import { test, expect, openEventsSheet } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const MINE = 'My Graduation';
 

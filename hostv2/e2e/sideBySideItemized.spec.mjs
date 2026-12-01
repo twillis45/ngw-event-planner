@@ -15,6 +15,9 @@
 // tablet viewport. A mobile run would assert against a hidden element and pass
 // for the wrong reason.
 import { test, expect, settled } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // NOTE on selectors: the wide table grew its own column chooser that reuses
 // .lc-p2-chip, and its markup sits in the DOM at phone width even while

@@ -13,6 +13,9 @@
 // "Copy the brief" and "Print the brief". The page now says what the button
 // says: the details.
 import { test, expect, settled, sheetSettled, openSectionByName, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const ENGINE = /\bbrief\b|baseline|\bCSV\b|not tracked|activates|channels|\bROI\b|checks passing|needs decision|not fully clear/i;
 

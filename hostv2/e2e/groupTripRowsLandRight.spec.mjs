@@ -8,6 +8,9 @@
 // Jest twin (with the neighbors that must not move):
 // src/lib/__tests__/groupTripRowsLandRight.test.js.
 import { test, expect, settled, sheetSettled, dateIn, openSectionByName, checklistActionByTitle } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const API = 'https://e2e-mock.invalid';
 const ID = 'e2e-trip-routes';

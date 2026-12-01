@@ -3,6 +3,9 @@
 // one than the alert was about. Now it opens the linked event, if it is the
 // host's own, and removes the id from the address bar.
 import { test, expect, settled } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const ev = (id, name) => ({
   id, name, type: 'Birthday', date: '2027-06-12', venueCity: 'Anaheim', venueState: 'CA',

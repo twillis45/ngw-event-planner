@@ -17,6 +17,9 @@
 // stayed 42. `.lc-rail` sets overflow-x:auto, which computes overflow-y to
 // auto as well. Only a real probe saw it.
 import { test, expect, settled } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // ── WHERE THE FLOOR APPLIES, AND IT IS NOT EVERYWHERE ─────────────────────
 // UX_03 states 44px under "Mobile (< 640px)" — rule 2 — and repeats it for

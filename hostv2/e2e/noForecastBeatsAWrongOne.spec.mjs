@@ -49,6 +49,7 @@
 // RUN: cd hostv2 && npm run e2e:build && npm run test:e2e
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
+import { withOldViews } from './fixtures.mjs';
 
 const UNCONFIGURED = previewUrl(5244);   // synctest: no API base, no weather key → sample path
 const CONFIGURED   = previewUrl(5266);   // has API base → live-or-nothing
@@ -92,7 +93,7 @@ const run = async (page, base) => {
     localStorage.setItem('ngw-welcomed', '1');
     localStorage.setItem('ngw-v2-welcomed', '1');
   }, EVENT);
-  await page.goto(base, { waitUntil: 'load' });
+  await page.goto(withOldViews(base), { waitUntil: 'load' });
   await page.waitForTimeout(6500);
   const text = await page.evaluate(() => (document.body.innerText || '').replace(/\s+/g, ' '));
   return { producerCalls, text };

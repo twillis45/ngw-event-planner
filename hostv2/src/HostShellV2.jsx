@@ -1539,19 +1539,21 @@ export default function HostShellV2() {
   // old sheet's focused view until each has its kit page.
   let guestsKitOn = true;
   // A PAGE FOR EACH PLAN PART (owner, 11/29/2026; PartsKitV2): Food, drinks &
-  // supplies, Venue and Your money as the Guests kit's page shape, behind
-  // ?parts=new until each is proven. Without the flag nothing changes.
-  let partsNew = false;
-  // THE NEW SHELL, OPT-IN WHILE EACH PIECE EARNS THE DOOR (owner, 11/29/2026;
-  // UX_12 "hostv2's shell and home"): ?shell=new puts the phone on four tabs
-  // (Next step, Your plan, The Day, After). Without it nothing changes. S1 is
-  // the phone only; the iPad sidebar and the portrait menu are S2/S3.
-  let shellNew = false;
+  // supplies, Venue and Your money as the Guests kit's page shape.
+  // THE NEW SHELL (owner, 11/29/2026; UX_12 "hostv2's shell and home"): the
+  // phone on four tabs (Next step, Your plan, The Day, After), the iPad's
+  // sidebar, and the portrait menu.
+  // BOTH ARE THE DEFAULT (owner, 12/1/2026: "go with recommendations"). For one
+  // release ?shell=old and ?parts=old keep the views they replaced, as the
+  // Guests kit kept ?guests=old. ?shell=new and ?parts=new still read as new,
+  // so an old link lands where it always did.
+  let partsNew = true;
+  let shellNew = true;
   try {
     const q = new URLSearchParams(window.location.search);
     guestsKitOn = q.get('guests') !== 'old';
-    partsNew = q.get('parts') === 'new';
-    shellNew = q.get('shell') === 'new';
+    partsNew = q.get('parts') !== 'old';
+    shellNew = q.get('shell') !== 'old';
     splashHold = q.has('splashhold');
     splashForceFull = q.has('splashfull');
     // Elegant is THE chosen hero direction (grounded-action loop) and is now the

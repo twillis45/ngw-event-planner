@@ -6,6 +6,9 @@
 // — and this repo has now found three engines in that exact state, which is
 // why the wiring gets a gate and not just a render.
 import { test, expect, settled, dateIn, goToStage } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const boot = async (page, type) => {
   await page.addInitScript(([t, SEED_DATE]) => {

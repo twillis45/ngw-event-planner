@@ -24,6 +24,9 @@
 // and FALSE of one whose number she typed. Trading one inaccuracy for another is
 // not a fix.
 import { test, expect, settled } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const create = async (page, text) => {
   await page.setViewportSize({ width: 390, height: 844 });

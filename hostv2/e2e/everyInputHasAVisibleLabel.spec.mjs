@@ -11,7 +11,7 @@
 // aria-label alone does not count. Walked over every section door the rail
 // lists at 1440, and the phone's sheets at 390.
 import { test, expect } from '@playwright/test';
-import { settled, openSectionByName, sheetSettled } from './fixtures.mjs';
+import { settled, openSectionByName, sheetSettled, withOldViews } from './fixtures.mjs';
 
 const boot = async (browser, [w, h, touch]) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch });
@@ -24,7 +24,7 @@ const boot = async (browser, [w, h, touch]) => {
     localStorage.setItem('ngw-theme', 'light');
   });
   // Section SHEETS: the Guests kit is its own layer since #338, so Guests is the old sheet here.
-  await page.goto('./?elegant=1&noanalytics=1&theme=light&guests=old');
+  await page.goto(withOldViews('./?elegant=1&noanalytics=1&theme=light&guests=old'));
   await settled(page);
   await page.waitForTimeout(600);
   return { ctx, page };

@@ -1,5 +1,8 @@
 import { test, expect, settled, openSectionByName, dateIn, openMenuDoor } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EVENT = { id: 'cust-private-reporting', name: 'Private planning notes', type: 'Cookout', date: dateIn(45), venueCity: 'Annapolis', state: 'MD', guestEstimate: 40, guestMode: 'count', guestCountSource: 'playbook-typical', passRequired: true, passReasons: ['destination'], budget: [], vendors: [], guests: [], timeline: [] };
 const events = (page, name) => page.evaluate(name => (window.__NGW_TRACK__ || []).filter(row => row.event === name), name);

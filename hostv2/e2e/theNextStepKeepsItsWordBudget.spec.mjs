@@ -17,6 +17,9 @@
 // ceiling below is today's measured count, a ratchet that may only fall. It
 // is not met, and the PR says so.
 import { test, expect, settled, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const BUDGET = 40;
 const base = { createdAt: '2026-11-20', startTime: '15:00', startTimeSource: 'host', venueKind: 'home', venueAddress: '12 Elm St', venueCity: 'Springfield, VA', vendors: [], budget: [], timeline: [] };

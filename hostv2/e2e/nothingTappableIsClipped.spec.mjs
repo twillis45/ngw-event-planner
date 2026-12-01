@@ -8,7 +8,7 @@
 // draws. Measured, not looked at: at every viewport, for every visible button in
 // the hero, no ancestor that clips horizontally sits within 12px of its edge.
 import { test, expect } from '@playwright/test';
-import { settled, dateIn } from './fixtures.mjs';
+import { settled, dateIn, withOldViews } from './fixtures.mjs';
 // The one clip probe (cohesion batch B): the sweep over every sheet uses it too.
 import { clippedSideways } from './floorProbes.mjs';
 
@@ -35,7 +35,7 @@ for (const v of VIEWS) {
       localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
       localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
     }, EV);
-    await page.goto('./?elegant=1&noanalytics=1');
+    await page.goto(withOldViews('./?elegant=1&noanalytics=1'));
     await settled(page);
     await expect(page.locator('h2.ask').first()).toBeVisible({ timeout: 15_000 });
     await page.waitForTimeout(800);

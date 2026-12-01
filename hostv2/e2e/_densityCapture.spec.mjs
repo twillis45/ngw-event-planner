@@ -15,6 +15,9 @@
 //     --config playwright.sandbox.config.mjs --project=desktop
 import { test, expect, openSectionByName } from './fixtures.mjs';
 import fs from 'node:fs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const OUT = new URL('../../review-artifacts/2026-09-24_hero_density/', import.meta.url).pathname;
 fs.mkdirSync(OUT, { recursive: true });

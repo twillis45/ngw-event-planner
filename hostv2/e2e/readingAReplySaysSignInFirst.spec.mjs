@@ -9,6 +9,9 @@
 // asks BEFORE any typing — that branch needs a Supabase-configured bundle with
 // the AI proxy, which no e2e bundle has; it is the same predicate as call A.)
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const API = 'https://e2e-mock.invalid';
 

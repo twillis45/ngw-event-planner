@@ -28,7 +28,7 @@
 // Whether iOS then lays out at the new width cannot be proven here; the
 // third test only checks that a normal turn rewrites nothing.
 import { test, expect } from '@playwright/test';
-import { settled } from './fixtures.mjs';
+import { settled, withOldViews } from './fixtures.mjs';
 
 const MOM = {
   id: 'cust-mom80', name: 'Mom’s 80th Birthday', type: 'Birthday',
@@ -72,7 +72,7 @@ const seed = async (page, which) => {
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, [which, MOM]);
-  await page.goto('./?elegant=1');
+  await page.goto(withOldViews('./?elegant=1'));
   await expect(page.locator('h2').first()).toBeVisible({ timeout: 20_000 });
   await settled(page); await page.waitForTimeout(1200);
 };

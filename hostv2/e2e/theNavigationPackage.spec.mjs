@@ -31,7 +31,7 @@
 // The plan is the owner's own sentence, typed into creation, with the page
 // clock pinned to Monday 11/23/2026 (Thursday 11/26 is three days out).
 import { test, expect } from '@playwright/test';
-import { settled, sheetSettled } from './fixtures.mjs';
+import { settled, sheetSettled, withOldViews } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
 
 // The sign-in row only exists where sign-in does: the synctest bundle (a fake
@@ -55,7 +55,7 @@ const created = async (browser, vp, { signIn } = {}) => {
     await page.route(`${PROJECT}/**`, (route) => route.fulfill({ status: 200, contentType: 'application/json',
       body: route.request().url().includes('/auth/v1/') ? '{}' : '[]' }));
   }
-  await page.goto((signIn !== undefined ? SIGNIN_BASE : './') + '?elegant=1');
+  await page.goto(withOldViews((signIn !== undefined ? SIGNIN_BASE : './') + '?elegant=1'));
   await page.getByRole('button', { name: 'Start my event' }).first().click();
   await expect(page.getByText(/what are we planning/i)).toBeVisible({ timeout: 20_000 });
   await page.getByPlaceholder(/crab feast/i).first().fill(TEXT);
@@ -84,7 +84,7 @@ const seeded = async (browser, vp, ev) => {
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, ev);
-  await page.goto('./?elegant=1');
+  await page.goto(withOldViews('./?elegant=1'));
   await settled(page);
   await expect(page.locator('[data-tt-head]')).toBeVisible({ timeout: 20_000 });
   await page.waitForTimeout(500);
@@ -101,7 +101,7 @@ const wanda = async (browser, vp) => {
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.setItem('ngw-hostv2-last-event', 'ev-x-wanda');
   });
-  await page.goto('./?elegant=1');
+  await page.goto(withOldViews('./?elegant=1'));
   await expect(page.locator('[data-tt-head]')).toBeVisible({ timeout: 20_000 });
   await settled(page); await page.waitForTimeout(700);
   return { ctx, page };

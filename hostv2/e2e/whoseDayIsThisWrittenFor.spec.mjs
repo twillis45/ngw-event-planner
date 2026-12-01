@@ -10,6 +10,9 @@
 // nobody researched. What is driven here is that the note reaches the screen,
 // only for the hosts it applies to, and that it changes no beat.
 import { test, expect, settled } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const tapText = (page, src) => page.evaluate((s) => {
   const rx = new RegExp(s, 'i');

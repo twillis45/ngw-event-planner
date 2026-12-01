@@ -24,6 +24,9 @@
 // Reached the way a phone reaches it — eyebrow, then the "You &" directory row —
 // copied from mobileTapFloor.spec.mjs, which already drives this panel every run.
 import { test, expect, settled, openMenuDoor } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EV = 'test-day-before-vendors';
 

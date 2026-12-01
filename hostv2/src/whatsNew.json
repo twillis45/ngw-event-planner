@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-01",
+    "headline": "Your plan has a new home",
+    "bullets": [
+      "On a phone, four tabs along the bottom take you to Next step, Your plan, The Day and After. On an iPad, the same places are in a list down the side.",
+      "Your plan lists every part of your event, with what still needs you. Food, your venue, your money and the other parts now open as their own pages, one question at a time.",
+      "Nothing was taken away: everything you could do before is still there."
+    ]
+  },
+  {
+    "date": "2026-12-01",
     "through": "v2026.12.01.13",
     "headline": "Your plans, Search and All sections look like the rest of the app",
     "bullets": [

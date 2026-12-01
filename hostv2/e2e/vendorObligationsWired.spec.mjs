@@ -22,6 +22,9 @@
 // renders in the empty-checklist branch as well as the populated one, and this
 // is the only test that covers that branch.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // TSW owes all four. Ironwood owes nothing — deliberately settled on every axis
 // the module reads, including `coiVerified: true`, so a regression that fires on

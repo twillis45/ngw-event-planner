@@ -13,6 +13,9 @@
 //   · Who sits where owns the table count: its − / + is on the page.
 // Phone 390×844, iPad 1194×834 and 1440×900. Made-up plans only.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const g = (id, name, extra) => ({ id, name, email: id + '@example.com', rsvp: 'Yes', ...extra });
 const BASE = {

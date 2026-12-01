@@ -14,10 +14,11 @@
 // be its own defect: most events are one day, and the second field is deliberate
 // progressive disclosure.
 import { test, expect } from '@playwright/test';
+import { withOldViews } from './fixtures.mjs';
 
 const openCreate = async (page, sentence) => {
   await page.addInitScript(() => { try { localStorage.clear(); } catch { /* private mode */ } });
-  await page.goto('./?elegant=1');
+  await page.goto(withOldViews('./?elegant=1'));
   await page.getByText(/Start my event/i).first().click();
   const box = page.getByPlaceholder(/crab feast/i).first();
   await box.fill(sentence);

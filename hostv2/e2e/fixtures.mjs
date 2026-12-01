@@ -54,12 +54,39 @@ export const withGuestsOld = (url) => {
   const joined = path + (path.includes('?') ? '&' : '?') + 'guests=old';
   return hash != null ? joined + '#' + hash : joined;
 };
+// THE OLD SHELL AND THE OLD SHEETS, ONE RELEASE MORE (owner, 12/1/2026). The
+// new shell and the part pages are the default; a spec written against the
+// views they replaced declares `test.use({ shellOld: true, partsOld: true })`
+// and every page load it makes carries ?shell=old&parts=old, unless that load
+// names its own shell= or parts= (a test of the new views says ?shell=new or
+// ?parts=new and keeps it). A page a spec makes itself (browser.newContext,
+// or a spec that does not use this fixture) wraps its address in
+// withOldViews. When the fallback retires, those pins go with it.
+const withParam = (url, key, value) => {
+  const s = String(url == null ? '' : url);
+  if (/^(about|data|blob|mailto|javascript):/i.test(s)) return s;
+  const [path, hash] = s.split('#');
+  if (new RegExp('[?&]' + key + '=').test(path)) return s;
+  const joined = path + (path.includes('?') ? '&' : '?') + key + '=' + value;
+  return hash != null ? joined + '#' + hash : joined;
+};
+export const withShellOld = (url) => withParam(url, 'shell', 'old');
+export const withPartsOld = (url) => withParam(url, 'parts', 'old');
+export const withOldViews = (url) => withPartsOld(withShellOld(url));
 export const test = base.extend({
   guestsOld: [false, { option: true }],
-  page: async ({ page, guestsOld }, use) => {
-    if (guestsOld) {
+  shellOld: [false, { option: true }],
+  partsOld: [false, { option: true }],
+  page: async ({ page, guestsOld, shellOld, partsOld }, use) => {
+    if (guestsOld || shellOld || partsOld) {
       const go = page.goto.bind(page);
-      page.goto = (url, opts) => go(withGuestsOld(url), opts);
+      page.goto = (url, opts) => {
+        let u = url;
+        if (guestsOld) u = withGuestsOld(u);
+        if (shellOld) u = withShellOld(u);
+        if (partsOld) u = withPartsOld(u);
+        return go(u, opts);
+      };
     }
     await page.route('https://e2e-mock.invalid/**',
       (route) => route.fulfill({ status: 200, json: { ok: true } }));

@@ -73,6 +73,9 @@ for (const ev of UNTIMED) {
 // before — shows exactly one lit control in light, and
 // never two at once in either theme (ruling 31 keeps dark's asks soft).
 import { EVENTS as AROUND, MOMENTS, boot as bootAt, openStage } from './theDayStageFixture.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const litAll = () => {
   const probe = document.createElement('div');

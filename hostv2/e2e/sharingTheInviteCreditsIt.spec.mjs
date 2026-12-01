@@ -14,7 +14,7 @@
 // with an RSVP API configured, which the share path needs to offer a link.
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
-import { dateIn } from './fixtures.mjs';
+import { dateIn, withOldViews } from './fixtures.mjs';
 
 const BASE = previewUrl(5255);
 const API = 'https://gold07-mock.invalid';
@@ -53,7 +53,7 @@ test('copy the invite, say it was sent, and the invite task is credited — with
     localStorage.setItem('ngw-welcomed', '1');
     localStorage.setItem('ngw-v2-welcomed', '1');
   }, hostEvent());
-  await page.goto(`${BASE}?elegant=1`);
+  await page.goto(withOldViews(`${BASE}?elegant=1`));
   await page.waitForFunction(() => (document.querySelector('.app')?.innerText || '').trim().length > 120, null, { timeout: 20_000 });
 
   const tap = (re) => page.evaluate((s) => {
@@ -119,7 +119,7 @@ test('the invite written and sent from its draft credits "Send the invite"', asy
   // A complete invite (day, host-set hour, place): the invite check (inviteGaps,
   // 11/19/2026) stands aside, and the draft itself is what this test opens.
   }, { ...hostEvent(), startTime: '19:00', startTimeSource: 'host', venue: 'Ana’s place' });
-  await page.goto(`${BASE}?elegant=1`);
+  await page.goto(withOldViews(`${BASE}?elegant=1`));
   await page.waitForFunction(() => (document.querySelector('.app')?.innerText || '').trim().length > 120, null, { timeout: 20_000 });
   const tap = (re) => page.evaluate((s) => {
     const el = [...document.querySelectorAll('button,[role="button"],a')].filter((x) => new RegExp(s).test((x.innerText || x.textContent || '').trim())).pop();
@@ -152,7 +152,7 @@ test('"I already sent it" credits the invite, survives a reload, and then goes a
     localStorage.setItem('ngw-welcomed', '1');
     localStorage.setItem('ngw-v2-welcomed', '1');
   }, hostEvent());
-  await page.goto(`${BASE}?elegant=1`);
+  await page.goto(withOldViews(`${BASE}?elegant=1`));
   await page.waitForFunction(() => (document.querySelector('.app')?.innerText || '').trim().length > 120, null, { timeout: 20_000 });
   const tap = (re) => page.evaluate((s) => {
     const el = [...document.querySelectorAll('button,[role="button"],a')].filter((x) => new RegExp(s).test((x.innerText || x.textContent || '').trim())).pop();

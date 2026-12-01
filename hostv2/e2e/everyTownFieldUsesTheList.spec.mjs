@@ -7,6 +7,9 @@
 // one-gap town field. Both now use the same component, so typing "Annap"
 // offers "Annapolis, MD" — the shape the app saves a state from.
 import { test, expect, settled, dateIn, openMenuDoor } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const seed = (page, ev) => page.addInitScript((e) => {
   if (sessionStorage.getItem('seeded')) return;

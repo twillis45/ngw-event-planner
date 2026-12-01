@@ -10,6 +10,9 @@
 // titled with its name; below 1024 a phase opens the old sheet over the page at
 // its step. Without the flag the old sheet opens, unchanged. Made-up plans only.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const STEPS = [
   { id: 's1', task: 'Pick the cake flavor', leadDays: -30, done: true },

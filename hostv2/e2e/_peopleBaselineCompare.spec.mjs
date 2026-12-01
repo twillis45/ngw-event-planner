@@ -29,6 +29,9 @@
 // baselines and this instrument must never overwrite them.
 import { test, openSectionByName } from './fixtures.mjs';
 import fs from 'node:fs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const OUT = new URL('../../review-artifacts/2026-10-20_people_baseline_vs_redesign/', import.meta.url).pathname;
 fs.mkdirSync(OUT, { recursive: true });

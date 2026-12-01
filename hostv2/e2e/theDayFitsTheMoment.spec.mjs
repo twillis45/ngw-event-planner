@@ -15,6 +15,9 @@
 //      day before, never two days after, never before the first cue.
 import { test, expect } from './fixtures.mjs';
 import { EVENTS, MOMENTS, boot, openStage } from './theDayStageFixture.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const TODAY_WORDS = /due today|past (its|their) window|needs? you today/i;
 

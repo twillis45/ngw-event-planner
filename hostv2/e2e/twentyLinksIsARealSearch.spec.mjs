@@ -14,6 +14,9 @@
 // considering, and only the places they KEEP are ever read individually".
 // Staging twenty is cheap. Reading the four that survive is the point.
 import { test, expect, settled } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const DEMO = './?demo=lodging';
 const SEARCH = 'https://www.airbnb.com/s/Santa-Fe--NM/homes?checkin=2027-06-17&adults=10';

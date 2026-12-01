@@ -11,7 +11,7 @@
 // the same lib this screen calls; here the signed-out note is what renders.
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
-import { dateIn } from './fixtures.mjs';
+import { dateIn, withOldViews } from './fixtures.mjs';
 
 const BASE = previewUrl(5255);
 const API = 'https://gold07-mock.invalid';
@@ -52,7 +52,7 @@ test('the guest list is invited: email where it can go, one text at a time where
     localStorage.setItem('ngw-welcomed', '1');
     localStorage.setItem('ngw-v2-welcomed', '1');
   }, hostEvent());
-  await page.goto(`${BASE}?elegant=1`);
+  await page.goto(withOldViews(`${BASE}?elegant=1`));
   await page.waitForFunction(() => (document.querySelector('.app')?.innerText || '').trim().length > 120, null, { timeout: 20_000 });
 
   const tap = (re) => page.evaluate((s) => {
@@ -113,7 +113,7 @@ const openInvite = async (page, ev, door = 'message') => {
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.removeItem('ngw-hostv2-voice');
   }, ev);
-  await page.goto(`${BASE}?elegant=1`);
+  await page.goto(withOldViews(`${BASE}?elegant=1`));
   await page.waitForFunction(() => (document.querySelector('.app')?.innerText || '').trim().length > 120, null, { timeout: 20_000 });
   const tap = (re) => page.evaluate((s) => {
     const el = [...document.querySelectorAll('button,[role="button"],a')].filter((x) => new RegExp(s).test((x.innerText || '').trim())).pop();

@@ -6,6 +6,9 @@
 // gate is now "an event day" (lib/dayState), the same test the live view uses.
 // Drives the screen with the clock set to day 2 of a three-day trip.
 import { test, expect, settled, goToStage } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const DAY1 = '2027-05-13';
 const DAY2 = '2027-05-14';

@@ -6,6 +6,9 @@
 // offered; with plus-ones allowed it stays. Made-up names; the reply goes to the
 // e2e bundle's fake API.
 import { test, expect } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const API = 'https://e2e-mock.invalid';
 const EV = (policy, mode = 'list') => ({

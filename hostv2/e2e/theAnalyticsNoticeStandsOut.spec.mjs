@@ -10,6 +10,9 @@
 // a real hostname and the notice runs exactly as it does in production.
 // PostHog is blocked: nothing leaves the machine.
 import { test, expect, settled } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // The made-up host reaches the preview by ROUTING, not a launch flag: the
 // first cut used Chromium's --host-resolver-rules, which crashed WebKit at

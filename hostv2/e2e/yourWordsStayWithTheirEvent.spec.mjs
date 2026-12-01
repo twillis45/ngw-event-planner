@@ -7,6 +7,9 @@
 // Self-pinned (390px, runs once): the event switch below is the phone path —
 // the masthead opens "Jump to", and "This event" inside it opens the list.
 import { test, expect, openSectionByName, openEventsSheet } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // The board's header (the tall header on a phone since owner ruling 1, 11/23/2026).
 const HEAD = '[data-tt-head] [data-tt-title], .ev-eyebrow';

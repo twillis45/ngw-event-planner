@@ -17,6 +17,9 @@
 // This asserts the rule instead: with the rail up the stage is a real canvas,
 // and every layer that fills the frame edge-to-edge takes the FRAME's corner.
 import { test, expect, settled, sheetSettled, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const radius = (page, sel) => page.locator(sel).evaluate((n) => getComputedStyle(n).borderRadius);
 

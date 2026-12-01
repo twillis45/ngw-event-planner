@@ -24,6 +24,9 @@
 // jest cannot execute hostv2. Counting the requests that really fire is the
 // only form of this claim that can fail for the right reason.
 import { test, expect, settled } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const DEMO = './?demo=lodging';
 // Eight is the cap exactly: the paste handler reads all of them up front.

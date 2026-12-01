@@ -18,7 +18,7 @@
 //   5  DIETARY NEEDS COUNTS THE MEALS. The food page's "Dietary needs" row says
 //      "N meals unanswered" while guests who answered have company who did not.
 import { test, expect } from '@playwright/test';
-import { settled, sheetSettled, dateIn, openSectionByName } from './fixtures.mjs';
+import { settled, sheetSettled, dateIn, openSectionByName, withOldViews } from './fixtures.mjs';
 
 const PHONE = { width: 390, height: 844 };
 // iPad landscape too (owner, 11/24/2026: the 1000-1279 widths still wore the
@@ -33,7 +33,7 @@ const seeded = async (browser, vp, ev, { touch = false } = {}) => {
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, ev);
-  await page.goto('./?elegant=1&noanalytics=1');
+  await page.goto(withOldViews('./?elegant=1&noanalytics=1'));
   await settled(page);
   await expect(page.locator('h2.ask').first()).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(600);

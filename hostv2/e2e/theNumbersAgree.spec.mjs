@@ -35,6 +35,9 @@
 // Violations are collected across every screen and asserted once, so a red run
 // lists all of them.
 import { test, expect, settled, sheetSettled, openSectionByName, goToStage, openWhatsCounted, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const SECTIONS = ['Food, drinks & supplies', 'Your money', 'Who sits where', 'Space, seats & helpers', 'Your checklist', 'People you’re hiring'];
 

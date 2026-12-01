@@ -6,6 +6,9 @@
 // Stored on the event as `hashtag`; the printed day sheet carries it. Never a
 // claim that a tag is unused or available (board 11/16).
 import { test, expect, settled, sheetSettled, dateIn, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EVENT = {
   id: 'ht-e2e', name: 'Vida’s Friendsgiving', type: 'friendsgiving', createdAt: '2026-11-01',

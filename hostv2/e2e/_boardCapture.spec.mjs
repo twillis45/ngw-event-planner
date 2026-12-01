@@ -2,6 +2,9 @@
 // Not a gate — run on demand, output is gitignored review-artifacts/.
 import { test, settled } from './fixtures.mjs';
 import fs from 'fs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const OUT = new URL('../../review-artifacts/', import.meta.url).pathname;
 const VIEWPORTS = [

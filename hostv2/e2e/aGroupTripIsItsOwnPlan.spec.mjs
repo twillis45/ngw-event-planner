@@ -1,4 +1,7 @@
 import { test, expect, settled, openSectionByName, checklistText } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // ─── A GROUP TRIP IS ITS OWN PLAN (G61, 11/19/2026) ─────────────────────────
 // The plan item's own sentence, typed the way a host types it. In the 40-host

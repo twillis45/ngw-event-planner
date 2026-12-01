@@ -1,4 +1,7 @@
 import { test, expect, settled, dateIn, openMenuDoor } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EVENT = { id: 'cust-restore-counts', name: 'Current saved event', type: 'Cookout', date: dateIn(45), guestEstimate: 20, vendors: [], guests: [], budget: [], timeline: [] };
 const restored = { ...EVENT, name: 'Restored older event' };

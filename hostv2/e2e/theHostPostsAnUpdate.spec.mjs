@@ -11,6 +11,9 @@
 //
 // The API is mocked at the e2e bundle's fake host. Everything is synthetic.
 import { test, expect, settled, sheetSettled, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const API = 'https://e2e-mock.invalid';
 const EVENT_ID = 'upd-e2e';

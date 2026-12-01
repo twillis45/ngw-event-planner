@@ -9,7 +9,7 @@
 // shows the four stages in the rail, and every non-phone board wears the title
 // with the event's name, whatever the hero is doing.
 import { test, expect } from '@playwright/test';
-import { settled, dateIn } from './fixtures.mjs';
+import { settled, dateIn, withOldViews } from './fixtures.mjs';
 
 // Real iPad landscape widths (mini 1133, Air/10th 1180, Pro 11 1194, Pro 13 1366)
 // plus desktops. Below 1024 in landscape (split-screen) the board keeps the ☰
@@ -27,7 +27,7 @@ const boot = async (browser, [w, h, touch], e, path = './?elegant=1&noanalytics=
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([x])); localStorage.setItem('ngw-hostv2-last-event', x.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, e);
-  await page.goto(path);
+  await page.goto(withOldViews(path));
   await settled(page);
   await page.waitForTimeout(900);
   return { ctx, page };

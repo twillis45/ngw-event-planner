@@ -12,7 +12,7 @@
 // the tombstone outranks the account until it confirms. Made-up names only.
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
-import { openEventsSheet } from './fixtures.mjs';
+import { openEventsSheet, withOldViews } from './fixtures.mjs';
 
 const BASE = previewUrl(5244);
 const PROJECT = 'https://synctest.supabase.co';
@@ -55,7 +55,7 @@ const install = async (page, deletes, { deleteFails = false } = {}) => {
   }, [fakeSession(), PLANS[0].id]);
 };
 const boot = async (page) => {
-  await page.goto(BASE + '?elegant=1');
+  await page.goto(withOldViews(BASE + '?elegant=1'));
   await page.waitForFunction(() => {
     const s = document.querySelector('.splash');
     if (s && parseFloat(getComputedStyle(s).opacity) > 0.01) return false;

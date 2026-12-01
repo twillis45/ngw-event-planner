@@ -23,7 +23,7 @@
 // bundle with no session. Every request is answered here; all synthetic.
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
-import { dateIn, settled, sheetSettled, openSectionByName, checklistStepAction, withGuestsOld } from './fixtures.mjs';
+import { dateIn, settled, sheetSettled, openSectionByName, checklistStepAction, withGuestsOld, withOldViews } from './fixtures.mjs';
 import { litButtons } from './tripDetailsFixture.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_RSVPSYNC_PORT || 5277));
@@ -89,7 +89,7 @@ const boot = async (page, ev, { signedIn }) => {
     localStorage.setItem('ngw-profile', JSON.stringify({ name: 'Vida Ramos' }));
   }, [signedIn ? fakeSession() : null, ev, T_LOADED]);
   // The old Guests sheet (G2c-2c, 11/28/2026): ?guests=old keeps it one release.
-  await page.goto(withGuestsOld(BASE + '?elegant=1'));
+  await page.goto(withOldViews(withGuestsOld(BASE + '?elegant=1')));
   await settled(page);
 };
 

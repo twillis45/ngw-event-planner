@@ -14,6 +14,9 @@
 // Jest twins: src/lib/__tests__/nothingKnownIsAskedAgain.test.js and
 // whatSheSaidIsWrittenDown.test.js.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const create = async (page, sentence) => {
   await page.addInitScript(() => { if (!sessionStorage.getItem('fresh')) { try { localStorage.clear(); } catch { /* private */ } sessionStorage.setItem('fresh', '1'); } });

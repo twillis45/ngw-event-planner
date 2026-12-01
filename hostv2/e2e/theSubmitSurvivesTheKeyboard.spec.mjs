@@ -23,7 +23,7 @@
 // either way — the control has to sit higher — so this gate is worth having at
 // the viewport it can actually measure.
 import { test, expect } from '@playwright/test';
-import { settled } from './fixtures.mjs';
+import { settled, withOldViews } from './fixtures.mjs';
 
 const KEYBOARD_FOLD = { width: 390, height: 508 };
 
@@ -35,7 +35,7 @@ const KEYBOARD_FOLD = { width: 390, height: 508 };
 const fresh = async (page) => {
   await page.addInitScript(() => { try { localStorage.clear(); } catch { /* private mode */ } });
   await page.setViewportSize(KEYBOARD_FOLD);
-  await page.goto('./?elegant=1');
+  await page.goto(withOldViews('./?elegant=1'));
   await page.getByRole('button', { name: 'Start my event' }).first().click();
   await expect(page.getByText(/what are we planning/i)).toBeVisible({ timeout: 20000 });
   await settled(page);

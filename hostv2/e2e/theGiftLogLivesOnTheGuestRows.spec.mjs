@@ -7,6 +7,9 @@
 // work is on the log; the thank-you note names the gift.
 // Jest twin: src/lib/__tests__/theGiftLogLivesOnTheGuestRows.test.js.
 import { test, expect, settled, sheetSettled, dateIn, openSectionByName, checklistStepAction, openAllPhases } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const CASH = 'Record the cash and gift cards separately, with the amount, then put them somewhere that is not the card box on the counter';
 const MAILED = 'Add the gifts that arrived by mail or came from people who could not make it — those are the ones that get thanked last, if at all';

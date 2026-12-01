@@ -8,7 +8,7 @@
 // themes. Reverses the 7/22 648px cap and the 8/17 "question fills the
 // screen" for portrait tablets only.
 import { test, expect } from '@playwright/test';
-import { settled, sheetSettled, dateIn } from './fixtures.mjs';
+import { settled, sheetSettled, dateIn, withOldViews } from './fixtures.mjs';
 
 // The 13" keeps the tall board but, since owner ruling 8 (11/23/2026), has the
 // rail and no bar: its edges sit 48px inside the content column, and the
@@ -28,7 +28,7 @@ const boot = async (browser, vp, theme) => {
     localStorage.setItem('ngw-hostv2-last-event', 'ev-x-wanda');
     localStorage.setItem('ngw-theme', th);
   }, theme);
-  await page.goto('./');
+  await page.goto(withOldViews('./'));
   await expect(page.locator('[data-tt-head]')).toBeVisible({ timeout: 20_000 });
   await settled(page); await page.waitForTimeout(900);
   return { ctx, page };
@@ -240,7 +240,7 @@ test('when the next dated work is the day the count grows, the date is said once
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, ev);
-  await page.goto('./');
+  await page.goto(withOldViews('./'));
   const foot = page.locator('[data-tt-ribbon-foot]');
   await expect(foot).toContainText('shopping starts', { timeout: 20_000 });
   const text = await foot.innerText();
@@ -332,7 +332,7 @@ const wxBoot = async (browser, ev, sky) => {
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, ev);
-  await page.goto('./');
+  await page.goto(withOldViews('./'));
   await expect(page.locator('[data-tt-head]')).toBeVisible({ timeout: 20_000 });
   await settled(page); await page.waitForTimeout(1200);
   return { ctx, page };

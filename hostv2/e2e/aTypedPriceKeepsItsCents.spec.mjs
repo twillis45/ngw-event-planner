@@ -3,6 +3,9 @@
 // shopping list's price box before a live check showed the WRITE rounded too:
 // "tune" → type 42.50 → saved Math.round(42.5) = 43. This drives the box.
 import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EV = { id: 'cust-cents', name: 'My Friendsgiving', type: 'Friendsgiving', date: dateIn(6),
   guestEstimate: 12, guestMode: 'count', guestCountSource: 'host', budget: [], vendors: [], guests: [], timeline: [] };

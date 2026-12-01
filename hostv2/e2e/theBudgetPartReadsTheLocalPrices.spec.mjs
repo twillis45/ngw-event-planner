@@ -10,7 +10,10 @@
 // Built here the way a host gets there: the shelves checked off in the
 // sheet, the region's factor from the price service (mocked), and a budget
 // set between the national and the local total.
-import { test, expect, dateIn, settled } from './fixtures.mjs';
+import { test, expect, dateIn, settled, withOldViews } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EV = {
   id: 'E2E_local_prices', name: 'Maya’s 40th', type: 'Birthday', date: dateIn(30),
@@ -36,7 +39,7 @@ const boot = async (page, ev) => {
     localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.setItem('ngw-welcomed', '1');
   }, ev);
-  await page.goto('?elegant=1');
+  await page.goto(withOldViews('?elegant=1'));
   await settled(page);
 };
 // The board's own Budget tile: "$N spoken for · $M spent" once a budget is set.

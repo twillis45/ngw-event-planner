@@ -14,6 +14,9 @@
 // portrait is turned to landscape first (portrait -> landscape, as a guest
 // turns the phone), and every project measures the sideways case.
 import { test, expect, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const API = 'https://e2e-mock.invalid';
 const INSETS = { top: 0, left: 47, right: 47, bottom: 21 };

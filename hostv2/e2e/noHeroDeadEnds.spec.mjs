@@ -11,6 +11,9 @@
 // visible button. A calm board (no hero card) is fine; it asks nothing.
 // Failures are collected and reported together, one line per event and step.
 import { test, expect, settled } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const SAMPLES = [
   'ev-x-retirement-party', 'ev-x-wanda', 'ev-x-birthday', 'ev-x-graduation', 'ev-dmv-wedding', 'ev-x-repast',

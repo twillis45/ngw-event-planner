@@ -13,6 +13,9 @@
 // to its API host is answered below. Same harness as thePassIsOnTheBoard.spec.mjs.
 import { test, expect, settled, dateIn, openJumpTo, passRow } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const API = 'https://passgate-mock.invalid';
 const ev = () => ({ id: 'cust-paused-pass', name: 'Lake House Weekend', type: 'Birthday Party', date: dateIn(60),

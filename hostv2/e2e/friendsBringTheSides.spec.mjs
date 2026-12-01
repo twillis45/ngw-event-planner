@@ -5,6 +5,9 @@
 // (the host makes the main) every side is a friend's dish: listed under
 // Bringing, $0 to the host, and each one asks who is bringing it.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const boot = async (page) => {
   await page.addInitScript((e) => {

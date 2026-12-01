@@ -6,6 +6,9 @@
 // invite, and links to Who sits where (8+ names) and guest photos (from the
 // event day). Made-up names; nothing is sent.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const at = '2026-11-24T15:00:00.000Z';
 const seed = async (page, ev, w = 390, h = 844) => {

@@ -16,6 +16,9 @@
 // cleared the toggle appears to work and silently undoes itself on reload —
 // the kind of defect that reads as "the app forgot my setting".
 import { test, expect, settled, openMenuDoor } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const lum = (c) => {
   const m = c.match(/[\d.]+/g).map(Number);

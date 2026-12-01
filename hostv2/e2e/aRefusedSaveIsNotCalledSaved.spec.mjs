@@ -28,7 +28,7 @@
 // Alone: npx playwright test e2e/aRefusedSaveIsNotCalledSaved.spec.mjs --project=desktop
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
-import { openSectionByName, withGuestsOld } from './fixtures.mjs';
+import { openSectionByName, withGuestsOld, withOldViews } from './fixtures.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_SYNCTEST_PORT || 5244));
 const PROJECT = 'https://synctest.supabase.co';
@@ -128,7 +128,7 @@ const install = async (page, { mode }) => {
 // the kit is the default Guests door); what they test is the shell's save path,
 // which the kit's own test at the end of this file reaches from the kit.
 const boot = async (page, query = withGuestsOld('?elegant=1')) => {
-  await page.goto(BASE + query);
+  await page.goto(withOldViews(BASE + query));
   await page.waitForFunction(() => {
     const s = document.querySelector('.splash');
     if (s && parseFloat(getComputedStyle(s).opacity) > 0.01) return false;

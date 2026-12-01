@@ -3,6 +3,9 @@
 // the event day marked, an overdue step says so. Week is a list; Month is a
 // grid whose days open below it. The choice of view is remembered.
 import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EV = { id: 'cust-cal', name: 'Vida’s Friendsgiving', type: 'Friendsgiving', date: dateIn(10), createdAt: new Date(Date.now() - 40 * 864e5).toISOString(),
   guestMode: 'count', guests: [], vendors: [], budget: [],

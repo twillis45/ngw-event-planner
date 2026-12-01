@@ -12,6 +12,9 @@
 //   3. Until then, the shared venue control carries the help the app can
 //      actually give: a Google Maps search of the town, and the inquiry.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const SAID = "Jordan's 50th birthday party in Anaheim, CA on Saturday June 12, 2027 for 60 guests";
 const SAID_WITH_VENUE = "Jordan's 50th birthday party at House of Blues Anaheim in Anaheim, CA on Saturday June 12, 2027 for 60 guests";

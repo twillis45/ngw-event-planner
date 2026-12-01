@@ -7,7 +7,7 @@
 // sheet still open and inside the screen. Measured on 11/22 against live
 // 27b4f740: 0/0/✓ at every step.
 import { test, expect } from '@playwright/test';
-import { settled } from './fixtures.mjs';
+import { settled, withOldViews } from './fixtures.mjs';
 
 const L = { width: 1194, height: 834 };
 const P = { width: 834, height: 1194 };
@@ -40,7 +40,7 @@ test('an iPad turned with the board, and again with a sheet open, keeps everythi
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.setItem('ngw-hostv2-last-event', 'ev-x-wanda');
   });
-  await page.goto('./?elegant=1');
+  await page.goto(withOldViews('./?elegant=1'));
   await expect(page.locator('h2').first()).toBeVisible({ timeout: 20_000 });
   // Measured once the entrance motion is done: the board slides in from the
   // right, so a frame mid-slide is past the edge by design.
@@ -87,7 +87,7 @@ test('a desktop window dragged from wide to narrow and back keeps everything on 
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.setItem('ngw-hostv2-last-event', 'ev-x-wanda');
   });
-  await page.goto('./?elegant=1');
+  await page.goto(withOldViews('./?elegant=1'));
   await expect(page.locator('h2').first()).toBeVisible({ timeout: 20_000 });
   await settled(page); await page.waitForTimeout(1200);
   for (const [w, h] of SIZES) {

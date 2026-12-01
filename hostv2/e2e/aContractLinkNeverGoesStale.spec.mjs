@@ -23,6 +23,7 @@
 // RUN: cd hostv2 && npx playwright test e2e/aContractLinkNeverGoesStale.spec.mjs --project=desktop
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
+import { withOldViews } from './fixtures.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_SYNCTEST_PORT || 5244));
 const PROJECT = 'https://synctest.supabase.co';
@@ -99,7 +100,7 @@ const install = async (page, { sign }) => {
 /** Boot at phone width, open Vendors, open Ironwood's card; return its View control. */
 const openContract = async (page) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(BASE + '?elegant=1');
+  await page.goto(withOldViews(BASE + '?elegant=1'));
   await page.waitForFunction(() => {
     const s = document.querySelector('.splash');
     if (s && parseFloat(getComputedStyle(s).opacity) > 0.01) return false;

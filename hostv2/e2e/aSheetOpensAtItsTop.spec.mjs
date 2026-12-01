@@ -18,6 +18,9 @@
 // that is what this file scrolls to the end and reads scrollTop from. The
 // claim is unchanged; only the element that holds the offset moved.
 import { test, expect, settled, sheetSettled, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // THE OLD GUESTS SHEET (G2c-2c): this spec drives the old Guests sheet. The
 // shared kit is now the default Guests door; ?guests=old keeps the old sheet for

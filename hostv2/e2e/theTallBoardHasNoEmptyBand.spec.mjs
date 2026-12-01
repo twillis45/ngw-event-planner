@@ -16,14 +16,14 @@
 // tablet-tall 1024x1366) it measures the board; everywhere else it checks the
 // tall layout is not in force, so no project passes by not looking.
 import { test, expect } from '@playwright/test';
-import { settled } from './fixtures.mjs';
+import { settled, withOldViews } from './fixtures.mjs';
 
 const SECTION_GAP = 32;   // --sp-7
 const TEXT = 'Thanksgiving dinner for 14 at my house on Thursday 11/26 at 3pm, budget $400';
 
 const created = async (page) => {
   await page.clock.setFixedTime(new Date('2026-11-23T12:00:00'));
-  await page.goto('./?elegant=1');
+  await page.goto(withOldViews('./?elegant=1'));
   await page.getByRole('button', { name: 'Start my event' }).first().click();
   await expect(page.getByText(/what are we planning/i)).toBeVisible({ timeout: 20_000 });
   await page.getByPlaceholder(/crab feast/i).first().fill(TEXT);

@@ -5,6 +5,9 @@
 // and its table count was the buffet table (1). Space, seats & helpers now says
 // how many tables of 8 the headcount needs, and the ± sets the host's number.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const boot = async (page, foodChoices = { service_style: 'Sit-down — everyone at the table' }) => {
   await page.addInitScript((e) => {

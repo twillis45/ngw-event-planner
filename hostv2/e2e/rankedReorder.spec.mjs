@@ -11,6 +11,9 @@
 // animation. So this pins the mechanism at the only place it is unambiguous:
 // a row that moved carries a transform TRANSITION it did not have at rest.
 import { test, expect, settled, RAIL_MIN_WIDTH, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 test('a row that changes rank travels to its new place', async ({ page }) => {
   test.skip(!page.viewportSize() || page.viewportSize().width < RAIL_MIN_WIDTH, 'uses the rail to change state');

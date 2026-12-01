@@ -11,6 +11,9 @@
 // ends — surfaces and text — had to select by the same mode. This gate exists
 // because the failure mode is a half-flip that still "works" on one axis.
 import { test, expect, settled } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const lum = (c) => {
   const m = c.match(/[\d.]+/g).map(Number);

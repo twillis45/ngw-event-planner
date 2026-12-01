@@ -6,6 +6,9 @@
 // checked rows fold into one "N done" row (tap to see or reopen them); and the
 // whole list can be hidden under its count, remembered on this device.
 import { test, expect, settled, goToStage } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const DAY = '2026-11-26';
 const boot = async (page) => {

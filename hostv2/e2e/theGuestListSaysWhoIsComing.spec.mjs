@@ -5,6 +5,9 @@
 // and kids; the find box shows from 8 names and matches the +1, the group and
 // the email too. Made-up names.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const NAMES = ['Rosa Lane', 'Marcus Bell', 'Nia Bell', 'Dev Okafor', 'Priya Shah', 'Ana Ruiz', 'Bo Reed', 'Cy Lark'];
 const EV = {

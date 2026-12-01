@@ -17,6 +17,9 @@
 // BOTH DIRECTIONS ARE THE CONTRACT. A guard that always shows is noise; a guard
 // that never shows is nothing. The pair is what makes it a gate.
 import { test, expect } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const BASE = {
   type: 'Birthday', name: "Mom's 70th", isDestination: true,

@@ -13,6 +13,9 @@
 // welcome are dark in both themes by design). Scrims over a light page must be
 // warm, not neutral black.
 import { test, expect, openSectionByName, settled, sheetSettled, goToStage } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const coolSurfaces = () => {
   const rgba = (s) => (s.match(/[\d.]+/g) || []).map(Number);

@@ -8,6 +8,9 @@
 // the one "sized for" label, and the planned count outranks a short roster
 // (sizingGuests' own rule). The reply band stays a reply status.
 import { test, expect, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // THE OLD GUESTS SHEET (G2c-2c): this spec drives the old Guests sheet. The
 // shared kit is now the default Guests door; ?guests=old keeps the old sheet for

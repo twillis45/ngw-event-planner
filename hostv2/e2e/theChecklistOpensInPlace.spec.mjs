@@ -17,7 +17,10 @@
 //      confirm herself ("Mark Wanda confirmed", "Wanda — not told yet").
 //
 // SELF-PINNED (playwright.config.mjs): it walks its own four widths.
-import { test, expect, settled, sheetSettled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, withOldViews } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const WIDTHS = [[390, 844, true], [834, 1194, true], [1024, 1366, true], [1440, 900, false]];
 
@@ -48,7 +51,7 @@ test(`the checklist has one next step, groups by when and opens in place — ${w
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   });
-  await page.goto('?elegant=1');
+  await page.goto(withOldViews('?elegant=1'));
   await settled(page);
   await openSectionByName(page, 'Your checklist', { settle: 600 });
   await sheetSettled(page);

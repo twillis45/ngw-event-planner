@@ -5,7 +5,7 @@
 // deleted."). Nothing is deleted, so the change now lands, its toast says what
 // falls after the last day ("they're kept"), and Undo puts the dates back.
 import { test, expect } from '@playwright/test';
-import { settled, sheetSettled, dateIn } from './fixtures.mjs';
+import { settled, sheetSettled, dateIn, withOldViews } from './fixtures.mjs';
 
 const TRIP = { id: 'g-dates', name: 'Lake Weekend', type: 'Group Trip', date: dateIn(40), endDate: dateIn(43),
   createdAt: new Date(Date.now() - 30 * 864e5).toISOString(), venueCity: 'Annapolis', venueState: 'MD',
@@ -23,7 +23,7 @@ test('shrinking the dates asks nothing: the toast says two things now fall after
     localStorage.setItem('ngw-hostv2-last-event', ev.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, TRIP);
-  await page.goto('./?elegant=1&noanalytics=1');
+  await page.goto(withOldViews('./?elegant=1&noanalytics=1'));
   await settled(page);
   await page.locator('button.chip', { hasText: /^Date & time$/ }).first().click();
   await sheetSettled(page);

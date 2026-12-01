@@ -6,6 +6,9 @@
 // The words themselves are pinned in src/lib/__tests__/remindersSayWhereTheirCountComesFrom.
 // Made-up plan; every non-GET request is aborted.
 import { test, expect, settled, dateIn, goToStage } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const vendor = (id, name, at) => ({ id, name, category: 'Catering', status: 'Booked', bookingStatus: 'Booked', arrivalTime: at });
 const EV = (vendors) => ({

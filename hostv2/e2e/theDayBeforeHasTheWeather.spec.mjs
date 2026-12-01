@@ -5,6 +5,9 @@
 // tomorrow's forecast: the line, the arrival check (the same tick The Day
 // reads), and the note to guests. Live forecast mocked; no request leaves.
 import { test, expect, settled, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const ISO = dateIn(1);
 const EV = { id: 'db-wx', name: 'Rainy Thanksgiving', type: 'Thanksgiving', date: ISO, startTime: '15:00', startTimeSource: 'host',

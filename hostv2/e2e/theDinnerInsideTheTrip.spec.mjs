@@ -6,7 +6,10 @@
 // suggested), a dinner sheet that only links out, the meals around it day by
 // day in Your days, and the Spread's money in two layers. The night pick is the
 // one source for which day the dinner is: Your days and the invite read it.
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, withOldViews } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const SANTA_FE = "Mom's 80th birthday in Santa Fe New Mexico on June 14 2027, about 30 people flying in for 3 nights, dinner at an adobe courtyard, she uses a walker and the altitude is hard on her";
 const GROUP_TRIP = 'Girls trip to Nashville for 8 people flying in June 4 2027 for 3 nights';
@@ -17,7 +20,7 @@ const create = async (page, sentence, { card = true, theme = null } = {}) => {
   await page.addInitScript(() => {
     try { if (!sessionStorage.getItem('seeded')) { localStorage.clear(); sessionStorage.setItem('seeded', '1'); } } catch { /* fresh */ }
   });
-  await page.goto('?elegant=1' + (theme ? '&theme=' + theme : ''));
+  await page.goto(withOldViews('?elegant=1' + (theme ? '&theme=' + theme : '')));
   await page.getByRole('button', { name: 'Start my event' }).first().click();
   await page.getByPlaceholder(/crab feast/i).first().fill(sentence);
   await page.getByRole('button', { name: /^Put my plan together$/ }).click();
@@ -99,7 +102,7 @@ test('picking the night moves the dinner in Your days and on the invite', async 
   const guest = await context.newPage();
   await guest.route(API + '/**', (r) => r.fulfill({ status: 404, json: { detail: 'not found' } }));
   await guest.route(API + '/api/public/invite/' + ev.rsvpCode, (r) => r.fulfill({ status: 200, json: { ok: true, event: ev } }));
-  await guest.goto('?rsvp=' + ev.rsvpCode);
+  await guest.goto(withOldViews('?rsvp=' + ev.rsvpCode));
   await expect(guest.getByText('The plan', { exact: true })).toBeVisible({ timeout: 15_000 });
   const plan = guest.locator('.inv2-val', { hasText: 'Mom’s 80th dinner' });
   await expect(plan).toContainText('Wednesday');
@@ -237,7 +240,7 @@ test('a single-day event has no "Your days" row in Space', async ({ page }) => {
     localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.setItem('ngw-hostv2-last-event', 'my-crab-feast');
   });
-  await page.goto('?elegant=1');
+  await page.goto(withOldViews('?elegant=1'));
   await settled(page);
   await openSectionByName(page, 'Space, seats');
   await settled(page);

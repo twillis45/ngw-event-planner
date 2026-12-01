@@ -11,6 +11,9 @@
 //       1,130px list at 1440. It takes the list's width.
 // Made-up names and places only.
 import { test, expect, settled, sheetSettled, openSectionByName, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EVENT = {
   id: 'one-door', name: 'Jordan’s 40th Birthday', type: 'Birthday', createdAt: '2026-11-01',

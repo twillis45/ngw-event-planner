@@ -10,6 +10,9 @@
 // out (401) or unreadable, there is no line at all.
 // Jest twin: src/lib/__tests__/theAlbumRowAddsTheLink.test.js.
 import { test, expect, settled, sheetSettled, dateIn, openSectionByName, checklistStepAction, openAllPhases } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const API = 'https://e2e-mock.invalid';
 const HW_STEP = 'Share the photo corner pictures in one album link while the costumes are still the thing people are talking about — a week later it is last year';

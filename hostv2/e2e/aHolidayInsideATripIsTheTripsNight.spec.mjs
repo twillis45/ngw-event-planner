@@ -15,6 +15,9 @@
 // The jest file of the same name covers the parser, the dinner record and the
 // ranking. This drives the box a host types in.
 import { test, expect, settled } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const API = 'https://e2e-mock.invalid';
 const NYE_TRIP = "New Year's Eve trip to Nashville Dec 30 – Jan 2 for 12 friends";

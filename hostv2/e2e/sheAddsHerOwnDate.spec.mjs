@@ -5,6 +5,9 @@
 // (ownDates) and shows it in Today, Week and Month. Saving waits for a title and
 // a day; tapping it opens it with "Remove this date". Made-up plan.
 import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EV = {
   id: 'cust-own-date', name: 'Pie night at ours', type: 'Dinner Party', createdAt: new Date(Date.now() - 40 * 864e5).toISOString(),

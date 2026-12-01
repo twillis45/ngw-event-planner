@@ -15,6 +15,9 @@
 // engine's board, so the hero asked a call no surface would take an answer for.
 // One rule now: the engine's.
 import { test, expect, dateIn, settled } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EV = {
   id: 'E2E_venue_call', name: 'Pat’s send-off', type: 'Retirement Party', date: dateIn(9),

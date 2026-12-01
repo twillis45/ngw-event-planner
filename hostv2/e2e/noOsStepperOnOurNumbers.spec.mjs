@@ -19,6 +19,9 @@
 // neither this spec nor its absence settles the iPhone. The claim is "no OS
 // stepper where we can suppress one."
 import { test, expect } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 test('NO OS STEPPER on any of our number fields', async ({ page }) => {
   await page.addInitScript(() => { try { localStorage.clear(); } catch { /* private */ } });

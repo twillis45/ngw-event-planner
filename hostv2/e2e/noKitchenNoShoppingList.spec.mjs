@@ -31,6 +31,9 @@
 // The kitchen answer is `foodChoices.dest_lodging`, the control the host presses,
 // and `kitchenSignal` ranks a told answer above any inference from a listing URL.
 import { test, expect, settled, sheetSettled } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 // ── THE HERO'S SIGNATURE STRING CHANGED (2026-09-24) ──────────────────
 //

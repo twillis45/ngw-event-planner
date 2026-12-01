@@ -7,6 +7,9 @@
 // button counted (a sheet at 390, the detail pane at 1194), cursor in Phone.
 // Made-up plan.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EV = { id: 'gk-reach', name: 'Pie night', type: 'Dinner Party', createdAt: '2026-11-20', date: dateIn(18),
   guestMode: 'list', guestEstimate: 3, guestCountSource: 'host', plusOnePolicy: 'no_plus_ones', kidsPolicy: 'adults_only', rsvpDeadline: dateIn(10), vendors: [], budget: [], timeline: [],

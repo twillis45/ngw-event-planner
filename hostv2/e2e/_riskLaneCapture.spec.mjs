@@ -15,6 +15,9 @@
 // the command surface, and the RISKS SHEET where the CTA row actually lives.
 import { test, settled } from './fixtures.mjs';
 import fs from 'fs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const OUT = new URL('../../review-artifacts/2026-08-08_risk_routing/', import.meta.url).pathname;
 const VIEWPORTS = [

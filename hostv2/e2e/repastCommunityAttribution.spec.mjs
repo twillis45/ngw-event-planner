@@ -19,6 +19,9 @@
 // sync — driven by hand first and watched the server restore a different event
 // over the seed, twice. addInitScript runs before the app boots and wins.
 import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const REPAST_ID = 'e2e-repast-community';
 

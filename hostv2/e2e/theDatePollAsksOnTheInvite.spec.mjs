@@ -8,6 +8,9 @@
 // Signed out, the sheet says the poll needs the account and counts nothing new.
 // Jest twin: src/lib/__tests__/theDatePollAsksOnTheInvite.test.js.
 import { test, expect, settled, sheetSettled, openSectionByName, checklistStepAction } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const API = 'https://e2e-mock.invalid';
 const STEP = 'Offer two or three date ranges and give everyone three days to answer';

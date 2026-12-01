@@ -26,6 +26,9 @@
 // first: with two Confirmed vendors the reconfirm is filtered out entirely and
 // this spec would be asserting over a row the shell never renders.
 import { test, expect, settled } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const bodyText = (page) => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
 

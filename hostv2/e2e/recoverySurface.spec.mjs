@@ -15,6 +15,9 @@
 // CORRUPT THE STORE, CLICK RESTORE, ASSERT THE PLAN RETURNS. Driven through the
 // UI, because the unit boundary is exactly where this already worked.
 import { test, expect, settled, openMenuDoor } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const KEY = 'ngw-hostv2-custom-events';
 

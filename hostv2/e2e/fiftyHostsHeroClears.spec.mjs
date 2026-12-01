@@ -33,6 +33,9 @@
 // check records {host, step, part, what the hero said} and the test fails at
 // the end with the whole list, so one run names every class at once.
 import { test, expect, dateIn, settled } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const TYPES = [
   'Birthday', 'Thanksgiving Hosting', 'Friendsgiving', 'Holiday Party', "New Year's Eve Party",

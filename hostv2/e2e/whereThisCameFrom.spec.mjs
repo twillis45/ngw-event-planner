@@ -14,6 +14,7 @@
 // reassurance, missing facts are work), and the RECEIPTS fold away grouped by
 // source so the source is stated once per group.
 import { test, expect } from '@playwright/test';
+import { withOldViews } from './fixtures.mjs';
 
 const DEMO = './?demo=lodging';
 const AMENITIES = ['Desert view', 'Mountain view', 'Kitchen', 'Wifi', 'Dedicated workspace',
@@ -24,7 +25,7 @@ const seedOne = async (page, theme) => {
     title: 'Casa De Camino — 6-Bedroom Santa Fe Retreat', image: '',
     facts: { beds: 9, bedrooms: 6, baths: 5.5 }, sleeps: 14, rating: 4.93,
     ratingCount: 123, amenities: AMENITIES } }));
-  await page.goto(theme === 'light' ? `${DEMO}&theme=light` : DEMO);
+  await page.goto(withOldViews(theme === 'light' ? `${DEMO}&theme=light` : DEMO));
   await page.getByRole('button', { name: /Load the Santa Fe example/i }).click();
   await page.locator('textarea').fill('https://www.airbnb.com/rooms/742220082744554592');
   await page.getByRole('button', { name: /Read what I pasted/i }).click();
@@ -166,7 +167,7 @@ test.describe('where this came from', () => {
       title: 'Private backyard with BBQ near the Plaza', price: 2180, image: '',
       facts: { beds: 9, bedrooms: 6 }, sleeps: 12, rating: 4.93, ratingCount: 123,
       amenities: AMENITIES } }));
-    await page.goto(DEMO);
+    await page.goto(withOldViews(DEMO));
     await page.getByRole('button', { name: /Load the Santa Fe example/i }).click();
     await page.locator('textarea').fill('https://www.airbnb.com/rooms/742220082744554592');
     await page.getByRole('button', { name: /Read what I pasted/i }).click();

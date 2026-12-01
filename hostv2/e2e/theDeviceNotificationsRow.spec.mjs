@@ -13,7 +13,7 @@
 // and the worker's handlers in vitest (test/pushWorker.test.mjs).
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
-import { dateIn, settled, sheetSettled } from './fixtures.mjs';
+import { dateIn, settled, sheetSettled, withOldViews } from './fixtures.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_RSVPSYNC_PORT || 5277));
 const PROJECT = 'https://rsvpsync.supabase.co';
@@ -94,7 +94,7 @@ const boot = async (page, { keyStatus = 200, touchPoints = 0 } = {}) => {
     localStorage.setItem('ngw-welcomed', '1');
     localStorage.setItem('ngw-v2-welcomed', '1');
   }, [fakeSession(), event(), T_LOADED, touchPoints]);
-  await page.goto(BASE + '?elegant=1');
+  await page.goto(withOldViews(BASE + '?elegant=1'));
   await settled(page);
   return api;
 };

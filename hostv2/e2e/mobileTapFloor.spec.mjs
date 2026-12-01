@@ -19,7 +19,7 @@
 //     hit box is the element UNIONED with its pseudo-elements, so `.sheet-back`
 //     legitimately measures 16px tall and 44px tappable.
 import { test, expect } from '@playwright/test';
-import { settled, openWhatsCounted } from './fixtures.mjs';
+import { settled, openWhatsCounted, withOldViews } from './fixtures.mjs';
 
 const EV = {
   id: 'E2E_TEST_tapfloor', type: 'Birthday', name: 'Tap floor', isDestination: true,
@@ -121,7 +121,7 @@ async function boot(page) {
     localStorage.setItem('ngw-v2-welcomed', '1');
   }, EV);
   await page.setViewportSize({ width: 393, height: 852 });
-  await page.goto('./', { waitUntil: 'domcontentloaded' });
+  await page.goto(withOldViews('./'), { waitUntil: 'domcontentloaded' });
   await settled(page);
 }
 
@@ -174,7 +174,7 @@ test('the home surface with the food decision UNSETTLED clears it too', async ({
   }, { ...EV, id: 'E2E_unsettled', name: 'Unsettled', venue: 'The Lodge',
        isDestination: false, endDate: undefined, dietaryNoted: true });
   await page.setViewportSize({ width: 393, height: 852 });
-  await page.goto('./', { waitUntil: 'domcontentloaded' });
+  await page.goto(withOldViews('./'), { waitUntil: 'domcontentloaded' });
   await settled(page);
   // The splash sits over the page after load and makes every hit test report the
   // overlay — which silently turns the sweep's new reachability probe into a
@@ -303,7 +303,7 @@ test('the guest stepper is measured, and clears the floor on BOTH axes', async (
     localStorage.setItem('ngw-v2-welcomed', '1');
   }, UNSET);
   await page.setViewportSize({ width: 393, height: 852 });
-  await page.goto('./', { waitUntil: 'domcontentloaded' });
+  await page.goto(withOldViews('./'), { waitUntil: 'domcontentloaded' });
   await settled(page);
 
   const reached = await page.evaluate(() => {
@@ -344,7 +344,7 @@ test('the creation screen clears it too — the first screen of the product', as
   // sample events. Same route `typingIsSubmitting.spec.mjs` uses.
   await page.addInitScript(() => { try { localStorage.clear(); } catch { /* private mode */ } });
   await page.setViewportSize({ width: 393, height: 852 });
-  await page.goto('./?elegant=1');
+  await page.goto(withOldViews('./?elegant=1'));
   await page.getByRole('button', { name: 'Start my event' }).first().click();
   await expect(page.getByText(/what are we planning/i)).toBeVisible({ timeout: 20000 });
   await settled(page);
@@ -373,7 +373,7 @@ test('the budget ask clears the floor — including its disclosure fold', async 
     localStorage.setItem('ngw-v2-welcomed', '1');
   }, { ...EV, id: 'E2E_TEST_tapfloor_budget', totalBudget: 0, isDestination: true });
   await page.setViewportSize({ width: 393, height: 852 });
-  await page.goto('./?elegant=1');
+  await page.goto(withOldViews('./?elegant=1'));
   await settled(page);
   await page.evaluate(() => {
     const el = [...document.querySelectorAll('button,[role="button"],a')]

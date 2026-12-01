@@ -20,6 +20,7 @@
 //      npx playwright test e2e/theProfileFollowsTheAccount.spec.mjs --retries=0
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
+import { withOldViews } from './fixtures.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_SYNCTEST_PORT || 5244));
 const PROJECT = 'https://synctest.supabase.co';
@@ -109,7 +110,7 @@ const settle = async (page, ms = 2000) => {
 };
 
 const openSettings = async (page) => {
-  await page.goto(BASE + '?elegant=1&open=settings');
+  await page.goto(withOldViews(BASE + '?elegant=1&open=settings'));
   await settle(page);
   await expect(page.locator('#sheet-title')).toHaveText('You & settings', { timeout: 15000 });
 };
@@ -228,7 +229,7 @@ test.describe('preferences follow the account', () => {
     const text = 'Backyard crab feast for 30 on the Fourth';
     const account = makeAccount({ profile: { name: 'Draft Host', createDraft: { text, at: Date.now() } } });
     await install(page, account);
-    await page.goto(BASE + '?elegant=1');
+    await page.goto(withOldViews(BASE + '?elegant=1'));
     await settle(page);
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-create-draft') || 'null')?.text), { timeout: 8000 }).toBe(text);
   });
@@ -246,7 +247,7 @@ test.describe('Ask history is kept', () => {
     const a = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const pa = await a.newPage();
     await install(pa, account, { local: { 'ngw-hostv2-custom-events': [askEvent()], 'ngw-hostv2-last-event': EVENT_ID } });
-    await pa.goto(BASE + '?elegant=1');
+    await pa.goto(withOldViews(BASE + '?elegant=1'));
     await settle(pa);
     await openAsk(pa);
     await pa.getByLabel('Your question').fill(QUESTION);
@@ -255,7 +256,7 @@ test.describe('Ask history is kept', () => {
     const history = pa.locator('[data-ask-history]');
 
     // Reload on the same device.
-    await pa.goto(BASE + '?elegant=1');
+    await pa.goto(withOldViews(BASE + '?elegant=1'));
     await settle(pa);
     await openAsk(pa);
     await expect(history, 'the exchange vanished on reload').toContainText(QUESTION);
@@ -267,7 +268,7 @@ test.describe('Ask history is kept', () => {
     const b = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const pb = await b.newPage();
     await install(pb, account, { local: { 'ngw-hostv2-last-event': EVENT_ID } });
-    await pb.goto(BASE + '?elegant=1');
+    await pb.goto(withOldViews(BASE + '?elegant=1'));
     await settle(pb, 3000);
     // The board's title names the event (owner, 11/24/2026: the desktop wears
     // the phone's title block). Was: the ☰ eyebrow's text, which no longer

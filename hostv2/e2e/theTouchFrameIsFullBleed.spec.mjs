@@ -17,7 +17,10 @@
 //
 // SELF-PINNED: every test opens its own context, with its own viewport and
 // its own touch setting.
-import { test, expect, settled } from './fixtures.mjs';
+import { test, expect, settled, withOldViews } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const TOUCH = [[1024, 768], [1180, 820], [1024, 1366], [1279, 800], [1366, 1024], [1280, 800]];
 const MOUSE = [[1280, 800], [1440, 900]];
@@ -35,7 +38,7 @@ const open = async (browser, w, h, hasTouch) => {
     localStorage.setItem('ngw-welcomed', '1');
     localStorage.setItem('ngw-v2-welcomed', '1');
   });
-  await page.goto('./?elegant=1');
+  await page.goto(withOldViews('./?elegant=1'));
   await settled(page);
   return { ctx, page };
 };
@@ -139,7 +142,7 @@ const firstRun = async (browser, w, h, hasTouch, { splash }) => {
   // A fresh profile: no event, not welcomed. Without the splash flag the boot
   // splash is up over the welcome; with it, the welcome itself is on screen.
   if (!splash) await page.addInitScript(() => localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()));
-  await page.goto('./?elegant=1');
+  await page.goto(withOldViews('./?elegant=1'));
   await page.locator(splash ? '.splash' : '.content.welcome').first().waitFor({ state: 'visible', timeout: 15_000 });
   return { ctx, page };
 };
@@ -210,7 +213,7 @@ const inviteCard = async (browser, w, h, hasTouch) => {
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, INVITE);
   await page.route('https://e2e-mock.invalid/**', (r) => r.fulfill({ status: 404, json: { detail: 'not found' } }));
-  await page.goto('?rsvp=' + INVITE.rsvpCode);
+  await page.goto(withOldViews('?rsvp=' + INVITE.rsvpCode));
   await expect(page.locator('.inv2-sheet').first()).toBeVisible();
   await expect(page.getByRole('radio', { name: /Yes, I.m in/i }).first()).toBeVisible();
   await page.waitForTimeout(600);   // past the entrance animation

@@ -6,7 +6,10 @@
 // Ruling (F, UX_11 rule 8, one door one name): After wears Plan's own title
 // block, so the plan is named and its title opens the same events sheet.
 // Made-up events only.
-import { test, expect, settled } from './fixtures.mjs';
+import { test, expect, settled, withOldViews } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const daysAgo = (d) => new Date(Date.now() - d * 864e5).toISOString().slice(0, 10);
 const daysOn = (d) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
@@ -29,7 +32,7 @@ for (const [w, h, touch] of [[390, 844, true], [834, 1194, true], [1440, 900, fa
       localStorage.setItem('ngw-hostv2-last-event', e.id);
       localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
     }, [PAST, NEXT]);
-    await page.goto('./?elegant=1');
+    await page.goto(withOldViews('./?elegant=1'));
     await settled(page);
     // Premise: her past plan lands on After.
     await expect(page.getByText('How it landed.', { exact: true })).toBeVisible();

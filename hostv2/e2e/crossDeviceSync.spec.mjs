@@ -37,6 +37,7 @@
 // rejected outright.
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
+import { withOldViews } from './fixtures.mjs';
 
 // 127.0.0.1, not localhost: under Node >=17 'localhost' resolves IPv6-first,
 // so the preview binds ::1 and an IPv4 probe refuses forever. The main webServer
@@ -104,7 +105,7 @@ const install = async (page, { cloudEvents }) => {
 };
 
 const boot = async (page) => {
-  await page.goto(BASE + '?elegant=1');
+  await page.goto(withOldViews(BASE + '?elegant=1'));
   await page.waitForFunction(() => {
     const s = document.querySelector('.splash');
     if (s && parseFloat(getComputedStyle(s).opacity) > 0.01) return false;

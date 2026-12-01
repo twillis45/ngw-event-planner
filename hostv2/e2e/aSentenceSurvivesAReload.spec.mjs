@@ -3,6 +3,9 @@
 // Run 3 (11/6/2026, R3-4): reloading mid-typing (iOS reloads a backgrounded
 // tab) landed the host on Welcome with the creation box empty.
 import { test, expect } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const SEED = 'Baby shower for my sister Ana on March 20 2027 for 30 people';
 

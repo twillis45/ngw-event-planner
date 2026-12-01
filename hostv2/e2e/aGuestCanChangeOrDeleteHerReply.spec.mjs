@@ -10,6 +10,9 @@
 // The guest is a stranger: empty storage, the invite comes from the (mocked)
 // backend, like a real guest tapping a link on her own phone.
 import { test, expect } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const API = 'https://e2e-mock.invalid';
 const CODE = 'guest-owns-reply-0001';   // 16+ characters, like a real invite code

@@ -5,6 +5,9 @@
 // event day raise a guest-travel heads-up in the same weather pill, with a
 // drafted note to guests and no rain-plan prompt. Rain alone does not.
 import { test, expect, settled, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const ISO = dateIn(3);
 const EV = { id: 'cust-snow', name: 'Vida’s Friendsgiving', type: 'Friendsgiving', date: ISO, startTime: '16:00', startTimeSource: 'host',

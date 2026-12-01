@@ -45,7 +45,7 @@
 // direction between them is the one the cascade requires.
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
-import { dateIn } from './fixtures.mjs';
+import { dateIn, withOldViews } from './fixtures.mjs';
 
 // This spec runs ONLY against the gold07 bundle on 5255 — the shared preview on
 // 5233 has no API base, so every assertion below would measure the offline
@@ -162,7 +162,7 @@ const readHost = async (browser, readbackRows) => {
     localStorage.setItem('ngw-welcomed', '1');
     localStorage.setItem('ngw-v2-welcomed', '1');
   }, hostEvent());
-  await page.goto(`${BASE}?elegant=1`);
+  await page.goto(withOldViews(`${BASE}?elegant=1`));
   await settled(page);
   // The read-back is an async effect that patches the event after first paint.
   // Waiting on the merged roster rather than a fixed sleep: the assertion is
@@ -240,7 +240,7 @@ test.describe('GOLD-07 — a guest replies and the whole plan moves', () => {
         return r.fulfill({ status: 200, json: { ok: true, submitted_at: new Date().toISOString() } });
       }],
     ]);
-    await guest.goto(`${BASE}?rsvp=${CODE}`);
+    await guest.goto(withOldViews(`${BASE}?rsvp=${CODE}`));
     await guest.getByLabel('Your name').waitFor({ state: 'visible', timeout: 20_000 });
 
     // BOUNDARY 1 — the invite resolved from the SERVER, not from a local pool.

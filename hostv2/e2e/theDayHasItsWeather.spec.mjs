@@ -6,6 +6,9 @@
 // the weather line and rain actions". The Day now shows the forecast line, and
 // for rain a spot for wet coats (a check) and a drafted note to guests.
 import { test, expect, settled, goToStage } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const DAY = '2026-11-26';
 const EV = { id: 'cust-day-wx', name: 'Thanksgiving', type: 'Thanksgiving', date: DAY, startTime: '15:00', startTimeSource: 'host',

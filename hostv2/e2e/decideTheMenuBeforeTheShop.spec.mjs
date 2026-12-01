@@ -7,6 +7,9 @@
 // they are made, deciding them is the step the shop is waiting on. And with no
 // budget set, the budget leads first (owner ruling 11/18, "Budget always first").
 import { test, expect, settled, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const md = (iso) => { const [, m, d] = iso.split('-').map(Number); return `${m}/${d}`; };
 

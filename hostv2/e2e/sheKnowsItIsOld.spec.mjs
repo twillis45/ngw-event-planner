@@ -18,6 +18,9 @@
 // "Do not tell me it is there because it is in a test." lastSignal had
 // passing unit tests and rendered NOWHERE for the whole day it existed.
 import { test, expect } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const seed = async (page, signalAgeMs) => {
   await page.addInitScript((age) => {

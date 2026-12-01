@@ -5,6 +5,9 @@
 // P2-1: "Decide the menu." headlined food asks that are not about the menu —
 // The Cookout's grill master among them. The headline is the call's own question.
 import { test, expect, dateIn, settled } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const seed = (type, id, extra) => ({
   id, name: 'Food ' + type, type, date: dateIn(70),

@@ -3,6 +3,9 @@
 // Since 11/20/2026 it sits in the page on every device: visible without a
 // gesture, and covering nothing.
 import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const EV = { id: 'cust-pick', name: 'Dinner at Casey’s', type: 'dinnerParty', date: dateIn(4),
   guestMode: 'count', guestCount: 10, guestCountSource: 'host', budget: [], vendors: [], guests: [], timeline: [] };

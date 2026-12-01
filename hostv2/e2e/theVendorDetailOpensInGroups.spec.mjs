@@ -18,6 +18,9 @@
 // The 44px floor and rules 2/3 on this card are the sweep's
 // (everySheetKeepsTheCohesionRules, "an opened vendor").
 import { test, expect, settled, sheetSettled, openSectionByName } from './fixtures.mjs';
+// The views this spec was written against, from before the 12/1/2026 flip
+// (?shell=old&parts=old for one release; see fixtures.mjs).
+test.use({ shellOld: true, partsOld: true });
 
 const iso = (days) => { const d = new Date(); d.setDate(d.getDate() + days); return d.toISOString().slice(0, 10); };
 const EVENT = {
