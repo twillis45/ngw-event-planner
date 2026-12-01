@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-01",
+    "through": "v2026.12.01.3",
+    "headline": "Your money names each vendor plainly",
+    "bullets": [
+      "A booked vendor's row in Your money now reads the way you'd write it, such as \"DJ\", never an internal code."
+    ]
+  },
+  {
+    "date": "2026-12-01",
     "through": "v2026.12.01.2",
     "headline": "What's new shows when each change reached you",
     "bullets": [
