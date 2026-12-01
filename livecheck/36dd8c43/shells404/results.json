@@ -1,0 +1,442 @@
+[
+ {
+  "shell": "default",
+  "W": 390,
+  "plans": {
+   "title": "Your plans",
+   "tf": "28/800",
+   "heads": [
+    "Yours",
+    "Samples"
+   ],
+   "hf": "20/700",
+   "flat": "0px none 12px",
+   "rows": 4,
+   "openNow": true,
+   "in23": true,
+   "ago6": true,
+   "nodate": true,
+   "short": false,
+   "small": 0,
+   "confirm": "Delete “E2E_TEST_ Retreat” for good? Delete it Keep it",
+   "kept": true,
+   "side": false
+  },
+  "search": {
+   "head": "Search",
+   "hf": "28/800",
+   "groups": [
+    "Places in this plan",
+    "Plans"
+   ],
+   "gf": "20/700",
+   "chips": 0,
+   "n": 31,
+   "firstSel": "true",
+   "firstIsPlace": true,
+   "w": 390,
+   "grab": true,
+   "upWraps": true,
+   "downBack": true,
+   "money": "Your money",
+   "side": false
+  },
+  "menu": "no button",
+  "all": {
+   "title": "All sections",
+   "oneLine": true,
+   "flat": "0px none 12px",
+   "lf": "20/700",
+   "doors": 20,
+   "opens": "Your checklist",
+   "side": false
+  },
+  "errs": [],
+  "posts": [],
+  "bad": [],
+  "ok": true
+ },
+ {
+  "shell": "default",
+  "W": 1194,
+  "plans": {
+   "title": "Your plans",
+   "tf": "28/800",
+   "heads": [
+    "Yours",
+    "Samples"
+   ],
+   "hf": "20/700",
+   "flat": "0px none 12px",
+   "rows": 4,
+   "openNow": true,
+   "in23": true,
+   "ago6": true,
+   "nodate": true,
+   "short": false,
+   "small": 0,
+   "confirm": "Delete “E2E_TEST_ Retreat” for good? Delete it Keep it",
+   "kept": true,
+   "side": false
+  },
+  "search": {
+   "head": "Search",
+   "hf": "28/800",
+   "groups": [
+    "Places in this plan",
+    "Plans"
+   ],
+   "gf": "20/700",
+   "chips": 0,
+   "n": 31,
+   "firstSel": "true",
+   "firstIsPlace": true,
+   "w": 640,
+   "grab": false,
+   "upWraps": true,
+   "downBack": true,
+   "money": "Your money",
+   "side": false
+  },
+  "menu": {
+   "title": "Menu",
+   "stages": 4,
+   "first": "Your plans",
+   "maxW": 932,
+   "side": false
+  },
+  "all": "no button",
+  "errs": [],
+  "posts": [],
+  "bad": [
+   "menu"
+  ],
+  "ok": false
+ },
+ {
+  "shell": "default",
+  "W": 1440,
+  "plans": {
+   "title": "Your plans",
+   "tf": "28/800",
+   "heads": [
+    "Yours",
+    "Samples"
+   ],
+   "hf": "20/700",
+   "flat": "0px none 12px",
+   "rows": 4,
+   "openNow": true,
+   "in23": true,
+   "ago6": true,
+   "nodate": true,
+   "short": false,
+   "small": 0,
+   "confirm": "Delete “E2E_TEST_ Retreat” for good? Delete it Keep it",
+   "kept": true,
+   "side": false
+  },
+  "search": {
+   "head": "Search",
+   "hf": "28/800",
+   "groups": [
+    "Places in this plan",
+    "Plans"
+   ],
+   "gf": "20/700",
+   "chips": 0,
+   "n": 31,
+   "firstSel": "true",
+   "firstIsPlace": true,
+   "w": 640,
+   "grab": false,
+   "upWraps": true,
+   "downBack": true,
+   "money": "Your money",
+   "side": false
+  },
+  "menu": {
+   "title": "Menu",
+   "stages": 4,
+   "first": "Your plans",
+   "maxW": 820,
+   "side": false
+  },
+  "all": "no button",
+  "errs": [],
+  "posts": [],
+  "bad": [],
+  "ok": true
+ },
+ {
+  "shell": "default",
+  "W": 1920,
+  "plans": {
+   "title": "Your plans",
+   "tf": "28/800",
+   "heads": [
+    "Yours",
+    "Samples"
+   ],
+   "hf": "20/700",
+   "flat": "0px none 12px",
+   "rows": 4,
+   "openNow": true,
+   "in23": true,
+   "ago6": true,
+   "nodate": true,
+   "short": false,
+   "small": 0,
+   "confirm": "Delete “E2E_TEST_ Retreat” for good? Delete it Keep it",
+   "kept": true,
+   "side": false
+  },
+  "search": {
+   "head": "Search",
+   "hf": "28/800",
+   "groups": [
+    "Places in this plan",
+    "Plans"
+   ],
+   "gf": "20/700",
+   "chips": 0,
+   "n": 31,
+   "firstSel": "true",
+   "firstIsPlace": true,
+   "w": 640,
+   "grab": false,
+   "upWraps": true,
+   "downBack": true,
+   "money": "Your money",
+   "side": false
+  },
+  "menu": {
+   "title": "Menu",
+   "stages": 4,
+   "first": "Your plans",
+   "maxW": 820,
+   "side": false
+  },
+  "all": "no button",
+  "errs": [],
+  "posts": [],
+  "bad": [],
+  "ok": true
+ },
+ {
+  "shell": "flags",
+  "W": 390,
+  "plans": {
+   "title": "Your plans",
+   "tf": "28/800",
+   "heads": [
+    "Yours",
+    "Samples"
+   ],
+   "hf": "20/700",
+   "flat": "0px none 12px",
+   "rows": 4,
+   "openNow": true,
+   "in23": true,
+   "ago6": true,
+   "nodate": true,
+   "short": false,
+   "small": 0,
+   "confirm": "Delete “E2E_TEST_ Retreat” for good? Delete it Keep it",
+   "kept": true,
+   "side": false
+  },
+  "search": {
+   "head": "Search",
+   "hf": "28/800",
+   "groups": [
+    "Places in this plan",
+    "Plans"
+   ],
+   "gf": "20/700",
+   "chips": 0,
+   "n": 31,
+   "firstSel": "true",
+   "firstIsPlace": true,
+   "w": 390,
+   "grab": true,
+   "upWraps": true,
+   "downBack": true,
+   "money": "Your money",
+   "side": false
+  },
+  "menu": "no button",
+  "all": "no button",
+  "errs": [],
+  "posts": [],
+  "bad": [],
+  "ok": true
+ },
+ {
+  "shell": "flags",
+  "W": 1194,
+  "plans": {
+   "title": "Your plans",
+   "tf": "28/800",
+   "heads": [
+    "Yours",
+    "Samples"
+   ],
+   "hf": "20/700",
+   "flat": "0px none 12px",
+   "rows": 4,
+   "openNow": true,
+   "in23": true,
+   "ago6": true,
+   "nodate": true,
+   "short": false,
+   "small": 0,
+   "confirm": "Delete “E2E_TEST_ Retreat” for good? Delete it Keep it",
+   "kept": true,
+   "side": false
+  },
+  "search": {
+   "head": "Search",
+   "hf": "28/800",
+   "groups": [
+    "Places in this plan",
+    "Plans"
+   ],
+   "gf": "20/700",
+   "chips": 0,
+   "n": 31,
+   "firstSel": "true",
+   "firstIsPlace": true,
+   "w": 640,
+   "grab": false,
+   "upWraps": true,
+   "downBack": true,
+   "money": "Your money",
+   "side": false
+  },
+  "menu": {
+   "title": "Menu",
+   "stages": 0,
+   "first": "Your plans",
+   "maxW": 872,
+   "side": false
+  },
+  "all": "no button",
+  "errs": [],
+  "posts": [],
+  "bad": [
+   "menu"
+  ],
+  "ok": false
+ },
+ {
+  "shell": "flags",
+  "W": 1440,
+  "plans": {
+   "title": "Your plans",
+   "tf": "28/800",
+   "heads": [
+    "Yours",
+    "Samples"
+   ],
+   "hf": "20/700",
+   "flat": "0px none 12px",
+   "rows": 4,
+   "openNow": true,
+   "in23": true,
+   "ago6": true,
+   "nodate": true,
+   "short": false,
+   "small": 0,
+   "confirm": "Delete “E2E_TEST_ Retreat” for good? Delete it Keep it",
+   "kept": true,
+   "side": false
+  },
+  "search": {
+   "head": "Search",
+   "hf": "28/800",
+   "groups": [
+    "Places in this plan",
+    "Plans"
+   ],
+   "gf": "20/700",
+   "chips": 0,
+   "n": 31,
+   "firstSel": "true",
+   "firstIsPlace": true,
+   "w": 640,
+   "grab": false,
+   "upWraps": true,
+   "downBack": true,
+   "money": "Your money",
+   "side": false
+  },
+  "menu": {
+   "title": "Menu",
+   "stages": 0,
+   "first": "Your plans",
+   "maxW": 820,
+   "side": false
+  },
+  "all": "no button",
+  "errs": [],
+  "posts": [],
+  "bad": [],
+  "ok": true
+ },
+ {
+  "shell": "flags",
+  "W": 1920,
+  "plans": {
+   "title": "Your plans",
+   "tf": "28/800",
+   "heads": [
+    "Yours",
+    "Samples"
+   ],
+   "hf": "20/700",
+   "flat": "0px none 12px",
+   "rows": 4,
+   "openNow": true,
+   "in23": true,
+   "ago6": true,
+   "nodate": true,
+   "short": false,
+   "small": 0,
+   "confirm": "Delete “E2E_TEST_ Retreat” for good? Delete it Keep it",
+   "kept": true,
+   "side": false
+  },
+  "search": {
+   "head": "Search",
+   "hf": "28/800",
+   "groups": [
+    "Places in this plan",
+    "Plans"
+   ],
+   "gf": "20/700",
+   "chips": 0,
+   "n": 31,
+   "firstSel": "true",
+   "firstIsPlace": true,
+   "w": 640,
+   "grab": false,
+   "upWraps": true,
+   "downBack": true,
+   "money": "Your money",
+   "side": false
+  },
+  "menu": {
+   "title": "Menu",
+   "stages": 0,
+   "first": "Your plans",
+   "maxW": 820,
+   "side": false
+  },
+  "all": "no button",
+  "errs": [],
+  "posts": [],
+  "bad": [],
+  "ok": true
+ }
+]

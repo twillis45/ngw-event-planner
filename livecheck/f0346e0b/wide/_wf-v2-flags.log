@@ -1,0 +1,12 @@
+1440x900 hostv2 /Guests/i        ERROR page.waitForTimeout: Target page, context or browser has been closed
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+browserContext.close: Protocol error (Target.disposeBrowserContext): Failed to find context with id 237C6282F0ACEB299C0726CB37E3C7B2
+    at async /home/user/ngw-event-planner/livecheck/workflow-check.cjs:46:426 {
+  log: [],
+  name: 'Error'
+}
+
+Node.js v22.23.5
