@@ -799,7 +799,14 @@ const fmt12h = (t) => {
 // 11/26/2026: 15px left over). Her own touch, wheel or key ends the hold at
 // once, so it never fights her scrolling. A browser that already anchored
 // leaves no drift, and this does nothing.
+// UNTIL IT IS STILL, NOT FOR A FIXED TIME (#408's WebKit phone run, 12/1/2026:
+// 15px again). On a loaded phone a write's commits land late and come in more
+// than one go; a fixed 700ms window put back the first and stopped before the
+// next. The hold now runs at least HOLD_MS, then until the card has gone
+// HOLD_QUIET_MS without needing a correction, and never past HOLD_CAP_MS.
 const HOLD_MS = 700;
+const HOLD_QUIET_MS = 300;
+const HOLD_CAP_MS = 2000;
 function holdOpenCard() {
   try {
     const open = () => document.querySelector('.sheet .vcard.open');
@@ -807,7 +814,8 @@ function holdOpenCard() {
     if (!card) return;
     const id = card.id;
     const before = card.getBoundingClientRect().top;
-    const end = performance.now() + HOLD_MS;
+    const start = performance.now();
+    let lastMove = start;
     let stopped = false;
     const stop = () => { stopped = true; ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach((t) => window.removeEventListener(t, stop, true)); };
     ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach((t) => window.addEventListener(t, stop, true));
@@ -820,8 +828,11 @@ function holdOpenCard() {
         let sc = now.parentElement;
         while (sc && sc !== document.body && !(/(auto|scroll)/.test(getComputedStyle(sc).overflowY) && sc.scrollHeight > sc.clientHeight)) sc = sc.parentElement;
         (sc && sc !== document.body ? sc : document.scrollingElement).scrollTop += delta;
+        lastMove = performance.now();
       }
-      if (performance.now() < end) requestAnimationFrame(step); else stop();
+      const t = performance.now();
+      const keep = t - start < HOLD_MS || (t - lastMove < HOLD_QUIET_MS && t - start < HOLD_CAP_MS);
+      if (keep) requestAnimationFrame(step); else stop();
     };
     requestAnimationFrame(step);
   } catch (_e) { /* a hold is a nicety; the write itself already happened */ }

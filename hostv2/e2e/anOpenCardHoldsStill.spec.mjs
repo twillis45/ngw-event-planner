@@ -134,3 +134,29 @@ test('"Mark asked" holds the card when the line above reflows after the first fr
   await page.waitForTimeout(900);
   expect(Math.abs((await cardTop(page)) - before)).toBeLessThanOrEqual(2);
 });
+
+// AND WHEN THE PAGE IS SLOW AND THE REFLOWS KEEP COMING (12/1/2026, #408's
+// WebKit phone run 46699768773: the card moved 15px again). On a loaded phone a
+// write's commits arrive late: in that run the engine's re-rank re-rendered the
+// rows above the card ~390ms after the tap and the next frames ran ~800ms late.
+// A hold with a fixed 700ms window corrected the first late reflow and stopped,
+// so a second one just after the window moved the card and nothing put it back.
+// The hold now runs until the card has been still for a short quiet spell
+// (after the 700ms minimum, capped), so every late reflow is put back. Here the
+// line above re-wraps at 600ms and again at 850ms.
+test('"Mark asked" holds the card through reflows that keep landing after the window', async ({ page }) => {
+  await page.addInitScript(() => {
+    const add = () => { const s = document.createElement('style'); s.textContent = '*{overflow-anchor:none !important}'; document.head.appendChild(s); };
+    if (document.head) add(); else document.addEventListener('DOMContentLoaded', add);
+  });
+  await boot(page);
+  const before = await cardTop(page);
+  await page.locator('.vcard.open').getByRole('button', { name: /^Mark asked$/ }).first().evaluate((b) => {
+    b.click();
+    const note = () => document.querySelector('.fstat-note');
+    setTimeout(() => { const n = note(); if (n) { n.style.display = 'block'; n.style.maxWidth = '90px'; } }, 600);
+    setTimeout(() => { const n = note(); if (n) { n.style.maxWidth = '50px'; } }, 850);
+  });
+  await page.waitForTimeout(1600);
+  expect(Math.abs((await cardTop(page)) - before)).toBeLessThanOrEqual(2);
+});
