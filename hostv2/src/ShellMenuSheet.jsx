@@ -29,7 +29,7 @@ export default function ShellMenuSheet({
           <div className="navseg sl-panel sl-stages" role="group" aria-label="Where in the event">
             {STAGES.map(([s, label]) => (
               <button key={s} type="button" className={'navseg-b sl-row' + (stage === s ? ' on' : '')} aria-pressed={stage === s} onClick={() => goPhase(s)}>
-                <span className="nr-l">{label}</span>
+                {label}
                 {stage === s ? <span className="sl-when">✓ You’re here</span> : <span className="chev" aria-hidden="true">›</span>}
               </button>
             ))}

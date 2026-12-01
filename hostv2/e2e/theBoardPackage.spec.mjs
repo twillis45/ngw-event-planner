@@ -342,7 +342,7 @@ test('4: the events sheet’s current row has Rename, the same field', async ({ 
   await f.fill('Thanksgiving at Ours');
   await page.locator('[data-rename="sheet"]').getByRole('button', { name: 'Save' }).click();
   await expect(field(page, 'sheet')).toHaveCount(0);
-  await expect(page.locator('.sheet .frow.rowfocus .f-name')).toContainText('Thanksgiving at Ours');
+  await expect(page.locator('.sheet .sl-item.is-cur .frow .f-name')).toContainText('Thanksgiving at Ours');
   await page.keyboard.press('Escape');
   await expect.poll(() => titleName(page)).toBe('Thanksgiving at Ours');
   await ctx.close();
@@ -507,7 +507,7 @@ test('7: the Guests door reads “Guests & invite” in All sections, the 13" ra
   await page.keyboard.press('Escape'); await page.waitForTimeout(400);
   // Search: "invite" lands on it.
   await page.locator('[data-tt-bar]').getByRole('button', { name: 'Search' }).click();
-  await page.getByRole('textbox', { name: 'Search events and destinations' }).fill('invite');
+  await page.getByRole('combobox', { name: 'Search places and plans' }).fill('invite');
   const first = page.locator('.palette-row').first();
   await expect(first).toContainText('Guests & invite');
   await first.click();

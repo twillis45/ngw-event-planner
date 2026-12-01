@@ -37,7 +37,9 @@
 .sheet .sl .eb-sample{ margin-left:8px; }
 
 /* Rename, Run it again, Delete…: one quiet line of 44px text buttons. */
-.sheet .sl .sl-acts{ display:flex; flex-wrap:wrap; align-items:center; gap:0 4px; padding:0 8px 4px; margin-top:-10px; }
+/* No negative margin: the row above must not cover a 44px target (everyTapIsFortyFourSquare). */
+.sheet .sl .sl-item:has(> .sl-acts) > .sl-row{ padding-bottom:2px; min-height:52px; }
+.sheet .sl .sl-acts{ display:flex; flex-wrap:wrap; align-items:center; gap:0 4px; padding:0 8px 4px; }
 .sheet .sl .sl-acts > .mini, .sheet .sl .sl-acts > .delrow{ min-height:44px; margin:0; padding:0 8px; background:none; border:0; box-shadow:none;
   font:inherit; font-size:var(--t-meta); font-weight:600; color:var(--steel-soft); text-decoration:none; cursor:pointer; }
 .sheet .sl .sl-acts > .delrow{ color:var(--muted); font-weight:500; }
@@ -51,7 +53,7 @@
 .sheet .sl .navseg.sl-stages{ display:block; gap:0; padding:0; background:var(--card); border-radius:var(--r-md); }
 .sheet .sl .navseg-b.sl-row{ flex:none; font-size:var(--t-body); font-weight:600; border-radius:0; }
 .sheet .sl .navseg-b.sl-row.on{ background:var(--sel-bg); color:var(--sel-ink); box-shadow:none; }
-.sheet .sl .navseg-b.sl-row .nr-l{ flex:1; }
+.sheet .sl .navseg-b.sl-row{ justify-content:space-between; }
 .sheet .sl .navseg-b.sl-row.on .sl-when{ color:var(--sel-ink); font-weight:600; }
 .sheet .sl .navrows.sl-panel{ display:block; margin-top:0; }
 .sheet .sl .navrow.sl-row{ border-radius:0; }
