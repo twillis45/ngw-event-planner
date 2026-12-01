@@ -101,7 +101,7 @@ export function EngineBlock({ engine }) {
  * @param {string} p.moreTitle   the ⋯ sheet's title
  * @param {Array} p.more         the ⋯ sheet's groups of rows: [[row, …], …]
  */
-export default function PartPage({ part, nav, sub, status, question, questionEl, questionAction, hero, guide, lead, heading, path, tap = {}, go = {}, after, moreTitle, more }) {
+export default function PartPage({ part, nav, sub, status, question, questionEl, questionAction, hero, guide, lead, heading, path, tap = {}, go = {}, after, moreTitle, more, pathAside = false }) {
   const [sheet, setSheet] = useState(false);
   const [pathOpen, setPathOpenState] = useState(() => openPaths.has(part));
   const setPathOpen = (fn) => setPathOpenState((o) => { const n = fn(o); if (n) openPaths.add(part); else openPaths.delete(part); return n; });
@@ -128,7 +128,7 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
   const body = (<>
     <main className="view" data-view={part}>
       {nav(acts)}
-      <section className="partpage" data-part={part}>
+      <section className={'partpage' + (pathAside && !question ? ' with-aside' : '')} data-part={part}>
         {/* THE HYBRID PAGE (owner, 11/30/2026: "go with the hybrid for all
             five pages"; the old sheets read less busy). One strong headline and
             one sentence, then the page's own content, then the path folded to a
@@ -150,6 +150,15 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
           {/* The one sentence under it: what the figure means and where it comes from. */}
           {(guide || lead) && <div className="guide" data-part-guide>{guide || lead}</div>}
           {after}
+          {/* THE PATH IS ITS OWN COLUMN FROM 1440 (owner, 11/30/2026: "Yes", on
+              the renders): beside a one-column page it stands open and headed,
+              so the wide screen is not an empty band; no fold row there. */}
+          {pathAside ? (
+            <aside className="pathside" data-path-aside aria-label={heading}>
+              <h2 className="psh">Start to finish</h2>
+              <div className="grp path" data-path>{path.steps.map(stepRow)}</div>
+            </aside>
+          ) : (<>
           <div className="grp" data-path-fold>
             <button className="row gk-go" aria-expanded={pathOpen} aria-label={heading} onClick={() => setPathOpen((o) => !o)}>
               <span className="nm">Start to finish</span>
@@ -157,6 +166,7 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
             </button>
           </div>
           {pathOpen && <div className="grp path" data-path aria-label={heading}>{path.steps.map(stepRow)}</div>}
+          </>)}
         </>)}
         {sheet && (
           <Sheet label={moreTitle} onDone={() => setSheet(false)}>

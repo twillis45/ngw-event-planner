@@ -9,6 +9,12 @@ import { previewUrl } from './deployBase.mjs';
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Its own viewports, 1194, 1440 and 1920 (Next step is the question and a panel, owner 12/1/2026).
+  '**/nextStepIsTheQuestionAndAPanel.spec.mjs',
+  // Its own viewports, 390, 1440 and 1194x834 (a question that names its answers shows them, 11/30/2026).
+  '**/aQuestionShowsItsAnswers.spec.mjs',
+  // Its own viewports, 390 and 1194 (Guests says the count once, 11/30/2026).
+  '**/guestsSayTheCountOnce.spec.mjs',
   // Its own viewports, 390, 1194, 1440 and 1920 (every section opens with a display-size headline, UX_12 §4, 11/30/2026).
   '**/everySectionHasADisplayHeadline.spec.mjs',
   // Its own viewport, 390 ("Pay via" shows once on a vendor card, 11/29/2026).
@@ -178,6 +184,8 @@ const SELF_PINNED = [
   '**/aBundleHeroAnswersItsQuestion.spec.mjs',
   // Its own viewports, 390 and 1194, both shells (Wave 2 group A pages, 11/30/2026).
   '**/groupAHasItsPages.spec.mjs',
+  // Its own viewports, 1024, 1440 and 1920 (live check of #381, 11/30/2026).
+  '**/aDockedCardReadsCleanly.spec.mjs',
   '**/theKitInviteKeepsItsWords.spec.mjs',
   '**/theKitUpdateIsWrittenFromThePlan.spec.mjs',
   '**/theKitDetailsAndPhotosAreInUpdates.spec.mjs',

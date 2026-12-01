@@ -9,11 +9,38 @@ import { VENDORS_PART, vendorsPathState, CALLS_PART, callsPathState, engineStepF
 import { coiNextAction } from '../vendorIntelligence';
 import { playbookDecisionBoard, playbookDecisionOptions } from '../playbooks';
 import { settleChoicePatch } from '../choiceProvenance';
+import { SURFACES } from '../surfaceRegistry';
+import { localISO } from '../dates';
 
 const states = (p) => Object.fromEntries(p.steps.map((s) => [s.k, s.state]));
 const vals = (p) => Object.fromEntries(p.steps.map((s) => [s.k, s.val]));
 const PARTY = { id: 'E2E_TEST_groupA', type: 'Birthday Party', name: 'Avery turns 40', guestEstimate: 30, date: '2027-03-06' };
 const v = (id, name, status, more) => ({ id, name, category: 'DJ', status, ...(more || {}) });
+
+// ONE SOURCE FOR "WHO YOU STILL NEED" (live check, 11/30/2026: a wedding with
+// one booked caterer read "1 of 1 · All booked" over the engine's "5 key vendors
+// are still not booked"). The page counts against the roles the engine itself
+// says are still open (surfaceRegistry 'vendor-unbooked'), not only her list.
+describe('people you’re hiring counts the key roles the engine says are open', () => {
+  const inDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return localISO(d); };
+  const WED = { id: 'E2E_TEST_kv', type: 'Wedding', name: 'Rosa & Lee', date: inDays(120), guestCount: 120, guestMode: 'count',
+    vendors: [{ id: 'cat', name: 'Harbor Table Catering', category: 'Caterer', status: 'Booked' }] };
+  const open = (ev) => SURFACES.find((x) => x.id === 'vendor-unbooked').raise(ev).filter((r) => !(r.route && r.route.vendorId));
+  test('(premise) the engine says five key roles have no one yet', () => {
+    expect(open(WED).length).toBe(5);
+  });
+  test('the figure, the who step and the booked step all count them', () => {
+    const s = vendorsPathState(WED);
+    expect(s.toBook).toEqual(open(WED).map((r) => r.key.replace('vendor-unbooked:', '')));
+    const p = partPath(VENDORS_PART, s);
+    expect(states(p).who).not.toBe('done');
+    expect(p.current).toBe('who');
+    expect(vals(p).booked).toBe('1 of 6 booked');
+  });
+  test('before any role’s booking window, nothing changes', () => {
+    expect(vendorsPathState({ ...WED, date: inDays(900) }).toBook).toEqual([]);
+  });
+});
 
 describe('people you’re hiring', () => {
   test('no one yet: one step, and the button adds who you need', () => {

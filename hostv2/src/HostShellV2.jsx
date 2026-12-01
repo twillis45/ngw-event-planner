@@ -139,7 +139,7 @@ import { engineStepFor, goWithLabel } from '@app/lib/partPaths';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement, honoreeApplies } from '@app/lib/eventIdentity';
 import { daysUntil, daysUntilEnd, eventDateStatus, rsvpDeadlineFor , taskTimeStatus, isDuringEvent, dayIndexOf, spanNights, spanEnd, targetMonthLabel, saturdaysOfMonth, localISO, usShortDate } from '@app/lib/dates';
-import { dayOfHero } from '@app/lib/dayOfHero';
+import { dayOfHero, dayRunAfter } from '@app/lib/dayOfHero';
 import { dayState } from '@app/lib/dayState';
 import { todaysRos, dayOfList, dayOfTickEdit, addMomentEdit, vendorArrivalEdit } from '@app/lib/dayOfEdits';
 import { afterOwed } from '@app/lib/afterOwed';
@@ -1444,6 +1444,18 @@ export default function HostShellV2() {
   // No rail, no ☰ eyebrow; a header-switcher, the parts ribbon, a full-width
   // board and a docked bottom bar instead. lib/responsiveSurface owns the rule.
   const portrait = usePortrait();
+  // THREE COLUMNS FROM 1024 (owner, 11/30/2026: "Should landscape for iPad be
+  // 3 column?", yes: sidebar · list · open card; first from 1194, then from 1024
+  // so iPad mini and Air landscape have them too). Below 1024 a part page's
+  // card opens over the page, which stays behind it.
+  const [splitWide, setSplitWide] = useState(() => { try { return window.matchMedia('(min-width: 1024px)').matches; } catch { return false; } });
+  useEffect(() => {
+    let mq; try { mq = window.matchMedia('(min-width: 1024px)'); } catch { return undefined; }
+    const on = () => setSplitWide(mq.matches);
+    on();
+    mq.addEventListener ? mq.addEventListener('change', on) : mq.addListener(on);
+    return () => (mq.removeEventListener ? mq.removeEventListener('change', on) : mq.removeListener(on));
+  }, []);
   const splashTimer = useRef(null);
   const endSplash = () => setSplash(s => {
     if (s !== 'up') return s;
@@ -3214,13 +3226,32 @@ export default function HostShellV2() {
     const litPick = !!(opts.lit && proposedOpt);
     const goWith = goWithLabel;
     const alts = proposedOpt ? nd.options.filter(o => o !== proposedOpt) : nd.options;
-    const open = decDiscloseId === nd.id;
+    // A QUESTION THAT NAMES ITS ANSWERS SHOWS THEM (owner, 11/30/2026, "Go with
+    // recommendations"): "Seated dinner or buffet / family-style?" over one
+    // card read as a question and an answer that don’t match. With four
+    // options or fewer, every one is a row (ours first and tagged, its "Go
+    // with" right under it); "Other ways" folds only a longer list.
+    // The board's hero only (a sheet keeps its fold), and not on a short wide
+    // screen (1024x768 to 1180x820): there every answer it offers must start
+    // and end in the first screen (aShortLandscapeFitsEveryAsk), so the fold stays.
+    // Tablets keep it too: a tall iPad's first screen ends at the fold, above
+    // the bar (aTallIPadGetsItsOwnBoard), and the extra rows ran 22-61px past it.
+    // The owner's approved render was the phone (390) and the desktop (1440).
+    const shortWide = typeof window !== 'undefined' && window.innerWidth >= 1024 && window.innerHeight < 900;
+    const roomForAll = bp === 'mobile' || (bp === 'desktop' && !shortWide);
+    // And only while the other answers are short (10 words or fewer in all):
+    // Thanksgiving's four 12-word answers ran Next step to 85 words against
+    // UX_12's 40-word budget (theNextStepKeepsItsWordBudget, a ratchet that may
+    // only fall), so long answers keep the fold.
+    const altWords = alts.reduce((n, o) => n + String(o.label || '').split(/\s+/).filter((w) => /[A-Za-z0-9$]/.test(w)).length, 0);
+    const showAll = !!(opts.lit && proposedOpt) && nd.options.length <= 4 && roomForAll && altWords <= 10;
+    const open = showAll || decDiscloseId === nd.id;
     // THE ONE DISCLOSURE CONTROL (ruling A, 2026-07-30). It toggles
     // decDiscloseId IN PLACE — it settles nothing and routes nowhere — so it
     // wears the disclosure triangle (▸ closed, ▾ open), never a navigation
     // glyph, and no count (the rows it reveals carry their own). Defined once;
     // with a lit pick (F1) it shares the "Go with …" row.
-    const disc = alts.length > 0 ? (open
+    const disc = alts.length > 0 && !showAll ? (open
       ? <button className="decopt-disc" onClick={() => setDecDiscloseId(null)}>Other ways  ▾</button>
       : <button className="decopt-disc" onClick={() => setDecDiscloseId(nd.id)}>Other ways  ▸</button>) : null;
     const optRow = (o, isPick) => (
@@ -3333,6 +3364,7 @@ export default function HostShellV2() {
                 {disc}
               </div>
             ) : disc}
+            {/* The lit act stays right under our pick; the other answers follow it. */}
             {open && alts.map(o => optRow(o, false))}
           </>
         ) : (
@@ -6597,9 +6629,27 @@ export default function HostShellV2() {
   // make join them. A vendor route with a section (payment, insurance) is a
   // focused door too, so it keeps the old sheet's card.
   const PART_OF_KIND = { food: 'food', foodplan: 'food', bringing: 'food', venue: 'venue', budget: 'money', vendors: 'vendors', decisions: 'calls' };
-  const partsKitPage = !partsNew || !sheet || guestsKitPage ? null
-    : sheet.kind === 'parts-kit' ? sheet.page
-      : (!sheet.legacy && !sheet.focus && !sheet.vendorSection && PART_OF_KIND[sheet.kind]) || null;
+  const partOf = (s) => (!s ? null : s.kind === 'parts-kit' ? s.page
+    : (!s.legacy && !s.focus && !s.vendorSection && PART_OF_KIND[s.kind]) || null);
+  const partsKitPage = !partsNew || !sheet || guestsKitPage ? null : partOf(sheet);
+  // THREE COLUMNS (owner, 11/30/2026): from 1194 with the sidebar up, a card
+  // that People you're hiring or Calls to make opens one tap down docks beside
+  // the page, which stays up as the list. The card is the same old sheet, and
+  // its Back still returns to the page alone. A sheet opened from the card
+  // (from is the card, not the page) is the screen, as before.
+  const partsBeside = partsNew && splitWide && (railUp || shellSide) && sheet && sheet.legacy && !guestsKitPage
+    && ['vendors', 'calls'].includes(partOf(sheet.from)) ? partOf(sheet.from) : null;
+  // THE CARD IS THE SELECTED ITEM (owner, 11/30/2026: "Selected item only"):
+  // docked beside the list, a card opened on one vendor or one call shows that
+  // one, titled with its name, not the whole sheet again. With no item (More's
+  // "Everyone, card by card", "Every call on one page") it is the whole sheet.
+  const besideOne = partsBeside && sheet && sheet.focus ? String(sheet.focus) : null;
+  const besideVendor = besideOne && sheet.kind === 'vendors' ? ((event && event.vendors) || []).find(v => v && String(v.id) === besideOne) || null : null;
+  // THE CARD OPENS OVER ITS PAGE (owner, 11/30/2026: at 834 a vendor's card
+  // floated over the home board): with no room beside it, the page it came
+  // from stays mounted under the card, out of reach (inert) until it closes.
+  // (Any sheet the page opened: `legacy` one tap down, or `over` it, like Food's diet.)
+  const partsUnder = partsNew && !partsBeside && !partsKitPage && sheet && !guestsKitPage && partOf(sheet.from) ? partOf(sheet.from) : null;
   const kitLayer = !!(guestsKitPage || partsKitPage);
   // The calendar's own sheets (a step, a date of her own, "Add a date") are the
   // same kit Sheet, so Back closes them first too (live check of #358: it closed
@@ -6692,6 +6742,10 @@ export default function HostShellV2() {
           overlayPushedRef.current = true;
           try { window.history.pushState({ ngwOverlay: true }, ''); } catch { /* history blocked */ }
         }
+        // THE LEAD CARD IS THE PAGE'S OWN THIRD COLUMN (owner, 11/30/2026: "Open
+        // the lead item"): closing it leaves the page with it, since the page
+        // would only open it again. Any other card returns to the page.
+        if (s.lead) return s.from.from || null;
         return s.from;
       }
       return null;
@@ -11421,7 +11475,7 @@ export default function HostShellV2() {
     // Previously this read `if (!elegantMode) return;` alone, which left two
     // states — !askMode, and the day-before collapse — where the effect could run
     // over a block that was never on screen.
-    const blockRendered = elegantMode && askMode && !(nearDayPlan && !queueOpen);
+    const blockRendered = elegantMode && askMode && (!(nearDayPlan && !queueOpen) || (shellSide && planView === 'next'));
     const rows = (queue || []).slice(1).filter(a => a && a.level !== 'critical' && !!resolveRoute(a.route));
     const moneyRows = (() => { try { return (moneyDatesFor(event) || {}).rows || null; } catch { return null; } })();
 
@@ -11820,12 +11874,125 @@ export default function HostShellV2() {
                 );
   };
 
+  // THE ONE PROGRESS HAIRLINE, as a function so the new shell's Next step panel can
+  // carry it beside the question on a wide screen (owner, 12/1/2026, option B) while
+  // the question's own screen keeps it everywhere else. One markup, one reader.
+  const progressHairline = () => {
+                const done = planDone;
+                const total = planTotal;
+                return (
+                  // PART 9 — the ONE progress visual, SEGMENTED.
+                  //
+                  // It was a single continuous bar marked aria-hidden, so its own labels
+                  // ("4 of 5 plan parts handled") reached nobody using assistive tech —
+                  // a visual encoding state with no text form. The wrapper carries the
+                  // segment text via aria-label and is not hidden.
+                  //
+                  // Segments are CATEGORICAL: each essential is handled or open, never a
+                  // percentage of itself, because the engine knows which of those is true
+                  // and nothing finer.
+                  //
+                  // THE CONTINUOUS FILL IS GONE (host ruling, driven in the iOS simulator).
+                  // It sat directly above the segments encoding the SAME fact as a
+                  // percentage — two bars, one truth, stacked. The percentage was also the
+                  // weaker of the two: it implied a precision the engine does not have,
+                  // since it only knows handled-or-open per essential. One loud thing per
+                  // screen, and the segments are the one that carries meaning.
+                  // THE CELEBRATION CANNOT BE TRUE HERE (board, 2026-08-03).
+                  //
+                  // This hairline renders ONLY inside askMode, and askMode requires
+                  // `!listIsCalm && queue.length > 0` — a live ask on screen. So
+                  // `done >= total` in THIS context never means "you're set": it means
+                  // the plan-parts ledger is closed while something outside that ledger
+                  // is still asking for the host. Painting the green done-state and
+                  // saying "you're set" directly above an open request is the exhale
+                  // outranking the engine — the R3 defect that `lib/exhaleGate` was
+                  // written to forbid on 2026-07-14 ("a checklist may propose calm; only
+                  // the engine may grant it"), reproduced in the shell that replaced the
+                  // one it was fixed in.
+                  //
+                  // The green completion belongs to the complete-state screen, which
+                  // does not exist yet. Until it does, this surface says the true thing:
+                  // the parts are handled AND something is still open.
+                  // The text form of the strips rides the strip row itself (role=img),
+                  // not the whole block: since cohesion F3 the block also holds the
+                  // What's counted panel, and an image's children are not controls.
+                  <div className="eprog">
+                    {orient && orient.segments.length > 0 && (
+                      // A 2px bar is not a hoverable target. Each strip gets a padded
+                      // hit area, and the row takes an equal negative margin back, so
+                      // the strips stay on exactly the pixel row they were drawn on —
+                      // the target grew, the composition did not move.
+                      <div role="img" aria-label={segmentsText(orient)} style={{ display: 'flex', gap: 3, margin: '-7px 0 -5px' }}>
+                        {orient.segments.map(s => (
+                          <span key={s.id} title={s.label + (s.handled ? ' — handled' : ' — open')}
+                            onMouseEnter={() => setHoverSeg(s)}
+                            onMouseLeave={() => setHoverSeg(cur => (cur && cur.id === s.id ? null : cur))}
+                            style={{ flex: 1, padding: '7px 0', display: 'flex', alignItems: 'center' }}>
+                            {/* Never colour-only: the aria-label above and the title
+                                attribute both name the state in words, and a done
+                                strip is also thicker than an open one. Its paint is
+                                .eprog-seg in styles.css (--seg-done / --seg-open;
+                                owner, 11/22/2026: "Green should pop more"). Open
+                                strips once read as nearly invisible and the
+                                denominator disappeared; --seg-open is gated to show. */}
+                            <span className={'eprog-seg' + (s.handled ? ' is-done' : '')} />
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    <div className="eprog-labels">
+                      {/* "settled" was this shell's own word, and it collided (frame 4
+                          audit, driven 2026-07-29). The decision flow settles things —
+                          a settled pick literally prints "— settled." — but this
+                          hairline counts lib/phaseProgress's PLAN PARTS (date,
+                          location, headcount, food, budget, the moment), a different
+                          ledger. Live on Game Night: settle a decision and the one
+                          progress line on screen says "3 of 7 settled" before AND
+                          after. Nothing was broken; the word was borrowed. Now it
+                          uses the engine's own noun ("…parts of your plan handled",
+                          phaseProgress ~220), which also frees "settled" to mean
+                          decisions only. */}
+                      {/* The resting line NAMES the open parts rather than re-printing
+                          the count the strips already encode — that is what makes this
+                          readable on touch, where there is no hover. Hovering a single
+                          strip narrows the same line to that one part. */}
+                      <span>{hoverSeg ? hoverSeg.label : hairlineLabel(orient)}</span>
+                      {/* "the rest can wait" is a lie when the lead item is OVERDUE/critical —
+                          it literally can't wait (host 2026-07-18). Say so instead. */}
+                      {/* `done >= total` used to print "you’re set" HERE — over a live
+                          ask, because this hairline only exists in askMode. It is the
+                          one state in which "you’re set" is guaranteed false. It now
+                          says what is actually true: the ledger is closed, and the thing
+                          on screen is not in that ledger. */}
+                      {/* "WAIT TILL WHEN?" (host 2026-08-04). "the rest can wait" is a
+                          comfort claim with no horizon — and this engine already knows
+                          the horizon: nextLedgerChange is the dated moment the plan next
+                          asks more of her (today, the week the shopping list opens). The
+                          calm pole two screens up prints it; the working hairline said
+                          the soothing half and swallowed the date. Same source, so the
+                          two can never disagree; the bare phrase survives only when
+                          nothing dated is pending. */}
+                      <span>{hoverSeg
+                        ? (hoverSeg.handled ? 'handled' : 'still open')
+                        : (done >= total ? 'this one’s still open' : ((queue[0] && (queue[0].level === 'critical' || queue[0].status === 'overdue' || queue[0].dueInDays < 0)) ? 'this one first'
+                          : (horizonPhrase || 'more in your plan')))}</span>
+                    </div>
+                    {/* What's counted opens here at the rail widths (owner F3): the
+                        door is in the narrow Where you stand card, so the panel opens
+                        under the hero's own "N of 7 plan parts handled" line. */}
+                    {handledOpen && !phonePill && !tallTablet && !(shellOn && (planView === 'plan' || shellSide)) && <div className="wc-slot" ref={setWcSlot} />}
+                  </div>
+                );
+  };
+
   return (
     <div className={['stagewrap', stageMode].filter(Boolean).join(' ')}
       data-bp={bp} data-wide={isWideScreen ? '1' : '0'} data-rail={railUp ? '1' : '0'}
       data-railmin={railUp && railMin ? '1' : '0'} data-tall={tallTablet ? '1' : '0'} data-pill={phonePill ? '1' : '0'}
       data-shell={shellTabs ? 'new' : shellSide ? 'side' : shellPane ? 'pane' : undefined}
-      data-shellmenu={shellPane ? (shellMenu ? '1' : '0') : undefined}>
+      data-shellmenu={shellPane ? (shellMenu ? '1' : '0') : undefined}
+      data-parts-beside={partsBeside || undefined}>
       {/* ── THE PERSISTENT SECTION RAIL (VIEWPORT_PORT_RULING step 3) ─────────
           Six of six leaders (Motion, Height, Wrike, Bonsai, Asana, Plane) put
           global nav in a persistent left rail and never behind a hamburger at
@@ -13080,7 +13247,28 @@ export default function HostShellV2() {
                   <div className="shell-cta" data-shell-cta ref={setShellCtaSlot} />
                 </div>
                 {handledOpen && !dayHero && !isPast && <div className="wc-slot shell-wc" ref={setWcSlot} />}
-                <p className="shell-pane-empty" data-shell-empty>What comes next shows here, in order.</p>
+                {/* When "Then, in order" is not in the column (styles.css hides this then):
+                    on the day, the day's run after the hero's cue (lib/dayOfHero); otherwise
+                    an honest line, never a promise (owner, 11/30/2026). */}
+                {(() => {
+                  const run = dayHero ? dayRunAfter(event, new Date(dayClock)) : [];
+                  if (run.length) return (
+                    <div className="shell-pane-run" data-shell-run>
+                      <div className="ef-sect">Then, today</div>
+                      {run.map((r, i) => {
+                        // A cue opens The Day, which holds the run of show while the day is on.
+                        const goes = !!dayHero;
+                        return (
+                          <button key={String(r.id || i)} className="ef-row" onClick={() => setStage('day')}>
+                            <span className="t">{r.segment}</span>
+                            <span className="ef-r">{r.time ? <span className="ef-why">{fmt12h(r.time)}</span> : null}{goes && <span className="ef-g" aria-hidden="true">→</span>}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  );
+                  return <p className="shell-pane-empty" data-shell-empty>{dayHero ? 'Nothing else on today’s schedule.' : 'Nothing else is waiting.'}</p>;
+                })()}
               </>)}
               {/* Event switching lives in the app-bar switcher (events sheet) —
                   the always-on shelf drew more attention than the plan itself. */}
@@ -14224,7 +14412,7 @@ export default function HostShellV2() {
                             const others = (a.count != null ? a.count : kids.length) - 1;
                             if (others < 1) return null;
                             return (
-                              <button className="later-row" style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', padding: '18px 0 2px' }}
+                              <button className="later-row" data-calls-link style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', padding: '18px 0 2px' }}
                                 onClick={() => setSheet({ kind: 'decisions' })}>
                                 <span className="t" style={{ color: 'var(--faint)', fontWeight: 450, fontSize: '12.5px' }}>{'Calls to make (' + others + ')  ›'}</span>
                               </button>
@@ -14683,114 +14871,7 @@ export default function HostShellV2() {
               </div>{/* /ecenter — the centered ask+action region */}
               {/* Progress hairline — pinned to the FOOT of the first screen (F13), after the
                   one action, above the fold. Real engine numbers. */}
-              {elegantMode && askMode && !ttHead && planTotal > 0 && (() => {
-                const done = planDone;
-                const total = planTotal;
-                return (
-                  // PART 9 — the ONE progress visual, SEGMENTED.
-                  //
-                  // It was a single continuous bar marked aria-hidden, so its own labels
-                  // ("4 of 5 plan parts handled") reached nobody using assistive tech —
-                  // a visual encoding state with no text form. The wrapper carries the
-                  // segment text via aria-label and is not hidden.
-                  //
-                  // Segments are CATEGORICAL: each essential is handled or open, never a
-                  // percentage of itself, because the engine knows which of those is true
-                  // and nothing finer.
-                  //
-                  // THE CONTINUOUS FILL IS GONE (host ruling, driven in the iOS simulator).
-                  // It sat directly above the segments encoding the SAME fact as a
-                  // percentage — two bars, one truth, stacked. The percentage was also the
-                  // weaker of the two: it implied a precision the engine does not have,
-                  // since it only knows handled-or-open per essential. One loud thing per
-                  // screen, and the segments are the one that carries meaning.
-                  // THE CELEBRATION CANNOT BE TRUE HERE (board, 2026-08-03).
-                  //
-                  // This hairline renders ONLY inside askMode, and askMode requires
-                  // `!listIsCalm && queue.length > 0` — a live ask on screen. So
-                  // `done >= total` in THIS context never means "you're set": it means
-                  // the plan-parts ledger is closed while something outside that ledger
-                  // is still asking for the host. Painting the green done-state and
-                  // saying "you're set" directly above an open request is the exhale
-                  // outranking the engine — the R3 defect that `lib/exhaleGate` was
-                  // written to forbid on 2026-07-14 ("a checklist may propose calm; only
-                  // the engine may grant it"), reproduced in the shell that replaced the
-                  // one it was fixed in.
-                  //
-                  // The green completion belongs to the complete-state screen, which
-                  // does not exist yet. Until it does, this surface says the true thing:
-                  // the parts are handled AND something is still open.
-                  // The text form of the strips rides the strip row itself (role=img),
-                  // not the whole block: since cohesion F3 the block also holds the
-                  // What's counted panel, and an image's children are not controls.
-                  <div className="eprog">
-                    {orient && orient.segments.length > 0 && (
-                      // A 2px bar is not a hoverable target. Each strip gets a padded
-                      // hit area, and the row takes an equal negative margin back, so
-                      // the strips stay on exactly the pixel row they were drawn on —
-                      // the target grew, the composition did not move.
-                      <div role="img" aria-label={segmentsText(orient)} style={{ display: 'flex', gap: 3, margin: '-7px 0 -5px' }}>
-                        {orient.segments.map(s => (
-                          <span key={s.id} title={s.label + (s.handled ? ' — handled' : ' — open')}
-                            onMouseEnter={() => setHoverSeg(s)}
-                            onMouseLeave={() => setHoverSeg(cur => (cur && cur.id === s.id ? null : cur))}
-                            style={{ flex: 1, padding: '7px 0', display: 'flex', alignItems: 'center' }}>
-                            {/* Never colour-only: the aria-label above and the title
-                                attribute both name the state in words, and a done
-                                strip is also thicker than an open one. Its paint is
-                                .eprog-seg in styles.css (--seg-done / --seg-open;
-                                owner, 11/22/2026: "Green should pop more"). Open
-                                strips once read as nearly invisible and the
-                                denominator disappeared; --seg-open is gated to show. */}
-                            <span className={'eprog-seg' + (s.handled ? ' is-done' : '')} />
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                    <div className="eprog-labels">
-                      {/* "settled" was this shell's own word, and it collided (frame 4
-                          audit, driven 2026-07-29). The decision flow settles things —
-                          a settled pick literally prints "— settled." — but this
-                          hairline counts lib/phaseProgress's PLAN PARTS (date,
-                          location, headcount, food, budget, the moment), a different
-                          ledger. Live on Game Night: settle a decision and the one
-                          progress line on screen says "3 of 7 settled" before AND
-                          after. Nothing was broken; the word was borrowed. Now it
-                          uses the engine's own noun ("…parts of your plan handled",
-                          phaseProgress ~220), which also frees "settled" to mean
-                          decisions only. */}
-                      {/* The resting line NAMES the open parts rather than re-printing
-                          the count the strips already encode — that is what makes this
-                          readable on touch, where there is no hover. Hovering a single
-                          strip narrows the same line to that one part. */}
-                      <span>{hoverSeg ? hoverSeg.label : hairlineLabel(orient)}</span>
-                      {/* "the rest can wait" is a lie when the lead item is OVERDUE/critical —
-                          it literally can't wait (host 2026-07-18). Say so instead. */}
-                      {/* `done >= total` used to print "you’re set" HERE — over a live
-                          ask, because this hairline only exists in askMode. It is the
-                          one state in which "you’re set" is guaranteed false. It now
-                          says what is actually true: the ledger is closed, and the thing
-                          on screen is not in that ledger. */}
-                      {/* "WAIT TILL WHEN?" (host 2026-08-04). "the rest can wait" is a
-                          comfort claim with no horizon — and this engine already knows
-                          the horizon: nextLedgerChange is the dated moment the plan next
-                          asks more of her (today, the week the shopping list opens). The
-                          calm pole two screens up prints it; the working hairline said
-                          the soothing half and swallowed the date. Same source, so the
-                          two can never disagree; the bare phrase survives only when
-                          nothing dated is pending. */}
-                      <span>{hoverSeg
-                        ? (hoverSeg.handled ? 'handled' : 'still open')
-                        : (done >= total ? 'this one’s still open' : ((queue[0] && (queue[0].level === 'critical' || queue[0].status === 'overdue' || queue[0].dueInDays < 0)) ? 'this one first'
-                          : (horizonPhrase || 'more in your plan')))}</span>
-                    </div>
-                    {/* What's counted opens here at the rail widths (owner F3): the
-                        door is in the narrow Where you stand card, so the panel opens
-                        under the hero's own "N of 7 plan parts handled" line. */}
-                    {handledOpen && !phonePill && !tallTablet && !(shellOn && (planView === 'plan' || shellSide)) && <div className="wc-slot" ref={setWcSlot} />}
-                  </div>
-                );
-              })()}
+              {elegantMode && askMode && !ttHead && planTotal > 0 && progressHairline()}
               {/* The tall iPad's first screen ends with Where you stand and the fold
                   control (owner, 11/22/2026); both are portaled into these slots. */}
               {tallTablet && <div className="tt-stand-slot" ref={setTtStandSlot} />}
@@ -14871,7 +14952,11 @@ export default function HostShellV2() {
                   </div>
                 );
               })()}
-              {elegantMode && askMode && !(nearDayPlan && !queueOpen) && (() => {
+              {elegantMode && askMode && (!(nearDayPlan && !queueOpen) || (shellSide && planView === 'next')) && (() => {
+                // THE NEW SHELL'S MIDDLE COLUMN (owner, 11/30/2026, "Go with
+                // recommendations"; UX_13 §1): in ?shell=new's Next step view this
+                // list IS the column, so it shows the engine's next three in every
+                // state, the day-before plan included. The default shell is unchanged.
                 // Include a SECOND bundle here (host 2026-07-18): "Resolve 9 decisions" behind
                 // the conflict hero drops below the fold as a path-row, so the first screen isn't
                 // two stacked bundles. A bundle routes to its own sheet on tap.
@@ -14886,6 +14971,7 @@ export default function HostShellV2() {
                 const thenItems = (queue || []).slice(1).map(a => (a && !a.route && actionRoute(event, a) ? { ...a, route: actionRoute(event, a) } : a))
                   .filter(a => a && a.level !== 'critical' && !!resolveRoute(actionRoute(event, a)) && !(venueBoxOnBoard && asksForTheVenue(a)));
                 if (!thenItems.length) return null;
+                if (shellSide && planView === 'next') thenItems.splice(3);
                 // Dated money obligations, read ONCE for the whole list — the reason
                 // service matches a row to an action by key/vendorId. Never an estimate.
                 const moneyRows = (() => { try { return (moneyDatesFor(event) || {}).rows || null; } catch { return null; } })();
@@ -14907,6 +14993,10 @@ export default function HostShellV2() {
                 // a calm compact row.
                 return (
                   <div className="then-fold ef-do">
+                    {/* Option B's panel (owner, 12/1/2026): where you stand leads it on a
+                        wide screen; styles.css shows this copy only there, and hides the
+                        question's own then. */}
+                    {shellSide && planView === 'next' && planTotal > 0 && <div className="panel-prog" data-panel-prog>{progressHairline()}</div>}
                     <div className="ef-sect">Then, in order</div>
                     {/* ── THE RANKING MOVES, IT DOES NOT CUT (motion audit) ────
                         This list IS the product's claim: the app says it knows
@@ -14977,6 +15067,14 @@ export default function HostShellV2() {
                         );
                       })}
                     </div>
+                    {/* Option B's panel ends with the other calls (owner, 12/1/2026), the same
+                        count and door as the question's own link, which styles.css hides then. */}
+                    {shellSide && planView === 'next' && (() => {
+                      const q0 = queue[0];
+                      const n = q0 && q0.kind === 'bundle' ? (q0.count != null ? q0.count : (Array.isArray(q0.items) ? q0.items.length : 0)) - 1 : 0;
+                      const goes = n >= 1;   // the decisions sheet lists them
+                      return n >= 1 ? <button className="ef-row panel-calls" data-panel-calls onClick={() => setSheet({ kind: 'decisions' })}><span className="t">Calls to make</span><span className="ef-r"><span className="ef-cnt">{n}</span>{goes && <span className="ef-g" aria-hidden="true">→</span>}</span></button> : null;
+                    })()}
                   </div>
                 );
               })()}
@@ -17803,8 +17901,10 @@ export default function HostShellV2() {
       {/* ── A PAGE FOR EACH PLAN PART (?parts=new; PartsKitV2). What the page
           doesn't hold itself opens the old sheet's own section over it
           (`legacy`), and that sheet's Back returns here (`from`). ── */}
-      {partsKitPage && (() => {
-        const here = sheet;
+      {(partsKitPage || partsBeside || partsUnder) && (() => {
+        // Beside a card (three columns) or under it, the page is the sheet the card came from.
+        const here = partsBeside || partsUnder ? sheet.from : sheet;
+        const partPage = partsKitPage || partsBeside || partsUnder;
         const legacy = (kind, extra) => () => setSheet({ kind, legacy: true, ...(extra || {}), from: here });
         const over = (s) => () => setSheet({ ...s, from: here });
         const hostRows = hostRowsGo();
@@ -17845,6 +17945,9 @@ export default function HostShellV2() {
               // The food phase resolves to the board's own call (foodND), so that id.
               decisionId: (nd && nd.id) || (() => { try { const idn = decisionIdentityFor(a); return idn ? idn.decisionId : null; } catch { return null; } })(),
               label: pick ? goWithLabel(pick.label) : ctaLabelFor(a.cta, actionRoute(event, a), event),
+              // The vendor the action is about (its route's focus), so People
+              // you're hiring can name the act in its own words (live check of #381).
+              vendorId: (() => { try { const r = resolveRoute(actionRoute(event, a)); return r && r.kind === 'vendors' && r.focus ? r.focus : null; } catch { return null; } })(),
               go: pick ? () => decide(nd, pick.value) : openAction(a),
               title: titleOf(a),
               ask: pick ? (foodPanelQuestion(nd) || null) : null,
@@ -17860,12 +17963,16 @@ export default function HostShellV2() {
           };
         };
         return (
-          <PartsKitV2 event={event} page={partsKitPage}
+          <PartsKitV2 event={event} page={partPage} beside={!!partsBeside} under={!!partsUnder}
             backTo={here.from ? (here.from.kind === 'sections' ? 'All sections' : 'Back') : 'Your plan'}
-            onBack={closeSheet}
-            status={toastMsg ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction } : null}
+            onBack={partsBeside ? () => setSheet(here.from || null) : closeSheet}
+            // From 1194 beside the sidebar the third column is always showing: a
+            // page with nothing beside it opens its lead item there (PartsKitV2).
+            auto={!partsBeside && !partsUnder && partsNew && splitWide && (railUp || shellSide)}
+            // Under a card (below 1024) the page is out of reach, so the shell keeps the line.
+            status={toastMsg && !partsUnder ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction } : null}
             foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} spend={spend}
-            engine={engineFor(partsKitPage)}
+            engine={engineFor(partPage)}
             costRows={hostRows.map(r => ({ ...r, go: r.kind === 'budget' ? pay(r.budgetRowIds[0]) : r.kind === 'vendors' ? legacy('vendors', { focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : r.kind === 'space' ? over({ kind: 'space' }) : legacy('budget') }))}
             calls={{ board: decisionBoard, ordered: callsOrdered, ndFor: playbookDecisionND }}
             // THE STRONG HERO HEADLINE (owner, 11/29/2026; UX_12 §4): each part
@@ -17916,11 +18023,11 @@ export default function HostShellV2() {
               split: over({ kind: 'split' }),
               sponsors: over({ kind: 'budget', focus: 'sponsors' }),
               // People you're hiring: a vendor's own card, at its section.
-              openVendor: (id, section) => legacy('vendors', { focus: id, vendorSection: section || null })(),
+              openVendor: (id, section, extra) => legacy('vendors', { focus: id, vendorSection: section || null, ...(extra || {}) })(),
               exportCsv: () => exportVendorsCsv(),
               statusLabel: vendorStatusLabel,
               // Calls to make: a call's own card; the whole sheet; settle in place.
-              openCall: (id) => legacy('decisions', { focus: id })(),
+              openCall: (id, extra) => legacy('decisions', { focus: id, ...(extra || {}) })(),
               calls: legacy('decisions'),
               decide: (nd, v) => decide(nd, v),
             }}
@@ -17936,7 +18043,7 @@ export default function HostShellV2() {
       {sheet && !kitLayer && (
         <>
           <div className="sheet-scrim" onClick={closeSheet} />
-          <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabIndex={-1} ref={sheetRef} {...sheetSwipe}>
+          <div className="sheet" role="dialog" aria-modal={partsBeside ? 'false' : 'true'} aria-labelledby="sheet-title" tabIndex={-1} ref={sheetRef} {...sheetSwipe}>
             {/* ── THE FOOTER DOCKS BELOW THE SCROLLER (owner, 11/21/2026) ──────
                 A bar pinned OVER a scrolling sheet always has something under
                 it: at 860x430 and 1024x768 "Copy the shopping list", "Search
@@ -17985,7 +18092,7 @@ export default function HostShellV2() {
                     ‹ Sections
                   </button>
                 )}
-              <strong id="sheet-title" role="heading" aria-level={2}>{sheet.kind === 'nav' ? 'Jump to' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'Everything in your plan' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? 'People you’re hiring' : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? 'Your checklist' : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? 'Calls to make' : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? 'What could go wrong' : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your events' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
+              <strong id="sheet-title" role="heading" aria-level={2}>{sheet.kind === 'nav' ? 'Jump to' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'Everything in your plan' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : 'People you’re hiring') : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? 'Your checklist' : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? 'What could go wrong' : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your events' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
               </div>
               {(() => {
                 // ── CLOSE EARNS ITS WEIGHT AS THE WORK LANDS (2026-09-17) ────────
@@ -18162,7 +18269,7 @@ export default function HostShellV2() {
               <>
                 {/* Hero copy (host request 2026-07-11): the open count is the star —
                     decisionBoard is the ONE decision source (queue item 10). */}
-                {(() => {
+                {!besideOne && (() => {
                   const openN = openCallsN;
                   const lockedN = (decisionBoard.locked || []).length;
                   // Wave-2b: parked-for-later decisions keep the sheet honest even with
@@ -18211,7 +18318,7 @@ export default function HostShellV2() {
                 })()}
                 {/* hostDifficulty adapter (task 1): a hard event opens with reassurance,
                     an easy one with a calm line; moderate stays silent (baseline). */}
-                {(() => {
+                {!besideOne && (() => {
                   if (!(decisionBoard.open || []).length) return null;
                   // EMOTION-STATE (roadmap #5): overwhelm is read from BEHAVIOR — a full plate
                   // AND a short runway — so this speaks to the host's STATE, not just the event's
@@ -18281,7 +18388,9 @@ export default function HostShellV2() {
                   // Host override (task 3): float pinned decisions to the top; the board's
                   // own priority order holds for the rest. Order + fold both come from
                   // callsOrdered/callsFolded above — one source, so the copy can't lie.
-                  const ordered = callsFolded ? callsOrdered.slice(0, callsFocus) : callsOrdered;
+                  // Docked beside the list: only the call it was opened on.
+                  const ordered = besideOne ? callsOrdered.filter(row => String(row.id) === besideOne) : callsFolded ? callsOrdered.slice(0, callsFocus) : callsOrdered;
+                  if (besideOne && !ordered.length) return null;
                   // When nothing's open but decisions are parked, the deferred shelf
                   // below carries the honest state — don't also print "Nothing waiting
                   // on you." (that reads as a dead end and buries the horizon).
@@ -18564,7 +18673,7 @@ export default function HostShellV2() {
                 })}</div>
                 {/* The rest of a paced board — one tap away, never withheld. Mirrors the
                     home queue's "+N more" vocabulary. */}
-                {callsFolded && (
+                {callsFolded && !besideOne && (
                   <button className="later-row" style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', borderTop: 'none', cursor: 'pointer', padding: '9px 0' }}
                     onClick={() => setCallsOpen(true)}>
                     <span className="t" style={{ color: 'var(--muted)', fontWeight: 550 }}>+ {callsOrdered.length - callsFocus} more — show the rest</span>
@@ -18578,7 +18687,7 @@ export default function HostShellV2() {
                     open it folds into a quiet toggle (matching the app's fold vocabulary);
                     when nothing's open the hero already framed it, so the list shows plainly.
                     Informational + muted — a planner parks these, doesn't nag. */}
-                {(decisionBoard.deferred || []).length > 0 && (() => {
+                {!besideOne && (decisionBoard.deferred || []).length > 0 && (() => {
                   const later = decisionBoard.deferred || [];
                   const openN = (decisionBoard.open || []).length;
                   const shown = openN === 0 || decLaterOpen;
@@ -18612,7 +18721,7 @@ export default function HostShellV2() {
                 {/* THE DECIDED CALLS ARE ONE GREEN ROW (owner, 11/24/2026, the
                     DoneFold rule) until she reopens them for the session; a
                     routed focus on one of them ("Change the call") opens them. */}
-                {(decisionBoard.locked || []).length > 0 && !reopened.isOpen('calls:settled', (decisionBoard.locked || []).length > 0)
+                {!besideOne && (decisionBoard.locked || []).length > 0 && !reopened.isOpen('calls:settled', (decisionBoard.locked || []).length > 0)
                   && !(sheet.focus && (decisionBoard.locked || []).some(r => r && r.id === sheet.focus)) && (
                   <div style={{ marginTop: 'var(--sp-3)' }}>
                     <DoneFold text={`Settled · all ${(decisionBoard.locked || []).length} decided`} onOpen={() => reopened.reopen('calls:settled')} />
@@ -18622,7 +18731,7 @@ export default function HostShellV2() {
                   || !!(sheet.focus && (decisionBoard.locked || []).some(r => r && r.id === sheet.focus))) && (
                   <>
                     <div className="shelf-label" style={{ margin: '14px 0 var(--sp-1)' }}>Settled</div>
-                    {(decisionBoard.locked || []).map((r, i) => {
+                    {(decisionBoard.locked || []).filter(r => !besideOne || (r && String(r.id) === besideOne)).map((r, i) => {
                       const why = latestRationaleForSubject(event, r.id);
                       // An optioned call stays changeable after it's settled —
                       // "change" re-opens the same chips, and a routed focus
@@ -21986,7 +22095,15 @@ export default function HostShellV2() {
                     const quiet = g.sev === 'medium' || g.sev === 'low';
                     // A folded group opens itself when a raise lands on one of its rows.
                     const holdsFocus = sheet.focus != null && g.rows.some((x) => String(x.focusKey) === String(sheet.focus));
-                    const head = <><span>{g.label}</span><span className="risk-g-n" data-risk-count>{g.rows.length}</span></>;
+                    // THE FOLD SAYS IT OPENS (owner, 11/30/2026, live: "Seems to be
+                    // missing items"): a lone ▸ at the far edge read as an empty
+                    // heading. A folded group reads "Keep an eye on it · Show 2 ›",
+                    // the control right after its name; open, "Hide".
+                    const head = quiet
+                      ? <><span data-risk-name>{g.label}</span>
+                          <span className="risk-g-show" data-risk-show>Show <span data-risk-count>{g.rows.length}</span> ›</span>
+                          <span className="risk-g-hide" data-risk-hide>Hide</span></>
+                      : <><span data-risk-name>{g.label}</span><span className="risk-g-n" data-risk-count>{g.rows.length}</span></>;
                     return quiet ? (
                       <details key={g.sev} className="risk-g" data-risk-group={g.label} open={holdsFocus || undefined}>
                         <summary className="risk-g-h">{head}</summary>
@@ -26991,7 +27108,7 @@ export default function HostShellV2() {
               const chipify = (s) => String(s || '').split(' — ')[0].split('.')[0].slice(0, 42);
               const unbookedSuggestions = vendorPlan.relevant ? vendorPlan.categories.filter(c => !c.booked) : [];
               const hasVendors = (event.vendors || []).length > 0;
-              const rc = rollup && rollup.counts && rollup.counts.total > 0 ? rollup.counts : null;
+              const rc = !besideVendor && rollup && rollup.counts && rollup.counts.total > 0 ? rollup.counts : null;
               return (
               <>
               {/* Hero copy (host request 2026-07-11): the readiness count leads,
@@ -27063,7 +27180,7 @@ export default function HostShellV2() {
 
                   Tapping opens that vendor's card, where the six axes and the
                   next action already live. No new surface; a way in. */}
-              {(() => {
+              {!besideVendor && (() => {
                 const paid = hiredVendors(event);
                 if (paid.length < 2) return null;
                 let top = null;
@@ -27088,7 +27205,7 @@ export default function HostShellV2() {
                   </button>
                 );
               })()}
-              {vendorPlan.relevant && (
+              {vendorPlan.relevant && !besideVendor && (
                 // Port of Figma 416:60 — the market picker folds to a hairline
                 // disclosure row ("Which market · <label> ›"); tapping opens the
                 // full picker. Keeps the calm summary calm (was an always-open select).
@@ -27143,7 +27260,7 @@ export default function HostShellV2() {
               {hasVendors ? (
                 <>
                   <Panel on={panels}>
-                  {showStreams && (
+                  {showStreams && !besideVendor && (
                     <div className="wstrip">
                       {streams.map(w => {
                         // SSOT #1 ROOT FIX: green = fully CONFIRMED, not merely booked.
@@ -27176,7 +27293,7 @@ export default function HostShellV2() {
                       })}
                     </div>
                   )}
-                  {conflicts.length > 0 && (
+                  {conflicts.length > 0 && !besideVendor && (
                     <button className="conflictbar" onClick={() => setSheet(s => ({ ...s, conflictsOpen: !s.conflictsOpen }))}>
                       <span>{conflicts.length} thing{conflicts.length === 1 ? '' : 's'} between vendors need{conflicts.length === 1 ? 's' : ''} a look</span>
                       <span aria-hidden="true" style={{ transform: sheet.conflictsOpen ? 'rotate(90deg)' : 'none', transition: 'transform 200ms var(--ease-out)' }}>›</span>
@@ -27202,7 +27319,7 @@ export default function HostShellV2() {
                       chip. It renders only when the list is long enough to need
                       it -- a filter over four cards is furniture. */}
                   <Panel on={panels}>
-                  {(event.vendors || []).length >= 6 && (() => {
+                  {(event.vendors || []).length >= 6 && !besideVendor && (() => {
                     // COUNTED AFTER THE SEARCH, BEFORE THE LENS. Counting the raw
                     // array made every chip stale the moment the host typed --
                     // "Settled 4" over a filtered list holding one. Counting
@@ -27264,6 +27381,8 @@ export default function HostShellV2() {
                     // The toolbar narrows the SAME array the partition reads, so
                     // a lens and the settled fold can never disagree about what is
                     // on screen.
+                    // Docked beside the list: that one vendor, whatever the lens or fold.
+                    if (besideVendor) return [[besideVendor], []];
                     const q = vendorQ.trim().toLowerCase();
                     const all = (event.vendors || []).filter(v => {
                       if (!v) return false;
@@ -27327,7 +27446,9 @@ export default function HostShellV2() {
 
                     return (
                       <div key={v.id} data-vid={v.id} className={'vcard' + (isOpen ? ' open' : '')}
-                        ref={scrollIntoViewOnOpen(isOpen)}
+                        // Alone in the docked card there is nothing to scroll past:
+                        // it opens at its top (a section route still lands its section).
+                        ref={scrollIntoViewOnOpen(isOpen && !besideVendor)}
                         onClick={() => setSheet(s => ({ ...s, focus: isOpen ? null : v.id }))}>
                         <div className="vc-head">
                           <div className="vc-avatar" aria-hidden>{String(v.name || '?').trim().charAt(0).toUpperCase()}</div>
@@ -28196,7 +28317,7 @@ export default function HostShellV2() {
                     })}
                     </Fragment>
                   ))}
-                  <Panel on={panels}>
+                  {!besideVendor && <Panel on={panels}>
                   {nudgeFor('vendors')}
                   {/* Vendor export — the same shared serializers as the guest
                       list (toCSV + COLUMNS.vendors already define the format);
@@ -28204,10 +28325,10 @@ export default function HostShellV2() {
                   <button className="fold-btn" onClick={exportVendorsCsv}>
                     Download the vendor list as a spreadsheet
                   </button>
-                  </Panel>
+                  </Panel>}
                 </>
               ) : null}
-              {unbookedSuggestions.length > 0 ? (
+              {besideVendor ? null : unbookedSuggestions.length > 0 ? (
                 <>
                   <Panel on={panels}>
                   <div className="shelf-label" style={{ margin: hasVendors ? '16px 0 6px' : '0 0 6px' }}>
@@ -30632,10 +30753,12 @@ export default function HostShellV2() {
       {/* Inside the Guests kit the line is the kit's own, in the page (GuestsKitV2's
           status), so it never floats over a control (UX_12 §1.3). */}
       {/* kitLayer: the Guests kit or a plan-part page (?parts=new) owns the line. */}
-      {toastMsg && !kitLayer && toastMeta.spotlight && !shellOn && <div className="toast-dim" aria-hidden="true" data-toast-dim />}
+      {/* In three columns the page beside the card owns the line too (live check of
+          #381: the shell drew its toast and dim while the page drew the same line). */}
+      {toastMsg && !kitLayer && !partsBeside && toastMeta.spotlight && !shellOn && <div className="toast-dim" aria-hidden="true" data-toast-dim />}
       {/* ?shell=new: the same line, drawn into the page's flow above the bar
           (.shell-line), so it never covers a control (UX_12 §1.3). */}
-      {toastMsg && !kitLayer && ((el) => (shellOn && shellLineSlot ? createPortal(el, shellLineSlot) : el))(
+      {toastMsg && !kitLayer && !partsBeside && ((el) => (shellOn && shellLineSlot ? createPortal(el, shellLineSlot) : el))(
         <div className={'toast on' + (toastTone === 'ok' ? ' ok' : '') + (toastMeta.spotlight ? ' spot' : '')} role="status" aria-live="polite">
           {toastMeta.title && <div className="toast-eye" data-toast-title>{toastMeta.title}</div>}
           {toastMeta.busy && <span className="busy-dot" aria-hidden="true" data-toast-busy />}

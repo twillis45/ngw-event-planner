@@ -1112,7 +1112,7 @@
    },
    "reach": {
     "file": "src/HostShellV2.jsx",
-    "contains": "openVendor: (id, section) => legacy('vendors'"
+    "contains": "openVendor: (id, section, extra) => legacy('vendors'"
    }
   },
   {
@@ -1308,7 +1308,7 @@
    },
    "reach": {
     "file": "src/HostShellV2.jsx",
-    "contains": "openCall: (id) => legacy('decisions'"
+    "contains": "openCall: (id, extra) => legacy('decisions'"
    }
   },
   {

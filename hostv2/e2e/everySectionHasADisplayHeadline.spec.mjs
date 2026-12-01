@@ -57,7 +57,7 @@ const bootNew = async (page) => {
   await settled(page);
 };
 
-for (const [w, h] of [[390, 844], [1194, 834], [1440, 900], [1920, 1080]]) {
+for (const [w, h] of [[390, 844], [1024, 768], [1194, 834], [1440, 900], [1920, 1080]]) {
   test(`a new plan's sections keep their headline too — ${w}`, async ({ page }) => {
     test.setTimeout(180000);
     await page.setViewportSize({ width: w, height: h });

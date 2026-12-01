@@ -98,6 +98,26 @@ describe('on screen', () => {
     expect(html).not.toMatch(/Nov 23, 2026 ·/);
   });
 
+  // `through` is the EARLIEST release an entry can ship in (owner, 11/30/2026:
+  // "Date timestamp … should be where device is timezone"). #389 was written
+  // for v2026.11.30.15, but main's checks ran past midnight EST and it shipped
+  // as v2026.12.01.1. The entry shows the first release at or after its
+  // `through`, in the host's own zone: Dec 1 at 12:08 AM in New York, still
+  // Nov 30 in Los Angeles. Never the guessed day.
+  it('an entry shows the first release at or after its through, in the host\'s zone', () => {
+    const list = [{ date: '2026-11-30', through: 'v2026.11.30.15', headline: 'Every risk is listed', bullets: ['One.'] }];
+    const releaseTimes = { 'v2026.11.30.14': '2026-12-01T04:05:00Z', 'v2026.12.01.1': '2026-12-01T05:08:00Z', 'v2026.12.01.2': '2026-12-01T06:00:00Z' };
+    const at = (timeZone) => renderToStaticMarkup(createElement(WhatsNewList, { entries: list, releaseTimes, timeZone }));
+    expect(at('America/New_York')).toContain('Dec 1, 2026 · 12:08 AM EST');
+    expect(at('America/Los_Angeles')).toContain('Nov 30, 2026 · 9:08 PM PST');
+    // .10 sorts after .9: release numbers compare as numbers, not text.
+    const tenth = renderToStaticMarkup(createElement(WhatsNewList, {
+      entries: [{ date: '2026-12-02', through: 'v2026.12.02.9', headline: 'H', bullets: ['B.'] }],
+      releaseTimes: { 'v2026.12.02.10': '2026-12-02T20:00:00Z', 'v2026.12.03.1': '2026-12-03T20:00:00Z' }, timeZone: 'America/New_York',
+    }));
+    expect(tenth).toContain('Dec 2, 2026 · 3:00 PM EST');
+  });
+
   it('the version line is a closed button until tapped, then the list', () => {
     const closed = renderToStaticMarkup(createElement(VersionAndWhatsNew, { build: { commit: 'abc1234def', builtAt: null, version: '2026.11.22.3' } }));
     expect(closed).toContain('data-build-line');

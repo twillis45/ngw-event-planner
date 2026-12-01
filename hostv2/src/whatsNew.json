@@ -1,5 +1,48 @@
 [
   {
+    "date": "2026-12-01",
+    "through": "v2026.12.01.5",
+    "headline": "Seven more sections open with what matters",
+    "bullets": [
+      "Split the costs, Share with family, Co-hosts and Feeling stuck? now open with one big line: what's left to settle, whether the family link is on, who plans with you, or the question you came with.",
+      "On a new plan, People you're hiring, Who sits where and Your checklist keep their big line too: \"No one hired yet\", \"No one to seat yet\" and \"No checklist yet\"."
+    ]
+  },
+  {
+    "date": "2026-12-01",
+    "through": "v2026.12.01.3",
+    "headline": "Your money names each vendor plainly",
+    "bullets": [
+      "A booked vendor's row in Your money now reads the way you'd write it, such as \"DJ\", never an internal code."
+    ]
+  },
+  {
+    "date": "2026-12-01",
+    "through": "v2026.12.01.2",
+    "headline": "What's new shows when each change reached you",
+    "bullets": [
+      "Each entry now shows the day and time it reached you, in your own time zone, even when a change went out just after midnight."
+    ]
+  },
+  {
+    "date": "2026-11-30",
+    "through": "v2026.11.30.15",
+    "headline": "Every risk is listed, folded ones too",
+    "bullets": [
+      "In What could go wrong, the quieter groups now say how many they hold and open with \"Show\", next to their name."
+    ]
+  },
+  {
+    "date": "2026-11-30",
+    "through": "v2026.11.30.13",
+    "headline": "Every section opens with what matters",
+    "bullets": [
+      "Venue, Guests and Calendar now open with one big line: the place's name, how many are coming, or how many steps are late. Guests no longer repeats the count under its bar.",
+      "When the home screen asks you to choose, the question and its button now match. On a phone or a computer you see every answer, our pick first.",
+      "Cleaner type everywhere: one size for titles and headings, no all-capital labels or colored side bars, and \"Pay via\" shows once on a vendor's card."
+    ]
+  },
+  {
     "date": "2026-11-29",
     "through": "v2026.11.29.11",
     "headline": "Your calendar reminds you at 9 AM",

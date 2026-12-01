@@ -8,6 +8,7 @@
 //
 // Pinning, "Note why", reopening a settled call and the deferred shelf stay on
 // the old sheet, one tap down (`legacy`); its Back returns here.
+import { useEffect } from 'react';
 import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { partPath } from '@app/lib/partPath';
 import { CALLS_PART, callsPathState } from '@app/lib/partPaths';
@@ -16,7 +17,7 @@ import { led, engineGo } from './partsEngine.js';
 
 export const CALLS_TITLE = 'Calls to make';
 
-export default function CallsPartPage({ event, board, ordered, ndFor, engine, a, common }) {
+export default function CallsPartPage({ event, board, ordered, ndFor, engine, a, common, auto = false }) {
   const list = ordered || [];
   const engineCall = engine && engine.lead && engine.lead.decisionId;
   // The call the page leads with. When the engine leads with a call that is
@@ -42,6 +43,13 @@ export default function CallsPartPage({ event, board, ordered, ndFor, engine, a,
     </div>
   );
   const rest = list.filter((r) => r !== leadRow);
+  // THE LEAD ITEM (owner, 11/30/2026: "Open the lead item"): from 1194 beside
+  // the sidebar, with nothing open beside the list, the third column shows the
+  // first call still open after the one this page already asks (`auto`).
+  const nextId = rest[0] ? rest[0].id : null;
+  useEffect(() => {
+    if (auto && nextId) a.openCall(nextId, { lead: true });
+  }, [auto, nextId]); // eslint-disable-line react-hooks/exhaustive-deps
   const deferred = (board && board.deferred) || [];
   const locked = (board && board.locked) || [];
   // The engine block carries its order and risks; its lead is the card above
