@@ -84,12 +84,24 @@ for (const vp of [[390, 844], [834, 1194], [1024, 768], [1194, 834], [390, 844, 
     expect(Math.max(...tall), 'a phase name is one line').toBe(1);
   });
 
+  // ONE ACTION PER SCREEN (live check of #393, 12/1/2026): with the step up
+  // next docked beside the list (from 1024), its card owns "Check it off" and
+  // the page shows no second one; below that, the page's bottom button does.
   test(`${at}: the bottom button checks off the step up next`, async ({ page }) => {
     await boot(page, vp, PLANS.some);
     await openSectionByName(page, DOOR, { settle: 900 });
     const kit = page.locator('[data-parts-kit="checklist"]');
-    await expect(kit.locator('[data-part-action]')).toHaveText('Check it off');
-    await kit.locator('[data-part-action]').click();
+    if (threeCols(page)) {
+      await expect(page.locator('.sheet[role="dialog"]')).toBeVisible();
+      await expect(kit.locator('[data-part-action]')).toHaveCount(0);
+      // The card's own "Check it off" (its lit button, or its row's when it has another).
+      const card = page.locator('.sheet[role="dialog"]').last().getByRole('button', { name: 'Check it off', exact: true });
+      await expect(card).toHaveCount(1);
+      await card.click();
+    } else {
+      await expect(kit.locator('[data-part-action]')).toHaveText('Check it off');
+      await kit.locator('[data-part-action]').click();
+    }
     await expect(kit.locator('[data-part-hero] .fig')).toHaveText('2 of 6');
   });
 
