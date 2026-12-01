@@ -966,7 +966,6 @@ export const NO_STORE_TERM = Object.freeze({
   'p_bar_spirits': 'spirits: probed 11/23/2026 at Harris Teeter Old Town Alexandria VA and McHenry Row Baltimore MD, liquor terms return sauces and mixers; spirits come from a liquor store.',
   'p_bar_alcohol_spirits': 'spirits: probed 11/23/2026 at Harris Teeter Old Town Alexandria VA and McHenry Row Baltimore MD, liquor terms return sauces and mixers; spirits come from a liquor store.',
   'p_grown_cocktail_spirits': 'spirits: probed 11/23/2026 at Harris Teeter Old Town Alexandria VA and McHenry Row Baltimore MD, liquor terms return sauces and mixers; spirits come from a liquor store.',
-  'p_batch_spirits': 'spirits: probed 11/23/2026 at Harris Teeter Old Town Alexandria VA and McHenry Row Baltimore MD, liquor terms return sauces and mixers; spirits come from a liquor store.',
   'p_batch_cocktail_spirits': 'spirits: probed 11/23/2026 at Harris Teeter Old Town Alexandria VA and McHenry Row Baltimore MD, liquor terms return sauces and mixers; spirits come from a liquor store.',
   'p_spirits': 'spirits: probed 11/23/2026 at Harris Teeter Old Town Alexandria VA and McHenry Row Baltimore MD, \'vodka\', \'bourbon\' and \'whiskey\' return a pasta sauce, baked beans and a seasoning; neither store sells spirits.',
   'p_teamcolors': 'team gear from a sporting-goods or party store.',
