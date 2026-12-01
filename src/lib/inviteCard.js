@@ -15,7 +15,7 @@
 // email's own buttons). hostv2/src/inviteCardImage.js draws it. PURE.
 import { inviteTone, invitePaletteFor } from './inviteTone';
 import { inviteMessage } from './inviteDeck';
-import { eventStartLabel } from './eventWhen';
+import { eventTimeLine } from './eventWhen';
 import { formatVenueAddress } from './venueFor';
 import { daysUntilEnd } from './dates';
 import { fmtLongSpan } from './doItForMe';
@@ -41,7 +41,7 @@ export function inviteCardModel(event) {
     const day = fmtLongSpan(ev);
     let time = '';
     // Arrive-by, and the meal's hour when the event is meal-centered (cause 5).
-    try { const w = eventStartLabel(ev); time = w ? (w.serveLabel ? `${w.label}, dinner at ${w.serveLabel}` : (w.label || '')) : ''; } catch { /* no hour */ }
+    try { time = eventTimeLine(ev); } catch { /* no hour */ }
     facts.push({ label: 'When', value: day, sub: time });
   }
   const where = (() => { try { return formatVenueAddress(ev) || ''; } catch { return ''; } })();
