@@ -1,0 +1,218 @@
+[
+ {
+  "QS": "",
+  "W": 390,
+  "plan": "sample",
+  "stages": {
+   "The Day": {
+    "sel": [
+     "The Day"
+    ],
+    "h": [
+     "Slow-cook/roast items."
+    ]
+   },
+   "After": {
+    "sel": [
+     "After"
+    ],
+    "h": [
+     "How it’ll land.",
+     "The money"
+    ]
+   }
+  },
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "",
+  "W": 390,
+  "plan": "new",
+  "stages": {
+   "The Day": {
+    "sel": [
+     "The Day"
+    ],
+    "h": [
+     "Slow-cook/roast items."
+    ]
+   },
+   "After": {
+    "sel": [
+     "After"
+    ],
+    "h": [
+     "How it’ll land."
+    ]
+   }
+  },
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "",
+  "W": 1440,
+  "plan": "sample",
+  "stages": {
+   "The Day": {
+    "sel": [
+     "The Day",
+     "The Day"
+    ],
+    "h": [
+     "Slow-cook/roast items."
+    ]
+   },
+   "After": {
+    "sel": [
+     "After",
+     "After"
+    ],
+    "h": [
+     "How it’ll land.",
+     "The money"
+    ]
+   }
+  },
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "",
+  "W": 1440,
+  "plan": "new",
+  "stages": {
+   "The Day": {
+    "sel": [
+     "The Day",
+     "The Day"
+    ],
+    "h": [
+     "Slow-cook/roast items."
+    ]
+   },
+   "After": {
+    "sel": [
+     "After",
+     "After"
+    ],
+    "h": [
+     "How it’ll land."
+    ]
+   }
+  },
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&shell=new",
+  "W": 390,
+  "plan": "sample",
+  "stages": {
+   "The Day": {
+    "sel": [
+     "The Day",
+     "The Day"
+    ],
+    "h": [
+     "Slow-cook/roast items."
+    ]
+   },
+   "After": {
+    "sel": [
+     "After",
+     "After"
+    ],
+    "h": [
+     "How it’ll land.",
+     "The money"
+    ]
+   }
+  },
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&shell=new",
+  "W": 390,
+  "plan": "new",
+  "stages": {
+   "The Day": {
+    "sel": [
+     "The Day",
+     "The Day"
+    ],
+    "h": [
+     "Slow-cook/roast items."
+    ]
+   },
+   "After": {
+    "sel": [
+     "After",
+     "After"
+    ],
+    "h": [
+     "How it’ll land."
+    ]
+   }
+  },
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&shell=new",
+  "W": 1440,
+  "plan": "sample",
+  "stages": {
+   "The Day": {
+    "sel": [
+     "The Day",
+     "The Day"
+    ],
+    "h": [
+     "Slow-cook/roast items."
+    ]
+   },
+   "After": {
+    "sel": [
+     "After",
+     "After"
+    ],
+    "h": [
+     "How it’ll land.",
+     "The money"
+    ]
+   }
+  },
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&shell=new",
+  "W": 1440,
+  "plan": "new",
+  "stages": {
+   "The Day": {
+    "sel": [
+     "The Day",
+     "The Day"
+    ],
+    "h": [
+     "Slow-cook/roast items."
+    ]
+   },
+   "After": {
+    "sel": [
+     "After",
+     "After"
+    ],
+    "h": [
+     "How it’ll land."
+    ]
+   }
+  },
+  "errs": [],
+  "ok": true
+ }
+]

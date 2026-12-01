@@ -1,0 +1,4 @@
+ok   390x844 hostv2 typed     {"field":1,"afterPlus":"151","blankHeld":true,"afterBlur":"151"}
+ok   390x844 hostv2 headcount {"onList":"Planning around 40 · 5 on the list","replyBar":0,"groups":0,"rows":5,"noReplyText":false,"swipeLeft":["Remove Rosa Lane","Remove Bo Reed","Remove Ava Lane","Remove Cy Lark","Remove Di Moss"]}
+ok   390x844 hostv2 sent      {"replyBar":1,"onList":0}
+ok   390x844 hostv2 selected  {"pressed":1,"bg":"rgba(76, 102, 117, 0.16)","want":"rgba(76, 102, 117, 0.16)"}

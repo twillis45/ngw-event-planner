@@ -1,0 +1,20 @@
+[
+ {
+  "vp": "1194x834",
+  "shell": "hostv2",
+  "error": "locator.click: Timeout 8000ms exceeded.",
+  "ok": false
+ },
+ {
+  "vp": "1440x900",
+  "shell": "hostv2",
+  "paneFor": "Ada Pine",
+  "emailBefore": "",
+  "paneForAfter": "Ada Pine",
+  "emailAfter": "ada.pine@example.com",
+  "stored": [
+   "ada.pine@example.com"
+  ],
+  "ok": true
+ }
+]

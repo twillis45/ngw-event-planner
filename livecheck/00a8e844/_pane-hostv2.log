@@ -1,0 +1,2 @@
+BAD  1194x834 hostv2 {"err":"locator.click: Timeout 8000ms exceeded."}
+ok   1440x900 hostv2 {"pane":"Ada Pine","before":"","paneAfter":"Ada Pine","after":"ada.pine@example.com","stored":["ada.pine@example.com"]}
