@@ -6783,7 +6783,15 @@ export default function HostShellV2() {
   const [leadShut, setLeadShut] = useState(null);
   const partPageUp = partsKitPage || partsBeside || partsUnder || null;
   useEffect(() => { if (leadShut && partPageUp !== leadShut) setLeadShut(null); }, [partPageUp, leadShut]);
+  // The sheet as it is now, for closeSheet: it is also called from effects
+  // that captured an older render (the popstate handler), and the lead-card
+  // check below must not run as a side effect inside the setSheet updater
+  // (React may call an updater twice).
+  const sheetNowRef = useRef(sheet);
+  sheetNowRef.current = sheet;
   const closeSheet = () => {
+    const cur = sheetNowRef.current;
+    if (cur && cur.from && cur.lead) setLeadShut(partOf(cur.from));
     setSheet(s => {
       if (s && s.from) {
         if (!overlayPushedRef.current) {
@@ -6794,8 +6802,8 @@ export default function HostShellV2() {
         // the lead item"). Any other card returns to the page (and its lead).
         // ESCAPE GOES INWARD (live check of #393, 12/1/2026): closing the lead
         // card returns to its page, which then stays on its own for the visit
-        // (`leadShut`); a second Escape closes the page. It used to close both.
-        if (s.lead) { setLeadShut(partOf(s.from)); return s.from; }
+        // (`leadShut`, set above); a second Escape closes the page. It used
+        // to close both.
         return s.from;
       }
       return null;
