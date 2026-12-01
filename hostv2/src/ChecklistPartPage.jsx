@@ -14,7 +14,7 @@
 import { useEffect } from 'react';
 import PartPage from '@app/guestsKit/PartPage.jsx';
 import { partPath } from '@app/lib/partPath';
-import { checklistPhases, stepDateText } from '@app/lib/checklistPhases';
+import { checklistPhases, keepDinnerTogether, stepDateText } from '@app/lib/checklistPhases';
 import { checklistProgress, timelineStepResolved } from '@app/lib/taskEngine';
 import { planningStepAfterTheDay } from '@app/lib/taskLead';
 
@@ -47,10 +47,10 @@ export function checklistPart(phases, next) {
   };
 }
 
-export default function ChecklistPartPage({ event, a, common, auto = false, split = false }) {
+export default function ChecklistPartPage({ event, dinnerIds = null, a, common, auto = false, split = false }) {
   const live = (Array.isArray(event.timeline) ? event.timeline : []).map((t, i) => ({ t, i })).filter((x) => x.t && !x.t.retired);
   const isOpen = (t) => !t.done && !timelineStepResolved(event, t);
-  const phases = checklistPhases(event, live, new Date())
+  const phases = keepDinnerTogether(checklistPhases(event, live, new Date()), dinnerIds)
     .map((p) => ({ ...p, left: p.rows.filter((r) => isOpen(r.t)).length }));
   const prog = checklistProgress(event);
   const inferred = live.filter((x) => !x.t.done && timelineStepResolved(event, x.t)).length;
