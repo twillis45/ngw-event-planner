@@ -1,11 +1,19 @@
 [
   {
     "date": "2026-12-01",
-    "through": "v2026.12.01.10",
+    "through": "v2026.12.01.16",
     "headline": "Starting a new plan reads more clearly",
     "bullets": [
       "After you describe your event, \"What I heard\" lists each detail on its own line: the occasion, how many, the date, who it's for, the town, the budget and travel. Tap a line to change it; anything you didn't mention says \"Add\".",
       "The box shows your whole sentence, and on a phone the \"Put my plan together\" button stays in view. If the date has already passed, the reason shows right above the button."
+    ]
+  },
+  {
+    "date": "2026-12-01",
+    "through": "v2026.12.01.10",
+    "headline": "Every reply reaches you",
+    "bullets": [
+      "We still send at most one reply alert an hour for each event, but replies that come in meanwhile are no longer skipped. The next alert lists all of them, and if nothing else comes in, they arrive in one note when the hour is up."
     ]
   },
   {

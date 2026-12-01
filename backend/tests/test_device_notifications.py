@@ -137,7 +137,7 @@ def out(monkeypatch):
     monkeypatch.setattr(ha, "is_email_configured", lambda: True)
     monkeypatch.setattr(ha.web_push, "is_configured", lambda: True)
     monkeypatch.setattr(ha.web_push, "send_to_user", fake_push)
-    ha._last_sent.clear()
+    ha._reset()
     return rec
 
 
