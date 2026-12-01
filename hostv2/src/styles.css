@@ -10098,3 +10098,11 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 /* A part page under its card (below 1024): it sits under the card's scrim, so
    the card is dimmed over the page it came from, never over the home board. */
 .gk.gk-v2[data-under]{ z-index:35; }
+
+/* LIVE CHECK OF #381 (11/30/2026). Docked beside the list, the vendor card is
+   the detail column itself: one column, never the 1280+ face-and-detail grid
+   (its short face column left a dead band). */
+.stagewrap[data-parts-beside] .vcard.open{ display:block; }
+.stagewrap[data-parts-beside] .vcard.open > .vc-more{ padding-left:0; border-left:0; }
+/* The list column is narrow: its button leaves room for the back link. */
+.gk.gk-v2[data-beside] .tablet .action{ max-width:calc(100% - 192px); }

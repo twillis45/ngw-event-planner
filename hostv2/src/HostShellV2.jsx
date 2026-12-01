@@ -17902,6 +17902,9 @@ export default function HostShellV2() {
               // The food phase resolves to the board's own call (foodND), so that id.
               decisionId: (nd && nd.id) || (() => { try { const idn = decisionIdentityFor(a); return idn ? idn.decisionId : null; } catch { return null; } })(),
               label: pick ? goWithLabel(pick.label) : ctaLabelFor(a.cta, actionRoute(event, a), event),
+              // The vendor the action is about (its route's focus), so People
+              // you're hiring can name the act in its own words (live check of #381).
+              vendorId: (() => { try { const r = resolveRoute(actionRoute(event, a)); return r && r.kind === 'vendors' && r.focus ? r.focus : null; } catch { return null; } })(),
               go: pick ? () => decide(nd, pick.value) : openAction(a),
               title: titleOf(a),
               ask: pick ? (foodPanelQuestion(nd) || null) : null,
@@ -17923,7 +17926,8 @@ export default function HostShellV2() {
             // From 1194 beside the sidebar the third column is always showing: a
             // page with nothing beside it opens its lead item there (PartsKitV2).
             auto={!partsBeside && !partsUnder && partsNew && splitWide && (railUp || shellSide)}
-            status={toastMsg ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction } : null}
+            // Under a card (below 1024) the page is out of reach, so the shell keeps the line.
+            status={toastMsg && !partsUnder ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction } : null}
             foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} spend={spend}
             engine={engineFor(partPage)}
             costRows={hostRows.map(r => ({ ...r, go: r.kind === 'budget' ? pay(r.budgetRowIds[0]) : r.kind === 'vendors' ? legacy('vendors', { focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : r.kind === 'space' ? over({ kind: 'space' }) : legacy('budget') }))}
@@ -30690,10 +30694,12 @@ export default function HostShellV2() {
       {/* Inside the Guests kit the line is the kit's own, in the page (GuestsKitV2's
           status), so it never floats over a control (UX_12 §1.3). */}
       {/* kitLayer: the Guests kit or a plan-part page (?parts=new) owns the line. */}
-      {toastMsg && !kitLayer && toastMeta.spotlight && !shellOn && <div className="toast-dim" aria-hidden="true" data-toast-dim />}
+      {/* In three columns the page beside the card owns the line too (live check of
+          #381: the shell drew its toast and dim while the page drew the same line). */}
+      {toastMsg && !kitLayer && !partsBeside && toastMeta.spotlight && !shellOn && <div className="toast-dim" aria-hidden="true" data-toast-dim />}
       {/* ?shell=new: the same line, drawn into the page's flow above the bar
           (.shell-line), so it never covers a control (UX_12 §1.3). */}
-      {toastMsg && !kitLayer && ((el) => (shellOn && shellLineSlot ? createPortal(el, shellLineSlot) : el))(
+      {toastMsg && !kitLayer && !partsBeside && ((el) => (shellOn && shellLineSlot ? createPortal(el, shellLineSlot) : el))(
         <div className={'toast on' + (toastTone === 'ok' ? ' ok' : '') + (toastMeta.spotlight ? ' spot' : '')} role="status" aria-live="polite">
           {toastMeta.title && <div className="toast-eye" data-toast-title>{toastMeta.title}</div>}
           {toastMeta.busy && <span className="busy-dot" aria-hidden="true" data-toast-busy />}
