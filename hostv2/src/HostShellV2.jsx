@@ -11597,6 +11597,8 @@ export default function HostShellV2() {
     toast, patchEvent, patchProfile, writeGuest, giftsAsked, albumAsked,
     recapDraft, setRecapDraft, albumDraft, setAlbumDraft, recapPreview, setRecapPreview, lessonDraft, setLessonDraft,
     guestPhotoList, guestQuestionsWaiting,
+    // ?parts=new: After as a path (Wave 3, AfterPage.jsx AfterPartPage).
+    partsNew,
   };
   // THE DAY'S PENCIL OFFER, ONCE: an untimed day proposes a start (or asks her to
   // confirm ours). Read by the offer card and by the walk-through's button, which

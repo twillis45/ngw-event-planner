@@ -12,59 +12,65 @@ import { giftCashTotal, isAbsentGiver } from '@app/lib/giftLog';
 import { plusOneCount } from '@app/lib/plusOneCount';
 import { draftRecap } from '@app/lib/doItForMe';
 import { setLesson, getLesson } from '@app/lib/eventMemory';
+import PartPage, { PartRows } from '@app/guestsKit/PartPage.jsx';
+import { partPath } from '@app/lib/partPath';
+import { AFTER_PART, afterPathState, afterStepFor } from '@app/lib/afterPart';
+import '@app/guestsKit/kit.css';
+import './guestsKitSkin.css';
 
-export function AfterStage({
-  event, profile, isPast, money, spend, guests, fmt, elegantMode, ttHead, titleHead, setSheet, hostRowsGo,
-  toast, patchEvent, patchProfile, writeGuest, giftsAsked, albumAsked,
-  recapDraft, setRecapDraft, albumDraft, setAlbumDraft, recapPreview, setRecapPreview, lessonDraft, setLessonDraft,
-  guestPhotoList, guestQuestionsWaiting,
-}) {
-  return (
-    <section role="main">
-      {/* Same day-of nav dead-end fix as the Day tab — see the comment
-          on the liveDay day-sec branch above. After had the identical gap. */}
-      {/* AFTER NAMES ITS EVENT, AND ITS TITLE IS THE SWITCHER (cohesion F,
-          answering D's open question, 11/25/2026). A past plan lands on
-          After, which had no event name and, on a phone or iPad, no way to
-          another plan but back through Plan. It wears Plan's own title
-          block: the same door (the title opens the events sheet), the same
-          name, the Sample chip in its first row. Not a new surface. */}
-      {elegantMode && (ttHead ? titleHead(null) : titleHead(
-        <button className="ev-eyebrow tt-menu" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
-          <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
-        </button>
-      ))}
-      <div className="eyebrow">{isPast ? 'Afterward' : 'Preview — how it’ll wrap up'}</div>
-      {/* Sans, not serif (font audit): After is an OPERATIONAL host-shell
-          tab, so its hero matches Plan's "56 days" / the sheet heroes (the
-          .mega sans display face). Serif stays reserved for the ceremonial
-          /editorial surfaces — welcome gate, invite, the create Reveal. */}
-      <h1 className="mega" style={{ fontSize: 'var(--t-display-xl)', lineHeight: 1.08 }}>
-        {isPast ? 'How it landed.' : 'How it’ll land.'}
-      </h1>
-      <p className="mega-sub">
-        {/* Headroom and overage are BOTH derived from `committed`, so when
-            committed is part guess so are they (app-wide estimate pass,
-            2026-07-29). Stating "$X of headroom" as a flat fact hid that
-            the figure moves the moment a real price replaces a guess. */}
-        {/* ONE FIGURE WITH THE TOTAL BELOW (Wanda audit P0-15): it read
-            "$3,410 of headroom" from what is spoken for, over an
-            "Expected total $5,263 · against $5,000". lib/budgetCopy
-            planHeadroomLine reads the figure that row prints. */}
-        {money.planned
-          ? planHeadroomLine(money, isPast)
-          // Booked vendors with no price are not "nothing to settle" (live hunt item 5).
-          : ((spend.unpricedBooked || []).length
-            ? 'No budget yet — ' + spend.unpricedBooked.map(x => x.name).join(', ') + ' ' + (spend.unpricedBooked.length === 1 ? 'has' : 'have') + ' no price on record, so there’s nothing to total yet.'
-            : 'No budget yet — nothing to settle up when it’s over.')}
-      </p>
+// The page's own blocks, shared by the stage as it is today (AfterStage) and by
+// After as a path (AfterPartPage, ?parts=new). `ui` says how a block is framed:
+// its heading, its card, and whether the thank-yous door is the lit button.
+// One source for every control, so the two never drift.
+// The headroom line under After's headline (lib/budgetCopy planHeadroomLine),
+// or what there is to say without a budget. One expression for both pages.
+// Headroom and overage are BOTH derived from `committed`, so when committed is
+// part guess so are they (app-wide estimate pass, 2026-07-29). ONE FIGURE WITH
+// THE TOTAL BELOW (Wanda audit P0-15): planHeadroomLine reads the figure the
+// total row prints.
+const headroomLine = (money, spend, isPast) => (money.planned
+  ? planHeadroomLine(money, isPast)
+  // Booked vendors with no price are not "nothing to settle" (live hunt item 5).
+  : ((spend.unpricedBooked || []).length
+    ? 'No budget yet — ' + spend.unpricedBooked.map(x => x.name).join(', ') + ' ' + (spend.unpricedBooked.length === 1 ? 'has' : 'have') + ' no price on record, so there’s nothing to total yet.'
+    : 'No budget yet — nothing to settle up when it’s over.'));
 
+// The writers both pages call: the final headcount (applyReconciliation onto
+// profile.hostIntelligence, once per event) and the lesson (setLesson).
+function writers(p) {
+  const { event, profile, guests, toast, patchEvent, patchProfile, lessonDraft } = p;
+  const recordTurnout = () => {
+    const planned = guests || 0;
+    const el = document.getElementById('v2-actual-attendance');
+    const actual = Number(el && el.value);
+    if (!Number.isFinite(actual) || actual < 0) { toast('The real headcount — a number.'); return; }
+    try {
+      const entry = { eventId: event.id, date: (event.date && String(event.date).slice(0, 10)) || undefined, attendance: { planned, actual } };
+      patchProfile({ hostIntelligence: applyReconciliation(profile && profile.hostIntelligence, entry) },
+        `Recorded — ${BRAND.short} learns from the real number.`);
+    } catch { toast('Couldn’t record it.'); }
+  };
+  const saveLesson = () => patchEvent({ lessons: setLesson(event, lessonDraft).lessons },
+    lessonDraft.trim() ? 'Saved — it’ll come back when you plan the next one.' : 'Note cleared.');
+  return { recordTurnout, saveLesson };
+}
+
+function blocks(p, ui) {
+  const {
+    event, profile, isPast, money, spend, guests, fmt, setSheet, hostRowsGo,
+    toast, patchEvent, writeGuest, giftsAsked, albumAsked,
+    recapDraft, setRecapDraft, albumDraft, setAlbumDraft, recapPreview, setRecapPreview, lessonDraft, setLessonDraft,
+    guestPhotoList, guestQuestionsWaiting,
+  } = p;
+  const { recordTurnout, saveLesson } = writers(p);
+  return {
+    money: (<>
       {/* HOST MODEL (Rule 4): the money reads as ONE number plus where
           the plan priced it — never planner category rows. */}
       {(money.committed > 0 || money.planned > 0) && (
         <>
-          <div className="sect"><h2>The money</h2><div className="rule" /><span className="when">from your plan</span></div>
-          <div className="card no-hover"><div className="card-head">
+          <ui.Head t="The money" when={'from your plan'} />
+          <ui.Card plain>
             {/* Same row-level CTA rule as the live Budget sheet — tapping
                 "Food, drinks & supplies" here opens the same food/shopping sheet for
                 reference, even after the event. Used to be inert divs
@@ -99,13 +105,15 @@ export function AfterStage({
                 {fmt(isPast ? money.spent : money.expected)}{money.planned ? ' · against ' + fmt(money.planned) : ''}
               </span>
             </div>
-          </div></div>
+          </ui.Card>
         </>
       )}
-
+    </>),
+    lines: (<>
       {/* Waiting on her from guests, where she lands after the day. */}
       {isPast && <AfterGuestLines guestPhotoList={guestPhotoList} guestQuestionsWaiting={guestQuestionsWaiting} setSheet={setSheet} />}
-
+    </>),
+    turnout: (<>
       {/* The final number — teaches attendance learning (INTEL R1).
           Production contract verbatim: applyReconciliation entry
           {eventId, date, attendance:{planned, actual}} onto
@@ -119,29 +127,22 @@ export function AfterStage({
         );
         return (
           <>
-          <div className="sect"><h2>How many came?</h2><div className="rule" /><span className="when">{planned} planned</span></div>
-          <div className="card no-hover"><div className="card-head" style={{ cursor: 'default' }}>
+          <ui.Head t="How many came?" when={planned + ' planned'} />
+          <ui.Card>
             <label className="of" htmlFor="v2-actual-attendance" style={{ display: 'block', marginBottom: 'var(--sp-1)' }}>The final number</label>
             <div className="actions-row" style={{ alignItems: 'center', marginTop: 0 }}>
               <input className="field" type="number" min="0" style={{ maxWidth: 110, fontSize: 'var(--t-input)' }}
                 placeholder={String(planned)} aria-label="Actual attendance" id="v2-actual-attendance" />
               <span className="of">of {planned} planned</span>
-              <button className="mini" onClick={() => {
-                const el = document.getElementById('v2-actual-attendance');
-                const actual = Number(el && el.value);
-                if (!Number.isFinite(actual) || actual < 0) { toast('The real headcount — a number.'); return; }
-                try {
-                  const entry = { eventId: event.id, date: (event.date && String(event.date).slice(0, 10)) || undefined, attendance: { planned, actual } };
-                  patchProfile({ hostIntelligence: applyReconciliation(profile && profile.hostIntelligence, entry) },
-                    `Recorded — ${BRAND.short} learns from the real number.`);
-                } catch { toast('Couldn’t record it.'); }
-              }}>Record it</button>
+              <button className="mini" onClick={recordTurnout}>Record it</button>
             </div>
             <p className="grounding" style={{ margin: 'var(--sp-2) 0 0' }}>One number, once. Your next plan sizes the food and chairs from it.</p>
-          </div></div>
+          </ui.Card>
           </>
         );
       })()}
+    </>),
+    gifts: (<>
       {/* Thank-yous & gifts — per-guest flags on the SAME roster rows the
           wrap-up meter reads (phaseProgress post_event counts
           thankYouSent), so thanking someone literally moves the meter. */}
@@ -187,12 +188,12 @@ export function AfterStage({
         );
         return (
           <div id="after-gifts" data-gift-log>
-            <div className="sect"><h2>Thank-yous &amp; gifts</h2><div className="rule" /><span className="when">{thanked} of {yesIdx.length} thanked</span></div>
-            <div className="card no-hover"><div className="card-head" style={{ cursor: 'default' }}>
+            <ui.Head t="Thank-yous & gifts" when={thanked + ' of ' + yesIdx.length + ' thanked'} />
+            <ui.Card>
               {/* THE ONE DOOR TO THE THANK-YOUS (audit #11, #29; owner E1): the
                   run, one note at a time, each naming the gift. The stage's
                   one lit action. */}
-              <button className="cta" style={{ width: '100%' }} onClick={() => setSheet({ kind: 'thanks' })}>Write the thank-yous</button>
+              {ui.door && <button className={ui.door} style={{ width: '100%' }} onClick={() => setSheet({ kind: 'thanks' })}>Write the thank-yous</button>}
               <p className="grounding" style={{ margin: 'var(--sp-2) 0 var(--sp-3)', textAlign: 'center' }}>One at a time. Each note names what they gave. You send it from your phone.</p>
               {yesIdx.map(row)}
               {absent.length > 0 && <div className="shelf-label" style={{ margin: 'var(--sp-3) 0 var(--sp-1)' }}>Couldn’t come, sent a gift</div>}
@@ -212,20 +213,22 @@ export function AfterStage({
                 <span className="amt">{fmt(cash.total)}{cash.from ? <span className="of"> from {cash.from}</span> : null}</span>
               </div>
               <p className="grounding" style={{ margin: 'var(--sp-2) 0 0' }}>Your record, not a bank. “Mark thanked” only checks them off here; it sends nothing.</p>
-            </div></div>
+            </ui.Card>
           </div>
         );
       })()}
       {/* No named guests (a headcount plan): the thank-yous keep their one
           door, the run, which writes one note for everyone (owner E1). */}
-      {isPast && !(event.guests || []).some(g => g && String(g.name || '').trim()) && (
+      {isPast && ui.door && !(event.guests || []).some(g => g && String(g.name || '').trim()) && (
         <>
-          <div className="sect"><h2>Thank-yous</h2><div className="rule" /></div>
-          <div className="card no-hover"><div className="card-head" style={{ cursor: 'default' }}>
-            <button className="cta" style={{ width: '100%' }} onClick={() => setSheet({ kind: 'thanks' })}>Write the thank-yous</button>
-          </div></div>
+          <ui.Head t="Thank-yous" />
+          <ui.Card>
+            <button className={ui.door} style={{ width: '100%' }} onClick={() => setSheet({ kind: 'thanks' })}>Write the thank-yous</button>
+          </ui.Card>
         </>
       )}
+    </>),
+    recap: (<>
       {/* THE RECAP FOR GUESTS, PREVIEWED FIRST (audit #30, owner E2
           11/24/2026): it goes on every guest's invite link, so nothing
           reaches it in one tap. Draft → preview → "Put it on the invite
@@ -239,8 +242,8 @@ export function AfterStage({
         const state = recapPreview ? 'preview' : live && !dirty ? 'on the invite link' : dirty ? 'not published' : 'not started';
         return (
           <>
-            <div className="sect"><h2>The recap for guests</h2><div className="rule" /><span className="when">{state}</span></div>
-            <div className="card no-hover"><div className="card-head" style={{ cursor: 'default' }}>
+            <ui.Head t="The recap for guests" when={state} />
+            <ui.Card>
               {recapPreview ? (
                 <div data-recap-preview>
                   <div className="shelf-label" style={{ margin: '0 0 var(--sp-2)' }}>What guests will see on the invite link</div>
@@ -287,10 +290,12 @@ export function AfterStage({
                   </p>
                 </>
               )}
-            </div></div>
+            </ui.Card>
           </>
         );
       })()}
+    </>),
+    lesson: (<>
       {/* Event memory capture — writes event.lessons via the canonical
           setLesson (lib/eventMemory); recalled on Plan for the next
           same-type event. Past events only. Quiet, never lit (one lit
@@ -299,16 +304,15 @@ export function AfterStage({
           "wrap-up meter"). */}
       {isPast && (
         <>
-          <div className="sect"><h2>For next time</h2><div className="rule" /></div>
-          <div className="card no-hover"><div className="card-head" style={{ cursor: 'default' }}>
+          <ui.Head t="For next time" />
+          <ui.Card>
             <label className="of" htmlFor="v2-lesson" style={{ display: 'block', marginBottom: 'var(--sp-1)' }}>The one thing you’d tell yourself</label>
             <textarea id="v2-lesson" className="field" style={{ maxWidth: 'none', minHeight: 58, resize: 'vertical', fontSize: 'var(--t-input)' }}
               placeholder="For example: two bags of ice per cooler wasn’t enough — get three"
               value={lessonDraft} onChange={e => setLessonDraft(e.target.value)} aria-label="Lesson for next time" />
             <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
               <button className="mini" disabled={lessonDraft.trim() === getLesson(event)}
-                onClick={() => patchEvent({ lessons: setLesson(event, lessonDraft).lessons },
-                  lessonDraft.trim() ? 'Saved — it’ll come back when you plan the next one.' : 'Note cleared.')}>
+                onClick={saveLesson}>
                 {getLesson(event) ? 'Update it' : 'Save it'}
               </button>
               {getLesson(event) && lessonDraft.trim() === getLesson(event) && (
@@ -318,9 +322,151 @@ export function AfterStage({
             <p className="grounding" style={{ margin: 'var(--sp-3) 0 0' }}>
               It comes back the next time you plan {event.type ? `${/^[aeiou]/i.test(String(event.type)) ? 'an' : 'a'} ${String(event.type).toLowerCase()}` : 'one of these'}. Your guest list, vendors and every money line above stay saved with this plan.
             </p>
-          </div></div>
+          </ui.Card>
         </>
       )}
+    </>),
+  };
+}
+
+// The stage as it has been: old shell headings and cards, "Write the thank-yous" lit.
+const LEGACY = {
+  Head: ({ t, when }) => <div className="sect"><h2>{t}</h2><div className="rule" />{when != null && <span className="when">{when}</span>}</div>,
+  Card: ({ plain, children }) => (plain
+    ? <div className="card no-hover"><div className="card-head">{children}</div></div>
+    : <div className="card no-hover"><div className="card-head" style={{ cursor: 'default' }}>{children}</div></div>),
+  door: 'cta',
+};
+
+function LegacyAfter(p) {
+  const { isPast, money, spend, elegantMode, ttHead, titleHead, setSheet } = p;
+  const b = blocks(p, LEGACY);
+  return (
+    <section role="main">
+      {/* Same day-of nav dead-end fix as the Day tab — see the comment
+          on the liveDay day-sec branch above. After had the identical gap. */}
+      {/* AFTER NAMES ITS EVENT, AND ITS TITLE IS THE SWITCHER (cohesion F,
+          answering D's open question, 11/25/2026). A past plan lands on
+          After, which had no event name and, on a phone or iPad, no way to
+          another plan but back through Plan. It wears Plan's own title
+          block: the same door (the title opens the events sheet), the same
+          name, the Sample chip in its first row. Not a new surface. */}
+      {elegantMode && (ttHead ? titleHead(null) : titleHead(
+        <button className="ev-eyebrow tt-menu" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
+          <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
+        </button>
+      ))}
+      <div className="eyebrow">{isPast ? 'Afterward' : 'Preview — how it’ll wrap up'}</div>
+      {/* Sans, not serif (font audit): After is an OPERATIONAL host-shell
+          tab, so its hero matches Plan's "56 days" / the sheet heroes (the
+          .mega sans display face). Serif stays reserved for the ceremonial
+          /editorial surfaces — welcome gate, invite, the create Reveal. */}
+      <h1 className="mega" style={{ fontSize: 'var(--t-display-xl)', lineHeight: 1.08 }}>
+        {isPast ? 'How it landed.' : 'How it’ll land.'}
+      </h1>
+      <p className="mega-sub">
+        {/* Headroom and overage are BOTH derived from `committed`, so when
+            committed is part guess so are they (app-wide estimate pass,
+            2026-07-29). Stating "$X of headroom" as a flat fact hid that
+            the figure moves the moment a real price replaces a guess. */}
+        {/* ONE FIGURE WITH THE TOTAL BELOW (Wanda audit P0-15): it read
+            "$3,410 of headroom" from what is spoken for, over an
+            "Expected total $5,263 · against $5,000". lib/budgetCopy
+            planHeadroomLine reads the figure that row prints. */}
+        {headroomLine(money, spend, isPast)}
+      </p>
+
+      {b.money}
+      {b.lines}
+      {b.turnout}
+      {b.gifts}
+      {b.recap}
+      {b.lesson}
     </section>
   );
+}
+
+// ─── AFTER AS A PATH (?parts=new; Wave 3, frozen spec 12/1/2026, §4b) ──────────
+// #367's shape on a stage: one headline and one sentence, the money as rows
+// (a row group, not a step: Q3), the page's own blocks in the path's order,
+// then "Start to finish" folded, and one bottom button for the lit step
+// (lib/afterPart AFTER_PART). The old stage's thank-yous door is a plain
+// button here, so the bottom button is the one lit. The after-gifts route
+// lights the thank-yous and after-album the recap (afterStepFor).
+// On the path, the thank-yous door in the card is a plain button, and none at
+// all while the thank-yous are the lit step (the bottom button is that door).
+const kitUi = (door) => ({
+  Head: ({ t }) => <h2 className="psh">{t}</h2>,
+  Card: ({ children }) => <div className="gk-card after-card">{children}</div>,
+  door,
+});
+const toStep = (k) => () => {
+  try {
+    const el = document.querySelector('[data-after-page] [data-after-step="' + k + '"]');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch { /* the page is still the right place */ }
+};
+const focusOn = (id) => () => {
+  try {
+    const el = document.getElementById(id);
+    if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus({ preventScroll: true }); }
+  } catch { /* focus is best-effort */ }
+};
+
+function AfterPartPage(p) {
+  const { event, profile, isPast, money, spend, guests, fmt, elegantMode, ttHead, titleHead, setSheet, hostRowsGo,
+    giftsAsked, albumAsked, recapDraft, albumDraft, setRecapPreview, lessonDraft } = p;
+  const { recordTurnout, saveLesson } = writers(p);
+  const s = afterPathState(event, { isPast, profile, planned: guests, giftsAsked, albumAsked, recapDraft, albumDraft });
+  // The engine: the route that opened After names its step (one route at a time).
+  const routed = giftsAsked !== albumAsked ? afterStepFor({ kind: 'stage:after', focus: giftsAsked ? 'gifts' : 'album' }) : null;
+  const routedAct = routed ? AFTER_PART.action(s, routed) : null;
+  const path = partPath(AFTER_PART, s, routedAct ? { engine: { step: routed, label: routedAct.label } } : undefined);
+  const b = blocks(p, kitUi(path.current === 'thanks' ? null : 'mini'));
+  const albumOk = (() => { const c = String(albumDraft || '').trim(); return !c || /^https?:\/\//i.test(c); })();
+  const go = {
+    thanks: () => setSheet({ kind: 'thanks' }),
+    recap: () => { if (s.recapDirty && albumOk) { setRecapPreview(true); toStep('recap')(); } else focusOn('v2-recap-note')(); },
+    turnout: () => { const el = document.getElementById('v2-actual-attendance'); if (el && String(el.value).trim()) recordTurnout(); else focusOn('v2-actual-attendance')(); },
+    lesson: () => { const t = String(lessonDraft || '').trim(); if (t && t !== getLesson(event)) saveLesson(); else focusOn('v2-lesson')(); },
+  };
+  if (routed) go.engine = go[routed];
+  const rows = (money.committed > 0 || money.planned > 0) ? hostRowsGo().map((r) => ({
+    key: 'money-' + r.label, label: r.label, val: fmt(r.got) + ' of ~' + fmt(r.est), go: r.go,
+  })) : [];
+  // The total, as the stage prints it: what was spent (past) or is expected, against the budget.
+  if (rows.length) rows.push({ key: 'money-total', label: isPast ? 'Recorded spent' : 'Expected total',
+    val: fmt(isPast ? money.spent : money.expected) + (money.planned ? ' · against ' + fmt(money.planned) : '') });
+  const nav = (acts) => (<>
+    {elegantMode && (ttHead ? titleHead(null) : titleHead(
+      <button className="ev-eyebrow tt-menu" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
+        <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
+      </button>
+    ))}
+    {acts && <div className="ltrow">{acts}</div>}
+  </>);
+  const after = (<>
+    {rows.length > 0 && <><h2 className="psh">The money</h2><PartRows data="money" rows={rows} /></>}
+    {spend.foodUnpriced ? <p className="fine">Food is not in this total — with no kitchen the meals are eaten out, and this app only has grocery prices.</p> : null}
+    {b.lines}
+    <div data-after-step="thanks">{b.gifts}</div>
+    <div data-after-step="recap">{b.recap}</div>
+    <div data-after-step="turnout">{b.turnout}</div>
+    <div data-after-step="lesson">{b.lesson}</div>
+  </>);
+  return (
+    <div className="gk gk-v2 gk-part gk-stage" data-after-page>
+      <PartPage part="after" nav={nav} sub="" status={null} question={null}
+        hero={{ label: isPast ? 'Afterward' : 'Preview', figure: isPast ? 'How it landed.' : 'How it’ll land.' }}
+        guide={headroomLine(money, spend, isPast)}
+        heading="After, start to finish" path={path} hideEmptyPath
+        tap={{ thanks: toStep('thanks'), recap: toStep('recap'), turnout: toStep('turnout'), lesson: toStep('lesson') }}
+        go={go} after={after} moreTitle="After" more={[]} />
+    </div>
+  );
+}
+
+/** The After stage: as a path behind ?parts=new, otherwise as it has been. */
+export function AfterStage(p) {
+  return p.partsNew ? <AfterPartPage {...p} /> : <LegacyAfter {...p} />;
 }
