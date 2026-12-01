@@ -52,3 +52,42 @@ viewport 1024x1366
   [834x1194] PASS section: What could go wrong
   [390x844] PASS section: Your checklist
   [1024x1366] PASS section: Make it yours
+  [834x1194] PASS section: Messages
+  [1024x1366] PASS section: You & settings
+  [390x844] PASS section: Calendar
+  [834x1194] PASS section: Split the costs
+  [834x1194] PASS section: Make it yours
+  [390x844] PASS section: Calls to make
+  [1024x1366] PASS the-day
+  [834x1194] PASS section: You & settings
+  [390x844] PASS section: What could go wrong
+  [390x844] PASS section: Messages
+  [1024x1366] PASS after
+  [834x1194] PASS the-day
+  [390x844] PASS section: Split the costs
+  [834x1194] PASS after
+  [390x844] PASS section: Make it yours
+  [390x844] PASS section: You & settings
+  [1024x1366] PASS name-straight-seeded
+  [390x844] PASS the-day
+  [834x1194] PASS name-straight-seeded
+  [390x844] PASS after
+  [1024x1366] PASS name-straight-created
+  [834x1194] PASS name-straight-created
+  [390x844] PASS name-straight-seeded
+  [1024x1366] PASS name-curly-seeded
+  [834x1194] PASS name-curly-seeded
+  [390x844] PASS name-straight-created
+  [1024x1366] PASS name-curly-created
+  [834x1194] PASS name-curly-created
+  [1024x1366] PASS guest-invite
+  [834x1194] PASS guest-invite
+viewport 1194x834
+  [390x844] PASS name-curly-seeded
+  [1024x1366] PASS short-landscape-1024x768
+viewport 1440x900
+  [1194x834] PASS new-create-screen
+  [390x844] PASS name-curly-created
+  [1440x900] PASS new-create-screen
+  [390x844] PASS guest-invite
+  [1194x834] PASS new-reveal

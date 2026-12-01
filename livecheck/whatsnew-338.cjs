@@ -6,8 +6,8 @@ const U = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/')
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-338wn'); fs.mkdirSync(OUT, { recursive: true });
 const WANT_HEAD = process.env.WANT_HEAD || 'A new Guests screen';
 (async () => { const b = await chromium.launch(); const res = [];
-  for (const W of [390, 1194]) { const r = { W };
-    const c = await b.newContext({ viewport: { width: W, height: W === 390 ? 844 : 834 }, hasTouch: true, isMobile: W === 390 });
+  for (const W of (process.env.WIDTHS || '390,1194').split(',').map(Number)) { const r = { W };
+    const c = await b.newContext({ viewport: { width: W, height: ({ 390: 844, 1194: 834, 1440: 900, 1920: 1080 })[W] || 900 }, hasTouch: W < 1300, isMobile: W === 390 });
     await c.route('**/*', (rt) => ['GET', 'HEAD', 'OPTIONS'].includes(rt.request().method()) ? rt.continue() : rt.abort());
     const p = await c.newPage(); p.setDefaultTimeout(8000);
     try { await p.goto(U); await p.evaluate(() => { localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); });

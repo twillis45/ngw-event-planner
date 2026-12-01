@@ -20,3 +20,8 @@ Every sheet opens with its headline as the biggest line on screen: 44px/800 at 3
   #397 didn't touch navigation, so this isn't new with it.
 
 Question-to-question: none of the seven is a question flow (each is one sheet with one headline), so there's no step walk to check.
+
+## What's new: 4/4 pass (390, 1194, 1440, 1920)
+Version line "Version 2026.12.01.9 (04fd1a7) · What's new". The top entry, "Seven more sections open with what matters", is dated
+"Dec 1, 2026 · 10:34 AM EST" (the hostv4 build was first seen at 10:37 AM EST). No clipping and no sideways scroll.
+Screenshots: whatsnew397/ and whatsnew397-wide/.
