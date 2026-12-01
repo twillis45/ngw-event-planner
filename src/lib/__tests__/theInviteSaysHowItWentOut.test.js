@@ -65,3 +65,29 @@ describe('one reader says it', () => {
     expect(step.val).toBe('Link shared');
   });
 });
+
+// ONE SOURCE FOR THE CLAIM EVERYWHERE (coordinator relay, 12/1/2026): the
+// invite row's line and the calendar's entry say what Your invite says, each
+// keeping its own date. The same three plans as the e2e.
+describe('every surface says it the same way', () => {
+  const { draftStatus } = require('../inviteMessageDraft');
+  const { calendarItems } = require('../planCalendar');
+  const msg = { at: AT, subject: 'You’re invited', body: 'Come celebrate Dana.', voice: 'as-written' };
+  const PLANS = [
+    ['old plan, no one named', { ...EV, date: '2026-12-26', invitesSentAt: AT, invitesSentMessage: msg }, 'Link shared'],
+    ['marked by the host', { ...EV, date: '2026-12-26', invitesSentAt: AT, invitesSentVia: 'marked', invitesSentMessage: msg }, 'You marked it sent'],
+    ['two named guests got it', { ...EV, date: '2026-12-26', invitesSentAt: AT, invitesSentVia: 'delivered', invitesSentMessage: msg,
+      guests: [{ ...G[0], invitedAt: AT, invitedVia: 'email' }, { ...G[1], invitedAt: AT, invitedVia: 'text' }, { id: 'g3', name: 'Ann Cho' }] }, 'Sent to 2'],
+  ];
+  for (const [what, ev, says] of PLANS) {
+    test(`${what}: the invite row's line`, () => {
+      const s = draftStatus(ev);
+      expect(s.kind).toBe('sent');
+      expect(s.line).toBe(says + ' on Dec 1 · see what went out');
+    });
+    test(`${what}: the calendar's entry`, () => {
+      const item = calendarItems(ev, new Date('2026-12-02T12:00:00')).items.find((x) => x.id === 'sent-invite');
+      expect(item && item.label).toBe('Invite · ' + says);
+    });
+  }
+});
