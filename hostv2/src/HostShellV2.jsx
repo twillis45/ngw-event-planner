@@ -6078,6 +6078,12 @@ export default function HostShellV2() {
     if (!sheetKind) return;
     try { trackEvent(ANALYTICS.SECTION_OPENED, { section: sheetKind }); } catch (_e) { /* a counter never blocks a sheet */ }
   }, [sheetKind]);
+  // The Day and After are stages, not sheets (Wave 3 spec Q1, owner 12/1/2026):
+  // their opens are counted the same way, kind only, so usage can order Wave 4.
+  useEffect(() => {
+    if (stage !== 'day' && stage !== 'after') return;
+    try { trackEvent(ANALYTICS.SECTION_OPENED, { section: 'stage-' + stage }); } catch (_e) { /* a counter never blocks a stage */ }
+  }, [stage]);
   // The dietary panel closes when the sheet changes (round 2, 11/16/2026): opened
   // on the food Plan tab, it stayed open on Shop and on every later visit,
   // covering "The list". Plan, Shop and Bringing are separate sheet kinds.
