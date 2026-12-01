@@ -74,6 +74,8 @@ const SELF_PINNED = [
   '**/upNextGoesWhereTheRowGoes.spec.mjs',
   '**/theChecklistOpensInPlace.spec.mjs',
   '**/theChecklistHasItsPage.spec.mjs',
+  // Its own viewports, 390, 1440 and 1920 (a docked part page has one action and Escape goes inward, live check of #393, 12/1/2026).
+  '**/aDockedPartHasOneActionAndEscapeGoesInward.spec.mjs',
   // Five wide viewports itself (every wide board: stages in the rail, the title; 11/24/2026).
   '**/everyWideBoardKnowsItsEventAndStages.spec.mjs',
   // Six viewports itself, phone to desktop, including iPad Safari landscape (nothing tappable is clipped, 11/24/2026).

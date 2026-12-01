@@ -195,7 +195,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero }) {
  * @param {object} p.status    the shell's saved line ({ msg, ok, action, onAction })
  * @param {object} p.actions   the shell's own sheets and closures for each step
  */
-export default function PartsKitV2({ event, page, backTo, onBack, save, status = null, foodPlan, noKitchen, capacity, spend, costRows, calls = null, heroes = null, engine = null, beside = false, under = false, auto = false, dinnerIds = null, actions }) {
+export default function PartsKitV2({ event, page, backTo, onBack, save, status = null, foodPlan, noKitchen, capacity, spend, costRows, calls = null, heroes = null, engine = null, beside = false, under = false, auto = false, dinnerIds = null, cardOwnsAction = false, actions }) {
   const layout = useLayout();
   const box = useKitBox();
   const [wide1440, setWide1440] = useState(() => { try { return window.matchMedia('(min-width: 1440px)').matches; } catch { return false; } });
@@ -237,7 +237,8 @@ export default function PartsKitV2({ event, page, backTo, onBack, save, status =
   // From 1440 a one-column page (Food, Venue, Money) shows its path as its own
   // column (PartPage pathAside); People you're hiring and Calls to make have
   // their card column there instead.
-  const common = { nav, status: line, pathAside: wide1440 && layout !== 'phone' && !beside && !under && ['food', 'venue', 'money'].includes(page) };
+  // A docked step card owns the step's action (live check of #393): the page shows none.
+  const common = { nav, status: line, actionOff: !!(beside && cardOwnsAction), pathAside: wide1440 && layout !== 'phone' && !beside && !under && ['food', 'venue', 'money'].includes(page) };
   const body = (
     <div className="gk-app pushed" key={page}>
       {page === 'food' && <FoodPage key={event.id} event={event} save={save} foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} engine={engine} a={a} common={common} hero={heroes && heroes.food} />}
