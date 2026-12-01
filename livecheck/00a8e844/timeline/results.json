@@ -1,0 +1,34 @@
+[
+ {
+  "W": 390,
+  "home": [],
+  "answered": [
+   "When should replies be in by? → Wednesday, December 9 Our sugg"
+  ],
+  "after": [],
+  "invite": [
+   "Saturday, December 19 · 2:00 PM (dinner at 3:00 PM)"
+  ],
+  "words": [
+   "Saturday, December 19 · 2:00 PM (dinner at 3:00 PM)"
+  ],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "W": 1440,
+  "home": [],
+  "answered": [
+   "When should replies be in by? → Wednesday, December 9 Our sugg"
+  ],
+  "after": [],
+  "invite": [
+   "Saturday, December 19 · 2:00 PM (dinner at 3:00 PM)"
+  ],
+  "words": [
+   "Saturday, December 19 · 2:00 PM (dinner at 3:00 PM)"
+  ],
+  "errs": [],
+  "ok": true
+ }
+]
