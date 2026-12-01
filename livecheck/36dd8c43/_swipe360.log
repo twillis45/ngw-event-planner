@@ -9,3 +9,4 @@ ok   {"sh":"hostv2","vp":"1194x834","label":"touch head long","closed":true,"can
 ok   {"sh":"hostv2","vp":"1194x834","label":"touch grabber short","closed":false,"cancels":0,"transform":"","ok":true}
 ok   {"sh":"hostv2","vp":"1194x834","label":"touch body long","closed":false,"cancels":1,"transform":"","ok":true}
 ok   {"sh":"hostv2","vp":"1194x834","label":"mouse grabber long","closed":true,"cancels":0,"transform":"","ok":true}
+ok   {"sh":"hostv2","vp":"1194x834","label":"mouse grabber short","closed":false,"cancels":0,"transform":"","ok":true}

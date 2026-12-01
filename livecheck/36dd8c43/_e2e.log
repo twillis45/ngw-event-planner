@@ -1,0 +1,3 @@
+390x844 hostv2 question       {"now":null,"n":0,"q":"About how many are coming?","head":null,"steps":"","ctl":5,"scr":1}
+390x844 hostv2 question       {"now":null,"n":0,"q":"Do you want to track who’s coming by name?","head":"Planning for 20","steps":"","ctl":4,"scr":1}
+390x844 hostv2 question       {"now":null,"n":0,"q":"Can guests bring someone?","head":"Planning for 20","steps":"","ctl":4,"scr":1}
