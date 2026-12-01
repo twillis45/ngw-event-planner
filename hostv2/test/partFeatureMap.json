@@ -1,5 +1,5 @@
 {
- "about": "Every feature of today's Food, Venue, Money, People you're hiring and Calls to make, Your checklist, Date & time, Space, seats & helpers and Who sits where sheets, with where it lands on the part pages (?parts=new; renders https://claude.ai/artifact/FgRvZoqgSx56wfua5etj1m). partEveryFeatureHasAHome.test.mjs checks each still exists in today's sheet (anchor) and that the page reaches it (reach). The e2e eachPartHasItsPage taps through them.",
+ "about": "Every feature of today's Food, Venue, Money, People you're hiring and Calls to make, Your checklist, Date & time, Space, seats & helpers and Who sits where sheets, After (stage) and the thank-you run (Wave 3), with where it lands on the part pages (?parts=new; renders https://claude.ai/artifact/FgRvZoqgSx56wfua5etj1m). partEveryFeatureHasAHome.test.mjs checks each still exists in today's sheet (anchor) and that the page reaches it (reach). The e2e eachPartHasItsPage taps through them.",
  "places": {
   "question": "Asked once at the top of the part's page until answered",
   "path": "A step on the part's path, or its bottom button",
@@ -2627,6 +2627,258 @@
    "reach": {
     "file": "src/RemindersSheet.jsx",
     "contains": "data-remind-source"
+   }
+  },
+  {
+   "id": "after-hero",
+   "part": "after",
+   "home": "row",
+   "where": "Page head: 'How it landed.' and the headroom line",
+   "anchor": {
+    "file": "src/AfterPage.jsx",
+    "contains": "{isPast ? 'How it landed.' : 'How it’ll land.'}"
+   },
+   "reach": {
+    "file": "src/AfterPage.jsx",
+    "contains": "figure: isPast ? 'How it landed.' : 'How it’ll land.'"
+   }
+  },
+  {
+   "id": "after-money",
+   "part": "after",
+   "home": "row",
+   "where": "'The money' rows open their sheets; total against the budget (a row, not a step: section 4, Q3)",
+   "anchor": {
+    "file": "src/AfterPage.jsx",
+    "contains": "{isPast ? 'Recorded spent' : 'Expected total'}"
+   },
+   "reach": {
+    "file": "src/AfterPage.jsx",
+    "contains": "label: isPast ? 'Recorded spent' : 'Expected total'"
+   }
+  },
+  {
+   "id": "after-guest-lines",
+   "part": "after",
+   "home": "row",
+   "where": "Photos / questions waiting, into Guests",
+   "anchor": {
+    "file": "src/AfterGuestLines.jsx",
+    "contains": "data-after-guest-lines"
+   },
+   "reach": {
+    "file": "src/AfterPage.jsx",
+    "contains": "{b.lines}"
+   }
+  },
+  {
+   "id": "after-turnout",
+   "part": "after",
+   "home": "question",
+   "where": "Asked once, past only: how many came ('How many came' step, its button Record it)",
+   "anchor": {
+    "file": "src/AfterPage.jsx",
+    "contains": "v2-actual-attendance"
+   },
+   "reach": {
+    "file": "src/AfterPage.jsx",
+    "contains": "<div data-after-step=\"turnout\">{b.turnout}</div>"
+   }
+  },
+  {
+   "id": "after-gift-log",
+   "part": "after",
+   "home": "path",
+   "where": "'Thank-yous & gifts' step: per-guest gift and thanked flags",
+   "anchor": {
+    "file": "src/AfterPage.jsx",
+    "contains": "data-gift-log"
+   },
+   "reach": {
+    "file": "src/AfterPage.jsx",
+    "contains": "<div data-after-step=\"thanks\">{b.gifts}</div>"
+   }
+  },
+  {
+   "id": "after-absent-givers",
+   "part": "after",
+   "home": "row",
+   "where": "'Couldn't come, sent a gift' and its chips, in the thank-yous step's block",
+   "anchor": {
+    "file": "src/AfterPage.jsx",
+    "contains": "Couldn’t come, sent a gift"
+   },
+   "reach": {
+    "file": "src/AfterPage.jsx",
+    "contains": "<div data-after-step=\"thanks\">{b.gifts}</div>"
+   }
+  },
+  {
+   "id": "after-cash-total",
+   "part": "after",
+   "home": "row",
+   "where": "Cash and gift cards total, in the thank-yous step's block",
+   "anchor": {
+    "file": "src/AfterPage.jsx",
+    "contains": "Cash and gift cards"
+   },
+   "reach": {
+    "file": "src/AfterPage.jsx",
+    "contains": "<div data-after-step=\"thanks\">{b.gifts}</div>"
+   }
+  },
+  {
+   "id": "after-thanks-door",
+   "part": "after",
+   "home": "path",
+   "where": "The thank-yous step's button: Write the thank-yous",
+   "anchor": {
+    "file": "src/AfterPage.jsx",
+    "contains": "Write the thank-yous"
+   },
+   "reach": {
+    "file": "src/AfterPage.jsx",
+    "contains": "thanks: () => setSheet({ kind: 'thanks' })"
+   }
+  },
+  {
+   "id": "after-recap",
+   "part": "after",
+   "home": "path",
+   "where": "'The recap' step: note, album link, preview, publish / take down; its button Preview what guests see",
+   "anchor": {
+    "file": "src/AfterPage.jsx",
+    "contains": "data-recap-publish"
+   },
+   "reach": {
+    "file": "src/AfterPage.jsx",
+    "contains": "setRecapPreview(true); toStep('recap')()"
+   }
+  },
+  {
+   "id": "after-recap-draft",
+   "part": "after",
+   "home": "row",
+   "where": "Write it for me (recap), in the recap step's block",
+   "anchor": {
+    "file": "src/AfterPage.jsx",
+    "contains": "draftRecap(event, profile)"
+   },
+   "reach": {
+    "file": "src/AfterPage.jsx",
+    "contains": "<div data-after-step=\"recap\">{b.recap}</div>"
+   }
+  },
+  {
+   "id": "after-lesson",
+   "part": "after",
+   "home": "question",
+   "where": "For next time: one lesson, past only; never lit while another step is open (Q4)",
+   "anchor": {
+    "file": "src/AfterPage.jsx",
+    "contains": "v2-lesson"
+   },
+   "reach": {
+    "file": "src/AfterPage.jsx",
+    "contains": "<div data-after-step=\"lesson\">{b.lesson}</div>"
+   }
+  },
+  {
+   "id": "thanks-hero",
+   "part": "thanks",
+   "home": "kept",
+   "where": "Run head: 'Thanked so far'",
+   "anchor": {
+    "file": "src/ThanksSheet.jsx",
+    "contains": "eyebrow=\"Thanked so far\""
+   },
+   "reach": {
+    "file": "src/ThanksSheet.jsx",
+    "contains": "star={`${sent} of ${yes.length}`}"
+   }
+  },
+  {
+   "id": "thanks-group-note",
+   "part": "thanks",
+   "home": "more",
+   "where": "One note for everyone",
+   "anchor": {
+    "file": "src/ThanksSheet.jsx",
+    "contains": "data-thanks-group"
+   },
+   "reach": {
+    "file": "src/ThanksSheet.jsx",
+    "contains": "openDraft('The thank-you', draftThankYou(event, profile))"
+   }
+  },
+  {
+   "id": "thanks-note",
+   "part": "thanks",
+   "home": "kept",
+   "where": "Current guest's note naming the gift",
+   "anchor": {
+    "file": "src/ThanksSheet.jsx",
+    "contains": "thankYouGiftLine(g)"
+   },
+   "reach": {
+    "file": "src/ThanksSheet.jsx",
+    "contains": "const body = noteFor(g);"
+   }
+  },
+  {
+   "id": "thanks-send",
+   "part": "thanks",
+   "home": "kept",
+   "where": "Text it / Email / Copy",
+   "anchor": {
+    "file": "src/ThanksSheet.jsx",
+    "contains": "Text it</a>"
+   },
+   "reach": {
+    "file": "src/ThanksSheet.jsx",
+    "contains": "Email it</a>"
+   }
+  },
+  {
+   "id": "thanks-mark",
+   "part": "thanks",
+   "home": "path",
+   "where": "The one button: Mark thanked (a record; it sends nothing)",
+   "anchor": {
+    "file": "src/ThanksSheet.jsx",
+    "contains": "thanked — next up."
+   },
+   "reach": {
+    "file": "src/ThanksSheet.jsx",
+    "contains": ">Mark thanked</button>"
+   }
+  },
+  {
+   "id": "thanks-skip",
+   "part": "thanks",
+   "home": "kept",
+   "where": "Skip, counted as unthanked",
+   "anchor": {
+    "file": "src/ThanksSheet.jsx",
+    "contains": "thankYouSkipped: true"
+   },
+   "reach": {
+    "file": "src/ThanksSheet.jsx",
+    "contains": "'Skipped — left unthanked, and the count says so.'"
+   }
+  },
+  {
+   "id": "thanks-up-next",
+   "part": "thanks",
+   "home": "kept",
+   "where": "Up next: three names",
+   "anchor": {
+    "file": "src/ThanksSheet.jsx",
+    "contains": "Up next: {queue.slice(1, 4)"
+   },
+   "reach": {
+    "file": "src/ThanksSheet.jsx",
+    "contains": "queue.length > 4 ? '…' : ''"
    }
   }
  ]
