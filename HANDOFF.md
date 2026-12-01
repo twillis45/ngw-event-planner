@@ -17,6 +17,14 @@
 - 🔴 **Trap: the recertification ruled stage 4 on the wrong definition.** The spine's stage 4 critique P0/P1s block **stage 6**, not stage 4. Read the gate text, not the audit that summarized it.)
 
 Before that, 2026-11-02 (sixtieth entry:
+## December 1, 2026 — the pinned Next bar waits for the hero's ask to leave (branch `claude/compassionate-bardeen-w92teu`, not merged)
+
+- **Bug:** `.next-bar` keyed off an IntersectionObserver on `.hzone` (threshold 0.05). `.hzone` is only the hero's display slot; the ask sits BELOW it on `.hero-card`. Measured at 860x430, "Dinner T-1, vendors": the zone left at scrollTop ~300, "Go with family-style" stayed on screen until ~480, in light AND dark (the elegant dark ask is lit since the 11/26 "C" ruling; the bar is soft, so the lit count no longer saw it).
+- **Guard (written first, red):** `e2e/oneLitButtonOnTheBoard.spec.mjs` now asserts `echoed` = [] (the bar and the hero card's ask never both on screen at a scroll stop). Red at landscape on 12 of 16 elegant cases before the fix. The `together` assertion the brief asked for was already on main.
+- **Fix:** `HostShellV2.jsx` `observeHero`: one observer on the zone AND the ask (first `.hero .hero-card .cta` not `.soft`/`.ghost`); the hero is in view while either is; re-targeted after every render (`useLayoutEffect`, no deps) because the ask node changes when a decision settles. No styling changed. `heroComposition.test.js` re-pinned to the new shape plus one test for the ask.
+- **Verified:** oneLitButtonOnTheBoard + boardMatrix + foldAtTheFoot + the six other `.next-bar` specs on all 7 projects: 589 passed, 0 failed, 0 flaky, 147 skipped (the specs' own skips). The bar still shows in 30/32 board cases; "Graduation (past)" elegant never shows it, same as main. Root jest suites reading HostShellV2: 104/104.
+- **Open:** `hostv2/test/whatsNewIsCurrent` is red on main (What's new covers v2026.12.01.5, last tag .6), not from this change. Owner call: the bar's text is `queue[0].title` ("Resolve 6 decisions") while the bundle hero's button says "Go with family-style" (#378), so the echo does not say what it echoes.
+
 ## November 30, 2026 (overnight, latest) — eleven PRs live, every section has a strong headline; #381 waits on the owner
 
 - **Live:** `11f405b0` (#380), at 6:20 AM EST. Main is `f8726601` (#382, test only, Checks green). The deploys tonight went out one at a time, each checked at 390, 1194, 1440 and 1920 with writes aborted, America/New_York, 0 page errors:

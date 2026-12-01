@@ -5909,16 +5909,48 @@ export default function HostShellV2() {
   // AWAY". The bar is an echo of a hero that has left the viewport; with no hero
   // there is nothing to echo, so absence means "don't show it" (true), matching the
   // useState(true) initial value.
-  const heroIoRef = useRef(null);
+  //
+  // THE ZONE IS NOT THE ASK (12/1/2026, spec oneLitButtonOnTheBoard "echoed").
+  // `.hzone` is only the hero's display slot; the ask button sits BELOW it on
+  // the `.hero-card`. Watching the zone alone (at 5%) raised the bar the moment
+  // the slot left, while the ask it echoes was still whole on screen: at
+  // 860x430 on "Dinner T-1, vendors", the zone left at scrollTop ~300 and "Go
+  // with family-style" stayed on screen until ~480, in both themes, on six of
+  // eight board states. So one observer now watches BOTH the zone and the ask,
+  // and the hero counts as in view while either is. The ask is what the bar
+  // echoes, so the bar waits for it to leave; the zone keeps its old job, so an
+  // ask that starts below the fold does not raise the bar on load.
+  //
+  // The ask node changes without the zone remounting (a decision settles, the
+  // hero switches branch), so the target is re-checked after every render
+  // below; it re-subscribes only when the zone or the ask node is different.
+  const heroIoRef = useRef({ zone: null, ask: null, io: null });
+  const observeHero = useCallback((zone) => {
+    const hero = zone && zone.closest('.hero');
+    const card = hero && hero.querySelector('.hero-card');
+    const ctas = card ? [...card.querySelectorAll('.cta')].filter((c) => c.getClientRects().length) : [];
+    // The ask: the card's first full-tier .cta (the dark soft tier is CSS, not a class).
+    const ask = ctas.find((c) => !c.matches('.soft, .ghost')) || ctas[0] || null;
+    const cur = heroIoRef.current;
+    if (cur.zone === zone && cur.ask === ask && (cur.io || !zone)) return;
+    if (cur.io) cur.io.disconnect();
+    heroIoRef.current = { zone, ask, io: null };
+    if (!zone || typeof IntersectionObserver === 'undefined') { setHeroInView(true); return; }
+    const seen = new Map();
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => seen.set(e.target, e.isIntersecting));
+      setHeroInView([...seen.values()].some(Boolean));
+    }, { threshold: 0 });
+    io.observe(zone);
+    if (ask) io.observe(ask);
+    heroIoRef.current.io = io;
+  }, []);
   const attachHeroZone = useCallback((el) => {
     heroZoneRef.current = el;
-    if (heroIoRef.current) { heroIoRef.current.disconnect(); heroIoRef.current = null; }
-    if (!el || typeof IntersectionObserver === 'undefined') { setHeroInView(true); return; }
-    const io = new IntersectionObserver((es) => { es.forEach(e => setHeroInView(e.isIntersecting)); }, { threshold: 0.05 });
-    io.observe(el);
-    heroIoRef.current = io;
-  }, []);
-  useEffect(() => () => { if (heroIoRef.current) { heroIoRef.current.disconnect(); heroIoRef.current = null; } }, []);
+    observeHero(el);
+  }, [observeHero]);
+  useLayoutEffect(() => { if (heroZoneRef.current) observeHero(heroZoneRef.current); });
+  useEffect(() => () => { const cur = heroIoRef.current; if (cur.io) cur.io.disconnect(); heroIoRef.current = { zone: null, ask: null, io: null }; }, []);
   const handled = plan.handled || [];
   const rollup = plan.vendorReadinessRollup;
 

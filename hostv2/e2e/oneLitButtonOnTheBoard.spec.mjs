@@ -106,11 +106,51 @@ const litOnBoard = () => {
   return { lit, found };
 };
 
+// Runs in the page: is the hero's ask on screen, and is the pinned bar?
+//
+// THE BAR ECHOES AN ASK THAT HAS LEFT (12/1/2026). The bar was driven by an
+// observer on `.hzone`, the hero's display slot. The ask sits BELOW that slot,
+// on the hero card, so at 860x430 on "Dinner T-1, vendors" the slot left the
+// screen at scrollTop ~300 and the bar appeared while "Go with family-style"
+// was still whole on screen until ~480, in both themes. The lit count above
+// stopped seeing it once the bar went soft, so it is measured here directly:
+// at no scroll stop may the bar and the hero's ask both be on screen.
+//
+// The ask is the hero card's first `.cta` that is not `.soft` or `.ghost`
+// (every hero branch, the day-of cue included, renders an `.hero-card`; the
+// dark soft tier is CSS, not a class). On screen means inside the viewport
+// AND inside every clipping ancestor, since wider frames scroll inner columns.
+const echoState = () => {
+  const visibleIn = (e) => {
+    if (!e || !e.getClientRects().length) return false;
+    const b = e.getBoundingClientRect();
+    let top = 0, bottom = innerHeight, left = 0, right = innerWidth;
+    for (let a = e.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+      if (!/(auto|scroll|hidden|clip)/.test(getComputedStyle(a).overflowY)) continue;
+      const r = a.getBoundingClientRect();
+      top = Math.max(top, r.top); bottom = Math.min(bottom, r.bottom);
+      left = Math.max(left, r.left); right = Math.min(right, r.right);
+    }
+    return b.bottom > top && b.top < bottom && b.right > left && b.left < right;
+  };
+  const card = document.querySelector('.hero .hero-card');
+  const ask = card && ([...card.querySelectorAll('.cta')].find((c) => c.getClientRects().length && !c.matches('.soft, .ghost'))
+    || [...card.querySelectorAll('.cta')].find((c) => c.getClientRects().length));
+  const bar = document.querySelector('.next-bar');
+  return {
+    ask: ask ? (ask.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 40) : null,
+    askOnScreen: visibleIn(ask),
+    bar: bar ? (bar.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 50) : null,
+    barOnScreen: visibleIn(bar),
+  };
+};
+
 // Walk every scroller on the board (the phone scrolls `.app`, wider frames
 // scroll inner columns) from top to bottom, collecting lit controls as it goes.
 const walkBoard = async (page) => {
   const seen = new Map();
   const together = [];
+  const echoed = [];
   let barSeen = false;
   const take = async () => {
     const r = await page.evaluate(litOnBoard);
@@ -119,6 +159,8 @@ const walkBoard = async (page) => {
     for (const f of r.found) seen.set(`${f.hero ? 'hero' : 'board'}:${f.label}`, f);
     const onScreen = r.found.filter((f) => f.onScreen);
     if (onScreen.length > 1) together.push(onScreen.map((f) => f.label).join(' + '));
+    const e = await page.evaluate(echoState);
+    if (e.askOnScreen && e.barOnScreen) echoed.push(`${e.ask} + ${e.bar}`);
   };
   await take();
   for (let i = 0; i < 40; i++) {
@@ -141,7 +183,7 @@ const walkBoard = async (page) => {
     await take();
     if (!moved) break;
   }
-  return { lit: [...seen.values()], together, barSeen };
+  return { lit: [...seen.values()], together, echoed, barSeen };
 };
 
 // ?elegant=0, the full board (11/21/2026): the hero's money ask "Use $2,200"
@@ -156,9 +198,11 @@ test(`the board shows at most one lit primary, and only in the hero — ${state.
   // A hero that proposes a pick (our pick, not yet settled) carries the
   // board's one lit act (owner F1, 11/24/2026: "Go with drop-off catering").
   const heroPick = await page.locator('.hero .decopts .decopt.pick:not([aria-pressed])').count();
-  const { lit, together, barSeen } = await walkBoard(page);
+  const { lit, together, echoed, barSeen } = await walkBoard(page);
   test.info().annotations.push({ type: 'lit', description: JSON.stringify(lit) });
   test.info().annotations.push({ type: 'next-bar seen', description: String(barSeen) });
+  test.info().annotations.push({ type: 'echoed', description: JSON.stringify(echoed) });
+  expect(echoed, 'the next bar on screen while the hero ask it echoes is still on screen').toEqual([]);
   expect(lit.filter((f) => !f.hero).map((f) => f.label), 'lit primaries outside the hero (the board\'s lit button is the hero ask)').toEqual([]);
   const heroLit = lit.filter((f) => f.hero).map((f) => f.label);
   expect(heroLit.length, `lit primaries in the hero: ${heroLit.join(' | ')}`).toBeLessThanOrEqual(1);
