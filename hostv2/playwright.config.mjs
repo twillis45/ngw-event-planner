@@ -80,6 +80,7 @@ const SELF_PINNED = [
   '**/upNextGoesWhereTheRowGoes.spec.mjs',
   '**/theChecklistOpensInPlace.spec.mjs',
   '**/theChecklistHasItsPage.spec.mjs',
+  '**/thePaneBarStaysClear.spec.mjs',
   // Its own viewports, 390, 1194 and 1440 (Date & time, Space and Who sits where have their pages, Wave 2 group B, 12/1/2026).
   '**/theDayTheRoomAndTheSeatsHaveTheirPages.spec.mjs',
   // Five wide viewports itself (every wide board: stages in the rail, the title; 11/24/2026).
