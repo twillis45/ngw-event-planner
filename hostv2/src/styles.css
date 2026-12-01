@@ -10101,3 +10101,25 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > .then-fold,
 .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane-run,
 .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane-empty{ grid-column:1 !important; grid-row:5 !important; max-width:680px; box-sizing:border-box; padding:0 40px var(--sp-7); }
+
+/* THE QUESTION AND A QUIET PANEL BESIDE IT (owner, 12/1/2026: "How can we achieve
+   the same and improve the layout?", option B). From 1280 wide, what comes next
+   sits in a narrow panel to the right of the question, top-aligned with it; the
+   question stays first in reading order and the loudest thing on screen. Under
+   1280 it falls under the question (the two-column layout above). */
+@media (min-width:1280px){
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"]{ grid-template-columns:minmax(0, 760px) 320px minmax(0, 1fr); }
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane-detail,
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-panebar-detail{ grid-column:1 / -1 !important; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > .escreen{ grid-row:4 / span 2 !important; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > .then-fold,
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane-run,
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane-empty{ grid-column:2 !important; grid-row:4 !important; max-width:none;
+    margin:var(--sp-6) var(--sp-6) 0 0; padding:var(--sp-4) var(--sp-5); border:1px solid var(--line-soft); border-radius:var(--r-md); background:var(--bg-band); }
+  /* In the panel's narrow measure a row's reason goes under its title, so the
+     title keeps its line. */
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > .then-fold .ef-row{ flex-wrap:wrap; row-gap:var(--sp-1); }
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > .then-fold .ef-row .t{ flex:1 1 0; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > .then-fold .ef-row .ef-r{ order:2; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > .then-fold .ef-row .ef-why{ order:3; flex:1 1 100%; max-width:none; text-align:left; white-space:normal; }
+}
