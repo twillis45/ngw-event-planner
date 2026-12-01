@@ -1898,7 +1898,7 @@
    },
    "reach": {
     "file": "src/MessagesSheet.jsx",
-    "contains": "server.status !== 'unavailable'"
+    "contains": "unreachableIsUnknown && server.status === 'unavailable'"
    }
   },
   {

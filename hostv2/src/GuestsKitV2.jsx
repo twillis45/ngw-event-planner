@@ -11,6 +11,7 @@ import GuestsPage from '@app/guestsKit/GuestsPage.jsx';
 import InvitePage from '@app/guestsKit/InvitePage.jsx';
 import InviteDesignPage from '@app/guestsKit/InviteDesignPage.jsx';
 import UpdatesPage from '@app/guestsKit/UpdatesPage.jsx';
+import QrSheet from '@app/guestsKit/QrSheet.jsx';
 import { useEffect, useState } from 'react';
 import { useLayout } from '@app/guestsKit/layout.js';
 import { KitHostContext } from '@app/guestsKit/kitHost.js';
@@ -63,8 +64,10 @@ export function useKitBox() {
  * @param {boolean} p.sample     a sample plan
  * @param {object} p.actions     hostv2's own sheets for the kit's steps (kitHost.js), so nothing points elsewhere
  * @param {object} p.status      hostv2's saved line ({ msg, ok, action, onAction }), shown in the page where hostv4 shows its own
+ * @param {string} p.openSheet   a sheet the page opens on ('sent': What went out), from a hostv2 door (?parts=new)
+ * @param {object} p.qr          the guest QR over this page ({ dataUrl, onShare, onDone }), ?parts=new
  */
-export default function GuestsKitV2({ event, page, backTo, save, push, onBack, sample, actions, status = null }) {
+export default function GuestsKitV2({ event, page, backTo, save, push, onBack, sample, actions, status = null, openSheet = null, qr = null }) {
   const layout = useLayout();
   const box = useKitBox();
   // The saved line with its Undo, in the kit's own markup, where hostv4 puts it.
@@ -80,7 +83,7 @@ export default function GuestsKitV2({ event, page, backTo, save, push, onBack, s
   const body = (
     <div className="gk-app pushed" key={page}>
       {page === 'guests' && <GuestsPage key={event.id} ev={event} save={save} sample={sample} nav={(acts) => navbar(TITLE.guests, acts)} status={line} onInvite={() => push('invite')} onUpdates={() => push('updates')} layout={layout} />}
-      {page === 'invite' && <InvitePage key={event.id} ev={event} save={save} nav={navbar(TITLE.invite)} status={line} onDesign={() => push('invite-design')} />}
+      {page === 'invite' && <InvitePage key={event.id} ev={event} save={save} nav={navbar(TITLE.invite)} status={line} onDesign={() => push('invite-design')} openSheet={openSheet} />}
       {page === 'invite-design' && <InviteDesignPage key={event.id} ev={event} save={save} nav={navbar(TITLE['invite-design'])} status={line} />}
       {page === 'updates' && <UpdatesPage key={event.id} ev={event} save={save} nav={navbar(TITLE.updates)} status={line} />}
     </div>
@@ -89,6 +92,7 @@ export default function GuestsKitV2({ event, page, backTo, save, push, onBack, s
     <KitHostContext.Provider value={actions || null}>
       <div className="gk gk-v2" data-guests-kit={page} role="dialog" aria-modal="true" aria-label={TITLE[page]} style={box || undefined}>
         {layout === 'phone' ? body : <div className={'tablet ' + layout} data-layout={layout}>{body}</div>}
+        {qr && <QrSheet ev={event} dataUrl={qr.dataUrl} onShare={qr.onShare} onDone={qr.onDone} />}
       </div>
     </KitHostContext.Provider>
   );
