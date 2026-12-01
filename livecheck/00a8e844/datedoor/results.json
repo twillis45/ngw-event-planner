@@ -1,0 +1,90 @@
+[
+ {
+  "W": 390,
+  "type": "Dinner Party",
+  "via": "chip",
+  "most": [
+   "Most dinner parties are evening"
+  ],
+  "bad": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "W": 390,
+  "type": "Brunch",
+  "via": "chip",
+  "most": [
+   "Most brunches are morning"
+  ],
+  "bad": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "W": 390,
+  "type": "Bridal Shower",
+  "via": "chip",
+  "most": [
+   "Most bridal showers are afternoon"
+  ],
+  "bad": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "W": 390,
+  "type": "Birthday",
+  "via": "chip",
+  "most": [
+   "Most birthdays are afternoon"
+  ],
+  "bad": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "W": 1440,
+  "type": "Dinner Party",
+  "via": "chip",
+  "most": [
+   "Most dinner parties are evening"
+  ],
+  "bad": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "W": 1440,
+  "type": "Brunch",
+  "via": "chip",
+  "most": [
+   "Most brunches are morning"
+  ],
+  "bad": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "W": 1440,
+  "type": "Bridal Shower",
+  "via": "chip",
+  "most": [
+   "Most bridal showers are afternoon"
+  ],
+  "bad": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "W": 1440,
+  "type": "Birthday",
+  "via": "chip",
+  "most": [
+   "Most birthdays are afternoon"
+  ],
+  "bad": [],
+  "errs": [],
+  "ok": true
+ }
+]
