@@ -9593,8 +9593,12 @@ input[data-cue], textarea[data-cue]{ outline:revert-layer; border-color:color-mi
   font-size:var(--t-body-s, 14px); font-weight:650; color:var(--ink); border-bottom:1px solid var(--line-soft); }
 details.risk-g > summary.risk-g-h{ cursor:pointer; list-style:none; }
 details.risk-g > summary.risk-g-h::-webkit-details-marker{ display:none; }
-details.risk-g > summary.risk-g-h::after{ content:'▸'; color:var(--muted); margin-left:8px; }
-details.risk-g[open] > summary.risk-g-h::after{ content:'▾'; }
+/* A folded group says it opens, right after its name (owner, 11/30/2026). */
+details.risk-g > summary.risk-g-h{ justify-content:flex-start; }
+.risk-g-show, .risk-g-hide{ color:var(--steel-soft); font-weight:600; font-size:var(--t-body-s); }
+.risk-g-hide{ display:none; color:var(--muted); }
+details.risk-g[open] > summary .risk-g-show{ display:none; }
+details.risk-g[open] > summary .risk-g-hide{ display:inline; }
 .risk-g-n{ margin-left:auto; color:var(--muted); font-weight:550; }
 /* Each stay is a row that opens in place (cohesion G2): the name in ink, never link blue. */
 .stay-row{ display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:12px 0; margin:0; border:0;

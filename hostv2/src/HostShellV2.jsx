@@ -22045,7 +22045,15 @@ export default function HostShellV2() {
                     const quiet = g.sev === 'medium' || g.sev === 'low';
                     // A folded group opens itself when a raise lands on one of its rows.
                     const holdsFocus = sheet.focus != null && g.rows.some((x) => String(x.focusKey) === String(sheet.focus));
-                    const head = <><span>{g.label}</span><span className="risk-g-n" data-risk-count>{g.rows.length}</span></>;
+                    // THE FOLD SAYS IT OPENS (owner, 11/30/2026, live: "Seems to be
+                    // missing items"): a lone ▸ at the far edge read as an empty
+                    // heading. A folded group reads "Keep an eye on it · Show 2 ›",
+                    // the control right after its name; open, "Hide".
+                    const head = quiet
+                      ? <><span data-risk-name>{g.label}</span>
+                          <span className="risk-g-show" data-risk-show>Show <span data-risk-count>{g.rows.length}</span> ›</span>
+                          <span className="risk-g-hide" data-risk-hide>Hide</span></>
+                      : <><span data-risk-name>{g.label}</span><span className="risk-g-n" data-risk-count>{g.rows.length}</span></>;
                     return quiet ? (
                       <details key={g.sev} className="risk-g" data-risk-group={g.label} open={holdsFocus || undefined}>
                         <summary className="risk-g-h">{head}</summary>
