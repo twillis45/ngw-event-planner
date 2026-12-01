@@ -11,11 +11,24 @@
 //   └ ( ) A different amount       ┘
 // and dropped the card's own "Your budget" title, which repeated the question.
 // Measured, not eyeballed: every number here is the mockup's. Made-up names only.
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled } from './fixtures.mjs';
+
+// A DATE WITH NO PRICE PREMIUM. The estimate carries a holiday premium
+// (lib/estimatorFactors: Christmas week, New Year's Eve, the holiday weekends),
+// and with it the tiers move: from 12/22 the plan's $400 landed on Mid-range, the
+// "Covers your plan" row (whose note this measures) went away, and main went red
+// on 12/1 with no code change. `dateIn(21)` walked into Christmas week. The plan
+// is dated the first Wednesday three weeks out (holiday weekends never reach a
+// Wednesday), skipping 12/20-1/2.
+const quietWednesday = () => {
+  const x = new Date(); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() + 21);
+  while (x.getDay() !== 3 || (x.getMonth() === 11 && x.getDate() >= 20) || (x.getMonth() === 0 && x.getDate() <= 2)) x.setDate(x.getDate() + 1);
+  return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+};
 
 const EVENT = {
   id: 't2-budget', name: 'Thanksgiving at the Lanes', type: 'Thanksgiving', createdAt: '2026-11-20',
-  date: dateIn(21), startTime: '15:00', startTimeSource: 'host', venue: 'Our place', venueKind: 'home', venueCity: 'Springfield, VA',
+  date: quietWednesday(), startTime: '15:00', startTimeSource: 'host', venue: 'Our place', venueKind: 'home', venueCity: 'Springfield, VA',
   guestMode: 'count', guestCount: 12, guestCountSource: 'host', guests: [], vendors: [], budget: [], timeline: [],
 };
 
