@@ -53,8 +53,11 @@ export default function AllSectionsSheet({ groups, index, go, onSearch, passNote
         <div key={g.title}>
           <h3 className="sl-gt">{g.title}</h3>
           <div className="sl-panel">
+            {/* No data-door on these rows: it marks the index's tiles, whose one
+                span is the label. A row's span holds its line too, so a reader of
+                [data-door] > span (theNumbersAgree) took every row three times. */}
             {g.rows.map((r) => (
-              <button key={r.k} type="button" className="later-row sec-row sl-row" data-door={r.k} onClick={() => go(r.k)}>
+              <button key={r.k} type="button" className="later-row sec-row sl-row" onClick={() => go(r.k)}>
                 {/* The rail's mark, one glyph per door at every width. */}
                 {sectionIcon(r.k)}
                 <span className="f-main">
