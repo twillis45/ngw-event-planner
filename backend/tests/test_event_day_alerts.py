@@ -43,7 +43,7 @@ def test_no_zone_known_falls_back_to_eastern_and_a_bad_date_is_no_day():
 # ── the window ─────────────────────────────────────────────────────────────
 
 def test_off_the_day_one_an_hour_on_the_day_one_per_quarter_hour():
-    ha._last_sent.clear()
+    ha._reset()
     assert ha._claim("ev", now=0) is True
     assert ha._claim("ev", now=1000) is False                      # off the day: within the hour
     assert ha._claim("ev", now=1000, window=ha.DAY_WINDOW_SECONDS) is True   # on the day: 15 min passed
@@ -113,7 +113,7 @@ def _send_twice(monkeypatch, row, tz, gap_seconds, now_iso):
     monkeypatch.setattr(ha.web_push, "is_configured", lambda: True)
     monkeypatch.setattr(ha.web_push, "send_to_user", fake_push)
     monkeypatch.setattr(ha, "_now_utc", lambda: at(now_iso))
-    ha._last_sent.clear()
+    ha._reset()
     clock = iter([1000.0, 1000.0 + gap_seconds])
     monkeypatch.setattr(ha, "_mono", lambda: next(clock))
     asyncio.run(ha.alert_host("ev1", "rsvp", "Dana", "No"))

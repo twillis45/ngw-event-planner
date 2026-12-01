@@ -15,6 +15,7 @@ import { guestPathState } from './guestPath';
 import { guestCountFor } from './guestCountFor';
 import { confirmedRsvpCovers } from './confirmedCovers';
 import { rsvpState } from './rsvp';
+import { readSplit, settle, formatCents } from './costSplit';
 
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 const shortDay = (iso) => new Date(String(iso).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -65,4 +66,65 @@ export function guestsHeadline(event, { now = new Date() } = {}) {
   }
   if (!of) return null;
   return { label: 'Who’s coming', figure: plural(of, 'guest', 'guests'), sub: '' };
+}
+
+// ─── THE SEVEN MORE (11/30/2026, owner: "Go with recommendations") ──────────
+// Split the costs, Co-hosts, Share with family and Feeling stuck? opened with
+// their title alone; People you're hiring, Who sits where and Your checklist
+// lost their figure on a new plan (no vendors, nobody yes yet, no steps).
+// Each reads only what its sheet already shows.
+
+/** Split the costs: what is left to settle, or that everyone is even, or the question. */
+export function splitHeadline(event, plan) {
+  const split = readSplit(event || {}, plan);
+  const r = settle(split);
+  const label = 'Splitting the costs';
+  if (split.people.length < 2 || !r.total) {
+    return { label, figure: 'Who’s splitting?', sub: split.people.length ? 'Add who else is in, and what each person paid.' : 'Add who’s in and what each person paid.' };
+  }
+  if (!r.transfers.length) return { label, figure: 'Everyone’s even', sub: formatCents(r.total) + ' total, split ' + split.people.length + ' ways.' };
+  const owed = r.transfers.reduce((a, t) => a + t.amount, 0);   // cents, as settle() keeps them
+  return { label, figure: formatCents(owed) + ' to settle', sub: plural(r.transfers.length, 'payment', 'payments') + ' settles it — ' + formatCents(r.each) + ' each.' };
+}
+
+/** Co-hosts: the people planning with her, or the invite question. `cohosts` is the sheet's loaded list, or null while it loads. */
+export function cohostsHeadline({ isCohost = false, cohosts = null } = {}) {
+  const label = 'Who plans with you';
+  if (isCohost) return { label, figure: 'You’re co-hosting', sub: '' };
+  const n = Array.isArray(cohosts) ? cohosts.length : 0;
+  if (n) return { label, figure: plural(n, 'co-host', 'co-hosts'), sub: '' };
+  return { label, figure: 'Plan it with someone?', sub: '' };
+}
+
+/** Share with family: whether the view-only link is on (the sheet keeps no list of who has it). */
+export function familyHeadline(event) {
+  const on = !!String((event || {}).familyCode || '').trim();
+  return on
+    ? { label: 'The family link', figure: 'The link is on', sub: 'Anyone you send it to can look, not change anything.' }
+    : { label: 'The family link', figure: 'Share it with family?', sub: '' };
+}
+
+/** Feeling stuck?: its own question leads (owner, 11/30/2026); the one next move
+ *  (the hero's own nextCue) is the line under it. */
+export function helpHeadline(nextCue) {
+  // The cue's own count rides its label on the board (" · 4 open"); the line is the move alone.
+  const move = nextCue && nextCue.label ? String(nextCue.label).replace(/\s*·\s*\d+ open$/, '') : '';
+  return { label: '', figure: 'Have a specific question?', sub: move ? 'Your next move: ' + move : 'Nothing is waiting on you right now.' };
+}
+
+/** People you're hiring, before anyone is on the list: how many the sheet suggests below. */
+export function vendorsEmptyHeadline(suggested) {
+  const n = Number(suggested) || 0;
+  return { label: 'Who you’ve hired', figure: 'No one hired yet', sub: n ? plural(n, 'kind of help', 'kinds of help') + ' this event usually needs, below.' : '' };
+}
+
+/** Who sits where, before anyone has said yes. */
+export function seatingEmptyHeadline() {
+  // No "Seated so far" label: nothing is seated because nothing is confirmed (gold07).
+  return { label: '', figure: 'No one to seat yet', sub: 'Once someone says yes, their name shows up here to be seated.' };
+}
+
+/** Your checklist, before it has steps. */
+export function tasksEmptyHeadline() {
+  return { label: 'Checked off', figure: 'No checklist yet', sub: '' };
 }

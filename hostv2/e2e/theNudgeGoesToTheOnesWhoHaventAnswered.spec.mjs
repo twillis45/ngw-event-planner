@@ -128,7 +128,7 @@ test('the batch emails the unanswered, skips the recently nudged, and texts go i
   expect(posts.map((p) => p.recipient_email)).toEqual(['maya@example.test', 'lee@example.test']);
   for (const p of posts) {
     expect(p.deliver_email).toBe(true);
-    expect(p.subject).toMatch(/nudge/i);
+    expect(p.subject).toMatch(/^Can you make it to /);
     expect(p.body).toContain(`rsvp=${CODE}`);
   }
 
