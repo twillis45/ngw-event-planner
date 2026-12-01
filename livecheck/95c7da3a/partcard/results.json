@@ -1,0 +1,58 @@
+[
+ {
+  "W": 390,
+  "who": "Example Rotisserie",
+  "part": "vendors",
+  "rows": 1,
+  "nameTop": -855,
+  "cardTop": -868,
+  "cardH": 2723,
+  "vh": 844,
+  "inView": false,
+  "errs": [],
+  "posts": 1,
+  "ok": false
+ },
+ {
+  "W": 390,
+  "who": "Alder Rentals",
+  "part": "vendors",
+  "rows": 2,
+  "nameTop": -840,
+  "cardTop": -853,
+  "cardH": 2551,
+  "vh": 844,
+  "inView": false,
+  "errs": [],
+  "posts": 1,
+  "ok": false
+ },
+ {
+  "W": 1194,
+  "who": "Example Rotisserie",
+  "part": "vendors",
+  "rows": 1,
+  "nameTop": 268,
+  "cardTop": 255,
+  "cardH": 2355,
+  "vh": 834,
+  "inView": true,
+  "errs": [],
+  "posts": 1,
+  "ok": true
+ },
+ {
+  "W": 1194,
+  "who": "Alder Rentals",
+  "part": "vendors",
+  "rows": 2,
+  "nameTop": 268,
+  "cardTop": 255,
+  "cardH": 2207,
+  "vh": 834,
+  "inView": true,
+  "errs": [],
+  "posts": 1,
+  "ok": true
+ }
+]

@@ -24,3 +24,15 @@ card. Card top measured before and after. Probe: livecheck/hold-409.cjs → hold
 10/10 (hold409b, hold409c). With ?shell=new&parts=new the section opens as the part page, which has no .vcard; the
 hold (scoped to `.sheet .vcard.open`) does not apply there, and the probe did not reach a vendor card from the part
 page's rows (tap timed out). Not measured; not counted as a miss.
+
+## Known defect on 95c7da3a: part-page vendor row opens the card off screen at 390
+
+?shell=new&parts=new → People you're hiring (part page) → tap a vendor row → the People you're hiring sheet opens with
+that card open (`.sheet[role="dialog"] .vcard.open`). Probe: livecheck/partcard-409.cjs → partcard/.
+
+| Width | Example Rotisserie (catering) | Alder Rentals |
+|---|---|---|
+| 390 | name at −855px (card top −868, card 2723px tall) — off screen | name at −840px — off screen |
+| 1194 | name at 268px — in view | name at 268px — in view |
+
+Parent reports the fix is on branch v2-sheet-frame (PR coming). Recheck: name toBeInViewport at 390.
