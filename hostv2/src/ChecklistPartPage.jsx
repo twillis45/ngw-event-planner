@@ -17,6 +17,7 @@ import { partPath } from '@app/lib/partPath';
 import { checklistPhases, keepDinnerTogether, stepDateText } from '@app/lib/checklistPhases';
 import { checklistProgress, timelineStepResolved } from '@app/lib/taskEngine';
 import { planningStepAfterTheDay } from '@app/lib/taskLead';
+import { tasksEmptyHeadline } from '@app/lib/sectionHeadlines';
 
 export const CHECKLIST_TITLE = 'Your checklist';
 
@@ -85,7 +86,7 @@ export default function ChecklistPartPage({ event, dinnerIds = null, a, common, 
   ) : null;
   return (
     <PartPage {...common} pathAside={false} pathInline part="checklist" sub="" question={null}
-      hero={prog.total ? { label: 'Checked off', figure: prog.done + ' of ' + prog.total } : { label: CHECKLIST_TITLE, figure: 'No steps yet' }}
+      hero={prog.total ? { label: 'Checked off', figure: prog.done + ' of ' + prog.total } : (({ label, figure }) => ({ label, figure }))(tasksEmptyHeadline())}
       guide={guide} heading="Your checklist, start to finish" path={path} tap={tap}
       go={{ check: next ? () => a.checkTask(next.t.id) : null, draft: a.draftTasks }}
       after={after} moreTitle={CHECKLIST_TITLE}
