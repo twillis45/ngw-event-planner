@@ -342,6 +342,10 @@
 .gk .partpage .guide { margin: -8px 2px 16px; font-size: var(--t-body, 15.5px); color: var(--ink-2); max-width: 34em; }
 .gk .partpage .guide p { margin: 0; }
 .gk .partpage [data-path-fold] { margin-top: 4px; }
+/* The fold's chevron turns down while the path is open (live check of #379). */
+.gk .partpage [data-path-fold] .gk-chev { transition: transform 160ms ease; }
+.gk .partpage [data-path-fold] [aria-expanded="true"] .gk-chev { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .gk .partpage [data-path-fold] .gk-chev { transition: none; } }
 /* A call asked INSIDE a page (Calls to make's lead card) sits under the page's
    hero, so it is a section-tier question, never a second large headline (one
    per screen, UX_12 §4). Outranks .gk.gk-v2 .gk-q, which sets the display size. */
@@ -373,3 +377,14 @@
 .gk.gk-part .tablet .view > * { max-width: 780px; }
 .gk.gk-part .tablet.compact .view > .navbar { left: 24px; }
 .gk.gk-part .tablet.compact .action { right: max(24px, calc(100% - 32px - 780px)); }
+
+/* THE PATH IS ITS OWN COLUMN FROM 1440 (owner, 11/30/2026): the page keeps the
+   old sheet's measure (780) and "Start to finish" stands beside it, open, level
+   with the headline, and stays in view as the page scrolls. */
+.gk.gk-part .tablet .view > .partpage.with-aside { max-width: 1180px; display: grid; grid-template-columns: min(780px, calc(100% - 292px)) minmax(260px, 1fr); column-gap: 32px; align-items: start; }
+.gk .partpage.with-aside > * { grid-column: 1; min-width: 0; }
+.gk .partpage.with-aside > .pathside { grid-column: 2; grid-row: 1 / span 60; position: sticky; top: 0; }
+.gk .partpage .pathside > .psh { margin-top: 0; }
+/* The pane's button stays on the page's column (the same expression as the
+   grid's first track, in the pane's terms: 64px of padding, 292px of path). */
+.gk.gk-part .tablet.compact:has(.partpage.with-aside) .action { right: max(24px, calc(100% - 32px - min(780px, 100% - 356px))); }

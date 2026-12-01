@@ -20,10 +20,23 @@ const fmtDate = (iso) => {
 // eslint-disable-next-line no-undef
 const RELEASE_TIMES = typeof __NGW_RELEASE_TIMES__ !== 'undefined' ? __NGW_RELEASE_TIMES__ : {};
 
+// vYYYY.MM.DD.N as numbers, so .10 follows .9.
+const calverKey = (t) => (String(t).match(/^v(\d+)\.(\d+)\.(\d+)\.(\d+)$/) || []).slice(1).map(Number);
+const calverCmp = (a, b) => { const x = calverKey(a), y = calverKey(b); for (let i = 0; i < 4; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
+// `through` is the earliest release an entry can ship in (owner, 11/30/2026):
+// main's checks can carry a merge past midnight EST into the next day's tag.
+// The entry's release is the first one at or after it.
+const releaseOf = (through, releaseTimes) => {
+  if (!through || calverKey(through).length !== 4) return null;
+  if (releaseTimes[through]) return through;
+  return Object.keys(releaseTimes).filter((t) => calverKey(t).length === 4 && calverCmp(t, through) >= 0).sort(calverCmp)[0] || null;
+};
+
 // "Nov 24, 2026 · 11:44 PM EST": the release's own date and time, in the
 // host's zone. Without a known release time, the entry's date alone.
 const fmtWhen = (e, releaseTimes, timeZone) => {
-  const at = e.through && releaseTimes[e.through] ? new Date(releaseTimes[e.through]) : null;
+  const tag = releaseOf(e.through, releaseTimes);
+  const at = tag ? new Date(releaseTimes[tag]) : null;
   if (!at || !Number.isFinite(at.getTime())) return fmtDate(e.date);
   const opts = timeZone ? { timeZone } : {};
   const day = at.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', ...opts });

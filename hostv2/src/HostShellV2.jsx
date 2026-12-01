@@ -1444,6 +1444,18 @@ export default function HostShellV2() {
   // No rail, no ☰ eyebrow; a header-switcher, the parts ribbon, a full-width
   // board and a docked bottom bar instead. lib/responsiveSurface owns the rule.
   const portrait = usePortrait();
+  // THREE COLUMNS FROM 1024 (owner, 11/30/2026: "Should landscape for iPad be
+  // 3 column?", yes: sidebar · list · open card; first from 1194, then from 1024
+  // so iPad mini and Air landscape have them too). Below 1024 a part page's
+  // card opens over the page, which stays behind it.
+  const [splitWide, setSplitWide] = useState(() => { try { return window.matchMedia('(min-width: 1024px)').matches; } catch { return false; } });
+  useEffect(() => {
+    let mq; try { mq = window.matchMedia('(min-width: 1024px)'); } catch { return undefined; }
+    const on = () => setSplitWide(mq.matches);
+    on();
+    mq.addEventListener ? mq.addEventListener('change', on) : mq.addListener(on);
+    return () => (mq.removeEventListener ? mq.removeEventListener('change', on) : mq.removeListener(on));
+  }, []);
   const splashTimer = useRef(null);
   const endSplash = () => setSplash(s => {
     if (s !== 'up') return s;
@@ -3214,13 +3226,32 @@ export default function HostShellV2() {
     const litPick = !!(opts.lit && proposedOpt);
     const goWith = goWithLabel;
     const alts = proposedOpt ? nd.options.filter(o => o !== proposedOpt) : nd.options;
-    const open = decDiscloseId === nd.id;
+    // A QUESTION THAT NAMES ITS ANSWERS SHOWS THEM (owner, 11/30/2026, "Go with
+    // recommendations"): "Seated dinner or buffet / family-style?" over one
+    // card read as a question and an answer that don’t match. With four
+    // options or fewer, every one is a row (ours first and tagged, its "Go
+    // with" right under it); "Other ways" folds only a longer list.
+    // The board's hero only (a sheet keeps its fold), and not on a short wide
+    // screen (1024x768 to 1180x820): there every answer it offers must start
+    // and end in the first screen (aShortLandscapeFitsEveryAsk), so the fold stays.
+    // Tablets keep it too: a tall iPad's first screen ends at the fold, above
+    // the bar (aTallIPadGetsItsOwnBoard), and the extra rows ran 22-61px past it.
+    // The owner's approved render was the phone (390) and the desktop (1440).
+    const shortWide = typeof window !== 'undefined' && window.innerWidth >= 1024 && window.innerHeight < 900;
+    const roomForAll = bp === 'mobile' || (bp === 'desktop' && !shortWide);
+    // And only while the other answers are short (10 words or fewer in all):
+    // Thanksgiving's four 12-word answers ran Next step to 85 words against
+    // UX_12's 40-word budget (theNextStepKeepsItsWordBudget, a ratchet that may
+    // only fall), so long answers keep the fold.
+    const altWords = alts.reduce((n, o) => n + String(o.label || '').split(/\s+/).filter((w) => /[A-Za-z0-9$]/.test(w)).length, 0);
+    const showAll = !!(opts.lit && proposedOpt) && nd.options.length <= 4 && roomForAll && altWords <= 10;
+    const open = showAll || decDiscloseId === nd.id;
     // THE ONE DISCLOSURE CONTROL (ruling A, 2026-07-30). It toggles
     // decDiscloseId IN PLACE — it settles nothing and routes nowhere — so it
     // wears the disclosure triangle (▸ closed, ▾ open), never a navigation
     // glyph, and no count (the rows it reveals carry their own). Defined once;
     // with a lit pick (F1) it shares the "Go with …" row.
-    const disc = alts.length > 0 ? (open
+    const disc = alts.length > 0 && !showAll ? (open
       ? <button className="decopt-disc" onClick={() => setDecDiscloseId(null)}>Other ways  ▾</button>
       : <button className="decopt-disc" onClick={() => setDecDiscloseId(nd.id)}>Other ways  ▸</button>) : null;
     const optRow = (o, isPick) => (
@@ -3333,6 +3364,7 @@ export default function HostShellV2() {
                 {disc}
               </div>
             ) : disc}
+            {/* The lit act stays right under our pick; the other answers follow it. */}
             {open && alts.map(o => optRow(o, false))}
           </>
         ) : (
@@ -6597,9 +6629,27 @@ export default function HostShellV2() {
   // make join them. A vendor route with a section (payment, insurance) is a
   // focused door too, so it keeps the old sheet's card.
   const PART_OF_KIND = { food: 'food', foodplan: 'food', bringing: 'food', venue: 'venue', budget: 'money', vendors: 'vendors', decisions: 'calls' };
-  const partsKitPage = !partsNew || !sheet || guestsKitPage ? null
-    : sheet.kind === 'parts-kit' ? sheet.page
-      : (!sheet.legacy && !sheet.focus && !sheet.vendorSection && PART_OF_KIND[sheet.kind]) || null;
+  const partOf = (s) => (!s ? null : s.kind === 'parts-kit' ? s.page
+    : (!s.legacy && !s.focus && !s.vendorSection && PART_OF_KIND[s.kind]) || null);
+  const partsKitPage = !partsNew || !sheet || guestsKitPage ? null : partOf(sheet);
+  // THREE COLUMNS (owner, 11/30/2026): from 1194 with the sidebar up, a card
+  // that People you're hiring or Calls to make opens one tap down docks beside
+  // the page, which stays up as the list. The card is the same old sheet, and
+  // its Back still returns to the page alone. A sheet opened from the card
+  // (from is the card, not the page) is the screen, as before.
+  const partsBeside = partsNew && splitWide && (railUp || shellSide) && sheet && sheet.legacy && !guestsKitPage
+    && ['vendors', 'calls'].includes(partOf(sheet.from)) ? partOf(sheet.from) : null;
+  // THE CARD IS THE SELECTED ITEM (owner, 11/30/2026: "Selected item only"):
+  // docked beside the list, a card opened on one vendor or one call shows that
+  // one, titled with its name, not the whole sheet again. With no item (More's
+  // "Everyone, card by card", "Every call on one page") it is the whole sheet.
+  const besideOne = partsBeside && sheet && sheet.focus ? String(sheet.focus) : null;
+  const besideVendor = besideOne && sheet.kind === 'vendors' ? ((event && event.vendors) || []).find(v => v && String(v.id) === besideOne) || null : null;
+  // THE CARD OPENS OVER ITS PAGE (owner, 11/30/2026: at 834 a vendor's card
+  // floated over the home board): with no room beside it, the page it came
+  // from stays mounted under the card, out of reach (inert) until it closes.
+  // (Any sheet the page opened: `legacy` one tap down, or `over` it, like Food's diet.)
+  const partsUnder = partsNew && !partsBeside && !partsKitPage && sheet && !guestsKitPage && partOf(sheet.from) ? partOf(sheet.from) : null;
   const kitLayer = !!(guestsKitPage || partsKitPage);
   // The calendar's own sheets (a step, a date of her own, "Add a date") are the
   // same kit Sheet, so Back closes them first too (live check of #358: it closed
@@ -6692,6 +6742,10 @@ export default function HostShellV2() {
           overlayPushedRef.current = true;
           try { window.history.pushState({ ngwOverlay: true }, ''); } catch { /* history blocked */ }
         }
+        // THE LEAD CARD IS THE PAGE'S OWN THIRD COLUMN (owner, 11/30/2026: "Open
+        // the lead item"): closing it leaves the page with it, since the page
+        // would only open it again. Any other card returns to the page.
+        if (s.lead) return s.from.from || null;
         return s.from;
       }
       return null;
@@ -11937,7 +11991,8 @@ export default function HostShellV2() {
       data-bp={bp} data-wide={isWideScreen ? '1' : '0'} data-rail={railUp ? '1' : '0'}
       data-railmin={railUp && railMin ? '1' : '0'} data-tall={tallTablet ? '1' : '0'} data-pill={phonePill ? '1' : '0'}
       data-shell={shellTabs ? 'new' : shellSide ? 'side' : shellPane ? 'pane' : undefined}
-      data-shellmenu={shellPane ? (shellMenu ? '1' : '0') : undefined}>
+      data-shellmenu={shellPane ? (shellMenu ? '1' : '0') : undefined}
+      data-parts-beside={partsBeside || undefined}>
       {/* ── THE PERSISTENT SECTION RAIL (VIEWPORT_PORT_RULING step 3) ─────────
           Six of six leaders (Motion, Height, Wrike, Bonsai, Asana, Plane) put
           global nav in a persistent left rail and never behind a hamburger at
@@ -17846,8 +17901,10 @@ export default function HostShellV2() {
       {/* ── A PAGE FOR EACH PLAN PART (?parts=new; PartsKitV2). What the page
           doesn't hold itself opens the old sheet's own section over it
           (`legacy`), and that sheet's Back returns here (`from`). ── */}
-      {partsKitPage && (() => {
-        const here = sheet;
+      {(partsKitPage || partsBeside || partsUnder) && (() => {
+        // Beside a card (three columns) or under it, the page is the sheet the card came from.
+        const here = partsBeside || partsUnder ? sheet.from : sheet;
+        const partPage = partsKitPage || partsBeside || partsUnder;
         const legacy = (kind, extra) => () => setSheet({ kind, legacy: true, ...(extra || {}), from: here });
         const over = (s) => () => setSheet({ ...s, from: here });
         const hostRows = hostRowsGo();
@@ -17888,6 +17945,9 @@ export default function HostShellV2() {
               // The food phase resolves to the board's own call (foodND), so that id.
               decisionId: (nd && nd.id) || (() => { try { const idn = decisionIdentityFor(a); return idn ? idn.decisionId : null; } catch { return null; } })(),
               label: pick ? goWithLabel(pick.label) : ctaLabelFor(a.cta, actionRoute(event, a), event),
+              // The vendor the action is about (its route's focus), so People
+              // you're hiring can name the act in its own words (live check of #381).
+              vendorId: (() => { try { const r = resolveRoute(actionRoute(event, a)); return r && r.kind === 'vendors' && r.focus ? r.focus : null; } catch { return null; } })(),
               go: pick ? () => decide(nd, pick.value) : openAction(a),
               title: titleOf(a),
               ask: pick ? (foodPanelQuestion(nd) || null) : null,
@@ -17903,12 +17963,16 @@ export default function HostShellV2() {
           };
         };
         return (
-          <PartsKitV2 event={event} page={partsKitPage}
+          <PartsKitV2 event={event} page={partPage} beside={!!partsBeside} under={!!partsUnder}
             backTo={here.from ? (here.from.kind === 'sections' ? 'All sections' : 'Back') : 'Your plan'}
-            onBack={closeSheet}
-            status={toastMsg ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction } : null}
+            onBack={partsBeside ? () => setSheet(here.from || null) : closeSheet}
+            // From 1194 beside the sidebar the third column is always showing: a
+            // page with nothing beside it opens its lead item there (PartsKitV2).
+            auto={!partsBeside && !partsUnder && partsNew && splitWide && (railUp || shellSide)}
+            // Under a card (below 1024) the page is out of reach, so the shell keeps the line.
+            status={toastMsg && !partsUnder ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction } : null}
             foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} spend={spend}
-            engine={engineFor(partsKitPage)}
+            engine={engineFor(partPage)}
             costRows={hostRows.map(r => ({ ...r, go: r.kind === 'budget' ? pay(r.budgetRowIds[0]) : r.kind === 'vendors' ? legacy('vendors', { focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : r.kind === 'space' ? over({ kind: 'space' }) : legacy('budget') }))}
             calls={{ board: decisionBoard, ordered: callsOrdered, ndFor: playbookDecisionND }}
             // THE STRONG HERO HEADLINE (owner, 11/29/2026; UX_12 §4): each part
@@ -17959,11 +18023,11 @@ export default function HostShellV2() {
               split: over({ kind: 'split' }),
               sponsors: over({ kind: 'budget', focus: 'sponsors' }),
               // People you're hiring: a vendor's own card, at its section.
-              openVendor: (id, section) => legacy('vendors', { focus: id, vendorSection: section || null })(),
+              openVendor: (id, section, extra) => legacy('vendors', { focus: id, vendorSection: section || null, ...(extra || {}) })(),
               exportCsv: () => exportVendorsCsv(),
               statusLabel: vendorStatusLabel,
               // Calls to make: a call's own card; the whole sheet; settle in place.
-              openCall: (id) => legacy('decisions', { focus: id })(),
+              openCall: (id, extra) => legacy('decisions', { focus: id, ...(extra || {}) })(),
               calls: legacy('decisions'),
               decide: (nd, v) => decide(nd, v),
             }}
@@ -17979,7 +18043,7 @@ export default function HostShellV2() {
       {sheet && !kitLayer && (
         <>
           <div className="sheet-scrim" onClick={closeSheet} />
-          <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabIndex={-1} ref={sheetRef} {...sheetSwipe}>
+          <div className="sheet" role="dialog" aria-modal={partsBeside ? 'false' : 'true'} aria-labelledby="sheet-title" tabIndex={-1} ref={sheetRef} {...sheetSwipe}>
             {/* ── THE FOOTER DOCKS BELOW THE SCROLLER (owner, 11/21/2026) ──────
                 A bar pinned OVER a scrolling sheet always has something under
                 it: at 860x430 and 1024x768 "Copy the shopping list", "Search
@@ -18028,7 +18092,7 @@ export default function HostShellV2() {
                     ‹ Sections
                   </button>
                 )}
-              <strong id="sheet-title" role="heading" aria-level={2}>{sheet.kind === 'nav' ? 'Jump to' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'Everything in your plan' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? 'People you’re hiring' : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? 'Your checklist' : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? 'Calls to make' : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? 'What could go wrong' : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your events' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
+              <strong id="sheet-title" role="heading" aria-level={2}>{sheet.kind === 'nav' ? 'Jump to' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'Everything in your plan' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : 'People you’re hiring') : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? 'Your checklist' : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? 'What could go wrong' : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your events' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
               </div>
               {(() => {
                 // ── CLOSE EARNS ITS WEIGHT AS THE WORK LANDS (2026-09-17) ────────
@@ -18205,7 +18269,7 @@ export default function HostShellV2() {
               <>
                 {/* Hero copy (host request 2026-07-11): the open count is the star —
                     decisionBoard is the ONE decision source (queue item 10). */}
-                {(() => {
+                {!besideOne && (() => {
                   const openN = openCallsN;
                   const lockedN = (decisionBoard.locked || []).length;
                   // Wave-2b: parked-for-later decisions keep the sheet honest even with
@@ -18254,7 +18318,7 @@ export default function HostShellV2() {
                 })()}
                 {/* hostDifficulty adapter (task 1): a hard event opens with reassurance,
                     an easy one with a calm line; moderate stays silent (baseline). */}
-                {(() => {
+                {!besideOne && (() => {
                   if (!(decisionBoard.open || []).length) return null;
                   // EMOTION-STATE (roadmap #5): overwhelm is read from BEHAVIOR — a full plate
                   // AND a short runway — so this speaks to the host's STATE, not just the event's
@@ -18324,7 +18388,9 @@ export default function HostShellV2() {
                   // Host override (task 3): float pinned decisions to the top; the board's
                   // own priority order holds for the rest. Order + fold both come from
                   // callsOrdered/callsFolded above — one source, so the copy can't lie.
-                  const ordered = callsFolded ? callsOrdered.slice(0, callsFocus) : callsOrdered;
+                  // Docked beside the list: only the call it was opened on.
+                  const ordered = besideOne ? callsOrdered.filter(row => String(row.id) === besideOne) : callsFolded ? callsOrdered.slice(0, callsFocus) : callsOrdered;
+                  if (besideOne && !ordered.length) return null;
                   // When nothing's open but decisions are parked, the deferred shelf
                   // below carries the honest state — don't also print "Nothing waiting
                   // on you." (that reads as a dead end and buries the horizon).
@@ -18607,7 +18673,7 @@ export default function HostShellV2() {
                 })}</div>
                 {/* The rest of a paced board — one tap away, never withheld. Mirrors the
                     home queue's "+N more" vocabulary. */}
-                {callsFolded && (
+                {callsFolded && !besideOne && (
                   <button className="later-row" style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', borderTop: 'none', cursor: 'pointer', padding: '9px 0' }}
                     onClick={() => setCallsOpen(true)}>
                     <span className="t" style={{ color: 'var(--muted)', fontWeight: 550 }}>+ {callsOrdered.length - callsFocus} more — show the rest</span>
@@ -18621,7 +18687,7 @@ export default function HostShellV2() {
                     open it folds into a quiet toggle (matching the app's fold vocabulary);
                     when nothing's open the hero already framed it, so the list shows plainly.
                     Informational + muted — a planner parks these, doesn't nag. */}
-                {(decisionBoard.deferred || []).length > 0 && (() => {
+                {!besideOne && (decisionBoard.deferred || []).length > 0 && (() => {
                   const later = decisionBoard.deferred || [];
                   const openN = (decisionBoard.open || []).length;
                   const shown = openN === 0 || decLaterOpen;
@@ -18655,7 +18721,7 @@ export default function HostShellV2() {
                 {/* THE DECIDED CALLS ARE ONE GREEN ROW (owner, 11/24/2026, the
                     DoneFold rule) until she reopens them for the session; a
                     routed focus on one of them ("Change the call") opens them. */}
-                {(decisionBoard.locked || []).length > 0 && !reopened.isOpen('calls:settled', (decisionBoard.locked || []).length > 0)
+                {!besideOne && (decisionBoard.locked || []).length > 0 && !reopened.isOpen('calls:settled', (decisionBoard.locked || []).length > 0)
                   && !(sheet.focus && (decisionBoard.locked || []).some(r => r && r.id === sheet.focus)) && (
                   <div style={{ marginTop: 'var(--sp-3)' }}>
                     <DoneFold text={`Settled · all ${(decisionBoard.locked || []).length} decided`} onOpen={() => reopened.reopen('calls:settled')} />
@@ -18665,7 +18731,7 @@ export default function HostShellV2() {
                   || !!(sheet.focus && (decisionBoard.locked || []).some(r => r && r.id === sheet.focus))) && (
                   <>
                     <div className="shelf-label" style={{ margin: '14px 0 var(--sp-1)' }}>Settled</div>
-                    {(decisionBoard.locked || []).map((r, i) => {
+                    {(decisionBoard.locked || []).filter(r => !besideOne || (r && String(r.id) === besideOne)).map((r, i) => {
                       const why = latestRationaleForSubject(event, r.id);
                       // An optioned call stays changeable after it's settled —
                       // "change" re-opens the same chips, and a routed focus
@@ -22026,7 +22092,15 @@ export default function HostShellV2() {
                     const quiet = g.sev === 'medium' || g.sev === 'low';
                     // A folded group opens itself when a raise lands on one of its rows.
                     const holdsFocus = sheet.focus != null && g.rows.some((x) => String(x.focusKey) === String(sheet.focus));
-                    const head = <><span>{g.label}</span><span className="risk-g-n" data-risk-count>{g.rows.length}</span></>;
+                    // THE FOLD SAYS IT OPENS (owner, 11/30/2026, live: "Seems to be
+                    // missing items"): a lone ▸ at the far edge read as an empty
+                    // heading. A folded group reads "Keep an eye on it · Show 2 ›",
+                    // the control right after its name; open, "Hide".
+                    const head = quiet
+                      ? <><span data-risk-name>{g.label}</span>
+                          <span className="risk-g-show" data-risk-show>Show <span data-risk-count>{g.rows.length}</span> ›</span>
+                          <span className="risk-g-hide" data-risk-hide>Hide</span></>
+                      : <><span data-risk-name>{g.label}</span><span className="risk-g-n" data-risk-count>{g.rows.length}</span></>;
                     return quiet ? (
                       <details key={g.sev} className="risk-g" data-risk-group={g.label} open={holdsFocus || undefined}>
                         <summary className="risk-g-h">{head}</summary>
@@ -27029,7 +27103,7 @@ export default function HostShellV2() {
               const chipify = (s) => String(s || '').split(' — ')[0].split('.')[0].slice(0, 42);
               const unbookedSuggestions = vendorPlan.relevant ? vendorPlan.categories.filter(c => !c.booked) : [];
               const hasVendors = (event.vendors || []).length > 0;
-              const rc = rollup && rollup.counts && rollup.counts.total > 0 ? rollup.counts : null;
+              const rc = !besideVendor && rollup && rollup.counts && rollup.counts.total > 0 ? rollup.counts : null;
               return (
               <>
               {/* Hero copy (host request 2026-07-11): the readiness count leads,
@@ -27098,7 +27172,7 @@ export default function HostShellV2() {
 
                   Tapping opens that vendor's card, where the six axes and the
                   next action already live. No new surface; a way in. */}
-              {(() => {
+              {!besideVendor && (() => {
                 const paid = hiredVendors(event);
                 if (paid.length < 2) return null;
                 let top = null;
@@ -27123,7 +27197,7 @@ export default function HostShellV2() {
                   </button>
                 );
               })()}
-              {vendorPlan.relevant && (
+              {vendorPlan.relevant && !besideVendor && (
                 // Port of Figma 416:60 — the market picker folds to a hairline
                 // disclosure row ("Which market · <label> ›"); tapping opens the
                 // full picker. Keeps the calm summary calm (was an always-open select).
@@ -27178,7 +27252,7 @@ export default function HostShellV2() {
               {hasVendors ? (
                 <>
                   <Panel on={panels}>
-                  {showStreams && (
+                  {showStreams && !besideVendor && (
                     <div className="wstrip">
                       {streams.map(w => {
                         // SSOT #1 ROOT FIX: green = fully CONFIRMED, not merely booked.
@@ -27211,7 +27285,7 @@ export default function HostShellV2() {
                       })}
                     </div>
                   )}
-                  {conflicts.length > 0 && (
+                  {conflicts.length > 0 && !besideVendor && (
                     <button className="conflictbar" onClick={() => setSheet(s => ({ ...s, conflictsOpen: !s.conflictsOpen }))}>
                       <span>{conflicts.length} thing{conflicts.length === 1 ? '' : 's'} between vendors need{conflicts.length === 1 ? 's' : ''} a look</span>
                       <span aria-hidden="true" style={{ transform: sheet.conflictsOpen ? 'rotate(90deg)' : 'none', transition: 'transform 200ms var(--ease-out)' }}>›</span>
@@ -27237,7 +27311,7 @@ export default function HostShellV2() {
                       chip. It renders only when the list is long enough to need
                       it -- a filter over four cards is furniture. */}
                   <Panel on={panels}>
-                  {(event.vendors || []).length >= 6 && (() => {
+                  {(event.vendors || []).length >= 6 && !besideVendor && (() => {
                     // COUNTED AFTER THE SEARCH, BEFORE THE LENS. Counting the raw
                     // array made every chip stale the moment the host typed --
                     // "Settled 4" over a filtered list holding one. Counting
@@ -27299,6 +27373,8 @@ export default function HostShellV2() {
                     // The toolbar narrows the SAME array the partition reads, so
                     // a lens and the settled fold can never disagree about what is
                     // on screen.
+                    // Docked beside the list: that one vendor, whatever the lens or fold.
+                    if (besideVendor) return [[besideVendor], []];
                     const q = vendorQ.trim().toLowerCase();
                     const all = (event.vendors || []).filter(v => {
                       if (!v) return false;
@@ -27362,7 +27438,9 @@ export default function HostShellV2() {
 
                     return (
                       <div key={v.id} data-vid={v.id} className={'vcard' + (isOpen ? ' open' : '')}
-                        ref={scrollIntoViewOnOpen(isOpen)}
+                        // Alone in the docked card there is nothing to scroll past:
+                        // it opens at its top (a section route still lands its section).
+                        ref={scrollIntoViewOnOpen(isOpen && !besideVendor)}
                         onClick={() => setSheet(s => ({ ...s, focus: isOpen ? null : v.id }))}>
                         <div className="vc-head">
                           <div className="vc-avatar" aria-hidden>{String(v.name || '?').trim().charAt(0).toUpperCase()}</div>
@@ -28231,7 +28309,7 @@ export default function HostShellV2() {
                     })}
                     </Fragment>
                   ))}
-                  <Panel on={panels}>
+                  {!besideVendor && <Panel on={panels}>
                   {nudgeFor('vendors')}
                   {/* Vendor export — the same shared serializers as the guest
                       list (toCSV + COLUMNS.vendors already define the format);
@@ -28239,10 +28317,10 @@ export default function HostShellV2() {
                   <button className="fold-btn" onClick={exportVendorsCsv}>
                     Download the vendor list as a spreadsheet
                   </button>
-                  </Panel>
+                  </Panel>}
                 </>
               ) : null}
-              {unbookedSuggestions.length > 0 ? (
+              {besideVendor ? null : unbookedSuggestions.length > 0 ? (
                 <>
                   <Panel on={panels}>
                   <div className="shelf-label" style={{ margin: hasVendors ? '16px 0 6px' : '0 0 6px' }}>
@@ -30667,10 +30745,12 @@ export default function HostShellV2() {
       {/* Inside the Guests kit the line is the kit's own, in the page (GuestsKitV2's
           status), so it never floats over a control (UX_12 §1.3). */}
       {/* kitLayer: the Guests kit or a plan-part page (?parts=new) owns the line. */}
-      {toastMsg && !kitLayer && toastMeta.spotlight && !shellOn && <div className="toast-dim" aria-hidden="true" data-toast-dim />}
+      {/* In three columns the page beside the card owns the line too (live check of
+          #381: the shell drew its toast and dim while the page drew the same line). */}
+      {toastMsg && !kitLayer && !partsBeside && toastMeta.spotlight && !shellOn && <div className="toast-dim" aria-hidden="true" data-toast-dim />}
       {/* ?shell=new: the same line, drawn into the page's flow above the bar
           (.shell-line), so it never covers a control (UX_12 §1.3). */}
-      {toastMsg && !kitLayer && ((el) => (shellOn && shellLineSlot ? createPortal(el, shellLineSlot) : el))(
+      {toastMsg && !kitLayer && !partsBeside && ((el) => (shellOn && shellLineSlot ? createPortal(el, shellLineSlot) : el))(
         <div className={'toast on' + (toastTone === 'ok' ? ' ok' : '') + (toastMeta.spotlight ? ' spot' : '')} role="status" aria-live="polite">
           {toastMeta.title && <div className="toast-eye" data-toast-title>{toastMeta.title}</div>}
           {toastMeta.busy && <span className="busy-dot" aria-hidden="true" data-toast-busy />}

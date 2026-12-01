@@ -79,9 +79,14 @@ test('Next step: the one question, one primary button above the bar, saying what
   // Our pick, the due tag and Other ways stay with the question.
   await expect(page.locator('.hero .decopt.pick')).toContainText(/our pick/i);
   await expect(page.locator('.hero')).toContainText(/past its window/i);
+  // The other answers: rows already where they fit (11/30/2026), else one tap down.
   const before = await page.locator('.hero .decopt').count();
-  await page.locator('.hero .decopt-disc').click();
-  await expect.poll(() => page.locator('.hero .decopt').count()).toBeGreaterThan(before);
+  if (await page.locator('.hero .decopt-disc').count()) {
+    await page.locator('.hero .decopt-disc').click();
+    await expect.poll(() => page.locator('.hero .decopt').count()).toBeGreaterThan(before);
+  } else {
+    expect(before).toBeGreaterThan(1);
+  }
 });
 
 test('deciding says so once with Undo, and the next question takes the same place', async ({ page }) => {

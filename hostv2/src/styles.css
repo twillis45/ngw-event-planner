@@ -9593,8 +9593,12 @@ input[data-cue], textarea[data-cue]{ outline:revert-layer; border-color:color-mi
   font-size:var(--t-body-s, 14px); font-weight:650; color:var(--ink); border-bottom:1px solid var(--line-soft); }
 details.risk-g > summary.risk-g-h{ cursor:pointer; list-style:none; }
 details.risk-g > summary.risk-g-h::-webkit-details-marker{ display:none; }
-details.risk-g > summary.risk-g-h::after{ content:'▸'; color:var(--muted); margin-left:8px; }
-details.risk-g[open] > summary.risk-g-h::after{ content:'▾'; }
+/* A folded group says it opens, right after its name (owner, 11/30/2026). */
+details.risk-g > summary.risk-g-h{ justify-content:flex-start; }
+.risk-g-show, .risk-g-hide{ color:var(--steel-soft); font-weight:600; font-size:var(--t-body-s); }
+.risk-g-hide{ display:none; color:var(--muted); }
+details.risk-g[open] > summary .risk-g-show{ display:none; }
+details.risk-g[open] > summary .risk-g-hide{ display:inline; }
 .risk-g-n{ margin-left:auto; color:var(--muted); font-weight:550; }
 /* Each stay is a row that opens in place (cohesion G2): the name in ink, never link blue. */
 .stay-row{ display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:12px 0; margin:0; border:0;
@@ -10134,3 +10138,36 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
   .stagewrap[data-shell="side"] .board[data-shell-view="next"]:has(.then-fold) > .hero > .escreen > .eprog,
   .stagewrap[data-shell="side"] .board[data-shell-view="next"]:has(.then-fold) [data-calls-link]{ display:none !important; }
 }
+/* ── THREE COLUMNS: SIDEBAR · LIST · OPEN CARD (owner, 11/30/2026) ──────────
+   From 1024 with the sidebar up, a card that People you're hiring or Calls to
+   make opens one tap down docks beside the page (HostShellV2 partsBeside). The
+   page is the list column (PartsKitV2 `beside`), at most 440px and at least
+   360px, about two fifths of what the sidebar leaves; the card, the same old
+   sheet, takes the rest. It starts at the page's measured right edge
+   (--parts-beside-x) and nothing dims the list, so another row swaps the card
+   in place. A hairline between them, as between the sidebar and the page. */
+.stagewrap[data-parts-beside]{ --parts-list-w:clamp(360px, calc((100vw - var(--rail-w)) * .4), 440px); }
+.stagewrap[data-parts-beside] .sheet-scrim{ display:none; }
+.stagewrap[data-parts-beside] .sheet{
+  left:var(--parts-beside-x, calc(var(--rail-w) + var(--sp-5) + var(--parts-list-w)));
+  border-left:1px solid var(--line-soft); box-shadow:none;
+  /* A column, not a card rising over the board: it is simply there. */
+  animation:none;
+}
+/* Nothing to drag: a column does not slide away. Done and Escape close it. */
+.stagewrap[data-parts-beside] .sheet-grabber{ display:none; }
+/* The list's own sheets (More, a nudge) dim and sit over the whole screen,
+   card included, the way they sit over the page alone. */
+.gk.gk-v2[data-beside]:has(.scrim){ z-index:55; }
+
+/* A part page under its card (below 1024): it sits under the card's scrim, so
+   the card is dimmed over the page it came from, never over the home board. */
+.gk.gk-v2[data-under]{ z-index:35; }
+
+/* LIVE CHECK OF #381 (11/30/2026). Docked beside the list, the vendor card is
+   the detail column itself: one column, never the 1280+ face-and-detail grid
+   (its short face column left a dead band). */
+.stagewrap[data-parts-beside] .vcard.open{ display:block; }
+.stagewrap[data-parts-beside] .vcard.open > .vc-more{ padding-left:0; border-left:0; }
+/* The list column is narrow: its button leaves room for the back link. */
+.gk.gk-v2[data-beside] .tablet .action{ max-width:calc(100% - 192px); }
