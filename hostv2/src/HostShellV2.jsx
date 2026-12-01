@@ -11920,6 +11920,7 @@ export default function HostShellV2() {
 
   // THE DAY (stage day) renders from DayPage.jsx; these are what it reads.
   const dayPageProps = {
+    partsNew,
     SheetHero, cueMins, cuesAfterNow, dayAlerts, dayAllDone, dayHelpers, dayIdx, dayStarted, dayView,
     dayWeatherCard, dayofDoneOpen, dayofHidden, days, doorsOpen, elegantMode, event, eventIsTheHostsOwn,
     feedback, fmt12h, foodPlan, guests, isPast, liveDay, money, moveRosRow, nowActive, nowCue, nowMin,

@@ -2675,7 +2675,7 @@
    "id": "day-reminders-door",
    "part": "day",
    "home": "more",
-   "where": "⋯ row: Reminders in your calendar (opens remind, Wave 2 D5)",
+   "where": "⋯ row: Reminders in your calendar (opens remind, Wave 2 D5); on the live day under ?parts=new, in 'More for today'",
    "anchor": {
     "file": "src/DayPage.jsx",
     "contains": "data-open-remind"
@@ -2696,7 +2696,7 @@
    },
    "reach": {
     "file": "src/DayPage.jsx",
-    "contains": "{!doorsOpen && dayOfCard('Before guests arrive')}"
+    "contains": "onClick={openDayOfList}"
    }
   },
   {
@@ -2731,7 +2731,7 @@
    "id": "day-program-nudge",
    "part": "day",
    "home": "row",
-   "where": "Context nudge on the run-of-show step",
+   "where": "Context nudge on the run-of-show step; on the live day under ?parts=new, in 'More for today'",
    "anchor": {
     "file": "src/DayPage.jsx",
     "contains": "nudgeFor('program')"
@@ -2745,7 +2745,7 @@
    "id": "day-moment-suggestion",
    "part": "day",
    "home": "row",
-   "where": "'Worth a spot on the schedule' row with Add it",
+   "where": "'Worth a spot on the schedule' row with Add it; on the live day under ?parts=new, in 'More for today'",
    "anchor": {
     "file": "src/DayPage.jsx",
     "contains": "Worth a spot on the schedule:"
@@ -2794,7 +2794,7 @@
    },
    "reach": {
     "file": "src/DayPage.jsx",
-    "contains": "[nowCue.id]: true"
+    "contains": "pathLitsTheList ? ' soft' : ''"
    }
   },
   {
@@ -3116,7 +3116,7 @@
    },
    "reach": {
     "file": "src/DayPage.jsx",
-    "contains": "dayPhases(ros, anchorMin, event.rosDone || {})"
+    "contains": "partPath(DAY_PART, dayPathState("
    }
   },
   {
