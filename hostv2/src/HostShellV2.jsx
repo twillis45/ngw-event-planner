@@ -245,6 +245,7 @@ import { publicHostPhotoUrl } from '@app/lib/api/hostPhoto';
 import InviteDesignSheet from './InviteDesignSheet.jsx';
 import { inviteStyleLabel } from '@app/lib/inviteTone';
 import HostPhotoRow from './HostPhotoRow.jsx';
+import { kitPageForSheet, kitSheetForDoor } from './sendingDoors.js';
 import NudgeTheList from './NudgeTheList';
 import { takeEventLink, isOwnEvent } from '@app/lib/eventLink';
 import { trackHelperEmail, takeReminderTag, trackPlanDrafted, trackKeepPrompt, trackSignInCodeRequested } from '@app/lib/flowAnalytics';
@@ -799,7 +800,14 @@ const fmt12h = (t) => {
 // 11/26/2026: 15px left over). Her own touch, wheel or key ends the hold at
 // once, so it never fights her scrolling. A browser that already anchored
 // leaves no drift, and this does nothing.
+// UNTIL IT IS STILL, NOT FOR A FIXED TIME (#408's WebKit phone run, 12/1/2026:
+// 15px again). On a loaded phone a write's commits land late and come in more
+// than one go; a fixed 700ms window put back the first and stopped before the
+// next. The hold now runs at least HOLD_MS, then until the card has gone
+// HOLD_QUIET_MS without needing a correction, and never past HOLD_CAP_MS.
 const HOLD_MS = 700;
+const HOLD_QUIET_MS = 300;
+const HOLD_CAP_MS = 2000;
 function holdOpenCard() {
   try {
     const open = () => document.querySelector('.sheet .vcard.open');
@@ -807,7 +815,8 @@ function holdOpenCard() {
     if (!card) return;
     const id = card.id;
     const before = card.getBoundingClientRect().top;
-    const end = performance.now() + HOLD_MS;
+    const start = performance.now();
+    let lastMove = start;
     let stopped = false;
     const stop = () => { stopped = true; ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach((t) => window.removeEventListener(t, stop, true)); };
     ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach((t) => window.addEventListener(t, stop, true));
@@ -820,8 +829,11 @@ function holdOpenCard() {
         let sc = now.parentElement;
         while (sc && sc !== document.body && !(/(auto|scroll)/.test(getComputedStyle(sc).overflowY) && sc.scrollHeight > sc.clientHeight)) sc = sc.parentElement;
         (sc && sc !== document.body ? sc : document.scrollingElement).scrollTop += delta;
+        lastMove = performance.now();
       }
-      if (performance.now() < end) requestAnimationFrame(step); else stop();
+      const t = performance.now();
+      const keep = t - start < HOLD_MS || (t - lastMove < HOLD_QUIET_MS && t - start < HOLD_CAP_MS);
+      if (keep) requestAnimationFrame(step); else stop();
     };
     requestAnimationFrame(step);
   } catch (_e) { /* a hold is a nicety; the write itself already happened */ }
@@ -6665,9 +6677,9 @@ export default function HostShellV2() {
   // pushed entry so the history stack stays balanced.
   // The Guests kit's page, when the switch is on (G2c-1): its own pages, or the
   // plain Guests door (not a focused one: photos, questions stay on the sheet).
-  const guestsKitPage = !guestsKitOn || !sheet ? null
-    : sheet.kind === 'guests-kit' ? sheet.page
-      : (sheet.kind === 'guests' && !sheet.focus && !peopleMode) ? 'guests' : null;
+  // WAVE 2 GROUP D (behind ?parts=new): the invite's design, its check and
+  // "What went out" open the kit's own pages too (sendingDoors.js).
+  const guestsKitPage = kitPageForSheet(sheet, { guestsKitOn, partsNew, peopleMode });
   // THE KIT'S OWN SHEETS CLOSE FIRST (seen live 11/28/2026 on 006820cb):
   // Escape or Back on the kit's More, Import a list, Nudge, Lock or a guest
   // sheet closed the whole Guests kit. "Close" is back one level. Every kit
@@ -7998,13 +8010,14 @@ export default function HostShellV2() {
   };
   const [qrDataUrl, setQrDataUrl] = useState(null);
   // `from`: the sheet to return to on close (the Guests kit shows the QR over itself).
-  const showQr = async (from) => {
+  // inKit: `from` IS the sheet to open (the kit's page with its QR over it, ?parts=new).
+  const showQr = async (from, inKit) => {
     const url = await verifiedRsvpUrl();
     if (!url) return;
     try {
       const data = await QRCode.toDataURL(url, { width: 520, margin: 2, color: { dark: '#1a1a1a', light: '#ffffff' } });
       setQrDataUrl(data);
-      setSheet({ kind: 'qr', ...(from && from.kind ? { from } : null) });
+      setSheet(inKit ? from : { kind: 'qr', ...(from && from.kind ? { from } : null) });
     } catch { toast('Couldn’t draw the QR — check and share the link instead.'); }
   };
   const shareInviteLink = async () => {
@@ -17955,6 +17968,8 @@ export default function HostShellV2() {
           onBack={closeSheet}
           status={toastMsg ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction } : null}
           push={(pg) => setSheet((s) => ({ kind: 'guests-kit', page: pg, from: s && s.kind === 'guests' ? { kind: 'guests-kit', page: 'guests', from: s.from } : s }))}
+          openSheet={kitSheetForDoor(sheet)}
+          qr={sheet.kind === 'guests-kit' && sheet.qr && qrDataUrl ? { dataUrl: qrDataUrl, onShare: shareInviteLink, onDone: closeSheet } : null}
           actions={(() => {
             // hostv2's own sheets for the kit's steps (G2c-2a): each opens over
             // this page and returns to it, so nothing points to "the current app".
@@ -17964,8 +17979,16 @@ export default function HostShellV2() {
               openSignIn: () => openKeepSignIn(here),
               date: over({ kind: 'date' }),
               venue: over({ kind: 'venue' }),
-              photo: over({ kind: 'invite-design' }),
-              qr: () => showQr(here),
+              // ?parts=new: the photo is a row on the kit's design page, and the
+              // guest QR is the kit's own sheet over the page it came from.
+              ...(partsNew ? {
+                photoRow: (hostName) => <HostPhotoRow profile={profile} patchProfile={patchProfile} signedIn={Boolean(session)} hostName={hostName} variant="panel" />,
+                hasArtwork: !!eventArtworkFile(event),
+                qr: () => showQr({ kind: 'guests-kit', page: guestsKitPage, from: here, qr: true }, true),
+              } : {
+                photo: over({ kind: 'invite-design' }),
+                qr: () => showQr(here),
+              }),
               // The day's details live on the guest sheet until G2c-2b-5
               // brings them into the kit; it opens at that spot.
               // Who sits where keeps its own page (UX_12 §8a); guest photos sit
@@ -19490,11 +19513,11 @@ export default function HostShellV2() {
                 onLeft={() => { try { window.location.reload(); } catch { /* the next load drops it */ } }} />
             )}
             {sheet.kind === 'messages' && (
-              <MessagesSheet event={event} helperAnswers={helperAnswers} entry={sheet.entry} signedIn={Boolean(session)}
+              <MessagesSheet event={event} helperAnswers={helperAnswers} entry={sheet.entry} signedIn={Boolean(session)} unreachableIsUnknown={partsNew}
                 helpers={(helperData.responsibilities || []).map(r => ({ id: r.helperId, name: r.helperName }))}
                 onOpenGuests={() => setSheet({ kind: 'guests' })} />
             )}
-            {sheet.kind === 'remind' && <RemindersSheet event={event} />}
+            {sheet.kind === 'remind' && <RemindersSheet event={event} showSource={partsNew} />}
             {sheet.kind === 'calendar' && (
               <CalendarSheet event={event} forecast={dayWx && forecastLine(dayWx) ? { date: dayWx.date, line: forecastLine(dayWx), kind: skyKind(dayWx) } : null} onOpenChecklist={() => setSheet({ kind: 'tasks' })}
                 onToggleStep={toggleTask}
