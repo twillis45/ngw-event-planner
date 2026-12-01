@@ -10123,3 +10123,14 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
   .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > .then-fold .ef-row .ef-r{ order:2; }
   .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > .then-fold .ef-row .ef-why{ order:3; flex:1 1 100%; max-width:none; text-align:left; white-space:normal; }
 }
+
+/* Option B's panel carries where you stand and the other calls on a wide screen
+   only; everywhere else the question's own screen keeps them (owner, 12/1/2026). */
+.panel-prog, .panel-calls{ display:none; }
+@media (min-width:1280px){
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] .then-fold > .panel-prog{ display:block; margin:0 0 var(--sp-4); padding:0 0 var(--sp-3); border-bottom:1px solid var(--line-soft); }
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] .then-fold > .panel-prog > .eprog{ margin:0; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] .then-fold > .panel-calls{ display:flex; border-top:1px solid var(--line-soft); margin-top:var(--sp-2); }
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"]:has(.then-fold) > .hero > .escreen > .eprog,
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"]:has(.then-fold) [data-calls-link]{ display:none !important; }
+}
