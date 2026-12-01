@@ -42,7 +42,7 @@ def test_the_server_gives_the_apps_time_line(case):
 INVITE = {**CREATED, "name": "Thanksgiving at ours", "venue": "Our place", "venueKind": "home",
           "venueAddress": "12 Elm St", "venueCity": "Springfield", "venueState": "VA",
           "rsvpCode": "Code123456789012", "host": "Vida Ramos"}
-NOTE = "Come for Thanksgiving!\nSaturday, December 19 · 2:00 PM (dinner at 3:00 PM)\nOur place"
+NOTE = "Come for Thanksgiving!\nSaturday, December 19 at 2:00 PM, dinner at 3:00 PM\nOur place"
 
 
 def test_when_parts_reads_the_time_creation_stored():
