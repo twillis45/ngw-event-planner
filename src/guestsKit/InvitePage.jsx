@@ -44,7 +44,7 @@ function Seg({ label, value, options, pick }) {
   );
 }
 
-export default function InvitePage({ ev, save, nav, status, onDesign }) {
+export default function InvitePage({ ev, save, nav, status, onDesign, openSheet = null }) {
   const host = useKitHost();
   const gaps = inviteGaps(ev);
   // THE NAME IS SET HERE (live check, 11/29/2026): a plan made through Create
@@ -58,7 +58,8 @@ export default function InvitePage({ ev, save, nav, status, onDesign }) {
   const voices = useMemo(() => { try { return inviteVoicesFor(ev); } catch { return ['as-written']; } }, [ev]);
   const [voice, setVoice] = useState(() => (saved && voices.includes(saved.voice) ? saved.voice : 'as-written'));
   const [sending, setSending] = useState(false);
-  const [sheet, setSheet] = useState(null); // words | copy | sent
+  // openSheet: the shell opened this page on one of its sheets (hostv2's "What went out" door, ?parts=new).
+  const [sheet, setSheet] = useState(() => (openSheet === 'sent' && ev.invitesSentMessage ? 'sent' : null)); // words | copy | sent
   const profile = useMemo(readProfile, []);
   const subject = useMemo(() => { try { return draftInvite(ev, profile, { voice }).subject || 'You’re invited'; } catch { return 'You’re invited'; } }, [ev, profile, voice]);
   // The words: her saved version when it is the voice shown, else this voice written from the facts.

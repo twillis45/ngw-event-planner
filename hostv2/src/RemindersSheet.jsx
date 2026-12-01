@@ -6,7 +6,7 @@
 // guests' arrival. Nothing is saved to the plan. The same sheet hostv4's The
 // Day has; the rule lives once, in lib/planCalendar.
 import { useState } from 'react';
-import { dayReminders, dayRemindersIcs } from '@app/lib/planCalendar';
+import { dayReminders, dayRemindersIcs, dayRemindersSource } from '@app/lib/planCalendar';
 
 const clock12 = (hm) => {
   const [h, m] = String(hm || '').split(':').map(Number);
@@ -19,7 +19,8 @@ export const hasDayReminders = (event, now = new Date()) => {
   try { return dayReminders(event, now).length > 0; } catch { return false; }
 };
 
-export default function RemindersSheet({ event, now = new Date() }) {
+// showSource (?parts=new, Wave 2 group D): say what the count is made of.
+export default function RemindersSheet({ event, now = new Date(), showSource = false }) {
   const [lead, setLead] = useState(10);
   let all = [];
   try { all = dayReminders(event, now); } catch { all = []; }
@@ -49,6 +50,7 @@ export default function RemindersSheet({ event, now = new Date() }) {
         ))}
         {all.length > 5 && <li className="cal-item"><span className="cal-text grounding">and {all.length - 5} more</span></li>}
       </ul>
+      {showSource && all.length > 0 && <p className="grounding" data-remind-source>{dayRemindersSource(all)}</p>}
       <p className="grounding">If the day moves, add them again so the times match.</p>
       <div className="actions-row">
         <button type="button" className="cta" data-remind-add onClick={add}>Add {all.length} reminder{all.length === 1 ? '' : 's'}</button>

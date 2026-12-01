@@ -245,6 +245,7 @@ import { publicHostPhotoUrl } from '@app/lib/api/hostPhoto';
 import InviteDesignSheet from './InviteDesignSheet.jsx';
 import { inviteStyleLabel } from '@app/lib/inviteTone';
 import HostPhotoRow from './HostPhotoRow.jsx';
+import { kitPageForSheet, kitSheetForDoor } from './sendingDoors.js';
 import NudgeTheList from './NudgeTheList';
 import { takeEventLink, isOwnEvent } from '@app/lib/eventLink';
 import { trackHelperEmail, takeReminderTag, trackPlanDrafted, trackKeepPrompt, trackSignInCodeRequested } from '@app/lib/flowAnalytics';
@@ -6668,9 +6669,9 @@ export default function HostShellV2() {
   // pushed entry so the history stack stays balanced.
   // The Guests kit's page, when the switch is on (G2c-1): its own pages, or the
   // plain Guests door (not a focused one: photos, questions stay on the sheet).
-  const guestsKitPage = !guestsKitOn || !sheet ? null
-    : sheet.kind === 'guests-kit' ? sheet.page
-      : (sheet.kind === 'guests' && !sheet.focus && !peopleMode) ? 'guests' : null;
+  // WAVE 2 GROUP D (behind ?parts=new): the invite's design, its check and
+  // "What went out" open the kit's own pages too (sendingDoors.js).
+  const guestsKitPage = kitPageForSheet(sheet, { guestsKitOn, partsNew, peopleMode });
   // THE KIT'S OWN SHEETS CLOSE FIRST (seen live 11/28/2026 on 006820cb):
   // Escape or Back on the kit's More, Import a list, Nudge, Lock or a guest
   // sheet closed the whole Guests kit. "Close" is back one level. Every kit
@@ -8000,13 +8001,14 @@ export default function HostShellV2() {
   };
   const [qrDataUrl, setQrDataUrl] = useState(null);
   // `from`: the sheet to return to on close (the Guests kit shows the QR over itself).
-  const showQr = async (from) => {
+  // inKit: `from` IS the sheet to open (the kit's page with its QR over it, ?parts=new).
+  const showQr = async (from, inKit) => {
     const url = await verifiedRsvpUrl();
     if (!url) return;
     try {
       const data = await QRCode.toDataURL(url, { width: 520, margin: 2, color: { dark: '#1a1a1a', light: '#ffffff' } });
       setQrDataUrl(data);
-      setSheet({ kind: 'qr', ...(from && from.kind ? { from } : null) });
+      setSheet(inKit ? from : { kind: 'qr', ...(from && from.kind ? { from } : null) });
     } catch { toast('Couldn’t draw the QR — check and share the link instead.'); }
   };
   const shareInviteLink = async () => {
@@ -17957,6 +17959,8 @@ export default function HostShellV2() {
           onBack={closeSheet}
           status={toastMsg ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction } : null}
           push={(pg) => setSheet((s) => ({ kind: 'guests-kit', page: pg, from: s && s.kind === 'guests' ? { kind: 'guests-kit', page: 'guests', from: s.from } : s }))}
+          openSheet={kitSheetForDoor(sheet)}
+          qr={sheet.kind === 'guests-kit' && sheet.qr && qrDataUrl ? { dataUrl: qrDataUrl, onShare: shareInviteLink, onDone: closeSheet } : null}
           actions={(() => {
             // hostv2's own sheets for the kit's steps (G2c-2a): each opens over
             // this page and returns to it, so nothing points to "the current app".
@@ -17966,8 +17970,16 @@ export default function HostShellV2() {
               openSignIn: () => openKeepSignIn(here),
               date: over({ kind: 'date' }),
               venue: over({ kind: 'venue' }),
-              photo: over({ kind: 'invite-design' }),
-              qr: () => showQr(here),
+              // ?parts=new: the photo is a row on the kit's design page, and the
+              // guest QR is the kit's own sheet over the page it came from.
+              ...(partsNew ? {
+                photoRow: (hostName) => <HostPhotoRow profile={profile} patchProfile={patchProfile} signedIn={Boolean(session)} hostName={hostName} variant="panel" />,
+                hasArtwork: !!eventArtworkFile(event),
+                qr: () => showQr({ kind: 'guests-kit', page: guestsKitPage, from: here, qr: true }, true),
+              } : {
+                photo: over({ kind: 'invite-design' }),
+                qr: () => showQr(here),
+              }),
               // The day's details live on the guest sheet until G2c-2b-5
               // brings them into the kit; it opens at that spot.
               // Who sits where keeps its own page (UX_12 §8a); guest photos sit
@@ -19484,11 +19496,11 @@ export default function HostShellV2() {
                 onLeft={() => { try { window.location.reload(); } catch { /* the next load drops it */ } }} />
             )}
             {sheet.kind === 'messages' && (
-              <MessagesSheet event={event} helperAnswers={helperAnswers} entry={sheet.entry} signedIn={Boolean(session)}
+              <MessagesSheet event={event} helperAnswers={helperAnswers} entry={sheet.entry} signedIn={Boolean(session)} unreachableIsUnknown={partsNew}
                 helpers={(helperData.responsibilities || []).map(r => ({ id: r.helperId, name: r.helperName }))}
                 onOpenGuests={() => setSheet({ kind: 'guests' })} />
             )}
-            {sheet.kind === 'remind' && <RemindersSheet event={event} />}
+            {sheet.kind === 'remind' && <RemindersSheet event={event} showSource={partsNew} />}
             {sheet.kind === 'calendar' && (
               <CalendarSheet event={event} forecast={dayWx && forecastLine(dayWx) ? { date: dayWx.date, line: forecastLine(dayWx), kind: skyKind(dayWx) } : null} onOpenChecklist={() => setSheet({ kind: 'tasks' })}
                 onToggleStep={toggleTask}

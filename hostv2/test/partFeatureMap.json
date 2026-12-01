@@ -6,7 +6,9 @@
   "row": "A row or line on the part's page",
   "more": "A row in the page's ⋯ sheet",
   "oneTapDown": "Today's sheet section, opened over the page; Back returns to the page",
-  "engine": "Engine recommendations: the engine's pick, its reason, its order and its risks, shown at the step where it applies (owner, 11/29/2026: \"don't lose the application or engine recommended\")"
+  "engine": "Engine recommendations: the engine's pick, its reason, its order and its risks, shown at the step where it applies (owner, 11/29/2026: \"don't lose the application or engine recommended\")",
+  "kitPage": "The Guests kit's own page or sheet; with ?parts=new the old door opens it (Wave 2 group D, spec §6)",
+  "kept": "Its own sheet, kept this wave in the Wave 1 frame, every number sourced (spec §6: D3, D4, D5)"
  },
  "features": [
   {
@@ -2121,6 +2123,510 @@
    "reach": {
     "file": "src/SeatingPartPage.jsx",
     "contains": "key: 'floor'"
+   }
+  },
+  {
+   "id": "send-design-door",
+   "part": "sending",
+   "home": "kitPage",
+   "where": "Every 'Invite page' door opens Design this page",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "setSheet({ kind: 'invite-design', from: sheet })"
+   },
+   "reach": {
+    "file": "src/sendingDoors.js",
+    "contains": "'invite-design': 'invite-design'"
+   }
+  },
+  {
+   "id": "send-design-layout",
+   "part": "sending",
+   "home": "kitPage",
+   "where": "Layout: Classic or At a glance",
+   "anchor": {
+    "file": "src/InviteDesignSheet.jsx",
+    "contains": "aria-label=\"Layout\""
+   },
+   "reach": {
+    "file": "../src/guestsKit/InviteDesignPage.jsx",
+    "contains": "aria-label=\"Layout\""
+   }
+  },
+  {
+   "id": "send-design-preview",
+   "part": "sending",
+   "home": "kitPage",
+   "where": "The guest's own page, first",
+   "anchor": {
+    "file": "src/InviteDesignSheet.jsx",
+    "contains": "InviteV2"
+   },
+   "reach": {
+    "file": "../src/guestsKit/InviteDesignPage.jsx",
+    "contains": "<InvitePreview"
+   }
+  },
+  {
+   "id": "send-design-message",
+   "part": "sending",
+   "home": "kitPage",
+   "where": "Your message, its counter and Start over",
+   "anchor": {
+    "file": "src/InviteDesignSheet.jsx",
+    "contains": "Start over"
+   },
+   "reach": {
+    "file": "../src/guestsKit/InviteDesignPage.jsx",
+    "contains": "Start over"
+   }
+  },
+  {
+   "id": "send-design-signed",
+   "part": "sending",
+   "home": "kitPage",
+   "where": "The signed note under the message",
+   "anchor": {
+    "file": "src/InviteDesignSheet.jsx",
+    "contains": "These are your words."
+   },
+   "reach": {
+    "file": "../src/guestsKit/InviteDesignPage.jsx",
+    "contains": "data-signed-note"
+   }
+  },
+  {
+   "id": "send-design-host",
+   "part": "sending",
+   "home": "kitPage",
+   "where": "Hosted by",
+   "anchor": {
+    "file": "src/InviteDesignSheet.jsx",
+    "contains": "aria-label=\"Hosted by\""
+   },
+   "reach": {
+    "file": "../src/guestsKit/InviteDesignPage.jsx",
+    "contains": "aria-label=\"Hosted by\""
+   }
+  },
+  {
+   "id": "send-design-photo",
+   "part": "sending",
+   "home": "kitPage",
+   "where": "Your photo: hostv2's photo row on the page",
+   "anchor": {
+    "file": "src/InviteDesignSheet.jsx",
+    "contains": "<HostPhotoRow"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "photoRow: (hostName) => <HostPhotoRow"
+   }
+  },
+  {
+   "id": "send-design-contact",
+   "part": "sending",
+   "home": "kitPage",
+   "where": "How guests reach you, checked",
+   "anchor": {
+    "file": "src/InviteDesignSheet.jsx",
+    "contains": "aria-label=\"How guests reach you\""
+   },
+   "reach": {
+    "file": "../src/guestsKit/InviteDesignPage.jsx",
+    "contains": "aria-label=\"How guests reach you\""
+   }
+  },
+  {
+   "id": "send-design-colors",
+   "part": "sending",
+   "home": "kitPage",
+   "where": "Colors: Match my event and the palettes",
+   "anchor": {
+    "file": "src/InviteDesignSheet.jsx",
+    "contains": "Match my event"
+   },
+   "reach": {
+    "file": "../src/guestsKit/InviteDesignPage.jsx",
+    "contains": "Match my event"
+   }
+  },
+  {
+   "id": "send-design-arrange",
+   "part": "sending",
+   "home": "kitPage",
+   "where": "Arrange a palette's colors",
+   "anchor": {
+    "file": "src/InviteDesignSheet.jsx",
+    "contains": "aria-label=\"Arrange\""
+   },
+   "reach": {
+    "file": "../src/guestsKit/InviteDesignPage.jsx",
+    "contains": "aria-label=\"Arrange\""
+   }
+  },
+  {
+   "id": "send-design-reply-by",
+   "part": "sending",
+   "home": "kitPage",
+   "where": "Replies by, with Take it off",
+   "anchor": {
+    "file": "src/InviteDesignSheet.jsx",
+    "contains": "label=\"Replies by\""
+   },
+   "reach": {
+    "file": "../src/guestsKit/InviteDesignPage.jsx",
+    "contains": "data-reply-by"
+   }
+  },
+  {
+   "id": "send-design-artwork",
+   "part": "sending",
+   "home": "kitPage",
+   "where": "Artwork on or off, when the plan has artwork",
+   "anchor": {
+    "file": "src/InviteDesignSheet.jsx",
+    "contains": "label=\"Artwork\""
+   },
+   "reach": {
+    "file": "../src/guestsKit/InviteDesignPage.jsx",
+    "contains": "data-artwork"
+   }
+  },
+  {
+   "id": "send-check-door",
+   "part": "sending",
+   "home": "kitPage",
+   "where": "A gap in the day, time or place opens Your invite's check",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "setSheet({ kind: 'invite-check', title, opts: o })"
+   },
+   "reach": {
+    "file": "src/sendingDoors.js",
+    "contains": "'invite-check': 'invite'"
+   }
+  },
+  {
+   "id": "send-check-list",
+   "part": "sending",
+   "home": "kitPage",
+   "where": "Before it can go out: the day, the time, the place, the name, the street address",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Before your invite goes out"
+   },
+   "reach": {
+    "file": "../src/guestsKit/InvitePage.jsx",
+    "contains": "data-invite-check"
+   }
+  },
+  {
+   "id": "send-check-rules",
+   "part": "sending",
+   "home": "kitPage",
+   "where": "Rules: plus-ones, kids, mailing addresses, gifts",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "<InviteRules event={event} patchEvent={patchEvent} note=\"The RSVP page follows these."
+   },
+   "reach": {
+    "file": "../src/guestsKit/InvitePage.jsx",
+    "contains": "<h3 className=\"sh\">Rules</h3>"
+   }
+  },
+  {
+   "id": "send-check-design-row",
+   "part": "sending",
+   "home": "kitPage",
+   "where": "The invite page row",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "label=\"Invite page\" value={(event.inviteLayout"
+   },
+   "reach": {
+    "file": "../src/guestsKit/InvitePage.jsx",
+    "contains": "data-open-design"
+   }
+  },
+  {
+   "id": "send-check-editors",
+   "part": "sending",
+   "home": "kitPage",
+   "where": "Set the day and time, or where it is: hostv2's own sheets",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "renderVenueCapture({ ctaClass: 'mini', wrapClass: 'actions-row'"
+   },
+   "reach": {
+    "file": "../src/guestsKit/InvitePage.jsx",
+    "contains": "host.date : host.venue"
+   }
+  },
+  {
+   "id": "send-check-name",
+   "part": "sending",
+   "home": "kitPage",
+   "where": "The event's name",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "data-outward-name"
+   },
+   "reach": {
+    "file": "../src/guestsKit/InvitePage.jsx",
+    "contains": "data-name-it"
+   }
+  },
+  {
+   "id": "send-check-write",
+   "part": "sending",
+   "home": "kitPage",
+   "where": "Write the invite becomes Send the invite, once nothing is missing",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "data-invite-check-go"
+   },
+   "reach": {
+    "file": "../src/guestsKit/InvitePage.jsx",
+    "contains": "data-open-send"
+   }
+  },
+  {
+   "id": "send-sent-door",
+   "part": "sending",
+   "home": "kitPage",
+   "where": "The What went out door opens Your invite with its sheet up",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "setSheet({ kind: 'invite-sent', from: sheet })"
+   },
+   "reach": {
+    "file": "src/sendingDoors.js",
+    "contains": "sheet.kind === 'invite-sent' ? 'sent'"
+   }
+  },
+  {
+   "id": "send-sent-record",
+   "part": "sending",
+   "home": "kitPage",
+   "where": "What went out: when, the words, who got it",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "<InviteSentRecord"
+   },
+   "reach": {
+    "file": "../src/guestsKit/InviteSheets.jsx",
+    "contains": "export function SentSheet"
+   }
+  },
+  {
+   "id": "send-sent-update",
+   "part": "sending",
+   "home": "kitPage",
+   "where": "Change what guests have: post an update",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "openDraft('Update to everyone'"
+   },
+   "reach": {
+    "file": "../src/guestsKit/InviteSheets.jsx",
+    "contains": "post an update in Updates and questions"
+   }
+  },
+  {
+   "id": "send-qr-guest",
+   "part": "sending",
+   "home": "kitPage",
+   "where": "Scan to RSVP: the code and the hashtag, over the page it came from",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Scan to RSVP"
+   },
+   "reach": {
+    "file": "../src/guestsKit/QrSheet.jsx",
+    "contains": "data-qr-hashtag"
+   }
+  },
+  {
+   "id": "send-qr-save",
+   "part": "sending",
+   "home": "kitPage",
+   "where": "Save image",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "-rsvp-qr.png'"
+   },
+   "reach": {
+    "file": "../src/guestsKit/QrSheet.jsx",
+    "contains": "data-qr-save"
+   }
+  },
+  {
+   "id": "send-qr-share",
+   "part": "sending",
+   "home": "kitPage",
+   "where": "Share the link instead",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Share the link instead"
+   },
+   "reach": {
+    "file": "../src/guestsKit/QrSheet.jsx",
+    "contains": "data-qr-share"
+   }
+  },
+  {
+   "id": "send-qr-vendor",
+   "part": "sending",
+   "home": "kept",
+   "where": "The vendor's QR, from People you're hiring",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Scan for the details"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Back to vendors"
+   }
+  },
+  {
+   "id": "send-messages-timeline",
+   "part": "sending",
+   "home": "kept",
+   "where": "Messages: newest first, with its true status",
+   "anchor": {
+    "file": "src/MessagesSheet.jsx",
+    "contains": "data-messages-list"
+   },
+   "reach": {
+    "file": "src/MessagesSheet.jsx",
+    "contains": "data-message-status"
+   }
+  },
+  {
+   "id": "send-messages-filter",
+   "part": "sending",
+   "home": "kept",
+   "where": "Messages: the group filter",
+   "anchor": {
+    "file": "src/MessagesSheet.jsx",
+    "contains": "data-messages-filter"
+   },
+   "reach": {
+    "file": "src/MessagesSheet.jsx",
+    "contains": "data-messages-filter"
+   }
+  },
+  {
+   "id": "send-messages-unreachable",
+   "part": "sending",
+   "home": "kept",
+   "where": "Messages: unreachable history is a note, never 'Nothing yet'",
+   "anchor": {
+    "file": "src/MessagesSheet.jsx",
+    "contains": "data-messages-note"
+   },
+   "reach": {
+    "file": "src/MessagesSheet.jsx",
+    "contains": "unreachableIsUnknown && server.status === 'unavailable'"
+   }
+  },
+  {
+   "id": "send-draft-voices",
+   "part": "sending",
+   "home": "kept",
+   "where": "Written for you: the voices and the words she edits",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "sheet.kind === 'draft'"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you')"
+   }
+  },
+  {
+   "id": "send-draft-list",
+   "part": "sending",
+   "home": "kept",
+   "where": "Written for you: send to the list, one guest, skip, the queue",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "<InviteToTheList"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "<InviteToTheList"
+   }
+  },
+  {
+   "id": "send-draft-self",
+   "part": "sending",
+   "home": "kept",
+   "where": "Written for you: Mark it sent, I sent it myself",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Mark it sent — I sent it myself"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Mark it sent — I sent it myself"
+   }
+  },
+  {
+   "id": "send-draft-nudge",
+   "part": "sending",
+   "home": "kept",
+   "where": "Written for you: nudge the list",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "<NudgeTheList"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "<NudgeTheList"
+   }
+  },
+  {
+   "id": "send-remind-lead",
+   "part": "sending",
+   "home": "kept",
+   "where": "Reminders: 10 minutes before or at the time",
+   "anchor": {
+    "file": "src/RemindersSheet.jsx",
+    "contains": "data-remind-lead"
+   },
+   "reach": {
+    "file": "src/RemindersSheet.jsx",
+    "contains": "data-remind-lead"
+   }
+  },
+  {
+   "id": "send-remind-file",
+   "part": "sending",
+   "home": "kept",
+   "where": "Reminders: Add N reminders, one calendar file",
+   "anchor": {
+    "file": "src/RemindersSheet.jsx",
+    "contains": "dayRemindersIcs"
+   },
+   "reach": {
+    "file": "src/RemindersSheet.jsx",
+    "contains": "data-remind-add"
+   }
+  },
+  {
+   "id": "send-remind-source",
+   "part": "sending",
+   "home": "kept",
+   "where": "Reminders: where the count comes from",
+   "anchor": {
+    "file": "src/RemindersSheet.jsx",
+    "contains": "dayReminders(event, now)"
+   },
+   "reach": {
+    "file": "src/RemindersSheet.jsx",
+    "contains": "data-remind-source"
    }
   }
  ]

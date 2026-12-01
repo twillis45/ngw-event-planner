@@ -12,7 +12,8 @@
 import { useMemo, useState } from 'react';
 import { suggestedInviteLine, INVITE_MESSAGE_MAX } from '@app/lib/inviteDeck';
 import { hostNameFor } from '@app/lib/hostNameFor';
-import { inviteDesignEdit, INVITE_LAYOUTS } from '@app/lib/inviteDesign';
+import { inviteDesignEdit, storedInviteMessage, INVITE_LAYOUTS } from '@app/lib/inviteDesign';
+import { replyByEdit, clearReplyByEdit, replyByProblem } from '@app/lib/guestEdits';
 import { INVITE_PALETTES, parseInviteStyle, formatInviteStyle, arrangementsFor, autoInvitePalette, monthPalette, paletteByKey } from '@app/lib/inviteTone';
 import InvitePreview from './InvitePreview.jsx';
 import { readProfile } from './sendKit.jsx';
@@ -48,6 +49,17 @@ export default function InviteDesignPage({ ev, save, nav, status }) {
   const palettes = [...fits.map(paletteByKey), ...INVITE_PALETTES.filter((p) => !fits.includes(p.key))].filter((p, i, all) => all.indexOf(p) === i);
   const arrangements = style.kind === 'palette' ? arrangementsFor(style.key) : [];
   const first = String(host || '').trim().split(/\s+/)[0] || 'you';
+  // Signed only when the words are hers (lib/inviteDesign: our suggestion saved unchanged is stored empty).
+  const hers = !!storedInviteMessage(ev, message);
+  const [replyProblem, setReplyProblem] = useState('');
+  const replyBy = String(ev.rsvpDeadline || '').trim().slice(0, 10);
+  const pickReplyBy = (iso) => {
+    if (!iso) return;
+    const why = replyByProblem(ev, iso);
+    setReplyProblem(why || '');
+    if (!why) save(replyByEdit(iso));
+  };
+  const crestOff = ev.inviteCrest === 'off';
 
   return (
     <main className="view" data-view="invite-design">
@@ -63,6 +75,9 @@ export default function InviteDesignPage({ ev, save, nav, status }) {
       <h3 className="sh">Your message <span data-message-count>{message.length} / {INVITE_MESSAGE_MAX}</span></h3>
       <textarea className="gk-field" rows={3} aria-label="Your message" maxLength={INVITE_MESSAGE_MAX} value={message}
         onChange={(e) => setMessage(e.target.value)} onBlur={() => put({ message })} placeholder={suggestion} />
+      <p className="fine" data-signed-note>{hers
+        ? (String(host || '').trim() ? 'Signed “— ' + first + '.” These are your words.' : 'These are your words.')
+        : 'Our line for this event, unsigned. Write your own and it’s signed with your name.'}</p>
       <p className="fine">The first thing guests read, under your event’s name.{' '}
         <button className="link" onClick={() => { setMessage(suggestion); put({ message: suggestion }); }}>Start over</button>
       </p>
@@ -77,7 +92,9 @@ export default function InviteDesignPage({ ev, save, nav, status }) {
         onChange={(e) => setContact(e.target.value)} onBlur={() => put({ hostContact: contact })} />
       {problem ? <p className="fine warn" data-design-problem>{problem}</p>
         : <p className="fine">Shows as a “Message {first}” link. Your number is never printed on the invite.</p>}
-      {kitHost && kitHost.photo
+      {kitHost && kitHost.photoRow
+        ? <div data-photo-row>{kitHost.photoRow(host)}</div>
+        : kitHost && kitHost.photo
         ? <p className="fine"><button className="link" data-add-photo onClick={kitHost.photo}>Add a photo</button></p>
         : <p className="fine">Your photo is added in the current app for now. <a className="link" href="../hostv2/">Open the current app</a></p>}
 
@@ -105,6 +122,24 @@ export default function InviteDesignPage({ ev, save, nav, status }) {
         </div>
       </>)}
       <p className="fine">{style.kind === 'auto' ? 'Picked for your occasion and its month.' : style.kind === 'palette' ? paletteByKey(style.key).name + '.' : 'The invite’s original paper.'} Anyone who already has your link sees changes next time they open it.</p>
+
+      <h3 className="sh">Replies by</h3>
+      <div className="addrow" data-reply-by>
+        <input className="gk-field" type="date" aria-label="Replies by" value={replyBy} max={String(ev.date || '').slice(0, 10) || undefined}
+          onChange={(e) => pickReplyBy(e.target.value)} />
+        {replyBy && <button className="link" data-reply-by-clear onClick={() => { setReplyProblem(''); save(clearReplyByEdit()); }}>Take it off</button>}
+      </div>
+      {replyProblem ? <p className="fine warn" data-reply-by-problem>{replyProblem}</p>
+        : <p className="fine">{replyBy ? 'Your invite asks for replies by then, and the nudges read it.' : 'No reply-by date shows on your invite until you set one.'}</p>}
+
+      {kitHost && kitHost.hasArtwork && (<>
+        <h3 className="sh">Artwork</h3>
+        <div className="seg" role="group" aria-label="Artwork" data-artwork>
+          {[['On the invite', ''], ['Words only', 'off']].map(([l, v]) => (
+            <button key={l} aria-pressed={(crestOff ? 'off' : '') === v} onClick={() => { if ((crestOff ? 'off' : '') !== v) put({ inviteCrest: v }); }}>{l}</button>
+          ))}
+        </div>
+      </>)}
     </main>
   );
 }
