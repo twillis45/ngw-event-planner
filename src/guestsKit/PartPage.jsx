@@ -101,7 +101,7 @@ export function EngineBlock({ engine }) {
  * @param {string} p.moreTitle   the ⋯ sheet's title
  * @param {Array} p.more         the ⋯ sheet's groups of rows: [[row, …], …]
  */
-export default function PartPage({ part, nav, sub, status, question, questionEl, questionAction, hero, guide, lead, heading, path, tap = {}, go = {}, after, moreTitle, more, pathAside = false }) {
+export default function PartPage({ part, nav, sub, status, question, questionEl, questionAction, hero, guide, lead, heading, path, tap = {}, go = {}, after, moreTitle, more, pathAside = false, pathInline = false }) {
   const [sheet, setSheet] = useState(false);
   const [pathOpen, setPathOpenState] = useState(() => openPaths.has(part));
   const setPathOpen = (fn) => setPathOpenState((o) => { const n = fn(o); if (n) openPaths.add(part); else openPaths.delete(part); return n; });
@@ -153,7 +153,12 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
           {/* THE PATH IS ITS OWN COLUMN FROM 1440 (owner, 11/30/2026: "Yes", on
               the renders): beside a one-column page it stands open and headed,
               so the wide screen is not an empty band; no fold row there. */}
-          {pathAside ? (
+          {/* A page whose content IS its path (the checklist's phases; owner,
+              12/1/2026) shows Start to finish open in place: one list. */}
+          {pathInline ? (<>
+            <h2 className="psh">Start to finish</h2>
+            <div className="grp path" data-path aria-label={heading}>{path.steps.map(stepRow)}</div>
+          </>) : pathAside ? (
             <aside className="pathside" data-path-aside aria-label={heading}>
               <h2 className="psh">Start to finish</h2>
               <div className="grp path" data-path>{path.steps.map(stepRow)}</div>

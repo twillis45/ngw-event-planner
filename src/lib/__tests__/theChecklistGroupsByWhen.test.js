@@ -47,3 +47,33 @@ describe('the checklist groups by when', () => {
     expect(stepWhen({ leadDays: -10 }, { date: '' }, NOW).key).toBe('nodate');
   });
 });
+
+// THE DINNER'S STEPS STAY ONE GROUP, ON THE SHEET AND ON THE PAGE (owner,
+// 11/24/2026: "one group under the dinner"; 12/1/2026: "Yes", one source so
+// the page's phase counts match the sheet's). The whole group sits in the
+// phase of its earliest OPEN step; a phase left empty drops out.
+describe('the dinner keeps its steps together', () => {
+  const { keepDinnerTogether } = require('../checklistPhases');
+  const rows = [row('s1', -28), row('s2', -12), row('s3', -3), row('s4', 0), row('s5', -40, { done: true })];
+  const dinner = new Set(['s2', 's3', 's5']);
+
+  test('every dinner step moves to the phase of the earliest open one', () => {
+    const ps = keepDinnerTogether(checklistPhases(EVENT, rows, NOW), dinner);
+    const by = Object.fromEntries(ps.map((p) => [p.key, p.rows.map((r) => r.t.id)]));
+    expect(by['m-2027-03']).toEqual(['s2', 's5', 's3']);
+    expect(by.week).toBeUndefined();
+    expect(by['m-2027-02']).toEqual(['s1']);
+    expect(by.day).toEqual(['s4']);
+  });
+
+  test('the sheet’s open-only list groups the same way', () => {
+    const open = rows.filter((r) => !r.t.done);
+    const ps = keepDinnerTogether(checklistPhases(EVENT, open, NOW), dinner);
+    expect(ps.find((p) => p.key === 'm-2027-03').rows.map((r) => r.t.id)).toEqual(['s2', 's3']);
+  });
+
+  test('no dinner, no change', () => {
+    const ps = checklistPhases(EVENT, rows, NOW);
+    expect(keepDinnerTogether(ps, new Set())).toEqual(ps);
+  });
+});

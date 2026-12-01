@@ -10,6 +10,14 @@
   },
   {
     "date": "2026-12-01",
+    "through": "v2026.12.01.5",
+    "headline": "Start-time hints read naturally",
+    "bullets": [
+      "When we suggest a start time, the reason now spells the event the way you would, like \"Most dinner parties are evening gatherings\", not \"partys\"."
+    ]
+  },
+  {
+    "date": "2026-12-01",
     "through": "v2026.12.01.3",
     "headline": "Your money names each vendor plainly",
     "bullets": [

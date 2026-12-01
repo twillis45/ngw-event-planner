@@ -1,0 +1,95 @@
+// ─── WAVE 2 GROUP C1: YOUR CHECKLIST AS A PART PAGE (?parts=new) ─────────────
+// Spec §5 C1 (frozen 11/30/2026); owner approved the renders 12/1/2026.
+// The hybrid shape: the headline count, the old sheet's own sentence under it,
+// then Start to finish standing open, where the steps ARE the phases (lib/
+// checklistPhases: one per month, the last week, on the day, after). Owner,
+// 12/1/2026: "I thought we wanted to use start to finish for host workflows":
+// the checklist keeps the same Start to finish as every part page, one list,
+// never a second copy. Each phase reads as its name with its dates under it
+// ("February / Through Feb 28"), so nothing wraps in the list column at 1024.
+//
+// Every step's own controls (check it off, give it to someone, its route) stay
+// on the old sheet, one tap down: a phase opens its first open step there; from
+// 1024 beside the sidebar the step up next docks beside the list (the lead item).
+import { useEffect } from 'react';
+import PartPage from '@app/guestsKit/PartPage.jsx';
+import { partPath } from '@app/lib/partPath';
+import { checklistPhases, keepDinnerTogether, stepDateText } from '@app/lib/checklistPhases';
+import { checklistProgress, timelineStepResolved } from '@app/lib/taskEngine';
+import { planningStepAfterTheDay } from '@app/lib/taskLead';
+
+export const CHECKLIST_TITLE = 'Your checklist';
+
+// "By the end of February" reads as its month with its last day under it; the
+// others split at their dot: "Early March · Mar 1–13" → Early March / Mar 1–13.
+export function phaseName(p) {
+  const m = /^By the end of (\w+)( \d{4})?$/.exec(p.label);
+  if (m && p.start) {
+    const [y, mo] = p.start.split('-').map(Number);
+    const end = new Date(y, mo, 0);
+    return [m[1] + (m[2] || ''), 'Through ' + end.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })];
+  }
+  const [name, when] = String(p.label).split(' · ');
+  return [name, when || ''];
+}
+
+/** The checklist's path: one step per phase; the lit one is the first with steps left. */
+export function checklistPart(phases, next) {
+  return {
+    key: 'checklist',
+    questions: [],
+    steps: phases.map((p) => {
+      const [name, when] = phaseName(p);
+      return { k: p.key, label: name, sub: () => when, value: () => (p.left ? p.left + ' left' : 'Done'), done: () => p.left === 0 };
+    }),
+    action: () => (!phases.length ? { kind: 'draft', label: 'Draft my checklist from the playbook' }
+      : next ? { kind: 'check', label: 'Check it off' } : null),
+  };
+}
+
+export default function ChecklistPartPage({ event, dinnerIds = null, a, common, auto = false, split = false }) {
+  const live = (Array.isArray(event.timeline) ? event.timeline : []).map((t, i) => ({ t, i })).filter((x) => x.t && !x.t.retired);
+  const isOpen = (t) => !t.done && !timelineStepResolved(event, t);
+  const phases = keepDinnerTogether(checklistPhases(event, live, new Date()), dinnerIds)
+    .map((p) => ({ ...p, left: p.rows.filter((r) => isOpen(r.t)).length }));
+  const prog = checklistProgress(event);
+  const inferred = live.filter((x) => !x.t.done && timelineStepResolved(event, x.t)).length;
+  const retired = (Array.isArray(event.timeline) ? event.timeline : []).filter((t) => t && t.retired).length;
+  // The step up next is the old sheet's (upNextStep): never one the plan already
+  // handled, nor, once the day has passed, one whose job was to get it ready.
+  const now = new Date();
+  const next = phases.flatMap((p) => p.rows).find((r) => isOpen(r.t) && !planningStepAfterTheDay(r.t, event, now)) || null;
+  const path = partPath(checklistPart(phases, next), {});
+  const open = (id) => () => a.openTask(id);
+  // From 1024 beside the sidebar the step up next opens beside the list.
+  const nextId = next ? next.t.id : null;
+  useEffect(() => { if (auto && nextId) a.openTask(nextId, { lead: true }); }, [auto, nextId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const tap = Object.fromEntries(phases.map((p) => {
+    const first = p.rows.find((r) => isOpen(r.t)) || p.rows[0];
+    return [p.key, first ? open(first.t.id) : a.tasks];
+  }));
+  // The old sheet's own sentence under the count (HostShellV2's SheetHero sub).
+  const guide = !prog.total ? 'Draft your checklist from the playbook.'
+    : prog.open === 0 ? 'Every step is handled — the plan has them.'
+      : prog.done === 0 ? 'Nothing checked yet — check things off and your plan keeps up.'
+        : inferred ? `${prog.open - inferred} still open · ${inferred} already handled by your plan — tap to confirm.`
+          : `${prog.open} still open — check things off and your plan keeps up.`;
+  // On one column the step up next is a card above the path; beside the list it is the card.
+  const after = next && !split ? (
+    <div className="gk-card" data-up-next={next.t.id}>
+      <p className="lbl">Up next{next.due ? ' · ' + stepDateText(next.due) : ''}</p>
+      <h3 className="gk-q sec">{String(next.t.task || next.t.title || 'The next step')}</h3>
+      {next.t.owner && <p className="fine">{next.t.owner} has it</p>}
+      <button className="link" onClick={open(next.t.id)}>Open the step</button>
+    </div>
+  ) : null;
+  return (
+    <PartPage {...common} pathAside={false} pathInline part="checklist" sub="" question={null}
+      hero={prog.total ? { label: 'Checked off', figure: prog.done + ' of ' + prog.total } : { label: CHECKLIST_TITLE, figure: 'No steps yet' }}
+      guide={guide} heading="Your checklist, start to finish" path={path} tap={tap}
+      go={{ check: next ? () => a.checkTask(next.t.id) : null, draft: a.draftTasks }}
+      after={after} moreTitle={CHECKLIST_TITLE}
+      more={[[{ key: 'all', label: 'Every step on one page', go: a.tasks },
+        retired ? { key: 'retired', label: 'Steps no longer needed', val: String(retired), go: a.tasks } : null]]} />
+  );
+}

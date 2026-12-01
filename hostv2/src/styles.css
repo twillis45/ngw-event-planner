@@ -10046,6 +10046,10 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .sheet-head #sheet-title, .tt-name, .gk.gk-v2 .lt{
   font-size:var(--t-title) !important; font-weight:800 !important; letter-spacing:-.02em !important; text-transform:none !important;
 }
+/* A checklist step docked beside its list (Wave 2 group C1; owner, 12/1/2026:
+   "Yes"): its short name is the card's title, at section size: a step's name
+   is a sentence, not a page. */
+.sheet-head #sheet-title[data-title-step]{ font-size:var(--t-section) !important; font-weight:700 !important; }
 /* Question / display — clamp(36px, 6vw, 52px) / 800. */
 .hero .ask, h2.ask, h1.mega{
   font-size:var(--t-display) !important; font-weight:800 !important; letter-spacing:-.02em !important; line-height:1.08 !important; text-transform:none !important;
