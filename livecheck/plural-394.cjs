@@ -18,12 +18,17 @@ const TYPES = ['Dinner Party', 'Brunch', 'Bridal Shower', 'Birthday'];
     try { await p.goto(B, { waitUntil: 'networkidle' }).catch(() => {}); await p.waitForTimeout(1500);
       const grab = async () => (await p.locator('body').innerText()).replace(/\s+/g, ' ');
       let t = await grab(); const re = /Date & time|Date and time|When/i;
+      // Default shell: the header's "Date & time" chip (wide) or the header date itself (phone) opens the time editor.
+      if ((process.env.QS ?? '&shell=new') === '') { const chip = p.locator('[aria-label^="Date & time"]:visible'); const dt = p.getByText(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,? [A-Z][a-z]+ \d{1,2}/).first();
+        r.via = (await chip.count()) ? 'chip' : (await dt.count()) ? 'date' : null; if (r.via === 'chip') await chip.first().click(); else if (r.via === 'date') await dt.click(); await p.waitForTimeout(1200); t += ' ' + await grab();
+        if (!/Most [a-z ]+ are/i.test(t)) { const wc = p.getByRole('button', { name: /What.s counted/ }); if (await wc.count()) { await wc.first().click(); await p.waitForTimeout(600); const row = p.locator('button:visible, [role=button]:visible').filter({ hasText: /^Date & time|Date & time/ }); if (await row.count()) { await row.first().click(); r.via += '+counted'; await p.waitForTimeout(1200); t += ' ' + await grab(); } } } }
+      else {
       const l = p.locator('[data-shell-row]:visible, .srail-row:visible').filter({ hasText: re }); const tab = p.locator('[data-shell-tabs] [role=tab], [data-shell-tabs] button').filter({ hasText: /Your plan/ });
       if (await l.count()) await l.first().click(); else if (await tab.count()) { await tab.first().click(); await p.waitForTimeout(500); const s = p.locator('[data-yp-section]:visible, [data-plan-row]:visible, button:visible').filter({ hasText: re }); if (await s.count()) await s.first().click(); } else { const a = p.locator('[data-tt-bar]').getByRole('button', { name: 'All sections' }); if (await a.count()) { await a.first().click(); await p.waitForTimeout(500); const d = p.locator('.sheet').last().locator('[data-door]').filter({ hasText: re }); if (await d.count()) await d.first().click(); } }
-      await p.waitForTimeout(1200); for (const s of await p.locator('details:not([open]) > summary:visible').all()) await s.click().catch(() => {}); await p.waitForTimeout(300); t += ' ' + await grab();
+      } await p.waitForTimeout(1200); for (const s of await p.locator('details:not([open]) > summary:visible').all()) await s.click().catch(() => {}); await p.waitForTimeout(300); t += ' ' + await grab();
       r.most = [...new Set((t.match(/Most [a-z ]+ are [a-z-]+/gi) || []))].slice(0, 4); r.bad = [...new Set(t.match(/\b[a-z]+(ys|chs|shs)\b/gi) || [])].filter((w) => /partys|brunchs|showers?s/i.test(w));
       r.errs = errs; r.ok = r.most.length > 0 && r.bad.length === 0 && errs.length === 0;
       await p.screenshot({ path: path.join(OUT, `${W}-${type.replace(/\W+/g, '_')}.jpg`), type: 'jpeg', quality: 50 });
     } catch (e) { r.error = String(e.message).split('\n')[0].slice(0, 140); r.ok = false; r.errs = errs; }
-    res.push(r); console.log(r.ok ? 'ok  ' : 'BAD ', JSON.stringify({ W, type, most: r.most, bad: r.bad, errs: r.errs, err: r.error })); await c.close(); }
+    res.push(r); console.log(r.ok ? 'ok  ' : 'BAD ', JSON.stringify({ W, type, via: r.via, most: r.most, bad: r.bad, errs: r.errs, err: r.error })); await c.close(); }
   fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(res, null, 1)); await b.close(); })();

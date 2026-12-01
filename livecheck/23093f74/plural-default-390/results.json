@@ -1,0 +1,38 @@
+[
+ {
+  "W": 390,
+  "type": "Dinner Party",
+  "via": "date",
+  "most": [],
+  "bad": [],
+  "errs": [],
+  "ok": false
+ },
+ {
+  "W": 390,
+  "type": "Brunch",
+  "via": "date",
+  "most": [],
+  "bad": [],
+  "errs": [],
+  "ok": false
+ },
+ {
+  "W": 390,
+  "type": "Bridal Shower",
+  "via": "date",
+  "most": [],
+  "bad": [],
+  "errs": [],
+  "ok": false
+ },
+ {
+  "W": 390,
+  "type": "Birthday",
+  "via": "date",
+  "most": [],
+  "bad": [],
+  "errs": [],
+  "ok": false
+ }
+]
