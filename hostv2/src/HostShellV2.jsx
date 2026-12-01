@@ -380,7 +380,7 @@ import { stepToggleEdit } from '@app/lib/stepToggle';
 import { voiceDraft, voicesFor, draftAudience } from '@app/lib/draftVoice';
 import { worryLabel } from '@app/lib/worryLabel';
 import { venueFor, setVenue, confirmVenue, formatVenueAddress, venueGeoQuery } from '@app/lib/venueFor';
-import { venueHeadline } from '@app/lib/sectionHeadlines';
+import { venueHeadline, familyHeadline, helpHeadline, vendorsEmptyHeadline, seatingEmptyHeadline, tasksEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { moneyDatesFor, settleUpDraft } from '@app/lib/moneyDates';
 import { guestItinerary, dayLabelFor } from '@app/lib/itinerary';
 import { tripDays, celebrationNight, celebrationTitle, celebrationPlace, aroundMeals, mealsOutPayer, placeWithArticle, MEAL_PLANS, MEAL_MODES, MEAL_PAYERS, MEAL_LABEL, tripIsMultiDay, DINNER_GROUP, groupDinnerSteps } from '@app/lib/tripMeals';
@@ -19456,6 +19456,7 @@ export default function HostShellV2() {
                 }}
                 signedIn={Boolean(session)} onSave={(patch, msg) => patchEvent(patch, msg)} onLine={(l) => toast(l)} onSignIn={signInFromSheet} />
             )}
+            {sheet.kind === 'family' && (() => { const h = familyHeadline(event); return <div data-section-headline><SheetHero eyebrow={h.label} star={h.figure} sub={h.sub || null} /></div>; })()}
             {/* The family link asks the one outward guard first (cause 6). */}
             {/* Signed out, the sheet's own ask (sign in first) comes before this. */}
             {sheet.kind === 'family' && session && outwardGaps(event, 'family').length > 0 && (
@@ -21747,7 +21748,9 @@ export default function HostShellV2() {
               // only occupancy, the average, and the evenness the engine derives.
               const sp = seating;
               if (!sp.hasRoster || sp.totals.confirmed === 0) {
-                return <div className="v-meta" style={{ padding: 'var(--pad-empty)' }}>Seating works from your guest list — once someone says yes, their name shows up here to be seated.</div>;
+                // The headline stays on a new plan (owner, 11/29/2026; UX_12 §4).
+                const h = seatingEmptyHeadline();
+                return <div data-section-headline><SheetHero eyebrow={h.label} star={h.figure} sub={h.sub} /></div>;
               }
               const picked = seatPick != null ? sp.confirmed.find(g => String(g.id) === String(seatPick)) : null;
               const focusId = sheet.focus != null ? String(sheet.focus) : null;
@@ -22636,13 +22639,14 @@ export default function HostShellV2() {
                 { done: guests > 0, label: 'Set the guest count', route: { tab: 'Guests', focusField: 'guests-entry' } },
                 { done: !!money.planned, label: 'Set a budget', route: { tab: 'Budget', focusField: 'budget' } },
               ].filter(f => !f.done);
+              const hh = helpHeadline(nc);
               return (
                 <>
+                  <div data-section-headline><SheetHero eyebrow={hh.label} star={hh.figure} sub={hh.sub} /></div>
                   <p className="grounding" style={{ margin: '0 0 14px' }}>Take a breath — you don’t have to figure this out alone. Here’s exactly where you stand and the next move.{ready ? ` So far, ${ready}.` : ''}</p>
                   {nc && (
                     <div className="brow" style={{ borderTop: 'none', background: 'var(--steel-tint)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3) 14px', marginBottom: 'var(--sp-3)' }}>
-                      <div className="shelf-label" style={{ margin: '0 0 4px', color: 'var(--steel-soft)' }}>Your next move</div>
-                      <p className="f-name" style={{ margin: '0 0 8px' }}>{nc.label}</p>
+                      {/* The move itself is the headline above; the box keeps its act. */}
                       {/* nc IS a phase cue — it carries its own act label (CUE_ACTIONS). */}
                       <button className="cta" onClick={() => { if (!routeSheet(nc.route)) { setStage('plan'); setSheet(null); } }}>{nc.actionLabel || ctaLabelFor(null, nc.route, event)}</button>
                     </div>
@@ -22664,7 +22668,7 @@ export default function HostShellV2() {
                       ))}
                     </>
                   )}
-                  <div className="shelf-label" style={{ margin: '14px 0 6px' }}>Have a specific question?</div>
+                  {/* "Have a specific question?" is the headline above; its button stays here. */}
                   <button className="cta" style={{ background: 'var(--bg-band)', color: 'var(--ink)' }}
                     onClick={() => { setAskQ(''); setAskResult(null); setAskLLM(null); setSheet({ kind: 'ask' }); }}>
                     {ASK_LABEL} — answered from your own numbers
@@ -24927,7 +24931,8 @@ export default function HostShellV2() {
               ) : (
                 <>
                   <Panel on={panels}>
-                  <div className="v-meta" style={{ padding: 'var(--pad-empty)' }}>No checklist yet. Draft one from the playbook:</div>
+                  {(() => { const h = tasksEmptyHeadline(); return <div data-section-headline><SheetHero eyebrow={h.label} star={h.figure} sub={h.sub || null} /></div>; })()}
+                  <div className="v-meta" style={{ padding: '0 0 var(--sp-3)' }}>Draft one from the playbook:</div>
                   <button className="cta" onClick={draftTimeline}>Draft my checklist from the playbook</button>
                   </Panel>
                 </>
@@ -27181,6 +27186,9 @@ export default function HostShellV2() {
                   a warm honest line under it — same treatment as guests + food.
                   Counts come straight from the vendor readiness rollup. */}
               <Panel on={panels}>
+              {/* No one on the list yet: the headline stays (owner, 11/29/2026; UX_12 §4),
+                  counting the kinds of help the sheet suggests below. */}
+              {!rc && (() => { const h = vendorsEmptyHeadline(unbookedSuggestions.length); return <div data-section-headline><SheetHero eyebrow={h.label} star={h.figure} sub={h.sub || null} /></div>; })()}
               {rc && (
                 <div style={{ padding: '2px 0 14px' }}>
                   {/* Port of Figma 416:60 — hero composes the parity kit
