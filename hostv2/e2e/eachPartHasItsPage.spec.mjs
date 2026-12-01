@@ -68,6 +68,8 @@ const oldSheetThenBack = async (page, part, title) => {
 // THE HYBRID PAGE (owner, 11/30/2026): the path is folded to one row, "Start
 // to finish · N of M done", that opens in place and stays open for the visit.
 const ensurePath = async (kit) => {
+  // From 1440 the path is its own column, always open (no fold row).
+  if (await kit.locator('[data-path-aside]').count()) { await expect(kit.locator('[data-path]')).toBeVisible(); return; }
   const fold = kit.locator('[data-path-fold] button');
   await expect(fold).toBeVisible();
   if ((await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
@@ -90,7 +92,7 @@ const more = async (page, kit, key) => {
 // in today's shell and under ?shell=new, where the doors are the Your plan tab
 // (phone) and the sidebar (iPad).
 // Phone and iPad in both shells, plus desktop and wide (owner, 11/30/2026: every check).
-for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], [1440, 900], [1920, 1080]]) {
+for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], [1366, 1024], [1440, 900], [1920, 1080]]) {
   const at = vp[0] + (vp[2] ? ' new shell' : '');
 
   test(`${at}: without ?parts=new each door opens the old sheet, unchanged`, async ({ page }) => {
@@ -224,7 +226,9 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
       const big = [...root.querySelectorAll('*')].filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())
         && el.getBoundingClientRect().height && parseFloat(getComputedStyle(el).fontSize) >= 36);
       const path = root.querySelector('[data-path]');
-      return { size: parseFloat(cs.fontSize), weight: cs.fontWeight, big: big.length, above: !path || f.getBoundingClientRect().bottom <= path.getBoundingClientRect().top };
+      return { size: parseFloat(cs.fontSize), weight: cs.fontWeight, big: big.length, above: !path || f.getBoundingClientRect().bottom <= path.getBoundingClientRect().top
+        // From 1440 the path is its own column beside the page: first by reading order, not below.
+        || f.getBoundingClientRect().right <= path.getBoundingClientRect().left };
     }, sel);
     const fig = vp[0] >= 1024 ? 52 : 44;
     for (const [ev, door, part, text] of [[PLANS.food, FOOD, 'food', /^\$[\d,]+–\$[\d,]+$/], [PLANS.venue, 'Venue', 'venue', /^Lakeside Pavilion$/], [PLANS.money, 'Your money', 'money', /^\$[\d,]+$/]]) {
@@ -255,14 +259,57 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
     const kit = await open(page, 'Your money', 'money');
     const m = await kit.evaluate((root) => {
       const pane = root.querySelector('.gk-app').getBoundingClientRect();
-      const pp = root.querySelector('.partpage').getBoundingClientRect();
+      // The page's own column; from 1440 the path is a second grid column beside it.
+      const sec = root.querySelector('.partpage');
+      const box = sec.getBoundingClientRect();
+      const col = sec.classList.contains('with-aside') ? parseFloat(getComputedStyle(sec).gridTemplateColumns) : box.width;
+      const pp = { left: box.left, width: col, right: box.left + col };
+      const aside = sec.querySelector('[data-path-aside]');
       const btn = root.querySelector('[data-part-action]');
       const b = btn ? btn.getBoundingClientRect() : null;
-      return { inset: Math.round(pp.left - pane.left), width: Math.round(pp.width), room: Math.round(pane.width), btnRight: b ? Math.round(b.right - pp.right) : null };
+      return { inset: Math.round(pp.left - pane.left), width: Math.round(pp.width), room: Math.round(pane.width), btnRight: b ? Math.round(b.right - pp.right) : null,
+        aside: aside ? Math.round(aside.getBoundingClientRect().width) + 32 : 0 };
     });
     expect(m.inset, 'starts against the pane edge').toBeLessThanOrEqual(36);
-    expect(m.width, 'the old sheet’s measure').toBe(Math.min(780, m.room - 64));
+    // The old sheet's measure, beside the path's column from 1440 too.
+    expect(m.width, 'the old sheet’s measure').toBe(Math.min(780, m.room - 64 - m.aside));
     if (m.btnRight != null) expect(Math.abs(m.btnRight), 'button on the same column').toBeLessThanOrEqual(2);
+  });
+
+  // THE PATH IS ITS OWN COLUMN FROM 1440 (owner, 11/30/2026, on the renders:
+  // "Yes"): Food, Venue and Money are one column, so on a wide screen the right
+  // was an empty band. There "Start to finish" stands open beside the page,
+  // headed, with no fold row; below 1440 it stays folded to one row.
+  test(`${at}: from 1440 Start to finish is its own open column beside the page`, async ({ page }) => {
+    test.skip(!!vp[2], 'the same frame in both shells; checked in today’s');
+    for (const [plan, door, part] of [['money', 'Your money', 'money'], ['venue', 'Venue', 'venue'], ['food', FOOD, 'food']]) {
+      await boot(page, vp, PLANS[plan]);
+      const kit = page.locator(`[data-parts-kit="${part}"]`);
+      await openSectionByName(page, door, { settle: 700 });
+      await expect(kit).toBeVisible();
+      if (kit && await kit.locator('[data-question]').count()) continue;
+      if (vp[0] < 1440) {
+        await expect(kit.locator('[data-path-fold] button')).toBeVisible();
+        await expect(kit.locator('[data-path-aside]')).toHaveCount(0);
+        continue;
+      }
+      await expect(kit.locator('[data-path-fold]')).toHaveCount(0);
+      const aside = kit.locator('[data-path-aside]');
+      await expect(aside).toBeVisible();
+      await expect(aside.getByRole('heading', { name: 'Start to finish' })).toBeVisible();
+      await expect(aside.locator('[data-step]')).not.toHaveCount(0);
+      const m = await kit.evaluate((root) => {
+        const r = (sel) => root.querySelector(sel).getBoundingClientRect();
+        const hero = r('[data-part-hero]'); const side = r('[data-path-aside]'); const pane = r('.gk-app');
+        return { gap: Math.round(side.left - hero.right), top: Math.round(side.top - hero.top), inside: side.right <= pane.right + 1,
+          width: Math.round(side.width), sideways: document.scrollingElement.scrollWidth > window.innerWidth };
+      });
+      expect(m.gap, 'beside the page, not under it').toBeGreaterThanOrEqual(24);
+      expect(Math.abs(m.top), 'level with the headline').toBeLessThanOrEqual(80);
+      expect(m.inside).toBe(true);
+      expect(m.width).toBeGreaterThanOrEqual(260);
+      expect(m.sideways).toBe(false);
+    }
   });
 
   test(`${at}: each page keeps the floors: 44px targets, 11px text, no sideways scroll`, async ({ context }) => {

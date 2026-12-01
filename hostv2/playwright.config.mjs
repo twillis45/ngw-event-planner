@@ -182,6 +182,8 @@ const SELF_PINNED = [
   '**/aBundleHeroAnswersItsQuestion.spec.mjs',
   // Its own viewports, 390 and 1194, both shells (Wave 2 group A pages, 11/30/2026).
   '**/groupAHasItsPages.spec.mjs',
+  // Its own viewports, 1024, 1440 and 1920 (live check of #381, 11/30/2026).
+  '**/aDockedCardReadsCleanly.spec.mjs',
   '**/theKitInviteKeepsItsWords.spec.mjs',
   '**/theKitUpdateIsWrittenFromThePlan.spec.mjs',
   '**/theKitDetailsAndPhotosAreInUpdates.spec.mjs',

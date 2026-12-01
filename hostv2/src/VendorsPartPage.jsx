@@ -24,7 +24,14 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
   const s = vendorsPathState(event);
   // Everyone she needs: her list plus the key roles with no one on it yet.
   const need = s.total + s.toBook.length;
-  const path = partPath(VENDORS_PART, s, led(engine));
+  // THE ENGINE'S ACT, IN THIS PAGE'S WORDS (live check of #381: "Open vendors →
+  // Fired Up BBQ"): when the engine leads with a step about one vendor, the
+  // button is that step's own label for that vendor ("Get Fired Up BBQ’s
+  // insurance"), from VENDORS_PART, the one source of these words.
+  const eng = led(engine);
+  const ev = engine && engine.lead && engine.lead.vendorId ? (Array.isArray(event.vendors) ? event.vendors : []).find((v) => v && v.id === engine.lead.vendorId) : null;
+  const named = eng && ev ? VENDORS_PART.action({ ...s, unbooked: [ev], owed: [ev], coi: [ev], unsent: [ev], unconfirmed: [ev] }, eng.engine.step) : null;
+  const path = partPath(VENDORS_PART, s, named && named.label ? { engine: { ...eng.engine, label: named.label } } : eng);
   // Each step's own target: the vendor that step is about, on their card.
   const target = (k) => {
     const act = VENDORS_PART.action(s, k);
@@ -37,9 +44,9 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
   const lit = (path.steps.find((st) => st.state === 'now') || {}).k;
   const leadAct = lit ? VENDORS_PART.action(s, lit) : null;
   const leadId = leadAct && leadAct.id ? leadAct.id : null;
-  const leadSection = leadAct ? leadAct.section || null : null;
   useEffect(() => {
-    if (auto && leadId) a.openVendor(leadId, leadSection, { lead: true });
+    // At its header: the lead is shown, not a section asked for (live check of #381).
+    if (auto && leadId) a.openVendor(leadId, null, { lead: true });
   }, [auto, leadId]); // eslint-disable-line react-hooks/exhaustive-deps
   const keys = VENDORS_PART.steps.map((st) => st.k);
   const tap = Object.fromEntries(keys.map((k) => [k, target(k)]));
