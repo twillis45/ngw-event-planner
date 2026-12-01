@@ -106,6 +106,11 @@ for (const vp of [[390, 844], [834, 1194], [1024, 768], [1194, 834], [390, 844, 
       await expect(page.locator('#sheet-title')).toHaveText(name);
       await expect(page.locator('#sheet-title')).toHaveCSS('font-size', '20px');
       await expect(sheet.getByText(/to know about$/)).toHaveCount(0);
+      // The tier says itself once in the card (its tag), not again as a group
+      // head (coordinator's 1440 render, 12/1/2026: "Worth planning now" three
+      // times), and the card is not lit as a landing: it IS the selection.
+      await expect(sheet.locator('.risk-g-h')).toHaveCount(0);
+      await expect(sheet.locator('.rowfocus')).toHaveCount(0);
       // Another row docks that risk instead.
       const second = kit.locator('[data-part-rows="risks"] [data-row]').nth(1);
       const name2 = await second.locator('.nm').evaluate((el) => el.firstChild.textContent.trim());
