@@ -13,6 +13,7 @@
 import { useEffect } from 'react';
 import PartPage, { PartRows } from '@app/guestsKit/PartPage.jsx';
 import { partPath } from '@app/lib/partPath';
+import { normalizeRiskSeverity, riskSeverityLabel } from '@app/lib/riskSeverity';
 
 export const RISKS_TITLE = 'What could go wrong';
 
@@ -37,7 +38,10 @@ export function risksPart(rows, lead) {
 }
 
 export default function RisksPartPage({ risks, a, common, auto = false, split = false }) {
-  const rows = ((risks && risks.rows) || []).slice().sort((p, q) => TIER[p.sev] - TIER[q.sev]);
+  // Each row's tier from the one severity table (lib/riskSeverity), as the sheet reads it.
+  const rows = ((risks && risks.rows) || [])
+    .map((x) => ({ ...x, sev: normalizeRiskSeverity(x.r && x.r.severity), tierLabel: riskSeverityLabel(x.r && x.r.severity) }))
+    .sort((p, q) => TIER[p.sev] - TIER[q.sev]);
   const lead = rows[0] || null;
   const path = partPath(risksPart(rows, lead), {});
   const leadId = lead ? lead.focusKey : null;

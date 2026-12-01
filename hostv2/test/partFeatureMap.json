@@ -1602,7 +1602,7 @@
    },
    "reach": {
     "file": "src/HostShellV2.jsx",
-    "contains": "addRisk: (x) => addRiskToChecklist"
+    "contains": "addRisk: (x) => addRiskRow(x)"
    }
   },
   {

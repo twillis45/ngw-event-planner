@@ -2944,6 +2944,8 @@ export default function HostShellV2() {
   const riskCount = ((ctx && ctx.activeRisks) || []).length + staticRisks.length;
   // The sheet's rows and the part page's (Wave 2 group C2): one list, so the page
   // shows exactly what the sheet does.
+  // A risk row's checklist act, written once for the sheet and the part page.
+  const addRiskRow = (x) => addRiskToChecklist(x.r, x.id);
   const riskRows = [
     ...((ctx && ctx.activeRisks) || []).map((r, i) => ({ r, key: 'ctx-' + (r.type || i), id: r.type, title: r.description, focusKey: r.type })),
     ...staticRisks.map((r, i) => ({ r, key: r.id || 's-' + i, id: r.id, title: r.trigger, focusKey: r.id })),
@@ -18038,7 +18040,7 @@ export default function HostShellV2() {
             engine={engineFor(partPage)}
             costRows={hostRows.map(r => ({ ...r, go: r.kind === 'budget' ? pay(r.budgetRowIds[0]) : r.kind === 'vendors' ? legacy('vendors', { focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : r.kind === 'space' ? over({ kind: 'space' }) : legacy('budget') }))}
             calls={{ board: decisionBoard, ordered: callsOrdered, ndFor: playbookDecisionND }}
-            risks={{ rows: riskRows.map(x => ({ ...x, sev: normalizeRiskSeverity(x.r.severity), tierLabel: riskSeverityLabel(x.r.severity), mitigation: x.r.mitigation, route: riskRouteFor(x.r) })) }}
+            risks={{ rows: riskRows.map(x => ({ ...x, mitigation: x.r.mitigation, route: riskRouteFor(x.r) })) }}
             dinnerIds={new Set(groupDinnerSteps(event.timeline, dinnerStepIds).filter(x => x.inGroup && x.t).map(x => x.t.id))}
             // THE STRONG HERO HEADLINE (owner, 11/29/2026; UX_12 §4): each part
             // page opens with the figure its sheet's hero shows, from the SAME
@@ -18106,7 +18108,7 @@ export default function HostShellV2() {
               risksAll: legacy('risks'),
               openRisk: (key, extra) => legacy('risks', { focus: key, ...(extra || {}) })(),
               planRisk: (x) => { if (!routeSheet(x.route)) legacy('risks')(); },
-              addRisk: (x) => addRiskToChecklist(x.r, x.id),
+              addRisk: (x) => addRiskRow(x),
               coverRisk: (id) => patchEvent({ riskStatus: { ...(event.riskStatus || {}), [id]: 'dismissed' } }, 'Covered — that one stops surfacing.'),
             }}
             save={(ed) => {
@@ -22145,7 +22147,8 @@ export default function HostShellV2() {
                     const route = riskRouteFor(r);
                     // Row-level landing: a raise routes {tab:'Risks', riskId}, stored as
                     // sheet.focus; land on the row, never the sheet top.
-                    const focused = sheet.focus != null && String(sheet.focus) === String(x.focusKey);
+                    // Docked beside the list the card IS the selection: not lit as a landing.
+                    const focused = !besideRisk && sheet.focus != null && String(sheet.focus) === String(x.focusKey);
                     return (
                       <div key={x.key} data-risk-row className={'brow' + (focused ? ' rowfocus' : '')}
                         ref={scrollIntoViewOnOpen(focused)} style={{ animation: rowEnter(i) }}>
@@ -22158,12 +22161,15 @@ export default function HostShellV2() {
                         <div className="actions-row" style={{ marginTop: 6 }}>
                           {route
                             ? <button className="mini" onClick={() => { if (!routeSheet(route)) setSheet({ kind: 'risks' }); }}>Plan for this ›</button>
-                            : <button className="mini" onClick={() => addRiskToChecklist(r, x.id)}>Add it to my checklist</button>}
+                            : <button className="mini" onClick={() => addRiskRow(x)}>Add it to my checklist</button>}
                           {x.id && <button className="mini" onClick={() => patchEvent({ riskStatus: { ...(event.riskStatus || {}), [x.id]: 'dismissed' } }, 'Covered — that one stops surfacing.')}>I’ve covered this</button>}
                         </div>
                       </div>
                     );
                   };
+                  // Docked beside the list, the one risk wears its tier on its own
+                  // tag; a group head would say it a second time.
+                  if (besideRisk) return groups.flatMap((g) => g.rows.map(row));
                   return groups.map((g) => {
                     const quiet = g.sev === 'medium' || g.sev === 'low';
                     // A folded group opens itself when a raise lands on one of its rows.
