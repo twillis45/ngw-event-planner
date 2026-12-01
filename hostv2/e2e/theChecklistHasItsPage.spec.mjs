@@ -148,7 +148,9 @@ for (const vp of [[390, 844], [834, 1194], [1024, 768], [1194, 834], [390, 844, 
     await boot(page, vp, PLANS.none);
     await openSectionByName(page, DOOR, { settle: 900 });
     const kit = page.locator('[data-parts-kit="checklist"]');
-    await expect(kit.locator('[data-part-hero] .fig')).toHaveText('No steps yet');
+    // The sheet's own words, from one source (lib/sectionHeadlines tasksEmptyHeadline).
+    await expect(kit.locator('[data-part-hero] .lbl')).toHaveText('Checked off');
+    await expect(kit.locator('[data-part-hero] .fig')).toHaveText('No checklist yet');
     await expect(kit.locator('[data-part-action]')).toHaveText('Draft my checklist from the playbook');
     await kit.locator('[data-part-action]').click();
     await expect(kit.locator('[data-part-hero] .fig')).toHaveText(/^0 of \d+$/);
