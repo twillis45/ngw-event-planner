@@ -91,7 +91,8 @@ test('a reason prints only under the item it belongs to', async ({ page }) => {
 
 test('…and after Host cooks, the caterer’s quote does not print under the next ask', async ({ page }) => {
   await boot(page);
-  await tap(page, card(page).locator('.decopt-disc').first());
+  // The other answers show as rows where they fit (11/30/2026); else behind Other ways.
+  if (await card(page).locator('.decopt-disc').count()) await tap(page, card(page).locator('.decopt-disc').first());
   await tap(page, card(page).locator('.decopt').filter({ hasText: 'Host cooks' }).first());
   await expect(page.locator('.hero')).not.toContainText('How is the food handled?');
   expect(await heroText(page)).not.toMatch(/Currently quoted/);
@@ -100,7 +101,8 @@ test('…and after Host cooks, the caterer’s quote does not print under the ne
 test('one Undo after a pick undoes the pick and the checklist that followed it', async ({ page }) => {
   await boot(page);
   const before = await stored(page);
-  await tap(page, card(page).locator('.decopt-disc').first());
+  // The other answers show as rows where they fit (11/30/2026); else behind Other ways.
+  if (await card(page).locator('.decopt-disc').count()) await tap(page, card(page).locator('.decopt-disc').first());
   await tap(page, card(page).locator('.decopt').filter({ hasText: 'Host cooks' }).first());
   await page.waitForTimeout(800);
   const after = await stored(page);

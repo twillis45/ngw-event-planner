@@ -3226,13 +3226,32 @@ export default function HostShellV2() {
     const litPick = !!(opts.lit && proposedOpt);
     const goWith = goWithLabel;
     const alts = proposedOpt ? nd.options.filter(o => o !== proposedOpt) : nd.options;
-    const open = decDiscloseId === nd.id;
+    // A QUESTION THAT NAMES ITS ANSWERS SHOWS THEM (owner, 11/30/2026, "Go with
+    // recommendations"): "Seated dinner or buffet / family-style?" over one
+    // card read as a question and an answer that don’t match. With four
+    // options or fewer, every one is a row (ours first and tagged, its "Go
+    // with" right under it); "Other ways" folds only a longer list.
+    // The board's hero only (a sheet keeps its fold), and not on a short wide
+    // screen (1024x768 to 1180x820): there every answer it offers must start
+    // and end in the first screen (aShortLandscapeFitsEveryAsk), so the fold stays.
+    // Tablets keep it too: a tall iPad's first screen ends at the fold, above
+    // the bar (aTallIPadGetsItsOwnBoard), and the extra rows ran 22-61px past it.
+    // The owner's approved render was the phone (390) and the desktop (1440).
+    const shortWide = typeof window !== 'undefined' && window.innerWidth >= 1024 && window.innerHeight < 900;
+    const roomForAll = bp === 'mobile' || (bp === 'desktop' && !shortWide);
+    // And only while the other answers are short (10 words or fewer in all):
+    // Thanksgiving's four 12-word answers ran Next step to 85 words against
+    // UX_12's 40-word budget (theNextStepKeepsItsWordBudget, a ratchet that may
+    // only fall), so long answers keep the fold.
+    const altWords = alts.reduce((n, o) => n + String(o.label || '').split(/\s+/).filter((w) => /[A-Za-z0-9$]/.test(w)).length, 0);
+    const showAll = !!(opts.lit && proposedOpt) && nd.options.length <= 4 && roomForAll && altWords <= 10;
+    const open = showAll || decDiscloseId === nd.id;
     // THE ONE DISCLOSURE CONTROL (ruling A, 2026-07-30). It toggles
     // decDiscloseId IN PLACE — it settles nothing and routes nowhere — so it
     // wears the disclosure triangle (▸ closed, ▾ open), never a navigation
     // glyph, and no count (the rows it reveals carry their own). Defined once;
     // with a lit pick (F1) it shares the "Go with …" row.
-    const disc = alts.length > 0 ? (open
+    const disc = alts.length > 0 && !showAll ? (open
       ? <button className="decopt-disc" onClick={() => setDecDiscloseId(null)}>Other ways  ▾</button>
       : <button className="decopt-disc" onClick={() => setDecDiscloseId(nd.id)}>Other ways  ▸</button>) : null;
     const optRow = (o, isPick) => (
@@ -3345,6 +3364,7 @@ export default function HostShellV2() {
                 {disc}
               </div>
             ) : disc}
+            {/* The lit act stays right under our pick; the other answers follow it. */}
             {open && alts.map(o => optRow(o, false))}
           </>
         ) : (

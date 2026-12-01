@@ -87,7 +87,7 @@ test('Thanksgiving: the turkey, then the table, then the hero moves on', async (
   await expect(option(page, 'Roasted in the oven')).toBeVisible();
   await expectSpreadLink(page);
   // The other answers sit one tap down, in the same panel.
-  await heroCard(page).locator('button.decopt-disc').filter({ hasText: 'Other ways' }).first().click();
+  { const disc = heroCard(page).locator('button.decopt-disc').filter({ hasText: 'Other ways' }).first(); if (await disc.count()) await disc.click(); }
   for (const o of ['Deep-fried outside', 'Smoked', 'Bought fully cooked']) {
     await expect(option(page, o)).toBeVisible();
   }
@@ -98,7 +98,7 @@ test('Thanksgiving: the turkey, then the table, then the hero moves on', async (
   await option(page, 'Smoked').click();
   await expect.poll(() => menuHeading(page)).toBe('Who at the table has a dietary need to cook for? · 1 open');
   await expectSpreadLink(page);
-  await heroCard(page).locator('button.decopt-disc').filter({ hasText: 'Other ways' }).first().click();
+  { const disc = heroCard(page).locator('button.decopt-disc').filter({ hasText: 'Other ways' }).first(); if (await disc.count()) await disc.click(); }
   await option(page, 'Nobody — the traditional menu works for everyone').click();
   // Nothing left to ask about the menu: the food item leaves the hero.
   await expect.poll(() => menuHeading(page)).toBe(null);
