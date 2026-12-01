@@ -129,6 +129,21 @@ export function eventStartLabel(event) {
   return null;
 }
 
+/**
+ * THE ONE TIME LINE every outward surface prints (real-delivery run
+ * 12/1/2026): "2:00 PM, dinner at 3:00 PM" for a meal-centered event, "6:30 PM"
+ * for an arrival time, the bucket ("Afternoon") when only a bucket is hers,
+ * '' when we know nothing. The invite page, the invite card and the helper
+ * page call it; backend/app/outward.time_line is its line-for-line port for
+ * the emails, pinned to the same rows (__tests__/fixtures/outwardWhen.fixture.json).
+ */
+export function eventTimeLine(event) {
+  const w = eventStartLabel(event);
+  if (!w) return '';
+  // No lead means arrival IS the meal: one time, as the note says it (doItForMe.timePhrase).
+  return w.serveLabel && w.serveLabel !== w.label ? `${w.label}, dinner at ${w.serveLabel}` : (w.label || '');
+}
+
 /** The words beside the time field: what the time she sets there means. */
 export function startTimeFieldWords(event) {
   return eventClock(event).means === TIME_MEANS.SERVE
