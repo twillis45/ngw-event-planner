@@ -15,7 +15,8 @@ without shell=new, on a made-up plan (12 guests, 30 days out) and the built-in s
 - From 1440 the path stands as its own column beside the page (pathAside), as with Food, Venue and Money.
 
 ## The 1 miss
-- Date & time can't be reached at 390 under shell=new: no header date button (as before, #396) and no row on any tab.
+- ~~Date & time can't be reached at 390 under shell=new~~ — withdrawn (probe miss): it is the first row of the phone's
+  Your plan tab ([data-yp-part="datetime"]); parts-367 now matches that row and opens it (95c7da3a/parts-390new, 9/9).
 
 ## Probe changes (not app findings)
 - Group B lights its step by its own priority (partPathsB .order: "What to bring" before The place, "Seated" before

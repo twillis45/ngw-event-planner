@@ -14,7 +14,7 @@ async function openPart(p, re) {
   const tries = [
     async () => { const r = p.locator('[data-shell-row]:visible, [data-shell-place]:visible').filter({ hasText: re }); if (await r.count()) { await r.first().click(); return 'shell-side'; } },
     async () => { const t = p.locator('[data-shell-tabs]').getByRole('button', { name: /Your plan/ }).or(p.locator('[data-shell-tabs] [role=tab]', { hasText: /Your plan/ }));
-      if (await t.count()) { await t.first().click(); await p.waitForTimeout(600); const r = p.locator('[data-yp-section]:visible').filter({ hasText: re }); if (await r.count()) { await r.first().click(); return 'shell-tab'; } } },
+      if (await t.count()) { await t.first().click(); await p.waitForTimeout(600); const r = p.locator('[data-yp-section]:visible, [data-yp-part]:visible').filter({ hasText: re }); if (await r.count()) { await r.first().click(); return 'shell-tab'; } } },
     async () => { const r = p.locator('.srail-row:visible').filter({ hasText: re }); if (await r.count()) { await r.first().click(); return 'rail'; } },
     async () => { const a = p.locator('[data-tt-bar]').getByRole('button', { name: 'All sections' }); if (await a.count()) { await a.first().click(); await p.waitForTimeout(500);
       const d = p.locator('.sheet').last().locator('[data-door]').filter({ hasText: re }); if (await d.count()) { await d.first().click(); return 'doors'; } } },

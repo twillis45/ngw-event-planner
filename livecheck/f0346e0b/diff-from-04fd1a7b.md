@@ -8,8 +8,7 @@ None.
 
 ## Expected changes
 - **Part pages (#400/#407):** parts-367 now also opens Date & time, Space/seats/helpers and Who sits where. All open
-  with steps, a fold and a guide line on both shells at 390 and 1194, except Date & time at 390 under ?shell=new
-  (no door reaches it; same miss as summary-400-407.md).
+  with steps, a fold and a guide line on both shells at 390 and 1194. (The earlier Date & time miss at 390 under ?shell=new was a probe miss, withdrawn; see summary-400-407.md.)
 - **What's new (#402):** newest entry "Every reply reaches you", version 2026.12.01.12. The 2 BADs are the probe
   having no expected heading, not the app.
 
