@@ -10175,3 +10175,56 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .stagewrap[data-parts-beside] .vcard.open > .vc-more{ padding-left:0; border-left:0; }
 /* The list column is narrow: its button leaves room for the back link. */
 .gk.gk-v2[data-beside] .tablet .action{ max-width:calc(100% - 192px); }
+
+/* ── CREATE, ON THE WAVE 1 FRAME (owner, 12/1/2026: approved from renders) ────
+   CreatePage.jsx. The question wears the display size (h1.mega above), the
+   line under it the verdict size, headings the section size, and "What I
+   heard" is Next step's row: a label at the label size, a value at meta, a
+   faint arrow. From 1280 wide the rows and the button sit in Next step's
+   panel beside the question (the .then-fold panel's border and band); under
+   1280 they fall under the field, and the button spans the column, pinned. */
+.create-head{ display:flex; flex-direction:column; }
+.create-sub{ font-size:var(--t-verdict); font-weight:400; color:var(--muted); line-height:1.4; margin:0 0 var(--sp-2); max-width:62ch; }
+.create-inputrow{ margin-top:var(--sp-3); }
+#smart-text-input{ display:block; width:100%; box-sizing:border-box; min-height:56px; resize:none; overflow:hidden; font-family:inherit; line-height:1.4; }
+.create-get{ margin-top:var(--sp-4); max-width:40ch; }
+.create-intake{ margin-top:var(--sp-5); display:flex; flex-direction:column; gap:var(--sp-3); width:100%; }
+.create-q{ font-size:var(--t-label); font-weight:600; color:var(--ink); margin-top:var(--sp-2); }
+.create-intake > .create-q:first-child{ margin-top:0; }
+.create-more{ align-self:flex-start; background:none; border:none; padding:var(--sp-2) 0; min-height:var(--tap-min); font:inherit; font-size:var(--t-meta); font-weight:600; color:var(--steel-soft); cursor:pointer; text-align:left; }
+.create-flush{ margin:0; }
+.create-note{ margin:var(--sp-1) 0 0; }
+.create-build{ margin-top:var(--sp-2); }
+.create-build:disabled{ opacity:.5; }
+.create-h{ font-size:var(--t-section); font-weight:700; letter-spacing:-.01em; color:var(--ink); margin:0 0 var(--sp-1); }
+.create-ask{ margin-top:var(--sp-5); }
+.create-ask .typebrowser{ margin-top:var(--sp-3); }
+.heard-panel{ margin-top:var(--sp-5); }
+.heard-row{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); width:100%; min-height:var(--tap-min); padding:var(--sp-3) 0; border:none; border-top:1px solid var(--hair-07); background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; }
+[data-heard] > .heard-row:first-child{ border-top:none; }
+div.heard-row{ cursor:default; }
+.heard-t{ flex:0 0 auto; font-size:var(--t-label); font-weight:600; }
+.heard-v{ display:flex; align-items:center; gap:var(--sp-2); min-width:0; font-size:var(--t-meta); color:var(--ink-soft); text-align:right; }
+.heard-v.unset{ color:var(--muted); }
+.heard-v.bad{ color:var(--danger); font-weight:600; }
+button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight:800; }
+.heard-editor{ padding:0 0 var(--sp-3); }
+.heard-editor .hc-row{ margin-top:0; }
+.create-notes > *{ margin:var(--sp-3) 0 0; }
+.create-notes > .create-dropped{ margin-top:var(--sp-5); }
+.create-quotes{ font-size:var(--t-row); color:var(--ink-soft); margin:var(--sp-1) 0 0; }
+.create-stage.has-heard > .create-submitbar{ margin-top:var(--sp-5); }
+.create-submitbar .cta.big{ width:100%; }
+.create-submitbar .create-why{ color:var(--danger); font-weight:600; margin:0 0 var(--sp-2); }
+.create-submitbar .create-planline{ margin-top:var(--sp-2); }
+@media (min-width:1280px){
+  .create-stage.has-heard{ display:grid; grid-template-columns:minmax(0,1fr) 340px; column-gap:var(--sp-6); align-items:start;
+    grid-template-areas:"head panel" "notes panel" "notes submit" "notes ."; grid-template-rows:auto auto auto 1fr; }
+  .create-stage.has-heard > .create-head{ grid-area:head; }
+  .create-stage.has-heard > .create-notes{ grid-area:notes; }
+  .create-stage.has-heard > .heard-panel{ grid-area:panel; margin-top:var(--sp-2); padding:var(--sp-4) var(--sp-5) var(--sp-2);
+    border:1px solid var(--line-soft); border-bottom:none; border-radius:var(--r-md) var(--r-md) 0 0; background:var(--bg-band); }
+  .create-stage.has-heard:not(:has(> .create-submitbar)) > .heard-panel{ border-bottom:1px solid var(--line-soft); border-radius:var(--r-md); }
+  .create-stage.has-heard > .create-submitbar{ grid-area:submit; position:static; margin:0; padding:var(--sp-2) var(--sp-5) var(--sp-4);
+    border:1px solid var(--line-soft); border-top:none; border-radius:0 0 var(--r-md) var(--r-md); background:var(--bg-band); }
+}
