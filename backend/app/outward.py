@@ -88,6 +88,60 @@ def event_days(ev: dict) -> str:
     return f"{start} – {long_date(end)}" if end and end != str(ev.get("date"))[:10] else start
 
 
+# ── what time (eventWhen.parseStartMinutes / eventClock / eventTimeLine) ─────
+# ONE TIME LINE (real-delivery run 12/1/2026, live 0c3734ce): creation stores
+# the time as she said it ("3:00 PM"), the time field stores "15:00", and the
+# invite email read only the second, so its card printed "3:00 PM" under a note
+# that said "2:00 PM (dinner at 3:00 PM)". This is the app's reader, ported.
+_START = re.compile(r"^\s*(\d{1,2}):(\d{2})\s*(am|pm)?", re.I)
+_ANCHOR_HOUR = {"morning": 10, "afternoon": 15, "evening": 18, "night": 19, "late": 20}
+
+
+def parse_start_minutes(s):
+    """"18:30" | "6:30 PM" | "7:00pm" → minutes from midnight; None when unreadable."""
+    m = _START.match(str(s or ""))
+    if not m:
+        return None
+    h, mm, ap = int(m.group(1)), int(m.group(2)), (m.group(3) or "").lower()
+    if ap == "pm" and h < 12:
+        h += 12
+    if ap == "am" and h == 12:
+        h = 0
+    if h > 23 or mm > 59:
+        return None
+    return h * 60 + mm
+
+
+def clock_label12(minutes: int) -> str:
+    h, m = divmod(int(minutes), 60)
+    h %= 24
+    return f"{(h % 12) or 12}:{m:02d} {'PM' if h >= 12 else 'AM'}"
+
+
+def time_line(ev: dict) -> str:
+    """What a guest is told about when (eventWhen.eventTimeLine): arrival, and
+    the meal's hour for a meal-centered event (owner ruling 11/23/2026, cause
+    5); the bucket when only a bucket is hers; '' when the hour is the app's
+    own guess (startTimeSource 'derived') or unreadable."""
+    ev = ev or {}
+    derived = str(ev.get("startTimeSource") or "") == "derived"
+    typed = None if derived else parse_start_minutes(ev.get("startTime"))
+    if typed is not None:
+        # Number(event.arrivalLeadMin) in the app: a numeric string counts too.
+        try:
+            lead = float(ev.get("arrivalLeadMin"))
+        except (TypeError, ValueError):
+            lead = 0
+        lead = int(lead + 0.5) if lead > 0 and lead != float("inf") else 0
+        if ev.get("startTimeMeans") == "serve" and lead:
+            return f"{clock_label12(max(0, typed - lead))}, dinner at {clock_label12(typed)}"
+        return clock_label12(typed)
+    tod = str(ev.get("timeOfDay") or "").strip()
+    if tod and tod.lower() in _ANCHOR_HOUR:
+        return tod[:1].upper() + tod[1:].lower()
+    return ""
+
+
 # ── where (cityText + venueFor) ──────────────────────────────────────────────
 _STATES = {
     "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "DC", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS",

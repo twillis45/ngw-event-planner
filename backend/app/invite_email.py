@@ -22,7 +22,7 @@ import re
 
 from .email_frame import frame, hue_for, when_fact, where_fact
 from .guest_notices import invite_url
-from .outward import event_days, host_name_for, place_line, real_host_name, venue_for, outward_gaps
+from .outward import event_days, host_name_for, place_line, real_host_name, time_line, venue_for, outward_gaps
 
 _URL_LINE = re.compile(r"^\s*https?://\S+\s*$")
 _INTRO_LINE = re.compile(r":\s*$")     # "Let us know you're coming:" — it only introduced the link
@@ -30,31 +30,13 @@ _INTRO_LINE = re.compile(r":\s*$")     # "Let us know you're coming:" — it onl
 
 def _when_parts(ev: dict):
     # Every day of a multi-day event (audit 2, E P1-1), as the app says it.
-    date_label = event_days(ev)
-    t = str(ev.get("startTime") or "").strip()
-    time_label = ""
-    if t and str(ev.get("startTimeSource") or "") != "derived":
-        mt = re.match(r"^(\d{1,2}):(\d{2})$", t)
-        if not mt:
-            return date_label, t
-        typed = int(mt.group(1)) * 60 + int(mt.group(2))
-        # ONE TIME ON THE INVITE (owner ruling 11/23/2026, cause 5; seen in the
-        # 11/28 real-delivery check): a meal event's typed time is when dinner is
-        # served, and guests arrive before it by the plan's lead, as the app's
-        # eventClock reads it. The card and the note already said so.
-        lead = ev.get("arrivalLeadMin")
-        lead = int(lead) if isinstance(lead, (int, float)) and lead > 0 else 0
-        if ev.get("startTimeMeans") == "serve" and lead:
-            time_label = f"{_clock12(max(0, typed - lead))}, dinner at {_clock12(typed)}"
-        else:
-            time_label = _clock12(typed)
-    return date_label, time_label
-
-
-def _clock12(minutes: int) -> str:
-    h, m = divmod(int(minutes), 60)
-    h %= 24
-    return f"{(h % 12) or 12}:{m:02d} {'PM' if h >= 12 else 'AM'}"
+    # ONE TIME LINE (owner ruling 11/23/2026, cause 5; real-delivery runs 11/28
+    # and 12/1/2026): a meal event's typed time is when dinner is served, and
+    # guests arrive before it by the plan's lead. The line is outward.time_line,
+    # the app's eventTimeLine ported, so the card, the host's note and the guest
+    # page say the same two times whichever way the time was stored ("15:00"
+    # from the time field, "3:00 PM" from her sentence).
+    return event_days(ev), time_line(ev)
 
 
 def _note_lines(note: str, facts=()) -> list:
