@@ -55,7 +55,7 @@ from ..db import get_pool
 from ..auth import require_planner
 from ..config import APP_BASE_URL
 from ..email_frame import clock12, frame, hue_for, paragraphs_html, when_fact, where_fact
-from ..outward import event_days, host_name_for, place_line, outward_refusal, real_host_name
+from ..outward import event_days, host_name_for, place_line, outward_refusal, real_host_name, time_line
 from ..email_pictures import with_picture
 from ..emailer import send_thread_email
 from .rsvp import _assert_event_studio_read, _client_ip
@@ -240,6 +240,13 @@ def build_helper_payload(data: dict, helper_key: str):
         # An hour the app derived is its guess, not the host's word
         # (doItForMe.timePhrase), so it never reaches a helper.
         "startTime": "" if data.get("startTimeSource") == "derived" else (data.get("startTime") or ""),
+        # What her typed time means (owner ruling 11/23/2026, cause 5): for a
+        # meal, when it is served, with arrivals this many minutes before. The
+        # page (eventWhen.eventTimeLine) and the email (outward.time_line) read
+        # them, so a helper is told the time the guests are (real-delivery run
+        # 12/1/2026). No PII; the same class as startTime.
+        **{k: data.get(k) for k in ("startTimeMeans", "arrivalLeadMin")
+           if data.get("startTimeSource") != "derived" and data.get(k) not in ("", None)},
         # THE PARTS OF THE ONE PLACE LINE (audit 2, E P0-4): the page reads them
         # through venueFor.formatVenueAddress, the email through outward.place_line,
         # so a helper sees the street, City, ST ZIP the host sees. A helper is
@@ -521,7 +528,7 @@ def compose_helper_email(data: dict, helper: dict, page_url: str, stop_url):
     first = (str(helper.get("helperName") or "").strip().split() or ["there"])[0]
     name = " ".join(str(helper.get("eventName") or "").split()) or "the party"
     ev = helper_event(helper)
-    facts = [f for f in (when_fact(event_days(ev), clock12(helper.get("startTime"))), where_fact(place_line(ev))) if f]
+    facts = [f for f in (when_fact(event_days(ev), time_line(helper)), where_fact(place_line(ev))) if f]
     allergy = helper_allergy_note(data)
     lines = []
     for j in helper.get("jobs") or []:

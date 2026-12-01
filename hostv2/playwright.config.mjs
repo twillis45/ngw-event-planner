@@ -76,6 +76,8 @@ const SELF_PINNED = [
   '**/theChecklistHasItsPage.spec.mjs',
   // Its own viewports, 390, 1440 and 1920 (a docked part page has one action and Escape goes inward, live check of #393, 12/1/2026).
   '**/aDockedPartHasOneActionAndEscapeGoesInward.spec.mjs',
+  // Its own viewports, 390, 1194 and 1440 (Date & time, Space and Who sits where have their pages, Wave 2 group B, 12/1/2026).
+  '**/theDayTheRoomAndTheSeatsHaveTheirPages.spec.mjs',
   // Five wide viewports itself (every wide board: stages in the rail, the title; 11/24/2026).
   '**/everyWideBoardKnowsItsEventAndStages.spec.mjs',
   // Six viewports itself, phone to desktop, including iPad Safari landscape (nothing tappable is clipped, 11/24/2026).
@@ -371,6 +373,12 @@ const VIEWPORT_INDEPENDENT = [
   // Toast text and the sign-in sheet only, on its own 5277 bundle (an
   // unsaved plan's RSVP check asks to sign in, owner 11/24/2026).
   '**/anUnsavedPlanAsksToSignInForRsvps.spec.mjs',
+  // Its own viewports, 390 and 1440, on its own 5277 bundle (a signed-in
+  // welcome can sign out, real-delivery run 12/1/2026).
+  '**/aSignedInWelcomeCanSignOut.spec.mjs',
+  // Its own viewport, 390 (a phone reaches Date & time from the header date,
+  // live check 12/1/2026).
+  '**/aPhoneReachesDateAndTime.spec.mjs',
 ];
 
 const NON_RESPONSIVE = [...SELF_PINNED, ...VIEWPORT_INDEPENDENT];
