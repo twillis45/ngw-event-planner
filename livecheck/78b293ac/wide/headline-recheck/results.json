@@ -1,0 +1,478 @@
+[
+ {
+  "shell": "hostv2+flags",
+  "W": 1440,
+  "plan": "sample",
+  "key": "venue",
+  "how": "[data-shell-row]:visible",
+  "root": "partpage with-aside",
+  "heads": 0,
+  "head": null,
+  "fig": null,
+  "question": null,
+  "big": {
+   "px": 52,
+   "w": 800,
+   "t": "The Ironwood Room",
+   "title": false,
+   "inHead": false
+  },
+  "side": false,
+  "recordOnly": false,
+  "viaPart": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "shell": "hostv2+flags",
+  "W": 1440,
+  "plan": "sample",
+  "key": "guests",
+  "how": "[data-shell-row]:visible",
+  "root": "view",
+  "heads": 0,
+  "head": null,
+  "fig": null,
+  "question": {
+   "t": "Can guests bring someone?",
+   "px": 52,
+   "w": 800
+  },
+  "big": {
+   "px": 52,
+   "w": 800,
+   "t": "Can guests bring someone?",
+   "title": false,
+   "inHead": false
+  },
+  "side": false,
+  "recordOnly": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "shell": "hostv2+flags",
+  "W": 1440,
+  "plan": "sample",
+  "key": "calendar",
+  "how": "[data-shell-row]:visible",
+  "root": "sheet",
+  "heads": 1,
+  "head": "Your plan by date 29 late Tomorrow is the day.",
+  "fig": {
+   "px": 52,
+   "w": 800,
+   "t": "29 late"
+  },
+  "question": null,
+  "big": {
+   "px": 52,
+   "w": 800,
+   "t": "29 late",
+   "title": false,
+   "inHead": true
+  },
+  "side": false,
+  "recordOnly": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "shell": "hostv2+flags",
+  "W": 1440,
+  "plan": "mine",
+  "key": "venue",
+  "how": "[data-shell-row]:visible",
+  "root": "partpage",
+  "heads": 0,
+  "head": null,
+  "fig": null,
+  "question": {
+   "t": "Where is it?",
+   "px": 52,
+   "w": 800
+  },
+  "big": {
+   "px": 52,
+   "w": 800,
+   "t": "Where is it?",
+   "title": false,
+   "inHead": false
+  },
+  "side": false,
+  "recordOnly": false,
+  "viaPart": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "shell": "hostv2+flags",
+  "W": 1440,
+  "plan": "mine",
+  "key": "guests",
+  "how": "[data-shell-row]:visible",
+  "root": "view",
+  "heads": 0,
+  "head": null,
+  "fig": null,
+  "question": {
+   "t": "Can guests bring someone?",
+   "px": 52,
+   "w": 800
+  },
+  "big": {
+   "px": 52,
+   "w": 800,
+   "t": "Can guests bring someone?",
+   "title": false,
+   "inHead": false
+  },
+  "side": false,
+  "recordOnly": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "shell": "hostv2+flags",
+  "W": 1440,
+  "plan": "mine",
+  "key": "calendar",
+  "how": "[data-shell-row]:visible",
+  "root": "sheet",
+  "heads": 1,
+  "head": "Your plan by date 1 late 13 days to go.",
+  "fig": {
+   "px": 52,
+   "w": 800,
+   "t": "1 late"
+  },
+  "question": null,
+  "big": {
+   "px": 52,
+   "w": 800,
+   "t": "1 late",
+   "title": false,
+   "inHead": true
+  },
+  "side": false,
+  "recordOnly": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "shell": "hostv2+flags",
+  "W": 1440,
+  "plan": "answered",
+  "key": "venue",
+  "how": "[data-shell-row]:visible",
+  "root": "partpage with-aside",
+  "heads": 0,
+  "head": null,
+  "fig": null,
+  "question": null,
+  "big": {
+   "px": 52,
+   "w": 800,
+   "t": "Our place",
+   "title": false,
+   "inHead": false
+  },
+  "side": false,
+  "recordOnly": false,
+  "viaPart": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "shell": "hostv2+flags",
+  "W": 1440,
+  "plan": "answered",
+  "key": "guests",
+  "how": "[data-shell-row]:visible",
+  "root": "view",
+  "heads": 1,
+  "head": "Who’s coming 2 of 6 coming 1 hasn’t replied · replies by Dec 6.",
+  "fig": {
+   "px": 52,
+   "w": 800,
+   "t": "2 of 6 coming"
+  },
+  "question": null,
+  "big": {
+   "px": 52,
+   "w": 800,
+   "t": "2 of 6 coming",
+   "title": false,
+   "inHead": true
+  },
+  "side": false,
+  "recordOnly": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "shell": "hostv2+flags",
+  "W": 1440,
+  "plan": "answered",
+  "key": "calendar",
+  "how": "[data-shell-row]:visible",
+  "root": "sheet",
+  "heads": 1,
+  "head": "Your plan by date 1 late 13 days to go.",
+  "fig": {
+   "px": 52,
+   "w": 800,
+   "t": "1 late"
+  },
+  "question": null,
+  "big": {
+   "px": 52,
+   "w": 800,
+   "t": "1 late",
+   "title": false,
+   "inHead": true
+  },
+  "side": false,
+  "recordOnly": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "shell": "hostv2+flags",
+  "W": 1920,
+  "plan": "sample",
+  "key": "venue",
+  "how": "[data-shell-row]:visible",
+  "root": "partpage with-aside",
+  "heads": 0,
+  "head": null,
+  "fig": null,
+  "question": null,
+  "big": {
+   "px": 52,
+   "w": 800,
+   "t": "The Ironwood Room",
+   "title": false,
+   "inHead": false
+  },
+  "side": false,
+  "recordOnly": false,
+  "viaPart": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "shell": "hostv2+flags",
+  "W": 1920,
+  "plan": "sample",
+  "key": "guests",
+  "how": "[data-shell-row]:visible",
+  "root": "view",
+  "heads": 0,
+  "head": null,
+  "fig": null,
+  "question": {
+   "t": "Can guests bring someone?",
+   "px": 52,
+   "w": 800
+  },
+  "big": {
+   "px": 52,
+   "w": 800,
+   "t": "Can guests bring someone?",
+   "title": false,
+   "inHead": false
+  },
+  "side": false,
+  "recordOnly": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "shell": "hostv2+flags",
+  "W": 1920,
+  "plan": "sample",
+  "key": "calendar",
+  "how": "[data-shell-row]:visible",
+  "root": "sheet",
+  "heads": 1,
+  "head": "Your plan by date 29 late Tomorrow is the day.",
+  "fig": {
+   "px": 52,
+   "w": 800,
+   "t": "29 late"
+  },
+  "question": null,
+  "big": {
+   "px": 52,
+   "w": 800,
+   "t": "29 late",
+   "title": false,
+   "inHead": true
+  },
+  "side": false,
+  "recordOnly": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "shell": "hostv2+flags",
+  "W": 1920,
+  "plan": "mine",
+  "key": "venue",
+  "how": "[data-shell-row]:visible",
+  "root": "partpage",
+  "heads": 0,
+  "head": null,
+  "fig": null,
+  "question": {
+   "t": "Where is it?",
+   "px": 52,
+   "w": 800
+  },
+  "big": {
+   "px": 52,
+   "w": 800,
+   "t": "Where is it?",
+   "title": false,
+   "inHead": false
+  },
+  "side": false,
+  "recordOnly": false,
+  "viaPart": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "shell": "hostv2+flags",
+  "W": 1920,
+  "plan": "mine",
+  "key": "guests",
+  "how": "[data-shell-row]:visible",
+  "root": "view",
+  "heads": 0,
+  "head": null,
+  "fig": null,
+  "question": {
+   "t": "Can guests bring someone?",
+   "px": 52,
+   "w": 800
+  },
+  "big": {
+   "px": 52,
+   "w": 800,
+   "t": "Can guests bring someone?",
+   "title": false,
+   "inHead": false
+  },
+  "side": false,
+  "recordOnly": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "shell": "hostv2+flags",
+  "W": 1920,
+  "plan": "mine",
+  "key": "calendar",
+  "how": "[data-shell-row]:visible",
+  "root": "sheet",
+  "heads": 1,
+  "head": "Your plan by date 1 late 13 days to go.",
+  "fig": {
+   "px": 52,
+   "w": 800,
+   "t": "1 late"
+  },
+  "question": null,
+  "big": {
+   "px": 52,
+   "w": 800,
+   "t": "1 late",
+   "title": false,
+   "inHead": true
+  },
+  "side": false,
+  "recordOnly": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "shell": "hostv2+flags",
+  "W": 1920,
+  "plan": "answered",
+  "key": "venue",
+  "how": "[data-shell-row]:visible",
+  "root": "partpage with-aside",
+  "heads": 0,
+  "head": null,
+  "fig": null,
+  "question": null,
+  "big": {
+   "px": 52,
+   "w": 800,
+   "t": "Our place",
+   "title": false,
+   "inHead": false
+  },
+  "side": false,
+  "recordOnly": false,
+  "viaPart": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "shell": "hostv2+flags",
+  "W": 1920,
+  "plan": "answered",
+  "key": "guests",
+  "how": "[data-shell-row]:visible",
+  "root": "view",
+  "heads": 1,
+  "head": "Who’s coming 2 of 6 coming 1 hasn’t replied · replies by Dec 6.",
+  "fig": {
+   "px": 52,
+   "w": 800,
+   "t": "2 of 6 coming"
+  },
+  "question": null,
+  "big": {
+   "px": 52,
+   "w": 800,
+   "t": "2 of 6 coming",
+   "title": false,
+   "inHead": true
+  },
+  "side": false,
+  "recordOnly": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "shell": "hostv2+flags",
+  "W": 1920,
+  "plan": "answered",
+  "key": "calendar",
+  "how": "[data-shell-row]:visible",
+  "root": "sheet",
+  "heads": 1,
+  "head": "Your plan by date 1 late 13 days to go.",
+  "fig": {
+   "px": 52,
+   "w": 800,
+   "t": "1 late"
+  },
+  "question": null,
+  "big": {
+   "px": 52,
+   "w": 800,
+   "t": "1 late",
+   "title": false,
+   "inHead": true
+  },
+  "side": false,
+  "recordOnly": false,
+  "errs": [],
+  "ok": true
+ }
+]

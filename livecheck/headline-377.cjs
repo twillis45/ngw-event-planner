@@ -57,7 +57,7 @@ async function openSection(p, shell, re) {
       const textOk = !r.fig ? true : key === 'venue' ? true : key === 'calendar' ? /^\d+ (late|due today|this week)$|^Nothing|^All|^\d+/i.test(r.fig.t) : /coming|\d/i.test(r.fig.t);
       // With ?parts=new Venue opens its part page (#367/#379), not the sheet: no [data-section-headline] there, so hold its
       // biggest line to the same display size instead.
-      const partBig = !r.fig && r.root === 'partpage' && r.big && !r.big.title && r.big.px >= (W >= 1024 ? 52 : 36) - 0.5 && r.big.w >= 800; r.viaPart = partBig || undefined;
+      const partBig = !r.fig && /^partpage/.test(r.root || '') && r.big && !r.big.title && r.big.px >= (W >= 1024 ? 52 : 36) - 0.5 && r.big.w >= 800; r.viaPart = partBig || undefined;
       r.errs = errs; if (v4 && key === 'guests' && qOk) r.knownV4 = true; r.ok = partBig ? (!r.side && errs.length === 0) : r.recordOnly ? (!r.side && errs.length === 0) : (!!r.how && (figOk || qOk) && textOk && (r.knownV4 || !(r.big && r.big.title)) && !r.side && errs.length === 0);
       await p.screenshot({ path: path.join(OUT, `${shell.replace('+', '_')}-${W}-${plan}-${key}.jpg`), type: 'jpeg', quality: 50 });
     } catch (e) { r.error = String(e.message).split('\n')[0].slice(0, 140); r.ok = false; r.errs = errs; }
