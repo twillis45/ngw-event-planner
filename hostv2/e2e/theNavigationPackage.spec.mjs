@@ -161,7 +161,7 @@ test.describe('phone 390x844', () => {
     expect(ask.top).toBeGreaterThan(r1.bottom);
     await page.locator('[data-tt-title]').click();
     await sheetSettled(page);
-    await expect(page.locator('#sheet-title')).toHaveText('Your events');
+    await expect(page.locator('#sheet-title')).toHaveText('Your plans');
     await ctx.close();
   });
 
@@ -336,7 +336,7 @@ test.describe('phone 390x844', () => {
     const bar = page.locator('[data-tt-bar]');
     await bar.getByRole('button', { name: 'All sections', exact: true }).click();
     await sheetSettled(page);
-    await expect(page.locator('#sheet-title')).toHaveText('Everything in your plan');
+    await expect(page.locator('#sheet-title')).toHaveText('All sections');
     const doors = await page.evaluate(() => [...document.querySelectorAll('.sheet [data-door]')].map((e) => e.getAttribute('data-door')));
     for (const k of ['venue', 'guests', 'food', 'budget', 'tasks', 'decisions', 'ask', 'help', 'settings']) expect(doors.filter((d) => d === k), `door ${k} once`).toHaveLength(1);
     expect(new Set(doors).size).toBe(doors.length);

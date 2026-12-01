@@ -1,0 +1,97 @@
+/* ─── THE SHELL'S LISTS IN THE WAVE 1 FRAME (owner, 12/1/2026) ───────────────
+   The plan switcher, Search, All sections and the ☰ menu wear the Your plan
+   look (.yp-g/.yp-panel/.yp-row, UX_12 §3): 20/700 headings, flat panels at
+   12px on the card fill with a hairline between rows, no border or shadow,
+   and the sheets' one 820 measure on a wide screen. Approved renders:
+   https://claude.ai/artifact/JzxnFWZS9CzmmTnh1VdAZS. Selectors carry .sheet
+   or .palette-scrim so they outrank the old rules in styles.css without
+   editing them. */
+
+/* One column: the sheets' one measure (820 from the rail band, styles.css,
+   host 2026-08-21), so the rows no longer stretch across a 1920 screen. */
+.sheet > .sheet-body > .sl{ width:100%; }
+.sheet .sl-gt{ margin:20px 0 8px; font-size:var(--t-section); font-weight:700; letter-spacing:-.01em; line-height:1.2; color:var(--ink); }
+.sheet .sl > .sl-gt:first-child, .sheet .sl > div:first-child > .sl-gt:first-child{ margin-top:4px; }
+.sheet .sl-cap{ margin:-4px 0 8px; font-size:var(--t-note); font-weight:500; color:var(--muted); }
+.sheet .sl-panel, .palette-scrim .sl-panel{ background:var(--card); border:0; border-radius:var(--r-md); box-shadow:none; overflow:hidden; margin:0; padding:0; }
+.sheet .sl-panel + .sl-panel{ margin-top:8px; }
+.sheet .sl-panel > * + *, .palette-scrim .sl-panel > * + *{ border-top:1px solid var(--line-soft); }
+
+/* A row: name and line on the left, when or state on the right, a chevron. */
+.sheet .sl .sl-row, .palette-scrim .sl-row{ display:flex; align-items:center; gap:12px; width:100%; min-height:56px; margin:0;
+  padding:12px 16px; box-sizing:border-box; background:none; border:0; border-radius:0; box-shadow:none;
+  color:var(--ink); font:inherit; font-size:var(--t-body); text-align:left; cursor:pointer; flex-wrap:nowrap; }
+.sheet .sl .sl-row:hover, .palette-scrim .sl-row:hover{ background:var(--bg-band); }
+.sheet .sl .sl-row:active, .palette-scrim .sl-row:active{ opacity:.7; transform:none; }
+.sheet .sl .sl-row .f-main, .palette-scrim .palette-main{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.sheet .sl .sl-row .f-name{ font-size:var(--t-body); font-weight:600; color:var(--ink); }
+.sheet .sl .sl-row .v-meta{ font-size:var(--t-note); color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sheet .sl .sl-when{ flex:none; font-size:var(--t-meta); color:var(--muted); white-space:nowrap; }
+.sheet .sl .chev, .palette-scrim .sl-row .chev{ flex:none; color:var(--muted); }
+.sheet .sl .sl-row .srail-i{ width:20px; height:20px; flex:none; color:var(--muted); }
+
+/* The open plan: the one selected look (oneLookForSelected), in words too. */
+.sheet .sl .sl-item.is-cur{ background:var(--sel-bg); }
+.sheet .sl .sl-item.is-cur .sl-when{ color:var(--sel-ink); font-weight:600; }
+.sheet .sl .sl-item > * + *{ border-top:0; }
+.sheet .sl .eb-sample{ margin-left:8px; }
+
+/* Rename, Run it again, Delete…: one quiet line of 44px text buttons. */
+.sheet .sl .sl-acts{ display:flex; flex-wrap:wrap; align-items:center; gap:0 4px; padding:0 8px 4px; margin-top:-10px; }
+.sheet .sl .sl-acts > .mini, .sheet .sl .sl-acts > .delrow{ min-height:44px; margin:0; padding:0 8px; background:none; border:0; box-shadow:none;
+  font:inherit; font-size:var(--t-meta); font-weight:600; color:var(--steel-soft); text-decoration:none; cursor:pointer; }
+.sheet .sl .sl-acts > .delrow{ color:var(--muted); font-weight:500; }
+.sheet .sl .sl-acts > .of{ padding:0 8px; font-size:var(--t-meta); color:var(--muted); }
+.sheet .sl .sl-acts .frow-confirm{ margin:0; padding:0 8px; }
+.sheet .sl .sl-acts .frow-confirm .mini{ min-height:44px; }
+.sheet .sl .yp-newplan .f-name{ color:var(--steel-soft); }
+.sheet .sl .evname-row{ padding:12px 16px; }
+
+/* ☰ menu: the stages as rows (default shell), the rows in one panel. */
+.sheet .sl .navseg.sl-stages{ display:block; gap:0; padding:0; background:var(--card); border-radius:var(--r-md); }
+.sheet .sl .navseg-b.sl-row{ flex:none; font-size:var(--t-body); font-weight:600; border-radius:0; }
+.sheet .sl .navseg-b.sl-row.on{ background:var(--sel-bg); color:var(--sel-ink); box-shadow:none; }
+.sheet .sl .navseg-b.sl-row .nr-l{ flex:1; }
+.sheet .sl .navseg-b.sl-row.on .sl-when{ color:var(--sel-ink); font-weight:600; }
+.sheet .sl .navrows.sl-panel{ display:block; margin-top:0; }
+.sheet .sl .navrow.sl-row{ border-radius:0; }
+.sheet .sl .navrow.sl-row .nr-l{ flex:1; font-size:var(--t-body); font-weight:600; }
+.sheet .sl .navrow.sl-row .nr-r{ font-size:var(--t-meta); font-weight:500; color:var(--muted); }
+
+/* All sections' index: the tiles are flat panels, the field is Your plan's. */
+.sheet .sl-index .tt-index-search{ min-height:48px; border-radius:var(--r-md); background:var(--card); font-size:var(--t-body-s); }
+.sheet .sl-index .tt-index-g > .shelf-label{ margin:0 0 8px; padding:0; border:0; font-size:var(--t-section); font-weight:700; text-transform:none; letter-spacing:-.01em; color:var(--ink); }
+.sheet .sl-index .tt-tile{ border:0; background:var(--card); border-radius:var(--r-md); box-shadow:none; font-weight:600; }
+.sheet .sl-index .tt-tile:hover{ background:var(--bg-band); }
+.sheet .sl-index .tt-index-pass{ margin-top:20px !important; padding:12px 16px; border:0; border-radius:var(--r-md); background:var(--card); }
+
+/* ─── Search: a sheet from the bottom on a phone, a centered 640 panel from 700 ── */
+.palette-scrim{ align-items:flex-end; padding:0; }
+.palette-scrim .palette{ width:100%; height:88vh; max-height:88vh; box-sizing:border-box; padding:10px 20px 0;
+  border:0; border-radius:26px 26px 0 0; background:var(--bg); box-shadow:none; }
+.palette-scrim .palette-grab{ flex:none; width:36px; height:4px; border-radius:2px; background:var(--muted); opacity:.5; margin:0 auto 8px; touch-action:none; }
+.palette-scrim .palette-head{ flex:none; display:flex; align-items:center; justify-content:space-between; margin:0 0 8px; touch-action:none; user-select:none; -webkit-user-select:none; }
+.palette-scrim .palette-head strong{ font-size:var(--t-title); font-weight:800; letter-spacing:-.02em; line-height:1.15; color:var(--ink); }
+.palette-scrim .palette-done{ background:none; border:0; padding:0 4px; min-height:44px; min-width:44px; font:inherit; font-size:var(--t-body); font-weight:600; color:var(--steel-soft); cursor:pointer; }
+.palette-scrim .palette-field{ flex:none; display:flex; align-items:center; gap:10px; min-height:48px; padding:0 14px; background:var(--card); border-radius:var(--r-md); color:var(--muted); }
+.palette-scrim .palette-field .srail-i{ width:18px; height:18px; flex:none; }
+.palette-scrim .palette-input{ flex:1; min-width:0; padding:0; border:0; background:none; font-size:var(--t-input); font-weight:500; }
+.palette-scrim .palette-list{ flex:1 1 auto; min-height:0; overflow-y:auto; padding:0 0 12px; }
+.palette-scrim .palette-group{ margin:20px 0 8px; font-size:var(--t-section); font-weight:700; letter-spacing:-.01em; line-height:1.2; color:var(--ink); }
+.palette-scrim .palette-row{ min-height:52px; border-radius:0; }
+.palette-scrim .palette-row.is-on{ background:var(--sel-bg); }
+.palette-scrim .palette-row.is-on .palette-label{ color:var(--sel-ink); }
+.palette-scrim .palette-label{ font-size:var(--t-body); font-weight:600; }
+.palette-scrim .palette-sub{ font-size:var(--t-note); color:var(--muted); }
+.palette-scrim .palette-empty{ padding:24px 0; text-align:left; color:var(--muted); font-size:var(--t-body); }
+.palette-scrim .palette-hint{ flex:none; padding:12px 0 calc(12px + env(safe-area-inset-bottom, 0px)); font-size:var(--t-note); color:var(--muted); }
+.palette-scrim .ph-keys{ display:none; }
+@media (hover:hover) and (pointer:fine){
+  .palette-scrim .ph-keys{ display:inline; }
+  .palette-scrim .ph-touch{ display:none; }
+}
+@media (min-width:700px){
+  .palette-scrim{ align-items:flex-start; padding:10vh 16px 16px; }
+  .palette-scrim .palette{ width:640px; max-width:100%; height:auto; max-height:76vh; padding:16px 24px 0; border-radius:26px; }
+  .palette-scrim .palette-grab{ display:none; }
+}

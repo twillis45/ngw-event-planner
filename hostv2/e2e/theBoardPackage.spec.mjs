@@ -289,7 +289,7 @@ test('4: a long press turns the title into a field in place, its text selected; 
   // A single tap is still the events sheet (the 11/23 ruling).
   await page.locator('[data-tt-title]').click();
   await sheetSettled(page);
-  await expect(page.locator('#sheet-title')).toHaveText('Your events');
+  await expect(page.locator('#sheet-title')).toHaveText('Your plans');
   await ctx.close();
 });
 
@@ -309,7 +309,7 @@ test('4: on a desktop (a mouse, no touch), a double-click renames; one click sti
   expect(await page.locator('[data-rename-tip]').count(), 'the press-and-hold tip is a touch screen’s').toBe(0);
   await page.locator('[data-tt-title]').click();
   await sheetSettled(page);
-  await expect(page.locator('#sheet-title')).toHaveText('Your events');
+  await expect(page.locator('#sheet-title')).toHaveText('Your plans');
   await ctx.close();
 });
 
