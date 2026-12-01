@@ -123,10 +123,12 @@ export default function DayPage(props) {
       <span aria-hidden="true">›</span>
     </button>
   ) : null);
+  // The day-of list, read once (lib/dayOfEdits): the card and the path share it.
+  const dayOfRc = (() => { try { return dayOfList(event); } catch { return null; } })();
   const dayOfCard = (eyebrow) => {
                 // What is checked, and each tick, are lib/dayOfEdits (dayOfList,
                 // dayOfTickEdit): the same reads and writes as hostv4's The Day.
-                const rc = (() => { try { return dayOfList(event); } catch { return null; } })();
+                const rc = dayOfRc;
                 if (!rc || !rc.items || !rc.items.length) return null;
                 const checked = (event.safetyChecked && typeof event.safetyChecked === 'object') ? event.safetyChecked : {};
                 // ONE RAIN PLAN (single-source audit, 11/18/2026): the 'weather'
@@ -203,8 +205,7 @@ export default function DayPage(props) {
   // and its button is the page's one lit button (the cue's steps down).
   // Preview lights nothing. Without the flag none of this renders.
   const dayPath = partsNew ? (() => {
-    let list = null; try { list = dayOfList(event); } catch { list = null; }
-    try { return partPath(DAY_PART, dayPathState(event, ros, { nowCue, doorsOpen }, { live: liveDay, list, solemn })); } catch { return null; }
+    try { return partPath(DAY_PART, dayPathState(event, ros, { nowCue, doorsOpen }, { live: liveDay, list: dayOfRc, solemn })); } catch { return null; }
   })() : null;
   const pathLitsTheList = !!(dayPath && dayPath.action && dayPath.action.kind === 'day-of-list');
   // The list is on the page until the doors open (live), and always in preview.
