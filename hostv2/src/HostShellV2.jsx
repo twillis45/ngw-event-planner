@@ -6749,17 +6749,35 @@ export default function HostShellV2() {
   }, [shellPane, shellMenu]);
   const overlayOpen = !!sheet || paletteOpen;
   const overlayPushedRef = useRef(false);
+  // OUR OWN BACK IS NOT HERS (12/1/2026): closing an overlay calls
+  // history.back(), and its popstate lands a moment later. Esc then ⌘K opened
+  // Search in that moment, and the late popstate closed it. The pop our own
+  // Back causes is marked here and never closes anything.
+  const selfBackRef = useRef(0);
   useEffect(() => {
     if (overlayOpen && !overlayPushedRef.current) {
       overlayPushedRef.current = true;
       try { window.history.pushState({ ngwOverlay: true }, ''); } catch { /* history blocked */ }
     } else if (!overlayOpen && overlayPushedRef.current) {
       overlayPushedRef.current = false;
-      try { if (window.history.state && window.history.state.ngwOverlay) window.history.back(); } catch { /* history blocked */ }
+      try {
+        if (window.history.state && window.history.state.ngwOverlay) { selfBackRef.current = Date.now(); window.history.back(); }
+      } catch { /* history blocked */ }
     }
   }, [overlayOpen]);
   useEffect(() => {
     const onPop = () => {
+      // The pop from our own Back (above). If an overlay opened while it was on
+      // its way, that overlay's entry is now the one behind us: push it again so
+      // her next Back still closes the overlay instead of leaving the app.
+      if (selfBackRef.current && Date.now() - selfBackRef.current < 2000) {
+        selfBackRef.current = 0;
+        if (overlayPushedRef.current && !(window.history.state && window.history.state.ngwOverlay)) {
+          try { window.history.pushState({ ngwOverlay: true }, ''); } catch { /* history blocked */ }
+        }
+        return;
+      }
+      selfBackRef.current = 0;
       // Back was pressed. If our entry was live, swallow it and close the overlay
       // instead of letting the browser leave the app.
       if (overlayPushedRef.current) {
@@ -6897,7 +6915,9 @@ export default function HostShellV2() {
       // Escape to cancel, so Escape there closes the sheet (the Guests kit's
       // "Import a list" lands focus on the file picker).
       const NOT_TEXT = ['file', 'checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'color', 'image'];
-      const isField = (n) => n && ((n.tagName === 'INPUT' && !NOT_TEXT.includes(String(n.type).toLowerCase())) || n.tagName === 'TEXTAREA' || n.isContentEditable);
+      // A field marked data-esc-closes has nothing for Escape to cancel (Ask's
+      // question, focused on open): there Escape closes the sheet (12/1/2026).
+      const isField = (n) => n && !n.hasAttribute('data-esc-closes') && ((n.tagName === 'INPUT' && !NOT_TEXT.includes(String(n.type).toLowerCase())) || n.tagName === 'TEXTAREA' || n.isContentEditable);
       if (isField(e.target) || isField(document.activeElement)) return;
       if (closeKitSheet()) return;
       closeSheet();
@@ -22702,7 +22722,7 @@ export default function HostShellV2() {
                     <label className="field-wrap" style={{ flex: 1, minWidth: 0 }}>
                       <span className="field-label">Your question</span>
                       <input className="field ex-ph" style={{ maxWidth: 'none', width: '100%', fontSize: 'var(--t-input)' }} placeholder="For example: will $2,000 cover it?"
-                        value={askQ} onChange={e => setAskQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') ask(askQ); }} autoFocus />
+                        value={askQ} onChange={e => setAskQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') ask(askQ); }} autoFocus data-esc-closes />
                     </label>
                     <button className="cta" onClick={() => ask(askQ)} disabled={!askQ.trim()}>Ask</button>
                   </div>
