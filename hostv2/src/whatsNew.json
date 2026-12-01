@@ -1,20 +1,21 @@
 [
   {
     "date": "2026-12-01",
-<<<<<<< HEAD
     "through": "v2026.12.01.8",
     "headline": "Seven more sections open with what matters",
     "bullets": [
       "Split the costs, Share with family, Co-hosts and Feeling stuck? now open with one big line: what's left to settle, whether the family link is on, who plans with you, or the question you came with.",
       "On a new plan, People you're hiring, Who sits where and Your checklist keep their big line too: \"No one hired yet\", \"No one to seat yet\" and \"No checklist yet\"."
-=======
+    ]
+  },
+  {
+    "date": "2026-12-01",
     "through": "v2026.12.01.7",
     "headline": "Your invite says one arrival time, and your account and dates are easier to reach",
     "bullets": [
       "For a dinner, the invite email's card now says when to arrive and when dinner is served, matching your note and the invite page, even when you typed the time as \"3pm\". Helpers see the same time.",
       "Signed in with no plans yet? The welcome screen now shows your account, with Account settings and Sign out.",
       "On a phone, tap the date under your event's name to open Date & time."
->>>>>>> origin/main
     ]
   },
   {
