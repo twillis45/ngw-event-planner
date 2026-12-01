@@ -1,0 +1,8 @@
+ok   {"QS":"","W":390,"how":"doors","groups":["fold Keep an eye on it Show 2 › gap12 h44","fold Minor Show 1 › gap12 h44"],"opened":["Keep an eye on it Hide rows2"],"errs":[]}
+ok   {"QS":"","W":1194,"how":".srail-row:visible","groups":["fold Keep an eye on it Show 2 › gap12 h44","fold Minor Show 1 › gap12 h44"],"opened":["Keep an eye on it Hide rows2"],"errs":[]}
+ok   {"QS":"","W":1440,"how":".srail-row:visible","groups":["fold Keep an eye on it Show 2 › gap12 h44","fold Minor Show 1 › gap12 h44"],"opened":["Keep an eye on it Hide rows2"],"errs":[]}
+ok   {"QS":"","W":1920,"how":".srail-row:visible","groups":["fold Keep an eye on it Show 2 › gap12 h44","fold Minor Show 1 › gap12 h44"],"opened":["Keep an eye on it Hide rows2"],"errs":[]}
+ok   {"QS":"&shell=new&parts=new","W":390,"how":"shell-tab","groups":["fold Keep an eye on it Show 2 › gap12 h44","fold Minor Show 1 › gap12 h44"],"opened":["Keep an eye on it Hide rows2"],"errs":[]}
+ok   {"QS":"&shell=new&parts=new","W":1194,"how":"[data-shell-row]:visible","groups":["fold Keep an eye on it Show 2 › gap12 h44","fold Minor Show 1 › gap12 h44"],"opened":["Keep an eye on it Hide rows2"],"errs":[]}
+ok   {"QS":"&shell=new&parts=new","W":1440,"how":"[data-shell-row]:visible","groups":["fold Keep an eye on it Show 2 › gap12 h44","fold Minor Show 1 › gap12 h44"],"opened":["Keep an eye on it Hide rows2"],"errs":[]}
+ok   {"QS":"&shell=new&parts=new","W":1920,"how":"[data-shell-row]:visible","groups":["fold Keep an eye on it Show 2 › gap12 h44","fold Minor Show 1 › gap12 h44"],"opened":["Keep an eye on it Hide rows2"],"errs":[]}

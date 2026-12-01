@@ -1,0 +1,298 @@
+[
+ {
+  "QS": "",
+  "W": 390,
+  "ask": "Seated dinner or buffet / family-style?",
+  "askPx": 36,
+  "card": true,
+  "decision": true,
+  "opts": [
+   "Family-style",
+   "Plated 3-course",
+   "Buffet",
+   "Grazing + small plates"
+  ],
+  "picks": 1,
+  "badge": "our pick",
+  "why": "Family-style is the default: platters go on the table, so you serve once and sit down. Change it if your dishes have to leave the kitchen plated.",
+  "pickName": "Family-style",
+  "go": "Go with family-style",
+  "goInCard": true,
+  "goInView": true,
+  "resolve": [],
+  "btns": [
+   "Family-style\nour pick\nFamily-style is th",
+   "Go with family-style",
+   "Plated 3-course",
+   "Buffet",
+   "Grazing + small plates",
+   "Calls to make (5) ›"
+  ],
+  "side": false,
+  "goMatches": true,
+  "after": {
+   "ask": "DIY, or bring in help?",
+   "go": "Go with fully DIY"
+  },
+  "moved": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "",
+  "W": 1194,
+  "ask": "Seated dinner or buffet / family-style?",
+  "askPx": 52,
+  "card": true,
+  "decision": true,
+  "opts": [
+   "Family-style"
+  ],
+  "picks": 1,
+  "badge": "our pick",
+  "why": "Family-style is the default: platters go on the table, so you serve once and sit down. Change it if your dishes have to leave the kitchen plated.",
+  "pickName": "Family-style",
+  "go": "Go with family-style",
+  "goInCard": true,
+  "goInView": true,
+  "resolve": [],
+  "btns": [
+   "Family-style\nour pick\nFamily-style is th",
+   "Go with family-style",
+   "Other ways ▸",
+   "Calls to make (5) ›"
+  ],
+  "side": false,
+  "goMatches": true,
+  "after": {
+   "ask": "DIY, or bring in help?",
+   "go": "Go with fully DIY"
+  },
+  "moved": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "",
+  "W": 1440,
+  "ask": "Seated dinner or buffet / family-style?",
+  "askPx": 52,
+  "card": true,
+  "decision": true,
+  "opts": [
+   "Family-style",
+   "Plated 3-course",
+   "Buffet",
+   "Grazing + small plates"
+  ],
+  "picks": 1,
+  "badge": "our pick",
+  "why": "Family-style is the default: platters go on the table, so you serve once and sit down. Change it if your dishes have to leave the kitchen plated.",
+  "pickName": "Family-style",
+  "go": "Go with family-style",
+  "goInCard": true,
+  "goInView": true,
+  "resolve": [],
+  "btns": [
+   "Family-style\nour pick\nFamily-style is th",
+   "Go with family-style",
+   "Plated 3-course",
+   "Buffet",
+   "Grazing + small plates",
+   "Calls to make (5) ›"
+  ],
+  "side": false,
+  "goMatches": true,
+  "after": {
+   "ask": "DIY, or bring in help?",
+   "go": "Go with fully DIY"
+  },
+  "moved": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "",
+  "W": 1920,
+  "ask": "Seated dinner or buffet / family-style?",
+  "askPx": 52,
+  "card": true,
+  "decision": true,
+  "opts": [
+   "Family-style",
+   "Plated 3-course",
+   "Buffet",
+   "Grazing + small plates"
+  ],
+  "picks": 1,
+  "badge": "our pick",
+  "why": "Family-style is the default: platters go on the table, so you serve once and sit down. Change it if your dishes have to leave the kitchen plated.",
+  "pickName": "Family-style",
+  "go": "Go with family-style",
+  "goInCard": true,
+  "goInView": true,
+  "resolve": [],
+  "btns": [
+   "Family-style\nour pick\nFamily-style is th",
+   "Go with family-style",
+   "Plated 3-course",
+   "Buffet",
+   "Grazing + small plates",
+   "Calls to make (5) ›"
+  ],
+  "side": false,
+  "goMatches": true,
+  "after": {
+   "ask": "DIY, or bring in help?",
+   "go": "Go with fully DIY"
+  },
+  "moved": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&shell=new&parts=new",
+  "W": 390,
+  "ask": "Seated dinner or buffet / family-style?",
+  "askPx": 36,
+  "card": true,
+  "decision": true,
+  "opts": [
+   "Family-style",
+   "Plated 3-course",
+   "Buffet",
+   "Grazing + small plates"
+  ],
+  "picks": 1,
+  "badge": "our pick",
+  "why": "Family-style is the default: platters go on the table, so you serve once and sit down. Change it if your dishes have to leave the kitchen plated.",
+  "pickName": "Family-style",
+  "go": "Go with family-style",
+  "goInCard": false,
+  "goInView": true,
+  "resolve": [],
+  "btns": [
+   "Family-style\nour pick\nFamily-style is th",
+   "Plated 3-course",
+   "Buffet",
+   "Grazing + small plates",
+   "Calls to make (5) ›"
+  ],
+  "side": false,
+  "goMatches": true,
+  "after": {
+   "ask": "DIY, or bring in help?",
+   "go": "Go with fully DIY"
+  },
+  "moved": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&shell=new&parts=new",
+  "W": 1194,
+  "ask": "Seated dinner or buffet / family-style?",
+  "askPx": 52,
+  "card": true,
+  "decision": true,
+  "opts": [
+   "Family-style"
+  ],
+  "picks": 1,
+  "badge": "our pick",
+  "why": "Family-style is the default: platters go on the table, so you serve once and sit down. Change it if your dishes have to leave the kitchen plated.",
+  "pickName": "Family-style",
+  "go": "Go with family-style",
+  "goInCard": false,
+  "goInView": true,
+  "resolve": [],
+  "btns": [
+   "Family-style\nour pick\nFamily-style is th",
+   "Other ways ▸",
+   "Calls to make (5) ›"
+  ],
+  "side": false,
+  "goMatches": true,
+  "after": {
+   "ask": "DIY, or bring in help?",
+   "go": "Go with fully DIY"
+  },
+  "moved": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&shell=new&parts=new",
+  "W": 1440,
+  "ask": "Seated dinner or buffet / family-style?",
+  "askPx": 52,
+  "card": true,
+  "decision": true,
+  "opts": [
+   "Family-style",
+   "Plated 3-course",
+   "Buffet",
+   "Grazing + small plates"
+  ],
+  "picks": 1,
+  "badge": "our pick",
+  "why": "Family-style is the default: platters go on the table, so you serve once and sit down. Change it if your dishes have to leave the kitchen plated.",
+  "pickName": "Family-style",
+  "go": "Go with family-style",
+  "goInCard": false,
+  "goInView": true,
+  "resolve": [],
+  "btns": [
+   "Family-style\nour pick\nFamily-style is th",
+   "Plated 3-course",
+   "Buffet",
+   "Grazing + small plates"
+  ],
+  "side": false,
+  "goMatches": true,
+  "after": {
+   "ask": "DIY, or bring in help?",
+   "go": "Go with fully DIY"
+  },
+  "moved": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&shell=new&parts=new",
+  "W": 1920,
+  "ask": "Seated dinner or buffet / family-style?",
+  "askPx": 52,
+  "card": true,
+  "decision": true,
+  "opts": [
+   "Family-style",
+   "Plated 3-course",
+   "Buffet",
+   "Grazing + small plates"
+  ],
+  "picks": 1,
+  "badge": "our pick",
+  "why": "Family-style is the default: platters go on the table, so you serve once and sit down. Change it if your dishes have to leave the kitchen plated.",
+  "pickName": "Family-style",
+  "go": "Go with family-style",
+  "goInCard": false,
+  "goInView": true,
+  "resolve": [],
+  "btns": [
+   "Family-style\nour pick\nFamily-style is th",
+   "Plated 3-course",
+   "Buffet",
+   "Grazing + small plates"
+  ],
+  "side": false,
+  "goMatches": true,
+  "after": {
+   "ask": "DIY, or bring in help?",
+   "go": "Go with fully DIY"
+  },
+  "moved": true,
+  "errs": [],
+  "ok": true
+ }
+]
