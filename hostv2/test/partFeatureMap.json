@@ -1976,11 +1976,11 @@
    "where": "The empty state until someone says yes",
    "anchor": {
     "file": "src/HostShellV2.jsx",
-    "contains": "once someone says yes, their name shows up here to be seated"
+    "contains": "const h = seatingEmptyHeadline();"
    },
    "reach": {
     "file": "src/SeatingPartPage.jsx",
-    "contains": "once someone says yes, their name shows up here to be seated"
+    "contains": "const empty = seatingEmptyHeadline();"
    }
   },
   {
