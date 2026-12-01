@@ -397,7 +397,7 @@ import { perHead, perHeadRange, perHeadText } from '@app/lib/perHead';
 import { budgetChoices } from '@app/lib/budgetChoices';
 import { listTotal, allInTotal } from '@app/lib/planCosts';
 import { landingStage } from '@app/lib/landingStage';
-import { checklistPhases, upNextStep, stepWhen, stepDateText } from '@app/lib/checklistPhases';
+import { checklistPhases, upNextStep, stepWhen, stepDateText, keepDinnerTogether } from '@app/lib/checklistPhases';
 import { planPartsProgress, planPartsLine } from '@app/lib/planProgress';
 import { moneyFigures, headroomLabel, MONEY_LABELS } from '@app/lib/moneyFigures';
 import { outwardGaps, outwardPrompt, isPlaceholderName } from '@app/lib/outwardReady';
@@ -6660,7 +6660,7 @@ export default function HostShellV2() {
   // Wave 2 group A (spec frozen 11/30/2026): People you're hiring and Calls to
   // make join them. A vendor route with a section (payment, insurance) is a
   // focused door too, so it keeps the old sheet's card.
-  const PART_OF_KIND = { food: 'food', foodplan: 'food', bringing: 'food', venue: 'venue', budget: 'money', vendors: 'vendors', decisions: 'calls' };
+  const PART_OF_KIND = { food: 'food', foodplan: 'food', bringing: 'food', venue: 'venue', budget: 'money', vendors: 'vendors', decisions: 'calls', tasks: 'checklist' };
   const partOf = (s) => (!s ? null : s.kind === 'parts-kit' ? s.page
     : (!s.legacy && !s.focus && !s.vendorSection && PART_OF_KIND[s.kind]) || null);
   const partsKitPage = !partsNew || !sheet || guestsKitPage ? null : partOf(sheet);
@@ -6670,13 +6670,15 @@ export default function HostShellV2() {
   // its Back still returns to the page alone. A sheet opened from the card
   // (from is the card, not the page) is the screen, as before.
   const partsBeside = partsNew && splitWide && (railUp || shellSide) && sheet && sheet.legacy && !guestsKitPage
-    && ['vendors', 'calls'].includes(partOf(sheet.from)) ? partOf(sheet.from) : null;
+    && ['vendors', 'calls', 'checklist'].includes(partOf(sheet.from)) ? partOf(sheet.from) : null;
   // THE CARD IS THE SELECTED ITEM (owner, 11/30/2026: "Selected item only"):
   // docked beside the list, a card opened on one vendor or one call shows that
   // one, titled with its name, not the whole sheet again. With no item (More's
   // "Everyone, card by card", "Every call on one page") it is the whole sheet.
   const besideOne = partsBeside && sheet && sheet.focus ? String(sheet.focus) : null;
   const besideVendor = besideOne && sheet.kind === 'vendors' ? ((event && event.vendors) || []).find(v => v && String(v.id) === besideOne) || null : null;
+  // Your checklist (Wave 2 group C1): docked beside the list, one step.
+  const besideTask = besideOne && sheet.kind === 'tasks' ? ((event && event.timeline) || []).find(t => t && String(t.id) === besideOne) || null : null;
   // THE CARD OPENS OVER ITS PAGE (owner, 11/30/2026: at 834 a vendor's card
   // floated over the home board): with no room beside it, the page it came
   // from stays mounted under the card, out of reach (inert) until it closes.
@@ -8102,19 +8104,8 @@ export default function HostShellV2() {
     const now = new Date();
     // The dinner's steps stay ONE group: the whole open group sits in the phase
     // of its earliest step (owner, 11/24/2026: "one group under the dinner").
-    const phases = (() => {
-      const ps = checklistPhases(event, open, now);
-      const home = ps.find((p) => p.rows.some((r) => dinnerIds.has(r.t.id)));
-      if (!home) return ps;
-      const moved = [];
-      for (const p of ps) {
-        if (p === home) continue;
-        moved.push(...p.rows.filter((r) => dinnerIds.has(r.t.id)));
-        p.rows = p.rows.filter((r) => !dinnerIds.has(r.t.id));
-      }
-      home.rows = [...home.rows, ...moved];
-      return ps.filter((p) => p.rows.length);
-    })();
+    // One source with the part page (lib/checklistPhases keepDinnerTogether).
+    const phases = keepDinnerTogether(checklistPhases(event, open, now), dinnerIds);
     // Up next is never a step the plan already handled, nor, once the day has
     // passed, a step whose job was to get the day ready (rule 13: it fits the
     // moment; taskLead.planningStepAfterTheDay, the label's own reader).
@@ -18040,6 +18031,7 @@ export default function HostShellV2() {
             engine={engineFor(partPage)}
             costRows={hostRows.map(r => ({ ...r, go: r.kind === 'budget' ? pay(r.budgetRowIds[0]) : r.kind === 'vendors' ? legacy('vendors', { focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : r.kind === 'space' ? over({ kind: 'space' }) : legacy('budget') }))}
             calls={{ board: decisionBoard, ordered: callsOrdered, ndFor: playbookDecisionND }}
+            dinnerIds={new Set(groupDinnerSteps(event.timeline, dinnerStepIds).filter(x => x.inGroup && x.t).map(x => x.t.id))}
             // THE STRONG HERO HEADLINE (owner, 11/29/2026; UX_12 §4): each part
             // page opens with the figure its sheet's hero shows, from the SAME
             // expressions (no second formula): Food's all-in range (or "Eaten
@@ -18095,6 +18087,12 @@ export default function HostShellV2() {
               openCall: (id, extra) => legacy('decisions', { focus: id, ...(extra || {}) })(),
               calls: legacy('decisions'),
               decide: (nd, v) => decide(nd, v),
+              // Your checklist: a step on the old sheet; the whole sheet; check
+              // one off in place; draft the list from the playbook.
+              tasks: legacy('tasks'),
+              openTask: (id, extra) => legacy('tasks', { focus: id, ...(extra || {}) })(),
+              checkTask: (id) => { const i = (event.timeline || []).findIndex(t => t && t.id === id); if (i >= 0) toggleTask(i); },
+              draftTasks: () => draftTimeline(),
             }}
             save={(ed) => {
               if (!ed) return false;
@@ -18157,7 +18155,7 @@ export default function HostShellV2() {
                     ‹ Sections
                   </button>
                 )}
-              <strong id="sheet-title" role="heading" aria-level={2}>{sheet.kind === 'nav' ? 'Jump to' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'Everything in your plan' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : 'People you’re hiring') : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? 'Your checklist' : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? 'What could go wrong' : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your events' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
+              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask ? '' : undefined}>{sheet.kind === 'nav' ? 'Jump to' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'Everything in your plan' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : 'People you’re hiring') : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? 'What could go wrong' : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your events' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
               </div>
               {(() => {
                 // ── CLOSE EARNS ITS WEIGHT AS THE WORK LANDS (2026-09-17) ────────
@@ -24516,6 +24514,8 @@ export default function HostShellV2() {
                     const openRows = live.filter(t => !t.done);
                     const inferredN = openRows.filter(t => isTimelineStepResolved(t)).length;
                     const { done: doneN, total, open: openN } = checklistProgress(event);
+                    // Docked beside the list, the card is the one step: no hero.
+                    if (besideTask) return null;
                     return (
                       <SheetHero
                         eyebrow="Checked off"
@@ -24536,7 +24536,7 @@ export default function HostShellV2() {
                       report line (tap to review) — same green-dot semantics as
                       the handled sections everywhere else. */}
                   <Panel on={panels}>
-                  {renderChecklistPhases((t, i, mode) => {
+                  {((ROW) => (besideTask ? ROW(besideTask, (event.timeline || []).indexOf(besideTask), 'next') : renderChecklistPhases(ROW)))((t, i, mode) => {
                     // A RETIRED row is off the open list. The reconcile marks a
                     // row retired when the gate that authored it closes — pick
                     // "steam them myself" and the two crab-house pickup rows
@@ -24958,7 +24958,7 @@ export default function HostShellV2() {
                   is owed. */}
               <Panel on={panels}>
               {(() => {
-                const owed = (() => { try { return vendorObligations(event); } catch { return []; } })();
+                const owed = (() => { try { return besideTask ? [] : vendorObligations(event); } catch { return []; } })();
                 if (!owed.length) return null;
                 return (
                   <div style={{ marginTop: 'var(--sp-5)' }}>
