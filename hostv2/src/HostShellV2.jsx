@@ -1144,7 +1144,11 @@ const scrollIntoViewOnOpen = (active) => (el) => {
   if (!active) { delete el.dataset.scrolledOpen; return; }
   if (el.dataset.scrolledOpen) return;
   el.dataset.scrolledOpen = '1';
-  el.scrollIntoView({ block: 'center' });
+  // Centered unless it is taller than the view: an open vendor card runs past a
+  // phone's height, and centering it landed mid-card with its name out of sight
+  // (#409 live check, 12/1/2026). Taller than the view, it opens at its top.
+  const tall = el.getBoundingClientRect().height > (window.innerHeight || 0) * 0.8;
+  el.scrollIntoView({ block: tall ? 'start' : 'center' });
 };
 const DEMO_TOOLS_ARMED = (() => {
   try {
