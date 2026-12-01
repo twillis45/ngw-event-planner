@@ -6,6 +6,8 @@
 // host copies the summary into the group chat and people pay each other.
 import { useState } from 'react';
 import { readSplit, settle, transferLine, splitSummary, formatCents, splitDishes, dishFor } from '@app/lib/costSplit';
+import { splitHeadline } from '@app/lib/sectionHeadlines';
+import { Eyebrow, BigValue, GuideLine } from './parity/askKit';
 
 const newId = (p) => p + Math.random().toString(36).slice(2, 9);
 
@@ -62,6 +64,15 @@ export default function CostSplitSheet({ event, plan, onSave, onLine }) {
 
   return (
     <div data-cost-split>
+      {/* The strong headline (owner, 11/29/2026; UX_12 §4): what is left to settle,
+          from the same settle() the list below prints. */}
+      {(() => { const h = splitHeadline(event, plan); return (
+        <div className="sect-headline" data-section-headline>
+          <Eyebrow>{h.label}</Eyebrow>
+          <BigValue>{h.figure}</BigValue>
+          {h.sub ? <GuideLine>{h.sub}</GuideLine> : null}
+        </div>
+      ); })()}
       <p className="grounding" style={{ margin: '2px 0 var(--sp-4)' }}>
         Add who’s splitting and what each person paid. The app works out who pays whom — no money moves through the app; you settle up however you like.
       </p>

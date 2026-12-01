@@ -596,9 +596,13 @@ export function draftRsvpChase(event, profile, opts = {}) {
     lines.push(`Hi! Just a friendly nudge — we’d love to have you at ${thing}${whenBit}.`);
     lines.push('Could you let us know if you can make it when you get a sec?');
   }
-  if (rsvpUrl) { lines.push('', 'Tap here to let us know:', rsvpUrl); }
+  // A NOTE FROM HER, NOT A CAMPAIGN (owner decisions 12/1/2026): the nudge
+  // landed in Gmail's Promotions tab while the invite landed in Updates. The
+  // subject asks the way she would ("Can you make it to ...?", not "Quick RSVP
+  // nudge — ...") and the one link is introduced plainly, not "Tap here".
+  if (rsvpUrl) { lines.push('', 'You can reply here:', rsvpUrl); }
   if (host) { lines.push('', `Thanks!\n${host}`); }
-  return { subject: v.sombre ? `A note about ${thing}` : `Quick RSVP nudge — ${thing}`, body: lines.join('\n').trim() };
+  return { subject: v.sombre ? `A note about ${thing}` : `Can you make it to ${thing}?`, body: lines.join('\n').trim() };
 }
 
 // "16:00" or "4:00 PM" → "4:00 PM"; blank or unreadable → ''. The shared

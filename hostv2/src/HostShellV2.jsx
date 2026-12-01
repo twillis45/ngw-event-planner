@@ -208,6 +208,7 @@ import { publicAppUrl } from '@app/lib/publicAppUrl';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan } from '@app/lib/vendorMoney';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
 import { guestCountFor } from '@app/lib/guestCountFor';
+import { bringRowFor } from '@app/lib/bringRows';
 import { plusOneCount, plusOneLabel } from '@app/lib/plusOneCount';
 import { serviceStyle } from '@app/lib/serviceStyle';
 import { marketFor } from '@app/lib/marketFor';
@@ -380,7 +381,7 @@ import { stepToggleEdit } from '@app/lib/stepToggle';
 import { voiceDraft, voicesFor, draftAudience } from '@app/lib/draftVoice';
 import { worryLabel } from '@app/lib/worryLabel';
 import { venueFor, setVenue, confirmVenue, formatVenueAddress, venueGeoQuery } from '@app/lib/venueFor';
-import { venueHeadline } from '@app/lib/sectionHeadlines';
+import { venueHeadline, familyHeadline, helpHeadline, vendorsEmptyHeadline, seatingEmptyHeadline, tasksEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { moneyDatesFor, settleUpDraft } from '@app/lib/moneyDates';
 import { guestItinerary, dayLabelFor } from '@app/lib/itinerary';
 import { tripDays, celebrationNight, celebrationTitle, celebrationPlace, aroundMeals, mealsOutPayer, placeWithArticle, MEAL_PLANS, MEAL_MODES, MEAL_PAYERS, MEAL_LABEL, tripIsMultiDay, DINNER_GROUP, groupDinnerSteps } from '@app/lib/tripMeals';
@@ -6086,6 +6087,12 @@ export default function HostShellV2() {
     if (!sheetKind) return;
     try { trackEvent(ANALYTICS.SECTION_OPENED, { section: sheetKind }); } catch (_e) { /* a counter never blocks a sheet */ }
   }, [sheetKind]);
+  // The Day and After are stages, not sheets (Wave 3 spec Q1, owner 12/1/2026):
+  // their opens are counted the same way, kind only, so usage can order Wave 4.
+  useEffect(() => {
+    if (stage !== 'day' && stage !== 'after') return;
+    try { trackEvent(ANALYTICS.SECTION_OPENED, { section: 'stage-' + stage }); } catch (_e) { /* a counter never blocks a stage */ }
+  }, [stage]);
   // The dietary panel closes when the sheet changes (round 2, 11/16/2026): opened
   // on the food Plan tab, it stayed open on Shop and on every later visit,
   // covering "The list". Plan, Shop and Bringing are separate sheet kinds.
@@ -6668,7 +6675,10 @@ export default function HostShellV2() {
   // Wave 2 group A (spec frozen 11/30/2026): People you're hiring and Calls to
   // make join them. A vendor route with a section (payment, insurance) is a
   // focused door too, so it keeps the old sheet's card.
-  const PART_OF_KIND = { food: 'food', foodplan: 'food', bringing: 'food', venue: 'venue', budget: 'money', vendors: 'vendors', decisions: 'calls', tasks: 'checklist', risks: 'risks' };
+  // Wave 2 group B (spec §4): Date & time, Space, seats & helpers and Who sits
+  // where. A focused door (the poll, Borrowed, a place note, one guest's seat)
+  // keeps the old sheet, the same rule.
+  const PART_OF_KIND = { food: 'food', foodplan: 'food', bringing: 'food', venue: 'venue', budget: 'money', vendors: 'vendors', decisions: 'calls', tasks: 'checklist', date: 'date', space: 'space', seating: 'seating', risks: 'risks' };
   const partOf = (s) => (!s ? null : s.kind === 'parts-kit' ? s.page
     : (!s.legacy && !s.focus && !s.vendorSection && PART_OF_KIND[s.kind]) || null);
   const partsKitPage = !partsNew || !sheet || guestsKitPage ? null : partOf(sheet);
@@ -10691,7 +10701,10 @@ export default function HostShellV2() {
             to answer twice — so offer that month's real Saturdays, the same
             OPTIONS-not-guesses affordance intake uses. Still never invents a day:
             nothing is written until one of these is tapped. */}
-        {!event.date && targetMonthLabel(event) && (() => {
+        {/* ONE ASK AT A TIME (Wave 2 group B): the Date & time part page asks
+            the day, then the time, from this same editor (`only`); the sheet
+            and the page's own editor show both. */}
+        {a.only !== 'time' && !event.date && targetMonthLabel(event) && (() => {
           const sats = saturdaysOfMonth(event.targetMonth.year, event.targetMonth.month);
           if (!sats.length) return null;
           return (
@@ -10711,12 +10724,13 @@ export default function HostShellV2() {
         })()}
         {/* The days are owed: her sentence meant more than one day and did not
             say which (lib/smartParseEvent datesToConfirm). Ask for the range. */}
-        {event.datesToConfirm && (
+        {a.only !== 'time' && event.datesToConfirm && (
           <p className="grounding" data-dates-owed style={{ width: '100%', margin: '0 0 var(--sp-1)' }}>
             {/* A known start is asked as the range too (owner 11/22/2026): never the last day alone. */}
             Which dates? Set the first and last day.
           </p>
         )}
+        {a.only !== 'time' && (<>
         <div className="actions-row" data-date-range style={{ width: '100%', alignItems: 'center', flexWrap: 'wrap' }}>
           <label className="of" style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>From
             <input className="field" type="date" value={dateShown} aria-label="Event date" style={{ minHeight: 'var(--tap-min)' }}
@@ -10743,6 +10757,7 @@ export default function HostShellV2() {
             {endShown && endShown > dateShown ? 'Move everything to these dates' : 'Move everything to this date'}
           </button>
         )}
+        </>)}
         {/* AN EVENT SHOULD START WITH A GROUNDED TIME (2026-07-14).
             A date without a time is half a decision, and the app was quietly filling the
             other half by inventing one: the run of show anchored the whole day to a bare
@@ -10754,7 +10769,7 @@ export default function HostShellV2() {
             proposal (lib/startTime.js): a real sunset from the forecast, the playbook's own
             authored run-length, or — failing both — the host's own time-of-day word made
             precise. If we know none of those, we propose nothing and simply ask. */}
-        {String(event.date || '').trim() && (() => {
+        {a.only !== 'day' && String(event.date || '').trim() && (() => {
           const prop = (() => { try { return proposeStartTime(event, wx); } catch (_e) { return null; } })();
           return (
             <>
@@ -18076,7 +18091,9 @@ export default function HostShellV2() {
               // Venue
               venue: legacy('venue'),
               capture: renderVenueCapture(),
-              space: over({ kind: 'space' }),
+              // Venue owns the place checks (spec §7), and they are edited on
+              // the Space sheet's place rows: one tap down, not Space's page.
+              space: legacy('space'),
               // The old vendor sheet, one tap down (Venue's "Book the venue",
               // Money's "Review vendor payments", and People you're hiring's
               // own rows), never the vendors page over itself.
@@ -18097,6 +18114,41 @@ export default function HostShellV2() {
               openCall: (id, extra) => legacy('decisions', { focus: id, ...(extra || {}) })(),
               calls: legacy('decisions'),
               decide: (nd, v) => decide(nd, v),
+              // ── Wave 2 group B ──
+              // Date & time: the sheet's own editor and poll, held by the page.
+              dateEditor: (only) => renderEditor({ domain: 'date', only }),
+              datePoll: renderDatePoll(),
+              forecast: (dayWx && forecastLine(dayWx)) || null,
+              proposal: (() => { try { return proposeStartTime(event, wx); } catch { return null; } })(),
+              useTime: (hhmm) => writeStartTime({ startTime: hhmm }, 'Start time set — the day now runs on a real clock.'),
+              confirmTime: () => writeStartTime({ confirm: true }, 'Start time confirmed — your invite and the details you send vendors can name it now.'),
+              usePoll: (id) => { const p = dateOptionPatch(event, id); const r = datePollTally(event).rows.find(x => x.id === id); if (p) patchEvent(p, 'Dates set: ' + (r ? r.label : 'from the poll') + ' — every countdown counts back from them now.'); },
+              calendar: over({ kind: 'calendar' }),
+              days: spanNights(event) >= 1 ? over({ kind: 'days' }) : null,
+              dateSheet: legacy('date'),
+              dateLine: event.date ? eventSpanLabel(event) + (event.datesToConfirm ? ' · last day not set' : '') : null,
+              datePage: over({ kind: 'date' }),
+              // Space, seats & helpers: links to the owners, the sheet one tap down.
+              helpers,
+              hasHelpers: (helperData.helpers || []).length > 0,
+              seatingPlan: seating,
+              guestCount: (() => { try { return guestCountFor(event).count; } catch { return null; } })(),
+              serviceStyle: (() => { try { return serviceStyle(event); } catch { return null; } })(),
+              occasion: aOccasion(event.type || 'event'),
+              openBring: (key) => { if (key != null) setSettledOpen(m => ({ ...m, ['cap_' + key]: true })); legacy('space')(); },
+              borrowed: legacy('space', { focus: 'borrowed' }),
+              helpersSheet: legacy('space'),
+              helperMessages: () => { startHelperMessages(); keepHere(); },
+              confirmHelper: (itemId, name) => confirmHelper(itemId, name),
+              venuePage: over({ kind: 'venue' }),
+              seatingPage: over({ kind: 'seating' }),
+              rain: (() => { try { return placeIsOutdoors(event) || !!event.rainPlan; } catch { return !!event.rainPlan; } })() ? legacy('rain') : null,
+              decor: supplGroupName && !noKitchen ? () => { setFoodGroupsOpen(m => ({ ...m, [supplGroupName]: true })); legacy('food')(); } : null,
+              // Who sits where: the table count is this page's (stepTableCount), the rest one tap down.
+              stepTables: (d) => stepTableCount(d),
+              spread: autoSeatByGroup,
+              seating: legacy('seating'),
+              floorPlan: () => { setSeatView('plan'); legacy('seating')(); },
               // Your checklist: a step on the old sheet; the whole sheet; check
               // one off in place; draft the list from the playbook.
               tasks: legacy('tasks'),
@@ -19194,16 +19246,9 @@ export default function HostShellV2() {
                   const links = it.owned ? null : (() => { try { return supplyRetailLinks(it.short || it.item, vf.name); } catch { return null; } })();
                   // Whole units only — nobody rents 3.2 canopies. The engine's
                   // scaled qty rounds UP for the host (short beats stranded).
-                  const baseNeed = (() => {
-                    const ov = event.capacityQty && event.capacityQty[it.key];
-                    const raw = (event.capacityHave && event.capacityHave[it.key] != null && ov != null)
-                      ? ov + (event.capacityHave[it.key] || 0)  // reconstruct the true need when we've overridden
-                      : it.qty;
-                    return Math.ceil(Number(raw) || 0);
-                  })();
-                  const have = Math.min(baseNeed, (event.capacityHave && event.capacityHave[it.key]) || 0);
-                  const remaining = Math.max(0, baseNeed - have);
-                  const helperName = (event.capacityHelpers && event.capacityHelpers[it.key]) || '';
+                  // One formula with the Space part page (lib/bringRows): the true
+                  // need is rebuilt from what she has when we've overridden it.
+                  const { need: baseNeed, have, remaining, helper: helperName } = bringRowFor(event, it);
                   const capKey = 'cap_' + (it.key || i);
                   const open = !!settledOpen[capKey];
                   // Writes go through the ENGINE's own knobs: capacityQty holds
@@ -19467,6 +19512,7 @@ export default function HostShellV2() {
                 }}
                 signedIn={Boolean(session)} onSave={(patch, msg) => patchEvent(patch, msg)} onLine={(l) => toast(l)} onSignIn={signInFromSheet} />
             )}
+            {sheet.kind === 'family' && (() => { const h = familyHeadline(event); return <div data-section-headline><SheetHero eyebrow={h.label} star={h.figure} sub={h.sub || null} /></div>; })()}
             {/* The family link asks the one outward guard first (cause 6). */}
             {/* Signed out, the sheet's own ask (sign in first) comes before this. */}
             {sheet.kind === 'family' && session && outwardGaps(event, 'family').length > 0 && (
@@ -21758,7 +21804,9 @@ export default function HostShellV2() {
               // only occupancy, the average, and the evenness the engine derives.
               const sp = seating;
               if (!sp.hasRoster || sp.totals.confirmed === 0) {
-                return <div className="v-meta" style={{ padding: 'var(--pad-empty)' }}>Seating works from your guest list — once someone says yes, their name shows up here to be seated.</div>;
+                // The headline stays on a new plan (owner, 11/29/2026; UX_12 §4).
+                const h = seatingEmptyHeadline();
+                return <div data-section-headline><SheetHero eyebrow={h.label} star={h.figure} sub={h.sub} /></div>;
               }
               const picked = seatPick != null ? sp.confirmed.find(g => String(g.id) === String(seatPick)) : null;
               const focusId = sheet.focus != null ? String(sheet.focus) : null;
@@ -22649,13 +22697,14 @@ export default function HostShellV2() {
                 { done: guests > 0, label: 'Set the guest count', route: { tab: 'Guests', focusField: 'guests-entry' } },
                 { done: !!money.planned, label: 'Set a budget', route: { tab: 'Budget', focusField: 'budget' } },
               ].filter(f => !f.done);
+              const hh = helpHeadline(nc);
               return (
                 <>
+                  <div data-section-headline><SheetHero eyebrow={hh.label} star={hh.figure} sub={hh.sub} /></div>
                   <p className="grounding" style={{ margin: '0 0 14px' }}>Take a breath — you don’t have to figure this out alone. Here’s exactly where you stand and the next move.{ready ? ` So far, ${ready}.` : ''}</p>
                   {nc && (
                     <div className="brow" style={{ borderTop: 'none', background: 'var(--steel-tint)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3) 14px', marginBottom: 'var(--sp-3)' }}>
-                      <div className="shelf-label" style={{ margin: '0 0 4px', color: 'var(--steel-soft)' }}>Your next move</div>
-                      <p className="f-name" style={{ margin: '0 0 8px' }}>{nc.label}</p>
+                      {/* The move itself is the headline above; the box keeps its act. */}
                       {/* nc IS a phase cue — it carries its own act label (CUE_ACTIONS). */}
                       <button className="cta" onClick={() => { if (!routeSheet(nc.route)) { setStage('plan'); setSheet(null); } }}>{nc.actionLabel || ctaLabelFor(null, nc.route, event)}</button>
                     </div>
@@ -22677,7 +22726,7 @@ export default function HostShellV2() {
                       ))}
                     </>
                   )}
-                  <div className="shelf-label" style={{ margin: '14px 0 6px' }}>Have a specific question?</div>
+                  {/* "Have a specific question?" is the headline above; its button stays here. */}
                   <button className="cta" style={{ background: 'var(--bg-band)', color: 'var(--ink)' }}
                     onClick={() => { setAskQ(''); setAskResult(null); setAskLLM(null); setSheet({ kind: 'ask' }); }}>
                     {ASK_LABEL} — answered from your own numbers
@@ -24940,7 +24989,8 @@ export default function HostShellV2() {
               ) : (
                 <>
                   <Panel on={panels}>
-                  <div className="v-meta" style={{ padding: 'var(--pad-empty)' }}>No checklist yet. Draft one from the playbook:</div>
+                  {(() => { const h = tasksEmptyHeadline(); return <div data-section-headline><SheetHero eyebrow={h.label} star={h.figure} sub={h.sub || null} /></div>; })()}
+                  <div className="v-meta" style={{ padding: '0 0 var(--sp-3)' }}>Draft one from the playbook:</div>
                   <button className="cta" onClick={draftTimeline}>Draft my checklist from the playbook</button>
                   </Panel>
                 </>
@@ -27194,6 +27244,9 @@ export default function HostShellV2() {
                   a warm honest line under it — same treatment as guests + food.
                   Counts come straight from the vendor readiness rollup. */}
               <Panel on={panels}>
+              {/* No one on the list yet: the headline stays (owner, 11/29/2026; UX_12 §4),
+                  counting the kinds of help the sheet suggests below. */}
+              {!rc && (() => { const h = vendorsEmptyHeadline(unbookedSuggestions.length); return <div data-section-headline><SheetHero eyebrow={h.label} star={h.figure} sub={h.sub || null} /></div>; })()}
               {rc && (
                 <div style={{ padding: '2px 0 14px' }}>
                   {/* Port of Figma 416:60 — hero composes the parity kit

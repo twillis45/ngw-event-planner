@@ -21,6 +21,7 @@ import { SURFACES } from './surfaceRegistry';
 import { budgetFor } from './budgetFor';
 import { formatCurrency } from './currency';
 import { partQuestions } from './partPath';
+import { groupBStepFor } from './partPathsB';
 
 const picksOf = (ev) => ((ev && ev.foodChoices && typeof ev.foodChoices === 'object') ? ev.foodChoices : {});
 const safe = (fn, dflt) => { try { const v = fn(); return v == null ? dflt : v; } catch { return dflt; } };
@@ -362,6 +363,11 @@ export function engineStepFor(part, a, ev, plan) {
   if (part === 'calls') {
     if (idn) return idn.source === 'blocker' ? null : 'now';
     return kind === 'decisions' ? 'now' : null;
+  }
+  // Date & time, Space, seats & helpers, Who sits where (Wave 2 group B, lib/partPathsB).
+  if (part === 'date' || part === 'space' || part === 'seating') {
+    const ff = String(safe(() => actionRoute(ev, a).focusField, '') || '');
+    return groupBStepFor(part, { r, ff, idn });
   }
   if (part === 'money') {
     if (idn) return null;
