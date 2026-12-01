@@ -1,0 +1,75 @@
+// ─── WAVE 2 GROUP C2: WHAT COULD GO WRONG AS A PART PAGE (?parts=new) ────────
+// Spec §5 C2 (frozen 11/30/2026); owner approved the renders 12/1/2026
+// ("approve risks"). The hybrid shape: "Worth a plan · N open" (N is the old
+// sheet's riskCount, the one count), the old sheet's sentence, the lead risk,
+// then every risk as a row: its name, with its tier under it (owner, 12/1/2026,
+// on the 1024 render: nothing beside the name squeezes it). Start to finish
+// folds to one row; its steps are the tiers, in the sheet's order.
+//
+// Each risk's own acts stay the old sheet's (Plan for this ›, Add it to my
+// checklist, I've covered this), one tap down: a row opens that risk there; from
+// 1024 beside the sidebar the lead risk docks beside the list (the lead item).
+// The bottom button is the lead risk's own constructive act.
+import { useEffect } from 'react';
+import PartPage, { PartRows } from '@app/guestsKit/PartPage.jsx';
+import { partPath } from '@app/lib/partPath';
+
+export const RISKS_TITLE = 'What could go wrong';
+
+// The sheet's groups, folded to the path's three steps: Safety, Worth planning
+// now, and the quiet two ("Keep an eye on it", "Minor") as one.
+const TIER = { critical: 0, high: 1, medium: 2, low: 2 };
+
+/** The path: one step per tier; the lit one is the first with risks open. */
+export function risksPart(rows, lead) {
+  const by = (n) => rows.filter((r) => TIER[r.sev] === n).length;
+  const open = (n) => (by(n) ? by(n) + ' open' : 'None');
+  return {
+    key: 'risks',
+    questions: [],
+    steps: [
+      { k: 'safety', label: 'Safety', when: () => by(0) > 0, value: () => open(0), done: () => by(0) === 0 },
+      { k: 'now', label: 'Worth planning now', value: () => open(1), done: () => by(1) === 0 },
+      { k: 'rest', label: 'Keep an eye on it', value: () => open(2), done: () => by(2) === 0 },
+    ],
+    action: () => (lead ? { kind: 'act', label: lead.route ? 'Plan for this' : 'Add it to my checklist' } : null),
+  };
+}
+
+export default function RisksPartPage({ risks, a, common, auto = false, split = false }) {
+  const rows = ((risks && risks.rows) || []).slice().sort((p, q) => TIER[p.sev] - TIER[q.sev]);
+  const lead = rows[0] || null;
+  const path = partPath(risksPart(rows, lead), {});
+  const leadId = lead ? lead.focusKey : null;
+  // From 1024 beside the sidebar the lead risk opens beside the list.
+  useEffect(() => { if (auto && leadId != null) a.openRisk(leadId, { lead: true }); }, [auto, leadId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const first = (n) => rows.find((r) => TIER[r.sev] === n);
+  const tap = Object.fromEntries([['safety', 0], ['now', 1], ['rest', 2]].map(([k, n]) => [k, first(n) ? () => a.openRisk(first(n).focusKey) : a.risksAll]));
+  // On one column the lead risk is a card above the rows; beside the list it is the card.
+  const card = lead && !split ? (
+    <div className="gk-card" data-lead-risk={lead.focusKey}>
+      <p className="lbl">{lead.tierLabel}</p>
+      <h3 className="gk-q sec">{lead.title}</h3>
+      {lead.mitigation && <p className="fine">{lead.mitigation}</p>}
+      {lead.id && <button className="link" onClick={() => a.coverRisk(lead.id)}>I’ve covered this</button>}
+    </div>
+  ) : null;
+  const listed = split ? rows : rows.slice(1);
+  const after = (<>
+    {card}
+    {listed.length > 0 && <>
+      <h2 className="psh">{split ? 'All of them' : 'Also worth a plan'}</h2>
+      <PartRows data="risks" rows={listed.map((r) => ({ key: 'risk-' + r.key, label: r.title, sub: r.tierLabel, go: () => a.openRisk(r.focusKey) }))} />
+    </>}
+  </>);
+  return (
+    <PartPage {...common} part="risks" sub="" question={null}
+      hero={{ label: 'Worth a plan', figure: rows.length ? rows.length + ' open' : 'All quiet' }}
+      // The old sheet's own sentence under the count.
+      guide={rows.length ? 'None of these are happening; they’re worth a plan. Clear any you’ve covered.' : 'Everything flagged has a plan or got dismissed.'}
+      heading="What could go wrong, start to finish" path={path} tap={tap}
+      go={{ act: lead ? (lead.route ? () => a.planRisk(lead) : () => a.addRisk(lead)) : null }}
+      after={after} moreTitle={RISKS_TITLE}
+      more={[[{ key: 'all', label: 'Every risk on one page', go: a.risksAll }]]} />
+  );
+}

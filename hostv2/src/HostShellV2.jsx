@@ -2925,6 +2925,12 @@ export default function HostShellV2() {
   // playbook risks). Quiet index row and the sheet hero both read this, so the
   // number on the way in always equals the rows on arrival.
   const riskCount = ((ctx && ctx.activeRisks) || []).length + staticRisks.length;
+  // The sheet's rows and the part page's (Wave 2 group C2): one list, so the page
+  // shows exactly what the sheet does.
+  const riskRows = [
+    ...((ctx && ctx.activeRisks) || []).map((r, i) => ({ r, key: 'ctx-' + (r.type || i), id: r.type, title: r.description, focusKey: r.type })),
+    ...staticRisks.map((r, i) => ({ r, key: r.id || 's-' + i, id: r.id, title: r.trigger, focusKey: r.id })),
+  ];
   // Row-level routing for a risk (re-audit P1 + the standing Row-Level CTA rule):
   // map a risk to the surface that actually addresses it, most specific first.
   // Returns a routeSheet() route or null — no route means no button, never a dead
@@ -6628,7 +6634,7 @@ export default function HostShellV2() {
   // Wave 2 group A (spec frozen 11/30/2026): People you're hiring and Calls to
   // make join them. A vendor route with a section (payment, insurance) is a
   // focused door too, so it keeps the old sheet's card.
-  const PART_OF_KIND = { food: 'food', foodplan: 'food', bringing: 'food', venue: 'venue', budget: 'money', vendors: 'vendors', decisions: 'calls', tasks: 'checklist' };
+  const PART_OF_KIND = { food: 'food', foodplan: 'food', bringing: 'food', venue: 'venue', budget: 'money', vendors: 'vendors', decisions: 'calls', tasks: 'checklist', risks: 'risks' };
   const partOf = (s) => (!s ? null : s.kind === 'parts-kit' ? s.page
     : (!s.legacy && !s.focus && !s.vendorSection && PART_OF_KIND[s.kind]) || null);
   const partsKitPage = !partsNew || !sheet || guestsKitPage ? null : partOf(sheet);
@@ -6638,7 +6644,7 @@ export default function HostShellV2() {
   // its Back still returns to the page alone. A sheet opened from the card
   // (from is the card, not the page) is the screen, as before.
   const partsBeside = partsNew && splitWide && (railUp || shellSide) && sheet && sheet.legacy && !guestsKitPage
-    && ['vendors', 'calls', 'checklist'].includes(partOf(sheet.from)) ? partOf(sheet.from) : null;
+    && ['vendors', 'calls', 'checklist', 'risks'].includes(partOf(sheet.from)) ? partOf(sheet.from) : null;
   // THE CARD IS THE SELECTED ITEM (owner, 11/30/2026: "Selected item only"):
   // docked beside the list, a card opened on one vendor or one call shows that
   // one, titled with its name, not the whole sheet again. With no item (More's
@@ -6646,6 +6652,7 @@ export default function HostShellV2() {
   const besideOne = partsBeside && sheet && sheet.focus ? String(sheet.focus) : null;
   const besideVendor = besideOne && sheet.kind === 'vendors' ? ((event && event.vendors) || []).find(v => v && String(v.id) === besideOne) || null : null;
   // Your checklist (Wave 2 group C1): docked beside the list, one step.
+  const besideRisk = besideOne && sheet.kind === 'risks' ? riskRows.find(x => String(x.focusKey) === besideOne) || null : null;
   const besideTask = besideOne && sheet.kind === 'tasks' ? ((event && event.timeline) || []).find(t => t && String(t.id) === besideOne) || null : null;
   // THE CARD OPENS OVER ITS PAGE (owner, 11/30/2026: at 834 a vendor's card
   // floated over the home board): with no room beside it, the page it came
@@ -17966,6 +17973,7 @@ export default function HostShellV2() {
             engine={engineFor(partPage)}
             costRows={hostRows.map(r => ({ ...r, go: r.kind === 'budget' ? pay(r.budgetRowIds[0]) : r.kind === 'vendors' ? legacy('vendors', { focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : r.kind === 'space' ? over({ kind: 'space' }) : legacy('budget') }))}
             calls={{ board: decisionBoard, ordered: callsOrdered, ndFor: playbookDecisionND }}
+            risks={{ rows: riskRows.map(x => ({ ...x, sev: normalizeRiskSeverity(x.r.severity), tierLabel: riskSeverityLabel(x.r.severity), mitigation: x.r.mitigation, route: riskRouteFor(x.r) })) }}
             dinnerIds={new Set(groupDinnerSteps(event.timeline, dinnerStepIds).filter(x => x.inGroup && x.t).map(x => x.t.id))}
             // THE STRONG HERO HEADLINE (owner, 11/29/2026; UX_12 §4): each part
             // page opens with the figure its sheet's hero shows, from the SAME
@@ -18028,6 +18036,13 @@ export default function HostShellV2() {
               openTask: (id, extra) => legacy('tasks', { focus: id, ...(extra || {}) })(),
               checkTask: (id) => { const i = (event.timeline || []).findIndex(t => t && t.id === id); if (i >= 0) toggleTask(i); },
               draftTasks: () => draftTimeline(),
+              // What could go wrong: a risk on the old sheet; the whole sheet; its
+              // own acts, the sheet's (Plan for this, Add it to my checklist, covered).
+              risksAll: legacy('risks'),
+              openRisk: (key, extra) => legacy('risks', { focus: key, ...(extra || {}) })(),
+              planRisk: (x) => { if (!routeSheet(x.route)) legacy('risks')(); },
+              addRisk: (x) => addRiskToChecklist(x.r, x.id),
+              coverRisk: (id) => patchEvent({ riskStatus: { ...(event.riskStatus || {}), [id]: 'dismissed' } }, 'Covered — that one stops surfacing.'),
             }}
             save={(ed) => {
               if (!ed) return false;
@@ -18090,7 +18105,7 @@ export default function HostShellV2() {
                     ‹ Sections
                   </button>
                 )}
-              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask ? '' : undefined}>{sheet.kind === 'nav' ? 'Jump to' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'Everything in your plan' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : 'People you’re hiring') : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? 'What could go wrong' : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your events' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
+              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Jump to' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'Everything in your plan' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : 'People you’re hiring') : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your events' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
               </div>
               {(() => {
                 // ── CLOSE EARNS ITS WEIGHT AS THE WORK LANDS (2026-09-17) ────────
@@ -22035,14 +22050,14 @@ export default function HostShellV2() {
                 {/* Hero copy (host request 2026-07-11): riskCount is the SAME
                     number the quiet index row shows — exactly the rows below.
                     Authored possibilities, never live alerts — no alarm tone. */}
-                <SheetHero
+                {!besideRisk && <SheetHero
                   eyebrow="Eyes open"
                   star={riskCount ? `${riskCount} to know about` : 'All quiet'}
                   tone={riskCount ? undefined : 'ok'}
                   sub={riskCount
                     ? 'None of these are happening; they’re worth a plan. Clear any you’ve covered.'
                     : 'Everything flagged has a plan or got dismissed.'}
-                />
+                />}
                 {/* ONE ROW SHAPE, GROUPED BY THE TAG EACH CARD WEARS (cohesion G1/#26,
                     owner 11/24/2026). Both sources — ctx.activeRisks (PC-2, the
                     reveal's deriver, already filtered through event.riskStatus) and
@@ -22054,10 +22069,8 @@ export default function HostShellV2() {
                     does not — then "I’ve covered this", whose toast keeps Undo.
                     Dismissing writes the SAME riskStatus field production writes. */}
                 {(() => {
-                  const rows = [
-                    ...((ctx && ctx.activeRisks) || []).map((r, i) => ({ r, key: 'ctx-' + (r.type || i), id: r.type, title: r.description, focusKey: r.type })),
-                    ...staticRisks.map((r, i) => ({ r, key: r.id || 's-' + i, id: r.id, title: r.trigger, focusKey: r.id })),
-                  ];
+                  // Docked beside the list (three columns), the card is that one risk.
+                  const rows = besideRisk ? [besideRisk] : riskRows;
                   const order = ['critical', 'high', 'medium', 'low'];
                   const groups = order.map((sev) => ({ sev, label: riskSeverityLabel(sev), rows: rows.filter((x) => normalizeRiskSeverity(x.r.severity) === sev) }))
                     .filter((g) => g.rows.length);
