@@ -11,7 +11,8 @@ const { chromium } = require('playwright');
   await p.goto(url, { waitUntil: 'networkidle' }).catch(() => {}); await p.waitForTimeout(4000);
   const full = () => p.locator('body').innerText().then((t) => t.replace(/\s+/g, ' '));
   if (process.env.FIND) { const t = await full(); const i = t.indexOf(process.env.FIND); console.log('FIND:', i >= 0 ? t.slice(Math.max(0, i - 60), i + 80) : 'not found'); }
-  if (act === 'send') { await p.getByRole('button', { name: new RegExp('^' + ({ Yes: 'Yes, I', No: 'Can', Maybe: 'Maybe' }[answer] || 'Yes, I')) }).first().click().catch(() => {}); await p.waitForTimeout(500);
+  if (act === 'send') { const pick = new RegExp('^' + ({ Yes: 'Yes, I', No: 'Can', Maybe: 'Maybe' }[answer] || 'Yes, I')); // the answers are radios now (was buttons)
+    await p.getByRole('radio', { name: pick }).or(p.getByRole('button', { name: pick })).first().click().catch(() => {}); await p.waitForTimeout(500);
     await p.getByPlaceholder(/Your name/).first().fill(name || '').catch(() => {}); await p.getByRole('button', { name: 'Standard', exact: true }).first().click().catch(() => {});
     await p.getByRole('button', { name: 'Send my reply' }).first().click(); await p.waitForTimeout(4000); console.log('AFTER:', (await full()).replace(/^.*?(YOU.RE IN|THANKS|NOTED)/, '$1').slice(0, 160)); }
   await p.screenshot({ path: shot, type: 'jpeg', quality: 55 }); console.log('NET', JSON.stringify(net.filter((x) => !/sentry/.test(x))), 'errs', errs.length); await b.close(); })();

@@ -116,16 +116,17 @@ let PRIV = /$^/; // set from the session's own address at run time, so the addre
   if (PHASE === 'create') {
     await p.goto(U + '&elegant=1', { waitUntil: 'networkidle' }).catch(() => {}); await p.waitForTimeout(3500);
     await step('c0-create', async () => { if (!eventsRead) throw new Error('account plans not read yet; refusing to create');
-      await p.locator('[data-tt-bar]').getByRole('button', { name: 'Create', exact: true }).click(); await p.waitForTimeout(1200);
+      const start = p.getByRole('button', { name: 'Start my event' }); // a brand-new account opens on the welcome screen
+      if (await start.count()) await start.first().click(); else await p.locator('[data-tt-bar]').getByRole('button', { name: 'Create', exact: true }).click(); await p.waitForTimeout(1200);
       const box = p.getByPlaceholder(/Try:/).first(); await box.fill('E2E_TEST_ Thanksgiving at our place for 12, December 19 at 3pm'); await box.press('Enter'); await p.waitForTimeout(6000);
       let t = (await p.locator('body').innerText()).replace(/\s+/g, ' ');
-      for (const lbl of [/^Keep this plan$/, /^Looks right$/, /^That's it$/, /^That’s it$/, /^Make the plan$/, /^Build my plan$/]) { const bt = p.getByRole('button', { name: lbl }); if (await bt.count()) { await bt.first().click(); await p.waitForTimeout(3000); } }
+      for (const lbl of [/^Open your plan$/, /^Keep this plan$/, /^Looks right$/, /^That's it$/, /^That’s it$/, /^Make the plan$/, /^Build my plan$/]) { const bt = p.getByRole('button', { name: lbl }); if (await bt.count()) { await bt.first().click(); await p.waitForTimeout(3000); } }
       const id = await p.evaluate(() => localStorage.getItem('ngw-hostv2-last-event')); const ttl = await title();
       return { newId: id, known: [...known].length, title: ttl, created: r.created || null, text: t.slice(0, 300) }; });
     const nid = await p.evaluate(() => localStorage.getItem('ngw-hostv2-last-event'));
     if (nid && !known.has(nid) && /^cust-/.test(nid)) { ID = nid; fs.writeFileSync(path.join(OUTD, '.testid'), nid); }
     await step('c1-rename', async () => { if (!ID || known.has(ID)) throw new Error('no new plan id'); const cur = await title();
-      if (!/E2E_TEST_/.test(cur || '')) { const rn = p.getByRole('button', { name: /Rename|Name it/ }).first(); await rn.click(); await p.waitForTimeout(600); const inp = p.locator('[data-tt-head] input, input[aria-label*="name" i]').first(); await inp.fill('E2E_TEST_ Thanksgiving (signed-in check)'); await inp.press('Enter'); await p.waitForTimeout(3000); }
+      if (!/E2E_TEST_/.test(cur || '')) { const rn = p.getByRole('button', { name: /Rename|Name it/ }).first(); await rn.click(); await p.waitForTimeout(600); const inp = p.locator('[data-tt-head] input, input[aria-label*="name" i]').first(); await inp.fill(ev.name); await inp.press('Enter'); await p.waitForTimeout(3000); }
       const e = await p.evaluate((id) => { const all = [...JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]'), ...JSON.parse(localStorage.getItem('ngw-events') || '[]')]; const x = all.find((y) => y && y.id === id); return x ? { name: x.name, hasCode: !!x.rsvpCode, guests: (x.guests || []).length } : null; }, ID);
       return { id: ID, title: await title(), plan: e }; });
   }
@@ -137,7 +138,7 @@ let PRIV = /$^/; // set from the session's own address at run time, so the addre
       const rows = await p.evaluate(() => { const d = [...document.querySelectorAll('[role=dialog], .sheet')].filter((e) => e.getBoundingClientRect().width > 0).pop(); return d ? [...d.querySelectorAll('button')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.innerText.replace(/\s+/g, ' ').trim()).slice(0, 6) : []; });
       if (!/current/.test(rows[1] || '') || /Friendsgiving/.test(rows[1] || '')) throw new Error('current plan is not the new one :: ' + JSON.stringify(rows));
       await p.locator('[role=dialog] button, .sheet button').filter({ hasText: /^Rename$/ }).first().click(); await p.waitForTimeout(700);
-      const inp = p.locator('[role=dialog] input, .sheet input, [data-tt-head] input').first(); await inp.fill('E2E_TEST_ Thanksgiving (signed-in check)'); await inp.press('Enter'); await p.waitForTimeout(3000);
+      const inp = p.locator('[role=dialog] input, .sheet input, [data-tt-head] input').first(); await inp.fill(ev.name); await inp.press('Enter'); await p.waitForTimeout(3000);
       return { before, rowsBefore: rows.slice(0, 3), after: await title(), id: await p.evaluate(() => localStorage.getItem('ngw-hostv2-last-event')) }; });
   }
   if (PHASE === 'setup') {

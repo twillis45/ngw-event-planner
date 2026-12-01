@@ -1,0 +1,74 @@
+[
+ {
+  "vp": "390x844",
+  "shell": "hostv4",
+  "case": "typed",
+  "field": 1,
+  "afterPlus": "151",
+  "blankHeld": true,
+  "afterBlur": "151",
+  "ok": true
+ },
+ {
+  "vp": "390x844",
+  "shell": "hostv4",
+  "case": "headcount",
+  "onList": "Planning around 40 · 5 on the list",
+  "replyBar": 0,
+  "groups": 0,
+  "rows": 5,
+  "noReplyText": false,
+  "swipeLeft": [
+   "Remove Rosa Lane",
+   "Remove Bo Reed",
+   "Remove Ava Lane",
+   "Remove Cy Lark",
+   "Remove Di Moss"
+  ],
+  "ok": true
+ },
+ {
+  "vp": "390x844",
+  "shell": "hostv4",
+  "case": "sent",
+  "replyBar": 1,
+  "onList": 0,
+  "ok": true
+ },
+ {
+  "vp": "1194x834",
+  "shell": "hostv4",
+  "case": "typed",
+  "field": 1,
+  "afterPlus": "151",
+  "blankHeld": true,
+  "afterBlur": "151",
+  "ok": true
+ },
+ {
+  "vp": "1194x834",
+  "shell": "hostv4",
+  "case": "headcount",
+  "onList": "Planning around 40 · 5 on the list",
+  "replyBar": 0,
+  "groups": 0,
+  "rows": 5,
+  "noReplyText": false,
+  "swipeLeft": [
+   "Remove Rosa Lane",
+   "Remove Bo Reed",
+   "Remove Ava Lane",
+   "Remove Cy Lark",
+   "Remove Di Moss"
+  ],
+  "ok": true
+ },
+ {
+  "vp": "1194x834",
+  "shell": "hostv4",
+  "case": "sent",
+  "replyBar": 1,
+  "onList": 0,
+  "ok": true
+ }
+]
