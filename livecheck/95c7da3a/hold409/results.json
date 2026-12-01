@@ -1,0 +1,74 @@
+[
+ {
+  "W": 390,
+  "mode": "anchor",
+  "drift": 0,
+  "errs": [],
+  "posts": [],
+  "ok": true
+ },
+ {
+  "W": 390,
+  "mode": "noanchor-late",
+  "drift": 0,
+  "errs": [],
+  "posts": [],
+  "ok": true
+ },
+ {
+  "W": 390,
+  "mode": "phone",
+  "drift": 0,
+  "errs": [],
+  "posts": [],
+  "ok": true
+ },
+ {
+  "W": 402,
+  "mode": "anchor",
+  "drift": 0,
+  "errs": [],
+  "posts": [],
+  "ok": true
+ },
+ {
+  "W": 402,
+  "mode": "noanchor-late",
+  "drift": 0,
+  "errs": [],
+  "posts": [],
+  "ok": true
+ },
+ {
+  "W": 402,
+  "mode": "phone",
+  "drift": 0,
+  "errs": [],
+  "posts": [],
+  "ok": true
+ },
+ {
+  "W": 1194,
+  "mode": "anchor",
+  "drift": 0,
+  "errs": [],
+  "posts": [],
+  "ok": true
+ },
+ {
+  "W": 1194,
+  "mode": "noanchor-late",
+  "drift": 0,
+  "errs": [],
+  "posts": [],
+  "ok": true
+ },
+ {
+  "W": 1194,
+  "mode": "phone",
+  "drift": 0,
+  "errs": [],
+  "posts": [],
+  "ok": true
+ }
+]

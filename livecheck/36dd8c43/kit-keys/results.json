@@ -1,0 +1,228 @@
+{
+ "stops": [
+  {
+   "tag": "BUTTON",
+   "name": "Add names",
+   "ring": true,
+   "inSheet": false
+  },
+  {
+   "tag": "BUTTON",
+   "name": "More",
+   "ring": true,
+   "inSheet": false
+  },
+  {
+   "tag": "BUTTON",
+   "name": "How we got this",
+   "ring": true,
+   "inSheet": false
+  },
+  {
+   "tag": "BUTTON",
+   "name": "✓\nYour answers\nabout 4 · by na",
+   "ring": true,
+   "inSheet": false
+  },
+  {
+   "tag": "BUTTON",
+   "name": "✓\nNames\n4 named",
+   "ring": true,
+   "inSheet": false
+  },
+  {
+   "tag": "BUTTON",
+   "name": "✓\nYour invite\nSent",
+   "ring": true,
+   "inSheet": false
+  },
+  {
+   "tag": "BUTTON",
+   "name": "Replies\n1 of 4",
+   "ring": true,
+   "inSheet": false
+  },
+  {
+   "tag": "BUTTON",
+   "name": "Updates and questions",
+   "ring": true,
+   "inSheet": false
+  },
+  {
+   "tag": "BUTTON",
+   "name": "Coming\n1",
+   "ring": true,
+   "inSheet": false
+  },
+  {
+   "tag": "BUTTON",
+   "name": "Ada Pine",
+   "ring": true,
+   "inSheet": false
+  },
+  {
+   "tag": "BUTTON",
+   "name": "No reply yet\n3",
+   "ring": true,
+   "inSheet": false
+  },
+  {
+   "tag": "BUTTON",
+   "name": "Add how to reach them",
+   "ring": true,
+   "inSheet": false
+  },
+  {
+   "tag": "INPUT",
+   "name": "Name",
+   "ring": true,
+   "inSheet": false
+  },
+  {
+   "tag": "A",
+   "name": "Email Ada",
+   "ring": true,
+   "inSheet": false
+  },
+  {
+   "tag": "BUTTON",
+   "name": "Coming",
+   "ring": true,
+   "inSheet": false
+  },
+  {
+   "tag": "BUTTON",
+   "name": "Maybe",
+   "ring": true,
+   "inSheet": false
+  },
+  {
+   "tag": "BUTTON",
+   "name": "No",
+   "ring": true,
+   "inSheet": false
+  },
+  {
+   "tag": "BUTTON",
+   "name": "No reply",
+   "ring": true,
+   "inSheet": false
+  },
+  {
+   "tag": "SELECT",
+   "name": "Meal for Ada Pine",
+   "ring": true,
+   "inSheet": false
+  },
+  {
+   "tag": "BUTTON",
+   "name": "Diet\nNone",
+   "ring": true,
+   "inSheet": false
+  },
+  {
+   "tag": "BUTTON",
+   "name": "Allergies\nNone",
+   "ring": true,
+   "inSheet": false
+  },
+  {
+   "tag": "INPUT",
+   "name": "Other needs",
+   "ring": true,
+   "inSheet": false
+  },
+  {
+   "tag": "INPUT",
+   "name": "Plus one name",
+   "ring": true,
+   "inSheet": false
+  },
+  {
+   "tag": "BUTTON",
+   "name": "Remove a child from Ada Pine’s",
+   "ring": true,
+   "inSheet": false
+  },
+  {
+   "tag": "BUTTON",
+   "name": "Add a child to Ada Pine’s part",
+   "ring": true,
+   "inSheet": false
+  },
+  {
+   "tag": "INPUT",
+   "name": "Phone",
+   "ring": true,
+   "inSheet": false
+  },
+  {
+   "tag": "INPUT",
+   "name": "Email",
+   "ring": true,
+   "inSheet": false
+  },
+  {
+   "tag": "INPUT",
+   "name": "Group",
+   "ring": true,
+   "inSheet": false
+  },
+  {
+   "tag": "BUTTON",
+   "name": "I told Ada myself\nA note for y",
+   "ring": true,
+   "inSheet": false
+  },
+  {
+   "tag": "BUTTON",
+   "name": "Remove from the list",
+   "ring": true,
+   "inSheet": false
+  }
+ ],
+ "sheets": [
+  {
+   "sheet": "More",
+   "opener": "More",
+   "focusMovedIn": true,
+   "firstFocus": "More about guests",
+   "sheetOpen": true,
+   "tabEscapes": 0,
+   "sheetButtons": [
+    "Done",
+    "Share the link",
+    "Download the list",
+    "Tell me when someone",
+    "Show QR code",
+    "Import a list"
+   ],
+   "returnedTo": "BUTTON More",
+   "returned": true
+  },
+  {
+   "sheet": "Add",
+   "opener": "Add names",
+   "focusMovedIn": true,
+   "firstFocus": "Add names",
+   "sheetOpen": true,
+   "tabEscapes": 0,
+   "sheetButtons": [
+    "Done"
+   ],
+   "returnedTo": "BUTTON Add names",
+   "returned": true
+  },
+  {
+   "sheet": "Nudge",
+   "error": "locator.focus: Timeout 7000ms exceeded."
+  }
+ ],
+ "kitOpenFocus": {
+  "tag": "BUTTON",
+  "name": "Guests & invite",
+  "ring": false,
+  "inSheet": false
+ },
+ "kitOpenFocusInKit": false
+}
