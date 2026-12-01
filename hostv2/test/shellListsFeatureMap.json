@@ -1,0 +1,338 @@
+{
+ "about": "Every feature of the plan switcher, Search (⌘K), All sections and the ☰ menu, and where it lives now that each has its own file (Wave 1 leftovers; renders https://claude.ai/artifact/JzxnFWZS9CzmmTnh1VdAZS, approved 12/1/2026). shellListsKeepEveryFeature.test.mjs checks each is still reached; the e2e theShellListsWearTheFrame taps through them.",
+ "features": [
+  {
+   "id": "plans-switch",
+   "surface": "plans",
+   "where": "Tap a plan: it opens and the sheet closes",
+   "reach": {
+    "file": "src/PlanSwitcherSheet.jsx",
+    "contains": "onSwitch(e.id)"
+   }
+  },
+  {
+   "id": "plans-yours-first",
+   "surface": "plans",
+   "where": "Her plans first, under Yours, synced or on this device",
+   "reach": {
+    "file": "src/PlanSwitcherSheet.jsx",
+    "contains": "Synced to your account"
+   }
+  },
+  {
+   "id": "plans-samples",
+   "surface": "plans",
+   "where": "The samples after hers, each tagged Sample",
+   "reach": {
+    "file": "src/PlanSwitcherSheet.jsx",
+    "contains": "eb-sample"
+   }
+  },
+  {
+   "id": "plans-open-now",
+   "surface": "plans",
+   "where": "The open plan says so",
+   "reach": {
+    "file": "src/PlanSwitcherSheet.jsx",
+    "contains": "Open now"
+   }
+  },
+  {
+   "id": "plans-when",
+   "surface": "plans",
+   "where": "When each plan is, in words",
+   "reach": {
+    "file": "src/PlanSwitcherSheet.jsx",
+    "contains": "whenLabel("
+   }
+  },
+  {
+   "id": "plans-rename",
+   "surface": "plans",
+   "where": "Rename the open plan in place",
+   "reach": {
+    "file": "src/PlanSwitcherSheet.jsx",
+    "contains": "data-rename-open"
+   }
+  },
+  {
+   "id": "plans-rename-field",
+   "surface": "plans",
+   "where": "The rename field, with Save and Cancel",
+   "reach": {
+    "file": "src/PlanSwitcherSheet.jsx",
+    "contains": "<EventNameField mode=\"sheet\""
+   }
+  },
+  {
+   "id": "plans-run-again",
+   "surface": "plans",
+   "where": "Run it again, on a plan whose day has passed",
+   "reach": {
+    "file": "src/PlanSwitcherSheet.jsx",
+    "contains": "runagain"
+   }
+  },
+  {
+   "id": "plans-delete",
+   "surface": "plans",
+   "where": "Delete her own plan, in two steps that name it",
+   "reach": {
+    "file": "src/PlanSwitcherSheet.jsx",
+    "contains": "for good?"
+   }
+  },
+  {
+   "id": "plans-cohosting",
+   "surface": "plans",
+   "where": "A co-hosted plan is labeled and has no Delete",
+   "reach": {
+    "file": "src/PlanSwitcherSheet.jsx",
+    "contains": "data-cohosting"
+   }
+  },
+  {
+   "id": "plans-reset",
+   "surface": "plans",
+   "where": "Reset changes to an edited sample",
+   "reach": {
+    "file": "src/PlanSwitcherSheet.jsx",
+    "contains": "Reset changes to this event"
+   }
+  },
+  {
+   "id": "plans-new",
+   "surface": "plans",
+   "where": "+ New plan, right under her plans (?shell=new)",
+   "reach": {
+    "file": "src/PlanSwitcherSheet.jsx",
+    "contains": "data-new-plan"
+   }
+  },
+  {
+   "id": "search-cmdk",
+   "surface": "search",
+   "where": "⌘K or Ctrl+K opens and closes it",
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "(e.key === 'k' || e.key === 'K')"
+   }
+  },
+  {
+   "id": "search-slash",
+   "surface": "search",
+   "where": "/ opens it on the iPad shell",
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "if (e.key === '/')"
+   }
+  },
+  {
+   "id": "search-esc",
+   "surface": "search",
+   "where": "Esc closes it",
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "e.key === 'Escape' && paletteOpen"
+   }
+  },
+  {
+   "id": "search-filter",
+   "surface": "search",
+   "where": "Typing filters places and plans on name and sub-line",
+   "reach": {
+    "file": "src/SearchPalette.jsx",
+    "contains": "searchResults("
+   }
+  },
+  {
+   "id": "search-places-first",
+   "surface": "search",
+   "where": "Places in this plan, then Plans",
+   "reach": {
+    "file": "src/SearchPalette.jsx",
+    "contains": "Places in this plan"
+   }
+  },
+  {
+   "id": "search-enter",
+   "surface": "search",
+   "where": "Enter opens the highlighted result (the first, at first)",
+   "reach": {
+    "file": "src/SearchPalette.jsx",
+    "contains": "e.key === 'Enter'"
+   }
+  },
+  {
+   "id": "search-arrows",
+   "surface": "search",
+   "where": "↑ ↓ move the highlight",
+   "reach": {
+    "file": "src/SearchPalette.jsx",
+    "contains": "stepIndex("
+   }
+  },
+  {
+   "id": "search-empty",
+   "surface": "search",
+   "where": "Nothing matches says so",
+   "reach": {
+    "file": "src/SearchPalette.jsx",
+    "contains": "Nothing matches"
+   }
+  },
+  {
+   "id": "search-scrim",
+   "surface": "search",
+   "where": "A tap outside closes it",
+   "reach": {
+    "file": "src/SearchPalette.jsx",
+    "contains": "palette-scrim"
+   }
+  },
+  {
+   "id": "search-done",
+   "surface": "search",
+   "where": "Done closes it",
+   "reach": {
+    "file": "src/SearchPalette.jsx",
+    "contains": ">Done</button>"
+   }
+  },
+  {
+   "id": "search-swipe",
+   "surface": "search",
+   "where": "A swipe down from the grabber closes it on a phone",
+   "reach": {
+    "file": "src/SearchPalette.jsx",
+    "contains": "useSwipeToClose("
+   }
+  },
+  {
+   "id": "sections-search",
+   "surface": "sections",
+   "where": "The search field opens Search",
+   "reach": {
+    "file": "src/AllSectionsSheet.jsx",
+    "contains": "data-tt-index-search"
+   }
+  },
+  {
+   "id": "sections-doors",
+   "surface": "sections",
+   "where": "Every section, in the directory's groups (the one list the rail reads)",
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "groups={sectionGroups("
+   }
+  },
+  {
+   "id": "sections-door-tap",
+   "surface": "sections",
+   "where": "Tap a section to open it",
+   "reach": {
+    "file": "src/AllSectionsSheet.jsx",
+    "contains": "data-door={r.k}"
+   }
+  },
+  {
+   "id": "sections-help",
+   "surface": "sections",
+   "where": "Feeling stuck? beside Ask",
+   "reach": {
+    "file": "src/AllSectionsSheet.jsx",
+    "contains": "label: 'Feeling stuck?'"
+   }
+  },
+  {
+   "id": "sections-pass",
+   "surface": "sections",
+   "where": "The pass, with its status, at the foot",
+   "reach": {
+    "file": "src/AllSectionsSheet.jsx",
+    "contains": "tt-index-pass"
+   }
+  },
+  {
+   "id": "sections-list",
+   "surface": "sections",
+   "where": "Below the tall layouts, the same doors as rows with their line",
+   "reach": {
+    "file": "src/AllSectionsSheet.jsx",
+    "contains": "sec-row"
+   }
+  },
+  {
+   "id": "menu-stages",
+   "surface": "menu",
+   "where": "Create, Plan, The Day, After (default shell)",
+   "reach": {
+    "file": "src/ShellMenuSheet.jsx",
+    "contains": "navseg-b"
+   }
+  },
+  {
+   "id": "menu-plans",
+   "surface": "menu",
+   "where": "Your plans",
+   "reach": {
+    "file": "src/ShellMenuSheet.jsx",
+    "contains": "'Your plans'"
+   }
+  },
+  {
+   "id": "menu-jump",
+   "surface": "menu",
+   "where": "Jump to a section, when the rail is not up",
+   "reach": {
+    "file": "src/ShellMenuSheet.jsx",
+    "contains": "Jump to a section"
+   }
+  },
+  {
+   "id": "menu-search",
+   "surface": "menu",
+   "where": "Search",
+   "reach": {
+    "file": "src/ShellMenuSheet.jsx",
+    "contains": "onSearch"
+   }
+  },
+  {
+   "id": "menu-ask",
+   "surface": "menu",
+   "where": "Ask No Guesswork",
+   "reach": {
+    "file": "src/ShellMenuSheet.jsx",
+    "contains": "askLabel"
+   }
+  },
+  {
+   "id": "menu-help",
+   "surface": "menu",
+   "where": "Feeling stuck?",
+   "reach": {
+    "file": "src/ShellMenuSheet.jsx",
+    "contains": "Feeling stuck?"
+   }
+  },
+  {
+   "id": "menu-pass",
+   "surface": "menu",
+   "where": "The One-Event Pass, while billing is live",
+   "reach": {
+    "file": "src/ShellMenuSheet.jsx",
+    "contains": "nav-pass"
+   }
+  },
+  {
+   "id": "menu-settings",
+   "surface": "menu",
+   "where": "You & settings",
+   "reach": {
+    "file": "src/ShellMenuSheet.jsx",
+    "contains": "'You & settings'"
+   }
+  }
+ ]
+}

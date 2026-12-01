@@ -117,7 +117,7 @@ const boot = async (page, theme) => {
 const openJumpTo = async (page) => {
   if (await page.locator('.sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
   await page.locator('.ev-eyebrow').first().click();
-  await expect(page.locator('#sheet-title')).toHaveText('Jump to', { timeout: 8000 });
+  await expect(page.locator('#sheet-title')).toHaveText('Menu', { timeout: 8000 });
   await page.waitForTimeout(500);
 };
 
