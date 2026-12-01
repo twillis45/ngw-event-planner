@@ -9084,6 +9084,12 @@ button.vc-pill::after{
 .stagewrap[data-bp="mobile"] .tt-head > .tt-r1{ order:-1; }
 .stagewrap[data-bp="mobile"] .tt-head > .tt-title-row:not(.has-nameit) > .tt-nameit{ align-self:flex-start; margin-top:0 !important; }
 .stagewrap[data-bp="mobile"] .tt-r1{ font-size:15px; font-weight:500; letter-spacing:0; text-transform:none; }
+/* The phone's date line is the Date & time door (bug 5, 12/1/2026): it reads as
+   the same line in the same place (the padding is cancelled by the margin), a
+   44px tap target, with a quiet underline that darkens on press. */
+.tt-when-door{ display:inline-block; padding:16px 0; margin:-16px 0; background:none; border:0;
+  color:inherit; font:inherit; text-align:left; cursor:pointer; text-decoration:underline; text-decoration-color:var(--line-strong); text-underline-offset:4px; }
+.tt-when-door:active{ text-decoration-color:currentColor; }
 .stagewrap[data-bp="mobile"] .tt-title-row:not(.has-nameit) .tt-name{ font-size:28px; letter-spacing:-.02em; }
 .stagewrap[data-bp="mobile"] .tt-title{ margin-top:0 !important; }
 /* The rename field opens where the name was, so it loses the same margin. */

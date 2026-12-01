@@ -371,6 +371,9 @@ const VIEWPORT_INDEPENDENT = [
   // Its own viewports, 390 and 1440, on its own 5277 bundle (a signed-in
   // welcome can sign out, real-delivery run 12/1/2026).
   '**/aSignedInWelcomeCanSignOut.spec.mjs',
+  // Its own viewport, 390 (a phone reaches Date & time from the header date,
+  // live check 12/1/2026).
+  '**/aPhoneReachesDateAndTime.spec.mjs',
 ];
 
 const NON_RESPONSIVE = [...SELF_PINNED, ...VIEWPORT_INDEPENDENT];

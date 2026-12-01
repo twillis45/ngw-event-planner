@@ -4223,12 +4223,27 @@ export default function HostShellV2() {
       ? (() => { try { return new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); } catch { return e.when; } })()
       : e.when;
     const urgency = e.urgency.map(cap);
+    // The phone's door to Date & time (bug 5): the wide header's chip, the same
+    // part, its handled state from the same progress (phaseCues).
+    const dateDoor = (plain && !shellOn && event.date)
+      ? ((((phaseCues && phaseCues.items) || []).find((c) => c && (c.id === 'datetime' || c.id === 'date'))) || { id: 'datetime', handled: false })
+      : null;
     return (
       <header className="tt-head" data-tt-head>
         <div className="tt-r1">
           {menu}
           {!eventIsTheHostsOwn && <span className="tt-chip" data-sample-event>Sample</span>}
-          <span>{when}{when && urgency.length ? ' · ' : ''}<span data-tt-urgency>{urgency.join(' · ')}</span></span>
+          {dateDoor ? (
+            /* THE PHONE'S DATE LINE IS THE DATE & TIME DOOR (live check
+               12/1/2026, bug 5): at 390 nothing else opened the editor. The
+               same handler and name as the wide header's "Date & time" chip. */
+            <button type="button" className="tt-when-door" data-tt-when-door onClick={() => openPart(dateDoor)}
+              aria-label={areaLabelFor(dateDoor.id) + (dateDoor.handled ? ' — handled' : ' — still open') + '. Open it.'}>
+              {when}{when && urgency.length ? ' · ' : ''}<span data-tt-urgency>{urgency.join(' · ')}</span>
+            </button>
+          ) : (
+            <span>{when}{when && urgency.length ? ' · ' : ''}<span data-tt-urgency>{urgency.join(' · ')}</span></span>
+          )}
           {/* The weather pill lands here when it would show (near the date). */}
           {ttHead && <span className="tt-wx-slot" ref={setTtWxSlot} />}
         </div>
