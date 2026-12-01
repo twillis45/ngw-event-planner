@@ -1,12 +1,20 @@
 [
   {
     "date": "2026-12-01",
-    "through": "v2026.12.01.10",
+    "through": "v2026.12.01.15",
     "headline": "Your plans, Search and All sections look like the rest of the app",
     "bullets": [
       "Your plans shows your own plans first, says when each one is in words, like \"in 11 days\", and keeps Rename, Run it again and Delete on one quiet line.",
       "Search lists the parts of your plan before your plans. On a keyboard, the up and down arrows move through the results and Enter opens one.",
       "All sections and the Menu now use the same titles, headings and panels as Your plan."
+    ]
+  },
+  {
+    "date": "2026-12-01",
+    "through": "v2026.12.01.10",
+    "headline": "Every reply reaches you",
+    "bullets": [
+      "We still send at most one reply alert an hour for each event, but replies that come in meanwhile are no longer skipped. The next alert lists all of them, and if nothing else comes in, they arrive in one note when the hour is up."
     ]
   },
   {
