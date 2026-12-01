@@ -35,6 +35,8 @@ const SELF_PINNED = [
   '**/theIpadShellHasASidebar.spec.mjs',
   '**/theIpadPortraitShellHasAMenu.spec.mjs',
   '**/theIpadShellKeepsItsKeysAndFeatures.spec.mjs',
+  // Pins 1024-1440 wide itself (Your plan uses the width, owner 12/1/2026).
+  '**/theIpadYourPlanUsesTheWidth.spec.mjs',
   // Pins 390x844 (the calendar says where its alerts ring, 11/29/2026).
   '**/theCalendarSaysWhereAlertsRing.spec.mjs',
   // Pins 390x844 (Food & drinks is found by its old word, 11/29/2026).

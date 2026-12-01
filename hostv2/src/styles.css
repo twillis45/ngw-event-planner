@@ -9994,6 +9994,28 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .stagewrap[data-shell="side"] .board[data-shell-view] > .hero::after{ display:none !important; }
 .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .yp-g,
 .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .yp-search{ display:none !important; }
+/* YOUR PLAN USES THE WIDTH (owner, 12/1/2026). The sidebar is the list of
+   parts and a part's page opens beside it as the detail, so Your plan lists no
+   parts. Its own page takes two columns once the pane is wide enough for two
+   (UX_13 §1: a narrow pane stacks): Where you stand and Then, in order on the
+   left; Who's confirmed and the risks on the right. The heading, the sign-in
+   row and anything else the board adds span both columns. */
+@media (min-width: 1140px){
+  .stagewrap[data-shell="side"] .content:has(> .board[data-shell-view="plan"]){ max-width:1160px; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"]{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows:auto auto auto 1fr auto; column-gap:40px; align-items:start; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] > *,
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] > .hero > *,
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] > .yp > *{ grid-column:1 / -1 !important; min-width:0; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] > .keep-ask{ grid-row:1 !important; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .yp-head{ grid-row:2 !important; }
+  /* Where you stand spans the right column's two rows, so Who's confirmed and
+     the risks stack with no gap between them. */
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] > .hero > .bento{ grid-column:1 !important; grid-row:3 / span 2 !important; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] > .hero > .then-fold{ grid-column:1 !important; grid-row:5 !important; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] > .who-confirmed{ grid-column:2 !important; grid-row:3 !important; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] > .hero > .ef-watch{ grid-column:2 !important; grid-row:4 !important; }
+}
 
 /* UPRIGHT: ONE PANE. The bar on top, the board under it, the sidebar off to
    the left until the menu button slides it in over a dimmed page. */
