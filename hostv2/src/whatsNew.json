@@ -1,11 +1,20 @@
 [
   {
     "date": "2026-12-01",
-    "through": "v2026.12.01.9",
+    "through": "v2026.12.01.10",
     "headline": "Starting a new plan reads more clearly",
     "bullets": [
       "After you describe your event, \"What I heard\" lists each detail on its own line: the occasion, how many, the date, who it's for, the town, the budget and travel. Tap a line to change it; anything you didn't mention says \"Add\".",
       "The box shows your whole sentence, and on a phone the \"Put my plan together\" button stays in view. If the date has already passed, the reason shows right above the button."
+    ]
+  },
+  {
+    "date": "2026-12-01",
+    "through": "v2026.12.01.9",
+    "headline": "Seven more sections open with what matters",
+    "bullets": [
+      "Split the costs, Share with family, Co-hosts and Feeling stuck? now open with one big line: what's left to settle, whether the family link is on, who plans with you, or the question you came with.",
+      "On a new plan, People you're hiring, Who sits where and Your checklist keep their big line too: \"No one hired yet\", \"No one to seat yet\" and \"No checklist yet\"."
     ]
   },
   {
