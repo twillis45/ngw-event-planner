@@ -110,7 +110,10 @@ describe('the canonical predicates are the oracle', () => {
 // fallback — the branch meant for words the app does not know. AFTER: the 'Paid'
 // row is identical to the 'Confirmed' row.
 describe('vendorIntelligence reads the canonical sets', () => {
-  const EVENT = { id: 'e1', name: 'Gala', type: 'Birthday Party', date: '2026-12-01', guests: [], vendors: [] };
+  // 60 days out, local (lib/dates): the fixed '2026-12-01' became the past on that
+  // day (12/1/2026, first in TZ=Pacific/Kiritimati), and a past event reads as
+  // "Settle final payment" instead of the contract reading this pins.
+  const EVENT = { id: 'e1', name: 'Gala', type: 'Birthday Party', date: iso(60), guests: [], vendors: [] };
   const vendorAt = (status) => ({ id: 'v1', name: 'Acme', category: 'DJ', status, cost: 1000 });
   const contractOf = (status) =>
     (getVendorPlanningState(vendorAt(status), EVENT).find((p) => p.key === 'contract') || {}).status;
