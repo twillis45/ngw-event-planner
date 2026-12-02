@@ -673,3 +673,49 @@ pages' own `.link` targets or panels.
 - Overlap: invite-swatch-proximity (888126b1, shipping in .12) changes openSectionByName to click
   `[data-shell-menu]` first when the rail row is hidden. Merge main once .12 lands, or take 7d263f0's
   fixture hunk, before the C5 fix.
+
+## Residue runs, one project per run (build 358a5b1b0)
+
+| Project | Passed | Failed | Skipped | Time | Failing specs |
+|---|---|---|---|---|---|
+| tablet-tall | 931 | 221 | 127 | 33.1m | 70 |
+| desktop | 2083 | 293 | 148 | 1.1h | 88 |
+| wide | running | | | | |
+| tablet-land (full) | queued | | | | |
+
+Two specs newly seen failing on tablet-tall:
+- theRevealCountsTheWholeList:19 — C2. The food door now lands on the Food part page; `.ftotal` ("N of M bought") is one tap down.
+- typingIsSubmitting:78 (LABEL IN NAME) — **(b) product, accessibility.** On the new shell's side rail, the visible text is not contained in the accessible name (WCAG 2.5.3), on 18 controls. Examples: "Venue Done" → aria-label "Venue"; "Search ⌘K" → "Search your plan"; the plan title with its date → "Your plans. This one: …". Source: HostShellV2.jsx:12141, :12147 and the section rows. Fix red-first in the (b) phase.
+
+### The 24 specs that run only on desktop (NON_RESPONSIVE, own viewports)
+
+None is a confirmed product loss. C1 also applies on desktop: styles.css:9960-9961 hides the board blocks on Next step in the side layout too.
+
+| spec | class | fix |
+|---|---|---|
+| aBareCityIsATownNotAPlace | (a) | the note is the part page's `[data-done]` status line, not `.toast` (PartsKitV2.jsx:235) |
+| aFailedBriefMakesNoLink | C3 | openVendorCards |
+| aPhoneReachesDateAndTime | door | Your plan `[data-yp-part="datetime"]` |
+| aPlannedCountOutranksAShortRoster | C3 | openMoneySheet for "sized for N guests". Owner call: should the Money part page carry the line? |
+| aSheetFillsTheColumnAndTheScreen | C2/C3 | open the one-tap-down sheets, or measure `[data-parts-kit]` |
+| everySectionHasADisplayHeadline (390) | C4 | menu-door branch for "Feeling stuck?" |
+| lightThemeContrast | C3 | openVendorCards |
+| messagesNeverCountWhatTheyCouldntRead | (a) | re-pin "without the flag" to ?parts=old |
+| oneAllergyStep | C1 | scope to `.hero .escreen`; read the pile on Your plan |
+| oneLitButtonPerSheet | door + (a) | list from `[data-yp-section]`; count lit buttons in partSurface |
+| remindersSayWhereTheirCountComesFrom | (a) | ?parts=old |
+| sharingTheInviteCreditsIt | C3 | "Every step on one page" |
+| theBoardPackageFollowUps:225 | C2 | Food "Everything on one page" |
+| theBudgetSlotIsNotScolding | C1 | goToStage Your plan |
+| theChecklistOpensInPlace | C3 | openAllPhases |
+| theFoodSectionIsFoundByItsOldWord | door | Your plan `[data-yp-search]` |
+| theHostAnswersGuestQuestions | C1 | goToStage Your plan in home() |
+| theInviteDesignDoorOpensTheKit | (a) | ?parts=old |
+| theMenuHeroRollsToTheNextQuestion:176 | (a) | expect `[data-parts-kit="food"]` |
+| theProfileFollowsTheAccount | C2; C7 | Food walk; `[data-side-section="ask"]` |
+| theWalkerReachesThePlan | door | the row now carries a state tag; click by role name |
+| typeParity | (a); unclear | rail: `[data-side-section]` only; 390: likely a C5 variant on the tabs branch, not confirmed |
+| whatCouldGoWrongHasItsPage | (a) | ?parts=old |
+| whatsCountedOpensInPlace | (a) | anchor to `[data-side-prog]`; the panel sits at the top of the detail column |
+
+Housekeeping: each full run rewrites hostv2/review-shots/baseline-*.png (responsiveBaseline/driftCapture). They are not committed; they are to be restored after the runs.
