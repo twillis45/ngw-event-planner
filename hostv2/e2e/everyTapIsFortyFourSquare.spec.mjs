@@ -15,7 +15,7 @@
 // axes, as nothingPressableIsUnderTheFloor does on one: an expander that a
 // parent clips computes as 44 and taps as nothing. Touch projects only, and
 // with touch on, so the (hover:none) rules apply as on a real iPad.
-import { test, expect, settled, sheetSettled, openSectionByName, dateIn, goToStage, openEventsSheet } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, dateIn, goToStage, openEventsSheet, openVendorCards } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
 import { underFloor } from './floorProbes.mjs';
 
@@ -182,13 +182,17 @@ test.describe('the controls audit 2 measured under 44 (390, touch)', () => {
     await openSectionByName(page, 'Guests', { settle: 800 });
     await sheetSettled(page);
     found.push(...await judge(page, '.sheet', '.rtool-lens .chip, .rtool-q'));
+    // People you're hiring is a part page (the default since 12/1/2026); the
+    // conflict bar is on its cards, ⋯ "Everyone, card by card" (openVendorCards).
     await openSectionByName(page, 'People you’re hiring', { settle: 800 });
+    await openVendorCards(page);
     await sheetSettled(page);
     found.push(...await judge(page, '.sheet', '.conflictbar'));
     await viaMenu(page, 'The Day');
     // The Day's way off the screen: its ☰ "Menu" until owner ruling 4
-    // (11/23/2026), the pill's buttons now.
-    found.push(...await judge(page, '.stagewrap', '.day-sec > .ev-eyebrow, [data-tt-bar] button'));
+    // (11/23/2026), the pill's buttons after, and on the new shell (the default
+    // since 12/1/2026) its tab bar.
+    found.push(...await judge(page, '.stagewrap', '.day-sec > .ev-eyebrow, [data-tt-bar] button, [data-shell-tabs] button'));
     await viaMenu(page, 'After');
     found.push(...await judge(page, '.app', 'button.line'));
     expect(found).toEqual([]);
