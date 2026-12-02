@@ -146,3 +146,46 @@ Handed on (not vendors):
 - oneDoorToTheTablesAndOneMoneyWidth #18 (Space → Who sits where): the Space part page, sheets & part pages.
 - borrowedPlaybook: a checklist spec. Likely (b): the "borrowed playbook" note (grounding doctrine, "not optional") renders only on the old tasks sheet; the checklist part page shows borrowed steps without it, and partFeatureMap has no row for it.
 - theDemoShowsWhatItSays (5 rows, vendor cards on the demo plan): same `openVendorCards` move, not in this set.
+
+## iPad / landscape and Day / After (branch flip-triage-ipad-day)
+Desktop project, run on its own. aTallIPadGetsItsOwnBoard belongs to the triage session and is not touched here.
+
+| Spec | Rows | Bucket | What changed | New-view coverage |
+|---|---|---|---|---|
+| theTouchFrameIsFullBleed, touch and mouse frames | 8 | (a) ?shell=old | The rows measure the old 200px rail as the inner layout. `open()` takes the query; these rows pass `?elegant=1&shell=old`. | Same spec, new rows "new shell, touch" (6) and "new shell, mouse" (2): the same frame, corner and inset checks, with the sidebar at the frame's inner left edge and the pane running to its inner right edge. |
+| anIPadTurnedMidSessionReLaysOut | 6 | (c) | The seed waited on the first `h2`, which in the new shell is the pane's hidden title. It now waits on the board's question, `h2.ask`. Assertions unchanged. | same spec |
+| aTabletTurnsWithoutLosingItsPlace | 2 | (c) | The same `h2` wait, and `measure` read the first `h2` as "the board's question". It now reads `h2.ask`. A hidden title would have measured at 0,0 and passed whatever the question did. | same spec |
+| helperConfirm | 3 | (c) | The Space part page lists each helper. The row opens the sheet's own helper section, where the `.helper-confirm` chip is (`openHelpers`). | same spec |
+| theDayBeforeHasTheWeather | 3 | (c) | The day-before card is on the board under the question. In the new shell, Next step shows the question alone and the board lives in Your plan, so `boot` opens Your plan. The "no forecast" row now proves the card is absent where the board actually is. | same spec |
+| seatingAndRainBaseline, Who sits where | 3 | (c) | Who sits where is a part page. The surface this baseline characterizes (every name and table, tap a name then a table) is its ⋯ › "Seat people, table by table", one tap down (`openSeating`). Every line is unchanged. | same spec |
+| aMultiDayTripIsHeardAtCreation | 4 | (c) | Space's dates line and its "Change" link are on the Space sheet, ⋯ › "Everything on one page". "Change" opens the Date & time part page, which holds the sheet's own From / To editor. The checklist's "no row asks for the date" check now reads the whole list (`openAllPhases`). Against the part page it had been reading no `.sheet` at all. | same spec |
+
+Red-proofing (fault added to a copy of dist's CSS, then restored; clean before and after):
+| Rows | Fault | Result |
+|---|---|---|
+| new shell, touch / mouse frame (8) | `(pointer: coarse) .stagewrap{border-radius:12px}` and pane `margin-right:40px` | 8 red (6 corners, 2 pane edge) |
+| aTabletTurns "the board's question is on screen" (2) | `.hero h2.ask{top:3000px}` | 2 red |
+
+Also this group's, by the triage session's assignment (12/2), so the other sessions skip them:
+everyWideBoardKnowsItsEventAndStages 7, theStatColumnStandsBesideTheQuestion 8, theRailIsTheList 5,
+railCollapse 1 (wide / landscape layout); theDinnerInsideTheTrip 8, theTripDetailsDraft 4,
+groupTripRowsLandRight 4, theHelperEmailSaysWhatItDoes 3, theTripDetailsPostToEveryone 1,
+aGroupTripIsItsOwnPlan 1 (Day / After / trip). Re-measured on an e2e:build bundle after merging
+852ece2 and the guard: same 42 red, and batch 1's specs still green.
+
+### The whole checklist beside the sidebar (fixtures.mjs, toWholeChecklist)
+From 1024 wide, ChecklistPartPage docks the step up next beside the list: a sheet titled with
+that step, holding its Up next card and no step rows. toWholeChecklist's early return treated
+that card's action as the whole list being open, so checklistStepAction, checklistActionByTitle,
+openChecklistStep, openAllPhases and checklistText searched one step. Negative checks on the list
+could pass with nothing behind them, including batch 1's aMultiDayTrip "no row asks for the date",
+which now reads all 13 steps. The early return now needs a step row, or the Up next action in a
+sheet titled "Your checklist". Otherwise it takes ⋯ > "Every step on one page", as before.
+
+| Spec | Rows | Bucket | What changed |
+|---|---|---|---|
+| groupTripRowsLandRight | 4 | (c) | The fixture fix (3). "Reserve the group dinners" reads partTitle(page): a part page's title is h1.lt, not #sheet-title. |
+| theHelperEmailSaysWhatItDoes | 3 | (c) | The fixture fix alone. |
+| theTripDetailsDraft | 4 | (c) | The fixture fix. partTitle(page), not partTitle(sheet). The ticked step row is read on the whole list (openAllPhases, checklistRow), because the part page has no .frow rows. |
+| theTripDetailsPostToEveryone | 1 | (c) | The ticked row is read on the whole list, as above. |
+| aGroupTripIsItsOwnPlan | 1 | (c) | The calls are read from [data-parts-kit="calls"]. From 1024 the first call opens beside the list as a card, and partSurface is that one card. |

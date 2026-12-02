@@ -4,7 +4,7 @@
 // clear a spot by the door or warn guests. The day-before plan now carries
 // tomorrow's forecast: the line, the arrival check (the same tick The Day
 // reads), and the note to guests. Live forecast mocked; no request leaves.
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, goToStage } from './fixtures.mjs';
 
 const ISO = dateIn(1);
 const EV = { id: 'db-wx', name: 'Rainy Thanksgiving', type: 'Thanksgiving', date: ISO, startTime: '15:00', startTimeSource: 'host',
@@ -24,6 +24,11 @@ const boot = async (page, sky, mode) => {
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, EV);
   await page.goto('?elegant=' + mode);
+  await settled(page);
+  // The day-before plan is part of the board under the question. In the new
+  // shell (the default since 12/1/2026) Next step is the question alone and the
+  // board lives in Your plan (styles.css, "NEXT STEP: the one question").
+  await goToStage(page, 'Your plan');
   await settled(page);
 };
 

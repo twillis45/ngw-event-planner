@@ -73,7 +73,9 @@ const seed = async (page, which) => {
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, [which, MOM]);
   await page.goto('./?elegant=1');
-  await expect(page.locator('h2').first()).toBeVisible({ timeout: 20_000 });
+  // The board is up when its question is on screen (h2.ask). In the new shell
+  // the first h2 in the markup is the pane's own title, which the sidebar hides.
+  await expect(page.locator('h2.ask').first()).toBeVisible({ timeout: 20_000 });
   await settled(page); await page.waitForTimeout(1200);
 };
 

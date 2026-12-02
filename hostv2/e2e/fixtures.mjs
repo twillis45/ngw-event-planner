@@ -548,12 +548,16 @@ export const openMoneySheet = async (page, opts = {}) => {
 // step's own controls stay on the whole list, which the page's ⋯ opens as
 // "Every step on one page", one tap more. A helper that wants a step walks
 // there first, as she would. A no-op when the list is already open.
+// From 1024 beside the sidebar the part page docks the step up next beside the
+// list: a sheet titled with that step, holding its Up next card and nothing
+// else. That is not the whole list, so it does not count as already open.
 const toWholeChecklist = async (page) => {
   // Open already only when the sheet IS the whole list: from 1024 the part
   // page docks its up-next step beside it as a sheet of its own, which carries
   // [data-up-next] but not the other steps (flip triage, 12/2/2026).
-  if (await page.locator('.sheet #sheet-title', { hasText: /^Your checklist$/ }).count()
-    && await page.locator('.sheet [data-step-row], .sheet [data-up-next] [data-row-action]').count()) return;
+  const whole = page.locator('.sheet:has(#sheet-title:text-is("Your checklist"))');
+  if (await page.locator('.sheet [data-step-row]').count()
+    || await whole.locator('[data-up-next] [data-row-action]').count()) return;
   const kit = page.locator('[data-parts-kit="checklist"]');
   if (!(await kit.count())) return;
   await kit.getByRole('button', { name: 'More', exact: true }).first().click();

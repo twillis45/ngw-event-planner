@@ -9,7 +9,7 @@
 // signed out, one line says why and nothing is lit for it.
 // The signed-in post: theTripDetailsPostToEveryone.spec.mjs (5277 bundle).
 // Jest twin: src/lib/__tests__/draftTripDetails.test.js.
-import { test, expect, settled, sheetSettled, openSectionByName, checklistStepAction, partSurface, partTitle } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, checklistStepAction, openAllPhases, checklistRow, partSurface, partTitle } from './fixtures.mjs';
 import { tripEvent, litButtons, STEP } from './tripDetailsFixture.mjs';
 
 const ID = 'e2e-trip-details';
@@ -75,7 +75,10 @@ test('marking it sent ticks “Send everyone the trip details”', async ({ page
   await page.waitForTimeout(300);
   await openSectionByName(page, 'Your checklist');
   await sheetSettled(page);
-  const row = partSurface(page).locator('.frow').filter({ hasText: STEP.split(':')[0] });
+  // The rows and their ticks are on the whole list (the checklist is a part
+  // page; ⋯ > "Every step on one page"), every phase open.
+  await openAllPhases(page);
+  const row = checklistRow(page, STEP.split(':')[0]);
   await expect(row).toHaveClass(/\bgot\b/);
   await expect(row).toContainText('your plan did this');
 });
@@ -89,6 +92,9 @@ test('copying it is not sending it', async ({ page }) => {
   await page.waitForTimeout(300);
   await openSectionByName(page, 'Your checklist');
   await sheetSettled(page);
-  const row = partSurface(page).locator('.frow').filter({ hasText: STEP.split(':')[0] });
+  // The rows and their ticks are on the whole list (the checklist is a part
+  // page; ⋯ > "Every step on one page"), every phase open.
+  await openAllPhases(page);
+  const row = checklistRow(page, STEP.split(':')[0]);
   await expect(row).not.toHaveClass(/\bgot\b/);
 });
