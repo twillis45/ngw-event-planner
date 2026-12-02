@@ -87,9 +87,20 @@ test('Create is "+ New plan" in the plan switcher', async ({ page }) => {
   await expect(page.getByPlaceholder(/crab feast/i).first()).toBeVisible();
 });
 
-test('NEGATIVE CONTROL: without the switch, the old bar is unchanged', async ({ page }) => {
-  await boot(page, '?elegant=1');
+// THE DEFAULT FLIPPED (owner, 12/1/2026): the new shell is the default and the
+// old one stays reachable with ?shell=old for one release. The control that
+// said "without the switch, the old bar" is now two: ?shell=old still gives the
+// old bar unchanged, and no switch at all gives the four tabs.
+test('NEGATIVE CONTROL: with ?shell=old, the old bar is unchanged', async ({ page }) => {
+  await boot(page, '?elegant=1&shell=old');
   await expect(tabs(page)).toHaveCount(0);
   await expect(page.locator('[data-tt-bar]')).toBeVisible();
   await expect(page.locator('[data-tt-bar]').getByRole('button', { name: 'Create' })).toBeVisible();
+});
+
+test('without any switch, the phone has the four tabs and not the old bar', async ({ page }) => {
+  await boot(page, '?elegant=1');
+  await expect(tabs(page)).toBeVisible();
+  await expect(tabs(page).getByRole('button')).toHaveText(['Next step', 'Your plan', 'The Day', 'After']);
+  await expect(page.locator('[data-tt-bar]')).toHaveCount(0);
 });

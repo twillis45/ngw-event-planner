@@ -193,6 +193,41 @@ sheet titled "Your checklist". Otherwise it takes ⋯ > "Every step on one page"
 | theTripDetailsPostToEveryone | 1 | (c) | The ticked row is read on the whole list, as above. |
 | aGroupTripIsItsOwnPlan | 1 | (c) | The calls are read from [data-parts-kit="calls"]. From 1024 the first call opens beside the list as a card, and partSurface is that one card. |
 
+## Board / ask / hero group (desktop), flip-triage-vendors-board
+Scope, by the triage session (12/2): board, hero, ask, undo/quiet, nextStep, lit and
+primary specs. Measured on `npm run e2e:build` after merging flip-triage-sheets (ee8a395):
+88 rows in scope. Now: 79 green (aDateChange kept after the ipad-day merge), 9 handed on. The scope's 21 specs re-run: 146 passed
+before the last spec moved, and nothingKnownIsAskedAgain is 10 / 10 after it.
+
+| Bucket | Rows | What |
+|---|---|---|
+| (c) | 58 | The hero's one lit button is drawn into the shell's action slot, `[data-shell-cta]` (new fixture `heroButtons`): boardMatrix loop-advance, oneUndoAndAnHonestQuiet, theBoardPackage, noHeroDeadEnds, aLateStep, aBundleHero, theBudgetAskSaysItInFewWords (its cue-ring room is measured against every clipping ancestor). The board lives in Your plan (Next step is the question alone): theBoardPackage 3 and 6, oneBoardOneCount, theLowerBoardReadsAsRows, theVenueIsAskedOnce, noSmallCapitals "Then, in order", confirmEveryBooking's banner. Calls, the checklist, money, Space and the vendor cards reach their old sheets by the part page's ⋯ (`openPartMore`, `openMoneySheet`, `openVendorCards`): boardMatrix, nothingKnownIsAskedAgain, aCashBar, theVenueCall, quietTextStillReads, theRoomsReach. |
+| (a) | 17 | Pinned with new-view equivalents: boardMatrix "option-row hero NAMES THE ACT" 3 (?shell=old; theNewShellKeepsEveryFeature :64, :80, aQuestionShowsItsAnswers :25); aQuestionShowsItsAnswers 3 (?shell=old; the same, aShortLandscapeFitsEveryAsk); nextStepIsTheQuestionAndAPanel negative controls 3 (?shell=old; the spec's own new-shell rows); theBoardPackage 1 and 7, 2 (?shell=old; theShellHasFourTabs :32, :47, :64); theBoardPackageFollowUps 1, 3 (?shell=old; theIpadShellHasASidebar, theShellHasFourTabs :82); theLowerBoardReadsAsRows 1440 hero grid 1 (?shell=old; nextStepIsTheQuestionAndAPanel); theVenueIsAskedOnce "Currently: …" 1 (?parts=old; eachPartHasItsPage :239, :247); statColumnChips 1 (?shell=old; as theStatColumnStandsBesideTheQuestion). |
+| (b) | 3 | The budget question's T2 rules keyed on `:has([data-budget-plan])`, a button the new shell draws outside the hero; they also key on `[data-budget-fig]` now (red first: theBudgetQuestionWearsT2, 2 rows, "balance"). On the phone the shell's tabs, saved line and action slot were before `.app` in the document, so a screen reader and Tab met "Plan with $4,000" before the question; they now follow it, the screen unchanged (red first: theRoomsReachTheBudgetScreen "BETWEEN THE ESTIMATE AND THE BUTTON", 34 vs 272). |
+
+Handed on:
+- To the sheets session (food, date and checklist pages): theSpreadCountsWhatTheHeroCounts 3,
+  whatSurvivedTheRetirement 2, theMenuHeroRollsToTheNextQuestion 1, noSmallCapitalsOnTheBoard
+  "Food & drinks" headings 2, theBoardPackageFollowUps 5 (Dietary needs) 1.
+- aDateChangeIsUndoneNotConfirmed 1 stayed here: after merging flip-triage-ipad-day (the ⋯
+  beside a question, 2c47648 / 49b22e7) it is (c), Date & time's ⋯ "Everything on one page"
+  and the part page's saved line. Green.
+- Also to the sheets session, out of scope by name: everyFoodDoorAsksTheRule 8,
+  theHostAnswersGuestQuestions 7, theGuestListAsksTheRest 1, theInviteAsksForWhatIsMissing 1,
+  theDatePollAsksOnTheInvite 1, addSeveralItemsAtOnce 4, taskOwnership 4.
+- The iPad session's, skipped: everyWideBoardKnowsItsEventAndStages 7,
+  theStatColumnStandsBesideTheQuestion 8.
+- The two "without the switch" negative controls (theShellHasFourTabs, theNewShellsNoticesSitInThePage),
+  assigned here 12/2: each is now "with ?shell=old you get the old bar / the titled toast",
+  plus a new test that with no switch the phone has the four tabs / the note in the page.
+
+Red-proofing, board (fault in a temporary build, then removed; clean rebuild 62 passed):
+| Rows | Fault | Result |
+|---|---|---|
+| "without any switch" defaults (2) | the shell defaults to old with no switch (`shell === 'new'`) | 2 red |
+| heroButtons and the slot (oneUndo, theBoardPackage 2, noHeroDeadEnds, aLateStep, aBundleHero) | `[data-shell-cta]{display:none}` | 14 red |
+| theBudgetAskSaysItInFewWords (2) | the same | green at first: it read the hidden button's text. It now asserts the button is visible; 2 red |
+
 ### Sheets residue (12/2, ee8a3953, e2e:build, desktop)
 85 specs (the 83 plus theHostAnswersGuestQuestions, addSeveralItemsAtOnce and taskOwnership handed over; four other handovers were already in the 83): 228 passed, 23 skipped, 286 failed in 71 specs; 14 specs fully green. Cause is read from each failure's first error, so it is a first sort, not a verdict.
 

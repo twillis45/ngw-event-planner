@@ -50,6 +50,9 @@ test(`the budget ask is short, and its numbers agree — ${w}x${h}`, async ({ pa
   // The headline is the lit button's figure.
   // The lit button: in the hero, or the new shell's action slot (fixtures heroButtons).
   const plan = heroButtons(page, '[data-budget-plan]').first();
+  // On screen, not merely in the page: heroButtons looks in two places, and a
+  // hidden slot's text would read the same (red-proofed, 12/2/2026).
+  await expect(plan).toBeVisible();
   const lit = (await plan.innerText()).trim();
   const litFig = /^Plan with (\$[\d,]+)$/.exec(lit);
   expect(litFig, `premise: the lit button offers a figure (${lit})`).not.toBeNull();

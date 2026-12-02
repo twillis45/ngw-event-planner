@@ -12,9 +12,11 @@
 // #48: the Where you stand line is "4 of 7 handled. Food, vendors and 1 more
 // still need you.", not the engine's "Active planning · … — Your plan is moving."
 import { test, expect } from '@playwright/test';
-import { settled } from './fixtures.mjs';
+import { settled, goToStage, withShellOld } from './fixtures.mjs';
 
-const boot = async (browser, [w, h, touch]) => {
+// `old`: the old shell, ?shell=old, kept one release more (the new shell is the
+// default since 12/1/2026); this spec makes its own contexts (fixtures withShellOld).
+const boot = async (browser, [w, h, touch], { old = false } = {}) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch });
   const page = await ctx.newPage();
   await page.route('https://e2e-mock.invalid/**', (r) => r.fulfill({ status: 200, json: { ok: true } }));
@@ -24,7 +26,7 @@ const boot = async (browser, [w, h, touch]) => {
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.setItem('ngw-theme', 'light');
   });
-  await page.goto('./?elegant=1&noanalytics=1&theme=light');
+  await page.goto(old ? withShellOld('./?elegant=1&noanalytics=1&theme=light') : './?elegant=1&noanalytics=1&theme=light');
   await settled(page);
   await page.waitForTimeout(700);
   return { ctx, page };
@@ -34,6 +36,9 @@ for (const vp of [[390, 844, true], [834, 1194, true], [1440, 900, false]]) {
   test(`${vp[0]}x${vp[1]}: Who's confirmed is the grouped list, and every row routes`, async ({ browser }) => {
     test.setTimeout(60_000);
     const { ctx, page } = await boot(browser, vp);
+    // On the new shell (the default since 12/1/2026) Next step is the question
+    // alone; the board, and this block on it, live in Your plan.
+    if (await page.locator('[data-shell-tabs], [data-shell-side], [data-shell-menu]').count()) await goToStage(page, 'Your plan');
     const block = page.locator('[data-who-confirmed]');
     await block.scrollIntoViewIfNeeded();
     await expect(block.locator('[data-who-waiting]'), 'no run-on sentence').toHaveCount(0);
@@ -66,9 +71,13 @@ for (const vp of [[390, 844, true], [834, 1194, true], [1440, 900, false]]) {
   });
 }
 
+// THE OLD DESKTOP HERO, ONE RELEASE MORE (owner, 12/1/2026): the hero grid with
+// the Where you stand card beside it is the old shell's; pinned to ?shell=old.
+// On the new shell the question has its panel beside it:
+// nextStepIsTheQuestionAndAPanel "the panel sits beside the question" (1440, 1920).
 test('1440x900: "Worth having a plan for" spans the hero, and Where you stand says the short line', async ({ browser }) => {
   test.setTimeout(60_000);
-  const { ctx, page } = await boot(browser, [1440, 900, false]);
+  const { ctx, page } = await boot(browser, [1440, 900, false], { old: true });
   const geo = await page.evaluate(() => {
     const r = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return { x: Math.round(b.x), w: Math.round(b.width) }; };
     const hero = document.querySelector('.hero.elegant');

@@ -17,7 +17,7 @@
 //      harness, every request answered here), and on the guest's invite.
 // Every name, address and number below is made up. Nothing is sent: every
 // request to the API or the auth project is answered by this file.
-import { test, expect, partTitle } from './fixtures.mjs';
+import { test, expect, partTitle, withPartsOld } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
 import { dateIn, settled, sheetSettled } from './fixtures.mjs';
 
@@ -47,9 +47,14 @@ const seed = async (page, ev) => {
   await page.route(`${API}/**`, (route) => route.fulfill({ status: 404, json: { detail: 'not found' } }));
 };
 
+// THE OLD INVITE PAGE SHEET, ONE RELEASE MORE (owner, 12/1/2026): with the part
+// pages on (the default) the invite door opens the Guests kit's Design this
+// page (theInviteDesignDoorOpensTheKit); the sheet these tests drive (Layout
+// radios, Save your invite page) opens with ?parts=old. The same features on
+// the kit's page are the "the kit's Design this page" tests at the foot.
 const openPanel = async (page, over) => {
   await seed(page, EVENT(over));
-  await page.goto('?open=invite');
+  await page.goto(withPartsOld('?open=invite'));
   await expect(partTitle(page)).toHaveText('Invite page', { timeout: 10_000 });
   await sheetSettled(page);
   await expect(page.locator('[data-invite-preview] .inv2-sheet')).toBeVisible();
@@ -336,4 +341,94 @@ test('"See the full invite" shows the whole invite being edited, in place, in th
   await page.getByRole('button', { name: 'Show less' }).click();
   await expect(page.getByRole('button', { name: 'See the full invite' })).toBeVisible();
   expect((await preview(page).boundingBox()).height, 'back to the 440px window').toBeLessThanOrEqual(441);
+});
+
+// ─── THE KIT'S DESIGN THIS PAGE: THE SAME FOUR, ON THE DEFAULT (flip triage,
+// 12/2/2026) ───────────────────────────────────────────────────────────────────
+// The tests above drive the old Invite page sheet (?parts=old). With the part
+// pages on, the invite door opens the Guests kit's Design this page
+// (src/guestsKit/InviteDesignPage.jsx): Layout is a two-button group, the
+// message is "Your message", each change saves as it is made (no Save button),
+// and the preview is the guest's own page in a frame. Red-proofed with each
+// control's effect removed in a temporary build.
+test.describe('the kit’s Design this page (the default)', () => {
+  const openDesign = async (page, over) => {
+    await seed(page, EVENT(over));
+    await page.goto('?open=invite');
+    await expect(partTitle(page)).toHaveText('Design this page', { timeout: 10_000 });
+    await expect(page.locator('[data-view="invite-design"]')).toBeVisible();
+  };
+  const framed = (page) => page.frameLocator('[data-invite-preview]');
+  const layoutBtn = (page, name) => page.getByRole('group', { name: 'Layout' }).getByRole('button', { name });
+
+  test('Layout switches the guest page between the two layouts, and she opens it in the one picked', async ({ page }) => {
+    await openDesign(page);
+    await expect(page.getByRole('group', { name: 'Layout' }).getByRole('button')).toHaveCount(2);
+    await expect(layoutBtn(page, /Classic/)).toHaveAttribute('aria-pressed', 'true');
+    await expect(framed(page).locator('.inv2-sheet')).toHaveAttribute('data-invite-layout', 'classic');
+    await layoutBtn(page, /At a glance/).click();
+    await expect(layoutBtn(page, /At a glance/)).toHaveAttribute('aria-pressed', 'true');
+    await expect(framed(page).locator('.inv2-sheet')).toHaveAttribute('data-invite-layout', 'glance');
+    await expect(framed(page).locator('[data-fact]')).toHaveCount(3);
+    await page.goto('?rsvp=' + CODE);
+    await settledInvite(page);
+    await expect(page.locator('.inv2-sheet')).toHaveAttribute('data-invite-layout', 'glance');
+  });
+
+  test('her message replaces the line in the preview and on the guest invite, signed only when she wrote it', async ({ page }) => {
+    await openDesign(page);
+    const box = page.getByLabel('Your message', { exact: true });
+    await expect(box).toHaveValue(SUGGESTED);
+    await expect(box).toHaveAttribute('maxlength', '200');
+    await expect(framed(page).locator('[data-invite-message]')).toContainText(SUGGESTED);
+    await expect(framed(page).locator('[data-invite-message] [data-invite-sig]')).toHaveCount(0);
+    await box.fill(MINE);
+    await expect(page.locator('[data-message-count]')).toHaveText(`${MINE.length} / 200`);
+    await box.blur();
+    await expect(framed(page).locator('[data-invite-message]')).toContainText(MINE);
+    await expect(framed(page).locator('[data-invite-message] [data-invite-sig]')).toContainText('— Dana');
+    await page.goto('?rsvp=' + CODE);
+    await settledInvite(page);
+    await expect(page.locator('[data-invite-message]')).toContainText(MINE);
+    await expect(page.locator('[data-invite-message] [data-invite-sig]')).toContainText('— Dana');
+    await expect(page.getByText(SUGGESTED)).toHaveCount(0);
+  });
+
+  test('an empty message falls back to the suggested line, unsigned, and Start over brings it back', async ({ page }) => {
+    await openDesign(page, { deckLine: MINE });
+    const box = page.getByLabel('Your message', { exact: true });
+    await expect(box).toHaveValue(MINE);
+    await page.getByRole('button', { name: 'Start over' }).click();
+    await expect(box).toHaveValue(SUGGESTED);
+    await expect(framed(page).locator('[data-invite-message] [data-invite-sig]')).toHaveCount(0);
+    await box.fill('');
+    await box.blur();
+    await expect(framed(page).locator('[data-invite-message]')).toContainText(SUGGESTED);
+    await expect(framed(page).locator('[data-invite-message] [data-invite-sig]')).toHaveCount(0);
+    await page.goto('?rsvp=' + CODE);
+    await settledInvite(page);
+    await expect(page.locator('[data-invite-message]')).toContainText(SUGGESTED);
+    await expect(page.locator('[data-invite-message] [data-invite-sig]')).toHaveCount(0);
+  });
+
+  test('"See the full invite" opens the frame in place to the whole invite, and Show less folds it back', async ({ page, context }) => {
+    await openDesign(page);
+    await layoutBtn(page, /At a glance/).click();
+    await expect(framed(page).locator('[data-invite-layout="glance"]')).toBeVisible();
+    let popups = 0;
+    context.on('page', () => { popups += 1; });
+    const frame = page.locator('[data-preview-frame]');
+    const before = (await frame.boundingBox()).height;
+    const seeFull = page.getByRole('button', { name: 'See the full invite' });
+    expect((await seeFull.boundingBox()).height, 'the button is a 44px target').toBeGreaterThanOrEqual(44);
+    await seeFull.click();
+    await page.waitForTimeout(400);
+    expect(popups, 'no new tab').toBe(0);
+    await expect(frame).toHaveAttribute('data-full', '1');
+    await expect(framed(page).locator('[data-invite-layout="glance"]')).toBeVisible();
+    expect((await frame.boundingBox()).height, 'taller than the window it was').toBeGreaterThan(before + 1);
+    await page.getByRole('button', { name: 'Show less' }).click();
+    await expect(page.getByRole('button', { name: 'See the full invite' })).toBeVisible();
+    expect(Math.round((await frame.boundingBox()).height), 'back to the window it was').toBe(Math.round(before));
+  });
 });

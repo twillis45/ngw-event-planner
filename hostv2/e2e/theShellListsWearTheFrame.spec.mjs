@@ -27,7 +27,9 @@ const boot = async (page, { w = 390, h = 844, shell = false } = {}) => {
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify(plans)); localStorage.setItem('ngw-hostv2-last-event', 'cust-sl2');
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, PLANS);
-  await page.goto('?elegant=1' + (shell ? '&shell=new' : ''));
+  // shell: false is the old shell, ?shell=old (the default until 12/1/2026,
+  // kept one release more); true is the new one, named, as it was written.
+  await page.goto('?elegant=1' + (shell ? '&shell=new' : '&shell=old'));
   await settled(page);
 };
 const font = (l) => l.evaluate((e) => { const c = getComputedStyle(e); return `${parseFloat(c.fontSize)}/${c.fontWeight}`; });
@@ -43,7 +45,7 @@ const openPlans = async (page) => {
 };
 
 for (const shell of [false, true]) {
-  const tag = shell ? '?shell=new' : 'default shell';
+  const tag = shell ? '?shell=new' : '?shell=old';
 
   test(`the plan switcher: her plans and the samples as panels, the open one says so (${tag})`, async ({ page }) => {
     await boot(page, { shell });
@@ -135,8 +137,10 @@ for (const shell of [false, true]) {
       await page.keyboard.type('your money');
       await page.keyboard.press('Enter');
       await expect(partTitle(page)).toHaveText('Your money', { timeout: 8000 });
-      await page.locator('.sheet .sheet-done').click();
-      await expect(page.locator('.sheet')).toHaveCount(0);
+      // Your money is a part page (the default since 12/1/2026): its close is
+      // its Back, where a sheet's is Done. Neither may be left open.
+      await page.locator('.sheet .sheet-done, [data-parts-kit] .backbtn').first().click();
+      await expect(page.locator('.sheet, [data-parts-kit]')).toHaveCount(0);
       await backSettled(page);
       // Done closes it.
       await page.keyboard.press('Control+k');
@@ -165,7 +169,7 @@ for (const shell of [false, true]) {
     await page.locator('[aria-label="Menu"]').first().click();
     await expect(partTitle(page)).toHaveText('Menu', { timeout: 8000 });
     const sheet = partSurface(page);
-    // The stages are rows in the default shell; ?shell=new drops them (its sidebar has the four places).
+    // The stages are rows in the old shell; ?shell=new drops them (its sidebar has the four places).
     await expect(sheet.locator('.navseg-b')).toHaveCount(shell ? 0 : 4);
     if (!shell) {
       await expect(sheet.locator('.navseg-b.on')).toContainText('Plan');
@@ -182,8 +186,11 @@ for (const shell of [false, true]) {
   });
 }
 
+// "All sections" is the old shell's pill button (?shell=old); on the new shell
+// every section is a row on Your plan: theShellHasFourTabs :47, :64 and
+// theNewShellKeepsEveryFeature :141.
 test('All sections: the title is the button’s name, the tiles are flat panels', async ({ page }) => {
-  await boot(page);
+  await boot(page);   // shell: false, ?shell=old
   await page.getByRole('button', { name: 'All sections' }).click();
   await expect(partTitle(page)).toHaveText('All sections', { timeout: 8000 });
   const sheet = partSurface(page);
