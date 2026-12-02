@@ -1,0 +1,47 @@
+ok  walk dinner-t1 860x430 - light {"ask":"Go with family-style","barSeen":true,"stops":9,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk dinner-t1 860x430 - dark {"ask":"Go with family-style","barSeen":true,"stops":9,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk dinner-t1 860x430 &shell=new light {"ask":"Go with family-style","barSeen":true,"stops":9,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk dinner-t1 860x430 &shell=new dark {"ask":"Go with family-style","barSeen":true,"stops":9,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk dinner-t1 390x844 - light {"ask":"Go with family-style","barSeen":false,"stops":6,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk dinner-t1 390x844 - dark {"ask":"Go with family-style","barSeen":false,"stops":6,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk dinner-t1 390x844 &shell=new light {"ask":null,"barSeen":false,"stops":3,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk dinner-t1 390x844 &shell=new dark {"ask":null,"barSeen":false,"stops":3,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk dinner-t1 1194x834 - light {"ask":"Go with family-style","barSeen":true,"stops":5,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk dinner-t1 1194x834 &shell=new light {"ask":null,"barSeen":false,"stops":4,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk dinner-t1 1440x900 - light {"ask":"Go with family-style","barSeen":true,"stops":5,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk dinner-t1 1440x900 &shell=new light {"ask":null,"barSeen":false,"stops":4,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk dinner-t1 1920x1080 - light {"ask":"Go with family-style","barSeen":true,"stops":5,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk dinner-t1 1920x1080 &shell=new light {"ask":null,"barSeen":false,"stops":4,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk nobudget 860x430 - light {"ask":"Plan with $1,300","barSeen":true,"stops":7,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk nobudget 860x430 - dark {"ask":"Plan with $1,300","barSeen":true,"stops":7,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk nobudget 860x430 &shell=new light {"ask":"Plan with $1,300","barSeen":true,"stops":7,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk nobudget 860x430 &shell=new dark {"ask":"Plan with $1,300","barSeen":true,"stops":7,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk nobudget 390x844 - light {"ask":"Plan with $1,300","barSeen":false,"stops":4,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk nobudget 390x844 - dark {"ask":"Plan with $1,300","barSeen":false,"stops":4,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk nobudget 390x844 &shell=new light {"ask":null,"barSeen":false,"stops":3,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk nobudget 390x844 &shell=new dark {"ask":null,"barSeen":false,"stops":3,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk nobudget 1194x834 - light {"ask":"Plan with $1,300","barSeen":true,"stops":5,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk nobudget 1194x834 &shell=new light {"ask":null,"barSeen":false,"stops":4,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk nobudget 1440x900 - light {"ask":"Plan with $1,300","barSeen":false,"stops":4,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk nobudget 1440x900 &shell=new light {"ask":null,"barSeen":false,"stops":4,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk nobudget 1920x1080 - light {"ask":"Plan with $1,300","barSeen":false,"stops":3,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk nobudget 1920x1080 &shell=new light {"ask":null,"barSeen":false,"stops":4,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk gamenight-t2 860x430 - light {"ask":null,"barSeen":true,"stops":7,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk gamenight-t2 860x430 - dark {"ask":null,"barSeen":true,"stops":7,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk gamenight-t2 860x430 &shell=new light {"ask":null,"barSeen":true,"stops":7,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk gamenight-t2 860x430 &shell=new dark {"ask":null,"barSeen":true,"stops":7,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk gamenight-t2 390x844 - light {"ask":null,"barSeen":false,"stops":4,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk gamenight-t2 390x844 - dark {"ask":null,"barSeen":false,"stops":4,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk gamenight-t2 390x844 &shell=new light {"ask":null,"barSeen":false,"stops":3,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk gamenight-t2 390x844 &shell=new dark {"ask":null,"barSeen":false,"stops":3,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk gamenight-t2 1194x834 - light {"ask":null,"barSeen":true,"stops":4,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk gamenight-t2 1194x834 &shell=new light {"ask":null,"barSeen":false,"stops":4,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk gamenight-t2 1440x900 - light {"ask":null,"barSeen":true,"stops":4,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk gamenight-t2 1440x900 &shell=new light {"ask":null,"barSeen":false,"stops":4,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk gamenight-t2 1920x1080 - light {"ask":null,"barSeen":true,"stops":4,"echoed":[],"misnamed":[],"errs":[]}
+ok  walk gamenight-t2 1920x1080 &shell=new light {"ask":null,"barSeen":false,"stops":4,"echoed":[],"misnamed":[],"errs":[]}
+ok  tap 860x430 - {"case":"tap","W":860,"H":430,"qs":"","words":"Go with family-style","barUp":true,"title":"Go with family-style","askOnAtBar":false,"toast":"✓\nDecided\n·\nUndo","goLeft":0,"heroTop":-154,"posts":[],"ok":true}
+ok  tap 860x430 &shell=new {"case":"tap","W":860,"H":430,"qs":"&shell=new","words":"Go with family-style","barUp":true,"title":"Go with family-style","askOnAtBar":false,"toast":"✓\nDecided\n·\nUndo","goLeft":0,"heroTop":-154,"posts":[],"ok":true}
+BAD tap 390x844 - {"case":"tap","W":390,"H":844,"qs":"","words":"Go with family-style","barUp":false,"title":null,"askOnAtBar":false,"posts":[],"ok":false}
+BAD tap 390x844 &shell=new {"case":"tap","W":390,"H":844,"qs":"&shell=new","err":"TimeoutError: locator.innerText: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.hero [data-pick-go]').first()\u001b[22m\n","posts":[],"ok":false}
+TOTAL 44/46
