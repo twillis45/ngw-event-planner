@@ -30,7 +30,7 @@ Of the 895:
 | aShortLandscapeFitsEveryAsk, answers | (c) the new shell must show no fold; the limit is the screen | same spec |
 | aShortLandscapeFitsEveryAsk, fold handle | (a) ?shell=old | theShellHasFourTabs :40, :47 |
 | foldAtTheFoot | (a) ?shell=old | theShellHasFourTabs :40, :47 |
-| aTallIPadGetsItsOwnBoard | (a), to pin | new: theIpadShellHasASidebar "fill the screen between them", "centered in the pane"; theIpadPortraitShellHasAMenu "equal gutters" |
+| aTallIPadGetsItsOwnBoard | (a) ?shell=old&parts=old on the 25 failing rows; the ribbon and "Who’s confirmed" rows pass on the new views and stay unpinned | new: theIpadShellHasASidebar "fill the screen between them", "centered in the pane"; theIpadPortraitShellHasAMenu "equal gutters" |
 
 ## Bucket (b), fixed
 - ?elegant=0 in dark: the shell's action slot lit the ask (ruling 31). The stagewrap
@@ -80,4 +80,8 @@ still wait on the old part page's .sheet / #sheet-title; the part page is [data-
 The explicit old-view rows now name ?parts=old / ?shell=old: eachPartHasItsPage,
 groupAHasItsPages, theChecklistHasItsPage (old-shell rows also ?shell=old, beside
 their "new shell" rows), theDayTheRoomAndTheSeatsHaveTheirPages (?parts=old only),
-theIpadPortraitShellHasAMenu and theIpadShellHasASidebar (negative controls, ?shell=old).
+theIpadPortraitShellHasAMenu and theIpadShellHasASidebar (negative controls, ?shell=old),
+aTallIPadGetsItsOwnBoard (25 rows, ?shell=old&parts=old; 38 / 39 green after the pin).
+
+Not the flip: aTallIPadGetsItsOwnBoard:352 (the weather in the tall header) fails on
+12/2 on the new views and on ?shell=old&parts=old alike, so it is outside this triage.
