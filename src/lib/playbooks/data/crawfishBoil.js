@@ -132,7 +132,7 @@ const crawfishBoil = {
     { id: 'r_gritty', target: 'none', trigger: 'Gritty / muddy crawfish from skipping the purge', severity: 'med', mitigation: 'Purge and rinse in clean water until it runs clear before boiling, and cull the dead ones. (Skip aggressive salt purges, which can stress/kill them — a clean-water rinse is the common practical step.)' },
     { id: 'r_overcook', target: 'crab', trigger: 'Overcooked, mushy, hard-to-peel crawfish', severity: 'med', mitigation: 'Boil the crawfish only ~3-5 minutes, then cut the heat and let them soak ~20-30 minutes — the soak both seasons and finishes them gently. Dropping in frozen corn helps cool the pot for the soak.' },
     { id: 'r_supply', target: 'none', trigger: 'Sacks sell out or price/size swings with the catch', severity: 'med', mitigation: 'Reserve sacks early (10 days out) in spring while they\'re running; confirm at T-3d; have a boiled-by-the-pound fallback place in your pocket.' },
-    { id: 'r_ice', target: 'none', trigger: 'Run out of ice on a long, warm spring afternoon', severity: 'low', mitigation: 'Over-buy ice (~2.5 lb/guest) and grab more day-of; keep drinks and the live sack in separate coolers.' },
+    { id: 'r_ice', topic: 'ice', target: 'none', trigger: 'Run out of ice on a long, warm spring afternoon', severity: 'low', mitigation: 'Over-buy ice (~2.5 lb/guest) and grab more day-of; keep drinks and the live sack in separate coolers.' },
   ],
 
   contingencies: [

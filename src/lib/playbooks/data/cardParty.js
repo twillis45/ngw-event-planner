@@ -141,7 +141,7 @@ const cardParty = {
     { id: 'r_light', target: 'seating', trigger: 'A table is too dim to read cards', severity: 'med', mitigation: 'Bright, even light over each table set at 5 days out; test from all four seats; a clip/floor lamp for the dim corner.' },
     { id: 'r_loud', target: 'seating', trigger: 'Music too loud to hear the table talk and the calls', severity: 'low', mitigation: 'Keep the playlist low — grown and groovy, under the trash talk; the table is the entertainment, not the speakers.' },
     { id: 'r_heated', target: 'none', trigger: 'A renege call or a partner spat gets heated', severity: 'low', mitigation: 'House rules posted up front (renege, talking across, Boston/nil) so a disputed call has a settled answer; keep it competitive-but-loving — laugh it off and re-deal.' },
-    { id: 'r_drinks', target: 'none', trigger: 'Short on ice, water, or mixers late in a long night', severity: 'low', mitigation: 'Over-stock water/soda and ice; keep a backup bag of ice and a reserve mixer/case on hand.' },
+    { id: 'r_drinks', topic: 'ice', target: 'none', trigger: 'Short on ice, water, or mixers late in a long night', severity: 'low', mitigation: 'Over-stock water/soda and ice; keep a backup bag of ice and a reserve mixer/case on hand.' },
   ],
 
   contingencies: [

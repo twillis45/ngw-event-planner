@@ -24,16 +24,16 @@ const typeTheTown = async (page, town) => {
   await page.getByRole('button', { name: 'Start my event' }).first().click();
   await expect(page.getByText(/what are we planning/i)).toBeVisible({ timeout: 20000 });
   await page.getByPlaceholder(/crab feast/i).first().fill(TEXT);
-  await page.getByRole('button', { name: 'Which town?' }).click();
+  await page.locator('[data-heard-row="city"]').click();   // Town · Add (rows, owner 12/1/2026)
   const field = page.getByLabel('Town or ZIP');
   await expect(field).toHaveAttribute('placeholder', 'Street, city, state — or a city or ZIP');
   await field.fill(town);
   await field.press('Enter');
-  // The chip shows what she typed as settled, and asks for nothing.
-  const chip = page.getByRole('button', { name: town, exact: true });
-  await expect(chip).toBeVisible();
-  await expect(chip).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('button', { name: /— which (state|town)\?$/ })).toHaveCount(0);
+  // The Town row shows what she typed as settled, and asks for nothing.
+  const value = page.locator('[data-heard-row="city"] .heard-v');
+  await expect(value).toHaveText(town);
+  await expect(value).not.toHaveClass(/unset/);
+  await expect(page.locator('[data-heard]')).not.toContainText(/— which (state|town)\?/);
 };
 
 const createAndOpen = async (page) => {

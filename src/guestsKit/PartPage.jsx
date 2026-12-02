@@ -100,9 +100,10 @@ export function EngineBlock({ engine }) {
  * @param {*} p.after            the page's own content, above the folded path
  * @param {string} p.moreTitle   the ⋯ sheet's title
  * @param {Array} p.more         the ⋯ sheet's groups of rows: [[row, …], …]
+ * @param {boolean} p.hideEmptyPath  no fold when no step applies yet (opt-in; After's preview)
  * @param {boolean} p.actionOff  a docked card holds the step's action, so the page shows none
  */
-export default function PartPage({ part, nav, sub, status, question, questionEl, questionAction, hero, guide, lead, heading, path, tap = {}, go = {}, after, moreTitle, more, pathAside = false, pathInline = false, actionOff = false }) {
+export default function PartPage({ part, nav, sub, status, question, questionEl, questionAction, hero, guide, lead, heading, path, tap = {}, go = {}, after, moreTitle, more, pathAside = false, pathInline = false, hideEmptyPath = false, actionOff = false }) {
   const [sheet, setSheet] = useState(false);
   const [pathOpen, setPathOpenState] = useState(() => openPaths.has(part));
   const setPathOpen = (fn) => setPathOpenState((o) => { const n = fn(o); if (n) openPaths.add(part); else openPaths.delete(part); return n; });
@@ -159,7 +160,9 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
               so the wide screen is not an empty band; no fold row there. */}
           {/* A page whose content IS its path (the checklist's phases; owner,
               12/1/2026) shows Start to finish open in place: one list. */}
-          {pathInline ? (<>
+          {/* A page with no step that applies yet (After before the day; opt-in)
+              shows no "0 of 0 done" fold. */}
+          {hideEmptyPath && !path.steps.length ? null : pathInline ? (<>
             <h2 className="psh">Start to finish</h2>
             <div className="grp path" data-path aria-label={heading}>{path.steps.map(stepRow)}</div>
           </>) : pathAside ? (

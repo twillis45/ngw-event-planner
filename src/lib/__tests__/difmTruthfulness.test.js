@@ -35,9 +35,13 @@ import { draftGuestUpdate } from '../doItForMe';
 const fs = require('fs');
 const path = require('path');
 const SHELL = path.join(__dirname, '..', '..', '..', 'hostv2', 'src', 'HostShellV2.jsx');
-const shellSource = () => fs.readFileSync(SHELL, 'utf8')
+// The thank-you run moved out of the shell into its own sheet file (Wave 3, 12/1/2026).
+const THANKS = path.join(__dirname, '..', '..', '..', 'hostv2', 'src', 'ThanksSheet.jsx');
+const codeOf = (file) => fs.readFileSync(file, 'utf8')
   .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
   .split('\n').map((l) => l.replace(/\/\/.*$/, '')).join('\n');
+const shellSource = () => codeOf(SHELL);
+const thanksSource = () => codeOf(THANKS);
 
 const daysAgo = (n) => new Date(Date.now() - n * 86400000).toISOString();
 
@@ -104,13 +108,13 @@ describe('the reconfirm sweep does not perform work it is not doing', () => {
 
 describe('skipping a thank-you does not record one', () => {
   test('Skip writes thankYouSkipped, never thankYouSent', () => {
-    const src = shellSource();
+    const src = thanksSource();
     expect(src).toMatch(/thankYouSkipped: true \}, 'Skipped/);
     expect(src).not.toMatch(/\{ thankYouSent: true \}, 'Skipped/);
   });
 
   test('the thanked count and the queue read different fields', () => {
-    const src = shellSource();
+    const src = thanksSource();
     expect(src).toMatch(/const sent = yes\.filter\(x => x\.g\.thankYouSent\)\.length;/);
     expect(src).toMatch(/const queue = yes\.filter\(x => !x\.g\.thankYouSent && !x\.g\.thankYouSkipped\);/);
   });

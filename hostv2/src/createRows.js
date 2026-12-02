@@ -1,0 +1,99 @@
+// ─── WHAT I HEARD, AS ROWS (owner, 12/1/2026: Create on the Wave 1 frame) ──────
+//
+// The Create page's chip row became one row per fact: a label and a value, in
+// Next step's row style. This decides what each row SAYS; CreatePage.jsx draws
+// it. Every value is read off what the parser heard and her corrections
+// (lib/eventFromSentence effectiveAnswers) — nothing here infers a fact. A fact
+// nobody said reads "Add": asked, never guessed (skill 06).
+//
+// The tri-state rows (travel, staying over, getting there) keep the chip row's
+// exact words, which carry the "heard means she said it" rulings of 2026-08-06
+// and 2026-09-17: "· heard" only for her own words, "· from your dates" for a
+// span, nothing for a guess.
+import { readPlace } from '@app/lib/readPlace';
+import { honoreeApplies } from '@app/lib/eventIdentity';
+
+const day = (iso, opts) => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', opts);
+
+export function heardRows(a) {
+  const {
+    parsed = {}, effType, effGuests, fGuests, effDate, effEndDate, effName, effCityText, effBudget, fBudget,
+    effIsDestination, fIsDestination, effOvernight, fOvernight, saidOvernight, effTravelMode, fTravelMode, dateBlocking,
+  } = a;
+  const p = parsed || {};
+  const rows = [];
+  const add = (key, label, value, extra = {}) => rows.push({ key, label, value, unset: false, bad: false, readOnly: false, edit: key, ...extra });
+
+  // Occasion — the type's own name (11/20/2026), never shortened.
+  add('type', 'Occasion', effType || 'Pick one', { unset: !effType });
+
+  // Guests — whose number it is (2026-09-18): the playbook's typical says so.
+  if (effGuests) {
+    const typical = fGuests == null && p.guests == null;
+    add('count', 'Guests', 'About ' + effGuests + (typical && effType ? ' · the ' + String(effType).replace(' Party', '').toLowerCase() + ' typical' : ''));
+  } else add('count', 'Guests', 'Add', { unset: true });
+
+  // Date — a day read off a bare weekday shows its weekday (11/22/2026); a past
+  // day carries its year, so "Mar 3" is not read as next March.
+  if (effDate) {
+    const wk = p.dateBasis === 'resolved-weekday' && effDate === p.date ? { weekday: 'short' } : {};
+    const first = day(effDate, { ...wk, month: 'short', day: 'numeric', ...(dateBlocking ? { year: 'numeric' } : {}) });
+    const value = first + (effEndDate ? ' – ' + day(effEndDate, { month: 'short', day: 'numeric' }) : '');
+    add('date', effEndDate ? 'Dates' : 'Date', value, { bad: !!dateBlocking });
+  } else if (p.monthYear) {
+    add('date', 'Date', p.monthYear.label + ' · pick a day', { unset: true });
+  } else add('date', 'Date', 'Add', { unset: true });
+
+  // Who it's for — not asked where the occasion honors nobody; a name she typed stays.
+  if (effName || honoreeApplies(effType)) add('name', 'Who it’s for', effName || 'Add', { unset: !effName });
+
+  // Town — read by the sentence's own reader (lib/readPlace): a town that cannot
+  // be saved asks only for what is missing (run 2, R2-4).
+  const town = String(effCityText || '').trim();
+  if (!town) add('city', 'Town', 'Add', { unset: true });
+  else {
+    const place = readPlace(town);
+    const savable = !place || place.located;
+    add('city', 'Town', savable ? town : town + (place.missing === 'state' ? ' — which state?' : ' — which town?'), { unset: !savable });
+  }
+
+  // Budget — "· heard" only when her sentence named it.
+  add('budget', 'Budget', effBudget ? '$' + Number(effBudget).toLocaleString('en-US') + (fBudget == null && p.budget != null ? ' · heard' : '') : 'Add', { unset: !effBudget });
+
+  // Travel — a tap cycles it, as the chip did.
+  const heardTravel = p.destinationBasis === 'travel-language' || p.destinationBasis === 'stay-language';
+  add('travel', 'Travel', effIsDestination === true
+    ? 'Destination event' + (fIsDestination != null ? '' : heardTravel ? ' · heard' : p.destinationBasis === 'place-differs-from-your-area' ? ' · not your area' : '')
+    : effIsDestination === false ? 'Local event' : 'Local, or folks traveling in?',
+  { unset: effIsDestination == null, edit: null, cycle: 'travel' });
+
+  // Staying over — its own axis: a destination, a span, or a word she said.
+  if (effIsDestination || effOvernight !== null || !!effEndDate) {
+    add('overnight', 'Staying over', effOvernight === true
+      ? 'Staying overnight' + (fOvernight != null ? '' : saidOvernight ? ' · heard' : effEndDate ? ' · from your dates' : '')
+      : effOvernight === false ? 'Same day, no stay' : 'Staying over?',
+    { unset: effOvernight == null, edit: null, cycle: 'overnight' });
+  }
+
+  // Getting there — only when people travel in.
+  if (effIsDestination) {
+    const h = fTravelMode == null ? ' · heard' : '';
+    add('mode', 'Getting there', effTravelMode === 'drive' ? 'Driving in' + h
+      : effTravelMode === 'fly' ? 'Flying in' + h
+        : effTravelMode === 'mixed' ? 'Some drive, some fly' + h : 'Driving or flying?',
+    { unset: !effTravelMode, edit: null, cycle: 'mode' });
+  }
+
+  // Read-outs: nothing to tap. A place or street shows only when it says
+  // something the town row does not (sim drive 2026-08-04, host 2026-09-18).
+  if (p.kidsPolicy) add('kids', 'Kids', p.kidsPolicy === 'adults_only' ? 'No kids · heard' : 'Kids welcome · heard', { readOnly: true, edit: null });
+  const v = String(p.venue || '').trim();
+  if (v) {
+    const t = town.toLowerCase(); const lv = v.toLowerCase();
+    if (!(t && (t === lv || t.startsWith(lv + ',') || t.startsWith(lv + ' ') || lv.startsWith(t)))) add('venue', 'Place', v, { readOnly: true, edit: null });
+  }
+  const addr = String(p.venueAddress || '').trim();
+  if (addr && !(v && v.toLowerCase().includes(addr.toLowerCase()))) add('address', 'Address', addr, { readOnly: true, edit: null });
+
+  return rows;
+}

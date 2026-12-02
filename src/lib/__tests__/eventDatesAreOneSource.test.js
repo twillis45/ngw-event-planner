@@ -143,7 +143,8 @@ describe('census: nothing in the host shell writes the dates or the start time e
   });
 
   test('both start-time editors write through eventStartTimePatch', () => {
-    const src = fs.readFileSync(path.join(SHELL_DIR, 'HostShellV2.jsx'), 'utf8');
+    // The run of show's field moved to DayPage.jsx with The Day (Wave 3, 12/1/2026); read both.
+    const src = ['HostShellV2.jsx', 'DayPage.jsx'].map((f) => fs.readFileSync(path.join(SHELL_DIR, f), 'utf8')).join('\n');
     // Date & time's time field and the run of show's "guests arrive" field.
     // The label now says what the time means (cause 5: startTimeFieldWords).
     const inputs = src.match(/aria-label=\{startTimeFieldWords\(event\)\.aria\}/g) || [];

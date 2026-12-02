@@ -55,6 +55,9 @@ describe('the shell lands through the one reader', () => {
   });
   test('the reveal offers her unsaved plan beside keeping it, and Create has a way back', () => {
     expect(/Open my plan \(not saved yet\)/.test(SRC)).toBe(true);
-    expect(/Back to my plan/.test(SRC)).toBe(true);
+    // Create moved to its own file (owner, 12/1/2026); its way back moved with it.
+    const CREATE = fs.readFileSync(path.join(__dirname, '../../../hostv2/src/CreatePage.jsx'), 'utf8');
+    expect(/Back to my plan/.test(CREATE)).toBe(true);
+    expect(/landingStage\(/.test(CREATE)).toBe(true);
   });
 });

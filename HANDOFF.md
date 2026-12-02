@@ -17,7 +17,16 @@
 - 🔴 **Trap: the recertification ruled stage 4 on the wrong definition.** The spine's stage 4 critique P0/P1s block **stage 6**, not stage 4. Read the gate text, not the audit that summarized it.)
 
 Before that, 2026-11-02 (sixtieth entry:
-## December 2, 2026 (early morning) — four releases, one deploy at a time; the Next bar is live as v2026.12.02.4
+## December 2, 2026 (morning) — the day of echoes too (branch `claude/compassionate-bardeen-w92teu`, sent to the merge-queue session)
+
+- **Ask (owner):** "make the bar echo the day-of button too." The bar said "Run the day" and opened The Day on every day-of board. On the elegant board that matched the cue card's "Run the day"; on the full board (`?elegant=0`) the day-of hero is the queue's ask, and the bar said "Run the day" over "Open the list".
+- **Fix:** `HostShellV2.jsx` `heroEchoes`: with a hero button the bar wears its words and presses it, on the day too (no `backToHero()` after a day button, which changes the stage). "Run the day" → The Day stays only where the hero has no button. `observeHero` reads the button from the hero zone when there is no `.hero-card` (the no-cue day-of: "Open the day" / "See the day").
+- **Guard:** `oneLitButtonOnTheBoard` gains "Game Night day-of" and drops its "Run the day" exemption from `misnamed` (red on `?elegant=0`, light and dark, before the fix), plus a landscape tap test: the bar says the button's words and its tap opens the sheet, not The Day.
+- **Not driven:** the no-cue day-of branch. It needs a live day with an empty run of show; Game Night's cues are untimed (always the card), and a bare plan dated today has no day hero at all.
+- 🔴 **Found, not fixed (separate):** a plan dated today with no schedule shows a lit "Yes, pencil them in" in "Before the big day", outside the hero: a second lit primary (`oneLitButtonOnTheBoard`'s rule) on the elegant and full boards.
+- **Merging:** this PR goes to the merge-queue session (`session_01HQQ5FViWtsZZbYJgw11DiP`), not straight to main; it numbers the release. What's new says `through: v2026.12.02.11`, the earliest it can ship; the queue session moves it to the slot it assigns.
+
+; the Next bar is live as v2026.12.02.4
 
 - **Live:** `v2026.12.02.4` (`a3c6e2a6`, #428) since 10:29 UTC (5:29 AM EST). `HostShellV2-70706168.js` is served (200, carries `data-echo`); the previous `HostShellV2-0ccf6bd1.js` is 404.
 - **The release sequence, measured (times UTC; EST is −5):**

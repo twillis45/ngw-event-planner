@@ -133,7 +133,7 @@ const lowCountryBoil = {
     { id: 'r_overcook', target: 'none', trigger: 'Shrimp overcook and go rubbery (wrong drop order/timing)', severity: 'med', mitigation: 'Stage the drop strictly by cook time: Potatoes first (~15 min), then sausage (~5 min), then corn (~3 min), then shrimp last and only ~2-3 min until just pink. Kill the heat the moment the shrimp turn pink and pull the basket immediately — they keep cooking in the hot water.' },
     { id: 'r_shrimpqty', target: 'none', trigger: 'Run out of shrimp (or buy way too much)', severity: 'med', mitigation: 'Lock the count at 3 days out; plan ~0.5 lb shrimp/adult; buy fresh the day before so it isn\'t sitting, and call ahead so the market doesn\'t sell out.' },
     { id: 'r_bland', target: 'crab', trigger: 'Bland boil — under-seasoned water', severity: 'low', mitigation: 'Season the water aggressively with Old Bay + crab boil so it tastes strong on its own; the potatoes and shrimp soak it up. Let everything steep a couple of minutes after the heat is off, and serve hot sauce/lemon on the side to adjust.' },
-    { id: 'r_weather', target: 'rain', trigger: 'Rain or wind on an outdoor backyard/beach boil', severity: 'low', mitigation: 'Have a canopy or covered spot for the burner (never enclose it — propane needs ventilation), and a rain date or indoor fallback for the eating table.' },
+    { id: 'r_weather', topic: 'weather', target: 'rain', trigger: 'Rain or wind on an outdoor backyard/beach boil', severity: 'low', mitigation: 'Have a canopy or covered spot for the burner (never enclose it — propane needs ventilation), and a rain date or indoor fallback for the eating table.' },
   ],
 
   contingencies: [
