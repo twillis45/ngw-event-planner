@@ -1,0 +1,2 @@
+ok  nextbar {"case":"nextbar","el":"1","W":860,"qs":"-","words":"Run the day","barUp":true,"title":"Run the day","hero":1,"na":false,"ok":true,"errs":[],"posts":[]}
+ok  nextbar {"case":"nextbar","el":"1","W":860,"qs":"&shell=new","words":"Run the day","barUp":true,"title":"Run the day","hero":1,"na":false,"ok":true,"errs":[],"posts":[]}
