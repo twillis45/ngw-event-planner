@@ -141,3 +141,8 @@ viewport 1440x900
   [1440x900] PASS name-curly-seeded
   [1194x834] PASS name-curly-seeded
   [1440x900] PASS name-curly-created
+  [1194x834] PASS name-curly-created
+  [1440x900] PASS guest-invite
+  [1194x834] PASS guest-invite
+
+03200d6: 0 failing steps; weather ok; 206s → livecheck/03200d6
