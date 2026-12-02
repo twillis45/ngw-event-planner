@@ -280,3 +280,45 @@ TOTAL 286
 After merging vendors final (2144d9e, d0e8288e) and rebuilding: aCashBarAsksWhatTheHostStillCovers,
 theBoardPackage and theDemoShowsWhatItSays are green; theBoardPackageFollowUps keeps 1 (row 5,
 Dietary needs). Sheets residue: 267 in 68 specs.
+
+### Batch 3: wide / landscape and the dinner inside the trip
+| Spec | Rows | Bucket | What changed | New-view coverage |
+|---|---|---|---|---|
+| everyWideBoardKnowsItsEventAndStages | 7 | (a) ?shell=old | These rows check the old rail's four stages and title block. | Same spec, 7 "new shell" rows: the sidebar's four places, the event's name at its head, and a place tap, at all six widths; the name stays across places at 1440. |
+| theStatColumnStandsBesideTheQuestion | 8 | (a) ?shell=old | Ruling 26's board (stat column beside the question, fold handle at the foot) is the old shell's. | theIpadShellHasASidebar "Next step is the sidebar and the question" (owner option B, 12/1), nextStepIsTheQuestionAndAPanel, aShortLandscapeFitsEveryAsk. |
+| theRailIsTheList | 5 | (a) ?shell=old&parts=old | These rows check the old sheet's "‹ Sections" and Close beside the old rail. | Same spec, 5 "new views" rows: the part page's back control is 44 px both ways, there is no "‹ Sections", and the sidebar shows "Icons only" from 1024. |
+| railCollapse, the rail does not drift | 1 | (c) | The walk skips the sidebar's head group (plan name, Search). Search opens the palette, whose scrim swallowed the next tap, the same reason the spec already skipped the old rail's last group. | same spec |
+| theDinnerInsideTheTrip | 6 | (c) | The trip and dinner cards are on the board, which is Your plan in the new shell (`toBoard`). Space's dates and its Your days row are on its sheet, ⋯ › "Everything on one page" (`wholeSheet`). | same spec |
+| theDinnerInsideTheTrip, the Spread and "decided" | 2 | open: needs a ruling | For this trip the Food part page opens on "How is the food happening?", and PartPage hides ⋯ while a question shows. So the food sheet (the Spread's two layers, Your choices) can't be reached until the host answers. The trip Spread isn't in test/partFeatureMap.json. | Either (b), show ⋯ beside a question, or (a), pin these 2 rows to ?parts=old. |
+
+Red-proofing (fault added to dist's CSS, then restored):
+| Rows | Fault | Result |
+|---|---|---|
+| wide board, new shell (7) | `[data-shell-place="after"]{display:none}` | 7 red |
+| rail list, new views (5) | `.gk .backbtn{height:30px}` | 5 red |
+
+Combined run of the 17 specs this group touched, on an e2e:build bundle: 120 passed, 2 failed (the two open rows above).
+
+### Bucket (b): a part page keeps ⋯ while it asks its question (ruling 12/2/2026)
+src/guestsKit/PartPage.jsx hid ⋯ whenever the page asked a question (`acts = !question && …`).
+For a trip, Food asks "How is the food happening?" first, so the whole sheet (the Spread's two
+layers, Your choices) could not be reached until the host answered. ⋯ now shows beside the
+question. It is the same quiet header button as on a page without one, and the answer stays the
+one lit action.
+
+Red first, then green:
+- partEveryFeatureHasAHome: new rows food-trip-spread and food-trip-choices. Their reach is
+  the condition that shows ⋯, so the map catches a question walling them off again. Red: 2 rows
+  unreached. Green: 4 / 4.
+- theDinnerInsideTheTrip: the Spread and "decided" rows, plus a new row: "while Food asks its
+  question, ⋯ stays, quiet, and opens the whole sheet with the Spread" (the answer is the one
+  lit button). Red: 3. Green: the spec is 12 / 12.
+
+Nothing else moved. 25 part-page and one-lit-action specs (food, venue, money, date, space,
+seating, checklist pages; oneLitButton*, thePrimaryIsLit), run on the same commit with and
+without the change: 343 passed, 55 failed, 4 skipped on both. The failing sets are identical.
+The 55 belong to the sheets / board groups' residue.
+
+Screens for the owner (Food asking its question, ⋯ in the header):
+- docs/flip-triage/food-question-more-390.png (phone, 390x844)
+- docs/flip-triage/food-question-more-1194.png (iPad landscape, 1194x834, beside the sidebar)

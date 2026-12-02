@@ -264,6 +264,34 @@
    }
   },
   {
+   "id": "food-trip-spread",
+   "part": "food",
+   "home": "more",
+   "where": "A trip with a celebration: the Spread's two layers (the celebration, the meals around it) and the trip's food total, on the whole sheet, ⋯ 'Everything on one page'. ⋯ stays while the page asks its question (ruling 12/2/2026), so the Spread is never walled off behind 'How is the food happening?'",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "data-trip-layers={where}"
+   },
+   "reach": {
+    "file": "../src/guestsKit/PartPage.jsx",
+    "contains": "const acts = groups.length > 0 && ("
+   }
+  },
+  {
+   "id": "food-trip-choices",
+   "part": "food",
+   "home": "more",
+   "where": "Your choices on the whole sheet (the Menu row counts the food calls only), ⋯ 'Everything on one page', reachable while the page asks its question",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "<div data-food-section=\"choices\" className=\"choices-set\">"
+   },
+   "reach": {
+    "file": "../src/guestsKit/PartPage.jsx",
+    "contains": "const acts = groups.length > 0 && ("
+   }
+  },
+  {
    "id": "food-everything",
    "part": "food",
    "home": "more",

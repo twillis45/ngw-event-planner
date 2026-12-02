@@ -34,10 +34,16 @@ const boot = async (browser, [w, h, touch], e, path = './?elegant=1&noanalytics=
 };
 const shown = (page, sel) => page.evaluate((s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').length, sel);
 
+// The rail's four stages and the title block are the old shell's (?shell=old,
+// the flip, 12/1/2026); the rows below them run there. The new shell's rows at
+// the end of this file hold the same two promises with its own parts: the
+// sidebar's four places, and the plan's name at the sidebar's head.
+const OLD = './?elegant=1&noanalytics=1&shell=old';
+
 for (const vp of WIDE) {
   test(`${vp[0]}x${vp[1]}: the rail offers Create · Plan · The Day · After, and the board names the event`, async ({ browser }) => {
     test.setTimeout(60_000);
-    const { ctx, page } = await boot(browser, vp, ev('ev-wide-' + vp[0], 20));
+    const { ctx, page } = await boot(browser, vp, ev('ev-wide-' + vp[0], 20), OLD);
     expect(await shown(page, '.srail [data-rail-stage]'), 'the four stages in the rail').toBe(4);
     await expect(page.locator('.srail [data-rail-stage="plan"]')).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('[data-tt-title] .tt-name').first()).toHaveText('Rosa’s Harvest Dinner');
@@ -50,10 +56,44 @@ for (const vp of WIDE) {
 
 test('1440x900: the title stays whatever the hero is doing (a sheet opened and closed, a decision made)', async ({ browser }) => {
   test.setTimeout(60_000);
-  const { ctx, page } = await boot(browser, WIDE[4], ev('ev-wide-states', 20));
+  const { ctx, page } = await boot(browser, WIDE[4], ev('ev-wide-states', 20), OLD);
   await expect(page.locator('[data-tt-title] .tt-name').first()).toHaveText('Rosa’s Harvest Dinner');
   await page.locator('.srail [data-rail-stage="after"]').click(); await page.waitForTimeout(500);
   await page.locator('.srail [data-rail-stage="plan"]').click(); await page.waitForTimeout(800);
   await expect(page.locator('[data-tt-title] .tt-name').first()).toHaveText('Rosa’s Harvest Dinner');
+  await ctx.close();
+});
+
+// ── The new shell (the default since 12/1/2026) ──────────────────────────────
+// Every wide board shows the four places in the sidebar (Next step, Your plan,
+// The Day, After; Create is not a place) and names the event at its head,
+// whatever place she is on.
+const side = (page) => page.locator('[data-shell-side]');
+const place = (page, id) => side(page).locator(`[data-shell-place="${id}"]`);
+
+for (const vp of WIDE) {
+  test(`new shell, ${vp[0]}x${vp[1]}: the sidebar offers the four places, and names the event`, async ({ browser }) => {
+    test.setTimeout(60_000);
+    const { ctx, page } = await boot(browser, vp, ev('ev-wide-new-' + vp[0], 20));
+    expect(await shown(page, '[data-shell-side] [data-shell-place]'), 'the four places in the sidebar').toBe(4);
+    await expect(side(page).locator('[data-shell-place]')).toHaveText(['Next step', 'Your plan', 'The Day', 'After']);
+    await expect(place(page, 'next')).toHaveAttribute('aria-current', 'page');
+    await expect(side(page).locator('[data-shell-plan]')).toContainText('Rosa’s Harvest Dinner');
+    // A place tap works from the sidebar.
+    await place(page, 'day').click();
+    await expect(place(page, 'day')).toHaveAttribute('aria-current', 'page');
+    await ctx.close();
+  });
+}
+
+test('new shell, 1440x900: the event\'s name stays whatever place she is on', async ({ browser }) => {
+  test.setTimeout(60_000);
+  const { ctx, page } = await boot(browser, WIDE[4], ev('ev-wide-new-states', 20));
+  await expect(side(page).locator('[data-shell-plan]')).toContainText('Rosa’s Harvest Dinner');
+  await place(page, 'after').click(); await page.waitForTimeout(500);
+  await expect(side(page).locator('[data-shell-plan]')).toContainText('Rosa’s Harvest Dinner');
+  await place(page, 'next').click(); await page.waitForTimeout(800);
+  await expect(place(page, 'next')).toHaveAttribute('aria-current', 'page');
+  await expect(side(page).locator('[data-shell-plan]')).toContainText('Rosa’s Harvest Dinner');
   await ctx.close();
 });

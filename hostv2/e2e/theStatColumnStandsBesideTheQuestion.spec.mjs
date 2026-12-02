@@ -47,7 +47,12 @@ const boot = async (page, w, h) => {
     localStorage.setItem('ngw-v2-welcomed', '1');
   }, EV);
   await page.setViewportSize({ width: w, height: h });
-  await page.goto('./?elegant=1');
+  // Ruling 26's board (the stat column beside the question, the fold handle at
+  // the foot) is the old shell's: ?shell=old (the flip, 12/1/2026). The new
+  // shell's Next step at these widths is the sidebar and the question with what
+  // comes next under it (owner, 12/1/2026, option B): theIpadShellHasASidebar,
+  // nextStepIsTheQuestionAndAPanel, and aShortLandscapeFitsEveryAsk for the fit.
+  await page.goto('./?elegant=1&shell=old');
   await settled(page);
   // The ask rises on a 0.5s spring; measure the settled layout, not the frame.
   await page.waitForFunction(() => {

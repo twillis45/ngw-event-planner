@@ -14,7 +14,12 @@ import { settled, openSectionByName, sheetSettled, partTitle } from './fixtures.
 
 const SIZES = [[390, 844, true], [834, 1194, true], [1024, 1366, true], [1194, 834, true], [1440, 900, false]];
 
-const boot = async (browser, [w, h, touch]) => {
+// The rows below measure the old rail and the old section sheet's chrome
+// ("‹ Sections", Close): ?shell=old&parts=old (the flip, 12/1/2026). The new
+// views' rows at the end hold rule 9 (44 px) on the part page's back control,
+// with no "‹ Sections", and F5's "Icons only" on the sidebar.
+const OLD = './?elegant=1&noanalytics=1&theme=light&shell=old&parts=old';
+const boot = async (browser, [w, h, touch], path = OLD) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch });
   const page = await ctx.newPage();
   await page.route('https://e2e-mock.invalid/**', (r) => r.fulfill({ status: 200, json: { ok: true } }));
@@ -24,7 +29,7 @@ const boot = async (browser, [w, h, touch]) => {
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.setItem('ngw-theme', 'light');
   });
-  await page.goto('./?elegant=1&noanalytics=1&theme=light');
+  await page.goto(path);
   await settled(page);
   await page.waitForTimeout(700);
   return { ctx, page };
@@ -58,6 +63,34 @@ for (const vp of SIZES) {
       await expect(min.locator('.srail-l')).toHaveText('Icons only');
       await expect(min).toHaveAttribute('aria-label', 'Icons only');
       await expect(page.locator('.srail')).not.toContainText('Narrow');
+    }
+    await ctx.close();
+  });
+}
+
+// ── The new views (the default since 12/1/2026) ─────────────────────────────
+// Your money is a part page: its one way back is the navbar's back control,
+// 44 px both ways, and the old sheet's "‹ Sections" is not there. Where the
+// sidebar shows (from 1024 wide), its collapse switch says "Icons only".
+for (const vp of SIZES) {
+  test(`new views, ${vp[0]}x${vp[1]}: the part page's back control clears 44 px, with no "‹ Sections"`, async ({ browser }) => {
+    test.setTimeout(60_000);
+    const { ctx, page } = await boot(browser, vp, './?elegant=1&noanalytics=1&theme=light');
+    await openSectionByName(page, 'Your money');
+    await sheetSettled(page);
+    await expect(partTitle(page)).toHaveText('Your money');
+    const kit = page.locator('[data-parts-kit]:not([data-under])').last();
+    await expect(page.locator('.sheet .sheet-back'), 'no "‹ Sections"').toHaveCount(0);
+    const back = kit.locator('.backbtn');
+    await expect(back).toHaveCount(1);
+    await expect(back).toHaveAttribute('aria-label', /^Back to /);
+    const b = await box(back);
+    expect(b.h, `the back control is ${b.w}×${b.h}`).toBeGreaterThanOrEqual(44);
+    expect(b.w).toBeGreaterThanOrEqual(44);
+    if (vp[0] >= 1024) {
+      const side = page.locator('[data-shell-side]');
+      await expect(side.getByRole('button', { name: 'Icons only' })).toBeVisible();
+      await expect(side).not.toContainText('Narrow');
     }
     await ctx.close();
   });

@@ -106,7 +106,10 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
   const [pathOpen, setPathOpenState] = useState(() => openPaths.has(part));
   const setPathOpen = (fn) => setPathOpenState((o) => { const n = fn(o); if (n) openPaths.add(part); else openPaths.delete(part); return n; });
   const groups = (more || []).map((g) => (g || []).filter(Boolean)).filter((g) => g.length);
-  const acts = !question && groups.length > 0 && (
+  // ⋯ stays while the page asks its question (ruling, 12/2/2026): a question
+  // must not wall the host off from the rest of the part. It is the same quiet
+  // header button as on a page without one; the answer stays the lit action.
+  const acts = groups.length > 0 && (
     <span className="pageacts"><button className="ic" aria-label="More" onClick={() => setSheet(true)}>⋯</button></span>
   );
   // A question's own button names the engine's pick ("Go with potluck"); the
