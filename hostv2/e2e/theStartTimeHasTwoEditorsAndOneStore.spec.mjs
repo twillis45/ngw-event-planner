@@ -54,7 +54,7 @@ const openDateAndTime = async (page) => {
   await partSurface(page).getByRole('button', { name: /dates in Date & time/ }).click();
   await settled(page);
   const sheet = partSurface(page);
-  await expect(partTitle(sheet)).toHaveText('Date & time');
+  await expect(partTitle(page)).toHaveText('Date & time');
   return sheet.getByLabel('What time guests arrive');
 };
 

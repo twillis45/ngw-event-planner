@@ -18,14 +18,17 @@
 //   5  DIETARY NEEDS COUNTS THE MEALS. The food page's "Dietary needs" row says
 //      "N meals unanswered" while guests who answered have company who did not.
 import { test, expect } from '@playwright/test';
-import { settled, sheetSettled, dateIn, openSectionByName, partTitle } from './fixtures.mjs';
+import { settled, sheetSettled, dateIn, openSectionByName, partTitle, withShellOld } from './fixtures.mjs';
 
 const PHONE = { width: 390, height: 844 };
 // iPad landscape too (owner, 11/24/2026: the 1000-1279 widths still wore the
 // one-line eyebrow): every board layout wears the title block.
 const DESKS = [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { width: 1194, height: 834 }, { width: 1000, height: 690 }];
 
-const seeded = async (browser, vp, ev, { touch = false } = {}) => {
+// `old`: the old shell, ?shell=old, kept one release more (the new shell is the
+// default since 12/1/2026). This spec makes its own contexts, so it says so in
+// the address (fixtures withShellOld).
+const seeded = async (browser, vp, ev, { touch = false, old = false } = {}) => {
   const ctx = await browser.newContext({ viewport: vp, hasTouch: touch, isMobile: touch });
   const page = await ctx.newPage();
   await page.addInitScript((e) => {
@@ -33,7 +36,7 @@ const seeded = async (browser, vp, ev, { touch = false } = {}) => {
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, ev);
-  await page.goto('./?elegant=1&noanalytics=1');
+  await page.goto(old ? withShellOld('./?elegant=1&noanalytics=1') : './?elegant=1&noanalytics=1');
   await settled(page);
   await expect(page.locator('h2.ask').first()).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(600);
@@ -47,10 +50,14 @@ const DINNER = { id: 'ev-desk-title', name: 'Rosa’s Harvest Dinner', type: 'Di
   guestMode: 'count', guestCount: 10, guestEstimate: 10, guestCountSource: 'host', totalBudget: 0, budget: [], vendors: [], guests: [], timeline: [] };
 
 // ═══════════════════════ 1. THE DESKTOP BOARD HAS A TITLE ═══════════════════
+// THE OLD SHELL'S ☰, ONE RELEASE MORE (owner, 12/1/2026): the ☰ menu and its
+// Plan stage row are the old shell's navigation; pinned to ?shell=old. On the
+// new shell the sidebar's places replace them: theIpadShellHasASidebar, and
+// theShellHasFourTabs "Create is + New plan in the plan switcher" (:82).
 for (const vp of DESKS) {
   test(`1: ${vp.width}x${vp.height} — the board wears the phone's title block; a double-click renames in place`, async ({ browser }) => {
     test.setTimeout(90_000);
-    const { ctx, page } = await seeded(browser, vp, DINNER);
+    const { ctx, page } = await seeded(browser, vp, DINNER, { old: true });
     await expect(page.locator('[data-tt-head]')).toBeVisible();
     await expect(page.locator('[data-tt-title] .tt-name')).toHaveText('Rosa’s Harvest Dinner');
     // The date line: the same values the phone's first row prints.

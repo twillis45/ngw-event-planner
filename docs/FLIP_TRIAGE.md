@@ -81,10 +81,14 @@ The explicit old-view rows now name ?parts=old / ?shell=old: eachPartHasItsPage,
 groupAHasItsPages, theChecklistHasItsPage (old-shell rows also ?shell=old, beside
 their "new shell" rows), theDayTheRoomAndTheSeatsHaveTheirPages (?parts=old only),
 theIpadPortraitShellHasAMenu and theIpadShellHasASidebar (negative controls, ?shell=old),
-aTallIPadGetsItsOwnBoard (25 rows, ?shell=old&parts=old; 38 / 39 green after the pin).
+aTallIPadGetsItsOwnBoard (25 rows, ?shell=old&parts=old; 39 / 39 green after the pin).
 
-Not the flip: aTallIPadGetsItsOwnBoard:352 (the weather in the tall header) fails on
-12/2 on the new views and on ?shell=old&parts=old alike, so it is outside this triage.
+Correction (12/2): aTallIPadGetsItsOwnBoard:352 (the weather in the tall header) is not a
+date bug. The local builds from 03:22 on (dist, dist-mine, dist-sync-mine) were made with a
+plain `vite build`, not `npm run e2e:build`, so REACT_APP_API_BASE_URL was not baked in,
+isWeatherConfigured() was false, and no weather could show. Rebuilt with e2e:build, the spec
+is 39 / 39. The verification run above used that build, so its residue is inflated by every
+spec that needs the API base; the sheets group is being re-run on the correct build.
 
 ## Sheets & part pages (this session; vendors, board, iPad and Day/After are on sibling branches)
 In progress. fixtures.mjs gains partSurface(page) / partTitle(page): the open part page
@@ -103,6 +107,48 @@ with "Built without e2e:build: …" when e2e-mock.invalid is not in it. Red firs
 found" and the run carried on; with the guard the same run stops at startup, named. On the
 e2e:build bundle the row passes. CI builds with e2e:build before every job that runs these
 configs (checks.yml e2e and webkit-critical, webkit-full.yml).
+
+## Bucket (b): the borrowed playbook (handed over from the vendors helper)
+The checklist part page showed a borrowed playbook's steps without saying they were
+borrowed; only the old tasks sheet carried the note, and partFeatureMap had no row for it.
+Red first: the new row checklist-borrowed failed partEveryFeatureHasAHome ("the part pages
+reach every feature"), and borrowedPlaybook "a town hall is told whose playbook it is using"
+failed on the new default (element(s) not found). The page now renders the old sheet's own
+sentence (.borrowed-note) under the headline, at every width, split or not. Green:
+borrowedPlaybook 4 / 4 (desktop, mobile), theChecklistHasItsPage 48 / 48, unit 255 / 255.
+
+## oneDoorToTheTablesAndOneMoneyWidth #18 (handed over)
+(a) + a new-view row. The old Space sheet's seat check (± on Space until a guest says yes,
+then a door) is pinned ?parts=old. On the part pages Space never carries the ±: its Tables
+row ("Set on Who sits where", N tables · your number / our estimate) opens Who sits where,
+where the ± is. New row "#18, part pages: …" (desktop and mobile green). Red-proofed: the
+Tables row hidden in a copy of the build → red; clean → green. #62 (money width) stays with
+the vendors helper.
+
+theIpadPortraitShellHasAMenu and theIpadShellHasASidebar (negative controls, ?shell=old).
+
+## Vendors group (desktop), flip-triage-vendors-board
+Spec set: the 31 specs named for vendors, money, deposits, contracts, bookings and
+sponsors (the triage's own name list was not in the repo, so this set read 74
+failing rows, not 93). Run on the e2e build (`npm run e2e:build`; note that
+`scripts/hostv2-artifact.mjs --check` rebuilds dist without the mock API and
+turns the vendor-brief specs red, so rebuild after running it).
+
+Result: 73 rows in scope, 72 green, 1 handed on. Re-run of the set: 120 passed, 1 failed.
+
+| Bucket | Rows | What |
+|---|---|---|
+| (c) | 70 | The card list is one tap down: `openVendorCards` (part page ⋯ "Everyone, card by card"); the money sheet likewise, `openMoneySheet` (⋯ "Everything on one page"); `openPartMore` for any part page's ⋯ row. From 1194 an opened card is its own column, so loops address cards by data-vid and the saved line is the part page's `[data-done]`. The reconfirm banner lives on Your plan. `toWholeChecklist` mistook the docked up-next card for the whole list (fixed; 26 more rows green across the 24 specs that use it, none newly red). |
+| (a) | 1 | vendorDeskPanel "detail BESIDE its face" pins ?parts=old. New view: aDockedCardReadsCleanly :44, groupAHasItsPages :237. |
+| (b) | 1 | ?demo=1's open bar sat on the phone shell's tabs (Next step, Your plan, The Day). It now sits above them. Red first: theDemoBarClearsTheTabs (new, self-pinned 390) listed the three tabs. |
+
+Added after: theDemoShowsWhatItSays, 5 rows (c), vendor cards on the demo plan via
+`openVendorCards`. After merging flip-triage-sheets (ee8a395), on `npm run e2e:build`:
+the set plus theDemoShowsWhatItSays and theDemoBarClearsTheTabs, 130 passed, 0 failed.
+
+Handed on (not vendors), now in the sheets session's hands:
+- oneDoorToTheTablesAndOneMoneyWidth #18 (Space → Who sits where): green after the merge.
+- borrowedPlaybook: a checklist spec. Likely (b): the "borrowed playbook" note (grounding doctrine, "not optional") renders only on the old tasks sheet; the checklist part page shows borrowed steps without it, and partFeatureMap has no row for it.
 
 ## iPad / landscape and Day / After (branch flip-triage-ipad-day)
 Desktop project, run on its own. aTallIPadGetsItsOwnBoard belongs to the triage session and is not touched here.
@@ -188,3 +234,91 @@ The 55 belong to the sheets / board groups' residue.
 Screens for the owner (Food asking its question, ⋯ in the header):
 - docs/flip-triage/food-question-more-390.png (phone, 390x844)
 - docs/flip-triage/food-question-more-1194.png (iPad landscape, 1194x834, beside the sidebar)
+
+### Sheets residue (12/2, ee8a3953, e2e:build, desktop)
+85 specs (the 83 plus theHostAnswersGuestQuestions, addSeveralItemsAtOnce and taskOwnership handed over; four other handovers were already in the 83): 228 passed, 23 skipped, 286 failed in 71 specs; 14 specs fully green. Cause is read from each failure's first error, so it is a first sort, not a verdict.
+
+```
+TOTAL 286
+   145  old sheet content not on the part page
+    48  assertion value
+    38  text differs
+    38  timeout waiting on a control
+     9  geometry probe found nothing
+     8  element missing
+
+ 13 theDestinationToolkitIsWhatThePassSells  [assertion value 13]
+ 12 theNavigationPackage  [assertion value 5; geometry probe found nothing 3; element missing 2; timeout waiting on a control 2]
+  9 instacartStepsTheList  [old sheet content not on the part page 8; text differs 1]
+  8 everyFoodDoorAsksTheRule  [old sheet content not on the part page 6; element missing 2]
+  8 nothingIsLostToTheAccountRefresh  [assertion value 8]
+  8 nothingKnownIsAskedAgain  [text differs 7; old sheet content not on the part page 1]
+  8 oneRecordForWhoBrings  [old sheet content not on the part page 3; timeout waiting on a control 3; geometry probe found nothing 2]
+  8 repastCommunityAttribution  [old sheet content not on the part page 8]
+  8 theBarIsOnEveryFoodTab  [old sheet content not on the part page 6; text differs 2]
+  8 theBoardPackage  [timeout waiting on a control 6; assertion value 1; old sheet content not on the part page 1]
+  8 theDinnerInsideTheTrip  [timeout waiting on a control 4; old sheet content not on the part page 4]
+  8 whatCouldGoWrongHasItsPage  [text differs 8]
+  7 oneLitButtonPerSheet  [timeout waiting on a control 4; old sheet content not on the part page 3]
+  7 theNumbersAgree  [text differs 3; assertion value 3; old sheet content not on the part page 1]
+  7 theShellListsWearTheFrame  [old sheet content not on the part page 7]
+  7 theShoppingRowOpensInPlace  [old sheet content not on the part page 7]
+  7 tryFirstSignInToKeep  [assertion value 6; text differs 1]
+  7 theHostAnswersGuestQuestions  [timeout waiting on a control 5; old sheet content not on the part page 1; element missing 1]
+  6 aFinishedGroupCollapses  [old sheet content not on the part page 6]
+  6 everySheetHasAGrabberAndDone  [old sheet content not on the part page 4; text differs 2]
+  6 oneFoodPageNoTabs  [old sheet content not on the part page 3; geometry probe found nothing 3]
+  6 theProfileFollowsTheAccount  [text differs 4; assertion value 2]
+  6 watchPartyMajorEvent  [old sheet content not on the part page 4; text differs 2]
+  5 dietaryHoldsTwo  [old sheet content not on the part page 5]
+  5 theDemoShowsWhatItSays  [timeout waiting on a control 4; old sheet content not on the part page 1]
+  5 theHostChoosesTheInvite  [old sheet content not on the part page 4; text differs 1]
+  5 theRailIsTheList  [old sheet content not on the part page 4; text differs 1]
+  5 totalSurvivesScroll  [old sheet content not on the part page 5]
+  4 theBoardPackageFollowUps  [old sheet content not on the part page 4]
+  4 theTripDetailsPostToEveryone  [assertion value 4]
+  4 addSeveralItemsAtOnce  [timeout waiting on a control 4]
+  4 taskOwnership  [old sheet content not on the part page 4]
+  3 aCashBarAsksWhatTheHostStillCovers  [old sheet content not on the part page 2; text differs 1]
+  3 bringersComeFromTheGuestList  [old sheet content not on the part page 2; timeout waiting on a control 1]
+  3 everyActionIsReallyFortyFour  [old sheet content not on the part page 3]
+  3 indoorsOrOutside  [old sheet content not on the part page 2; text differs 1]
+  3 mobileTapFloor  [old sheet content not on the part page 1; element missing 1; timeout waiting on a control 1]
+  3 noSmallCapitalsOnTheBoard  [old sheet content not on the part page 2; element missing 1]
+  3 shoppingTakeaway  [old sheet content not on the part page 3]
+  3 theSpaceSheetLeadsWithThePlace  [old sheet content not on the part page 3]
+  3 theSpreadCountsWhatTheHeroCounts  [old sheet content not on the part page 3]
+  2 aBareCityIsATownNotAPlace  [text differs 2]
+  2 aSheetOpensAtItsTop  [geometry probe found nothing 1; timeout waiting on a control 1]
+  2 everyInputHasAVisibleLabel  [assertion value 1; old sheet content not on the part page 1]
+  2 oneWayBackFromADraft  [old sheet content not on the part page 2]
+  2 rankedReorder  [old sheet content not on the part page 1; assertion value 1]
+  2 smallLinksAreTappable  [timeout waiting on a control 2]
+  2 theInviteAsksForWhatIsMissing  [assertion value 2]
+  2 theSmallSheetsSayItPlainly  [assertion value 1; old sheet content not on the part page 1]
+  2 wandaHerNight  [text differs 1; old sheet content not on the part page 1]
+  2 yourWordsStayWithTheirEvent  [old sheet content not on the part page 2]
+  1 aDateChangeIsUndoneNotConfirmed  [old sheet content not on the part page 1]
+  1 aChosenCallIsNotACatchUp  [old sheet content not on the part page 1]
+  1 aFriendsgivingIsItsOwnPlan  [old sheet content not on the part page 1]
+  1 anEditOnTheSecondDeviceStillSyncs  [assertion value 1]
+  1 aPlusOneRowSaysWhoItBrings  [old sheet content not on the part page 1]
+  1 aTownSuggestsItsMarket  [old sheet content not on the part page 1]
+  1 everyDraftHasItsOwnVoices  [old sheet content not on the part page 1]
+  1 everySheetKeepsTheCohesionRules  [old sheet content not on the part page 1]
+  1 friendsBringTheSides  [old sheet content not on the part page 1]
+  1 marketUnderTwoNames  [old sheet content not on the part page 1]
+  1 theCalendarRowsAct  [timeout waiting on a control 1]
+  1 theDatePollAsksOnTheInvite  [old sheet content not on the part page 1]
+  1 theGuestListAsksTheRest  [old sheet content not on the part page 1]
+  1 theGuestQrIsAKitSheet  [old sheet content not on the part page 1]
+  1 theGuestsKitStaysInHostv2  [old sheet content not on the part page 1]
+  1 theInviteDesignDoorOpensTheKit  [text differs 1]
+  1 theInviteWearsItsColors  [old sheet content not on the part page 1]
+  1 theMenuHeroRollsToTheNextQuestion  [old sheet content not on the part page 1]
+  1 theShellHasFourTabs  [element missing 1]
+  1 theStartTimeHasTwoEditorsAndOneStore  [old sheet content not on the part page 1]
+```
+After merging vendors final (2144d9e, d0e8288e) and rebuilding: aCashBarAsksWhatTheHostStillCovers,
+theBoardPackage and theDemoShowsWhatItSays are green; theBoardPackageFollowUps keeps 1 (row 5,
+Dietary needs). Sheets residue: 267 in 68 specs.

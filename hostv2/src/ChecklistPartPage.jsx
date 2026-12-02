@@ -18,6 +18,7 @@ import { checklistPhases, keepDinnerTogether, stepDateText } from '@app/lib/chec
 import { checklistProgress, timelineStepResolved } from '@app/lib/taskEngine';
 import { planningStepAfterTheDay } from '@app/lib/taskLead';
 import { tasksEmptyHeadline } from '@app/lib/sectionHeadlines';
+import { getPlaybook } from '@app/lib/playbooks';
 
 export const CHECKLIST_TITLE = 'Your checklist';
 
@@ -75,8 +76,19 @@ export default function ChecklistPartPage({ event, dinnerIds = null, a, common, 
       : prog.done === 0 ? 'Nothing checked yet — check things off and your plan keeps up.'
         : inferred ? `${prog.open - inferred} still open · ${inferred} already handled by your plan — tap to confirm.`
           : `${prog.open} still open — check things off and your plan keeps up.`;
+  // A BORROWED PLAYBOOK SAYS SO (audit item 2, 2026-08-21; partFeatureMap
+  // checklist-borrowed): for a type with no playbook of its own the steps come
+  // from a near one, and the host is told which and why, in the old sheet's own
+  // words. Authored types never see it: isDefault is only set on a borrow.
+  const pb = (() => { try { return getPlaybook(event.type); } catch { return null; } })();
+  const borrowed = pb && pb.isDefault ? (
+    <p className="fine borrowed-note" data-borrowed-playbook>
+      We have no playbook written for {pb.appliedTo} yet, so these steps come
+      from the {pb.type} one — {pb.because}. Edit or add anything that does not fit.
+    </p>
+  ) : null;
   // On one column the step up next is a card above the path; beside the list it is the card.
-  const after = next && !split ? (
+  const upNext = next && !split ? (
     <div className="gk-card" data-up-next={next.t.id}>
       <p className="lbl">Up next{next.due ? ' · ' + stepDateText(next.due) : ''}</p>
       <h3 className="gk-q sec">{String(next.t.task || next.t.title || 'The next step')}</h3>
@@ -84,6 +96,7 @@ export default function ChecklistPartPage({ event, dinnerIds = null, a, common, 
       <button className="link" onClick={open(next.t.id)}>Open the step</button>
     </div>
   ) : null;
+  const after = borrowed || upNext ? <>{borrowed}{upNext}</> : null;
   return (
     <PartPage {...common} pathAside={false} pathInline part="checklist" sub="" question={null}
       hero={prog.total ? { label: 'Checked off', figure: prog.done + ' of ' + prog.total } : (({ label, figure }) => ({ label, figure }))(tasksEmptyHeadline())}

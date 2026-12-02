@@ -1524,6 +1524,20 @@
    }
   },
   {
+   "id": "checklist-borrowed",
+   "part": "checklist",
+   "home": "row",
+   "where": "A borrowed playbook says so: for a type with no playbook of its own, the note under the headline names the playbook the steps came from and why it applies (audit item 2, 2026-08-21); authored types never see it",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "We have no playbook written for {pb.appliedTo} yet, so these steps come"
+   },
+   "reach": {
+    "file": "src/ChecklistPartPage.jsx",
+    "contains": "We have no playbook written for {pb.appliedTo} yet, so these steps come"
+   }
+  },
+  {
    "id": "date-intro",
    "part": "date",
    "home": "row",

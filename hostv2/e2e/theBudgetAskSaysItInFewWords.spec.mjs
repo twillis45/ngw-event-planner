@@ -23,7 +23,7 @@
 //   [Plan with $400]
 // The same rules hold: the big figure is the lit button's, the mid-range is a
 // choice tappable at 44px, and the plan's lines sentence is one tap down.
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, heroButtons } from './fixtures.mjs';
 
 const EVENT = {
   id: 'few-words', name: 'Thanksgiving at the Lanes', type: 'Thanksgiving', createdAt: '2026-11-20',
@@ -48,7 +48,9 @@ test(`the budget ask is short, and its numbers agree — ${w}x${h}`, async ({ pa
   const text = (await hero.innerText()).replace(/\s+/g, ' ');
 
   // The headline is the lit button's figure.
-  const lit = (await hero.locator('[data-budget-plan]').innerText()).trim();
+  // The lit button: in the hero, or the new shell's action slot (fixtures heroButtons).
+  const plan = heroButtons(page, '[data-budget-plan]').first();
+  const lit = (await plan.innerText()).trim();
   const litFig = /^Plan with (\$[\d,]+)$/.exec(lit);
   expect(litFig, `premise: the lit button offers a figure (${lit})`).not.toBeNull();
   const headline = /How much do you want to spend\?.*?(\$[\d,]+)/.exec(text);
@@ -72,9 +74,16 @@ test(`the budget ask is short, and its numbers agree — ${w}x${h}`, async ({ pa
   // cut off below "Plan with $400"). The cue's pulse reaches 15px past the button
   // (outline-offset 12 + width 3), and the editor slot clips vertically; iOS Safari
   // ignores overflow-clip-margin, so the room has to be real.
-  const room = await hero.locator('[data-budget-plan]').evaluate((b) => {
-    const slot = b.closest('.editor-slot');
-    return slot.getBoundingClientRect().bottom - b.getBoundingClientRect().bottom;
+  // Every ancestor that clips: the hero's .editor-slot, or on the new shell
+  // (the default since 12/1/2026) whatever holds its action slot. The least
+  // room below the button is the one the ring has.
+  const room = await plan.evaluate((b) => {
+    const rooms = [];
+    for (let e = b.parentElement; e; e = e.parentElement) {
+      const cs = getComputedStyle(e);
+      if (e.classList.contains('editor-slot') || cs.overflowY !== 'visible') rooms.push(e.getBoundingClientRect().bottom - b.getBoundingClientRect().bottom);
+    }
+    return rooms.length ? Math.min(...rooms) : Infinity;
   });
   expect(room, 'room below the button for its 15px cue ring').toBeGreaterThanOrEqual(15);
 

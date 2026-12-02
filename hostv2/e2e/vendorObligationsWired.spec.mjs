@@ -21,7 +21,7 @@
 // ("No tasks yet"), which makes it the right stage on purpose. The derived group
 // renders in the empty-checklist branch as well as the populated one, and this
 // is the only test that covers that branch.
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, openPartMore } from './fixtures.mjs';
 
 // TSW owes all four. Ironwood owes nothing — deliberately settled on every axis
 // the module reads, including `coiVerified: true`, so a regression that fires on
@@ -59,6 +59,10 @@ const boot = async (page, patch) => {
 /** Open the checklist the way a host does — through the Sections door. */
 const openChecklist = async (page) => {
   await openSectionByName(page, 'Your checklist', { timeout: 5000 });
+  // The checklist is a part page (the default since 12/1/2026): what vendors
+  // still owe is on "Every step on one page", in its ⋯ (partFeatureMap,
+  // checklist-vendor-owed). A no-op on ?parts=old.
+  await openPartMore(page, 'checklist', 'Every step on one page', { timeout: 5000 });
   await expect(page.locator('#sheet-title')).toHaveText('Your checklist', { timeout: 5000 });
 };
 

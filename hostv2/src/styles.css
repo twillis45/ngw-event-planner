@@ -3417,11 +3417,14 @@ button:disabled, .cta:disabled{ pointer-events:none; }
    green gone"). Tracking stays at the −0.02em floor (UX_12, condition 2).
    BigValue sets its scale inline (the parity kit), so the figure's override
    needs !important; it is keyed on this block's own hook and nowhere else. */
-.stagewrap[data-bp="mobile"] .hero.elegant:has([data-budget-plan]) .ask{ font-size:28px; font-weight:800; letter-spacing:-.02em; line-height:1.12; text-wrap:wrap; margin-bottom:0; }
+/* The budget ask is known by its figure too: on the new shell (the default since
+   12/1/2026) its button is drawn into the shell's slot, outside the hero, and a
+   :has() on the button alone stopped matching (theBudgetQuestionWearsT2). */
+.stagewrap[data-bp="mobile"] .hero.elegant:has([data-budget-plan], [data-budget-fig]) .ask{ font-size:28px; font-weight:800; letter-spacing:-.02em; line-height:1.12; text-wrap:wrap; margin-bottom:0; }
 /* With the card's title gone, its spacing goes too: the figure sits under the
    question as the mockup draws it, not 60px down where the title used to be. */
-.hero.elegant .hero-card:has([data-budget-plan]){ margin-top:0; }
-.hero.elegant .hero-card:has([data-budget-plan]) > .card-head > .card-top:empty{ display:none; }
+.hero.elegant .hero-card:has([data-budget-plan], [data-budget-fig]){ margin-top:0; }
+.hero.elegant .hero-card:has([data-budget-plan], [data-budget-fig]) > .card-head > .card-top:empty{ display:none; }
 [data-budget-fig]{ font-size:52px !important; font-weight:800 !important; letter-spacing:-.02em !important; }
 .hero [data-budget-per]{ font-size:17px; font-weight:600; }
 .optlist[aria-label="Budget"]{ background:var(--card); border-radius:var(--r-lg); padding:0 var(--sp-1); }

@@ -13,7 +13,7 @@
 //   · the demo bar covered the "Next" bar and real buttons.
 // The pure rules are pinned in src/lib/__tests__/theDemoReadsTrue.test.js;
 // this proves the shell. Synthetic data only (the demo seed).
-import { test, expect, settled, openSectionByName, revealChecklistStep } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, openVendorCards, revealChecklistStep } from './fixtures.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const CODE = 'abcdefghij1234567890xy';
@@ -32,8 +32,10 @@ const seeded = async (page) => {
 };
 
 const card = (page, name) => page.locator('.vcard', { hasText: name }).first();
+// The cards are one tap down from the part page (the default since 12/1/2026):
+// ⋯ "Everyone, card by card" (fixtures openVendorCards).
 const openCard = async (page, name) => {
-  await openSectionByName(page, 'People you’re hiring');
+  await openVendorCards(page);
   await settled(page);
   await card(page, name).evaluate((c) => c.click());
   await page.waitForTimeout(400);
@@ -104,7 +106,7 @@ test('no wedding words on a retirement party’s DJ', async ({ page }) => {
 // Live hunt item 8: the card face read the stored 24-hour clock, "arrives 14:30".
 test('arrival times read as a clock a host uses: "arrives 2:30 PM"', async ({ page }) => {
   await seeded(page);
-  await openSectionByName(page, 'People you’re hiring');
+  await openVendorCards(page);
   await settled(page);
   const cat = card(page, 'Capital Rotisserie');
   await expect(cat.locator('.vc-cat')).toContainText('arrives 2:30 PM');

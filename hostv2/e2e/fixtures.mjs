@@ -506,6 +506,50 @@ export const passRow = (page) => page.locator('.nav-pass, .tt-index-pass, .srail
 // spec that wants a step's own action asks here, wherever that step sits.
 // Rows carry `data-step-action` (the route's label), so nothing reads words
 // to find them.
+// THE HERO'S BUTTONS, WHEREVER THE SHELL DRAWS THEM (the new shell is the
+// default since 12/1/2026). The question's own controls stay in the hero
+// (.escreen.on); its one lit button, and the Save of an answer typed there, sit
+// in the shell's action slot, [data-shell-cta], beside or under the question
+// (oneLitButtonOnTheBoard counts the slot as the hero). `sel` narrows both,
+// e.g. heroButtons(page, '.cta:not(.soft)').
+export const heroButtons = (page, sel = '') => page.locator(`.escreen.on button${sel}, [data-shell-cta] button${sel}`);
+// THE VENDOR CARDS ARE ONE TAP DOWN (the part page is the default since
+// 12/1/2026; ?parts=old keeps the sheet as the door). "People you're hiring"
+// opens its part page; every card, the workstream chips, search, lenses and the
+// top-risk line stay on the old sheet, which the page's ⋯ opens as "Everyone,
+// card by card" (test/partFeatureMap.json, oneTapDown). A spec that wants the
+// cards walks there, as she would: from the board, or from the part page. A
+// no-op when the cards' sheet is already open.
+export const openVendorCards = async (page, opts = {}) => {
+  const timeout = opts.timeout || 8000;
+  if (await page.locator('#sheet-title', { hasText: /hiring/i }).count()) return;
+  if (!(await page.locator('[data-parts-kit="vendors"]').count())) await openSectionByName(page, /People you/, opts);
+  await openPartMore(page, 'vendors', 'Everyone, card by card', opts);
+  await expect(page.locator('#sheet-title')).toHaveText(/hiring/i, { timeout });
+  await page.waitForTimeout(opts.settle == null ? 400 : opts.settle);
+};
+// A row on a part page's ⋯ sheet, by the start of its label: a no-op when that
+// part page is not up (?parts=old, or the sheet is already open).
+export const openPartMore = async (page, part, label, opts = {}) => {
+  const timeout = opts.timeout || 8000;
+  const kit = page.locator(`[data-parts-kit="${part}"]`);
+  if (!(await kit.count())) return;
+  await kit.getByRole('button', { name: 'More', exact: true }).first().click({ timeout });
+  const esc = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  await page.locator(`[data-more="${part}"]`).getByRole('button', { name: new RegExp('^' + esc) }).first().click({ timeout });
+};
+// THE MONEY SHEET IS ONE TAP DOWN TOO: "Your money" opens its part page, and
+// the old sheet (spoken for, actually spent, the records that disagree and
+// which line, Log a payment, Expected costs) is its ⋯ "Everything on one page"
+// (test/partFeatureMap.json, money). A no-op past the walk on ?parts=old.
+export const openMoneySheet = async (page, opts = {}) => {
+  const timeout = opts.timeout || 8000;
+  if (!(await page.locator('[data-parts-kit="money"]').count())) await openSectionByName(page, 'Your money', opts);
+  await openPartMore(page, 'money', 'Everything on one page', opts);
+  await page.locator('.sheet').last().waitFor({ state: 'visible', timeout });
+  await sheetSettled(page);
+  await page.waitForTimeout(opts.settle == null ? 400 : opts.settle);
+};
 // THE CHECKLIST IS A PART PAGE (the default since 12/1/2026; ?parts=old keeps
 // the sheet): its count, its sentence and Start to finish by phase. Every
 // step's own controls stay on the whole list, which the page's ⋯ opens as
@@ -515,6 +559,9 @@ export const passRow = (page) => page.locator('.nav-pass, .tt-index-pass, .srail
 // list: a sheet titled with that step, holding its Up next card and nothing
 // else. That is not the whole list, so it does not count as already open.
 const toWholeChecklist = async (page) => {
+  // Open already only when the sheet IS the whole list: from 1024 the part
+  // page docks its up-next step beside it as a sheet of its own, which carries
+  // [data-up-next] but not the other steps (flip triage, 12/2/2026).
   const whole = page.locator('.sheet:has(#sheet-title:text-is("Your checklist"))');
   if (await page.locator('.sheet [data-step-row]').count()
     || await whole.locator('[data-up-next] [data-row-action]').count()) return;

@@ -7,7 +7,7 @@
 //
 // It measures rather than screenshots — an amber count and a collapsed height
 // are facts; "looks calmer" is not.
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openVendorCards } from './fixtures.mjs';
 
 const VENDORS = [
   // One of each state the ranked selector has to choose between, so the
@@ -31,7 +31,7 @@ const boot = async (page) => {
   await settled(page);
   // Through the shared section door, not a hardcoded route — the rail replaces
   // the menu path above 1280 and only the helper needs to know that.
-  await openSectionByName(page, 'People you');
+  await openVendorCards(page);
   await settled(page);
 };
 

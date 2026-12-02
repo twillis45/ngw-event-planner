@@ -22,7 +22,7 @@
 //
 // DRIVEN, BECAUSE JEST CANNOT EXECUTE hostv2. The unit test proves the engine
 // filter; only a browser proves a host is shown it.
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openVendorCards } from './fixtures.mjs';
 
 const iso = (d) => dateIn(d);
 
@@ -74,7 +74,7 @@ const openVendor = async (page, name) => {
   await seed(page);
   await page.goto('?elegant=1');
   await settled(page);
-  await tapText(page, 'Vendors');
+  await openVendorCards(page);
   await page.waitForTimeout(900);
   await settled(page);
   const hit = await page.evaluate((n) => {
@@ -102,7 +102,7 @@ test('(premise) the vendor card opens and the block is inside the fold', async (
   await seed(page);
   await page.goto('?elegant=1');
   await settled(page);
-  await tapText(page, 'Vendors');
+  await openVendorCards(page);
   await page.waitForTimeout(900);
   await settled(page);
   const closed = await page.evaluate(() => {
@@ -383,7 +383,7 @@ const openVendorsTab = async (page) => {
   await seed(page);
   await page.goto('?elegant=1');
   await settled(page);
-  await tapText(page, 'Vendors');
+  await openVendorCards(page);
   await page.waitForTimeout(900);
   await settled(page);
 };
@@ -459,7 +459,7 @@ test('IT STAYS QUIET WHEN EVERY VENDOR IS HEALTHY', async ({ page }) => {
   }, { d: iso(21), COI_GOOD_UNTIL: iso(200) });
   await page.goto('?elegant=1');
   await settled(page);
-  await tapText(page, 'Vendors');
+  await openVendorCards(page);
   await page.waitForTimeout(900);
   await settled(page);
   const t = await topLine(page);
