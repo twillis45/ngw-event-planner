@@ -3,8 +3,6 @@
 // A RATCHET. Every line of every playbook's shopping list, at 12 guests: the
 // text an opened item shows a host carries none of the research words, and
 // the opened item reads it from lib/itemHostVoice (not the badge and note).
-import fs from 'fs';
-import path from 'path';
 import { ALL_PLAYBOOKS, playbookFoodPlan } from '../playbooks';
 import { openedItemHostText, itemHostVoice, BANNED_HOST_WORDS, priceLayerPhrase, priceBasisPhrase, amountWords } from '../itemHostVoice';
 
@@ -40,14 +38,9 @@ describe('an opened item speaks plainly', () => {
     expect(bad).toEqual([]);
   });
 
-  test('the opened item reads lib/itemHostVoice, not the research badge and note', () => {
-    const shell = fs.readFileSync(path.join(__dirname, '../../../hostv2/src/HostShellV2.jsx'), 'utf8');
-    expect(shell).toMatch(/itemHostVoice\(/);
-    // Today's shape: the badge, then the note, under Amount.
-    expect(shell).not.toMatch(/\{claim\.hostLabel\}\{claimDetail \? ` — \$\{claimDetail\}` : ''\}/);
-    // The ice card's research lines are gone from the opened item.
-    expect(shell).not.toMatch(/rec\.recommendationStateLabel\} — \{rec\.assumption\}/);
-  });
+  // That the opened item READS this module (and no longer shows the badge and
+  // note) is a behavior claim, so it lives in hostv2/e2e/anOpenedItemSpeaksPlainly
+  // at 390 and 1194, not as a source-text gate here (textGateRatchet).
 
   test('the price card says one plain phrase, never a word twice', () => {
     expect(priceLayerPhrase({ layer: 'regional', scopeLabel: 'area average' })).toBe('Average price for your area');
