@@ -15,10 +15,12 @@ const start = async (page) => {
   await expect(page.getByText(/what are we planning/i)).toBeVisible({ timeout: 20000 });
   await page.getByPlaceholder(/crab feast/i).first().fill(TEXT);
 };
+// The Date row of What I heard (rows, owner 12/1/2026) shows the day we took.
+const dateRow = (page) => page.locator('[data-heard-row="date"]');
 
 test('"the funeral Saturday" shows Sat, Nov 28, is not listed as dropped, and saves that day', async ({ page }) => {
   await start(page);
-  await expect(page.getByRole('button', { name: 'Sat, Nov 28', exact: true })).toBeVisible();
+  await expect(dateRow(page).locator('.heard-v')).toHaveText('Sat, Nov 28');
   await expect(page.locator('body')).not.toContainText(/“Saturday”/);
   await page.getByRole('button', { name: /^Put my plan together$/ }).click();
   await expect(page.getByRole('button', { name: /^Open your plan$/ })).toBeVisible({ timeout: 25000 });
@@ -27,9 +29,10 @@ test('"the funeral Saturday" shows Sat, Nov 28, is not listed as dropped, and sa
 
 test('she can change the resolved day with the date control, and her day is saved', async ({ page }) => {
   await start(page);
-  await page.getByRole('button', { name: 'Sat, Nov 28', exact: true }).click();
+  await expect(dateRow(page).locator('.heard-v')).toHaveText('Sat, Nov 28');
+  await dateRow(page).click();
   await page.locator('input[type="date"]').first().fill('2026-12-05');
-  await expect(page.getByRole('button', { name: 'Dec 5', exact: true })).toBeVisible();
+  await expect(dateRow(page).locator('.heard-v')).toHaveText('Dec 5');
   await page.getByRole('button', { name: /^Put my plan together$/ }).click();
   await expect(page.getByRole('button', { name: /^Open your plan$/ })).toBeVisible({ timeout: 25000 });
   expect((await savedEvent(page)).date).toBe('2026-12-05');

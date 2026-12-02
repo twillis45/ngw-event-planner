@@ -127,7 +127,10 @@ test('R2-8 / R2-9: a typo still names the occasion; a guess quotes her own word'
   await page.getByRole('button', { name: 'Start my event' }).first().click();
   const box = page.getByPlaceholder(/crab feast/i).first();
   await box.fill('graduaton party for 40 on June 5 2027');
-  await expect(page.getByRole('button', { name: 'Graduation', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  // The Occasion row (rows, owner 12/1/2026) names it, settled.
+  const occasion = page.locator('[data-heard-row="type"] .heard-v');
+  await expect(occasion).toHaveText('Graduation');
+  await expect(occasion).not.toHaveClass(/unset/);
   await box.fill('Fiesta de cumpleaños para mi mamá, 30 personas');
   await expect(page.getByText(/because you said “fiesta”/)).toBeVisible();
 });

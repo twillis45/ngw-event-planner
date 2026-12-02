@@ -66,3 +66,10 @@
    selected look, --sel-*, as every other selected control in the app does
    (oneLookForSelected). hostv4 keeps the kit's own. */
 .gk.gk-v2 .seg button[aria-pressed="true"]{ background:var(--sel-bg); color:var(--sel-ink); box-shadow:inset 0 0 0 1px var(--sel-line); font-weight:700; }
+
+/* AFTER ON ITS STAGE (Wave 3, ?parts=new; AfterPage.jsx AfterPartPage): After
+   is a stage, not a layer, so its part page flows in the stage instead of
+   covering it, and its one button stays in reach at the foot of the screen. */
+.gk.gk-v2.gk-stage{ position:relative; inset:auto; z-index:auto; overflow:visible; background:none; max-width:780px; }
+.gk.gk-v2.gk-stage .view{ overflow:visible; padding:0; }
+.gk.gk-v2.gk-stage .action{ position:sticky; bottom:0; z-index:2; padding:var(--sp-3) 0; background:var(--bg); }

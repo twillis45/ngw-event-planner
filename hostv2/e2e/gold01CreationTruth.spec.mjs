@@ -73,7 +73,7 @@ test('a vendor possessive cannot become the person the event celebrates', async 
 
 test('correcting the honoree keeps one anniversary and no invented ceremony timing', async ({ page }) => {
   await create(page, 'Mom and Dad 50th anniversary, 40 guests, backyard');
-  await page.getByRole('button', { name: /Who’s it for\?|^For / }).click();
+  await page.locator('[data-heard-row="name"]').click();   // Who it’s for (rows, owner 12/1/2026)
   await page.getByRole('textbox', { name: 'Who is it for', exact: true }).fill('Mom and Dad');
   await page.getByRole('button', { name: /^Put my plan together$/ }).click();
   await expect(page.getByRole('button', { name: /^Open your plan$/ })).toBeVisible({ timeout: 25000 });

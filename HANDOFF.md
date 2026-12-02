@@ -24,7 +24,7 @@ Before that, 2026-11-02 (sixtieth entry:
 - **Guard:** `oneLitButtonOnTheBoard` gains "Game Night day-of" and drops its "Run the day" exemption from `misnamed` (red on `?elegant=0`, light and dark, before the fix), plus a landscape tap test: the bar says the button's words and its tap opens the sheet, not The Day.
 - **Not driven:** the no-cue day-of branch. It needs a live day with an empty run of show; Game Night's cues are untimed (always the card), and a bare plan dated today has no day hero at all.
 - 🔴 **Found, not fixed (separate):** a plan dated today with no schedule shows a lit "Yes, pencil them in" in "Before the big day", outside the hero: a second lit primary (`oneLitButtonOnTheBoard`'s rule) on the elegant and full boards.
-- **Merging:** this PR goes to the merge-queue session (`session_01HQQ5FViWtsZZbYJgw11DiP`), not straight to main; it numbers the release. What's new says `through: v2026.12.02.11`, the earliest it can ship; the queue session moves it to the slot it assigns.
+- **Merging:** this PR goes to the merge-queue session (`session_01HQQ5FViWtsZZbYJgw11DiP`), not straight to main; it numbers the release. The queue placed it after #442 (`.11`), so What's new says `through: v2026.12.02.12`.
 
 ; the Next bar is live as v2026.12.02.4
 
