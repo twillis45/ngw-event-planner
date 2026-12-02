@@ -124,7 +124,7 @@ describe('the recovered logic is recovered, not verified', () => {
     // Guards against the failure mode of a plausible-sounding rationale nobody wrote.
     const note = (type) => (getPlaybook(type).purchases || []).find((p) => p.id === 'p_ice').note;
     expect(note('Graduation')).toMatch(/Board-corrected/i);
-    expect(note('Graduation')).toMatch(/OUTDOOR event/);
+    expect(note('Graduation')).toMatch(/outdoor event/);   // sentence case since 12/2/2026 (capitals step 2)
     expect(note('Juneteenth Cookout')).toMatch(/outdoor June coolers/i);
     expect(note('Gender Reveal')).toMatch(/2 if hot\/outdoor/i);
     expect(note('Sweet 16')).toMatch(/hot room or outdoor party/i);

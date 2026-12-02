@@ -195,7 +195,7 @@ describe('a card must not argue with itself about when to act', () => {
     // It may only say "conservative end" while DENYING it — the false version
     // asserted it.
     expect(String(d.timingProvenance.claim)).not.toMatch(/sits in that window at its conservative end/i);
-    expect(String(d.timingProvenance.claim)).toMatch(/MIDDLE of that window, not at its conservative end/);
-    expect(String(d.timingProvenance.rationale)).toMatch(/THE DEADLINE WAS NOT MOVED/);
+    expect(String(d.timingProvenance.claim)).toMatch(/middle of that window, not at its conservative end/);
+    expect(String(d.timingProvenance.rationale)).toMatch(/The deadline was not moved/);
   });
 });

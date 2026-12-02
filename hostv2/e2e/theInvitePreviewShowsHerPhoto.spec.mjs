@@ -32,6 +32,17 @@ const EV = {
   vendors: [], budget: [], timeline: [], guests: [],
 };
 
+// With ?parts=new Make it yours is its own page (Wave 2 group C3, owner-approved
+// 12/2/2026); the old sheet, and its "Invite page message" row, is one tap down:
+// More, then All five on one page (as theInviteDesignDoorOpensTheKit reaches it).
+const openInvitePageMessage = async (page) => {
+  await openSectionByName(page, 'Make it yours', { settle: 700 });
+  await page.locator('[data-parts-kit="meaning"]').getByRole('button', { name: 'More' }).click();
+  await page.locator('[data-more] [data-row="all"]').click();
+  await expect(page.locator('#sheet-title')).toHaveText('Make it yours');
+  await page.getByRole('button', { name: /Invite page message/ }).first().click();
+};
+
 const boot = async (page, [w, h], ev = EV) => {
   await page.setViewportSize({ width: w, height: h });
   let stored = null;
@@ -63,8 +74,7 @@ const boot = async (page, [w, h], ev = EV) => {
   }, [session(), ev]);
   await page.goto(BASE + '?elegant=1&parts=new');
   await settled(page);
-  await openSectionByName(page, 'Make it yours', { settle: 700 });
-  await page.getByRole('button', { name: /Invite page message/ }).first().click();
+  await openInvitePageMessage(page);
   const kit = page.locator('[data-guests-kit="invite-design"]');
   await expect(kit).toBeVisible({ timeout: 10_000 });
   return kit;
@@ -115,7 +125,6 @@ test('a plan with a photo already set opens its preview with the photo', async (
   // Reopen: a fresh load of the page reads the saved version.
   await page.reload();
   await settled(page);
-  await openSectionByName(page, 'Make it yours', { settle: 700 });
-  await page.getByRole('button', { name: /Invite page message/ }).first().click();
+  await openInvitePageMessage(page);
   await expectPhotoInPreview(page, '[data-invite-sig]');
 });

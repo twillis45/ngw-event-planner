@@ -30,11 +30,12 @@ import SpacePartPage, { SPACE_TITLE } from './SpacePartPage.jsx';
 import SeatingPartPage, { SEATING_TITLE } from './SeatingPartPage.jsx';
 import ChecklistPartPage, { CHECKLIST_TITLE } from './ChecklistPartPage.jsx';
 import RisksPartPage, { RISKS_TITLE } from './RisksPartPage.jsx';
+import MeaningPartPage, { MEANING_TITLE } from './MeaningPartPage.jsx';
 import { led, engineGo } from './partsEngine.js';
 import '@app/guestsKit/kit.css';
 import './guestsKitSkin.css';
 
-export const PART_TITLE = { food: 'Food, drinks & supplies', venue: 'Venue', money: 'Your money', vendors: VENDORS_TITLE, calls: CALLS_TITLE, checklist: CHECKLIST_TITLE, date: DATE_TITLE, space: SPACE_TITLE, seating: SEATING_TITLE, risks: RISKS_TITLE };
+export const PART_TITLE = { food: 'Food, drinks & supplies', venue: 'Venue', money: 'Your money', vendors: VENDORS_TITLE, calls: CALLS_TITLE, checklist: CHECKLIST_TITLE, date: DATE_TITLE, space: SPACE_TITLE, seating: SEATING_TITLE, risks: RISKS_TITLE, meaning: MEANING_TITLE };
 const back = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const usd = (n) => formatCurrency(Math.round(Number(n) || 0));
 const range = (lo, hi) => (Math.round(lo) === Math.round(hi) ? usd(lo) : usd(lo) + '–' + usd(hi));
@@ -243,7 +244,7 @@ export default function PartsKitV2({ event, page, backTo, onBack, save, status =
   // column (PartPage pathAside); People you're hiring and Calls to make have
   // their card column there instead.
   // A docked step card owns the step's action (live check of #393): the page shows none.
-  const common = { nav, status: line, actionOff: !!(beside && cardOwnsAction), pathAside: wide1440 && layout !== 'phone' && !beside && !under && ['food', 'venue', 'money', 'date', 'space', 'seating'].includes(page) };
+  const common = { nav, status: line, actionOff: !!(beside && cardOwnsAction), pathAside: wide1440 && layout !== 'phone' && !beside && !under && ['food', 'venue', 'money', 'date', 'space', 'seating', 'meaning'].includes(page) };
   const body = (
     <div className="gk-app pushed" key={page}>
       {page === 'food' && <FoodPage key={event.id} event={event} save={save} foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} engine={engine} a={a} common={common} hero={heroes && heroes.food} />}
@@ -254,6 +255,7 @@ export default function PartsKitV2({ event, page, backTo, onBack, save, status =
       {page === 'space' && <SpacePartPage key={event.id} event={event} capacity={capacity} engine={engine} a={a} common={common} />}
       {page === 'seating' && <SeatingPartPage key={event.id} event={event} engine={engine} a={a} common={common} />}
       {page === 'checklist' && <ChecklistPartPage key={event.id} event={event} dinnerIds={dinnerIds} a={a} common={common} auto={auto} split={!!(auto || beside)} />}
+      {page === 'meaning' && <MeaningPartPage key={event.id} event={event} a={a} common={common} save={save} />}
       {page === 'risks' && <RisksPartPage key={event.id} risks={risks} a={a} common={common} auto={auto} split={!!(auto || beside)} />}
       {page === 'calls' && <CallsPartPage key={event.id} event={event} board={calls && calls.board} ordered={calls && calls.ordered} ndFor={calls && calls.ndFor} engine={engine} a={a} common={common} auto={auto} />}
     </div>

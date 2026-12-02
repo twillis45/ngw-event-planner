@@ -11,6 +11,8 @@ import { previewUrl } from './deployBase.mjs';
 const SELF_PINNED = [
   // Its own viewports, 390 and 1194 (Esc closes what it opened, 12/1/2026).
   '**/escapeClosesWhatItOpened.spec.mjs',
+  // Its own viewports, 390 and 1194 (the invite's copy is one solid ink on an even paper, owner 12/2/2026).
+  '**/theInviteCopyIsSolidInk.spec.mjs',
   // Its own viewports, 390 and 1194 (a full bar buys the liquor, owner 12/1/2026).
   '**/aFullBarBuysTheLiquor.spec.mjs',
   '**/theShellListsWearTheFrame.spec.mjs',
@@ -93,6 +95,7 @@ const SELF_PINNED = [
   // Its own viewports, 390, 1194 and 1440 (Date & time, Space and Who sits where have their pages, Wave 2 group B, 12/1/2026).
   '**/theDayTheRoomAndTheSeatsHaveTheirPages.spec.mjs',
   '**/whatCouldGoWrongHasItsPage.spec.mjs',
+  '**/makeItYoursHasItsPage.spec.mjs',
   // Five wide viewports itself (every wide board: stages in the rail, the title; 11/24/2026).
   '**/everyWideBoardKnowsItsEventAndStages.spec.mjs',
   // Six viewports itself, phone to desktop, including iPad Safari landscape (nothing tappable is clipped, 11/24/2026).
@@ -405,6 +408,8 @@ const VIEWPORT_INDEPENDENT = [
   '**/theAskSaysWhyThePricesRose.spec.mjs',
   // Its own viewport, 1440 (the Guests kit's bar background, live check .16).
   '**/theGuestsBarHasThePageBehindIt.spec.mjs',
+  // Its own viewports, 390 and 1194 (the invite's copy sits on top of its paper; no fade over it in the preview frame, owner 12/2/2026).
+  '**/theInviteCopySitsOnThePaper.spec.mjs',
 ];
 
 const NON_RESPONSIVE = [...SELF_PINNED, ...VIEWPORT_INDEPENDENT];

@@ -43,7 +43,7 @@ export const inviteTone = (event, opts = {}) => {
 };
 
 // ─── THE INVITE'S COLORS (owner-approved palettes, 11/24/2026: "build it") ───
-// Eight palettes, each a paper, an ink and an accent (with the accent's
+// Eleven palettes (eight from 11/24/2026, three deep ones from 12/2/2026), each a paper, an ink and an accent (with the accent's
 // ornament hue and a muted line), stored in the SAME field as the old paper
 // choice: event.inviteStyle. One parser reads every value:
 //   ''             today's tone engine (cream, dark when formal, muted when
@@ -66,6 +66,14 @@ export const INVITE_PALETTES = [
   { key: 'midnight-gold', name: 'Midnight & Gold', paper: '#fbf7ec', ink: '#18213d', sub: '#535a6e', hue: '#c5a04c', accent: '#22305e', onAccent: '#fbf7ec', line: '#ddd2b4' },
   { key: 'forest-oxblood', name: 'Forest & Oxblood', paper: '#f7f1e3', ink: '#1f3a2c', sub: '#58604f', hue: '#8b3a3f', accent: '#6e1f26', onAccent: '#ffffff', line: '#dcd2bc' },
   { key: 'dusty-silver', name: 'Dusty Blue & Silver', paper: '#fcfcfd', ink: '#2b3a4c', sub: '#5a6470', hue: '#a7b0bb', accent: '#4a6585', onAccent: '#ffffff', line: '#dde1e6' },
+  // THE DEEP ONES (owner, 12/2/2026: "make sure we have rich burgundy, deep purple,
+  // deep orange paper too"). Each is a cream paper with its deep color as ink,
+  // and that color is also offered as a dark paper (arrangement 2); the accent
+  // is a second dark paper where it clears the gate (arrangement 4) — burnt
+  // orange is Teal & Burnt Orange's. Measured with the gate below.
+  { key: 'burgundy-champagne', name: 'Burgundy & Champagne', paper: '#f8f1e8', ink: '#5a1426', sub: '#6b5058', hue: '#c9a35b', accent: '#7a5a1e', onAccent: '#ffffff', line: '#e2d3c3' },
+  { key: 'aubergine-lilac', name: 'Aubergine & Lilac', paper: '#f5f1f8', ink: '#2e1650', sub: '#5d5268', hue: '#b39ddb', accent: '#5b3a91', onAccent: '#ffffff', line: '#dcd3e6' },
+  { key: 'teal-orange', name: 'Teal & Burnt Orange', paper: '#fbf4ea', ink: '#123d3f', sub: '#4e5b59', hue: '#e0782c', accent: '#a3420c', onAccent: '#ffffff', line: '#e4d6c4' },
 ];
 const PALETTE_BY_KEY = Object.fromEntries(INVITE_PALETTES.map((p) => [p.key, p]));
 export const paletteByKey = (key) => PALETTE_BY_KEY[key] || null;
@@ -83,30 +91,65 @@ export const contrastRatio = (a, b) => { const x = lumOf(a), y = lumOf(b); retur
 // against the paper and both ends, and the WORST number counts.
 // A dark paper's lit top is a faint sheen, not 45% white (the dark stock's own
 // gradient: .inv2-dark .inv2-sheet), so it is measured at 8%.
+// The gate keeps its stricter estimate of the lit top (45% light, 8% dark) even
+// though the paper is drawn flatter since 12/2/2026 (12% and 3%, inviteSheetVars):
+// a gate stricter than the page only ever errs toward more contrast, and it
+// keeps the set of offered arrangements the one the owner approved.
 export const paperTop = (paper) => mixHex(paper, '#ffffff', lumOf(paper) < 0.18 ? 0.08 : 0.45);
 export const paperFoot = (paper) => mixHex(paper, '#000000', 0.06);
 export const worstOnPaper = (fg, paper) => Math.min(contrastRatio(fg, paper), contrastRatio(fg, paperTop(paper)), contrastRatio(fg, paperFoot(paper)));
+// The dark paper exactly as drawn (inviteSheetVars: 3% lit top, 5% shaded foot).
+// The cream-ink dark papers (owner, 12/2/2026) were designed and measured on
+// it, so they are gated on it; every other arrangement keeps the stricter
+// estimate above.
+export const worstOnDrawnDark = (fg, paper) => Math.min(contrastRatio(fg, paper), contrastRatio(fg, tintHex(paper, 0.03)), contrastRatio(fg, tintHex(paper, -0.05)));
 export const GATE = { ink: 4.5, inkTarget: 7, text: 4.5 };
 const isDarkHex = (h) => lumOf(h) < 0.18;
 
+// ── A DARK PAPER IS A REAL COLOR (owner, 12/1/2026: "Darker color papers
+// don't have enough saturation, too washed") ─────────────────────────────────
+// A dark paper keeps its hue and lightness and gains saturation: x1.7 or +25
+// points, whichever is more, up to 62%. A color already more saturated than
+// that (a vivid deep orange) keeps its own: this only ever deepens.
+const hslOf = (h) => {
+  const [r, g, b] = rgbOf(h).map((v) => v / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b); const l = (mx + mn) / 2;
+  if (mx === mn) return [0, 0, l];
+  const d = mx - mn; const s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+  const hh = mx === r ? ((g - b) / d + (g < b ? 6 : 0)) : mx === g ? ((b - r) / d + 2) : ((r - g) / d + 4);
+  return [hh * 60, s, l];
+};
+const hexOfHsl = ([h, s, l]) => {
+  const k = (n) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+  const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return hexOf([f(0), f(8), f(4)].map((v) => v * 255));
+};
+export const deepenPaper = (hex) => {
+  const [h, s, l] = hslOf(hex);
+  return hexOfHsl([h, Math.max(s, Math.min(0.62, Math.max(s * 1.7, s + 0.25))), l]);
+};
+
 /** The text pairs of one set of colors, each at its worst on the paper. */
-export function measureColors(c) {
+export function measureColors(c, worst = worstOnPaper) {
   return {
-    ink: worstOnPaper(c.ink, c.paper), accent: worstOnPaper(c.accent, c.paper),
-    sub: worstOnPaper(c.sub, c.paper), yes: contrastRatio(c.onAccent, c.accent),
+    ink: worst(c.ink, c.paper), accent: worst(c.accent, c.paper),
+    sub: worst(c.sub, c.paper), yes: contrastRatio(c.onAccent, c.accent),
   };
 }
-export const passesGate = (c) => { const m = measureColors(c); return m.ink >= GATE.ink && m.accent >= GATE.text && m.sub >= GATE.text && m.yes >= GATE.text; };
+export const passesGate = (c, worst = worstOnPaper) => { const m = measureColors(c, worst); return m.ink >= GATE.ink && m.accent >= GATE.text && m.sub >= GATE.text && m.yes >= GATE.text; };
 
 // A color made text on a paper it does not clear: deepened (light paper) or
 // lightened (dark paper) in small steps, at most 45% of the way, so it still
 // reads as that palette's color (the way the gold ornament's text is navy).
-function textGrade(color, paper) {
-  if (worstOnPaper(color, paper) >= GATE.text) return color;
+// On a dark paper whose ink is the palette's own cream (the palette's light
+// paper), the accent and muted text may lift up to 80% (owner, 12/2/2026: "offer
+// all of them"): a mid-dark accent paper (oxblood, berry, navy) needs more than
+// 45% to clear 4.5:1, and a lifted accent still reads as its family on it.
+function textGrade(color, paper, most = 0.45, worst = worstOnPaper) {
+  if (worst(color, paper) >= GATE.text) return color;
   const to = isDarkHex(paper) ? '#ffffff' : '#000000';
-  for (let t = 0.05; t <= 0.4501; t += 0.05) {
+  for (let t = 0.05; t <= most + 0.0001; t += 0.05) {
     const c = mixHex(color, to, t);
-    if (worstOnPaper(c, paper) >= GATE.text) return c;
+    if (worst(c, paper) >= GATE.text) return c;
   }
   return null;
 }
@@ -118,17 +161,31 @@ const ORDERS = [['paper', 'ink', 'accent'], ['paper', 'accent', 'ink'], ['ink', 
 /** One arrangement's colors, before the gate. Exported for the test. */
 export function arrange(p, order) {
   const base = { paper: p.paper, ink: p.ink, accent: p.accent };
-  const paper = base[order[0]];
-  if (order[0] === 'paper' && order[1] === 'ink') return { paper, ink: p.ink, accent: p.accent, sub: p.sub, hue: p.hue, onAccent: p.onAccent, line: p.line };
-  const ink = textGrade(base[order[1]], paper);
-  // The accent keeps its family: its ornament hue when that clears the paper.
-  const accentBase = order[2] === 'accent' && isDarkHex(paper) ? p.hue : base[order[2]];
-  const accent = textGrade(accentBase, paper);
-  if (!ink || !accent) return null;
-  const sub = textGrade(mixHex(ink, paper, 0.3), paper);
-  // Text on the accent fill (the Yes button): whichever of paper, ink or white reads best.
-  const onAccent = [paper, ink, '#ffffff'].sort((a, b) => contrastRatio(b, accent) - contrastRatio(a, accent))[0];
-  return { paper, ink, accent, sub: sub || ink, hue: order[2] === 'accent' ? p.hue : accent, onAccent, line: mixHex(paper, ink, 0.18) };
+  if (order[0] === 'paper' && order[1] === 'ink') return { paper: p.paper, ink: p.ink, accent: p.accent, sub: p.sub, hue: p.hue, onAccent: p.onAccent, line: p.line };
+  const dark = isDarkHex(base[order[0]]);
+  const paper = dark ? deepenPaper(base[order[0]]) : base[order[0]];
+  const build = (most, worst, accentBase, hueFor) => {
+    const ink = textGrade(base[order[1]], paper, most, worst);
+    const accent = textGrade(accentBase, paper, most, worst);
+    if (!ink || !accent) return null;
+    const sub = textGrade(mixHex(ink, paper, 0.3), paper, most, worst);
+    // Text on the accent fill (the Yes button): whichever of paper, ink or white reads best.
+    const onAccent = [paper, ink, '#ffffff'].sort((a, b) => contrastRatio(b, accent) - contrastRatio(a, accent))[0];
+    return { paper, ink, accent, sub: sub || ink, hue: hueFor(accent), onAccent, line: mixHex(paper, ink, 0.18) };
+  };
+  // Today's rule: a lift of at most 45%, measured on the strict estimate. The
+  // accent keeps its family: its ornament hue when that clears the paper.
+  const strict = build(0.45, worstOnPaper, order[2] === 'accent' && dark ? p.hue : base[order[2]], (accent) => (order[2] === 'accent' ? p.hue : accent));
+  if (strict && passesGate(strict)) return strict;
+  // CREAM ON A DARK PAPER (owner, 12/2/2026: "offer all of them"): where today's
+  // rule turns a dark paper away, the palette's own cream as ink, its hue as the
+  // accent, lifted up to 80% and measured on the paper as drawn. Marked so the
+  // gate measures it the same way.
+  if (dark && order[1] === 'paper' && order[2] !== 'paper') {
+    const wide = build(0.8, worstOnDrawnDark, p.hue, (accent) => (contrastRatio(p.hue, paper) >= 3 ? p.hue : accent));
+    if (wide) return { ...wide, gate: 'drawn' };
+  }
+  return strict;
 }
 
 /** The arrangements a palette offers: only those that pass the gate, each with
@@ -139,7 +196,7 @@ export function arrangementsFor(paletteOrKey) {
   const out = [];
   ORDERS.forEach((order, index) => {
     const c = arrange(p, order);
-    if (c && passesGate(c)) out.push({ index, order, ...c, dark: isDarkHex(c.paper) });
+    if (c && passesGate(c, c.gate === 'drawn' ? worstOnDrawnDark : worstOnPaper)) out.push({ index, order, ...c, dark: isDarkHex(c.paper) });
   });
   return out;
 }
@@ -216,8 +273,10 @@ export function invitePaletteFor(event, opts = {}) {
 /** The seven variables .inv2-sheet reads. */
 export const inviteSheetVars = (c) => ({
   // The paper's lit top and shaded foot, in the stock's own shape (styles.css
-  // .inv2-sheet reads them): a light paper lit 45%, a dark one 6%.
-  '--paper-top': tintHex(c.paper, c.dark ? 0.06 : 0.45), '--paper-foot': tintHex(c.paper, c.dark ? -0.1 : -0.035),
+  // .inv2-sheet reads them). Flatter since 12/2/2026 (owner: "more consistency
+  // in the color across the paper"): a light paper lit 12% (was 45%), a dark
+  // one 3% (was 6%) and shaded 5% at the foot (was 10%).
+  '--paper-top': tintHex(c.paper, c.dark ? 0.03 : 0.12), '--paper-foot': tintHex(c.paper, c.dark ? -0.05 : -0.035),
   '--stock-paper': c.paper, '--stock-ink': c.ink, '--stock-sub': c.sub,
   '--hue': c.hue, '--hue-deep': c.accent, '--stock-line': c.line, '--on-hue': c.onAccent,
 });

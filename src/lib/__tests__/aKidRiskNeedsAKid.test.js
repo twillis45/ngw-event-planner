@@ -80,7 +80,8 @@ describe('a kid-scoped risk needs a kid', () => {
   test('…and the hazard survives, because it was never only about kids', () => {
     const r = allergyRow(ADULTS);
     expect(r.trigger).toMatch(/allerg/i);
-    expect(r.severity).toBe('high');
+    // An allergy is Safety (owner, 12/2/2026: the risk-tier rule; aSafetyRiskIsFiledAsSafety).
+    expect(r.severity).toBe('critical');
     expect(r.mitigation).toMatch(/allerg/i);
   });
 
