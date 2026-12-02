@@ -70,9 +70,12 @@ for (const [label, style] of CASES) for (const size of SIZES) {
           return /text/.test(cs.backgroundClip || '') || /text/.test(cs.webkitBackgroundClip || '') || (cs.webkitTextFillColor && cs.webkitTextFillColor !== cs.color && cs.webkitTextFillColor === 'rgba(0, 0, 0, 0)');
         }).map((el) => el.className);
         const b = getComputedStyle(sheet, '::before'), a = getComputedStyle(sheet, '::after');
-        return { clipped, isolation: getComputedStyle(sheet).isolation, beforeZ: b.zIndex, afterZ: a.zIndex, sheen: /118deg/.test(a.backgroundImage) };
+        // No blend mode either: one inside the sheet drops the copy's subpixel
+        // smoothing, so its own pixels change with the paper (CI, 12/2/2026).
+        return { clipped, isolation: getComputedStyle(sheet).isolation, beforeZ: b.zIndex, afterZ: a.zIndex, sheen: /118deg/.test(a.backgroundImage),
+          blend: [b.mixBlendMode, a.mixBlendMode] };
       });
-      expect(found).toEqual({ clipped: [], isolation: 'isolate', beforeZ: '-1', afterZ: '-1', sheen: false });
+      expect(found).toEqual({ clipped: [], isolation: 'isolate', beforeZ: '-1', afterZ: '-1', sheen: false, blend: ['normal', 'normal'] });
     });
 
     test('the paper is one even colour: no top-left glow, no mottle', async ({ page }) => {

@@ -2873,8 +2873,12 @@ button:disabled, .cta:disabled{ pointer-events:none; }
    want copy to have gradient on top"): on a phone .inv2-face is display:contents,
    so z-index:1 on the sheet's children never reached the text. The sheet is its
    own layer (isolation, above) and these paint at -1 inside it. The 420px cloud
-   layer is gone (owner, 12/2/2026: "too mottled"); the fine grain stays. */
-.inv2-sheet::before{ content:""; position:absolute; inset:0; pointer-events:none; z-index:-1; mix-blend-mode:multiply;
+   layer is gone (owner, 12/2/2026: "too mottled"); the fine grain stays.
+   No blend mode on either layer: a blend inside the sheet makes Chrome draw the
+   copy into an offscreen layer and drop subpixel text smoothing, so where it is on
+   (CI, Windows, Linux) the copy's own pixels change with the paper. At this
+   grain's strength plain alpha matches multiply/screen within 4/255. */
+.inv2-sheet::before{ content:""; position:absolute; inset:0; pointer-events:none; z-index:-1;
   background-image:
     repeating-linear-gradient(0deg, rgba(120,96,60,.05) 0 1px, rgba(120,96,60,0) 1px 3px),
     repeating-linear-gradient(90deg, rgba(120,96,60,.038) 0 1px, rgba(120,96,60,0) 1px 4px),
@@ -2925,7 +2929,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
     inset 0 -2px 3px rgba(0,0,0,.5),
     0 1px 2px rgba(0,0,0,.5), 0 26px 60px -24px rgba(0,0,0,.85);
 }
-.inv2-dark .inv2-sheet::before{ mix-blend-mode:screen; opacity:.45; /* was .85: "too mottled" (owner, 12/2/2026) */
+.inv2-dark .inv2-sheet::before{ opacity:.45; /* was .85: "too mottled" (owner, 12/2/2026) */
   background-image:
     repeating-linear-gradient(0deg, rgba(236,229,216,.045) 0 1px, rgba(236,229,216,0) 1px 3px),
     repeating-linear-gradient(90deg, rgba(236,229,216,.035) 0 1px, rgba(236,229,216,0) 1px 4px),
