@@ -123,7 +123,8 @@ export const DAY_PART = {
   steps: [
     { k: 'before', label: DAY_OF_LIST_LABEL, when: (s) => !!s.dayOf,
       done: (s) => s.dayOf.done >= s.dayOf.total, now: (s) => s.beforeLit,
-      value: (s) => s.dayOf.done + ' of ' + s.dayOf.total },
+      // Settled, the count lives on the folded card; the step says Done, once.
+      value: (s) => (s.dayOf.done >= s.dayOf.total ? 'Done' : s.dayOf.done + ' of ' + s.dayOf.total) },
     ...PHASE_STEPS.map(phaseStep),
   ],
   action: (s, current) => {

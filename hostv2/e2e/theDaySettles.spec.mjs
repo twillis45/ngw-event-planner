@@ -167,3 +167,12 @@ test('c. with the list settled, optional suggestions fold with it and stay reach
   await line.click();
   await expect(page.getByText(/Worth a spot on the schedule/)).toBeVisible();
 });
+
+test('d. the day before, settled: the count is said once, on the folded card', async ({ page }) => {
+  await boot(page, { day: EVE, at: '10:00:00' });
+  const n = await tickAll(page);
+  await expect(page.locator('[data-dayof-collapsed]')).toContainText(`All ${n} confirmed`);
+  const stepRow = page.locator('[data-day-path] [data-step="before"]');
+  await expect(stepRow).toContainText('Done');
+  await expect(stepRow).not.toContainText(`${n} of ${n}`);
+});

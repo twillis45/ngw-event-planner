@@ -65,7 +65,8 @@ describe('DAY_PART: the path, live', () => {
     const p = path(s);
     expect(p.current).toBe('program');
     const by = Object.fromEntries(p.steps.map((x) => [x.k, x]));
-    expect(by.before).toMatchObject({ state: 'done', val: '9 of 9' });
+    // Settled, the step says Done; the folded card keeps the count (coordinator, 12/2/2026).
+    expect(by.before).toMatchObject({ state: 'done', val: 'Done' });
     expect(by.setup).toMatchObject({ state: 'done', label: 'Setup' });
     expect(by.doors).toMatchObject({ state: 'done', label: 'Doors' });
     expect(by.program).toMatchObject({ state: 'now', label: 'The event', val: '2 to go' });
@@ -222,4 +223,14 @@ describe('daySpine: the spine reads the phases the path reads', () => {
     const { phases } = daySpine(ev({ rosDone: { a: true } }), bare);
     expect(phases.find((p) => p.id === 'setup')).toMatchObject({ done: 1, total: 2 });
   });
+});
+
+// ── SAID ONCE (coordinator, 12/2/2026) ──────────────────────────────────────
+// A settled day-of list's count lives on its folded card ("All 8 confirmed");
+// the path's step reads "Done", the way a finished phase does.
+test('a settled day-of step reads Done, not its count', () => {
+  const p = path(dayPathState(ev(), ROS, now(ROS[0], false), { live: false, list: list(8, 8) }));
+  expect(p.steps.find((x) => x.k === 'before')).toMatchObject({ state: 'done', val: 'Done' });
+  const open = path(dayPathState(ev(), ROS, now(ROS[0], false), { live: false, list: list(3, 8) }));
+  expect(open.steps.find((x) => x.k === 'before').val).toBe('3 of 8');
 });
