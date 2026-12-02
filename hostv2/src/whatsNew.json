@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-02",
+    "through": "v2026.12.02.8",
+    "headline": "What you've spent, counted from your shopping list",
+    "bullets": [
+      "Ticked something on your shopping list? Type what you paid right on the row.",
+      "Your money now counts what you've bought, marked est. until you enter what you paid.",
+      "Setting a vendor to Deposit paid now counts the deposit as spent."
+    ]
+  },
+  {
+    "date": "2026-12-02",
     "through": "v2026.12.02.7",
     "headline": "Safety first, solid-ink invitations, and plain-spoken tips",
     "bullets": [

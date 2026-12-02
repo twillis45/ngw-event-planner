@@ -103,7 +103,11 @@ describe('no dollar moved', () => {
     expect(s.foodEstimate).toBe(3448);
     expect(s.suppliesEstimate).toBe(898);
     expect(s.capacityEstimate).toBe(1453);
-    expect(s.expected).toBe(5799);
+    // 5799 -> 5801 on 12/2/2026 (coordinator ruling): expected never reads below
+    // the shopping list's own total; the list is $2 above the $5-rounded forecast.
+    // The components above are unchanged; the $2 is listFloor.
+    expect(s.listFloor).toBe(2);
+    expect(s.expected).toBe(5801);
     expect(s.committed).toBe(0);
   });
 });
