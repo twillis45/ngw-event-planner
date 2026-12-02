@@ -352,9 +352,18 @@ const sectionNames = async (page) => {
   // The new shell's sidebar (the default since 12/1/2026) also holds its own
   // chrome as rows (Icons only, the plan switcher, Search, the four places);
   // its sections are the rows that open one.
+  // On a phone (the tab bar) the sections are the rows of the Your plan tab.
+  if (await page.locator('[data-shell-tabs]').count()) {
+    await page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }).click();
+    const rows = page.locator('[data-your-plan] [data-yp-part], [data-your-plan] [data-yp-section]');
+    await expect(rows.first()).toBeVisible({ timeout: 8000 });
+    return rows.evaluateAll((rs) => rs.map((r) => (r.getAttribute('aria-label') || r.innerText.split('\n')[0]).trim()).filter(Boolean));
+  }
+  // Held upright, the iPad's sidebar is off-canvas until ☰, so its rows have
+  // no rendered text; each names itself (aria-label).
   const side = page.locator('[data-yp-part], [data-side-section]');
   if (await side.count()) {
-    return side.evaluateAll((rows) => rows.map((r) => (r.querySelector('.srail-l') || r).innerText.split('\n')[0].trim()).filter(Boolean));
+    return side.evaluateAll((rows) => rows.map((r) => (r.getAttribute('aria-label') || (r.querySelector('.srail-l') || r).innerText.split('\n')[0]).trim()).filter(Boolean));
   }
   if (await page.locator('.srail-row').count()) {
     return page.locator('.srail-row').evaluateAll((rows) => rows.map((r) => (r.querySelector('.srail-l, .srail-name') || r).innerText.split('\n')[0].trim()).filter(Boolean));

@@ -433,3 +433,59 @@ repastCommunityAttribution, theBarIsOnEveryFoodTab, theShoppingRowOpensInPlace, 
 totalSurvivesScroll, bringersComeFromTheGuestList, shoppingTakeaway, theSpreadCountsWhatTheHeroCounts,
 aTownSuggestsItsMarket, marketUnderTwoNames, friendsBringTheSides, theMenuHeroRollsToTheNextQuestion,
 theBoardPackageFollowUps (row 5, dietary); dietaryHoldsTwo done.
+
+## Sheets hand-off on flip-triage-vendors-board (12/2, e2e:build)
+
+### Ruling: a lit button in the pane bar is read by screen (coordinator, 12/2/2026)
+theNumbersAgree "a new Thanksgiving for 12" failed on desktop. The lit "Plan with $400" sits in the
+pane's top bar ([data-shell-cta]), above the question that names $400. The check read context in DOM
+order, so the question came after the button and didn't count.
+
+- **The conflict:** UX_13 §2 (owner, 11/25) puts the pane's action in its top bar on tablet and
+  desktop. It is newer than #252.
+- **The ruling:** both rules hold when #252 is read by screen, not by DOM order. A lit button may name
+  a figure only when that figure is visible on the same screen, in the question it answers.
+- **The test now:** for a button in [data-shell-cta], the context is the pane's question (`.ask`,
+  `.hero-card`). It counts only the text nodes that are inside the viewport at that moment, with no
+  scrolling.
+- **Why it isn't looser:** the button still can never name a figure that's off screen, or one that no
+  visible question states.
+
+Red-proofed on the Thanksgiving row, desktop. Each fault made the row fail with
+`the lit "Plan with $400" offers $400`:
+- question hidden (`.ask, .hero-card { visibility: hidden }`);
+- question moved off screen (`translateY(-3000px)`).
+
+All three rows pass on all 7 projects. The section listing reaches the phone (rows on the Your plan
+tab) and the upright iPad (the off-canvas sidebar's rows, named by aria-label).
+
+### Bucket (b): a long action covered the list column's ⋯
+**Where:** the narrow list column (360–440px) beside a card column, from 1024 up (vendors, calls,
+checklist, risks).
+
+**Before:** the main button had 168px in the pane bar. A decision's label ("Go with one or two needs —
+label dishes and plan a safe plate") wrapped to five lines over the title row and took the ⋯ tap.
+
+**Fix:** that column gives its button the phone's place, full width at the column's foot
+(styles.css, `[data-beside]`).
+
+**Tests:**
+- aLongActionLeavesTheMore (new) was red on tablet-land and tablet-tall before the fix and is
+  7 / 7 after.
+- aFriendsgivingIsItsOwnPlan is 7 / 7.
+- Regression: the action-placement specs (aDockedCardReadsCleanly, eachPartHasItsPage,
+  groupAHasItsPages, theChecklistHasItsPage, theDayTheRoomAndTheSeatsHaveTheirPages,
+  theDinnerInsideTheTrip, whatCouldGoWrongHasItsPage) and the edited specs: 495 passed,
+  208 skipped, 0 failed.
+
+### Rows moved
+| Spec | Bucket | New-view equivalent / change |
+|---|---|---|
+| aTownSuggestsItsMarket, marketUnderTwoNames | c | vendors ⋯ "Which market you’re in" opens the sheet with the market row |
+| tryFirstSignInToKeep | c | You & settings from the new sidebar (openSectionByName), not the old "Sections" rail |
+| theInviteWearsItsColors | a + new | old Invite page pinned ?parts=old; new kit test: palette, then arrangement, on Design this page, in the framed preview and the guest's invite. Red-proofed: palette write removed (aria-pressed stays false); arrangement write removed (data-pal stays forest-oxblood) |
+| theGuestQrIsAKitSheet | a | the old QR sheet pinned ?parts=old (the kit's QR is the default, tested above it) |
+| aChosenCallIsNotACatchUp, aFriendsgivingIsItsOwnPlan | c | calls/food ⋯ "Every call on one page" / "Everything on one page" |
+| aPlusOneRowSaysWhoItBrings | c | reads the vendors part page; both figures are 3 of 7 |
+| everyDraftHasItsOwnVoices, everySheetKeepsTheCohesionRules | c | openVendorCards |
+| anEditOnTheSecondDeviceStillSyncs | c | Guests from the sidebar (Next step no longer shows the "planned around" tile) |
