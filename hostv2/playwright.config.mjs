@@ -388,6 +388,8 @@ const VIEWPORT_INDEPENDENT = [
   // Its own viewports, 390 and 1194, on its own 5277 bundle (the invite
   // preview shows her photo, owner report 12/1/2026).
   '**/theInvitePreviewShowsHerPhoto.spec.mjs',
+  // Its own viewport, 320×640, both shells (tab labels keep clear, 12/1/2026).
+  '**/theTabLabelsKeepClearAt320.spec.mjs',
 ];
 
 const NON_RESPONSIVE = [...SELF_PINNED, ...VIEWPORT_INDEPENDENT];
