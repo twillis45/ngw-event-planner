@@ -125,7 +125,11 @@ const hexOfHsl = ([h, s, l]) => {
 };
 export const deepenPaper = (hex) => {
   const [h, s, l] = hslOf(hex);
-  return hexOfHsl([h, Math.max(s, Math.min(0.62, Math.max(s * 1.7, s + 0.25))), l]);
+  // JEWEL TONES, NOT CRAYONS (owner, 12/2/2026: "some feel a little elementary
+  // primary colorish"): a dark paper sits at 27% lightness or deeper, and its
+  // saturation between 38% and 55% — wine, aubergine, cognac, ink blue.
+  const sat = Math.min(0.55, Math.max(0.38, s * 1.7, s + 0.25));
+  return hexOfHsl([h, sat, Math.min(l, 0.27)]);
 };
 
 /** The text pairs of one set of colors, each at its worst on the paper. */
