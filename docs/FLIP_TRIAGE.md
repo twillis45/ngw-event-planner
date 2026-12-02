@@ -277,3 +277,6 @@ TOTAL 286
   1 theShellHasFourTabs  [element missing 1]
   1 theStartTimeHasTwoEditorsAndOneStore  [old sheet content not on the part page 1]
 ```
+After merging vendors final (2144d9e, d0e8288e) and rebuilding: aCashBarAsksWhatTheHostStillCovers,
+theBoardPackage and theDemoShowsWhatItSays are green; theBoardPackageFollowUps keeps 1 (row 5,
+Dietary needs). Sheets residue: 267 in 68 specs.
