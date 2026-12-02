@@ -135,6 +135,20 @@ export const QTY_SOURCES = {
     limitations: ['commercial_interest_disclosed'],
     claim: 'The US bar-provisioning convention is TWO drinks per guest in the first hour, then ONE per guest per hour after — not a flat one per hour. Three publishers state it identically: a 3-hour event plans 4 drinks a guest, a 4-hour event 5, a 5-hour event 6. All three also insist on what the number IS: a purchasing convention sized so the bar does not run dry, explicitly "not a law of nature and not a prescription" (party-portions) and "a conservative purchasing allowance, not a prediction or recommendation of how much anyone should consume" (Sipulus, same convention). The caterer publishing the primary figure sells catering and bar service, so the interest runs toward buying more rather than less.',
   },
+  // ─── 12/1/2026: POURS PER BOTTLE, for the shared bar-spirits line ─────────
+  // (playbooks/barSpirits.js). Owner: "Add liquor but make sure change is
+  // systematic and has complete coverage." The bar's spirits are sized as
+  // drinks per guest x the spirits share (bar-provision-2026) / pours per
+  // 750ml. The pour is the federal standard drink; the count of pours is
+  // arithmetic on it, stated below.
+  'niaaa-standard-drink-2026': {
+    org: 'National Institute on Alcohol Abuse and Alcoholism (NIH), "What Is A Standard Drink?" (updated December 2025)',
+    url: 'https://www.niaaa.nih.gov/alcohols-effects-health/what-standard-drink',
+    fetched: '2026-12-01',
+    sourceClass: 'government',
+    claimType: 'planning_guidance',
+    claim: 'In the United States one standard drink contains about 14 grams, or about 0.6 fluid ounces, of pure alcohol: a 1.5 fl oz shot of 80-proof distilled spirits (gin, rum, tequila, vodka, whiskey). A 750ml bottle holds 25.4 fl oz, so it pours 16 full 1.5 oz drinks with a little left over; The Party Source\'s 100-guest planning guide (3/14/2026) states the same 16 cocktails a bottle.',
+  },
   'ice-party-2026': {
     org: 'Summer & Cinnamon ice-per-person guide (2026-06-02) and the LoveMyDrink party ice guide (2026-08-08), independent party-planning publishers',
     url: 'https://summerandcinnamon.com/how-much-ice-per-person/',

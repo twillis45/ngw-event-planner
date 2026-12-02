@@ -102,8 +102,20 @@ const TOAST = /\b(champagne|sparkling|prosecco|toast)\b/i;
 // non-alcoholic drinks and ice", so "and ice" is said only when an ice line is
 // among them. A pick that hosts drink tickets before the cash bar adds one set:
 // the tickets, poured from the playbook's own bar lines (not the toast).
+// ONLY LINES A CASH PICK CAN REACH (12/1/2026). The shared bar lines
+// (barSpirits.js) are gated to a full or open bar, so they never stand under a
+// cash pick; read into the tickets set, a line priced by the bottle would take
+// the tickets' two-a-guest count. A line gated on the drinks call joins a set
+// only when some cash pick shows it.
+const reachableUnder = (p, parent) => {
+  const w = p && p.whenChoice;
+  if (!w || w.id !== parent.decision.id) return true;
+  if (Array.isArray(w.in)) return parent.picks.some((o) => w.in.includes(o));
+  if (Array.isArray(w.not)) return parent.picks.some((o) => !w.not.includes(o));
+  return true;
+};
 function builtFrom(pb, parent) {
-  const bev = (pb.purchases || []).filter((p) => p && p.category === 'beverage');
+  const bev = (pb.purchases || []).filter((p) => p && p.category === 'beverage' && reachableUnder(p, parent));
   const isAlcohol = (p) => ALCOHOL.test(`${p.item || ''} ${String(p.id || '').replace(/^p_/, '').replace(/_/g, ' ')}`);
   const plainLines = bev.filter((p) => !isAlcohol(p));
   const plain = plainLines.map((p) => p.id);
