@@ -124,3 +124,10 @@ describe('expected, room left and spoken for', () => {
     expect(s.expectedEstimated).toBe(s.expected - 25);
   });
 });
+
+test('the old sheet’s headline does not call bought groceries booked', () => {
+  const plan = playbookFoodPlan(PLAN, { priceFactor: 1 });
+  const [cake] = plan.list.filter((i) => i.group !== 'Supplies');
+  const c = budgetHeroCopy({ ...PLAN, totalBudget: 5000, foodGot: { [cake.id]: true } }, 1);
+  expect(c.line).toMatch(/none of it booked yet/);
+});
