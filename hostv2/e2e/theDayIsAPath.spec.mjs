@@ -172,3 +172,55 @@ test('the playbook nudge folds into "More for today"; the day alert stays in vie
   await more.locator(':scope > summary').click();
   await expect(more.getByText(/Many hosts anchor the day/)).toBeVisible();
 });
+
+// ── THE START-TIME QUESTION (spec §4a, Q2) ──────────────────────────────────
+// Asked on the preview day, only while the start time is ours, with Date &
+// time's own button; it writes through writeStartTime. It is the one ask: the
+// walk-through's pencil offer (the same ask) steps aside while it is up.
+const untimed = (extra) => ({ id: 'day-q-probe', type: 'Birthday', name: 'Question probe', date: dateIn(10), timeOfDay: 'afternoon',
+  guestMode: 'count', guestCount: 20, guests: [], vendors: [], budget: [], timeline: [], ...extra });
+const bootEvent = async (page, ev, flag = true) => {
+  await page.addInitScript((e) => {
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
+    localStorage.setItem('ngw-welcomed', '1');
+    localStorage.setItem('ngw-v2-welcomed', '1');
+    localStorage.setItem('ngw-hostv2-last-event', e.id);
+    if (!localStorage.getItem('ngw-hostv2-custom-events')) localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e]));
+  }, ev);
+  await page.goto(flag ? '?elegant=1&parts=new' : '?elegant=1');
+  await settled(page);
+  await goToStage(page, 'The Day');
+  await settled(page);
+};
+
+test('no start time yet: "Is {proposal} right?", and Use {proposal} is the one lit button', async ({ page }) => {
+  await bootEvent(page, untimed());
+  const q = page.locator('[data-day-path] [data-day-question="start-time"]');
+  await expect(q).toBeVisible();
+  await expect(q).toContainText(/Is \d{1,2}:\d{2} [AP]M right\?/);
+  const use = q.getByRole('button', { name: /^Use \d{1,2}:\d{2} [AP]M$/ });
+  await expect(use).toBeVisible();
+  await expect(page.getByText('Want me to pencil in times?')).toHaveCount(0);
+  const lit = await oneLitAtEveryScrollStop(page);
+  expect(lit).toHaveLength(1);
+  expect(lit[0]).toMatch(/^Use /);
+  await toTop(page);
+  await use.click();
+  await settled(page);
+  await expect(page.locator('[data-day-question]')).toHaveCount(0);
+});
+
+test('our derived time: "Is 3:00 PM right?" and "Yes, 3:00 PM is right" confirms it', async ({ page }) => {
+  await bootEvent(page, untimed({ startTime: '15:00', startTimeSource: 'derived' }));
+  const q = page.locator('[data-day-path] [data-day-question="start-time"]');
+  await expect(q).toContainText('Is 3:00 PM right?');
+  await q.getByRole('button', { name: 'Yes, 3:00 PM is right' }).click();
+  await settled(page);
+  await expect(page.locator('[data-day-question]')).toHaveCount(0);
+});
+
+test('without ?parts=new the pencil offer is as it was', async ({ page }) => {
+  await bootEvent(page, untimed(), false);
+  await expect(page.getByText('Want me to pencil in times?')).toBeVisible();
+  await expect(page.locator('[data-day-question]')).toHaveCount(0);
+});

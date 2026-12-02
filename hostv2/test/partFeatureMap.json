@@ -2997,14 +2997,14 @@
    "id": "day-start-time",
    "part": "day",
    "home": "question",
-   "where": "Asked while the start time is ours, not the host's",
+   "where": "Asked while the start time is ours, not the host's: 'Is {proposal} right?' on the preview day's path, with Date & time's own button (writeStartTime)",
    "anchor": {
     "file": "src/DayPage.jsx",
     "contains": "We pencilled in"
    },
    "reach": {
     "file": "src/DayPage.jsx",
-    "contains": "writeStartTime({ confirm: true },"
+    "contains": "data-day-question=\"start-time\""
    }
   },
   {
@@ -3067,14 +3067,14 @@
    "id": "day-pencil-offer",
    "part": "day",
    "home": "question",
-   "where": "Walk it: work back from a proposed start",
+   "where": "Walk it: work back from a proposed start; under ?parts=new the start-time question asks it, once",
    "anchor": {
     "file": "src/DayPage.jsx",
     "contains": "Penciled the day from your"
    },
    "reach": {
     "file": "src/DayPage.jsx",
-    "contains": "dayPencilOffer && (() => {"
+    "contains": "dayStartQuestion(event, prop)"
    }
   },
   {

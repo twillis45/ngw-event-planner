@@ -161,3 +161,32 @@ describe('cueDoneLabel: one source for the cue button’s words', () => {
     expect(cueDoneLabel({ solemn: false, last: true, walk: true })).toBe('Done — that’s the last one');
   });
 });
+
+// ── THE START-TIME QUESTION (spec §4a, Q2) ──────────────────────────────────
+// One question, only while the start time is ours. Date & time owns the fact
+// (Wave 2 B1); The Day asks it with Date & time's own button for its time
+// step, so the words and the writer (writeStartTime) are one.
+import { dayStartQuestion } from '../partPathsDay';
+
+describe('dayStartQuestion: asked only while the start time is ours', () => {
+  const base = { id: 'q', type: 'Birthday', date: '2026-12-20' };
+  test('no time yet, with a proposal: "Is 6:00 PM right?" and "Use 6:00 PM"', () => {
+    const q = dayStartQuestion(base, { hhmm: '18:00', label: '6:00 PM', why: 'Evening, as you said.' });
+    expect(q).toEqual({ k: 'start-time', ask: 'Is 6:00 PM right?', why: 'Evening, as you said.',
+      action: { step: 'time', kind: 'use-time', label: 'Use 6:00 PM' }, hhmm: '18:00' });
+  });
+  test('our derived time: "Is 3:00 PM right?" and "Yes, 3:00 PM is right"', () => {
+    const q = dayStartQuestion({ ...base, startTime: '15:00', startTimeSource: 'derived', startTimeWhy: 'From your “afternoon”.' }, null);
+    expect(q).toMatchObject({ k: 'start-time', ask: 'Is 3:00 PM right?', why: 'From your “afternoon”.',
+      action: { kind: 'confirm-time', label: 'Yes, 3:00 PM is right' } });
+  });
+  test('her own time: no question', () => {
+    expect(dayStartQuestion({ ...base, startTime: '18:00', startTimeSource: 'host' }, null)).toBe(null);
+  });
+  test('nothing to propose and no time: no question (never invented)', () => {
+    expect(dayStartQuestion(base, null)).toBe(null);
+  });
+  test('no date: Date & time asks for the day first, so The Day asks nothing', () => {
+    expect(dayStartQuestion({ id: 'q', type: 'Birthday' }, { hhmm: '18:00', label: '6:00 PM' })).toBe(null);
+  });
+});

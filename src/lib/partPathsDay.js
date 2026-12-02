@@ -19,6 +19,8 @@
 // (safetyChecked, or the checklist step they come from) and the rosDone ledger.
 import { dayPhases, programmeDays, isMultiDay, phaseOfCue, rosAnchorMin, dayOfRow } from './dayPhases';
 import { parseMin } from './dayAlerts';
+import { partPath } from './partPath';
+import { DATE_PART, datePathState } from './partPathsB';
 
 const PHASE_STEPS = [
   { k: 'setup', label: 'Setup' },
@@ -108,3 +110,28 @@ export const DAY_PART = {
     return { step: current, kind: 'cue-done', label: cueDoneLabel({ solemn: s.solemn, last: s.open === 1 }) };
   },
 };
+
+/**
+ * THE START-TIME QUESTION (spec §4a; Q2, decided 12/1/2026). One question,
+ * asked only while the start time is ours: none set but one to propose
+ * (proposeStartTime), or one we derived awaiting her yes. Date & time owns the
+ * fact (Wave 2 B1); The Day asks with Date & time's own button for its time
+ * step, so the words are one source and the page writes through the same
+ * writeStartTime. Null when there is nothing to ask (or no day yet: Date &
+ * time asks for the day first). Never invents a time.
+ * @param proposal  proposeStartTime(event, weather), or null
+ */
+export function dayStartQuestion(event, proposal) {
+  const e = event || {};
+  let s; let d;
+  try { s = datePathState(e, { proposal }); d = partPath(DATE_PART, s); } catch { return null; }
+  if (d.current !== 'time' || !d.action || (d.action.kind !== 'use-time' && d.action.kind !== 'confirm-time')) return null;
+  const use = d.action.kind === 'use-time';
+  return {
+    k: 'start-time',
+    ask: 'Is ' + (use ? s.proposal.label : s.time) + ' right?',
+    why: use ? s.proposal.why || '' : String(e.startTimeWhy || ''),
+    action: d.action,
+    hhmm: use ? s.proposal.hhmm : String(e.startTime || ''),
+  };
+}

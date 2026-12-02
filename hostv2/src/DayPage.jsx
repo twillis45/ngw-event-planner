@@ -26,7 +26,7 @@ import { proposeStartTime, startTimeIsConfirmed } from '@app/lib/startTime';
 import { startTimeReading } from '@app/lib/startTimeFieldsToPersist';
 import { suggestableMoments } from '@app/lib/momentLibrary';
 import { partPath } from '@app/lib/partPath';
-import { DAY_PART, dayPathState, cueDoneLabel } from '@app/lib/partPathsDay';
+import { DAY_PART, dayPathState, cueDoneLabel, dayStartQuestion } from '@app/lib/partPathsDay';
 
 export default function DayPage(props) {
   const {
@@ -224,6 +224,19 @@ export default function DayPage(props) {
   const foldDay = !!partsNew && liveDay;
   const nowStep = dayPath ? dayPath.steps.find((st) => st.state === 'now') : null;
   const showSteps = !foldDay || pathOpen;
+  // THE START-TIME QUESTION (spec §4a, Q2): on the preview day, only while the
+  // start time is ours. Date & time owns the fact; this asks with its own
+  // button and writes through the same writeStartTime. While it is up it is
+  // the one ask: the walk-through's pencil offer (the same ask) steps aside.
+  const startQ = partsNew && !liveDay && !isPast ? (() => {
+    let prop = null; try { prop = proposeStartTime(event, wx); } catch { prop = null; }
+    try { return dayStartQuestion(event, prop); } catch { return null; }
+  })() : null;
+  const answerStart = () => {
+    if (!startQ) return;
+    if (startQ.action.kind === 'confirm-time') writeStartTime({ confirm: true }, 'Start time confirmed — the whole day reads from it now.');
+    else writeStartTime({ startTime: startQ.hhmm }, 'Start time set — the whole day reads from it now.');
+  };
   const dayPathEl = dayPath && dayPath.steps.length > 0 ? (
     <div className="card dayof-card" data-day-path data-folded={foldDay ? (pathOpen ? 'open' : 'closed') : undefined} aria-label="The day, start to finish">
       {foldDay ? (
@@ -233,6 +246,15 @@ export default function DayPage(props) {
           <span aria-hidden="true">{pathOpen ? '⌄' : '›'}</span>
         </button>
       ) : <p className="eyebrow">Start to finish</p>}
+      {startQ && (
+        <div data-day-question="start-time">
+          <p className="f-name">{startQ.ask}</p>
+          {startQ.why ? <p className="grounding">{startQ.why}</p> : null}
+          <div className="actions-row">
+            <button className="cta" data-day-action={startQ.action.kind} onClick={answerStart}>{startQ.action.label}</button>
+          </div>
+        </div>
+      )}
       {showSteps && dayPath.steps.map((st) => {
         const sub = [st.sub, st.state === 'now' ? 'Now' : null].filter(Boolean).join(' · ');
         const inner = (<>
@@ -841,7 +863,7 @@ export default function DayPage(props) {
                       consistently: an untimed day pencils the WHOLE run of show from one grounded start
                       (not nine taps). Accepting writes event.startTime; playbookRunOfShow reflows every
                       moment to a real clock. Handles: OUR derived guess awaiting a yes · a fresh proposal. */}
-                  {dayPencilOffer && (() => {
+                  {dayPencilOffer && !startQ && (() => {
                     const { prop, derived } = dayPencilOffer;
                     const reading = derived ? startTimeReading(event) : null;
                     // Composed from the parity kit at COMPACT density — same propose atoms as
@@ -922,7 +944,7 @@ export default function DayPage(props) {
                               style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', color: 'var(--steel-soft)', fontWeight: 600, cursor: 'pointer' }}>Set a time ›</button>
                           </>)) : null}
                         </p>
-                        <button className={'cta' + (dayPencilOffer ? ' soft' : '')} style={{ marginTop: 'var(--sp-4)' }} onClick={() => {
+                        <button className={'cta' + ((dayPencilOffer || startQ) ? ' soft' : '')} style={{ marginTop: 'var(--sp-4)' }} onClick={() => {
                           const cue = cur;
                           // DAY-OF ONLY: write the per-cue done flag (event.rosDone; effectiveRos overlays it).
                           if (days === 0 && cue && cue.id) {
