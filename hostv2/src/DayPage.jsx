@@ -972,10 +972,11 @@ export default function DayPage(props) {
                               style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', color: 'var(--steel-soft)', fontWeight: 600, cursor: 'pointer' }}>Set a time ›</button>
                           </>)) : null}
                         </p>
-                        {/* Off the day it only steps the rehearsal, so under ?parts=new it
-                            says so, quietly: "Next moment ›", never lit; "Done — next" is
-                            for the day itself (owner, 12/2/2026, "Go with Recommended"). */}
-                        <button className={partsNew && days !== 0 ? 'mini' : 'cta' + ((dayPencilOffer || startQ) ? ' soft' : '')} style={{ marginTop: 'var(--sp-4)' }} onClick={() => {
+                        {/* Off the day it only steps the rehearsal, so it says so,
+                            quietly: "Next moment ›", never lit; "Done — next" is for the
+                            day itself (owner, 12/2/2026, "Go with Recommended"; for
+                            everyone, flag or not: "Unflag both for everyone too"). */}
+                        <button className={days !== 0 ? 'mini' : 'cta' + ((dayPencilOffer || startQ) ? ' soft' : '')} style={{ marginTop: 'var(--sp-4)' }} onClick={() => {
                           const cue = cur;
                           // DAY-OF ONLY: write the per-cue done flag (event.rosDone; effectiveRos overlays it).
                           if (days === 0 && cue && cue.id) {
@@ -986,7 +987,7 @@ export default function DayPage(props) {
                           }
                           setDayIdx(i => i + 1);
                         }}>
-                          {partsNew && days !== 0 ? 'Next moment ›' : cueDoneLabel({ solemn, last: dayIdx === ros.length - 1, walk: true })}
+                          {days !== 0 ? 'Next moment ›' : cueDoneLabel({ solemn, last: dayIdx === ros.length - 1, walk: true })}
                         </button>
                       </div>
                     );
@@ -1133,8 +1134,9 @@ export default function DayPage(props) {
                           const left = lastDone ? `${lastDone.label} done` : (now ? now.label : '');
                           const beats = phases.reduce((n, p) => n + Math.max(0, (p.total || 0) - (p.done || 0)), 0);
                           // Before the day nothing could have been done yet, so the
-                          // caption is neutral, not amber (?parts=new; owner, 12/2/2026).
-                          const captionTone = lastDone ? 'var(--ok)' : partsNew && days > 0 ? 'var(--carbon-muted)' : 'var(--warn)';
+                          // caption is neutral, not amber (owner, 12/2/2026; for everyone:
+                          // "Unflag both for everyone too").
+                          const captionTone = lastDone ? 'var(--ok)' : days > 0 ? 'var(--carbon-muted)' : 'var(--warn)';
                           return (
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
                               gap: 12, marginTop: 8 }}>
