@@ -98,3 +98,12 @@ under ?parts=old. The 83 specs in this group that wait on .sheet / #sheet-title 
 mechanically; no assertion changed. Run: scratchpad sheetRun.sh (resumable chunks).
 Where a part page keeps the old sheet one tap down (Food's "The list" opens the old
 food sheet), the spec takes that tap; listed per spec below as each one lands.
+
+## The e2e build guard (12/2)
+hostv2/e2e/e2eBuildGuard.mjs, wired as globalSetup in playwright.config.mjs (the webkit
+configs inherit it): before any test, it fetches the served entry bundle and stops the run
+with "Built without e2e:build: …" when e2e-mock.invalid is not in it. Red first: on a plain
+`vite build` served locally, the tall-header weather row failed late as "element(s) not
+found" and the run carried on; with the guard the same run stops at startup, named. On the
+e2e:build bundle the row passes. CI builds with e2e:build before every job that runs these
+configs (checks.yml e2e and webkit-critical, webkit-full.yml).

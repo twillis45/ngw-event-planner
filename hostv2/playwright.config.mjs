@@ -392,6 +392,9 @@ const NON_RESPONSIVE = [...SELF_PINNED, ...VIEWPORT_INDEPENDENT];
 
 export default defineConfig({
   testDir: './e2e',
+  // Stops the run, named, when the served bundle was not built with
+  // `npm run e2e:build` (e2e/e2eBuildGuard.mjs says why).
+  globalSetup: './e2e/e2eBuildGuard.mjs',
   timeout: 30_000,
   // ── THE GATE WAS A COIN FLIP (2026-08-06, board, production seat) ─────────
   // Two full runs at the same SHA on the same machine produced DISJOINT failure
