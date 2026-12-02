@@ -18,6 +18,16 @@ const H = { 390: 844, 1194: 834, 1440: 900, 1920: 1080 }; const re = /What could
       if (!how) { const t = p.locator('[data-shell-tabs] [role=tab], [data-shell-tabs] button').filter({ hasText: /Your plan/ }); if (await t.count()) { await t.first().click(); await p.waitForTimeout(500); const s = p.locator('[data-yp-section]:visible').filter({ hasText: re }); if (await s.count()) { await s.first().click(); how = 'shell-tab'; } } }
       if (!how) { const a = p.locator('[data-tt-bar]').getByRole('button', { name: 'All sections' }); if (await a.count()) { await a.first().click(); await p.waitForTimeout(500); const d = p.locator('.sheet').last().locator('[data-door]').filter({ hasText: re }); if (await d.count()) { await d.first().click(); how = 'doors'; } } }
       r.how = how; await p.waitForTimeout(1200);
+      // #403 (and the flip in #417): What could go wrong may open as its part page. Read its tiers (hero, rows,
+      // Start to finish), then More → Every risk on one page opens the old sheet, where the folds are checked as before.
+      const kit = p.locator('[data-parts-kit="risks"]');
+      if (await kit.count()) { r.part = { fig: (await kit.locator('[data-part-hero] .fig').innerText().catch(() => '')).trim(),
+          tiers: [...new Set(await kit.locator('[data-part-rows="risks"] [data-row] .nm small').allInnerTexts())],
+          rows: await kit.locator('[data-part-rows="risks"] [data-row]').count(), lead: await kit.locator('[data-lead-risk]').count() };
+        const fold = kit.locator('[data-path-fold] button'); if (await fold.count() && (await fold.getAttribute('aria-expanded')) !== 'true') { await fold.click(); await p.waitForTimeout(300); }
+        r.part.steps = await kit.locator('[data-step]').evaluateAll((els) => els.map((e) => e.dataset.step + ':' + e.dataset.state));
+        r.part.ok = /^\d+ open$/.test(r.part.fig) && r.part.rows > 0 && r.part.tiers.length > 0 && r.part.steps.filter((x) => x.endsWith(':now')).length === 1;
+        await kit.getByRole('button', { name: 'More', exact: true }).filter({ visible: true }).first().click(); await p.waitForTimeout(400); await p.locator('[data-more] [data-row="all"]').click(); await p.waitForTimeout(1000); }
       const read = () => p.evaluate(() => [...document.querySelectorAll('details.risk-g')].filter((d) => d.getBoundingClientRect().height > 0).map((d) => { const s = d.querySelector('summary'); const vis = (e) => e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0;
         const name = s.querySelector('[data-risk-name]'); const show = s.querySelector('[data-risk-show]'); const hide = s.querySelector('[data-risk-hide]'); const n = s.querySelector('[data-risk-count]');
         const nb = name && name.getBoundingClientRect(); const sb = show && vis(show) ? show.getBoundingClientRect() : null;
@@ -27,7 +37,7 @@ const H = { 390: 844, 1194: 834, 1440: 900, 1920: 1080 }; const re = /What could
       if (folded.length) { await p.locator('details.risk-g:not([open]) > summary').first().click(); await p.waitForTimeout(500); r.after = await read(); }
       await p.screenshot({ path: path.join(OUT, `${QS.replace(/\W+/g, '_') || 'plain'}-${W}.jpg`), type: 'jpeg', quality: 55 });
       const f0 = folded[0]; const a0 = r.after && r.after.find((g) => f0 && g.name === f0.name);
-      r.errs = errs; r.ok = !!how && folded.length > 0 && folded.every((g) => g.showVis && !g.hideVis && /Show \d+ ›/.test(g.label) && g.gap !== null && g.gap < 40 && g.sumH >= 44) && !!a0 && a0.open && a0.hideVis && !a0.showVis && (a0.rows === 0 || a0.rows === a0.count) && errs.length === 0;
+      r.errs = errs; r.ok = !!how && folded.length > 0 && folded.every((g) => g.showVis && !g.hideVis && /Show \d+ ›/.test(g.label) && g.gap !== null && g.gap < 40 && g.sumH >= 44) && !!a0 && a0.open && a0.hideVis && !a0.showVis && (a0.rows === 0 || a0.rows === a0.count) && errs.length === 0 && (!r.part || r.part.ok);
     } catch (e) { r.error = String(e.message).split('\n')[0].slice(0, 140); r.ok = false; r.errs = errs; }
-    res.push(r); console.log(r.ok ? 'ok  ' : 'BAD ', JSON.stringify({ QS: r.QS, W, how: r.how, groups: (r.before || []).map((g) => (g.open ? 'open ' : 'fold ') + g.label + ' gap' + g.gap + ' h' + g.sumH), opened: (r.after || []).filter((g) => g.open).map((g) => g.label + ' rows' + g.rows), errs: r.errs, err: r.error }).slice(0, 600)); await c.close(); }
+    res.push(r); console.log(r.ok ? 'ok  ' : 'BAD ', JSON.stringify({ QS: r.QS, W, how: r.how, part: r.part ? `${r.part.fig} rows${r.part.rows}+lead${r.part.lead} ${r.part.tiers.join('/')} ${r.part.steps.join(' ')}` : undefined, groups: (r.before || []).map((g) => (g.open ? 'open ' : 'fold ') + g.label + ' gap' + g.gap + ' h' + g.sumH), opened: (r.after || []).filter((g) => g.open).map((g) => g.label + ' rows' + g.rows), errs: r.errs, err: r.error }).slice(0, 600)); await c.close(); }
   fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(res, null, 1)); await b.close(); })();

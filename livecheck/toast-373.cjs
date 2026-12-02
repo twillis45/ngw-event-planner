@@ -29,12 +29,14 @@ const EV = { id: 'E2E_TEST_toast', name: 'E2E_TEST_ Toast dinner', type: 'Dinner
       r.trigger = (await box.count()) ? await box.evaluate((e) => (e.getAttribute('aria-label') || e.closest('label,li,div')?.innerText || '').trim().slice(0, 40)) : null;
       if (r.trigger !== null) await box.click({ force: true });
       await p.waitForTimeout(500);
-      const t = await p.evaluate(() => { const e = [...document.querySelectorAll('.toast')].filter((x) => x.getBoundingClientRect().height > 0).pop(); if (!e) return null;
+      const t = await p.evaluate(() => { // #417 flip: on the checklist part page the confirmation is the page's own saved line ("15 steps drafted… Undo"), not a .toast.
+        const e = [...document.querySelectorAll('.toast')].filter((x) => x.getBoundingClientRect().height > 0).pop()
+          || [...document.querySelectorAll('[data-parts-kit] .done, [data-parts-kit] [role=status]')].filter((x) => x.getBoundingClientRect().height > 0 && /steps drafted/.test(x.innerText)).pop(); if (!e) return null;
         const b = e.getBoundingClientRect(); const s = getComputedStyle(e);
         const ctl = [...document.querySelectorAll('button,a[href],input')].filter((x) => !e.contains(x) && x.getBoundingClientRect().height > 0).filter((x) => { const q = x.getBoundingClientRect(); return q.left < b.right && q.right > b.left && q.top < b.bottom && q.bottom > b.top; })
           .map((x) => (x.innerText || x.getAttribute('aria-label') || '').trim().slice(0, 20));
         return { text: e.innerText.replace(/\s+/g, ' ').slice(0, 60), x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), right: Math.round(innerWidth - b.right), bottom: Math.round(innerHeight - b.bottom),
-          inView: b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight, borderL: s.borderLeftWidth + ' ' + s.borderLeftColor, border: s.borderTopWidth + ' ' + s.borderTopColor, radius: s.borderTopLeftRadius, shadow: s.boxShadow.slice(0, 60), static: s.position === 'static', covers: ctl.slice(0, 4) }; });
+          kind: e.classList.contains('toast') ? 'toast' : 'saved-line', inView: b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight, borderL: s.borderLeftWidth + ' ' + s.borderLeftColor, border: s.borderTopWidth + ' ' + s.borderTopColor, radius: s.borderTopLeftRadius, shadow: s.boxShadow.slice(0, 60), static: s.position === 'static', covers: ctl.slice(0, 4) }; });
       r.toast = t; r.errs = errs;
       r.ok = !!t && t.inView && parseFloat(t.borderL) === parseFloat(t.border) && errs.length === 0; // covers is recorded, not judged: a floating toast overlaps content by design
       await p.screenshot({ path: path.join(OUT, `${QS.replace(/\W+/g, '_') || 'default'}-${W}.jpg`), type: 'jpeg', quality: 55 });
