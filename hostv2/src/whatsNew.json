@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-02",
+    "through": "v2026.12.02.11",
+    "headline": "The invite’s colors sit by its preview",
+    "bullets": [
+      "In Design this page, the colors now come right under the invite preview, so a tap shows its effect without scrolling. On an iPad held sideways or a wider screen, the preview stays beside the colors while you scroll."
+    ]
+  },
+  {
+    "date": "2026-12-02",
     "through": "v2026.12.02.9",
     "headline": "Change what you paid right on the row",
     "bullets": [
