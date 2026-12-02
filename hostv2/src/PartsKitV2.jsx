@@ -14,7 +14,7 @@ import { useKitBox } from './GuestsKitV2.jsx';
 import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { useLayout } from '@app/guestsKit/layout.js';
 import { partPath } from '@app/lib/partPath';
-import { FOOD_PART, foodPathState, VENUE_PART, venuePathState, MONEY_PART, moneyPathState, shortPick, engineChoice, goWithLabel } from '@app/lib/partPaths';
+import { FOOD_PART, foodPathState, VENUE_PART, venuePathState, MONEY_PART, moneyPathState, spentEstimateNote, shortPick, engineChoice, goWithLabel } from '@app/lib/partPaths';
 import { perHeadText, perHeadRange } from '@app/lib/perHead';
 import { sourcingTier } from '@app/lib/sourcing';
 import { settleChoicePatch } from '@app/lib/choiceProvenance';
@@ -163,7 +163,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero }) {
       {bar.map(([k, n]) => <i key={k} className={k} style={{ flex: n / scale }} />)}
     </div>}
     <p className="fine" data-part-lead>
-      <b>{usd(s.spent)}</b> spent · <b>{usd(booked)}</b> booked, not paid{s.isSet ? <> · of <b>{usd(s.budget)}</b></> : null}. <button className="link" data-how onClick={a.budget}>How we got this</button>
+      <b>{usd(s.spent)}</b> spent{spentEstimateNote(s) ? ' (' + spentEstimateNote(s) + ')' : ''} · <b>{usd(booked)}</b> booked, not paid{s.isSet ? <> · of <b>{usd(s.budget)}</b></> : null}. <button className="link" data-how onClick={a.budget}>How we got this</button>
     </p>
   </>);
   const disagree = ((spend && spend.moneyDiscrepancies) || []).length > 0;
@@ -172,7 +172,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero }) {
     <EngineBlock engine={engine} />
     {disagree && <p className="fine warn" data-money-disagree>Your payment records disagree. <button className="link" onClick={a.vendors}>Review vendor payments</button></p>}
     {(costRows || []).length > 0 && <><h2 className="psh">Expected costs</h2>
-      <PartRows data="costs" rows={costRows.map((r, i) => ({ key: 'cost-' + i, label: cap(r.label), sub: SOURCE[r.source] || '', val: usd(r.est), go: r.go || a.budget }))} /></>}
+      <PartRows data="costs" rows={costRows.map((r, i) => ({ key: 'cost-' + i, label: cap(r.label), sub: r.fromList ? 'From your shopping list' : SOURCE[r.source] || '', val: usd(r.est), go: r.go || a.budget }))} /></>}
     {sponsors && <PartRows data="sponsors" rows={[{ key: 'sponsors', label: 'Sponsors', go: a.sponsors }]} />}
   </>);
   return (

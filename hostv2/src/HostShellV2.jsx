@@ -203,6 +203,7 @@ import { deriveEventCompressionSummary } from '@app/lib/workflowCompression';
 import { buildDayBeforePlan } from '@app/lib/dayBefore';
 import { resolveRoute } from '@app/lib/routeResolver';
 import { hostSpending } from '@app/lib/hostSpending';
+import { shoppingSpent } from '@app/lib/shoppingSpent';
 import { formatCurrency, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan } from '@app/lib/vendorMoney';
@@ -4930,10 +4931,16 @@ export default function HostShellV2() {
     'Booked': 'Locked in', 'Paid': 'Locked in', // legacy stored values
   };
   const vendorStatusLabel = (s) => VENDOR_STATUS_LABEL[s] || s;
+  // "DEPOSIT PAID" IS A PAYMENT (owner, 12/2/2026: "What's spent not being
+  // tracked"). The status wrote the word and no money field, so the deposit
+  // never reached what's spent and stayed owed, with "Mark deposit paid" still
+  // offered beside it. Saying it now records it, the same fact the "Mark
+  // deposit paid" chip writes; money reads the fact, never the word.
+  const statusPatch = (status) => (status === 'Deposit Paid' ? { status, depositPaid: true } : { status });
   const cycleVendorStatus = (v) => {
     const cur = (v.status === 'Booked' || v.status === 'Paid') ? 'Confirmed' : v.status;
     const next = VENDOR_STATUS_LADDER[(VENDOR_STATUS_LADDER.indexOf(cur) + 1) % VENDOR_STATUS_LADDER.length];
-    writeVendor(v.id, { status: next },
+    writeVendor(v.id, statusPatch(next),
       (v.name || v.category || 'This vendor') + ' → ' + vendorStatusLabel(next) + ' — ' + VENDOR_STATUS_MEANING[next] + '.');
   };
   // Audit #6 — tap-to-cycle hid the option set (a host couldn't predict what a
@@ -4944,7 +4951,7 @@ export default function HostShellV2() {
   // (rsvpPickFor retired 2026-08-07: the reply picker lives in the guest's own
   // disclosure now, so `guestOpen` is the only open/closed state for that row.)
   const setVendorStatus = (v, status) => {
-    writeVendor(v.id, { status },
+    writeVendor(v.id, statusPatch(status),
       (v.name || v.category || 'This vendor') + ' → ' + vendorStatusLabel(status) + ' — ' + VENDOR_STATUS_MEANING[status] + '.');
     setStatusPickFor(null);
   };
@@ -5179,7 +5186,7 @@ export default function HostShellV2() {
     // resolved async after mount, this stale figure and the recovery panel's
     // fresh one could show two different "how far over" dollar amounts on
     // the same sheet (found in the per-screen audit).
-  const money = { planned: spend.total, expected: spend.expected || 0, committed: spend.committed, committedEstimated: spend.committedEstimated || 0, spent: spend.spent, spentEstimated: spend.spentEstimated || 0, lines: Array.isArray(event.budget) ? event.budget.length : 0 };
+  const money = { planned: spend.total, expected: spend.expected || 0, expectedEstimated: spend.expectedEstimated || 0, spokenFor: spend.spokenFor || 0, committed: spend.committed, committedEstimated: spend.committedEstimated || 0, spent: spend.spent, spentEstimated: spend.spentEstimated || 0, lines: Array.isArray(event.budget) ? event.budget.length : 0 };
   // ── A BLANK SLOT BESIDE A NUMBER THE APP ALREADY HAS ─────────────────────
   // The WHERE YOU STAND strip rendered the budget as an em-dash under the line
   // "you haven't set one yet — tap to lock a number in", on the same scroll
@@ -5222,6 +5229,8 @@ export default function HostShellV2() {
   // model is one number plus where the plan says it's going.
   const hostSpendRows = () => (spend.categories || []).map(c => ({
     ...c, label: c.source === 'estimate' && c.label === 'Catering' ? 'Food' : c.label, est: c.expected, got: c.spent,
+    // "How we got this" names the list (owner ruling, 12/2/2026).
+    fromList: c.source === 'estimate' && ['Catering', 'Bar / Beverage', 'Supplies'].includes(c.label),
     kind: c.source === 'vendor' ? 'vendors' : c.source === 'budget' ? 'budget'
       : c.label === 'Supplies' ? 'supplies' : c.label === 'Rentals' ? 'space'
       : c.label === 'Crab order' ? 'crabs' : c.label === 'Lodging' ? 'lodging' : c.label === 'Bar / Beverage' ? 'drinks' : 'food',
@@ -8793,7 +8802,8 @@ export default function HostShellV2() {
           {priceCoverage.storeTotal > 0
             ? `${fmt(priceCoverage.storeSum)} priced at your store`
             : shopTally.bought > 0
-              ? `${fmt((foodPlan.spentLow || 0) + (foodPlan.suppliesSpentLow || 0))} in the cart · ${fmt(Math.max(0, listTotal(foodPlan).low - ((foodPlan.spentLow || 0) + (foodPlan.suppliesSpentLow || 0))))} to go`
+              // lib/shoppingSpent: the one sum Your money's spent reads too (12/2/2026).
+              ? (() => { const sh = shoppingSpent(event, foodPlan); return `${fmt(sh.total)} in the cart · ${fmt(sh.toBuy)} to go`; })()
               : 'nothing in the cart yet'}
         </span>
       )}
@@ -8860,6 +8870,8 @@ export default function HostShellV2() {
   // used to be gated behind a locked cost — that COST-TRUTH GATE was removed in
   // the 2026-07-12 ungate; the honest firm-vs-estimated handling now lives in
   // the check-off itself, described below.)
+  // What she paid, as she would write it in a box: $24 → "24", $5.6 → "5.60".
+  const paidText = (n) => { const v = Number(n) || 0; return Number.isInteger(v) ? String(v) : v.toFixed(2); };
   const toggleGot = (it, cost) => {
     const cur = !!(event.foodGot || {})[it.id];
     // Ungated check-off (2026-07-12): a tap marks bought — no price required, so a
@@ -15884,7 +15896,7 @@ export default function HostShellV2() {
                           vocabulary as `spent` right beside it: "(est.)" when the
                           whole figure is a guess, "· $N est." when only part is.
                           Never a second vocabulary (UX_08). */}
-                      {money.planned ? <><b>{fmt(money.committed)}</b> spoken for{money.committedEstimated > 0 ? (money.committedEstimated >= money.committed ? ' (est.)' : ` · ${fmt(money.committedEstimated)} est.`) : ''} · <b>{fmt(money.spent)}</b> spent{money.spentEstimated > 0 ? (money.spentEstimated >= money.spent ? ' (est.)' : ` · ${fmt(money.spentEstimated)} est.`) : ''}{(expectedHeadroom(money) ?? 0) < 0 ? <>{' · '}<span className="over-seg">{fmt(-expectedHeadroom(money)) + ' over, expected'}</span></> : ''}{spend.moneyDiscrepancies && spend.moneyDiscrepancies.length > 0 ? ' · payment records differ' : ''}</>
+                      {money.planned ? <><b>{fmt(money.spokenFor)}</b> spoken for · <b>{fmt(money.spent)}</b> spent{money.spentEstimated > 0 ? (money.spentEstimated >= money.spent ? ' (est.)' : ` · ${fmt(money.spentEstimated)} est.`) : ''}{(expectedHeadroom(money) ?? 0) < 0 ? <>{' · '}<span className="over-seg">{fmt(-expectedHeadroom(money)) + ' over, expected'}</span></> : ''}{spend.moneyDiscrepancies && spend.moneyDiscrepancies.length > 0 ? ' · payment records differ' : ''}</>
                         : (suggestedTotal
                           /* NO POPULATION. This read "mid-range for an event
                              this size", and the comment here claimed it shared
@@ -18217,7 +18229,7 @@ export default function HostShellV2() {
                 : null,
               money: (() => {
                 const left = expectedHeadroom(money);
-                return left == null ? null : { label: headroomLabel(moneyFigures(money)), figure: fmt(Math.abs(left)), tone: left < 0 ? 'warn' : null };
+                return left == null ? null : { label: headroomLabel(moneyFigures(money)) + (money.expectedEstimated > 0 ? ' (est.)' : ''), figure: fmt(Math.abs(left)), tone: left < 0 ? 'warn' : null };
               })(),
             }}
             actions={{
@@ -26506,12 +26518,18 @@ export default function HostShellV2() {
                         // time is an honest state, not a fake number: "bringing it" when
                         // someone's named, "no cost yet" otherwise. Never "$0–$0" — the
                         // honesty rule legacy's money() helper applies (App.js ~11246).
-                        const priceMain = it.locked != null
+                        // A PART PRICED WITH ITS DISH (owner's list, 12/2/2026): bottled
+                        // water read "$0–$0 est." because its price is the soft drinks'.
+                        // It says where its price is, never a zero range.
+                        const withDish = it.pricedWith && it.locked == null && !(Number(it.low) || Number(it.high))
+                          ? String(it.priceNote || '').replace(/^Priced /, '') || 'priced with its dish' : null;
+                        const priceMain = withDish ? withDish
+                          : it.locked != null
                           ? fmt(it.locked)
                           : it.added
                             ? (it.low > 0 ? fmt(it.low) : (it.owner ? 'bringing it' : 'no cost yet'))
                             : (foodPlan.hasRealCount ? fmt(it.low) + '–' + fmt(it.high) : '—');
-                        const priceSub = real ? 'you paid'
+                        const priceSub = withDish ? null : real ? 'you paid'
                           : (it.added && it.locked == null) || priceMain === '—' ? null : 'est.';
                         // In a run at the store she priced, a line with a shelf price
                         // leads with that store's product and price (render f-3).
@@ -26528,9 +26546,10 @@ export default function HostShellV2() {
                         const commitPaid = () => {
                           if (tuneCost === '' || !(parseFloat(tuneCost) >= 0)) return;
                           const n = Math.max(0, roundCurrency(parseFloat(tuneCost) || 0));   // cents kept: $42.50, not $43
+                          if (real && n === Number(it.locked)) return;   // the box opens holding what she paid
                           patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true } },
                             name + ' set at ' + fmt(n) + ' — a real price now, not a range.');
-                          setTuneCost('');
+                          setTuneCost(paidText(n));   // the box keeps showing what she paid
                         };
                         const setEnd = (n, which) => {
                           patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: false } },
@@ -26592,15 +26611,38 @@ export default function HostShellV2() {
                               storeLine = L.scopeLabel;
                             }
                           }
+                          // ── PAID, RIGHT ON THE ROW (owner, 12/2/2026: "Allow entering
+                          // paid without the extra click on the food and beverage or
+                          // shopping list screen"). A bought line that still counts at
+                          // its estimate carries its own Paid field under it; the
+                          // amount used to live only inside the opened row. Enter or
+                          // leaving the box records it, the same receipt write as the
+                          // opened row's box (foodLocked + foodReal), so spent reads
+                          // what she paid. The estimate is the placeholder, never
+                          // written as paid on its own.
+                          // It STAYS once she has typed one (owner, 12/2/2026: "the original
+                          // ask was to allow host to input true cost without the extra
+                          // click"), holding what she paid, so a correction is typed here too.
+                          const showPaid = got && !it.skipped && !it.added && !it.broughtByCommunity && !withDish;
+                          const estPaid = it.locked != null ? Number(it.locked) : Math.round(((Number(it.low) || 0) + (Number(it.high) || 0)) / 2);
+                          const commitRowPaid = (el) => {
+                            const v = String(el.value || '').trim().replace(/^\$/, '').replace(/,/g, '');
+                            if (v === '' || !(parseFloat(v) >= 0)) return;
+                            const n = Math.max(0, roundCurrency(parseFloat(v)));
+                            if (real && n === Number(it.locked)) return;   // unchanged
+                            patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true } },
+                              name + ' — paid ' + fmt(n) + '.');
+                          };
                           return (
-                            <div key={it.id} className={'frow food-row' + (got ? ' got' : '') + (it.skipped ? ' skipped' : '') + (shopStore ? ' run' : '')}
+                            <Fragment key={it.id}>
+                            <div className={'frow food-row' + (got ? ' got' : '') + (it.skipped ? ' skipped' : '') + (shopStore ? ' run' : '') + (showPaid ? ' has-paid' : '')}
                               data-food-row={it.id} style={{ animation: rowEnter(i) }}>
                               {checkBtn}
                               <button type="button" className="f-body" aria-expanded="false"
                                 aria-label={it.skipped ? 'Bring back ' + name : 'Open ' + name}
                                 onClick={() => {
                                   if (it.skipped) { restore(); return; }
-                                  setTuneCost(''); setFoodTune(it.id);
+                                  setTuneCost(real ? paidText(it.locked) : ''); setFoodTune(it.id);
                                 }}>
                                 <span className="f-main">
                                   {runLead ? (
@@ -26625,7 +26667,7 @@ export default function HostShellV2() {
                                   )}
                                 </span>
                                 <span className="f-price">
-                                  <span className="amt">{runLead && !real ? '$' + shelf.exact.toFixed(2) : priceMain}</span>
+                                  <span className={'amt' + (withDish && !(runLead && !real) ? ' amt-note' : '')}>{runLead && !real ? '$' + shelf.exact.toFixed(2) : priceMain}</span>
                                   {(runLead && !real)
                                     ? <span className="f-price-s">{[shelf.size, shelf.onSale ? 'on sale' : null].filter(Boolean).join(' · ')}</span>
                                     : priceSub ? <span className="f-price-s">{priceSub}</span> : null}
@@ -26633,6 +26675,24 @@ export default function HostShellV2() {
                                 <span className="f-chev" aria-hidden="true">›</span>
                               </button>
                             </div>
+                            {showPaid ? (
+                              <div className="f-paid-row" data-paid-row={it.id}>
+                                <label className="f-paid-l" htmlFor={'rowpaid-' + it.id}>Paid</label>
+                                <span className="f-paid-box">$
+                                  <input id={'rowpaid-' + it.id} key={'rowpaid-' + it.id + ':' + (real ? it.locked : '')} type="text" inputMode="decimal" autoComplete="off"
+                                    defaultValue={real ? paidText(it.locked) : ''}
+                                    placeholder={estPaid > 0 ? String(estPaid) : '0'}
+                                    aria-label={'What you paid for ' + name}
+                                    onKeyDown={e => {
+                                      if (e.key === 'Enter') { e.preventDefault(); commitRowPaid(e.currentTarget); }
+                                      else if (e.key === 'Escape') { e.currentTarget.value = real ? paidText(it.locked) : ''; }
+                                    }}
+                                    onBlur={e => commitRowPaid(e.currentTarget)} />
+                                </span>
+                                {!real ? <span className="f-paid-est">{(estPaid > 0 ? 'est. ' + fmt(estPaid) + ' · ' : '') + 'optional'}</span> : null}
+                              </div>
+                            ) : null}
+                            </Fragment>
                           );
                         }
                         // ── THE OPENED ITEM (render f-2): a slim name bar, then
@@ -26799,10 +26859,22 @@ export default function HostShellV2() {
                                 value={tuneCost} onChange={e => setTuneCost(e.target.value)}
                                 onKeyDown={e => {
                                   if (e.key === 'Enter') commitPaid();
-                                  else if (e.key === 'Escape') setTuneCost('');
+                                  else if (e.key === 'Escape') setTuneCost(real ? paidText(it.locked) : '');
                                 }}
                                 onBlur={commitPaid} />
-                              {(!it.added && foodPlan.hasRealCount && (Number(it.low) || Number(it.high))) || it.locked != null ? (
+                              {real ? (
+                                /* Once she has typed what she paid, one tap on an estimate end
+                                   would quietly overwrite it (owner, 12/2/2026): the ends give
+                                   way to one plain way to take it back out. */
+                                <div className="chips" style={{ marginTop: 'var(--sp-2)' }}>
+                                  <button type="button" className="mini" onClick={() => {
+                                    const m = { ...(event.foodLocked || {}) }; delete m[it.id];
+                                    const rm = { ...(event.foodReal || {}) }; delete rm[it.id];
+                                    setTuneCost('');
+                                    patchEvent({ foodLocked: m, foodReal: rm }, name + ' — what you paid cleared; back to the estimate.');
+                                  }}>Clear what I paid</button>
+                                </div>
+                              ) : (!it.added && foodPlan.hasRealCount && (Number(it.low) || Number(it.high))) || it.locked != null ? (
                                 <div className="chips" style={{ marginTop: 'var(--sp-2)' }}>
                                   {/* One-tap ends of THIS item's estimate, already reshaped
                                       by its own store pick (perItemStoreRange) — legacy's
@@ -28454,7 +28526,7 @@ export default function HostShellV2() {
                       : heroCopy.caveat || null;
                     return (
                     <SheetHero
-                      eyebrow={headroomLabel(mf)}
+                      eyebrow={headroomLabel(mf) + (money.expectedEstimated > 0 ? ' (est.)' : '')}
                       star={fmt(Math.abs(left || 0))}
                       tone={over ? 'danger' : hcState === 'near' ? 'warn' : 'ok'}
                       sub={warmSub}
@@ -28465,17 +28537,7 @@ export default function HostShellV2() {
                             — and this is the surface that exists to be honest
                             about money, so it says so in full rather than
                             leaving the host to infer it from the rows. */}
-                        <b>{fmt(money.expected)}</b> expected · <b>{fmt(money.committed)}</b> spoken for, of a <b>{fmt(money.planned)}</b> budget{money.committedEstimated > 0 ? (money.committedEstimated === money.committed
-                          /* SAY "ALL OF IT" RATHER THAN THE NUMBER AGAIN (2026-09-26).
-                             Measured over all 45 playbooks at 30 guests: committedEstimated
-                             EQUALS committed on 45 of 45 — every event, because before a host
-                             records any actual spend the whole figure is an estimate. So this
-                             parenthetical printed the same number twice in one breath on every
-                             event a host has ever opened: "$1,240 spoken for, of a $1,000
-                             budget ($1,240 of that still an estimate)". The partial case is
-                             real once money starts being recorded and keeps its figure. */
-                          ? <> — all of it still an estimate</>
-                          : <> (<b>{fmt(money.committedEstimated)}</b> of that still an estimate)</>) : null}{money.spent ? <> · <b>{fmt(money.spent)}</b> actually spent{money.spentEstimated > 0 ? (money.spentEstimated === money.spent
+                        <b>{fmt(money.expected)}</b> expected{money.expectedEstimated > 0 ? (money.expectedEstimated >= money.expected ? ' (est.)' : ` (${fmt(money.expectedEstimated)} est.)`) : ''} · <b>{fmt(money.spokenFor)}</b> spoken for, of a <b>{fmt(money.planned)}</b> budget{money.spent ? <> · <b>{fmt(money.spent)}</b> actually spent{money.spentEstimated > 0 ? (money.spentEstimated === money.spent
                           ? <> — all of it still estimated</>
                           : <> (<b>{fmt(money.spentEstimated)}</b> of it still estimated)</>) : null}</> : null} · <b>{fmt(mf.leftToSpend)}</b> {MONEY_LABELS.leftToSpend.toLowerCase()}{guestPhrase ? ' · sized for ' + guestPhrase : ''}.
                       </>}
@@ -28562,7 +28624,10 @@ export default function HostShellV2() {
                   )}
                   {!payment && <button className="mini" style={{ minHeight: 'var(--tap-min)' }} onClick={() => { const planCat = hostRows.find(c => c.source === 'estimate' && !['Lodging', 'Crab order'].includes(c.label)); setPaymentEntry({ eventId: event.id, rowId: manualRows[0] ? manualRows[0].id : planCat ? 'est:' + planCat.label : 'new', category: '', amount: '', error: '' }); }}>Log a payment</button>}
                   {payment && (
-                    <form onSubmit={e => {
+                    // className payform: each label over its field, one left edge, the
+                    // buttons on their own row (owner, 1194, 12/2/2026: "Payment /
+                    // amount" split and the fields misaligned).
+                    <form className="payform" onSubmit={e => {
                       e.preventDefault();
                       // ASKED ONCE, NEVER REFUSED: a payment larger than the whole
                       // plan is confirmed before it is recorded (gold run, 11/5/2026).
@@ -28590,8 +28655,10 @@ export default function HostShellV2() {
                       {payment.rowId === 'new' && <label>Category<input className="field" style={{ minHeight: 'var(--tap-min)' }} aria-label="Payment category" required value={payment.category} onChange={e => setPaymentEntry({ ...payment, category: e.target.value, error: '' })} /></label>}
                       <label>Payment amount<input className="field" style={{ minHeight: 'var(--tap-min)' }} aria-label="Payment amount" type="number" min="0.01" step="0.01" required value={payment.amount} onChange={e => setPaymentEntry({ ...payment, amount: e.target.value, error: '' })} /></label>
                       {payment.error && <p role="alert" className="grounding">{payment.error}</p>}
-                      <button className="mini" style={{ minHeight: 'var(--tap-min)' }} type="submit">Record payment</button>{' '}
-                      <button className="mini" style={{ minHeight: 'var(--tap-min)' }} type="button" onClick={() => setPaymentEntry(null)}>Cancel</button>
+                      <div className="payform-acts">
+                        <button className="mini" style={{ minHeight: 'var(--tap-min)' }} type="submit">Record payment</button>
+                        <button className="mini" style={{ minHeight: 'var(--tap-min)' }} type="button" onClick={() => setPaymentEntry(null)}>Cancel</button>
+                      </div>
                     </form>
                   )}
                   </Panel>
@@ -28678,7 +28745,7 @@ export default function HostShellV2() {
                               onClick={r.go} aria-label={'Open ' + r.label}>
                               <div className="line" style={{ padding: '0 0 5px' }}>
                                 <span>{r.label} <span className="chev" aria-hidden="true" style={{ position: 'static', color: 'var(--faint)' }}>›</span></span>
-                                <span className="amt">{r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) ? '~' : ''}{fmt(r.est)} <span className="of">{r.source === 'vendor' ? 'Vendor record' : r.source === 'budget' ? 'Your budget line' : ['crabs', 'lodging'].includes(r.kind) ? 'Your price' : 'Estimated'}</span></span>
+                                <span className="amt">{r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) ? '~' : ''}{fmt(r.est)} <span className="of">{r.source === 'vendor' ? 'Vendor record' : r.source === 'budget' ? 'Your budget line' : ['crabs', 'lodging'].includes(r.kind) ? 'Your price' : r.fromList ? 'From your shopping list' : 'Estimated'}</span></span>
                               </div>
                               {/* The 4% floor keeps a small-but-real category findable. It must
                                   not apply to a category costing nothing: while the fill was

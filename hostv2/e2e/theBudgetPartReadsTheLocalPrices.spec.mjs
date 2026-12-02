@@ -40,10 +40,13 @@ const boot = async (page, ev) => {
   await settled(page);
 };
 // The board's own Budget tile: "$N spoken for · $M spent" once a budget is set.
+// Bought groceries are read from "spent" (12/2/2026, owner: what's bought counts
+// as spent, est.; "spoken for" is vendor money only). Before that they sat in
+// "spoken for", which this test used to read.
 const spokenFor = async (page) => {
-  const tile = page.getByRole('button', { name: /^Budget \$[\d,]+ .*spoken for/ }).first();
+  const tile = page.getByRole('button', { name: /^Budget \$[\d,]+ .*spent/ }).first();
   await tile.waitFor({ state: 'visible' });
-  const m = /\$([\d,]+) spoken for/i.exec((await tile.getAttribute('aria-label')) || (await tile.innerText()));
+  const m = /\$([\d,]+) spent/i.exec((await tile.getAttribute('aria-label')) || (await tile.innerText()));
   return m ? Number(m[1].replace(/,/g, '')) : null;
 };
 
