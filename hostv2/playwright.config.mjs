@@ -385,6 +385,9 @@ const VIEWPORT_INDEPENDENT = [
   // Its own viewport, 390 (a phone reaches Date & time from the header date,
   // live check 12/1/2026).
   '**/aPhoneReachesDateAndTime.spec.mjs',
+  // Its own viewports, 390 and 1194, on its own 5277 bundle (the invite
+  // preview shows her photo, owner report 12/1/2026).
+  '**/theInvitePreviewShowsHerPhoto.spec.mjs',
 ];
 
 const NON_RESPONSIVE = [...SELF_PINNED, ...VIEWPORT_INDEPENDENT];
