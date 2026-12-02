@@ -196,7 +196,7 @@ sheet titled "Your checklist". Otherwise it takes ⋯ > "Every step on one page"
 ## Board / ask / hero group (desktop), flip-triage-vendors-board
 Scope, by the triage session (12/2): board, hero, ask, undo/quiet, nextStep, lit and
 primary specs. Measured on `npm run e2e:build` after merging flip-triage-sheets (ee8a395):
-88 rows in scope. Now: 78 green, 10 handed on. The scope's 21 specs re-run: 146 passed
+88 rows in scope. Now: 79 green (aDateChange kept after the ipad-day merge), 9 handed on. The scope's 21 specs re-run: 146 passed
 before the last spec moved, and nothingKnownIsAskedAgain is 10 / 10 after it.
 
 | Bucket | Rows | What |
@@ -208,17 +208,25 @@ before the last spec moved, and nothingKnownIsAskedAgain is 10 / 10 after it.
 Handed on:
 - To the sheets session (food, date and checklist pages): theSpreadCountsWhatTheHeroCounts 3,
   whatSurvivedTheRetirement 2, theMenuHeroRollsToTheNextQuestion 1, noSmallCapitalsOnTheBoard
-  "Food & drinks" headings 2, theBoardPackageFollowUps 5 (Dietary needs) 1,
-  aDateChangeIsUndoneNotConfirmed 1. The last looks like (b): while Date & time asks its
-  arrival-time question the page shows no ⋯, so the trip's From / To editor ("Everything on
-  one page") cannot be reached from it.
+  "Food & drinks" headings 2, theBoardPackageFollowUps 5 (Dietary needs) 1.
+- aDateChangeIsUndoneNotConfirmed 1 stayed here: after merging flip-triage-ipad-day (the ⋯
+  beside a question, 2c47648 / 49b22e7) it is (c), Date & time's ⋯ "Everything on one page"
+  and the part page's saved line. Green.
 - Also to the sheets session, out of scope by name: everyFoodDoorAsksTheRule 8,
   theHostAnswersGuestQuestions 7, theGuestListAsksTheRest 1, theInviteAsksForWhatIsMissing 1,
   theDatePollAsksOnTheInvite 1, addSeveralItemsAtOnce 4, taskOwnership 4.
 - The iPad session's, skipped: everyWideBoardKnowsItsEventAndStages 7,
   theStatColumnStandsBesideTheQuestion 8.
-- Seen in passing, owner unassigned: theShellHasFourTabs :90 and theNewShellsNoticesSitInThePage
-  :70, "NEGATIVE CONTROL: without the switch …", expect no new shell by default.
+- The two "without the switch" negative controls (theShellHasFourTabs, theNewShellsNoticesSitInThePage),
+  assigned here 12/2: each is now "with ?shell=old you get the old bar / the titled toast",
+  plus a new test that with no switch the phone has the four tabs / the note in the page.
+
+Red-proofing, board (fault in a temporary build, then removed; clean rebuild 62 passed):
+| Rows | Fault | Result |
+|---|---|---|
+| "without any switch" defaults (2) | the shell defaults to old with no switch (`shell === 'new'`) | 2 red |
+| heroButtons and the slot (oneUndo, theBoardPackage 2, noHeroDeadEnds, aLateStep, aBundleHero) | `[data-shell-cta]{display:none}` | 14 red |
+| theBudgetAskSaysItInFewWords (2) | the same | green at first: it read the hidden button's text. It now asserts the button is visible; 2 red |
 
 ### Batch 3: wide / landscape and the dinner inside the trip
 | Spec | Rows | Bucket | What changed | New-view coverage |
