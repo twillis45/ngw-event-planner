@@ -73,7 +73,10 @@ describe('food flows into the spending source (the bug)', () => {
     expect(sp.spent).toBe(0);
     // 2026-07-07 supplies wiring: committed now includes planned supplies +
     // seating/rentals too — the full plan, not just food.
-    expect(sp.expected).toBe(sp.foodEstimate + sp.suppliesEstimate + sp.capacityEstimate);
+    // 12/2/2026 (coordinator ruling): expected never reads below the shopping
+    // list's own total, so the floor it adds over the $5-rounded forecast is a
+    // named term (listFloor) in the sum.
+    expect(sp.expected).toBe(sp.foodEstimate + sp.suppliesEstimate + sp.capacityEstimate + sp.listFloor);
     expect(sp.committed).toBe(0);
     expect(sp.expected).toBeGreaterThan(0);
   });
@@ -153,7 +156,8 @@ describe('CRAB-BUDGET-1: a real priced crab order is never counted twice', () =>
     // crab line no longer contributes — total committed money reflects the
     // real order once, not the real order PLUS a phantom market guess.
     expect(withCrab.foodEstimate).toBeLessThan(noCrab.foodEstimate);
-    expect(withCrab.expected).toBe(noCrab.expected - noCrab.foodEstimate + withCrab.foodEstimate + withCrab.crabEstimate);
+    // listFloor (12/2/2026): each plan's floor to its own list total is its own term.
+    expect(withCrab.expected).toBe(noCrab.expected - noCrab.listFloor - noCrab.foodEstimate + withCrab.foodEstimate + withCrab.crabEstimate + withCrab.listFloor);
     expect(withCrab.committed).toBe(withCrab.crabEstimate);
   });
 
@@ -225,7 +229,8 @@ describe('uncommitted — headroom is derived once, in the engine', () => {
   test('expected CONTAINS component estimates; commitments exclude unbought estimates', () => {
     const s = hostSpending(HOST());
     // Every component sits inside committed, so none may be subtracted again.
-    const components = s.foodEstimate + s.suppliesEstimate + s.capacityEstimate + s.crabEstimate + s.vendorOwed;
+    // listFloor (12/2/2026): the floor to the shopping list's own total is a component too.
+    const components = s.foodEstimate + s.suppliesEstimate + s.capacityEstimate + s.crabEstimate + s.vendorOwed + s.listFloor;
     expect(s.expected).toBe(components);
     expect(s.committed).toBe(0);
   });

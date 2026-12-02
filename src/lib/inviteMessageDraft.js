@@ -16,6 +16,7 @@
 // PURE.
 import { inviteSubjectAndBody, guestWasInvited } from './inviteBatch';
 import { guestToldMap } from './guestTold';
+import { inviteSentLine } from './guestPath';
 
 /** What a draft carries where the reply link goes while the link isn't ready. */
 export const LINK_PLACEHOLDER = '[your reply link goes here]';
@@ -136,7 +137,8 @@ export function draftStatus(event) {
   const sent = event && event.invitesSentMessage;
   if (sent && str(sent.body).trim()) {
     const d = monthDay(sent.at);
-    return { kind: 'sent', line: (d ? 'Sent ' + d : 'Sent') + ' · see what went out' };
+    // How it went out, from the one reader (lib/guestPath), never a bare "Sent".
+    return { kind: 'sent', line: inviteSentLine(event, d) + ' · see what went out' };
   }
   const d = savedInviteDraft(event);
   if (!d) return { kind: 'none', line: 'Written from your plan · check it' };

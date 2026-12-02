@@ -1,7 +1,7 @@
 {
   "totals": {
     "color": 266,
-    "inline": 880
+    "inline": 843
   },
   "files": {
     "CalendarSheet.jsx": {
@@ -49,7 +49,7 @@
     },
     "HostShellV2.jsx": {
       "color": 26,
-      "inline": 567
+      "inline": 563
     },
     "HostUpdates.jsx": {
       "inline": 12

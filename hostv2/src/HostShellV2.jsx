@@ -49,7 +49,7 @@ import { AskColumn, Eyebrow, BigValue, BigValueInput, GuideLine, Grounding, CtaR
 // the legacy body as the default until parity closes.
 import { PeopleHero, AttendanceDecision, StillUnknown, OneMove, GetResponses, PeopleRail, SectionHead } from './PeopleSurface';
 import { eventPlan, applicableReadinessAxes } from '@app/CommandCenter';
-import { replyLinkUrl, emailInviteTo, invitesReachedEdit, inviteSentFields, emailNudgeTo, nudgedEdit, linkSharedFields } from '@app/lib/inviteSend';
+import { replyLinkUrl, emailInviteTo, invitesReachedEdit, inviteSentFields, emailNudgeTo, nudgedEdit, linkSharedFields, markedSentFields } from '@app/lib/inviteSend';
 import { countEdit, modeEdit, addNamesEdit, rsvpEdit, removeGuestEdit, replyByEdit, lockCountEdit, reopenCountEdit, guestFieldEdit, mealEdit, kidsAddedLine, toldEdit, MEAL_CHOICES, guestListCsv, replyAlertsEdit } from '@app/lib/guestEdits';
 import { saveCustomEvents, patchSavedEvent, exportCustomEvents, listBackups, restoreBackup, importCustomEvents, durabilityStatus, readCustomEvents } from '@app/lib/customEventStore';
 import { buildCrabProcurement } from '@app/lib/procurement';
@@ -203,6 +203,7 @@ import { deriveEventCompressionSummary } from '@app/lib/workflowCompression';
 import { buildDayBeforePlan } from '@app/lib/dayBefore';
 import { resolveRoute } from '@app/lib/routeResolver';
 import { hostSpending } from '@app/lib/hostSpending';
+import { shoppingSpent } from '@app/lib/shoppingSpent';
 import { formatCurrency, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan } from '@app/lib/vendorMoney';
@@ -241,6 +242,8 @@ import { foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, men
 import InviteToTheList from './InviteToTheList';
 import ShareInviteCard from './ShareInviteCard';
 import InviteSentRecord from './InviteSentRecord';
+import { inviteSentLabel } from '@app/lib/guestPath';
+import { MEANING_ASK, MEANING_SAVED } from './MeaningPartPage.jsx';
 import MessagePreview from './MessagePreview';
 import { publicHostPhotoUrl } from '@app/lib/api/hostPhoto';
 import InviteDesignSheet from './InviteDesignSheet.jsx';
@@ -398,6 +401,7 @@ import { urgencyOf } from '@app/lib/urgency';
 import { COUNT_LABELS } from '@app/lib/itemCounts';
 import { perHead, perHeadRange, perHeadText } from '@app/lib/perHead';
 import { budgetChoices } from '@app/lib/budgetChoices';
+import { datePremiumLine } from '@app/lib/estimatorFactors';
 import { listTotal, allInTotal } from '@app/lib/planCosts';
 import { landingStage } from '@app/lib/landingStage';
 import { checklistPhases, upNextStep, stepWhen, stepDateText, keepDinnerTogether } from '@app/lib/checklistPhases';
@@ -4928,10 +4932,16 @@ export default function HostShellV2() {
     'Booked': 'Locked in', 'Paid': 'Locked in', // legacy stored values
   };
   const vendorStatusLabel = (s) => VENDOR_STATUS_LABEL[s] || s;
+  // "DEPOSIT PAID" IS A PAYMENT (owner, 12/2/2026: "What's spent not being
+  // tracked"). The status wrote the word and no money field, so the deposit
+  // never reached what's spent and stayed owed, with "Mark deposit paid" still
+  // offered beside it. Saying it now records it, the same fact the "Mark
+  // deposit paid" chip writes; money reads the fact, never the word.
+  const statusPatch = (status) => (status === 'Deposit Paid' ? { status, depositPaid: true } : { status });
   const cycleVendorStatus = (v) => {
     const cur = (v.status === 'Booked' || v.status === 'Paid') ? 'Confirmed' : v.status;
     const next = VENDOR_STATUS_LADDER[(VENDOR_STATUS_LADDER.indexOf(cur) + 1) % VENDOR_STATUS_LADDER.length];
-    writeVendor(v.id, { status: next },
+    writeVendor(v.id, statusPatch(next),
       (v.name || v.category || 'This vendor') + ' → ' + vendorStatusLabel(next) + ' — ' + VENDOR_STATUS_MEANING[next] + '.');
   };
   // Audit #6 — tap-to-cycle hid the option set (a host couldn't predict what a
@@ -4942,7 +4952,7 @@ export default function HostShellV2() {
   // (rsvpPickFor retired 2026-08-07: the reply picker lives in the guest's own
   // disclosure now, so `guestOpen` is the only open/closed state for that row.)
   const setVendorStatus = (v, status) => {
-    writeVendor(v.id, { status },
+    writeVendor(v.id, statusPatch(status),
       (v.name || v.category || 'This vendor') + ' → ' + vendorStatusLabel(status) + ' — ' + VENDOR_STATUS_MEANING[status] + '.');
     setStatusPickFor(null);
   };
@@ -5177,7 +5187,7 @@ export default function HostShellV2() {
     // resolved async after mount, this stale figure and the recovery panel's
     // fresh one could show two different "how far over" dollar amounts on
     // the same sheet (found in the per-screen audit).
-  const money = { planned: spend.total, expected: spend.expected || 0, committed: spend.committed, committedEstimated: spend.committedEstimated || 0, spent: spend.spent, spentEstimated: spend.spentEstimated || 0, lines: Array.isArray(event.budget) ? event.budget.length : 0 };
+  const money = { planned: spend.total, expected: spend.expected || 0, expectedEstimated: spend.expectedEstimated || 0, spokenFor: spend.spokenFor || 0, committed: spend.committed, committedEstimated: spend.committedEstimated || 0, spent: spend.spent, spentEstimated: spend.spentEstimated || 0, lines: Array.isArray(event.budget) ? event.budget.length : 0 };
   // ── A BLANK SLOT BESIDE A NUMBER THE APP ALREADY HAS ─────────────────────
   // The WHERE YOU STAND strip rendered the budget as an em-dash under the line
   // "you haven't set one yet — tap to lock a number in", on the same scroll
@@ -5220,6 +5230,8 @@ export default function HostShellV2() {
   // model is one number plus where the plan says it's going.
   const hostSpendRows = () => (spend.categories || []).map(c => ({
     ...c, label: c.source === 'estimate' && c.label === 'Catering' ? 'Food' : c.label, est: c.expected, got: c.spent,
+    // "How we got this" names the list (owner ruling, 12/2/2026).
+    fromList: c.source === 'estimate' && ['Catering', 'Bar / Beverage', 'Supplies'].includes(c.label),
     kind: c.source === 'vendor' ? 'vendors' : c.source === 'budget' ? 'budget'
       : c.label === 'Supplies' ? 'supplies' : c.label === 'Rentals' ? 'space'
       : c.label === 'Crab order' ? 'crabs' : c.label === 'Lodging' ? 'lodging' : c.label === 'Bar / Beverage' ? 'drinks' : 'food',
@@ -5971,16 +5983,57 @@ export default function HostShellV2() {
   // AWAY". The bar is an echo of a hero that has left the viewport; with no hero
   // there is nothing to echo, so absence means "don't show it" (true), matching the
   // useState(true) initial value.
-  const heroIoRef = useRef(null);
+  //
+  // THE ZONE IS NOT THE ASK (12/1/2026, spec oneLitButtonOnTheBoard "echoed").
+  // `.hzone` is only the hero's display slot; the ask button sits BELOW it on
+  // the `.hero-card`. Watching the zone alone (at 5%) raised the bar the moment
+  // the slot left, while the ask it echoes was still whole on screen: at
+  // 860x430 on "Dinner T-1, vendors", the zone left at scrollTop ~300 and "Go
+  // with family-style" stayed on screen until ~480, in both themes, on six of
+  // eight board states. So one observer now watches BOTH the zone and the ask,
+  // and the hero counts as in view while either is. The ask is what the bar
+  // echoes, so the bar waits for it to leave; the zone keeps its old job, so an
+  // ask that starts below the fold does not raise the bar on load.
+  //
+  // The ask node changes without the zone remounting (a decision settles, the
+  // hero switches branch), so the target is re-checked after every render
+  // below; it re-subscribes only when the zone or the ask node is different.
+  const heroIoRef = useRef({ zone: null, ask: null, io: null });
+  // THE BAR SAYS WHAT THE BUTTON SAYS (owner, 12/2/2026). The bar printed the
+  // queue head's title ("Resolve 6 decisions") over a hero whose button said
+  // "Go with family-style" (#378), "Set your budget" over "Plan with $2,400".
+  // The hero has four render branches that each word their button; a second
+  // derivation here would drift from them, so the bar takes the words from the
+  // button the observer already holds, and its tap presses that button
+  // (heroAskRef below). Null when the hero card has no button.
+  const [heroAskLabel, setHeroAskLabel] = useState(null);
+  const observeHero = useCallback((zone) => {
+    const hero = zone && zone.closest('.hero');
+    const card = hero && hero.querySelector('.hero-card');
+    const ctas = card ? [...card.querySelectorAll('.cta')].filter((c) => c.getClientRects().length) : [];
+    // The ask: the card's first full-tier .cta (the dark soft tier is CSS, not a class).
+    const ask = ctas.find((c) => !c.matches('.soft, .ghost')) || ctas[0] || null;
+    setHeroAskLabel(ask ? (String(ask.innerText || ask.textContent || '').replace(/\s+/g, ' ').trim() || null) : null);
+    const cur = heroIoRef.current;
+    if (cur.zone === zone && cur.ask === ask && (cur.io || !zone)) return;
+    if (cur.io) cur.io.disconnect();
+    heroIoRef.current = { zone, ask, io: null };
+    if (!zone || typeof IntersectionObserver === 'undefined') { setHeroInView(true); return; }
+    const seen = new Map();
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => seen.set(e.target, e.isIntersecting));
+      setHeroInView([...seen.values()].some(Boolean));
+    }, { threshold: 0 });
+    io.observe(zone);
+    if (ask) io.observe(ask);
+    heroIoRef.current.io = io;
+  }, []);
   const attachHeroZone = useCallback((el) => {
     heroZoneRef.current = el;
-    if (heroIoRef.current) { heroIoRef.current.disconnect(); heroIoRef.current = null; }
-    if (!el || typeof IntersectionObserver === 'undefined') { setHeroInView(true); return; }
-    const io = new IntersectionObserver((es) => { es.forEach(e => setHeroInView(e.isIntersecting)); }, { threshold: 0.05 });
-    io.observe(el);
-    heroIoRef.current = io;
-  }, []);
-  useEffect(() => () => { if (heroIoRef.current) { heroIoRef.current.disconnect(); heroIoRef.current = null; } }, []);
+    observeHero(el);
+  }, [observeHero]);
+  useLayoutEffect(() => { if (heroZoneRef.current) observeHero(heroZoneRef.current); });
+  useEffect(() => () => { const cur = heroIoRef.current; if (cur.io) cur.io.disconnect(); heroIoRef.current = { zone: null, ask: null, io: null }; }, []);
   const handled = plan.handled || [];
   const rollup = plan.vendorReadinessRollup;
 
@@ -6700,7 +6753,7 @@ export default function HostShellV2() {
   // Wave 2 group B (spec §4): Date & time, Space, seats & helpers and Who sits
   // where. A focused door (the poll, Borrowed, a place note, one guest's seat)
   // keeps the old sheet, the same rule.
-  const PART_OF_KIND = { food: 'food', foodplan: 'food', bringing: 'food', venue: 'venue', budget: 'money', vendors: 'vendors', decisions: 'calls', tasks: 'checklist', date: 'date', space: 'space', seating: 'seating', risks: 'risks' };
+  const PART_OF_KIND = { food: 'food', foodplan: 'food', bringing: 'food', venue: 'venue', budget: 'money', vendors: 'vendors', decisions: 'calls', tasks: 'checklist', date: 'date', space: 'space', seating: 'seating', risks: 'risks', meaning: 'meaning' };
   const partOf = (s) => (!s ? null : s.kind === 'parts-kit' ? s.page
     : (!s.legacy && !s.focus && !s.vendorSection && PART_OF_KIND[s.kind]) || null);
   const partsKitPage = !partsNew || !sheet || guestsKitPage ? null : partOf(sheet);
@@ -6775,17 +6828,35 @@ export default function HostShellV2() {
   }, [shellPane, shellMenu]);
   const overlayOpen = !!sheet || paletteOpen;
   const overlayPushedRef = useRef(false);
+  // OUR OWN BACK IS NOT HERS (12/1/2026): closing an overlay calls
+  // history.back(), and its popstate lands a moment later. Esc then ⌘K opened
+  // Search in that moment, and the late popstate closed it. The pop our own
+  // Back causes is marked here and never closes anything.
+  const selfBackRef = useRef(0);
   useEffect(() => {
     if (overlayOpen && !overlayPushedRef.current) {
       overlayPushedRef.current = true;
       try { window.history.pushState({ ngwOverlay: true }, ''); } catch { /* history blocked */ }
     } else if (!overlayOpen && overlayPushedRef.current) {
       overlayPushedRef.current = false;
-      try { if (window.history.state && window.history.state.ngwOverlay) window.history.back(); } catch { /* history blocked */ }
+      try {
+        if (window.history.state && window.history.state.ngwOverlay) { selfBackRef.current = Date.now(); window.history.back(); }
+      } catch { /* history blocked */ }
     }
   }, [overlayOpen]);
   useEffect(() => {
     const onPop = () => {
+      // The pop from our own Back (above). If an overlay opened while it was on
+      // its way, that overlay's entry is now the one behind us: push it again so
+      // her next Back still closes the overlay instead of leaving the app.
+      if (selfBackRef.current && Date.now() - selfBackRef.current < 2000) {
+        selfBackRef.current = 0;
+        if (overlayPushedRef.current && !(window.history.state && window.history.state.ngwOverlay)) {
+          try { window.history.pushState({ ngwOverlay: true }, ''); } catch { /* history blocked */ }
+        }
+        return;
+      }
+      selfBackRef.current = 0;
       // Back was pressed. If our entry was live, swallow it and close the overlay
       // instead of letting the browser leave the app.
       if (overlayPushedRef.current) {
@@ -6937,7 +7008,9 @@ export default function HostShellV2() {
       // Escape to cancel, so Escape there closes the sheet (the Guests kit's
       // "Import a list" lands focus on the file picker).
       const NOT_TEXT = ['file', 'checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'color', 'image'];
-      const isField = (n) => n && ((n.tagName === 'INPUT' && !NOT_TEXT.includes(String(n.type).toLowerCase())) || n.tagName === 'TEXTAREA' || n.isContentEditable);
+      // A field marked data-esc-closes has nothing for Escape to cancel (Ask's
+      // question, focused on open): there Escape closes the sheet (12/1/2026).
+      const isField = (n) => n && !n.hasAttribute('data-esc-closes') && ((n.tagName === 'INPUT' && !NOT_TEXT.includes(String(n.type).toLowerCase())) || n.tagName === 'TEXTAREA' || n.isContentEditable);
       if (isField(e.target) || isField(document.activeElement)) return;
       if (closeKitSheet()) return;
       closeSheet();
@@ -8062,7 +8135,7 @@ export default function HostShellV2() {
       // A copy is not a send, so the host says when it went out — one tap, and
       // only then is "Send the invite" credited (issue #100, D-10).
       toast('Invite link copied — guests can open it and reply.',
-        invitesOut(event) ? null : { label: 'I sent it', fn: () => patchEvent({ invitesSentAt: new Date().toISOString() }, 'Invite marked as sent.') });
+        invitesOut(event) ? null : { label: 'I sent it', fn: () => patchEvent(markedSentFields(event, new Date().toISOString()), 'Invite marked as sent.') });
       feedback('act');
     } catch { toast('Couldn’t copy on this browser — nothing was shared.'); }
   };
@@ -8730,7 +8803,8 @@ export default function HostShellV2() {
           {priceCoverage.storeTotal > 0
             ? `${fmt(priceCoverage.storeSum)} priced at your store`
             : shopTally.bought > 0
-              ? `${fmt((foodPlan.spentLow || 0) + (foodPlan.suppliesSpentLow || 0))} in the cart · ${fmt(Math.max(0, listTotal(foodPlan).low - ((foodPlan.spentLow || 0) + (foodPlan.suppliesSpentLow || 0))))} to go`
+              // lib/shoppingSpent: the one sum Your money's spent reads too (12/2/2026).
+              ? (() => { const sh = shoppingSpent(event, foodPlan); return `${fmt(sh.total)} in the cart · ${fmt(sh.toBuy)} to go`; })()
               : 'nothing in the cart yet'}
         </span>
       )}
@@ -8797,6 +8871,8 @@ export default function HostShellV2() {
   // used to be gated behind a locked cost — that COST-TRUTH GATE was removed in
   // the 2026-07-12 ungate; the honest firm-vs-estimated handling now lives in
   // the check-off itself, described below.)
+  // What she paid, as she would write it in a box: $24 → "24", $5.6 → "5.60".
+  const paidText = (n) => { const v = Number(n) || 0; return Number.isInteger(v) ? String(v) : v.toFixed(2); };
   const toggleGot = (it, cost) => {
     const cur = !!(event.foodGot || {})[it.id];
     // Ungated check-off (2026-07-12): a tap marks bought — no price required, so a
@@ -11126,9 +11202,13 @@ export default function HostShellV2() {
       const mark = !!(estDisclosure && estDisclosure.mustMark);
       const excl = (() => { try { return notIncludedFor(event.type, { isDestination: !!event.isDestination }); } catch (_e) { return []; } })();
       const short = (() => { try { return estimateShortfallNote(est, { short: true }); } catch (_e) { return null; } })();
+      // Why the tiers are up on this date (live check .16): getDatePremium's
+      // own reason, only when one moves the figure. "Christmas week prices".
+      const premiumLine = (() => { try { return datePremiumLine(event.date, event.type); } catch (_e) { return null; } })();
       return (
         <AskColumn>
           <BigValue valueProps={{ 'data-budget-fig': '' }} suffix={(pickedPer || mark) ? <span data-budget-per>{[pickedPer, mark ? 'est.' : ''].filter(Boolean).join(' · ')}</span> : null}>{fmt(picked)}</BigValue>
+          {premiumLine ? <Grounding><span data-budget-premium>{premiumLine}</span></Grounding> : null}
           {short ? <Grounding>{short}</Grounding> : null}
           {roomsNote}
           <OptionList ariaLabel="Budget" value={picked}
@@ -11136,7 +11216,10 @@ export default function HostShellV2() {
             options={[
               ...choices.map((c) => ({
                 value: c.amount,
-                label: (c.key === 'covers' || (ask.covers && c.lit)) ? <>{c.label}<small className="optnote">Covers your plan</small></> : c.label,
+                // The note says "Covers your plan" on the tier that does. The
+                // added "covers" row is NAMED that already, so it never says it
+                // twice (live check .16: label and note both read it).
+                label: (c.key !== 'covers' && ask.covers && c.lit) ? <>{c.label}<small className="optnote">Covers your plan</small></> : c.label,
                 // Owner, 11/26/2026: "Per head for each". The shared answer's own per-head.
                 sub: <>{fmt(c.amount)}{c.perHead ? <small className="optper">{c.perHead}</small> : null}</>,
               })),
@@ -15471,6 +15554,20 @@ export default function HostShellV2() {
                     </p>
                   )}
                   <div className="t-label">Where you stand{' '}{countedCaret()}</div>
+                  {/* YOUR PLAN'S PANEL (owner, 12/2/2026: "look at the spacing, font
+                      weights, and see if we need any more information", then "Yes"):
+                      the count in one line, over the bar; the three-line sentence
+                      it replaces is hidden in the panel (styles.css). Shown from
+                      1280 wide only, where Where you stand is the panel. */}
+                  {/* ONE PROGRESS READER (lib/planProgress): the same planParts the
+                      bar under it, the sidebar and What's counted read, so the line
+                      and the bar cannot disagree. */}
+                  {shellOn && planView === 'plan' && planTotal > 0 && (
+                    <p className="ws-count" data-ws-count data-done={planDone} data-total={planTotal}>
+                      {planDone} of {planTotal} handled
+                      {planTotal > planDone && <span>{' · '}{planTotal - planDone} open</span>}
+                    </p>
+                  )}
                   <div>
                     {(() => {
                       // TRUTH RULE (Todd, 2026-07-08): the tile reads the WIDER
@@ -15557,7 +15654,7 @@ export default function HostShellV2() {
                                     over the named chips and still asks "handled for WHAT?", then the
                                     gap was the goal-state, not the vocabulary — put a line back, but
                                     gated to the first visit, never always-on. */}
-                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 10px', marginTop: 8 }}>
+                                <div className="part-chips" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 10px', marginTop: 8 }}>
                                 {/* Each part is a real door (host report + audit #7):
                                     tap it to open that surface. stopPropagation so it
                                     routes instead of firing the tile's own handler.
@@ -15590,6 +15687,16 @@ export default function HostShellV2() {
                       );
                     })()}
                   </div>
+                  {/* What has gone past its date, NAMED (the sentence only said "one
+                      thing"): the engine's own lead item (eventOrientation
+                      severeBlocker), one tap to Next step, where it is the question. */}
+                  {shellOn && planView === 'plan' && orient && orient.blocker && orient.blocker.title && (
+                    <button type="button" className="ws-late" data-ws-late
+                      onClick={(e) => { e.stopPropagation(); goShellTab('next'); }}>
+                      <span className="ws-late-t"><small>Past its date</small>{orient.blocker.title}</span>
+                      <span className="chev" aria-hidden="true">›</span>
+                    </button>
+                  )}
                 </div>
                 <button className="tile tile-b" onClick={() => setSheet({ kind: 'guests' })}>
                   <div className="t-label">Guests</div>
@@ -15643,7 +15750,7 @@ export default function HostShellV2() {
                           vocabulary as `spent` right beside it: "(est.)" when the
                           whole figure is a guess, "· $N est." when only part is.
                           Never a second vocabulary (UX_08). */}
-                      {money.planned ? <><b>{fmt(money.committed)}</b> spoken for{money.committedEstimated > 0 ? (money.committedEstimated >= money.committed ? ' (est.)' : ` · ${fmt(money.committedEstimated)} est.`) : ''} · <b>{fmt(money.spent)}</b> spent{money.spentEstimated > 0 ? (money.spentEstimated >= money.spent ? ' (est.)' : ` · ${fmt(money.spentEstimated)} est.`) : ''}{(expectedHeadroom(money) ?? 0) < 0 ? <>{' · '}<span className="over-seg">{fmt(-expectedHeadroom(money)) + ' over, expected'}</span></> : ''}{spend.moneyDiscrepancies && spend.moneyDiscrepancies.length > 0 ? ' · payment records differ' : ''}</>
+                      {money.planned ? <><b>{fmt(money.spokenFor)}</b> spoken for · <b>{fmt(money.spent)}</b> spent{money.spentEstimated > 0 ? (money.spentEstimated >= money.spent ? ' (est.)' : ` · ${fmt(money.spentEstimated)} est.`) : ''}{(expectedHeadroom(money) ?? 0) < 0 ? <>{' · '}<span className="over-seg">{fmt(-expectedHeadroom(money)) + ' over, expected'}</span></> : ''}{spend.moneyDiscrepancies && spend.moneyDiscrepancies.length > 0 ? ' · payment records differ' : ''}</>
                         : (suggestedTotal
                           /* NO POPULATION. This read "mid-range for an event
                              this size", and the comment here claimed it shared
@@ -17132,7 +17239,7 @@ export default function HostShellV2() {
                 : null,
               money: (() => {
                 const left = expectedHeadroom(money);
-                return left == null ? null : { label: headroomLabel(moneyFigures(money)), figure: fmt(Math.abs(left)), tone: left < 0 ? 'warn' : null };
+                return left == null ? null : { label: headroomLabel(moneyFigures(money)) + (money.expectedEstimated > 0 ? ' (est.)' : ''), figure: fmt(Math.abs(left)), tone: left < 0 ? 'warn' : null };
               })(),
             }}
             actions={{
@@ -17226,6 +17333,13 @@ export default function HostShellV2() {
               openRisk: (key, extra) => legacy('risks', { focus: key, ...(extra || {}) })(),
               planRisk: (x) => { if (!routeSheet(x.route)) legacy('risks')(); },
               addRisk: (x) => addRiskRow(x),
+              // Make it yours: the old sheet (all five fields, the protocol, the
+              // hashtag); the toast drafted from her words; the protocol's name
+              // when this is a military retirement with an authored branch.
+              meaningAll: legacy('meaning'),
+              protocol: (() => { try { const m = militaryRetirementContext(event); return m && m.authored ? m.label + ' retirement protocol' : null; } catch { return null; } })(),
+              toastReady: (() => { try { return hasToastMaterial(event); } catch { return false; } })(),
+              draftToast: () => { try { openDraft('Your toast', draftToast(event, profile)); keepHere(); } catch { toast('Couldn’t draft it.'); } },
               coverRisk: (id) => patchEvent({ riskStatus: { ...(event.riskStatus || {}), [id]: 'dismissed' } }, 'Covered — that one stops surfacing.'),
             }}
             save={(ed) => {
@@ -17330,7 +17444,7 @@ export default function HostShellV2() {
                 preview of the guest's own invite. */}
             {/* WHAT WENT OUT (owner, 11/24/2026: render s2-5): read only. */}
             {sheet.kind === 'invite-sent' && event.invitesSentMessage && (
-              <InviteSentRecord sent={event.invitesSentMessage} recipients={sentRecipients(event)}
+              <InviteSentRecord sent={event.invitesSentMessage} recipients={sentRecipients(event)} label={inviteSentLabel(event)}
                 onUpdate={() => { try { openDraft('Update to everyone', draftGuestUpdate(event, {}, profile)); } catch { toast('Couldn’t draft it.'); } }} />
             )}
             {sheet.kind === 'invite-design' && (
@@ -21326,7 +21440,8 @@ export default function HostShellV2() {
                     real component. */}
                 <SheetHero
                   eyebrow="The heart of it"
-                  star="What are we really protecting?"
+                  // Host speak (owner, 12/2/2026): what matters, not what we protect.
+                  star={MEANING_ASK}
                   sub={`Your words go into ${THE_SCHEDULE}, the toast and the note we draft the day before. Nothing here is required.`}
                 />
                 {/* MILITARY RETIREMENT intelligence (knowledge/militaryRetirement.js): when the
@@ -21413,7 +21528,7 @@ export default function HostShellV2() {
                         if (!dirty) return;
                         const clean = {};
                         Object.entries(meaningDraft).forEach(([k, v]) => { clean[k] = String(v || '').trim(); });
-                        patchEvent(clean, 'That’s the heart of it — the plan will protect it.');
+                        patchEvent(clean, MEANING_SAVED);
                         setSheet(null);
                       }}>Save it</button>
                     );
@@ -21781,7 +21896,7 @@ export default function HostShellV2() {
                     <label className="field-wrap" style={{ flex: 1, minWidth: 0 }}>
                       <span className="field-label">Your question</span>
                       <input className="field ex-ph" style={{ maxWidth: 'none', width: '100%', fontSize: 'var(--t-input)' }} placeholder="For example: will $2,000 cover it?"
-                        value={askQ} onChange={e => setAskQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') ask(askQ); }} autoFocus />
+                        value={askQ} onChange={e => setAskQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') ask(askQ); }} autoFocus data-esc-closes />
                     </label>
                     <button className="cta" onClick={() => ask(askQ)} disabled={!askQ.trim()}>Ask</button>
                   </div>
@@ -25413,12 +25528,18 @@ export default function HostShellV2() {
                         // time is an honest state, not a fake number: "bringing it" when
                         // someone's named, "no cost yet" otherwise. Never "$0–$0" — the
                         // honesty rule legacy's money() helper applies (App.js ~11246).
-                        const priceMain = it.locked != null
+                        // A PART PRICED WITH ITS DISH (owner's list, 12/2/2026): bottled
+                        // water read "$0–$0 est." because its price is the soft drinks'.
+                        // It says where its price is, never a zero range.
+                        const withDish = it.pricedWith && it.locked == null && !(Number(it.low) || Number(it.high))
+                          ? String(it.priceNote || '').replace(/^Priced /, '') || 'priced with its dish' : null;
+                        const priceMain = withDish ? withDish
+                          : it.locked != null
                           ? fmt(it.locked)
                           : it.added
                             ? (it.low > 0 ? fmt(it.low) : (it.owner ? 'bringing it' : 'no cost yet'))
                             : (foodPlan.hasRealCount ? fmt(it.low) + '–' + fmt(it.high) : '—');
-                        const priceSub = real ? 'you paid'
+                        const priceSub = withDish ? null : real ? 'you paid'
                           : (it.added && it.locked == null) || priceMain === '—' ? null : 'est.';
                         // In a run at the store she priced, a line with a shelf price
                         // leads with that store's product and price (render f-3).
@@ -25435,9 +25556,10 @@ export default function HostShellV2() {
                         const commitPaid = () => {
                           if (tuneCost === '' || !(parseFloat(tuneCost) >= 0)) return;
                           const n = Math.max(0, roundCurrency(parseFloat(tuneCost) || 0));   // cents kept: $42.50, not $43
+                          if (real && n === Number(it.locked)) return;   // the box opens holding what she paid
                           patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true } },
                             name + ' set at ' + fmt(n) + ' — a real price now, not a range.');
-                          setTuneCost('');
+                          setTuneCost(paidText(n));   // the box keeps showing what she paid
                         };
                         const setEnd = (n, which) => {
                           patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: false } },
@@ -25499,15 +25621,38 @@ export default function HostShellV2() {
                               storeLine = L.scopeLabel;
                             }
                           }
+                          // ── PAID, RIGHT ON THE ROW (owner, 12/2/2026: "Allow entering
+                          // paid without the extra click on the food and beverage or
+                          // shopping list screen"). A bought line that still counts at
+                          // its estimate carries its own Paid field under it; the
+                          // amount used to live only inside the opened row. Enter or
+                          // leaving the box records it, the same receipt write as the
+                          // opened row's box (foodLocked + foodReal), so spent reads
+                          // what she paid. The estimate is the placeholder, never
+                          // written as paid on its own.
+                          // It STAYS once she has typed one (owner, 12/2/2026: "the original
+                          // ask was to allow host to input true cost without the extra
+                          // click"), holding what she paid, so a correction is typed here too.
+                          const showPaid = got && !it.skipped && !it.added && !it.broughtByCommunity && !withDish;
+                          const estPaid = it.locked != null ? Number(it.locked) : Math.round(((Number(it.low) || 0) + (Number(it.high) || 0)) / 2);
+                          const commitRowPaid = (el) => {
+                            const v = String(el.value || '').trim().replace(/^\$/, '').replace(/,/g, '');
+                            if (v === '' || !(parseFloat(v) >= 0)) return;
+                            const n = Math.max(0, roundCurrency(parseFloat(v)));
+                            if (real && n === Number(it.locked)) return;   // unchanged
+                            patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true } },
+                              name + ' — paid ' + fmt(n) + '.');
+                          };
                           return (
-                            <div key={it.id} className={'frow food-row' + (got ? ' got' : '') + (it.skipped ? ' skipped' : '') + (shopStore ? ' run' : '')}
+                            <Fragment key={it.id}>
+                            <div className={'frow food-row' + (got ? ' got' : '') + (it.skipped ? ' skipped' : '') + (shopStore ? ' run' : '') + (showPaid ? ' has-paid' : '')}
                               data-food-row={it.id} style={{ animation: rowEnter(i) }}>
                               {checkBtn}
                               <button type="button" className="f-body" aria-expanded="false"
                                 aria-label={it.skipped ? 'Bring back ' + name : 'Open ' + name}
                                 onClick={() => {
                                   if (it.skipped) { restore(); return; }
-                                  setTuneCost(''); setFoodTune(it.id);
+                                  setTuneCost(real ? paidText(it.locked) : ''); setFoodTune(it.id);
                                 }}>
                                 <span className="f-main">
                                   {runLead ? (
@@ -25532,7 +25677,7 @@ export default function HostShellV2() {
                                   )}
                                 </span>
                                 <span className="f-price">
-                                  <span className="amt">{runLead && !real ? '$' + shelf.exact.toFixed(2) : priceMain}</span>
+                                  <span className={'amt' + (withDish && !(runLead && !real) ? ' amt-note' : '')}>{runLead && !real ? '$' + shelf.exact.toFixed(2) : priceMain}</span>
                                   {(runLead && !real)
                                     ? <span className="f-price-s">{[shelf.size, shelf.onSale ? 'on sale' : null].filter(Boolean).join(' · ')}</span>
                                     : priceSub ? <span className="f-price-s">{priceSub}</span> : null}
@@ -25540,6 +25685,24 @@ export default function HostShellV2() {
                                 <span className="f-chev" aria-hidden="true">›</span>
                               </button>
                             </div>
+                            {showPaid ? (
+                              <div className="f-paid-row" data-paid-row={it.id}>
+                                <label className="f-paid-l" htmlFor={'rowpaid-' + it.id}>Paid</label>
+                                <span className="f-paid-box">$
+                                  <input id={'rowpaid-' + it.id} key={'rowpaid-' + it.id + ':' + (real ? it.locked : '')} type="text" inputMode="decimal" autoComplete="off"
+                                    defaultValue={real ? paidText(it.locked) : ''}
+                                    placeholder={estPaid > 0 ? String(estPaid) : '0'}
+                                    aria-label={'What you paid for ' + name}
+                                    onKeyDown={e => {
+                                      if (e.key === 'Enter') { e.preventDefault(); commitRowPaid(e.currentTarget); }
+                                      else if (e.key === 'Escape') { e.currentTarget.value = real ? paidText(it.locked) : ''; }
+                                    }}
+                                    onBlur={e => commitRowPaid(e.currentTarget)} />
+                                </span>
+                                {!real ? <span className="f-paid-est">{(estPaid > 0 ? 'est. ' + fmt(estPaid) + ' · ' : '') + 'optional'}</span> : null}
+                              </div>
+                            ) : null}
+                            </Fragment>
                           );
                         }
                         // ── THE OPENED ITEM (render f-2): a slim name bar, then
@@ -25706,10 +25869,22 @@ export default function HostShellV2() {
                                 value={tuneCost} onChange={e => setTuneCost(e.target.value)}
                                 onKeyDown={e => {
                                   if (e.key === 'Enter') commitPaid();
-                                  else if (e.key === 'Escape') setTuneCost('');
+                                  else if (e.key === 'Escape') setTuneCost(real ? paidText(it.locked) : '');
                                 }}
                                 onBlur={commitPaid} />
-                              {(!it.added && foodPlan.hasRealCount && (Number(it.low) || Number(it.high))) || it.locked != null ? (
+                              {real ? (
+                                /* Once she has typed what she paid, one tap on an estimate end
+                                   would quietly overwrite it (owner, 12/2/2026): the ends give
+                                   way to one plain way to take it back out. */
+                                <div className="chips" style={{ marginTop: 'var(--sp-2)' }}>
+                                  <button type="button" className="mini" onClick={() => {
+                                    const m = { ...(event.foodLocked || {}) }; delete m[it.id];
+                                    const rm = { ...(event.foodReal || {}) }; delete rm[it.id];
+                                    setTuneCost('');
+                                    patchEvent({ foodLocked: m, foodReal: rm }, name + ' — what you paid cleared; back to the estimate.');
+                                  }}>Clear what I paid</button>
+                                </div>
+                              ) : (!it.added && foodPlan.hasRealCount && (Number(it.low) || Number(it.high))) || it.locked != null ? (
                                 <div className="chips" style={{ marginTop: 'var(--sp-2)' }}>
                                   {/* One-tap ends of THIS item's estimate, already reshaped
                                       by its own store pick (perItemStoreRange) — legacy's
@@ -27361,7 +27536,7 @@ export default function HostShellV2() {
                       : heroCopy.caveat || null;
                     return (
                     <SheetHero
-                      eyebrow={headroomLabel(mf)}
+                      eyebrow={headroomLabel(mf) + (money.expectedEstimated > 0 ? ' (est.)' : '')}
                       star={fmt(Math.abs(left || 0))}
                       tone={over ? 'danger' : hcState === 'near' ? 'warn' : 'ok'}
                       sub={warmSub}
@@ -27372,17 +27547,7 @@ export default function HostShellV2() {
                             — and this is the surface that exists to be honest
                             about money, so it says so in full rather than
                             leaving the host to infer it from the rows. */}
-                        <b>{fmt(money.expected)}</b> expected · <b>{fmt(money.committed)}</b> spoken for, of a <b>{fmt(money.planned)}</b> budget{money.committedEstimated > 0 ? (money.committedEstimated === money.committed
-                          /* SAY "ALL OF IT" RATHER THAN THE NUMBER AGAIN (2026-09-26).
-                             Measured over all 45 playbooks at 30 guests: committedEstimated
-                             EQUALS committed on 45 of 45 — every event, because before a host
-                             records any actual spend the whole figure is an estimate. So this
-                             parenthetical printed the same number twice in one breath on every
-                             event a host has ever opened: "$1,240 spoken for, of a $1,000
-                             budget ($1,240 of that still an estimate)". The partial case is
-                             real once money starts being recorded and keeps its figure. */
-                          ? <> — all of it still an estimate</>
-                          : <> (<b>{fmt(money.committedEstimated)}</b> of that still an estimate)</>) : null}{money.spent ? <> · <b>{fmt(money.spent)}</b> actually spent{money.spentEstimated > 0 ? (money.spentEstimated === money.spent
+                        <b>{fmt(money.expected)}</b> expected{money.expectedEstimated > 0 ? (money.expectedEstimated >= money.expected ? ' (est.)' : ` (${fmt(money.expectedEstimated)} est.)`) : ''} · <b>{fmt(money.spokenFor)}</b> spoken for, of a <b>{fmt(money.planned)}</b> budget{money.spent ? <> · <b>{fmt(money.spent)}</b> actually spent{money.spentEstimated > 0 ? (money.spentEstimated === money.spent
                           ? <> — all of it still estimated</>
                           : <> (<b>{fmt(money.spentEstimated)}</b> of it still estimated)</>) : null}</> : null} · <b>{fmt(mf.leftToSpend)}</b> {MONEY_LABELS.leftToSpend.toLowerCase()}{guestPhrase ? ' · sized for ' + guestPhrase : ''}.
                       </>}
@@ -27469,7 +27634,10 @@ export default function HostShellV2() {
                   )}
                   {!payment && <button className="mini" style={{ minHeight: 'var(--tap-min)' }} onClick={() => { const planCat = hostRows.find(c => c.source === 'estimate' && !['Lodging', 'Crab order'].includes(c.label)); setPaymentEntry({ eventId: event.id, rowId: manualRows[0] ? manualRows[0].id : planCat ? 'est:' + planCat.label : 'new', category: '', amount: '', error: '' }); }}>Log a payment</button>}
                   {payment && (
-                    <form onSubmit={e => {
+                    // className payform: each label over its field, one left edge, the
+                    // buttons on their own row (owner, 1194, 12/2/2026: "Payment /
+                    // amount" split and the fields misaligned).
+                    <form className="payform" onSubmit={e => {
                       e.preventDefault();
                       // ASKED ONCE, NEVER REFUSED: a payment larger than the whole
                       // plan is confirmed before it is recorded (gold run, 11/5/2026).
@@ -27497,8 +27665,10 @@ export default function HostShellV2() {
                       {payment.rowId === 'new' && <label>Category<input className="field" style={{ minHeight: 'var(--tap-min)' }} aria-label="Payment category" required value={payment.category} onChange={e => setPaymentEntry({ ...payment, category: e.target.value, error: '' })} /></label>}
                       <label>Payment amount<input className="field" style={{ minHeight: 'var(--tap-min)' }} aria-label="Payment amount" type="number" min="0.01" step="0.01" required value={payment.amount} onChange={e => setPaymentEntry({ ...payment, amount: e.target.value, error: '' })} /></label>
                       {payment.error && <p role="alert" className="grounding">{payment.error}</p>}
-                      <button className="mini" style={{ minHeight: 'var(--tap-min)' }} type="submit">Record payment</button>{' '}
-                      <button className="mini" style={{ minHeight: 'var(--tap-min)' }} type="button" onClick={() => setPaymentEntry(null)}>Cancel</button>
+                      <div className="payform-acts">
+                        <button className="mini" style={{ minHeight: 'var(--tap-min)' }} type="submit">Record payment</button>
+                        <button className="mini" style={{ minHeight: 'var(--tap-min)' }} type="button" onClick={() => setPaymentEntry(null)}>Cancel</button>
+                      </div>
                     </form>
                   )}
                   </Panel>
@@ -27585,7 +27755,7 @@ export default function HostShellV2() {
                               onClick={r.go} aria-label={'Open ' + r.label}>
                               <div className="line" style={{ padding: '0 0 5px' }}>
                                 <span>{r.label} <span className="chev" aria-hidden="true" style={{ position: 'static', color: 'var(--faint)' }}>›</span></span>
-                                <span className="amt">{r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) ? '~' : ''}{fmt(r.est)} <span className="of">{r.source === 'vendor' ? 'Vendor record' : r.source === 'budget' ? 'Your budget line' : ['crabs', 'lodging'].includes(r.kind) ? 'Your price' : 'Estimated'}</span></span>
+                                <span className="amt">{r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) ? '~' : ''}{fmt(r.est)} <span className="of">{r.source === 'vendor' ? 'Vendor record' : r.source === 'budget' ? 'Your budget line' : ['crabs', 'lodging'].includes(r.kind) ? 'Your price' : r.fromList ? 'From your shopping list' : 'Estimated'}</span></span>
                               </div>
                               {/* The 4% floor keeps a small-but-real category findable. It must
                                   not apply to a category costing nothing: while the fill was
@@ -28072,7 +28242,7 @@ export default function HostShellV2() {
               // myself" — shown only until it is recorded.
               const markInviteSent = invitesOut(event) ? null : {
                 label: 'I already sent it',
-                onClick: () => patchEvent({ invitesSentAt: new Date().toISOString() }, 'Invite marked as sent — the plan moves on.'),
+                onClick: () => patchEvent(markedSentFields(event, new Date().toISOString()), 'Invite marked as sent — the plan moves on.'),
               };
               const countInviteTools = (<>
                     {markInviteSent && <button className="mini" data-invite-sent onClick={markInviteSent.onClick}>{markInviteSent.label}</button>}
@@ -28150,7 +28320,7 @@ export default function HostShellV2() {
                     : { kind: 'first', label: `Invite your guest list (${n})`, line: 'You check it before anything goes. ' + whoGets(r.email, r.text) })
                   : (out && invited.length ? { kind: 'done', line: 'Add someone and this lights up to invite just them.' }
                     : { kind: 'none', line: guestsN.length ? 'Add a phone or email to a guest and this lights up to invite them.' : 'Add your guests and this lights up to invite them.' });
-                if (!out) send.onMarkSent = () => patchEvent({ invitesSentAt: new Date().toISOString() }, 'Invite marked as sent — the plan moves on.');
+                if (!out) send.onMarkSent = () => patchEvent(markedSentFields(event, new Date().toISOString()), 'Invite marked as sent — the plan moves on.');
                 if (send.kind === 'first' || send.kind === 'new') send.onSend = () => openInviteDraft('Your invite', draftInvite, { sendsInvite: true, mode: 'confirm' });
                 const nr = showsReplyTracking(event) ? nudgeRecipients(event) : null;
                 const nc = nr ? nudgeCount(nr) : 0;
@@ -29560,15 +29730,24 @@ export default function HostShellV2() {
           className={'next-bar' + (((queue.length === 0 || listIsCalm) && !calmVeto) ? ' allset' : '')}
           /* The bar's title ellipsizes on long asks — the full text must survive
              somewhere reachable (audit cleanup 2026-07-22: truncation-without-title). */
-          title={(days === 0 || dayHero) ? 'Run the day' : (listIsCalm ? (calmVeto ? calmVeto.label : 'All quiet') : String(queue[0].title || ''))}
+          /* THE BAR SAYS AND DOES WHAT THE BUTTON DOES (owner, 12/2/2026). With
+             a hero button on the board, the bar wears its exact words and a tap
+             presses it — the same write, toast and undo — then brings the hero
+             back so the result is in view. A label that names an act must do it
+             (ctaNamesTheAct); scrolling back under "Go with family-style" would
+             not. The day ("Run the day") and the quiet board keep their own. */
+          data-echo={(!(days === 0 || dayHero) && !listIsCalm && heroAskLabel) ? '' : undefined}
+          title={(days === 0 || dayHero) ? 'Run the day' : (listIsCalm ? (calmVeto ? calmVeto.label : 'All quiet') : (heroAskLabel || String(queue[0].title || '')))}
           onClick={() => {
             if (days === 0 || dayHero) { setStage('day'); return; }
+            const ask = heroIoRef.current.ask;
+            if (!listIsCalm && heroAskLabel && ask && ask.isConnected) ask.click();
             backToHero();
           }}
-          aria-label="Next thing that needs you"
+          aria-label={(!(days === 0 || dayHero) && !listIsCalm && heroAskLabel) ? ('Next: ' + heroAskLabel) : 'Next thing that needs you'}
         >
           <span className="nb-label">Next</span>
-          <span className="nb-title">{(days === 0 || dayHero) ? 'Run the day' : (listIsCalm ? (calmVeto ? calmVeto.label : 'All quiet') : String(queue[0].title || '').replace(/\.+$/, ''))}</span>
+          <span className="nb-title">{(days === 0 || dayHero) ? 'Run the day' : (listIsCalm ? (calmVeto ? calmVeto.label : 'All quiet') : (heroAskLabel || String(queue[0].title || '').replace(/\.+$/, '')))}</span>
           {days !== 0 && !dayHero && !listIsCalm && queue.length > 1 && (
             /* LABEL THE COUNT, DO NOT RENUMBER IT (both panels ruled, 2026-07-30).
                This badge counts QUEUE ITEMS while the sentence beside it counts

@@ -653,8 +653,9 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
       {/* THE STRONG HEADLINE (owner, 11/29/2026; UX_12 §4): who's coming of the
           plan, or the number she plans for; while a question is open, the
           question leads instead (lib/sectionHeadlines). */}
+      {/* No eyebrow above the headline (owner, 11/25/2026, UX_12: "no eyebrows"):
+          the figure leads, its line under it. */}
       {head && <div className="gk-head" data-section-headline>
-        <p className="gk-head-label">{head.label}</p>
         <p className="gk-head-fig">{head.figure}</p>
         {head.sub && <p className="gk-head-sub">{head.sub}</p>}
       </div>}

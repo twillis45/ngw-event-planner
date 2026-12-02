@@ -128,12 +128,12 @@ const KNOWN = {
     '.content.welcome::after': 2,
     // The invitation's paper, light and dark (the stationery layer the token
     // gate exempts from its color count).
-    '.inv2-sheet': 3,
+    '.inv2-sheet': 1,            // 3 -> 1: one even paper (owner, 12/2/2026)
     '.inv2-sheet::before': 2,
-    '.inv2-sheet::after': 4,
-    '.inv2-dark .inv2-sheet': 3,
+    '.inv2-sheet::after': 1,     // 4 -> 1: the sheen is gone (owner, 12/1-12/2/2026)
+    '.inv2-dark .inv2-sheet': 1, // 3 -> 1
     '.inv2-dark .inv2-sheet::before': 2,
-    '.inv2-dark .inv2-sheet::after': 2,
+    '.inv2-dark .inv2-sheet::after': 1, // 2 -> 1
     // The boot splash (its own exempt layer in the token gate).
     '.splash': 1,
     '.splash::after': 2,

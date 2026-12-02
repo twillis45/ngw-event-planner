@@ -30,7 +30,7 @@ import { ALL_PLAYBOOKS, playbookFoodPlan, crabPriceLadder, getPlaybook } from '.
 import { fieldOwnership, blockedMessage, RUNTIME_CONSUMED_FIELDS, CHANNEL_PRICED_PURCHASES } from './governedOwnership';
 import { __setSnapshotForTests, __resetSnapshotForTests } from './publishedSnapshot';
 
-const EVENT = (type, guestCount = 18) => ({ id: 'contract', type, date: '2026-09-01', guestCount });
+const EVENT = (type, guestCount = 18, foodChoices) => ({ id: 'contract', type, date: '2026-09-01', guestCount, ...(foodChoices ? { foodChoices } : null) });
 
 // GOVERNANCE BOOKKEEPING IS NOT HOST OUTPUT. `governedFields` records WHICH fields
 // governance supplied, so it changes the instant anything is published - including
@@ -47,8 +47,17 @@ const hostVisible = (list) => (list == null ? null : JSON.stringify(
   }),
 ));
 
-const foodPlan = (type, guests) => {
-  try { return (playbookFoodPlan(EVENT(type, guests), {}) || {}).list || null; } catch (_e) { return null; }
+const foodPlan = (type, guests, picks) => {
+  try { return (playbookFoodPlan(EVENT(type, guests, picks), {}) || {}).list || null; } catch (_e) { return null; }
+};
+// THE PICK THAT SHOWS A GATED LINE (12/1/2026). A line gated to one answer
+// (`whenChoice: { id, in: [...] }`) is off the default plan, so the sweep never
+// reached its governed fields. The full bar's shared lines (barSpirits.js) are
+// all of that kind. Rendered under the first answer that shows it, the line is
+// swept like any other; a line no single answer reaches stays counted below.
+const showingPick = (p) => {
+  const w = p && p.whenChoice;
+  return (w && w.id && Array.isArray(w.in) && w.in.length) ? { [w.id]: w.in[0] } : null;
 };
 
 /** Publish exactly one governed value, run `fn`, and always restore. */
@@ -131,7 +140,12 @@ describe('every governed field moves host output', () => {
     if (!base) continue;
     const rendered = new Set(base.map((i) => i.id));
     for (const p of (pb.purchases || [])) {
-      if (!rendered.has(p.id)) { unrendered.push(`${pb.type}|${p.id}`); continue; }
+      let picks = null; let shown = base;
+      if (!rendered.has(p.id)) {
+        picks = showingPick(p);
+        shown = picks ? foodPlan(pb.type, undefined, picks) : null;
+        if (!shown || !shown.some((i) => i.id === p.id)) { unrendered.push(`${pb.type}|${p.id}`); continue; }
+      }
       for (const field of RUNTIME_CONSUMED_FIELDS) {
         // A field the ownership contract says is engine-owned is EXPECTED to be
         // inert on the purchase - that is the contract working, not failing. The
@@ -139,7 +153,7 @@ describe('every governed field moves host output', () => {
         // ACTUALLY carries (`sourcingPrices`) rather than by an id allowlist.
         if (!fieldOwnership(pb.type, `${p.id}.${field}`, p).drivesRuntime) continue;
         if (p[field] === undefined && field !== 'provenance') continue;
-        pairs.push({ type: pb.type, id: p.id, field, current: p[field], base: hostVisible(base) });
+        pairs.push({ type: pb.type, id: p.id, field, current: p[field], picks, base: hostVisible(shown) });
       }
     }
   }
@@ -157,9 +171,9 @@ describe('every governed field moves host output', () => {
 
   test('EVERY rendered governed field/purchase pair changes the shopping list', () => {
     const dead = [];
-    for (const { type, id, field, current, base } of pairs) {
+    for (const { type, id, field, current, picks, base } of pairs) {
       const after = withGoverned(type, `${id}.${field}`, extremeValue(field, current),
-        () => hostVisible(foodPlan(type)));
+        () => hostVisible(foodPlan(type, undefined, picks)));
       if (after === base) dead.push(`${type}|${id}.${field}`);
     }
     if (dead.length) {
@@ -172,15 +186,15 @@ describe('every governed field moves host output', () => {
     // The supplies loop in playbookFoodPlan iterated the AUTHORED purchase while the
     // food loop resolved through governedPurchase. Pinned by id so the two loops
     // cannot drift apart again: this asserts the SUPPLY half specifically.
-    const supplies = pairs.filter(({ type, id }) => {
-      const list = foodPlan(type) || [];
+    const supplies = pairs.filter(({ type, id, picks }) => {
+      const list = foodPlan(type, undefined, picks) || [];
       const row = list.find((i) => i.id === id);
       return row && row.supply === true;
     });
     expect(supplies.length).toBeGreaterThan(100);
-    for (const { type, id, field, current, base } of supplies) {
+    for (const { type, id, field, current, picks, base } of supplies) {
       const after = withGoverned(type, `${id}.${field}`, extremeValue(field, current),
-        () => hostVisible(foodPlan(type)));
+        () => hostVisible(foodPlan(type, undefined, picks)));
       expect(after === base ? `DEAD ${type}|${id}.${field}` : 'moved').toBe('moved');
     }
   });

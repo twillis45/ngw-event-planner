@@ -14,7 +14,15 @@ const CONTEXT = {
   'Get-Together': { potluck: 'Host provides all' },
 };
 
-const FULL_BAR_IS_BASELINE = 'A full bar is the cited baseline (owner ruling 11/21/2026), and the playbook has no spirits line beyond what this pick already buys.';
+// FULL_BAR_IS_BASELINE (11/21/2026) is retired. Owner, 12/1/2026: "Add liquor
+// but make sure change is systematic and has complete coverage." A full, open or
+// cooler bar now buys the shared bar lines (playbooks/barSpirits.js: liquor,
+// mixers, garnish), so eleven of its groups left this list: Dinner Party,
+// Birthday, Get-Together, Watch Party, Engagement Party, Anniversary,
+// Retirement Party, Bachelor Party, Vow Renewal, Card Party and Fundraiser /
+// Gala. Game Night's full bar and Holiday Party's one-cocktail pick left their
+// groups. Wedding stays, as an owner call with its own reason.
+// everyDrinksPromiseIsBought.test.js is the census behind it.
 // The cash-bar follow-up (bar_cover, 11/21/2026) now prices every cash pick on
 // the drinks call by what the host still covers, so those picks left the full
 // bar's groups. Gala's "Two drink tickets, then cash" raises it too (#220
@@ -22,40 +30,24 @@ const FULL_BAR_IS_BASELINE = 'A full bar is the cited baseline (owner ruling 11/
 
 // [type, the picks that price the same, why]
 const SAME_TIER = [
-  ['Dinner Party', ['Host provides full bar', 'Wine + one cocktail'], FULL_BAR_IS_BASELINE],
-  ['Birthday', ['Beer + wine', 'Full bar / signature drink'], FULL_BAR_IS_BASELINE],
-  ['Get-Together', ['Beer + soda + water', 'Full cooler bar'], FULL_BAR_IS_BASELINE],
   ['Graduation', ['Beer + wine for adults', 'Separate adult area'], 'Where the adults drink, not what is bought.'],
-  ['Watch Party', ['Beer + soda + water', 'Full cooler bar'], FULL_BAR_IS_BASELINE],
-  ['Game Night', ['Add one batch cocktail', 'Add one batch mocktail', 'Full bar'], 'One batch at one cited band, cocktail or mocktail; no spirits line beyond it.'],
+  ['Game Night', ['Add one batch cocktail', 'Add one batch mocktail'], 'One batch at one cited band, cocktail or mocktail; the full bar now adds the bar lines.'],
   ['Housewarming', ['BYOB + host provides mixers/soda', 'Zero-proof / dry'], 'Either way the host buys only the soda, water and ice.'],
   // Owner, 11/26/2026: Thanksgiving's drinks question.
   ['Thanksgiving Hosting', ['Guests bring the wine; host provides cider and water', 'No alcohol: sparkling cider and water'], 'Either way the host buys only the sparkling cider and the coffee; no wine.'],
   ['Gender Reveal', ['Mocktails + soft drinks + beer/wine', 'Pink/blue punch bar'], 'OWNER CALL: the playbook does not say whether the punch bar pours beer and wine.'],
-  ['Engagement Party', ['Beer + wine + signature cocktail', 'Full open bar'], FULL_BAR_IS_BASELINE],
-  ['Anniversary', ['Wine + beer + champagne toast', 'Full bar + signature cocktail'], FULL_BAR_IS_BASELINE],
-  ['Holiday Party', ['Hosted full bar, bartender controls pour', 'Hosted full bar, self-serve', 'Beer + wine + one signature cocktail only'],
-    'Who pours is not what is bought, and the one cocktail pours from the same spirits line.'],
-  // Wanda audit P1-4 (11/22/2026): the signature cocktail and the full bar buy
-  // the cited batch line Engagement, Holiday and Dinner Party already price, so
-  // the honoree's-favorite pick prices apart. The full bar buys nothing beyond
-  // it, marked costPending for the owner.
-  ['Retirement Party', ['Full open bar', 'Beer/wine + a signature cocktail'],
-    `${FULL_BAR_IS_BASELINE} OWNER CALL (costPending): no source splits a full bar's drinks between spirits and the beer and wine already counted.`],
-  ['Bachelor Party', ['Beer + whiskey', 'Full bar'], FULL_BAR_IS_BASELINE],
+  ['Holiday Party', ['Hosted full bar, bartender controls pour', 'Hosted full bar, self-serve'],
+    'Who pours is not what is bought. The one-cocktail pick now leaves the full bar\'s spirits and mixers (12/1/2026).'],
   ['Bachelor Party', ['Beer only / BYOB', 'Light / pace-it'], 'Both buy the beer without the spirits; no source sizes a lighter-drinking crowd.'],
-  ['Vow Renewal', ['Wine + beer + champagne toast', 'Full bar + signature cocktail'], FULL_BAR_IS_BASELINE],
   ['Fish Fry', ['Sweet tea + red drink + soda + water', 'Family-friendly / dry'], 'The default pours no alcohol, so dry buys the same.'],
-  ['Card Party', ['Brown liquor + mixers + a punch', 'Full bar'], FULL_BAR_IS_BASELINE],
   ['Day Party', ['Signature cocktail + batched punch + beer/wine + water', 'Self-serve punch + beer/wine', 'Hired bartender'],
     'The bartender is a vendor booking, and the punch pours from the same spirits line as the cocktail.'],
   ['Juneteenth Cookout', ['Red drink + soda + water + iced tea', 'Family-friendly / dry'], 'Neither buys the grown-folks line.'],
   ['Crab Feast', ['Beer + soda + water + tea', 'Add a non-alcoholic spread for kids/non-drinkers'], 'OWNER CALL: no sourced line for the kids\' spread yet.'],
   ['Pupusa Gathering', ['Horchata + tamarindo (Salvadoran, morro seed)', 'Aguas frescas + sodas only', 'Add a grown section (Pilsener / Suprema / beer)', 'Coffee + sweet bread to close'],
     'OWNER CALL: one line covers beer or sodas at every pick, and there is no coffee line; no split is sourced.'],
-  ['Wedding', ['Open bar (full)', 'Beer + wine + signature'], FULL_BAR_IS_BASELINE],
+  ['Wedding', ['Open bar (full)', 'Beer + wine + signature'], 'OWNER CALL: both buy the one cited self-supplied bar line, per drink at $2-6, whose own note splits it ~30% spirits; no source splits a beer-and-wine wedding bar from a full one (everyDrinksPromiseIsBought WHOLE_BAR_LINE).'],
   ['Client Dinner', ['Wine with dinner only', 'One round, then wine', 'Full bar'], 'OWNER CALL: the playbook has no cocktail or spirits line.'],
-  ['Fundraiser / Gala', ['Wine and beer with dinner', 'Open bar included in the ticket'], FULL_BAR_IS_BASELINE],
   ['Fundraiser / Gala', ['Cash bar', 'Dry'], 'Guests buy every drink at a cash bar; before the follow-up is answered the host covers its first set, the zero-proof, which is what a dry party buys. The tickets pick prices apart: its follow-up starts on the tickets, two a guest (owner, 11/22/2026).'],
 ];
 
