@@ -33,25 +33,32 @@ async function bar(p) { if (await p.locator('.sheet').count()) { await p.keyboar
   if (!(await row.count())) return 0; const m = (await row.first().innerText()).replace(/,/g, '').match(/\$(\d+)/); return m ? +m[1] : 0; }
 const lines = (t) => (t.match(/(Liquor|Mixers|Garnish) for the bar[^$]{0,40}(\$[\d,]+(–\$?[\d,]+)?)?/g) || []);
 (async () => { const b = await chromium.launch(); let ok = 0, n = 0; const rows = [];
-  for (const W of SIZES) for (const qs of QSS) for (const cs of ['host', 'byob', 'guests']) {
+  for (const W of SIZES) for (const qs of QSS) for (const cs of (process.env.CASES || 'host,byob,guests,dinner').split(',')) {
     const fc = cs === 'host' ? { potluck: 'Host provides all', alcohol: 'Full cooler bar' } : cs === 'byob' ? { potluck: 'Host provides all', alcohol: 'BYOB' } : { potluck: 'Host feeds, guests bring drinks', alcohol: 'Full cooler bar' };
-    const ev = seed(`E2E_TEST_l419-${cs}`, fc); const c = await b.newContext({ viewport: { width: W, height: HT[W] } }); const posts = [];
+    const ev = cs === 'dinner' ? { ...seed('E2E_TEST_l419-dinner', { alcohol: 'Host provides full bar' }), type: 'Dinner Party', name: 'E2E_TEST_ Supper', guestEstimate: 12 } : seed(`E2E_TEST_l419-${cs}`, fc); const c = await b.newContext({ viewport: { width: W, height: HT[W] } }); const posts = [];
     await c.route('**/*', (rt) => { const m = rt.request().method(); if (['GET', 'HEAD', 'OPTIONS'].includes(m)) return rt.continue(); posts.push(m + ' ' + new URL(rt.request().url()).host); return rt.abort(); });
     await c.addInitScript((e) => { navigator.share = async () => {}; window.open = () => null; try { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} }, configurable: true }); } catch (x) {}
       if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
       localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); }, ev);
     const p = await c.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(String(e).slice(0, 120))); const r = { W, qs, cs };
     try { await p.goto(BASE + qs, { waitUntil: 'networkidle', timeout: 45000 }); await p.waitForTimeout(1500);
-      const f = await food(p); r.how = f.how; r.drinkLines = lines(f.drinks); r.bringLines = lines(f.bringing); r.anyLiquor = /Liquor for the bar/.test(f.all);
+      const f = await food(p); r.how = f.how; r.drinkLines = lines(f.drinks); r.drinksHead = f.drinks.slice(0, 160); r.bringLines = lines(f.bringing); r.anyLiquor = /Liquor for the bar/.test(f.all);
+      r.syrupBitters = (f.all.match(/[^.|]{0,50}(syrup|bitters)[^.|]{0,30}/gi) || []).slice(0, 4);
+      r.capsInDrinks = [...new Set((f.drinks.match(/\b[A-Z]{4,}\b/g) || []))];
+      if (/Liquor for the bar/.test(f.drinks)) { const row = p.locator('.sheet').last().locator('.fgroup.open').getByText(/Liquor for the bar/).first();
+        try { await row.click({ timeout: 4000 }); await p.waitForTimeout(800); const t = clean(await p.locator('.sheet').last().innerText()); r.detail = (t.match(/About one 750ml[^]{0,220}/) || [null])[0];
+          r.capsInDetail = [...new Set((t.match(/\b[A-Z]{4,}\b/g) || []))]; if (W === 390) await p.screenshot({ path: path.join(OUT, `${cs}-${W}${qs ? '-shellnew' : ''}-liquor.jpg`), type: 'jpeg', quality: 60 });
+          await p.keyboard.press('Escape'); await p.waitForTimeout(300); } catch (e) { r.detailErr = String(e).slice(0, 80); } }
       if (W === 390 || W === 1194) await p.screenshot({ path: path.join(OUT, `${cs}-${W}${qs ? '-shellnew' : ''}.jpg`), type: 'jpeg', quality: 60 });
       r.bar = await bar(p);
-      if (cs !== 'byob') { await p.evaluate(() => { const l = JSON.parse(localStorage.getItem('ngw-hostv2-custom-events')); l[0].foodChoices.alcohol = 'Beer + soda + water'; localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify(l)); });
+      if (cs === 'host' || cs === 'guests') { await p.evaluate(() => { const l = JSON.parse(localStorage.getItem('ngw-hostv2-custom-events')); l[0].foodChoices.alcohol = 'Beer + soda + water'; localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify(l)); });
         await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(1500); r.barBeer = await bar(p); }
     } catch (e) { r.err = String(e).slice(0, 160); }
     const d = (r.drinkLines || []).join(' | ');
     r.ok = !r.err && !errs.length && (cs === 'host' ? /Liquor for the bar/.test(d) && /Mixers for the bar/.test(d) && !/Garnish/.test(d) && r.barBeer > 0 && r.bar > r.barBeer
+      : cs === 'dinner' ? /Liquor for the bar/.test(d) && /Mixers for the bar/.test(d) && /Garnish for the bar/.test(d)
       : cs === 'byob' ? !r.anyLiquor : /Liquor for the bar/.test((r.bringLines || []).join(' ')) && !/Liquor for the bar/.test(d) && r.bar === r.barBeer);
     r.errs = errs; r.posts = posts.filter((x) => !/sentry|cloudflare/i.test(x)); n++; if (r.ok) ok++;
-    console.log((r.ok ? 'ok ' : 'BAD'), cs, W, qs || '-', JSON.stringify({ how: r.how, drinks: r.drinkLines, bringing: r.bringLines, anyLiquor: r.anyLiquor, bar: r.bar, barBeer: r.barBeer, errs, err: r.err, posts: r.posts }));
+    console.log((r.ok ? 'ok ' : 'BAD'), cs, W, qs || '-', JSON.stringify({ how: r.how, drinks: r.drinkLines, drinksHead: r.drinksHead, bringing: r.bringLines, anyLiquor: r.anyLiquor, bar: r.bar, barBeer: r.barBeer, syrupBitters: r.syrupBitters, capsInDrinks: r.capsInDrinks, capsInDetail: r.capsInDetail, detail: r.detail, detailErr: r.detailErr, errs, err: r.err, posts: r.posts }));
     rows.push(r); await c.close(); }
   fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(rows, null, 1)); console.log(`TOTAL ${ok}/${n}`); await b.close(); })();
