@@ -161,8 +161,9 @@ for (const [w, h] of [[1024, 768], [1180, 820], [1366, 1024]]) {
   });
 }
 
-test('negative control: without ?shell=new the 1194 rail is today\'s', async ({ page }) => {
-  await boot(page, { q: '?elegant=1' });
+// The flip (12/1/2026): the old rail is the old view, ?shell=old for one release.
+test('negative control: with ?shell=old the 1194 rail is the old one', async ({ page }) => {
+  await boot(page, { q: '?elegant=1&shell=old' });
   await expect(page.locator('.srail')).toBeVisible();
   await expect(page.locator('[data-shell-side]')).toHaveCount(0);
   await expect(page.locator('.srail [data-rail-stage]')).toHaveText(['Create', 'Plan', 'The Day', 'After']);

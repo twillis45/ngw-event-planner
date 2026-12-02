@@ -39,7 +39,9 @@ const boot = async (page, [w, h, shell], ev, flag = true) => {
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, ev);
-  await page.goto((flag ? '?elegant=1&parts=new' : '?elegant=1') + (shell ? '&shell=new' : ''));
+  // The flip (12/1/2026): no flag is the new view, so the old-view rows name
+  // ?parts=old / ?shell=old, kept for one release (see fixtures.mjs).
+  await page.goto((flag ? '?elegant=1&parts=new' : '?elegant=1&parts=old') + (shell ? '&shell=new' : '&shell=old'));
   await settled(page);
 };
 const open = async (page, door, part) => {
@@ -95,7 +97,7 @@ const more = async (page, kit, key) => {
 for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], [1366, 1024], [1440, 900], [1920, 1080]]) {
   const at = vp[0] + (vp[2] ? ' new shell' : '');
 
-  test(`${at}: without ?parts=new each door opens the old sheet, unchanged`, async ({ page }) => {
+  test(`${at}: with ?parts=old each door opens the old sheet, unchanged`, async ({ page }) => {
     await boot(page, vp, PLANS.food, false);
     for (const [door, title] of [[FOOD, FOOD], ['Venue', 'Venue'], ['Your money', 'Your money']]) {
       await openSectionByName(page, door, { settle: 600 });

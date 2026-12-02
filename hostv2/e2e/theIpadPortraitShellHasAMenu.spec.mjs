@@ -129,8 +129,9 @@ for (const [w, h] of [[820, 1180], [768, 1024]]) {
   });
 }
 
-test('negative control: without ?shell=new the 834 portrait keeps its docked bar', async ({ page }) => {
-  await boot(page, { q: '?elegant=1' });
+// The flip (12/1/2026): the docked bar is the old view, ?shell=old for one release.
+test('negative control: with ?shell=old the 834 portrait keeps its docked bar', async ({ page }) => {
+  await boot(page, { q: '?elegant=1&shell=old' });
   await expect(page.locator('[data-tt-bar]')).toBeVisible();
   await expect(page.locator('[data-shell-panebar]')).toHaveCount(0);
   await expect(page.locator('[data-shell-menu]')).toHaveCount(0);
