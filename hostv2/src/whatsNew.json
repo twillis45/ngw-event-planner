@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-02",
+    "through": "v2026.12.01.18",
+    "headline": "No more shouting in your notes",
+    "bullets": [
+      "Shopping and checklist notes now say \"Commonly forgotten\" in plain sentence case, never in capitals.",
+      "On the day, your schedule reads \"Behind · 5:00 PM\" and \"Next · 7:00 PM\", not in capital letters."
+    ]
+  },
+  {
     "date": "2026-12-01",
     "through": "v2026.12.01.13",
     "headline": "Your plans, Search and All sections look like the rest of the app",
