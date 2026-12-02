@@ -299,9 +299,16 @@ export const partStep = async (page, part, key) => {
 // Instacart, the menu's answers) one tap down: its step opens the sheet over
 // the page. Under ?parts=old the Food door already opened the sheet, so this is
 // a no-op there. Returns the open surface.
-export const toFoodSheet = async (page, step = 'list') => {
-  if (await page.locator('[data-parts-kit="food"]:not([data-under])').count()) {
-    await (await partStep(page, 'food', step)).click();
+// With no step named it takes ⋯ > "Everything on one page", which every food
+// page has (a repast with nothing to buy has no shopping-list step).
+export const toFoodSheet = async (page, step = null) => {
+  const kit = page.locator('[data-parts-kit="food"]:not([data-under])');
+  if (await kit.count()) {
+    if (step) await (await partStep(page, 'food', step)).click();
+    else {
+      await kit.getByRole('button', { name: 'More', exact: true }).first().click();
+      await page.locator('[data-more="food"] [data-row="everything"]').click();
+    }
     await expect(page.locator('[data-parts-kit="food"]')).toHaveAttribute('data-under', '');
     await settled(page);
   }
