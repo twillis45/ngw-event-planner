@@ -23,17 +23,14 @@ test('a 25-guest birthday is three cited steps, cumulative', () => {
   // so the lows moved 177/242/467 → 173/246/471; every ceiling held.)
   expect([Math.round(e.low), Math.round(e.high)]).toEqual([173, 621]);
   expect([Math.round(x.low), Math.round(x.high)]).toEqual([246, 876]);
-  // (12/1/2026: the full bar's shared lines, barSpirits.js, hang on the drinks
-  // call, so they join "everything" with the beer and wine, 471/1326 → 501/1411;
-  // the essentials and extras did not move.)
-  expect([Math.round(all.low), Math.round(all.high)]).toEqual([501, 1411]);
+  expect([Math.round(all.low), Math.round(all.high)]).toEqual([471, 1326]);
   // Counted things are bought whole (resolveQuantity): 37.5 place settings is 38.
-  expect([e.mid, x.mid, all.mid]).toEqual([400, 550, 950]);
+  expect([e.mid, x.mid, all.mid]).toEqual([400, 550, 900]);
   // each step lists the lines it adds, each with its sources and check date
   const cake = e.adds.find((l) => l.id === 'p_cake');
   expect(cake.sources.length).toBeGreaterThan(0);
   expect(cake.lastVerified).toBe('2026-11-25');
-  expect(all.adds.map((l) => l.id)).toEqual(['p_alcohol', 'p_bar_spirits', 'p_bar_mixers', 'p_bar_garnish']);
+  expect(all.adds.map((l) => l.id)).toEqual(['p_alcohol']);
   expect(b.leftOut).toEqual([]);
 });
 
@@ -56,6 +53,5 @@ test('freshness is the app’s own rule, per line', () => {
   const fresh = sourcedBudget({ type: 'Birthday', guestEstimate: 25 }, new Date('2026-11-26T12:00:00Z'));
   expect(fresh.stale).toEqual([]);
   const later = sourcedBudget({ type: 'Birthday', guestEstimate: 25 }, new Date('2027-01-15T12:00:00Z'));
-  // 17 since 12/1/2026: the full bar's three shared lines, checked that day.
-  expect(later.stale.length).toBe(17);
+  expect(later.stale.length).toBe(14);
 });
