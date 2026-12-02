@@ -25,6 +25,9 @@ const boot = async (page) => {
   await openSectionByName(page, 'Venue');
   await sheetSettled(page);
 };
+// The saved line: a toast over a sheet; on a part page (the default since
+// 12/1/2026) the page says it in place, in its role=status line (PartsKitV2).
+const said = (page) => page.locator('.toast, [data-parts-kit] [data-done]').last();
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
 const save = async (page, text) => {
   const sheet = partSurface(page);
@@ -35,14 +38,14 @@ const save = async (page, text) => {
 test('"Springfield, VA" typed as the venue is saved as the town, and the name is left to ask', async ({ page }) => {
   await boot(page);
   await save(page, 'Springfield, VA');
-  await expect(page.locator('.toast')).toContainText('Springfield, VA noted. Add the place’s name when you have it.');
+  await expect(said(page)).toContainText('Springfield, VA noted. Add the place’s name when you have it.');
   await expect.poll(async () => { const e = await stored(page); return [e.venueCity, e.venueState, String(e.venue || '')]; }).toEqual(['Springfield', 'VA', '']);
 });
 
 test('a ZIP alone is the town too', async ({ page }) => {
   await boot(page);
   await save(page, '22150');
-  await expect(page.locator('.toast')).toContainText('22150 noted.');
+  await expect(said(page)).toContainText('22150 noted.');
   await expect.poll(async () => { const e = await stored(page); return [e.venueZip, String(e.venue || '')]; }).toEqual(['22150', '']);
 });
 
