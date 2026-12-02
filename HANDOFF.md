@@ -29,7 +29,8 @@ Before that, 2026-11-02 (sixtieth entry:
 | `v2026.12.02.3` | #431 five reviewed fixes (`4c72ae59`) | 08:32 | 46842183112 | 46848510411 | 09:22 | its entry |
 | `v2026.12.02.4` | #428 the Next bar (`a3c6e2a6`) | 09:27 | 46851257074 | 46860638668 | 10:29 | "The Next bar says what your button says" |
 | `v2026.12.02.5` | #419 a full bar buys the liquor (`767d605a`) | 11:03 | 46867397625 | 46872425138 | 11:41 | its entry |
-| `v2026.12.02.6` | #438 batch 3 (`4f3a3831`) | 11:56 | 46876086842 | (deploying when this was written) | | its entry |
+| `v2026.12.02.6` | #438 batch 3 (`4f3a3831`) | 11:56 | 46876086842 | 46880818434 | 12:30 | its entry |
+| `v2026.12.02.7` | #439 batch 4 (`f9fcb11f`) | 12:31 | 46881988366 | (deploying when this was written) | | its entry |
 
   No `main` run was cancelled: each merge landed after the previous merge's Checks run had finished (#408 at 06:24 after #425's Checks ended 06:06; #431 at 08:32 after 08:25; #428 at 09:27 after 09:11), though #408 and #431 merged a couple of minutes before the previous deploy went live. Checks took 40–120 min a run tonight (runners queued), deploys ~10 min.
 - **Live check of #428** (`liveCheck.mjs`, Playwright against production; POST/PUT/PATCH/DELETE aborted; America/New_York). Run on `.02.3` first, where it caught the bug, then on `.02.4`:
@@ -38,7 +39,7 @@ Before that, 2026-11-02 (sixtieth entry:
   - 1194x834 (not a Playwright project): overlap at 4 stops → none. 390x844: the bar never shows (ruling 6). 0 page errors in every run.
 - 🔴 **Trap: a merge after midnight Eastern is named for the deploy's day, not the merge's.** `scripts/calver.mjs` names the release when the deploy runs. #425 merged at 11:47 PM EST 12/1 and its What's new said `through: v2026.12.01.18`; its checks were queued past midnight and it shipped as `v2026.12.02.1`. The list still placed it right (`through` is the earliest release, `WhatsNew.jsx` `releaseOf`), but the guard compares it with the newest tag and calls the list behind. Set `through` from the tags at merge time, not at PR time.
 - 🔴 **Trap: every queued merge ahead of yours moves your `through`.** #428's entry went `.02.2` → `.02.3` → `.02.4` as #408 and #431 landed first, each with a merge of main and a fresh CI run (one conflict in `whatsNew.json`, resolved by keeping main's file and adding the one entry on top).
-- **This docs PR** is its own release (`v2026.12.02.7` if nothing lands first; it was `.02.5` until #419 merged at 11:03, then `.02.6` until #438 merged at 11:56) and is listed in `whatsNew.quiet.json`: nothing a host sees changes.
+- **This docs PR** is its own release (`v2026.12.02.8` if nothing lands first; it was `.02.5` until #419 merged at 11:03, `.02.6` until #438 at 11:56, and `.02.7` until #439 at 12:31) and is listed in `whatsNew.quiet.json`: nothing a host sees changes.
 
 ## December 1, 2026 — the pinned Next bar waits for the hero's ask to leave (#428, live as v2026.12.02.4; see December 2)
 
