@@ -81,10 +81,14 @@ The explicit old-view rows now name ?parts=old / ?shell=old: eachPartHasItsPage,
 groupAHasItsPages, theChecklistHasItsPage (old-shell rows also ?shell=old, beside
 their "new shell" rows), theDayTheRoomAndTheSeatsHaveTheirPages (?parts=old only),
 theIpadPortraitShellHasAMenu and theIpadShellHasASidebar (negative controls, ?shell=old),
-aTallIPadGetsItsOwnBoard (25 rows, ?shell=old&parts=old; 38 / 39 green after the pin).
+aTallIPadGetsItsOwnBoard (25 rows, ?shell=old&parts=old; 39 / 39 green after the pin).
 
-Not the flip: aTallIPadGetsItsOwnBoard:352 (the weather in the tall header) fails on
-12/2 on the new views and on ?shell=old&parts=old alike, so it is outside this triage.
+Correction (12/2): aTallIPadGetsItsOwnBoard:352 (the weather in the tall header) is not a
+date bug. The local builds from 03:22 on (dist, dist-mine, dist-sync-mine) were made with a
+plain `vite build`, not `npm run e2e:build`, so REACT_APP_API_BASE_URL was not baked in,
+isWeatherConfigured() was false, and no weather could show. Rebuilt with e2e:build, the spec
+is 39 / 39. The verification run above used that build, so its residue is inflated by every
+spec that needs the API base; the sheets group is being re-run on the correct build.
 
 ## Sheets & part pages (this session; vendors, board, iPad and Day/After are on sibling branches)
 In progress. fixtures.mjs gains partSurface(page) / partTitle(page): the open part page
