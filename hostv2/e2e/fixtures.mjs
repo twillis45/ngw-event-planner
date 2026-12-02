@@ -282,6 +282,18 @@ export const partSurface = (page) =>
 export const partTitle = (page) =>
   page.locator('.sheet #sheet-title, [data-parts-kit]:not([data-under]) h1.lt, [data-guests-kit] h1.lt').last();
 
+// A STEP ON AN OPEN PART PAGE'S PATH (flip triage, 12/2/2026). Below 1440 the
+// path is folded to one "Start to finish" row; a spec that taps a step unfolds
+// it first, as she would. From 1440 (or on the checklist) it stands open.
+export const partStep = async (page, part, key) => {
+  const kit = page.locator(`[data-parts-kit="${part}"]:not([data-under])`);
+  const fold = kit.locator('[data-path-fold] button');
+  if (await fold.count() && (await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
+  const step = kit.locator(`[data-path] [data-step="${key}"]`);
+  await step.waitFor({ state: 'visible', timeout: 10_000 });
+  return step;
+};
+
 // ─── THE PHONE'S PILL TUCKS AWAY ON SCROLL DOWN (owner ruling 5, 11/23/2026) ─
 // It comes back when she scrolls up, so a door that starts on the pill first
 // scrolls the board up a little, the way she would, and waits for it. A no-op

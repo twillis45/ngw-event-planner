@@ -18140,6 +18140,10 @@ export default function HostShellV2() {
               vendors: legacy('vendors'),
               stay: travel.relevant ? () => goToLodgingCockpit() : null,
               stayName,
+              // G63 (owner ruling 11/19/2026) on the part page too: the stay row
+              // says what its tap opens, in the Venue sheet's own words.
+              stayLocked: destinationLocked(event),
+              stayDoor: stayName ? null : (vf.name && !vf.isHome ? 'Find places near the party' : 'Find places to stay'),
               // Your money
               budget: legacy('budget'),
               budgetAsk: budgetEditorBlock(false, { inPage: true }),

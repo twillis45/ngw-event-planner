@@ -54,6 +54,14 @@ const boot = async (page, stamp, { held = false, path = '?elegant=1' } = {}) => 
 const bootShell = async (page, stamp, opts) => { await boot(page, stamp, opts); await settled(page); };
 
 const sheet = (page) => partSurface(page);
+// The Venue part page asks one question at a time and shows its rows after:
+// the host answers "A venue" first, as she would, then the stay row is there.
+const venuePageRows = async (page) => {
+  const kit = page.locator('[data-parts-kit="venue"]');
+  const kind = kit.locator('[data-question="kind"] [data-choice="A venue"]');
+  if (await kind.count()) await kind.click();
+  return kit.locator('[data-part-rows="stay"] [data-row="stay"]');
+};
 const LODGING_LOCK = /Where everyone stays lives here .* It’s part of the destination toolkit/;
 const DAYS_LOCK = /The weekend plan lives here .* It’s part of the destination toolkit/;
 const POOL_LOCK = /Who pays for what lives here .* It’s part of the destination toolkit/;
@@ -105,12 +113,25 @@ test.describe('no pass held: each surface the pass sells is teased with the pass
 
   // G63 (owner ruling 11/19/2026): "Find places near the party" sold the pass
   // on tap. On a locked trip the Venue sheet's door now says what it opens.
-  test('the Venue sheet’s stay door says it comes with the Pass, and opens the locked sheet', async ({ page }) => {
-    await bootShell(page, { ...LOCKED, venue: 'House of Blues Anaheim', venueKind: 'venue' });
+  test('?parts=old: the Venue sheet’s stay door says it comes with the Pass, and opens the locked sheet', async ({ page }) => {
+    await bootShell(page, { ...LOCKED, venue: 'House of Blues Anaheim', venueKind: 'venue' }, { path: '?elegant=1&parts=old' });
     await openSectionByName(page, 'Venue');
     const row = page.locator('[data-venue-stay]');
     await expect(row.getByRole('button', { name: 'Find places near the party' })).toHaveCount(0);
     await row.getByRole('button', { name: 'Where everyone stays — with the Pass', exact: true }).click();
+    await expect(partTitle(page)).toHaveText('Travel & where everyone stays');
+    await expect(sheet(page).getByText(LODGING_LOCK)).toBeVisible();
+  });
+
+  // The same ruling on the Venue part page: its Where everyone stays row says
+  // it comes with the Pass, never promises a search, and opens the locked sheet.
+  test('part pages: the Venue page’s stay row says it comes with the Pass, and opens the locked sheet', async ({ page }) => {
+    await bootShell(page, { ...LOCKED, venue: 'House of Blues Anaheim', venueKind: 'venue' });
+    await openSectionByName(page, 'Venue');
+    const row = await venuePageRows(page);
+    await expect(row).toContainText('Where everyone stays — with the Pass');
+    await expect(row).not.toContainText('Find places');
+    await row.click();
     await expect(partTitle(page)).toHaveText('Travel & where everyone stays');
     await expect(sheet(page).getByText(LODGING_LOCK)).toBeVisible();
   });
@@ -138,10 +159,18 @@ for (const [label, stamp, held] of [['pass held', LOCKED, true], ['stamped free 
       await expect(sheet(page).getByText(DAYS_LOCK)).toHaveCount(0);
     });
 
-    test('the Venue sheet’s stay door still promises the search it opens', async ({ page }) => {
-      await bootShell(page, { ...stamp, venue: 'House of Blues Anaheim', venueKind: 'venue' }, { held });
+    test('?parts=old: the Venue sheet’s stay door still promises the search it opens', async ({ page }) => {
+      await bootShell(page, { ...stamp, venue: 'House of Blues Anaheim', venueKind: 'venue' }, { held, path: '?elegant=1&parts=old' });
       await openSectionByName(page, 'Venue');
       await expect(page.locator('[data-venue-stay]').getByRole('button', { name: 'Find places near the party' })).toBeVisible();
+    });
+
+    test('part pages: the Venue page’s stay row promises the search it opens', async ({ page }) => {
+      await bootShell(page, { ...stamp, venue: 'House of Blues Anaheim', venueKind: 'venue' }, { held });
+      await openSectionByName(page, 'Venue');
+      const row = await venuePageRows(page);
+      await expect(row).toContainText('Find places near the party');
+      await expect(row).not.toContainText('with the Pass');
     });
 
     test('who pays for what: the pool controls are there', async ({ page }) => {

@@ -228,48 +228,6 @@ Red-proofing, board (fault in a temporary build, then removed; clean rebuild 62 
 | heroButtons and the slot (oneUndo, theBoardPackage 2, noHeroDeadEnds, aLateStep, aBundleHero) | `[data-shell-cta]{display:none}` | 14 red |
 | theBudgetAskSaysItInFewWords (2) | the same | green at first: it read the hidden button's text. It now asserts the button is visible; 2 red |
 
-### Batch 3: wide / landscape and the dinner inside the trip
-| Spec | Rows | Bucket | What changed | New-view coverage |
-|---|---|---|---|---|
-| everyWideBoardKnowsItsEventAndStages | 7 | (a) ?shell=old | These rows check the old rail's four stages and title block. | Same spec, 7 "new shell" rows: the sidebar's four places, the event's name at its head, and a place tap, at all six widths; the name stays across places at 1440. |
-| theStatColumnStandsBesideTheQuestion | 8 | (a) ?shell=old | Ruling 26's board (stat column beside the question, fold handle at the foot) is the old shell's. | theIpadShellHasASidebar "Next step is the sidebar and the question" (owner option B, 12/1), nextStepIsTheQuestionAndAPanel, aShortLandscapeFitsEveryAsk. |
-| theRailIsTheList | 5 | (a) ?shell=old&parts=old | These rows check the old sheet's "‹ Sections" and Close beside the old rail. | Same spec, 5 "new views" rows: the part page's back control is 44 px both ways, there is no "‹ Sections", and the sidebar shows "Icons only" from 1024. |
-| railCollapse, the rail does not drift | 1 | (c) | The walk skips the sidebar's head group (plan name, Search). Search opens the palette, whose scrim swallowed the next tap, the same reason the spec already skipped the old rail's last group. | same spec |
-| theDinnerInsideTheTrip | 6 | (c) | The trip and dinner cards are on the board, which is Your plan in the new shell (`toBoard`). Space's dates and its Your days row are on its sheet, ⋯ › "Everything on one page" (`wholeSheet`). | same spec |
-| theDinnerInsideTheTrip, the Spread and "decided" | 2 | open: needs a ruling | For this trip the Food part page opens on "How is the food happening?", and PartPage hides ⋯ while a question shows. So the food sheet (the Spread's two layers, Your choices) can't be reached until the host answers. The trip Spread isn't in test/partFeatureMap.json. | Either (b), show ⋯ beside a question, or (a), pin these 2 rows to ?parts=old. |
-
-Red-proofing (fault added to dist's CSS, then restored):
-| Rows | Fault | Result |
-|---|---|---|
-| wide board, new shell (7) | `[data-shell-place="after"]{display:none}` | 7 red |
-| rail list, new views (5) | `.gk .backbtn{height:30px}` | 5 red |
-
-Combined run of the 17 specs this group touched, on an e2e:build bundle: 120 passed, 2 failed (the two open rows above).
-
-### Bucket (b): a part page keeps ⋯ while it asks its question (ruling 12/2/2026)
-src/guestsKit/PartPage.jsx hid ⋯ whenever the page asked a question (`acts = !question && …`).
-For a trip, Food asks "How is the food happening?" first, so the whole sheet (the Spread's two
-layers, Your choices) could not be reached until the host answered. ⋯ now shows beside the
-question. It is the same quiet header button as on a page without one, and the answer stays the
-one lit action.
-
-Red first, then green:
-- partEveryFeatureHasAHome: new rows food-trip-spread and food-trip-choices. Their reach is
-  the condition that shows ⋯, so the map catches a question walling them off again. Red: 2 rows
-  unreached. Green: 4 / 4.
-- theDinnerInsideTheTrip: the Spread and "decided" rows, plus a new row: "while Food asks its
-  question, ⋯ stays, quiet, and opens the whole sheet with the Spread" (the answer is the one
-  lit button). Red: 3. Green: the spec is 12 / 12.
-
-Nothing else moved. 25 part-page and one-lit-action specs (food, venue, money, date, space,
-seating, checklist pages; oneLitButton*, thePrimaryIsLit), run on the same commit with and
-without the change: 343 passed, 55 failed, 4 skipped on both. The failing sets are identical.
-The 55 belong to the sheets / board groups' residue.
-
-Screens for the owner (Food asking its question, ⋯ in the header):
-- docs/flip-triage/food-question-more-390.png (phone, 390x844)
-- docs/flip-triage/food-question-more-1194.png (iPad landscape, 1194x834, beside the sidebar)
-
 ### Sheets residue (12/2, ee8a3953, e2e:build, desktop)
 85 specs (the 83 plus theHostAnswersGuestQuestions, addSeveralItemsAtOnce and taskOwnership handed over; four other handovers were already in the 83): 228 passed, 23 skipped, 286 failed in 71 specs; 14 specs fully green. Cause is read from each failure's first error, so it is a first sort, not a verdict.
 
@@ -357,3 +315,121 @@ TOTAL 286
 After merging vendors final (2144d9e, d0e8288e) and rebuilding: aCashBarAsksWhatTheHostStillCovers,
 theBoardPackage and theDemoShowsWhatItSays are green; theBoardPackageFollowUps keeps 1 (row 5,
 Dietary needs). Sheets residue: 267 in 68 specs.
+
+### Batch 3: wide / landscape and the dinner inside the trip
+| Spec | Rows | Bucket | What changed | New-view coverage |
+|---|---|---|---|---|
+| everyWideBoardKnowsItsEventAndStages | 7 | (a) ?shell=old | These rows check the old rail's four stages and title block. | Same spec, 7 "new shell" rows: the sidebar's four places, the event's name at its head, and a place tap, at all six widths; the name stays across places at 1440. |
+| theStatColumnStandsBesideTheQuestion | 8 | (a) ?shell=old | Ruling 26's board (stat column beside the question, fold handle at the foot) is the old shell's. | theIpadShellHasASidebar "Next step is the sidebar and the question" (owner option B, 12/1), nextStepIsTheQuestionAndAPanel, aShortLandscapeFitsEveryAsk. |
+| theRailIsTheList | 5 | (a) ?shell=old&parts=old | These rows check the old sheet's "‹ Sections" and Close beside the old rail. | Same spec, 5 "new views" rows: the part page's back control is 44 px both ways, there is no "‹ Sections", and the sidebar shows "Icons only" from 1024. |
+| railCollapse, the rail does not drift | 1 | (c) | The walk skips the sidebar's head group (plan name, Search). Search opens the palette, whose scrim swallowed the next tap, the same reason the spec already skipped the old rail's last group. | same spec |
+| theDinnerInsideTheTrip | 6 | (c) | The trip and dinner cards are on the board, which is Your plan in the new shell (`toBoard`). Space's dates and its Your days row are on its sheet, ⋯ › "Everything on one page" (`wholeSheet`). | same spec |
+| theDinnerInsideTheTrip, the Spread and "decided" | 2 | open: needs a ruling | For this trip the Food part page opens on "How is the food happening?", and PartPage hides ⋯ while a question shows. So the food sheet (the Spread's two layers, Your choices) can't be reached until the host answers. The trip Spread isn't in test/partFeatureMap.json. | Either (b), show ⋯ beside a question, or (a), pin these 2 rows to ?parts=old. |
+
+Red-proofing (fault added to dist's CSS, then restored):
+| Rows | Fault | Result |
+|---|---|---|
+| wide board, new shell (7) | `[data-shell-place="after"]{display:none}` | 7 red |
+| rail list, new views (5) | `.gk .backbtn{height:30px}` | 5 red |
+
+Combined run of the 17 specs this group touched, on an e2e:build bundle: 120 passed, 2 failed (the two open rows above).
+
+### Bucket (b): a part page keeps ⋯ while it asks its question (ruling 12/2/2026)
+src/guestsKit/PartPage.jsx hid ⋯ whenever the page asked a question (`acts = !question && …`).
+For a trip, Food asks "How is the food happening?" first, so the whole sheet (the Spread's two
+layers, Your choices) could not be reached until the host answered. ⋯ now shows beside the
+question. It is the same quiet header button as on a page without one, and the answer stays the
+one lit action.
+
+Red first, then green:
+- partEveryFeatureHasAHome: new rows food-trip-spread and food-trip-choices. Their reach is
+  the condition that shows ⋯, so the map catches a question walling them off again. Red: 2 rows
+  unreached. Green: 4 / 4.
+- theDinnerInsideTheTrip: the Spread and "decided" rows, plus a new row: "while Food asks its
+  question, ⋯ stays, quiet, and opens the whole sheet with the Spread" (the answer is the one
+  lit button). Red: 3. Green: the spec is 12 / 12.
+
+Nothing else moved. 25 part-page and one-lit-action specs (food, venue, money, date, space,
+seating, checklist pages; oneLitButton*, thePrimaryIsLit), run on the same commit with and
+without the change: 343 passed, 55 failed, 4 skipped on both. The failing sets are identical.
+The 55 belong to the sheets / board groups' residue.
+
+Screens for the owner (Food asking its question, ⋯ in the header):
+- docs/flip-triage/food-question-more-390.png (phone, 390x844)
+- docs/flip-triage/food-question-more-1194.png (iPad landscape, 1194x834, beside the sidebar)
+
+### The sheets split (coordinator, 12/2)
+By spec, not by row, so no spec file is edited on two branches. A spec goes to the helper when
+most of its rows are text-differs or timeouts.
+- iPad/Day helper (flip-triage-ipad-day), 54 rows in 11 specs: nothingKnownIsAskedAgain 8,
+  whatCouldGoWrongHasItsPage 8, theDinnerInsideTheTrip 8, oneLitButtonPerSheet 7,
+  theHostAnswersGuestQuestions 7, theProfileFollowsTheAccount 6, addSeveralItemsAtOnce 4,
+  aBareCityIsATownNotAPlace 2, smallLinksAreTappable 2, theCalendarRowsAct 1,
+  theInviteDesignDoorOpensTheKit 1.
+- Sheets (this branch), 200 rows in 56 specs: food first (instacart, food doors, repast, bar,
+  dietary, shopping, bringers, oneRecordForWhoBrings, oneFoodPageNoTabs, totalSurvivesScroll),
+  then the values (theDestinationToolkitIsWhatThePassSells, nothingIsLostToTheAccountRefresh,
+  theNumbersAgree, tryFirstSignInToKeep, theTripDetailsPostToEveryone), the geometry
+  (theNavigationPackage) and the rest.
+- Rules: a dietary or allergy fact the old sheet showed directly must be visible on the part
+  page (b), never one tap down. A value mismatch is not (c) until both sides' numbers are found.
+
+## The two "value" specs (coordinator: possible real bugs; numbers found before any change)
+The residue table put both under "assertion value". That was wrong: in my throwaway config the
+side servers were down (theDestinationToolkitIsWhatThePassSells boots on the pass-gate build,
+5266; nothingIsLostToTheAccountRefresh on the sign-in build, 5244), so all 21 rows failed at
+page.goto. On the canonical config, 10 rows failed, none on a value.
+- nothingIsLostToTheAccountRefresh (7 rows): no data loss. Every row stopped at openGuests, which
+  clicked the old board's Guests tile ("planned around"); on the new shell it is in the page
+  but hidden. (c): the visible tile, else the Guests door, to the same old Guests sheet. Every
+  sync and count assertion unchanged. 8 / 8.
+- theDestinationToolkitIsWhatThePassSells (3 rows): (b), a real honesty gap. G63 (owner ruling
+  11/19/2026) has the Venue sheet's stay door say what its tap opens: "Where everyone stays —
+  with the Pass" on a trip without the Pass, "Find places near the party" otherwise. The Venue
+  part page's row said only "Where everyone stays · Not picked yet" and opened the Pass sheet on
+  tap. The old-sheet rows are pinned ?parts=old; new "part pages:" rows assert the page's row.
+  Red without the fix: received "Where everyone staysNot picked yet" (3 rows). Fixed: the row
+  takes the sheet's words (stayLocked / stayDoor). New map row venue-stay-door. Green: the spec
+  32 / 32 (desktop, mobile), unit 255 / 255.
+The same throwaway config hid six more specs of mine that boot on side servers. On the
+canonical config: theNavigationPackage 12 (unchanged), theHostChoosesTheInvite 4 (was 5),
+theInviteAsksForWhatIsMissing 1 (was 2), tryFirstSignInToKeep 1 (was 7),
+anEditOnTheSecondDeviceStillSyncs 1, theTripDetailsPostToEveryone 0 (was 4). From here, local
+runs of any spec that boots on 5244 / 5255 / 5266 / 5277 use the canonical config.
+Sheets residue now 234 (this branch 167, the helper's 54 plus theProfileFollowsTheAccount to re-measure).
+
+## Food: dietary needs on the page (coordinator rule: safety facts never one tap down)
+- dietaryHoldsTwo (5 rows), (c): the old board's "Plan the food" row is not on the new
+  shell; the spec reaches the same food sheet through the Food door and the page's Menu step
+  (new fixture partStep(page, part, key): unfolds Start to finish, returns the step), where
+  Your choices is already open. Every assertion unchanged.
+- (b), fixed: with Vegetarian and Nut allergy recorded, the food page's Dietary needs step read
+  "Not noted yet" (dietaryNoted is true only for "nobody has one" or the headcount note), so the
+  allergy showed only on the sheet one tap down, and the page contradicted it. New row
+  "part pages: what the table needs reads on the food page, not behind a tap". Red without the
+  fix: received "Dietary needsNot noted yet". lib/partPaths: the step's value is the host's own
+  dietary answers word for word, then what guests reported, then Noted / Not noted yet. The
+  step's done state is unchanged (it gates the shopping list; not this triage's call).
+  Green: dietaryHoldsTwo 6 / 6; jest partPaths suites 117 / 117.
+  Regression over the specs that read the diet step (eachPartHasItsPage, aSettledValueIsGreen,
+  fiftyHostsHeroClears, oneWayOutOfASection, theGuestEditorReadsInGroups,
+  theBoardPackageFollowUps): 137 passed, 49 skipped, 7 failed, every one of the 7 already failing
+  before the change with the same error (baseline and verification lists). None new.
+
+### The sheets split, second hand-off (coordinator, 12/2: food is this branch's only queue)
+To the vendors/board helper (flip-triage-vendors-board), whole specs, ~102 rows: theNavigationPackage,
+theHostChoosesTheInvite, theShellListsWearTheFrame, everySheetHasAGrabberAndDone, aFinishedGroupCollapses,
+theNumbersAgree, watchPartyMajorEvent, theRailIsTheList, taskOwnership, everyActionIsReallyFortyFour,
+indoorsOrOutside, mobileTapFloor, noSmallCapitalsOnTheBoard, theSpaceSheetLeadsWithThePlace,
+aSheetOpensAtItsTop, everyInputHasAVisibleLabel, oneWayBackFromADraft, rankedReorder,
+theSmallSheetsSayItPlainly, wandaHerNight, yourWordsStayWithTheirEvent, tryFirstSignInToKeep,
+theInviteAsksForWhatIsMissing, aDateChangeIsUndoneNotConfirmed, aChosenCallIsNotACatchUp,
+aFriendsgivingIsItsOwnPlan, anEditOnTheSecondDeviceStillSyncs, aPlusOneRowSaysWhoItBrings,
+everyDraftHasItsOwnVoices, everySheetKeepsTheCohesionRules, theDatePollAsksOnTheInvite,
+theGuestListAsksTheRest, theGuestQrIsAKitSheet, theGuestsKitStaysInHostv2, theInviteWearsItsColors,
+theStartTimeHasTwoEditorsAndOneStore, theShellHasFourTabs.
+This branch keeps food (~73 rows): instacartStepsTheList, everyFoodDoorAsksTheRule, oneRecordForWhoBrings,
+repastCommunityAttribution, theBarIsOnEveryFoodTab, theShoppingRowOpensInPlace, oneFoodPageNoTabs,
+totalSurvivesScroll, bringersComeFromTheGuestList, shoppingTakeaway, theSpreadCountsWhatTheHeroCounts,
+aTownSuggestsItsMarket, marketUnderTwoNames, friendsBringTheSides, theMenuHeroRollsToTheNextQuestion,
+theBoardPackageFollowUps (row 5, dietary); dietaryHoldsTwo done.

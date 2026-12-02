@@ -126,7 +126,10 @@ function VenuePage({ event, save, engine, a, common }) {
     <EngineBlock engine={engine} />
     {s.place.items.length > 0 && vf.display && <><h2 className="psh">The space</h2>
       <PartRows data="space" rows={s.place.items.map((x) => ({ key: 'space-' + x, label: x, val: 'To check', go: a.space }))} /></>}
-    {a.stay && <PartRows data="stay" rows={[{ key: 'stay', label: 'Where everyone stays', val: a.stayName || 'Not picked yet', go: a.stay }]} />}
+    {/* G63 (owner ruling 11/19/2026): the row says what its tap opens. Locked,
+        it opens the Pass sheet and says so; open, it names the search. */}
+    {a.stay && <PartRows data="stay" rows={[{ key: 'stay', label: a.stayLocked ? 'Where everyone stays — with the Pass' : 'Where everyone stays',
+      sub: a.stayLocked ? undefined : a.stayDoor || undefined, val: a.stayName || 'Not picked yet', go: a.stay }]} />}
   </>);
   return (
     <PartPage {...common} part="venue" sub="Invites, maps, weather and the rain note all read from it." question={q} questionEl={questionEl}

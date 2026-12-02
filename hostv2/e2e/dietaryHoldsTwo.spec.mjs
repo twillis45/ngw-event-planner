@@ -22,7 +22,7 @@
 // Pinned to 390px — the dietary picker is the mobile-flagship surface and this
 // is the geometry the behavior was driven at. Running it at six viewports
 // would buy six identical results.
-import { test, expect, settled, partSurface } from './fixtures.mjs';
+import { test, expect, settled, partSurface, openSectionByName, partStep } from './fixtures.mjs';
 
 const EV = 'my-crab-feast';
 
@@ -38,7 +38,15 @@ const boot = async (page) => {
   await settled(page);
   // The board's own next-action row, then the choices drill-in — the host's
   // real path, not a hand-seeded sheet.
-  await page.getByText('Plan the food', { exact: false }).first().click();
+  // On the new shell Next step has no such row: the Food door, then the food
+  // page's Menu step, which opens the same food sheet one tap down.
+  const row = page.getByText('Plan the food', { exact: false }).filter({ visible: true });
+  if (await row.count()) await row.first().click();
+  else {
+    await openSectionByName(page, /Food, drinks & supplies/);
+    await settled(page);
+    await (await partStep(page, 'food', 'menu')).click();
+  }
   await settled(page);
   const sheet = partSurface(page);
   // YOUR CHOICES MOVED TO THE PLAN TAB (2026-09-24). The spread sheet split
@@ -49,8 +57,9 @@ const boot = async (page) => {
   const planTab = sheet.locator('.fmode', { hasText: /^Plan$/ }).first();
   if (await planTab.count()) { await planTab.click(); await settled(page); }
   // One food page (11/24/2026): the menu's row in Your choices is "Menu".
-  await sheet.locator('[data-food-section="choices"] .fstat', { hasText: 'Menu' }).first().click();
-  await settled(page);
+  // From the food page's Menu step the choices are already open (no row to tap).
+  const menuRow = sheet.locator('[data-food-section="choices"] .fstat', { hasText: 'Menu' });
+  if (await menuRow.count()) { await menuRow.first().click(); await settled(page); }
   return sheet;
 };
 
@@ -167,4 +176,24 @@ test('NEGATIVE CONTROL: a pick-one decision still folds on one tap', async ({ pa
   await chip(sheet, 'Order steamed for pickup').click();
   await settled(page);
   await expect(chip(sheet, 'Steam them myself')).toHaveCount(0);
+});
+
+// SAFETY FACTS SIT ON THE PAGE (flip triage, 12/2/2026: an allergy is never one
+// tap down). Recorded on the food sheet, they read on the food page's Dietary
+// needs step, word for word, not as a bare "Noted".
+test('part pages: what the table needs reads on the food page, not behind a tap', async ({ page }) => {
+  const sheet = await boot(page);
+  test.skip(!(await page.locator('[data-parts-kit="food"]').count()), 'the old views have no food page');
+  await chip(sheet, 'Vegetarian').click();
+  await settled(page);
+  await chip(sheet, 'Nut allergy').click();
+  await settled(page);
+  expect(await storedDietary(page)).toEqual(['Vegetarian', 'Nut allergy']);
+  // Back to the page, the way the part-page specs return from a sheet.
+  await page.evaluate(() => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); });
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-parts-kit="food"]')).not.toHaveAttribute('data-under', '');
+  const diet = await partStep(page, 'food', 'diet');
+  await expect(diet).toContainText('Vegetarian');
+  await expect(diet).toContainText('Nut allergy');
 });
