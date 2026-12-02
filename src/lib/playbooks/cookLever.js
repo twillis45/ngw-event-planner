@@ -152,7 +152,7 @@ export function cookRisksFor(pb) {
     trigger: 'Cold or rain tempts the grill into the garage or under an overhang',
     severity: 'critical',
     // Follows the charcoal-bag warning already grounded in fireSafetyContext.
-    mitigation: 'Never. Burning charcoal indoors can kill you and carbon monoxide has no odor — no grill in a home, garage or tent, and a still-warm grill does not come inside either. Cook under open sky or move the dish to the oven.',
+    mitigation: 'Never grill in a home, garage or tent; carbon monoxide has no smell and can kill. A warm grill stays outside too, and if it rains, the dish goes in the oven.',
     whenChoice: [{ id: L.decision, in: L.hostCooks }, { id: 'cook_method', in: ['Grill or smoker outside'] }],
   }];
 }
