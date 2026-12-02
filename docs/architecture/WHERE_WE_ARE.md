@@ -1,5 +1,11 @@
 # Where We Are -- live status board
 
+## December 1–2, 2026 — three more parts get their own page, and the app stops overclaiming
+
+Wave 2's group C is built. Behind the step-by-step switch, Your checklist, What could go wrong and Make it yours each open as their own page in the shape every part page now shares: one strong headline, one sentence, the part's own content, and Start to finish. On the checklist, Start to finish is the list itself, the months and weeks up to the day; on the risks page, every risk gets a full row with its tier under its name; Make it yours asks one thing at a time and opens with who it's for, or, on a new plan, "What matters most about this one?", the owner's host-speak replacement for "What are we really protecting?", which every host now sees on the old sheet too. The checklist and the risks pages are merged; Make it yours (#429) waits in the queue.
+
+Two honesty fixes came out of the owner's iPad: the Guests page said the invite was "Sent" with no one named, and now says what happened ("Link shared", "You marked it sent", or "Sent to N"), everywhere the invite's state appears; and every part page's top bar became ground the page can't scroll under. Two date bombs (a test plan drifting into Christmas-week pricing, and a test date that is a different day at UTC−11 and UTC+14) and a Node 20 import trap are recorded in HANDOFF. Still waiting on the owner: six rulings on which risks count as Safety, across every playbook.
+
 ## November 30, 2026 (overnight) — the redesign's second night: headlines, the bundle hero, hybrid part pages
 
 Eleven PRs went live one deploy at a time (#373–#380, #382), each checked live at phone, iPad, desktop and wide. The owner's rule that every section keeps a strong hero headline is now measured: twelve sections and home open with a display-size line, held by `everySectionHasADisplayHeadline`. Three new figures come from one helper, `lib/sectionHeadlines`, so the sheet and the part page can't word them twice. A bundle on the home board has one lead, so its question and its button are about the same call. The five part pages share the hybrid shape the owner chose side by side with the old sheets. The last eyebrows (capitals in component code) are gone, held by a gate that reads the components rather than the screens.
