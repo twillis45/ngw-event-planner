@@ -356,3 +356,9 @@ page.goto. On the canonical config, 10 rows failed, none on a value.
   Red without the fix: received "Where everyone staysNot picked yet" (3 rows). Fixed: the row
   takes the sheet's words (stayLocked / stayDoor). New map row venue-stay-door. Green: the spec
   32 / 32 (desktop, mobile), unit 255 / 255.
+The same throwaway config hid six more specs of mine that boot on side servers. On the
+canonical config: theNavigationPackage 12 (unchanged), theHostChoosesTheInvite 4 (was 5),
+theInviteAsksForWhatIsMissing 1 (was 2), tryFirstSignInToKeep 1 (was 7),
+anEditOnTheSecondDeviceStillSyncs 1, theTripDetailsPostToEveryone 0 (was 4). From here, local
+runs of any spec that boots on 5244 / 5255 / 5266 / 5277 use the canonical config.
+Sheets residue now 234 (this branch 167, the helper's 54 plus theProfileFollowsTheAccount to re-measure).
