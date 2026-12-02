@@ -1,6 +1,6 @@
 # HANDOFF — NGW Event Planner
 
-**Measured reality, not intentions.** Updated 2026-11-30 overnight (latest entry: eleven PRs live one deploy at a time, every section's strong headline (#377), the bundle hero (#378), the hybrid part pages (#379), no capitals (#380); live `11f405b0`; #381 waits on the owner). Before that, 2026-11-29 evening ( Wave 1 of the redesign merged — the new shell behind `?shell=new`, step-by-step pages behind `?parts=new`, one type scale, the shared sheet frame; live `916415ce`; no-eyebrows, Food lit step, Pay via, Group A open). Before that, 2026-11-29 early morning (the Guests kit is the default on main, 715d606b; the calendar stack, Food & drinks, reply times and swipe-to-close open). Before that, 2026-11-29 overnight (per-guest reply links built and migration 036 applied; #339–#343 live; the kit default waits only on #344). Before that, 2026-11-28 afternoon ( Guests kit steps 1–5 built, #326–#330 and #333 live, the kit becomes the default next). Before that, 2026-11-28 morning (hostv2 becomes the redesign — the shared Guests kit, the budget question, The Day for every type, a signed-in live pass; #281–#325 merged, #326–#330 open). Before that, 2026-11-26 (the path back, centering, no signed-out 401s, contact checks, #275–#280). Before that, 2026-11-26 (hostv4 on the iPad, and Guests folded, #268–#274). Before that, 2026-11-03 (sixty-first entry:
+**Measured reality, not intentions.** Updated 2026-12-02 early morning (latest entry: five releases one deploy at a time, `v2026.12.02.1`–`.5`; the Next bar live as `.02.4`, `a3c6e2a6`). Before that, 2026-11-30 overnight ( eleven PRs live one deploy at a time, every section's strong headline (#377), the bundle hero (#378), the hybrid part pages (#379), no capitals (#380); live `11f405b0`; #381 waits on the owner). Before that, 2026-11-29 evening ( Wave 1 of the redesign merged — the new shell behind `?shell=new`, step-by-step pages behind `?parts=new`, one type scale, the shared sheet frame; live `916415ce`; no-eyebrows, Food lit step, Pay via, Group A open). Before that, 2026-11-29 early morning (the Guests kit is the default on main, 715d606b; the calendar stack, Food & drinks, reply times and swipe-to-close open). Before that, 2026-11-29 overnight (per-guest reply links built and migration 036 applied; #339–#343 live; the kit default waits only on #344). Before that, 2026-11-28 afternoon ( Guests kit steps 1–5 built, #326–#330 and #333 live, the kit becomes the default next). Before that, 2026-11-28 morning (hostv2 becomes the redesign — the shared Guests kit, the budget question, The Day for every type, a signed-in live pass; #281–#325 merged, #326–#330 open). Before that, 2026-11-26 (the path back, centering, no signed-out 401s, contact checks, #275–#280). Before that, 2026-11-26 (hostv4 on the iPad, and Guests folded, #268–#274). Before that, 2026-11-03 (sixty-first entry:
 **the Path-to-Production command itself ran, not a handoff about it.**
 - **Instruments.** All three stage 4 instruments ran as dispatched subagents on `b056e170`:
   - a measurement pass at 390/1440/1920 with iPhone 13 device emulation;
@@ -17,7 +17,31 @@
 - 🔴 **Trap: the recertification ruled stage 4 on the wrong definition.** The spine's stage 4 critique P0/P1s block **stage 6**, not stage 4. Read the gate text, not the audit that summarized it.)
 
 Before that, 2026-11-02 (sixtieth entry:
-## December 1, 2026 — the pinned Next bar waits for the hero's ask to leave (branch `claude/compassionate-bardeen-w92teu`, not merged)
+## December 2, 2026 (early morning) — four releases, one deploy at a time; the Next bar is live as v2026.12.02.4
+
+- **Live:** `v2026.12.02.4` (`a3c6e2a6`, #428) since 10:29 UTC (5:29 AM EST). `HostShellV2-70706168.js` is served (200, carries `data-echo`); the previous `HostShellV2-0ccf6bd1.js` is 404.
+- **The release sequence, measured (times UTC; EST is −5):**
+
+| Release | PR | Merged | Checks run | Deploy run | Live | What's new |
+|---|---|---|---|---|---|---|
+| `v2026.12.02.1` | #425 six small fixes (`80f05575`) | 04:47 | 46812440976 | 46822108346 | 06:26 | its entry (`through` corrected from `.01.18`) |
+| `v2026.12.02.2` | #408 docked parts, `?parts=new` (`03200d6f`) | 06:24 | 46824400862 | 46841094275 | 08:34 | quiet (behind the flag; marked by #431) |
+| `v2026.12.02.3` | #431 five reviewed fixes (`4c72ae59`) | 08:32 | 46842183112 | 46848510411 | 09:22 | its entry |
+| `v2026.12.02.4` | #428 the Next bar (`a3c6e2a6`) | 09:27 | 46851257074 | 46860638668 | 10:29 | "The Next bar says what your button says" |
+| `v2026.12.02.5` | #419 a full bar buys the liquor (`767d605a`) | 11:03 | 46867397625 | 46872425138 | 11:41 | its entry |
+| `v2026.12.02.6` | #438 batch 3 (`4f3a3831`) | 11:56 | 46876086842 | 46880818434 | 12:30 | its entry |
+| `v2026.12.02.7` | #439 batch 4 (`f9fcb11f`) | 12:31 | 46881988366 | (deploying when this was written) | | its entry |
+
+  No `main` run was cancelled: each merge landed after the previous merge's Checks run had finished (#408 at 06:24 after #425's Checks ended 06:06; #431 at 08:32 after 08:25; #428 at 09:27 after 09:11), though #408 and #431 merged a couple of minutes before the previous deploy went live. Checks took 40–120 min a run tonight (runners queued), deploys ~10 min.
+- **Live check of #428** (`liveCheck.mjs`, Playwright against production; POST/PUT/PATCH/DELETE aborted; America/New_York). Run on `.02.3` first, where it caught the bug, then on `.02.4`:
+  - 860x430, Dinner T-1 and a plan under way, light and dark: the bar over the visible button at 4–5 scroll stops → none; the bar said "Resolve 6 decisions — they're past their easy window" over "Go with family-style" → says the button's words; the bar still appears in all four.
+  - 860x430 tap: did nothing → "✓ Decided · Undo" and the button is gone.
+  - 1194x834 (not a Playwright project): overlap at 4 stops → none. 390x844: the bar never shows (ruling 6). 0 page errors in every run.
+- 🔴 **Trap: a merge after midnight Eastern is named for the deploy's day, not the merge's.** `scripts/calver.mjs` names the release when the deploy runs. #425 merged at 11:47 PM EST 12/1 and its What's new said `through: v2026.12.01.18`; its checks were queued past midnight and it shipped as `v2026.12.02.1`. The list still placed it right (`through` is the earliest release, `WhatsNew.jsx` `releaseOf`), but the guard compares it with the newest tag and calls the list behind. Set `through` from the tags at merge time, not at PR time.
+- 🔴 **Trap: every queued merge ahead of yours moves your `through`.** #428's entry went `.02.2` → `.02.3` → `.02.4` as #408 and #431 landed first, each with a merge of main and a fresh CI run (one conflict in `whatsNew.json`, resolved by keeping main's file and adding the one entry on top).
+- **This docs PR** is its own release (`v2026.12.02.8` if nothing lands first; it was `.02.5` until #419 merged at 11:03, `.02.6` until #438 at 11:56, and `.02.7` until #439 at 12:31) and is listed in `whatsNew.quiet.json`: nothing a host sees changes.
+
+## December 1, 2026 — the pinned Next bar waits for the hero's ask to leave (#428, live as v2026.12.02.4; see December 2)
 
 - **Bug:** `.next-bar` keyed off an IntersectionObserver on `.hzone` (threshold 0.05). `.hzone` is only the hero's display slot; the ask sits BELOW it on `.hero-card`. Measured at 860x430, "Dinner T-1, vendors": the zone left at scrollTop ~300, "Go with family-style" stayed on screen until ~480, in light AND dark (the elegant dark ask is lit since the 11/26 "C" ruling; the bar is soft, so the lit count no longer saw it).
 - **Guard (written first, red):** `e2e/oneLitButtonOnTheBoard.spec.mjs` now asserts `echoed` = [] (the bar and the hero card's ask never both on screen at a scroll stop). Red at landscape on 12 of 16 elegant cases before the fix. The `together` assertion the brief asked for was already on main.
