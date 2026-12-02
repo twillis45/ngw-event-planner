@@ -19,7 +19,12 @@
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
 
-import { partTitle } from './fixtures.mjs';
+import { partTitle, openSectionByName } from './fixtures.mjs';
+
+// The board's "planned around N" tile was the old shell's door to Guests; the
+// new shell (the default since 12/1/2026) shows the question alone on Next
+// step, and Guests opens from the sidebar. The count read is the same sheet's.
+const openGuests = (page) => openSectionByName(page, 'Guests', { settle: 700 });
 const BASE = previewUrl(5244);
 const PROJECT = 'https://synctest.supabase.co';
 const STUDIO = '11111111-2222-3333-4444-555555555555';
@@ -77,7 +82,7 @@ const boot = async (page) => {
 };
 
 const shownGuests = async (page) => {
-  await page.locator('button', { hasText: 'planned around' }).first().click();
+  await openGuests(page);
   await expect(partTitle(page)).toBeVisible();
   const text = (await page.locator('body').innerText()).replace(/\s+/g, ' ');
   const m = text.match(/Your people (\d+)/);
@@ -98,7 +103,7 @@ test('an event that came from the account still takes the account\'s later edits
   expect(await shownGuests(page)).toBe(6);
 
   // The laptop's edit: 6 → 7. It is saved to the account.
-  await page.locator('button', { hasText: 'planned around' }).first().click();
+  await openGuests(page);
   await page.getByRole('button', { name: 'More guests' }).first().click();
   await page.waitForTimeout(1500);
   await page.getByRole('button', { name: /^(Done|Back)$/ }).first().click();
