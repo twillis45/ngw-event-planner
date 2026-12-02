@@ -11,7 +11,7 @@
 // color; the avatar's initials for the avatar) must keep that color with the
 // paper's layers on. Cream and dark paper; 390 and 1194. Made-up plan,
 // read from this browser only (?invite-preview), nothing fetched or sent.
-import { test, expect, dateIn } from './fixtures.mjs';
+import { test, expect, dateIn, settled, openSectionByName } from './fixtures.mjs';
 import { PNG } from 'pngjs';
 
 const EV = {
@@ -66,4 +66,46 @@ for (const [paper, extra] of [['cream', {}], ['dark', { inviteStyle: 'elegant' }
       }
     });
   }
+}
+
+// ─── AND NOTHING FADES OVER IT IN THE PREVIEW FRAME (owner, 12/2/2026) ───────
+// The framed preview (Your invite, Design this page) faded its bottom 56px into
+// the page's background, over the invite's copy ("WHERE"). The frame has its
+// own "See the full invite"; the fade is gone. Measured: the frame's bottom
+// strip is the same pixels with anything drawn over the frame hidden.
+
+const KIT_EV = { ...EV, id: 'inv-frame', guestMode: 'list', plusOnePolicy: 'plus_one_ok', kidsPolicy: 'kids_welcome', rsvpDeadline: dateIn(10),
+  guests: [{ id: 'g0', name: 'Rosa Lane', email: 'rosa@example.com' }] };
+
+for (const vp of [[390, 844], [1194, 834]]) {
+  test(`the invite preview frame has no fade over the invite — ${vp[0]}`, async ({ page }) => {
+    await page.setViewportSize({ width: vp[0], height: vp[1] });
+    await page.route('**/*', (r) => (r.request().method() === 'GET' ? r.fallback() : r.abort()));
+    await page.addInitScript((e) => {
+      if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+      localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+    }, KIT_EV);
+    await page.goto('?elegant=1');
+    await settled(page);
+    await openSectionByName(page, 'Guests', { settle: 700 });
+    await page.locator('[data-guests-kit] button').filter({ hasText: 'Your invite' }).first().click();
+    const frame = page.locator('[data-guests-kit] [data-preview-frame]').first();
+    await expect(frame).toBeVisible({ timeout: 10_000 });
+    await expect(page.frameLocator('[data-invite-preview]').first().locator('.inv2-name')).toBeVisible({ timeout: 15_000 });
+    await page.waitForTimeout(2500);
+    await frame.scrollIntoViewIfNeeded();
+    const b = await frame.boundingBox();
+    const clip = { x: Math.ceil(b.x) + 2, y: Math.floor(b.y + b.height - 58), width: Math.floor(b.width) - 4, height: 56 };
+    const asIs = PNG.sync.read(await page.screenshot({ clip, animations: 'disabled' }));
+    const h = await page.addStyleTag({ content: '[data-preview-frame]::before, [data-preview-frame]::after{ display:none!important; }' });
+    await page.waitForTimeout(150);
+    const bare = PNG.sync.read(await page.screenshot({ clip, animations: 'disabled' }));
+    await h.evaluate((n) => n.remove());
+    let off = 0;
+    for (let i = 0; i < asIs.data.length; i += 4) {
+      if (Math.abs(asIs.data[i] - bare.data[i]) + Math.abs(asIs.data[i + 1] - bare.data[i + 1]) + Math.abs(asIs.data[i + 2] - bare.data[i + 2]) > 6) off++;
+    }
+    expect(off, `${off} pixels at the frame's foot are painted over the invite`).toBe(0);
+  });
 }
