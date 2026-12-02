@@ -192,3 +192,30 @@ sheet titled "Your checklist". Otherwise it takes ⋯ > "Every step on one page"
 | theTripDetailsDraft | 4 | (c) | The fixture fix. partTitle(page), not partTitle(sheet). The ticked step row is read on the whole list (openAllPhases, checklistRow), because the part page has no .frow rows. |
 | theTripDetailsPostToEveryone | 1 | (c) | The ticked row is read on the whole list, as above. |
 | aGroupTripIsItsOwnPlan | 1 | (c) | The calls are read from [data-parts-kit="calls"]. From 1024 the first call opens beside the list as a card, and partSurface is that one card. |
+
+## Board / ask / hero group (desktop), flip-triage-vendors-board
+Scope, by the triage session (12/2): board, hero, ask, undo/quiet, nextStep, lit and
+primary specs. Measured on `npm run e2e:build` after merging flip-triage-sheets (ee8a395):
+88 rows in scope. Now: 78 green, 10 handed on. The scope's 21 specs re-run: 146 passed
+before the last spec moved, and nothingKnownIsAskedAgain is 10 / 10 after it.
+
+| Bucket | Rows | What |
+|---|---|---|
+| (c) | 58 | The hero's one lit button is drawn into the shell's action slot, `[data-shell-cta]` (new fixture `heroButtons`): boardMatrix loop-advance, oneUndoAndAnHonestQuiet, theBoardPackage, noHeroDeadEnds, aLateStep, aBundleHero, theBudgetAskSaysItInFewWords (its cue-ring room is measured against every clipping ancestor). The board lives in Your plan (Next step is the question alone): theBoardPackage 3 and 6, oneBoardOneCount, theLowerBoardReadsAsRows, theVenueIsAskedOnce, noSmallCapitals "Then, in order", confirmEveryBooking's banner. Calls, the checklist, money, Space and the vendor cards reach their old sheets by the part page's ⋯ (`openPartMore`, `openMoneySheet`, `openVendorCards`): boardMatrix, nothingKnownIsAskedAgain, aCashBar, theVenueCall, quietTextStillReads, theRoomsReach. |
+| (a) | 17 | Pinned with new-view equivalents: boardMatrix "option-row hero NAMES THE ACT" 3 (?shell=old; theNewShellKeepsEveryFeature :64, :80, aQuestionShowsItsAnswers :25); aQuestionShowsItsAnswers 3 (?shell=old; the same, aShortLandscapeFitsEveryAsk); nextStepIsTheQuestionAndAPanel negative controls 3 (?shell=old; the spec's own new-shell rows); theBoardPackage 1 and 7, 2 (?shell=old; theShellHasFourTabs :32, :47, :64); theBoardPackageFollowUps 1, 3 (?shell=old; theIpadShellHasASidebar, theShellHasFourTabs :82); theLowerBoardReadsAsRows 1440 hero grid 1 (?shell=old; nextStepIsTheQuestionAndAPanel); theVenueIsAskedOnce "Currently: …" 1 (?parts=old; eachPartHasItsPage :239, :247); statColumnChips 1 (?shell=old; as theStatColumnStandsBesideTheQuestion). |
+| (b) | 3 | The budget question's T2 rules keyed on `:has([data-budget-plan])`, a button the new shell draws outside the hero; they also key on `[data-budget-fig]` now (red first: theBudgetQuestionWearsT2, 2 rows, "balance"). On the phone the shell's tabs, saved line and action slot were before `.app` in the document, so a screen reader and Tab met "Plan with $4,000" before the question; they now follow it, the screen unchanged (red first: theRoomsReachTheBudgetScreen "BETWEEN THE ESTIMATE AND THE BUTTON", 34 vs 272). |
+
+Handed on:
+- To the sheets session (food, date and checklist pages): theSpreadCountsWhatTheHeroCounts 3,
+  whatSurvivedTheRetirement 2, theMenuHeroRollsToTheNextQuestion 1, noSmallCapitalsOnTheBoard
+  "Food & drinks" headings 2, theBoardPackageFollowUps 5 (Dietary needs) 1,
+  aDateChangeIsUndoneNotConfirmed 1. The last looks like (b): while Date & time asks its
+  arrival-time question the page shows no ⋯, so the trip's From / To editor ("Everything on
+  one page") cannot be reached from it.
+- Also to the sheets session, out of scope by name: everyFoodDoorAsksTheRule 8,
+  theHostAnswersGuestQuestions 7, theGuestListAsksTheRest 1, theInviteAsksForWhatIsMissing 1,
+  theDatePollAsksOnTheInvite 1, addSeveralItemsAtOnce 4, taskOwnership 4.
+- The iPad session's, skipped: everyWideBoardKnowsItsEventAndStages 7,
+  theStatColumnStandsBesideTheQuestion 8.
+- Seen in passing, owner unassigned: theShellHasFourTabs :90 and theNewShellsNoticesSitInThePage
+  :70, "NEGATIVE CONTROL: without the switch …", expect no new shell by default.
