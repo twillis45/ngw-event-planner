@@ -11,7 +11,7 @@ import { decisionIdentityFor } from './selectedAction';
 import { actionRoute } from './taskRoute';
 import { resolveRoute } from './routeResolver';
 import { bringingTally } from './foodBringing';
-import { dietCountsFor } from './dietRows';
+import { dietCountsFor, mealTally } from './dietRows';
 import { venueFor } from './venueFor';
 import { venueParked } from './venuePark';
 import { derivePlaceIntelligence } from './placeIntelligence';
@@ -54,8 +54,12 @@ export const FOOD_PART = {
     // (decision relayed 12/2/2026: the step asks whether they are noted, and a
     // recorded "Vegetarian, Nut allergy" is). The shopping gate is not this:
     // dietaryResolved still needs the guests (theChipsReachTheSpread).
-    { k: 'diet', label: 'Dietary needs', done: (s) => s.dietNoted || !!s.dietPicked,
-      value: (s) => s.dietPicked || s.dietLine || (s.dietNoted ? 'Noted' : 'Not noted yet') },
+    // And the meals guests have not named yet ride the step, as on the old
+    // sheet's Dietary needs row (owner, 11/24/2026, lib/dietRows mealTally):
+    // said there, and the step stays open while any are.
+    { k: 'diet', label: 'Dietary needs', done: (s) => (s.dietNoted || !!s.dietPicked) && !s.mealsOpen,
+      value: (s) => [s.dietPicked || s.dietLine || (s.dietNoted ? 'Noted' : 'Not noted yet'),
+        s.mealsOpen ? s.mealsOpen + plural(s.mealsOpen, ' meal', ' meals') + ' unanswered' : null].filter(Boolean).join(' · ') },
     { k: 'bring', label: 'Who brings what', when: (s) => s.bring.total > 0, done: (s) => s.bring.named >= s.bring.total,
       value: (s) => s.bring.named + ' of ' + s.bring.total + ' named' },
     { k: 'list', label: 'The shopping list', when: (s) => !s.noKitchen, done: (s) => s.lines > 0,
@@ -100,6 +104,7 @@ export function foodPathState(ev, plan, { noKitchen = false } = {}) {
     dietPicked: Object.keys(picks).filter((id) => safe(() => isDietaryChoice({ id }), false) && Array.isArray(picks[id]))
       .flatMap((id) => picks[id])
       .map((x) => String(x || '').trim()).filter((x) => x && !/^\s*(nobody|no one|none)\b/i.test(x)).join(', '),
+    mealsOpen: safe(() => mealTally(ev).unanswered, 0),
     bring: safe(() => bringingTally(plan), { named: 0, total: 0 }),
     lines: Number(plan && plan.shoppingCount) || 0,
     bought: Number(plan && plan.shoppingBought) || 0,

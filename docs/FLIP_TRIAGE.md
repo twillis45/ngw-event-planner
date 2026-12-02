@@ -499,3 +499,17 @@ One rule for every notice (HostShellV2's toast portal), not only Instacart.
 its center, and turning it off works ("Analytics off"). Green on desktop and mobile. Red-proofed:
 the note pushed 1400px down in a copy of the build → red ("the note … on the first screen");
 clean → 3 / 3. Not (b): the consent note is seen and tappable at every width measured.
+
+## Food: the last two rows
+- theMenuHeroRollsToTheNextQuestion "the spread link opens the spread", (c): on the part pages the
+  spread is the food page; `.sheet` → partSurface. Assertion kept (the spread is visible).
+- theBoardPackageFollowUps #5, (b) under the safety rule: the old sheet's Dietary needs row says
+  "8 meals unanswered" and stays unsettled while any are; the food page's step said neither (and
+  the "recorded = done" change above would have called it done). lib/partPaths: the step's value
+  adds "N meal(s) unanswered" (lib/dietRows mealTally, the old row's own count) and it is not done
+  while any are. Row 5 pinned ?parts=old; new row "5, part pages: …" (it takes the page's pick
+  for how the food happens first). Red first: unit (recordedRestrictionsAreNoted, received
+  "Vegetarian") and e2e (received "Dietary needsNot noted yet"). Green: unit dietary suites
+  119 / 119; theMenuHero, theBoardPackageFollowUps, dietaryHoldsTwo 25 / 25.
+Food group: every row green or pinned with a new-view row, except the escalated settled-case
+door rule.

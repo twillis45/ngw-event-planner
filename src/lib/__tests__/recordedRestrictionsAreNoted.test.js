@@ -51,3 +51,27 @@ test('NEGATIVE CONTROL: the shopping gate is not this; chips alone leave it shut
   expect(dietaryNoted(crab({ dietary: ['Vegetarian', 'Nut allergy'] }))).toBe(false);
   expect(playbookFoodPlan(crab({ dietary: ['Vegetarian', 'Nut allergy'] })).dietaryResolved).toBe(false);
 });
+
+// THE OPEN MEALS STAY ON THE STEP (flip triage, 12/2/2026; the old sheet's
+// Dietary needs row, owner 11/24/2026): while guests have not named a meal the
+// step says how many, and it is not done, whatever else was recorded.
+const withMeals = (picks, named, total) => ({
+  ...crab(picks), guestMode: 'list',
+  guests: Array.from({ length: total }, (_, i) => ({ id: 'g' + i, name: 'Guest ' + (i + 1), rsvp: 'Yes', ...(i < named ? { meal: 'Standard' } : null) })),
+});
+
+test('meals unanswered read on the step, and keep it open even with restrictions recorded', () => {
+  const ev = withMeals({ dietary: ['Vegetarian'] }, 4, 12);
+  expect(foodStep(ev).val).toMatch(/8 meals unanswered/);
+  expect(foodStep(ev).state).not.toBe('done');
+});
+
+test('one meal unanswered says "meal"', () => {
+  expect(foodStep(withMeals({ dietary: ["Vegetarian"] }, 11, 12)).val).toMatch(/1 meal unanswered$/);
+});
+
+test('every meal named: nothing unanswered is said, and recorded restrictions mark it done', () => {
+  const ev = withMeals({ dietary: ['Vegetarian'] }, 12, 12);
+  expect(foodStep(ev).val).not.toMatch(/unanswered/);
+  expect(foodStep(ev).state).toBe('done');
+});
