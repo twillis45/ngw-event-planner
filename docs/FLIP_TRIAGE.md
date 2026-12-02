@@ -679,9 +679,9 @@ pages' own `.link` targets or panels.
 | Project | Passed | Failed | Skipped | Time | Failing specs |
 |---|---|---|---|---|---|
 | tablet-tall | 931 | 221 | 127 | 33.1m | 70 |
-| desktop | 2083 | 293 | 148 | 1.1h | 88 |
-| wide | running | | | | |
-| tablet-land (full) | queued | | | | |
+| desktop | 2083 | 293 | 148 | 1.1h | 93 |
+| wide | 930 | 204 | 145 | 31.8m | 65 |
+| tablet-land (full) | 920 | 210 | 149 | 31.9m | 69 |
 
 Two specs newly seen failing on tablet-tall:
 - theRevealCountsTheWholeList:19 — C2. The food door now lands on the Food part page; `.ftotal` ("N of M bought") is one tap down.
@@ -719,3 +719,135 @@ None is a confirmed product loss. C1 also applies on desktop: styles.css:9960-99
 | whatsCountedOpensInPlace | (a) | anchor to `[data-side-prog]`; the panel sits at the top of the detail column |
 
 Housekeeping: each full run rewrites hostv2/review-shots/baseline-*.png (responsiveBaseline/driftCapture). They are not committed; they are to be restored after the runs.
+
+### All seven projects, failures per spec
+
+The mobile, landscape and tablet columns come from the partial run on fdd6fb8f9 (those three projects completed). The others come from the one-project runs on 358a5b1b0. Totals: 1,629 failed tests in 118 specs. The six food specs, handed to the #417 sheets session, account for 336 of them.
+
+| spec | mobile | landscape | tablet | tablet-land | tablet-tall | desktop | wide | total |
+|---|---|---|---|---|---|---|---|---|
+| instacartStepsTheList (food → sheets session) | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 63 |
+| everyFoodDoorAsksTheRule (food → sheets session) | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 56 |
+| oneRecordForWhoBrings (food → sheets session) | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 56 |
+| repastCommunityAttribution (food → sheets session) | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 56 |
+| theBarIsOnEveryFoodTab (food → sheets session) | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 56 |
+| noKitchenNoShoppingList (food → sheets session) | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 49 |
+| theShoppingRowOpensInPlace | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 49 |
+| twoAndADoorOnBothScreens | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 49 |
+| oneFoodPageNoTabs | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 42 |
+| anOpenCardHoldsStill | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 35 |
+| theHostPostsAnUpdate | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 35 |
+| totalSurvivesScroll | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 35 |
+| everySheetKeepsTheCohesionRules | 9 | 18 |  |  | 5 |  |  | 32 |
+| aVenueAddressIsFoundWhole | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 28 |
+| addSeveralItemsAtOnce | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 28 |
+| handlingTheVenueMyself | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 28 |
+| hostSignalsAreCollectable | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 28 |
+| oneTapForAShelf | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 28 |
+| pinnedTotalCountsWhatItPrices | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 28 |
+| theBudgetDropsTheGroceries | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 28 |
+| whichRegionalAnswer | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 28 |
+| nothingReadsDarkOnDarkInLight | 4 | 2 | 4 | 4 | 4 | 4 | 4 | 26 |
+| aRateIsNotFree | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 21 |
+| aSettledValueIsGreen | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 21 |
+| aSheetFillsTheColumnAndTheScreen |  |  |  |  |  | 21 |  | 21 |
+| bringersComeFromTheGuestList | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 21 |
+| guestChipsSizedToTheEvent | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 21 |
+| lightSectionsSitOnPanels | 4 | 2 | 3 | 3 | 3 | 3 | 3 | 21 |
+| ourDateArguesWithItsSource | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 21 |
+| priceVintageIsDerived | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 21 |
+| sendTheDetailsFromYourPhone | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 21 |
+| shoppingTakeaway | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 21 |
+| theClosingWindowLeads | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 21 |
+| theSpreadCountsWhatTheHeroCounts | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 21 |
+| whatSurvivedTheRetirement | 3 | 2 | 6 | 2 | 3 | 2 | 2 | 20 |
+| aSecondPartyIsFreeToPlan | 4 | 1 | 4 | 2 | 4 | 2 | 2 | 19 |
+| boardMatrix | 4 |  | 4 | 4 | 4 |  |  | 16 |
+| aChosenCatererReplacesTheGroceries | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 14 |
+| decisionIdentity | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 14 |
+| frameCorners |  | 2 | 2 | 2 | 2 | 3 | 3 | 14 |
+| oneLookForSelected | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 14 |
+| oneWayOutOfASection | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 14 |
+| readingAReplySaysSignInFirst | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 14 |
+| sheetSectionsStandOut | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 14 |
+| smallLinksAreTappable | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 14 |
+| tablesSeatPeople | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 14 |
+| thePeopleRowFitsAt390 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 14 |
+| theRunningTotalCoversNoAction | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 14 |
+| twoGroupsOneLetter | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 14 |
+| theAnalyticsNoticeStandsOut | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 13 |
+| thePassIsOnTheBoard | 4 |  | 4 |  | 4 |  |  | 12 |
+| motionContinuity | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 11 |
+| operationalFailuresReport | 5 |  | 5 |  |  |  |  | 10 |
+| theNudgeGoesToTheOnesWhoHaventAnswered | 2 | 1 | 3 | 1 | 1 | 1 | 1 | 10 |
+| lensCountsMatchRows | 1 | 1 | 3 | 1 | 1 | 1 | 1 | 9 |
+| decideTheMenuBeforeTheShop |  |  |  | 2 | 2 | 2 | 2 | 8 |
+| recoverySurface | 4 |  | 4 |  |  |  |  | 8 |
+| runTwoScreensTellOneStory |  |  |  | 2 | 2 | 2 | 2 | 8 |
+| whatCouldGoWrongHasItsPage |  |  |  |  |  | 8 |  | 8 |
+| aTypedPriceKeepsItsCents | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 7 |
+| friendsBringTheSides | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 7 |
+| gold01CreationTruth | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 7 |
+| oneLitButtonPerSheet |  |  |  |  |  | 7 |  | 7 |
+| theBudgetPartReadsTheLocalPrices | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 7 |
+| theDayBeforeHasTheWeather | 2 | 3 | 2 |  |  |  |  | 7 |
+| theHostAnswersGuestQuestions |  |  |  |  |  | 7 |  | 7 |
+| theReasonWrapsNotCuts | 2 | 1 | 2 | 1 |  | 1 |  | 7 |
+| theStayKnowsTheParty | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 7 |
+| theThenRowsHoldStill | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 7 |
+| threeLayersOfPrice | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 7 |
+| checklistFollowsDecisions |  |  | 2 | 1 | 1 | 1 | 1 | 6 |
+| lodgingWearsTheAppFrame |  | 1 | 1 | 1 | 1 | 1 | 1 | 6 |
+| aFailedBriefMakesNoLink |  |  |  |  |  | 4 |  | 4 |
+| restoreCountsTellTheTruth | 2 |  | 2 |  |  |  |  | 4 |
+| runThreeScreensSaySo |  |  |  | 1 | 1 | 1 | 1 | 4 |
+| taskOwnership |  |  | 4 |  |  |  |  | 4 |
+| theAllInPerHeadMultipliesOut |  |  |  | 1 | 1 | 1 | 1 | 4 |
+| theChecklistOpensInPlace |  |  |  |  |  | 4 |  | 4 |
+| theHostCanTurnTheLightsOn | 4 |  |  |  |  |  |  | 4 |
+| theRevealCountsTheWholeList |  |  |  | 1 | 1 | 1 | 1 | 4 |
+| typeParity |  |  |  |  |  | 4 |  | 4 |
+| typingIsSubmitting |  |  |  | 1 | 1 | 1 | 1 | 4 |
+| aFinishedGroupCollapses | 1 | 1 | 1 |  |  |  |  | 3 |
+| fiveNightsSurviveCreation |  |  | 3 |  |  |  |  | 3 |
+| ourPickSaysWhyInPlace | 1 | 1 | 1 |  |  |  |  | 3 |
+| passSalesPausedSaysPaused | 1 |  | 1 |  | 1 |  |  | 3 |
+| theVendorHintCountsTheGuestList | 1 | 1 | 1 |  |  |  |  | 3 |
+| vendorEmailIntake | 1 | 1 | 1 |  |  |  |  | 3 |
+| whatsCountedOpensInPlace |  |  |  |  |  | 3 |  | 3 |
+| aBareCityIsATownNotAPlace |  |  |  |  |  | 2 |  | 2 |
+| aPlannedCountOutranksAShortRoster |  |  |  |  |  | 2 |  | 2 |
+| borrowedPlaybook |  |  | 2 |  |  |  |  | 2 |
+| everySectionHasADisplayHeadline |  |  |  |  |  | 2 |  | 2 |
+| gold07RsvpCascade |  |  |  |  |  | 2 |  | 2 |
+| heroAsksSomething | 1 |  | 1 |  |  |  |  | 2 |
+| lightThemeContrast |  |  |  |  |  | 2 |  | 2 |
+| oneAllergyStep |  |  |  |  |  | 2 |  | 2 |
+| sharingTheInviteCreditsIt |  |  |  |  |  | 2 |  | 2 |
+| theBudgetSlotIsNotScolding |  |  |  |  |  | 2 |  | 2 |
+| theDinnerInsideTheTrip |  |  | 2 |  |  |  |  | 2 |
+| theFoodSectionIsFoundByItsOldWord |  |  |  |  |  | 2 |  | 2 |
+| theProfileFollowsTheAccount |  |  |  |  |  | 2 |  | 2 |
+| theTallBoardHasNoEmptyBand |  |  | 1 |  | 1 |  |  | 2 |
+| theWalkerReachesThePlan |  |  |  |  |  | 2 |  | 2 |
+| aPhoneReachesDateAndTime |  |  |  |  |  | 1 |  | 1 |
+| everyTownFieldUsesTheList | 1 |  |  |  |  |  |  | 1 |
+| ignitionBudget |  |  | 1 |  |  |  |  | 1 |
+| messagesNeverCountWhatTheyCouldntRead |  |  |  |  |  | 1 |  | 1 |
+| nothingPressableIsUnderTheFloor |  |  |  | 1 |  |  |  | 1 |
+| remindersSayWhereTheirCountComesFrom |  |  |  |  |  | 1 |  | 1 |
+| theBoardPackageFollowUps |  |  |  |  |  | 1 |  | 1 |
+| theBorrowedListGoesBack |  |  | 1 |  |  |  |  | 1 |
+| theCountFitsAt320 |  |  |  |  |  | 1 |  | 1 |
+| theGuestsKitOpensInHostv2 |  |  |  |  |  | 1 |  | 1 |
+| theInviteDesignDoorOpensTheKit |  |  |  |  |  | 1 |  | 1 |
+| theMenuHeroRollsToTheNextQuestion |  |  |  |  |  | 1 |  | 1 |
+| theShellOpensWithoutSignal |  |  |  | 1 |  |  |  | 1 |
+| whatsNewOpensFromTheVersionLine | 1 |  |  |  |  |  |  | 1 |
+| **failed tests** | 238 | 215 | 248 | 210 | 221 | 293 | 204 | 1629 |
+| **failing specs** | 73 | 65 | 79 | 69 | 70 | 93 | 65 | 118 |
+
+Three more desktop-only specs (missed by the first pass, which skipped names with digits):
+- gold07RsvpCascade:204/229 — C1. "0 confirmed · 6 replies still out" is in .who-confirmed, on Your plan.
+- theGuestsKitOpensInHostv2:80 — (a). The test opens Guests through Your plan (openSectionByName at 390), and Back returns to Your plan, which is "the board as it was". Re-pin to the tab the kit was opened from, not h2.ask.
+- theCountFitsAt320:10 — C1 plus a coverage gap. `.efold`, which holds the handle, is display:none in the shell's plan view (styles.css:9877). The spec measures a handle with no box (gap −667). Guard: assert .efold-grab is visible before measuring, and find out where the handle lives now.
