@@ -193,6 +193,28 @@ test('the Spread shows "The celebration" and "Around it" with one calculation', 
   await expect(sheet(page).locator('[data-layer="around"]')).toContainText('$750–$2,250 to you');
 });
 
+// A question does not wall the host off from the rest of the part (ruling,
+// 12/2/2026): while Food asks "How is the food happening?" its ⋯ stays in the
+// header, quiet, and opens the whole sheet with the Spread. The answer is still
+// the one lit action.
+test('while Food asks its question, ⋯ stays, quiet, and opens the whole sheet with the Spread', async ({ page }) => {
+  await create(page, SANTA_FE);
+  await openSectionByName(page, 'Food, drinks & supplies');
+  const kit = page.locator('[data-parts-kit="food"]');
+  await expect(kit.locator('[data-question]')).toBeVisible();
+  const more = kit.getByRole('button', { name: 'More', exact: true });
+  await expect(more).toBeVisible();
+  const lit = await page.evaluate(() => {
+    const probe = document.createElement('div'); probe.style.backgroundImage = 'var(--cta-grad)';
+    document.body.appendChild(probe); const g = getComputedStyle(probe).backgroundImage; probe.remove();
+    return [...document.querySelectorAll('[data-parts-kit="food"] button')].filter((b) => b.getClientRects().length && getComputedStyle(b).backgroundImage === g)
+      .map((b) => b.getAttribute('aria-label') || b.innerText.trim());
+  });
+  expect(lit, 'the answer is the one lit action, ⋯ is not').toEqual([await kit.locator('[data-part-action="question"]').innerText()]);
+  await wholeSheet(page, 'food', 'Food, drinks & supplies');
+  await expect(sheet(page).locator('[data-trip-layers="spread"]')).toBeVisible();
+});
+
 test('"decided" on the Spread counts food decisions only', async ({ page }) => {
   await create(page, SANTA_FE, { card: false });
   await openPlanTab(page);
