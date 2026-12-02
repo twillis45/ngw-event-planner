@@ -489,3 +489,28 @@ label dishes and plan a safe plate") wrapped to five lines over the title row an
 | aPlusOneRowSaysWhoItBrings | c | reads the vendors part page; both figures are 3 of 7 |
 | everyDraftHasItsOwnVoices, everySheetKeepsTheCohesionRules | c | openVendorCards |
 | anEditOnTheSecondDeviceStillSyncs | c | Guests from the sidebar (Next step no longer shows the "planned around" tile) |
+
+### Bucket (b): a sheet's Undo shows over the sheet
+On the new shell the saved line is drawn into the page (`.shell-line`, UX_12 §1.3). On a phone, an
+open sheet covers that slot. So a draft's "Rewritten in a new voice." and its Undo could not be
+reached. While a sheet is open the line now floats over it, as on the old shell
+(HostShellV2.jsx, the toast's portal).
+
+- **Red first:** yourWordsStayWithTheirEvent "picking a voice … can be undone" timed out on the Undo.
+- **Green after:** the shell-line specs (theNewShellKeepsEveryFeature, theNewShellsNoticesSitInThePage,
+  theDemoBarClearsTheTabs) are unchanged: 17 passed.
+
+### More rows moved
+| Spec | Bucket | New-view equivalent / change |
+|---|---|---|
+| theDatePollAsksOnTheInvite | c | the checked-off row read on checklist ⋯ "Every step on one page" |
+| noSmallCapitalsOnTheBoard (food) | c | food ⋯ "Everything on one page" |
+| rankedReorder | c | calls ⋯ "Every call on one page" |
+| yourWordsStayWithTheirEvent | c + b | food ⋯; event switch via fixtures openEventsSheet (below); the Undo fix above |
+| theSmallSheetsSayItPlainly | c | risks ⋯ "Every risk on one page"; the reconfirm sweep card on the phone's Your plan tab |
+| wandaHerNight (space, venue) | c | space / venue ⋯ "Everything on one page" (the venue page itself shows "Freedom Hall at VFW Post 1847" and "Upper Marlboro, MD" on two lines) |
+| theGuestListAsksTheRest, theGuestsKitStaysInHostv2 | c | the kit's Who sits where / Set where it is open part pages; partTitle reads them |
+| theInviteAsksForWhatIsMissing | a + new | the old "Before your invite goes out" sheet pinned ?parts=old. The new view is the Guests kit's Your invite, which has its own "Before it can go out". Its fixes are on Date & time and Venue (its one action leads there), not in place, and there is no Send until they are set. Three new tests: the gaps and "Set the day and time"; only the place → "Set where it is"; a complete invite → Send. Red-proofed by removing the gate (the send offered whatever the gaps): the two gap tests failed. |
+
+Fixture: `openEventsSheet` knows the new shell. In the sidebar, the plan's name (`[data-shell-plan]`) opens
+Your plans. On a phone, it steps to Next step first, where the title is the switcher.

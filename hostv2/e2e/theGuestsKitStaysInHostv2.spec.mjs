@@ -6,7 +6,7 @@
 // the sheet right there, over Guests, and Back returns to the page she was on
 // (owner, 11/28/2026: "go with your recommendations"; UX_12 §8a). Signed out,
 // as a new host is. Made-up names only.
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, partTitle } from './fixtures.mjs';
 
 const NAMES = ['Rosa Lane', 'Marcus Bell', 'Priya Shah', 'Dev Okafor'];
 const EV = {
@@ -53,7 +53,9 @@ test('a missing place opens hostv2’s own Venue sheet, and Back returns to the 
   // One button: the step's own (UX_12), not a link beside it saying the same.
   await expect(kit(page).getByRole('button', { name: 'Set where it is' })).toHaveCount(1);
   await kit(page).locator('.action .primary', { hasText: 'Set where it is' }).click();
-  await expect(page.locator('.sheet #sheet-title')).toHaveText('Venue');
+  // Venue is a part page (the default since 12/1/2026); partTitle reads its
+  // heading, or the old sheet's under ?parts=old.
+  await expect(partTitle(page)).toHaveText('Venue');
   await expect(kit(page)).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-guests-kit="invite"]')).toBeVisible();

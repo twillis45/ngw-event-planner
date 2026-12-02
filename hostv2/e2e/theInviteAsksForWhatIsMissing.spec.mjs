@@ -9,7 +9,7 @@
 // writing the invite needs (the link in it is verified first).
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
-import { dateIn, partTitle } from './fixtures.mjs';
+import { dateIn, partTitle, openSectionByName } from './fixtures.mjs';
 
 const BASE = previewUrl(5255);
 const API = 'https://gold07-mock.invalid';
@@ -38,7 +38,10 @@ test('a missing place and an unconfirmed time are asked for before the invite is
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, EVENT);
-  await page.goto(`${BASE}?elegant=1`);
+  // The old "Before your invite goes out" sheet, kept behind ?parts=old. With
+  // the part pages on (the default since 12/1/2026) the door is the Guests
+  // kit's Your invite page, whose own check is tested below.
+  await page.goto(`${BASE}?elegant=1&parts=old`);
   await page.waitForFunction(() => (document.querySelector('.app')?.innerText || '').trim().length > 120, null, { timeout: 20_000 });
   const tap = (re) => page.evaluate((s) => {
     const el = [...document.querySelectorAll('button,[role="button"],a')].filter((x) => new RegExp(s).test((x.innerText || '').trim())).pop();
@@ -115,4 +118,63 @@ test('a complete invite skips the check', async ({ page }) => {
   expect(await tap(/^Invite your guest list \(\d+\)$/)).toBe(true);
   await expect(page.locator('[data-invite-list]')).toBeVisible({ timeout: 10_000 });
   await expect(page.locator('[data-invite-check]')).toHaveCount(0);
+});
+
+// ─── THE KIT'S YOUR INVITE ASKS THE SAME, AND SENDS NOTHING UNTIL IT HAS THEM
+// (flip triage, 12/2/2026) ───────────────────────────────────────────────────
+// With the part pages on, "Invite your guest list" opens the Guests kit's Your
+// invite (src/guestsKit/InvitePage.jsx). Its "Before it can go out" names the
+// same gaps; the fixes are made on Date & time and Venue (its one action leads
+// there), not in place; and there is no Send until they are set. Red-proofed
+// with the gate removed (the send offered whatever the gaps) in a temporary build.
+// Her Guests questions answered (plus-ones, kids, reply-by), so the Guests
+// page's one action is the invite, as hers would be by then.
+const openKitInvite = async (page, given) => {
+  const ev = { ...given, plusOnePolicy: 'plus_one_ok', kidsPolicy: 'kids_welcome', rsvpDeadline: dateIn(6) };
+  await page.route(`${API}/**`, (r) => r.fulfill({ status: 200, json: [] }));
+  await page.route(`${API}/api/public/invite/${CODE}`, (r) => r.fulfill({
+    status: 200, json: { ok: true, event: { id: ev.id, name: ev.name, type: ev.type, date: ev.date, rsvpCode: CODE, goingCount: 0 } },
+  }));
+  await page.addInitScript((e) => {
+    if (sessionStorage.getItem('seeded')) return;
+    sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e]));
+    localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
+    localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, ev);
+  await page.goto(`${BASE}?elegant=1`);
+  await page.waitForFunction(() => (document.querySelector('.app')?.innerText || '').trim().length > 120, null, { timeout: 20_000 });
+  await openSectionByName(page, 'Guests', { settle: 700 });
+  await page.locator('[data-guests-kit="guests"] .action .primary').click();
+  await expect(page.locator('[data-guests-kit="invite"]')).toBeVisible({ timeout: 10_000 });
+  return page.locator('[data-guests-kit="invite"]');
+};
+
+test('on the kit’s Your invite, a missing place and an unconfirmed time hold the send until they are set', async ({ page }) => {
+  const inv = await openKitInvite(page, EVENT);
+  const check = inv.locator('[data-invite-check]');
+  await expect(check.locator('[data-gap="date"]')).toHaveAttribute('data-ok', '1');
+  await expect(check.locator('[data-gap="time"]')).toHaveAttribute('data-ok', '0');
+  await expect(check.locator('[data-gap="time"]')).toContainText('Not confirmed');
+  await expect(check.locator('[data-gap="place"]')).toHaveAttribute('data-ok', '0');
+  await expect(inv.locator('[data-open-send]')).toHaveCount(0);           // nothing to send yet
+  const act = inv.locator('.action .primary');
+  await expect(act).toHaveText('Set the day and time');                   // the hour first
+  await act.click();
+  await expect(partTitle(page)).toHaveText('Date & time', { timeout: 10_000 });
+});
+
+test('on the kit’s Your invite, with the hour hers and only the place missing, its action is the place', async ({ page }) => {
+  const inv = await openKitInvite(page, { ...EVENT, id: 'e2e-invite-noplace', startTimeSource: 'host' });
+  await expect(inv.locator('[data-invite-check] [data-gap="time"]')).toHaveAttribute('data-ok', '1');
+  await expect(inv.locator('[data-invite-check] [data-gap="place"]')).toHaveAttribute('data-ok', '0');
+  await expect(inv.locator('[data-open-send]')).toHaveCount(0);
+  await expect(inv.locator('.action .primary')).toHaveText('Set where it is');
+});
+
+test('on the kit’s Your invite, a complete invite asks nothing and offers the send', async ({ page }) => {
+  const inv = await openKitInvite(page, { ...EVENT, id: 'e2e-invite-whole', startTimeSource: 'host', venue: 'Vida’s place', venueAddress: '12 Pine Street', venueCity: 'Springfield', venueState: 'IL' });
+  await expect(inv.locator('[data-invite-check]')).toHaveCount(0);
+  await expect(inv.locator('[data-open-send]')).toBeVisible();
 });
