@@ -263,7 +263,7 @@ const retirementParty = {
     { id: 'r_underfood', target: 'food', trigger: 'Under-counting servings — it overlaps a meal and guests expect to eat', severity: 'med', mitigation: 'Plan 1 to 1¼ servings a guest, about ½ lb of protein each at a buffet (est., your playbook); keep cocktail-hour apps out before the buffet so no one is hungry during the wait.' },
     { id: 'r_ice', target: 'none', trigger: 'No ice / warm bar', severity: 'med', mitigation: 'Buy about 1.5 lb of ice a guest (est., your playbook) the day of; keep chilling ice separate from drink ice; pre-chill bottles 3-4h ahead.' },
     { id: 'r_no_card', target: 'none', trigger: 'People leave before signing the card / the honoree never gets the keepsakes', severity: 'low', mitigation: 'Put the card + pens by the entrance/bar early, assign someone to nudge signatures, and gather card + photos + gifts before the end to hand over.' },
-    { id: 'r_overserved', target: 'food', trigger: 'A guest gets visibly over-served', severity: 'med', mitigation: 'Keep substantial food and coffee flowing, push the zero-proof options, slow pours late, and have rideshare/numbers ready.' },
+    { id: 'r_overserved', hazard: 'impaired-driving', target: 'food', trigger: 'A guest gets visibly over-served', severity: 'critical', mitigation: 'Keep substantial food and coffee flowing, push the zero-proof options, slow pours late, and have rideshare/numbers ready.' },
   ],
 
   contingencies: [

@@ -172,7 +172,7 @@ const engagementParty = {
     { id: 'r_bar_bottleneck', target: 'none', trigger: 'One bar/one host can\'t keep up → a line forms', severity: 'med', mitigation: 'Batch the signature cocktail, self-serve beer/wine on ice, and hire or assign a dedicated pourer.' },
     { id: 'r_ice', target: 'none', trigger: 'No ice / warm bar', severity: 'med', mitigation: 'Buy about 1.5 lb of ice a guest (est., your playbook) the day of; keep chilling ice separate from drink ice; pre-chill bottles 3-4h ahead.' },
     { id: 'r_champagne_short', target: 'none', trigger: 'Not enough flutes or champagne for everyone to toast', severity: 'med', mitigation: 'Provision ~1 flute/guest and ~1 bottle per 6-8; a guest with an empty hand during the toast is a visible miss.' },
-    { id: 'r_overserved', target: 'food', trigger: 'A guest gets visibly over-served', severity: 'med', mitigation: 'Keep substantial food flowing, push the zero-proof option, slow pours late, and have rideshare/numbers ready.' },
+    { id: 'r_overserved', hazard: 'impaired-driving', target: 'food', trigger: 'A guest gets visibly over-served', severity: 'critical', mitigation: 'Keep substantial food flowing, push the zero-proof option, slow pours late, and have rideshare/numbers ready.' },
     { id: 'r_weather', target: 'rain', trigger: 'Outdoor party + bad weather', severity: 'med', mitigation: 'Confirm a rain plan / indoor fallback or tent at a week out; cocktail format makes a smaller footprint easier to move inside.' },
   ],
 
