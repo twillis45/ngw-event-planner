@@ -46,14 +46,21 @@ export default defineConfig(({ command, mode }) => {
   // deploy from scripts/calver.mjs (vYYYY.MM.DD.N without the v). No env, no
   // version: null, never a made-up one. Pinned by test/releaseVersion.test.mjs.
   const releaseVersion = process.env.RELEASE_VERSION || null;
+  // ONE TIME FOR A RELEASE (owner, 12/1/2026): the deploy stamps the time once
+  // (RELEASE_BUILT_AT, pages-from-source.yml) and dates the release's tag with
+  // it, so this build's time and the time every later build reads from the tag
+  // are the same instant. Without the stamp (a local release build), now.
+  const stamped = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/.test(process.env.RELEASE_BUILT_AT || '')
+    ? process.env.RELEASE_BUILT_AT : null;
   const build = releaseSha
-    ? { commit: releaseSha, builtAt: new Date().toISOString(), version: releaseVersion }
+    ? { commit: releaseSha, builtAt: stamped || new Date().toISOString(), version: releaseVersion }
     : { commit: 'dev', builtAt: null, version: releaseVersion };
   // WHEN EACH RELEASE WENT OUT (owner, 11/25/2026: What's new carries the time
   // of the release). Each past release's time is its tag's (the deploy fetches
   // the v* tags before building; tags are annotated, so they carry a time). The
   // release being built has no tag yet (it is pushed once the site is live), so
-  // its time is this build's. No tags (a shallow local clone): an empty map, and
+  // its time is this build's, and the tag is later dated with that same stamp
+  // (GIT_COMMITTER_DATE in the deploy's `tag` job). No tags (a shallow local clone): an empty map, and
   // What's new shows dates alone.
   const releaseTimes = {};
   try {
