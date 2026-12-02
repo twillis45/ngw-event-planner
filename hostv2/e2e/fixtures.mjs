@@ -294,6 +294,20 @@ export const partStep = async (page, part, key) => {
   return step;
 };
 
+// THE FOOD SHEET, ONE TAP DOWN FROM THE FOOD PAGE (flip triage, 12/2/2026).
+// The food page keeps the old sheet's controls (the list, Shop, Search
+// Instacart, the menu's answers) one tap down: its step opens the sheet over
+// the page. Under ?parts=old the Food door already opened the sheet, so this is
+// a no-op there. Returns the open surface.
+export const toFoodSheet = async (page, step = 'list') => {
+  if (await page.locator('[data-parts-kit="food"]:not([data-under])').count()) {
+    await (await partStep(page, 'food', step)).click();
+    await expect(page.locator('[data-parts-kit="food"]')).toHaveAttribute('data-under', '');
+    await settled(page);
+  }
+  return partSurface(page);
+};
+
 // ─── THE PHONE'S PILL TUCKS AWAY ON SCROLL DOWN (owner ruling 5, 11/23/2026) ─
 // It comes back when she scrolls up, so a door that starts on the pill first
 // scrolls the board up a little, the way she would, and waits for it. A no-op

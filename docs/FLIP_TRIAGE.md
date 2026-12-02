@@ -398,3 +398,16 @@ repastCommunityAttribution, theBarIsOnEveryFoodTab, theShoppingRowOpensInPlace, 
 totalSurvivesScroll, bringersComeFromTheGuestList, shoppingTakeaway, theSpreadCountsWhatTheHeroCounts,
 aTownSuggestsItsMarket, marketUnderTwoNames, friendsBringTheSides, theMenuHeroRollsToTheNextQuestion,
 theBoardPackageFollowUps (row 5, dietary); dietaryHoldsTwo done.
+
+## Food: instacartStepsTheList
+- 8 rows, (c): the food page keeps the list one tap down; new fixture toFoodSheet(page, step)
+  taps the page's step (here the shopping list) and returns the old food sheet (a no-op under
+  ?parts=old). Assertions unchanged. 8 / 9.
+- 1 row, (b), escalated (design call, left red): '"Next" opens the next item's search'. On the
+  new shell a notice sits in the page (`.stagewrap[data-shell="new"] > .shell-line .toast{
+  position:static }`, styles.css ~9857, and the same for "pane" ~10030; owner 11/29/2026:
+  "Notices … sit in the page, never over a control"). With a sheet open over the page, the
+  Instacart stepper's toast ("1 of 26 — … Next: Old Bay") is under the sheet at 390x844 (toast
+  708–788, sheet 0–844 with z 50, toast static so its z 60 does nothing), and the sheet's own
+  Search Instacart button takes the tap. ?shell=old: toast absolute over the sheet, passes. Same
+  failure with ?parts=old on the new shell, so it is the shell, not the part pages.

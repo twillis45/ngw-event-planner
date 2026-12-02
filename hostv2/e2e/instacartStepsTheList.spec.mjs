@@ -26,7 +26,7 @@
 // trip to the store and back. The comment in HostShellV2 says exactly that:
 // "Toast BEFORE navigating ... the sticky notice has to already be in the DOM
 // so the bfcache restore brings it back with the host."
-import { test, expect, settled, dateIn, openSectionByName, partSurface } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, partSurface, toFoodSheet } from './fixtures.mjs';
 
 // These checks drive the NEW-TAB path (Android, desktop). On iPhone and iPad the
 // search opens in this tab instead, so the app can take the link without
@@ -59,7 +59,8 @@ const boot = async (page) => {
   // is the route a host takes at every size.
   await openSectionByName(page, /Food, drinks & supplies/);
   await settled(page);
-  const sheet = partSurface(page);
+  // The food page keeps the list one tap down: its shopping-list step.
+  const sheet = await toFoodSheet(page, 'list');
   const shop = sheet.locator('.fmode', { hasText: /^Shop$/ }).first();
   if (await shop.count()) { await shop.click(); await settled(page); }
   return sheet;
