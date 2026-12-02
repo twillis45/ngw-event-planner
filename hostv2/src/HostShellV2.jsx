@@ -30631,8 +30631,11 @@ export default function HostShellV2() {
           #381: the shell drew its toast and dim while the page drew the same line). */}
       {toastMsg && !kitLayer && !partsBeside && toastMeta.spotlight && !shellOn && <div className="toast-dim" aria-hidden="true" data-toast-dim />}
       {/* ?shell=new: the same line, drawn into the page's flow above the bar
-          (.shell-line), so it never covers a control (UX_12 §1.3). */}
-      {toastMsg && !kitLayer && !partsBeside && ((el) => (shellOn && shellLineSlot ? createPortal(el, shellLineSlot) : el))(
+          (.shell-line), so it never covers a control (UX_12 §1.3). On the phone
+          an open sheet covers that line, and an Undo under it could be seen but
+          not tapped (flip triage, theCalendarRowsAct, 12/2/2026): while a sheet
+          is open there, the line floats over it, as it does in the old shell. */}
+      {toastMsg && !kitLayer && !partsBeside && ((el) => (shellOn && shellLineSlot && !(shellTabs && sheet) ? createPortal(el, shellLineSlot) : el))(
         <div className={'toast on' + (toastTone === 'ok' ? ' ok' : '') + (toastMeta.spotlight ? ' spot' : '')} role="status" aria-live="polite">
           {toastMeta.title && <div className="toast-eye" data-toast-title>{toastMeta.title}</div>}
           {toastMeta.busy && <span className="busy-dot" aria-hidden="true" data-toast-busy />}
