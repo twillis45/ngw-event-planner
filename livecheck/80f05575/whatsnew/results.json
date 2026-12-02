@@ -25,7 +25,7 @@
   ],
   "clip": false,
   "sideways": false,
-  "ok": true
+  "ok": false
  },
  {
   "W": 1194,
@@ -53,6 +53,6 @@
   ],
   "clip": false,
   "sideways": false,
-  "ok": true
+  "ok": false
  }
 ]
