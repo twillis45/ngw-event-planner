@@ -573,3 +573,18 @@ Run on everything this batch touched, plus every spec that uses `openEventsSheet
   read the sheet on ⋯ "Everything on one page".
 - Open question to the coordinator: should the forecast stay visible while the page asks the time?
   It isn't a dietary or safety fact, so I didn't change it.
+
+### Full suite, partial (12/2, fdd6fb8f9, e2e:build, all projects, --retries=0)
+Stopped at the 2-hour limit after 4,749 of 10,177 tests. This is a partial count, not the residue.
+- Reached: mobile, landscape and tablet in full (1,276 each), tablet-land 921 of 1,276.
+  Not reached: tablet-tall, desktop, wide.
+- Failed: 865 tests in 88 specs (mobile 238, landscape 215, tablet 248, tablet-land 164).
+  - Largest: instacartStepsTheList 36; theBarIsOnEveryFoodTab, repastCommunityAttribution,
+    oneRecordForWhoBrings, everyFoodDoorAsksTheRule 32 each; noKitchenNoShoppingList 28;
+    everySheetKeepsTheCohesionRules 27.
+  - First errors: test timeouts 260; click timeouts 232; element(s) not found 151;
+    toBeVisible 129; toMatch 87. No connection-refused errors, so the preview server stayed up.
+- Green in this run: everyRentalHasAName (8 / 8), theInviteAsksForWhatIsMissing and
+  oneWayBackFromADraft.
+- To finish the count, run tablet-tall, desktop and wide (and the rest of tablet-land) as separate
+  runs. One run of all seven projects does not fit in 2 hours.
