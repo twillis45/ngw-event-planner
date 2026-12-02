@@ -273,6 +273,44 @@ for (const vp of [[1194, 834], [390, 844]]) {
       expect(btns[0]).toBeGreaterThan(Math.max(...geo.map((g) => g.ctrlTop)));
     });
 
+    // THE LIST SAYS WHAT BOUGHT MEANS (owner, 12/2/2026, "look at all 3"):
+    // a bought line with no amount reads as an estimate, not a green price; the
+    // bar says bought / paid / still to buy, never "in the cart"; and a tag
+    // that sits on every line of a group is dropped there.
+    test('bought rows read est., the bar says bought / paid, and every-line tags go', async ({ page }) => {
+      await boot(page, vp, { ...PLAN, guestEstimate: 12, guestCountSource: 'host', foodChoices: { food_style: 'Cook/grill yourself' } });
+      await page.keyboard.press('Escape');
+      await openSectionByName(page, /The spread|Food/, { settle: 700 });
+      await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+      const sheet = page.locator('.sheet[role="dialog"]').last();
+      for (const g of ['Food', 'Drinks', 'Supplies']) {
+        const b = sheet.getByRole('button', { name: new RegExp('^' + g + ' \\d+ of \\d+ bought') });
+        if (await b.count() && !(await b.evaluate((e) => e.closest('.fgroup').classList.contains('open')))) await b.click();
+      }
+      const bar = page.locator('.ftotal-r');
+      await expect(bar).toHaveText('nothing bought yet');
+      const row = (nm) => sheet.locator('.frow.food-row').filter({ has: page.locator('.f-name', { hasText: nm }) }).first();
+      // Bought, no amount: "est. $X" and "bought", never the green range.
+      await row('Chips').locator('button[aria-label="Mark Chips bought"]').click();
+      await expect(row('Chips').locator('.f-price')).toContainText(/^est\. \$\d+\s*bought$/);
+      await expect(bar).toHaveText(/^\$\d+ bought \(est\.\) · \$[\d,]+ still to buy$/);
+      // Paid: the bar says paid.
+      const paid = sheet.getByLabel('What you paid for Chips', { exact: true });
+      await paid.fill('9'); await paid.press('Enter');
+      await expect(bar).toHaveText(/^\$9 paid · \$[\d,]+ still to buy$/);
+      // Part paid, part estimated: it says how much is still an estimate.
+      await row('Salad').locator('button[aria-label="Mark Salad bought"]').click();
+      await expect(bar).toHaveText(/^\$\d+ bought \(\$\d+ est\.\) · \$[\d,]+ still to buy$/);
+      await expect(sheet).not.toContainText('in the cart');
+      // Every supply line is essential by construction, so the tag says nothing there.
+      const supplies = sheet.locator('.fgroup').filter({ has: page.locator('.fg-label', { hasText: /^Supplies/ }) });
+      await expect(supplies.locator('.frow.food-row').first()).toBeVisible();
+      await expect(supplies.locator('.tag.essential')).toHaveCount(0);
+      // Where it distinguishes lines, it stays: Soft drinks is, Beer / wine isn't.
+      await expect(row('Soft drinks').locator('.tag.essential')).toHaveCount(1);
+      await expect(row('Beer / wine').locator('.tag.essential')).toHaveCount(0);
+    });
+
     test('nothing priced yet: what it should cost is open, not done beside “Nothing yet”', async ({ page }) => {
       const kit = await boot(page, vp, PLAN);
       await openPath(kit);

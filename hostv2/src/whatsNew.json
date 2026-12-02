@@ -13,7 +13,8 @@
     "through": "v2026.12.02.9",
     "headline": "Change what you paid right on the row",
     "bullets": [
-      "Paid a different amount? Change it right on the row; your money updates."
+      "Paid a different amount? Change it right on the row; your money updates.",
+      "Something bought with no price entered yet shows as an estimate, and the total at the bottom says bought and still to buy."
     ]
   },
   {
