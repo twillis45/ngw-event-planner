@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-02",
+    "through": "v2026.12.02.4",
+    "headline": "Holiday prices explained, and a few rough edges smoothed",
+    "bullets": [
+      "On a holiday date, the budget question says why prices are higher, like \"Christmas week prices\".",
+      "Escape closes the thing you just opened, and never something that opened after it.",
+      "A payment due to a vendor whose name ends in a period no longer shows two periods."
+    ]
+  },
+  {
+    "date": "2026-12-02",
     "through": "v2026.12.02.3",
     "headline": "Calmer labels, your photo in the preview, and cards that open at the top",
     "bullets": [
