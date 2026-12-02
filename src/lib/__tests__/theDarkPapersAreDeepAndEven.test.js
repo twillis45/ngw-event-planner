@@ -2,10 +2,11 @@
 //
 // Owner, on the renders: "Darker color papers don't have enough saturation, too
 // washed", then "offer all of them and build it" for the sixteen dark papers the
-// palettes can make. What this pins:
+// palettes can make; then "make sure we have rich burgundy, deep purple, deep
+// orange paper too" (three palettes added). What this pins:
 //   - a dark paper keeps its hue and lightness and gains saturation; a light
 //     paper, and every ink, is exactly today's;
-//   - the sixteen dark arrangements are offered, and Cloud & Clay's terracotta
+//   - the approved dark arrangements are offered, and Cloud & Clay's terracotta
 //     (no accent reaches 4.5:1 on it) is not;
 //   - every offered arrangement clears AA against the paper AS DRAWN: its own
 //     lit top and shaded foot from inviteSheetVars, not an older estimate.
@@ -25,11 +26,19 @@ const hueGap = (a, b) => { const d = Math.abs(a - b) % 360; return Math.min(d, 3
 
 const DARK = ['cloud-clay:2', 'ecru-sky:2', 'ecru-sky:4', 'butter-berry:2', 'butter-berry:4', 'sage-mauve:2', 'sage-mauve:4',
   'clay-blush:2', 'clay-blush:3', 'clay-blush:4', 'midnight-gold:2', 'midnight-gold:4', 'forest-oxblood:2', 'forest-oxblood:4',
-  'dusty-silver:2', 'dusty-silver:4'];
+  'dusty-silver:2', 'dusty-silver:4',
+  // The deep ones (owner, 12/2/2026): rich burgundy, deep purple, deep (burnt) orange.
+  'burgundy-champagne:2', 'burgundy-champagne:4', 'aubergine-lilac:2', 'aubergine-lilac:3', 'aubergine-lilac:4',
+  'teal-orange:2', 'teal-orange:4'];
 const all = () => INVITE_PALETTES.flatMap((p) => arrangementsFor(p).map((a) => ({ p, a, key: p.key + ':' + a.index })));
 
 describe('the dark papers', () => {
-  test('all sixteen are offered, and nothing else dark is', () => {
+  test('there is a rich burgundy, a deep purple and a deep orange paper', () => {
+    const papers = all().filter(({ a }) => a.dark).map(({ a }) => hsl(a.paper));
+    const has = (lo, hi, minS) => papers.some(([h, s]) => (lo <= hi ? h >= lo && h <= hi : h >= lo || h <= hi) && s >= minS);
+    expect({ burgundy: has(330, 355, 0.55), purple: has(255, 285, 0.5), orange: has(18, 30, 0.6) }).toEqual({ burgundy: true, purple: true, orange: true });
+  });
+  test('every approved dark paper is offered, and nothing else dark is', () => {
     expect(all().filter(({ a }) => a.dark).map(({ key }) => key).sort()).toEqual([...DARK].sort());
   });
   test('Cloud & Clay’s terracotta is not a paper (no accent reaches 4.5:1 on it)', () => {
