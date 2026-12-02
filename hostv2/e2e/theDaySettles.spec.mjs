@@ -92,18 +92,20 @@ test('2. the live day does not repeat the next moment as an alert', async ({ pag
   await expect(page.locator('[data-day-alert="heads-next"]')).toHaveCount(0);
 });
 
-// The owner circled it on the renders (12/2/2026): the walk-through's
-// "Done — next" the day before is redundant. There is nothing to mark done
-// for a moment that is tomorrow, and the path already lists the order. It is
-// gone on any day but the day itself (superseding "soft"); the walk-through
-// still shows the moment and what follows.
-test('3. the day before, the walk-through has no "Done — next", and nothing is lit', async ({ page }) => {
+// The owner circled it on the renders (12/2/2026), then chose the
+// recommendation: the day before, "Done — next" reads like a task, but it
+// only steps the rehearsal. So off the day it is a quiet, unlit "Next moment ›"
+// that steps it; "Done — next" is for the day itself.
+test('3. the day before, the walk-through steps with "Next moment ›", and nothing is lit', async ({ page }) => {
   await boot(page, { day: EVE, at: '10:00:00' });
   await tickAll(page);
   await expect(page.getByText('Set up the tables.')).toBeVisible();
-  await expect(page.getByText('Up next · 6:00 PM')).toBeVisible();
   await expect(page.getByRole('button', { name: /^Done — next$/ })).toHaveCount(0);
+  const step = page.getByRole('button', { name: 'Next moment ›' });
+  await expect(step).toBeVisible();
   expect(await litCount(page)).toEqual([]);
+  await step.click();
+  await expect(page.getByText('Guests arrive.')).toBeVisible();
 });
 
 test('3b. without ?parts=new the walk-through keeps "Done — next"', async ({ page }) => {
