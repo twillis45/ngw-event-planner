@@ -9459,6 +9459,17 @@ input[data-cue], textarea[data-cue]{ outline:revert-layer; border-color:color-mi
 .ivd-pv-frame{ max-height:440px; overflow:hidden; border-radius:var(--r-lg) var(--r-lg) 0 0; }
 /* "See the full invite" opens the same draft whole, in place (owner report, 11/24/2026). */
 .ivd-pv-frame.full{ max-height:none; }
+/* THE COLORS SIT BY THE PREVIEW (owner, 12/2/2026, renders approved): below 1024 the
+   preview (340px) then its colors, then Layout; from 1024 (UX_13's split) two columns,
+   the colors leading the left and the preview pinned on the right. */
+@media (max-width:1023px){ .ivd-pv-frame{ max-height:340px; } }
+@media (min-width:1024px){
+  .ivd-split{ display:flex; gap:28px; align-items:flex-start; }
+  .ivd-main{ order:1; flex:1.15 1 0; min-width:0; }
+  .ivd-side{ order:2; flex:1 1 0; min-width:0; position:sticky; top:0; }
+  .ivd-side .ivd-pv{ margin-top:0; }
+  .ivd-pv-frame{ max-height:min(560px, calc(100vh - 260px)); }
+}
 .ivd-h{ margin:var(--sp-5) 0 4px; font-size:var(--t-card-title, 19px); font-weight:750; letter-spacing:-.01em; }
 .ivd-why{ margin:0 0 var(--sp-3); font-family:var(--serif-read); font-style:normal; color:var(--muted); line-height:1.4; }
 .ivd-lab{ display:flex; justify-content:space-between; align-items:baseline; margin:0 0 8px; font-weight:650; }
@@ -9517,7 +9528,7 @@ input[data-cue], textarea[data-cue]{ outline:revert-layer; border-color:color-mi
 .inv2 .inv2-sheet[data-pal] .inv2-fact .ico{ background:color-mix(in srgb, var(--hue) 14%, transparent); }
 .inv2 .inv2-sheet[data-pal] .inv2-hp{ box-shadow:0 0 0 2px var(--stock-paper), 0 0 0 3px var(--stock-line); }
 .inv2 .inv2-sheet[data-pal] .inv2-hp.ini{ background:color-mix(in srgb, var(--hue) 16%, transparent); }
-.ivd-colors-h{ margin-top:var(--sp-4); }
+.ivd-colors-h{ margin-top:0; } /* first under the preview (owner, 12/2/2026) */
 .ivd-colors{ display:grid; grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); gap:var(--sp-2); }
 .ivd-col{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:72px; padding:var(--sp-2) 4px;
   border-radius:var(--r-md); border:1px solid var(--line); background:var(--card); color:var(--ink-soft); font:inherit; cursor:pointer; }
