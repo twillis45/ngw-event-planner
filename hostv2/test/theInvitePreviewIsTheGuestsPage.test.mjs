@@ -8,11 +8,16 @@ import { test, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-const main = readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/main.jsx'), 'utf8');
+const here = path.dirname(fileURLToPath(import.meta.url));
+const main = readFileSync(path.resolve(here, '../src/main.jsx'), 'utf8');
+// Which plan it shows moved to its own module (12/2/2026: the plan list first,
+// then the shared pool; test/theInvitePreviewFindsEveryPlan.test.mjs drives it).
+const resolver = readFileSync(path.resolve(here, '../src/invitePreviewPlan.js'), 'utf8');
 
 test('?invite-preview reads the plan list and renders InviteV2 in preview mode', () => {
   expect(main).toMatch(/get\('invite-preview'\)/);
-  expect(main).toMatch(/ngw-hostv2-custom-events/);
+  expect(main).toMatch(/import\('\.\/invitePreviewPlan\.js'\)/);
+  expect(resolver).toMatch(/ngw-hostv2-custom-events/);
   expect(main).toMatch(/<m\.default code=\{[^}]+\} preview=\{plan\} \/>/);
 });
 test('a plan not in this browser says so, never a blank page', () => {

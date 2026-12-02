@@ -99,12 +99,8 @@ const rsvpCode = (() => {
 const invitePreviewId = (() => {
   try { return new URLSearchParams(window.location.search).get('invite-preview'); } catch { return null; }
 })();
-const planInThisBrowser = (id) => {
-  try {
-    const list = JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]');
-    return (Array.isArray(list) ? list : []).find((e) => e && String(e.id) === String(id)) || null;
-  } catch { return null; }
-};
+// Which plan it shows: src/invitePreviewPlan.js (the host's own store, then the
+// shared pool with its edit layer, as the host shell resolves it).
 
 // Code-split: load ONLY the surface this URL needs. A guest on ?rsvp=CODE gets
 // the invite chunk; the ~8,500-line host shell is never downloaded for them.
@@ -127,8 +123,7 @@ const planInThisBrowser = (id) => {
     : familyCode
     ? import('./FamilyViewV2.jsx').then(m => <m.default code={familyCode} />)
     : invitePreviewId
-    ? import('./InviteV2.jsx').then((m) => {
-      const plan = planInThisBrowser(invitePreviewId);
+    ? Promise.all([import('./InviteV2.jsx'), import('./invitePreviewPlan.js').then((p) => p.previewPlan(invitePreviewId))]).then(([m, plan]) => {
       return plan
         ? <m.default code={plan.rsvpCode || plan.id} preview={plan} />
         : <p className="grounding">That plan isn’t saved in this browser, so there’s nothing to preview.</p>;
