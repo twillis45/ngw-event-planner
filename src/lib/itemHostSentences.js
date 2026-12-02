@@ -34,4 +34,27 @@ export const HOST_SENTENCES = {
     changes: 'cupcakes instead (plan one a guest, plus a few)',
     basedOn: 'A planning rule of thumb',
   },
+
+  // ── The lines split from Paper plates (owner ruling 11/23/2026): each is
+  // counted in "sets" with the plates, so the generated sentence named the
+  // wrong thing. The napkin line comes from the plates note (3 a guest). ──
+  p_tableware_napkins: {
+    when: (it) => Number(it.perGuest) > 0 || Number(it.qtyPerGuest) > 0,
+    say: ({ rate }) => `One napkin with every plate, about ${rate} a guest. Napkins go faster than plates, so a few extra never hurt.`,
+  },
+  p_tableware_cups: {
+    when: (it) => Number(it.perGuest) > 0 || Number(it.qtyPerGuest) > 0,
+    say: ({ rate }) => `One cup with every plate, about ${rate} a guest.`,
+  },
+  p_tableware_cutlery: {
+    when: (it) => Number(it.perGuest) > 0 || Number(it.qtyPerGuest) > 0,
+    say: ({ rate }) => `A fork, knife and spoon with every plate, about ${rate} sets a guest.`,
+  },
+
+  // ── Beer, from its note: "~1 alcoholic drink/guest/hour; allocate ~50% to
+  // beer for a casual crowd". Only on lines that carry that note. ──
+  p_beer: {
+    when: (it) => /\/guest$/i.test(String(it.basis || '')) && /50% to beer/.test(String((it.provenance || {}).note || '')),
+    say: ({ it, rate }) => `About ${rate} ${String(it.unit || '').replace(/\s*\/\s*/g, ' or ')} a guest. People have about one drink an hour, and at a casual party about half of that is beer.`,
+  },
 };

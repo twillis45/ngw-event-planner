@@ -41,14 +41,23 @@ export function amountWords(n) {
   return String(Math.round(v * 100) / 100);
 }
 
+// "cans/bottles" reads "cans or bottles".
+const slashOr = (w) => String(w || '').replace(/\s*\/\s*/g, ' or ');
+// One or less of a thing is singular: "1 serving", "½ bottle", "1½ cans".
+const singular = (w) => slashOr(w).split(' or ').map((x) => x.replace(/ies$/i, 'y').replace(/(ch|sh|x)es$/i, '$1').replace(/([^s])s$/i, '$1')).join(' or ');
 const plural = (word, n) => {
-  const w = String(word || '').trim();
+  const w = slashOr(String(word || '').trim());
   if (!w) return '';
-  if (Number(n) === 1 || /s$/i.test(w)) return w;
-  if (/[^aeiou]y$/i.test(w)) return w.slice(0, -1) + 'ies';
-  if (/(ch|sh|x)$/i.test(w)) return w + 'es';
-  return w + 's';
+  if (Number(n) <= 1) return singular(w);
+  return w.split(' or ').map((x) => {
+    if (/s$/i.test(x)) return x;
+    if (/[^aeiou]y$/i.test(x)) return x.slice(0, -1) + 'ies';
+    if (/(ch|sh|x)$/i.test(x)) return x + 'es';
+    return x + 's';
+  }).join(' or ');
 };
+// The line's own unit, as a sum reads it: "cans/bottles" → "cans or bottles", "Ls" → "L".
+const unitWords = (u) => slashOr(String(u || '').trim()).replace(/^Ls$/, 'L');
 const NUM_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const countWord = (n) => (Number.isInteger(n) && n >= 0 && n <= 10 ? NUM_WORDS[n] : amountWords(n));
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
@@ -85,23 +94,33 @@ function rateWhat(r, it) {
 /** One sentence from the line's own rate, when nothing better is written. */
 export function generatedSentence(it) {
   const r = rateOf(it);
-  if (!r) return null;
+  if (!r) {
+    // A flat line (one kit of trash bags, six serving spoons): no rate, a set
+    // count for the party.
+    const q = num(it && it.qty);
+    if (!(q > 0)) return null;
+    return `${cap(countWord(q))} for the whole party.`;
+  }
   const what = rateWhat(r, it);
   if (r.kind === 'perGuest') {
-    const unitWord = /^(lb|lbs|oz|ounce|l|cup|cups)$/i.test(what) ? what.replace(/^lbs$/i, 'lb') : plural(what, r.n);
+    const unitWord = /^(lb|lbs|oz|ounce|l)$/i.test(what) ? what.replace(/^lbs$/i, 'lb') : plural(what, r.n);
     return `About ${amountWords(r.n)}${unitWord ? ' ' + unitWord : ''} a guest.`;
   }
   return r.n === 1
-    ? `One ${what} for every ${r.per} guests.`
+    ? `One ${slashOr(what)} for every ${r.per} guests.`
     : `${cap(countWord(r.n))} ${plural(what, r.n)} for every ${r.per} guests.`;
 }
 
 /** The sum behind the amount: "1.5 lb a guest × 13 guests = 19.5 lb". */
+// shoppingHint's "about 1 × 20 lb bag" reads "about one 20 lb bag".
+const hintWords = (h) => String(h || '').replace(/\b(\d+) × /, (_m, n) => `${countWord(Number(n))} `);
+
 export function amountSum(it, guests, hint) {
+  hint = hint ? hintWords(hint) : hint;
   const r = rateOf(it);
   const qty = num(it && it.qty);
   if (!r || qty == null) return null;
-  const unit = String((it && it.unit) || '').trim();
+  const unit = unitWords(it && it.unit);
   const g = num(guests);
   if (r.kind === 'perGuest') {
     if (!g) return null;
