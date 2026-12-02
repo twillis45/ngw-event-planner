@@ -973,7 +973,10 @@ export default function DayPage(props) {
                               style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', color: 'var(--steel-soft)', fontWeight: 600, cursor: 'pointer' }}>Set a time ›</button>
                           </>)) : null}
                         </p>
-                        <button className={'cta' + ((dayPencilOffer || startQ || (partsNew && days !== 0)) ? ' soft' : '')} style={{ marginTop: 'var(--sp-4)' }} onClick={() => {
+                        {/* The owner circled it (12/2/2026): on any day but the day itself
+                            there is nothing to mark done, and the path already lists the
+                            order, so under ?parts=new the walk-through has no button there. */}
+                        {!(partsNew && days !== 0) && <button className={'cta' + ((dayPencilOffer || startQ) ? ' soft' : '')} style={{ marginTop: 'var(--sp-4)' }} onClick={() => {
                           const cue = cur;
                           // DAY-OF ONLY: write the per-cue done flag (event.rosDone; effectiveRos overlays it).
                           if (days === 0 && cue && cue.id) {
@@ -985,7 +988,7 @@ export default function DayPage(props) {
                           setDayIdx(i => i + 1);
                         }}>
                           {cueDoneLabel({ solemn, last: dayIdx === ros.length - 1, walk: true })}
-                        </button>
+                        </button>}
                       </div>
                     );
                   })()}

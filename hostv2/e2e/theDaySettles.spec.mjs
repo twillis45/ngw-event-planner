@@ -92,11 +92,23 @@ test('2. the live day does not repeat the next moment as an alert', async ({ pag
   await expect(page.locator('[data-day-alert="heads-next"]')).toHaveCount(0);
 });
 
-test('3. the day before, nothing is lit for a moment that is tomorrow', async ({ page }) => {
+// The owner circled it on the renders (12/2/2026): the walk-through's
+// "Done — next" the day before is redundant. There is nothing to mark done
+// for a moment that is tomorrow, and the path already lists the order. It is
+// gone on any day but the day itself (superseding "soft"); the walk-through
+// still shows the moment and what follows.
+test('3. the day before, the walk-through has no "Done — next", and nothing is lit', async ({ page }) => {
   await boot(page, { day: EVE, at: '10:00:00' });
   await tickAll(page);
-  await expect(page.getByRole('button', { name: /^Done — next$/ })).toBeVisible();
+  await expect(page.getByText('Set up the tables.')).toBeVisible();
+  await expect(page.getByText('Up next · 6:00 PM')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Done — next$/ })).toHaveCount(0);
   expect(await litCount(page)).toEqual([]);
+});
+
+test('3b. without ?parts=new the walk-through keeps "Done — next"', async ({ page }) => {
+  await boot(page, { day: EVE, at: '10:00:00', flag: false });
+  await expect(page.getByRole('button', { name: /^Done — next$/ })).toBeVisible();
 });
 
 test('4. the day before, the spine caption is neutral, not amber', async ({ page }) => {
