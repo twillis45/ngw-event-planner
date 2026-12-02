@@ -10794,8 +10794,11 @@ export default function HostShellV2() {
           return (
             <>
               <div className="actions-row" style={{ width: '100%', marginTop: 'var(--sp-2)', alignItems: 'center' }}>
-                <span className="of">{startTimeFieldWords(event).label}</span>
-                <input className="field" type="time" style={{ maxWidth: 130, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
+                {/* A <label> for the field, not a bare span (cohesion G, every input has a
+                    visible label; everyInputHasAVisibleLabel): on the Date & time part page
+                    this field is the question's own answer and was read as unlabeled. */}
+                <label className="of" htmlFor={'start-time-' + (a.only || 'all')}>{startTimeFieldWords(event).label}</label>
+                <input id={'start-time-' + (a.only || 'all')} className="field" type="time" style={{ maxWidth: 130, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
                   value={event.startTime || ''}
                   onChange={e => writeStartTime({ startTime: e.target.value }, 'Start time set — the day now runs on a real clock.')}
                   aria-label={startTimeFieldWords(event).aria} />

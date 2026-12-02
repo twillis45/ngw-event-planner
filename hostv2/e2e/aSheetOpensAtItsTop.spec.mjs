@@ -24,6 +24,14 @@ import { test, expect, settled, sheetSettled, dateIn, partSurface, partTitle } f
 // one release, and this spec with it, until the old sheet retires. Guests was
 // only the long, scrolled door here; the kit mounts fresh at its top.
 test.use({ guestsOld: true });
+// THE OLD SHEETS FROM THE OLD DOORS, ONE RELEASE MORE (owner, 12/1/2026): this
+// walks the old shell's doors (the rail's Guests sheet, the ☰ "Jump to a
+// section", the tall bar's All sections) into the old sheets and measures their
+// title and Close. Both are kept with ?shell=old&parts=old. New view: a section
+// opens its part page, groupAHasItsPages "each page opens with one display-size
+// headline at the top" (:280), and theIpadShellHasASidebar "the page starts at
+// the top" (:180).
+test.use({ shellOld: true, partsOld: true });
 
 
 const EVENT = {

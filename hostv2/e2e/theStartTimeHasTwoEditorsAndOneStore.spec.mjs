@@ -51,7 +51,11 @@ const openDateAndTime = async (page) => {
   await settled(page);
   await openSectionByName(page, 'Space, seats');
   await settled(page);
-  await partSurface(page).getByRole('button', { name: /dates in Date & time/ }).click();
+  // The Space sheet's "… dates in Date & time"; on the Space part page (the
+  // default since 12/1/2026) its Dates row, which opens the Date & time page.
+  const row = page.locator('[data-parts-kit="space"] [data-row="dates"]');
+  if (await row.count()) await row.first().click();
+  else await partSurface(page).getByRole('button', { name: /dates in Date & time/ }).click();
   await settled(page);
   const sheet = partSurface(page);
   await expect(partTitle(page)).toHaveText('Date & time');
