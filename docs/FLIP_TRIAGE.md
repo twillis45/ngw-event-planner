@@ -602,3 +602,60 @@ Stopped at the 2-hour limit after 4,749 of 10,177 tests. This is a partial count
 - All 7 projects for these specs and everyTapIsFortyFourSquare and oneWayBackFromADraft: 82 passed,
   30 skipped (the touch-only rows). hostv2 vitest: 254 passed, 1 failed (whatsNewIsCurrent, which
   already failed before this change).
+
+### Classification of the 82 non-food residue specs (12/2, from the partial run at fdd6fb8f9)
+A first sort from each failure's first error, the spec source and partFeatureMap. Read-only: nothing
+was rerun to confirm, so rows marked "unclear" or "likely" need a run first.
+
+**Shared causes (most (c) rows trace to one of these):**
+- **C1. Next step on a phone or the 768 pane shows only the question.** The board's other blocks
+  ("Then, in order", the bento, Where you stand, who-confirmed, the venue card) are on Your plan
+  (styles.css 9846–9886). Fix: `goToStage(page, 'Your plan')` first.
+- **C2. Food is a part page.** The list, `.fgroup`, `.ftotal`, Bringing and "Your choices" are one tap
+  down ("The list" rows, the path steps, ⋯ "Everything on one page"). "Add an item" and "Copy the
+  shopping list" are in its ⋯.
+- **C3. Other part pages too:** vendor cards (`openVendorCards`), the calls list (⋯ "Every call on one
+  page"), the checklist's done fold (⋯ "Every step on one page"), Space and Venue (⋯ "Everything on one
+  page"), Money (`openMoneySheet`).
+- **C4. Helpers with no new-shell branch:** `openMenuDoor` (falls through to `.ev-eyebrow`), and
+  `openJumpTo` / `passRow` (`[aria-label=Menu]`). You & settings and the Pass are Your plan rows
+  (`[data-yp-section]`) and sidebar rows.
+- **C5. At 768 with a sheet open, `openSectionByName`'s rail branch doesn't close the sheet first**, so
+  the scrim takes the ☰ click.
+- **C6. Spec-local `.srail-row` clicks.** The 768 sidebar is inert until ☰ opens it. Fix: use
+  `openSectionByName`.
+- **C7. A hidden sidebar label matches first** (fiveNightsSurviveCreation, ignitionBudget): add a
+  `:visible` filter.
+
+**(a), pin to the old view, with the new-view equivalent named:**
+
+| spec / test | why | new-view equivalent |
+|---|---|---|
+| boardMatrix :547 | fold handle | theShellHasFourTabs :40, :47 |
+| theTallBoardHasNoEmptyBand :41 | the pane doesn't portal Where you stand | Your plan order; theIpadPortraitShellHasAMenu |
+| theStayKnowsTheParty :63 | the sentence is now a Venue row | new row on "Where everyone stays" |
+| motionContinuity :34, :203 | sheet entrance / rowEnter animations | none; whether part pages need entrance motion is an owner call |
+| oneFoodPageNoTabs :134, :139, :144 | door routing to sheet sections | the part page's lit step |
+| sheetSectionsStandOut :59 (+ "What to bring", which passes vacuously) | Space is a part page | UX_12 part-page headings |
+| tablesSeatPeople :30 | `[data-seat-check]` is on the old Space sheet | the Tables row → Who sits where (#18) |
+| theAnalyticsNoticeStandsOut :36 | the notice is a row in the new shell | theNewShellsNoticesSitInThePage |
+
+**(b) or leaning (b), needs a run or a ruling:**
+
+| spec / test | what | next |
+|---|---|---|
+| lodgingWearsTheAppFrame :23 @1920 | lodging's frame uses `--rail-w` 200 while the new sidebar is 260 (styles.css 8420 vs 9923): about 60px narrower | product fix, red first |
+| everySheetKeepsTheCohesionRules :142/:187 Venue | clipped tappables on the Venue part page (29 at mobile)? The probe falls back to body | run with SWEEP_RECORD=1 |
+| nothingPressableIsUnderTheFloor :171 @tablet-land | 10 controls under the tap minimum; the first is the new shell's ☰, clipped by `.app` | full list + a `?shell=old` run |
+| tablesSeatPeople :42 | buffet "a seat for each guest" sentence has no home on part pages | owner/coordinator ruling: keep it (b), or pin it (a) |
+| theAllInPerHeadMultipliesOut :17 @1024 | the per-head line is missing at tablet-land only | log what it clicks; run with `?parts=old` |
+| oneWayOutOfASection :109, :141 | (c) if the diet drill-in carries the `.ftotal` bar, otherwise (b) | confirm in the fix run |
+
+**(c), the rest (about 70 specs):** C1–C7 plus per-spec doors (decideTheMenuBeforeTheShop: `h2.first()`
+is now the pane title; decisionIdentity: the CTA is in `[data-shell-cta]`; frameCorners: measure
+`partSurface`; runThreeScreensSaySo: the Space "Dates" row).
+
+**Coverage gaps found:** everySheetKeepsTheCohesionRules and lightSectionsSitOnPanels silently probe
+`document.body` or `null` when no `.sheet` is open. twoGroupsOneLetter's "THE DEFECT" and
+theClosingWindowLeads' negative test pass without reaching their screen. Nothing measures the part
+pages' own `.link` targets or panels.
