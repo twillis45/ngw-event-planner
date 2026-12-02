@@ -130,7 +130,7 @@ const gameNight = {
     { id: 'r_pieces', target: 'none', trigger: 'A game is missing cards/dice/pieces, found after guests arrive', severity: 'med', mitigation: 'Open + check every box at 3 days out; have at least one backup game.' },
     { id: 'r_seats', target: 'seating', trigger: 'More players than seats at the table', severity: 'med', mitigation: 'Confirm headcount; set a real seat per guest at setup; keep folding chairs nearby.' },
     { id: 'r_light', target: 'seating', trigger: 'Room too dim to read cards/boards', severity: 'low', mitigation: 'Add bright, even over-table lighting before doors; test it from each seat.' },
-    { id: 'r_drinks', target: 'none', trigger: 'Short on drinks or ice late', severity: 'low', mitigation: 'Over-stock non-alcoholic + ice; keep a backup case + a spare bag of ice.' },
+    { id: 'r_drinks', topic: 'ice', target: 'none', trigger: 'Short on drinks or ice late', severity: 'low', mitigation: 'Over-stock non-alcoholic + ice; keep a backup case + a spare bag of ice.' },
   ],
 
   contingencies: [

@@ -223,11 +223,13 @@ const genderReveal = {
     { category: 'Catering / platter service', required: false, altToDIY: 'DIY snacks or grocery platters', when: 'T-7d', costRange: [10, 25], costUnit: 'per guest', costProvenance: { tier: 'researched', confidence: 'medium', verificationStatus: 'cited', sources: ['deli-trays-2026', 'catering-chefry-2026'], lastVerified: '2026-11-23', claim: 'Supermarket platters with a published serving count run $3.75-5.00 a head for a sandwich tray (Sprouts $59.99 for 12-16) and $1.67 a head for a fruit tray (deli-trays-2026); drop-off catering is $15-30 a person (Chefry). This $10-25 a guest band sits between a platter spread and drop-off catering.', sufficientWhen: 'A local caterer quote for this menu at this headcount.' } },
   ],
 
+  // The days out the shared headcount risk names (sharedCommon.js).
+  headcountLockDays: 4,
+
   risks: [
     { id: 'r_reveal_stunt', hazard: 'fire', target: 'rain', trigger: 'Reveal uses fireworks, Tannerite/explosive targets, homemade pyro, or hot/burning smoke devices — especially near dry brush', severity: 'critical', mitigation: 'Use only food-, balloon-, biodegradable-confetti-, or rated non-pyro powder-cannon reveals. No explosives or open flame. If outdoor, check fire conditions and keep water/extinguisher nearby; never reveal near dry grass or brush.' },
     { id: 'r_secret_leak', target: 'none', trigger: 'Hosts open the envelope or the wrong color is prepped', severity: 'high', mitigation: 'Hand the sealed result straight to the baker/shop; never open it; have them confirm color privately and pick up the item neutral.' },
     { id: 'r_capture_miss', target: 'none', trigger: 'The un-repeatable reveal moment is not captured on camera', severity: 'med', mitigation: 'Assign a dedicated shooter, frame parents + reveal in one shot, charge devices, do a quick test, and have a backup phone filming.' },
-    { id: 'r_headcount', target: 'food', trigger: 'Final headcount still not locked 4 days out', severity: 'med', mitigation: 'Chase RSVPs with the parents; buy fresh food after the count locks.' },
     { id: 'r_smoke_health', hazard: 'allergy', target: 'rain', trigger: 'Colored smoke device irritates asthmatic/allergic guests', severity: 'critical', mitigation: 'Prefer confetti/powder over smoke; if any smoke is used keep it outdoors, downwind, and away from kids and sensitive guests.' },
     { id: 'r_powder_inhale', hazard: 'fire', target: 'none', trigger: 'Powder cannon fired into faces / too close to guests', severity: 'critical', mitigation: 'Aim up and away, keep guests back several feet, use only non-toxic rated powder.' },
   ],
