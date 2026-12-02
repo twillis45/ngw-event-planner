@@ -172,7 +172,7 @@ const birthday = {
     // negative. `kidsTrigger` restores the sharper wording when kids are
     // actually coming, read through the same `eventHasKids` predicate the
     // decisions and checklist already use.
-    { id: 'r_allergy', target: 'seating', trigger: 'Guest food allergies not collected', kidsTrigger: 'Kid food allergies not collected', severity: 'high', mitigation: 'Ask allergies with the invite; label nut-free options; keep a safe option on the table.' },
+    { id: 'r_allergy', hazard: 'allergy', target: 'seating', trigger: 'Guest food allergies not collected', kidsTrigger: 'Kid food allergies not collected', severity: 'critical', mitigation: 'Ask allergies with the invite; label nut-free options; keep a safe option on the table.' },
     { id: 'r_weather', target: 'rain', trigger: 'Outdoor party, no rain plan', severity: 'med', mitigation: 'Confirm an indoor fallback or a tent/canopy 3 days out.' },
   ],
 
