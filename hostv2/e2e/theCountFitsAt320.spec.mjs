@@ -29,11 +29,18 @@ test('at 320×640 the progress labels are whole and the handle keeps a gap', asy
   await page.waitForFunction(() => document.getAnimations()
     .filter((a) => { const t = a.effect && a.effect.getTiming(); return t && t.iterations !== Infinity && t.duration !== 'auto'; })
     .every((a) => a.playState !== 'running'));
-  const m = await page.evaluate(() => {
+  // The text above the handle is the text a host can SEE. A closed <details>
+  // keeps its body laid out (Chromium hides it with content-visibility, so it
+  // still reports a box); counting it read the hidden "Not included: …" line
+  // of the budget ask's "How we got these" as text under the handle (−10px,
+  // 12/1/2026) while the nearest shown text sat 68px clear. Its summary counts.
+  const measure = () => page.evaluate(() => {
     const line = document.querySelector('[data-pp-line]');
     const grab = document.querySelector('.efold-grab');
     const esc = document.querySelector('.escreen.on');
-    const above = [...esc.querySelectorAll('*')].filter((e) => e.children.length === 0 && (e.textContent || '').trim() && !e.closest('.efold') && e.getBoundingClientRect().height > 0);
+    const shown = (e) => e.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true })
+      && !e.closest('details:not([open]) > :not(summary)');
+    const above = [...esc.querySelectorAll('*')].filter((e) => e.children.length === 0 && (e.textContent || '').trim() && !e.closest('.efold') && e.getBoundingClientRect().height > 0 && shown(e));
     const lowest = Math.max(...above.map((s) => s.getBoundingClientRect().bottom));
     const lr = line.getBoundingClientRect();
     return {
@@ -45,9 +52,18 @@ test('at 320×640 the progress labels are whole and the handle keeps a gap', asy
       sw: document.documentElement.scrollWidth, iw: innerWidth,
     };
   });
+  const m = await measure();
   expect(m.clipped, `the progress line is whole: "${m.text}"`).toBe(false);
   expect(m.lines, 'one line').toBe(1);
   expect(m.gap, 'the handle sits clear of the text').toBeGreaterThanOrEqual(8);
   expect(m.sw).toBeLessThanOrEqual(m.iw);
   for (const b of m.pill) { expect(b.w).toBeGreaterThanOrEqual(44); expect(b.h).toBeGreaterThanOrEqual(44); expect(b.right).toBeLessThanOrEqual(m.iw); }
+  // Opened, the same lines ARE shown, and the handle still keeps its gap.
+  const why = page.locator('.escreen.on [data-budget-why]');
+  await expect(why).toHaveCount(1);
+  await why.locator('summary').click();
+  await expect(why).toHaveAttribute('open', '');
+  await page.waitForFunction(() => document.getAnimations().filter((a) => { const t = a.effect && a.effect.getTiming(); return t && t.iterations !== Infinity && t.duration !== 'auto'; }).every((a) => a.playState !== 'running'));
+  const open = await measure();
+  expect(open.gap, 'opened, the handle still sits clear of the text').toBeGreaterThanOrEqual(8);
 });
