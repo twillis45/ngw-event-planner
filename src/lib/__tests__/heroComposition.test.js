@@ -471,14 +471,30 @@ describe('re-sit — the heroInView subscription rides the node', () => {
   it('a MISSING hero never reads as "hero scrolled away"', () => {
     // The bar is an echo of a hero that LEFT the viewport. With no hero there is
     // nothing to echo, so absence must mean "don't show it" — matching useState(true).
+    // 12/1/2026: the subscription moved into observeHero, which attachHeroZone
+    // calls with the node (null on unmount); the same rule holds there.
     expect(src).toMatch(/useState\(true\)/);
-    const cb = src.slice(src.indexOf('const attachHeroZone'), src.indexOf('heroIoRef.current = io;'));
-    expect(cb).toMatch(/if \(!el \|\| typeof IntersectionObserver === 'undefined'\) \{ setHeroInView\(true\); return; \}/);
+    const cb = src.slice(src.indexOf('const observeHero'), src.indexOf('heroIoRef.current.io = io;'));
+    expect(cb).toMatch(/if \(!zone \|\| typeof IntersectionObserver === 'undefined'\) \{ setHeroInView\(true\); return; \}/);
     expect(cb).not.toMatch(/setHeroInView\(false\)/);
+    expect(src).toMatch(/const attachHeroZone = useCallback\(\(el\) => \{\s*heroZoneRef\.current = el;\s*observeHero\(el\);/);
   });
 
   it('the observer is disconnected on detach and on unmount', () => {
-    expect(src).toMatch(/if \(heroIoRef\.current\) \{ heroIoRef\.current\.disconnect\(\); heroIoRef\.current = null; \}/);
+    const cb = src.slice(src.indexOf('const observeHero'), src.indexOf('heroIoRef.current.io = io;'));
+    expect(cb).toMatch(/if \(cur\.io\) cur\.io\.disconnect\(\);/);
+    expect(src).toMatch(/useEffect\(\(\) => \(\) => \{ const cur = heroIoRef\.current; if \(cur\.io\) cur\.io\.disconnect\(\);/);
+  });
+
+  // THE ZONE IS NOT THE ASK (12/1/2026). The bar echoes the hero's ask, which
+  // sits below `.hzone`; watching the zone alone raised the bar with the ask
+  // still on screen (e2e oneLitButtonOnTheBoard, "echoed"). The ask is
+  // observed too, and re-checked after every render as its node changes.
+  it('the observer watches the hero card’s ask, not only the zone', () => {
+    const cb = src.slice(src.indexOf('const observeHero'), src.indexOf('heroIoRef.current.io = io;'));
+    expect(cb).toMatch(/querySelector\('\.hero-card'\)/);
+    expect(cb).toMatch(/io\.observe\(zone\);\s*if \(ask\) io\.observe\(ask\);/);
+    expect(src).toMatch(/useLayoutEffect\(\(\) => \{ if \(heroZoneRef\.current\) observeHero\(heroZoneRef\.current\); \}\);/);
   });
 });
 

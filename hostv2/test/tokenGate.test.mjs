@@ -66,6 +66,9 @@
 //   11/22/2026  .ef-cnt's dark #1a2228 is --count-badge (warm black in light, so
 //               the parity gate's no-white-plate rule stops reading var(--ink) as
 //               one): styles.css 117 -> 116.
+//   12/1/2026   no change in totals (Wave 3, The Day moved AS IS to DayPage.jsx):
+//               HostShellV2.jsx 28 -> 26 color, 605 -> 567 inline; DayPage.jsx
+//               takes the same 2 color and 38 inline. A transfer, not a rise.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';

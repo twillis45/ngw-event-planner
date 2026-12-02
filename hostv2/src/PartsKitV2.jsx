@@ -14,7 +14,7 @@ import { useKitBox } from './GuestsKitV2.jsx';
 import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { useLayout } from '@app/guestsKit/layout.js';
 import { partPath } from '@app/lib/partPath';
-import { FOOD_PART, foodPathState, VENUE_PART, venuePathState, MONEY_PART, moneyPathState, shortPick, engineChoice, goWithLabel } from '@app/lib/partPaths';
+import { FOOD_PART, foodPathState, VENUE_PART, venuePathState, MONEY_PART, moneyPathState, spentEstimateNote, shortPick, engineChoice, goWithLabel } from '@app/lib/partPaths';
 import { perHeadText, perHeadRange } from '@app/lib/perHead';
 import { sourcingTier } from '@app/lib/sourcing';
 import { settleChoicePatch } from '@app/lib/choiceProvenance';
@@ -30,11 +30,12 @@ import SpacePartPage, { SPACE_TITLE } from './SpacePartPage.jsx';
 import SeatingPartPage, { SEATING_TITLE } from './SeatingPartPage.jsx';
 import ChecklistPartPage, { CHECKLIST_TITLE } from './ChecklistPartPage.jsx';
 import RisksPartPage, { RISKS_TITLE } from './RisksPartPage.jsx';
+import MeaningPartPage, { MEANING_TITLE } from './MeaningPartPage.jsx';
 import { led, engineGo } from './partsEngine.js';
 import '@app/guestsKit/kit.css';
 import './guestsKitSkin.css';
 
-export const PART_TITLE = { food: 'Food, drinks & supplies', venue: 'Venue', money: 'Your money', vendors: VENDORS_TITLE, calls: CALLS_TITLE, checklist: CHECKLIST_TITLE, date: DATE_TITLE, space: SPACE_TITLE, seating: SEATING_TITLE, risks: RISKS_TITLE };
+export const PART_TITLE = { food: 'Food, drinks & supplies', venue: 'Venue', money: 'Your money', vendors: VENDORS_TITLE, calls: CALLS_TITLE, checklist: CHECKLIST_TITLE, date: DATE_TITLE, space: SPACE_TITLE, seating: SEATING_TITLE, risks: RISKS_TITLE, meaning: MEANING_TITLE };
 const back = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const usd = (n) => formatCurrency(Math.round(Number(n) || 0));
 const range = (lo, hi) => (Math.round(lo) === Math.round(hi) ? usd(lo) : usd(lo) + '–' + usd(hi));
@@ -162,7 +163,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero }) {
       {bar.map(([k, n]) => <i key={k} className={k} style={{ flex: n / scale }} />)}
     </div>}
     <p className="fine" data-part-lead>
-      <b>{usd(s.spent)}</b> spent · <b>{usd(booked)}</b> booked, not paid{s.isSet ? <> · of <b>{usd(s.budget)}</b></> : null}. <button className="link" data-how onClick={a.budget}>How we got this</button>
+      <b>{usd(s.spent)}</b> spent{spentEstimateNote(s) ? ' (' + spentEstimateNote(s) + ')' : ''} · <b>{usd(booked)}</b> booked, not paid{s.isSet ? <> · of <b>{usd(s.budget)}</b></> : null}. <button className="link" data-how onClick={a.budget}>How we got this</button>
     </p>
   </>);
   const disagree = ((spend && spend.moneyDiscrepancies) || []).length > 0;
@@ -171,7 +172,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero }) {
     <EngineBlock engine={engine} />
     {disagree && <p className="fine warn" data-money-disagree>Your payment records disagree. <button className="link" onClick={a.vendors}>Review vendor payments</button></p>}
     {(costRows || []).length > 0 && <><h2 className="psh">Expected costs</h2>
-      <PartRows data="costs" rows={costRows.map((r, i) => ({ key: 'cost-' + i, label: cap(r.label), sub: SOURCE[r.source] || '', val: usd(r.est), go: r.go || a.budget }))} /></>}
+      <PartRows data="costs" rows={costRows.map((r, i) => ({ key: 'cost-' + i, label: cap(r.label), sub: r.fromList ? 'From your shopping list' : SOURCE[r.source] || '', val: usd(r.est), go: r.go || a.budget }))} /></>}
     {sponsors && <PartRows data="sponsors" rows={[{ key: 'sponsors', label: 'Sponsors', go: a.sponsors }]} />}
   </>);
   return (
@@ -199,7 +200,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero }) {
  * @param {object} p.status    the shell's saved line ({ msg, ok, action, onAction })
  * @param {object} p.actions   the shell's own sheets and closures for each step
  */
-export default function PartsKitV2({ event, page, backTo, onBack, save, status = null, foodPlan, noKitchen, capacity, spend, costRows, calls = null, heroes = null, engine = null, beside = false, under = false, auto = false, dinnerIds = null, risks = null, actions }) {
+export default function PartsKitV2({ event, page, backTo, onBack, save, status = null, foodPlan, noKitchen, capacity, spend, costRows, calls = null, heroes = null, engine = null, beside = false, under = false, auto = false, dinnerIds = null, risks = null, cardOwnsAction = false, actions }) {
   const layout = useLayout();
   const box = useKitBox();
   const [wide1440, setWide1440] = useState(() => { try { return window.matchMedia('(min-width: 1440px)').matches; } catch { return false; } });
@@ -242,7 +243,8 @@ export default function PartsKitV2({ event, page, backTo, onBack, save, status =
   // Space and Who sits where) shows its path as its own
   // column (PartPage pathAside); People you're hiring and Calls to make have
   // their card column there instead.
-  const common = { nav, status: line, pathAside: wide1440 && layout !== 'phone' && !beside && !under && ['food', 'venue', 'money', 'date', 'space', 'seating'].includes(page) };
+  // A docked step card owns the step's action (live check of #393): the page shows none.
+  const common = { nav, status: line, actionOff: !!(beside && cardOwnsAction), pathAside: wide1440 && layout !== 'phone' && !beside && !under && ['food', 'venue', 'money', 'date', 'space', 'seating', 'meaning'].includes(page) };
   const body = (
     <div className="gk-app pushed" key={page}>
       {page === 'food' && <FoodPage key={event.id} event={event} save={save} foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} engine={engine} a={a} common={common} hero={heroes && heroes.food} />}
@@ -253,6 +255,7 @@ export default function PartsKitV2({ event, page, backTo, onBack, save, status =
       {page === 'space' && <SpacePartPage key={event.id} event={event} capacity={capacity} engine={engine} a={a} common={common} />}
       {page === 'seating' && <SeatingPartPage key={event.id} event={event} engine={engine} a={a} common={common} />}
       {page === 'checklist' && <ChecklistPartPage key={event.id} event={event} dinnerIds={dinnerIds} a={a} common={common} auto={auto} split={!!(auto || beside)} />}
+      {page === 'meaning' && <MeaningPartPage key={event.id} event={event} a={a} common={common} save={save} />}
       {page === 'risks' && <RisksPartPage key={event.id} risks={risks} a={a} common={common} auto={auto} split={!!(auto || beside)} />}
       {page === 'calls' && <CallsPartPage key={event.id} event={event} board={calls && calls.board} ordered={calls && calls.ordered} ndFor={calls && calls.ndFor} engine={engine} a={a} common={common} auto={auto} />}
     </div>

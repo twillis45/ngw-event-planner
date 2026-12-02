@@ -1,5 +1,5 @@
 {
- "about": "Every feature of today's Food, Venue, Money, People you're hiring and Calls to make, Your checklist, Date & time, Space, seats & helpers, Who sits where and What could go wrong sheets, After (stage) and the thank-you run (Wave 3), with where it lands on the part pages (?parts=new; renders https://claude.ai/artifact/FgRvZoqgSx56wfua5etj1m). partEveryFeatureHasAHome.test.mjs checks each still exists in today's sheet (anchor) and that the page reaches it (reach). The e2e eachPartHasItsPage taps through them.",
+ "about": "Every feature of today's Food, Venue, Money, People you're hiring and Calls to make, Your checklist, Date & time, Space, seats & helpers, Who sits where and What could go wrong sheets, The Day (stage day; Wave 3, spec https://claude.ai/artifact/5MHXNhAFhAFAgD52p8v6Ev §3), and After (stage after) and the thank-you run (Wave 3, same spec), with where it lands on the part pages (?parts=new; renders https://claude.ai/artifact/FgRvZoqgSx56wfua5etj1m). partEveryFeatureHasAHome.test.mjs checks each still exists in today's sheet (anchor) and that the page reaches it (reach). The e2e eachPartHasItsPage taps through them.",
  "places": {
   "question": "Asked once at the top of the part's page until answered",
   "path": "A step on the part's path, or its bottom button",
@@ -2795,6 +2795,692 @@
    "reach": {
     "file": "src/RisksPartPage.jsx",
     "contains": "key: 'all', label: 'Every risk on one page'"
+   }
+  },
+  {
+   "id": "meaning-headline",
+   "part": "meaning",
+   "home": "path",
+   "where": "The headline: 'For <name>' once she's said who it's for, else 'What matters most about this one?' (the sheet's own, MEANING_ASK)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "star={MEANING_ASK}"
+   },
+   "reach": {
+    "file": "src/MeaningPartPage.jsx",
+    "contains": "figure: h.honoree ? 'For '"
+   }
+  },
+  {
+   "id": "meaning-ask",
+   "part": "meaning",
+   "home": "question",
+   "where": "Who it's for, why it matters and the one moment, asked one at a time in one card, with Skip for now",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "'Who is it for?'"
+   },
+   "reach": {
+    "file": "src/MeaningPartPage.jsx",
+    "contains": "data-heart-ask={ask.k}"
+   }
+  },
+  {
+   "id": "meaning-save",
+   "part": "meaning",
+   "home": "path",
+   "where": "The bottom button saves the one asked: 'Saved. Your plan keeps this front and center.' (the sheet's own line)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "patchEvent(clean, MEANING_SAVED);"
+   },
+   "reach": {
+    "file": "src/MeaningPartPage.jsx",
+    "contains": "msg: MEANING_SAVED"
+   }
+  },
+  {
+   "id": "meaning-placeholders",
+   "part": "meaning",
+   "home": "question",
+   "where": "Each ask's example is the event type's own (heartPlaceholders), never a stranger's life",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "exampleText(ph)"
+   },
+   "reach": {
+    "file": "src/MeaningPartPage.jsx",
+    "contains": "heartPlaceholders(event.type)"
+   }
+  },
+  {
+   "id": "meaning-path",
+   "part": "meaning",
+   "home": "path",
+   "where": "Start to finish: who, why, the moment, the hashtag, each answer on its own line under its step; its own column from 1440",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "id={'mean-' + key}"
+   },
+   "reach": {
+    "file": "src/MeaningPartPage.jsx",
+    "contains": "meaningPart(h, event, !!ask)"
+   }
+  },
+  {
+   "id": "meaning-story",
+   "part": "meaning",
+   "home": "oneTapDown",
+   "where": "Their story, in a line or two: on the sheet, one tap down (every step and All five)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "'Their story, in a line or two'"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "meaningAll: legacy('meaning')"
+   }
+  },
+  {
+   "id": "meaning-feeling",
+   "part": "meaning",
+   "home": "oneTapDown",
+   "where": "How the day should feel: on the sheet, one tap down",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "'How the day should feel'"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "meaningAll: legacy('meaning')"
+   }
+  },
+  {
+   "id": "meaning-protocol",
+   "part": "meaning",
+   "home": "row",
+   "where": "A military retirement's protocol (the ceremony order, what needs lead time): a row, one tap down (owner, 12/2/2026)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "What carries a decision or real lead time:"
+   },
+   "reach": {
+    "file": "src/MeaningPartPage.jsx",
+    "contains": "key: 'protocol'"
+   }
+  },
+  {
+   "id": "meaning-ceremony-separate",
+   "part": "meaning",
+   "home": "oneTapDown",
+   "where": "An official ceremony held separately: said on the sheet, one tap down",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "data-ceremony-separate"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "meaningAll: legacy('meaning')"
+   }
+  },
+  {
+   "id": "meaning-toast",
+   "part": "meaning",
+   "home": "row",
+   "where": "Draft the toast from her words, once there is something to draft from",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "openDraft('Your toast'"
+   },
+   "reach": {
+    "file": "src/MeaningPartPage.jsx",
+    "contains": "key: 'toast'"
+   }
+  },
+  {
+   "id": "meaning-hashtag",
+   "part": "meaning",
+   "home": "row",
+   "where": "The event hashtag: a row and a step, set on the sheet",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "<EventHashtag"
+   },
+   "reach": {
+    "file": "src/MeaningPartPage.jsx",
+    "contains": "key: 'tag'"
+   }
+  },
+  {
+   "id": "meaning-invite-line",
+   "part": "meaning",
+   "home": "oneTapDown",
+   "where": "The invite page's message row: on the sheet, one tap down",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "label=\"Invite page message\""
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "meaningAll: legacy('meaning')"
+   }
+  },
+  {
+   "id": "meaning-all",
+   "part": "meaning",
+   "home": "more",
+   "where": "All five on one page: the whole sheet, in More",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": ">Save it<"
+   },
+   "reach": {
+    "file": "src/MeaningPartPage.jsx",
+    "contains": "key: 'all', label: 'All five on one page'"
+   }
+  },
+  {
+   "id": "day-status-clock",
+   "part": "day",
+   "home": "row",
+   "where": "Page head: status line and the clock",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "'Today · live'"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "const h = Math.floor(nowMin / 60);"
+   }
+  },
+  {
+   "id": "day-whispers",
+   "part": "day",
+   "home": "row",
+   "where": "Under the head: up to four handled facts",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "w.push('food shopped')"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "dayWhispers.map(w =>"
+   }
+  },
+  {
+   "id": "day-weather",
+   "part": "day",
+   "home": "row",
+   "where": "Weather card under the head; checks and the guest note",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "data-wx-day-note"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "{dayWeatherCard()}"
+   }
+  },
+  {
+   "id": "day-reminders-door",
+   "part": "day",
+   "home": "more",
+   "where": "⋯ row: Reminders in your calendar (opens remind, Wave 2 D5); on the live day under ?parts=new, in 'More for today'",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "data-open-remind"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "{dayRemindersRow()}"
+   }
+  },
+  {
+   "id": "day-of-list",
+   "part": "day",
+   "home": "path",
+   "where": "'Before guests arrive' step: the day-of list with its ticks",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "dayOfCard('Before guests arrive')"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "onClick={openDayOfList}"
+   }
+  },
+  {
+   "id": "day-of-list-rain",
+   "part": "day",
+   "home": "oneTapDown",
+   "where": "The weather row of the day-of list opens If it rains (Wave 2)",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "setSheet({ kind: 'rain' }) : toggle(p.key)"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "isRainRow(p) && (rainHas || !checked[p.key])"
+   }
+  },
+  {
+   "id": "day-overlaps",
+   "part": "day",
+   "home": "row",
+   "where": "Warning line above the run of show",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "moment overlaps' : 'moments overlap'} another on"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "{rosOverlaps > 0 && ("
+   }
+  },
+  {
+   "id": "day-program-nudge",
+   "part": "day",
+   "home": "row",
+   "where": "Context nudge on the run-of-show step; on the live day under ?parts=new, in 'More for today'",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "nudgeFor('program')"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "nudgeFor('program')"
+   }
+  },
+  {
+   "id": "day-moment-suggestion",
+   "part": "day",
+   "home": "row",
+   "where": "'Worth a spot on the schedule' row with Add it; on the live day under ?parts=new, in 'More for today'",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "Worth a spot on the schedule:"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "addMomentEdit(event, m)"
+   }
+  },
+  {
+   "id": "day-alerts",
+   "part": "day",
+   "home": "engine",
+   "where": "Day alerts at the step they name, tier word chip kept",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "data-day-alert={a.id}"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "onClick={() => alertSheet(a)}"
+   }
+  },
+  {
+   "id": "day-vendor-here",
+   "part": "day",
+   "home": "row",
+   "where": "'They're here' beside an arrival alert",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "data-vendor-here"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "vendorArrivalEdit(event, arrivalOf[1], 'arrived')"
+   }
+  },
+  {
+   "id": "day-now-card",
+   "part": "day",
+   "home": "path",
+   "where": "The lit step: the cue the clock is on; its button is the page's one button",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "id=\"ros-now\""
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "(pathLitsTheList || (partsNew && !nowActive))"
+   }
+  },
+  {
+   "id": "day-now-call",
+   "part": "day",
+   "home": "row",
+   "where": "On-site contact and Call link on the now card",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "'on-site: ' + who"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "'on-site: ' + who"
+   }
+  },
+  {
+   "id": "day-all-done",
+   "part": "day",
+   "home": "path",
+   "where": "Last step done: the all-clear card",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "DAY_COMPLETE_COPY.headline"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "DAY_COMPLETE_COPY.headline"
+   }
+  },
+  {
+   "id": "day-then-list",
+   "part": "day",
+   "home": "path",
+   "where": "Later steps: every open cue, Behind / Next tags, tap to mark done",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "'Behind · '"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "cuesAfterNow.map("
+   }
+  },
+  {
+   "id": "day-already-run",
+   "part": "day",
+   "home": "row",
+   "where": "Count of cues already run",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "already run — the day has them."
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "already run — the day has them."
+   }
+  },
+  {
+   "id": "day-crew",
+   "part": "day",
+   "home": "row",
+   "where": "'Your day crew' list",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "Your day crew ·"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "dayHelpers.map("
+   }
+  },
+  {
+   "id": "day-crew-brief",
+   "part": "day",
+   "home": "more",
+   "where": "⋯: Draft everyone's part today",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "Draft everyone’s part today"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "draftHelperBrief(event, profile"
+   }
+  },
+  {
+   "id": "day-print",
+   "part": "day",
+   "home": "more",
+   "where": "⋯: Print the day sheet",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "Print the day sheet"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "onClick={() => window.print()}>Print the day sheet"
+   }
+  },
+  {
+   "id": "day-parking-note",
+   "part": "day",
+   "home": "more",
+   "where": "⋯: Parking note draft",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "openDraft('Parking instructions'"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "draftParkingInstructions(event)"
+   }
+  },
+  {
+   "id": "day-incident-plan",
+   "part": "day",
+   "home": "more",
+   "where": "⋯: If something goes wrong, sources kept",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "If something goes wrong</summary>"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "incidentPlanFor(event)"
+   }
+  },
+  {
+   "id": "day-preview-tense",
+   "part": "day",
+   "home": "row",
+   "where": "Preview head: date, 'as it ran' / 'preview'",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "'as it ran' : 'preview'"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "'as it ran' : 'preview'"
+   }
+  },
+  {
+   "id": "day-ros-basis",
+   "part": "day",
+   "home": "row",
+   "where": "Where the run of show came from",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "rosBasis.text"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "rosBasis.text"
+   }
+  },
+  {
+   "id": "day-view-toggle",
+   "part": "day",
+   "home": "row",
+   "where": "Walk it / Full agenda",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "setDayView('list')"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "setDayView('list')"
+   }
+  },
+  {
+   "id": "day-playbook-suggestions",
+   "part": "day",
+   "home": "row",
+   "where": "Full agenda: playbook moments with Add",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "data-ros-suggestions"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "rosSuggestions("
+   }
+  },
+  {
+   "id": "day-withheld-beats",
+   "part": "day",
+   "home": "row",
+   "where": "Full agenda: 'N more moments it didn't add'",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "withheldPlaybookBeats(event)"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "withheldPlaybookBeats(event)"
+   }
+  },
+  {
+   "id": "day-start-time",
+   "part": "day",
+   "home": "question",
+   "where": "Asked while the start time is ours, not the host's: 'Is {proposal} right?' on the preview day's path, with Date & time's own button (writeStartTime)",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "We pencilled in"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "data-day-question=\"start-time\""
+   }
+  },
+  {
+   "id": "day-ros-surprise",
+   "part": "day",
+   "home": "row",
+   "where": "Agenda row: Surprise? toggle",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "data-ros-surprise"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "data-ros-surprise"
+   }
+  },
+  {
+   "id": "day-ros-reorder",
+   "part": "day",
+   "home": "row",
+   "where": "Agenda row: drag handle and arrow keys",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "rosNudge(r.id, -1)"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "moveRosRow("
+   }
+  },
+  {
+   "id": "day-empty",
+   "part": "day",
+   "home": "path",
+   "where": "Empty state: 'Add vendors & arrival times'",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "Add vendors &amp; arrival times"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "Add vendors &amp; arrival times"
+   }
+  },
+  {
+   "id": "day-walk-again",
+   "part": "day",
+   "home": "row",
+   "where": "Walk it again, after the last cue",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "Walk it again"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "Walk it again"
+   }
+  },
+  {
+   "id": "day-pencil-offer",
+   "part": "day",
+   "home": "question",
+   "where": "Walk it: work back from a proposed start; under ?parts=new the start-time question asks it, once",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "Penciled the day from your"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "dayStartQuestion(event, prop)"
+   }
+  },
+  {
+   "id": "day-set-a-time",
+   "part": "day",
+   "home": "row",
+   "where": "Walk it: 'Set a time ›' on an untimed cue",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "Set a time ›"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "setTimeEditIds(s => {"
+   }
+  },
+  {
+   "id": "day-during-cues",
+   "part": "day",
+   "home": "row",
+   "where": "Walk it: 'All through the day' ticks",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "All through the day"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "playbookDuringCues("
+   }
+  },
+  {
+   "id": "day-phase-spine",
+   "part": "day",
+   "home": "path",
+   "where": "The path itself: phases from dayPhases / programmeDays",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "daySpine(event, ros)"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "partPath(DAY_PART, dayPathState("
+   }
+  },
+  {
+   "id": "day-done-count",
+   "part": "day",
+   "home": "row",
+   "where": "'N of M done' line",
+   "anchor": {
+    "file": "src/DayPage.jsx",
+    "contains": "{ros.filter(r => r && r.done).length} of {ros.length} done"
+   },
+   "reach": {
+    "file": "src/DayPage.jsx",
+    "contains": "{ros.filter(r => r && r.done).length} of {ros.length} done"
    }
   },
   {

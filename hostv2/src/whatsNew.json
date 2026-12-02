@@ -1,5 +1,88 @@
 [
   {
+    "date": "2026-12-02",
+    "through": "v2026.12.02.9",
+    "headline": "Change what you paid right on the row",
+    "bullets": [
+      "Paid a different amount? Change it right on the row; your money updates."
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "through": "v2026.12.02.9",
+    "headline": "What you've spent, counted from your shopping list",
+    "bullets": [
+      "Ticked something on your shopping list? Type what you paid right on the row.",
+      "Your money now counts what you've bought, marked est. until you enter what you paid.",
+      "Setting a vendor to Deposit paid now counts the deposit as spent."
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "through": "v2026.12.02.9",
+    "headline": "What could go wrong now covers what your party involves",
+    "bullets": [
+      "If your plan has drinks, food, a grill or an outdoor summer date, What could go wrong now covers how guests get home, food allergies, food left out too long, the grill and the heat. It skips any of these your kind of event already covers."
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "through": "v2026.12.02.7",
+    "headline": "Safety first, solid-ink invitations, and plain-spoken tips",
+    "bullets": [
+      "Every risk where someone could get hurt or sick, like a guest driving home after drinking, an allergy or a grill fire, now sits under \"Safety — plan this first\" at the top.",
+      "Invitations print in one solid ink on an even, richer paper, with more dark papers and three new palettes, and the preview no longer fades at the bottom.",
+      "Make it yours opens with \"What matters most about this one?\", and checklist steps, The Day's schedule and What could go wrong read in sentence case, like \"do not wash mid-party\"."
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "through": "v2026.12.02.6",
+    "headline": "Holiday prices explained, and a few rough edges smoothed",
+    "bullets": [
+      "On a holiday date, the budget question says why prices are higher, like \"Christmas week prices\".",
+      "Escape closes the thing you just opened, and never something that opened after it.",
+      "A payment due to a vendor whose name ends in a period no longer shows two periods."
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "through": "v2026.12.02.5",
+    "headline": "A full bar now buys the liquor",
+    "bullets": [
+      "Picking a full bar now adds the liquor and mixers to your list and your total.",
+      "Lime and lemon garnish comes with it too. A cooler bar skips the garnish, and if your guests are bringing the drinks, the liquor goes on their list, not yours."
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "through": "v2026.12.02.4",
+    "headline": "The Next bar says what your button says",
+    "bullets": [
+      "When you scroll past the question at the top of your plan, the Next bar at the bottom shows the same words as its button, like \"Go with family-style\", and tapping it does just that.",
+      "The bar waits until that button has scrolled out of sight, so you never see both at once."
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "through": "v2026.12.02.3",
+    "headline": "Calmer labels, your photo in the preview, and cards that open at the top",
+    "bullets": [
+      "Your schedule on the day reads \"Behind · 5:00 PM\" and \"Next · 7:00 PM\", never in capital letters.",
+      "Your invite preview now shows the photo you set, not your initial.",
+      "Tapping a vendor opens their card at the top, and on a small phone the bottom tab names no longer run into each other."
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "through": "v2026.12.02.1",
+    "headline": "Your note to guests says the time the same way your page does",
+    "bullets": [
+      "When dinner starts after people arrive, the note you send reads \"2:00 PM, dinner at 3:00 PM\", exactly like your guests' page.",
+      "After the party, tapping Record it with no number no longer records zero people. It asks you to add a count."
+    ]
+  },
+  {
     "date": "2026-12-01",
     "through": "v2026.12.01.13",
     "headline": "Your plans, Search and All sections look like the rest of the app",

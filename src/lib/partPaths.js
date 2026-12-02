@@ -153,10 +153,14 @@ export const MONEY_PART = {
   questions: [{ k: 'budget', ask: (ev) => !budgetFor(ev).isSet }],
   steps: [
     { k: 'budget', label: 'Your budget', done: (s) => s.isSet, value: (s) => (s.isSet ? money(s.budget) : 'Not set') },
-    { k: 'cost', label: 'What it should cost', done: (s) => s.isSet && s.expected <= s.budget, now: (s) => s.isSet && s.expected > s.budget,
+    // Done only once something is priced (owner, 12/2/2026): a done check
+    // beside "Nothing yet" said the opposite of its own value.
+    { k: 'cost', label: 'What it should cost', done: (s) => s.isSet && s.expected > 0 && s.expected <= s.budget, now: (s) => s.isSet && s.expected > s.budget,
       value: (s) => (s.expected ? money(s.expected) : 'Nothing yet'),
       sub: (s) => (!s.isSet ? '' : s.expected <= s.budget ? money(s.budget - s.expected) + ' left in your budget' : money(s.expected - s.budget) + ' over your budget') },
-    { k: 'spent', label: 'What’s spent', done: (s) => s.spent > 0, value: (s) => (s.spent > 0 ? money(s.spent) + ' so far' : 'Nothing yet') },
+    // An estimate says it is one, and where it came from (owner, 12/2/2026).
+    { k: 'spent', label: 'What’s spent', done: (s) => s.spent > 0, value: (s) => (s.spent > 0 ? money(s.spent) + ' so far' : 'Nothing yet'),
+      sub: (s) => spentEstimateNote(s) },
     { k: 'owed', label: 'Owed to vendors', done: (s) => s.committed > 0 && s.owed <= 0, now: (s) => s.owed > 0,
       value: (s) => (s.owed > 0 ? money(s.owed) : s.committed > 0 ? 'Nothing owed' : 'Nothing booked yet'),
       sub: (s) => (s.owed > 0 ? 'Deposits and balances' : '') },
@@ -170,6 +174,17 @@ export const MONEY_PART = {
   },
 };
 
+/**
+ * How much of spent is still an estimate, said plainly: "est., from your
+ * shopping list" when all of it is, "$80 of it est., from your shopping list"
+ * when part is. '' when every dollar is the host's own figure.
+ */
+export function spentEstimateNote(s) {
+  const est = Number(s && s.spentEstimated) || 0;
+  if (!(est > 0) || !(s.spent > 0)) return '';
+  return est >= s.spent ? 'est., from your shopping list' : money(est) + ' of it est., from your shopping list';
+}
+
 /** `spend` is hostSpending(ev, …), the shell's memo: the sheet's own numbers. */
 export function moneyPathState(ev, spend) {
   const b = budgetFor(ev);
@@ -180,6 +195,7 @@ export function moneyPathState(ev, spend) {
     budget: Number(b.total) || 0,
     expected: Number(sp.expected) || 0,
     spent: Number(sp.spent) || 0,
+    spentEstimated: Number(sp.spentEstimated) || 0,
     committed: Number(sp.committed) || 0,
     owed: Number(sp.vendorOwed) || 0,
   };

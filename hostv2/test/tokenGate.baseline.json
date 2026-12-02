@@ -19,6 +19,10 @@
     "CostSplitSheet.jsx": {
       "inline": 1
     },
+    "DayPage.jsx": {
+      "color": 2,
+      "inline": 38
+    },
     "DeviceNotificationsRow.jsx": {
       "inline": 1
     },
@@ -50,8 +54,8 @@
       "inline": 1
     },
     "HostShellV2.jsx": {
-      "color": 28,
-      "inline": 591
+      "color": 26,
+      "inline": 553
     },
     "HostUpdates.jsx": {
       "inline": 12

@@ -162,6 +162,8 @@ const initialsOf = (name) => String(name || '').split(/\s*(?:&|\+|\/|,|\band\b)\
 // falls back to the initials, never a broken image.
 function HostAvatar({ src, name, size }) {
   const [broken, setBroken] = useState(false);
+  // A new photo gets its own chance: one that failed earlier never hides it.
+  useEffect(() => { setBroken(false); }, [src]);
   const cls = 'inv2-hp inv2-hp-' + size;
   if (src && !broken) return <img className={cls} data-host-avatar src={src} alt={name ? 'Photo of ' + name : 'Your host'} onError={() => setBroken(true)} />;
   const ini = initialsOf(name);

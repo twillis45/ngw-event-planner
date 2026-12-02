@@ -49,7 +49,7 @@ import { AskColumn, Eyebrow, BigValue, BigValueInput, GuideLine, Grounding, CtaR
 // the legacy body as the default until parity closes.
 import { PeopleHero, AttendanceDecision, StillUnknown, OneMove, GetResponses, PeopleRail, SectionHead } from './PeopleSurface';
 import { eventPlan, applicableReadinessAxes } from '@app/CommandCenter';
-import { replyLinkUrl, emailInviteTo, invitesReachedEdit, inviteSentFields, emailNudgeTo, nudgedEdit, linkSharedFields } from '@app/lib/inviteSend';
+import { replyLinkUrl, emailInviteTo, invitesReachedEdit, inviteSentFields, emailNudgeTo, nudgedEdit, linkSharedFields, markedSentFields } from '@app/lib/inviteSend';
 import { countEdit, modeEdit, addNamesEdit, rsvpEdit, removeGuestEdit, replyByEdit, lockCountEdit, reopenCountEdit, guestFieldEdit, mealEdit, kidsAddedLine, toldEdit, MEAL_CHOICES, guestListCsv, replyAlertsEdit } from '@app/lib/guestEdits';
 import { saveCustomEvents, patchSavedEvent, exportCustomEvents, listBackups, restoreBackup, importCustomEvents, durabilityStatus, readCustomEvents } from '@app/lib/customEventStore';
 import { buildCrabProcurement } from '@app/lib/procurement';
@@ -203,6 +203,7 @@ import { deriveEventCompressionSummary } from '@app/lib/workflowCompression';
 import { buildDayBeforePlan } from '@app/lib/dayBefore';
 import { resolveRoute } from '@app/lib/routeResolver';
 import { hostSpending } from '@app/lib/hostSpending';
+import { shoppingSpent } from '@app/lib/shoppingSpent';
 import { formatCurrency, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan } from '@app/lib/vendorMoney';
@@ -217,6 +218,7 @@ import CostSplitSheet, { splitRowSub } from './CostSplitSheet.jsx';
 import FamilyLinkSheet from './FamilyLinkSheet.jsx';
 import CalendarSheet from './CalendarSheet.jsx';
 import RemindersSheet, { hasDayReminders } from './RemindersSheet.jsx';
+import DayPage from './DayPage.jsx';
 import CohostsSheet from './CohostsSheet.jsx';
 import MessagesSheet from './MessagesSheet.jsx';
 import { AfterStage } from './AfterPage.jsx';
@@ -243,6 +245,8 @@ import { foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, men
 import InviteToTheList from './InviteToTheList';
 import ShareInviteCard from './ShareInviteCard';
 import InviteSentRecord from './InviteSentRecord';
+import { inviteSentLabel } from '@app/lib/guestPath';
+import { MEANING_ASK, MEANING_SAVED } from './MeaningPartPage.jsx';
 import MessagePreview from './MessagePreview';
 import { publicHostPhotoUrl } from '@app/lib/api/hostPhoto';
 import InviteDesignSheet from './InviteDesignSheet.jsx';
@@ -400,6 +404,7 @@ import { urgencyOf } from '@app/lib/urgency';
 import { COUNT_LABELS } from '@app/lib/itemCounts';
 import { perHead, perHeadRange, perHeadText } from '@app/lib/perHead';
 import { budgetChoices } from '@app/lib/budgetChoices';
+import { datePremiumLine } from '@app/lib/estimatorFactors';
 import { listTotal, allInTotal } from '@app/lib/planCosts';
 import { landingStage } from '@app/lib/landingStage';
 import { checklistPhases, upNextStep, stepWhen, stepDateText, keepDinnerTogether } from '@app/lib/checklistPhases';
@@ -1147,7 +1152,11 @@ const scrollIntoViewOnOpen = (active) => (el) => {
   if (!active) { delete el.dataset.scrolledOpen; return; }
   if (el.dataset.scrolledOpen) return;
   el.dataset.scrolledOpen = '1';
-  el.scrollIntoView({ block: 'center' });
+  // Centered unless it is taller than the view: an open vendor card runs past a
+  // phone's height, and centering it landed mid-card with its name out of sight
+  // (#409 live check, 12/1/2026). Taller than the view, it opens at its top.
+  const tall = el.getBoundingClientRect().height > (window.innerHeight || 0) * 0.8;
+  el.scrollIntoView({ block: tall ? 'start' : 'center' });
 };
 const DEMO_TOOLS_ARMED = (() => {
   try {
@@ -4926,10 +4935,16 @@ export default function HostShellV2() {
     'Booked': 'Locked in', 'Paid': 'Locked in', // legacy stored values
   };
   const vendorStatusLabel = (s) => VENDOR_STATUS_LABEL[s] || s;
+  // "DEPOSIT PAID" IS A PAYMENT (owner, 12/2/2026: "What's spent not being
+  // tracked"). The status wrote the word and no money field, so the deposit
+  // never reached what's spent and stayed owed, with "Mark deposit paid" still
+  // offered beside it. Saying it now records it, the same fact the "Mark
+  // deposit paid" chip writes; money reads the fact, never the word.
+  const statusPatch = (status) => (status === 'Deposit Paid' ? { status, depositPaid: true } : { status });
   const cycleVendorStatus = (v) => {
     const cur = (v.status === 'Booked' || v.status === 'Paid') ? 'Confirmed' : v.status;
     const next = VENDOR_STATUS_LADDER[(VENDOR_STATUS_LADDER.indexOf(cur) + 1) % VENDOR_STATUS_LADDER.length];
-    writeVendor(v.id, { status: next },
+    writeVendor(v.id, statusPatch(next),
       (v.name || v.category || 'This vendor') + ' → ' + vendorStatusLabel(next) + ' — ' + VENDOR_STATUS_MEANING[next] + '.');
   };
   // Audit #6 — tap-to-cycle hid the option set (a host couldn't predict what a
@@ -4940,7 +4955,7 @@ export default function HostShellV2() {
   // (rsvpPickFor retired 2026-08-07: the reply picker lives in the guest's own
   // disclosure now, so `guestOpen` is the only open/closed state for that row.)
   const setVendorStatus = (v, status) => {
-    writeVendor(v.id, { status },
+    writeVendor(v.id, statusPatch(status),
       (v.name || v.category || 'This vendor') + ' → ' + vendorStatusLabel(status) + ' — ' + VENDOR_STATUS_MEANING[status] + '.');
     setStatusPickFor(null);
   };
@@ -5175,7 +5190,7 @@ export default function HostShellV2() {
     // resolved async after mount, this stale figure and the recovery panel's
     // fresh one could show two different "how far over" dollar amounts on
     // the same sheet (found in the per-screen audit).
-  const money = { planned: spend.total, expected: spend.expected || 0, committed: spend.committed, committedEstimated: spend.committedEstimated || 0, spent: spend.spent, spentEstimated: spend.spentEstimated || 0, lines: Array.isArray(event.budget) ? event.budget.length : 0 };
+  const money = { planned: spend.total, expected: spend.expected || 0, expectedEstimated: spend.expectedEstimated || 0, spokenFor: spend.spokenFor || 0, committed: spend.committed, committedEstimated: spend.committedEstimated || 0, spent: spend.spent, spentEstimated: spend.spentEstimated || 0, lines: Array.isArray(event.budget) ? event.budget.length : 0 };
   // ── A BLANK SLOT BESIDE A NUMBER THE APP ALREADY HAS ─────────────────────
   // The WHERE YOU STAND strip rendered the budget as an em-dash under the line
   // "you haven't set one yet — tap to lock a number in", on the same scroll
@@ -5218,6 +5233,8 @@ export default function HostShellV2() {
   // model is one number plus where the plan says it's going.
   const hostSpendRows = () => (spend.categories || []).map(c => ({
     ...c, label: c.source === 'estimate' && c.label === 'Catering' ? 'Food' : c.label, est: c.expected, got: c.spent,
+    // "How we got this" names the list (owner ruling, 12/2/2026).
+    fromList: c.source === 'estimate' && ['Catering', 'Bar / Beverage', 'Supplies'].includes(c.label),
     kind: c.source === 'vendor' ? 'vendors' : c.source === 'budget' ? 'budget'
       : c.label === 'Supplies' ? 'supplies' : c.label === 'Rentals' ? 'space'
       : c.label === 'Crab order' ? 'crabs' : c.label === 'Lodging' ? 'lodging' : c.label === 'Bar / Beverage' ? 'drinks' : 'food',
@@ -5969,16 +5986,57 @@ export default function HostShellV2() {
   // AWAY". The bar is an echo of a hero that has left the viewport; with no hero
   // there is nothing to echo, so absence means "don't show it" (true), matching the
   // useState(true) initial value.
-  const heroIoRef = useRef(null);
+  //
+  // THE ZONE IS NOT THE ASK (12/1/2026, spec oneLitButtonOnTheBoard "echoed").
+  // `.hzone` is only the hero's display slot; the ask button sits BELOW it on
+  // the `.hero-card`. Watching the zone alone (at 5%) raised the bar the moment
+  // the slot left, while the ask it echoes was still whole on screen: at
+  // 860x430 on "Dinner T-1, vendors", the zone left at scrollTop ~300 and "Go
+  // with family-style" stayed on screen until ~480, in both themes, on six of
+  // eight board states. So one observer now watches BOTH the zone and the ask,
+  // and the hero counts as in view while either is. The ask is what the bar
+  // echoes, so the bar waits for it to leave; the zone keeps its old job, so an
+  // ask that starts below the fold does not raise the bar on load.
+  //
+  // The ask node changes without the zone remounting (a decision settles, the
+  // hero switches branch), so the target is re-checked after every render
+  // below; it re-subscribes only when the zone or the ask node is different.
+  const heroIoRef = useRef({ zone: null, ask: null, io: null });
+  // THE BAR SAYS WHAT THE BUTTON SAYS (owner, 12/2/2026). The bar printed the
+  // queue head's title ("Resolve 6 decisions") over a hero whose button said
+  // "Go with family-style" (#378), "Set your budget" over "Plan with $2,400".
+  // The hero has four render branches that each word their button; a second
+  // derivation here would drift from them, so the bar takes the words from the
+  // button the observer already holds, and its tap presses that button
+  // (heroAskRef below). Null when the hero card has no button.
+  const [heroAskLabel, setHeroAskLabel] = useState(null);
+  const observeHero = useCallback((zone) => {
+    const hero = zone && zone.closest('.hero');
+    const card = hero && hero.querySelector('.hero-card');
+    const ctas = card ? [...card.querySelectorAll('.cta')].filter((c) => c.getClientRects().length) : [];
+    // The ask: the card's first full-tier .cta (the dark soft tier is CSS, not a class).
+    const ask = ctas.find((c) => !c.matches('.soft, .ghost')) || ctas[0] || null;
+    setHeroAskLabel(ask ? (String(ask.innerText || ask.textContent || '').replace(/\s+/g, ' ').trim() || null) : null);
+    const cur = heroIoRef.current;
+    if (cur.zone === zone && cur.ask === ask && (cur.io || !zone)) return;
+    if (cur.io) cur.io.disconnect();
+    heroIoRef.current = { zone, ask, io: null };
+    if (!zone || typeof IntersectionObserver === 'undefined') { setHeroInView(true); return; }
+    const seen = new Map();
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => seen.set(e.target, e.isIntersecting));
+      setHeroInView([...seen.values()].some(Boolean));
+    }, { threshold: 0 });
+    io.observe(zone);
+    if (ask) io.observe(ask);
+    heroIoRef.current.io = io;
+  }, []);
   const attachHeroZone = useCallback((el) => {
     heroZoneRef.current = el;
-    if (heroIoRef.current) { heroIoRef.current.disconnect(); heroIoRef.current = null; }
-    if (!el || typeof IntersectionObserver === 'undefined') { setHeroInView(true); return; }
-    const io = new IntersectionObserver((es) => { es.forEach(e => setHeroInView(e.isIntersecting)); }, { threshold: 0.05 });
-    io.observe(el);
-    heroIoRef.current = io;
-  }, []);
-  useEffect(() => () => { if (heroIoRef.current) { heroIoRef.current.disconnect(); heroIoRef.current = null; } }, []);
+    observeHero(el);
+  }, [observeHero]);
+  useLayoutEffect(() => { if (heroZoneRef.current) observeHero(heroZoneRef.current); });
+  useEffect(() => () => { const cur = heroIoRef.current; if (cur.io) cur.io.disconnect(); heroIoRef.current = { zone: null, ask: null, io: null }; }, []);
   const handled = plan.handled || [];
   const rollup = plan.vendorReadinessRollup;
 
@@ -6698,7 +6756,7 @@ export default function HostShellV2() {
   // Wave 2 group B (spec §4): Date & time, Space, seats & helpers and Who sits
   // where. A focused door (the poll, Borrowed, a place note, one guest's seat)
   // keeps the old sheet, the same rule.
-  const PART_OF_KIND = { food: 'food', foodplan: 'food', bringing: 'food', venue: 'venue', budget: 'money', vendors: 'vendors', decisions: 'calls', tasks: 'checklist', date: 'date', space: 'space', seating: 'seating', risks: 'risks' };
+  const PART_OF_KIND = { food: 'food', foodplan: 'food', bringing: 'food', venue: 'venue', budget: 'money', vendors: 'vendors', decisions: 'calls', tasks: 'checklist', date: 'date', space: 'space', seating: 'seating', risks: 'risks', meaning: 'meaning' };
   const partOf = (s) => (!s ? null : s.kind === 'parts-kit' ? s.page
     : (!s.legacy && !s.focus && !s.vendorSection && PART_OF_KIND[s.kind]) || null);
   const partsKitPage = !partsNew || !sheet || guestsKitPage ? null : partOf(sheet);
@@ -6773,17 +6831,35 @@ export default function HostShellV2() {
   }, [shellPane, shellMenu]);
   const overlayOpen = !!sheet || paletteOpen;
   const overlayPushedRef = useRef(false);
+  // OUR OWN BACK IS NOT HERS (12/1/2026): closing an overlay calls
+  // history.back(), and its popstate lands a moment later. Esc then ⌘K opened
+  // Search in that moment, and the late popstate closed it. The pop our own
+  // Back causes is marked here and never closes anything.
+  const selfBackRef = useRef(0);
   useEffect(() => {
     if (overlayOpen && !overlayPushedRef.current) {
       overlayPushedRef.current = true;
       try { window.history.pushState({ ngwOverlay: true }, ''); } catch { /* history blocked */ }
     } else if (!overlayOpen && overlayPushedRef.current) {
       overlayPushedRef.current = false;
-      try { if (window.history.state && window.history.state.ngwOverlay) window.history.back(); } catch { /* history blocked */ }
+      try {
+        if (window.history.state && window.history.state.ngwOverlay) { selfBackRef.current = Date.now(); window.history.back(); }
+      } catch { /* history blocked */ }
     }
   }, [overlayOpen]);
   useEffect(() => {
     const onPop = () => {
+      // The pop from our own Back (above). If an overlay opened while it was on
+      // its way, that overlay's entry is now the one behind us: push it again so
+      // her next Back still closes the overlay instead of leaving the app.
+      if (selfBackRef.current && Date.now() - selfBackRef.current < 2000) {
+        selfBackRef.current = 0;
+        if (overlayPushedRef.current && !(window.history.state && window.history.state.ngwOverlay)) {
+          try { window.history.pushState({ ngwOverlay: true }, ''); } catch { /* history blocked */ }
+        }
+        return;
+      }
+      selfBackRef.current = 0;
       // Back was pressed. If our entry was live, swallow it and close the overlay
       // instead of letting the browser leave the app.
       if (overlayPushedRef.current) {
@@ -6808,7 +6884,19 @@ export default function HostShellV2() {
   // Back gesture consumed the history entry (overlayPushedRef already false)
   // and we are returning INTO an overlay, re-arm the entry so the next Back
   // still closes the parent instead of exiting the app.
+  // The part page whose lead card was closed this visit: it does not reopen it.
+  const [leadShut, setLeadShut] = useState(null);
+  const partPageUp = partsKitPage || partsBeside || partsUnder || null;
+  useEffect(() => { if (leadShut && partPageUp !== leadShut) setLeadShut(null); }, [partPageUp, leadShut]);
+  // The sheet as it is now, for closeSheet: it is also called from effects
+  // that captured an older render (the popstate handler), and the lead-card
+  // check below must not run as a side effect inside the setSheet updater
+  // (React may call an updater twice).
+  const sheetNowRef = useRef(sheet);
+  sheetNowRef.current = sheet;
   const closeSheet = () => {
+    const cur = sheetNowRef.current;
+    if (cur && cur.from && cur.lead) setLeadShut(partOf(cur.from));
     setSheet(s => {
       if (s && s.from) {
         if (!overlayPushedRef.current) {
@@ -6816,9 +6904,11 @@ export default function HostShellV2() {
           try { window.history.pushState({ ngwOverlay: true }, ''); } catch { /* history blocked */ }
         }
         // THE LEAD CARD IS THE PAGE'S OWN THIRD COLUMN (owner, 11/30/2026: "Open
-        // the lead item"): closing it leaves the page with it, since the page
-        // would only open it again. Any other card returns to the page.
-        if (s.lead) return s.from.from || null;
+        // the lead item"). Any other card returns to the page (and its lead).
+        // ESCAPE GOES INWARD (live check of #393, 12/1/2026): closing the lead
+        // card returns to its page, which then stays on its own for the visit
+        // (`leadShut`, set above); a second Escape closes the page. It used
+        // to close both.
         return s.from;
       }
       return null;
@@ -6921,7 +7011,9 @@ export default function HostShellV2() {
       // Escape to cancel, so Escape there closes the sheet (the Guests kit's
       // "Import a list" lands focus on the file picker).
       const NOT_TEXT = ['file', 'checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'color', 'image'];
-      const isField = (n) => n && ((n.tagName === 'INPUT' && !NOT_TEXT.includes(String(n.type).toLowerCase())) || n.tagName === 'TEXTAREA' || n.isContentEditable);
+      // A field marked data-esc-closes has nothing for Escape to cancel (Ask's
+      // question, focused on open): there Escape closes the sheet (12/1/2026).
+      const isField = (n) => n && !n.hasAttribute('data-esc-closes') && ((n.tagName === 'INPUT' && !NOT_TEXT.includes(String(n.type).toLowerCase())) || n.tagName === 'TEXTAREA' || n.isContentEditable);
       if (isField(e.target) || isField(document.activeElement)) return;
       if (closeKitSheet()) return;
       closeSheet();
@@ -8046,7 +8138,7 @@ export default function HostShellV2() {
       // A copy is not a send, so the host says when it went out — one tap, and
       // only then is "Send the invite" credited (issue #100, D-10).
       toast('Invite link copied — guests can open it and reply.',
-        invitesOut(event) ? null : { label: 'I sent it', fn: () => patchEvent({ invitesSentAt: new Date().toISOString() }, 'Invite marked as sent.') });
+        invitesOut(event) ? null : { label: 'I sent it', fn: () => patchEvent(markedSentFields(event, new Date().toISOString()), 'Invite marked as sent.') });
       feedback('act');
     } catch { toast('Couldn’t copy on this browser — nothing was shared.'); }
   };
@@ -8714,7 +8806,8 @@ export default function HostShellV2() {
           {priceCoverage.storeTotal > 0
             ? `${fmt(priceCoverage.storeSum)} priced at your store`
             : shopTally.bought > 0
-              ? `${fmt((foodPlan.spentLow || 0) + (foodPlan.suppliesSpentLow || 0))} in the cart · ${fmt(Math.max(0, listTotal(foodPlan).low - ((foodPlan.spentLow || 0) + (foodPlan.suppliesSpentLow || 0))))} to go`
+              // lib/shoppingSpent: the one sum Your money's spent reads too (12/2/2026).
+              ? (() => { const sh = shoppingSpent(event, foodPlan); return `${fmt(sh.total)} in the cart · ${fmt(sh.toBuy)} to go`; })()
               : 'nothing in the cart yet'}
         </span>
       )}
@@ -8781,6 +8874,8 @@ export default function HostShellV2() {
   // used to be gated behind a locked cost — that COST-TRUTH GATE was removed in
   // the 2026-07-12 ungate; the honest firm-vs-estimated handling now lives in
   // the check-off itself, described below.)
+  // What she paid, as she would write it in a box: $24 → "24", $5.6 → "5.60".
+  const paidText = (n) => { const v = Number(n) || 0; return Number.isInteger(v) ? String(v) : v.toFixed(2); };
   const toggleGot = (it, cost) => {
     const cur = !!(event.foodGot || {})[it.id];
     // Ungated check-off (2026-07-12): a tap marks bought — no price required, so a
@@ -11110,9 +11205,13 @@ export default function HostShellV2() {
       const mark = !!(estDisclosure && estDisclosure.mustMark);
       const excl = (() => { try { return notIncludedFor(event.type, { isDestination: !!event.isDestination }); } catch (_e) { return []; } })();
       const short = (() => { try { return estimateShortfallNote(est, { short: true }); } catch (_e) { return null; } })();
+      // Why the tiers are up on this date (live check .16): getDatePremium's
+      // own reason, only when one moves the figure. "Christmas week prices".
+      const premiumLine = (() => { try { return datePremiumLine(event.date, event.type); } catch (_e) { return null; } })();
       return (
         <AskColumn>
           <BigValue valueProps={{ 'data-budget-fig': '' }} suffix={(pickedPer || mark) ? <span data-budget-per>{[pickedPer, mark ? 'est.' : ''].filter(Boolean).join(' · ')}</span> : null}>{fmt(picked)}</BigValue>
+          {premiumLine ? <Grounding><span data-budget-premium>{premiumLine}</span></Grounding> : null}
           {short ? <Grounding>{short}</Grounding> : null}
           {roomsNote}
           <OptionList ariaLabel="Budget" value={picked}
@@ -11120,7 +11219,10 @@ export default function HostShellV2() {
             options={[
               ...choices.map((c) => ({
                 value: c.amount,
-                label: (c.key === 'covers' || (ask.covers && c.lit)) ? <>{c.label}<small className="optnote">Covers your plan</small></> : c.label,
+                // The note says "Covers your plan" on the tier that does. The
+                // added "covers" row is NAMED that already, so it never says it
+                // twice (live check .16: label and note both read it).
+                label: (c.key !== 'covers' && ask.covers && c.lit) ? <>{c.label}<small className="optnote">Covers your plan</small></> : c.label,
                 // Owner, 11/26/2026: "Per head for each". The shared answer's own per-head.
                 sub: <>{fmt(c.amount)}{c.perHead ? <small className="optper">{c.perHead}</small> : null}</>,
               })),
@@ -11609,16 +11711,6 @@ export default function HostShellV2() {
     // ?parts=new: After as a path (Wave 3, AfterPage.jsx AfterPartPage).
     partsNew,
   };
-  // THE DAY'S PENCIL OFFER, ONCE: an untimed day proposes a start (or asks her to
-  // confirm ours). Read by the offer card and by the walk-through's button, which
-  // steps down to soft while the offer is up — one lit button on The Day (owner,
-  // 11/22/2026, "One lit button on the day"; audit 2 lane F P2-1).
-  const dayPencilOffer = (() => {
-    if (isPast || ros.some(r => r && r.time)) return null;
-    let prop = null; try { prop = proposeStartTime(event, wx); } catch (_e) { prop = null; }
-    const derived = String(event.startTimeSource || '') === 'derived' && String(event.startTime || '').trim();
-    return (prop || derived) ? { prop, derived } : null;
-  })();
   // DAY-OF resume: entering The Day on the day itself picks up at the first
   // cue not already done (event.rosDone persists across reloads — the same
   // per-cue flag the production app writes; effectiveRos overlays it).
@@ -11675,40 +11767,6 @@ export default function HostShellV2() {
   // surfaceRegistry's header: hand-wiring is the "bug FACTORY" the registry
   // exists to kill). registryCompleteness.test.js enforces it mechanically.
   const raised = useMemo(() => { try { return raiseCounts(event) || {}; } catch { return {}; } }, [event]);
-  const alertSheet = (a) => {
-    const to = String(a.navTo || '');
-    const vm = /^(?:ov|confirm|pay)-(.+)$/.exec(String(a.id || ''));
-    if (/arrivals|vendors/i.test(to)) { setSheet({ kind: 'vendors', focus: vm ? vm[1] : null }); return; }
-    if (/guests/i.test(to)) { setSheet({ kind: 'guests' }); return; }
-    if (/task/i.test(to)) { setSheet({ kind: 'tasks', focus: null }); return; }
-    if (/communication/i.test(to)) { toast('Approvals live in the app’s messages — not wired here yet.'); return; }
-    // ── "See the day plan" WAS A DEAD BUTTON (found by driving it, 2026-07-28) ──
-    // This case was a comment and nothing else: "we're already looking at it."
-    // The premise was half-true and the behaviour was wrong. On the live day the
-    // host IS on the day board — but the schedule is below the fold, and the
-    // nudge's own route says `focusField: 'ros-now'`, an anchor that existed
-    // NOWHERE in the shell. So a real click did nothing at all, silently, which
-    // is exactly the class "Glyph only when it navigates" exists to prevent.
-    // The anchor is now on the now-card; take her to it.
-    if (typeof document !== 'undefined') {
-      const el = document.getElementById('ros-now');
-      if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-    }
-    toast('The day plan is below.');
-  };
-  // Handled whispers — ONLY facts the data proves (original Focus semantics).
-  const dayWhispers = useMemo(() => {
-    if (!liveDay) return [];
-    const w = [];
-    // "Confirmed" only for replies (lib/confirmedCovers.coversWithWord, cause 3, P1-5).
-    const cw = coversWithWord(event);
-    if (cw.n > 0 && cw.word === 'confirmed') w.push(cw.n + ' confirmed');
-    else if (guests) w.push('planned for ' + guests);
-    if (foodPlan && foodPlan.itemCount > 0 && foodPlan.boughtCount >= foodPlan.itemCount) w.push('food shopped');
-    { const r = expectedHeadroom(money); if (r != null && r >= 0) w.push('budget on plan'); }
-    if (outdoor && String(event.rainPlan || '').trim()) w.push('rain backup set');
-    return w.slice(0, 4);
-  }, [liveDay, event, foodPlan, money.planned, money.expected, outdoor, guests]);
   // Who's helping — DERIVED people (ros owners + arriving confirmed vendors),
   // never a CRM. Caterer rows drop when the host is cooking (original rule).
   // RULED (parity audit): dayHelpers is V2-only day-crew intelligence with no
@@ -11826,38 +11884,6 @@ export default function HostShellV2() {
     );
   }
 
-  // THE DAY-OF LIST, ON THE DAY TOO (owner, 11/26/2026: on Thanksgiving morning the
-  // nine checks were gone). It lived only in the before-the-day view, so the list
-  // "the host clears the morning of" disappeared on that morning. One renderer,
-  // both views.
-  // A MOMENT WORTH A SPOT (owner, 11/26/2026: "little moments like when to take
-  // pictures"). Offered on the day only until now, when there is no time left to
-  // plan it; the before-the-day view offers it too. Every type has its own
-  // moments (momentLibrary; theDayCoversEveryType).
-  const momentSuggestion = () => {
-                let sugg = [];
-                try { sugg = suggestableMoments(event.type, ros) || []; } catch { sugg = []; }
-                if (!sugg.length) return null;
-                const m = sugg[0];
-                return (
-                  <div className="later-row" style={{ marginTop: 14, marginBottom: 'var(--sp-2)' }}>
-                    <span className="t" style={{ color: 'var(--carbon-muted)', fontWeight: 550, fontSize: 'var(--t-row-sub)' }}>
-                      Worth a spot on the schedule: {m.label || m.title || m.name}
-                    </span>
-                    <button className="mini" onClick={() => {
-                      try {
-                        // lib/dayOfEdits addMomentEdit (B7, 11/26/2026), the add
-                        // hostv4's The Day makes: the WHOLE effective run plus the
-                        // moment, rosEdited (WAVE-B's ownership rule). It used to
-                        // append to today's rows, which on a trip saved over the
-                        // other days.
-                        const ed = addMomentEdit(event, m);
-                        if (ed) patchEvent(ed.patch, ed.msg);
-                      } catch { toast('Couldn’t add it.'); }
-                    }}>Add it</button>
-                  </div>
-                );
-  };
 
   // THE DAY'S WEATHER (owner, 11/26/2026: "Yes build the weather line and rain
   // actions"). On the day, the forecast for any event: the plain line, and what
@@ -11865,15 +11891,6 @@ export default function HostShellV2() {
   // ice: the path). lib/weather dayWeather, the one hostv4's The Day reads.
   // `title` names the day when the card rides in the day-before plan
   // (lib/dayBefore dayWeatherLabel: "Tomorrow’s weather").
-  // REMINDERS IN HER CALENDAR on The Day (owner, 11/26/2026; the calendar
-  // renders, 11/29/2026, gap 4): one row beside the run, only when something on
-  // the day has a time. Opens RemindersSheet (lib/planCalendar dayRemindersIcs).
-  const dayRemindersRow = () => (hasDayReminders(event) ? (
-    <button type="button" className="frow remind-row" data-open-remind onClick={() => setSheet({ kind: 'remind' })}>
-      <span className="frow-l"><span className="frow-t">Reminders in your calendar</span><span className="frow-s">Each step and arrival, with an alert on your phone</span></span>
-      <span aria-hidden="true">›</span>
-    </button>
-  ) : null);
   const dayWeatherCard = (title) => {
     const w = (() => { try { return dayWeather(dayWx); } catch { return null; } })();
     if (!w) return null;
@@ -11899,79 +11916,6 @@ export default function HostShellV2() {
     );
   };
 
-  const dayOfCard = (eyebrow) => {
-                // What is checked, and each tick, are lib/dayOfEdits (dayOfList,
-                // dayOfTickEdit): the same reads and writes as hostv4's The Day.
-                const rc = (() => { try { return dayOfList(event); } catch { return null; } })();
-                if (!rc || !rc.items || !rc.items.length) return null;
-                const checked = (event.safetyChecked && typeof event.safetyChecked === 'object') ? event.safetyChecked : {};
-                // ONE RAIN PLAN (single-source audit, 11/18/2026): the 'weather'
-                // row was its own tick in safetyChecked while the rain section and
-                // readiness read event.rainPlan, so "If it rains: garage" could sit
-                // beside an unconfirmed "Rain / heat plan". The row now reads the
-                // saved plan, and with none saved a tap opens the rain editor —
-                // where the answer lives — instead of storing a second one.
-                const rainHas = rc.items.some((p) => p.via === 'rain' && p.checked);
-                const isRainRow = (p) => p.key === 'weather';
-                // ONE TICK (audit 2 lane A P0-6): a row derived from the checklist's
-                // own day-of step IS that step, so it reads and writes the step.
-                const isChecked = (p) => p.checked;
-                const done = rc.done;
-                const toggle = (key) => {
-                  const it = rc.items.find((p) => p.key === key);
-                  if (it && it.via === 'step' && !checked[key]) { toggleTask(it.stepIndex); return; }
-                  const ed = dayOfTickEdit(event, key);
-                  patchEvent(ed.patch, ed.msg);
-                };
-                return (
-                  <div className="card dayof-card">
-                    <SheetHero
-                      eyebrow={eyebrow}
-                      star={`${done} of ${rc.items.length}`}
-                      tone={done === rc.items.length ? 'ok' : undefined}
-                      sub={done === rc.items.length
-                        ? 'All confirmed.'
-                        : `${rc.items.length - done} still to confirm — ${rc.because}.`}
-                    />
-                    {rc.isDefault && (
-                      <p className="v-meta borrowed-note">
-                        We have no day-of list written for {String(event.type || 'this type').toLowerCase()} yet,
-                        so these are the safety basics every event shares. Add anything this one needs.
-                      </p>
-                    )}
-                    <div className="actions-row">
-                      <button className="vd-link dayof-fold" data-dayof-fold aria-expanded={!dayofHidden}
-                        onClick={() => setDayofHidden(!dayofHidden)}>{dayofHidden ? 'Show the list' : 'Hide the list'}</button>
-                    </div>
-                    {!dayofHidden && (() => {
-                      const row = (p, i) => (
-                        <button key={p.key} className={'frow' + (isChecked(p) ? ' got' : '')}
-                          style={{ animation: rowEnter(i) }} data-dayof-item={p.key}
-                          onClick={() => (isRainRow(p) && (rainHas || !checked[p.key]) ? setSheet({ kind: 'rain' }) : toggle(p.key))}>
-                          <span className="fcheck" aria-hidden="true" />
-                          <span className="f-main">
-                            <span className="f-name">{p.label}</span>
-                            {p.detail ? <span className="f-sub">{p.detail}</span> : null}
-                          </span>
-                        </button>
-                      );
-                      // Open rows in full; finished ones fold into one "N done" row.
-                      const open = rc.items.filter((p) => !isChecked(p));
-                      const fin = rc.items.filter(isChecked);
-                      return (<>
-                        {open.map(row)}
-                        {fin.length > 0 && (
-                          <button className="vd-link dayof-done" data-dayof-done aria-expanded={dayofDoneOpen}
-                            onClick={() => setDayofDoneOpen(!dayofDoneOpen)}>
-                            {fin.length} done{dayofDoneOpen ? ' · hide' : ' · show'}
-                          </button>
-                        )}
-                        {dayofDoneOpen && fin.map(row)}
-                      </>);
-                    })()}
-                  </div>
-                );
-  };
 
   // THE ONE PROGRESS HAIRLINE, as a function so the new shell's Next step panel can
   // carry it beside the question on a wide screen (owner, 12/1/2026, option B) while
@@ -12085,6 +12029,17 @@ export default function HostShellV2() {
                 );
   };
 
+  // THE DAY (stage day) renders from DayPage.jsx; these are what it reads.
+  const dayPageProps = {
+    partsNew,
+    SheetHero, cueMins, cuesAfterNow, dayAlerts, dayAllDone, dayHelpers, dayIdx, dayStarted, dayView,
+    dayWeatherCard, dayofDoneOpen, dayofHidden, days, doorsOpen, elegantMode, event, eventIsTheHostsOwn,
+    feedback, fmt12h, foodPlan, guests, isPast, liveDay, money, moveRosRow, nowActive, nowCue, nowMin,
+    nudgeFor, openCues, openDraft, outdoor, patchEvent, profile, ros, rosBasis, rosDragId, rosNudge,
+    rosOverId, rosOverlaps, rosRowFromPoint, rosState, rowEnter, setDayIdx, setDayView, setDayofDoneOpen,
+    setDayofHidden, setRosDragId, setRosOverId, setSheet, setTimeEditIds, solemn, stage, timeEditIds, toast,
+    toggleTask, ttHead, vf, writeRosCue, writeStartTime, wx
+  };
   return (
     <div className={['stagewrap', stageMode].filter(Boolean).join(' ')}
       data-bp={bp} data-wide={isWideScreen ? '1' : '0'} data-rail={railUp ? '1' : '0'}
@@ -13420,7 +13375,10 @@ export default function HostShellV2() {
                       {handledOpen && showProg && <div className="wc-slot" ref={setWcSlot} />}
                     </div>
                     {groups.map((g, gi) => {
-                      const rows = g.rows.filter((r) => r.k !== 'pass');
+                      // FEELING STUCK? rides right after Ask, as on All sections'
+                      // index: the phone's four tabs had no other way in (12/1/2026).
+                      // Its line is the help sheet's own promise.
+                      const rows = g.rows.filter((r) => r.k !== 'pass').flatMap((r) => (r.k === 'ask' ? [r, { k: 'help', label: 'Feeling stuck?', sub: 'Where you stand, and the next move' }] : [r]));
                       return rows.length ? (
                         <section key={g.title} className="yp-g" data-yp-group aria-label={g.title === 'Your plan' ? 'Sections' : g.title}>
                           <h3 className="yp-gt">{g.title === 'Your plan' ? 'Sections' : g.title}</h3>
@@ -15597,6 +15555,20 @@ export default function HostShellV2() {
                     </p>
                   )}
                   <div className="t-label">Where you stand{' '}{countedCaret()}</div>
+                  {/* YOUR PLAN'S PANEL (owner, 12/2/2026: "look at the spacing, font
+                      weights, and see if we need any more information", then "Yes"):
+                      the count in one line, over the bar; the three-line sentence
+                      it replaces is hidden in the panel (styles.css). Shown from
+                      1280 wide only, where Where you stand is the panel. */}
+                  {/* ONE PROGRESS READER (lib/planProgress): the same planParts the
+                      bar under it, the sidebar and What's counted read, so the line
+                      and the bar cannot disagree. */}
+                  {shellOn && planView === 'plan' && planTotal > 0 && (
+                    <p className="ws-count" data-ws-count data-done={planDone} data-total={planTotal}>
+                      {planDone} of {planTotal} handled
+                      {planTotal > planDone && <span>{' · '}{planTotal - planDone} open</span>}
+                    </p>
+                  )}
                   <div>
                     {(() => {
                       // TRUTH RULE (Todd, 2026-07-08): the tile reads the WIDER
@@ -15683,7 +15655,7 @@ export default function HostShellV2() {
                                     over the named chips and still asks "handled for WHAT?", then the
                                     gap was the goal-state, not the vocabulary — put a line back, but
                                     gated to the first visit, never always-on. */}
-                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 10px', marginTop: 8 }}>
+                                <div className="part-chips" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 10px', marginTop: 8 }}>
                                 {/* Each part is a real door (host report + audit #7):
                                     tap it to open that surface. stopPropagation so it
                                     routes instead of firing the tile's own handler.
@@ -15716,6 +15688,16 @@ export default function HostShellV2() {
                       );
                     })()}
                   </div>
+                  {/* What has gone past its date, NAMED (the sentence only said "one
+                      thing"): the engine's own lead item (eventOrientation
+                      severeBlocker), one tap to Next step, where it is the question. */}
+                  {shellOn && planView === 'plan' && orient && orient.blocker && orient.blocker.title && (
+                    <button type="button" className="ws-late" data-ws-late
+                      onClick={(e) => { e.stopPropagation(); goShellTab('next'); }}>
+                      <span className="ws-late-t"><small>Past its date</small>{orient.blocker.title}</span>
+                      <span className="chev" aria-hidden="true">›</span>
+                    </button>
+                  )}
                 </div>
                 <button className="tile tile-b" onClick={() => setSheet({ kind: 'guests' })}>
                   <div className="t-label">Guests</div>
@@ -15769,7 +15751,7 @@ export default function HostShellV2() {
                           vocabulary as `spent` right beside it: "(est.)" when the
                           whole figure is a guess, "· $N est." when only part is.
                           Never a second vocabulary (UX_08). */}
-                      {money.planned ? <><b>{fmt(money.committed)}</b> spoken for{money.committedEstimated > 0 ? (money.committedEstimated >= money.committed ? ' (est.)' : ` · ${fmt(money.committedEstimated)} est.`) : ''} · <b>{fmt(money.spent)}</b> spent{money.spentEstimated > 0 ? (money.spentEstimated >= money.spent ? ' (est.)' : ` · ${fmt(money.spentEstimated)} est.`) : ''}{(expectedHeadroom(money) ?? 0) < 0 ? <>{' · '}<span className="over-seg">{fmt(-expectedHeadroom(money)) + ' over, expected'}</span></> : ''}{spend.moneyDiscrepancies && spend.moneyDiscrepancies.length > 0 ? ' · payment records differ' : ''}</>
+                      {money.planned ? <><b>{fmt(money.spokenFor)}</b> spoken for · <b>{fmt(money.spent)}</b> spent{money.spentEstimated > 0 ? (money.spentEstimated >= money.spent ? ' (est.)' : ` · ${fmt(money.spentEstimated)} est.`) : ''}{(expectedHeadroom(money) ?? 0) < 0 ? <>{' · '}<span className="over-seg">{fmt(-expectedHeadroom(money)) + ' over, expected'}</span></> : ''}{spend.moneyDiscrepancies && spend.moneyDiscrepancies.length > 0 ? ' · payment records differ' : ''}</>
                         : (suggestedTotal
                           /* NO POPULATION. This read "mid-range for an event
                              this size", and the comment here claimed it shared
@@ -16799,851 +16781,7 @@ export default function HostShellV2() {
             </section>
           )}
 
-          {/* ══════════ THE DAY — live command surface on the day itself,
-              walkthrough preview any other day ══════════ */}
-          {stage === 'day' && liveDay && (
-            <section className="day-sec" role="main">
-              {/* DAY-OF NAV DEAD-END (host report 2026-09-13, "no way to get back from
-                  day of"): elegantMode hides the floating dock (.dock.dock-retired{display:none})
-                  and its documented replacement — the .ev-eyebrow "Menu" button that opens
-                  setSheet({kind:'nav'}) — was only ever wired into one Plan-tab hero branch
-                  (~7439), never here or on After. A host walking the day-of checklist had
-                  no way off this screen at all. Same button, same handler, no new surface —
-                  restoring the "ONE element every elegant screen keeps" invariant that
-                  branch's own comment already claims. */}
-              {/* On a tall iPad the bar is the menu (owner, 11/22/2026); the sample
-                  still says so, on its own line. */}
-              {elegantMode && ttHead && !eventIsTheHostsOwn && (
-                <div className="tt-r1 tt-r1-solo"><span className="tt-chip" data-sample-event>Sample</span></div>
-              )}
-              {elegantMode && !ttHead && (
-                <button className="ev-eyebrow" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
-                  <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
-                  {/* A SAMPLE SAYS SO (owner, 11/16/2026). A built-in sample's plan —
-                      its caterer bill, its vendors — read as the host's own when she
-                      landed on one. Every board layout carries this header, so the
-                      label is here once per layout, beside the text the tests read. */}
-                  {!eventIsTheHostsOwn && <span className="eb-sample" data-sample-event>Sample</span>}
-                  <span className="eb-text">Menu</span>
-                </button>
-              )}
-              <div className="eyebrow">
-                {dayAllDone ? 'All clear — that’s a wrap' : nowActive ? 'Today · live' : dayStarted ? 'Today · next up' : 'Today · starts soon'}
-                {' · '}{new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
-              </div>
-              {/* The REAL wall-clock — ticks every 30s; the day tells the host
-                  where it is, the host never hunts for their place. */}
-              <div className="clock">
-                {(() => { const h = Math.floor(nowMin / 60); const m = nowMin % 60; return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`; })()}
-              </div>
-              {dayWhispers.length > 0 && (
-                <div className="pills" style={{ margin: '-14px 0 18px' }}>
-                  {dayWhispers.map(w => <span key={w} className="pill p-ok" style={{ cursor: 'default' }}>{w}</span>)}
-                </div>
-              )}
-              {/* Until the doors open: once the event is under way the timeline leads. */}
-              {dayWeatherCard()}
-              {dayRemindersRow()}
-              {!doorsOpen && dayOfCard('Before guests arrive')}
-              {/* Day alerts — the SAME engine the production app reads
-                  (lib/dayAlerts): what needs you RIGHT NOW, three calm tiers. */}
-              {rosOverlaps > 0 && (
-                <div className="later-row" style={{ background: 'var(--warn-tint)', borderRadius: 'var(--r-md)', padding: '10px 14px', marginBottom: 'var(--sp-2)' }}>
-                  <span className="t" style={{ color: 'var(--warn)', fontWeight: 650 }}>
-                    {rosOverlaps} {rosOverlaps === 1 ? 'moment overlaps' : 'moments overlap'} another on {THE_SCHEDULE} — worth a look before things collide.
-                  </span>
-                </div>
-              )}
-              {nudgeFor('program')}
-              {momentSuggestion()}
-              {dayAlerts.map(a => {
-                // THEY'RE HERE (owner, 11/26/2026: "Yes add They're here to hostv2").
-                // A vendor's late or arrival alert carries the one tap that ends it:
-                // lib/dayOfEdits vendorArrivalEdit, the arrivalStatus the alert reads
-                // (hostv4's Vendors today writes the same). No screen here wrote it,
-                // so "X hasn't arrived" could not be cleared.
-                const arrivalOf = /^(?:ov|confirm)-(.+)$/.exec(String(a.id || ''));
-                return (
-                <div key={a.id} data-day-alert={a.id} style={{ display: 'flex', gap: 8, alignItems: 'stretch', marginBottom: 'var(--sp-2)' }}>
-                <button onClick={() => alertSheet(a)}
-                  style={{
-                    display: 'block', flex: 1, minWidth: 0, textAlign: 'left', border: 'none', cursor: 'pointer',
-                    borderRadius: 'var(--r-row)', padding: 'var(--sp-3) 14px', font: 'inherit',
-                    background: a.tier === 'critical' ? 'var(--danger-tint)' : a.tier === 'warning' ? 'var(--warn-tint)' : 'var(--steel-tint)',
-                    color: 'var(--carbon-text)',
-                  }}>
-                  {/* WAVE-5 (visual): critical vs warning used to differ by HUE alone —
-                      identical in grayscale. One mechanism, a tier word chip — the WORD
-                      carries the tier, color just agrees with it. The calm info tier
-                      stays chipless: no chip is itself the third form.
-                      WAVE-6 (e): the critical word was "Now" — the third "Now" on this
-                      screen ("Happening now", the walkthrough's "Now" header). Renamed
-                      "Can't wait": the same urgency in host words (the app already says
-                      "This can't wait" on day-of venue copy), zero collision.
-                      WAVE-6 (b): critical text on dark grounds reads --danger-text
-                      (theme.js — measured ≥5.5:1 on every day-of ground; --danger and
-                      --danger-solid stay fill anchors). */}
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    {(a.tier === 'critical' || a.tier === 'warning') && (
-                      <span style={{ flexShrink: 0, fontSize: 'var(--t-caption-min)', fontWeight: 800, padding: '2px 7px', borderRadius: 'var(--r-pill)', color: a.tier === 'critical' ? 'var(--danger-text)' : 'var(--warn)', background: 'var(--bg-band)' }}>
-                        {a.tier === 'critical' ? 'Can’t wait' : 'Watch'}
-                      </span>
-                    )}
-                    <span style={{ minWidth: 0, fontSize: 'var(--t-body-s)', fontWeight: 750, color: a.tier === 'critical' ? 'var(--danger-text)' : a.tier === 'warning' ? 'var(--warn)' : 'var(--steel-soft)' }}>{a.headline}</span>
-                  </span>
-                  {a.move && <span style={{ display: 'block', fontSize: 'var(--t-row-sub)', marginTop: 2, color: 'var(--carbon-muted)' }}>{a.move}</span>}
-                </button>
-                {arrivalOf && (
-                  <button className="mini" data-vendor-here style={{ flexShrink: 0, alignSelf: 'center', minHeight: 44 }}
-                    onClick={() => { const ed = vendorArrivalEdit(event, arrivalOf[1], 'arrived'); if (ed) patchEvent(ed.patch, ed.msg); }}>They’re here</button>
-                )}
-                </div>
-                );
-              })}
-              {dayAllDone ? (
-                // Shared DAY_COMPLETE_COPY (lib/dayOfCopy.js) — same words
-                // legacy renders, not a separately-authored version.
-                <div className="now-card" style={{ borderColor: 'var(--ok)', marginTop: 6, background: 'var(--ok-tint)', boxShadow: '0 0 28px -8px rgba(79,174,122,.4)' }}>
-                  <div className="now-label" style={{ color: 'var(--ok)' }}>{DAY_COMPLETE_COPY.eyebrow}</div>
-                  <h2>{DAY_COMPLETE_COPY.headline}</h2>
-                  <p className="meta">{DAY_COMPLETE_COPY.body}</p>
-                </div>
-              ) : nowCue && (
-                // "Green means live" — ported from legacy's day-of spine (App.js
-                // ~34667: live-bordered card, tinted background, glow) so the
-                // ONE moment actually happening now reads unmistakably
-                // different from "up next"/"up first", which stay neutral.
-                <div className="now-card" id="ros-now" style={nowActive
-                  ? { marginTop: 6, borderColor: 'var(--ok)', background: 'var(--ok-tint)', boxShadow: '0 0 28px -8px rgba(79,174,122,.4)' }
-                  : { marginTop: 6 }}>
-                  <div className="now-label" style={nowActive ? { color: 'var(--ok)' } : undefined}>{nowActive ? 'Happening now' : (dayStarted ? 'Next up' : 'Up first') + (nowCue.time ? ' · ' + fmt12h(nowCue.time) : '')}</div>
-                  <h2>{nowCue.segment}</h2>
-                  <p className="meta">
-                    {[nowActive && nowCue.time ? 'started ' + fmt12h(nowCue.time) : null, nowCue.location, nowCue.owner && ('owner: ' + nowCue.owner), nowCue.vendorName].filter(Boolean).join(' · ')}
-                  </p>
-                  {nowCue.notes && <p className="meta">{nowCue.notes}</p>}
-                  {/* Vendor operational line — the cue's vendor with their
-                      arrival + ON-SITE contact (day-of cell beats office line)
-                      and a real call link. */}
-                  {(() => {
-                    const v = (event.vendors || []).find(x => x && (x.id === nowCue.vendorId || (nowCue.vendorName && x.name === nowCue.vendorName)));
-                    if (!v) return null;
-                    const phone = v.dayOfPhone || v.phone || '';
-                    const who = v.dayOfContactName || v.contactName || v.name;
-                    if (!phone && !v.arrivalTime) return null;
-                    return (
-                      <p className="meta" style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', flexWrap: 'wrap' }}>
-                        {[v.arrivalTime ? 'arrives ' + fmt12h(v.arrivalTime) : null, who && who !== v.name ? 'on-site: ' + who : null].filter(Boolean).join(' · ')}
-                        {phone ? <a className="mini" style={{ textDecoration: 'none' }} href={'tel:' + String(phone).replace(/[^+\d]/g, '')}>Call {String(who).split(/\s+/)[0]}</a> : null}
-                      </p>
-                    );
-                  })()}
-                  <button className="cta" style={{ marginTop: 6 }} onClick={() => {
-                    // Same single-truth write as ever: per-cue rosDone only; the
-                    // NOW cue re-derives, so this IS the advance.
-                    if (nowCue.id) {
-                      patchEvent({ rosDone: { ...(event.rosDone || {}), [nowCue.id]: true } }, null);
-                      if (!solemn && openCues.length === 1) feedback('magic');
-                    }
-                  }}>
-                    {solemn ? 'Continue when ready' : (openCues.length === 1 ? 'Done — that’s the last one' : 'Done — what’s next')}
-                  </button>
-                </div>
-              )}
-              {cuesAfterNow.length > 0 && (
-                <div className="then">
-                  {/* Bridges the Happening Now bounding box straight into the
-                      spine rail below, so the green reads as one continuous
-                      live thread — legacy runs the rail green for the whole
-                      day-of, not just behind the NOW box (App.js ~34635). */}
-                  <div className="then-spine-link" aria-hidden="true" />
-                  <div className="eyebrow" style={{ marginBottom: 'var(--sp-2)' }}>{solemn ? 'The rest, in their time' : <>Then · {cuesAfterNow.length} more moment{cuesAfterNow.length === 1 ? '' : 's'}</>}</div>
-                  <div className="then-spine">
-                  {/* EVERY MOMENT ON A ROW (host ruling 2026-07-28: "let's make all
-                      visible on rows"). This was capped at 7 with a "+N more" stub —
-                      fine when a playbook authored 8 day-of cues, wrong now that every
-                      type carries a full programme (14 rows on average). A host running
-                      the day should see the whole day, not a teaser. */}
-                  {cuesAfterNow.map((r, i) => {
-                    const m = cueMins(r.time);
-                    const behind = m !== null && m < nowMin;
-                    return (
-                      // Tappable: a behind-schedule host records finished-late work
-                      // right on the row (same single-truth rosDone write) — the
-                      // NOW card alone can't reach a cue whose time already passed.
-                      <button className={'then-row' + (behind ? ' is-behind' : i === 0 ? ' is-next' : '')} key={r.id || i}
-                        style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', borderBottom: '1px solid var(--carbon-line)', color: 'inherit', font: 'inherit', cursor: 'pointer' }}
-                        onClick={() => { if (r.id) patchEvent({ rosDone: { ...(event.rosDone || {}), [r.id]: true } }, 'Recorded: ' + String(r.segment || '').slice(0, 44) + '…'); }}>
-                        <span className="dot" aria-hidden="true" />
-                        <span className="d" style={behind ? { color: 'var(--warn)', fontWeight: 800 } : i === 0 ? { color: 'var(--steel-soft)', fontWeight: 800 } : undefined}>
-                          {behind ? 'BEHIND · ' + fmt12h(r.time || '') : i === 0 ? 'NEXT · ' + fmt12h(r.time || '') : fmt12h(r.time)}
-                        </span>
-                        <span>{r.segment}{r.vendorName ? ' — ' + r.vendorName : ''}{(() => {
-                          const v = (event.vendors || []).find(x => x && (x.id === r.vendorId || (r.vendorName && x.name === r.vendorName)));
-                          return v && v.arrivalTime ? <span style={{ color: 'var(--carbon-muted)' }}> · arrives {fmt12h(v.arrivalTime)}</span> : null;
-                        })()}</span>
-                      </button>
-                    );
-                  })}
-
-                  </div>
-                </div>
-              )}
-              {ros.some(r => r && r.done) && !dayAllDone && (
-                <p className="grounding" style={{ marginTop: 'var(--sp-3)', color: 'var(--carbon-muted)' }}>
-                  {ros.filter(r => r && r.done).length} already run — the day has them.
-                </p>
-              )}
-              {dayHelpers.length > 0 && (
-                <div style={{ marginTop: 28 }}>
-                  {/* UX_11 rule 12: this list is the day crew (the venue, the DJ
-                      and the helpers, with their times), not the helper count
-                      Space and the board print under "Who's helping". */}
-                  <div className="eyebrow" style={{ marginBottom: 10 }}>Your day crew · {dayHelpers.length}</div>
-                  {dayHelpers.map((h, i) => (
-                    <div className="then-row" key={i} style={{ alignItems: 'center' }}>
-                      <span aria-hidden style={{
-                        width: 28, height: 28, borderRadius: '50%', flexShrink: 0, display: 'inline-flex',
-                        alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 800,
-                        background: 'var(--steel-tint)', color: 'var(--steel-soft)',
-                      }}>{String(h.name).trim().charAt(0).toUpperCase()}</span>
-                      <span style={{ flex: 1, minWidth: 0 }}>
-                        <span style={{ display: 'block', fontWeight: 700 }}>{h.name}
-                          {h.coi && h.coi.label ? <span className="tag plan" style={{ marginLeft: 'var(--sp-2)', color: h.coi.level === 'safe' ? 'var(--muted)' : 'var(--warn)', background: h.coi.level === 'safe' ? 'var(--bg-band)' : 'var(--warn-tint)' }}>{h.coi.label}</span> : null}
-                        </span>
-                        <span style={{ display: 'block', fontSize: 'var(--t-row-sub)', color: 'var(--carbon-muted)' }}>{h.role}</span>
-                      </span>
-                      <span className="d" style={{ minWidth: 0 }}>{h.time ? fmt12h(h.time) : ''}</span>
-                    </div>
-                  ))}
-                  <div style={{ marginTop: 10 }}>
-                    {/* One name for one thing (rules 4 and 8, 11/24/2026): the
-                        button said "helper brief", the draft it opens is titled
-                        "Everyone’s part today". It now says what it opens. */}
-                    <button className="cta soft" style={{ width: '100%' }} onClick={() => { try { openDraft('Everyone’s part today', draftHelperBrief(event, profile, { ros })); } catch { toast('Couldn’t draft it.'); } }}>
-                      Draft everyone’s part today
-                    </button>
-                    <div className="pill-grid" style={{ marginTop: 'var(--gap-chip)' }}>
-                      <button className="mini" onClick={() => window.print()}>Print the day sheet</button>
-                      {(vf.name || vf.city) && <button className="mini" onClick={() => { try { openDraft('Parking instructions', draftParkingInstructions(event)); } catch { toast('Couldn’t draft it.'); } }}>Parking note</button>}
-                    </div>
-                  </div>
-                </div>
-              )}
-              {/* IF SOMETHING GOES WRONG (host ask 2026-07-28) — the day-of incident
-                  plan, PROCEDURAL only per the FTC/FDA boundary: each line quotes a
-                  cited authority (NIAAA/NHTSA/AHA/CPI/NDPA…), the 911 line carries
-                  the REAL venue address, conditional lines gate on real fields
-                  (outdoor → heat, water+kids → watcher). Never diagnostic. */}
-              {(() => {
-                let ip = null;
-                try { ip = incidentPlanFor(event); } catch { ip = null; }
-                if (!ip || !ip.lines || !ip.lines.length) return null;
-                return (
-                  <details className="latercard" style={{ marginTop: 'var(--sp-3)' }}>
-                    <summary style={{ cursor: 'pointer', fontWeight: 650 }}>If something goes wrong</summary>
-                    {ip.lines.map((l) => (
-                      <p key={l.key} className="grounding" style={{ margin: '8px 0 0' }}>
-                        <strong style={{ color: 'var(--ink-soft)' }}>{l.label}</strong> — {l.text}
-                      </p>
-                    ))}
-                    <p className="grounding" style={{ marginTop: 10 }}>
-                      Grounded to NIAAA, NHTSA, AHA, CPI, and the NDPA — {ip.boundary} Sources listed under You &amp; settings → Grounding.
-                    </p>
-                  </details>
-                );
-              })()}
-            </section>
-          )}
-          {stage === 'day' && !liveDay && (
-            <section className="day-sec" role="main">
-              {/* Same day-of nav dead-end fix as the liveDay branch above — see
-                  that comment. This is the branch a same-day event with no ROS
-                  times set yet actually renders (host-confirmed dead end). */}
-              {/* On a tall iPad the bar is the menu (owner, 11/22/2026); the sample
-                  still says so, on its own line. */}
-              {elegantMode && ttHead && !eventIsTheHostsOwn && (
-                <div className="tt-r1 tt-r1-solo"><span className="tt-chip" data-sample-event>Sample</span></div>
-              )}
-              {elegantMode && !ttHead && (
-                <button className="ev-eyebrow" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
-                  <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
-                  {/* A SAMPLE SAYS SO (owner, 11/16/2026). A built-in sample's plan —
-                      its caterer bill, its vendors — read as the host's own when she
-                      landed on one. Every board layout carries this header, so the
-                      label is here once per layout, beside the text the tests read. */}
-                  {!eventIsTheHostsOwn && <span className="eb-sample" data-sample-event>Sample</span>}
-                  <span className="eb-text">Menu</span>
-                </button>
-              )}
-              {/* ── BEFORE THE BIG DAY (audit item 3, 2026-08-21) ─────────────
-                  `playbookDayOfChecklist` has existed and worked for months and
-                  had ZERO imports in hostv2 — the frozen CRA rendered it and
-                  the shipping shell never did. So the one list that answers
-                  "what has to be true before the doors open" reached nobody.
-                  An engine that is correct and unwired is, from the host's
-                  chair, identical to one that was never written.
-
-                  Confirm state persists to `event.safetyChecked` keyed on the
-                  authored item id — the SAME shape the CRA used, so an event
-                  that was ticked off there keeps its ticks here.
-
-                  The default list says it is a default, for the same reason
-                  the borrowed playbook does: 32 of 39 playbooks author no
-                  day-of list, and a generic safety floor presented as this
-                  event's own would be a claim we have not earned. */}
-              {dayWeatherCard()}
-              {dayRemindersRow()}
-              {dayOfCard('Before the big day')}
-              {momentSuggestion()}
-              <div className="eyebrow">{event.date ? new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : 'No date'} · {isPast ? 'as it ran' : 'preview'}</div>
-              {days === 0 && rosState === 'untimed' && (
-                <p className="grounding" style={{ margin: 'var(--sp-2) 0 0', color: 'var(--carbon-muted)' }}>
-                  No times are set yet, so there’s no live clock. Walking through by hand still records what’s done.
-                </p>
-              )}
-              {/* ── WHOSE DAY THIS RUN-OF-SHOW IS WRITTEN FOR (host ask 2026-09-23)
-                  The agenda is byte-identical for a host cooking in a rented
-                  house and a host in a room block with a caterer dropping the
-                  food off — measured with `food_style` answered both ways:
-                  eleven rows, same text, every one stamped `Host`.
-
-                  This does NOT rewrite or re-own the beats. Audited: schedule
-                  entries author four fields and `owner` is not one of them, so
-                  the `Host` on each row is an engine literal, not a discarded
-                  authored value — there is no signal saying which beats a
-                  caterer performs. Deciding that would be authoring a
-                  run-of-show nobody researched, and `Order pizza/trays` resolves
-                  to the same `usesCaterer` as drop-off catering while plainly
-                  leaving the host to put the food out. So the basis is STATED
-                  and the beats are left alone. lib/rosBasis owns the rule; the
-                  real fix is per-playbook `copyByAnswer` on the food beats,
-                  which the engine already supports. */}
-              {ros.length > 0 && rosBasis && (
-                <p className="grounding" style={{ margin: 'var(--sp-3) 0 0' }}>{rosBasis.text}</p>
-              )}
-              {ros.length > 0 && (
-                <div className="picker" style={{ margin: 'var(--sp-3) 0' }}>
-                  <button className="chip" style={{ padding: 'var(--sp-1) 10px', fontSize: 'var(--t-pill)' }} aria-pressed={dayView === 'walk'} onClick={() => setDayView('walk')}>Walk it</button>
-                  <button className="chip" style={{ padding: 'var(--sp-1) 10px', fontSize: 'var(--t-pill)' }} aria-pressed={dayView === 'list'} onClick={() => setDayView('list')}>Full agenda</button>
-                </div>
-              )}
-              {ros.length > 0 && dayView === 'list' ? (
-                <>
-                  {/* ── SAY WHAT THE CONTRACT IS HOLDING BACK (re-run of the day model,
-                      2026-07-29) ────────────────────────────────────────────────────
-                      effectiveRos refuses to overwrite a run of show the host has
-                      touched. That is right, and it was SILENT: driven live on a
-                      host-made BBQ, the Full agenda was four rows with nothing during
-                      the event, while the playbook held beats it had quietly stood
-                      down from. Correct behaviour that reads as a broken day sheet.
-                      One line, only when there is genuinely something withheld. It
-                      does not offer to overwrite her sheet — the contract is the
-                      point — it just stops the silence. */}
-                  {(() => {
-                    // HERS WINS, BEATS SUGGESTED (owner, 11/22/2026; Wanda audit P0-4).
-                    // A run of show she brought is shown exactly as written; the
-                    // playbook's beats she doesn't have yet are offered here, one
-                    // tap each, and an added beat becomes one of her rows.
-                    let sugg = [];
-                    try { sugg = rosSuggestions(event) || []; } catch (_e) { sugg = []; }
-                    if (sugg.length) {
-                      const addBeat = (r) => {
-                        const row = { id: 'ros-' + Date.now().toString(36), time: r.time || '', segment: r.segment, notes: '' };
-                        if (r.day) row.day = r.day;
-                        const mine = Array.isArray(event.ros) ? event.ros.slice() : [];
-                        const at = r.time ? mine.findIndex((x) => x && parseStartMinutes(x.time) != null && parseStartMinutes(x.time) > parseStartMinutes(r.time)) : -1;
-                        if (at < 0) mine.push(row); else mine.splice(at, 0, row);
-                        patchEvent({ ros: mine }, 'Added to your night: ' + String(r.segment).slice(0, 48));
-                      };
-                      return (
-                        <div className="ros-sugg" data-ros-suggestions>
-                          <p className="grounding ros-sugg-lead">
-                            This is your {SCHEDULE_WORD}, so it stays as you wrote it. Add to your night? The {String(event.type || 'event').toLowerCase()} playbook suggests:
-                          </p>
-                          {sugg.map((r) => (
-                            <div key={r.id} className="then-row ros-sugg-row" data-ros-suggestion>
-                              <span className="d ros-sugg-when">{r.time ? fmt12h(r.time) : '·'}</span>
-                              <span className="ros-sugg-what">{r.segment}{!r.time && r.rel ? <span className="ros-sugg-rel"> · {r.rel}</span> : null}</span>
-                              <button type="button" className="mini" onClick={() => addBeat(r)} aria-label={'Add to your night: ' + r.segment}>Add</button>
-                            </div>
-                          ))}
-                        </div>
-                      );
-                    }
-                    let w = null;
-                    try { w = withheldPlaybookBeats(event); } catch (_e) { w = null; }
-                    if (!w || !w.owned || !w.count) return null;
-                    return (
-                      <p className="grounding" style={{ margin: '0 0 var(--sp-3)', color: 'var(--muted)' }}>
-                        This is your {SCHEDULE_WORD}, so it stays as you wrote it.
-                        {' '}The {String(event.type || 'event').toLowerCase()} playbook has {w.count} more {w.count === 1 ? 'moment' : 'moments'} it didn’t add
-                        {w.program > 0 ? `, ${w.program} of them during the event itself` : ''}.
-                      </p>
-                    );
-                  })()}
-                  {/* Day-Preview agenda-list (task #54 candidate): the whole day as
-                      one scannable list — a planner can see gaps, ownership, and
-                      collisions at a glance instead of stepping one moment at a time.
-                      Same effectiveRos source as the stepper; overlaps flagged inline. */}
-                  {rosOverlaps > 0 && (
-                    <div className="later-row" style={{ margin: '0 0 var(--sp-3)', background: 'var(--warn-tint)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3) 14px' }}>
-                      <span className="t" style={{ color: 'var(--warn)', fontWeight: 700 }}>{rosOverlaps} {rosOverlaps === 1 ? 'moment overlaps' : 'moments overlap'} another — flagged below.</span>
-                    </div>
-                  )}
-                  {/* THE START TIME, PROPOSED AND OWNED (2026-07-14).
-                      The schedule used to manufacture clock times out of nothing: with only
-                      "afternoon" it printed 3:00 PM, and with nothing at all it anchored the
-                      whole day to a bare 15:00 — times that were shown as fact, SENT TO
-                      VENDORS in the brief, and frozen into event.ros the moment the host
-                      edited any row. The order of the day is real; the hours were invented.
-
-                      Now the rows say what they actually know ("2h before guests arrive"),
-                      and the host is offered the one decision that turns all of it into real
-                      times. V2 had NO start-time editor at all — the field existed in the
-                      model and nothing could write it — so this is both the proposal and the
-                      capture. Grounded: the seed is the host's OWN time-of-day bucket, and we
-                      say so. Nothing is written until they tap. */}
-                  {/* BOTH CAN EDIT (owner 11/22/2026): once the day is on her clock
-                      this row used to vanish, leaving Date & time the only place
-                      to move the hour. It stays while the playbook's day follows
-                      the start time; a run of show she wrote herself keeps its
-                      own times, so there it shows only while rows are unclocked. */}
-                  {ros.length > 0 && (ros.some(r => !r.time) || !((event.rosEdited || hostRosRows(event).length) && Array.isArray(event.ros) && event.ros.length)) && (() => {
-                    // THE START TIME — GROUNDED, PROPOSED, THE HOST'S TO CHANGE (2026-07-14).
-                    //
-                    // This used to be invented: with only "afternoon" the schedule printed
-                    // 3:00 PM, and with nothing at all it anchored the whole day to a bare
-                    // 15:00 — times shown as fact, SENT TO A CATERER as their load-in, and
-                    // frozen into event.ros on the first edit. The rows now say what they
-                    // actually know ("2h before guests arrive"), and this offers the one
-                    // decision that turns all of them into real times.
-                    //
-                    // The proposal is GROUNDED, not guessed (lib/startTime.js). weather.js
-                    // has been computing a REAL sunset for the event's date and city this
-                    // whole time — "real, computed — never fabricated", its own words — and
-                    // NOTHING CONSUMED IT. An outdoor event should finish in the light, and
-                    // the playbook authors its own typical run-length, so:
-                    //
-                    //    "Sunset is 8:14 PM that day, and a crab feast runs about 4 hours —
-                    //     so a 3:44 PM start has you finishing in the light."
-                    //
-                    // Every number in that sentence is real. With no forecast we fall back to
-                    // the host's OWN time-of-day word (their statement, made precise — and we
-                    // say so). With neither, we propose NOTHING rather than invent.
-                    const prop = (() => { try { return proposeStartTime(event, wx); } catch (_e) { return null; } })();
-                    // RE-AUDIT (fresh-eyes, 2026-07-14): with a DERIVED default start time the
-                    // run of show now honestly shows relative labels — which makes THIS block
-                    // reachable in a third state: a time exists, but it is OURS. proposeStartTime
-                    // returns null then (a time is set), so the old copy fell through to
-                    // "no clock" — wrong. Say what is actually true: we set it, here's why,
-                    // one tap makes it yours and puts the whole day on the clock.
-                    const derived = String(event.startTimeSource || '') === 'derived' && String(event.startTime || '').trim();
-                    const reading = derived ? startTimeReading(event) : null;
-                    return (
-                      <div className="later-row" style={{ margin: '0 0 var(--sp-3)', background: 'var(--card)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3) 14px' }}>
-                        <p className="grounding" style={{ margin: 0 }}>
-                          {/* "We pencilled it — not you" is true of a time the app
-                              built from a bucket, and FALSE of one the host typed
-                              the NUMBER of ("cookout at 5"). Saying it there would
-                              trade one inaccuracy for another, so a read time gets
-                              its own sentence naming what she said and what we made
-                              of it — lib/startTimeFieldsToPersist.js#startTimeReading. */}
-                          {derived && reading
-                            ? <><b>{reading.line}</b> Every line below reads from it.</>
-                            : derived
-                            ? <><b>We pencilled in {(() => { const [h, m] = String(event.startTime).split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${ap}`; })()} — not you.</b> Confirm it and every line below becomes a real clock time.</>
-                            : startTimeIsConfirmed(event)
-                            ? <>Every line below reads from this start time.</>
-                            : <>These moments are in order but not on a clock — set a start time and every line below becomes a real one.</>}
-                        </p>
-                        <div className="actions-row" style={{ marginTop: 'var(--sp-2)', alignItems: 'center' }}>
-                          <span className="of">{startTimeFieldWords(event).label}</span>
-                          <input className="field" type="time" style={{ maxWidth: 130, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
-                            value={event.startTime || ''}
-                            onChange={e => writeStartTime({ startTime: e.target.value }, 'Start time set — the whole day reads from it now.')}
-                            aria-label={startTimeFieldWords(event).aria} />
-                          {derived ? (
-                            <button className="mini" onClick={() => writeStartTime({ confirm: true },
-                              'Start time confirmed — the whole day reads from it now.')}>
-                              that’s right
-                            </button>
-                          ) : prop && (
-                            <button className="mini" onClick={() => writeStartTime({ startTime: prop.hhmm },
-                              'Start time set — the whole day reads from it now.')}>
-                              use {prop.label}
-                            </button>
-                          )}
-                        </div>
-                        {derived && event.startTimeWhy
-                          ? <p className="grounding" style={{ margin: '6px 0 0' }}>{event.startTimeWhy}</p>
-                          : prop && <p className="grounding" style={{ margin: '6px 0 0' }}>{prop.why}</p>}
-                      </div>
-                    );
-                  })()}
-                  <div className="agenda">
-                    {ros.map((r, i) => {
-                      const prev = ros[i - 1];
-                      const clash = !!(r && r.time && prev && prev.time && r.time <= prev.time);
-                      const dragging = rosDragId && r.id === rosDragId;
-                      const over = rosDragId && rosOverId && r.id === rosOverId && !dragging;
-                      return (
-                        <div className={'then-row' + (r.done ? ' is-done' : '')} key={r.id || i} data-ros-id={r.id || ''}
-                          style={{ alignItems: 'center', flexWrap: 'wrap', gap: 'var(--sp-2)',
-                            ...(dragging ? { opacity: .45 } : null),
-                            ...(over ? { boxShadow: 'inset 0 2px 0 var(--steel-soft)' } : null) }}>
-                          {/* A row without a clock is not an unknown row — it is a row whose
-                              ORDER we know and whose HOUR the host has not given us. Show the
-                              knowledge we have ("2h before guests arrive"), not an em-dash and
-                              not an invented "15:00". */}
-                          {/* 12-hour only on agendas (host order 2026-07-28) — stored HH:MM stays 24h, display never. */}
-                          <span className="d" style={{ minWidth: 54 }}>{r.time ? fmt12h(r.time) : (r.rel ? '·' : '—')}</span>
-                          {/* An owner prints only when it names someone: the engine's
-                              literal "Host" on every row said nothing (Wanda audit P0-4). */}
-                          <span style={{ flex: 1, minWidth: 0 }}>{r.segment}{r.vendorName ? ' — ' + r.vendorName : ''}{r.owner && r.owner !== r.vendorName && !/^(host|you|me)$/i.test(String(r.owner).trim()) ? <span style={{ color: 'var(--carbon-muted)' }}> · {r.owner}</span> : null}
-                            {!r.time && r.rel && <span style={{ color: 'var(--carbon-muted)' }}> · {r.rel}</span>}</span>
-                          {/* HIDE MARKED SURPRISES (owner, 11/22/2026): a marked moment is
-                              left out of the family link. Her own rows only — the
-                              playbook's rows are not stored until she owns them. */}
-                          {r.id && !r.generated && (
-                            <button type="button" className="mini" data-ros-surprise aria-pressed={!!r.surprise}
-                              onClick={() => writeRosCue(r.id, { surprise: !r.surprise }, r.surprise ? 'No longer a surprise — the family link shows it.' : 'Marked as a surprise — the family link leaves it out.')}>
-                              {r.surprise ? 'Surprise · hidden from family' : 'Surprise?'}
-                            </button>
-                          )}
-                          {clash && <span className="tag plan" style={{ color: 'var(--warn)', background: 'var(--warn-tint)' }}>overlaps</span>}
-                          {r.done && <span className="tag plan" style={{ color: 'var(--ok)', background: 'var(--ok-tint)' }}>Done</span>}
-                          {/* DRAG HANDLE (host ask 2026-07-28) — pointer-drag reorders (touch
-                              included; touch-action none keeps scroll from hijacking), arrow
-                              keys nudge one slot for keyboard/SR users. Real stroke SVG grip
-                              per the no-dingbat rule; rows without ids stay read-only. */}
-                          {r.id ? (
-                            <button type="button" className="mini" aria-label={'Move ' + String(r.segment || 'this moment')}
-                              style={{ touchAction: 'none', cursor: 'grab', padding: '4px 8px', minHeight: 0, lineHeight: 1 }}
-                              onKeyDown={(e) => { if (e.key === 'ArrowUp') { e.preventDefault(); rosNudge(r.id, -1); } if (e.key === 'ArrowDown') { e.preventDefault(); rosNudge(r.id, 1); } }}
-                              onPointerDown={(e) => {
-                                e.preventDefault();
-                                try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* capture is best-effort */ }
-                                setRosDragId(r.id); setRosOverId(r.id);
-                              }}
-                              onPointerMove={(e) => {
-                                if (!rosDragId) return;
-                                const id = rosRowFromPoint(e.clientX, e.clientY);
-                                if (id) setRosOverId(id);
-                              }}
-                              onPointerUp={() => {
-                                if (rosDragId && rosOverId && rosDragId !== rosOverId) moveRosRow(rosDragId, rosOverId);
-                                setRosDragId(null); setRosOverId(null);
-                              }}
-                              onPointerCancel={() => { setRosDragId(null); setRosOverId(null); }}>
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ display: 'block' }} aria-hidden="true">
-                                <path d="M4 9h16M4 15h16" />
-                              </svg>
-                            </button>
-                          ) : null}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </>
-              ) : ros.length === 0 ? (
-                <>
-                  <h1 className="mega" style={{ fontSize: 'var(--t-display-l)', lineHeight: 1.08 }}>No {SCHEDULE_WORD} yet</h1>
-                  <p className="day-empty">Your day schedule fills in as vendors and their arrival times settle — then this screen becomes one thing at a time, in the order the day runs.</p>
-                  {/* Per-screen audit: the old empty state told a real host to “Try the
-                      Wedding” (a demo) with no real action. The run of show is built from
-                      vendor arrival times, so route to the surface that populates it. */}
-                  <button className="cta" style={{ marginTop: 18 }} onClick={() => setSheet({ kind: 'vendors' })}>Add vendors &amp; arrival times</button>
-                </>
-              ) : dayIdx >= ros.length ? (
-                <>
-                  <div className="clock" style={solemn ? { fontSize: 'clamp(30px,10cqw,40px)', fontFamily: 'var(--serif-read)', fontWeight: 500, letterSpacing: '-.01em' } : { fontSize: 'clamp(34px,11cqw,44px)', fontWeight: 700, letterSpacing: '-.03em' }}>{solemn ? 'That’s all of it. Thank you for carrying today.' : 'That’s the whole day.'}</div>
-                  <p className="day-empty">All {ros.length} moments walked through, in order, from {THE_SCHEDULE}.</p>
-                  <button className="cta" style={{ marginTop: 18 }} onClick={() => setDayIdx(0)}>Walk it again</button>
-                </>
-              ) : (
-                <>
-                  {/* Figma 331:61: NO giant clock — the time rides in the eyebrow ("10:30 · NOW"),
-                      the MOMENT NAME is the hero. "Walk it" shows ONE calm moment; the full editable
-                      list lives in "Full agenda". */}
-                  {/* PROPOSE-DON'T-ASK (the day-of ruling) — the SAME three-state proposal the Full-agenda
-                      renderer uses above (6740), surfaced in the Walk-it view so both modes offer it
-                      consistently: an untimed day pencils the WHOLE run of show from one grounded start
-                      (not nine taps). Accepting writes event.startTime; playbookRunOfShow reflows every
-                      moment to a real clock. Handles: OUR derived guess awaiting a yes · a fresh proposal. */}
-                  {dayPencilOffer && (() => {
-                    const { prop, derived } = dayPencilOffer;
-                    const reading = derived ? startTimeReading(event) : null;
-                    // Composed from the parity kit at COMPACT density — same propose atoms as
-                    // budget B1, tighter card rhythm. The eyebrow/why/accept shape is the
-                    // shared Propose-Don't-Ask primitive (day-of 331:61 + budget 344:61).
-                    return (
-                      <div className="now-card" style={{ marginBottom: 'var(--sp-3)', borderColor: 'var(--steel-muted)' }}>
-                        {/* Same distinction as the run-of-show row above: a time
-                            the host gave the number for was not pencilled by us. */}
-                        <Eyebrow tone="steel">{derived ? (reading ? 'We read the half of the day' : 'We pencilled the times — not you') : 'Want me to pencil in times?'}</Eyebrow>
-                        <Grounding gap={ASK_COMPACT.eyebrowToValue}>
-                          {derived && reading
-                            ? <>{reading.line} Every moment then reads from it.</>
-                            : derived
-                            ? <>Confirm and every moment becomes a real clock. {event.startTimeWhy || ''}</>
-                            : <>I’ll work back from a {prop.label} start so the whole day has a clock — nothing’s locked, nudge anything. {prop.why}</>}
-                        </Grounding>
-                        <CtaRow gap={ASK_COMPACT.whyToCta}>
-                          <button className="cta"
-                            onClick={() => derived
-                              ? writeStartTime({ confirm: true }, 'Start time confirmed — the whole day reads from it now.')
-                              : writeStartTime({ startTime: prop.hhmm }, 'Penciled the day from your ' + prop.label + ' start — nudge any time you like.')}>
-                            {derived ? (reading ? 'That’s right — pencil the day from it' : 'That’s right — pencil them in') : 'Yes, pencil them in'}
-                          </button>
-                        </CtaRow>
-                      </div>
-                    );
-                  })()}
-                  {(() => {
-                    const cur = ros[dayIdx];
-                    // Split the one long ROS segment into a short NAME + a guide sentence, the way
-                    // Figma 331:61 does ("Final plating." + "Fill the chafing dishes…"). Runtime
-                    // moments carry a single string; the first clause before a colon/semicolon is
-                    // the name, the rest is the guide. No delimiter → the whole thing is the name.
-                    const seg = String(cur.segment || 'This moment').trim();
-                    const sm = seg.match(/^(.{3,42}?)\s*[:;]\s+(.+)$/);
-                    let name = sm ? sm[1].trim() : seg;
-                    if (!/[.!?]$/.test(name)) name += '.';           // Figma names close with a period
-                    const guide = (sm ? sm[2] : (cur.notes || '')).replace(/\s*;\s*/g, ', ').trim();
-                    const timeSet = !!cur.time;
-                    const editing = cur.id && timeEditIds.has(cur.id);
-                    const ownerNamed = cur.owner && !/^(you|host|me)$/i.test(String(cur.owner).trim());
-                    const ownerPhrase = solemn ? 'You lead this' : (ownerNamed ? cur.owner + ' runs this' : 'You run this');
-                    return (
-                      <div style={{ marginTop: 'var(--sp-2)' }}>
-                        {/* Eyebrow: time-set promotes to a live "10:30 · NOW" (state 2); otherwise the calm sequence label (state 1). */}
-                        <div className="now-label" style={timeSet ? { color: 'var(--warn)' } : undefined}>
-                          {/* "NOW" ONLY MEANS NOW (UX_11 rule 13, 11/24/2026). This
-                              walkthrough runs any day, and every timed step wore
-                              "· NOW ·" the day before and two days after. It says
-                              now only for the cue the clock is on (lib/dayOfHero,
-                              the reader the board's hero uses). */}
-                          {timeSet
-                            ? fmt12h(cur.time) + ((() => { try { const h = dayOfHero(event, new Date()); return !!(h && h.state === 'now' && h.cue && (h.cue === cur || (h.cue.id && h.cue.id === cur.id))); } catch (_e) { return false; } })() ? ' · NOW · you run this' : ' · you run this')
-                            : (dayIdx === 0 ? (isPast ? 'How it started' : 'Today · you run it') : 'Then')}
-                        </div>
-                        {dayIdx === 0 && !timeSet && !solemn && <div className="of" style={{ marginTop: 6, color: 'var(--muted)' }}>First thing</div>}
-                        {/* The moment NAME is the hero (Figma). Solemn → the calm serif leads. */}
-                        <h2 style={solemn
-                          ? { fontFamily: 'var(--serif-read)', fontWeight: 500, fontSize: 'var(--t-display-l)', letterSpacing: '-.01em', lineHeight: 1.12, margin: 'var(--sp-3) 0 0' }
-                          : { fontFamily: 'var(--sans)', fontWeight: 750, fontSize: 'var(--t-display-l)', letterSpacing: '-.02em', lineHeight: 1.1, margin: 'var(--sp-3) 0 0' }}>{name}</h2>
-                        {/* The guide sentence — the host GUIDE VOICE (Newsreader italic). */}
-                        {guide && <p style={{ fontFamily: 'var(--serif-read)', fontStyle: 'normal', color: 'var(--ink-soft)', fontSize: 'var(--t-input)', lineHeight: 1.45, margin: 'var(--sp-2) 0 0' }}>{guide}</p>}
-                        {/* ONE honest line — owner · time. Set → the clock; unset → "Set a time ›" (no fake clock).
-                            The full time+owner editor lives in Full agenda; Walk it stays calm. */}
-                        <p className="meta" style={{ margin: 'var(--sp-4) 0 0', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                          <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: '50%', background: timeSet ? 'var(--warn)' : 'var(--steel-soft)', display: 'inline-block', flexShrink: 0 }} />
-                          <span>{ownerPhrase}</span>
-                          {!isPast && cur.id ? ((timeSet || editing) ? (
-                            <input id="ros-cue-time" className="field" type="time" style={{ maxWidth: 130, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
-                              value={cur.time || ''} autoFocus={!cur.time}
-                              onChange={e => { writeRosCue(cur.id, { time: e.target.value }, e.target.value ? (cur.segment || 'This moment') + ' — ' + e.target.value + ' on the schedule.' : (cur.segment || 'This moment') + ' — time cleared.'); }}
-                              aria-label={'Time for ' + (cur.segment || 'this moment')} />
-                          ) : (<>
-                            <span aria-hidden="true" style={{ color: 'var(--faint)' }}>·</span>
-                            {cur.rel && <span style={{ color: 'var(--steel-soft)' }}>~{cur.rel}</span>}
-                            <button className="tap-44" onClick={() => setTimeEditIds(s => { const n = new Set(s); n.add(cur.id); return n; })}
-                              style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', color: 'var(--steel-soft)', fontWeight: 600, cursor: 'pointer' }}>Set a time ›</button>
-                          </>)) : null}
-                        </p>
-                        <button className={'cta' + (dayPencilOffer ? ' soft' : '')} style={{ marginTop: 'var(--sp-4)' }} onClick={() => {
-                          const cue = cur;
-                          // DAY-OF ONLY: write the per-cue done flag (event.rosDone; effectiveRos overlays it).
-                          if (days === 0 && cue && cue.id) {
-                            patchEvent({ rosDone: { ...(event.rosDone || {}), [cue.id]: true } }, null);
-                            if (!solemn && dayIdx === ros.length - 1) feedback('magic');
-                          } else {
-                            feedback(!solemn && dayIdx === ros.length - 1 ? 'magic' : 'act');
-                          }
-                          setDayIdx(i => i + 1);
-                        }}>
-                          {solemn ? 'Continue when ready' : (dayIdx === ros.length - 1 ? 'Done — that’s the last one' : 'Done — next')}
-                        </button>
-                      </div>
-                    );
-                  })()}
-                  {/* UP NEXT — the next TWO moments, so three beats are visible at once
-                      (host ruling 2026-07-28: "six plus but three visible"). Now that every
-                      playbook authors 6-9 programme beats, one-at-a-time was too narrow a
-                      window to run a day from — but dumping the list is the thing the
-                      call-sheet ruling rejected. So: HIERARCHY, not a flat list. The next
-                      moment keeps its weight; the one after it is a quieter line beneath.
-                      The whole editable agenda still lives in "Full agenda". */}
-                  {dayIdx < ros.length - 1 && (() => {
-                    const clean = (r) => String((r && r.segment) || '').replace(/\s*[:;]\s*/g, ' · ').replace(/,\s+/g, ' · ');
-                    const nx = ros[dayIdx + 1];
-                    const after = dayIdx + 2 < ros.length ? ros[dayIdx + 2] : null;
-                    return (
-                      <div className="then" style={{ marginTop: 'var(--sp-5)' }}>
-                        <div className="eyebrow">{(solemn ? 'Then' : 'Up next') + (nx.time ? ' · ' + fmt12h(nx.time) : '')}</div>
-                        <p style={{ margin: 'var(--sp-2) 0 0', color: 'var(--steel-soft)', fontSize: 'var(--t-input)', lineHeight: 1.4 }}>{clean(nx)}{nx.vendorName ? ' · ' + nx.vendorName : ''}</p>
-                        {after && (
-                          <p style={{ margin: 'var(--sp-2) 0 0', color: 'var(--carbon-muted)', fontSize: 'var(--t-note)', lineHeight: 1.4 }}>
-                            {(after.time ? fmt12h(after.time) + ' · ' : 'then · ') + clean(after)}
-                          </p>
-                        )}
-                      </div>
-                    );
-                  })()}
-                  {/* ── ALL THROUGH THE DAY (host directive 2026-07-28) ──────────────
-                      The playbooks author these as `when: 'during'`; rosWhenOffset
-                      returns null for them (a continuous duty is not a point in
-                      time) and the builder skipped them, so 30 authored rows — one
-                      per event type, several of them SAFETY rows ("keep the fryer
-                      attended at all times") — never reached a host. They cannot
-                      join the timed spine, so they stand beside it and tick off the
-                      same way, on the same rosDone ledger. */}
-                  {(() => {
-                    const during = (() => { try { return playbookDuringCues(event) || []; } catch { return []; } })();
-                    if (!during.length) return null;
-                    const done = event.rosDone || {};
-                    const doneN = during.filter(c => done[c.id]).length;
-                    return (
-                      <div className="then" style={{ marginTop: 'var(--sp-5)' }}>
-                        <div className="eyebrow">All through the day{doneN ? ` · ${doneN} of ${during.length}` : ''}</div>
-                        {during.map(c => (
-                          <button key={c.id} className={'then-row' + (done[c.id] ? ' is-done' : '')}
-                            style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', borderBottom: '1px solid var(--carbon-line)', color: 'inherit', font: 'inherit', cursor: 'pointer' }}
-                            aria-pressed={!!done[c.id]}
-                            onClick={() => patchEvent({ rosDone: { ...done, [c.id]: !done[c.id] } },
-                              done[c.id] ? null : 'Handled: ' + String(c.segment || '').slice(0, 46) + '…')}>
-                            <span className="dot" aria-hidden="true" />
-                            <span className="d" style={{ minWidth: 54, color: 'var(--carbon-muted)' }}>ongoing</span>
-                            <span>{c.segment}</span>
-                          </button>
-                        ))}
-                      </div>
-                    );
-                  })()}
-                  {/* ── THE PHASE SPINE (Figma 110:60 / 524:60) ────────────────────
-                      Deliberately the LAST thing built. Until every playbook authored
-                      its programme, three of the five phases in those frames had no
-                      data behind them — five labelled segments over a day that
-                      supported two. Now it is a real projection: phases derive from
-                      each row's kind and offset, counts come from the same rosDone
-                      ledger the rows tick, and a phase with no rows simply does not
-                      render rather than being drawn empty. */}
-                  {(() => {
-                    const anchorMin = (() => {
-                      const first = ros.find(r => r && r._min != null && r.time);
-                      if (!first) return null;
-                      const m = parseMin(first.time);
-                      return m == null ? null : first._min - 0;
-                    })();
-                    const phases = (() => { try { return dayPhases(ros, anchorMin, event.rosDone || {}); } catch { return []; } })();
-                    // THE DAY DIMENSION REACHES THE SURFACE (2026-08-07). The spine
-                    // used to be drawn once for the whole event, because dayPhases
-                    // bucketed every row against ONE anchor — so on a multi-day span
-                    // a day-2 row sat 1440+ minutes out and Setup/Doors could not
-                    // exist after day 1. programmeDays phases each day on its own
-                    // clock, so the host gets a spine PER DAY. Single-day events take
-                    // the identical path they always did: programmeDays returns one
-                    // day whose phases are byte-identical to the flat call (pinned in
-                    // programmeDays.test.js), so nothing below changes for them.
-                    const programme = (() => {
-                      try { return programmeDays(ros, anchorMin, event.rosDone || {}); } catch { return []; }
-                    })();
-                    const manyDays = programme.length > 1;
-                    if (!manyDays && phases.length < 2) return null;   // one phase is not a spine
-                    if (manyDays) {
-                      return (
-                        <div style={{ marginTop: 34, display: 'grid', gap: 14 }}>
-                          {programme.map(d => (
-                            <div key={d.day}>
-                              <div style={{ display: 'flex', justifyContent: 'space-between',
-                                alignItems: 'baseline', gap: 12, marginBottom: 6 }}>
-                                {/* The day names itself. Without this the host cannot tell
-                                    which spine is which, and a stack of identical bars is
-                                    worse than one bar. */}
-                                <span style={{ fontSize: 'var(--t-caption)', fontWeight: 650,
-                                  color: d.state === 'now' ? 'var(--progress)'
-                                    : d.state === 'done' ? 'var(--ok)' : 'var(--carbon-muted)' }}>
-                                  {d.label}
-                                </span>
-                                <span style={{ fontSize: 'var(--t-caption)', color: 'var(--carbon-muted)' }}>
-                                  {d.done} of {d.total}
-                                </span>
-                              </div>
-                              <div style={{ display: 'flex', gap: 6 }}>
-                                {d.phases.map(ph => (
-                                  <div key={ph.id} style={{ flex: 1, height: 3, borderRadius: 2,
-                                    overflow: 'hidden', background: 'var(--carbon-line)' }}>
-                                    <div style={{ height: '100%',
-                                      width: `${ph.total ? Math.round((ph.done / ph.total) * 100) : 0}%`,
-                                      background: ph.state === 'done' ? 'var(--ok)'
-                                        : ph.state === 'now' ? 'var(--progress)' : 'var(--steel-soft)',
-                                      transition: 'width 260ms var(--ease-out)' }} />
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      );
-                    }
-                    return (
-                      <div style={{ marginTop: 34 }}>
-                        <div style={{ display: 'flex', gap: 6 }}>
-                          {phases.map(ph => (
-                            <div key={ph.id} style={{ flex: 1, height: 3, borderRadius: 2, overflow: 'hidden',
-                              background: 'var(--carbon-line)' }}>
-                              <div style={{ height: '100%', width: `${ph.total ? Math.round((ph.done / ph.total) * 100) : 0}%`,
-                                /* 'now' is IN PROGRESS, not a warning. --warn means "needs
-                                   attention / approaching / incomplete" (UX_02), so painting
-                                   the phase the host is currently standing in amber tells them
-                                   something is wrong at the exact moment they are simply doing
-                                   the thing. --progress exists for precisely this tier — its
-                                   own comment in theme.js says it carries ONLY in-progress,
-                                   added so steel could stop doing triple duty. It had never
-                                   been used from the shell. Same trap the competitive read
-                                   flagged in Blink, which tints its current row amber. */
-                                background: ph.state === 'done' ? 'var(--ok)' : ph.state === 'now' ? 'var(--progress)' : 'var(--steel-soft)',
-                                transition: 'width 260ms var(--ease-out)' }} />
-                            </div>
-                          ))}
-                        </div>
-                        {/* ── NOT A LEGEND (host 2026-07-28: "doesn't look like the latest
-                            innovative designs we did in Figma") ─────────────────────────
-                            Figma 39:60 "15 · ELEGANT — T-0 day-of" labels the spine ONCE:
-                            the phase just finished on the left, in green, and the work
-                            remaining on the right. I had put a caption under every segment,
-                            which turns a glanceable bar into a chart legend and spends the
-                            void the frame deliberately keeps. One line, two facts. */}
-                        {(() => {
-                          const lastDone = [...phases].reverse().find(p => p.state === 'done');
-                          const now = phases.find(p => p.state === 'now');
-                          const left = lastDone ? `${lastDone.label} done` : (now ? now.label : '');
-                          const beats = phases.reduce((n, p) => n + Math.max(0, (p.total || 0) - (p.done || 0)), 0);
-                          return (
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
-                              gap: 12, marginTop: 8 }}>
-                              <span style={{ fontSize: 'var(--t-caption)', fontWeight: 650,
-                                color: lastDone ? 'var(--ok)' : 'var(--warn)' }}>{left}</span>
-                              <span style={{ fontSize: 'var(--t-caption)', color: 'var(--carbon-muted)' }}>
-                                {beats} {beats === 1 ? 'beat' : 'beats'} to go
-                              </span>
-                            </div>
-                          );
-                        })()}
-                      </div>
-                    );
-                  })()}
-                  {/* Quiet count + print (Figma: "4 of 9 done · Print the day sheet"). */}
-                  <div className="actions-row" style={{ marginTop: 'var(--sp-5)', alignItems: 'center', gap: 'var(--sp-3)' }}>
-                    <span className="of">{ros.filter(r => r && r.done).length} of {ros.length} done</span>
-                    <button className="mini" onClick={() => window.print()}>Print the day sheet</button>
-                    {(vf.name || vf.city) && <button className="mini" onClick={() => { try { openDraft('Parking instructions', draftParkingInstructions(event)); } catch { toast('Couldn’t draft it.'); } }}>Parking note</button>}
-                  </div>
-                </>
-              )}
-            </section>
-          )}
+          {stage === 'day' && <DayPage {...dayPageProps} />}
 
           {/* ══════════ AFTER — real budget lines, honest tense ══════════ */}
           {stage === 'after' && <AfterStage {...afterProps} />}
@@ -17774,7 +16912,9 @@ export default function HostShellV2() {
             onBack={partsBeside ? () => setSheet(here.from || null) : closeSheet}
             // From 1194 beside the sidebar the third column is always showing: a
             // page with nothing beside it opens its lead item there (PartsKitV2).
-            auto={!partsBeside && !partsUnder && partsNew && splitWide && (railUp || shellSide)}
+            auto={!partsBeside && !partsUnder && partsNew && splitWide && (railUp || shellSide) && leadShut !== partPage}
+            // A docked step card holds the step's action (live check of #393).
+            cardOwnsAction={!!besideTask}
             // Under a card (below 1024) the page is out of reach, so the shell keeps the line.
             status={toastMsg && !partsUnder ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction } : null}
             foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} spend={spend}
@@ -17793,7 +16933,7 @@ export default function HostShellV2() {
                 : null,
               money: (() => {
                 const left = expectedHeadroom(money);
-                return left == null ? null : { label: headroomLabel(moneyFigures(money)), figure: fmt(Math.abs(left)), tone: left < 0 ? 'warn' : null };
+                return left == null ? null : { label: headroomLabel(moneyFigures(money)) + (money.expectedEstimated > 0 ? ' (est.)' : ''), figure: fmt(Math.abs(left)), tone: left < 0 ? 'warn' : null };
               })(),
             }}
             actions={{
@@ -17887,6 +17027,13 @@ export default function HostShellV2() {
               openRisk: (key, extra) => legacy('risks', { focus: key, ...(extra || {}) })(),
               planRisk: (x) => { if (!routeSheet(x.route)) legacy('risks')(); },
               addRisk: (x) => addRiskRow(x),
+              // Make it yours: the old sheet (all five fields, the protocol, the
+              // hashtag); the toast drafted from her words; the protocol's name
+              // when this is a military retirement with an authored branch.
+              meaningAll: legacy('meaning'),
+              protocol: (() => { try { const m = militaryRetirementContext(event); return m && m.authored ? m.label + ' retirement protocol' : null; } catch { return null; } })(),
+              toastReady: (() => { try { return hasToastMaterial(event); } catch { return false; } })(),
+              draftToast: () => { try { openDraft('Your toast', draftToast(event, profile)); keepHere(); } catch { toast('Couldn’t draft it.'); } },
               coverRisk: (id) => patchEvent({ riskStatus: { ...(event.riskStatus || {}), [id]: 'dismissed' } }, 'Covered — that one stops surfacing.'),
             }}
             save={(ed) => {
@@ -17991,7 +17138,7 @@ export default function HostShellV2() {
                 preview of the guest's own invite. */}
             {/* WHAT WENT OUT (owner, 11/24/2026: render s2-5): read only. */}
             {sheet.kind === 'invite-sent' && event.invitesSentMessage && (
-              <InviteSentRecord sent={event.invitesSentMessage} recipients={sentRecipients(event)}
+              <InviteSentRecord sent={event.invitesSentMessage} recipients={sentRecipients(event)} label={inviteSentLabel(event)}
                 onUpdate={() => { try { openDraft('Update to everyone', draftGuestUpdate(event, {}, profile)); } catch { toast('Couldn’t draft it.'); } }} />
             )}
             {sheet.kind === 'invite-design' && (
@@ -21987,7 +21134,8 @@ export default function HostShellV2() {
                     real component. */}
                 <SheetHero
                   eyebrow="The heart of it"
-                  star="What are we really protecting?"
+                  // Host speak (owner, 12/2/2026): what matters, not what we protect.
+                  star={MEANING_ASK}
                   sub={`Your words go into ${THE_SCHEDULE}, the toast and the note we draft the day before. Nothing here is required.`}
                 />
                 {/* MILITARY RETIREMENT intelligence (knowledge/militaryRetirement.js): when the
@@ -22074,7 +21222,7 @@ export default function HostShellV2() {
                         if (!dirty) return;
                         const clean = {};
                         Object.entries(meaningDraft).forEach(([k, v]) => { clean[k] = String(v || '').trim(); });
-                        patchEvent(clean, 'That’s the heart of it — the plan will protect it.');
+                        patchEvent(clean, MEANING_SAVED);
                         setSheet(null);
                       }}>Save it</button>
                     );
@@ -22442,7 +21590,7 @@ export default function HostShellV2() {
                     <label className="field-wrap" style={{ flex: 1, minWidth: 0 }}>
                       <span className="field-label">Your question</span>
                       <input className="field ex-ph" style={{ maxWidth: 'none', width: '100%', fontSize: 'var(--t-input)' }} placeholder="For example: will $2,000 cover it?"
-                        value={askQ} onChange={e => setAskQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') ask(askQ); }} autoFocus />
+                        value={askQ} onChange={e => setAskQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') ask(askQ); }} autoFocus data-esc-closes />
                     </label>
                     <button className="cta" onClick={() => ask(askQ)} disabled={!askQ.trim()}>Ask</button>
                   </div>
@@ -25997,12 +25145,18 @@ export default function HostShellV2() {
                         // time is an honest state, not a fake number: "bringing it" when
                         // someone's named, "no cost yet" otherwise. Never "$0–$0" — the
                         // honesty rule legacy's money() helper applies (App.js ~11246).
-                        const priceMain = it.locked != null
+                        // A PART PRICED WITH ITS DISH (owner's list, 12/2/2026): bottled
+                        // water read "$0–$0 est." because its price is the soft drinks'.
+                        // It says where its price is, never a zero range.
+                        const withDish = it.pricedWith && it.locked == null && !(Number(it.low) || Number(it.high))
+                          ? String(it.priceNote || '').replace(/^Priced /, '') || 'priced with its dish' : null;
+                        const priceMain = withDish ? withDish
+                          : it.locked != null
                           ? fmt(it.locked)
                           : it.added
                             ? (it.low > 0 ? fmt(it.low) : (it.owner ? 'bringing it' : 'no cost yet'))
                             : (foodPlan.hasRealCount ? fmt(it.low) + '–' + fmt(it.high) : '—');
-                        const priceSub = real ? 'you paid'
+                        const priceSub = withDish ? null : real ? 'you paid'
                           : (it.added && it.locked == null) || priceMain === '—' ? null : 'est.';
                         // In a run at the store she priced, a line with a shelf price
                         // leads with that store's product and price (render f-3).
@@ -26019,9 +25173,10 @@ export default function HostShellV2() {
                         const commitPaid = () => {
                           if (tuneCost === '' || !(parseFloat(tuneCost) >= 0)) return;
                           const n = Math.max(0, roundCurrency(parseFloat(tuneCost) || 0));   // cents kept: $42.50, not $43
+                          if (real && n === Number(it.locked)) return;   // the box opens holding what she paid
                           patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true } },
                             name + ' set at ' + fmt(n) + ' — a real price now, not a range.');
-                          setTuneCost('');
+                          setTuneCost(paidText(n));   // the box keeps showing what she paid
                         };
                         const setEnd = (n, which) => {
                           patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: false } },
@@ -26083,15 +25238,38 @@ export default function HostShellV2() {
                               storeLine = L.scopeLabel;
                             }
                           }
+                          // ── PAID, RIGHT ON THE ROW (owner, 12/2/2026: "Allow entering
+                          // paid without the extra click on the food and beverage or
+                          // shopping list screen"). A bought line that still counts at
+                          // its estimate carries its own Paid field under it; the
+                          // amount used to live only inside the opened row. Enter or
+                          // leaving the box records it, the same receipt write as the
+                          // opened row's box (foodLocked + foodReal), so spent reads
+                          // what she paid. The estimate is the placeholder, never
+                          // written as paid on its own.
+                          // It STAYS once she has typed one (owner, 12/2/2026: "the original
+                          // ask was to allow host to input true cost without the extra
+                          // click"), holding what she paid, so a correction is typed here too.
+                          const showPaid = got && !it.skipped && !it.added && !it.broughtByCommunity && !withDish;
+                          const estPaid = it.locked != null ? Number(it.locked) : Math.round(((Number(it.low) || 0) + (Number(it.high) || 0)) / 2);
+                          const commitRowPaid = (el) => {
+                            const v = String(el.value || '').trim().replace(/^\$/, '').replace(/,/g, '');
+                            if (v === '' || !(parseFloat(v) >= 0)) return;
+                            const n = Math.max(0, roundCurrency(parseFloat(v)));
+                            if (real && n === Number(it.locked)) return;   // unchanged
+                            patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true } },
+                              name + ' — paid ' + fmt(n) + '.');
+                          };
                           return (
-                            <div key={it.id} className={'frow food-row' + (got ? ' got' : '') + (it.skipped ? ' skipped' : '') + (shopStore ? ' run' : '')}
+                            <Fragment key={it.id}>
+                            <div className={'frow food-row' + (got ? ' got' : '') + (it.skipped ? ' skipped' : '') + (shopStore ? ' run' : '') + (showPaid ? ' has-paid' : '')}
                               data-food-row={it.id} style={{ animation: rowEnter(i) }}>
                               {checkBtn}
                               <button type="button" className="f-body" aria-expanded="false"
                                 aria-label={it.skipped ? 'Bring back ' + name : 'Open ' + name}
                                 onClick={() => {
                                   if (it.skipped) { restore(); return; }
-                                  setTuneCost(''); setFoodTune(it.id);
+                                  setTuneCost(real ? paidText(it.locked) : ''); setFoodTune(it.id);
                                 }}>
                                 <span className="f-main">
                                   {runLead ? (
@@ -26116,7 +25294,7 @@ export default function HostShellV2() {
                                   )}
                                 </span>
                                 <span className="f-price">
-                                  <span className="amt">{runLead && !real ? '$' + shelf.exact.toFixed(2) : priceMain}</span>
+                                  <span className={'amt' + (withDish && !(runLead && !real) ? ' amt-note' : '')}>{runLead && !real ? '$' + shelf.exact.toFixed(2) : priceMain}</span>
                                   {(runLead && !real)
                                     ? <span className="f-price-s">{[shelf.size, shelf.onSale ? 'on sale' : null].filter(Boolean).join(' · ')}</span>
                                     : priceSub ? <span className="f-price-s">{priceSub}</span> : null}
@@ -26124,6 +25302,24 @@ export default function HostShellV2() {
                                 <span className="f-chev" aria-hidden="true">›</span>
                               </button>
                             </div>
+                            {showPaid ? (
+                              <div className="f-paid-row" data-paid-row={it.id}>
+                                <label className="f-paid-l" htmlFor={'rowpaid-' + it.id}>Paid</label>
+                                <span className="f-paid-box">$
+                                  <input id={'rowpaid-' + it.id} key={'rowpaid-' + it.id + ':' + (real ? it.locked : '')} type="text" inputMode="decimal" autoComplete="off"
+                                    defaultValue={real ? paidText(it.locked) : ''}
+                                    placeholder={estPaid > 0 ? String(estPaid) : '0'}
+                                    aria-label={'What you paid for ' + name}
+                                    onKeyDown={e => {
+                                      if (e.key === 'Enter') { e.preventDefault(); commitRowPaid(e.currentTarget); }
+                                      else if (e.key === 'Escape') { e.currentTarget.value = real ? paidText(it.locked) : ''; }
+                                    }}
+                                    onBlur={e => commitRowPaid(e.currentTarget)} />
+                                </span>
+                                {!real ? <span className="f-paid-est">{(estPaid > 0 ? 'est. ' + fmt(estPaid) + ' · ' : '') + 'optional'}</span> : null}
+                              </div>
+                            ) : null}
+                            </Fragment>
                           );
                         }
                         // ── THE OPENED ITEM (render f-2): a slim name bar, then
@@ -26290,10 +25486,22 @@ export default function HostShellV2() {
                                 value={tuneCost} onChange={e => setTuneCost(e.target.value)}
                                 onKeyDown={e => {
                                   if (e.key === 'Enter') commitPaid();
-                                  else if (e.key === 'Escape') setTuneCost('');
+                                  else if (e.key === 'Escape') setTuneCost(real ? paidText(it.locked) : '');
                                 }}
                                 onBlur={commitPaid} />
-                              {(!it.added && foodPlan.hasRealCount && (Number(it.low) || Number(it.high))) || it.locked != null ? (
+                              {real ? (
+                                /* Once she has typed what she paid, one tap on an estimate end
+                                   would quietly overwrite it (owner, 12/2/2026): the ends give
+                                   way to one plain way to take it back out. */
+                                <div className="chips" style={{ marginTop: 'var(--sp-2)' }}>
+                                  <button type="button" className="mini" onClick={() => {
+                                    const m = { ...(event.foodLocked || {}) }; delete m[it.id];
+                                    const rm = { ...(event.foodReal || {}) }; delete rm[it.id];
+                                    setTuneCost('');
+                                    patchEvent({ foodLocked: m, foodReal: rm }, name + ' — what you paid cleared; back to the estimate.');
+                                  }}>Clear what I paid</button>
+                                </div>
+                              ) : (!it.added && foodPlan.hasRealCount && (Number(it.low) || Number(it.high))) || it.locked != null ? (
                                 <div className="chips" style={{ marginTop: 'var(--sp-2)' }}>
                                   {/* One-tap ends of THIS item's estimate, already reshaped
                                       by its own store pick (perItemStoreRange) — legacy's
@@ -27945,7 +27153,7 @@ export default function HostShellV2() {
                       : heroCopy.caveat || null;
                     return (
                     <SheetHero
-                      eyebrow={headroomLabel(mf)}
+                      eyebrow={headroomLabel(mf) + (money.expectedEstimated > 0 ? ' (est.)' : '')}
                       star={fmt(Math.abs(left || 0))}
                       tone={over ? 'danger' : hcState === 'near' ? 'warn' : 'ok'}
                       sub={warmSub}
@@ -27956,17 +27164,7 @@ export default function HostShellV2() {
                             — and this is the surface that exists to be honest
                             about money, so it says so in full rather than
                             leaving the host to infer it from the rows. */}
-                        <b>{fmt(money.expected)}</b> expected · <b>{fmt(money.committed)}</b> spoken for, of a <b>{fmt(money.planned)}</b> budget{money.committedEstimated > 0 ? (money.committedEstimated === money.committed
-                          /* SAY "ALL OF IT" RATHER THAN THE NUMBER AGAIN (2026-09-26).
-                             Measured over all 45 playbooks at 30 guests: committedEstimated
-                             EQUALS committed on 45 of 45 — every event, because before a host
-                             records any actual spend the whole figure is an estimate. So this
-                             parenthetical printed the same number twice in one breath on every
-                             event a host has ever opened: "$1,240 spoken for, of a $1,000
-                             budget ($1,240 of that still an estimate)". The partial case is
-                             real once money starts being recorded and keeps its figure. */
-                          ? <> — all of it still an estimate</>
-                          : <> (<b>{fmt(money.committedEstimated)}</b> of that still an estimate)</>) : null}{money.spent ? <> · <b>{fmt(money.spent)}</b> actually spent{money.spentEstimated > 0 ? (money.spentEstimated === money.spent
+                        <b>{fmt(money.expected)}</b> expected{money.expectedEstimated > 0 ? (money.expectedEstimated >= money.expected ? ' (est.)' : ` (${fmt(money.expectedEstimated)} est.)`) : ''} · <b>{fmt(money.spokenFor)}</b> spoken for, of a <b>{fmt(money.planned)}</b> budget{money.spent ? <> · <b>{fmt(money.spent)}</b> actually spent{money.spentEstimated > 0 ? (money.spentEstimated === money.spent
                           ? <> — all of it still estimated</>
                           : <> (<b>{fmt(money.spentEstimated)}</b> of it still estimated)</>) : null}</> : null} · <b>{fmt(mf.leftToSpend)}</b> {MONEY_LABELS.leftToSpend.toLowerCase()}{guestPhrase ? ' · sized for ' + guestPhrase : ''}.
                       </>}
@@ -28053,7 +27251,10 @@ export default function HostShellV2() {
                   )}
                   {!payment && <button className="mini" style={{ minHeight: 'var(--tap-min)' }} onClick={() => { const planCat = hostRows.find(c => c.source === 'estimate' && !['Lodging', 'Crab order'].includes(c.label)); setPaymentEntry({ eventId: event.id, rowId: manualRows[0] ? manualRows[0].id : planCat ? 'est:' + planCat.label : 'new', category: '', amount: '', error: '' }); }}>Log a payment</button>}
                   {payment && (
-                    <form onSubmit={e => {
+                    // className payform: each label over its field, one left edge, the
+                    // buttons on their own row (owner, 1194, 12/2/2026: "Payment /
+                    // amount" split and the fields misaligned).
+                    <form className="payform" onSubmit={e => {
                       e.preventDefault();
                       // ASKED ONCE, NEVER REFUSED: a payment larger than the whole
                       // plan is confirmed before it is recorded (gold run, 11/5/2026).
@@ -28081,8 +27282,10 @@ export default function HostShellV2() {
                       {payment.rowId === 'new' && <label>Category<input className="field" style={{ minHeight: 'var(--tap-min)' }} aria-label="Payment category" required value={payment.category} onChange={e => setPaymentEntry({ ...payment, category: e.target.value, error: '' })} /></label>}
                       <label>Payment amount<input className="field" style={{ minHeight: 'var(--tap-min)' }} aria-label="Payment amount" type="number" min="0.01" step="0.01" required value={payment.amount} onChange={e => setPaymentEntry({ ...payment, amount: e.target.value, error: '' })} /></label>
                       {payment.error && <p role="alert" className="grounding">{payment.error}</p>}
-                      <button className="mini" style={{ minHeight: 'var(--tap-min)' }} type="submit">Record payment</button>{' '}
-                      <button className="mini" style={{ minHeight: 'var(--tap-min)' }} type="button" onClick={() => setPaymentEntry(null)}>Cancel</button>
+                      <div className="payform-acts">
+                        <button className="mini" style={{ minHeight: 'var(--tap-min)' }} type="submit">Record payment</button>
+                        <button className="mini" style={{ minHeight: 'var(--tap-min)' }} type="button" onClick={() => setPaymentEntry(null)}>Cancel</button>
+                      </div>
                     </form>
                   )}
                   </Panel>
@@ -28169,7 +27372,7 @@ export default function HostShellV2() {
                               onClick={r.go} aria-label={'Open ' + r.label}>
                               <div className="line" style={{ padding: '0 0 5px' }}>
                                 <span>{r.label} <span className="chev" aria-hidden="true" style={{ position: 'static', color: 'var(--faint)' }}>›</span></span>
-                                <span className="amt">{r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) ? '~' : ''}{fmt(r.est)} <span className="of">{r.source === 'vendor' ? 'Vendor record' : r.source === 'budget' ? 'Your budget line' : ['crabs', 'lodging'].includes(r.kind) ? 'Your price' : 'Estimated'}</span></span>
+                                <span className="amt">{r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) ? '~' : ''}{fmt(r.est)} <span className="of">{r.source === 'vendor' ? 'Vendor record' : r.source === 'budget' ? 'Your budget line' : ['crabs', 'lodging'].includes(r.kind) ? 'Your price' : r.fromList ? 'From your shopping list' : 'Estimated'}</span></span>
                               </div>
                               {/* The 4% floor keeps a small-but-real category findable. It must
                                   not apply to a category costing nothing: while the fill was
@@ -28656,7 +27859,7 @@ export default function HostShellV2() {
               // myself" — shown only until it is recorded.
               const markInviteSent = invitesOut(event) ? null : {
                 label: 'I already sent it',
-                onClick: () => patchEvent({ invitesSentAt: new Date().toISOString() }, 'Invite marked as sent — the plan moves on.'),
+                onClick: () => patchEvent(markedSentFields(event, new Date().toISOString()), 'Invite marked as sent — the plan moves on.'),
               };
               const countInviteTools = (<>
                     {markInviteSent && <button className="mini" data-invite-sent onClick={markInviteSent.onClick}>{markInviteSent.label}</button>}
@@ -28734,7 +27937,7 @@ export default function HostShellV2() {
                     : { kind: 'first', label: `Invite your guest list (${n})`, line: 'You check it before anything goes. ' + whoGets(r.email, r.text) })
                   : (out && invited.length ? { kind: 'done', line: 'Add someone and this lights up to invite just them.' }
                     : { kind: 'none', line: guestsN.length ? 'Add a phone or email to a guest and this lights up to invite them.' : 'Add your guests and this lights up to invite them.' });
-                if (!out) send.onMarkSent = () => patchEvent({ invitesSentAt: new Date().toISOString() }, 'Invite marked as sent — the plan moves on.');
+                if (!out) send.onMarkSent = () => patchEvent(markedSentFields(event, new Date().toISOString()), 'Invite marked as sent — the plan moves on.');
                 if (send.kind === 'first' || send.kind === 'new') send.onSend = () => openInviteDraft('Your invite', draftInvite, { sendsInvite: true, mode: 'confirm' });
                 const nr = showsReplyTracking(event) ? nudgeRecipients(event) : null;
                 const nc = nr ? nudgeCount(nr) : 0;
@@ -30144,15 +29347,24 @@ export default function HostShellV2() {
           className={'next-bar' + (((queue.length === 0 || listIsCalm) && !calmVeto) ? ' allset' : '')}
           /* The bar's title ellipsizes on long asks — the full text must survive
              somewhere reachable (audit cleanup 2026-07-22: truncation-without-title). */
-          title={(days === 0 || dayHero) ? 'Run the day' : (listIsCalm ? (calmVeto ? calmVeto.label : 'All quiet') : String(queue[0].title || ''))}
+          /* THE BAR SAYS AND DOES WHAT THE BUTTON DOES (owner, 12/2/2026). With
+             a hero button on the board, the bar wears its exact words and a tap
+             presses it — the same write, toast and undo — then brings the hero
+             back so the result is in view. A label that names an act must do it
+             (ctaNamesTheAct); scrolling back under "Go with family-style" would
+             not. The day ("Run the day") and the quiet board keep their own. */
+          data-echo={(!(days === 0 || dayHero) && !listIsCalm && heroAskLabel) ? '' : undefined}
+          title={(days === 0 || dayHero) ? 'Run the day' : (listIsCalm ? (calmVeto ? calmVeto.label : 'All quiet') : (heroAskLabel || String(queue[0].title || '')))}
           onClick={() => {
             if (days === 0 || dayHero) { setStage('day'); return; }
+            const ask = heroIoRef.current.ask;
+            if (!listIsCalm && heroAskLabel && ask && ask.isConnected) ask.click();
             backToHero();
           }}
-          aria-label="Next thing that needs you"
+          aria-label={(!(days === 0 || dayHero) && !listIsCalm && heroAskLabel) ? ('Next: ' + heroAskLabel) : 'Next thing that needs you'}
         >
           <span className="nb-label">Next</span>
-          <span className="nb-title">{(days === 0 || dayHero) ? 'Run the day' : (listIsCalm ? (calmVeto ? calmVeto.label : 'All quiet') : String(queue[0].title || '').replace(/\.+$/, ''))}</span>
+          <span className="nb-title">{(days === 0 || dayHero) ? 'Run the day' : (listIsCalm ? (calmVeto ? calmVeto.label : 'All quiet') : (heroAskLabel || String(queue[0].title || '').replace(/\.+$/, '')))}</span>
           {days !== 0 && !dayHero && !listIsCalm && queue.length > 1 && (
             /* LABEL THE COUNT, DO NOT RENUMBER IT (both panels ruled, 2026-07-30).
                This badge counts QUEUE ITEMS while the sentence beside it counts

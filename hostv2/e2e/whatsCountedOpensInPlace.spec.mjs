@@ -121,8 +121,13 @@ test('1440x900: the hero, the part-by-part row and the NEXT pill call the food c
   await page.locator('[aria-controls="whats-counted"]:visible').first().click();
   await page.waitForTimeout(700);
   await expect(page.locator('#whats-counted').getByText(NAME, { exact: true })).toHaveCount(1);
+  // The NEXT pill echoes the hero's BUTTON, not the call's name (owner,
+  // 12/2/2026: "make the bar echo the button's wording"). It said NAME over a
+  // button reading "Go with drop-off catering"; now it says the button's words
+  // and a tap presses it. The one-name rule still holds for the record and the
+  // row above, and "Decide what you're serving" still appears nowhere.
   const bar = page.locator('.next-bar');
-  if (await bar.count()) await expect(bar).toContainText(NAME);
+  if (await bar.count()) await expect(bar.locator('.nb-title')).toHaveText((await page.locator('.hero .hero-card .cta:not(.soft):not(.ghost)').first().innerText()).trim());
   expect(await page.evaluate(() => document.body.innerText)).not.toMatch(/Decide what you.re serving/);
   await ctx.close();
 });
