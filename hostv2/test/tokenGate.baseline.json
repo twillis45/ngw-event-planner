@@ -4,6 +4,12 @@
     "inline": 815
   },
   "files": {
+    "AfterGuestLines.jsx": {
+      "inline": 1
+    },
+    "AfterPage.jsx": {
+      "inline": 6
+    },
     "CalendarSheet.jsx": {
       "inline": 2
     },
@@ -49,7 +55,7 @@
     },
     "HostShellV2.jsx": {
       "color": 26,
-      "inline": 535
+      "inline": 525
     },
     "HostUpdates.jsx": {
       "inline": 12
@@ -80,6 +86,9 @@
     "PhotoStrip.jsx": {
       "color": 8,
       "inline": 13
+    },
+    "ThanksSheet.jsx": {
+      "inline": 3
     },
     "VendorBriefV2.jsx": {
       "inline": 1

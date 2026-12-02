@@ -22,6 +22,7 @@ import { budgetFor } from './budgetFor';
 import { formatCurrency } from './currency';
 import { partQuestions } from './partPath';
 import { groupBStepFor } from './partPathsB';
+import { afterStepFor } from './afterPart';
 
 const picksOf = (ev) => ((ev && ev.foodChoices && typeof ev.foodChoices === 'object') ? ev.foodChoices : {});
 const safe = (fn, dflt) => { try { const v = fn(); return v == null ? dflt : v; } catch { return dflt; } };
@@ -385,6 +386,8 @@ export function engineStepFor(part, a, ev, plan) {
     const ff = String(safe(() => actionRoute(ev, a).focusField, '') || '');
     return groupBStepFor(part, { r, ff, idn });
   }
+  // After (Wave 3, lib/afterPart): the gift log and the album routes.
+  if (part === 'after') return idn ? null : afterStepFor(r);
   if (part === 'money') {
     if (idn) return null;
     if (kind === 'budget' && r.focus !== 'sponsors') return budgetFor(ev).isSet ? 'cost' : 'budget';
