@@ -10161,6 +10161,20 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
   .stagewrap[data-shell="side"] .board[data-shell-view="next"]:has(.then-fold) > .hero > .escreen > .eprog,
   .stagewrap[data-shell="side"] .board[data-shell-view="next"]:has(.then-fold) [data-calls-link]{ display:none !important; }
 }
+/* YOUR PLAN, THE SAME WAY (owner, 12/2/2026: "Yes, render it", then "go with
+   recommended"). From 1280 wide, Your plan is one column of the plan's work
+   (760 at most) with Where you stand in a 320 panel beside it, top-aligned with
+   the title: the count, Guests and Budget stay in view while the column scrolls.
+   The part chips are not in the panel: the sidebar beside it already lists every
+   part with its state (UX_11 rule 8, one door). Under 1280 nothing changes. */
+.part-chips{ display:flex; }
+@media (min-width:1280px){
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"]{ display:grid; grid-template-columns:minmax(0, 760px) 320px minmax(0, 1fr); column-gap:var(--sp-7); align-items:start; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] > *,
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] > .hero > *{ grid-column:1 !important; grid-row:auto !important; min-width:0; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] > .hero > .bento{ grid-column:2 !important; grid-row:1 / span 30 !important; position:sticky; top:var(--sp-5); }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .bento .part-chips{ display:none !important; }
+}
 /* ── THREE COLUMNS: SIDEBAR · LIST · OPEN CARD (owner, 11/30/2026) ──────────
    From 1024 with the sidebar up, a card that People you're hiring or Calls to
    make opens one tap down docks beside the page (HostShellV2 partsBeside). The

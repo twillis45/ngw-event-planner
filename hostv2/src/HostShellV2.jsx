@@ -15696,7 +15696,7 @@ export default function HostShellV2() {
                                     over the named chips and still asks "handled for WHAT?", then the
                                     gap was the goal-state, not the vocabulary — put a line back, but
                                     gated to the first visit, never always-on. */}
-                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 10px', marginTop: 8 }}>
+                                <div className="part-chips" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 10px', marginTop: 8 }}>
                                 {/* Each part is a real door (host report + audit #7):
                                     tap it to open that surface. stopPropagation so it
                                     routes instead of firing the tile's own handler.
