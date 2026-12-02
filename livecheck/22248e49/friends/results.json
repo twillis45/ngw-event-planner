@@ -1,0 +1,34 @@
+[
+ {
+  "label": "closed list, no +1s",
+  "when": "Thursday, November 25 · 3:00 PM",
+  "youreIn": true,
+  "friend": 0,
+  "calendar": 2,
+  "forwardish": 0,
+  "ok": true
+ },
+ {
+  "label": "+1s welcome",
+  "when": "Thursday, November 25 · 3:00 PM",
+  "youreIn": true,
+  "friend": 1,
+  "calendar": 2,
+  "forwardish": 1,
+  "ok": true
+ },
+ {
+  "label": "open headcount",
+  "when": "Thursday, November 25 · 3:00 PM",
+  "youreIn": true,
+  "friend": 1,
+  "calendar": 2,
+  "forwardish": 1,
+  "ok": true
+ },
+ {
+  "label": "meal time (serve, 60 min lead)",
+  "when": "Thursday, November 25 · 2:00 PM, dinner at 3:00 PM",
+  "ok": true
+ }
+]

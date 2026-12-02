@@ -1,0 +1,13 @@
+ok   {"sh":"hostv2","vp":"390x844","label":"touch grabber long","closed":true,"cancels":0,"transform":"","ok":true}
+BAD  {"sh":"hostv2","vp":"390x844","label":"touch head long","error":"page.waitForTimeout: Target page, context or browser has been closed","ok":false}
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+browserContext.close: Protocol error (Target.disposeBrowserContext): Failed to find context with id 886C3BE33EEF697A70772D38F427A134
+    at async /home/user/ngw-event-planner/livecheck/swipe-360.cjs:50:74 {
+  log: [],
+  name: 'Error'
+}
+
+Node.js v22.23.5
