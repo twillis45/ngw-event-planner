@@ -34,7 +34,7 @@
 //      general: she never taps a number the screen hasn't explained).
 // Violations are collected across every screen and asserted once, so a red run
 // lists all of them.
-import { test, expect, settled, sheetSettled, openSectionByName, goToStage, openWhatsCounted, dateIn, partSurface } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, openPartMore, closeKitLayer, goToStage, openWhatsCounted, dateIn, partSurface } from './fixtures.mjs';
 
 const SECTIONS = ['Food, drinks & supplies', 'Your money', 'Who sits where', 'Space, seats & helpers', 'Your checklist', 'People you’re hiring'];
 
@@ -145,6 +145,22 @@ const mentions = (text, fig) => fig.startsWith('$')
   ? text.includes(fig)
   : new RegExp(`(^|[^\\d$,.])${fig}(?![\\d,])`).test(text);
 
+// THE PART PAGES (the default since 12/1/2026). Each section opens its part
+// page, and its sheet (where "spoken for", "of N bought" and the rest live) is
+// one tap down on the page's ⋯. A screen is read as both, page then sheet, so
+// the page's own figures are held to the same agreement as the sheet's.
+const PART_SHEET = {
+  'Food, drinks & supplies': ['food', 'Everything on one page'],
+  'Your money': ['money', 'Everything on one page'],
+  'Who sits where': ['seating', 'Seat people, table by table'],
+  'Space, seats & helpers': ['space', 'Everything on one page'],
+  'Your checklist': ['checklist', 'Every step on one page'],
+  'People you’re hiring': ['vendors', 'Everyone, card by card'],
+};
+// Lit buttons on whatever is up: the Guests kit, a part page (not one under a
+// card), else the top sheet.
+const screenRoot = async (page) => ((await page.locator('[data-guests-kit]').count()) ? '[data-guests-kit]'
+  : (await page.locator('[data-parts-kit]:not([data-under])').count()) ? '[data-parts-kit]:not([data-under])' : '.sheet');
 const readScreens = async (page, label) => {
   const screens = {};
   const lit = [];
@@ -155,15 +171,32 @@ const readScreens = async (page, label) => {
     screens.boardCounted = flat(await page.locator('#whats-counted').innerText({ timeout: 3000 }));
   } catch { screens.boardCounted = ''; }
   await grabLit(`${label} board`, '.app');
+  // On the new shell Next step is the question alone; the board (planned
+  // around, Where you stand, the rest) is Your plan, read as part of the board.
+  if (await page.locator('[data-shell-tabs], [data-shell-side], [data-shell-menu]').count()) {
+    try {
+      await goToStage(page, 'Your plan');
+      await page.waitForTimeout(600);
+      screens.board += ' ' + flat(await page.locator('.app').innerText());
+      await grabLit(`${label} Your plan`, '.app');
+    } catch { /* the board stays the Next step read */ }
+  }
   for (const name of SECTIONS) {
     try {
       await openSectionByName(page, name, { settle: 600 });
       await sheetSettled(page, 8000);
       screens[name] = flat(await partSurface(page).innerText());
-      await grabLit(`${label} ${name}`, '.sheet');
-    } catch { screens[name] = ''; }
+      await grabLit(`${label} ${name}`, await screenRoot(page));
+      if (PART_SHEET[name] && await page.locator(`[data-parts-kit="${PART_SHEET[name][0]}"]`).count()) {
+        await openPartMore(page, ...PART_SHEET[name]);
+        await sheetSettled(page, 8000);
+        screens[name] += ' ' + flat(await partSurface(page).innerText());
+        await grabLit(`${label} ${name} (one tap down)`, '.sheet');
+      }
+    } catch { screens[name] = screens[name] || ''; }
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
+    await closeKitLayer(page);
   }
   try {
     await goToStage(page, 'The Day');
@@ -324,12 +357,14 @@ test(`a lit button never offers a figure its screen hasn’t named — ${who}, e
       await sheetSettled(page, 8000);
     } catch { continue; } // a row that opens a stage, not a sheet
     measured += 1;
-    // Guests is the Guests kit (G2c-2c), a layer of its own: its lit button
-    // ("Plan for N", "Review your invite") is held to the same rule.
-    const root = (await page.locator('[data-guests-kit]').count()) ? '[data-guests-kit]' : '.sheet';
+    // Guests is the Guests kit (G2c-2c), a layer of its own, and a part page
+    // (the default since 12/1/2026) is too: their lit buttons ("Plan for N",
+    // the page's one act) are held to the same rule.
+    const root = await screenRoot(page);
     for (const b of await page.evaluate(litWithContext, root)) lit.push({ where: name, ...b });
     await page.keyboard.press('Escape');
     await page.waitForTimeout(250);
+    await closeKitLayer(page);
   }
   expect(measured, 'premise: sheets were measured').toBeGreaterThan(8);
   test.info().annotations.push({ type: 'lit buttons', description: lit.map((b) => `${b.where}: ${b.label}`).join(' | ') });

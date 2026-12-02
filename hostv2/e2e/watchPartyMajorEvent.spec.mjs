@@ -16,7 +16,7 @@
 // data) fails here instead of silently reaching nobody, the exact failure
 // mode `checklistFollowsDecisions.spec.mjs` and `dayOfChecklist.spec.mjs` were
 // each written to catch for other engines.
-import { test, expect, settled, openSectionByName, partSurface, partTitle } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, partSurface, partTitle, openPartMore } from './fixtures.mjs';
 
 const WP_EVENT = {
   id: 'wp-e2e', name: 'Watch Party E2E', type: 'watch party', createdAt: '2026-09-01',
@@ -47,8 +47,13 @@ const bootWatchParty = async (page, foodChoices = {}) => {
   await settled(page);
 };
 
+// Calls to make, What could go wrong and Food are part pages (the default since
+// 12/1/2026); every call, every risk and the whole spread are on their sheets,
+// the page's ⋯. No-ops on ?parts=old.
+const SHEET_OF = { 'Calls to make': ['calls', 'Every call on one page'], 'What could go wrong': ['risks', 'Every risk on one page'] };
 const readSheet = async (page, sectionName, sheetTitleMatch) => {
   await openSectionByName(page, sectionName, { timeout: 8000 });
+  if (SHEET_OF[sectionName]) await openPartMore(page, ...SHEET_OF[sectionName]);
   await expect(partTitle(page)).toHaveText(sheetTitleMatch, { timeout: 8000 });
   // The decided calls are one green row until reopened (DoneFold, owner 11/24/2026).
   const fold = partSurface(page).locator('[data-done-fold]', { hasText: /Settled · all \d+ decided/ });
@@ -67,6 +72,7 @@ const readSheet = async (page, sectionName, sheetTitleMatch) => {
  * once every category is individually expanded. */
 const readSpread = async (page) => {
   await openSectionByName(page, 'Food, drinks & supplies', { timeout: 8000 });
+  await openPartMore(page, 'food', 'Everything on one page');
   await expect(partTitle(page)).toHaveText('Food, drinks & supplies', { timeout: 8000 });
   const sheet = partSurface(page);
   // The section door opens on Plan while a menu question is open (foodSheetKind);
@@ -165,6 +171,7 @@ test.describe('Watch Party — a named event genuinely reshapes the plan', () =>
 test('the major_event pick, made on the board itself, reaches the spread', async ({ page }) => {
   await bootWatchParty(page);
   await openSectionByName(page, 'Calls to make', { timeout: 8000 });
+  await openPartMore(page, ...SHEET_OF['Calls to make']);
   await expect(partTitle(page)).toHaveText(/calls to make/i, { timeout: 8000 });
   const board = partSurface(page);
 
