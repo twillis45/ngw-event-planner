@@ -21,7 +21,7 @@ describe('every plan part feature has a home', () => {
     expect(map.features.filter((f) => !map.places[f.home] || !String(f.where || '').trim()).map((f) => f.id)).toEqual([]);
   });
   it('each part maps its features', () => {
-    for (const part of ['food', 'venue', 'money', 'vendors', 'calls', 'checklist', 'date', 'space', 'seating']) expect(map.features.filter((f) => f.part === part).length).toBeGreaterThan(5);
+    for (const part of ['food', 'venue', 'money', 'vendors', 'calls', 'checklist', 'date', 'space', 'seating', 'sending', 'risks']) expect(map.features.filter((f) => f.part === part).length).toBeGreaterThan(5);
   });
   it('every feature still exists in today’s sheet', () => {
     expect(map.features.filter((f) => !has(f.anchor)).map((f) => f.id + ' (' + f.anchor.contains + ')')).toEqual([]);

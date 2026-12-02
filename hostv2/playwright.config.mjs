@@ -10,6 +10,11 @@ import { previewUrl } from './deployBase.mjs';
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
   '**/theShellListsWearTheFrame.spec.mjs',
+  // Their own viewports, 390 and 1194 (Wave 2 group D, sending, owner-approved renders 12/1/2026).
+  '**/theInviteDesignDoorOpensTheKit.spec.mjs',
+  '**/theGuestQrIsAKitSheet.spec.mjs',
+  '**/messagesNeverCountWhatTheyCouldntRead.spec.mjs',
+  '**/remindersSayWhereTheirCountComesFrom.spec.mjs',
   // Its own viewports, 1194, 1440 and 1920 (Next step is the question and a panel, owner 12/1/2026).
   '**/nextStepIsTheQuestionAndAPanel.spec.mjs',
   // Its own viewports, 390, 1440 and 1194x834 (a question that names its answers shows them, 11/30/2026).
@@ -79,6 +84,7 @@ const SELF_PINNED = [
   '**/aDockedPartHasOneActionAndEscapeGoesInward.spec.mjs',
   // Its own viewports, 390, 1194 and 1440 (Date & time, Space and Who sits where have their pages, Wave 2 group B, 12/1/2026).
   '**/theDayTheRoomAndTheSeatsHaveTheirPages.spec.mjs',
+  '**/whatCouldGoWrongHasItsPage.spec.mjs',
   // Five wide viewports itself (every wide board: stages in the rail, the title; 11/24/2026).
   '**/everyWideBoardKnowsItsEventAndStages.spec.mjs',
   // Six viewports itself, phone to desktop, including iPad Safari landscape (nothing tappable is clipped, 11/24/2026).

@@ -501,6 +501,27 @@ export function dayReminders(event, now) {
   return ahead.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 }
 
+/**
+ * Where "Add N reminders" comes from (Wave 2 group D: every number says its
+ * source): the run's timed steps, booked vendors' arrivals and the guests'
+ * arrival, counted from dayReminders' rows by their ids. '' when there are none.
+ */
+export function dayRemindersSource(rows) {
+  const list = Array.isArray(rows) ? rows : [];
+  const n = (p) => list.filter((r) => r && String(r.id).startsWith(p)).length;
+  const steps = n('ros-');
+  const vendors = n('vendor-');
+  const guests = list.some((r) => r && r.id === 'guests');
+  const parts = [
+    steps ? `${steps} timed step${steps === 1 ? '' : 's'} on your day` : '',
+    vendors ? (vendors === 1 ? '1 booked vendor’s arrival' : `${vendors} booked vendors’ arrivals`) : '',
+    guests ? 'when guests arrive' : '',
+  ].filter(Boolean);
+  if (!parts.length) return '';
+  const said = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0];
+  return 'From your plan: ' + said + '.';
+}
+
 /** The reminders as one calendar file. lead: minutes before (10) or 0 for at the time. */
 export function dayRemindersIcs(event, opts, now) {
   const ev = event || {};

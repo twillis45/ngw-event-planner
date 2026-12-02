@@ -6,7 +6,7 @@
 // sheet opens, unchanged. Every feature of the old sheet stays reachable: what
 // the page doesn't hold opens the old sheet's own section over it, and Back
 // returns to the page. Phone 390×844 and iPad 1194×834. Made-up plans only.
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, quietDateIn } from './fixtures.mjs';
 
 // The food section's door: "The spread & shopping" on main, "Food & drinks"
 // or "Food, drinks & supplies" once #361 lands. One pattern for all three.
@@ -26,8 +26,11 @@ const PLANS = {
   // The live check's plan (a dinner with nothing decided yet).
   dinner: { id: 'E2E_TEST_parts', name: 'E2E_TEST_ Parts dinner', type: 'Dinner Party', createdAt: dateIn(-3), date: dateIn(30),
     startTime: '18:00', guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], vendors: [], budget: [], timeline: [] },
-  moneyNone: { ...BASE, id: 'pp-money-none', name: 'Rosa’s 40th', type: 'Birthday Party', vendors: [] },
-  money: { ...BASE, id: 'pp-money', name: 'Rosa’s 40th', type: 'Birthday Party', totalBudget: 2400,
+  // Money asserts prices, so its plans sit on a date with no price premium
+  // (fixtures quietDateIn): dateIn(20) walked into Christmas week on 12/2/2026
+  // and "Covers your plan" went away with no code change.
+  moneyNone: { ...BASE, date: quietDateIn(20), id: 'pp-money-none', name: 'Rosa’s 40th', type: 'Birthday Party', vendors: [] },
+  money: { ...BASE, date: quietDateIn(20), id: 'pp-money', name: 'Rosa’s 40th', type: 'Birthday Party', totalBudget: 2400,
     vendors: [{ id: 'v1', name: 'Lakeside Pavilion', category: 'Venue', status: 'Booked', cost: 800, depositAmt: 200, depositPaid: true, email: 'events@example.com', phone: '(555) 010-4477' }] },
 };
 

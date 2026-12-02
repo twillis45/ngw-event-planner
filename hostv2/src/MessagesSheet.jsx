@@ -21,7 +21,9 @@ const TONE = {
   attested: { color: 'var(--steel-soft)' },
 };
 
-export default function MessagesSheet({ event, helpers, helperAnswers, onOpenGuests, entry, signedIn }) {
+// unreachableIsUnknown (?parts=new, Wave 2 group D): an unreachable history is
+// the note alone, never "Nothing yet" (nothing is known to be empty).
+export default function MessagesSheet({ event, helpers, helperAnswers, onOpenGuests, entry, signedIn, unreachableIsUnknown = false }) {
   const [server, setServer] = useState({ status: 'loading' });
   const [group, setGroup] = useState('all');
   useEffect(() => {
@@ -53,7 +55,9 @@ export default function MessagesSheet({ event, helpers, helperAnswers, onOpenGue
           the way to start. */}
       {/* Signed out, email the app sent may exist on the account, so "Nothing
           yet" is not said; the note row says where it will show. */}
-      {server.status !== 'loading' && server.status !== 'signed-out' && entries.length === 0 && (
+      {/* Unreachable is not "nothing" (Wave 2 group D: a number is sourced or
+          not shown): the email history is unknown, so only the note row says so. */}
+      {server.status !== 'loading' && server.status !== 'signed-out' && !(unreachableIsUnknown && server.status === 'unavailable') && entries.length === 0 && (
         <div data-messages-empty className="msg-empty">
           <Eyebrow>{EMPTY_EYEBROW}</Eyebrow>
           <BigValue>{EMPTY_STAR}</BigValue>
