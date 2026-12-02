@@ -1,6 +1,32 @@
 [
   {
     "date": "2026-12-02",
+    "through": "v2026.12.02.9",
+    "headline": "Change what you paid right on the row",
+    "bullets": [
+      "Paid a different amount? Change it right on the row; your money updates."
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "through": "v2026.12.02.9",
+    "headline": "What you've spent, counted from your shopping list",
+    "bullets": [
+      "Ticked something on your shopping list? Type what you paid right on the row.",
+      "Your money now counts what you've bought, marked est. until you enter what you paid.",
+      "Setting a vendor to Deposit paid now counts the deposit as spent."
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "through": "v2026.12.02.9",
+    "headline": "What could go wrong now covers what your party involves",
+    "bullets": [
+      "If your plan has drinks, food, a grill or an outdoor summer date, What could go wrong now covers how guests get home, food allergies, food left out too long, the grill and the heat. It skips any of these your kind of event already covers."
+    ]
+  },
+  {
+    "date": "2026-12-02",
     "through": "v2026.12.02.7",
     "headline": "Safety first, solid-ink invitations, and plain-spoken tips",
     "bullets": [

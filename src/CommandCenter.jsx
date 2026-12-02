@@ -2645,6 +2645,11 @@ export function eventPlan(event, ctx = null) {
     // its own stale snooze, as everywhere). Set-aside children carry their dates.
     const visible = [];
     for (const a of registryActions) {
+      // A dated risk not yet in reach is withheld here too, BEFORE bundling: the
+      // gate below sees a bundle's title, never its children, so a fourth risk
+      // on the plan (the shared safety risks, 12/2/2026) folded "Final headcount
+      // still not locked 3 days out" into "Have a plan for 4 things" 264 days out.
+      if (a.surface === 'risks' && _datedRiskNotYetInReach(a, _dte)) continue;
       if (a.level !== 'critical' && isSnoozed(event, a.id)) {
         setAside.push({ ...a, snoozedUntil: snoozedUntil(event, a.id) });
       } else visible.push(a);

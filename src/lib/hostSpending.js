@@ -28,6 +28,7 @@ import { vendorDisplayName } from './vendorDisplayName';
 import { lodgingCommitted } from './lodgingIntel';
 import { foodSpanNote } from './foodSpan';
 import { priceSourceNote } from './priceBasis';
+import { shoppingSpent } from './shoppingSpent';
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const mid = (lo, hi) => {
@@ -39,32 +40,8 @@ const mid = (lo, hi) => {
   return Math.round((l + h) / 2);
 };
 
-// foodBought — the $ of food the host has actually checked off (event.foodGot[id]).
-// Walk the food plan's own `list` so we use the SAME per-item costs (locked $ when
-// present, else the low/high midpoint) the plan itself bills with. Supplies are a
-// separate line in the plan (group 'Supplies'); food spent excludes them, matching
-// the food-total convention in playbookFoodPlan.
-// Returns { total, firm }: `total` is every checked-off food line's cost (locked
-// $ when present, else the low/high midpoint) — unchanged. `firm` is the portion
-// backed by a REAL receipt the host typed (event.foodReal) or a host-added line
-// (cost committed at add time); the rest is estimated. This lets the spend readout
-// say "$X spent · ~$Y still estimated" instead of presenting an estimate as firm.
-function foodBoughtFrom(event, plan) {
-  if (!plan || !Array.isArray(plan.list)) return { total: 0, firm: 0 };
-  const got = (event && event.foodGot && typeof event.foodGot === 'object') ? event.foodGot : {};
-  const real = (event && event.foodReal && typeof event.foodReal === 'object') ? event.foodReal : {};
-  let total = 0, firm = 0;
-  for (const it of plan.list) {
-    if (!it || it.skipped) continue;
-    if (it.group === 'Supplies') continue; // food line only — supplies are separate
-    if (it.excludeFromFoodTotal) continue; // CRAB-BUDGET-1: real $ tracked separately (crabBought)
-    if (!got[it.id]) continue;
-    const c = it.locked != null ? num(it.locked) : mid(it.low, it.high);
-    total += c;
-    if (it.added || (it.locked != null && real[it.id])) firm += c;
-  }
-  return { total: Math.max(0, roundCurrency(total)), firm: Math.max(0, roundCurrency(firm)) };
-}
+// foodBought — the $ of food the host has checked off — is lib/shoppingSpent,
+// the one sum the list's own bar reads too (12/2/2026).
 
 // `itemFactors` (added 2026-08-16) carries the backend's PER-ITEM regional
 // factors alongside the basket mean. Optional and additive: every existing
@@ -157,7 +134,16 @@ export function hostSpending(event, priceFactor, itemFactors) {
   // Money the host ALREADY checked off is real money and survives the gate —
   // answering "room block" after a shop does not un-buy the shopping. Only the
   // forward-looking estimate is withdrawn.
-  const _fb = (hasRealCount && plan) ? foodBoughtFrom(ev, plan) : { total: 0, firm: 0 };
+  //
+  // AND A TICK IS SPENT, WITH OR WITHOUT A HEADCOUNT (owner, 12/2/2026: "What's
+  // spent not being tracked"). The list read "$80 in the cart" while this file
+  // read $0, because the bought lines sat behind the same real-count gate as
+  // the forward estimate. A tick is the host saying she bought it; the gate is
+  // for forecasts. What she bought counts; while its figure is an estimate it
+  // is reported as one (spentEstimated), and a price she types replaces it.
+  // lib/shoppingSpent is the one sum: the list's bar reads it too.
+  const shop = plan ? shoppingSpent(ev, plan) : null;
+  const _fb = shop ? shop.food : { total: 0, firm: 0 };
   const foodBought = _fb.total;
   const foodBoughtFirm = _fb.firm;                       // real receipts only
   const foodBoughtEstimated = Math.max(0, foodBought - foodBoughtFirm); // bought but still an estimate
@@ -199,10 +185,13 @@ export function hostSpending(event, priceFactor, itemFactors) {
   const optionalHigh = plan && !listWithheld ? Math.max(0, num(plan.optionalHigh)) : 0;
   const optionalEstimate = mid(optionalLow, optionalHigh);
   const optionalLines = plan && !listWithheld ? Math.max(0, num(plan.optionalLines)) : 0;
-  const suppliesBought = hasRealCount && plan ? mid(plan.suppliesSpentLow, plan.suppliesSpentHigh) : 0;
+  const suppliesBought = shop ? shop.supplies.total : 0;
+  const suppliesBoughtFirm = shop ? shop.supplies.firm : 0;
+  // The rentals list follows the same rule: what she marked bought is spent;
+  // only its forward estimate waits for her headcount.
   let cap = null;
-  try { cap = hasRealCount ? playbookCapacity(ev) : null; } catch (_e) { cap = null; }
-  const capacityEstimate = cap ? mid(cap.costLow, cap.costHigh) : 0;
+  try { cap = playbookCapacity(ev); } catch (_e) { cap = null; }
+  const capacityEstimate = cap && hasRealCount ? mid(cap.costLow, cap.costHigh) : 0;
   const capacityBought = cap ? mid(cap.boughtLow, cap.boughtHigh) : 0;
 
   // CRAB-PRICING-1: the host's explicit crab order (event.crabPlan) is real
@@ -248,11 +237,36 @@ export function hostSpending(event, priceFactor, itemFactors) {
   const drinkPlan = plan ? { list: (plan.list || []).filter(i => i.cat === 'beverage') } : null;
   const drinks = hasFood && drinkPlan ? Math.min(foodEstimate, drinkPlan.list.filter(i => !i.skipped)
     .reduce((s, i) => s + (i.locked != null ? num(i.locked) : mid(i.low, i.high)), 0)) : 0;
-  const drinkBought = hasRealCount ? foodBoughtFrom(ev, drinkPlan) : { total: 0, firm: 0 };
+  const drinkBought = shop ? shop.drinks : { total: 0, firm: 0 };
+  // ── EXPECTED READS THE LIST (owner ruling, 12/2/2026) ─────────────────────
+  // Your money said "nothing priced yet" and "$0 expected" while the shopping
+  // list priced $85 of it. Where the list applies, its own figure (every line,
+  // bought or not, at the price the list shows) is the forecast, so Money and
+  // the list's bar cannot disagree, with or without a headcount. It is an
+  // estimate and is reported as one (`listExpected`), and a withheld list (no
+  // kitchen) still contributes nothing forward.
+  // With a headcount of hers, the plan's own forecast already prices the list
+  // (foodEstimate). Without one, the list's figure becomes the forecast once
+  // she is USING the list: a line ticked, priced or added. An untouched list
+  // sized to the typical guess stays a preview (the engine rule above).
+  const listInUse = !!(shop && (shop.bought > 0
+    || Object.keys(ev.foodLocked || {}).length > 0
+    || (Array.isArray(ev.foodAdd) && ev.foodAdd.length > 0)));
+  const useList = !!(shop && !hasFood && !listWithheld && listInUse && shop.listTotal > 0);
+  // With her headcount the plan's forecast stands, but it rounds its bands to
+  // $5 and can land a few dollars under the list's own total. Expected never
+  // reads below what the list already shows (coordinator ruling, 12/2/2026).
+  const floor = (forecast, listed) => (shop && !listWithheld ? Math.max(forecast, listed) : forecast);
+  const listFood = useList ? shop.listed.food - shop.listed.drinks : (hasFood ? floor(foodEstimate - drinks, shop ? shop.listed.food - shop.listed.drinks : 0) : foodEstimate - drinks);
+  const listDrinks = useList ? shop.listed.drinks : (hasFood ? floor(drinks, shop ? shop.listed.drinks : 0) : drinks);
+  const listSupplies = useList ? shop.listed.supplies : (hasRealCount ? floor(suppliesEstimate, shop ? shop.listed.supplies : 0) : suppliesEstimate);
+  // What the floor added over the forecast, reported so the sum of the named
+  // estimates plus this term is expected, to the dollar.
+  const listFloor = useList ? 0 : roundCurrency(Math.max(0, listFood - (foodEstimate - drinks)) + Math.max(0, listDrinks - drinks) + Math.max(0, listSupplies - suppliesEstimate));
   const categories = moneyCategories(ev, [
-    { label: 'Catering', expected: foodEstimate - drinks, spent: foodBought - drinkBought.total, spentEstimated: foodBoughtEstimated - (drinkBought.total - drinkBought.firm) },
-    { label: 'Bar / Beverage', expected: drinks, spent: drinkBought.total, spentEstimated: drinkBought.total - drinkBought.firm },
-    { label: 'Supplies', expected: suppliesEstimate, spent: suppliesBought, spentEstimated: suppliesBought },
+    { label: 'Catering', expected: listFood, spent: foodBought - drinkBought.total, spentEstimated: foodBoughtEstimated - (drinkBought.total - drinkBought.firm) },
+    { label: 'Bar / Beverage', expected: listDrinks, spent: drinkBought.total, spentEstimated: drinkBought.total - drinkBought.firm },
+    { label: 'Supplies', expected: listSupplies, spent: suppliesBought, spentEstimated: Math.max(0, suppliesBought - suppliesBoughtFirm) },
     { label: 'Rentals', expected: capacityEstimate, spent: capacityBought, spentEstimated: capacityBought },
     { label: 'Crab order', expected: crabEstimate, spent: crabBought },
     { label: 'Lodging', expected: lodgingCommitted_, spent: 0 },
@@ -267,6 +281,20 @@ export function hostSpending(event, priceFactor, itemFactors) {
   const spentFirm = Math.max(0, roundCurrency(spent - spentEstimated));
   const committedEstimated = spentEstimated;
   const moneyDiscrepancies = categories.filter(c => c.discrepancy);
+  // ── SPOKEN FOR IS NOT THE GROCERIES (owner ruling, 12/2/2026) ─────────────
+  // `committed` counts what is bought as committed (a purchase is final), and
+  // stays as it was for every reader that sizes off it. The words "spoken for"
+  // mean money promised to someone: vendors, a budget line, a chosen stay or
+  // crab order. The shopping and rentals lists' bought lines are spent, not
+  // spoken for, so `spokenFor` leaves them out.
+  const LIST_ROWS = ['Catering', 'Bar / Beverage', 'Supplies', 'Rentals'];
+  const fromLists = categories.filter(c => c.source === 'estimate' && LIST_ROWS.includes(c.label));
+  const spokenFor = Math.max(0, roundCurrency(committed - fromLists.reduce((t, c) => t + num(c.committed), 0)));
+  // How much of expected is still an estimate (the lists' and the plan's
+  // forecasts, less what she typed a real price for), so room left can say
+  // "est." while any of it is.
+  const expectedEstimated = roundCurrency(categories.filter(c => c.source === 'estimate' && !['Lodging', 'Crab order'].includes(c.label))
+    .reduce((t, c) => t + Math.max(0, num(c.expected) - (num(c.spent) - num(c.spentEstimated))), 0));
   // Headroom against actual commitments, not a forecast of the final bill.
   const uncommitted = total > 0 ? roundCurrency(total - committed) : null;
 
@@ -324,7 +352,7 @@ export function hostSpending(event, priceFactor, itemFactors) {
   // another until a source exists. Only when those prices are in the total.
   const priceSources = (hasFood || suppliesEstimate > 0) ? priceSourceNote(plan) : null;
 
-  return { priceSources, expected, categories, moneyDiscrepancies, optionalLow, optionalHigh, optionalEstimate, optionalLines, priceBasis, total: roundCurrency(total), spent, spentFirm, spentEstimated, committed, committedEstimated, uncommitted, vendorOwed, unpricedBooked, lodgingCommitted: lodgingCommitted_, foodEstimate, foodBought, foodBoughtFirm, foodBoughtEstimated, hasFood, foodListApplies, foodUnpriced, suppliesEstimate, suppliesBought, capacityEstimate, capacityBought, hasCapacity: !!(cap && cap.hasCost), crabEstimate, crabBought };
+  return { priceSources, expected, expectedEstimated, spokenFor, listFloor, categories, moneyDiscrepancies, optionalLow, optionalHigh, optionalEstimate, optionalLines, priceBasis, total: roundCurrency(total), spent, spentFirm, spentEstimated, committed, committedEstimated, uncommitted, vendorOwed, unpricedBooked, lodgingCommitted: lodgingCommitted_, foodEstimate, foodBought, foodBoughtFirm, foodBoughtEstimated, hasFood, foodListApplies, foodUnpriced, suppliesEstimate, suppliesBought, capacityEstimate, capacityBought, hasCapacity: !!(cap && hasRealCount && cap.hasCost), crabEstimate, crabBought };
 }
 
 export default hostSpending;
