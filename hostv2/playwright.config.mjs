@@ -392,6 +392,12 @@ const VIEWPORT_INDEPENDENT = [
   '**/theInvitePreviewShowsHerPhoto.spec.mjs',
   // Its own viewport, 320×640, both shells (tab labels keep clear, 12/1/2026).
   '**/theTabLabelsKeepClearAt320.spec.mjs',
+  // Its own viewport, 1440 with a card docked (the part bar's background, live check .16).
+  '**/thePartBarHasThePageBehindIt.spec.mjs',
+  // Its own viewports, 390 and 1194 (the ask says why prices rose, live check .16).
+  '**/theAskSaysWhyThePricesRose.spec.mjs',
+  // Its own viewport, 1440 (the Guests kit's bar background, live check .16).
+  '**/theGuestsBarHasThePageBehindIt.spec.mjs',
 ];
 
 const NON_RESPONSIVE = [...SELF_PINNED, ...VIEWPORT_INDEPENDENT];
