@@ -142,6 +142,11 @@ const echoState = () => {
     askOnScreen: visibleIn(ask),
     bar: bar ? (bar.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 50) : null,
     barOnScreen: visibleIn(bar),
+    // The bar's wording against the button it echoes, in full. Not compared
+    // on the day (the bar says "Run the day" and goes to The Day) or when the
+    // bar says the board is quiet: neither repeats a hero button.
+    askText: ask ? (ask.innerText || '').replace(/\s+/g, ' ').trim() : null,
+    barTitle: bar ? ((bar.querySelector('.nb-title') || {}).innerText || '').replace(/\s+/g, ' ').trim() : null,
   };
 };
 
@@ -151,6 +156,7 @@ const walkBoard = async (page) => {
   const seen = new Map();
   const together = [];
   const echoed = [];
+  const misnamed = [];
   let barSeen = false;
   const take = async () => {
     const r = await page.evaluate(litOnBoard);
@@ -161,6 +167,11 @@ const walkBoard = async (page) => {
     if (onScreen.length > 1) together.push(onScreen.map((f) => f.label).join(' + '));
     const e = await page.evaluate(echoState);
     if (e.askOnScreen && e.barOnScreen) echoed.push(`${e.ask} + ${e.bar}`);
+    // THE BAR SAYS WHAT THE BUTTON SAYS (owner, 12/2/2026). It read the queue
+    // head's title ("Resolve 6 decisions") over a hero whose button said "Go
+    // with family-style" (#378). An echo that names a different act is not one.
+    if (e.barOnScreen && e.askText && e.barTitle !== 'Run the day' && !/^All quiet/.test(e.barTitle)
+      && e.barTitle !== e.askText) misnamed.push(`bar "${e.barTitle}" over button "${e.askText}"`);
   };
   await take();
   for (let i = 0; i < 40; i++) {
@@ -183,7 +194,7 @@ const walkBoard = async (page) => {
     await take();
     if (!moved) break;
   }
-  return { lit: [...seen.values()], together, echoed, barSeen };
+  return { lit: [...seen.values()], together, echoed, misnamed, barSeen };
 };
 
 // ?elegant=0, the full board (11/21/2026): the hero's money ask "Use $2,200"
@@ -198,11 +209,12 @@ test(`the board shows at most one lit primary, and only in the hero — ${state.
   // A hero that proposes a pick (our pick, not yet settled) carries the
   // board's one lit act (owner F1, 11/24/2026: "Go with drop-off catering").
   const heroPick = await page.locator('.hero .decopts .decopt.pick:not([aria-pressed])').count();
-  const { lit, together, echoed, barSeen } = await walkBoard(page);
+  const { lit, together, echoed, misnamed, barSeen } = await walkBoard(page);
   test.info().annotations.push({ type: 'lit', description: JSON.stringify(lit) });
   test.info().annotations.push({ type: 'next-bar seen', description: String(barSeen) });
   test.info().annotations.push({ type: 'echoed', description: JSON.stringify(echoed) });
   expect(echoed, 'the next bar on screen while the hero ask it echoes is still on screen').toEqual([]);
+  expect([...new Set(misnamed)], 'the next bar names the act the hero button names').toEqual([]);
   expect(lit.filter((f) => !f.hero).map((f) => f.label), 'lit primaries outside the hero (the board\'s lit button is the hero ask)').toEqual([]);
   const heroLit = lit.filter((f) => f.hero).map((f) => f.label);
   expect(heroLit.length, `lit primaries in the hero: ${heroLit.join(' | ')}`).toBeLessThanOrEqual(1);
@@ -236,4 +248,25 @@ test('Wanda: "Go with …" under our pick settles it, and the lead says what the
   await go.click();
   await expect(page.locator('.toast, [role="status"]').filter({ hasText: /Decided|Undo|planned|set/i }).first()).toBeVisible();
   await expect(page.locator('.hero').getByText('How is the food handled?', { exact: false })).toHaveCount(0);
+});
+
+// THE BAR DOES WHAT IT SAYS (owner, 12/2/2026; ctaNamesTheAct). Once it says
+// "Go with family-style", a tap must make that call, not scroll back to it:
+// the same write as the hero's button, with its undo.
+test('Dinner T-1: the pinned bar says the hero button’s words, and its tap makes that call', async ({ page }) => {
+  test.setTimeout(60_000);
+  await boot(page, { id: 'test-day-before-vendors' }, 'light');
+  const go = page.locator('.hero [data-pick-go]');
+  const words = (await go.innerText()).trim();
+  expect(words).toMatch(/^Go with /);
+  const bar = page.locator('.next-bar');
+  // Scroll the board until the button has left and the bar is up.
+  for (let i = 0; i < 30 && !(await bar.isVisible()); i++) {
+    await page.mouse.move(200, 200); await page.mouse.wheel(0, 150); await page.waitForTimeout(120);
+  }
+  await expect(bar).toBeVisible();
+  await expect(bar.locator('.nb-title')).toHaveText(words);
+  await bar.click();
+  await expect(page.locator('.toast, [role="status"]').filter({ hasText: /Decided|Undo|planned|set/i }).first()).toBeVisible();
+  await expect(page.locator('.hero [data-pick-go]').filter({ hasText: words })).toHaveCount(0);
 });
