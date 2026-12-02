@@ -1,0 +1,512 @@
+[
+ {
+  "case": "safety",
+  "W": 390,
+  "qs": "",
+  "door": "all",
+  "frozen": "Safety — plan this first",
+  "undercooked": "Safety — plan this first",
+  "dietary": "Safety — plan this first",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 390,
+  "qs": "&parts=new",
+  "door": "all",
+  "frozen": "Safety — plan this first",
+  "undercooked": "Safety — plan this first",
+  "dietary": "Safety — plan this first",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 390,
+  "qs": "&shell=new&parts=new",
+  "door": "tab",
+  "frozen": "Safety — plan this first",
+  "undercooked": "Safety — plan this first",
+  "dietary": "Safety — plan this first",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 1194,
+  "qs": "",
+  "door": ".srail-row:visible",
+  "frozen": "Safety — plan this first",
+  "undercooked": "Safety — plan this first",
+  "dietary": "Safety — plan this first",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 1194,
+  "qs": "&parts=new",
+  "door": ".srail-row:visible",
+  "frozen": null,
+  "undercooked": "Safety — plan this first",
+  "dietary": "Safety — plan this first",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 1194,
+  "qs": "&shell=new&parts=new",
+  "door": "[data-shell-row]:visible",
+  "frozen": null,
+  "undercooked": "Safety — plan this first",
+  "dietary": "Safety — plan this first",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 1440,
+  "qs": "",
+  "door": ".srail-row:visible",
+  "frozen": "Safety — plan this first",
+  "undercooked": "Safety — plan this first",
+  "dietary": "Safety — plan this first",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 1440,
+  "qs": "&parts=new",
+  "door": ".srail-row:visible",
+  "frozen": null,
+  "undercooked": "Safety — plan this first",
+  "dietary": "Safety — plan this first",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 1440,
+  "qs": "&shell=new&parts=new",
+  "door": "[data-shell-row]:visible",
+  "frozen": null,
+  "undercooked": "Safety — plan this first",
+  "dietary": "Safety — plan this first",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 1920,
+  "qs": "",
+  "door": ".srail-row:visible",
+  "frozen": "Safety — plan this first",
+  "undercooked": "Safety — plan this first",
+  "dietary": "Safety — plan this first",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 1920,
+  "qs": "&parts=new",
+  "door": ".srail-row:visible",
+  "frozen": null,
+  "undercooked": "Safety — plan this first",
+  "dietary": "Safety — plan this first",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 1920,
+  "qs": "&shell=new&parts=new",
+  "door": "[data-shell-row]:visible",
+  "frozen": null,
+  "undercooked": "Safety — plan this first",
+  "dietary": "Safety — plan this first",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "ink",
+  "style": "cloud-clay",
+  "W": 390,
+  "titleDelta": 0,
+  "layers": {
+   "clipped": [],
+   "isolation": "isolate",
+   "beforeZ": "-1",
+   "afterZ": "-1",
+   "sheen": false,
+   "blend": [
+    "normal",
+    "normal"
+   ]
+  },
+  "paper": {
+   "spread": 2.25,
+   "lift": 0.55
+  },
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "ink",
+  "style": "cloud-clay",
+  "W": 1194,
+  "titleDelta": 0,
+  "layers": {
+   "clipped": [],
+   "isolation": "isolate",
+   "beforeZ": "-1",
+   "afterZ": "-1",
+   "sheen": false,
+   "blend": [
+    "normal",
+    "normal"
+   ]
+  },
+  "paper": {
+   "spread": 2.64,
+   "lift": 0.77
+  },
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "ink",
+  "style": "midnight-gold:4",
+  "W": 390,
+  "titleDelta": 0,
+  "layers": {
+   "clipped": [],
+   "isolation": "isolate",
+   "beforeZ": "-1",
+   "afterZ": "-1",
+   "sheen": false,
+   "blend": [
+    "normal",
+    "normal"
+   ]
+  },
+  "paper": {
+   "spread": 2.56,
+   "lift": 1.6
+  },
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "ink",
+  "style": "midnight-gold:4",
+  "W": 1194,
+  "titleDelta": 0,
+  "layers": {
+   "clipped": [],
+   "isolation": "isolate",
+   "beforeZ": "-1",
+   "afterZ": "-1",
+   "sheen": false,
+   "blend": [
+    "normal",
+    "normal"
+   ]
+  },
+  "paper": {
+   "spread": 2.73,
+   "lift": 1.74
+  },
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "miy",
+  "W": 390,
+  "qs": "&parts=new",
+  "door": "all",
+  "kit": 1,
+  "hero": "What matters most about this one?",
+  "q": "Who is it for?",
+  "sheetTitle": "Make it yours",
+  "what": true,
+  "protecting": false,
+  "photoRow": 1,
+  "after": null,
+  "photoBits": false,
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "miy",
+  "W": 390,
+  "qs": "&shell=new&parts=new",
+  "door": "tab",
+  "kit": 1,
+  "hero": "What matters most about this one?",
+  "q": "Who is it for?",
+  "sheetTitle": "Make it yours",
+  "what": true,
+  "protecting": false,
+  "photoRow": 1,
+  "after": null,
+  "photoBits": false,
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "miy",
+  "W": 390,
+  "qs": "",
+  "door": "all",
+  "kit": 0,
+  "sheetTitle": "Make it yours",
+  "what": true,
+  "protecting": false,
+  "photoRow": 1,
+  "after": "Invite page",
+  "photoBits": true,
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "miy",
+  "W": 1194,
+  "qs": "&parts=new",
+  "door": ".srail-row:visible",
+  "kit": 1,
+  "hero": "What matters most about this one?",
+  "q": "Who is it for?",
+  "sheetTitle": "Make it yours",
+  "what": true,
+  "protecting": false,
+  "photoRow": 1,
+  "after": null,
+  "photoBits": false,
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "miy",
+  "W": 1194,
+  "qs": "&shell=new&parts=new",
+  "door": "[data-shell-row]:visible",
+  "kit": 1,
+  "hero": "What matters most about this one?",
+  "q": "Who is it for?",
+  "sheetTitle": "Make it yours",
+  "what": true,
+  "protecting": false,
+  "photoRow": 1,
+  "after": null,
+  "photoBits": false,
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "miy",
+  "W": 1194,
+  "qs": "",
+  "door": ".srail-row:visible",
+  "kit": 0,
+  "sheetTitle": "Make it yours",
+  "what": true,
+  "protecting": false,
+  "photoRow": 1,
+  "after": "Invite page",
+  "photoBits": true,
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "miy",
+  "W": 1440,
+  "qs": "&parts=new",
+  "door": ".srail-row:visible",
+  "kit": 1,
+  "hero": "What matters most about this one?",
+  "q": "Who is it for?",
+  "sheetTitle": "Make it yours",
+  "what": true,
+  "protecting": false,
+  "photoRow": 1,
+  "after": null,
+  "photoBits": false,
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "miy",
+  "W": 1440,
+  "qs": "&shell=new&parts=new",
+  "door": "[data-shell-row]:visible",
+  "kit": 1,
+  "hero": "What matters most about this one?",
+  "q": "Who is it for?",
+  "sheetTitle": "Make it yours",
+  "what": true,
+  "protecting": false,
+  "photoRow": 1,
+  "after": null,
+  "photoBits": false,
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "miy",
+  "W": 1440,
+  "qs": "",
+  "door": ".srail-row:visible",
+  "kit": 0,
+  "sheetTitle": "Make it yours",
+  "what": true,
+  "protecting": false,
+  "photoRow": 1,
+  "after": "Invite page",
+  "photoBits": true,
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "caps",
+  "W": 390,
+  "liquor": {
+   "caps": [],
+   "note": "Amount 0.06 bottle a guest · 35 guests − 3 bottles + Directly sourced — What this number is: a purchasing allowance sized so the bar does not run dry, not a prediction of how much anyone drinks, and not a target. Limitation: the 25% spirits share is the provis"
+  },
+  "beer": {
+   "caps": [
+    "WHAT",
+    "THIS",
+    "NUMBER",
+    "LIMITATION",
+    "THREE"
+   ],
+   "note": "Amount 4 a guest · 35 guests − 140 drinks + Directly sourced — WHAT THIS NUMBER IS: a purchasing allowance sized so you do not run dry, which is what every source publishing it says it is — not a prediction of how much anyone drinks, and not a target. LIMITATI"
+  },
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "caps",
+  "W": 1194,
+  "liquor": {
+   "caps": [],
+   "note": "Amount 0.06 bottle a guest · 35 guests − 3 bottles + Directly sourced — What this number is: a purchasing allowance sized so the bar does not run dry, not a prediction of how much anyone drinks, and not a target. Limitation: the 25% spirits share is the provis"
+  },
+  "beer": {
+   "caps": [
+    "WHAT",
+    "THIS",
+    "NUMBER",
+    "LIMITATION",
+    "THREE"
+   ],
+   "note": "Amount 4 a guest · 35 guests − 140 drinks + Directly sourced — WHAT THIS NUMBER IS: a purchasing allowance sized so you do not run dry, which is what every source publishing it says it is — not a prediction of how much anyone drinks, and not a target. LIMITATI"
+  },
+  "ok": true,
+  "errs": [],
+  "posts": []
+ }
+]

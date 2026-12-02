@@ -1,0 +1,218 @@
+[
+ {
+  "case": "safety",
+  "W": 390,
+  "qs": "",
+  "door": "all",
+  "frozen": "Safety — plan this first",
+  "undercooked": "Safety — plan this first",
+  "dietary": "Safety — plan this first",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 390,
+  "qs": "&parts=new",
+  "door": "all",
+  "frozen": "Safety — plan this first",
+  "undercooked": "Safety — plan this first",
+  "dietary": "Safety — plan this first",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 390,
+  "qs": "&shell=new&parts=new",
+  "door": "tab",
+  "frozen": "Safety — plan this first",
+  "undercooked": "Safety — plan this first",
+  "dietary": "Safety — plan this first",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 1194,
+  "qs": "",
+  "door": ".srail-row:visible",
+  "frozen": "Safety — plan this first",
+  "undercooked": "Safety — plan this first",
+  "dietary": "Safety — plan this first",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 1194,
+  "qs": "&parts=new",
+  "door": ".srail-row:visible",
+  "frozen": "Safety — plan this first",
+  "undercooked": "Safety — plan this first",
+  "dietary": "Safety — plan this first",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 1194,
+  "qs": "&shell=new&parts=new",
+  "door": "[data-shell-row]:visible",
+  "frozen": "Safety — plan this first",
+  "undercooked": "Safety — plan this first",
+  "dietary": "Safety — plan this first",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 1440,
+  "qs": "",
+  "door": ".srail-row:visible",
+  "frozen": "Safety — plan this first",
+  "undercooked": "Safety — plan this first",
+  "dietary": "Safety — plan this first",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 1440,
+  "qs": "&parts=new",
+  "door": ".srail-row:visible",
+  "frozen": "Safety — plan this first",
+  "undercooked": "Safety — plan this first",
+  "dietary": "Safety — plan this first",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 1440,
+  "qs": "&shell=new&parts=new",
+  "door": "[data-shell-row]:visible",
+  "frozen": "Safety — plan this first",
+  "undercooked": "Safety — plan this first",
+  "dietary": "Safety — plan this first",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 1920,
+  "qs": "",
+  "door": ".srail-row:visible",
+  "frozen": "Safety — plan this first",
+  "undercooked": "Safety — plan this first",
+  "dietary": "Safety — plan this first",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 1920,
+  "qs": "&parts=new",
+  "door": ".srail-row:visible",
+  "frozen": "Safety — plan this first",
+  "undercooked": "Safety — plan this first",
+  "dietary": "Safety — plan this first",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 1920,
+  "qs": "&shell=new&parts=new",
+  "door": "[data-shell-row]:visible",
+  "frozen": "Safety — plan this first",
+  "undercooked": "Safety — plan this first",
+  "dietary": "Safety — plan this first",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": true,
+  "errs": [],
+  "posts": []
+ }
+]

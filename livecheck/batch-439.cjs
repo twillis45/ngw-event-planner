@@ -42,7 +42,7 @@ const LABELS = ['Safety — plan this first', 'Worth planning now', 'Keep an eye
     try { r.door = await door(p, /^\s*What could go wrong/i); await p.waitForTimeout(1500);
       const scope = (await p.locator('[data-parts-kit="risks"]').count()) ? p.locator('[data-parts-kit="risks"]').first() : p.locator('.sheet').last();
       const t = (await scope.innerText()).replace(/\s+/g, ' ');
-      const under = (needle) => { const i = t.toLowerCase().indexOf(needle); if (i < 0) return null; let best = null, bi = -1; for (const L of LABELS) { const j = t.lastIndexOf(L, i); if (j > bi) { bi = j; best = L; } } return best; };
+      const under = (needle) => { const i = t.toLowerCase().indexOf(needle); if (i < 0) return 'MISSING'; const after = t.slice(i, i + needle.length + 70); const fl = LABELS.map((L) => [L, after.indexOf(L)]).filter((x) => x[1] >= 0).sort((a, b) => a[1] - b[1]); if (fl.length) return fl[0][0]; let best = null, bi = -1; for (const L of LABELS) { const j = t.lastIndexOf(L, i); if (j > bi) { bi = j; best = L; } } return best; };
       r.frozen = under('still frozen'); r.undercooked = under('reads done on the clock'); r.dietary = under('dietary need'); r.labels = LABELS.filter((L) => t.includes(L));
       if (W === 390 || W === 1440) await p.screenshot({ path: path.join(OUT, `safety-${W}${qs.replace(/[&=]/g, '_')}.jpg`), type: 'jpeg', quality: 55 });
     } catch (e) { r.err = String(e).slice(0, 140); }
