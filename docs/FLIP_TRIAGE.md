@@ -376,3 +376,7 @@ Sheets residue now 234 (this branch 167, the helper's 54 plus theProfileFollowsT
   dietary answers word for word, then what guests reported, then Noted / Not noted yet. The
   step's done state is unchanged (it gates the shopping list; not this triage's call).
   Green: dietaryHoldsTwo 6 / 6; jest partPaths suites 117 / 117.
+  Regression over the specs that read the diet step (eachPartHasItsPage, aSettledValueIsGreen,
+  fiftyHostsHeroClears, oneWayOutOfASection, theGuestEditorReadsInGroups,
+  theBoardPackageFollowUps): 137 passed, 49 skipped, 7 failed, every one of the 7 already failing
+  before the change with the same error (baseline and verification lists). None new.
