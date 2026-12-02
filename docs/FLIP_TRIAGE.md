@@ -659,3 +659,17 @@ is now the pane title; decisionIdentity: the CTA is in `[data-shell-cta]`; frame
 `document.body` or `null` when no `.sheet` is open. twoGroupsOneLetter's "THE DEFECT" and
 theClosingWindowLeads' negative test pass without reaching their screen. Nothing measures the part
 pages' own `.link` targets or panels.
+
+**Coordinator rulings on the classification (12/2):**
+- Plan approved, in order: shared helpers (C1/C4/C5/C6/C7), then the per-spec doors, then the (a) pins, then
+  the (b) rows red-first. All after the residue runs finish.
+- motionContinuity → (b): part pages get the same entrance motion as the sheets they replace, honoring
+  prefers-reduced-motion, with the existing motion tokens and no new curve.
+- tablesSeatPeople :42 → (b): keep the buffet sentence. Its home is Who sits where (the seating part
+  page), not Space.
+- lodgingWearsTheAppFrame @1920 → (b): product fix, red first.
+- Coverage gaps → fix: each test asserts it reached its screen first, and is watched failing when the
+  screen is missing.
+- Overlap: invite-swatch-proximity (888126b1, shipping in .12) changes openSectionByName to click
+  `[data-shell-menu]` first when the rail row is hidden. Merge main once .12 lands, or take 7d263f0's
+  fixture hunk, before the C5 fix.
