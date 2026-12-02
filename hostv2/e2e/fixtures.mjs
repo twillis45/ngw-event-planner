@@ -506,6 +506,13 @@ export const passRow = (page) => page.locator('.nav-pass, .tt-index-pass, .srail
 // spec that wants a step's own action asks here, wherever that step sits.
 // Rows carry `data-step-action` (the route's label), so nothing reads words
 // to find them.
+// THE HERO'S BUTTONS, WHEREVER THE SHELL DRAWS THEM (the new shell is the
+// default since 12/1/2026). The question's own controls stay in the hero
+// (.escreen.on); its one lit button, and the Save of an answer typed there, sit
+// in the shell's action slot, [data-shell-cta], beside or under the question
+// (oneLitButtonOnTheBoard counts the slot as the hero). `sel` narrows both,
+// e.g. heroButtons(page, '.cta:not(.soft)').
+export const heroButtons = (page, sel = '') => page.locator(`.escreen.on button${sel}, [data-shell-cta] button${sel}`);
 // THE VENDOR CARDS ARE ONE TAP DOWN (the part page is the default since
 // 12/1/2026; ?parts=old keeps the sheet as the door). "People you're hiring"
 // opens its part page; every card, the workstream chips, search, lenses and the
