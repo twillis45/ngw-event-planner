@@ -107,3 +107,12 @@ with "Built without e2e:build: …" when e2e-mock.invalid is not in it. Red firs
 found" and the run carried on; with the guard the same run stops at startup, named. On the
 e2e:build bundle the row passes. CI builds with e2e:build before every job that runs these
 configs (checks.yml e2e and webkit-critical, webkit-full.yml).
+
+## Bucket (b): the borrowed playbook (handed over from the vendors helper)
+The checklist part page showed a borrowed playbook's steps without saying they were
+borrowed; only the old tasks sheet carried the note, and partFeatureMap had no row for it.
+Red first: the new row checklist-borrowed failed partEveryFeatureHasAHome ("the part pages
+reach every feature"), and borrowedPlaybook "a town hall is told whose playbook it is using"
+failed on the new default (element(s) not found). The page now renders the old sheet's own
+sentence (.borrowed-note) under the headline, at every width, split or not. Green:
+borrowedPlaybook 4 / 4 (desktop, mobile), theChecklistHasItsPage 48 / 48, unit 255 / 255.
