@@ -1,0 +1,10 @@
+ok  paid-list {"case":"paid-list","W":390,"h0":"0 of 4 bought · $47–$123 est.","h1":"1 of 4 bought · est. $11 so far","box1":0,"box3":1,"splitBtn":1,"cents":[true,5000],"bar":"$50 paid · $386 still to buy","chipsPrice":"$11 from your receipt","h3":"3 of 4 bought · $50 paid","ok":true,"errs":[],"posts":[]}
+ok  paid-entry {"case":"paid-entry","via":"spent","W":390,"entry":1,"head":1,"chips":1,"salad":1,"else":1,"amount":1,"saladRow":"Salad from your receipt $","chipsRow":"Chips you paid $","ok":true,"errs":[],"posts":[]}
+ok  paid-entry {"case":"paid-entry","via":"log","W":390,"action":"Log a payment","entry":1,"head":1,"chips":0,"salad":0,"else":1,"amount":1,"ok":true,"errs":[],"posts":[]}
+ok  paid-list {"case":"paid-list","W":1194,"h0":"0 of 4 bought · $47–$123 est.","h1":"1 of 4 bought · est. $11 so far","box1":0,"box3":1,"splitBtn":1,"cents":[true,5000],"bar":"$50 paid · $386 still to buy","chipsPrice":"$11 from your receipt","h3":"3 of 4 bought · $50 paid","ok":true,"errs":[],"posts":[]}
+ok  paid-entry {"case":"paid-entry","via":"spent","W":1194,"entry":1,"head":1,"chips":1,"salad":1,"else":1,"amount":1,"saladRow":"Salad from your receipt $","chipsRow":"Chips you paid $","ok":true,"errs":[],"posts":[]}
+ok  paid-entry {"case":"paid-entry","via":"log","W":1194,"action":"Log a payment","entry":1,"head":1,"chips":0,"salad":0,"else":1,"amount":1,"ok":true,"errs":[],"posts":[]}
+ok  paid-list {"case":"paid-list","W":1440,"h0":"0 of 4 bought · $47–$123 est.","h1":"1 of 4 bought · est. $11 so far","box1":0,"box3":1,"splitBtn":1,"cents":[true,5000],"bar":"$50 paid · $386 still to buy","chipsPrice":"$11 from your receipt","h3":"3 of 4 bought · $50 paid","ok":true,"errs":[],"posts":[]}
+ok  paid-entry {"case":"paid-entry","via":"spent","W":1440,"entry":1,"head":1,"chips":1,"salad":1,"else":1,"amount":1,"saladRow":"Salad from your receipt $","chipsRow":"Chips you paid $","ok":true,"errs":[],"posts":[]}
+ok  paid-entry {"case":"paid-entry","via":"log","W":1440,"action":"Log a payment","entry":1,"head":1,"chips":0,"salad":0,"else":1,"amount":1,"ok":true,"errs":[],"posts":[]}
+DONE 9/9

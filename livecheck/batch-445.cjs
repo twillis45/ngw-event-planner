@@ -110,11 +110,10 @@ const LIT = () => { const pr = document.createElement('div'); pr.style.backgroun
         && /^\$50 paid · \$[\d,]+ still to buy$/.test(r.bar) && /from your receipt/.test(r.chipsPrice) && !errs.length; log(tidy(r, errs, posts)); await c.close(); }
     // entry from What's spent and Log a payment
     for (const via of ['spent', 'log']) { const { c, p, errs, posts } = await page(W, H, { custom: PAID }, '&elegant=1&parts=new&shell=new'); const r = { case: 'paid-entry', via, W };
-      try { const sh = await openList(p); await mark(sh, 'Chips'); await mark(sh, 'Salad'); await p.waitForTimeout(300); await closeAll(p);
+      try { if (via === 'spent') { const sh = await openList(p); await mark(sh, 'Chips'); await mark(sh, 'Salad'); await p.waitForTimeout(300); await closeAll(p); }
         await door(p, /^\s*Your money/i); await p.waitForTimeout(900); const kit = p.locator('[data-parts-kit="money"]').first(); await kit.waitFor({ state: 'visible', timeout: 8000 });
         if (via === 'spent') { const fold = kit.locator('[data-path-fold] button'); if (await fold.count() && (await fold.first().getAttribute('aria-expanded')) !== 'true') await fold.first().click(); await kit.locator('[data-step="spent"]').first().click(); }
-        else { r.buttons = await p.locator('button:visible').evaluateAll((els) => els.map((e) => e.innerText.replace(/\s+/g, ' ').trim()).filter((t) => /payment|paid/i.test(t)).slice(0, 8));
-          const lg = p.getByRole('button', { name: /^Log a payment/ }).filter({ visible: true }); r.logBtns = await lg.count(); await lg.first().click({ timeout: 8000 }); }
+        else { r.action = (await kit.locator('[data-part-action]').first().innerText()).trim(); await kit.locator('[data-part-action]').first().click(); }
         await p.waitForTimeout(800); const entry = p.locator('.sheet[role="dialog"]').last().locator('[data-paid-entry]'); r.entry = await entry.count();
         if (r.entry) { r.head = await entry.getByRole('heading', { name: 'Add what you paid' }).count(); r.chips = await entry.getByLabel('What you paid for Chips', { exact: true }).count(); r.salad = await entry.getByLabel('What you paid for Salad', { exact: true }).count();
           r.else = await entry.getByRole('heading', { name: 'Something else' }).count(); r.amount = await entry.getByLabel('Payment amount').count();
@@ -123,7 +122,7 @@ const LIT = () => { const pr = document.createElement('div'); pr.style.backgroun
             r.chipsRow = (await entry.locator('.pe-row', { hasText: 'Chips' }).first().innerText()).replace(/\s+/g, ' '); }
           await p.screenshot({ path: path.join(OUT, `paid-entry-${via}-${W}.jpg`), type: 'jpeg', quality: 55 }); }
       } catch (e) { r.err = String(e).slice(0, 160); }
-      r.ok = !r.err && r.entry === 1 && r.head === 1 && r.chips === 1 && r.salad === 1 && r.else === 1 && r.amount >= 1 && (via !== 'spent' || (/from your receipt/.test(r.saladRow) && /you paid/.test(r.chipsRow))) && !errs.length;
+      r.ok = !r.err && r.entry === 1 && r.head === 1 && (via === 'log' ? r.action === 'Log a payment' : r.chips === 1 && r.salad === 1) && r.else === 1 && r.amount >= 1 && (via !== 'spent' || (/from your receipt/.test(r.saladRow) && /you paid/.test(r.chipsRow))) && !errs.length;
       log(tidy(r, errs, posts)); await c.close(); } }
 
   if (CASES.includes('eve')) for (const qs of ['&elegant=1', '&elegant=1&parts=new', '&elegant=1&shell=new', '&elegant=1&shell=new&parts=new']) for (const [W, H] of [[390, 844], [1194, 834], [1440, 900]]) {
