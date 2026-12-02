@@ -1,0 +1,12 @@
+BAD photo 390 &parts=new {"door":"all-sections","frames":1,"img":0,"ini":1,"loaded":false,"rowImg":1,"photoGets":1,"posts":[],"errs":[]}
+BAD photo 1194 &parts=new {"door":".srail-row:visible","frames":1,"img":0,"ini":1,"loaded":false,"rowImg":1,"photoGets":1,"posts":[],"errs":[]}
+BAD vcard 390 &parts=new {"door":"all-sections","m":{"nameTop":-855,"nameBottom":-835,"bodyTop":0,"bodyBottom":844,"cardH":2781,"vh":844},"posts":[],"errs":[]}
+BAD vcard 390 &parts=new&shell=new {"door":"shell-tab","m":{"nameTop":-855,"nameBottom":-835,"bodyTop":0,"bodyBottom":844,"cardH":2781,"vh":844},"posts":[],"errs":[]}
+OK  tabs 320 &shell=new {"minClear":20.9,"labels":["Next step","Your plan","The Day","After"],"bad":[],"posts":[],"errs":[]}
+BAD tabs 320 &shell=old {"minClear":-14.4,"labels":["Create","Plan","The Day","After"],"bad":["Create","The Day"],"posts":[],"errs":[]}
+BAD stuck 390 &shell=new {"order":["venue","guests","food","budget","vendors","space","seating","tasks","calendar","decisions","risks","messages","split","meaning","family","cohosts","ask","settings","pass"],"has":0,"posts":[],"errs":[]}
+BAD caps 390 default {"stage":"bar","capsHits":["NEXT ·"],"sentence":[],"reached":["day","Your checklist"],"posts":[],"errs":[]}
+BAD caps 390 &shell=new {"stage":"shell-button","capsHits":["NEXT ·"],"sentence":[],"reached":["day","Your checklist"],"posts":[],"errs":[]}
+BAD caps 1440 default {"stage":"rail","capsHits":["NEXT ·"],"sentence":[],"reached":["day","Your checklist"],"posts":[],"errs":[]}
+BAD caps 1440 &parts=new {"stage":"rail","capsHits":["NEXT ·"],"sentence":[],"reached":["day","Your checklist"],"posts":[],"errs":[]}
+PASS 1/11

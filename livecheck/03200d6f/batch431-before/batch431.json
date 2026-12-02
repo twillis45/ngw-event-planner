@@ -1,0 +1,201 @@
+[
+ {
+  "k": "photo",
+  "W": 390,
+  "QS": "&parts=new",
+  "door": "all-sections",
+  "frames": 1,
+  "img": 0,
+  "ini": 1,
+  "loaded": false,
+  "rowImg": 1,
+  "photoGets": 1,
+  "ok": false,
+  "posts": [],
+  "errs": []
+ },
+ {
+  "k": "photo",
+  "W": 1194,
+  "QS": "&parts=new",
+  "door": ".srail-row:visible",
+  "frames": 1,
+  "img": 0,
+  "ini": 1,
+  "loaded": false,
+  "rowImg": 1,
+  "photoGets": 1,
+  "ok": false,
+  "posts": [],
+  "errs": []
+ },
+ {
+  "k": "vcard",
+  "W": 390,
+  "QS": "&parts=new",
+  "door": "all-sections",
+  "m": {
+   "nameTop": -855,
+   "nameBottom": -835,
+   "bodyTop": 0,
+   "bodyBottom": 844,
+   "cardH": 2781,
+   "vh": 844
+  },
+  "ok": false,
+  "posts": [],
+  "errs": []
+ },
+ {
+  "k": "vcard",
+  "W": 390,
+  "QS": "&parts=new&shell=new",
+  "door": "shell-tab",
+  "m": {
+   "nameTop": -855,
+   "nameBottom": -835,
+   "bodyTop": 0,
+   "bodyBottom": 844,
+   "cardH": 2781,
+   "vh": 844
+  },
+  "ok": false,
+  "posts": [],
+  "errs": []
+ },
+ {
+  "k": "tabs",
+  "W": 320,
+  "H": 640,
+  "QS": "&shell=new",
+  "minClear": 20.9,
+  "labels": [
+   "Next step",
+   "Your plan",
+   "The Day",
+   "After"
+  ],
+  "bad": [],
+  "ok": true,
+  "posts": [],
+  "errs": []
+ },
+ {
+  "k": "tabs",
+  "W": 320,
+  "H": 640,
+  "QS": "&shell=old",
+  "minClear": -14.4,
+  "labels": [
+   "Create",
+   "Plan",
+   "The Day",
+   "After"
+  ],
+  "bad": [
+   "Create",
+   "The Day"
+  ],
+  "ok": false,
+  "posts": [],
+  "errs": []
+ },
+ {
+  "k": "stuck",
+  "W": 390,
+  "QS": "&shell=new",
+  "order": [
+   "venue",
+   "guests",
+   "food",
+   "budget",
+   "vendors",
+   "space",
+   "seating",
+   "tasks",
+   "calendar",
+   "decisions",
+   "risks",
+   "messages",
+   "split",
+   "meaning",
+   "family",
+   "cohosts",
+   "ask",
+   "settings",
+   "pass"
+  ],
+  "has": 0,
+  "ok": false,
+  "posts": [],
+  "errs": []
+ },
+ {
+  "k": "caps",
+  "W": 390,
+  "QS": "",
+  "stage": "bar",
+  "capsHits": [
+   "NEXT ·"
+  ],
+  "sentence": [],
+  "reached": [
+   "day",
+   "Your checklist"
+  ],
+  "ok": false,
+  "posts": [],
+  "errs": []
+ },
+ {
+  "k": "caps",
+  "W": 390,
+  "QS": "&shell=new",
+  "stage": "shell-button",
+  "capsHits": [
+   "NEXT ·"
+  ],
+  "sentence": [],
+  "reached": [
+   "day",
+   "Your checklist"
+  ],
+  "ok": false,
+  "posts": [],
+  "errs": []
+ },
+ {
+  "k": "caps",
+  "W": 1440,
+  "QS": "",
+  "stage": "rail",
+  "capsHits": [
+   "NEXT ·"
+  ],
+  "sentence": [],
+  "reached": [
+   "day",
+   "Your checklist"
+  ],
+  "ok": false,
+  "posts": [],
+  "errs": []
+ },
+ {
+  "k": "caps",
+  "W": 1440,
+  "QS": "&parts=new",
+  "stage": "rail",
+  "capsHits": [
+   "NEXT ·"
+  ],
+  "sentence": [],
+  "reached": [
+   "day",
+   "Your checklist"
+  ],
+  "ok": false,
+  "posts": [],
+  "errs": []
+ }
+]
