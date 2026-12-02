@@ -4927,10 +4927,16 @@ export default function HostShellV2() {
     'Booked': 'Locked in', 'Paid': 'Locked in', // legacy stored values
   };
   const vendorStatusLabel = (s) => VENDOR_STATUS_LABEL[s] || s;
+  // "DEPOSIT PAID" IS A PAYMENT (owner, 12/2/2026: "What's spent not being
+  // tracked"). The status wrote the word and no money field, so the deposit
+  // never reached what's spent and stayed owed, with "Mark deposit paid" still
+  // offered beside it. Saying it now records it, the same fact the "Mark
+  // deposit paid" chip writes; money reads the fact, never the word.
+  const statusPatch = (status) => (status === 'Deposit Paid' ? { status, depositPaid: true } : { status });
   const cycleVendorStatus = (v) => {
     const cur = (v.status === 'Booked' || v.status === 'Paid') ? 'Confirmed' : v.status;
     const next = VENDOR_STATUS_LADDER[(VENDOR_STATUS_LADDER.indexOf(cur) + 1) % VENDOR_STATUS_LADDER.length];
-    writeVendor(v.id, { status: next },
+    writeVendor(v.id, statusPatch(next),
       (v.name || v.category || 'This vendor') + ' → ' + vendorStatusLabel(next) + ' — ' + VENDOR_STATUS_MEANING[next] + '.');
   };
   // Audit #6 — tap-to-cycle hid the option set (a host couldn't predict what a
@@ -4941,7 +4947,7 @@ export default function HostShellV2() {
   // (rsvpPickFor retired 2026-08-07: the reply picker lives in the guest's own
   // disclosure now, so `guestOpen` is the only open/closed state for that row.)
   const setVendorStatus = (v, status) => {
-    writeVendor(v.id, { status },
+    writeVendor(v.id, statusPatch(status),
       (v.name || v.category || 'This vendor') + ' → ' + vendorStatusLabel(status) + ' — ' + VENDOR_STATUS_MEANING[status] + '.');
     setStatusPickFor(null);
   };

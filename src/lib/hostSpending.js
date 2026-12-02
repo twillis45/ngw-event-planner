@@ -157,7 +157,15 @@ export function hostSpending(event, priceFactor, itemFactors) {
   // Money the host ALREADY checked off is real money and survives the gate —
   // answering "room block" after a shop does not un-buy the shopping. Only the
   // forward-looking estimate is withdrawn.
-  const _fb = (hasRealCount && plan) ? foodBoughtFrom(ev, plan) : { total: 0, firm: 0 };
+  //
+  // AND A RECEIPT IS NOT A GUESS (owner, 12/2/2026, "What's spent not being
+  // tracked"). Without a headcount of the host's own, a checked-off line's
+  // ESTIMATE is sized to the typical guess and stays out, as the engine rule
+  // says. But a price the host typed (foodReal) or a line she added with its
+  // own cost is money she reported paying, not a guess: it was dropped too, and
+  // the Money page read $0 spent while the list showed what she paid.
+  const firmOnly = (b) => (hasRealCount ? b : { total: b.firm, firm: b.firm });
+  const _fb = plan ? firmOnly(foodBoughtFrom(ev, plan)) : { total: 0, firm: 0 };
   const foodBought = _fb.total;
   const foodBoughtFirm = _fb.firm;                       // real receipts only
   const foodBoughtEstimated = Math.max(0, foodBought - foodBoughtFirm); // bought but still an estimate
@@ -248,7 +256,7 @@ export function hostSpending(event, priceFactor, itemFactors) {
   const drinkPlan = plan ? { list: (plan.list || []).filter(i => i.cat === 'beverage') } : null;
   const drinks = hasFood && drinkPlan ? Math.min(foodEstimate, drinkPlan.list.filter(i => !i.skipped)
     .reduce((s, i) => s + (i.locked != null ? num(i.locked) : mid(i.low, i.high)), 0)) : 0;
-  const drinkBought = hasRealCount ? foodBoughtFrom(ev, drinkPlan) : { total: 0, firm: 0 };
+  const drinkBought = drinkPlan ? firmOnly(foodBoughtFrom(ev, drinkPlan)) : { total: 0, firm: 0 };
   const categories = moneyCategories(ev, [
     { label: 'Catering', expected: foodEstimate - drinks, spent: foodBought - drinkBought.total, spentEstimated: foodBoughtEstimated - (drinkBought.total - drinkBought.firm) },
     { label: 'Bar / Beverage', expected: drinks, spent: drinkBought.total, spentEstimated: drinkBought.total - drinkBought.firm },

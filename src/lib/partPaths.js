@@ -152,7 +152,9 @@ export const MONEY_PART = {
   questions: [{ k: 'budget', ask: (ev) => !budgetFor(ev).isSet }],
   steps: [
     { k: 'budget', label: 'Your budget', done: (s) => s.isSet, value: (s) => (s.isSet ? money(s.budget) : 'Not set') },
-    { k: 'cost', label: 'What it should cost', done: (s) => s.isSet && s.expected <= s.budget, now: (s) => s.isSet && s.expected > s.budget,
+    // Done only once something is priced (owner, 12/2/2026): a done check
+    // beside "Nothing yet" said the opposite of its own value.
+    { k: 'cost', label: 'What it should cost', done: (s) => s.isSet && s.expected > 0 && s.expected <= s.budget, now: (s) => s.isSet && s.expected > s.budget,
       value: (s) => (s.expected ? money(s.expected) : 'Nothing yet'),
       sub: (s) => (!s.isSet ? '' : s.expected <= s.budget ? money(s.budget - s.expected) + ' left in your budget' : money(s.expected - s.budget) + ' over your budget') },
     { k: 'spent', label: 'What’s spent', done: (s) => s.spent > 0, value: (s) => (s.spent > 0 ? money(s.spent) + ' so far' : 'Nothing yet') },

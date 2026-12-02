@@ -1,0 +1,72 @@
+// ─── WHAT'S SPENT HAS ONE SOURCE (owner, 12/2/2026, live v2026.12.02.3, iPad,
+// Your money: "What's spent not being tracked") ─────────────────────────────
+// The page read "$0 spent · $0 booked, not paid · of $300", "What it should
+// cost ✓ Nothing yet" and "What's spent ● Nothing yet". Every way a host
+// records money going out has to move the one figure the page reads
+// (hostSpending → moneyPathState), and a step can't wear a done check beside
+// "Nothing yet". Made-up plans only.
+import { hostSpending } from '../hostSpending';
+import { moneyPathState, MONEY_PART } from '../partPaths';
+import { partPath } from '../partPath';
+import { playbookFoodPlan } from '../playbooks';
+import { budgetPaymentPatch } from '../vendorMoney';
+
+// The owner's shape: a $300 budget and no headcount of the host's own, so
+// nothing is priced yet.
+const PLAN = { id: 'ws', type: 'Birthday Party', name: 'Rosa’s 40th', date: '2099-03-10', totalBudget: 300, guestMode: 'count', guests: [], budget: [], vendors: [] };
+const page = (ev) => moneyPathState(ev, hostSpending(ev, 1));
+const step = (ev, k) => partPath(MONEY_PART, page(ev)).steps.find((s) => s.k === k);
+
+describe('what it should cost', () => {
+  test('nothing priced yet: the step stays open, never a done check beside “Nothing yet”', () => {
+    const s = step(PLAN, 'cost');
+    expect(s.val).toBe('Nothing yet');
+    expect(s.state).not.toBe('done');
+    // The lit step is still the payment, as on the owner's screen.
+    expect(partPath(MONEY_PART, page(PLAN)).action).toMatchObject({ kind: 'pay', label: 'Log a payment' });
+  });
+  test('priced and inside the budget: done, with the figure', () => {
+    const ev = { ...PLAN, budget: [{ id: 'cake', category: 'Cake', budgeted: 120, actual: 0 }] };
+    expect(step(ev, 'cost')).toMatchObject({ state: 'done', val: '$120' });
+  });
+});
+
+describe('log a payment', () => {
+  test('a payment on a new budget entry moves what’s spent and the room left', () => {
+    const ev = { ...PLAN, ...budgetPaymentPatch(PLAN, 'budget-new', '40', 'Cake') };
+    const s = page(ev);
+    expect(s.spent).toBe(40);
+    expect(step(ev, 'spent')).toMatchObject({ state: 'done', val: '$40 so far' });
+  });
+});
+
+describe('the shopping list', () => {
+  const plan = playbookFoodPlan(PLAN, { priceFactor: 1 });
+  const [cake, chips] = plan.list.filter((i) => i.group !== 'Supplies');
+  test('a price the host typed on a bought line is spent, with or without a headcount', () => {
+    const ev = { ...PLAN, foodGot: { [cake.id]: true }, foodLocked: { [cake.id]: 25 }, foodReal: { [cake.id]: true } };
+    expect(page(ev).spent).toBe(25);
+    expect(step(ev, 'spent').val).toBe('$25 so far');
+  });
+  test('a line the host added and bought is spent, with or without a headcount', () => {
+    const ev = { ...PLAN, foodAdd: [{ id: 'add-cake', name: 'Bakery cake', cost: 18 }], foodGot: { 'add-cake': true } };
+    expect(playbookFoodPlan(ev, { priceFactor: 1 }).list.find((i) => i.id === 'add-cake')).toMatchObject({ added: true });
+    expect(page(ev).spent).toBe(18);
+  });
+  test('an estimate sized to a typical headcount stays out (the engine rule): checked off, no price typed', () => {
+    const ev = { ...PLAN, foodGot: { [chips.id]: true } };
+    expect(page(ev).spent).toBe(0);
+  });
+});
+
+describe('a vendor', () => {
+  const DJ = { id: 'dj', name: 'Sable & Sound', category: 'DJ', cost: 200, depositAmt: 50 };
+  test('deposit marked paid: the deposit is spent, the balance is owed', () => {
+    const s = page({ ...PLAN, vendors: [{ ...DJ, status: 'Contracted', depositPaid: true }] });
+    expect(s.spent).toBe(50);
+    expect(s.owed).toBe(150);
+  });
+  test('paid in full: the whole cost is spent', () => {
+    expect(page({ ...PLAN, vendors: [{ ...DJ, status: 'Confirmed', balancePaid: true }] }).spent).toBe(200);
+  });
+});

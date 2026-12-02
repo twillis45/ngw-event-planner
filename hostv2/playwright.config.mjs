@@ -193,6 +193,7 @@ const SELF_PINNED = [
   '**/everySheetHasAGrabberAndDone.spec.mjs',
   // Its own viewports, 390 and 1194 (a page for each plan part, 11/29/2026).
   '**/eachPartHasItsPage.spec.mjs',
+  '**/whatsSpentHasOneSource.spec.mjs',
   // Its own viewports, 390 and 1194 (the bundle hero answers its own question, owner 11/30/2026).
   '**/aBundleHeroAnswersItsQuestion.spec.mjs',
   // Its own viewports, 390 and 1194, both shells (Wave 2 group A pages, 11/30/2026).
