@@ -23,8 +23,10 @@ describe('a priced fixture stays off the premium', () => {
     expect(ymd(d)).toBe('2026-12-22');
     expect(getDatePremium(ymd(d)).multiplier).toBeGreaterThan(1);
   });
-  it('quietDateIn(days) is never before `days` out and never carries a premium, any day of the year', () => {
-    for (let i = 0; i < 366; i++) {
+  it('quietDateIn(days) is never before `days` out and never carries a premium, every day of 2026–2030', () => {
+    // fixtures.mjs cannot import the product (CI's Node reads src/lib as
+    // CommonJS), so its rule is checked here against getDatePremium itself.
+    for (let i = 0; i < 366 * 5; i++) {
       const now = new Date(2026, 0, 1, 12); now.setDate(now.getDate() + i);
       for (const days of [10, 20, 21, 30]) {
         const got = quietDateIn(days, now);

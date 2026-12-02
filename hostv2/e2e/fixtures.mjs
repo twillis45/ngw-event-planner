@@ -31,7 +31,6 @@
 // lodgingCockpit.spec.mjs) still wins over this fallback.
 import { test as base, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { getDatePremium } from '../../src/lib/estimatorFactors.js';
 
 // THE SITE-ROOT MANIFEST (WebKit full run, 11/17/2026). index.html links
 // /ngw-event-planner/hostv2-manifest.json, which the deploy serves from the
@@ -144,20 +143,29 @@ export const dateIn = (days = 0) => {
 
 // ─── A DATE WITH NO PRICE PREMIUM, FOR A SPEC THAT ASSERTS PRICES (12/2/2026) ─
 // The estimate adds a planning premium on certain dates (lib/estimatorFactors:
-// Christmas week, New Year's, the holiday weekends), and with it the tiers move.
-// A plan dated dateIn(n) walks into one as the calendar turns: main went red on
-// 12/1 (theBudgetQuestionWearsT2, #388) and again on 12/2 (eachPartHasItsPage's
-// money ask) with no code change. quietDateIn asks the product's own reader,
-// getDatePremium, so it cannot drift from the rules: the first date at least
-// `days` out (local, like dateIn) that carries no premium. `now` is for tests.
+// Christmas week, New Year's, Valentine's, the holiday weekends), and with it
+// the tiers move. A plan dated dateIn(n) walks into one as the calendar turns:
+// main went red on 12/1 (theBudgetQuestionWearsT2, #388) and again on 12/2
+// (eachPartHasItsPage's money ask) with no code change.
+//
+// NOT IMPORTED: CI's Node loads src/lib as CommonJS (as the specs reading
+// heroAsk.js as text note), so this file cannot import getDatePremium. It keeps
+// a deliberately wide rule instead: a Tuesday, Wednesday or Thursday outside
+// every holiday window, with days to spare. test/aPricedFixtureStaysOffThePremium
+// (vitest, which can load the product) checks it against getDatePremium for
+// every day of several years, so a new premium in the product fails CI there.
+const QUIET_DOW = new Set([2, 3, 4]);
+const AWAY = [ // [month (0-11), first day, last day], inclusive, wider than each window
+  [0, 1, 3], [1, 12, 16], [4, 22, 31], [5, 1, 1], [6, 1, 7], [7, 29, 31], [8, 1, 9], [10, 20, 30], [11, 1, 1], [11, 19, 31],
+];
+const premiumFree = (d) => QUIET_DOW.has(d.getDay()) && !AWAY.some(([m, a, b]) => d.getMonth() === m && d.getDate() >= a && d.getDate() <= b);
 /** A LOCAL calendar date at least `days` from today with no price premium, as YYYY-MM-DD. */
 export const quietDateIn = (days = 0, now = new Date()) => {
   const d = new Date(now);
   d.setHours(12, 0, 0, 0);
   d.setDate(d.getDate() + Number(days || 0));
-  const ymd = (x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
-  for (let i = 0; i < 60 && getDatePremium(ymd(d)).multiplier !== 1; i++) d.setDate(d.getDate() + 1);
-  return ymd(d);
+  for (let i = 0; i < 60 && !premiumFree(d); i++) d.setDate(d.getDate() + 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
 /** True where the section rail is rendered and can be used as the door.
