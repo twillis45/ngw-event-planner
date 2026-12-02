@@ -66,3 +66,37 @@ test('a guest invite renders under the policy with no violation', async ({ page 
   await page.waitForTimeout(1200);
   expect(seen, 'CSP violations').toEqual([]);
 });
+
+// Cloudflare may inject its Web Analytics beacon at the edge (12/2/2026). The
+// owner is turning it off, and the policy deliberately does NOT allow it. This
+// pins what happens meanwhile: the beacon is refused and reported as a CSP
+// violation, and the app still boots with no page error. Red-proofed: with
+// static.cloudflareinsights.com allowed in script-src, the beacon runs and the
+// "was refused" assertion fails.
+test('a Cloudflare beacon injected at the edge is refused without breaking the app', async ({ page }) => {
+  const seen = await watch(page);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route(API + '/**', (r) => r.fulfill({ status: 200, json: { ok: true } }));
+  // What the edge does: a deferred script before </body>.
+  await page.route((url) => url.pathname.endsWith('/') || url.pathname.endsWith('/index.html'), async (r) => {
+    if (r.request().resourceType() !== 'document') return r.continue();
+    const res = await r.fetch();
+    const body = (await res.text()).replace('</body>',
+      `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"e2e"}'></script></body>`);
+    return r.fulfill({ response: res, body });
+  });
+  // If the policy ever let it load, it would run this and mark the page.
+  await page.route('https://static.cloudflareinsights.com/**', (r) =>
+    r.fulfill({ contentType: 'application/javascript', body: 'window.__beaconRan = true;' }));
+  await seed(page, INVITE);
+  await page.goto('?elegant=1');
+  await settled(page);
+  await openSectionByName(page, 'Your money');
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => window.__beaconRan === true), 'the beacon ran').toBe(false);
+  expect(seen.some((s) => /script-src/.test(s) && /cloudflareinsights/.test(s)), 'the beacon was refused: ' + seen.join(' | ')).toBe(true);
+  expect(seen.filter((s) => !/cloudflareinsights/.test(s)), 'no other violation').toEqual([]);
+  expect(errors, 'page errors').toEqual([]);
+});
