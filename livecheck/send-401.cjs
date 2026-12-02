@@ -60,6 +60,8 @@ const stored = (p, id) => p.evaluate((i) => (JSON.parse(localStorage.getItem('ng
     const side = () => p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
     try { await p.goto(B + QS, { waitUntil: 'networkidle' }).catch(() => {}); await p.waitForTimeout(1600);
       if (k === 'design') { r.how = await open(p, 'Make it yours'); await p.waitForTimeout(900);
+        // #429 (.7): with ?parts=new Make it yours is a part page; the old sheet (and its Invite page message row) is More → All five.
+        const mk = p.locator('[data-parts-kit="meaning"]'); if (await mk.count()) { await mk.getByRole('button', { name: 'More' }).first().click(); await p.waitForTimeout(400); await p.locator('[data-more] [data-row="all"]').first().click(); await p.waitForTimeout(800); r.via = 'meaning-more-all'; }
         await p.getByRole('button', { name: /Invite page message/ }).first().click(); await p.waitForTimeout(1200);
         const kit = p.locator('[data-guests-kit="invite-design"]'); r.kit = await kit.count() > 0; r.oldPanel = await p.locator('[data-invite-panel]:visible').count() > 0;
         r.sheetTitle = ((await p.locator('#sheet-title').first().innerText().catch(() => '')) || '').trim() || null;
