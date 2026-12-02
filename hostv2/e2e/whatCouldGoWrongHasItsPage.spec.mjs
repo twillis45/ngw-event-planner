@@ -9,7 +9,7 @@
 // it routes, "Add it to my checklist" where it does not. From 1024 beside the
 // sidebar the lead risk docks beside the list, alone, titled with its name at
 // section size; below 1024 a row opens the old sheet over the page at that risk.
-// Without the flag the old sheet opens, unchanged. Made-up plans only.
+// With ?parts=old (the flip, 12/1/2026) the old sheet opens, unchanged. Made-up plans only.
 import { test, expect, settled, dateIn, openSectionByName, partTitle } from './fixtures.mjs';
 
 const PLAN = {
@@ -30,7 +30,8 @@ const boot = async (page, [w, h, shell], ev, flag = true) => {
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, ev);
-  await page.goto((flag ? '?elegant=1&parts=new' : '?elegant=1') + (shell ? '&shell=new' : ''));
+  // The part page is the default since 12/1/2026; the old sheet is ?parts=old.
+  await page.goto((flag ? '?elegant=1&parts=new' : '?elegant=1&parts=old') + (shell ? '&shell=new' : ''));
   await settled(page);
 };
 const threeCols = (page) => page.viewportSize().width >= SPLIT;
@@ -52,7 +53,7 @@ const oldCount = async (page, kit) => {
 for (const vp of [[390, 844], [834, 1194], [1024, 768], [1194, 834], [390, 844, true], [1194, 834, true], [1440, 900], [1920, 1080]]) {
   const at = vp[0] + (vp[2] ? ' new shell' : '');
 
-  test(`${at}: without ?parts=new it is the old sheet, unchanged`, async ({ page }) => {
+  test(`${at}: with ?parts=old it is the old sheet, unchanged`, async ({ page }) => {
     await boot(page, vp, PLAN, false);
     await openSectionByName(page, DOOR, { settle: 600 });
     await expect(page.locator('[data-parts-kit]')).toHaveCount(0);

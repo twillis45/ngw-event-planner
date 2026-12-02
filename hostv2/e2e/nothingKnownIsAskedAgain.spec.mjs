@@ -13,7 +13,7 @@
 // deliberate confirm reads as one. Names and places are made up.
 // Jest twins: src/lib/__tests__/nothingKnownIsAskedAgain.test.js and
 // whatSheSaidIsWrittenDown.test.js.
-import { test, expect, settled, openSectionByName, partSurface } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, openAllPhases, partSurface, partTitle } from './fixtures.mjs';
 
 const create = async (page, sentence) => {
   await page.addInitScript(() => { if (!sessionStorage.getItem('fresh')) { try { localStorage.clear(); } catch { /* private */ } sessionStorage.setItem('fresh', '1'); } });
@@ -26,9 +26,24 @@ const create = async (page, sentence) => {
 };
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]')[0] || {});
 const hero = async (page) => (await page.locator('.hero').first().innerText()).replace(/\s+/g, ' ');
+// A part page's whole sheet, one tap down (the part pages are the default
+// since 12/1/2026; ?parts=old opens the sheet first): ⋯ > the row named.
+const onePage = async (page, part, row, title) => {
+  const kit = page.locator(`[data-parts-kit="${part}"]`);
+  if (!(await kit.count())) return;
+  await kit.getByRole('button', { name: 'More', exact: true }).first().click();
+  await page.locator(`[data-more="${part}"] [data-row="${row}"]`).click();
+  await expect(partTitle(page)).toHaveText(title);
+  await sheetSettled(page);
+};
+// Every call, asked and settled: ⋯ > "Every call on one page".
+const toCalls = async (page) => {
+  await openSectionByName(page, 'Calls to make');
+  await onePage(page, 'calls', 'everything', 'Calls to make');
+};
 // Calls to make, split into what it still asks and what it holds as settled.
 const calls = async (page) => {
-  await openSectionByName(page, 'Calls to make');
+  await toCalls(page);
   // The decided calls are one green row until reopened (DoneFold, owner 11/24/2026).
   const fold = partSurface(page).locator('[data-done-fold]', { hasText: /Settled · all \d+ decided/ });
   if (await fold.count()) { await fold.click(); await page.waitForTimeout(300); }
@@ -36,9 +51,11 @@ const calls = async (page) => {
   const at = t.search(/\nSETTLED\n/i);
   return { asks: at < 0 ? t : t.slice(0, at), settled: at < 0 ? '' : t.slice(at) };
 };
+// The whole checklist, every phase open (⋯ > "Every step on one page").
 const checklist = async (page) => {
   await openSectionByName(page, 'Your checklist');
-  return partSurface(page).innerText();
+  await openAllPhases(page);
+  return page.locator('.sheet').last().innerText();
 };
 
 test('the wedding’s $40,000 and 150 guests: only “who pays?” is asked', async ({ page }) => {
@@ -55,7 +72,7 @@ test('the wedding’s $40,000 and 150 guests: only “who pays?” is asked', as
   const list = await checklist(page);
   expect(list).toContain('Agree who pays');
   expect(list).not.toMatch(/Agree total budget, who pays, and the guest-count target/);
-  await openSectionByName(page, 'Calls to make');
+  await toCalls(page);
   // The missing part answers in one tap, and reads beside the part she gave.
   const sheet = partSurface(page);
   await sheet.getByText('Who pays?', { exact: true }).first().click();
@@ -100,6 +117,7 @@ test('the reunion’s indoor/outdoor call reads the Space sheet’s answer', asy
   test.setTimeout(120000);
   await create(page, 'Family reunion on Saturday July 17, 2027 for 60 guests');
   await openSectionByName(page, 'Space, seats');
+  await onePage(page, 'space', 'indoors', 'Space, seats & helpers');   // ⋯ > "Indoors or outside"
   await partSurface(page).locator('[data-indoor-outdoor="outdoor"]').first().click();
   await page.waitForTimeout(400);
   const c = await calls(page);
