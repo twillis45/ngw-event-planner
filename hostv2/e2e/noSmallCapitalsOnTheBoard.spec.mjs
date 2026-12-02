@@ -13,7 +13,7 @@
 // Each is read as the host sees it: the rendered words in sentence case, no
 // uppercase transform and no small-caps variant, and the guide line in the
 // sans. Made-up plan; no real names.
-import { test, expect, settled, dateIn, openSectionByName, openWhatsCounted, partSurface, goToStage } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, openWhatsCounted, partSurface, goToStage, openPartMore } from './fixtures.mjs';
 
 const ALL_SET = {
   hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts',
@@ -120,6 +120,9 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
   test(`Food & drinks: "Your choices" and "Bringing" are sentence-case headings — ${w}x${h}`, async ({ page }) => {
     await boot(page, w, h);
     await openSectionByName(page, /Food, drinks/i);
+    await settled(page);
+    // A part page (the default since 12/1/2026); the whole sheet is its ⋯.
+    await openPartMore(page, 'food', 'Everything on one page');
     await settled(page);
     const sheet = partSurface(page);
     const choices = sheet.locator('[data-food-section="choices"] .shelf-label').first();

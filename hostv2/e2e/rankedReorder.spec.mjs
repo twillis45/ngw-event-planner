@@ -10,7 +10,7 @@
 // Asserting a transform exists at a moment of your choosing races the
 // animation. So this pins the mechanism at the only place it is unambiguous:
 // a row that moved carries a transform TRANSITION it did not have at rest.
-import { test, expect, settled, RAIL_MIN_WIDTH, openSectionByName, partSurface } from './fixtures.mjs';
+import { test, expect, settled, RAIL_MIN_WIDTH, openSectionByName, partSurface, openPartMore } from './fixtures.mjs';
 
 test('a row that changes rank travels to its new place', async ({ page }) => {
   test.skip(!page.viewportSize() || page.viewportSize().width < RAIL_MIN_WIDTH, 'uses the rail to change state');
@@ -51,6 +51,8 @@ test('a row that changes rank travels to its new place', async ({ page }) => {
 
   // Confirm a decision — this moves work out of one bucket and reorders.
   await openSectionByName(page, 'Calls to make', { settle: 0 });
+  // A part page (the default since 12/1/2026); the whole sheet is its ⋯.
+  await openPartMore(page, 'calls', 'Every call on one page');
   await settled(page);
   const board = partSurface(page);
   await board.locator('button', { hasText: 'Other ways' }).first().click();
@@ -97,6 +99,8 @@ test('the decisions queue travels too, and its rows are not nested', async ({ pa
   await page.goto('?elegant=1');
   await settled(page);
   await openSectionByName(page, 'Calls to make', { settle: 0 });
+  // A part page (the default since 12/1/2026); the whole sheet is its ⋯.
+  await openPartMore(page, 'calls', 'Every call on one page');
   await settled(page);
 
   const shape = await page.locator('.dec-list').evaluate((list) => {

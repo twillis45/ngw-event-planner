@@ -10,7 +10,7 @@
 //   P1-9  Make it yours opens on her story and meaning
 //   P1-15 no risk asks for the dress code she set
 //   Ceremony: asked once (owner, "Ask once"); Surprise: marked rows (owner)
-import { test, expect, settled, openSectionByName, partSurface } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, partSurface, openPartMore } from './fixtures.mjs';
 
 const bodyText = (page) => page.evaluate(() => (document.body.innerText || '').replace(/\s+/g, ' '));
 const tapText = (page, src) => page.evaluate((s) => {
@@ -109,6 +109,8 @@ test('P0-5: Travel & where everyone stays opens her stays', async ({ page }) => 
 test('P0-14: Space does not ask for an address the board calls handled', async ({ page }) => {
   await openWanda(page);
   await openSectionByName(page, 'Space, seats');
+  // A part page (the default since 12/1/2026); the whole sheet is its ⋯.
+  await openPartMore(page, 'space', 'Everything on one page');
   await settled(page);
   const t = await bodyText(page);
   expect(t).not.toMatch(/Add the address so guest directions are exact/);
@@ -118,6 +120,8 @@ test('P0-14: Space does not ask for an address the board calls handled', async (
 test('P1-2: the Venue sheet does not re-ask about a booked hall, and Save is not lit', async ({ page }) => {
   await openWanda(page);
   await openSectionByName(page, 'Venue');
+  // A part page (the default since 12/1/2026); the whole sheet is its ⋯.
+  await openPartMore(page, 'venue', 'Everything on one page');
   await settled(page);
   const sheet = partSurface(page);
   await expect(sheet).toContainText('Freedom Hall at VFW Post 1847 · Upper Marlboro, MD');

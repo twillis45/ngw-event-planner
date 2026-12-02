@@ -15,7 +15,7 @@
 //            name; each stay is a row that opens in place to edit; names in ink.
 //   #52      Make it yours: the intro names where her words go.
 import { test, expect } from '@playwright/test';
-import { settled, openSectionByName, sheetSettled, partSurface, partTitle } from './fixtures.mjs';
+import { settled, openSectionByName, sheetSettled, partSurface, partTitle, openPartMore } from './fixtures.mjs';
 
 const boot = async (browser, [w, h, touch] = [390, 844, true], custom = null) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch });
@@ -95,6 +95,9 @@ test('Messages: an empty history says "Nothing yet" and what will be listed; a l
 test('What could go wrong: grouped by its tags, the quiet groups folded with their counts, the constructive act first', async ({ browser }) => {
   const { ctx, page } = await boot(browser);
   await open(page, 'What could go wrong');
+  // A part page (the default since 12/1/2026); the whole sheet is its ⋯.
+  await openPartMore(page, 'risks', 'Every risk on one page');
+  await sheetSettled(page);
   const sheet = partSurface(page);
   const groups = sheet.locator('[data-risk-group]');
   const names = await groups.evaluateAll((gs) => gs.map((g) => g.getAttribute('data-risk-group')));
@@ -181,6 +184,10 @@ test('Reconfirm your vendors: a ready row says "Read it first", and the draft is
     lodging: { hotelName: 'The Gulch House', from: 'typed off the confirmation' },
     vendors: [{ id: 'v1', name: 'Husk dinner', category: 'Restaurant', status: 'Booked', phone: '615-555-0142' }], timeline: [] };
   const { ctx, page } = await boot(browser, [390, 844, true], trip);
+  // The board is the phone's Your plan tab in the new shell (the default since
+  // 12/1/2026); Next step shows the question alone.
+  const tabs = page.locator('[data-shell-tabs]');
+  if (await tabs.count()) await tabs.getByRole('button', { name: 'Your plan', exact: true }).click();
   await page.locator('.sweepcard').getByRole('button', { name: 'Draft a reconfirm for each' }).click();
   await sheetSettled(page);
   const sheet = partSurface(page);

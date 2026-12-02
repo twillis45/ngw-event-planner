@@ -6,10 +6,12 @@
 //
 // Self-pinned (390px, runs once): the event switch below is the phone path —
 // the masthead opens "Jump to", and "This event" inside it opens the list.
-import { test, expect, openSectionByName, openEventsSheet, partSurface, partTitle } from './fixtures.mjs';
+import { test, expect, openSectionByName, openEventsSheet, partSurface, partTitle, openPartMore } from './fixtures.mjs';
 
 // The board's header (the tall header on a phone since owner ruling 1, 11/23/2026).
-const HEAD = '[data-tt-head] [data-tt-title], .ev-eyebrow';
+// The event's name: the new shell's plan switcher (the default since 12/1/2026),
+// or the old shell's board header.
+const HEAD = '[data-shell-plan] .srail-l b, [data-tt-head] [data-tt-title], .ev-eyebrow';
 
 const MARK = 'ZQX words typed for the first event only';
 
@@ -34,6 +36,8 @@ const boot = async (page) => {
 
 const openShoppingDraft = async (page) => {
   await openSectionByName(page, 'Food, drinks & supplies');
+  // A part page (the default since 12/1/2026); the whole sheet is its ⋯.
+  await openPartMore(page, 'food', 'Everything on one page');
   // One food page, no tabs (owner, 11/24/2026, 0a5dc641): the copy action
   // sits at the list's head on the same page. Was: tap the Shop tab first.
   const copy = partSurface(page).getByText('Copy the shopping list').first();

@@ -417,6 +417,23 @@ export const openEventsSheet = async (page, opts = {}) => {
   // batch E), and the event switcher lives in the board's header: on a stage
   // without it, step to Plan first, as she would.
   await anyDoor(page);
+  // The new shell (the default since 12/1/2026): her plan's name at the top of
+  // the sidebar opens her plans (UX_13 §1). Behind ☰ where the sidebar slides in.
+  const plan = page.locator('[data-shell-plan]');
+  if (await plan.count()) {
+    await closeKitLayer(page);
+    await openShellMenu(page, timeout);
+    await plan.first().click({ timeout });
+    return;
+  }
+  // The new shell's phone: the plan's name is the title on Next step; from
+  // another tab, step there first, as she would.
+  const tabs = page.locator('[data-shell-tabs]');
+  if (await tabs.count()) {
+    await closeKitLayer(page);
+    if (await page.locator('.sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
+    await tabs.getByRole('button', { name: 'Next step', exact: true }).click({ timeout });
+  }
   if (!(await page.locator('[data-tt-title], .ev-eyebrow').count())) await goToStage(page, 'Plan');
   // Wait for the board's header, whichever layout it is, before choosing.
   await page.locator('[data-tt-title], .ev-eyebrow').first().waitFor({ timeout });
