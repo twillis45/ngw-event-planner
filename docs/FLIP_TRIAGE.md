@@ -338,3 +338,21 @@ most of its rows are text-differs or timeouts.
   (theNavigationPackage) and the rest.
 - Rules: a dietary or allergy fact the old sheet showed directly must be visible on the part
   page (b), never one tap down. A value mismatch is not (c) until both sides' numbers are found.
+
+## The two "value" specs (coordinator: possible real bugs; numbers found before any change)
+The residue table put both under "assertion value". That was wrong: in my throwaway config the
+side servers were down (theDestinationToolkitIsWhatThePassSells boots on the pass-gate build,
+5266; nothingIsLostToTheAccountRefresh on the sign-in build, 5244), so all 21 rows failed at
+page.goto. On the canonical config, 10 rows failed, none on a value.
+- nothingIsLostToTheAccountRefresh (7 rows): no data loss. Every row stopped at openGuests, which
+  clicked the old board's Guests tile ("planned around"); on the new shell it is in the page
+  but hidden. (c): the visible tile, else the Guests door, to the same old Guests sheet. Every
+  sync and count assertion unchanged. 8 / 8.
+- theDestinationToolkitIsWhatThePassSells (3 rows): (b), a real honesty gap. G63 (owner ruling
+  11/19/2026) has the Venue sheet's stay door say what its tap opens: "Where everyone stays —
+  with the Pass" on a trip without the Pass, "Find places near the party" otherwise. The Venue
+  part page's row said only "Where everyone stays · Not picked yet" and opened the Pass sheet on
+  tap. The old-sheet rows are pinned ?parts=old; new "part pages:" rows assert the page's row.
+  Red without the fix: received "Where everyone staysNot picked yet" (3 rows). Fixed: the row
+  takes the sheet's words (stayLocked / stayDoor). New map row venue-stay-door. Green: the spec
+  32 / 32 (desktop, mobile), unit 255 / 255.
