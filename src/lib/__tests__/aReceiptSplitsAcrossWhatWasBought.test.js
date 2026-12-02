@@ -25,6 +25,14 @@ describe('receiptSplit', () => {
     expect(r.patch.foodReal[a.id]).toBe(true);
     expect(r.patch.foodReal[b.id]).toBe(true);
   });
+  // An allocation is not a price she typed (coordinator honesty check, 12/2/2026):
+  // the lines the receipt priced are marked so the row can say so.
+  test('the lines it prices are marked as from the receipt; a typed one is not', () => {
+    const r = receiptSplit(ticked, plan, 50);
+    expect(r.patch.foodPaidFrom[a.id]).toBe('receipt');
+    expect(r.patch.foodPaidFrom[b.id]).toBe('receipt');
+    expect(r.patch.foodPaidFrom[c.id]).toBeUndefined();
+  });
   test('a price she typed is kept', () => {
     const r = receiptSplit(ticked, plan, 50);
     expect(r.patch.foodLocked[c.id]).toBe(20);

@@ -203,7 +203,7 @@ import { deriveEventCompressionSummary } from '@app/lib/workflowCompression';
 import { buildDayBeforePlan } from '@app/lib/dayBefore';
 import { resolveRoute } from '@app/lib/routeResolver';
 import { hostSpending } from '@app/lib/hostSpending';
-import { shoppingSpent, shoppingLineCost, shoppingLineIsFirm, receiptSplit, groupMoney } from '@app/lib/shoppingSpent';
+import { shoppingSpent, shoppingLineCost, shoppingLineIsFirm, receiptSplit, groupMoney, paidFromReceipt, paidFromTyped } from '@app/lib/shoppingSpent';
 import { formatCurrency, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan } from '@app/lib/vendorMoney';
@@ -8872,7 +8872,7 @@ export default function HostShellV2() {
     const n = Math.max(0, roundCurrency(parseFloat(v)));
     const isReal = it.locked != null && (event.foodReal || {})[it.id] === true;
     if (isReal && n === Number(it.locked)) return;
-    patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true } },
+    patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true }, foodPaidFrom: paidFromTyped(event, it.id) },
       (it.short || it.item) + ' — paid ' + fmt(n) + '.');
   };
   // The bought lines a host can say a price for: hers to buy, priced, not a part
@@ -8928,7 +8928,7 @@ export default function HostShellV2() {
                 const isReal = it.locked != null && (event.foodReal || {})[it.id] === true;
                 return (
                   <div className="pe-row" key={it.id + ':' + (isReal ? it.locked : '')}>
-                    <span className="pe-name">{nm}<span className="fine">{isReal ? 'you paid' : 'est. ' + fmt(shoppingLineCost(it))}</span></span>
+                    <span className="pe-name">{nm}<span className="fine">{isReal ? (paidFromReceipt(event, it.id) ? 'from your receipt' : 'you paid') : 'est. ' + fmt(shoppingLineCost(it))}</span></span>
                     <span className="f-paid-box">$
                       <input type="text" inputMode="decimal" autoComplete="off" aria-label={'What you paid for ' + nm}
                         defaultValue={isReal ? paidText(it.locked) : ''} placeholder={String(Math.round(shoppingLineCost(it)))}
@@ -26574,7 +26574,7 @@ export default function HostShellV2() {
                           : it.added
                             ? (it.low > 0 ? fmt(it.low) : (it.owner ? 'bringing it' : 'no cost yet'))
                             : (foodPlan.hasRealCount ? fmt(it.low) + '–' + fmt(it.high) : '—');
-                        const priceSub = boughtEst != null && boughtEst > 0 ? 'bought' : withDish ? null : real ? 'you paid'
+                        const priceSub = boughtEst != null && boughtEst > 0 ? 'bought' : withDish ? null : real ? (paidFromReceipt(event, it.id) ? 'from your receipt' : 'you paid')
                           : (it.added && it.locked == null) || priceMain === '—' ? null : 'est.';
                         // In a run at the store she priced, a line with a shelf price
                         // leads with that store's product and price (render f-3).
@@ -26592,12 +26592,12 @@ export default function HostShellV2() {
                           if (tuneCost === '' || !(parseFloat(tuneCost) >= 0)) return;
                           const n = Math.max(0, roundCurrency(parseFloat(tuneCost) || 0));   // cents kept: $42.50, not $43
                           if (real && n === Number(it.locked)) return;   // the box opens holding what she paid
-                          patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true } },
+                          patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true }, foodPaidFrom: paidFromTyped(event, it.id) },
                             name + ' set at ' + fmt(n) + ' — a real price now, not a range.');
                           setTuneCost(paidText(n));   // the box keeps showing what she paid
                         };
                         const setEnd = (n, which) => {
-                          patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: false } },
+                          patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: false }, foodPaidFrom: paidFromTyped(event, it.id) },
                             name + ' set at ' + fmt(n) + ' — the ' + which + ' of the estimate for where you buy it.');
                         };
                         if (!opened) {
@@ -26675,7 +26675,7 @@ export default function HostShellV2() {
                             if (v === '' || !(parseFloat(v) >= 0)) return;
                             const n = Math.max(0, roundCurrency(parseFloat(v)));
                             if (real && n === Number(it.locked)) return;   // unchanged
-                            patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true } },
+                            patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true }, foodPaidFrom: paidFromTyped(event, it.id) },
                               name + ' — paid ' + fmt(n) + '.');
                           };
                           return (
@@ -26876,7 +26876,7 @@ export default function HostShellV2() {
                                       <div className="t">{real ? 'What you paid' : 'Set at'}</div>
                                       <div className="m">The number your list counts.</div>
                                     </div>
-                                    <div className="v">{fmt(it.locked)}<small>{real ? 'you paid' : 'est.'}</small></div>
+                                    <div className="v">{fmt(it.locked)}<small>{real ? (paidFromReceipt(event, it.id) ? 'from your receipt' : 'you paid') : 'est.'}</small></div>
                                   </div>
                                 )}
                                 {/* THE SHELF PRICE, BESIDE THE ESTIMATE: a different KIND
@@ -26916,7 +26916,7 @@ export default function HostShellV2() {
                                     const m = { ...(event.foodLocked || {}) }; delete m[it.id];
                                     const rm = { ...(event.foodReal || {}) }; delete rm[it.id];
                                     setTuneCost('');
-                                    patchEvent({ foodLocked: m, foodReal: rm }, name + ' — what you paid cleared; back to the estimate.');
+                                    patchEvent({ foodLocked: m, foodReal: rm, foodPaidFrom: paidFromTyped(event, it.id) }, name + ' — what you paid cleared; back to the estimate.');
                                   }}>Clear what I paid</button>
                                 </div>
                               ) : (!it.added && foodPlan.hasRealCount && (Number(it.low) || Number(it.high))) || it.locked != null ? (
@@ -26938,7 +26938,7 @@ export default function HostShellV2() {
                                     <button type="button" className="mini" onClick={() => {
                                       const m = { ...(event.foodLocked || {}) }; delete m[it.id];
                                       const rm = { ...(event.foodReal || {}) }; delete rm[it.id];
-                                      patchEvent({ foodLocked: m, foodReal: rm }, name + ' back to the estimate range.');
+                                      patchEvent({ foodLocked: m, foodReal: rm, foodPaidFrom: paidFromTyped(event, it.id) }, name + ' back to the estimate range.');
                                     }}>Back to the estimate</button>
                                   )}
                                 </div>

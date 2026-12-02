@@ -99,17 +99,20 @@ export function receiptSplit(event, plan, amount) {
   const got = (ev.foodGot && typeof ev.foodGot === 'object') ? ev.foodGot : {};
   const locked = { ...(ev.foodLocked || {}) };
   const real = { ...(ev.foodReal || {}) };
+  // Where a paid figure came from: 'receipt' for an allocation, so a surface
+  // can say "from your receipt" and never pass it off as a typed price.
+  const from = { ...(ev.foodPaidFrom || {}) };
   const total = Math.round(Number(String(amount == null ? '' : amount).replace(/[$,\s]/g, '')) * 100);
   const lines = (plan && Array.isArray(plan.list) ? plan.list : []).filter((it) => splittable(it, ev, got));
-  if (!(total > 0) || !lines.length) return { ids: [], patch: { foodLocked: locked, foodReal: real } };
+  if (!(total > 0) || !lines.length) return { ids: [], patch: { foodLocked: locked, foodReal: real, foodPaidFrom: from } };
   const weights = lines.map(shoppingLineCost);
   const sum = weights.reduce((a, b) => a + b, 0);
   const cents = weights.map((w) => Math.floor((total * w) / sum));
   let rest = total - cents.reduce((a, b) => a + b, 0);
   const big = weights.indexOf(Math.max(...weights));
   cents[big] += rest; rest = 0;
-  lines.forEach((it, i) => { locked[it.id] = cents[i] / 100; real[it.id] = true; });
-  return { ids: lines.map((it) => it.id), patch: { foodLocked: locked, foodReal: real } };
+  lines.forEach((it, i) => { locked[it.id] = cents[i] / 100; real[it.id] = true; from[it.id] = 'receipt'; });
+  return { ids: lines.map((it) => it.id), patch: { foodLocked: locked, foodReal: real, foodPaidFrom: from } };
 }
 
 /**
@@ -127,4 +130,13 @@ export function groupMoney(event, lines) {
     if (shoppingLineIsFirm(it, event)) firm += c;
   }
   return { total: cents(total), firm: cents(firm), estimated: cents(total - firm) };
+}
+
+/** True when a line's paid figure is its share of a receipt total, not a price she typed. */
+export function paidFromReceipt(event, id) {
+  return !!(event && event.foodPaidFrom && event.foodPaidFrom[id] === 'receipt');
+}
+/** The patch field that makes a typed price hers (drops any receipt mark). */
+export function paidFromTyped(event, id) {
+  const m = { ...((event && event.foodPaidFrom) || {}) }; delete m[id]; return m;
 }

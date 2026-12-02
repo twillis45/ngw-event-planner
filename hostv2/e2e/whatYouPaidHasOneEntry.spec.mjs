@@ -75,6 +75,14 @@ for (const vp of [[1194, 834], [390, 844]]) {
         return [ids.every((id) => (ev.foodReal || {})[id] === true), Math.round(ids.reduce((t, id) => t + ev.foodLocked[id], 0) * 100)];
       }).toEqual([true, 5000]);
       await expect(page.locator('.ftotal-r')).toHaveText(/^\$50 paid · \$[\d,]+ still to buy$/);
+      // An allocation is not a price she typed: each row says it came from the receipt.
+      const chipsRow = sheet.locator('.frow.food-row').filter({ has: page.locator('.f-name', { hasText: 'Chips' }) }).first();
+      await expect(chipsRow.locator('.f-price')).toContainText('from your receipt');
+      // Typing her own figure on one makes it hers.
+      const own = sheet.getByLabel('What you paid for Chips', { exact: true });
+      await own.fill('12'); await own.press('Enter');
+      await expect(chipsRow.locator('.f-price')).toContainText('you paid');
+      await expect(chipsRow.locator('.f-price')).not.toContainText('from your receipt');
       // Every line is paid now, so the box has nothing left to share.
       await expect(sheet.getByLabel('Receipt total', { exact: true })).toHaveCount(0);
     });
@@ -97,7 +105,12 @@ for (const vp of [[1194, 834], [390, 844]]) {
       const chips = entry.getByLabel('What you paid for Chips', { exact: true });
       await expect(chips).toBeVisible();
       await expect(entry.getByLabel('What you paid for Salad', { exact: true })).toBeVisible();
+      // Split the receipt first, so the entry shows where each figure came from.
+      await entry.getByLabel('Receipt total', { exact: true }).fill('20');
+      await entry.getByRole('button', { name: 'Split across 2 items' }).click();
+      await expect(entry.locator('.pe-row', { hasText: 'Salad' })).toContainText('from your receipt');
       await chips.fill('8'); await chips.press('Enter');
+      await expect(entry.locator('.pe-row', { hasText: 'Chips' })).toContainText('you paid');
       await expect.poll(async () => { const ev = await stored(page); return ev.foodReal && Object.values(ev.foodLocked || {}).includes(8); }).toBe(true);
       // Anything off the list is in the same entry.
       await expect(entry.getByRole('heading', { name: 'Something else' })).toBeVisible();
