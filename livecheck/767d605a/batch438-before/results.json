@@ -1,0 +1,981 @@
+[
+ {
+  "case": "partbar",
+  "W": 1194,
+  "qs": "&parts=new",
+  "part": "risks",
+  "door": ".srail-row:visible",
+  "scrolled": 244,
+  "max": 244,
+  "stripH": 60,
+  "leaks": [
+   "guide:None of these are ha",
+   "partpage:Worth a plan\n\n7 open",
+   "psh:All of them"
+  ],
+  "band": {
+   "content": "none",
+   "bg": "rgba(0, 0, 0, 0)",
+   "h": 0
+  },
+  "bg": "rgb(20, 21, 24)",
+  "sticky": [],
+  "headGap": 28,
+  "bandOk": false,
+  "stickyOk": true,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "partbar",
+  "W": 1194,
+  "qs": "&parts=new",
+  "part": "calls",
+  "door": ".srail-row:visible",
+  "scrolled": 573,
+  "max": 573,
+  "stripH": 60,
+  "leaks": [
+   "row choice:Single heartfelt toa",
+   "gk-card:A few assigned speak",
+   "fine:Good to lock — about",
+   "partpage:Open now\n\n8 to settl"
+  ],
+  "band": {
+   "content": "none",
+   "bg": "rgba(0, 0, 0, 0)",
+   "h": 0
+  },
+  "bg": "rgb(20, 21, 24)",
+  "sticky": [],
+  "headGap": 34,
+  "bandOk": false,
+  "stickyOk": true,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "partbar",
+  "W": 1194,
+  "qs": "&parts=new",
+  "part": "money",
+  "door": ".srail-row:visible",
+  "scrolled": 0,
+  "max": 0,
+  "stripH": 60,
+  "leaks": [],
+  "band": {
+   "content": "none",
+   "bg": "rgba(0, 0, 0, 0)",
+   "h": 0
+  },
+  "bg": "rgb(20, 21, 24)",
+  "sticky": [],
+  "headGap": 28,
+  "bandOk": false,
+  "stickyOk": true,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "partbar",
+  "W": 1194,
+  "qs": "&shell=new&parts=new",
+  "part": "risks",
+  "door": "[data-shell-row]:visible",
+  "scrolled": 264,
+  "max": 264,
+  "stripH": 60,
+  "leaks": [
+   "guide:None of these are ha",
+   "partpage:Worth a plan\n\n7 open",
+   "psh:All of them",
+   "row gk-go:Speeches run long / "
+  ],
+  "band": {
+   "content": "none",
+   "bg": "rgba(0, 0, 0, 0)",
+   "h": 0
+  },
+  "bg": "rgb(20, 21, 24)",
+  "sticky": [],
+  "headGap": 28,
+  "bandOk": false,
+  "stickyOk": true,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "partbar",
+  "W": 1194,
+  "qs": "&shell=new&parts=new",
+  "part": "calls",
+  "door": "[data-shell-row]:visible",
+  "scrolled": 605,
+  "max": 605,
+  "stripH": 60,
+  "leaks": [
+   "row choice:Single heartfelt toa",
+   "gk-card:A few assigned speak",
+   "fine:Good to lock — about",
+   "partpage:Open now\n\n8 to settl"
+  ],
+  "band": {
+   "content": "none",
+   "bg": "rgba(0, 0, 0, 0)",
+   "h": 0
+  },
+  "bg": "rgb(20, 21, 24)",
+  "sticky": [],
+  "headGap": 34,
+  "bandOk": false,
+  "stickyOk": true,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "partbar",
+  "W": 1194,
+  "qs": "&shell=new&parts=new",
+  "part": "money",
+  "door": "[data-shell-row]:visible",
+  "scrolled": 0,
+  "max": 0,
+  "stripH": 60,
+  "leaks": [],
+  "band": {
+   "content": "none",
+   "bg": "rgba(0, 0, 0, 0)",
+   "h": 0
+  },
+  "bg": "rgb(20, 21, 24)",
+  "sticky": [],
+  "headGap": 28,
+  "bandOk": false,
+  "stickyOk": true,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "partbar",
+  "W": 1440,
+  "qs": "&parts=new",
+  "part": "risks",
+  "door": ".srail-row:visible",
+  "scrolled": 138,
+  "max": 138,
+  "stripH": 60,
+  "leaks": [
+   "lbl:Worth a plan",
+   "fig:7 open"
+  ],
+  "band": {
+   "content": "none",
+   "bg": "rgba(0, 0, 0, 0)",
+   "h": 0
+  },
+  "bg": "rgb(20, 21, 24)",
+  "sticky": [],
+  "headGap": 34,
+  "bandOk": false,
+  "stickyOk": true,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "partbar",
+  "W": 1440,
+  "qs": "&parts=new",
+  "part": "calls",
+  "door": ".srail-row:visible",
+  "scrolled": 540,
+  "max": 540,
+  "stripH": 60,
+  "leaks": [
+   "row choice:Single heartfelt toa",
+   "nm:Single heartfelt toa",
+   "gk-card:A few assigned speak",
+   "fine:Good to lock — about"
+  ],
+  "band": {
+   "content": "none",
+   "bg": "rgba(0, 0, 0, 0)",
+   "h": 0
+  },
+  "bg": "rgb(20, 21, 24)",
+  "sticky": [],
+  "headGap": 34,
+  "bandOk": false,
+  "stickyOk": true,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "partbar",
+  "W": 1440,
+  "qs": "&parts=new",
+  "part": "money",
+  "door": ".srail-row:visible",
+  "scrolled": 0,
+  "max": 0,
+  "stripH": 60,
+  "leaks": [],
+  "band": {
+   "content": "none",
+   "bg": "rgba(0, 0, 0, 0)",
+   "h": 0
+  },
+  "bg": "rgb(20, 21, 24)",
+  "sticky": [],
+  "headGap": 28,
+  "bandOk": false,
+  "stickyOk": true,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "partbar",
+  "W": 1440,
+  "qs": "&shell=new&parts=new",
+  "part": "risks",
+  "door": "[data-shell-row]:visible",
+  "scrolled": 138,
+  "max": 138,
+  "stripH": 60,
+  "leaks": [
+   "lbl:Worth a plan",
+   "fig:7 open"
+  ],
+  "band": {
+   "content": "none",
+   "bg": "rgba(0, 0, 0, 0)",
+   "h": 0
+  },
+  "bg": "rgb(20, 21, 24)",
+  "sticky": [],
+  "headGap": 34,
+  "bandOk": false,
+  "stickyOk": true,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "partbar",
+  "W": 1440,
+  "qs": "&shell=new&parts=new",
+  "part": "calls",
+  "door": "[data-shell-row]:visible",
+  "scrolled": 540,
+  "max": 540,
+  "stripH": 60,
+  "leaks": [
+   "row choice:Single heartfelt toa",
+   "nm:Single heartfelt toa",
+   "gk-card:A few assigned speak",
+   "fine:Good to lock — about"
+  ],
+  "band": {
+   "content": "none",
+   "bg": "rgba(0, 0, 0, 0)",
+   "h": 0
+  },
+  "bg": "rgb(20, 21, 24)",
+  "sticky": [],
+  "headGap": 34,
+  "bandOk": false,
+  "stickyOk": true,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "partbar",
+  "W": 1440,
+  "qs": "&shell=new&parts=new",
+  "part": "money",
+  "door": "[data-shell-row]:visible",
+  "scrolled": 0,
+  "max": 0,
+  "stripH": 60,
+  "leaks": [],
+  "band": {
+   "content": "none",
+   "bg": "rgba(0, 0, 0, 0)",
+   "h": 0
+  },
+  "bg": "rgb(20, 21, 24)",
+  "sticky": [],
+  "headGap": 28,
+  "bandOk": false,
+  "stickyOk": true,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "partbar",
+  "W": 1920,
+  "qs": "&parts=new",
+  "part": "risks",
+  "door": ".srail-row:visible",
+  "scrolled": 78,
+  "max": 78,
+  "stripH": 60,
+  "leaks": [
+   "ltrow:What could go wrong\n",
+   "pageacts:⋯",
+   "ic:⋯",
+   "lt:What could go wrong",
+   "lbl:Worth a plan"
+  ],
+  "band": {
+   "content": "none",
+   "bg": "rgba(0, 0, 0, 0)",
+   "h": 0
+  },
+  "bg": "rgb(20, 21, 24)",
+  "sticky": [],
+  "headGap": 34,
+  "bandOk": false,
+  "stickyOk": true,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "partbar",
+  "W": 1920,
+  "qs": "&parts=new",
+  "part": "calls",
+  "door": ".srail-row:visible",
+  "scrolled": 480,
+  "max": 480,
+  "stripH": 60,
+  "leaks": [
+   "row choice:Roast-style (lighthe",
+   "nm:Roast-style (lighthe",
+   "row choice:Single heartfelt toa"
+  ],
+  "band": {
+   "content": "none",
+   "bg": "rgba(0, 0, 0, 0)",
+   "h": 0
+  },
+  "bg": "rgb(20, 21, 24)",
+  "sticky": [],
+  "headGap": 34,
+  "bandOk": false,
+  "stickyOk": true,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "partbar",
+  "W": 1920,
+  "qs": "&parts=new",
+  "part": "money",
+  "door": ".srail-row:visible",
+  "scrolled": 0,
+  "max": 0,
+  "stripH": 60,
+  "leaks": [],
+  "band": {
+   "content": "none",
+   "bg": "rgba(0, 0, 0, 0)",
+   "h": 0
+  },
+  "bg": "rgb(20, 21, 24)",
+  "sticky": [],
+  "headGap": 28,
+  "bandOk": false,
+  "stickyOk": true,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "partbar",
+  "W": 1920,
+  "qs": "&shell=new&parts=new",
+  "part": "risks",
+  "door": "[data-shell-row]:visible",
+  "scrolled": 78,
+  "max": 78,
+  "stripH": 60,
+  "leaks": [
+   "ltrow:What could go wrong\n",
+   "pageacts:⋯",
+   "ic:⋯",
+   "lt:What could go wrong",
+   "lbl:Worth a plan"
+  ],
+  "band": {
+   "content": "none",
+   "bg": "rgba(0, 0, 0, 0)",
+   "h": 0
+  },
+  "bg": "rgb(20, 21, 24)",
+  "sticky": [],
+  "headGap": 34,
+  "bandOk": false,
+  "stickyOk": true,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "partbar",
+  "W": 1920,
+  "qs": "&shell=new&parts=new",
+  "part": "calls",
+  "door": "[data-shell-row]:visible",
+  "scrolled": 480,
+  "max": 480,
+  "stripH": 60,
+  "leaks": [
+   "row choice:Roast-style (lighthe",
+   "nm:Roast-style (lighthe",
+   "row choice:Single heartfelt toa"
+  ],
+  "band": {
+   "content": "none",
+   "bg": "rgba(0, 0, 0, 0)",
+   "h": 0
+  },
+  "bg": "rgb(20, 21, 24)",
+  "sticky": [],
+  "headGap": 34,
+  "bandOk": false,
+  "stickyOk": true,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "partbar",
+  "W": 1920,
+  "qs": "&shell=new&parts=new",
+  "part": "money",
+  "door": "[data-shell-row]:visible",
+  "scrolled": 0,
+  "max": 0,
+  "stripH": 60,
+  "leaks": [],
+  "band": {
+   "content": "none",
+   "bg": "rgba(0, 0, 0, 0)",
+   "h": 0
+  },
+  "bg": "rgb(20, 21, 24)",
+  "sticky": [],
+  "headGap": 28,
+  "bandOk": false,
+  "stickyOk": true,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "panebar",
+  "W": 390,
+  "qs": "&parts=new",
+  "at": {
+   "0": {
+    "leaks": [],
+    "back": true,
+    "act": null,
+    "scrollTop": 0
+   },
+   "60": {
+    "leaks": [],
+    "back": true,
+    "act": null,
+    "scrollTop": 60
+   },
+   "110": {
+    "leaks": [],
+    "back": true,
+    "act": null,
+    "scrollTop": 110
+   },
+   "180": {
+    "leaks": [],
+    "back": true,
+    "act": null,
+    "scrollTop": 180
+   }
+  },
+  "door": "all",
+  "fig": "12 guests",
+  "eyebrow": 1,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "panebar",
+  "W": 390,
+  "qs": "&parts=new&shell=new",
+  "at": {
+   "0": {
+    "leaks": [],
+    "back": true,
+    "act": null,
+    "scrollTop": 0
+   },
+   "60": {
+    "leaks": [],
+    "back": true,
+    "act": null,
+    "scrollTop": 60
+   },
+   "110": {
+    "leaks": [],
+    "back": true,
+    "act": null,
+    "scrollTop": 110
+   },
+   "180": {
+    "leaks": [],
+    "back": true,
+    "act": null,
+    "scrollTop": 180
+   }
+  },
+  "door": "tab",
+  "fig": "12 guests",
+  "eyebrow": 1,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "panebar",
+  "W": 1024,
+  "qs": "&parts=new",
+  "at": {
+   "0": {
+    "leaks": [],
+    "back": true,
+    "act": true,
+    "scrollTop": 0
+   },
+   "60": {
+    "leaks": [
+     "ltrow: Guests\n⋯"
+    ],
+    "back": true,
+    "act": true,
+    "scrollTop": 60
+   },
+   "110": {
+    "leaks": [
+     "gk-head-label: Who’s coming"
+    ],
+    "back": true,
+    "act": true,
+    "scrollTop": 110
+   },
+   "180": {
+    "leaks": [
+     "gk-head-fig: 12 guests"
+    ],
+    "back": true,
+    "act": true,
+    "scrollTop": 180
+   }
+  },
+  "door": ".srail-row:visible",
+  "fig": "12 guests",
+  "eyebrow": 1,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "panebar",
+  "W": 1024,
+  "qs": "&parts=new&shell=new",
+  "at": {
+   "0": {
+    "leaks": [],
+    "back": true,
+    "act": true,
+    "scrollTop": 0
+   },
+   "60": {
+    "leaks": [
+     "ltrow: Guests\n⋯"
+    ],
+    "back": true,
+    "act": true,
+    "scrollTop": 60
+   },
+   "110": {
+    "leaks": [
+     "gk-head-label: Who’s coming"
+    ],
+    "back": true,
+    "act": true,
+    "scrollTop": 110
+   },
+   "180": {
+    "leaks": [
+     "gk-head-fig: 12 guests"
+    ],
+    "back": true,
+    "act": true,
+    "scrollTop": 180
+   }
+  },
+  "door": "[data-shell-row]:visible",
+  "fig": "12 guests",
+  "eyebrow": 1,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "panebar",
+  "W": 1194,
+  "qs": "&parts=new",
+  "at": {
+   "0": {
+    "leaks": [],
+    "back": true,
+    "act": true,
+    "scrollTop": 0
+   },
+   "60": {
+    "leaks": [
+     "ltrow: Guests\n⋯"
+    ],
+    "back": true,
+    "act": true,
+    "scrollTop": 60
+   },
+   "110": {
+    "leaks": [
+     "gk-head-label: Who’s coming"
+    ],
+    "back": true,
+    "act": true,
+    "scrollTop": 110
+   },
+   "180": {
+    "leaks": [
+     "gk-head-fig: 12 guests"
+    ],
+    "back": true,
+    "act": true,
+    "scrollTop": 174
+   }
+  },
+  "door": ".srail-row:visible",
+  "fig": "12 guests",
+  "eyebrow": 1,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "panebar",
+  "W": 1194,
+  "qs": "&parts=new&shell=new",
+  "at": {
+   "0": {
+    "leaks": [],
+    "back": true,
+    "act": true,
+    "scrollTop": 0
+   },
+   "60": {
+    "leaks": [
+     "ltrow: Guests\n⋯"
+    ],
+    "back": true,
+    "act": true,
+    "scrollTop": 60
+   },
+   "110": {
+    "leaks": [
+     "gk-head-label: Who’s coming"
+    ],
+    "back": true,
+    "act": true,
+    "scrollTop": 110
+   },
+   "180": {
+    "leaks": [
+     "gk-head-fig: 12 guests"
+    ],
+    "back": true,
+    "act": true,
+    "scrollTop": 174
+   }
+  },
+  "door": "[data-shell-row]:visible",
+  "fig": "12 guests",
+  "eyebrow": 1,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "ask",
+  "W": 390,
+  "lbl": "xmas",
+  "date": "2026-12-23",
+  "fig": "$700",
+  "premium": [],
+  "covers": [],
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "ask",
+  "W": 390,
+  "lbl": "quiet",
+  "date": "2027-01-05",
+  "fig": "$700",
+  "premium": [],
+  "covers": [
+   2
+  ],
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "ask",
+  "W": 1194,
+  "lbl": "xmas",
+  "date": "2026-12-23",
+  "fig": "$700",
+  "premium": [],
+  "covers": [],
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "ask",
+  "W": 1194,
+  "lbl": "quiet",
+  "date": "2027-01-05",
+  "fig": "$700",
+  "premium": [],
+  "covers": [
+   2
+  ],
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "esc-search",
+  "W": 390,
+  "qs": "",
+  "sheets": 0,
+  "palette": true,
+  "focused": true,
+  "paletteAfterEsc": 0,
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "esc-ask",
+  "W": 390,
+  "qs": "",
+  "focus1": true,
+  "sheets1": 1,
+  "sheets2": 1,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "esc-search",
+  "W": 1194,
+  "qs": "",
+  "sheets": 0,
+  "palette": true,
+  "focused": true,
+  "paletteAfterEsc": 0,
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "esc-ask",
+  "W": 1194,
+  "qs": "",
+  "focus1": true,
+  "sheets1": 1,
+  "sheets2": 1,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "esc-search",
+  "W": 390,
+  "qs": "&shell=new",
+  "sheets": 0,
+  "palette": true,
+  "focused": true,
+  "paletteAfterEsc": 0,
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "esc-ask",
+  "W": 390,
+  "qs": "&shell=new",
+  "focus1": true,
+  "sheets1": 1,
+  "sheets2": 1,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "esc-search",
+  "W": 1194,
+  "qs": "&shell=new",
+  "sheets": 0,
+  "palette": true,
+  "focused": true,
+  "paletteAfterEsc": 0,
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "esc-ask",
+  "W": 1194,
+  "qs": "&shell=new",
+  "focus1": true,
+  "sheets1": 1,
+  "sheets2": 1,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "panel",
+  "W": 1440,
+  "shell": true,
+  "m": {
+   "board": true,
+   "head": {
+    "x": 313,
+    "y": 37,
+    "w": 1074,
+    "h": 122
+   },
+   "panel": {
+    "x": 313,
+    "y": 159,
+    "w": 890,
+    "h": 350
+   },
+   "chips": 0,
+   "defaultChips": 0,
+   "count": null,
+   "late": null,
+   "bar": null
+  },
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "panel",
+  "W": 1920,
+  "shell": true,
+  "m": {
+   "board": true,
+   "head": {
+    "x": 437,
+    "y": 37,
+    "w": 1306,
+    "h": 122
+   },
+   "panel": {
+    "x": 437,
+    "y": 159,
+    "w": 890,
+    "h": 350
+   },
+   "chips": 0,
+   "defaultChips": 0,
+   "count": null,
+   "late": null,
+   "bar": null
+  },
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "panel",
+  "W": 1194,
+  "shell": true,
+  "m": {
+   "board": true,
+   "head": {
+    "x": 317,
+    "y": 17,
+    "w": 820,
+    "h": 122
+   },
+   "panel": {
+    "x": 317,
+    "y": 139,
+    "w": 820,
+    "h": 382
+   },
+   "chips": 0,
+   "defaultChips": 0,
+   "count": null,
+   "late": null,
+   "bar": null
+  },
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "panel",
+  "W": 1440,
+  "shell": false,
+  "m": {
+   "board": false,
+   "head": null,
+   "panel": null,
+   "chips": 0,
+   "defaultChips": 0,
+   "count": null,
+   "late": null,
+   "bar": null
+  },
+  "ok": false,
+  "errs": [],
+  "posts": []
+ }
+]
