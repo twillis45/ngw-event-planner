@@ -2884,6 +2884,17 @@ button:disabled, .cta:disabled{ pointer-events:none; }
     linear-gradient(180deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 8%);
 }
 .inv2-sheet > *{ position:relative; z-index:1; }
+/* THE COPY SITS ON TOP OF THE PAPER (owner, 12/2/2026: "no copy should have
+   gradient on top of the actual letters or the graphic"). The rule above put
+   content over the paper's layers only where .inv2-face is a box; where it is
+   display:contents (most sizes) its children are not positioned, so the sheen
+   and the linen painted OVER the masthead, the title and the avatar
+   ("AN INVITATION" washed out next to a dark "DEC 2026"). The sheet is its
+   own layer group and the paper's layers sit beneath everything in it, at
+   every size. The paper looks the same; nothing paints over its copy.
+   Pinned: e2e/theInviteCopySitsOnThePaper. */
+.inv2-sheet{ isolation:isolate; }
+.inv2-sheet::before, .inv2-sheet::after{ z-index:-1; }
 /* The card fills the screen's height through tablet portrait (was phones only,
    which left a 768x1024 tablet with a phone-height card and a blank lower third).
    At 1024 and up the two-column rule below takes over. */
