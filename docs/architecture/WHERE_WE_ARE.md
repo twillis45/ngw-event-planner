@@ -1,5 +1,9 @@
 # Where We Are -- live status board
 
+## December 2, 2026 (early morning) — four releases overnight, and the Next bar is live
+
+Four merges went out one at a time between 1:26 and 5:29 AM Eastern: six small fixes, the docked part pages (behind a flag), five reviewed fixes, and the Next bar change, which is now live. On the live site the bar no longer covers the button it repeats, says the button's words, and its tap makes the call; checked on a short landscape screen and an iPad-sized one, light and dark, with no page errors. A merge just before midnight is named for the day it deploys, and HANDOFF records what that does to What's new.
+
 ## December 1, 2026 — the Next bar no longer covers the button it repeats
 
 On a short landscape screen the pinned "Next" bar appeared while the hero's own button was still on screen, because it watched the headline slot above the button rather than the button. It now waits until the button itself has scrolled away. A new check walks every board state at every screen size and fails if the two are ever on screen together. Details and the open question (the bar's wording versus the bundle button's) are in HANDOFF.
