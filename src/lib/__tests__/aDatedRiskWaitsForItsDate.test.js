@@ -86,7 +86,10 @@ describe('THE ACTUAL BOARD — the 80th birthday that found this', () => {
     guestMode: 'count', guestEstimate: 45, guestCountSource: 'host', guests: [], totalBudget: 7000,
     venueCity: 'Baltimore', budget: [], vendors: [],
   });
-  const worryTitles = (days) => (eventPlan(EV(days)).worries || []).map((w) => String(w.title || ''));
+  // A bundle's rows are read one by one: three or more risks fold into "Have a
+  // plan for N things" (the shared safety risks, 12/2/2026, made it four here).
+  const worryTitles = (days) => (eventPlan(EV(days)).worries || [])
+    .flatMap((w) => (w.kind === 'bundle' ? w.items : [w])).map((w) => String(w.title || ''));
 
   test('at 264 days the headcount row is gone', () => {
     expect(worryTitles(264).join(' | ')).not.toMatch(/\d+ days out/);
