@@ -142,6 +142,42 @@ for (const vp of [[1194, 834], [390, 844]]) {
       await expect(old).toContainText('From your shopping list');
     });
 
+    // THE OWNER (12/2/2026): "Allow entering paid without the extra click on the
+    // food and beverage or shopping list screen." A bought row carries its own
+    // Paid field; no opening the row first. A typed amount is what she paid.
+    test('a bought row takes what was paid right on the row, and spent reads it', async ({ page }) => {
+      await boot(page, vp, { ...PLAN, foodChoices: { food_style: 'Cook/grill yourself' } });
+      await page.keyboard.press('Escape');
+      await openSectionByName(page, /The spread|Food/, { settle: 700 });
+      await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+      const sheet = page.locator('.sheet[role="dialog"]').last();
+      const group = sheet.getByRole('button', { name: /^Food \d+ of \d+ bought/ });
+      if (await group.count()) await group.click();
+      const mark = sheet.locator('button[aria-label^="Mark "][aria-label$=" bought"]').first();
+      const name = (await mark.getAttribute('aria-label')).replace(/^Mark /, '').replace(/ bought$/, '');
+      // Not bought: no paid field on the row.
+      await expect(sheet.getByLabel('What you paid for ' + name, { exact: true })).toHaveCount(0);
+      await mark.click();
+      // Bought: the field is on the row, with no row opened.
+      const paid = sheet.getByLabel('What you paid for ' + name, { exact: true });
+      await expect(paid).toBeVisible();
+      await expect(sheet.locator('[data-food-open]')).toHaveCount(0);
+      const box = await paid.boundingBox();
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      await paid.fill('24');
+      await paid.press('Enter');
+      await expect.poll(() => page.evaluate((n) => {
+        const ev = JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0];
+        const id = Object.keys(ev.foodGot || {}).find((k) => ev.foodGot[k]);
+        return id ? [ev.foodLocked && ev.foodLocked[id], ev.foodReal && ev.foodReal[id]] : null;
+      })).toEqual([24, true]);
+      // The row says it was paid, and Money counts it as the host's own figure.
+      await expect(sheet.locator('.frow.got').first()).toContainText('$24');
+      const kit = await toMoney(page);
+      await expect(kit.locator('[data-part-lead]')).toContainText('$24 spent');
+      await expect(kit.locator('[data-part-lead]')).not.toContainText('est.');
+    });
+
     test('nothing priced yet: what it should cost is open, not done beside “Nothing yet”', async ({ page }) => {
       const kit = await boot(page, vp, PLAN);
       await openPath(kit);

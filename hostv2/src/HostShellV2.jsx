@@ -26540,8 +26540,28 @@ export default function HostShellV2() {
                               storeLine = L.scopeLabel;
                             }
                           }
+                          // ── PAID, RIGHT ON THE ROW (owner, 12/2/2026: "Allow entering
+                          // paid without the extra click on the food and beverage or
+                          // shopping list screen"). A bought line that still counts at
+                          // its estimate carries its own Paid field under it; the
+                          // amount used to live only inside the opened row. Enter or
+                          // leaving the box records it, the same receipt write as the
+                          // opened row's box (foodLocked + foodReal), so spent reads
+                          // what she paid. The estimate is the placeholder, never
+                          // written as paid on its own.
+                          const showPaid = got && !it.skipped && !it.added && !real && !it.broughtByCommunity;
+                          const estPaid = it.locked != null ? Number(it.locked) : Math.round(((Number(it.low) || 0) + (Number(it.high) || 0)) / 2);
+                          const commitRowPaid = (el) => {
+                            const v = String(el.value || '').trim().replace(/^\$/, '').replace(/,/g, '');
+                            if (v === '' || !(parseFloat(v) >= 0)) return;
+                            const n = Math.max(0, roundCurrency(parseFloat(v)));
+                            el.value = '';
+                            patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true } },
+                              name + ' — paid ' + fmt(n) + '.');
+                          };
                           return (
-                            <div key={it.id} className={'frow food-row' + (got ? ' got' : '') + (it.skipped ? ' skipped' : '') + (shopStore ? ' run' : '')}
+                            <Fragment key={it.id}>
+                            <div className={'frow food-row' + (got ? ' got' : '') + (it.skipped ? ' skipped' : '') + (shopStore ? ' run' : '') + (showPaid ? ' has-paid' : '')}
                               data-food-row={it.id} style={{ animation: rowEnter(i) }}>
                               {checkBtn}
                               <button type="button" className="f-body" aria-expanded="false"
@@ -26581,6 +26601,23 @@ export default function HostShellV2() {
                                 <span className="f-chev" aria-hidden="true">›</span>
                               </button>
                             </div>
+                            {showPaid ? (
+                              <div className="f-paid-row" data-paid-row={it.id}>
+                                <label className="f-paid-l" htmlFor={'rowpaid-' + it.id}>Paid</label>
+                                <span className="f-paid-box">$
+                                  <input id={'rowpaid-' + it.id} type="text" inputMode="decimal" autoComplete="off"
+                                    placeholder={estPaid > 0 ? String(estPaid) : '0'}
+                                    aria-label={'What you paid for ' + name}
+                                    onKeyDown={e => {
+                                      if (e.key === 'Enter') { e.preventDefault(); commitRowPaid(e.currentTarget); }
+                                      else if (e.key === 'Escape') { e.currentTarget.value = ''; }
+                                    }}
+                                    onBlur={e => commitRowPaid(e.currentTarget)} />
+                                </span>
+                                <span className="f-paid-est">{estPaid > 0 ? 'est. ' + fmt(estPaid) + ' · ' : ''}optional</span>
+                              </div>
+                            ) : null}
+                            </Fragment>
                           );
                         }
                         // ── THE OPENED ITEM (render f-2): a slim name bar, then
