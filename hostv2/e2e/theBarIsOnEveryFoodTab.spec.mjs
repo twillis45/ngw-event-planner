@@ -88,6 +88,10 @@ const openSpread = async (page) => {
     await settled(page);
     await toFoodSheet(page);
   }
+  await settled(page);
+  // The tap can land on the food page itself (the new shell's "? · N open"
+  // row): its sheet is one tap down. A no-op once the sheet is open.
+  await toFoodSheet(page);
   await page.waitForTimeout(1500);
   await settled(page);
 };
