@@ -900,16 +900,8 @@ export function dietaryNoted(event) {
   if (event.dietaryNoted) return true;
   const picks = (event.foodChoices && typeof event.foodChoices === 'object') ? event.foodChoices : {};
   const pb = getPlaybook(event.type);
-  // "Nobody" is noted (nobodyCountsAsNoted, owner ruling 1, 11/21/2026), and so
-  // is a recorded list of named restrictions (owner-standing-rule decision,
-  // 12/2/2026: "Vegetarian, Nut allergy" recorded IS noted). A single "how
-  // many" answer ("One or two needs …") is neither: she still owes who.
-  return ((pb && pb.decisions) || []).some((d) => {
-    if (!d || !isDietaryChoice(d)) return false;
-    const pick = picks[d.id];
-    if (Array.isArray(pick)) return pick.some((x) => String(x || '').trim() && !NOBODY_HAS_ONE.test(String(x)));
-    return NOBODY_HAS_ONE.test(String(pick || ''));
-  });
+  return ((pb && pb.decisions) || []).some((d) => d && isDietaryChoice(d)
+    && NOBODY_HAS_ONE.test(String(picks[d.id] || '')));
 }
 
 function dietaryResolved(event) {

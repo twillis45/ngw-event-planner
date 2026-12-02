@@ -411,3 +411,11 @@ theBoardPackageFollowUps (row 5, dietary); dietaryHoldsTwo done.
   708–788, sheet 0–844 with z 50, toast static so its z 60 does nothing), and the sheet's own
   Search Instacart button takes the tap. ?shell=old: toast absolute over the sheet, passes. Same
   failure with ?parts=old on the new shell, so it is the shell, not the part pages.
+- Decision relayed 12/2 (owner-standing-rule): recorded restrictions mean the step is done.
+  Done for the food page STEP (lib/partPaths: done when noted or restrictions recorded), red
+  first (recordedRestrictionsAreNoted: 2 red without it). NOT done for the shopping gate:
+  making dietaryNoted true broke theChipsReachTheSpread "NEGATIVE CONTROL: chips do not claim
+  the question is RESOLVED" (dietaryResolved means the host went guest by guest), an existing
+  rule that is not loosened here. dietaryNoted is unchanged; the gate conflict is escalated.
+  Unit: the dietary suites 77 / 77; full root suite before the revert 14946 / 14947, the one
+  failure being that negative control.

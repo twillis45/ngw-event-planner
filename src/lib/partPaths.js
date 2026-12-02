@@ -50,7 +50,11 @@ export const FOOD_PART = {
     // SAFETY FACTS SIT ON THE PAGE (flip triage, 12/2/2026): what the host
     // recorded (Vegetarian, Nut allergy) and what guests reported read here,
     // word for word; "Noted" alone only when there is nothing more to say.
-    { k: 'diet', label: 'Dietary needs', done: (s) => s.dietNoted,
+    // Done when noted, or when she recorded the restrictions themselves
+    // (decision relayed 12/2/2026: the step asks whether they are noted, and a
+    // recorded "Vegetarian, Nut allergy" is). The shopping gate is not this:
+    // dietaryResolved still needs the guests (theChipsReachTheSpread).
+    { k: 'diet', label: 'Dietary needs', done: (s) => s.dietNoted || !!s.dietPicked,
       value: (s) => s.dietPicked || s.dietLine || (s.dietNoted ? 'Noted' : 'Not noted yet') },
     { k: 'bring', label: 'Who brings what', when: (s) => s.bring.total > 0, done: (s) => s.bring.named >= s.bring.total,
       value: (s) => s.bring.named + ' of ' + s.bring.total + ' named' },
