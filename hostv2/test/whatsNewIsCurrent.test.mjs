@@ -14,6 +14,9 @@
 // to compare against, and the rule is checked on the fixtures below instead.
 import { describe, it, expect } from 'vitest';
 import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import entries from '../src/whatsNew.json';
@@ -154,5 +157,57 @@ describe('on screen', () => {
     expect(list).toContain('data-whats-new-list');
     expect(list).toContain(entries[0].headline.replace(/&/g, '&amp;').replace(/'/g, '&#x27;').replace(/"/g, '&quot;'));
     expect(list).toMatch(/Nov 22, 2026/);
+  });
+});
+
+// ─── ONE TIME FOR A RELEASE (owner, 12/1/2026) ───────────────────────────────
+// An entry showed its release's BUILD time while it was the newest release,
+// then the release's TAG time once the next one shipped (10:34 became 10:37):
+// the tag is pushed after the site is live, minutes after the build. Now the
+// deploy stamps the time once (RELEASE_BUILT_AT), the build bakes it, and the
+// tag is made with that same time as its date, so every later build reads the
+// very instant this one showed.
+describe('one time for a release, before and after the next one ships', () => {
+  const BUILT = '2026-12-01T15:34:00Z';
+  const keep = { RELEASE_SHA: process.env.RELEASE_SHA, RELEASE_VERSION: process.env.RELEASE_VERSION, RELEASE_BUILT_AT: process.env.RELEASE_BUILT_AT };
+  const restore = () => { for (const [k, v] of Object.entries(keep)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } };
+
+  it('the build bakes the deploy\'s stamp, for its own release and its own line', async () => {
+    const { default: viteConfig } = await import('../vite.config.js');
+    try {
+      Object.assign(process.env, { RELEASE_SHA: 'f'.repeat(40), RELEASE_VERSION: '2026.12.01.10', RELEASE_BUILT_AT: BUILT });
+      const cfg = viteConfig({ command: 'build', mode: 'production' });
+      expect(JSON.parse(cfg.define.__NGW_BUILD__).builtAt).toBe(BUILT);
+      expect(JSON.parse(cfg.define.__NGW_RELEASE_TIMES__)['v2026.12.01.10']).toBe(BUILT);
+    } finally { restore(); }
+  });
+
+  it('the deploy stamps the time once and makes the tag with it', () => {
+    const wf = readFileSync(new URL('../../.github/workflows/pages-from-source.yml', import.meta.url), 'utf8');
+    // Stamped once, before the build, into the job's env and its outputs.
+    expect(wf).toMatch(/RELEASE_BUILT_AT=\$\(date -u \+%Y-%m-%dT%H:%M:%SZ\)/);
+    expect(wf).toMatch(/built_at: \$\{\{ steps\.calver\.outputs\.built_at \}\}/);
+    // The tag is dated with that stamp, not with the moment it is pushed.
+    expect(wf).toMatch(/BUILT_AT: \$\{\{ needs\.build\.outputs\.built_at \}\}/);
+    expect(wf).toMatch(/GIT_COMMITTER_DATE="\$\{BUILT_AT\}" git tag -a "\$\{TAG\}"/);
+  });
+
+  it('a tag made with that date reads back as the same instant', () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'ngw-tag-'));
+    const g = (args, env = {}) => execFileSync('git', args, { cwd: dir, encoding: 'utf8', env: { ...process.env, ...env } });
+    try {
+      g(['init', '-q']);
+      g(['-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-q', '--allow-empty', '-m', 'r']);
+      g(['-c', 'user.name=t', '-c', 'user.email=t@example.com', 'tag', '-a', 'v2026.12.01.10', '-m', 'Release 2026.12.01.10'],
+        { GIT_COMMITTER_DATE: BUILT });
+      const [tag, at] = g(['for-each-ref', '--format=%(refname:strip=2) %(taggerdate:iso-strict)', 'refs/tags/v*']).trim().split(' ');
+      expect(tag).toBe('v2026.12.01.10');
+      expect(new Date(at).getTime()).toBe(new Date(BUILT).getTime());
+      // So the next build shows exactly what this one showed.
+      const shown = (releaseTimes) => renderToStaticMarkup(createElement(WhatsNewList, {
+        entries: [{ date: '2026-12-01', through: 'v2026.12.01.10', headline: 'H', bullets: ['B.'] }], releaseTimes, timeZone: 'America/New_York',
+      }));
+      expect(shown({ 'v2026.12.01.11': '2026-12-01T18:00:00Z', [tag]: at })).toBe(shown({ 'v2026.12.01.10': BUILT }));
+    } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 });
