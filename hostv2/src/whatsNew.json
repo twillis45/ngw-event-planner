@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-02",
+    "through": "v2026.12.02.8",
+    "headline": "Change what you paid right on the row",
+    "bullets": [
+      "Paid a different amount? Change it right on the row; your money updates."
+    ]
+  },
+  {
+    "date": "2026-12-02",
     "through": "v2026.12.02.6",
     "headline": "What you've spent, counted from your shopping list",
     "bullets": [
