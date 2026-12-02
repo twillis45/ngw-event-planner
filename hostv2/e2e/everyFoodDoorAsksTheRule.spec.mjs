@@ -13,7 +13,7 @@
 // Doors that name their tab or their line (the tab buttons, a row with a
 // dish in it, the Supplies money row that opens its shelf) stay direct and are
 // not walked here.
-import { test, expect, settled, dateIn, openSectionByName, partSurface, toFoodSheet } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, partSurface, partStep } from './fixtures.mjs';
 
 const ALL_SET = {
   hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts',
@@ -34,7 +34,11 @@ const seed = (id, extra) => ({
   snoozed: { 'decision:dietary': dateIn(4) },
   ...extra,
 });
-const boot = async (page, ev, route = '?elegant=1') => {
+// ?parts=old (flip triage, 12/2/2026): these doors land the old food SHEET on a
+// section, which is the old views' behavior; on the part pages every food door
+// is the food page, which leads with its own path (the "part pages" row below;
+// where the page and this rule disagree is escalated in FLIP_TRIAGE.md).
+const boot = async (page, ev, route = '?elegant=1&parts=old') => {
   await page.addInitScript((e) => {
     if (sessionStorage.getItem('seeded')) return;
     sessionStorage.setItem('seeded', '1');
@@ -75,8 +79,6 @@ for (const c of CASES) {
     test('the section door (rail, or Jump to a section)', async ({ page }) => {
       await boot(page, seed('e2e-door-sec-' + c.want, { foodChoices: c.choices }));
       await openSectionByName(page, /Food, drinks & supplies/);
-      // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
-      await toFoodSheet(page);
       await landsOn(page, c.want);
     });
 
@@ -127,10 +129,22 @@ for (const c of [{ name: 'a menu question open', choices: MENU_OPEN, want: 'Plan
     await boot(page, seed('e2e-door-db-' + c.want, {
       date: dateIn(1), foodChoices: c.choices, foodGot: BOUGHT, foodOwner: NAMED,
       capacityOwned: Object.fromEntries(GEAR.map((k) => [k, true])),
-    }), '?elegant=0');
+    }), '?elegant=0&shell=old&parts=old'); // the day-before plan's row is the old board's
     const row = page.locator('.db-row', { hasText: 'Shopping — all in hand' });
     await expect(row).toBeVisible();
     await row.click();
     await landsOn(page, c.want);
   });
 }
+
+// The part pages: the Food door is the food page. With a menu question open it
+// lights The menu, as the rule above picks Plan (decision on the settled case,
+// where the page lights Who brings what, is escalated in FLIP_TRIAGE.md).
+test('part pages: a menu question open, the food page lights The menu', async ({ page }) => {
+  await boot(page, seed('e2e-door-page-plan', { foodChoices: MENU_OPEN }), '?elegant=1');
+  await openSectionByName(page, /Food, drinks & supplies/);
+  await settled(page);
+  const menu = await partStep(page, 'food', 'menu');
+  await expect(menu).toHaveAttribute('data-state', 'now');
+  await expect(page.locator('[data-parts-kit="food"] [data-step][data-state="now"]')).toHaveCount(1);
+});
