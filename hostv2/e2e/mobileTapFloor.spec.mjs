@@ -19,7 +19,7 @@
 //     hit box is the element UNIONED with its pseudo-elements, so `.sheet-back`
 //     legitimately measures 16px tall and 44px tappable.
 import { test, expect } from '@playwright/test';
-import { settled, openWhatsCounted, partTitle } from './fixtures.mjs';
+import { settled, openWhatsCounted, partTitle, withShellOld, withOldViews } from './fixtures.mjs';
 
 const EV = {
   id: 'E2E_TEST_tapfloor', type: 'Birthday', name: 'Tap floor', isDestination: true,
@@ -113,7 +113,12 @@ const sweep = (page) => page.evaluate((FLOOR) => {
   return out;
 }, FLOOR);
 
-async function boot(page) {
+// `old`: the old shell, ?shell=old (the default until 12/1/2026, kept one
+// release more). The tests that reach their surface through the phone pill
+// (All sections, its phase segments, the old index and its back control) are
+// the old shell's. New shell: theNewShellKeepsEveryFeature "each tab is a 44px
+// target" (:34), everyActionIsReallyFortyFour, smallLinksAreTappable.
+async function boot(page, { old = false, parts = false } = {}) {
   await page.addInitScript((ev) => {
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([ev]));
     localStorage.setItem('ngw-hostv2-last-event', ev.id);
@@ -121,7 +126,7 @@ async function boot(page) {
     localStorage.setItem('ngw-v2-welcomed', '1');
   }, EV);
   await page.setViewportSize({ width: 393, height: 852 });
-  await page.goto('./', { waitUntil: 'domcontentloaded' });
+  await page.goto(parts ? withOldViews('./') : old ? withShellOld('./') : './', { waitUntil: 'domcontentloaded' });
   await settled(page);
 }
 
@@ -199,7 +204,7 @@ test('the account panel clears it — a surface this sweep had never measured', 
   // visible — it belongs to the desktop rail. On mobile the route is the
   // eyebrow, then a directory row, and that row is labeled "You & settings".
   // Same destination, two names; the naming is logged, not fixed here.
-  await boot(page);
+  await boot(page, { old: true });   // the pill's doors: ?shell=old
   // The phone's door since owner rulings 1 and 4 (11/23/2026): the pill's All
   // sections, then the index's "You & settings" tile (the ☰ row's twin).
   await page.locator('[data-tt-bar]').getByRole('button', { name: 'All sections', exact: true }).click();
@@ -232,7 +237,7 @@ test('the account panel clears it — a surface this sweep had never measured', 
 });
 
 test('the section directory clears it too — including the phase segments', async ({ page }) => {
-  await boot(page);
+  await boot(page, { old: true });   // the pill's doors: ?shell=old
   // The phase segments are the pill's, on the board (owner ruling 4,
   // 11/23/2026); measured there, then the directory its All sections opens.
   await expect(page.locator('[data-tt-bar] .tt-seg-b').first()).toBeVisible();
@@ -244,7 +249,9 @@ test('the section directory clears it too — including the phase segments', asy
 });
 
 test('the back control on a sheet is tappable, without moving the layout', async ({ page }) => {
-  await boot(page);
+  // Its doors open sheets with a back control only with the old sheets too
+  // (?parts=old); a part page's Back is its own (everySheetHasAGrabberAndDone).
+  await boot(page, { old: true, parts: true });   // ?shell=old&parts=old
   // The directory is the pill's All sections on a phone (owner ruling 4, 11/23/2026).
   const openDirectory = () => page.locator('[data-tt-bar]').getByRole('button', { name: 'All sections', exact: true }).click().catch(() => {});
   await openDirectory();
