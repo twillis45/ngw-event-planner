@@ -7313,6 +7313,13 @@ button.vc-pill::after{
    and keeps the 16px the bar used to hold above itself as a margin. */
 .sheet-body{ display:flex; flex-direction:column; flex:1 1 auto; min-height:0; }
 .sheet:has(> .sheet-foot) > .sheet-body{ padding-bottom:var(--sp-4); }
+/* A NOTICE RAISED IN A SHEET SITS IN THE SHEET (flip triage, 12/2/2026; UX_12
+   §1.3). On the new shell a notice is in the page's flow, which an open sheet
+   covers, so while a sheet is open it is drawn in the sheet's own line: after
+   the scroller, before the footer, in flow, never over a control. */
+.sheet-line{ flex-shrink:0; padding:0 max(var(--sp-5), var(--safe-r)) 0 max(var(--sp-5), var(--safe-l)); }
+.sheet-line:empty{ display:none; }
+.sheet-line .toast{ position:static; left:auto; bottom:auto; transform:none; width:auto; max-width:none; margin:var(--sp-2) 0; box-shadow:none; animation:none; }
 .sheet-foot{ flex-shrink:0;
   padding:12px max(var(--sp-5), var(--safe-r)) calc(12px + env(safe-area-inset-bottom, 0px)) max(var(--sp-5), var(--safe-l));
   background:var(--bg); border-top:1px solid var(--line); }

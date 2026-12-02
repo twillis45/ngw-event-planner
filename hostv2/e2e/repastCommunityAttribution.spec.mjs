@@ -18,7 +18,7 @@
 // fallback, so a plain localStorage write after load loses a race with the
 // sync — driven by hand first and watched the server restore a different event
 // over the seed, twice. addInitScript runs before the app boots and wins.
-import { test, expect, settled, openSectionByName, dateIn, partSurface } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, dateIn, partSurface, toFoodSheet } from './fixtures.mjs';
 
 const REPAST_ID = 'e2e-repast-community';
 
@@ -44,6 +44,8 @@ const boot = async (page) => {
   // then searched a screen that never contained a shopping list.
   await openSectionByName(page, 'Food, drinks & supplies');
   await settled(page);
+  // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
+  await toFoodSheet(page);
   // WAIT FOR THE SHEET, don't assume the click opened it. `settled` waits for
   // the splash, not for a sheet, so without this the assertions can run
   // against the hero — which is exactly how the first run read as "the dishes
@@ -130,6 +132,8 @@ const bootCookout = async (page) => {
   await settled(page);
   await openSectionByName(page, 'Food, drinks & supplies');
   await settled(page);
+  // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
+  await toFoodSheet(page);
   await page.locator('.sheet').first().waitFor({ state: 'visible', timeout: 8000 });
 };
 

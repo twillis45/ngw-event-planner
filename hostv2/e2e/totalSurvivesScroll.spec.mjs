@@ -13,7 +13,7 @@
 // sticky; it is the `.sheet` dialog's footer, after the scroller `.sheet-body`.
 // The claims below still hold and are still measured by scrolling; what
 // scrolls is `.sheet-body`, so the premise and the scroll read it.
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, toFoodSheet } from './fixtures.mjs';
 
 const boot = async (page) => {
   await page.addInitScript(() => {
@@ -32,6 +32,8 @@ const boot = async (page) => {
   await settled(page);
   await openSectionByName(page, 'Food, drinks & supplies');
   await settled(page);
+  // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
+  await toFoodSheet(page);
   await page.locator('.sheet').first().waitFor({ state: 'visible', timeout: 8000 });
   // The section door opens on Plan while a menu question is open (foodSheetKind);
   // the list this walks is on Shop, so tap Shop.

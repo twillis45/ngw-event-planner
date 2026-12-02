@@ -897,3 +897,179 @@ On desktop and tablet-land: everySectionHasADisplayHeadline 2 → 0 and thePassI
 What remains is spec-local doors (`.ev-eyebrow`, spec-local `.srail-row` "You & settings", a `/^The One-Event Pass/` role name) and C2/C3 (step 2).
 
 statusInkReadsOnScreen:167 ("After", mobile) now fails 2 tests: `.mega-sub, section > .empty` is not on After. It fails the same way with the pre-change fixtures, so it is not from this change. It came in with the .12 merge or is newly reached. To classify.
+
+## Food: instacartStepsTheList
+- 8 rows, (c): the food page keeps the list one tap down; new fixture toFoodSheet(page, step)
+  taps the page's step (here the shopping list) and returns the old food sheet (a no-op under
+  ?parts=old). Assertions unchanged. 8 / 9.
+- 1 row, (b), escalated (design call, left red): '"Next" opens the next item's search'. On the
+  new shell a notice sits in the page (`.stagewrap[data-shell="new"] > .shell-line .toast{
+  position:static }`, styles.css ~9857, and the same for "pane" ~10030; owner 11/29/2026:
+  "Notices … sit in the page, never over a control"). With a sheet open over the page, the
+  Instacart stepper's toast ("1 of 26 — … Next: Old Bay") is under the sheet at 390x844 (toast
+  708–788, sheet 0–844 with z 50, toast static so its z 60 does nothing), and the sheet's own
+  Search Instacart button takes the tap. ?shell=old: toast absolute over the sheet, passes. Same
+  failure with ?parts=old on the new shell, so it is the shell, not the part pages.
+- Decision relayed 12/2 (owner-standing-rule): recorded restrictions mean the step is done.
+  Done for the food page STEP (lib/partPaths: done when noted or restrictions recorded), red
+  first (recordedRestrictionsAreNoted: 2 red without it). NOT done for the shopping gate:
+  making dietaryNoted true broke theChipsReachTheSpread "NEGATIVE CONTROL: chips do not claim
+  the question is RESOLVED" (dietaryResolved means the host went guest by guest), an existing
+  rule that is not loosened here. dietaryNoted is unchanged; the gate conflict is escalated.
+  Unit: the dietary suites 77 / 77; full root suite before the revert 14946 / 14947, the one
+  failure being that negative control.
+
+## A notice raised in a sheet sits in the sheet (decision relayed 12/2: option 1)
+While a sheet is open on the new shell, its notices render in the sheet's own line
+(`.sheet-line`, after `.sheet-body`, before the footer bar), in flow, never over a control.
+One rule for every notice (HostShellV2's toast portal), not only Instacart.
+- New spec aNoticeRaisedInASheetSitsInTheSheet (self-pinned, 390x844 and 1194x834): the
+  stepper's notice is inside the sheet, no visible control is under it (clipped to each
+  control's scroll container), a tap at Next's center reaches Next, and it opens the next
+  search.
+- Red first: with the portal switched off in a build, both rows and instacart's '"Next" opens
+  the next item's search' failed (notice not in the sheet; Next unreachable). With it: 11 / 11.
+- Notice specs on all projects (theNewShellsNoticesSitInThePage, aNoticeRaisedInASheetSitsInTheSheet,
+  oneUndoAndAnHonestQuiet, theAnalyticsNoticeStandsOut, vendorRemovalUndo, wandaTheLastPickKeepsItsUndo,
+  aDateChangeIsUndoneNotConfirmed, instacartStepsTheList): 123 passed, 1 skipped, 15 failed. All 15
+  are rows already failing on the unpinned baseline before this change: theAnalyticsNoticeStandsOut
+  :36 (its 390 and 1440 rows on each project; the spec sets its own viewports),
+  theNewShellsNoticesSitInThePage :70 (the negative control), aDateChangeIsUndoneNotConfirmed :15
+  (the board helper's). None new.
+
+## Food: the rest (12/2)
+- (c), one tap down via toFoodSheet (⋯ > "Everything on one page" by default):
+  repastCommunityAttribution, totalSurvivesScroll, bringersComeFromTheGuestList, shoppingTakeaway,
+  theShoppingRowOpensInPlace, theSpreadCountsWhatTheHeroCounts, friendsBringTheSides, oneFoodPageNoTabs
+  (its non-door rows), oneRecordForWhoBrings (its non-door rows), theBarIsOnEveryFoodTab (its tap can
+  land on the food page; the sheet is one tap down). Assertions unchanged.
+- (a), the old food sheet's door rule (lib/foodBringing foodSheetKind: Plan while a menu question is
+  open, Shop while buying is left, Bringing once all is bought and a dish is unnamed) pinned
+  ?parts=old: everyFoodDoorAsksTheRule (6 rows; its 2 day-before rows ?shell=old&parts=old, the row
+  is the old board's), oneFoodPageNoTabs "every door lands on its section" (3),
+  oneRecordForWhoBrings's Food-door rows (2); its hero spread link and board index rows (3)
+  ?shell=old&parts=old. New row "part pages: a menu question open, the food page lights The menu"
+  (sensitivity: with the menu settled it reads "done", red).
+- ESCALATED: menu settled, buying left, 8 brought dishes unnamed. The old rule opens Shop (Bringing
+  only once everything is bought); the food page lights "Who brings what" ("Name who brings 8
+  dishes") because its path order is approach, menu, diet, bring, list, bought. Two owner-approved
+  designs disagree (#221 "single sources", the part-page path order); no row asserts either here.
+
+## theAnalyticsNoticeStandsOut (coordinator: a consent notice has to be seen)
+(a) + new rows. The titled, lit toast over a dimmed page is the old shell's notice: pinned
+?shell=old (2 rows). The new shell puts the note in the page and never dims it (owner
+11/29/2026; theNewShellsNoticesSitInThePage, which checks it at 390). New rows "new shell,
+390x844 / 1194x834 / 1440x900": the note is on the first screen, its Turn this off takes a tap at
+its center, and turning it off works ("Analytics off"). Green on desktop and mobile. Red-proofed:
+the note pushed 1400px down in a copy of the build → red ("the note … on the first screen");
+clean → 3 / 3. Not (b): the consent note is seen and tappable at every width measured.
+
+## Food: the last two rows
+- theMenuHeroRollsToTheNextQuestion "the spread link opens the spread", (c): on the part pages the
+  spread is the food page; `.sheet` → partSurface. Assertion kept (the spread is visible).
+- theBoardPackageFollowUps #5, (b) under the safety rule: the old sheet's Dietary needs row says
+  "8 meals unanswered" and stays unsettled while any are; the food page's step said neither (and
+  the "recorded = done" change above would have called it done). lib/partPaths: the step's value
+  adds "N meal(s) unanswered" (lib/dietRows mealTally, the old row's own count) and it is not done
+  while any are. Row 5 pinned ?parts=old; new row "5, part pages: …" (it takes the page's pick
+  for how the food happens first). Red first: unit (recordedRestrictionsAreNoted, received
+  "Vegetarian") and e2e (received "Dietary needsNot noted yet"). Green: unit dietary suites
+  119 / 119; theMenuHero, theBoardPackageFollowUps, dietaryHoldsTwo 25 / 25.
+Food group: every row green or pinned with a new-view row, except the escalated settled-case
+door rule.
+
+## Sheets split, handed to the iPad / Day session (12/2)
+11 specs, split by whole spec so none is edited on two branches. Re-measured on an e2e:build
+bundle, canonical config, after merging flip-triage-sheets: 42 red (theDinnerInsideTheTrip was
+already green here; theProfileFollowsTheAccount measured 2, not 6). Combined run of all 11 after
+the fixes: 108 passed, 0 failed.
+
+| Spec | Rows | Bucket | What changed | New-view coverage |
+|---|---|---|---|---|
+| whatCouldGoWrongHasItsPage | 8 | (a) ?parts=old | The "without the flag, the old sheet" control now names ?parts=old. | Same spec: the part-page rows at every width. |
+| nothingKnownIsAskedAgain | 8 | (c) | Calls through ⋯ › "Every call on one page", the whole checklist (openAllPhases), and Space's indoor choice through ⋯ › "Indoors or outside". Its "is not asked" checks had been reading the part page (or one docked call), so they passed with nothing behind them; they now read the lists. | same spec |
+| theHostAnswersGuestQuestions | 7 | (c) | Who's confirmed (and its "1 guest question waiting" line) is on the board, which is Your plan in the new shell. | same spec |
+| oneLitButtonPerSheet | 7 | (a) ?shell=old&parts=old | The walk reads the old sheets and doors. | Same spec, 7 "new views" rows: every door on screen (the sidebar, or Your plan on the phone) is walked, and whatever is on top, part page or sheet, holds to one lit primary; the checklist to exactly one. |
+| theCalendarRowsAct | 1 | (b) | On the phone the shell drew the toast into .shell-line, under an open sheet: the Calendar's Undo could be seen, not tapped. While a sheet is open on the phone the toast floats over it, as in the old shell (HostShellV2.jsx). | same spec |
+| addSeveralItemsAtOnce | 4 | (c) | "+ Add an item" is a row in Food's ⋯; it opens the list with the form open. | same spec |
+| aBareCityIsATownNotAPlace | 2 | (c) | On a part page the saved line is said in place (PartsKitV2's role=status `[data-done]`), not as a floating toast. Same words: "Springfield, VA noted. Add the place’s name when you have it." and "22150 noted." | same spec |
+| smallLinksAreTappable | 2 | (c) | The Food and Space sheets are ⋯ › "Everything on one page"; the same 44 px and padding checks. | same spec |
+| theProfileFollowsTheAccount | 2 | (c) | "Copy the shopping list" is a row in Food's ⋯. Ask is opened by its full name: the new sidebar's plan row is a .srail-row too, and this plan's name ("Ask Probe Party") holds "Ask". | same spec |
+| theInviteDesignDoorOpensTheKit | 1 | (a) ?parts=old | The old Invite page sheet control names ?parts=old. | Same spec: the kit rows. |
+
+Text differences: none needed a copy ruling. Every "text differs" row was the test reading the
+wrong surface (a part page instead of the sheet one tap down, or the shell line instead of the
+page's own status); once it read the right surface, the expected words were there, unchanged.
+
+Red-proofing and comparisons:
+| Rows | Check | Result |
+|---|---|---|
+| oneLitButtonPerSheet, new views (7) | ⋯ wearing `--cta-grad` (a second lit button on every page) | 7 red; clean 7 green |
+| theCalendarRowsAct, Undo at 390 (1) | red before the app change | red, then green |
+| the toast change, 22 specs reading the toast or the shell line | same commit with and without it | 188 / 20 vs 187 / 21; the only difference is that row |
+
+## Ruling (coordinator, 12/2, under the owner's standing rules): the food door follows the path
+On the case where the old door rule and the food page disagreed (menu settled, buying left, 8
+brought dishes unnamed), the path order stands: "Naming who brings what before shopping is the
+better order for a host. You can't finish a shopping list until you know which 8 dishes friends
+are covering, and shopping first risks buying what someone is already bringing. #221's point was
+one source, not that order."
+- One reader: lib/partPaths foodDoorKind (the food path's lit step → the old sheet's section:
+  approach, menu, dietary needs → Your choices; who brings what → Bringing; the list, buying → the
+  list). HostShellV2's every food door (openSpread, the board row's sub) asks it.
+  lib/foodBringing foodSheetKind and its "Shop before Bringing" order are retired.
+- Tests changed BY THE RULING, not loosened: oneRecordForWhoBrings.test.js (the door section
+  cases), everyFoodDoorAsksTheRule's settled case (now "… the brought dishes unnamed: the door
+  opens Bringing"), oneRecordForWhoBrings.spec's board row (opens Bringing).
+- New: theFoodDoorFollowsThePath.test.js (the door equals the path's lit step across five
+  states), and the e2e row "the door and the food page agree: … → Who brings what".
+- Red first (e2e, the pre-ruling build): 5 rows red, among them the agreement row (the page lit
+  "bring", the door landed on Shop) and the board row (received "Shop"). With the ruling:
+  everyFoodDoorAsksTheRule and oneRecordForWhoBrings 36 / 36 on desktop and mobile;
+  oneRecordForWhoBrings's "?parts=old: a name set on Shop …" now opens on Bringing (the ruling's
+  case; the rest of the row unchanged). Unit: root 14954 passed, 0 failed; hostv2 vitest 255 / 255.
+- Specs that name the old door in comments (theRevealCountsTheWholeList, gold07RsvpCascade,
+  whatSurvivedTheRetirement, pinnedTotalCountsWhatItPrices, whichRegionalAnswer,
+  watchPartyMajorEvent) still fail only on rows that failed on the unpinned baseline; they are in
+  the helpers' queues.
+
+## Re-measure before the CI push (12/2)
+This branch's 23 specs plus theCalendarRowsAct, desktop and mobile, at the merge of both helpers
+(9d3b4a02): 270 passed, 3 skipped, 0 failed.
+
+## The six food-sheet specs from the partial full suite (12/2, after merging origin/main)
+The helper's partial run (fdd6fb8f9) predates this branch's food work (c4b4dccc is not in
+flip-triage-vendors-board), which is why instacartStepsTheList, theBarIsOnEveryFoodTab,
+repastCommunityAttribution, oneRecordForWhoBrings and everyFoodDoorAsksTheRule failed there.
+Re-measured at this branch with origin/main merged (9bb4a046), e2e:build, mobile / landscape /
+tablet / tablet-land: those five 172 / 172 but one row; noKitchenNoShoppingList 0 / 28.
+- noKitchenNoShoppingList, (c): its taps searched the whole page, so on the new shell "Shop" and
+  "The list … item" hit rows behind the open sheet; they are now scoped to the open sheet (as
+  theBarIsOnEveryFoodTab's are). And on the part pages the dietary drill-in's "Done" returns to
+  the food page, so the route takes the food sheet one tap down again (a no-op on ?parts=old). One
+  route helper, toTheList, for both fixtures. Assertions unchanged. Old views (main's spec,
+  ?shell=old&parts=old) 7 / 7 before and after.
+- oneRecordForWhoBrings "?parts=old: a name set on Shop …" on tablet, (c): the upright iPad's
+  places are behind the menu button, which the open food sheet's scrim covered; the row closes the
+  sheet (Escape) before taking the Guests door, as a host would.
+- fixtures toFoodSheet waits for the food page (or, on ?parts=old, the sheet) to mount before it
+  decides; it had checked a beat too early after the Food door.
+Result: the six specs on mobile, landscape, tablet, tablet-land and desktop: 250 / 250.
+Unit: root 15061 passed, 0 failed; hostv2 vitest 264 / 264.
+- aFullBarBuysTheLiquor (from main via #419, desktop-only, self-pinned 390 / 1194), (c): the Drinks
+  group and Bringing are read on the food sheet, now one tap down (toFoodSheet, with a premise
+  that the sheet is open, so the BYOB row's "not in Drinks" cannot pass on an empty read); Your
+  money's Bar / Beverage line on the money sheet, one tap down (openMoneySheet). Assertions
+  unchanged. 6 / 6 on the new defaults and 6 / 6 on ?shell=old&parts=old.
+
+## Merge of origin/flip-triage-sheets (6e5557fd6), per the coordinator
+
+Merged without rebasing. fixtures.mjs merged cleanly: their toFoodSheet change sits alongside our C4/C5/C7 changes, and aFullBar uses our openMoneySheet. Conflicts:
+- toast portal (HostShellV2): took theirs, which is the newer form of the same fix (with a sheet open, the line goes into the sheet's own slot).
+- SELF_PINNED: kept main's theInviteColorsSitByThePreview.
+- whatsNew.json: ours, a superset; theirs had no entries ours lacked, and the flip's entry already sits first among the 12/1 entries.
+- this log: both sides kept.
+
+After the merge:
+- e2e:build passes; vitest 276/276.
+- Smoke run: 176/176 passed on mobile, tablet and desktop. It covered the six food specs, aFullBarBuysTheLiquor, theHiringPageCountsConflicts, yourWordsStayWithTheirEvent and hostSignalsAreCollectable.

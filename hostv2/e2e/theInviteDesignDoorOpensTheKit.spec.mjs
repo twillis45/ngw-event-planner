@@ -22,7 +22,8 @@ const boot = async (page, [w, h], flag = true) => {
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, EV);
-  await page.goto(flag ? '?elegant=1&parts=new' : '?elegant=1');
+  // The kit is the default since 12/1/2026; the old sheet is ?parts=old.
+  await page.goto(flag ? '?elegant=1&parts=new' : '?elegant=1&parts=old');
   await settled(page);
   await openSectionByName(page, 'Make it yours', { settle: 700 });
   // With ?parts=new Make it yours is its page (group C3, 12/2/2026); the old
@@ -64,7 +65,7 @@ for (const vp of [[390, 844], [1194, 834]]) {
   });
 }
 
-test('without the flag the old Invite page sheet opens, unchanged', async ({ page }) => {
+test('with ?parts=old the old Invite page sheet opens, unchanged', async ({ page }) => {
   await boot(page, [390, 844], false);
   await expect(page.locator('[data-invite-panel]')).toBeVisible();
   await expect(partTitle(page)).toHaveText('Invite page');

@@ -14,7 +14,7 @@
 // `!(foodSect.diet || … || foodSect.list)`, so it vanished the moment the host
 // opened the list itself. The one person who could not reach it was the one
 // looking at their shopping list.
-import { test, expect, openSectionByName, partSurface, partTitle } from './fixtures.mjs';
+import { test, expect, openSectionByName, partSurface, partTitle, toFoodSheet } from './fixtures.mjs';
 
 const boot = async (page) => {
   await page.addInitScript(() => {
@@ -41,6 +41,8 @@ const tapShop = async (page) => {
 /** Open the food sheet, then drill into the list itself. */
 const openTheList = async (page) => {
   await openSectionByName(page, 'Food, drinks & supplies');
+  // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
+  await toFoodSheet(page);
   await expect(partTitle(page)).toBeVisible({ timeout: 8000 });
   await tapShop(page);
   const listRow = partSurface(page).getByText(/^The list|Still to get|shopping list/i).first();
@@ -54,6 +56,8 @@ test.describe('taking the shopping list out of the app', () => {
     // very different problems that look identical from a red assertion.
     await boot(page);
     await openSectionByName(page, 'Food, drinks & supplies');
+    // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
+    await toFoodSheet(page);
     await tapShop(page);
     await expect(partSurface(page).getByText('Copy the shopping list').first()).toBeVisible({ timeout: 8000 });
   });

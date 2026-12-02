@@ -13,7 +13,7 @@
 // `event.foodOwner` is the one record. A name set on Bringing is on Shop and
 // Plan; a name set on Shop is on Bringing; a brought dish is neither bought nor
 // skipped; and the spread opens on the tab the work is on.
-import { test, expect, settled, dateIn, openSectionByName, partSurface } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, partSurface, toFoodSheet } from './fixtures.mjs';
 
 const ALL_SET = {
   hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts',
@@ -75,6 +75,8 @@ test('a name set on Bringing is on Shop and on Plan', async ({ page }) => {
   await boot(page, seed('e2e-bring-1', { foodChoices: ALL_SET }));
   await openSectionByName(page, /Food, drinks & supplies/);
   await settled(page);
+  // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
+  await toFoodSheet(page);
   const n = await bringing(page).locator('[data-bringer-row]').count();
   await sheet(page).locator('.fstat', { hasText: 'Mac and cheese' }).first().click();
   // The picker offers the guest list.
@@ -88,12 +90,16 @@ test('a name set on Bringing is on Shop and on Plan', async ({ page }) => {
   await expect(sheet(page).locator('[data-bringer-row="p_mac"]')).toHaveCount(1);
 });
 
-test('a name set on Shop is on Bringing, and on the guest\'s row', async ({ page }) => {
+// ?parts=old: the Food door opening the old sheet on Shop is the old views' door rule.
+test('?parts=old: a name set on Shop is on Bringing, and on the guest\'s row', async ({ page }) => {
   // The invite rules are answered, so the kit shows her list, not its next question.
-  await boot(page, seed('e2e-bring-2', { foodChoices: ALL_SET, plusOnePolicy: 'no_plus_ones', kidsPolicy: 'adults_only', rsvpDeadline: dateIn(5) }));
+  await boot(page, seed('e2e-bring-2', { foodChoices: ALL_SET, plusOnePolicy: 'no_plus_ones', kidsPolicy: 'adults_only', rsvpDeadline: dateIn(5) }), '?elegant=1&parts=old');
   await openSectionByName(page, /Food, drinks & supplies/);
   await settled(page);
-  expect(await selectedTab(page)).toBe('Shop');
+  // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
+  await toFoodSheet(page);
+  // Ruling 12/2/2026: the brought dishes are unnamed, so the door opens Bringing.
+  expect(await selectedTab(page)).toBe('Bringing');
   const beans = bringing(page).locator('[data-bringer-row="p_green_beans"]');
   await expect(beans).toContainText('Add a name');
   await beans.click();
@@ -103,6 +109,10 @@ test('a name set on Shop is on Bringing, and on the guest\'s row', async ({ page
 
   // The guest list reads the same record: her row names the dish.
   // The door reads "Guests & invite" since 11/24/2026 (owner); was /^Guests$/.
+  // Close the food sheet first, as she would: on the upright iPad the places
+  // are behind the menu button, which an open sheet's scrim covers.
+  await page.keyboard.press('Escape');
+  await settled(page);
   await openSectionByName(page, 'Guests');
   await settled(page);
   // The Guests kit (G2c-2c): her row is in one of the reply groups; her sheet
@@ -127,6 +137,8 @@ test('a brought dish is not bought, not skipped, and not in the counts; an old "
   await expect.poll(async () => (await saved(page)).foodSkip).toEqual({ p_rolls: true });
   await openSectionByName(page, /Food, drinks & supplies/);
   await settled(page);
+  // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
+  await toFoodSheet(page);
   const food = sheet(page).locator('.fgroup', { has: page.locator('.fg-label', { hasText: /^Food/ }) }).first();
   if (!(await food.evaluate((el) => el.classList.contains('open')))) await food.locator('.fg-head').click();
   // None of the guests' dishes is on the host's shelf, struck through or not.
@@ -153,6 +165,8 @@ test('"I\'ll make it myself" puts a guest\'s dish on the host\'s list; "Hand it 
   await boot(page, seed('e2e-bring-4', { foodChoices: ALL_SET }));
   await openSectionByName(page, /Food, drinks & supplies/);
   await settled(page);
+  // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
+  await toFoodSheet(page);
   await sheet(page).locator('[data-bringer-row="p_corn"]').click();
   await sheet(page).getByRole('button', { name: 'I’ll make it myself' }).click();
   await expect.poll(async () => ((await saved(page)).foodOwner || {}).p_corn).toBe(false);
@@ -162,10 +176,11 @@ test('"I\'ll make it myself" puts a guest\'s dish on the host\'s list; "Hand it 
 });
 
 // ── THE SPREAD OPENS ON THE TAB THE WORK IS ON ─────────────────────────────
-test('menu questions open: the hero\'s spread link opens Plan', async ({ page }) => {
+// ?shell=old&parts=old: the old board's hero card and its spread link.
+test('?shell=old: menu questions open: the hero\'s spread link opens Plan', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 1366 });
   const { turkey_method: _t, dietary_table: _d, ...open } = ALL_SET;
-  await boot(page, seed('e2e-bring-5', { date: dateIn(6), foodChoices: open }));
+  await boot(page, seed('e2e-bring-5', { date: dateIn(6), foodChoices: open }), '?elegant=1&shell=old&parts=old');
   const link = page.locator('.hero .hero-card').first().locator('button.spread-link');
   await expect(link).toBeVisible();
   await link.click();
@@ -174,18 +189,21 @@ test('menu questions open: the hero\'s spread link opens Plan', async ({ page })
   await expect(sheet(page).locator('[data-food-section="choices"] .fstat', { hasText: 'Menu' })).toContainText(/\d+ open/);
 });
 
-test('menu set, buying left: the board row says "bought" and opens Shop', async ({ page }) => {
-  await boot(page, seed('e2e-bring-6', { foodChoices: ALL_SET }), '?elegant=0');
+// Ruling 12/2/2026: with the brought dishes unnamed the door opens Bringing,
+// where the food path is lit (who brings what before shopping).
+// ?shell=old&parts=old: the old board's section index rows.
+test('?shell=old: menu set, buying left, dishes unnamed: the board row says "bought" and opens Bringing', async ({ page }) => {
+  await boot(page, seed('e2e-bring-6', { foodChoices: ALL_SET }), '?elegant=0&shell=old&parts=old');
   const row = page.locator('.qidx-row', { hasText: 'Food, drinks & supplies' });
   await expect(row).toContainText(/food & drinks · 0 of \d+ bought/);
   await row.click();
   await settled(page);
-  expect(await selectedTab(page)).toBe('Shop');
+  expect(await selectedTab(page)).toBe('Bringing');
 });
 
-test('menu open: the board row names the menu and opens Plan', async ({ page }) => {
+test('?shell=old: menu open: the board row names the menu and opens Plan', async ({ page }) => {
   const { turkey_method: _t, ...open } = ALL_SET;
-  await boot(page, seed('e2e-bring-7', { foodChoices: open }), '?elegant=0');
+  await boot(page, seed('e2e-bring-7', { foodChoices: open }), '?elegant=0&shell=old&parts=old');
   const row = page.locator('.qidx-row', { hasText: 'Food, drinks & supplies' });
   await expect(row).toContainText(/the menu · \d+ to decide/);
   await row.click();
@@ -193,11 +211,14 @@ test('menu open: the board row names the menu and opens Plan', async ({ page }) 
   expect(await selectedTab(page)).toBe('Plan');
 });
 
-test('menu set, everything bought, a guest\'s dish unnamed: the spread opens on Bringing', async ({ page }) => {
-  await boot(page, seed('e2e-bring-8', { foodChoices: ALL_SET }));
+// ?parts=old: the door rule landing the old sheet on Bringing.
+test('?parts=old: menu set, everything bought, a guest\'s dish unnamed: the spread opens on Bringing', async ({ page }) => {
+  await boot(page, seed('e2e-bring-8', { foodChoices: ALL_SET }), '?elegant=1&parts=old');
   // Tick off everything she buys, from her own Shop list.
   await openSectionByName(page, /Food, drinks & supplies/);
   await settled(page);
+  // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
+  await toFoodSheet(page);
   const closed = sheet(page).locator('.fgroup:not([data-brought-group]):not(.open) .fg-head');
   while (await closed.count()) await closed.first().click();
   const checkAll = sheet(page).getByRole('button', { name: /^Check off all \d+/ });

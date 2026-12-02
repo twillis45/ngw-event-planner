@@ -136,7 +136,7 @@ import ContactInput from './ContactInput.jsx';
 import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
 import PartsKitV2 from './PartsKitV2.jsx';
-import { engineStepFor, goWithLabel } from '@app/lib/partPaths';
+import { engineStepFor, goWithLabel, foodDoorKind } from '@app/lib/partPaths';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement } from '@app/lib/eventIdentity';
 import { daysUntil, daysUntilEnd, eventDateStatus, rsvpDeadlineFor , taskTimeStatus, isDuringEvent, dayIndexOf, spanNights, spanEnd, targetMonthLabel, saturdaysOfMonth, localISO, usShortDate } from '@app/lib/dates';
@@ -241,7 +241,7 @@ import BringerPicker from './BringerPicker';
 import { dietTagText } from './dietTags';
 import InviteRules from './InviteRules';
 import { rowStatus, sourcingSettled } from '@app/lib/rowStatus';
-import { migrateBringing, foodSheetKind, bringingRows, bringingTally as bringingTallyOf } from '@app/lib/foodBringing';
+import { migrateBringing, bringingRows, bringingTally as bringingTallyOf } from '@app/lib/foodBringing';
 import { foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, menuChoicesTally, menuBoardRowSub } from '@app/lib/playbooks';
 import InviteToTheList from './InviteToTheList';
 import ShareInviteCard from './ShareInviteCard';
@@ -1308,6 +1308,9 @@ export default function HostShellV2() {
   // The quiet line above the bar (toasts and Undo), in the page's flow, so it
   // never covers a control; and the first-open privacy note as a page row.
   const [shellLineSlot, setShellLineSlot] = useState(null);
+  // The open sheet's own line (flip triage, 12/2/2026): while a sheet is open a
+  // notice is drawn there, in the sheet's flow at its foot, above its buttons.
+  const [sheetLineSlot, setSheetLineSlot] = useState(null);
   const [privacyRow, setPrivacyRow] = useState(false);
   // The iPad held upright (?shell=new, S3): the sidebar slides in from the
   // pane bar's menu button, over the page.
@@ -8329,9 +8332,11 @@ export default function HostShellV2() {
   // "When going from hero to food decide when to go to plan vs shopping tab").
   // Plan while a menu question is open, Shop while there is buying left,
   // Bringing only when the rest is done and a brought dish has nobody named.
-  // The rule is lib/foodBringing's foodSheetKind, asked by every door from the
-  // board: the hero's spread link, the board row, a route with no row in it.
-  const openSpread = () => setSheet({ kind: foodSheetKind(event, foodPlan), focus: null });
+  // The rule is the food path's lit step (lib/partPaths foodDoorKind; ruling
+  // 12/2/2026: who brings what before shopping, one reader for the door and the
+  // food page), asked by every door from the board: the hero's spread link, the
+  // board row, a route with no row in it.
+  const openSpread = () => setSheet({ kind: foodDoorKind(event, foodPlan, { noKitchen }), focus: null });
   // ── ONE EDITOR FOR WHO BRINGS A DISH (owner's iPad, 11/21/2026) ──────────
   // Rendered on Bringing and inside Shop's "… bringing" group, and both write
   // the ONE record, `event.foodOwner`, so a name set on either is on the other
@@ -15954,7 +15959,7 @@ export default function HostShellV2() {
                     // The sub names the work on the tab the row opens (openSpread):
                     // the open menu questions while it lands on Plan.
                     ? { key: 'food', label: 'Food, drinks & supplies', sub: (() => {
-                      const k = foodSheetKind(event, foodPlan);
+                      const k = foodDoorKind(event, foodPlan, { noKitchen });
                       if (k === 'foodplan') return menuBoardRowSub(event, foodPlan); // one count with the hero (D-12)
                       return 'food & drinks · ' + foodPlan.boughtCount + ' of ' + foodPlan.itemCount + ' bought';
                     })(), go: openSpread } : null,
@@ -28591,6 +28596,11 @@ export default function HostShellV2() {
               );
             })()}
             </div>
+            {/* A NOTICE RAISED IN A SHEET SITS IN THE SHEET (decision relayed
+                12/2/2026; UX_12 §1.3). The shell's own line is in the page, which
+                an open sheet covers, so on the new shell the sheet's notices are
+                drawn here: after the scroller, before the footer bar, in flow. */}
+            {shellOn && <div className="sheet-line" data-sheet-line ref={setSheetLineSlot} />}
             {pinnedBar}
           </div>
         </>
@@ -28852,11 +28862,9 @@ export default function HostShellV2() {
           #381: the shell drew its toast and dim while the page drew the same line). */}
       {toastMsg && !kitLayer && !partsBeside && toastMeta.spotlight && !shellOn && <div className="toast-dim" aria-hidden="true" data-toast-dim />}
       {/* ?shell=new: the same line, drawn into the page's flow above the bar
-          (.shell-line), so it never covers a control (UX_12 §1.3). Not while a
-          sheet is open: the sheet covers that slot, and a line about the sheet
-          (a draft's "Rewritten in a new voice." with its Undo) has to show over
-          it, where she is (flip triage, 12/2/2026, yourWordsStayWithTheirEvent). */}
-      {toastMsg && !kitLayer && !partsBeside && ((el) => (shellOn && shellLineSlot && !sheet ? createPortal(el, shellLineSlot) : el))(
+          (.shell-line), so it never covers a control (UX_12 §1.3). */}
+      {toastMsg && !kitLayer && !partsBeside && ((el) => (shellOn && sheet && sheetLineSlot ? createPortal(el, sheetLineSlot)
+        : shellOn && shellLineSlot ? createPortal(el, shellLineSlot) : el))(
         <div className={'toast on' + (toastTone === 'ok' ? ' ok' : '') + (toastMeta.spotlight ? ' spot' : '')} role="status" aria-live="polite">
           {toastMeta.title && <div className="toast-eye" data-toast-title>{toastMeta.title}</div>}
           {toastMeta.busy && <span className="busy-dot" aria-hidden="true" data-toast-busy />}

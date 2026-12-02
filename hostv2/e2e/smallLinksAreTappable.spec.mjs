@@ -5,10 +5,21 @@
 // ::after), so the line keeps its look and the target grows. Measured as a
 // finger would find it — elementFromPoint up and down from the center — not by
 // the box, which an ::after does not change.
-import { test, expect, settled, openSectionByName, dateIn, partSurface } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, dateIn, partSurface, partTitle } from './fixtures.mjs';
 
 const EVENT = { id: 'cust-taps', name: 'Linden Supper', type: 'Dinner Party', date: dateIn(30),
   guestCount: 24, guestMode: 'count', guestCountSource: 'host', budget: [], vendors: [], guests: [], timeline: [] };
+
+// The Food and Space sheets are one tap down from their part pages (the default
+// since 12/1/2026): ⋯ > "Everything on one page". ?parts=old opens them first.
+const wholeSheet = async (page, part, title) => {
+  const kit = page.locator(`[data-parts-kit="${part}"]`);
+  if (!(await kit.count())) return;
+  await kit.getByRole('button', { name: 'More', exact: true }).first().click();
+  await page.locator(`[data-more="${part}"] [data-row="everything"]`).click();
+  await expect(partTitle(page)).toHaveText(title);
+  await sheetSettled(page);
+};
 
 const hitHeight = (loc) => loc.evaluate((el) => {
   const b = el.getBoundingClientRect(); const cx = b.left + Math.min(b.width / 2, 20), cy = b.top + b.height / 2;
@@ -31,6 +42,7 @@ test('the estimate toggle and the add-your-state link are at least 44px tall to 
   await settled(page);
   await openSectionByName(page, 'Food, drinks & supplies');
   await settled(page);
+  await wholeSheet(page, 'food', 'Food, drinks & supplies');
   for (const name of [/^What’s in the estimate$/, /add your state/]) {
     const b = page.getByRole('button', { name }).first();
     await b.scrollIntoViewIfNeeded();
@@ -77,6 +89,7 @@ test('the "Mid-range $…" tier and the Space rows are big enough to tap', async
 
   await openSectionByName(page, 'Space, seats');
   await settled(page);
+  await wholeSheet(page, 'space', 'Space, seats & helpers');
   const row = page.getByRole('button', { name: /^Add note for / }).first();
   await row.scrollIntoViewIfNeeded();
   // A one-line row is only as tall as its text plus the BUTTON's own padding

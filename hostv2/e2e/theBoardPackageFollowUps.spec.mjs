@@ -18,7 +18,7 @@
 //   5  DIETARY NEEDS COUNTS THE MEALS. The food page's "Dietary needs" row says
 //      "N meals unanswered" while guests who answered have company who did not.
 import { test, expect } from '@playwright/test';
-import { settled, sheetSettled, dateIn, openSectionByName, partTitle, withShellOld } from './fixtures.mjs';
+import { settled, sheetSettled, dateIn, openSectionByName, partTitle, withShellOld, withPartsOld, partStep } from './fixtures.mjs';
 
 const PHONE = { width: 390, height: 844 };
 // iPad landscape too (owner, 11/24/2026: the 1000-1279 widths still wore the
@@ -28,7 +28,7 @@ const DESKS = [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { wid
 // `old`: the old shell, ?shell=old, kept one release more (the new shell is the
 // default since 12/1/2026). This spec makes its own contexts, so it says so in
 // the address (fixtures withShellOld).
-const seeded = async (browser, vp, ev, { touch = false, old = false } = {}) => {
+const seeded = async (browser, vp, ev, { touch = false, old = false, partsOld = false } = {}) => {
   const ctx = await browser.newContext({ viewport: vp, hasTouch: touch, isMobile: touch });
   const page = await ctx.newPage();
   await page.addInitScript((e) => {
@@ -36,7 +36,8 @@ const seeded = async (browser, vp, ev, { touch = false, old = false } = {}) => {
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, ev);
-  await page.goto(old ? withShellOld('./?elegant=1&noanalytics=1') : './?elegant=1&noanalytics=1');
+  const url = old ? withShellOld('./?elegant=1&noanalytics=1') : './?elegant=1&noanalytics=1';
+  await page.goto(partsOld ? withPartsOld(url) : url);
   await settled(page);
   await expect(page.locator('h2.ask').first()).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(600);
@@ -222,9 +223,11 @@ const MEALS = {
   snoozed: { 'decision:dietary': dateIn(4) },
 };
 
-test('5: the Dietary needs row says how many meals are unanswered, and is not settled while they are', async ({ browser }) => {
+// ?parts=old: the old food sheet's Dietary needs row. The food page carries the
+// same count on its Dietary needs step (the "part pages" row below).
+test('5, ?parts=old: the Dietary needs row says how many meals are unanswered, and is not settled while they are', async ({ browser }) => {
   test.setTimeout(90_000);
-  const { ctx, page } = await seeded(browser, PHONE, MEALS, { touch: true });
+  const { ctx, page } = await seeded(browser, PHONE, MEALS, { touch: true, partsOld: true });
   await openSectionByName(page, /Food, drinks & supplies/);
   await sheetSettled(page);
   await page.waitForTimeout(500);
@@ -232,5 +235,21 @@ test('5: the Dietary needs row says how many meals are unanswered, and is not se
   await expect(row).toBeVisible();
   await expect(row).toContainText('8 meals unanswered');
   expect(await row.locator('[data-status]').first().getAttribute('data-status'), 'open, not settled').not.toBe('settled');
+  await ctx.close();
+});
+
+// SAFETY FACTS SIT ON THE PAGE (flip triage, 12/2/2026): the food page's
+// Dietary needs step says the same count, and is not done while meals are open.
+test('5, part pages: the food page\'s Dietary needs step says how many meals are unanswered, and is not done', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const { ctx, page } = await seeded(browser, PHONE, MEALS, { touch: true });
+  await openSectionByName(page, /Food, drinks & supplies/);
+  await settled(page);
+  // The page asks how the food happens first; she takes its pick, as she would.
+  const pick = page.locator('[data-parts-kit="food"] [data-question] [data-our-pick]').first();
+  if (await pick.count()) { await pick.click(); await settled(page); }
+  const step = await partStep(page, 'food', 'diet');
+  await expect(step).toContainText('8 meals unanswered');
+  expect(await step.getAttribute('data-state'), 'open, not done').not.toBe('done');
   await ctx.close();
 });

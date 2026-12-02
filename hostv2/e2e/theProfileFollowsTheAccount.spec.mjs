@@ -21,7 +21,7 @@
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
 
-import { partSurface, partTitle } from './fixtures.mjs';
+import { partSurface, partTitle, openMenuDoor } from './fixtures.mjs';
 const BASE = previewUrl(Number(process.env.PW_SYNCTEST_PORT || 5244));
 const PROJECT = 'https://synctest.supabase.co';
 const STUDIO = '11111111-2222-3333-4444-555555555555';
@@ -196,8 +196,13 @@ test.describe('preferences follow the account', () => {
     await pa.keyboard.press('Escape');
     await pa.waitForTimeout(300);
     await pa.locator('.srail-row', { hasText: 'Food, drinks & supplies' }).first().click();
-    // One food page (owner, 11/24/2026): no Shop tab; Copy heads the list.
-    await partSurface(pa).getByText('Copy the shopping list').first().click({ timeout: 10000 });
+    // One food page (owner, 11/24/2026): no Shop tab; Copy heads the list. On
+    // Food's part page (the default since 12/1/2026) Copy is a row in its ⋯.
+    const kit = pa.locator('[data-parts-kit="food"]');
+    if (await kit.count()) {
+      await kit.getByRole('button', { name: 'More', exact: true }).first().click();
+      await pa.locator('[data-more="food"] [data-row="copy"]').click();
+    } else await partSurface(pa).getByText('Copy the shopping list').first().click({ timeout: 10000 });
     await partSurface(pa).getByRole('radio', { name: 'Tighter' }).click();
     await pa.waitForTimeout(1200);
     await expect.poll(() => account.profile && account.profile.draftTone, { timeout: 8000 }).toBe('tighter');
@@ -237,7 +242,10 @@ test.describe('preferences follow the account', () => {
 
 test.describe('Ask history is kept', () => {
   const openAsk = async (page) => {
-    await page.locator('.srail-row', { hasText: 'Ask' }).first().click({ timeout: 10000 });
+    // By the door's full name: the new sidebar's plan row is a .srail-row too, and
+    // this plan's name ("Ask Probe Party") holds "Ask". openMenuDoor opens the
+    // sidebar first where it sits behind the menu button.
+    await openMenuDoor(page, 'Ask No Guesswork', { timeout: 10000 });
     await expect(page.getByLabel('Your question')).toBeVisible({ timeout: 8000 });
   };
   const QUESTION = 'How much food do I need?';

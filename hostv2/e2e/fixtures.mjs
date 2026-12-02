@@ -294,6 +294,30 @@ export const partStep = async (page, part, key) => {
   return step;
 };
 
+// THE FOOD SHEET, ONE TAP DOWN FROM THE FOOD PAGE (flip triage, 12/2/2026).
+// The food page keeps the old sheet's controls (the list, Shop, Search
+// Instacart, the menu's answers) one tap down: its step opens the sheet over
+// the page. Under ?parts=old the Food door already opened the sheet, so this is
+// a no-op there. Returns the open surface.
+// With no step named it takes ⋯ > "Everything on one page", which every food
+// page has (a repast with nothing to buy has no shopping-list step).
+export const toFoodSheet = async (page, step = null) => {
+  // The page (or, under ?parts=old, the sheet) mounts a beat after the door.
+  await page.locator('[data-parts-kit="food"], .sheet [data-food-section]').first()
+    .waitFor({ state: 'attached', timeout: 8000 }).catch(() => {});
+  const kit = page.locator('[data-parts-kit="food"]:not([data-under])');
+  if (await kit.count()) {
+    if (step) await (await partStep(page, 'food', step)).click();
+    else {
+      await kit.getByRole('button', { name: 'More', exact: true }).first().click();
+      await page.locator('[data-more="food"] [data-row="everything"]').click();
+    }
+    await expect(page.locator('[data-parts-kit="food"]')).toHaveAttribute('data-under', '');
+    await settled(page);
+  }
+  return partSurface(page);
+};
+
 // ─── THE PHONE'S PILL TUCKS AWAY ON SCROLL DOWN (owner ruling 5, 11/23/2026) ─
 // It comes back when she scrolls up, so a door that starts on the pill first
 // scrolls the board up a little, the way she would, and waits for it. A no-op
