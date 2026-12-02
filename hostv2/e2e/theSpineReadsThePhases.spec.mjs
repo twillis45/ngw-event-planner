@@ -4,9 +4,8 @@
 // playbook drops its sort helper; the host's own rows never had one), so it
 // bucketed by kind alone: a host's own rows all landed in "The event" and the
 // spine hid. It now reads lib/partPathsDay daySpine, the path's own reader:
-// minutes from each row's time, anchored on her start time. Behind ?parts=new
-// with The Day (coordinator, 12/2/2026: no owner OK on record to ship it
-// unflagged); without the flag the spine is as it was.
+// minutes from each row's time, anchored on her start time. For everyone, flag
+// or not (owner, 12/2/2026: "Approve the spine for everyone").
 import { test, expect, settled, goToStage, dateIn } from './fixtures.mjs';
 
 const party = { id: 'spine-host', type: 'Birthday', name: 'Spine probe', date: dateIn(10), startTime: '18:00', startTimeSource: 'host',
@@ -26,13 +25,15 @@ const seed = (page) => page.addInitScript((e) => {
     if (!localStorage.getItem('ngw-hostv2-custom-events')) localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e]));
   }, party);
 
-test('without ?parts=new the spine is as it was: her own rows, one phase, no spine', async ({ page }) => {
+test('without ?parts=new too: her own rows show Setup, Doors and The event', async ({ page }) => {
   await seed(page);
   await page.goto('?elegant=1');
   await settled(page);
   await goToStage(page, 'The Day');
   await settled(page);
-  await expect(page.locator('[data-day-spine]')).toHaveCount(0);
+  const spine = page.locator('[data-day-spine]');
+  await expect(spine).toHaveCount(1);
+  expect(await spine.locator('[data-phase]').evaluateAll((els) => els.map((e) => e.getAttribute('data-phase')))).toEqual(['setup', 'doors', 'program']);
 });
 
 test('her own rows: the spine shows Setup, Doors and The event', async ({ page }) => {
