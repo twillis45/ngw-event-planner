@@ -23,6 +23,7 @@
 
 import { getPlaybook, ALL_PLAYBOOKS, DESTINATION_TASKS, DERIVED_STEP_TARGETS, DERIVED_STEP_FACTS, resolveAnsweredCopy, stepWithoutCaterer } from './playbooks';
 import { cookTasksFor, cookRisksFor } from './playbooks/cookLever';
+import { SHARED_SAFETY_RISKS } from './playbooks/sharedSafety';
 import { DINNER_OWN_STEPS } from './tripMeals';
 import { isVendorBooked } from './workstreams';
 import { venueFor } from './venueFor';
@@ -138,7 +139,7 @@ function declaredRiskTarget(event, key) {
   if (!key) return null;
   if (RISK_TYPE_TARGETS[key]) return RISK_TYPE_TARGETS[key];
   const pb = event ? (() => { try { return getPlaybook(event.type); } catch (_e) { return null; } })() : null;
-  const r = pb ? [...(pb.risks || []), ...cookRisksFor(pb)].find((x) => x && x.id === key) : null;
+  const r = [...(pb ? [...(pb.risks || []), ...cookRisksFor(pb)] : []), ...SHARED_SAFETY_RISKS].find((x) => x && x.id === key) || null;
   return (r && r.target) || null;
 }
 /** riskTargetFor(event, risk) → targetFor(...) for a risk row (by id or type). */
