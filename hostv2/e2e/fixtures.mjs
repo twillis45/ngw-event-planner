@@ -496,6 +496,25 @@ export const passRow = (page) => page.locator('.nav-pass, .tt-index-pass, .srail
 // spec that wants a step's own action asks here, wherever that step sits.
 // Rows carry `data-step-action` (the route's label), so nothing reads words
 // to find them.
+// THE VENDOR CARDS ARE ONE TAP DOWN (the part page is the default since
+// 12/1/2026; ?parts=old keeps the sheet as the door). "People you're hiring"
+// opens its part page; every card, the workstream chips, search, lenses and the
+// top-risk line stay on the old sheet, which the page's ⋯ opens as "Everyone,
+// card by card" (test/partFeatureMap.json, oneTapDown). A spec that wants the
+// cards walks there, as she would: from the board, or from the part page. A
+// no-op when the cards' sheet is already open.
+export const openVendorCards = async (page, opts = {}) => {
+  const timeout = opts.timeout || 8000;
+  if (await page.locator('#sheet-title', { hasText: /hiring/i }).count()) return;
+  if (!(await page.locator('[data-parts-kit="vendors"]').count())) await openSectionByName(page, /People you/, opts);
+  const kit = page.locator('[data-parts-kit="vendors"]');
+  if (await kit.count()) {
+    await kit.getByRole('button', { name: 'More', exact: true }).first().click({ timeout });
+    await page.locator('[data-more="vendors"]').getByRole('button', { name: /^Everyone, card by card/ }).first().click({ timeout });
+  }
+  await expect(page.locator('#sheet-title')).toHaveText(/hiring/i, { timeout });
+  await page.waitForTimeout(opts.settle == null ? 400 : opts.settle);
+};
 // THE CHECKLIST IS A PART PAGE (the default since 12/1/2026; ?parts=old keeps
 // the sheet): its count, its sentence and Start to finish by phase. Every
 // step's own controls stay on the whole list, which the page's ⋯ opens as

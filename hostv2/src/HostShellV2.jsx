@@ -30607,7 +30607,10 @@ export default function HostShellV2() {
           buttons mid-demo. Closed, it is a 14px tab in the left gutter, where it
           covers nothing; it opens on tap and closes after Seed / Remove. */}
       {DEMO_TOOLS_ARMED && (demoBarOpen ? (
-        <div data-demo-bar="open" style={{ position: 'fixed', bottom: 8, left: 8, zIndex: 90, display: 'flex', gap: 6, alignItems: 'center', background: 'rgba(20,20,20,0.85)', color: '#eee', borderRadius: 8, padding: '6px 8px', fontSize: 12 }}>
+        // Above the phone's four tabs (the new shell, the default since
+        // 12/1/2026): at bottom 8 it sat on Next step, Your plan and The Day
+        // (theDemoBarClearsTheTabs). 56 is the tab bar (--shell-tabs-h).
+        <div data-demo-bar="open" style={{ position: 'fixed', bottom: shellTabs ? 'calc(64px + env(safe-area-inset-bottom, 0px))' : 8, left: 8, zIndex: 90, display: 'flex', gap: 6, alignItems: 'center', background: 'rgba(20,20,20,0.85)', color: '#eee', borderRadius: 8, padding: '6px 8px', fontSize: 12 }}>
           <span style={{ opacity: 0.7 }}>Demo</span>
           <button onClick={() => { setDemoBarOpen(false); demoSeed(); }} style={{ background: '#333', color: '#eee', border: '1px solid #555', borderRadius: 6, padding: '4px 8px', fontSize: 12 }}>Seed / reset</button>
           <button onClick={() => { setDemoBarOpen(false); demoRemove(); }} style={{ background: 'none', color: '#aaa', border: '1px solid #444', borderRadius: 6, padding: '4px 8px', fontSize: 12 }}>Remove</button>

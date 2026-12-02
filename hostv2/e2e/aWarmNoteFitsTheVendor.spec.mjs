@@ -2,7 +2,7 @@
 // The Warmer tone told a caterer still quoting "So glad you’ll be part of it."
 // The closing now follows who the note is for (lib/warmClosing). This drives
 // the real Draft note → Warmer path on a vendor still at "Considering".
-import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openVendorCards } from './fixtures.mjs';
 
 const EV = { id: 'cust-warm', name: 'My Friendsgiving', type: 'Friendsgiving', date: dateIn(10),
   guestEstimate: 12, guestMode: 'count', guestCountSource: 'host', budget: [], guests: [], timeline: [],
@@ -17,7 +17,7 @@ test('Warmer on a note to a vendor still quoting thanks them, and never says the
   }, EV);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'People you’re hiring');
+  await openVendorCards(page);
   await settled(page);
   const card = page.locator('.vcard', { hasText: 'Harvest Table Catering' }).first();
   await card.evaluate((c) => c.click());

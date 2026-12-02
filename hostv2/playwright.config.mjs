@@ -17,6 +17,8 @@ const SELF_PINNED = [
   '**/theGuestQrIsAKitSheet.spec.mjs',
   '**/messagesNeverCountWhatTheyCouldntRead.spec.mjs',
   '**/remindersSayWhereTheirCountComesFrom.spec.mjs',
+  // Pins 390x844 (the demo bar clears the phone's tabs, flip triage 12/2/2026).
+  '**/theDemoBarClearsTheTabs.spec.mjs',
   // Its own viewports, 1194, 1440 and 1920 (Next step is the question and a panel, owner 12/1/2026).
   '**/nextStepIsTheQuestionAndAPanel.spec.mjs',
   // Its own viewports, 390, 1440 and 1194x834 (a question that names its answers shows them, 11/30/2026).

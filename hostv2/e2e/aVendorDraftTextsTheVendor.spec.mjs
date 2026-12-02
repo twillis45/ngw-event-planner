@@ -1,7 +1,7 @@
 // A drafted note to a vendor: "Text it" opens Messages addressed to that
 // vendor when their number is on file (owner, 11/20/2026). Without a number,
 // the composer opens with no recipient and the host picks one.
-import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openVendorCards } from './fixtures.mjs';
 
 const EV = (phone) => ({ id: 'cust-vtext', name: 'My Friendsgiving', type: 'Friendsgiving', date: dateIn(10),
   guestEstimate: 12, guestMode: 'count', guestCountSource: 'host', budget: [], guests: [], timeline: [],
@@ -16,7 +16,7 @@ const openNote = async (page, ev) => {
   }, ev);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'People you’re hiring');
+  await openVendorCards(page);
   await settled(page);
   const card = page.locator('.vcard', { hasText: 'Harvest Table Catering' }).first();
   await card.evaluate((c) => c.click());
