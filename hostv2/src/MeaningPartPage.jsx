@@ -1,0 +1,84 @@
+// ─── WAVE 2 GROUP C3: MAKE IT YOURS AS A PART PAGE (?parts=new) ──────────────
+// Spec §5 C3 (frozen 11/30/2026); owner approved the renders 12/2/2026
+// ("Approved, keep protocol one tap down"). The headline is who it's for once
+// she's said, and before that the page's own question in host speak: "What
+// matters most about this one?" (owner, 12/2/2026, not "What are we really
+// protecting?"). Three of the sheet's five fields are asked here, one at a
+// time, in one card with Skip for now; the bottom button saves the one asked.
+// Start to finish: who, why, the moment, the hashtag, each answer on its own
+// line under its label (nothing squeezes it in the 1440 column).
+//
+// Everything else stays the old sheet's, one tap down: all five fields (their
+// story and how the day should feel included), the military protocol, the
+// invite page's message, the toast and the hashtag.
+import { useState } from 'react';
+import PartPage, { PartRows } from '@app/guestsKit/PartPage.jsx';
+import { partPath } from '@app/lib/partPath';
+import { heartFieldsFor, heartPlaceholders } from '@app/lib/heartPrompts';
+
+export const MEANING_TITLE = 'Make it yours';
+export const MEANING_ASK = 'What matters most about this one?';
+export const MEANING_SAVED = 'Saved. Your plan keeps this front and center.';
+
+// The three asked here, in order; the sheet keeps all five.
+export const MEANING_FIELDS = [
+  { k: 'honoree', step: 'who', label: 'Who it’s for', ask: 'Who is it for?' },
+  { k: 'meaning_why', step: 'why', label: 'Why it matters', ask: 'Why does this one matter?' },
+  { k: 'must_have_moment', step: 'moment', label: 'The moment', ask: 'What’s the one moment that has to happen?' },
+];
+const clip = (s, n) => { const t = String(s || '').trim(); return t.length > n ? t.slice(0, n).trimEnd() + '…' : t; };
+const tagOf = (ev) => (ev && ev.hashtag ? '#' + String(ev.hashtag).replace(/^#/, '') : '');
+
+/** The path: who, why, the moment, the hashtag; an answer is the step's second line. */
+export function meaningPart(h, event, asking) {
+  return {
+    key: 'meaning',
+    questions: [],
+    steps: [
+      ...MEANING_FIELDS.map((f) => ({ k: f.step, label: f.label, value: () => (h[f.k] ? '' : 'Not yet'), sub: () => clip(h[f.k], 60), done: () => !!h[f.k] })),
+      { k: 'tag', label: 'Hashtag', value: () => tagOf(event) || 'Not yet', done: () => !!event.hashtag },
+    ],
+    action: () => (asking ? { kind: 'save', label: 'Save' } : null),
+  };
+}
+
+export default function MeaningPartPage({ event, a, common, save }) {
+  const h = heartFieldsFor(event) || {};
+  const ph = heartPlaceholders(event.type) || {};
+  const [skipped, setSkipped] = useState({});
+  const [draft, setDraft] = useState('');
+  const ask = MEANING_FIELDS.find((f) => !String(h[f.k] || '').trim() && !skipped[f.k]) || null;
+  const path = partPath(meaningPart(h, event, !!ask), {});
+  const doSave = () => {
+    const v = draft.trim();
+    if (!v || !ask) return;
+    if (save({ patch: { [ask.k]: v }, msg: MEANING_SAVED })) setDraft('');
+  };
+  // One card: the question, its box and Skip for now (owner, 12/2/2026 renders).
+  const questionEl = ask && (
+    <div className="grp gk-card heart-ask" data-heart-ask={ask.k}>
+      <h3 className="gk-q sec"><label htmlFor={'mi-' + ask.k}>{ask.ask}</label></h3>
+      <textarea id={'mi-' + ask.k} rows={2} value={draft} placeholder={ph[ask.k] || ''} onChange={(e) => setDraft(e.target.value)} />
+      <button className="link" onClick={() => { setSkipped((s) => ({ ...s, [ask.k]: true })); setDraft(''); }}>Skip for now</button>
+    </div>
+  );
+  const tag = tagOf(event);
+  const after = (<>
+    {questionEl}
+    <PartRows data="extras" rows={[
+      // Kept one tap down (owner, 12/2/2026): the ceremony order lives on the sheet.
+      a.protocol ? { key: 'protocol', label: a.protocol, sub: 'The ceremony order and what needs lead time', go: a.meaningAll } : null,
+      a.toastReady ? { key: 'toast', label: 'Draft the toast', sub: 'From what you wrote here', go: a.draftToast } : null,
+      { key: 'tag', label: tag ? 'Your hashtag' : 'An event hashtag', val: tag, go: a.meaningAll },
+    ]} />
+  </>);
+  return (
+    <PartPage {...common} part="meaning" sub="" question={null}
+      hero={{ label: 'The heart of it', figure: h.honoree ? 'For ' + String(h.honoree).trim() : MEANING_ASK }}
+      guide={ask ? 'Nothing here is required; skip any you like.' : 'Your words go into the schedule, the toast and the note we draft the day before.'}
+      heading="Make it yours, start to finish" path={path}
+      tap={{ who: a.meaningAll, why: a.meaningAll, moment: a.meaningAll, tag: a.meaningAll }}
+      go={{ save: doSave }} after={after} moreTitle={MEANING_TITLE}
+      more={[[{ key: 'all', label: 'All five on one page', go: a.meaningAll }]]} />
+  );
+}

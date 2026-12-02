@@ -405,7 +405,8 @@ describe('the unwired chip tells the truth', () => {
 // ("Reply to …", primaryCta 'Reply') and the day-of approvals alert ("Nudge
 // them so the day-of plan can lock."). Both must keep their truthful toast.
 describe('a Reply or Nudge never lands on the read-only Messages sheet', () => {
-  const shell = require('fs').readFileSync(require('path').join(__dirname, '..', '..', '..', 'hostv2/src/HostShellV2.jsx'), 'utf8');
+  // The day-of alert router moved to DayPage.jsx with The Day (Wave 3, 12/1/2026); read both.
+  const shell = ['HostShellV2.jsx', 'DayPage.jsx'].map((f) => require('fs').readFileSync(require('path').join(__dirname, '..', '..', '..', 'hostv2/src', f), 'utf8')).join('\n');
   test("the engine's inbound-message action does not resolve to a landing", () => {
     const { resolveRoute } = require('../routeResolver');
     const { eventPlan } = require('../../CommandCenter');

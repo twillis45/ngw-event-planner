@@ -1,3 +1,4 @@
+import { sentLineFor } from '@app/lib/guestPath';
 // InviteSentRecord — "What went out" (owner-approved render s2-5, 11/24/2026).
 // Read only: when the invite went out, the words (event.invitesSentMessage,
 // written at send time), and each guest it went to with the channel and where
@@ -17,12 +18,14 @@ const when = (iso) => {
     + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 };
 
-export default function InviteSentRecord({ sent, recipients, onUpdate }) {
+// How it went out comes from the one reader (lib/guestPath inviteSentLabel),
+// passed in as `label`, with this record's own date: never a bare "Sent".
+export default function InviteSentRecord({ sent, recipients, onUpdate, label = null }) {
   return (
     <div data-sent-record>
       <p className="grounding si-g">Read only. This is what your guests have.</p>
       <div className="si-meta">
-        <span data-sent-at>{when(sent.at) ? 'Sent ' + when(sent.at) : 'Sent'}</span>
+        <span data-sent-at>{sentLineFor(label, when(sent.at))}</span>
         <span>Your words, {VOICE[sent.voice] || 'edited by you'}</span>
       </div>
       <div className="si-sent" data-sent-words>

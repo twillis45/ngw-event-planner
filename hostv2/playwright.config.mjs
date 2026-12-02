@@ -11,6 +11,12 @@ import { previewUrl } from './deployBase.mjs';
 const SELF_PINNED = [
   // Its own viewports, 390 and 1194 (the new shell and part pages are the default, 12/1/2026).
   '**/theNewShellIsTheDefault.spec.mjs',
+  // Its own viewports, 390 and 1194 (Esc closes what it opened, 12/1/2026).
+  '**/escapeClosesWhatItOpened.spec.mjs',
+  // Its own viewports, 390 and 1194 (the invite's copy is one solid ink on an even paper, owner 12/2/2026).
+  '**/theInviteCopyIsSolidInk.spec.mjs',
+  // Its own viewports, 390 and 1194 (a full bar buys the liquor, owner 12/1/2026).
+  '**/aFullBarBuysTheLiquor.spec.mjs',
   '**/theShellListsWearTheFrame.spec.mjs',
   // Their own viewports, 390 and 1194 (Wave 2 group D, sending, owner-approved renders 12/1/2026).
   '**/theInviteDesignDoorOpensTheKit.spec.mjs',
@@ -23,6 +29,7 @@ const SELF_PINNED = [
   '**/aNoticeRaisedInASheetSitsInTheSheet.spec.mjs',
   // Its own viewports, 1194, 1440 and 1920 (Next step is the question and a panel, owner 12/1/2026).
   '**/nextStepIsTheQuestionAndAPanel.spec.mjs',
+  '**/yourPlanIsAColumnAndAPanel.spec.mjs',
   // Its own viewports, 390, 1440 and 1194x834 (a question that names its answers shows them, 11/30/2026).
   '**/aQuestionShowsItsAnswers.spec.mjs',
   // Its own viewports, 390 and 1194 (Guests says the count once, 11/30/2026).
@@ -86,9 +93,15 @@ const SELF_PINNED = [
   '**/upNextGoesWhereTheRowGoes.spec.mjs',
   '**/theChecklistOpensInPlace.spec.mjs',
   '**/theChecklistHasItsPage.spec.mjs',
+  '**/aVendorRowOpensAtItsName.spec.mjs',
+  // Its own viewports, 390, 1440 and 1920 (a docked part page has one action and Escape goes inward, live check of #393, 12/1/2026).
+  '**/aDockedPartHasOneActionAndEscapeGoesInward.spec.mjs',
+  '**/thePaneBarStaysClear.spec.mjs',
+  '**/theInviteStepSaysHowItWentOut.spec.mjs',
   // Its own viewports, 390, 1194 and 1440 (Date & time, Space and Who sits where have their pages, Wave 2 group B, 12/1/2026).
   '**/theDayTheRoomAndTheSeatsHaveTheirPages.spec.mjs',
   '**/whatCouldGoWrongHasItsPage.spec.mjs',
+  '**/makeItYoursHasItsPage.spec.mjs',
   // Five wide viewports itself (every wide board: stages in the rail, the title; 11/24/2026).
   '**/everyWideBoardKnowsItsEventAndStages.spec.mjs',
   // Six viewports itself, phone to desktop, including iPad Safari landscape (nothing tappable is clipped, 11/24/2026).
@@ -196,6 +209,7 @@ const SELF_PINNED = [
   '**/everySheetHasAGrabberAndDone.spec.mjs',
   // Its own viewports, 390 and 1194 (a page for each plan part, 11/29/2026).
   '**/eachPartHasItsPage.spec.mjs',
+  '**/whatsSpentHasOneSource.spec.mjs',
   // Its own viewports, 390 and 1194 (the bundle hero answers its own question, owner 11/30/2026).
   '**/aBundleHeroAnswersItsQuestion.spec.mjs',
   // Its own viewports, 390 and 1194, both shells (Wave 2 group A pages, 11/30/2026).
@@ -390,6 +404,19 @@ const VIEWPORT_INDEPENDENT = [
   // Its own viewport, 390 (a phone reaches Date & time from the header date,
   // live check 12/1/2026).
   '**/aPhoneReachesDateAndTime.spec.mjs',
+  // Its own viewports, 390 and 1194, on its own 5277 bundle (the invite
+  // preview shows her photo, owner report 12/1/2026).
+  '**/theInvitePreviewShowsHerPhoto.spec.mjs',
+  // Its own viewport, 320×640, both shells (tab labels keep clear, 12/1/2026).
+  '**/theTabLabelsKeepClearAt320.spec.mjs',
+  // Its own viewport, 1440 with a card docked (the part bar's background, live check .16).
+  '**/thePartBarHasThePageBehindIt.spec.mjs',
+  // Its own viewports, 390 and 1194 (the ask says why prices rose, live check .16).
+  '**/theAskSaysWhyThePricesRose.spec.mjs',
+  // Its own viewport, 1440 (the Guests kit's bar background, live check .16).
+  '**/theGuestsBarHasThePageBehindIt.spec.mjs',
+  // Its own viewports, 390 and 1194 (the invite's copy sits on top of its paper; no fade over it in the preview frame, owner 12/2/2026).
+  '**/theInviteCopySitsOnThePaper.spec.mjs',
 ];
 
 const NON_RESPONSIVE = [...SELF_PINNED, ...VIEWPORT_INDEPENDENT];

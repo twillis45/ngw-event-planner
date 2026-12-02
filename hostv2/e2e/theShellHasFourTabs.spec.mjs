@@ -61,6 +61,67 @@ test('Your plan: search, every section, and the board below the fold', async ({ 
   await expect(page.getByRole('dialog').or(page.locator('.palette')).first()).toBeVisible();
 });
 
+// FEELING STUCK? ON THE PHONE (livecheck, 12/1/2026): from 1194 it is a row in
+// the side list, and All sections' index carries it beside Ask, but the phone's
+// four tabs had no way in. Your plan is every door, so it is a row there too,
+// right after Ask, the way the index places it.
+test('Your plan has Feeling stuck?, right after Ask, and it opens', async ({ page }) => {
+  await boot(page);
+  await tab(page, 'Your plan').click();
+  const yp = page.locator('[data-your-plan]');
+  const stuck = yp.locator('[data-yp-section="help"]');
+  await expect(stuck).toBeVisible();
+  await expect(stuck).toContainText('Feeling stuck?');
+  const order = await yp.locator('[data-yp-section]').evaluateAll((rs) => rs.map((r) => r.dataset.ypSection));
+  expect(order).toContain('ask');
+  expect(order[order.indexOf('ask') + 1]).toBe('help');
+  const box = await stuck.boundingBox();
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  await stuck.click();
+  await expect(page.locator('#sheet-title')).toHaveText('Feeling stuck?');
+});
+
+// EVERY DOOR IN THE 1194 SIDE LIST IS REACHABLE AT 390 (live check of f0346e0b,
+// 12/1/2026): Date & time had no row on any tab and, since #396, no header date
+// button either. Read the side list at 1194, then find each door at 390 on
+// Your plan. Her plan and the sample both.
+for (const [who, qs] of [['her plan', ''], ['the sample', ''], ['the sample', '&parts=new']]) {
+  test(`every door in the 1194 side list is on the phone's Your plan (${who}${qs})`, async ({ page }) => {
+    if (who === 'her plan') await boot(page, '?elegant=1&shell=new' + qs);
+    else {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.addInitScript(() => {
+        if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+        localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+      });
+      await page.goto('?elegant=1&shell=new' + qs);
+      await settled(page);
+    }
+    await page.setViewportSize({ width: 1194, height: 834 });
+    const side = page.locator('[data-shell-side]');
+    await expect(side).toBeVisible();
+    const doors = await side.locator('[data-yp-part], [data-side-section], .srail-row[aria-label="Feeling stuck?"]').evaluateAll((rs) =>
+      rs.map((r) => (r.dataset.ypPart ? 'part:' + r.dataset.ypPart : r.dataset.sideSection ? 'section:' + r.dataset.sideSection : 'section:help')));
+    expect(doors.length).toBeGreaterThan(10);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await tab(page, 'Your plan').click();
+    const yp = page.locator('[data-your-plan]');
+    const have = await yp.locator('[data-yp-part], [data-yp-section]').evaluateAll((rs) =>
+      rs.map((r) => (r.dataset.ypPart ? 'part:' + r.dataset.ypPart : 'section:' + r.dataset.ypSection)));
+    expect(doors.filter((d) => !have.includes(d))).toEqual([]);
+  });
+}
+
+test('Your plan has Date & time, and it opens', async ({ page }) => {
+  await boot(page);
+  await tab(page, 'Your plan').click();
+  const row = page.locator('[data-your-plan] [data-yp-part="datetime"], [data-your-plan] [data-yp-section="date"]').first();
+  await expect(row).toBeVisible();
+  await expect(row).toContainText('Date & time');
+  await row.click();
+  await expect(page.locator('#sheet-title')).toHaveText('Date & time');
+});
+
 test('a section row opens that section', async ({ page }) => {
   await boot(page);
   await tab(page, 'Your plan').click();

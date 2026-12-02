@@ -143,10 +143,24 @@ test('the price says what it is: "est." until she types what she paid, then "you
   const ev = await stored(page);
   expect(ev.foodLocked.p_turkey).toBe(42.5);
   expect(ev.foodReal.p_turkey).toBe(true);
-  // "back to estimate" is still reachable in the item.
-  await expect(turkeyOpen(page).getByRole('button', { name: /back to the estimate/i })).toBeVisible();
+  // The way back to the estimate is still reachable in the item. Since 12/2/2026
+  // (owner: once she has typed what she paid, an estimate end must not quietly
+  // overwrite it) it is one button, "Clear what I paid", in place of the ends,
+  // and the box holds what she paid.
+  await expect(box).toHaveValue('42.50');
+  await expect(turkeyOpen(page).getByRole('button', { name: /^Low end/ })).toHaveCount(0);
+  await expect(turkeyOpen(page).getByRole('button', { name: 'Clear what I paid' })).toBeVisible();
   await turkeyOpen(page).getByRole('button', { name: 'Close Turkey' }).click();
   await expect(turkeyRow(page).locator('.f-price')).toContainText(/\$42\.50\s*you paid/);
+  // And clearing it puts the estimate back.
+  await turkeyRow(page).getByRole('button', { name: /^Open Turkey/ }).click();
+  await turkeyOpen(page).getByRole('button', { name: 'Clear what I paid' }).click();
+  await settled(page);
+  const back = await stored(page);
+  expect((back.foodLocked || {}).p_turkey).toBeUndefined();
+  expect((back.foodReal || {}).p_turkey).toBeUndefined();
+  await turkeyOpen(page).getByRole('button', { name: 'Close Turkey' }).click();
+  await expect(turkeyRow(page).locator('.f-price')).toContainText(/\$\d+–\$\d+\s*est\./);
 });
 
 const stubStore = (page) => Promise.all([

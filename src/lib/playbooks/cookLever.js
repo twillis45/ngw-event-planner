@@ -148,9 +148,9 @@ export function cookRisksFor(pb) {
   const L = cookLeverOf(pb);
   if (!L || L.kind === 'grill') return [];   // the cookouts author their own fire safety
   return [{
-    id: 'r_cm_grill_indoors', target: 'rain',
+    id: 'r_cm_grill_indoors', hazard: 'carbon-monoxide', target: 'rain',
     trigger: 'Cold or rain tempts the grill into the garage or under an overhang',
-    severity: 'high',
+    severity: 'critical',
     // Follows the charcoal-bag warning already grounded in fireSafetyContext.
     mitigation: 'Never. Burning charcoal indoors can kill you and carbon monoxide has no odor — no grill in a home, garage or tent, and a still-warm grill does not come inside either. Cook under open sky or move the dish to the oven.',
     whenChoice: [{ id: L.decision, in: L.hostCooks }, { id: 'cook_method', in: ['Grill or smoker outside'] }],

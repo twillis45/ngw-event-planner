@@ -11,7 +11,9 @@ import { test, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-const src = readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/HostShellV2.jsx'), 'utf8');
+// The Day moved to DayPage.jsx (Wave 3, 12/1/2026); the shell is read with it,
+// so a second renderer left behind in the shell still counts.
+const src = ['../src/HostShellV2.jsx', '../src/DayPage.jsx'].map((f) => readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), f), 'utf8')).join('\n');
 
 const liveStart = src.indexOf("{stage === 'day' && liveDay && (");
 const previewStart = src.indexOf("{stage === 'day' && !liveDay && (");

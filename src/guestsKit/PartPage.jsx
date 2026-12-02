@@ -100,8 +100,9 @@ export function EngineBlock({ engine }) {
  * @param {*} p.after            the page's own content, above the folded path
  * @param {string} p.moreTitle   the ⋯ sheet's title
  * @param {Array} p.more         the ⋯ sheet's groups of rows: [[row, …], …]
+ * @param {boolean} p.actionOff  a docked card holds the step's action, so the page shows none
  */
-export default function PartPage({ part, nav, sub, status, question, questionEl, questionAction, hero, guide, lead, heading, path, tap = {}, go = {}, after, moreTitle, more, pathAside = false, pathInline = false }) {
+export default function PartPage({ part, nav, sub, status, question, questionEl, questionAction, hero, guide, lead, heading, path, tap = {}, go = {}, after, moreTitle, more, pathAside = false, pathInline = false, actionOff = false }) {
   const [sheet, setSheet] = useState(false);
   const [pathOpen, setPathOpenState] = useState(() => openPaths.has(part));
   const setPathOpen = (fn) => setPathOpenState((o) => { const n = fn(o); if (n) openPaths.add(part); else openPaths.delete(part); return n; });
@@ -114,7 +115,10 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
   );
   // A question's own button names the engine's pick ("Go with potluck"); the
   // path's button is the lit step's, the engine's when it leads.
-  const action = question ? (questionAction || null)
+  // ONE ACTION PER SCREEN (live check of #393, 12/1/2026): while a step card
+  // is docked beside the page, the card owns the step's action and the page
+  // does not repeat it (`actionOff`, PartsKitV2).
+  const action = actionOff ? null : question ? (questionAction || null)
     : path.action && go[path.action.kind] ? { label: path.action.label, go: go[path.action.kind], kind: path.action.kind } : null;
   const stepRow = (st) => {
     const inner = (<>

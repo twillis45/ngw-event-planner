@@ -265,9 +265,14 @@ for (const vp of [[390, 844], [834, 1194], [1024, 768], [1180, 820], [1194, 834]
           await expect(page.locator('#sheet-title')).toHaveText(shown);
         }
         await oldSheetThenBack(page, part, door, shown);
-        // Closing a tapped card returns to the lead; closing the lead leaves.
+        // Closing a tapped card returns to the lead; closing the lead returns
+        // to the page alone (Escape goes inward, live check of #393, 12/1/2026),
+        // and the next Escape closes the page.
         await besideThePage(page, part);
         await expect(page.locator('#sheet-title')).toHaveText(part === 'vendors' ? 'Sam’s Sound' : await name(0));
+        await page.keyboard.press('Escape');
+        await expect(page.locator('.sheet[role="dialog"]')).toHaveCount(0);
+        await expect(kit).toBeVisible();
       }
       await page.keyboard.press('Escape');
       await expect(page.locator('[data-parts-kit]')).toHaveCount(0);

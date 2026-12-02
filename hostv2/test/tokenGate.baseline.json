@@ -1,7 +1,7 @@
 {
   "totals": {
     "color": 266,
-    "inline": 880
+    "inline": 843
   },
   "files": {
     "CalendarSheet.jsx": {
@@ -12,6 +12,10 @@
     },
     "CostSplitSheet.jsx": {
       "inline": 1
+    },
+    "DayPage.jsx": {
+      "color": 2,
+      "inline": 38
     },
     "DeviceNotificationsRow.jsx": {
       "inline": 1
@@ -44,8 +48,8 @@
       "inline": 1
     },
     "HostShellV2.jsx": {
-      "color": 28,
-      "inline": 605
+      "color": 26,
+      "inline": 563
     },
     "HostUpdates.jsx": {
       "inline": 12

@@ -444,3 +444,17 @@ export const computeEstimatorBreakdown = ({
 
   return { perHead, total, breakdown };
 };
+
+// ─── WHY THE PRICES ARE UP, IN ONE LINE (live check .16, 12/1/2026) ─────────
+// On a Christmas-week date the budget question's tiers rise and the ask gave
+// no reason. The reason is getDatePremium's own: the components that actually
+// move the figure (premium > 0), by their own names. "Christmas week prices",
+// "July 4 weekend and peak wedding season prices". A flag that moves nothing
+// (a Saturday) is not a reason the price went up, so it never shows. null when
+// no premium applies.
+export const datePremiumLine = (eventDate, eventType) => {
+  const moved = (getDatePremium(eventDate, eventType).components || []).filter((c) => Number(c.premium) > 0);
+  if (!moved.length) return null;
+  const names = moved.map((c, i) => (i === 0 || c.key !== 'season' ? c.label : c.label.charAt(0).toLowerCase() + c.label.slice(1)));
+  return `${names.join(' and ')} prices`;
+};
