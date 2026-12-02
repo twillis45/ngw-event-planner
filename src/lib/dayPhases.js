@@ -13,6 +13,8 @@
 //     build this before the beats existed.
 //   · Progress per phase comes from the same rosDone ledger the rows tick.
 
+import { parseMin } from './dayAlerts';
+
 const PHASES = [
   { id: 'setup',   label: 'Setup'    },
   { id: 'doors',   label: 'Doors'    },
@@ -142,13 +144,7 @@ export function programmeDays(rows, anchorMin, doneMap) {
   const days = [...byDay.keys()].sort((a, b) => a - b);
   const out = days.map((d) => {
     const dayRows = byDay.get(d);
-    let dayAnchor;
-    if (d === 1) {
-      dayAnchor = anchorMin == null ? null : ((anchorMin % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
-    } else {
-      const opener = dayRows.find((r) => r.type !== 'prep' && minuteWithinDay(r) != null);
-      dayAnchor = opener ? minuteWithinDay(opener) : null;
-    }
+    const dayAnchor = dayAnchorOf(d, dayRows, anchorMin);
     // Re-express each row on its own day's clock, so the existing phase rule
     // applies unchanged rather than being duplicated with a day-aware variant.
     const localised = dayRows.map((r) => ({ ...r, _min: minuteWithinDay(r) }));
@@ -165,6 +161,36 @@ export function programmeDays(rows, anchorMin, doneMap) {
     p.state = nowIdx === -1 ? 'done' : i < nowIdx ? 'done' : i === nowIdx ? 'now' : 'ahead';
   });
   return out;
+}
+
+/** A day's anchor on its own clock (programmeDays' rule, above): day 1 keeps
+ *  the caller's anchor; a later day opens at its first non-prep beat. */
+function dayAnchorOf(d, dayRows, anchorMin) {
+  if (d === 1) return anchorMin == null ? null : ((anchorMin % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
+  const opener = dayRows.find((r) => r.type !== 'prep' && minuteWithinDay(r) != null);
+  return opener ? minuteWithinDay(opener) : null;
+}
+
+/** The spine's anchor: the first timed row's absolute minute (The Day, preview). */
+export function rosAnchorMin(rows) {
+  const list = Array.isArray(rows) ? rows.filter(Boolean) : [];
+  const first = list.find((r) => r._min != null && r.time);
+  if (!first) return null;
+  return parseMin(first.time) == null ? null : first._min - 0;
+}
+
+/**
+ * The day and phase that hold one cue, on the same rules programmeDays phases
+ * the spine with (Wave 3: The Day's lit step is the phase holding the cue the
+ * clock is on). { day, phase }, or null without a cue.
+ */
+export function phaseOfCue(rows, anchorMin, cue) {
+  if (!cue) return null;
+  const list = Array.isArray(rows) ? rows.filter(Boolean) : [];
+  const d = dayOfRow(cue);
+  const dayRows = list.filter((r) => dayOfRow(r) === d);
+  const anchor = dayAnchorOf(d, dayRows.length ? dayRows : [cue], anchorMin);
+  return { day: d, phase: phaseOfRow({ ...cue, _min: minuteWithinDay(cue) }, anchor) };
 }
 
 /** Does this run-of-show actually span more than one day? */

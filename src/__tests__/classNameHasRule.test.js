@@ -49,7 +49,8 @@ const HOSTV2 = path.join(__dirname, '..', '..', 'hostv2', 'src');
 // one with no CSS rule at all — became invisible to the gate entirely.
 // A sweep scoped to one file silently stops covering anything that moves out
 // of it, and extraction is exactly the refactor that moves things out.
-const JSX_FILES = ['HostShellV2.jsx', 'MustHaves.jsx'].map((f) => path.join(HOSTV2, f));
+// The Day moved to DayPage.jsx (Wave 3, 12/1/2026): its class names come with it.
+const JSX_FILES = ['HostShellV2.jsx', 'MustHaves.jsx', 'DayPage.jsx'].map((f) => path.join(HOSTV2, f));
 const CSS = path.join(HOSTV2, 'styles.css');
 
 // ── Classes that are styled somewhere this test cannot see, or are not style
