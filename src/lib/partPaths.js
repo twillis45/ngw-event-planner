@@ -47,8 +47,11 @@ export const FOOD_PART = {
       value: (s) => shortPick(s.approach.pick) || 'Not decided' },
     { k: 'menu', label: 'The menu', done: (s) => s.menuOpen.length === 0,
       value: (s) => (s.menuOpen.length ? s.menuOpen.length + ' to decide' : 'All set') },
+    // SAFETY FACTS SIT ON THE PAGE (flip triage, 12/2/2026): what the host
+    // recorded (Vegetarian, Nut allergy) and what guests reported read here,
+    // word for word; "Noted" alone only when there is nothing more to say.
     { k: 'diet', label: 'Dietary needs', done: (s) => s.dietNoted,
-      value: (s) => (s.dietNoted ? 'Noted' : s.dietLine || 'Not noted yet') },
+      value: (s) => s.dietPicked || s.dietLine || (s.dietNoted ? 'Noted' : 'Not noted yet') },
     { k: 'bring', label: 'Who brings what', when: (s) => s.bring.total > 0, done: (s) => s.bring.named >= s.bring.total,
       value: (s) => s.bring.named + ' of ' + s.bring.total + ' named' },
     { k: 'list', label: 'The shopping list', when: (s) => !s.noKitchen, done: (s) => s.lines > 0,
@@ -87,6 +90,11 @@ export function foodPathState(ev, plan, { noKitchen = false } = {}) {
     menuOpen,
     dietNoted: safe(() => dietaryNoted(ev), false),
     dietLine,
+    // The host's own answers to the dietary question, as picked: a list, or one
+    // answer; "Nobody has one" says nothing to show.
+    dietPicked: Object.keys(picks).filter((id) => safe(() => isDietaryChoice({ id }), false))
+      .flatMap((id) => (Array.isArray(picks[id]) ? picks[id] : [picks[id]]))
+      .map((x) => String(x || '').trim()).filter((x) => x && !/^\s*(nobody|no one|none)\b/i.test(x)).join(', '),
     bring: safe(() => bringingTally(plan), { named: 0, total: 0 }),
     lines: Number(plan && plan.shoppingCount) || 0,
     bought: Number(plan && plan.shoppingBought) || 0,

@@ -362,3 +362,17 @@ theInviteAsksForWhatIsMissing 1 (was 2), tryFirstSignInToKeep 1 (was 7),
 anEditOnTheSecondDeviceStillSyncs 1, theTripDetailsPostToEveryone 0 (was 4). From here, local
 runs of any spec that boots on 5244 / 5255 / 5266 / 5277 use the canonical config.
 Sheets residue now 234 (this branch 167, the helper's 54 plus theProfileFollowsTheAccount to re-measure).
+
+## Food: dietary needs on the page (coordinator rule: safety facts never one tap down)
+- dietaryHoldsTwo (5 rows), (c): the old board's "Plan the food" row is not on the new
+  shell; the spec reaches the same food sheet through the Food door and the page's Menu step
+  (new fixture partStep(page, part, key): unfolds Start to finish, returns the step), where
+  Your choices is already open. Every assertion unchanged.
+- (b), fixed: with Vegetarian and Nut allergy recorded, the food page's Dietary needs step read
+  "Not noted yet" (dietaryNoted is true only for "nobody has one" or the headcount note), so the
+  allergy showed only on the sheet one tap down, and the page contradicted it. New row
+  "part pages: what the table needs reads on the food page, not behind a tap". Red without the
+  fix: received "Dietary needsNot noted yet". lib/partPaths: the step's value is the host's own
+  dietary answers word for word, then what guests reported, then Noted / Not noted yet. The
+  step's done state is unchanged (it gates the shopping list; not this triage's call).
+  Green: dietaryHoldsTwo 6 / 6; jest partPaths suites 117 / 117.
