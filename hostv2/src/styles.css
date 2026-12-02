@@ -10175,6 +10175,52 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
   .stagewrap[data-shell="side"] .board[data-shell-view="next"]:has(.then-fold) > .hero > .escreen > .eprog,
   .stagewrap[data-shell="side"] .board[data-shell-view="next"]:has(.then-fold) [data-calls-link]{ display:none !important; }
 }
+/* YOUR PLAN, THE SAME WAY (owner, 12/2/2026: "Yes, render it", then "go with
+   recommended"). From 1280 wide, Your plan is one column of the plan's work
+   (760 at most) with Where you stand in a 320 panel beside it, top-aligned with
+   the title: the count, Guests and Budget stay in view while the column scrolls.
+   The part chips are not in the panel: the sidebar beside it already lists every
+   part with its state (UX_11 rule 8, one door). Under 1280 nothing changes. */
+.part-chips{ display:flex; }
+/* Where you stand is a section heading here, like Who's confirmed and Worth
+   having a plan for beside it (owner, 12/2/2026: "Where You Stand title blends
+   in"): the board's small muted tile label read as a caption. The type scale's
+   small-label rule is !important, so this is too. */
+.stagewrap[data-shell="side"] .board[data-shell-view="plan"] .hero.elegant .bento .tile-a > .t-label{
+  font-size:var(--t-section) !important; font-weight:700 !important; letter-spacing:-.01em !important; color:var(--ink); margin:0 0 var(--sp-2); }
+@media (min-width:1280px){
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"]{ display:grid; grid-template-columns:minmax(0, 760px) 320px minmax(0, 1fr); column-gap:var(--sp-7); align-items:start; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] > *,
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] > .hero > *{ grid-column:1 !important; grid-row:auto !important; min-width:0; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] > .hero > .bento{ grid-column:2 !important; grid-row:1 / span 30 !important; position:sticky; top:var(--sp-5); }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .bento .part-chips{ display:none !important; }
+  /* The panel, on one 16px step with a hairline between blocks: the count and
+     its bar, what is past its date, Guests, Budget (owner, 12/2/2026, "Yes"). */
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .bento .tile-a{ display:flex; flex-direction:column; padding:0 0 var(--sp-4); }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .bento .tile-a > .v-meta{ display:none; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .bento .tile-a > .t-label{ order:-2; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .bento .ws-count{ display:block; order:-1; }
+  /* align-self: the bar's box is a column that some plans end-align (Wanda, the
+     crab feast), which left the bar 0 wide; it always spans the panel. */
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .bento .tile-a .bar{ align-self:stretch; width:100%; height:4px; margin:var(--sp-2) 0 0; background:var(--seg-open); border-radius:var(--r-pill); }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .bento .tile-a .bar > i{ background:var(--seg-done); border-radius:var(--r-pill); }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .bento .ws-late{ display:grid; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .hero.elegant .bento .tile-b,
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .hero.elegant .bento .tile-c{ flex-wrap:wrap; row-gap:var(--sp-1); padding:var(--sp-4) 0; border-top:1px solid var(--line-soft); }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .hero.elegant .bento .tile-b .t-label,
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .hero.elegant .bento .tile-c .t-label{ color:var(--ink); }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .hero.elegant .bento .t-sub{ margin:0; font-size:var(--t-meta); font-weight:400; line-height:1.45; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .hero.elegant .bento .t-sub b{ font-weight:600; color:var(--ink); }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .hero.elegant .bento .tile-b .t-num,
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .hero.elegant .bento .tile-c .t-num{ margin:0; }
+}
+.ws-count, .ws-late{ display:none; }
+.ws-count{ margin:0; font-size:var(--t-label); font-weight:600; color:var(--ink); }
+.ws-count > span{ font-weight:400; color:var(--muted); }
+.ws-late{ grid-template-columns:1fr auto; align-items:center; gap:var(--sp-2); width:100%; margin:var(--sp-3) 0 0; padding:var(--sp-3);
+  background:var(--warn-tint); border:0; border-radius:var(--r-md); color:var(--ink); font:inherit; font-size:var(--t-body-s); line-height:1.35; text-align:left; cursor:pointer; }
+.ws-late-t small{ display:block; margin:0 0 2px; font-size:var(--t-meta); font-weight:600; color:var(--warn); }
+.ws-late .chev{ color:var(--muted); }
 /* ── THREE COLUMNS: SIDEBAR · LIST · OPEN CARD (owner, 11/30/2026) ──────────
    From 1024 with the sidebar up, a card that People you're hiring or Calls to
    make opens one tap down docks beside the page (HostShellV2 partsBeside). The

@@ -288,7 +288,8 @@ test.describe('the invite message', () => {
     await expect(page.locator('#sheet-title')).toHaveText('What went out', { timeout: 10_000 });
     const sh = topSheet(page);
     await expect(sh).toContainText('Read only. This is what your guests have.');
-    await expect(sh.locator('[data-sent-at]')).toContainText(/^Sent [A-Z][a-z]+day, [A-Z][a-z]+ \d{1,2} · \d{1,2}:\d{2} [AP]M/);
+    // How it went out (lib/guestPath, 12/1/2026): every guest has a delivery record.
+    await expect(sh.locator('[data-sent-at]')).toContainText(/^Sent to \d+ on [A-Z][a-z]+day, [A-Z][a-z]+ \d{1,2} · \d{1,2}:\d{2} [AP]M/);
     await expect(sh.locator('[data-sent-words]')).toContainText('Come hungry.');
     await expect(sh.getByRole('textbox')).toHaveCount(0);
     await expect(sh.locator('[data-sent-guest="g1"]')).toContainText('Email');

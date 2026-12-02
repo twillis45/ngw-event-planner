@@ -2130,7 +2130,7 @@ Branch `cohesion-e-2utz0n` (from `origin/main-2utz0n` @ `ce7e757`, before the A+
   - **Weather glyphs** (`hostv2/src/weatherGlyphs.jsx`): ten glyphs in the section rail's stroke family; `skyKind` picks one from the provider's icon code and words.
     - Two tones: `--wx-sun` / `--wx-fall`, set in theme.js. On light they are #E89A2C / #5294BF; the owner picked B from a four-step ladder.
     - The light amber is under the 3:1 graphics floor on purpose. The color carries no meaning on its own: the glyph is aria-hidden beside words, and its outline stays in --muted. The pill stays mono.
-  - **WebKit CI runs in `mcr.microsoft.com/playwright:v1.61.1-noble`.** The apt install had taken 15–28 min behind the runner's own apt-get; the job is now 13.5 min in all. `theWebkitImageMatchesTheLock` pins the image tag to the locked `@playwright/test`.
+  - **WebKit CI runs in `mcr.microsoft.com/playwright:v1.65.2-noble`** (bumped from v1.61.1 on 12/2/2026: webkit-2311 crashed the web process on a heap corruption in the share→QR journey; webkit-2388 did not, 0 of 180 amplified pages). The apt install had taken 15–28 min behind the runner's own apt-get; the job is now 13.5 min in all. `theWebkitImageMatchesTheLock` pins the image tag to the locked `@playwright/test`.
   - The last silent waits: sync conflict, Retry, the contract tab, the AI broader look, and restore.
 - **#172 (`dbc91cd4`).**
   - **Snow and ice heads-up for indoor events** (`travelHazard`, `guestTravelMessage`): live snow, sleet / freezing rain, or a thunderstorm at 30%+ on the event day shows in the same weather pill, with a drafted note to guests and no rain-plan prompt. Rain, low chances and the sample never trigger it.
