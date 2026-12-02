@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-01",
+    "through": "v2026.12.01.18",
+    "headline": "Make it yours asks what matters most",
+    "bullets": [
+      "Make it yours now opens with “What matters most about this one?”, and saving says “Saved. Your plan keeps this front and center.”"
+    ]
+  },
+  {
+    "date": "2026-12-01",
     "through": "v2026.12.01.13",
     "headline": "Your plans, Search and All sections look like the rest of the app",
     "bullets": [
