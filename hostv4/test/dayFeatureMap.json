@@ -296,7 +296,7 @@
       "id": "how-many-came",
       "feature": "How many came?",
       "anchor": {
-        "file": "src/HostShellV2.jsx",
+        "file": "src/AfterPage.jsx",
         "contains": "applyReconciliation"
       },
       "home": "linked",
@@ -307,7 +307,7 @@
       "id": "thank-yous",
       "feature": "Thank-yous and gifts",
       "anchor": {
-        "file": "src/HostShellV2.jsx",
+        "file": "src/ThanksSheet.jsx",
         "contains": "draftThankYou"
       },
       "home": "linked",
@@ -318,7 +318,7 @@
       "id": "recap",
       "feature": "The recap for guests",
       "anchor": {
-        "file": "src/HostShellV2.jsx",
+        "file": "src/AfterPage.jsx",
         "contains": "draftRecap"
       },
       "home": "linked",
