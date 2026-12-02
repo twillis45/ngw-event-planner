@@ -8,11 +8,12 @@
 //  stuck  : 390 ?shell=new Your plan has "Feeling stuck?" right after Ask, ≥44px, and it opens.
 //  caps   : day-of dinner: The Day, checklist and shopping text never shows "BEHIND ·", "NEXT ·", "NOW ·",
 //           "COMMONLY FORGOTTEN"; records the sentence-case forms seen.
-//   [CASES=photo,vcard,tabs,stuck,caps] node livecheck/batch-431.cjs <out>
+//  forgot : (parent, 12/2) Food → Drinks shows "often forgotten" on the Ice row's amount line; Supplies rows recorded.
+//   [CASES=photo,vcard,tabs,stuck,caps,forgot] node livecheck/batch-431.cjs <out>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const OUT = process.argv[2] || 'batch431'; fs.mkdirSync(OUT, { recursive: true });
 const BASE = 'https://twillis45.github.io/ngw-event-planner/hostv2/?noanalytics=1&elegant=1';
-const CASES = (process.env.CASES || 'photo,vcard,tabs,stuck,caps').split(',');
+const CASES = (process.env.CASES || 'photo,vcard,tabs,stuck,caps,forgot').split(',');
 const day = (n) => { const d = new Date(Date.now() - 5 * 3600e3); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const VER = 'abc123def456';
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGOsWuHGQApgIkn1qIahCQBaNwGb7WjHbAAAAABJRU5ErkJggg==', 'base64');
@@ -27,7 +28,7 @@ const P = {
   caps: { ...base, id: 'E2E_TEST_c431', type: 'Dinner Party', name: 'E2E_TEST_ Dinner tonight', date: day(0), startTime: '19:00', startTimeSource: 'host', guestMode: 'count', guestEstimate: 10,
     venueKind: 'home', venueAddress: '12 Elm St', venueCity: 'Springfield, VA', vendors: [] },
 };
-P.stuck = P.tabs;
+P.stuck = P.tabs; P.forgot = { ...P.caps, id: 'E2E_TEST_f431', date: day(5) };
 async function open(p, name) { const re = new RegExp('^\\s*' + name.replace(/[?]/g, '\\?'), 'i'); const t = 6000;
   if (await p.locator('.sheet').count()) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
   for (const sel of ['[data-shell-row]:visible', '.srail-row:visible']) { const l = p.locator(sel).filter({ hasText: re }); if (await l.count()) { await l.first().click({ timeout: t }); return sel; } }
@@ -50,6 +51,7 @@ if (CASES.includes('vcard')) for (const QS of ['&parts=new', '&parts=new&shell=n
 if (CASES.includes('tabs')) for (const QS of ['&shell=new', '&shell=old']) RUNS.push({ k: 'tabs', W: 320, H: 640, QS });
 if (CASES.includes('stuck')) RUNS.push({ k: 'stuck', W: 390, QS: '&shell=new' });
 if (CASES.includes('caps')) for (const [W, QS] of [[390, ''], [390, '&shell=new'], [1440, ''], [1440, '&parts=new']]) RUNS.push({ k: 'caps', W, QS });
+if (CASES.includes('forgot')) for (const [W, QS] of [[390, ''], [1440, ''], [1440, '&parts=new']]) RUNS.push({ k: 'forgot', W, QS });
 (async () => { const b = await chromium.launch(); const res = [];
   for (const R of RUNS) { const r = { ...R }; const posts = [], errs = [], photoGets = []; const ev = P[R.k];
     const c = await b.newContext({ viewport: { width: R.W, height: R.H || { 390: 844, 1194: 834, 1440: 900 }[R.W] }, hasTouch: R.W < 1300, isMobile: R.W <= 390, timezoneId: 'America/New_York' });
@@ -95,6 +97,13 @@ if (CASES.includes('caps')) for (const [W, QS] of [[390, ''], [390, '&shell=new'
         if (r.has) { r.text = (await st.first().innerText()).replace(/\s+/g, ' '); r.h = Math.round((await st.first().boundingBox()).height); await st.first().scrollIntoViewIfNeeded(); await shot();
           await st.first().click({ timeout: 6000 }); await p.waitForTimeout(800); r.title = await p.locator('#sheet-title').first().textContent().catch(() => null); }
         const ai = r.order.indexOf('ask'); r.ok = !!r.has && ai >= 0 && r.order[ai + 1] === 'help' && r.h >= 44 && /Feeling stuck\?/.test(r.title || ''); }
+      if (R.k === 'forgot') { r.door = await open(p, 'Food'); await p.waitForTimeout(1500); const seenOF = {};
+        for (const [g, re] of [['drinks', /^\s*(Dr\s*)?Drinks/], ['supplies', /^\s*(S\s*)?Supplies/]]) { let hits = []; if (g === 'supplies') { await open(p, 'Food'); await p.waitForTimeout(1500); }
+          for (let i = 0; i < 3 && !hits.length; i++) { const l = p.locator('button:visible, summary:visible, [role=button]:visible').filter({ hasText: re }); if (!(await l.count())) break;
+            await l.last().click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(1000);
+            hits = ((await p.evaluate(() => document.body.innerText)).match(/[^\n]{0,60}often forgotten/gi) || []).filter((x) => g === 'drinks' || !/lb bag/.test(x)); }
+          seenOF[g] = hits.slice(0, 4); await shot(g); }
+        r.seen = seenOF; r.iceFlag = (seenOF.drinks || []).some((x) => /lb/.test(x)); r.supplyFlags = (seenOF.supplies || []).length; r.ok = r.iceFlag && r.supplyFlags >= 2; }
       if (R.k === 'caps') { const texts = {};
         r.stage = await stage(p, 'The Day'); await p.waitForTimeout(1500); texts.day = await p.evaluate(() => document.body.innerText); await shot('day');
         for (const s of ['Your checklist', 'Shopping list']) { try { const d = await open(p, s); if (d) { await p.waitForTimeout(1200); texts[s] = await p.evaluate(() => document.body.innerText); } } catch (e) { texts[s] = ''; } }

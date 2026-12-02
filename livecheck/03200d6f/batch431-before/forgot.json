@@ -1,0 +1,59 @@
+[
+ {
+  "k": "forgot",
+  "W": 390,
+  "QS": "",
+  "door": "all-sections",
+  "seen": {
+   "drinks": [
+    "16.5 lbs · about 1 × 20 lb bag · $0.20–$0.39/lb · often forgotten"
+   ],
+   "supplies": [
+    "1 kit · $9.79–$20/kit · often forgotten",
+    "Price covers the sponges and trash and recycling bags too · often forgotten"
+   ]
+  },
+  "iceFlag": true,
+  "ok": true,
+  "posts": [],
+  "errs": []
+ },
+ {
+  "k": "forgot",
+  "W": 1440,
+  "QS": "",
+  "door": ".srail-row:visible",
+  "seen": {
+   "drinks": [
+    "16.5 lbs · about 1 × 20 lb bag · $0.20–$0.39/lb · often forgotten"
+   ],
+   "supplies": [
+    "1 kit · $9.79–$20/kit · often forgotten",
+    "Price covers the sponges and trash and recycling bags too · often forgotten"
+   ]
+  },
+  "iceFlag": true,
+  "ok": true,
+  "posts": [],
+  "errs": []
+ },
+ {
+  "k": "forgot",
+  "W": 1440,
+  "QS": "&parts=new",
+  "door": ".srail-row:visible",
+  "seen": {
+   "drinks": [
+    "16.5 lbs · about 1 × 20 lb bag · $0.20–$0.39/lb · often forgotten"
+   ],
+   "supplies": [
+    "1 kit · $9.79–$20/kit · often forgotten",
+    "Price covers the sponges and trash and recycling bags too · often forgotten"
+   ]
+  },
+  "iceFlag": true,
+  "ok": true,
+  "posts": [],
+  "errs": []
+ }
+]

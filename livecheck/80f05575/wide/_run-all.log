@@ -1,3 +1,6 @@
 sc-v2-plain exit=0
 wf-v2-plain exit=0
 e2e-v2-plain exit=0
+sc-v2-flags exit=0
+wf-v2-flags exit=0
+e2e-v2-flags exit=0
