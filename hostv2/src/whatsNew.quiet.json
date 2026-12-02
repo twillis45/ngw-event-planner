@@ -1,4 +1,4 @@
 {
   "why": "Releases that shipped nothing a host can see (work behind a flag, tests, internal tools). The What's new guard (scripts/calver.mjs whatsNewIsBehind) skips them; every other release needs an entry whose `through` reaches it. Add a release here only when nothing in it changes what a host sees. Owner, 12/1/2026.",
-  "quiet": ["v2026.12.01.11", "v2026.12.01.12", "v2026.12.01.14", "v2026.12.01.15", "v2026.12.01.16", "v2026.12.01.17", "v2026.12.02.2", "v2026.12.02.8"]
+  "quiet": ["v2026.12.01.11", "v2026.12.01.12", "v2026.12.01.14", "v2026.12.01.15", "v2026.12.01.16", "v2026.12.01.17", "v2026.12.02.2", "v2026.12.02.8", "v2026.12.02.10"]
 }
