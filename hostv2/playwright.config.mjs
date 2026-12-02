@@ -81,6 +81,8 @@ const SELF_PINNED = [
   '**/theChecklistOpensInPlace.spec.mjs',
   '**/theChecklistHasItsPage.spec.mjs',
   '**/aVendorRowOpensAtItsName.spec.mjs',
+  // Its own viewports, 390, 1440 and 1920 (a docked part page has one action and Escape goes inward, live check of #393, 12/1/2026).
+  '**/aDockedPartHasOneActionAndEscapeGoesInward.spec.mjs',
   // Its own viewports, 390, 1194 and 1440 (Date & time, Space and Who sits where have their pages, Wave 2 group B, 12/1/2026).
   '**/theDayTheRoomAndTheSeatsHaveTheirPages.spec.mjs',
   '**/whatCouldGoWrongHasItsPage.spec.mjs',
