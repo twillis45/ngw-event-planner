@@ -1,5 +1,9 @@
 # Where We Are -- live status board
 
+## December 1, 2026 — the Next bar no longer covers the button it repeats
+
+On a short landscape screen the pinned "Next" bar appeared while the hero's own button was still on screen, because it watched the headline slot above the button rather than the button. It now waits until the button itself has scrolled away. A new check walks every board state at every screen size and fails if the two are ever on screen together. Details and the open question (the bar's wording versus the bundle button's) are in HANDOFF.
+
 ## November 30, 2026 (overnight) — the redesign's second night: headlines, the bundle hero, hybrid part pages
 
 Eleven PRs went live one deploy at a time (#373–#380, #382), each checked live at phone, iPad, desktop and wide. The owner's rule that every section keeps a strong hero headline is now measured: twelve sections and home open with a display-size line, held by `everySectionHasADisplayHeadline`. Three new figures come from one helper, `lib/sectionHeadlines`, so the sheet and the part page can't word them twice. A bundle on the home board has one lead, so its question and its button are about the same call. The five part pages share the hybrid shape the owner chose side by side with the old sheets. The last eyebrows (capitals in component code) are gone, held by a gate that reads the components rather than the screens.
