@@ -2,19 +2,19 @@
   {
     "date": "2026-12-02",
     "through": "v2026.12.02.4",
-    "headline": "The Next bar says what your button says",
-    "bullets": [
-      "When you scroll past the question at the top of your plan, the Next bar at the bottom shows the same words as its button, like \"Go with family-style\", and tapping it does just that.",
-      "The bar waits until that button has scrolled out of sight, so you never see both at once."
-    ]
-  },
-  {
-    "date": "2026-12-02",
-    "through": "v2026.12.02.3",
     "headline": "A full bar now buys the liquor",
     "bullets": [
       "Picking a full bar now adds the liquor and mixers to your list and your total.",
       "Lime and lemon garnish comes with it too. A cooler bar skips the garnish, and if your guests are bringing the drinks, the liquor goes on their list, not yours."
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "through": "v2026.12.02.4",
+    "headline": "The Next bar says what your button says",
+    "bullets": [
+      "When you scroll past the question at the top of your plan, the Next bar at the bottom shows the same words as its button, like \"Go with family-style\", and tapping it does just that.",
+      "The bar waits until that button has scrolled out of sight, so you never see both at once."
     ]
   },
   {
