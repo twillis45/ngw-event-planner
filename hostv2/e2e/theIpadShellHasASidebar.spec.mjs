@@ -161,6 +161,28 @@ for (const [w, h] of [[1024, 768], [1180, 820], [1366, 1024]]) {
   });
 }
 
+// The board fills its space (the new shell's half of aTallIPadGetsItsOwnBoard,
+// 12/2/2026): from 1024 wide, held either way, the sidebar starts at the screen's
+// edge, the question's pane starts where it ends and runs to the other edge, and
+// the page fills the screen's height. Nothing is left over and nothing overlaps.
+// An iPad is a touch screen (with a mouse, from 1280 the app sits in its frame).
+test.describe('touch', () => {
+  test.use({ hasTouch: true });
+for (const [w, h] of [[1024, 1366], [1366, 1024], [1194, 834], [1024, 768]]) {
+  test(`at ${w}x${h}: the sidebar and the question's pane fill the screen between them`, async ({ page }) => {
+    await boot(page, { w, h });
+    const s = await box(side(page));
+    const d = await box(page.locator('[data-shell-pane="detail"]'));
+    const app = await box(page.locator('.app').first());
+    expect(s.x, 'the sidebar starts at the screen edge').toBeLessThanOrEqual(1);
+    expect(Math.abs(d.x - (s.x + s.width)), 'the pane starts where the sidebar ends').toBeLessThanOrEqual(1);
+    expect(d.x + d.width, 'the pane runs to the other edge').toBeGreaterThanOrEqual(w - 1);
+    expect(app.y, 'the page starts at the top').toBeLessThanOrEqual(1);
+    expect(app.y + app.height, 'the page fills the height').toBeGreaterThanOrEqual(h - 1);
+  });
+}
+});
+
 // The flip (12/1/2026): the old rail is the old view, ?shell=old for one release.
 test('negative control: with ?shell=old the 1194 rail is the old one', async ({ page }) => {
   await boot(page, { q: '?elegant=1&shell=old' });

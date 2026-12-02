@@ -129,6 +129,23 @@ for (const [w, h] of [[820, 1180], [768, 1024]]) {
   });
 }
 
+// The board fills its space (the new shell's half of aTallIPadGetsItsOwnBoard,
+// 12/2/2026): held upright, the one pane's bar runs edge to edge, the page
+// fills the screen under it, and the question sits between equal gutters.
+for (const [w, h] of [[834, 1194], [820, 1180], [768, 1024]]) {
+  test(`at ${w}x${h}: the one pane fills the screen, the question between equal gutters`, async ({ page }) => {
+    await boot(page, { w, h });
+    const b = await box(bar(page));
+    const app = await box(page.locator('.app').first());
+    const hero = await box(page.locator('.hero').first());
+    expect(b.x, 'the bar starts at the edge').toBeLessThanOrEqual(1);
+    expect(b.x + b.width, 'the bar runs to the other edge').toBeGreaterThanOrEqual(w - 1);
+    expect(Math.abs(app.y - (b.y + b.height)), 'the page starts under the bar').toBeLessThanOrEqual(1);
+    expect(app.y + app.height, 'the page fills the height').toBeGreaterThanOrEqual(h - 1);
+    expect(Math.abs(hero.x - (w - hero.x - hero.width)), `gutters ${Math.round(hero.x)} / ${Math.round(w - hero.x - hero.width)}`).toBeLessThanOrEqual(1);
+  });
+}
+
 // The flip (12/1/2026): the docked bar is the old view, ?shell=old for one release.
 test('negative control: with ?shell=old the 834 portrait keeps its docked bar', async ({ page }) => {
   await boot(page, { q: '?elegant=1&shell=old' });

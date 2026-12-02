@@ -64,7 +64,7 @@ const STATES = [
   { label: 'a destination trip with its dinner', custom: TRIP },
 ];
 
-const boot = async (page, state, theme, elegant = '1') => {
+const boot = async (page, state, theme, elegant = '1', extra = '') => {
   await page.addInitScript(([s, th]) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
     if (s.custom) {
@@ -78,7 +78,7 @@ const boot = async (page, state, theme, elegant = '1') => {
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.setItem('ngw-theme', th);
   }, [state, theme]);
-  await page.goto(`?elegant=${elegant}&theme=${theme}`);
+  await page.goto(`?elegant=${elegant}&theme=${theme}${extra}`);
   await settled(page);
   await page.waitForTimeout(400);
 };
@@ -99,7 +99,9 @@ const litOnBoard = () => {
     const b = e.getBoundingClientRect();
     return {
       label: (e.innerText || e.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 40),
-      hero: !!e.closest('.hero'),
+      // The new shell (the default, 12/1/2026) carries the hero's ask in its
+      // action slot, [data-shell-cta], beside the question: the same one act.
+      hero: !!e.closest('.hero, [data-shell-cta]'),
       onScreen: b.bottom > 0 && b.top < innerHeight && b.right > 0 && b.left < innerWidth,
     };
   });
@@ -177,9 +179,12 @@ test(`the board shows at most one lit primary, and only in the hero — ${state.
 });
 
 // F1: the lit button settles our pick, the same write as tapping its row.
-test('Wanda: "Go with …" under our pick settles it, and the lead says what the rows are', async ({ page }) => {
+// ?shell=old: "under the pick row" is the old card's layout. The new shell puts
+// the same button in its action slot (theNewShellKeepsEveryFeature: "Next step:
+// the one question, one primary button…" and "deciding says so once with Undo").
+test('?shell=old, Wanda: "Go with …" under our pick settles it, and the lead says what the rows are', async ({ page }) => {
   test.setTimeout(60_000);
-  await boot(page, { id: 'ev-x-wanda' }, 'light');
+  await boot(page, { id: 'ev-x-wanda' }, 'light', '1', '&shell=old');
   const hero = page.locator('.hero .hero-card');
   await expect(hero.locator('.decopts-lead')).toHaveText('Our pick is first. Tap another to choose it instead — nothing else changes.');
   const pickName = (await hero.locator('.decopt.pick .decopt-name').first().innerText()).replace(/\s*\/.*$/, '').trim();

@@ -47,7 +47,7 @@ const OPTIONS_ASK = {
   timeline: [{ id: 't1', task: 'Confirm final headcount', week: 'This week' }],
 };
 
-const boot = async (page, ev, w, h, withRow) => {
+const boot = async (page, ev, w, h, withRow, q = '?elegant=1') => {
   if (withRow) await page.route(`${PROJECT}/**`, (route) => route.fulfill({ status: 200, contentType: 'application/json',
     body: route.request().url().includes('/auth/v1/') ? '{}' : '[]' }));
   await page.addInitScript((e) => {
@@ -58,7 +58,7 @@ const boot = async (page, ev, w, h, withRow) => {
     localStorage.setItem('ngw-v2-welcomed', '1');
   }, ev);
   await page.setViewportSize({ width: w, height: h });
-  await page.goto(withRow ? SYNC + '?elegant=1' : './?elegant=1');
+  await page.goto(withRow ? SYNC + q : './' + q);
   if (withRow) await expect(page.locator('[data-keep-ask]'), 'the sign-in row is up').toBeVisible({ timeout: 20000 });
   await settled(page);
   await page.waitForFunction(() => {
@@ -76,7 +76,11 @@ const measure = (page) => page.evaluate(() => {
   const answers = ec ? [...ec.querySelectorAll('.eanswer button, .eanswer .card')]
     .filter((b) => b.getClientRects().length && !/^(Other ways|Calls to make)/.test((b.textContent || '').trim()))
     .map((b) => ({ text: (b.textContent || '').trim().slice(0, 40), b: Math.round(b.getBoundingClientRect().bottom) })) : [];
-  return { vh: innerHeight, fold: fold ? Math.round(fold.getBoundingClientRect().top) : innerHeight, answers };
+  // The new shell (the default, 12/1/2026) has no fold on Next step; the
+  // first screen is the screen. The old board keeps its handle.
+  const shown = !!fold && fold.getClientRects().length > 0;
+  return { vh: innerHeight, newShell: !!document.querySelector('[data-shell-side]'), shown,
+    fold: shown ? Math.round(fold.getBoundingClientRect().top) : innerHeight, answers };
 });
 
 // An iPad is a touch screen: there the title carries its "press and hold to
@@ -95,6 +99,7 @@ for (const [kind, ev] of [['a card ask', CARD_ASK], ['a three-answer ask', OPTIO
       }
       const m = await measure(page);
       expect(m.answers.length, 'the ask offers answers').toBeGreaterThan(0);
+      expect(m.shown, m.newShell ? 'the new shell has no fold on Next step' : 'the old board has its fold handle').toBe(!m.newShell);
       const limit = Math.min(m.vh, m.fold);
       for (const a of m.answers) expect(a.b, `"${a.text}" bottom vs first screen ${limit}`).toBeLessThanOrEqual(limit);
     });
@@ -106,10 +111,13 @@ for (const [kind, ev] of [['a card ask', CARD_ASK], ['a three-answer ask', OPTIO
   // with a mouse at 1024x768 it sits at innerHeight − 32. Run with a mouse and
   // with touch (the describe blocks above).
   // Both themes: light sets the stat column on a padded card (34px taller).
+  // ?shell=old: the handle is the old board's; the new shell's Next step has no
+  // fold (theShellHasFourTabs, "the rest of the board is not on it"; the
+  // answers above assert the new shell shows none).
   for (const theme of ['dark', 'light']) for (const [w, h] of [[1024, 768], [1133, 744], [1180, 820]]) {
-    test(`${w}x${h}, ${theme}: the fold handle starts on the first screen`, async ({ page }) => {
+    test(`${w}x${h}, ${theme}, ?shell=old: the fold handle starts on the first screen`, async ({ page }) => {
       await page.addInitScript((t) => localStorage.setItem('ngw-theme', t), theme);
-      await boot(page, CARD_ASK, w, h);
+      await boot(page, CARD_ASK, w, h, false, '?elegant=1&shell=old');
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       const m = await measure(page);
       const fold = await page.evaluate(() => {
