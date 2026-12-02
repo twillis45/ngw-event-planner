@@ -13,7 +13,16 @@ const main = readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.ur
 test('?invite-preview reads the plan list and renders InviteV2 in preview mode', () => {
   expect(main).toMatch(/get\('invite-preview'\)/);
   expect(main).toMatch(/ngw-hostv2-custom-events/);
-  expect(main).toMatch(/<m\.default code=\{[^}]+\} preview=\{plan\} \/>/);
+  expect(main).toMatch(/<m\.default code=\{[^}]+\} preview=\{plan\} previewPhotoUrl=\{url\} \/>/);
+});
+// Owner report 12/1/2026: the preview showed her initial where her photo
+// belongs. It reads the one version the photo row saves (ngw-profile.hostPhoto)
+// and fetches it as her own photo, as the row does. The browser render is
+// e2e/theInvitePreviewShowsHerPhoto.spec.mjs.
+test('the preview wears her photo from the same place the photo row saves it', () => {
+  expect(main).toMatch(/localStorage\.getItem\('ngw-profile'\)\)\s*\|\|\s*\{\}\)\.hostPhoto/);
+  expect(main).toMatch(/useMyHostPhoto\(version\)/);
+  expect(main).toMatch(/e\.key === 'ngw-profile'/);
 });
 test('a plan not in this browser says so, never a blank page', () => {
   expect(main).toMatch(/That plan isn’t saved in this browser/);

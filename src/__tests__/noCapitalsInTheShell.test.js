@@ -16,20 +16,36 @@ const fs = require('fs');
 const path = require('path');
 
 const SRC = path.resolve(__dirname, '../..', 'hostv2/src');
-const ABBR = new Set(['RSVP', 'RSVPS', 'QR', 'PDF', 'CSV', 'ICS', 'BYOB', 'USA', 'FAQ', 'TBD', 'DMV', 'ID', 'OK', 'AM', 'PM', 'AI', 'US', 'TX', 'VA', 'DJ', 'ASAP', 'URL', 'SMS', 'API', 'DIY', 'HOA', 'ZIP', 'EV', 'GPS']);
+const ABBR = new Set(['RSVP', 'RSVPS', 'QR', 'PDF', 'CSV', 'ICS', 'BYOB', 'USA', 'FAQ', 'TBD', 'DMV', 'ID', 'OK', 'AM', 'PM', 'AI', 'US', 'TX', 'VA', 'DJ', 'ASAP', 'URL', 'SMS', 'API', 'DIY', 'HOA', 'ZIP', 'EV', 'GPS', 'BLS', 'CPI', 'USDA']);
 
 const componentCapitals = (name, src) => {
   const out = [];
   const lines = src.split('\n');
+  let inBlock = false;   // inside a /* … */ that spans lines
   lines.forEach((line, i) => {
     // Comments are not on screen; STATUS_WORD is the confidence engine's input
     // vocabulary (confidenceFor), never rendered as written.
-    const code = line.replace(/\{?\/\*.*?\*\/\}?/g, '').replace(/\{?\/\*.*$/, '').replace(/\/\/.*$/, '');
+    let rest = line;
+    if (inBlock) {
+      const end = rest.indexOf('*/');
+      if (end < 0) return;
+      inBlock = false; rest = rest.slice(end + 2);
+    }
+    rest = rest.replace(/\{?\/\*.*?\*\/\}?/g, '');
+    const open = rest.search(/\/\*/);
+    if (open >= 0) { inBlock = true; rest = rest.slice(0, open); }
+    const code = rest.replace(/\/\/.*$/, '');
     if (/const STATUS_WORD = /.test(code)) return;
     if (/textTransform\s*:\s*['"]uppercase|text-transform\s*:\s*uppercase/.test(code)) out.push(`${name}:${i + 1} sets uppercase`);
     // Words typed in capitals: a JSX text node, or a quoted label of two or more capital words.
     const texts = [...code.matchAll(/>\s*([^<>{}]*[A-Z]{3,}[^<>{}]*)\s*</g)].map((m) => m[1])
       .concat([...code.matchAll(/'([A-Z][A-Z’'?,&·:—-]*(?: [A-Z][A-Z’'?,&·:—-]*)+)'/g)].map((m) => m[1]));
+    // A label built with the "·" separator, like 'BEHIND · ' + time (The Day,
+    // 12/2/2026): a capital word inside it is a label typed in capitals.
+    for (const m of code.matchAll(/'([^'\n]*·[^'\n]*)'/g)) {
+      const caps = (m[1].match(/\b[A-Z]{3,}\b/g) || []).filter((w) => !ABBR.has(w));
+      if (caps.length) texts.push(caps.join(' '));
+    }
     // JSX text on its own line, under an opening tag: <p className="x">\n  WORDS
     const prev = (lines[i - 1] || '').trim();
     if (/>$/.test(prev) && !/^\s*\{?\/\*/.test(prev) && /^[A-Z][A-Z’'?,&·:— -]+$/.test(code.trim())) texts.push(code.trim());
@@ -41,6 +57,29 @@ const componentCapitals = (name, src) => {
   });
   return out;
 };
+
+// STEP 1 OF THE LIB COPY (owner, 12/2/2026: "Yes, two steps for capitals"):
+// "COMMONLY FORGOTTEN" led 86 shopping and checklist notes across the playbooks
+// and the engines, and the host reads every one (The Day's "Buy ice" card, the
+// shopping list). It is banned everywhere a host's words come from; step 2 takes
+// the rest of src/lib's copy behind a ratchet.
+const LIB = path.resolve(__dirname, '..', 'lib');
+const walkJs = (d, out = []) => {
+  for (const f of fs.readdirSync(d)) {
+    const p = path.join(d, f);
+    if (fs.statSync(p).isDirectory()) { if (f !== '__tests__') walkJs(p, out); } else if (/\.(js|jsx)$/.test(f)) out.push(p);
+  }
+  return out;
+};
+
+describe('the lib copy says it in sentence case', () => {
+  test('no "COMMONLY FORGOTTEN" anywhere a host’s words come from', () => {
+    const found = [...walkJs(LIB), ...walkJs(SRC)]
+      .flatMap((f) => fs.readFileSync(f, 'utf8').split('\n').map((l, i) => (/COMMONLY FORGOTTEN/.test(l) ? path.relative(path.resolve(__dirname, '../..'), f) + ':' + (i + 1) : null)))
+      .filter(Boolean);
+    expect(found).toEqual([]);
+  });
+});
 
 describe('the components set no capitals', () => {
   test('no component sets uppercase inline or types a label in capitals', () => {
@@ -57,5 +96,10 @@ describe('the components set no capitals', () => {
     expect(componentCapitals('x', "{/* THE INVITE'S MESSAGE moved */}")).toHaveLength(0);
     expect(componentCapitals('x', '<p className="a">\n  WHERE EVERYONE STAYS\n</p>')).toHaveLength(1);
     expect(componentCapitals('x', 'a comment line:\n  WHAT CHANGED, AND WHY')).toHaveLength(0);
+    expect(componentCapitals('x', "{behind ? 'BEHIND · ' + t : t}")).toHaveLength(1);
+    expect(componentCapitals('x', "' · NOW · you run this'")).toHaveLength(1);
+    expect(componentCapitals('x', "'Behind · ' + t")).toHaveLength(0);
+    expect(componentCapitals('x', "'RSVP · by Friday'")).toHaveLength(0);
+    expect(componentCapitals('x', "/* a note:\n  '225 DAYS · RETIREMENT'\n*/ <p>Fine</p>")).toHaveLength(0);
   });
 });

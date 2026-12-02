@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import ErrorBoundary from './ErrorBoundary.jsx';
 import { applyStudioMatte } from './theme.js';
@@ -106,6 +107,11 @@ const planInThisBrowser = (id) => {
   } catch { return null; }
 };
 
+// Her photo's version, as the photo row saved it on her profile (null: none).
+const hostPhotoInThisBrowser = () => {
+  try { return (JSON.parse(localStorage.getItem('ngw-profile')) || {}).hostPhoto || null; } catch { return null; }
+};
+
 // Code-split: load ONLY the surface this URL needs. A guest on ?rsvp=CODE gets
 // the invite chunk; the ~8,500-line host shell is never downloaded for them.
 // Each branch dynamic-imports its own component, so they land in separate chunks.
@@ -127,11 +133,26 @@ const planInThisBrowser = (id) => {
     : familyCode
     ? import('./FamilyViewV2.jsx').then(m => <m.default code={familyCode} />)
     : invitePreviewId
-    ? import('./InviteV2.jsx').then((m) => {
+    ? Promise.all([import('./InviteV2.jsx'), import('./HostPhotoRow.jsx')]).then(([m, photo]) => {
       const plan = planInThisBrowser(invitePreviewId);
-      return plan
-        ? <m.default code={plan.rsvpCode || plan.id} preview={plan} />
-        : <p className="grounding">That plan isn’t saved in this browser, so there’s nothing to preview.</p>;
+      if (!plan) return <p className="grounding">That plan isn’t saved in this browser, so there’s nothing to preview.</p>;
+      // HER PHOTO IN THE PREVIEW (owner report 12/1/2026: the preview showed
+      // her initial where her photo belongs). The photo row saves one thing,
+      // the version on her profile (ngw-profile.hostPhoto); the preview reads
+      // that same version and fetches it as her own photo, exactly as the row
+      // and the old Invite page sheet do. When the row saves a new photo while
+      // this frame is open, the storage event brings the new version in.
+      function InvitePreviewWithPhoto() {
+        const [version, setVersion] = useState(hostPhotoInThisBrowser);
+        useEffect(() => {
+          const onStorage = (e) => { if (!e || e.key === null || e.key === 'ngw-profile') setVersion(hostPhotoInThisBrowser()); };
+          window.addEventListener('storage', onStorage);
+          return () => window.removeEventListener('storage', onStorage);
+        }, []);
+        const url = photo.useMyHostPhoto(version);
+        return <m.default code={plan.rsvpCode || plan.id} preview={plan} previewPhotoUrl={url} />;
+      }
+      return <InvitePreviewWithPhoto />;
     })
     : rsvpCode
     ? import('./InviteV2.jsx').then(m => <m.default code={rsvpCode} />)

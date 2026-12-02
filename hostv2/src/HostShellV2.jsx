@@ -1145,7 +1145,11 @@ const scrollIntoViewOnOpen = (active) => (el) => {
   if (!active) { delete el.dataset.scrolledOpen; return; }
   if (el.dataset.scrolledOpen) return;
   el.dataset.scrolledOpen = '1';
-  el.scrollIntoView({ block: 'center' });
+  // Centered unless it is taller than the view: an open vendor card runs past a
+  // phone's height, and centering it landed mid-card with its name out of sight
+  // (#409 live check, 12/1/2026). Taller than the view, it opens at its top.
+  const tall = el.getBoundingClientRect().height > (window.innerHeight || 0) * 0.8;
+  el.scrollIntoView({ block: tall ? 'start' : 'center' });
 };
 const DEMO_TOOLS_ARMED = (() => {
   try {
@@ -6806,7 +6810,19 @@ export default function HostShellV2() {
   // Back gesture consumed the history entry (overlayPushedRef already false)
   // and we are returning INTO an overlay, re-arm the entry so the next Back
   // still closes the parent instead of exiting the app.
+  // The part page whose lead card was closed this visit: it does not reopen it.
+  const [leadShut, setLeadShut] = useState(null);
+  const partPageUp = partsKitPage || partsBeside || partsUnder || null;
+  useEffect(() => { if (leadShut && partPageUp !== leadShut) setLeadShut(null); }, [partPageUp, leadShut]);
+  // The sheet as it is now, for closeSheet: it is also called from effects
+  // that captured an older render (the popstate handler), and the lead-card
+  // check below must not run as a side effect inside the setSheet updater
+  // (React may call an updater twice).
+  const sheetNowRef = useRef(sheet);
+  sheetNowRef.current = sheet;
   const closeSheet = () => {
+    const cur = sheetNowRef.current;
+    if (cur && cur.from && cur.lead) setLeadShut(partOf(cur.from));
     setSheet(s => {
       if (s && s.from) {
         if (!overlayPushedRef.current) {
@@ -6814,9 +6830,11 @@ export default function HostShellV2() {
           try { window.history.pushState({ ngwOverlay: true }, ''); } catch { /* history blocked */ }
         }
         // THE LEAD CARD IS THE PAGE'S OWN THIRD COLUMN (owner, 11/30/2026: "Open
-        // the lead item"): closing it leaves the page with it, since the page
-        // would only open it again. Any other card returns to the page.
-        if (s.lead) return s.from.from || null;
+        // the lead item"). Any other card returns to the page (and its lead).
+        // ESCAPE GOES INWARD (live check of #393, 12/1/2026): closing the lead
+        // card returns to its page, which then stays on its own for the visit
+        // (`leadShut`, set above); a second Escape closes the page. It used
+        // to close both.
         return s.from;
       }
       return null;
@@ -13273,7 +13291,10 @@ export default function HostShellV2() {
                       {handledOpen && showProg && <div className="wc-slot" ref={setWcSlot} />}
                     </div>
                     {groups.map((g, gi) => {
-                      const rows = g.rows.filter((r) => r.k !== 'pass');
+                      // FEELING STUCK? rides right after Ask, as on All sections'
+                      // index: the phone's four tabs had no other way in (12/1/2026).
+                      // Its line is the help sheet's own promise.
+                      const rows = g.rows.filter((r) => r.k !== 'pass').flatMap((r) => (r.k === 'ask' ? [r, { k: 'help', label: 'Feeling stuck?', sub: 'Where you stand, and the next move' }] : [r]));
                       return rows.length ? (
                         <section key={g.title} className="yp-g" data-yp-group aria-label={g.title === 'Your plan' ? 'Sections' : g.title}>
                           <h3 className="yp-gt">{g.title === 'Your plan' ? 'Sections' : g.title}</h3>
@@ -16764,7 +16785,11 @@ export default function HostShellV2() {
                       <span className="of">of {planned} planned</span>
                       <button className="mini" onClick={() => {
                         const el = document.getElementById('v2-actual-attendance');
-                        const actual = Number(el && el.value);
+                        // An empty field is not a count: Number('') is 0, and recording
+                        // that nobody came would size the next plan from 0 (12/2/2026).
+                        const typed = String((el && el.value) || '').trim();
+                        if (!typed) { toast('Add a count.'); if (el) el.focus(); return; }
+                        const actual = Number(typed);
                         if (!Number.isFinite(actual) || actual < 0) { toast('The real headcount — a number.'); return; }
                         try {
                           const entry = { eventId: event.id, date: (event.date && String(event.date).slice(0, 10)) || undefined, attendance: { planned, actual } };
@@ -17086,7 +17111,9 @@ export default function HostShellV2() {
             onBack={partsBeside ? () => setSheet(here.from || null) : closeSheet}
             // From 1194 beside the sidebar the third column is always showing: a
             // page with nothing beside it opens its lead item there (PartsKitV2).
-            auto={!partsBeside && !partsUnder && partsNew && splitWide && (railUp || shellSide)}
+            auto={!partsBeside && !partsUnder && partsNew && splitWide && (railUp || shellSide) && leadShut !== partPage}
+            // A docked step card holds the step's action (live check of #393).
+            cardOwnsAction={!!besideTask}
             // Under a card (below 1024) the page is out of reach, so the shell keeps the line.
             status={toastMsg && !partsUnder ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction } : null}
             foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} spend={spend}

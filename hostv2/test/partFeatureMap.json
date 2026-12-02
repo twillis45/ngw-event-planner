@@ -2997,10 +2997,10 @@
    "id": "day-then-list",
    "part": "day",
    "home": "path",
-   "where": "Later steps: every open cue, BEHIND / NEXT tags, tap to mark done",
+   "where": "Later steps: every open cue, Behind / Next tags, tap to mark done",
    "anchor": {
     "file": "src/DayPage.jsx",
-    "contains": "'BEHIND · '"
+    "contains": "'Behind · '"
    },
    "reach": {
     "file": "src/DayPage.jsx",
