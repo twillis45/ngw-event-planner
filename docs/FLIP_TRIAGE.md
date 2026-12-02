@@ -219,3 +219,133 @@ Handed on:
   theStatColumnStandsBesideTheQuestion 8.
 - Seen in passing, owner unassigned: theShellHasFourTabs :90 and theNewShellsNoticesSitInThePage
   :70, "NEGATIVE CONTROL: without the switch …", expect no new shell by default.
+
+### Batch 3: wide / landscape and the dinner inside the trip
+| Spec | Rows | Bucket | What changed | New-view coverage |
+|---|---|---|---|---|
+| everyWideBoardKnowsItsEventAndStages | 7 | (a) ?shell=old | These rows check the old rail's four stages and title block. | Same spec, 7 "new shell" rows: the sidebar's four places, the event's name at its head, and a place tap, at all six widths; the name stays across places at 1440. |
+| theStatColumnStandsBesideTheQuestion | 8 | (a) ?shell=old | Ruling 26's board (stat column beside the question, fold handle at the foot) is the old shell's. | theIpadShellHasASidebar "Next step is the sidebar and the question" (owner option B, 12/1), nextStepIsTheQuestionAndAPanel, aShortLandscapeFitsEveryAsk. |
+| theRailIsTheList | 5 | (a) ?shell=old&parts=old | These rows check the old sheet's "‹ Sections" and Close beside the old rail. | Same spec, 5 "new views" rows: the part page's back control is 44 px both ways, there is no "‹ Sections", and the sidebar shows "Icons only" from 1024. |
+| railCollapse, the rail does not drift | 1 | (c) | The walk skips the sidebar's head group (plan name, Search). Search opens the palette, whose scrim swallowed the next tap, the same reason the spec already skipped the old rail's last group. | same spec |
+| theDinnerInsideTheTrip | 6 | (c) | The trip and dinner cards are on the board, which is Your plan in the new shell (`toBoard`). Space's dates and its Your days row are on its sheet, ⋯ › "Everything on one page" (`wholeSheet`). | same spec |
+| theDinnerInsideTheTrip, the Spread and "decided" | 2 | open: needs a ruling | For this trip the Food part page opens on "How is the food happening?", and PartPage hides ⋯ while a question shows. So the food sheet (the Spread's two layers, Your choices) can't be reached until the host answers. The trip Spread isn't in test/partFeatureMap.json. | Either (b), show ⋯ beside a question, or (a), pin these 2 rows to ?parts=old. |
+
+Red-proofing (fault added to dist's CSS, then restored):
+| Rows | Fault | Result |
+|---|---|---|
+| wide board, new shell (7) | `[data-shell-place="after"]{display:none}` | 7 red |
+| rail list, new views (5) | `.gk .backbtn{height:30px}` | 5 red |
+
+Combined run of the 17 specs this group touched, on an e2e:build bundle: 120 passed, 2 failed (the two open rows above).
+
+### Bucket (b): a part page keeps ⋯ while it asks its question (ruling 12/2/2026)
+src/guestsKit/PartPage.jsx hid ⋯ whenever the page asked a question (`acts = !question && …`).
+For a trip, Food asks "How is the food happening?" first, so the whole sheet (the Spread's two
+layers, Your choices) could not be reached until the host answered. ⋯ now shows beside the
+question. It is the same quiet header button as on a page without one, and the answer stays the
+one lit action.
+
+Red first, then green:
+- partEveryFeatureHasAHome: new rows food-trip-spread and food-trip-choices. Their reach is
+  the condition that shows ⋯, so the map catches a question walling them off again. Red: 2 rows
+  unreached. Green: 4 / 4.
+- theDinnerInsideTheTrip: the Spread and "decided" rows, plus a new row: "while Food asks its
+  question, ⋯ stays, quiet, and opens the whole sheet with the Spread" (the answer is the one
+  lit button). Red: 3. Green: the spec is 12 / 12.
+
+Nothing else moved. 25 part-page and one-lit-action specs (food, venue, money, date, space,
+seating, checklist pages; oneLitButton*, thePrimaryIsLit), run on the same commit with and
+without the change: 343 passed, 55 failed, 4 skipped on both. The failing sets are identical.
+The 55 belong to the sheets / board groups' residue.
+
+Screens for the owner (Food asking its question, ⋯ in the header):
+- docs/flip-triage/food-question-more-390.png (phone, 390x844)
+- docs/flip-triage/food-question-more-1194.png (iPad landscape, 1194x834, beside the sidebar)
+
+### Sheets residue (12/2, ee8a3953, e2e:build, desktop)
+85 specs (the 83 plus theHostAnswersGuestQuestions, addSeveralItemsAtOnce and taskOwnership handed over; four other handovers were already in the 83): 228 passed, 23 skipped, 286 failed in 71 specs; 14 specs fully green. Cause is read from each failure's first error, so it is a first sort, not a verdict.
+
+```
+TOTAL 286
+   145  old sheet content not on the part page
+    48  assertion value
+    38  text differs
+    38  timeout waiting on a control
+     9  geometry probe found nothing
+     8  element missing
+
+ 13 theDestinationToolkitIsWhatThePassSells  [assertion value 13]
+ 12 theNavigationPackage  [assertion value 5; geometry probe found nothing 3; element missing 2; timeout waiting on a control 2]
+  9 instacartStepsTheList  [old sheet content not on the part page 8; text differs 1]
+  8 everyFoodDoorAsksTheRule  [old sheet content not on the part page 6; element missing 2]
+  8 nothingIsLostToTheAccountRefresh  [assertion value 8]
+  8 nothingKnownIsAskedAgain  [text differs 7; old sheet content not on the part page 1]
+  8 oneRecordForWhoBrings  [old sheet content not on the part page 3; timeout waiting on a control 3; geometry probe found nothing 2]
+  8 repastCommunityAttribution  [old sheet content not on the part page 8]
+  8 theBarIsOnEveryFoodTab  [old sheet content not on the part page 6; text differs 2]
+  8 theBoardPackage  [timeout waiting on a control 6; assertion value 1; old sheet content not on the part page 1]
+  8 theDinnerInsideTheTrip  [timeout waiting on a control 4; old sheet content not on the part page 4]
+  8 whatCouldGoWrongHasItsPage  [text differs 8]
+  7 oneLitButtonPerSheet  [timeout waiting on a control 4; old sheet content not on the part page 3]
+  7 theNumbersAgree  [text differs 3; assertion value 3; old sheet content not on the part page 1]
+  7 theShellListsWearTheFrame  [old sheet content not on the part page 7]
+  7 theShoppingRowOpensInPlace  [old sheet content not on the part page 7]
+  7 tryFirstSignInToKeep  [assertion value 6; text differs 1]
+  7 theHostAnswersGuestQuestions  [timeout waiting on a control 5; old sheet content not on the part page 1; element missing 1]
+  6 aFinishedGroupCollapses  [old sheet content not on the part page 6]
+  6 everySheetHasAGrabberAndDone  [old sheet content not on the part page 4; text differs 2]
+  6 oneFoodPageNoTabs  [old sheet content not on the part page 3; geometry probe found nothing 3]
+  6 theProfileFollowsTheAccount  [text differs 4; assertion value 2]
+  6 watchPartyMajorEvent  [old sheet content not on the part page 4; text differs 2]
+  5 dietaryHoldsTwo  [old sheet content not on the part page 5]
+  5 theDemoShowsWhatItSays  [timeout waiting on a control 4; old sheet content not on the part page 1]
+  5 theHostChoosesTheInvite  [old sheet content not on the part page 4; text differs 1]
+  5 theRailIsTheList  [old sheet content not on the part page 4; text differs 1]
+  5 totalSurvivesScroll  [old sheet content not on the part page 5]
+  4 theBoardPackageFollowUps  [old sheet content not on the part page 4]
+  4 theTripDetailsPostToEveryone  [assertion value 4]
+  4 addSeveralItemsAtOnce  [timeout waiting on a control 4]
+  4 taskOwnership  [old sheet content not on the part page 4]
+  3 aCashBarAsksWhatTheHostStillCovers  [old sheet content not on the part page 2; text differs 1]
+  3 bringersComeFromTheGuestList  [old sheet content not on the part page 2; timeout waiting on a control 1]
+  3 everyActionIsReallyFortyFour  [old sheet content not on the part page 3]
+  3 indoorsOrOutside  [old sheet content not on the part page 2; text differs 1]
+  3 mobileTapFloor  [old sheet content not on the part page 1; element missing 1; timeout waiting on a control 1]
+  3 noSmallCapitalsOnTheBoard  [old sheet content not on the part page 2; element missing 1]
+  3 shoppingTakeaway  [old sheet content not on the part page 3]
+  3 theSpaceSheetLeadsWithThePlace  [old sheet content not on the part page 3]
+  3 theSpreadCountsWhatTheHeroCounts  [old sheet content not on the part page 3]
+  2 aBareCityIsATownNotAPlace  [text differs 2]
+  2 aSheetOpensAtItsTop  [geometry probe found nothing 1; timeout waiting on a control 1]
+  2 everyInputHasAVisibleLabel  [assertion value 1; old sheet content not on the part page 1]
+  2 oneWayBackFromADraft  [old sheet content not on the part page 2]
+  2 rankedReorder  [old sheet content not on the part page 1; assertion value 1]
+  2 smallLinksAreTappable  [timeout waiting on a control 2]
+  2 theInviteAsksForWhatIsMissing  [assertion value 2]
+  2 theSmallSheetsSayItPlainly  [assertion value 1; old sheet content not on the part page 1]
+  2 wandaHerNight  [text differs 1; old sheet content not on the part page 1]
+  2 yourWordsStayWithTheirEvent  [old sheet content not on the part page 2]
+  1 aDateChangeIsUndoneNotConfirmed  [old sheet content not on the part page 1]
+  1 aChosenCallIsNotACatchUp  [old sheet content not on the part page 1]
+  1 aFriendsgivingIsItsOwnPlan  [old sheet content not on the part page 1]
+  1 anEditOnTheSecondDeviceStillSyncs  [assertion value 1]
+  1 aPlusOneRowSaysWhoItBrings  [old sheet content not on the part page 1]
+  1 aTownSuggestsItsMarket  [old sheet content not on the part page 1]
+  1 everyDraftHasItsOwnVoices  [old sheet content not on the part page 1]
+  1 everySheetKeepsTheCohesionRules  [old sheet content not on the part page 1]
+  1 friendsBringTheSides  [old sheet content not on the part page 1]
+  1 marketUnderTwoNames  [old sheet content not on the part page 1]
+  1 theCalendarRowsAct  [timeout waiting on a control 1]
+  1 theDatePollAsksOnTheInvite  [old sheet content not on the part page 1]
+  1 theGuestListAsksTheRest  [old sheet content not on the part page 1]
+  1 theGuestQrIsAKitSheet  [old sheet content not on the part page 1]
+  1 theGuestsKitStaysInHostv2  [old sheet content not on the part page 1]
+  1 theInviteDesignDoorOpensTheKit  [text differs 1]
+  1 theInviteWearsItsColors  [old sheet content not on the part page 1]
+  1 theMenuHeroRollsToTheNextQuestion  [old sheet content not on the part page 1]
+  1 theShellHasFourTabs  [element missing 1]
+  1 theStartTimeHasTwoEditorsAndOneStore  [old sheet content not on the part page 1]
+```
+After merging vendors final (2144d9e, d0e8288e) and rebuilding: aCashBarAsksWhatTheHostStillCovers,
+theBoardPackage and theDemoShowsWhatItSays are green; theBoardPackageFollowUps keeps 1 (row 5,
+Dietary needs). Sheets residue: 267 in 68 specs.

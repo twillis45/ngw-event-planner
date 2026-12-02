@@ -166,7 +166,10 @@ test.describe('the rail does not drift', () => {
     // opens the command palette, an overlay that swallows the next click, so
     // walking the whole rail blind hung on a click timeout that looked nothing
     // like the drift this test is about.
-    const doors = page.locator('.srail-g:not(:last-child) .srail-row:not(.srail-min)');
+    // The new shell's sidebar (the default since 12/1/2026) opens with a head
+    // group, the plan's name (Your plans) and Search, which are not sections
+    // either: Search is the same palette.
+    const doors = page.locator('.srail-g:not(:last-child):not(.srail-head) .srail-row:not(.srail-min)');
     const n = await doors.count();
     expect(n).toBeGreaterThan(8);
 
