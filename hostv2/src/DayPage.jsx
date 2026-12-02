@@ -42,6 +42,9 @@ export default function DayPage(props) {
   const [pathOpen, setPathOpen] = useState(false);
   // After the doors open the day-of card steps aside; its path step still opens it (?parts=new).
   const [listAfterDoors, setListAfterDoors] = useState(false);
+  // WHEN IT'S SETTLED (owner, 12/2/2026: "Do the recommended"): a finished
+  // day-of list is one line that a tap reopens (?parts=new).
+  const [dayofSettledOpen, setDayofSettledOpen] = useState(false);
   // THE DAY'S PENCIL OFFER, ONCE: an untimed day proposes a start (or asks her to
   // confirm ours). Read by the offer card and by the walk-through's button, which
   // steps down to soft while the offer is up — one lit button on The Day (owner,
@@ -147,6 +150,15 @@ export default function DayPage(props) {
                 // own day-of step IS that step, so it reads and writes the step.
                 const isChecked = (p) => p.checked;
                 const done = rc.done;
+                if (partsNew && done === rc.items.length && !dayofSettledOpen) return (
+                  <div className="card dayof-card">
+                    <button type="button" className="frow got" data-dayof-collapsed onClick={() => setDayofSettledOpen(true)}>
+                      <span className="fcheck" aria-hidden="true" />
+                      <span className="f-main"><span className="f-name">{DAY_OF_LIST_LABEL}</span><span className="f-sub">All {rc.items.length} confirmed</span></span>
+                      <span aria-hidden="true">›</span>
+                    </button>
+                  </div>
+                );
                 const toggle = (key) => {
                   const it = rc.items.find((p) => p.key === key);
                   if (it && it.via === 'step' && !checked[key]) { toggleTask(it.stepIndex); return; }
@@ -218,6 +230,7 @@ export default function DayPage(props) {
   const listOnPage = !liveDay || !doorsOpen || !!partsNew;
   const openDayOfList = () => {
     setDayofHidden(false);
+    setDayofSettledOpen(true);
     if (liveDay && doorsOpen) setListAfterDoors(true);
     requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.querySelector('[data-dayof-item]'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }));
   };
@@ -338,7 +351,9 @@ export default function DayPage(props) {
               )}
               {!foldDay && nudgeFor('program')}
               {!foldDay && momentSuggestion()}
-              {dayAlerts.map(a => {
+              {/* "Next up at …" names the moment the now card or the next row
+                  already shows; on the live day (?parts=new) it is not repeated. */}
+              {dayAlerts.filter(a => !(foldDay && a.id === 'heads-next')).map(a => {
                 // THEY'RE HERE (owner, 11/26/2026: "Yes add They're here to hostv2").
                 // A vendor's late or arrival alert carries the one tap that ends it:
                 // lib/dayOfEdits vendorArrivalEdit, the arrivalStatus the alert reads
@@ -950,7 +965,7 @@ export default function DayPage(props) {
                               style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', color: 'var(--steel-soft)', fontWeight: 600, cursor: 'pointer' }}>Set a time ›</button>
                           </>)) : null}
                         </p>
-                        <button className={'cta' + ((dayPencilOffer || startQ) ? ' soft' : '')} style={{ marginTop: 'var(--sp-4)' }} onClick={() => {
+                        <button className={'cta' + ((dayPencilOffer || startQ || (partsNew && days !== 0)) ? ' soft' : '')} style={{ marginTop: 'var(--sp-4)' }} onClick={() => {
                           const cue = cur;
                           // DAY-OF ONLY: write the per-cue done flag (event.rosDone; effectiveRos overlays it).
                           if (days === 0 && cue && cue.id) {
@@ -1105,11 +1120,14 @@ export default function DayPage(props) {
                           const now = phases.find(p => p.state === 'now');
                           const left = lastDone ? `${lastDone.label} done` : (now ? now.label : '');
                           const beats = phases.reduce((n, p) => n + Math.max(0, (p.total || 0) - (p.done || 0)), 0);
+                          // Before the day nothing could have been done yet, so the
+                          // caption is neutral, not amber (?parts=new; owner, 12/2/2026).
+                          const captionTone = lastDone ? 'var(--ok)' : partsNew && days > 0 ? 'var(--carbon-muted)' : 'var(--warn)';
                           return (
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
                               gap: 12, marginTop: 8 }}>
                               <span style={{ fontSize: 'var(--t-caption)', fontWeight: 650,
-                                color: lastDone ? 'var(--ok)' : 'var(--warn)' }}>{left}</span>
+                                color: captionTone }} data-spine-caption>{left}</span>
                               <span style={{ fontSize: 'var(--t-caption)', color: 'var(--carbon-muted)' }}>
                                 {beats} {beats === 1 ? 'beat' : 'beats'} to go
                               </span>

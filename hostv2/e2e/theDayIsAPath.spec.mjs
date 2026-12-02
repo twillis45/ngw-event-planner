@@ -159,12 +159,15 @@ test('the live day is uncluttered: the now card comes before the path, and the e
   await expect(more.getByText('Reminders in your calendar')).toBeVisible();
 });
 
-test('the playbook nudge folds into "More for today"; the day alert stays in view', async ({ page }) => {
+test('the playbook nudge folds into "More for today"; the next moment stays in view, once', async ({ page }) => {
   await boot(page, { at: '19:10:00' });
-  // The time-critical alert (lib/dayAlerts) stays above the now card.
-  const alert = page.locator('[data-day-alert]', { hasText: 'Next up at 8:30 PM' });
-  await expect(alert).toBeVisible();
-  expect(await alert.evaluate((e) => !e.closest('details[data-day-more]'))).toBe(true);
+  // The next moment is in view above the fold (owner, 12/2/2026, superseding
+  // the 12/1 "keep the Next up alert": it showed the same moment twice). It is
+  // the "Then" list's next row, not folded away, and not repeated as an alert.
+  const next = page.locator('.then-row', { hasText: 'Cake' });
+  await expect(next).toBeVisible();
+  expect(await next.evaluate((e) => !e.closest('details[data-day-more]'))).toBe(true);
+  await expect(page.locator('[data-day-alert]', { hasText: 'Next up at 8:30 PM' })).toHaveCount(0);
   // The playbook's nudge is not on the page until "More for today" opens.
   const nudge = page.getByText(/Many hosts anchor the day/);
   await expect(nudge).toBeHidden();
