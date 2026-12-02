@@ -22,7 +22,7 @@
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
 
-import { partTitle } from './fixtures.mjs';
+import { partTitle, openSectionByName } from './fixtures.mjs';
 const BASE = previewUrl(Number(process.env.PW_SYNCTEST_PORT || 5244));
 const PROJECT = 'https://synctest.supabase.co';
 const STUDIO = '11111111-2222-3333-4444-555555555555';
@@ -101,9 +101,11 @@ const createSignedOut = async (page) => {
   await expect(page.locator('.rv-sname')).toContainText(/Game Night/);
 };
 
-// The desktop rail's door (this spec runs at desktop only).
+// The sidebar's door. The old desktop rail ("Sections") is the old shell's;
+// the new shell (the default since 12/1/2026) lists You & settings in its
+// sidebar, which openSectionByName finds on either.
 const openSettings = async (page) => {
-  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'You & settings' }).click();
+  await openSectionByName(page, 'You & settings');
   await expect(partTitle(page)).toHaveText('You & settings', { timeout: 8000 });
 };
 

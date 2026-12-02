@@ -546,6 +546,13 @@ export const openPartMore = async (page, part, label, opts = {}) => {
   const timeout = opts.timeout || 8000;
   const kit = page.locator(`[data-parts-kit="${part}"]`);
   if (!(await kit.count())) return;
+  // A card opened over the page (its lead item, below the three-column widths)
+  // leaves the page under it, inert (data-under): close the card first, as she
+  // would, and the page's ⋯ is in reach.
+  for (let i = 0; i < 2 && (await kit.first().getAttribute('data-under')) !== null; i++) {
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+  }
   await kit.getByRole('button', { name: 'More', exact: true }).first().click({ timeout });
   const esc = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   await page.locator(`[data-more="${part}"]`).getByRole('button', { name: new RegExp('^' + esc) }).first().click({ timeout });

@@ -26,7 +26,7 @@
 //
 // The clock is fixed so "N days to go" copy, and the wrapping it causes,
 // is the same on every run.
-import { test, expect, settled, sheetSettled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, openVendorCards } from './fixtures.mjs';
 import { underFloor, destructiveNotLast, unlabeledFields, clippedSideways } from './floorProbes.mjs';
 import { KNOWN } from './cohesionSweepKnown.mjs';
 
@@ -153,7 +153,7 @@ test.describe('every sheet keeps the cohesion rules', () => {
   test('an opened vendor, with its status picker', async ({ page }, info) => {
     test.setTimeout(60_000);
     await boot(page);
-    await openSectionByName(page, 'People you’re hiring', { settle: 600 });
+    await openVendorCards(page, { settle: 600 });   // the cards, one tap down from the part page
     await sheetSettled(page);
     const card = page.locator('.sheet .vcard:has(button[data-vaction="booking"])').first();
     await card.locator('.vc-head').click();
@@ -195,7 +195,7 @@ test.describe('nothing tappable is clipped at iPad Safari landscape, 1000x690', 
   test('an opened vendor, with its status picker', async ({ page }) => {
     test.setTimeout(60_000);
     await boot(page);
-    await openSectionByName(page, 'People you’re hiring', { settle: 600 });
+    await openVendorCards(page, { settle: 600 });   // the cards, one tap down from the part page
     await sheetSettled(page);
     const card = page.locator('.sheet .vcard:has(button[data-vaction="booking"])').first();
     await card.locator('.vc-name').click();

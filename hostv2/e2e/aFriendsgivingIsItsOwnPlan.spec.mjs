@@ -1,4 +1,4 @@
-import { test, expect, settled, openSectionByName, partSurface } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, partSurface, openPartMore } from './fixtures.mjs';
 
 // ─── A FRIENDSGIVING IS ITS OWN PLAN (11/15/2026) ───────────────────────────
 // The owner's test event, typed the way a host types it: a Friendsgiving this
@@ -33,6 +33,9 @@ test('typed in one sentence, a Friendsgiving becomes a potluck plan, not a famil
 
   // The calls a Friendsgiving host makes, in its own words.
   await openSectionByName(page, 'Calls to make');
+  // Calls to make and Food are part pages (the default since 12/1/2026); every
+  // call and the whole list are on their sheets, the page's ⋯.
+  await openPartMore(page, 'calls', 'Every call on one page');
   const calls = partSurface(page);
   await expect(calls).toContainText('Who cooks what');
   await expect(calls).toContainText('How are drinks handled');
@@ -41,6 +44,7 @@ test('typed in one sentence, a Friendsgiving becomes a potluck plan, not a famil
   // The shopping list: the host's turkey and the basics. Friends' dishes are
   // assigned, so they are not the host's buys.
   await openSectionByName(page, 'Food, drinks & supplies');
+  await openPartMore(page, 'food', 'Everything on one page');
   const spread = partSurface(page);
   // One food page (owner, 11/24/2026): no Plan/Shop tabs, and the list is always open.
   // The list is grouped; open the Food and Supplies groups to reach the rows.
