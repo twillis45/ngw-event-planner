@@ -314,6 +314,33 @@ export const revealBar = async (page) => {
 const anyDoor = (page, timeout = 15_000) =>
   page.locator('.srail-row, [data-tt-bar], [data-shell-tabs], .ev-eyebrow').first().waitFor({ state: 'attached', timeout });
 
+// AN OPEN SHEET IS CLOSED BEFORE A DOOR IS WALKED (flip triage C5, 12/2/2026):
+// at 768 the rail sits under the open sheet's scrim, so ☰ and the rail rows
+// take no click. Blur first (a focused field keeps Escape), then Escape, up to
+// twice (a sheet opened from inside another closes back to the first).
+const closeOpenSheets = async (page) => {
+  for (let i = 0; i < 2 && await page.locator('.sheet').count(); i++) {
+    await page.evaluate(() => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); });
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+  }
+};
+// A section's rail row, by its words (flip triage C7): never the plan switcher,
+// whose label carries the plan's own name ("Your plans. This one: Ask Probe
+// Party" matched "Ask"), and the one a host can see when the label is twice
+// in the page (the sidebar's hidden copy matched first).
+const railRow = (page, name) => page.locator('.srail-row:not([data-shell-plan])', { hasText: name });
+const openRailRow = async (page, name, timeout) => {
+  const rail = railRow(page, name);
+  await closeOpenSheets(page);
+  if (!(await rail.filter({ visible: true }).count()) && await page.locator('[data-shell-menu]').isVisible()) {
+    await openShellMenu(page, timeout);
+  }
+  const seen = rail.filter({ visible: true }).first();
+  await seen.waitFor({ state: 'visible', timeout });
+  await seen.click({ timeout });
+};
+
 // THE IPAD UPRIGHT'S SIDEBAR SLIDES IN (the new shell's pane, the default
 // since 12/1/2026): its rows are in the page but inert until the menu button
 // opens it, so a helper that walks the rail opens it first, as she would. A
@@ -355,16 +382,12 @@ export const openSectionByName = async (page, name, opts = {}) => {
   const timeout = opts.timeout || 8000;
   await anyDoor(page);
   await closeKitLayer(page);
-  const rail = page.locator('.srail-row', { hasText: name });
   if (await page.locator('.srail-row').count()) {
     // THE NEW SHELL'S ONE-PANE DOOR (?shell=new at 601-1023, 12/2/2026): the
     // rail is drawn but tucked away behind "Show places"; open it first
-    // (main's invite-swatch-proximity hunk, through this branch's openShellMenu).
-    if (!(await rail.first().isVisible()) && await page.locator('[data-shell-menu]').isVisible()) {
-      await openShellMenu(page, timeout);
-      await rail.first().waitFor({ state: 'visible', timeout });
-    }
-    await rail.first().click({ timeout });
+    // (main's invite-swatch-proximity hunk), with any open sheet closed (C5)
+    // and the row a host can see (C7).
+    await openRailRow(page, name, timeout);
   } else if (await page.locator('[data-shell-tabs]').count()) {
     // THE NEW SHELL'S PHONE DOOR (?shell=new, #363): every section is a row on
     // Your plan (theNewShellKeepsEveryFeature), so the walk is the tab, then the row.
@@ -502,8 +525,16 @@ export const goToStage = async (page, label, opts = {}) => {
 export const openMenuDoor = async (page, label, opts = {}) => {
   const timeout = opts.timeout || 8000;
   await anyDoor(page);
-  const rail = page.locator('.srail-row', { hasText: label });
-  if (await rail.count()) { await openShellMenu(page, timeout); await rail.first().click({ timeout }); return; }
+  if (await railRow(page, label).count()) { await openRailRow(page, label, timeout); return; }
+  // The new shell's phone (flip triage C4): You & settings, Ask, Feeling
+  // stuck? and the Pass are rows on Your plan, as every section is.
+  const tabs = page.locator('[data-shell-tabs]');
+  if (await tabs.count()) {
+    await closeOpenSheets(page);
+    await tabs.getByRole('button', { name: 'Your plan', exact: true }).click({ timeout });
+    await page.locator('[data-your-plan] [data-yp-section]', { hasText: label }).first().click({ timeout });
+    return;
+  }
   const bar = page.locator('[data-tt-bar]');
   if (await bar.count()) {
     if (await page.locator('.sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
@@ -522,6 +553,21 @@ export const openMenuDoor = async (page, label, opts = {}) => {
 export const openJumpTo = async (page) => {
   // The 13" iPad upright: the rail is the menu, always open (owner ruling 8).
   if (await page.locator('.srail [data-rail-stage]').count()) return;
+  // The new shell (flip triage C4): the index is Your plan on a phone, and the
+  // sidebar (opened, where it slides in) from 768.
+  const tabs = page.locator('[data-shell-tabs]');
+  if (await tabs.count()) {
+    await closeOpenSheets(page);
+    await tabs.getByRole('button', { name: 'Your plan', exact: true }).click();
+    await expect(page.locator('[data-your-plan]')).toBeVisible();
+    return;
+  }
+  if (await page.locator('[data-shell-side]').count()) {
+    await closeOpenSheets(page);
+    await openShellMenu(page);
+    await expect(page.locator('[data-shell-side]').first()).toBeVisible();
+    return;
+  }
   const bar = page.locator('[data-tt-bar]');
   if (await bar.count()) {
     await revealBar(page);
@@ -532,7 +578,9 @@ export const openJumpTo = async (page) => {
   await page.locator('[aria-label="Menu"]').first().click();
   await expect(page.locator('#sheet-title')).toHaveText('Menu');
 };
-export const passRow = (page) => page.locator('.nav-pass, .tt-index-pass, .srail:has([data-rail-stage]) .srail-pass');
+// The new shell (flip triage C4): Your plan's Pass row on a phone, the
+// sidebar's from 768.
+export const passRow = (page) => page.locator('.nav-pass, .tt-index-pass, .srail:has([data-rail-stage]) .srail-pass, [data-your-plan] [data-yp-section="pass"], [data-shell-side] .srail-pass');
 
 // ─── THE CHECKLIST'S STEPS OPEN IN PLACE (cohesion batch D, 11/24/2026) ──────
 // Owner D1–D5: the first open step is "Up next" (its route is the sheet's one

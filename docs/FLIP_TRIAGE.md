@@ -864,3 +864,36 @@ After the merge:
 - e2e:build passes, and vitest passes 276/276 (whatsNewIsCurrent passes too).
 - Smoke runs on mobile, tablet-land and desktop pass 40 of 44: aLongActionLeavesTheMore, theInviteColorsSitByThePreview, theHiringPageCountsConflicts, theCalendarShowsTheHourAndTheSky and escapeClosesWhatItOpened all pass.
 - New from main: aFullBarBuysTheLiquor (desktop-only, 4 tests) fails here as C2+C3. It reads `.sheet .fgroup` (Drinks) and `[data-food-section="bringing"]` from the Food sheet, and the Bar / Beverage row from the Money sheet; on this branch both are one tap down. This is a food spec, so it goes to the sheets session along with the six.
+
+## Shared helpers: C4, C5, C7 (fixtures.mjs)
+
+- C5, `closeOpenSheets`: blur, then Escape up to twice while a `.sheet` is open, before the rail or ☰ is walked.
+- C7, `railRow`/`openRailRow`: rail rows never match the plan switcher (`[data-shell-plan]`, whose label carries the plan's name), and the row clicked is the visible one, opening the sidebar first where it slides in. This keeps the 7d263f0 condition.
+- C4:
+  - `openMenuDoor` gains a phone branch for the new shell (Your plan → `[data-yp-section]` row: You & settings, Ask, Feeling stuck?, the Pass).
+  - `openJumpTo` gains the new shell (Your plan on a phone; the sidebar from 768).
+  - `passRow` adds `[data-yp-section="pass"]` and the sidebar's `.srail-pass`.
+- C1 and C6 are per-spec (goToStage 'Your plan'; spec-local `.srail-row` clicks → openSectionByName/openMenuDoor), so they are handled in step 2.
+
+Measured against the matrix (same specs, mobile + tablet). Thirteen helper-dependent specs went from 82 failures to 40:
+
+| spec | before | after |
+|---|---|---|
+| hostSignalsAreCollectable | 8 | 0 |
+| theHostCanTurnTheLightsOn | 4 | 0 |
+| passSalesPausedSaysPaused | 2 | 0 |
+| everyTownFieldUsesTheList | 1 | 0 |
+| whatsNewOpensFromTheVersionLine | 1 | 0 |
+| thePassIsOnTheBoard | 8 | 3 |
+| recoverySurface | 8 | 4 |
+| aSecondPartyIsFreeToPlan | 8 | 4 |
+| restoreCountsTellTheTruth | 4 | 2 |
+| operationalFailuresReport | 10 | 9 |
+| whatSurvivedTheRetirement | 9 | 8 |
+| nothingReadsDarkOnDarkInLight | 8 | 8 |
+
+On desktop and tablet-land: everySectionHasADisplayHeadline 2 → 0 and thePassIsOnTheBoard is green; aSecondPartyIsFreeToPlan and theProfileFollowsTheAccount remain.
+
+What remains is spec-local doors (`.ev-eyebrow`, spec-local `.srail-row` "You & settings", a `/^The One-Event Pass/` role name) and C2/C3 (step 2).
+
+statusInkReadsOnScreen:167 ("After", mobile) now fails 2 tests: `.mega-sub, section > .empty` is not on After. It fails the same way with the pre-change fixtures, so it is not from this change. It came in with the .12 merge or is newly reached. To classify.
