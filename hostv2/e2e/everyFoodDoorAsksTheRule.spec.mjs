@@ -160,6 +160,7 @@ test('the door and the food page agree: menu settled, buying left, 8 dishes unna
   await boot(page, ev, '?elegant=1');
   await openSectionByName(page, /Food, drinks & supplies/);
   await settled(page);
+  await partStep(page, 'food', 'menu'); // unfolds Start to finish where it is folded
   await expect(page.locator('[data-parts-kit="food"] [data-step][data-state="now"]')).toHaveCount(1);
   const lit = await page.locator('[data-parts-kit="food"] [data-step][data-state="now"]').getAttribute('data-step');
   expect(lit, 'the food page lights Who brings what').toBe('bring');

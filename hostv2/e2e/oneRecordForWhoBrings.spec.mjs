@@ -98,7 +98,8 @@ test('?parts=old: a name set on Shop is on Bringing, and on the guest\'s row', a
   await settled(page);
   // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
   await toFoodSheet(page);
-  expect(await selectedTab(page)).toBe('Shop');
+  // Ruling 12/2/2026: the brought dishes are unnamed, so the door opens Bringing.
+  expect(await selectedTab(page)).toBe('Bringing');
   const beans = bringing(page).locator('[data-bringer-row="p_green_beans"]');
   await expect(beans).toContainText('Add a name');
   await beans.click();

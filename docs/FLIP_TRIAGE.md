@@ -559,3 +559,16 @@ one source, not that order."
   opens Bringing"), oneRecordForWhoBrings.spec's board row (opens Bringing).
 - New: theFoodDoorFollowsThePath.test.js (the door equals the path's lit step across five
   states), and the e2e row "the door and the food page agree: … → Who brings what".
+- Red first (e2e, the pre-ruling build): 5 rows red, among them the agreement row (the page lit
+  "bring", the door landed on Shop) and the board row (received "Shop"). With the ruling:
+  everyFoodDoorAsksTheRule and oneRecordForWhoBrings 36 / 36 on desktop and mobile;
+  oneRecordForWhoBrings's "?parts=old: a name set on Shop …" now opens on Bringing (the ruling's
+  case; the rest of the row unchanged). Unit: root 14954 passed, 0 failed; hostv2 vitest 255 / 255.
+- Specs that name the old door in comments (theRevealCountsTheWholeList, gold07RsvpCascade,
+  whatSurvivedTheRetirement, pinnedTotalCountsWhatItPrices, whichRegionalAnswer,
+  watchPartyMajorEvent) still fail only on rows that failed on the unpinned baseline; they are in
+  the helpers' queues.
+
+## Re-measure before the CI push (12/2)
+This branch's 23 specs plus theCalendarRowsAct, desktop and mobile, at the merge of both helpers
+(9d3b4a02): 270 passed, 3 skipped, 0 failed.
