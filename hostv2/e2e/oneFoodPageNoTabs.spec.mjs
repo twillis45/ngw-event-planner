@@ -11,7 +11,7 @@
 // opened 'foodplan', 'bringing' or 'food' lands on its section of the one page.
 // One source for each piece: a brought dish is listed once, and the list's
 // actions once.
-import { test, expect, settled, dateIn, openSectionByName, sheetSettled } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, sheetSettled, partSurface } from './fixtures.mjs';
 
 const ALL_SET = {
   hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts',
@@ -47,7 +47,7 @@ const boot = async (page, ev) => {
   await page.goto('?elegant=1');
   await settled(page);
 };
-const sheet = (page) => page.locator('.sheet').last();
+const sheet = (page) => partSurface(page);
 const openSpread = async (page) => {
   await openSectionByName(page, /Food, drinks & supplies/);
   await sheetSettled(page);

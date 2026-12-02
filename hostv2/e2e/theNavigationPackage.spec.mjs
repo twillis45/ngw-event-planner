@@ -31,7 +31,7 @@
 // The plan is the owner's own sentence, typed into creation, with the page
 // clock pinned to Monday 11/23/2026 (Thursday 11/26 is three days out).
 import { test, expect } from '@playwright/test';
-import { settled, sheetSettled } from './fixtures.mjs';
+import { settled, sheetSettled, partTitle } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
 
 // The sign-in row only exists where sign-in does: the synctest bundle (a fake
@@ -161,7 +161,7 @@ test.describe('phone 390x844', () => {
     expect(ask.top).toBeGreaterThan(r1.bottom);
     await page.locator('[data-tt-title]').click();
     await sheetSettled(page);
-    await expect(page.locator('#sheet-title')).toHaveText('Your plans');
+    await expect(partTitle(page)).toHaveText('Your plans');
     await ctx.close();
   });
 
@@ -336,7 +336,7 @@ test.describe('phone 390x844', () => {
     const bar = page.locator('[data-tt-bar]');
     await bar.getByRole('button', { name: 'All sections', exact: true }).click();
     await sheetSettled(page);
-    await expect(page.locator('#sheet-title')).toHaveText('All sections');
+    await expect(partTitle(page)).toHaveText('All sections');
     const doors = await page.evaluate(() => [...document.querySelectorAll('.sheet [data-door]')].map((e) => e.getAttribute('data-door')));
     for (const k of ['venue', 'guests', 'food', 'budget', 'tasks', 'decisions', 'ask', 'help', 'settings']) expect(doors.filter((d) => d === k), `door ${k} once`).toHaveLength(1);
     expect(new Set(doors).size).toBe(doors.length);
@@ -345,7 +345,7 @@ test.describe('phone 390x844', () => {
     for (const t of tiles) { expect(t.h).toBeGreaterThanOrEqual(44); expect(t.right).toBeLessThanOrEqual(PHONE.width); }
     await page.locator('.sheet [data-door="help"]').click();
     await sheetSettled(page);
-    await expect(page.locator('#sheet-title')).toHaveText('Feeling stuck?');
+    await expect(partTitle(page)).toHaveText('Feeling stuck?');
     await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     await bar.getByRole('button', { name: 'Search', exact: true }).click();
     await expect(page.locator('.palette input, [role="combobox"]').first()).toBeVisible();

@@ -10,7 +10,7 @@
 // 44 px tall everywhere. The rail's "Narrow" says what she will see: "Icons
 // only" (F5).
 import { test, expect } from '@playwright/test';
-import { settled, openSectionByName, sheetSettled } from './fixtures.mjs';
+import { settled, openSectionByName, sheetSettled, partTitle } from './fixtures.mjs';
 
 const SIZES = [[390, 844, true], [834, 1194, true], [1024, 1366, true], [1194, 834, true], [1440, 900, false]];
 
@@ -39,7 +39,7 @@ for (const vp of SIZES) {
     expect(railUp, 'the rail is up from 1024').toBe(vp[0] >= 1024);
     await openSectionByName(page, 'Your money');
     await sheetSettled(page);
-    await expect(page.locator('#sheet-title')).toHaveText('Your money');
+    await expect(partTitle(page)).toHaveText('Your money');
     const back = page.locator('.sheet .sheet-back');
     if (railUp) {
       await expect(back, 'no "‹ Sections" beside the rail').toHaveCount(0);

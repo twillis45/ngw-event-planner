@@ -41,7 +41,7 @@
 //      search reads "Guests & invite" (same destination); search for "invite"
 //      lands there.
 import { test, expect } from '@playwright/test';
-import { settled, sheetSettled, openSectionByName } from './fixtures.mjs';
+import { settled, sheetSettled, openSectionByName, partSurface, partTitle } from './fixtures.mjs';
 
 const dateIn = (d) => { const t = new Date(); t.setDate(t.getDate() + d); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
 
@@ -289,7 +289,7 @@ test('4: a long press turns the title into a field in place, its text selected; 
   // A single tap is still the events sheet (the 11/23 ruling).
   await page.locator('[data-tt-title]').click();
   await sheetSettled(page);
-  await expect(page.locator('#sheet-title')).toHaveText('Your plans');
+  await expect(partTitle(page)).toHaveText('Your plans');
   await ctx.close();
 });
 
@@ -309,7 +309,7 @@ test('4: on a desktop (a mouse, no touch), a double-click renames; one click sti
   expect(await page.locator('[data-rename-tip]').count(), 'the press-and-hold tip is a touch screen’s').toBe(0);
   await page.locator('[data-tt-title]').click();
   await sheetSettled(page);
-  await expect(page.locator('#sheet-title')).toHaveText('Your plans');
+  await expect(partTitle(page)).toHaveText('Your plans');
   await ctx.close();
 });
 
@@ -498,12 +498,12 @@ test('7: the Guests door reads “Guests & invite” in All sections, the 13" ra
   let { ctx, page } = await created(browser, PHONE);
   await page.locator('[data-tt-bar]').getByRole('button', { name: 'All sections' }).click();
   await sheetSettled(page);
-  const tiles = await page.locator('.sheet').last().locator('[data-door]').allInnerTexts();
+  const tiles = await partSurface(page).locator('[data-door]').allInnerTexts();
   expect(tiles.map((t) => t.trim())).toContain('Guests & invite');
   expect(tiles.map((t) => t.trim()), 'one door, renamed').not.toContain('Guests');
-  await page.locator('.sheet').last().locator('[data-door]', { hasText: 'Guests & invite' }).first().click();
+  await partSurface(page).locator('[data-door]', { hasText: 'Guests & invite' }).first().click();
   await sheetSettled(page);
-  await expect(page.locator('#sheet-title')).toHaveText(/Guest list|People/);
+  await expect(partTitle(page)).toHaveText(/Guest list|People/);
   await page.keyboard.press('Escape'); await page.waitForTimeout(400);
   // Search: "invite" lands on it.
   await page.locator('[data-tt-bar]').getByRole('button', { name: 'Search' }).click();
@@ -512,7 +512,7 @@ test('7: the Guests door reads “Guests & invite” in All sections, the 13" ra
   await expect(first).toContainText('Guests & invite');
   await first.click();
   await sheetSettled(page);
-  await expect(page.locator('#sheet-title')).toHaveText(/Guest list|People/);
+  await expect(partTitle(page)).toHaveText(/Guest list|People/);
   await ctx.close();
   // The 13" rail.
   ({ ctx, page } = await created(browser, TALL13));

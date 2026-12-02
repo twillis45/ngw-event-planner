@@ -10,7 +10,7 @@
 //   P1-9  Make it yours opens on her story and meaning
 //   P1-15 no risk asks for the dress code she set
 //   Ceremony: asked once (owner, "Ask once"); Surprise: marked rows (owner)
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, partSurface } from './fixtures.mjs';
 
 const bodyText = (page) => page.evaluate(() => (document.body.innerText || '').replace(/\s+/g, ' '));
 const tapText = (page, src) => page.evaluate((s) => {
@@ -119,7 +119,7 @@ test('P1-2: the Venue sheet does not re-ask about a booked hall, and Save is not
   await openWanda(page);
   await openSectionByName(page, 'Venue');
   await settled(page);
-  const sheet = page.locator('.sheet').last();
+  const sheet = partSurface(page);
   await expect(sheet).toContainText('Freedom Hall at VFW Post 1847 · Upper Marlboro, MD');
   await expect(sheet).not.toContainText('Is this a private home, or a venue?');
   await expect(sheet.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
@@ -129,7 +129,7 @@ test('P1-9: Make it yours opens on her story and meaning', async ({ page }) => {
   await openWanda(page);
   await openSectionByName(page, 'Make it yours');
   await settled(page);
-  const sheet = page.locator('.sheet').last();
+  const sheet = partSurface(page);
   await expect(sheet.getByLabel('Their story, in a line or two')).toHaveValue('30 years in the Army, turning 50');
   await expect(sheet.getByLabel('Why this matters')).toHaveValue(/^Thirty years of Army service/);
   await expect(sheet.getByRole('button', { name: 'Save it' })).toBeDisabled();

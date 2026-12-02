@@ -19,7 +19,7 @@
 //     hit box is the element UNIONED with its pseudo-elements, so `.sheet-back`
 //     legitimately measures 16px tall and 44px tappable.
 import { test, expect } from '@playwright/test';
-import { settled, openWhatsCounted } from './fixtures.mjs';
+import { settled, openWhatsCounted, partTitle } from './fixtures.mjs';
 
 const EV = {
   id: 'E2E_TEST_tapfloor', type: 'Birthday', name: 'Tap floor', isDestination: true,
@@ -207,14 +207,14 @@ test('the account panel clears it — a surface this sweep had never measured', 
   const row = page.locator('.sheet [data-door="settings"]').first();
   const rowName = (await row.locator('span').first().innerText()).trim();
   await row.click();
-  await expect(page.locator('#sheet-title')).toBeVisible();
+  await expect(partTitle(page)).toBeVisible();
   // ONE NAME FOR ONE DESTINATION (host ruling, 2026-08-15). This row said
   // "You & settings" and the sheet it opens said "You & your account", so a
   // host had no way to tell they were the same place. The row and the thing it
   // opens must agree — that is the property, not either particular string.
-  expect(rowName).toBe((await page.locator('#sheet-title').innerText()).trim());
+  expect(rowName).toBe((await partTitle(page).innerText()).trim());
   // Premise: prove the panel actually opened before believing an empty sweep.
-  await expect(page.locator('#sheet-title')).toHaveText(/account|settings/i);
+  await expect(partTitle(page)).toHaveText(/account|settings/i);
   // ...and that there were controls on it to measure. Clean must mean measured.
   expect(await page.locator('.sheet button, .sheet a').count()).toBeGreaterThan(2);
   // MEASURE A SHEET AT REST (WebKit full run, 11/17/2026). The sweep hit-tests

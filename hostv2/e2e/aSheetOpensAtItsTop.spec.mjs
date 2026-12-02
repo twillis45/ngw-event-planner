@@ -17,7 +17,7 @@
 // scrolls by `.sheet-body` now, the scroller inside the `.sheet` dialog, so
 // that is what this file scrolls to the end and reads scrollTop from. The
 // claim is unchanged; only the element that holds the offset moved.
-import { test, expect, settled, sheetSettled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, dateIn, partSurface, partTitle } from './fixtures.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c): this spec drives the old Guests sheet. The
 // shared kit is now the default Guests door; ?guests=old keeps the old sheet for
@@ -71,7 +71,7 @@ const scrollSheetToEnd = (page) => page.evaluate(() => {
 // Leave the door scrolled to its end, then go through it to `name`.
 //   rail up:   a section is open and scrolled; the rail opens the next one.
 //   rail down: the Sections list is open and scrolled; its row opens it.
-const titleNow = (page) => page.locator('#sheet-title').first().innerText().catch(() => '');
+const titleNow = (page) => partTitle(page).first().innerText().catch(() => '');
 const openFromAScrolledSheet = async (page, name) => {
   let before = '';
   const rail = page.locator('.srail-row');
@@ -93,16 +93,16 @@ const openFromAScrolledSheet = async (page, name) => {
     const scrolled = await scrollSheetToEnd(page);
     if (!fits) expect(scrolled, 'premise: the index scrolled').toBeGreaterThan(0);
     before = await titleNow(page);
-    await page.locator('.sheet').last().locator('[data-door]', { hasText: name }).first().click();
+    await partSurface(page).locator('[data-door]', { hasText: name }).first().click();
   } else {
     if (await page.locator('.sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
     await page.locator('.ev-eyebrow').first().click();
     await sheetSettled(page);
-    await page.locator('.sheet').last().getByText('Jump to a section', { exact: false }).first().click();
+    await partSurface(page).getByText('Jump to a section', { exact: false }).first().click();
     await sheetSettled(page);
     expect(await scrollSheetToEnd(page), 'premise: the Sections list scrolled').toBeGreaterThan(0);
     before = await titleNow(page);
-    await page.locator('.sheet').last().getByText(name, { exact: false }).first().click();
+    await partSurface(page).getByText(name, { exact: false }).first().click();
   }
   await expect.poll(() => titleNow(page), { timeout: 8000 }).not.toBe(before);
   await page.waitForTimeout(500);

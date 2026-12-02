@@ -7,7 +7,7 @@
 // no swipe, bordered cards with a shadow. One frame for all of them now, so moving
 // from a new page into an old section no longer feels like a second app.
 // Phone 390×844 and iPad 1194×834. Made-up plan only.
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, partTitle } from './fixtures.mjs';
 
 const EV = {
   id: 'frame', name: 'Rosa’s 40th', type: 'Birthday Party', createdAt: '2026-11-20', date: dateIn(20),
@@ -34,7 +34,7 @@ for (const vp of [[390, 844], [1194, 834]]) {
     for (const [door, title] of SECTIONS) {
       await openSectionByName(page, door, { settle: 600 });
       const sheet = page.locator('.sheet[role="dialog"]');
-      await expect(page.locator('#sheet-title')).toHaveText(title);
+      await expect(partTitle(page)).toHaveText(title);
       await expect(sheet.locator('.sheet-grabber')).toBeVisible();
       const done = sheet.locator('.sheet-head').getByRole('button', { name: 'Done', exact: true });
       await expect(done).toBeVisible();

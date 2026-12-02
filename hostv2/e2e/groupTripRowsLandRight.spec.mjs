@@ -7,7 +7,7 @@
 // bookings, Updates to everyone, the stay. The rules were fixed, not the rows.
 // Jest twin (with the neighbors that must not move):
 // src/lib/__tests__/groupTripRowsLandRight.test.js.
-import { test, expect, settled, sheetSettled, dateIn, openSectionByName, checklistActionByTitle } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, dateIn, openSectionByName, checklistActionByTitle, partSurface, partTitle } from './fixtures.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const ID = 'e2e-trip-routes';
@@ -50,7 +50,7 @@ const tapRow = async (page, task, label) => {
   await btn.click();
 };
 const atTheStay = (page) => expect.poll(async () => /[?&]demo=lodging\b/.test(page.url())
-  || (await page.locator('#sheet-title').allInnerTexts()).includes('Travel & where everyone stays'), { timeout: 15_000 }).toBe(true);
+  || (await partTitle(page).allInnerTexts()).includes('Travel & where everyone stays'), { timeout: 15_000 }).toBe(true);
 
 test('"Book the place" opens Where everyone stays', async ({ page }) => {
   await tapRow(page, ROWS.book, 'Open where everyone stays');
@@ -65,13 +65,13 @@ test('"search the listing\'s address" opens Where everyone stays', async ({ page
 test('"Reserve the group dinners" opens People you’re hiring, not the Space list', async ({ page }) => {
   await tapRow(page, ROWS.dinners, 'Line them up');
   await sheetSettled(page);
-  await expect(page.locator('.sheet').last().locator('#sheet-title')).toHaveText('People you’re hiring');
+  await expect(partSurface(page).locator('#sheet-title')).toHaveText('People you’re hiring');
 });
 
 test('"Send a short list of house norms" opens Updates to everyone on the Guest list', async ({ page }) => {
   await tapRow(page, ROWS.norms, 'Open updates to everyone');
   await sheetSettled(page);
-  const box = page.locator('.sheet').last().locator('[data-host-updates]');
+  const box = partSurface(page).locator('[data-host-updates]');
   await expect(box).toBeVisible();
   await expect(box.getByRole('textbox', { name: 'Your update to every guest' })).toBeInViewport();
 });

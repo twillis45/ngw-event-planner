@@ -5,7 +5,7 @@
 // a plan with no date is asked for one ("Pick your date first") and its steps
 // are listed in order with their lead; a dated plan lists the steps it can't
 // place under "No date yet", each opening its step. Made-up plans.
-import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, dateIn, partTitle } from './fixtures.mjs';
 
 const boot = async (page, ev) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -34,7 +34,7 @@ test('no date: she is asked for one, and the steps read in order with their lead
   await expect(list.locator('.cal-item').first()).toContainText('Book the rental house');
   await expect(list.locator('.cal-item').first()).toContainText('10 weeks before');
   await cal.locator('[data-cal-pick-date]').getByRole('button', { name: 'Set the date' }).click();
-  await expect(page.locator('#sheet-title')).toHaveText('Date & time');
+  await expect(partTitle(page)).toHaveText('Date & time');
 });
 
 test('a dated plan names the steps it cannot place, and each opens', async ({ page }) => {
@@ -75,7 +75,7 @@ test('the ranges she offered guests, with how many said each works', async ({ pa
   await expect(poll.locator('.cal-item').nth(1)).toContainText('2 of 3 said it works');
   await expect(poll.locator('.cal-item').nth(1)).toContainText('Most');
   await poll.locator('.cal-item').nth(1).getByRole('button').click();
-  await expect(page.locator('#sheet-title')).toHaveText('Date & time');
+  await expect(partTitle(page)).toHaveText('Date & time');
 });
 
 // Gap 13: a trip's days carry their program, by slot, from the one schedule.

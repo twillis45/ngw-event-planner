@@ -9,7 +9,7 @@
 // opens the Guest list on Guest photos. Its count is the server's list; signed
 // out (401) or unreadable, there is no line at all.
 // Jest twin: src/lib/__tests__/theAlbumRowAddsTheLink.test.js.
-import { test, expect, settled, sheetSettled, dateIn, openSectionByName, checklistStepAction, openAllPhases } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, dateIn, openSectionByName, checklistStepAction, openAllPhases, partSurface } from './fixtures.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const HW_STEP = 'Share the photo corner pictures in one album link while the costumes are still the thing people are talking about — a week later it is last year';
@@ -40,7 +40,7 @@ const boot = async (page, e, photos) => {
   await settled(page);
   await openSectionByName(page, 'Your checklist');
   await sheetSettled(page);
-  return page.locator('.sheet').last();
+  return partSurface(page);
 };
 const stored = (page, id) => page.evaluate((i) => (JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').find((x) => x.id === i) || {}), id);
 const pending = (n) => Array.from({ length: n }, (_, i) => ({ id: 'p' + i, status: 'pending', created_at: '2026-11-01T20:00:00Z', url: 'https://e2e-mock.invalid/p.jpg' }));
@@ -63,7 +63,7 @@ test('Halloween: "Add the album link" opens After on the album field, and a publ
   await openSectionByName(page, 'Your checklist');
   await sheetSettled(page);
   await openAllPhases(page);   // a step the plan handled sits in its phase (cohesion batch D)
-  const row = page.locator('.sheet').last().locator('.frow').filter({ hasText: 'Share the photo corner pictures' });
+  const row = partSurface(page).locator('.frow').filter({ hasText: 'Share the photo corner pictures' });
   await expect(row).toHaveClass(/\bgot\b/);
   await expect(row).toContainText('your plan did this');
 });
@@ -88,7 +88,7 @@ test('photos waiting: a quiet line under the button opens Guest photos', async (
   expect(look.fill).toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
   await line.click();
   await sheetSettled(page);
-  await expect(page.locator('.sheet').last().locator('[data-host-photos]')).toBeVisible();
+  await expect(partSurface(page).locator('[data-host-photos]')).toBeVisible();
 });
 
 for (const [what, answer] of [['signed out (401)', 401], ['unreadable (500)', 500], ['none waiting', []]])

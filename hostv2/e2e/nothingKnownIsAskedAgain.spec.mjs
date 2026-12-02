@@ -13,7 +13,7 @@
 // deliberate confirm reads as one. Names and places are made up.
 // Jest twins: src/lib/__tests__/nothingKnownIsAskedAgain.test.js and
 // whatSheSaidIsWrittenDown.test.js.
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, partSurface } from './fixtures.mjs';
 
 const create = async (page, sentence) => {
   await page.addInitScript(() => { if (!sessionStorage.getItem('fresh')) { try { localStorage.clear(); } catch { /* private */ } sessionStorage.setItem('fresh', '1'); } });
@@ -30,15 +30,15 @@ const hero = async (page) => (await page.locator('.hero').first().innerText()).r
 const calls = async (page) => {
   await openSectionByName(page, 'Calls to make');
   // The decided calls are one green row until reopened (DoneFold, owner 11/24/2026).
-  const fold = page.locator('.sheet').last().locator('[data-done-fold]', { hasText: /Settled · all \d+ decided/ });
+  const fold = partSurface(page).locator('[data-done-fold]', { hasText: /Settled · all \d+ decided/ });
   if (await fold.count()) { await fold.click(); await page.waitForTimeout(300); }
-  const t = (await page.locator('.sheet').last().innerText()).replace(/\r/g, '');
+  const t = (await partSurface(page).innerText()).replace(/\r/g, '');
   const at = t.search(/\nSETTLED\n/i);
   return { asks: at < 0 ? t : t.slice(0, at), settled: at < 0 ? '' : t.slice(at) };
 };
 const checklist = async (page) => {
   await openSectionByName(page, 'Your checklist');
-  return page.locator('.sheet').last().innerText();
+  return partSurface(page).innerText();
 };
 
 test('the wedding’s $40,000 and 150 guests: only “who pays?” is asked', async ({ page }) => {
@@ -57,7 +57,7 @@ test('the wedding’s $40,000 and 150 guests: only “who pays?” is asked', as
   expect(list).not.toMatch(/Agree total budget, who pays, and the guest-count target/);
   await openSectionByName(page, 'Calls to make');
   // The missing part answers in one tap, and reads beside the part she gave.
-  const sheet = page.locator('.sheet').last();
+  const sheet = partSurface(page);
   await sheet.getByText('Who pays?', { exact: true }).first().click();
   await sheet.getByRole('button', { name: 'The couple', exact: true }).first().click();
   await page.waitForTimeout(500);
@@ -100,7 +100,7 @@ test('the reunion’s indoor/outdoor call reads the Space sheet’s answer', asy
   test.setTimeout(120000);
   await create(page, 'Family reunion on Saturday July 17, 2027 for 60 guests');
   await openSectionByName(page, 'Space, seats');
-  await page.locator('.sheet').last().locator('[data-indoor-outdoor="outdoor"]').first().click();
+  await partSurface(page).locator('[data-indoor-outdoor="outdoor"]').first().click();
   await page.waitForTimeout(400);
   const c = await calls(page);
   expect(c.asks).not.toMatch(/Indoor or outdoor/i);

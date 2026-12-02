@@ -34,7 +34,7 @@
 //      general: she never taps a number the screen hasn't explained).
 // Violations are collected across every screen and asserted once, so a red run
 // lists all of them.
-import { test, expect, settled, sheetSettled, openSectionByName, goToStage, openWhatsCounted, dateIn } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, goToStage, openWhatsCounted, dateIn, partSurface } from './fixtures.mjs';
 
 const SECTIONS = ['Food, drinks & supplies', 'Your money', 'Who sits where', 'Space, seats & helpers', 'Your checklist', 'People you’re hiring'];
 
@@ -159,7 +159,7 @@ const readScreens = async (page, label) => {
     try {
       await openSectionByName(page, name, { settle: 600 });
       await sheetSettled(page, 8000);
-      screens[name] = flat(await page.locator('.sheet').last().innerText());
+      screens[name] = flat(await partSurface(page).innerText());
       await grabLit(`${label} ${name}`, '.sheet');
     } catch { screens[name] = ''; }
     await page.keyboard.press('Escape');
@@ -300,10 +300,10 @@ const sectionNames = async (page) => {
     await page.locator('[data-tt-bar]').getByRole('button', { name: 'All sections', exact: true }).click();
   } else {
     await page.locator('.ev-eyebrow').first().click();
-    await page.locator('.sheet').last().getByText('Jump to a section', { exact: false }).first().click();
+    await partSurface(page).getByText('Jump to a section', { exact: false }).first().click();
   }
   await sheetSettled(page);
-  const names = await page.locator('.sheet').last().locator('.sec-row .f-name, [data-door] > span').allInnerTexts();
+  const names = await partSurface(page).locator('.sec-row .f-name, [data-door] > span').allInnerTexts();
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);
   return names.map((n) => n.trim()).filter(Boolean);
@@ -348,7 +348,7 @@ test('the family page counts the checklist the host counts', async ({ page }) =>
   await bootOwn(page);
   await openSectionByName(page, 'Your checklist', { settle: 600 });
   await sheetSettled(page);
-  const host = /Checked off\s*(\d+) of (\d+)/.exec(await page.locator('.sheet').last().innerText());
+  const host = /Checked off\s*(\d+) of (\d+)/.exec(await partSurface(page).innerText());
   expect(host, 'premise: the host checklist shows N of M').not.toBeNull();
   // The event as her app saved it (the ordinary event write the sync sends).
   await expect.poll(() => page.evaluate(() => (JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0] || {}).checklistCount || null))

@@ -12,7 +12,7 @@
 //   6. a Bringing dish takes a typed name with a lit Save.
 //
 // No real store is called: the Kroger routes are stubbed, with a made-up store.
-import { test, expect, settled, dateIn, openSectionByName, sheetSettled } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, sheetSettled, partSurface } from './fixtures.mjs';
 
 const ALL_SET = {
   hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts',
@@ -46,7 +46,7 @@ const boot = async (page, ev) => {
   await page.goto('?elegant=1');
   await settled(page);
 };
-const sheet = (page) => page.locator('.sheet').last();
+const sheet = (page) => partSurface(page);
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
 const foodGroup = (page) => sheet(page).locator('.fgroup', { has: page.locator('.fg-label', { hasText: /^Food/ }) }).first();
 const openShopList = async (page) => {

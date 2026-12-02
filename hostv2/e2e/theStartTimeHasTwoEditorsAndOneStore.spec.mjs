@@ -6,7 +6,7 @@
 // went on her clock, so once she had set the hour only Date & time could move
 // it. The one setter (lib/eventDates eventStartTimePatch) and the census that
 // fails a second writer are in jest (eventDatesAreOneSource.test.js).
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, partSurface, partTitle } from './fixtures.mjs';
 
 const tapText = (page, src) => page.evaluate((s) => {
   const rx = new RegExp(s, 'i');
@@ -51,10 +51,10 @@ const openDateAndTime = async (page) => {
   await settled(page);
   await openSectionByName(page, 'Space, seats');
   await settled(page);
-  await page.locator('.sheet').last().getByRole('button', { name: /dates in Date & time/ }).click();
+  await partSurface(page).getByRole('button', { name: /dates in Date & time/ }).click();
   await settled(page);
-  const sheet = page.locator('.sheet').last();
-  await expect(sheet.locator('#sheet-title')).toHaveText('Date & time');
+  const sheet = partSurface(page);
+  await expect(partTitle(sheet)).toHaveText('Date & time');
   return sheet.getByLabel('What time guests arrive');
 };
 

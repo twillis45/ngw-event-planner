@@ -13,7 +13,7 @@
 // Each is read as the host sees it: the rendered words in sentence case, no
 // uppercase transform and no small-caps variant, and the guide line in the
 // sans. Made-up plan; no real names.
-import { test, expect, settled, dateIn, openSectionByName, openWhatsCounted } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, openWhatsCounted, partSurface } from './fixtures.mjs';
 
 const ALL_SET = {
   hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts',
@@ -118,7 +118,7 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
     await boot(page, w, h);
     await openSectionByName(page, /Food, drinks/i);
     await settled(page);
-    const sheet = page.locator('.sheet').last();
+    const sheet = partSurface(page);
     const choices = sheet.locator('[data-food-section="choices"] .shelf-label').first();
     await expect(choices).toBeVisible();
     const c = await read(choices);

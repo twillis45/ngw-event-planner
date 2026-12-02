@@ -13,7 +13,7 @@
 // Doors that name their tab or their line (the tab buttons, a row with a
 // dish in it, the Supplies money row that opens its shelf) stay direct and are
 // not walked here.
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, partSurface } from './fixtures.mjs';
 
 const ALL_SET = {
   hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts',
@@ -53,7 +53,7 @@ const boot = async (page, ev, route = '?elegant=1') => {
 const SECTION = { Plan: 'choices', Shop: 'list', Bringing: 'bringing' };
 const landsOn = async (page, want) => {
   await settled(page);
-  await expect(page.locator('.sheet').last().locator(`[data-food-section="${SECTION[want]}"]`)).toBeVisible();
+  await expect(partSurface(page).locator(`[data-food-section="${SECTION[want]}"]`)).toBeVisible();
   await page.waitForTimeout(300);
   const seen = await page.evaluate((sec) => {
     const sh = [...document.querySelectorAll('.sheet')].pop();
@@ -83,7 +83,7 @@ for (const c of CASES) {
       for (const row of ['Open Food', 'Open Bar / Beverage']) {
         await openSectionByName(page, 'Your money');
         await settled(page);
-        await page.locator('.sheet').last().getByRole('button', { name: row, exact: true }).first().click();
+        await partSurface(page).getByRole('button', { name: row, exact: true }).first().click();
         await landsOn(page, c.want);
         await page.keyboard.press('Escape');
         await settled(page);
@@ -96,7 +96,7 @@ for (const c of CASES) {
       await settled(page);
       await page.getByLabel('Your question').fill('How much food do I need?');
       await page.getByLabel('Your question').press('Enter');
-      const go = page.locator('.sheet').last().locator('.brow .actions-row button.mini').first();
+      const go = partSurface(page).locator('.brow .actions-row button.mini').first();
       await expect(go).toBeVisible();
       await go.click();
       await landsOn(page, c.want);
