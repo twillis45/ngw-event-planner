@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-02",
+    "through": "v2026.12.02.13",
+    "headline": "Fewer tags on your shopping list",
+    "bullets": [
+      "A food group with just one item no longer marks it essential."
+    ]
+  },
+  {
+    "date": "2026-12-02",
     "through": "v2026.12.02.12",
     "headline": "On the day, the Next bar says what your button says too",
     "bullets": [
