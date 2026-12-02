@@ -96,3 +96,34 @@ test('Date & time shows the forecast for the day', async ({ page }) => {
   await expect(sheet.locator('[data-day-forecast]')).toContainText('Scattered clouds · 41°–55°F · 10% chance of rain or snow');
   await expect(sheet.locator('[data-day-forecast] [data-wx-glyph]')).toHaveAttribute('data-wx-glyph', 'cloudy');
 });
+
+// ─── THE FORECAST STAYS WHILE THE PAGE ASKS THE TIME (coordinator ruling,
+// 12/2/2026) ──────────────────────────────────────────────────────────────────
+// The weather is part of picking the hour, so hiding it took away context. It
+// is one quiet line under the question, not a card, and the question is still
+// the page's one action. Red first on the build without the line.
+test('while Date & time asks the start time, the forecast is one line under the question', async ({ page }) => {
+  await boot(page, EV({}));
+  // The same door as the test above: the start-time row of "Then, in order".
+  let row = page.locator('.then-fold .ef-row:visible').filter({ hasText: /start time/i }).first();
+  if (!(await row.count()) && (await page.locator('[data-shell-tabs], [data-shell-place]').count())) {
+    await goToStage(page, 'Your plan');
+    await settled(page);
+    row = page.locator('.then-fold .ef-row:visible').filter({ hasText: /start time/i }).first();
+  }
+  await row.click();
+  const cta = page.locator('.cpane-cta');
+  await cta.or(page.locator('[data-parts-kit="date"]')).first().waitFor({ state: 'visible' });
+  if (await cta.isVisible()) await cta.click();
+  const kit = page.locator('[data-parts-kit="date"]');
+  await expect(kit).toBeVisible();
+  const q = kit.locator('[data-question="time"]');
+  await expect(q).toBeVisible();
+  const line = q.locator('[data-date-forecast]');
+  await expect(line).toHaveCount(1);
+  await expect(line).toContainText('Scattered clouds · 41°–55°F · 10% chance of rain or snow');
+  expect(await line.evaluate((el) => el.tagName)).toBe('P');
+  await expect(line.locator('.gk-card, [data-day-forecast]')).toHaveCount(0);
+  // One action still: the question's.
+  await expect(kit.locator('.action .primary')).toHaveCount(1);
+});

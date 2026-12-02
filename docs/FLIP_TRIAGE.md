@@ -588,3 +588,17 @@ Stopped at the 2-hour limit after 4,749 of 10,177 tests. This is a partial count
   oneWayBackFromADraft.
 - To finish the count, run tablet-tall, desktop and wide (and the rest of tablet-land) as separate
   runs. One run of all seven projects does not fit in 2 hours.
+
+### Coordinator rulings on the two open questions (12/2)
+- **Vendor conflict count on the part page:** People you're hiring has one row, "Between your vendors ·
+  N conflicts", only when N > 0. N comes from the board's ledger (surfaceRegistry raiseCounts,
+  'vendor-conflicts'), so the page and the board can't disagree. The row opens the vendor cards, where
+  the conflicts are spelled out.
+  - Spec theHiringPageCountsConflicts: the sample's row matches the cards' conflict bar; with no
+    conflicts there's no row. Red first on the build without it (the row was missing).
+- **Forecast while Date & time asks the start time:** one quiet line under the question,
+  "Forecast: …" (forecastLine, the one source), not a card. The question is still the only action.
+  - New test in theCalendarShowsTheHourAndTheSky. Red first on the build without it (0 lines).
+- All 7 projects for these specs and everyTapIsFortyFourSquare and oneWayBackFromADraft: 82 passed,
+  30 skipped (the touch-only rows). hostv2 vitest: 254 passed, 1 failed (whatsNewIsCurrent, which
+  already failed before this change).
