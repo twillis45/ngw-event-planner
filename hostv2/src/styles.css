@@ -1949,6 +1949,22 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
 .then-row.is-behind .dot{border-color:var(--warn); background:var(--warn); box-shadow:0 0 0 3px var(--warn-tint)}
 .then-row .d{font-variant-numeric:tabular-nums; color:var(--steel-soft); min-width:74px; font-size:var(--t-row-sub); font-weight:700}/* audit C2: was --steel-muted 4.0:1 */
 .then-row:last-child{border-bottom:none}
+/* THE DAY, START TO FINISH (Wave 3 spec §4a; ?parts=new; DayPath.jsx): the
+   day's phases as rows, one lit. Tokens only; label 15/600 per the type scale. */
+.daypath{margin:0 0 var(--sp-4)}
+.daypath .sect{margin:var(--sp-2) 0 var(--sp-2)}
+.day-sec .daypath .sect .rule{background:var(--carbon-line)}
+.day-sec .daypath .sect .when{color:var(--carbon-muted)}
+.daypath-steps{list-style:none; margin:0; padding:0}
+.daypath-step{display:flex; align-items:baseline; gap:var(--sp-3); padding:12px var(--sp-1); border-bottom:1px solid var(--carbon-line); font-size:var(--t-row); font-weight:600}
+.daypath-step:last-child{border-bottom:none}
+.daypath-step .mark{flex:0 0 auto; width:18px; height:18px; border-radius:var(--r-pill); border:1.5px solid var(--carbon-muted); display:inline-flex; align-items:center; justify-content:center; font-size:var(--t-caption-min); line-height:1; align-self:center}
+.daypath-step.s-done .mark{border-color:var(--ok); background:var(--ok-tint); color:var(--ok)}
+.daypath-step.s-now .mark{border-color:var(--progress); background:var(--progress)}
+.daypath-step .nm{flex:1; min-width:0}
+.daypath-step .val{font-variant-numeric:tabular-nums; font-size:var(--t-row-sub); font-weight:650; color:var(--carbon-muted); white-space:nowrap}
+.daypath-step.s-now .val{color:var(--progress)}
+.daypath-step.s-done .val{color:var(--ok)}
 .day-empty{font-size:var(--t-row); line-height:1.65; color:var(--carbon-muted); white-space:pre-line; max-width:34em}
 
 /* ── After stage ── */

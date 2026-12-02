@@ -1,5 +1,5 @@
 {
- "about": "Every feature of today's Food, Venue, Money, People you're hiring and Calls to make, Your checklist, Date & time, Space, seats & helpers, Who sits where and What could go wrong sheets, with where it lands on the part pages (?parts=new; renders https://claude.ai/artifact/FgRvZoqgSx56wfua5etj1m). partEveryFeatureHasAHome.test.mjs checks each still exists in today's sheet (anchor) and that the page reaches it (reach). The e2e eachPartHasItsPage taps through them.",
+ "about": "Every feature of today's Food, Venue, Money, People you're hiring and Calls to make, Your checklist, Date & time, Space, seats & helpers, Who sits where and What could go wrong sheets, with where it lands on the part pages (?parts=new; renders https://claude.ai/artifact/FgRvZoqgSx56wfua5etj1m). partEveryFeatureHasAHome.test.mjs checks each still exists in today's sheet (anchor) and that the page reaches it (reach). The e2e eachPartHasItsPage taps through them. The Day (Wave 3 spec §4a, ?parts=new): its path is DayPath.jsx; the rest of the stage renders below it as before, so those entries reach the stage itself.",
  "places": {
   "question": "Asked once at the top of the part's page until answered",
   "path": "A step on the part's path, or its bottom button",
@@ -2795,6 +2795,510 @@
    "reach": {
     "file": "src/RisksPartPage.jsx",
     "contains": "key: 'all', label: 'Every risk on one page'"
+   }
+  },
+  {
+   "id": "day-status-clock",
+   "part": "day",
+   "home": "row",
+   "where": "Page head: status line and the clock (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "'Today · live'"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "'Today · live'"
+   }
+  },
+  {
+   "id": "day-whispers",
+   "part": "day",
+   "home": "row",
+   "where": "Under the head: up to four handled facts (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "w.push('food shopped')"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "w.push('food shopped')"
+   }
+  },
+  {
+   "id": "day-weather",
+   "part": "day",
+   "home": "row",
+   "where": "Weather card under the head; checks and the guest note (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "data-wx-day-note"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "data-wx-day-note"
+   }
+  },
+  {
+   "id": "day-reminders-door",
+   "part": "day",
+   "home": "more",
+   "where": "⋯ row: Reminders in your calendar (opens remind, Wave 2 D5) (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "data-open-remind"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "data-open-remind"
+   }
+  },
+  {
+   "id": "day-of-list",
+   "part": "day",
+   "home": "path",
+   "where": "'Before guests arrive' step: the day-of list with its ticks",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "dayOfCard('Before guests arrive')"
+   },
+   "reach": {
+    "file": "src/DayPath.jsx",
+    "contains": "dayOf: dayOf && Array.isArray(dayOf.items)"
+   }
+  },
+  {
+   "id": "day-of-list-rain",
+   "part": "day",
+   "home": "oneTapDown",
+   "where": "The weather row of the day-of list opens If it rains (Wave 2) (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "setSheet({ kind: 'rain' }) : toggle(p.key)"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "setSheet({ kind: 'rain' }) : toggle(p.key)"
+   }
+  },
+  {
+   "id": "day-overlaps",
+   "part": "day",
+   "home": "row",
+   "where": "Warning line above the run of show (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "moment overlaps' : 'moments overlap'} another on"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "moment overlaps' : 'moments overlap'} another on"
+   }
+  },
+  {
+   "id": "day-program-nudge",
+   "part": "day",
+   "home": "row",
+   "where": "Context nudge on the run-of-show step (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "nudgeFor('program')"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "nudgeFor('program')"
+   }
+  },
+  {
+   "id": "day-moment-suggestion",
+   "part": "day",
+   "home": "row",
+   "where": "'Worth a spot on the schedule' row with Add it (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Worth a spot on the schedule:"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Worth a spot on the schedule:"
+   }
+  },
+  {
+   "id": "day-alerts",
+   "part": "day",
+   "home": "engine",
+   "where": "Day alerts at the step they name, tier word chip kept (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "data-day-alert={a.id}"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "data-day-alert={a.id}"
+   }
+  },
+  {
+   "id": "day-vendor-here",
+   "part": "day",
+   "home": "row",
+   "where": "'They're here' beside an arrival alert (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "data-vendor-here"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "data-vendor-here"
+   }
+  },
+  {
+   "id": "day-now-card",
+   "part": "day",
+   "home": "path",
+   "where": "The lit step: the cue the clock is on; its button is the page's one button",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "id=\"ros-now\""
+   },
+   "reach": {
+    "file": "src/DayPath.jsx",
+    "contains": "aria-current={s.state === 'now' ? 'step' : undefined}"
+   }
+  },
+  {
+   "id": "day-now-call",
+   "part": "day",
+   "home": "row",
+   "where": "On-site contact and Call link on the now card (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "'on-site: ' + who"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "'on-site: ' + who"
+   }
+  },
+  {
+   "id": "day-all-done",
+   "part": "day",
+   "home": "path",
+   "where": "Last step done: the all-clear card",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "DAY_COMPLETE_COPY.headline"
+   },
+   "reach": {
+    "file": "src/DayPath.jsx",
+    "contains": "s.state === 'done' ? '✓' : ''"
+   }
+  },
+  {
+   "id": "day-then-list",
+   "part": "day",
+   "home": "path",
+   "where": "Later steps: every open cue, BEHIND / NEXT tags, tap to mark done (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "'BEHIND · '"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "'BEHIND · '"
+   }
+  },
+  {
+   "id": "day-already-run",
+   "part": "day",
+   "home": "row",
+   "where": "Count of cues already run (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "already run — the day has them."
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "already run — the day has them."
+   }
+  },
+  {
+   "id": "day-crew",
+   "part": "day",
+   "home": "row",
+   "where": "'Your day crew' list (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Your day crew ·"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Your day crew ·"
+   }
+  },
+  {
+   "id": "day-crew-brief",
+   "part": "day",
+   "home": "more",
+   "where": "⋯: Draft everyone's part today (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Draft everyone’s part today"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Draft everyone’s part today"
+   }
+  },
+  {
+   "id": "day-print",
+   "part": "day",
+   "home": "more",
+   "where": "⋯: Print the day sheet (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Print the day sheet"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Print the day sheet"
+   }
+  },
+  {
+   "id": "day-parking-note",
+   "part": "day",
+   "home": "more",
+   "where": "⋯: Parking note draft (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "openDraft('Parking instructions'"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "openDraft('Parking instructions'"
+   }
+  },
+  {
+   "id": "day-incident-plan",
+   "part": "day",
+   "home": "more",
+   "where": "⋯: If something goes wrong, sources kept (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "If something goes wrong</summary>"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "If something goes wrong</summary>"
+   }
+  },
+  {
+   "id": "day-preview-tense",
+   "part": "day",
+   "home": "row",
+   "where": "Preview head: date, 'as it ran' / 'preview' (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "'as it ran' : 'preview'"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "'as it ran' : 'preview'"
+   }
+  },
+  {
+   "id": "day-ros-basis",
+   "part": "day",
+   "home": "row",
+   "where": "Where the run of show came from (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "rosBasis.text"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "rosBasis.text"
+   }
+  },
+  {
+   "id": "day-view-toggle",
+   "part": "day",
+   "home": "row",
+   "where": "Walk it / Full agenda (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "setDayView('list')"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "setDayView('list')"
+   }
+  },
+  {
+   "id": "day-playbook-suggestions",
+   "part": "day",
+   "home": "row",
+   "where": "Full agenda: playbook moments with Add (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "data-ros-suggestions"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "data-ros-suggestions"
+   }
+  },
+  {
+   "id": "day-withheld-beats",
+   "part": "day",
+   "home": "row",
+   "where": "Full agenda: 'N more moments it didn't add' (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "withheldPlaybookBeats(event)"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "withheldPlaybookBeats(event)"
+   }
+  },
+  {
+   "id": "day-start-time",
+   "part": "day",
+   "home": "question",
+   "where": "Asked while the start time is ours, not the host's (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "We pencilled in"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "We pencilled in"
+   }
+  },
+  {
+   "id": "day-ros-surprise",
+   "part": "day",
+   "home": "row",
+   "where": "Agenda row: Surprise? toggle (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "data-ros-surprise"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "data-ros-surprise"
+   }
+  },
+  {
+   "id": "day-ros-reorder",
+   "part": "day",
+   "home": "row",
+   "where": "Agenda row: drag handle and arrow keys (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "rosNudge(r.id, -1)"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "rosNudge(r.id, -1)"
+   }
+  },
+  {
+   "id": "day-empty",
+   "part": "day",
+   "home": "path",
+   "where": "Empty state: 'Add vendors & arrival times' (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Add vendors &amp; arrival times"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Add vendors &amp; arrival times"
+   }
+  },
+  {
+   "id": "day-walk-again",
+   "part": "day",
+   "home": "row",
+   "where": "Walk it again, after the last cue (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Walk it again"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Walk it again"
+   }
+  },
+  {
+   "id": "day-pencil-offer",
+   "part": "day",
+   "home": "question",
+   "where": "Walk it: work back from a proposed start (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Penciled the day from your"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Penciled the day from your"
+   }
+  },
+  {
+   "id": "day-set-a-time",
+   "part": "day",
+   "home": "row",
+   "where": "Walk it: 'Set a time ›' on an untimed cue (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Set a time ›"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Set a time ›"
+   }
+  },
+  {
+   "id": "day-during-cues",
+   "part": "day",
+   "home": "row",
+   "where": "Walk it: 'All through the day' ticks (below Start to finish, where it renders today)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "All through the day"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "All through the day"
+   }
+  },
+  {
+   "id": "day-phase-spine",
+   "part": "day",
+   "home": "path",
+   "where": "The path itself: phases from dayPhases / programmeDays",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "programmeDays(ros, anchorMin"
+   },
+   "reach": {
+    "file": "src/DayPath.jsx",
+    "contains": "data-day-path"
+   }
+  },
+  {
+   "id": "day-done-count",
+   "part": "day",
+   "home": "row",
+   "where": "'N of M done' line",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "{ros.filter(r => r && r.done).length} of {ros.length} done"
+   },
+   "reach": {
+    "file": "src/DayPath.jsx",
+    "contains": "{doneN} of {path.steps.length} done"
    }
   }
  ]

@@ -217,6 +217,7 @@ import CostSplitSheet, { splitRowSub } from './CostSplitSheet.jsx';
 import FamilyLinkSheet from './FamilyLinkSheet.jsx';
 import CalendarSheet from './CalendarSheet.jsx';
 import RemindersSheet, { hasDayReminders } from './RemindersSheet.jsx';
+import DayPath, { dayPathFor } from './DayPath.jsx';
 import CohostsSheet from './CohostsSheet.jsx';
 import MessagesSheet from './MessagesSheet.jsx';
 import DeviceNotificationsRow from './DeviceNotificationsRow.jsx';
@@ -11643,6 +11644,15 @@ export default function HostShellV2() {
   const rosState = useMemo(() => { try { return classifyRos(ros); } catch { return ros.length ? 'timed' : 'empty'; } }, [ros]);
   // Any day of the event is live, a trip's day 3 as much as its day 1 (P1-5).
   const liveDay = stage === 'day' && (days === 0 || eventLive) && rosState === 'timed';
+  // THE DAY, START TO FINISH (Wave 3 spec §4a; ?parts=new): the day's phases
+  // with what is left, lit by the cue the clock is on (DayPath.jsx, lib/dayPath).
+  // The day-of list, read once (lib/dayOfEdits, shared with hostv4): the card
+  // and the path's "Before guests arrive" step count the same items.
+  const dayOfRc = useMemo(() => { try { return dayOfList(event); } catch { return null; } }, [event]);
+  const dayPathNow = useMemo(() => {
+    if (!partsNew || stage !== 'day') return null;
+    try { return dayPathFor({ ros, rosDone: event.rosDone, live: liveDay, nowCue: liveDay ? dayNow.nowCue : null, dayOf: dayOfRc }); } catch (_e) { return null; }
+  }, [stage, ros, event, liveDay, dayNow, dayOfRc]);
   const openCues = dayNow.openCues;
   // THE CUE THE CLOCK IS ON — lib/dayOfHero via lib/dayState, the same reader as
   // the board's hero: the latest cue that has started while it is still open,
@@ -11901,7 +11911,7 @@ export default function HostShellV2() {
   const dayOfCard = (eyebrow) => {
                 // What is checked, and each tick, are lib/dayOfEdits (dayOfList,
                 // dayOfTickEdit): the same reads and writes as hostv4's The Day.
-                const rc = (() => { try { return dayOfList(event); } catch { return null; } })();
+                const rc = dayOfRc;
                 if (!rc || !rc.items || !rc.items.length) return null;
                 const checked = (event.safetyChecked && typeof event.safetyChecked === 'object') ? event.safetyChecked : {};
                 // ONE RAIN PLAN (single-source audit, 11/18/2026): the 'weather'
@@ -16840,6 +16850,7 @@ export default function HostShellV2() {
                   {dayWhispers.map(w => <span key={w} className="pill p-ok" style={{ cursor: 'default' }}>{w}</span>)}
                 </div>
               )}
+              {dayPathNow && <DayPath path={dayPathNow} />}
               {/* Until the doors open: once the event is under way the timeline leads. */}
               {dayWeatherCard()}
               {dayRemindersRow()}
@@ -17091,6 +17102,7 @@ export default function HostShellV2() {
                   the borrowed playbook does: 32 of 39 playbooks author no
                   day-of list, and a generic safety floor presented as this
                   event's own would be a claim we have not earned. */}
+              {dayPathNow && <DayPath path={dayPathNow} />}
               {dayWeatherCard()}
               {dayRemindersRow()}
               {dayOfCard('Before the big day')}
