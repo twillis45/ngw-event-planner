@@ -851,3 +851,16 @@ Three more desktop-only specs (missed by the first pass, which skipped names wit
 - gold07RsvpCascade:204/229 — C1. "0 confirmed · 6 replies still out" is in .who-confirmed, on Your plan.
 - theGuestsKitOpensInHostv2:80 — (a). The test opens Guests through Your plan (openSectionByName at 390), and Back returns to Your plan, which is "the board as it was". Re-pin to the tab the kit was opened from, not h2.ask.
 - theCountFitsAt320:10 — C1 plus a coverage gap. `.efold`, which holds the handle, is display:none in the shell's plan view (styles.css:9877). The spec measures a handle with no box (gap −667). Guard: assert .efold-grab is visible before measuring, and find out where the handle lives now.
+
+## Merge of origin/main (.12, 890dc528), per the coordinator
+
+Merged without rebasing, as 6bd6617d7. Conflicts resolved:
+- whatsNew.json: kept both sides. Dropped our "v2026.12.01.18" entry, because main re-dated the same text as v2026.12.02.1.
+- playwright.config.mjs: NON_RESPONSIVE keeps both lists.
+- fixtures.mjs openSectionByName: main's 7d263f0 hunk (open `[data-shell-menu]` only when the rail row is hidden), routed through this branch's openShellMenu. C5 (Escape an open .sheet first) is still to do.
+- styles.css: kept this branch's `.gk-v2[data-beside] .tablet .action` (static, full width; aLongActionLeavesTheMore), which supersedes main's `max-width:calc(100% - 192px)`. Kept main's Create, Record payment and receipt blocks.
+
+After the merge:
+- e2e:build passes, and vitest passes 276/276 (whatsNewIsCurrent passes too).
+- Smoke runs on mobile, tablet-land and desktop pass 40 of 44: aLongActionLeavesTheMore, theInviteColorsSitByThePreview, theHiringPageCountsConflicts, theCalendarShowsTheHourAndTheSky and escapeClosesWhatItOpened all pass.
+- New from main: aFullBarBuysTheLiquor (desktop-only, 4 tests) fails here as C2+C3. It reads `.sheet .fgroup` (Drinks) and `[data-food-section="bringing"]` from the Food sheet, and the Bar / Beverage row from the Money sheet; on this branch both are one tap down. This is a food spec, so it goes to the sheets session along with the six.
