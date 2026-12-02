@@ -1,0 +1,122 @@
+[
+ {
+  "QS": "&parts=new",
+  "W": 1440,
+  "part": "vendors",
+  "door": ".srail-row:visible",
+  "open": {
+   "kit": true,
+   "beside": true,
+   "dlg": 1,
+   "anyKit": 1,
+   "act": "Get Fired Up BBQ’s insurance",
+   "title": "Fired Up BBQ",
+   "hist": 3
+  },
+  "checkOnce": 0,
+  "actSeen": 1,
+  "esc1": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": false,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1440,
+  "part": "calls",
+  "door": ".srail-row:visible",
+  "open": {
+   "kit": true,
+   "beside": true,
+   "dlg": 1,
+   "anyKit": 1,
+   "act": "Go with family-style",
+   "title": "Lock the menu",
+   "hist": 3
+  },
+  "checkOnce": 0,
+  "actSeen": 1,
+  "esc1": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": false,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1440,
+  "part": "checklist",
+  "door": ".srail-row:visible",
+  "open": {
+   "kit": true,
+   "beside": true,
+   "dlg": 1,
+   "anyKit": 1,
+   "act": "Check it off",
+   "title": "Chill white wine + sparkling 2-3h before",
+   "hist": 3
+  },
+  "checkOnce": 2,
+  "actSeen": 2,
+  "esc1": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": false,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ }
+]
