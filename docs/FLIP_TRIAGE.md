@@ -543,3 +543,19 @@ Red-proofing and comparisons:
 | oneLitButtonPerSheet, new views (7) | ⋯ wearing `--cta-grad` (a second lit button on every page) | 7 red; clean 7 green |
 | theCalendarRowsAct, Undo at 390 (1) | red before the app change | red, then green |
 | the toast change, 22 specs reading the toast or the shell line | same commit with and without it | 188 / 20 vs 187 / 21; the only difference is that row |
+
+## Ruling (coordinator, 12/2, under the owner's standing rules): the food door follows the path
+On the case where the old door rule and the food page disagreed (menu settled, buying left, 8
+brought dishes unnamed), the path order stands: "Naming who brings what before shopping is the
+better order for a host. You can't finish a shopping list until you know which 8 dishes friends
+are covering, and shopping first risks buying what someone is already bringing. #221's point was
+one source, not that order."
+- One reader: lib/partPaths foodDoorKind (the food path's lit step → the old sheet's section:
+  approach, menu, dietary needs → Your choices; who brings what → Bringing; the list, buying → the
+  list). HostShellV2's every food door (openSpread, the board row's sub) asks it.
+  lib/foodBringing foodSheetKind and its "Shop before Bringing" order are retired.
+- Tests changed BY THE RULING, not loosened: oneRecordForWhoBrings.test.js (the door section
+  cases), everyFoodDoorAsksTheRule's settled case (now "… the brought dishes unnamed: the door
+  opens Bringing"), oneRecordForWhoBrings.spec's board row (opens Bringing).
+- New: theFoodDoorFollowsThePath.test.js (the door equals the path's lit step across five
+  states), and the e2e row "the door and the food page agree: … → Who brings what".
