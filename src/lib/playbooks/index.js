@@ -14,6 +14,7 @@ import { plusOneCount } from '../plusOneCount';
 import { isHostName } from '../hostNameFor';
 import { cookDecisionFor, cookTasksFor, cookRisksFor, cookLeverOf } from './cookLever';
 import { sharedSafetyRisksFor, inWarmMonths } from './sharedSafety';
+import { sharedCommonRisksFor } from './sharedCommon';
 import { cashBarDecisionsFor, cashBarKeeps, aliasedChoices } from './cashBarCover';
 import { cateredCourseDecisionsFor, cateredCourseCovers, cateredCoursePendingWhy } from './cateredCourse';
 import { buildFacts, proposedPickFor, resolveCopy } from './recommendedPick';
@@ -89,7 +90,7 @@ import { expectedFromPlanned, attendanceShift, implausibleGuestNote } from '../a
 import { SOURCING_TIERS, DEFAULT_SOURCING, sourcingTier, sourcingFactor, isProteinItem, canonicalProteinPrice, nonProteinFactor, extraSupplyStores, canonicalSubstitutes } from '../sourcing';
 import { resolveEffectiveItem } from '../effectiveItem'; // FOOD-2A: read-only normalized projection of `list`
 import { buildCrabPlan } from '../crabPlan';
-import { isVendorBooked, bookedVendorIn, hiredVendors } from '../workstreams';
+import { isVendorBooked, bookedVendorIn, hiredVendors, isReconfirmable } from '../workstreams';
 import { crabsPerPicker, crabsPerBushel } from '../crabServing';
 import { kidCount, vegCount, veganCount, KID_PROTEIN_FACTOR } from '../appetite';
 import { perHead } from '../perHead';
@@ -108,7 +109,7 @@ import { vendorDisplayName } from '../vendorDisplayName';
 import { destinationContextFor, isGroundedDestination } from '../knowledge/destinationContext';
 import { venueFor, isHomeVenueName } from '../venueFor';
 import { settledFromFacts, knownPartOf, allergyAsk, confirmAskFor, hostHeadcount } from '../knownFacts';
-import { placeIsOutdoors } from '../placeIntelligence';
+import { placeIsOutdoors, mayBeOutdoors } from '../placeIntelligence';
 import { effectiveAccessibility, isGroundedAccessibility } from '../knowledge/accessibilityContext';
 import { isGroundedCost } from '../knowledge/costProvenance';
 import { priceBasisFor, pricePendingFor } from '../priceBasis';
@@ -3531,9 +3532,16 @@ export function playbookRisks(event, domain) {
   // copy per hazard, attached from what the plan involves, unless a risk the
   // plan already shows names the same hazard.
   const shown = authoredRisks.filter((r) => r && choiceShown(event, r.whenChoice) && (!r.whenAnswered || standsDown(event, r.whenAnswered)));
-  const sharedRisks = sharedSafetyRisksFor(safetyFactsFor(event, pb), shown.map((r) => r.hazard).filter(Boolean));
+  const facts = safetyFactsFor(event, pb);
+  const sharedRisks = sharedSafetyRisksFor(facts, shown.map((r) => r.hazard).filter(Boolean));
+  // THE SHARED COMMON RISKS (owner, 12/2/2026; playbooks/sharedCommon.js): one
+  // copy per recurring problem, unless a shown risk carries its `topic`; a
+  // dismissal of the playbook row it replaced still holds.
+  const status = (event.riskStatus && typeof event.riskStatus === 'object') ? event.riskStatus : {};
+  const commonRisks = sharedCommonRisksFor(commonFactsFor(event, facts), shown.map((r) => r.topic).filter(Boolean),
+    pb.headcountLockDays, (id) => !!status[id]);
   const dre = domain ? RISK_DOMAIN_RE[domain] : null;
-  const items = [...authoredRisks, ...sharedRisks]
+  const items = [...authoredRisks, ...sharedRisks, ...commonRisks]
     .filter((r) => r && r.trigger && r.mitigation)
     // whenChoice gate (2026-09-13, found auditing Watch Party's new formats):
     // r_derby_time/r_rivalry were showing for EVERY major_event answer,
@@ -3583,6 +3591,7 @@ export function playbookRisks(event, domain) {
         mitigation: resolveAnsweredCopy(String(byGuestMode(event, { list: r.mitigation, count: r.mitigationByMode && r.mitigationByMode.count })).trim(), r.copyByAnswer && r.copyByAnswer.mitigation, event),
         severity: sev, rank: (sev in RISK_RANK) ? RISK_RANK[sev] : 2,
         hazard: r.hazard || null,
+        topic: r.topic || null,
       };
     })
     .sort((a, b) => (a.rank - b.rank));
@@ -3606,6 +3615,20 @@ function safetyFactsFor(event, pb) {
       ? choiceShown(event, { id: L.decision, in: L.hostCooks })
       : choiceShown(event, [{ id: L.decision, in: L.hostCooks }, { id: 'cook_method', in: ['Grill or smoker outside'] }]))),
     heat: safe(() => inWarmMonths(event.date) && placeIsOutdoors(event)),
+  };
+}
+// …and for the shared common risks: a booked hire can cancel; an outdoor part
+// with no rain plan written needs one; the host sets up and clears a space
+// that is hers or rented, never a restaurant's or a hotel's, and not when a
+// booked caterer is doing it (the renders, 12/2/2026: a catered wedding at a
+// hall was told cleanup falls on her).
+function commonFactsFor(event, safety) {
+  const safe = (fn) => { try { return !!fn(); } catch (_e) { return false; } };
+  return {
+    food: !!(safety && safety.food),
+    vendorBooked: safe(() => (Array.isArray(event.vendors) ? event.vendors : []).some((v) => isReconfirmable(v))),
+    outdoorsNoPlan: safe(() => mayBeOutdoors(event) && !String(event.rainPlan || '').trim()),
+    hostsSpace: !!(safety && safety.food) && safe(() => !['restaurant', 'hotel'].includes(venueFor(event).kind) && !bookedVendorIn(event, 'catering')),
   };
 }
 

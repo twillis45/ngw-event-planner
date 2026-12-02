@@ -8,6 +8,7 @@
 
 import fs from 'fs';
 import path from 'path';
+import { SHARED_COMMON_RISKS } from '../sharedCommon';
 import dinnerParty from '../data/dinnerParty';
 import birthday from '../data/birthday';
 import babyShower from '../data/babyShower';
@@ -134,9 +135,18 @@ describe('AP-001: src does not silently drop canonical sections', () => {
       }
 
       // Authored arrays must not SHRINK below the canonical count (no silent item drop).
+      //
+      // ONE NAMED EXCEPTION, the same way as `purchasing` above (owner,
+      // 12/2/2026, risk tiers PR c): a risk that said a common problem in its own
+      // words ("No ice / warm drinks") moved to ONE shared copy
+      // (playbooks/sharedCommon.js), which names the old id in `replaces`. Such a
+      // row may be absent from src; any other missing risk is still a drop.
+      const RETIRED_TO_SHARED = new Set(SHARED_COMMON_RISKS.flatMap((r) => r.replaces));
       ['decisions', 'purchases', 'risks', 'vendors', 'rentalsGap'].forEach((s) => {
         if (Array.isArray(canon[s]) && canon[s].length > 0) {
-          expect(Array.isArray(src[s]) && src[s].length).toBeGreaterThanOrEqual(canon[s].length);
+          const srcIds = new Set((Array.isArray(src[s]) ? src[s] : []).map((r) => r && r.id));
+          const moved = s === 'risks' ? canon[s].filter((r) => r && RETIRED_TO_SHARED.has(r.id) && !srcIds.has(r.id)).length : 0;
+          expect(Array.isArray(src[s]) && src[s].length).toBeGreaterThanOrEqual(canon[s].length - moved);
         }
       });
     });

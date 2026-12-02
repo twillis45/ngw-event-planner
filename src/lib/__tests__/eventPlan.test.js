@@ -199,6 +199,7 @@ describe('eventPlan — ordering, dedup, and the #1 = the hero everywhere', () =
 import { SURFACES } from '../surfaceRegistry';
 import { playbookFoodPlan, playbookRisks } from '../playbooks';
 import { SHARED_SAFETY_RISKS } from '../playbooks/sharedSafety';
+import { SHARED_COMMON_RISKS } from '../playbooks/sharedCommon';
 // INPUTS ONLY changed (six root causes, cause 1, part 2): a row is proven by
 // the facts its step DECLARES, never by its words, so each row literal below
 // carries `facts`: the declaration a step with its words carries (derived once
@@ -317,7 +318,7 @@ describe('WAVE-7 — worries are excluded from nextActions, everywhere', () => {
       // (A mixed bundle would carry the critical and stay in nextActions whole:
       // a critical never files as a worry, bundled or not.)
       // The shared safety risks (12/2/2026) are dismissed too, for the same reason.
-      const sharedOff = Object.fromEntries(SHARED_SAFETY_RISKS.map((r) => [r.id, 'dismissed']));
+      const sharedOff = Object.fromEntries([...SHARED_SAFETY_RISKS, ...SHARED_COMMON_RISKS].map((r) => [r.id, 'dismissed']));
       const plan = eventPlan(riskFeast({ id: 'w7-crit', riskStatus: { r_supply: 'dismissed', ...sharedOff } }));
       const inList = plan.nextActions.find((a) => a.id === 'surface:risks:r_synthetic');
       expect(inList).toBeTruthy();

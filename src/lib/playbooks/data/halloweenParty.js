@@ -228,7 +228,6 @@ const halloweenParty = {
     { id: 'r_scare', target: 'none', trigger: 'The scare level lands wrong — little kids in tears, or adults bored at a tame party', severity: 'med', mitigation: 'Publish the scare level in the invitation, make the spooky zone opt-in with a clear threshold, and keep the main rooms friendly. One startled toddler resets a family party\'s whole mood.' },
     { id: 'r_drunk_driving', hazard: 'impaired-driving', target: 'none', trigger: 'A guest who drank drives home through streets full of trick-or-treaters', severity: 'critical', mitigation: 'The rides check happens before wind-down, not at the door: rideshare, a sober driver, or the couch. The one-drink-per-guest buying plan and a real zero-proof option keep this manageable by design.' },
     { id: 'r_candy_out', target: 'seating', trigger: 'The candy or treat table runs empty mid-party', severity: 'low', mitigation: 'Hold a reserve bag back from the initial table fill, and let the take-home moment at the end distribute whatever survived.' },
-    { id: 'r_weather', target: 'rain', trigger: 'Rain or cold moves an outdoor plan indoors', severity: 'med', mitigation: 'Late October is genuinely cold after dark in most of the country. Check the forecast three days out, plan the indoor fallback for every outdoor station, and for a trunk-or-treat set the rain date in the invitation itself.' },
   ],
 
   contingencies: [

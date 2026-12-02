@@ -11,7 +11,8 @@
 //      day but the day itself.
 //   4. Before the day, the spine's caption is neutral, not amber: nothing could
 //      have been done yet.
-// Without the flag nothing changes.
+// Without the flag, 1 and 2 do not change. 3 and 4 apply to everyone (owner,
+// 12/2/2026: "Unflag both for everyone too").
 import { test, expect, settled, goToStage } from './fixtures.mjs';
 
 const DAY = '2026-12-12';
@@ -108,13 +109,19 @@ test('3. the day before, the walk-through steps with "Next moment ›", and noth
   await expect(page.getByText('Guests arrive.')).toBeVisible();
 });
 
-test('3b. without ?parts=new the walk-through keeps "Done — next"', async ({ page }) => {
+test('3b. without ?parts=new too: "Next moment ›", unlit, steps the rehearsal', async ({ page }) => {
   await boot(page, { day: EVE, at: '10:00:00', flag: false });
-  await expect(page.getByRole('button', { name: /^Done — next$/ })).toBeVisible();
+  await expect(page.getByText('Set up the tables.')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Done — next$/ })).toHaveCount(0);
+  const step = page.getByRole('button', { name: 'Next moment ›' });
+  await expect(step).toBeVisible();
+  expect(await litCount(page)).not.toContain('Next moment ›');
+  await step.click();
+  await expect(page.getByText('Guests arrive.')).toBeVisible();
 });
 
-test('4. the day before, the spine caption is neutral, not amber', async ({ page }) => {
-  await boot(page, { day: EVE, at: '10:00:00' });
+for (const flag of [true, false]) test(`4. the day before, the spine caption is neutral, not amber${flag ? '' : ' (without ?parts=new too)'}`, async ({ page }) => {
+  await boot(page, { day: EVE, at: '10:00:00', flag });
   const caption = page.locator('[data-day-spine] [data-spine-caption]');
   await expect(caption).toBeVisible();
   const [color, warn] = await caption.evaluate((el) => {
@@ -128,7 +135,7 @@ test('4. the day before, the spine caption is neutral, not amber', async ({ page
   expect(color).not.toBe(warn);
 });
 
-test('without ?parts=new nothing changes: full card, the alert, the lit rehearsal', async ({ page }) => {
+test('without ?parts=new the list and the alert do not change: full card, the alert', async ({ page }) => {
   await boot(page, { day: DAY, at: '19:10:00', flag: false, done: { p1: true, p2: true } });
   await expect(page.locator('[data-day-alert="heads-next"]')).toHaveCount(1);
   await expect(page.locator('[data-dayof-collapsed]')).toHaveCount(0);

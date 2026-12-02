@@ -33,9 +33,10 @@ describe('playbookRisks — surfaces authored risk→fix wisdom, never invents',
     expect(guests.count).toBeGreaterThan(0);
     expect(guests.count).toBeLessThan(all.count); // a strict subset
     // the headcount/dietary/capacity risks are guest-domain; ice/cleanup are not
+    // (The headcount, ice and cleanup rows are the shared copies since 12/2/2026.)
     const ids = guests.items.map((r) => r.id);
-    expect(ids).toEqual(expect.arrayContaining(['r_headcount']));
-    expect(ids).not.toContain('r_ice');
-    expect(ids).not.toContain('r_cleanup');
+    expect(ids).toEqual(expect.arrayContaining(['r_common_headcount']));
+    expect(ids).not.toContain('r_common_ice');
+    expect(ids).not.toContain('r_common_cleanup');
   });
 });
