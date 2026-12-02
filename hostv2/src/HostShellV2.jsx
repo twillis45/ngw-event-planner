@@ -397,6 +397,7 @@ import { urgencyOf } from '@app/lib/urgency';
 import { COUNT_LABELS } from '@app/lib/itemCounts';
 import { perHead, perHeadRange, perHeadText } from '@app/lib/perHead';
 import { budgetChoices } from '@app/lib/budgetChoices';
+import { datePremiumLine } from '@app/lib/estimatorFactors';
 import { listTotal, allInTotal } from '@app/lib/planCosts';
 import { landingStage } from '@app/lib/landingStage';
 import { checklistPhases, upNextStep, stepWhen, stepDateText, keepDinnerTogether } from '@app/lib/checklistPhases';
@@ -11107,9 +11108,13 @@ export default function HostShellV2() {
       const mark = !!(estDisclosure && estDisclosure.mustMark);
       const excl = (() => { try { return notIncludedFor(event.type, { isDestination: !!event.isDestination }); } catch (_e) { return []; } })();
       const short = (() => { try { return estimateShortfallNote(est, { short: true }); } catch (_e) { return null; } })();
+      // Why the tiers are up on this date (live check .16): getDatePremium's
+      // own reason, only when one moves the figure. "Christmas week prices".
+      const premiumLine = (() => { try { return datePremiumLine(event.date, event.type); } catch (_e) { return null; } })();
       return (
         <AskColumn>
           <BigValue valueProps={{ 'data-budget-fig': '' }} suffix={(pickedPer || mark) ? <span data-budget-per>{[pickedPer, mark ? 'est.' : ''].filter(Boolean).join(' · ')}</span> : null}>{fmt(picked)}</BigValue>
+          {premiumLine ? <Grounding><span data-budget-premium>{premiumLine}</span></Grounding> : null}
           {short ? <Grounding>{short}</Grounding> : null}
           {roomsNote}
           <OptionList ariaLabel="Budget" value={picked}
@@ -11117,7 +11122,10 @@ export default function HostShellV2() {
             options={[
               ...choices.map((c) => ({
                 value: c.amount,
-                label: (c.key === 'covers' || (ask.covers && c.lit)) ? <>{c.label}<small className="optnote">Covers your plan</small></> : c.label,
+                // The note says "Covers your plan" on the tier that does. The
+                // added "covers" row is NAMED that already, so it never says it
+                // twice (live check .16: label and note both read it).
+                label: (c.key !== 'covers' && ask.covers && c.lit) ? <>{c.label}<small className="optnote">Covers your plan</small></> : c.label,
                 // Owner, 11/26/2026: "Per head for each". The shared answer's own per-head.
                 sub: <>{fmt(c.amount)}{c.perHead ? <small className="optper">{c.perHead}</small> : null}</>,
               })),

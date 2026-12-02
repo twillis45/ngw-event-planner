@@ -376,6 +376,15 @@
 .gk.gk-part .tablet.compact .view { padding-left: 32px; padding-right: 32px; }
 .gk.gk-part .tablet .view > * { max-width: 780px; }
 .gk.gk-part .tablet.compact .view > .navbar { left: 24px; }
+/* THE BAR HAS THE PAGE BEHIND IT (live check .16, 12/1/2026). The back link
+   and the page's button sit over the scrolling view (positioned on the pane,
+   not in it), with nothing behind them, so a scrolled page showed through:
+   "7 open" under "‹ Your plan", "8 to settle" under the button. A band of the
+   page's own surface fills the bar's strip, under the two and over the view,
+   for every part page. At open nothing changes: the view's content starts
+   below the strip. Pinned: thePartBarHasThePageBehindIt. */
+.gk.gk-part .tablet .gk-app::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: calc(60px + env(safe-area-inset-top, 0px)); background: var(--bg); z-index: 4; pointer-events: none; }
+.gk.gk-part .tablet .view > .navbar { z-index: 5; }
 .gk.gk-part .tablet.compact .action { right: max(24px, calc(100% - 32px - 780px)); }
 
 /* THE PATH IS ITS OWN COLUMN FROM 1440 (owner, 11/30/2026): the page keeps the
@@ -384,6 +393,8 @@
 .gk.gk-part .tablet .view > .partpage.with-aside { max-width: 1180px; display: grid; grid-template-columns: min(780px, calc(100% - 292px)) minmax(260px, 1fr); column-gap: 32px; align-items: start; }
 .gk .partpage.with-aside > * { grid-column: 1; min-width: 0; }
 .gk .partpage.with-aside > .pathside { grid-column: 2; grid-row: 1 / span 60; position: sticky; top: 0; }
+/* It stays in view below the bar's band, never under it. */
+.gk.gk-part .tablet .partpage.with-aside > .pathside { top: calc(60px + env(safe-area-inset-top, 0px)); }
 .gk .partpage .pathside > .psh { margin-top: 0; }
 /* The pane's button stays on the page's column (the same expression as the
    grid's first track, in the pane's terms: 64px of padding, 292px of path). */

@@ -384,6 +384,10 @@ const VIEWPORT_INDEPENDENT = [
   // Its own viewport, 390 (a phone reaches Date & time from the header date,
   // live check 12/1/2026).
   '**/aPhoneReachesDateAndTime.spec.mjs',
+  // Its own viewport, 1440 with a card docked (the part bar's background, live check .16).
+  '**/thePartBarHasThePageBehindIt.spec.mjs',
+  // Its own viewports, 390 and 1194 (the ask says why prices rose, live check .16).
+  '**/theAskSaysWhyThePricesRose.spec.mjs',
 ];
 
 const NON_RESPONSIVE = [...SELF_PINNED, ...VIEWPORT_INDEPENDENT];
