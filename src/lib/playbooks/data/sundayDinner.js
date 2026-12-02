@@ -473,19 +473,19 @@ const sundayDinner = {
 
   risks: [
     {
-      id: 'r-foodsafe', hazard: 'food-poisoning', target: 'none',
+      id: 'r-foodsafe', hazard: 'food-poisoning', target: 'food',
       trigger: 'Undercooked chicken or cross-contamination from the raw bird',
       severity: 'critical',
       mitigation: 'Cook chicken to 165°F internal at the thickest part (fried or baked); brine/season in the refrigerator, never on the counter; discard used brine; and wash hands, boards, and utensils after the raw bird before they touch the sides.',
     },
     {
-      id: 'r-late-shop', target: 'none',
+      id: 'r-late-shop', target: 'list',
       trigger: 'Shopping slips to Sunday morning',
       severity: 'medium',
       mitigation: 'Buy by Friday or Saturday — a fresh bird and good greens are scarce Sunday before church.',
     },
     {
-      id: 'r-stove-jam', target: 'none',
+      id: 'r-stove-jam', target: 'build-day',
       trigger: 'Frying the main and finishing hot sides on the same burners at once',
       severity: 'medium',
       mitigation: 'Make greens and dessert the day before; choose a baked main if your stove is small so the sides have room.',

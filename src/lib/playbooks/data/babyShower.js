@@ -114,7 +114,7 @@ const babyShower = {
 
   risks: [
     { id: 'r_dietary', hazard: 'allergy', target: 'food', trigger: 'Menu not screened for pregnancy-safe foods', severity: 'critical', mitigation: 'Avoid raw fish, soft/unpasteurized cheese, deli meats, high-mercury fish; label items; offer mocktails.' },
-    { id: 'r_gifts', target: 'none', trigger: 'No gift-tracking plan', severity: 'med', mitigation: 'Assign someone to log gifts as opened for thank-you notes.' },
+    { id: 'r_gifts', target: 'gifts', trigger: 'No gift-tracking plan', severity: 'med', mitigation: 'Assign someone to log gifts as opened for thank-you notes.' },
     { id: 'r_overwhelm', target: 'timeline', trigger: 'Guest of honor over-scheduled with games', severity: 'low', mitigation: 'Keep it to 1–2 short games; protect rest time for a pregnant guest of honor.' },
   ],
 
