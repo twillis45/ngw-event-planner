@@ -1,14 +1,5 @@
 [
   {
-    "date": "2026-12-01",
-    "headline": "Your plan has a new home",
-    "bullets": [
-      "On a phone, four tabs along the bottom take you to Next step, Your plan, The Day and After. On an iPad, the same places are in a list down the side.",
-      "Your plan lists every part of your event, with what still needs you. Food, your venue, your money and the other parts now open as their own pages, one question at a time.",
-      "Nothing was taken away: everything you could do before is still there."
-    ]
-  },
-  {
     "date": "2026-12-02",
     "through": "v2026.12.02.9",
     "headline": "Change what you paid right on the row",
@@ -89,6 +80,15 @@
     "bullets": [
       "When dinner starts after people arrive, the note you send reads \"2:00 PM, dinner at 3:00 PM\", exactly like your guests' page.",
       "After the party, tapping Record it with no number no longer records zero people. It asks you to add a count."
+    ]
+  },
+  {
+    "date": "2026-12-01",
+    "headline": "Your plan has a new home",
+    "bullets": [
+      "On a phone, four tabs along the bottom take you to Next step, Your plan, The Day and After. On an iPad, the same places are in a list down the side.",
+      "Your plan lists every part of your event, with what still needs you. Food, your venue, your money and the other parts now open as their own pages, one question at a time.",
+      "Nothing was taken away: everything you could do before is still there."
     ]
   },
   {
