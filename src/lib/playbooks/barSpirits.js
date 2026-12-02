@@ -36,7 +36,7 @@ const POURS_PER_BOTTLE = 16;
 const DRINKS_PER_FRUIT = 8;
 const round3 = (n) => Math.round(n * 1000) / 1000;
 
-const ALLOWANCE = 'WHAT THIS NUMBER IS: a purchasing allowance sized so the bar does not run dry, not a prediction of how much anyone drinks, and not a target.';
+const ALLOWANCE = 'What this number is: a purchasing allowance sized so the bar does not run dry, not a prediction of how much anyone drinks, and not a target.';
 
 export function barSpiritsLines({ prefix = 'p_bar', when, drinksPerGuest, drinksBasis, cooler = false, friendsBringWhen, bringerLabel, buyAt = 'T-3d' }) {
   if (!when || !when.id || !Array.isArray(when.in) || !when.in.length) throw new Error('barSpiritsLines: `when` must name the drinks call and its bar picks');
@@ -52,7 +52,7 @@ export function barSpiritsLines({ prefix = 'p_bar', when, drinksPerGuest, drinks
       where: ['Liquor store', 'Total Wine', 'Costco'], unitCostRange: [13, 36], essential: false, buyAt,
       note: `About one 750ml bottle for every ${Math.round(POURS_PER_BOTTLE / spiritsDrinks)} guests: a quarter of the drinks poured as mixed drinks, 16 to a bottle, on top of the beer and wine.`,
       provenance: { tier: 'researched', confidence: 'medium', verificationStatus: 'cited', sources: ['bar-provision-2026', 'niaaa-standard-drink-2026', 'drinks-pace-2026'], lastVerified: '2026-12-01',
-        note: `${ALLOWANCE} LIMITATION: the 25% spirits share is the provisioning guides' mixed-bar figure, not a measure of this crowd; a whiskey crowd drinks more of it and a wine crowd less. The beer and wine lines are not reduced for it.`,
+        note: `${ALLOWANCE} Limitation: the 25% spirits share is the provisioning guides' mixed-bar figure, not a measure of this crowd; a whiskey crowd drinks more of it and a wine crowd less. The beer and wine lines are not reduced for it.`,
         claim: `Spirits drinks a guest = ${basis} x 25%: the US provisioning guides put a mixed bar at about 40% beer and beer with wine at about 75% of volume. A US standard drink is 1.5 fl oz of 80-proof spirits (NIAAA), so a 750ml bottle (25.4 fl oz) pours 16.`,
         sufficientWhen: 'Settled for the pour and the bottle. The spirits share is a planning convention; a host who knows the crowd moves it.' },
       costProvenance: { tier: 'researched', confidence: 'medium', verificationStatus: 'cited', sources: ['spirits-budgetbar-2026', 'spirits-retail-2026', 'liquor-shelf-tiers-2026'], lastVerified: '2026-12-01',

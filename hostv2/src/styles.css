@@ -2858,30 +2858,36 @@ button:disabled, .cta:disabled{ pointer-events:none; }
   position:relative; border-radius:22px; padding:20px 20px 18px; overflow:hidden;
   display:flex; flex-direction:column; min-height:calc(852px - 132px);
   color:#1a1a1a;
-  background:
-    radial-gradient(130% 90% at 32% -10%, rgba(255,253,248,.98), rgba(253,250,245,0) 58%),
-    radial-gradient(160% 120% at 50% 118%, rgba(226,213,192,.5), rgba(240,232,218,0) 46%),
-    linear-gradient(168deg, var(--paper-top) 0%, var(--stock-paper) 48%, var(--paper-foot) 100%);
+  /* ONE EVEN COLOR (owner, 12/2/2026: "Gradient coming from the top left is still
+     too strong … more consistency in the color across the paper"): the lit
+     top-left and the warm foot are gone; a gentle straight-down shade is left. */
+  background:linear-gradient(180deg, var(--paper-top) 0%, var(--stock-paper) 38%, var(--paper-foot) 100%);
+  isolation:isolate;
   box-shadow:
     inset 0 0 0 1px rgba(196,178,148,.5), inset 0 2px 0 rgba(255,255,255,.95),
     inset 1.5px 0 0 rgba(255,255,255,.55), inset -1.5px 0 1px rgba(140,110,70,.12),
     inset 0 -2px 3px rgba(140,110,70,.14),
     0 1px 2px rgba(60,40,20,.18), 0 6px 14px -6px rgba(60,40,20,.22), 0 26px 60px -24px rgba(60,40,20,.5);
 }
-.inv2-sheet::before{ content:""; position:absolute; inset:0; pointer-events:none; mix-blend-mode:multiply;
+/* The paper's grain and its light sit UNDER the copy (owner, 12/1/2026: "Don't
+   want copy to have gradient on top"): on a phone .inv2-face is display:contents,
+   so z-index:1 on the sheet's children never reached the text. The sheet is its
+   own layer (isolation, above) and these paint at -1 inside it. The 420px cloud
+   layer is gone (owner, 12/2/2026: "too mottled"); the fine grain stays.
+   No blend mode on either layer: a blend inside the sheet makes Chrome draw the
+   copy into an offscreen layer and drop subpixel text smoothing, so where it is on
+   (CI, Windows, Linux) the copy's own pixels change with the paper. At this
+   grain's strength plain alpha matches multiply/screen within 4/255. */
+.inv2-sheet::before{ content:""; position:absolute; inset:0; pointer-events:none; z-index:-1;
   background-image:
     repeating-linear-gradient(0deg, rgba(120,96,60,.05) 0 1px, rgba(120,96,60,0) 1px 3px),
     repeating-linear-gradient(90deg, rgba(120,96,60,.038) 0 1px, rgba(120,96,60,0) 1px 4px),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='t'%3E%3CfeTurbulence stitchTiles='stitch' type='fractalNoise' baseFrequency='0.8' numOctaves='2' seed='11'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.45 0 0 0 0 0.38 0 0 0 0 0.28 0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23t)'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='m'%3E%3CfeTurbulence stitchTiles='stitch' type='fractalNoise' baseFrequency='0.03' numOctaves='3' seed='4'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.48 0 0 0 0 0.40 0 0 0 0 0.28 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23m)'/%3E%3C/svg%3E");
-  background-size:auto, auto, 300px 300px, 420px 420px;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='t'%3E%3CfeTurbulence stitchTiles='stitch' type='fractalNoise' baseFrequency='0.8' numOctaves='2' seed='11'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.45 0 0 0 0 0.38 0 0 0 0 0.28 0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23t)'/%3E%3C/svg%3E");
+  background-size:auto, auto, 300px 300px;
 }
-.inv2-sheet::after{ content:""; position:absolute; inset:0; pointer-events:none;
-  background:
-    linear-gradient(118deg, rgba(255,255,255,.62) 0%, rgba(255,255,255,.16) 26%, rgba(255,255,255,0) 42%),
-    radial-gradient(140% 105% at 50% 45%, rgba(0,0,0,0) 62%, rgba(110,85,50,.10) 100%),
-    linear-gradient(0deg, rgba(120,96,60,.09) 0%, rgba(120,96,60,0) 20%),
-    linear-gradient(180deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 8%);
+.inv2-sheet::after{ content:""; position:absolute; inset:0; pointer-events:none; z-index:-1;
+  /* No sheen (the 118° white wash read as a gradient on the copy); a faint edge only. */
+  background:radial-gradient(140% 105% at 50% 45%, rgba(0,0,0,0) 72%, rgba(110,85,50,.05) 100%);
 }
 .inv2-sheet > *{ position:relative; z-index:1; }
 /* The card fills the screen's height through tablet portrait (was phones only,
@@ -2915,26 +2921,23 @@ button:disabled, .cta:disabled{ pointer-events:none; }
   --paper-top:#191b1f; --stock-paper:#131518; --paper-foot:#0d0f11;
   --hue:#d99a63; --hue-deep:#c9854f; --stock-ink:#e4dbc6; --stock-sub:#a89f8e;
   color:#ece5d8;
-  background:
-    radial-gradient(130% 90% at 32% -10%, rgba(44,47,52,.85), rgba(22,24,27,0) 58%),
-    radial-gradient(160% 120% at 50% 118%, rgba(0,0,0,.55), rgba(20,22,25,0) 46%),
-    linear-gradient(168deg, var(--paper-top) 0%, var(--stock-paper) 48%, var(--paper-foot) 100%);
+  /* One even color (owner, 12/2/2026): the fixed grey glow at the top left read
+     as a wash over a colored paper ("too washed"); the paper's own shade is left. */
+  background:linear-gradient(180deg, var(--paper-top) 0%, var(--stock-paper) 38%, var(--paper-foot) 100%);
   box-shadow:
     inset 0 0 0 1px rgba(255,244,224,.09), inset 0 1.5px 0 rgba(255,246,230,.14),
     inset 0 -2px 3px rgba(0,0,0,.5),
     0 1px 2px rgba(0,0,0,.5), 0 26px 60px -24px rgba(0,0,0,.85);
 }
-.inv2-dark .inv2-sheet::before{ mix-blend-mode:screen; opacity:.85;
+.inv2-dark .inv2-sheet::before{ opacity:.45; /* was .85: "too mottled" (owner, 12/2/2026) */
   background-image:
     repeating-linear-gradient(0deg, rgba(236,229,216,.045) 0 1px, rgba(236,229,216,0) 1px 3px),
     repeating-linear-gradient(90deg, rgba(236,229,216,.035) 0 1px, rgba(236,229,216,0) 1px 4px),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='td'%3E%3CfeTurbulence stitchTiles='stitch' type='fractalNoise' baseFrequency='0.8' numOctaves='2' seed='11'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.92 0 0 0 0 0.86 0 0 0 0 0.74 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23td)'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='md'%3E%3CfeTurbulence stitchTiles='stitch' type='fractalNoise' baseFrequency='0.03' numOctaves='3' seed='4'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.90 0 0 0 0 0.84 0 0 0 0 0.70 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23md)'/%3E%3C/svg%3E");
-  background-size:auto, auto, 300px 300px, 420px 420px;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='td'%3E%3CfeTurbulence stitchTiles='stitch' type='fractalNoise' baseFrequency='0.8' numOctaves='2' seed='11'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.92 0 0 0 0 0.86 0 0 0 0 0.74 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23td)'/%3E%3C/svg%3E");
+  background-size:auto, auto, 300px 300px;
 }
 .inv2-dark .inv2-sheet::after{ background:
-    linear-gradient(118deg, rgba(255,246,228,.10) 0%, rgba(255,246,228,.03) 26%, rgba(255,255,255,0) 42%),
-    radial-gradient(140% 105% at 50% 45%, rgba(0,0,0,0) 58%, rgba(0,0,0,.4) 100%);
+    radial-gradient(140% 105% at 50% 45%, rgba(0,0,0,0) 72%, rgba(0,0,0,.14) 100%);
 }
 /* muted (somber) keeps the cream stock but trades the hue for quiet taupe */
 .inv2-muted .inv2-sheet{ --hue:#8a7a66; --hue-deep:#6f6152; }

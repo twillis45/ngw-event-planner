@@ -241,6 +241,7 @@ import InviteToTheList from './InviteToTheList';
 import ShareInviteCard from './ShareInviteCard';
 import InviteSentRecord from './InviteSentRecord';
 import { inviteSentLabel } from '@app/lib/guestPath';
+import { MEANING_ASK, MEANING_SAVED } from './MeaningPartPage.jsx';
 import MessagePreview from './MessagePreview';
 import { publicHostPhotoUrl } from '@app/lib/api/hostPhoto';
 import InviteDesignSheet from './InviteDesignSheet.jsx';
@@ -6742,7 +6743,7 @@ export default function HostShellV2() {
   // Wave 2 group B (spec §4): Date & time, Space, seats & helpers and Who sits
   // where. A focused door (the poll, Borrowed, a place note, one guest's seat)
   // keeps the old sheet, the same rule.
-  const PART_OF_KIND = { food: 'food', foodplan: 'food', bringing: 'food', venue: 'venue', budget: 'money', vendors: 'vendors', decisions: 'calls', tasks: 'checklist', date: 'date', space: 'space', seating: 'seating', risks: 'risks' };
+  const PART_OF_KIND = { food: 'food', foodplan: 'food', bringing: 'food', venue: 'venue', budget: 'money', vendors: 'vendors', decisions: 'calls', tasks: 'checklist', date: 'date', space: 'space', seating: 'seating', risks: 'risks', meaning: 'meaning' };
   const partOf = (s) => (!s ? null : s.kind === 'parts-kit' ? s.page
     : (!s.legacy && !s.focus && !s.vendorSection && PART_OF_KIND[s.kind]) || null);
   const partsKitPage = !partsNew || !sheet || guestsKitPage ? null : partOf(sheet);
@@ -18310,6 +18311,13 @@ export default function HostShellV2() {
               openRisk: (key, extra) => legacy('risks', { focus: key, ...(extra || {}) })(),
               planRisk: (x) => { if (!routeSheet(x.route)) legacy('risks')(); },
               addRisk: (x) => addRiskRow(x),
+              // Make it yours: the old sheet (all five fields, the protocol, the
+              // hashtag); the toast drafted from her words; the protocol's name
+              // when this is a military retirement with an authored branch.
+              meaningAll: legacy('meaning'),
+              protocol: (() => { try { const m = militaryRetirementContext(event); return m && m.authored ? m.label + ' retirement protocol' : null; } catch { return null; } })(),
+              toastReady: (() => { try { return hasToastMaterial(event); } catch { return false; } })(),
+              draftToast: () => { try { openDraft('Your toast', draftToast(event, profile)); keepHere(); } catch { toast('Couldn’t draft it.'); } },
               coverRisk: (id) => patchEvent({ riskStatus: { ...(event.riskStatus || {}), [id]: 'dismissed' } }, 'Covered — that one stops surfacing.'),
             }}
             save={(ed) => {
@@ -22410,7 +22418,8 @@ export default function HostShellV2() {
                     real component. */}
                 <SheetHero
                   eyebrow="The heart of it"
-                  star="What are we really protecting?"
+                  // Host speak (owner, 12/2/2026): what matters, not what we protect.
+                  star={MEANING_ASK}
                   sub={`Your words go into ${THE_SCHEDULE}, the toast and the note we draft the day before. Nothing here is required.`}
                 />
                 {/* MILITARY RETIREMENT intelligence (knowledge/militaryRetirement.js): when the
@@ -22497,7 +22506,7 @@ export default function HostShellV2() {
                         if (!dirty) return;
                         const clean = {};
                         Object.entries(meaningDraft).forEach(([k, v]) => { clean[k] = String(v || '').trim(); });
-                        patchEvent(clean, 'That’s the heart of it — the plan will protect it.');
+                        patchEvent(clean, MEANING_SAVED);
                         setSheet(null);
                       }}>Save it</button>
                     );
