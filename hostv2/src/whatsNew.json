@@ -1,7 +1,7 @@
 [
   {
     "date": "2026-12-02",
-    "through": "v2026.12.02.6",
+    "through": "v2026.12.02.7",
     "headline": "Safety first, solid-ink invitations, and plain-spoken tips",
     "bullets": [
       "Every risk where someone could get hurt or sick, like a guest driving home after drinking, an allergy or a grill fire, now sits under \"Safety — plan this first\" at the top.",
@@ -11,12 +11,21 @@
   },
   {
     "date": "2026-12-02",
-    "through": "v2026.12.02.5",
+    "through": "v2026.12.02.6",
     "headline": "Holiday prices explained, and a few rough edges smoothed",
     "bullets": [
       "On a holiday date, the budget question says why prices are higher, like \"Christmas week prices\".",
       "Escape closes the thing you just opened, and never something that opened after it.",
       "A payment due to a vendor whose name ends in a period no longer shows two periods."
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "through": "v2026.12.02.5",
+    "headline": "A full bar now buys the liquor",
+    "bullets": [
+      "Picking a full bar now adds the liquor and mixers to your list and your total.",
+      "Lime and lemon garnish comes with it too. A cooler bar skips the garnish, and if your guests are bringing the drinks, the liquor goes on their list, not yours."
     ]
   },
   {

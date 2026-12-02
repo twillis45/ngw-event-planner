@@ -833,6 +833,16 @@ export const TERM_BY_ID = Object.freeze([
   { id: 'p_butter_hotsauce', term: 'hot sauce' },
   { id: 'p_drinks_tea', term: 'sweet tea' },
   { id: 'p_batch_garnish', term: 'limes' },
+  // The shared bar lines and the cocktail parts split out 12/1/2026 (owner: liquor
+  // with complete coverage). Each reuses a term already probed for the same product.
+  { id: 'p_bar_mixers', term: 'tonic water' }, // as p_signature_mixers: Canada Dry Tonic Water, 1 L bottle $1.89
+  { id: 'p_bar_garnish', term: 'limes' },
+  { id: 'p_bar_alcohol_mixers', term: 'tonic water' }, // as p_signature_mixers
+  { id: 'p_bar_alcohol_garnish', term: 'limes' },
+  { id: 'p_grown_cocktail_mixers', term: 'cola' }, // as p_grown_mixers: Coca-Cola Soda Cans $11.99 · 12 pk
+  { id: 'p_grown_cocktail_garnish', term: 'limes' },
+  { id: 'p_batch_cocktail_mixers', term: 'cranberry juice' }, // as p_batch_cocktail: Harris Teeter 100% Cranberry Juice $4.29
+  { id: 'p_batch_cocktail_garnish', term: 'limes' },
   { id: 'p_tableware_forks', term: 'plastic cutlery' }, // Harris Teeter Occasions Full Size Clear Dinnerwa $7.19 · 96 ct
   { id: 'p_meatwat_beef', term: 'beef stew meat' }, // Harris Teeter Beef Stew Meat $8.99 · 1 lb
   { id: 'p_meatwat_eggs', term: 'eggs' },
@@ -953,6 +963,10 @@ export const NO_STORE_TERM = Object.freeze({
   'p_session_supplies': 'flip charts and office supplies.',
   'p_signage': 'a printed sign package.',
   'p_signin': 'a printed sheet the host makes at home.',
+  'p_bar_spirits': 'spirits: probed 11/23/2026 at Harris Teeter Old Town Alexandria VA and McHenry Row Baltimore MD, liquor terms return sauces and mixers; spirits come from a liquor store.',
+  'p_bar_alcohol_spirits': 'spirits: probed 11/23/2026 at Harris Teeter Old Town Alexandria VA and McHenry Row Baltimore MD, liquor terms return sauces and mixers; spirits come from a liquor store.',
+  'p_grown_cocktail_spirits': 'spirits: probed 11/23/2026 at Harris Teeter Old Town Alexandria VA and McHenry Row Baltimore MD, liquor terms return sauces and mixers; spirits come from a liquor store.',
+  'p_batch_cocktail_spirits': 'spirits: probed 11/23/2026 at Harris Teeter Old Town Alexandria VA and McHenry Row Baltimore MD, liquor terms return sauces and mixers; spirits come from a liquor store.',
   'p_spirits': 'spirits: probed 11/23/2026 at Harris Teeter Old Town Alexandria VA and McHenry Row Baltimore MD, \'vodka\', \'bourbon\' and \'whiskey\' return a pasta sauce, baked beans and a seasoning; neither store sells spirits.',
   'p_teamcolors': 'team gear from a sporting-goods or party store.',
   'p_tools': 'crab mallets from a seafood supplier or rental.',

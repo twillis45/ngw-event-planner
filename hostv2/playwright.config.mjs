@@ -13,6 +13,8 @@ const SELF_PINNED = [
   '**/escapeClosesWhatItOpened.spec.mjs',
   // Its own viewports, 390 and 1194 (the invite's copy is one solid ink on an even paper, owner 12/2/2026).
   '**/theInviteCopyIsSolidInk.spec.mjs',
+  // Its own viewports, 390 and 1194 (a full bar buys the liquor, owner 12/1/2026).
+  '**/aFullBarBuysTheLiquor.spec.mjs',
   '**/theShellListsWearTheFrame.spec.mjs',
   // Their own viewports, 390 and 1194 (Wave 2 group D, sending, owner-approved renders 12/1/2026).
   '**/theInviteDesignDoorOpensTheKit.spec.mjs',
