@@ -322,3 +322,19 @@ The 55 belong to the sheets / board groups' residue.
 Screens for the owner (Food asking its question, ⋯ in the header):
 - docs/flip-triage/food-question-more-390.png (phone, 390x844)
 - docs/flip-triage/food-question-more-1194.png (iPad landscape, 1194x834, beside the sidebar)
+
+### The sheets split (coordinator, 12/2)
+By spec, not by row, so no spec file is edited on two branches. A spec goes to the helper when
+most of its rows are text-differs or timeouts.
+- iPad/Day helper (flip-triage-ipad-day), 54 rows in 11 specs: nothingKnownIsAskedAgain 8,
+  whatCouldGoWrongHasItsPage 8, theDinnerInsideTheTrip 8, oneLitButtonPerSheet 7,
+  theHostAnswersGuestQuestions 7, theProfileFollowsTheAccount 6, addSeveralItemsAtOnce 4,
+  aBareCityIsATownNotAPlace 2, smallLinksAreTappable 2, theCalendarRowsAct 1,
+  theInviteDesignDoorOpensTheKit 1.
+- Sheets (this branch), 200 rows in 56 specs: food first (instacart, food doors, repast, bar,
+  dietary, shopping, bringers, oneRecordForWhoBrings, oneFoodPageNoTabs, totalSurvivesScroll),
+  then the values (theDestinationToolkitIsWhatThePassSells, nothingIsLostToTheAccountRefresh,
+  theNumbersAgree, tryFirstSignInToKeep, theTripDetailsPostToEveryone), the geometry
+  (theNavigationPackage) and the rest.
+- Rules: a dietary or allergy fact the old sheet showed directly must be visible on the part
+  page (b), never one tap down. A value mismatch is not (c) until both sides' numbers are found.
