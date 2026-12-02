@@ -22,6 +22,7 @@ import { LINK_PLACEHOLDER, savedInviteDraft, saveDraftEdit, sentSummary } from '
 import { plusOneEdit, kidsEdit, addressesEdit, giftEdit, giftDetailEdit, giftChoices, GIFT_DETAIL } from '@app/lib/guestEdits';
 import { lateInvite } from '@app/lib/guestRows';
 import { isPlaceholderName } from '@app/lib/outwardReady';
+import { unnamedStays, stayNameIsOwn } from '@app/lib/stayNames';
 import { WordsSheet, CopySheet, SentSheet } from './InviteSheets.jsx';
 import SendSheet from './SendSheet.jsx';
 import InvitePreview from './InvitePreview.jsx';
@@ -30,7 +31,7 @@ import { useKitHost } from './kitHost.js';
 
 const chev = <svg className="gk-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const VOICE = { 'as-written': 'As written', tighter: 'Tighter', warmer: 'Warmer', playful: 'Playful', formal: 'Formal' };
-const GAP = { date: 'The day', time: 'The time guests arrive', place: 'Where it is', name: 'The event’s name', address: 'The street address' };
+const GAP = { date: 'The day', time: 'The time guests arrive', place: 'Where it is', name: 'The event’s name', address: 'The street address', stays: 'A name for each rental' };
 
 
 function Seg({ label, value, options, pick }) {
@@ -46,7 +47,10 @@ function Seg({ label, value, options, pick }) {
 
 export default function InvitePage({ ev, save, nav, status, onDesign, openSheet = null }) {
   const host = useKitHost();
-  const gaps = inviteGaps(ev);
+  // EACH RENTAL NAMED (owner, 12/2/2026): guests choose "Where would you rather
+  // stay?" from these names, so a generic "Airbnb listing" holds the send too.
+  const unnamed = unnamedStays(ev);
+  const gaps = [...inviteGaps(ev), ...(unnamed.length ? ['stays'] : [])];
   // THE NAME IS SET HERE (live check, 11/29/2026): a plan made through Create
   // is named after its type ("Thanksgiving Hosting"), which the gate counts as
   // missing, and the page had no way to fix it short of leaving Guests.
@@ -54,6 +58,15 @@ export default function InvitePage({ ev, save, nav, status, onDesign, openSheet 
   const nameIsReal = !!name.trim() && !isPlaceholderName({ ...ev, name: name.trim() });
   const saveName = () => { if (nameIsReal) { save({ patch: { name: name.trim() }, msg: 'Named “' + name.trim() + '”.' }); setName(''); } };
   const focusName = () => { const f = document.getElementById('eventname'); if (f) f.focus(); };
+  const [stayNames, setStayNames] = useState({});
+  const stayNameOk = (id) => stayNameIsOwn(ev, id, stayNames[id]);
+  const saveStayName = (u) => {
+    if (!stayNameOk(u.id)) return;
+    const v = String(stayNames[u.id]).trim();
+    save({ patch: { lodgingOptions: (ev.lodgingOptions || []).filter(Boolean).map((o, i) => (String(o.id || `lodge-${i + 1}`) === u.id ? { ...o, label: v } : o)) }, msg: 'Named rental ' + u.n + ' “' + v + '”.' });
+    setStayNames((m) => { const next = { ...m }; delete next[u.id]; return next; });
+  };
+  const focusStay = () => { const f = document.querySelector('[data-stay-name] input'); if (f) f.focus(); };
   const saved = savedInviteDraft(ev);
   const voices = useMemo(() => { try { return inviteVoicesFor(ev); } catch { return ['as-written']; } }, [ev]);
   const [voice, setVoice] = useState(() => (saved && voices.includes(saved.voice) ? saved.voice : 'as-written'));
@@ -80,10 +93,10 @@ export default function InvitePage({ ev, save, nav, status, onDesign, openSheet 
         {gaps.length > 0 && (<>
           <h3 className="sh">Before it can go out</h3>
           <div className="grp" data-invite-check>
-            {['date', 'time', 'place', 'name', 'address'].filter((k) => GAP[k] && (gaps.includes(k) || ['date', 'time', 'place'].includes(k))).map((k) => (
+            {['date', 'time', 'place', 'name', 'address', 'stays'].filter((k) => GAP[k] && (gaps.includes(k) || ['date', 'time', 'place'].includes(k))).map((k) => (
               <div className="row" key={k} data-gap={k} data-ok={gaps.includes(k) ? '0' : '1'}>
                 <span>{GAP[k]}</span>
-                <span className={'val' + (gaps.includes(k) ? ' warnv' : ' ok')}>{gaps.includes(k) ? (k === 'time' && String(ev.startTime || '').trim() ? 'Not confirmed' : 'Missing') : 'Set'}</span>
+                <span className={'val' + (gaps.includes(k) ? ' warnv' : ' ok')}>{gaps.includes(k) ? (k === 'time' && String(ev.startTime || '').trim() ? 'Not confirmed' : k === 'stays' ? (unnamed.length === 1 ? '1 to name' : unnamed.length + ' to name') : 'Missing') : 'Set'}</span>
               </div>
             ))}
           </div>
@@ -95,6 +108,24 @@ export default function InvitePage({ ev, save, nav, status, onDesign, openSheet 
             </div>
           )}
           {gaps.includes('name') && name.trim() && !nameIsReal && <p className="fine warn" data-name-plain>Give it its own name, not just the kind of event.</p>}
+          {unnamed.length > 0 && (<>
+            <p className="fine" data-stays-why>Guests pick where they’d rather stay by these names.</p>
+            {unnamed.map((u) => {
+              const typed = String(stayNames[u.id] || '').trim();
+              return (
+                <div key={u.id} data-stay-name={u.id}>
+                  <p className="fine" style={{ margin: '10px 0 4px' }}>Rental {u.n}{/^https:\/\//i.test(u.url) && <>{' · '}<a className="link" href={u.url} target="_blank" rel="noopener noreferrer">Open the listing ↗</a></>}</p>
+                  <div className="addrow">
+                    <input className="gk-field" aria-label={'A name for rental ' + u.n} placeholder="Like “Cottage by the lake”"
+                      value={stayNames[u.id] || ''} onChange={(e) => setStayNames((m) => ({ ...m, [u.id]: e.target.value }))}
+                      onKeyDown={(e) => { if (e.key === 'Enter') saveStayName(u); }} />
+                    {typed && <button className="link" disabled={!stayNameOk(u.id)} onClick={() => saveStayName(u)}>Save</button>}
+                  </div>
+                  {typed && !stayNameOk(u.id) && <p className="fine warn" data-stay-plain>Give it a name of its own, not the site’s or another rental’s.</p>}
+                </div>
+              );
+            })}
+          </>)}
           {host && host.date && host.venue ? null : <p className="fine">Add these in the current app for now. <a className="link" href="../hostv2/">Open the current app</a></p>}
         </>)}
 
@@ -131,8 +162,10 @@ export default function InvitePage({ ev, save, nav, status, onDesign, openSheet 
     </main>
     <div className="action">{gaps.length
       ? (host && host.date && host.venue
-        ? (gaps.length === 1 && gaps[0] === 'name'
-          ? <button className="primary" data-name-it-go onClick={focusName}>Name your event</button>
+        ? (gaps.every((g) => g === 'name' || g === 'stays')
+          ? (gaps.includes('name')
+            ? <button className="primary" data-name-it-go onClick={focusName}>Name your event</button>
+            : <button className="primary" data-name-stays-go onClick={focusStay}>{unnamed.length === 1 ? 'Name your rental' : 'Name your rentals'}</button>)
           : <button className="primary" onClick={(gaps.includes('date') || gaps.includes('time')) ? host.date : host.venue}>{(gaps.includes('date') || gaps.includes('time')) ? 'Set the day and time' : 'Set where it is'}</button>)
         : <a className="primary" href="../hostv2/">Add what’s missing in the current app</a>)
       : (<>
