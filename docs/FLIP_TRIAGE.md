@@ -21,6 +21,36 @@ Of the 895:
 | either pin | 38 | needs both new views together |
 | neither pin | 166 | need both pins, or fail in the shared helpers either way |
 
+## Heavy shell specs (desktop)
+| Spec | Bucket | New-shell coverage |
+|---|---|---|
+| oneLitButtonOnTheBoard | (c) the shell's action slot counts as the hero | same spec, all states × themes |
+| oneLitButtonOnTheBoard, Wanda "under the pick row" | (a) ?shell=old | theNewShellKeepsEveryFeature: one primary; deciding says so with Undo |
+| oneLitButtonOnTheDay | (c) via goToStage | same spec |
+| aShortLandscapeFitsEveryAsk, answers | (c) the new shell must show no fold; the limit is the screen | same spec |
+| aShortLandscapeFitsEveryAsk, fold handle | (a) ?shell=old | theShellHasFourTabs :40, :47 |
+| foldAtTheFoot | (a) ?shell=old | theShellHasFourTabs :40, :47 |
+| aTallIPadGetsItsOwnBoard | (a), to pin | new: theIpadShellHasASidebar "fill the screen between them", "centered in the pane"; theIpadPortraitShellHasAMenu "equal gutters" |
+
+## Bucket (b), fixed
+- ?elegant=0 in dark: the shell's action slot lit the ask (ruling 31). The stagewrap
+  carries data-plain; the slot wears the plain hero's dark soft tier. Red first: 3 rows
+  of oneLitButtonOnTheBoard ("Plan with $2,400", "Mark as locked in", "Plan with $12,000").
+- 13" iPad upright: the question sat 40 / 122 in the pane. Held upright, the measure
+  centers. Red first: "at 1024x1366: the question sits centered" read 40 / 122.
+
+## Red-proofing (fault injected into a copy of the build, then removed)
+| Rows | Fault | Result |
+|---|---|---|
+| sidebar "fill the screen between them" (4) | pane margin-right 40px | 4 red |
+| upright pane "equal gutters" (3) | hero margin-left 70px | 3 red |
+| "centered in the pane" (1) | measure margin-inline 0 | 1 red |
+| board lit, empty / under way, light (4) | a sidebar row wears --cta-grad | 4 red ("Your plan" outside the hero) |
+| board lit, dark ?elegant=0 (3) | the slot lit in dark | 3 red |
+| short landscape answers (12) | the answers pushed 900px down | 12 red |
+Not proven by injection: the 12 short-landscape rows under the sign-in row. They run
+on the synctest build (port 5244), which the injected copy does not reach.
+
 ## Helper fixes, verification
 Re-running the 895 (plus whatCouldGoWrongHasItsPage from main) with clusters 1–4
 fixed, after merging main at 1572251a. Resumable: scratchpad attrFix.sh, one log per chunk.

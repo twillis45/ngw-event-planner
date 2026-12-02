@@ -12092,6 +12092,7 @@ export default function HostShellV2() {
       data-railmin={railUp && railMin ? '1' : '0'} data-tall={tallTablet ? '1' : '0'} data-pill={phonePill ? '1' : '0'}
       data-shell={shellTabs ? 'new' : shellSide ? 'side' : shellPane ? 'pane' : undefined}
       data-shellmenu={shellPane ? (shellMenu ? '1' : '0') : undefined}
+      data-plain={elegantMode ? undefined : '1'}
       data-parts-beside={partsBeside || undefined}>
       {/* ── THE PERSISTENT SECTION RAIL (VIEWPORT_PORT_RULING step 3) ─────────
           Six of six leaders (Motion, Height, Wrike, Bonsai, Asana, Plane) put

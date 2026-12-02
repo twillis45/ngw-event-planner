@@ -181,6 +181,15 @@ for (const [w, h] of [[1024, 1366], [1366, 1024], [1194, 834], [1024, 768]]) {
     expect(app.y + app.height, 'the page fills the height').toBeGreaterThanOrEqual(h - 1);
   });
 }
+// Held upright, the question sits centered in the pane (owner via coordinator,
+// 12/2/2026: on the 13" it read 40 / 122). Equal gutters, as the upright pane.
+test('at 1024x1366: the question sits centered in the pane, equal gutters', async ({ page }) => {
+  await boot(page, { w: 1024, h: 1366 });
+  const d = await box(page.locator('[data-shell-pane="detail"]'));
+  const q = await box(page.locator('.hero .ask').first());
+  const left = q.x - d.x, right = d.x + d.width - q.x - q.width;
+  expect(Math.abs(left - right), `gutters ${Math.round(left)} / ${Math.round(right)}`).toBeLessThanOrEqual(1);
+});
 });
 
 // The flip (12/1/2026): the old rail is the old view, ?shell=old for one release.
