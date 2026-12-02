@@ -12,7 +12,7 @@
 // counts (rounds 1 and 2) never exceeded one either. This is the guard that
 // keeps it so. Red-proofed: "Change" beside "Use $2,200" in Your money turned
 // from .mini into .cta fails it with "Your money: Use $2,200 | Change".
-import { test, expect, settled, sheetSettled, openSectionByName, dateIn, partSurface } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, dateIn, partSurface, partTitle, goToStage } from './fixtures.mjs';
 import { OWN, MOMENTS } from './theDayStageFixture.mjs';
 
 const EVENT = {
@@ -35,7 +35,10 @@ const EVENT = {
 const EMPTY = { id: 'one-lit-empty', name: 'Sam’s Graduation', type: 'Graduation', createdAt: '2026-11-01',
   date: dateIn(30), guests: [], vendors: [], budget: [], timeline: [] };
 
-const boot = async (page, event, at = null) => {
+// The walk below reads the old sheets and the old doors (the rail's rows, the
+// ☰ menu's Jump to): ?shell=old&parts=old (the flip, 12/1/2026). The new views'
+// walk, over the part pages, is at the end of this file.
+const boot = async (page, event, at = null, q = '?elegant=1&shell=old&parts=old') => {
   if (at) await page.clock.setFixedTime(new Date(at));
   await page.addInitScript((e) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
@@ -44,7 +47,7 @@ const boot = async (page, event, at = null) => {
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, event);
-  await page.goto('?elegant=1');
+  await page.goto(q);
   await settled(page);
 };
 
@@ -126,4 +129,71 @@ test(`no sheet renders two lit primary buttons — ${label}, ${w}x${h}`, async (
   test.info().annotations.push({ type: 'measured', description: `${measured} of ${names.length} sections` });
   expect(twoLit, 'sheets with more than one lit primary').toEqual([]);
   expect(exactlyOne, 'the checklist has exactly one lit action').toEqual({ 'Your checklist': 1 });
+});
+
+// ── The new views (the default since 12/1/2026) ─────────────────────────────
+// The plan's parts open as part pages; a page's own sheets open over it, one
+// tap down. Every door to a part on screen is walked (the sidebar's part rows
+// from 1024, Your plan's section rows on the phone), and whatever is on top, the
+// part page or a sheet over it, may render at most one lit primary. The
+// checklist has exactly one ("Check it off", or "Draft my checklist" when empty).
+const DOORS = '[data-shell-side] [data-yp-part], [data-shell-side] [data-side-section], [data-your-plan] [data-yp-section]';
+// Back to the doors: a sheet over the page closes with Escape; the part page
+// itself with its own back control, the way she leaves it.
+const close = async (page) => {
+  for (let i = 0; i < 4 && await page.locator('.sheet').count(); i += 1) {
+    if (i < 2) await page.keyboard.press('Escape');
+    else await page.locator('.sheet .sheet-done, .sheet .sheethead .link, .sheet [aria-label="Close"]').filter({ visible: true }).last().click({ timeout: 3000 }).catch(() => {});
+    await page.waitForTimeout(300);
+  }
+  const back = page.locator('[data-parts-kit]:not([data-under]) .backbtn, [data-guests-kit] .backbtn').filter({ visible: true });
+  if (await back.count()) { await back.last().click(); await page.waitForTimeout(300); }
+};
+const toDoors = async (page) => {
+  if (await page.locator('[data-shell-side]').filter({ visible: true }).count()) return;
+  if (!(await page.locator('[data-your-plan] [data-yp-section]').filter({ visible: true }).count())) {
+    await goToStage(page, 'Your plan');
+    await settled(page);
+  }
+};
+const litOnTop = () => {
+  const probe = document.createElement('div');
+  probe.style.backgroundImage = 'var(--cta-grad)';
+  document.body.appendChild(probe);
+  const lit = getComputedStyle(probe).backgroundImage;
+  probe.remove();
+  const top = [...document.querySelectorAll('.sheet, [data-parts-kit]:not([data-under]), [data-guests-kit]')].pop();
+  if (!top || !lit || lit === 'none') return { lit, found: [] };
+  const found = [...top.querySelectorAll('button, a, [role="button"]')].filter((e) => {
+    if (!e.getClientRects().length || e.closest('[inert], [aria-hidden="true"], details:not([open]) > :not(summary)')) return false;
+    const cs = getComputedStyle(e);
+    return cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.01 && cs.backgroundImage === lit;
+  }).map((e) => (e.innerText || e.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 40));
+  return { lit, found };
+};
+for (const [label, event, w, h, at] of RUNS)
+test(`new views: no part page renders two lit primary buttons — ${label}, ${w}x${h}`, async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.setViewportSize({ width: w, height: h });
+  await boot(page, event, at, '?elegant=1');
+  await toDoors(page);
+  const names = (await page.locator(DOORS).filter({ visible: true }).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') || (e.innerText || '').split('\n')[0].trim())))
+    .filter(Boolean);
+  expect(names.length, `premise: the doors were listed (${names.join(', ')})`).toBeGreaterThan(5);
+  const twoLit = [];
+  const checklist = [];
+  for (const name of names) {
+    await toDoors(page);
+    await page.locator(DOORS).filter({ visible: true }).filter({ hasText: name }).first().click();
+    await expect(partTitle(page)).toBeVisible();
+    await page.waitForTimeout(600);
+    const r = await page.evaluate(litOnTop);
+    expect(r.lit, 'premise: --cta-grad resolves to a gradient').toMatch(/gradient/);
+    if (r.found.length > 1) twoLit.push(`${name}: ${r.found.join(' | ')}`);
+    if (/checklist/i.test(name)) checklist.push(...r.found);
+    await close(page);
+  }
+  test.info().annotations.push({ type: 'walked', description: names.join(', ') });
+  expect(twoLit, 'parts with more than one lit primary').toEqual([]);
+  if (names.some((n) => /checklist/i.test(n))) expect(checklist.length, `the checklist has exactly one lit action (${checklist.join(' | ')})`).toBe(1);
 });

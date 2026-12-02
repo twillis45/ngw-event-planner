@@ -8,7 +8,7 @@
 //
 // The API is mocked at the e2e bundle's fake host, as aHelperGetsTheirJobByLink
 // does. Everything here is synthetic.
-import { test, expect, settled, sheetSettled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, dateIn, goToStage } from './fixtures.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const EVENT_ID = 'gq-e2e';
@@ -67,9 +67,14 @@ const mock = async (page, rows = ROWS) => {
   return calls;
 };
 
+// Who's confirmed is on the board under the question. In the new shell (the
+// default since 12/1/2026) Next step is the question alone and the board lives
+// in Your plan.
 const home = async (page) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('?elegant=1');
+  await settled(page);
+  await goToStage(page, 'Your plan');
   await settled(page);
 };
 

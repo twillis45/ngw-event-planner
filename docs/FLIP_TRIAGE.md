@@ -513,3 +513,33 @@ clean → 3 / 3. Not (b): the consent note is seen and tappable at every width m
   119 / 119; theMenuHero, theBoardPackageFollowUps, dietaryHoldsTwo 25 / 25.
 Food group: every row green or pinned with a new-view row, except the escalated settled-case
 door rule.
+
+## Sheets split, handed to the iPad / Day session (12/2)
+11 specs, split by whole spec so none is edited on two branches. Re-measured on an e2e:build
+bundle, canonical config, after merging flip-triage-sheets: 42 red (theDinnerInsideTheTrip was
+already green here; theProfileFollowsTheAccount measured 2, not 6). Combined run of all 11 after
+the fixes: 108 passed, 0 failed.
+
+| Spec | Rows | Bucket | What changed | New-view coverage |
+|---|---|---|---|---|
+| whatCouldGoWrongHasItsPage | 8 | (a) ?parts=old | The "without the flag, the old sheet" control now names ?parts=old. | Same spec: the part-page rows at every width. |
+| nothingKnownIsAskedAgain | 8 | (c) | Calls through ⋯ › "Every call on one page", the whole checklist (openAllPhases), and Space's indoor choice through ⋯ › "Indoors or outside". Its "is not asked" checks had been reading the part page (or one docked call), so they passed with nothing behind them; they now read the lists. | same spec |
+| theHostAnswersGuestQuestions | 7 | (c) | Who's confirmed (and its "1 guest question waiting" line) is on the board, which is Your plan in the new shell. | same spec |
+| oneLitButtonPerSheet | 7 | (a) ?shell=old&parts=old | The walk reads the old sheets and doors. | Same spec, 7 "new views" rows: every door on screen (the sidebar, or Your plan on the phone) is walked, and whatever is on top, part page or sheet, holds to one lit primary; the checklist to exactly one. |
+| theCalendarRowsAct | 1 | (b) | On the phone the shell drew the toast into .shell-line, under an open sheet: the Calendar's Undo could be seen, not tapped. While a sheet is open on the phone the toast floats over it, as in the old shell (HostShellV2.jsx). | same spec |
+| addSeveralItemsAtOnce | 4 | (c) | "+ Add an item" is a row in Food's ⋯; it opens the list with the form open. | same spec |
+| aBareCityIsATownNotAPlace | 2 | (c) | On a part page the saved line is said in place (PartsKitV2's role=status `[data-done]`), not as a floating toast. Same words: "Springfield, VA noted. Add the place’s name when you have it." and "22150 noted." | same spec |
+| smallLinksAreTappable | 2 | (c) | The Food and Space sheets are ⋯ › "Everything on one page"; the same 44 px and padding checks. | same spec |
+| theProfileFollowsTheAccount | 2 | (c) | "Copy the shopping list" is a row in Food's ⋯. Ask is opened by its full name: the new sidebar's plan row is a .srail-row too, and this plan's name ("Ask Probe Party") holds "Ask". | same spec |
+| theInviteDesignDoorOpensTheKit | 1 | (a) ?parts=old | The old Invite page sheet control names ?parts=old. | Same spec: the kit rows. |
+
+Text differences: none needed a copy ruling. Every "text differs" row was the test reading the
+wrong surface (a part page instead of the sheet one tap down, or the shell line instead of the
+page's own status); once it read the right surface, the expected words were there, unchanged.
+
+Red-proofing and comparisons:
+| Rows | Check | Result |
+|---|---|---|
+| oneLitButtonPerSheet, new views (7) | ⋯ wearing `--cta-grad` (a second lit button on every page) | 7 red; clean 7 green |
+| theCalendarRowsAct, Undo at 390 (1) | red before the app change | red, then green |
+| the toast change, 22 specs reading the toast or the shell line | same commit with and without it | 188 / 20 vs 187 / 21; the only difference is that row |
