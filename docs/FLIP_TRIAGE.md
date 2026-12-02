@@ -490,3 +490,12 @@ One rule for every notice (HostShellV2's toast portal), not only Instacart.
   only once everything is bought); the food page lights "Who brings what" ("Name who brings 8
   dishes") because its path order is approach, menu, diet, bring, list, bought. Two owner-approved
   designs disagree (#221 "single sources", the part-page path order); no row asserts either here.
+
+## theAnalyticsNoticeStandsOut (coordinator: a consent notice has to be seen)
+(a) + new rows. The titled, lit toast over a dimmed page is the old shell's notice: pinned
+?shell=old (2 rows). The new shell puts the note in the page and never dims it (owner
+11/29/2026; theNewShellsNoticesSitInThePage, which checks it at 390). New rows "new shell,
+390x844 / 1194x834 / 1440x900": the note is on the first screen, its Turn this off takes a tap at
+its center, and turning it off works ("Analytics off"). Green on desktop and mobile. Red-proofed:
+the note pushed 1400px down in a copy of the build → red ("the note … on the first screen");
+clean → 3 / 3. Not (b): the consent note is seen and tappable at every width measured.
