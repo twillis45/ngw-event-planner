@@ -16,15 +16,18 @@
 // the button), the budget tiers, a bundle's options. 40 is the target; each
 // ceiling below is today's measured count, a ratchet that may only fall. It
 // is not met, and the PR says so.
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, quietDateIn } from './fixtures.mjs';
 
 const BUDGET = 40;
 const base = { createdAt: '2026-11-20', startTime: '15:00', startTimeSource: 'host', venueKind: 'home', venueAddress: '12 Elm St', venueCity: 'Springfield, VA', vendors: [], budget: [], timeline: [] };
 const PLANS = [
   // A playbook call with our pick (the hero's lit "Go with …").
   { k: 'a call with our pick', ceiling: 65, ev: { ...base, id: 'cust-wb-1', name: 'Thanksgiving at ours', type: 'Thanksgiving', date: dateIn(18), guestMode: 'list', guestEstimate: 14, guestCountSource: 'host', plusOnePolicy: 'no_plus_ones', kidsPolicy: 'adults_only', rsvpDeadline: dateIn(8), totalBudget: 900, guests: [{ id: 'g0', name: 'Ada Pine', rsvp: 'Yes' }, { id: 'g1', name: 'Bo Reed' }] } },
-  // The budget question ("Plan with $…").
-  { k: 'the budget question', ceiling: 63, ev: { ...base, id: 'cust-wb-2', name: 'Sam turns 40', type: 'Birthday', date: dateIn(30), guestEstimate: 25, guestCountSource: 'host', guests: [] } },
+  // The budget question ("Plan with $…"). On a premium-free date (12/2/2026):
+  // dateIn(30) walked onto Jan 1 and the ask said "New Year's Day prices",
+  // four words the calendar added, not the copy. The ratchet measures copy
+  // that does not move with the date; the premium line is measured below.
+  { k: 'the budget question', ceiling: 63, ev: { ...base, id: 'cust-wb-2', name: 'Sam turns 40', type: 'Birthday', date: quietDateIn(30), guestEstimate: 25, guestCountSource: 'host', guests: [] } },
   // A bundle (the food calls, each option with its note).
   { k: 'a bundle of calls', ceiling: 116, ev: { ...base, id: 'cust-wb-3', name: 'Game night', type: 'Game Night', date: dateIn(12), guestEstimate: 8, guestCountSource: 'host', totalBudget: 150, guests: [] } },
 ];
@@ -77,3 +80,42 @@ for (const p of PLANS) {
     expect(n, w.join(' ')).toBeLessThanOrEqual(p.ceiling);
   });
 }
+
+// ─── ON A HOLIDAY DATE THE ASK ADDS ONE SHORT LINE, AND ONLY THAT ─────────────
+// The budget question names a date premium in one line ("Christmas week
+// prices", lib/estimatorFactors datePremiumLine; live check .16). It must stay
+// one short line (5 words at most) and be the only thing the date adds: the
+// page is the premium-free page plus that line. Prices and the date change,
+// so a word holding a digit or $, a weekday or a month is compared by kind. The
+// holiday page's own count is logged, not held to a ceiling (owner's call).
+const nextDec23 = () => {
+  const now = new Date(); now.setHours(12, 0, 0, 0);
+  const d = new Date(now.getFullYear(), 11, 23, 12);
+  if (d.getTime() - now.getTime() < 2 * 86400000) d.setFullYear(d.getFullYear() + 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+const ASK = PLANS.find((p) => p.k === 'the budget question').ev;
+// The date itself is spelled on screen ("Wednesday, December 23"), so weekday
+// and month names are compared as a date too, not by value.
+const DATE_WORD = /^(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?$|^(January|February|March|April|May|June|July|August|September|October|November|December),?$/;
+const shape = (words) => words.map((w) => (/[0-9$]/.test(w) || DATE_WORD.test(w) ? '#' : w)).sort();
+
+test('Next step, the budget question on a holiday date: one short premium line, and nothing else added', async ({ page, browser }) => {
+  await boot(page, { ...ASK, date: nextDec23() });
+  const line = page.locator('[data-budget-premium]');
+  await expect(line).toHaveCount(1);
+  const premium = (await line.innerText()).trim().split(/\s+/).filter((w) => /[A-Za-z0-9$]/.test(w));
+  expect(premium.length, premium.join(' ')).toBeLessThanOrEqual(5);
+  const holiday = await onScreen(page);
+
+  const quietPage = await (await browser.newContext()).newPage();
+  await boot(quietPage, ASK);
+  await expect(quietPage.locator('[data-budget-premium]')).toHaveCount(0);
+  const quiet = await onScreen(quietPage);
+
+  console.log(`the budget question on a holiday date: ${holiday.length} words on screen (premium-free: ${quiet.length}; the line: "${premium.join(' ')}")`);
+  // The holiday page, less the premium line, is the premium-free page.
+  const rest = [...holiday];
+  for (const w of premium) { const i = rest.indexOf(w); if (i >= 0) rest.splice(i, 1); }
+  expect(shape(rest)).toEqual(shape(quiet));
+});

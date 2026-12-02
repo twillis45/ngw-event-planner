@@ -187,7 +187,12 @@
 .gk .tablet .side .fine { margin: 18px 10px; }
 .gk .tablet .gk-app { left: 260px; max-width: none; margin: 0; padding-top: 0; }
 /* Each pane has a bar: its back or menu button at the left, its one action at the right (owner: "top of pane"). */
-.gk .tablet .view { padding: calc(60px + env(safe-area-inset-top, 0px)) 24px 32px; }
+/* THE BAR IS GROUND THE PAGE CANNOT PAINT OVER (owner, 12/1/2026, iPad
+   Safari: the page scrolled under "‹ Your plan" and the bar's button). The
+   bar's 60px is the scroll area's top border, not its padding: a scroll area
+   clips its content at its padding edge, so nothing scrolls into the band. The
+   back link and the button are positioned from the pane, outside that clip. */
+.gk .tablet .view { padding: 0 24px 32px; border-top: calc(60px + env(safe-area-inset-top, 0px)) solid transparent; }
 .gk .tablet .view > * { max-width: 680px; }
 .gk .tablet .view > .navbar { position: absolute; top: calc(6px + env(safe-area-inset-top, 0px)); left: 16px; margin: 0; }
 .gk .tablet .action { position: absolute; top: calc(8px + env(safe-area-inset-top, 0px)); right: 16px; padding: 0; z-index: 5; }
@@ -376,6 +381,18 @@
 .gk.gk-part .tablet.compact .view { padding-left: 32px; padding-right: 32px; }
 .gk.gk-part .tablet .view > * { max-width: 780px; }
 .gk.gk-part .tablet.compact .view > .navbar { left: 24px; }
+/* THE BAR HAS THE PAGE BEHIND IT (live check .16, 12/1/2026). The back link
+   and the page's button sit over the scrolling view (positioned on the pane,
+   not in it), with nothing behind them, so a scrolled page showed through:
+   "7 open" under "‹ Your plan", "8 to settle" under the button. A band of the
+   page's own surface fills the bar's strip, under the two and over the view,
+   for every kit pane that carries the bar: each part page, Your invite and
+   Updates (on .gk-app), and the guest list (on .listpane, which anchors its
+   bar beside the guest; the guest pane itself carries no bar here). At open
+   nothing changes: the view's content starts below the strip. Pinned:
+   thePartBarHasThePageBehindIt, theGuestsBarHasThePageBehindIt. */
+.gk .tablet .gk-app:not(:has(.gsplit))::before, .gk .tablet .listpane::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: calc(60px + env(safe-area-inset-top, 0px)); background: var(--bg); z-index: 4; pointer-events: none; }
+.gk .tablet .view > .navbar { z-index: 5; }
 .gk.gk-part .tablet.compact .action { right: max(24px, calc(100% - 32px - 780px)); }
 
 /* THE PATH IS ITS OWN COLUMN FROM 1440 (owner, 11/30/2026): the page keeps the

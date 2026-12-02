@@ -49,7 +49,7 @@ import { AskColumn, Eyebrow, BigValue, BigValueInput, GuideLine, Grounding, CtaR
 // the legacy body as the default until parity closes.
 import { PeopleHero, AttendanceDecision, StillUnknown, OneMove, GetResponses, PeopleRail, SectionHead } from './PeopleSurface';
 import { eventPlan, applicableReadinessAxes } from '@app/CommandCenter';
-import { replyLinkUrl, emailInviteTo, invitesReachedEdit, inviteSentFields, emailNudgeTo, nudgedEdit, linkSharedFields } from '@app/lib/inviteSend';
+import { replyLinkUrl, emailInviteTo, invitesReachedEdit, inviteSentFields, emailNudgeTo, nudgedEdit, linkSharedFields, markedSentFields } from '@app/lib/inviteSend';
 import { countEdit, modeEdit, addNamesEdit, rsvpEdit, removeGuestEdit, replyByEdit, lockCountEdit, reopenCountEdit, guestFieldEdit, mealEdit, kidsAddedLine, toldEdit, MEAL_CHOICES, guestListCsv, replyAlertsEdit } from '@app/lib/guestEdits';
 import { saveCustomEvents, patchSavedEvent, exportCustomEvents, listBackups, restoreBackup, importCustomEvents, durabilityStatus, readCustomEvents } from '@app/lib/customEventStore';
 import { buildCrabProcurement } from '@app/lib/procurement';
@@ -240,6 +240,7 @@ import { foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, men
 import InviteToTheList from './InviteToTheList';
 import ShareInviteCard from './ShareInviteCard';
 import InviteSentRecord from './InviteSentRecord';
+import { inviteSentLabel } from '@app/lib/guestPath';
 import MessagePreview from './MessagePreview';
 import { publicHostPhotoUrl } from '@app/lib/api/hostPhoto';
 import InviteDesignSheet from './InviteDesignSheet.jsx';
@@ -397,6 +398,7 @@ import { urgencyOf } from '@app/lib/urgency';
 import { COUNT_LABELS } from '@app/lib/itemCounts';
 import { perHead, perHeadRange, perHeadText } from '@app/lib/perHead';
 import { budgetChoices } from '@app/lib/budgetChoices';
+import { datePremiumLine } from '@app/lib/estimatorFactors';
 import { listTotal, allInTotal } from '@app/lib/planCosts';
 import { landingStage } from '@app/lib/landingStage';
 import { checklistPhases, upNextStep, stepWhen, stepDateText, keepDinnerTogether } from '@app/lib/checklistPhases';
@@ -6815,17 +6817,35 @@ export default function HostShellV2() {
   }, [shellPane, shellMenu]);
   const overlayOpen = !!sheet || paletteOpen;
   const overlayPushedRef = useRef(false);
+  // OUR OWN BACK IS NOT HERS (12/1/2026): closing an overlay calls
+  // history.back(), and its popstate lands a moment later. Esc then ⌘K opened
+  // Search in that moment, and the late popstate closed it. The pop our own
+  // Back causes is marked here and never closes anything.
+  const selfBackRef = useRef(0);
   useEffect(() => {
     if (overlayOpen && !overlayPushedRef.current) {
       overlayPushedRef.current = true;
       try { window.history.pushState({ ngwOverlay: true }, ''); } catch { /* history blocked */ }
     } else if (!overlayOpen && overlayPushedRef.current) {
       overlayPushedRef.current = false;
-      try { if (window.history.state && window.history.state.ngwOverlay) window.history.back(); } catch { /* history blocked */ }
+      try {
+        if (window.history.state && window.history.state.ngwOverlay) { selfBackRef.current = Date.now(); window.history.back(); }
+      } catch { /* history blocked */ }
     }
   }, [overlayOpen]);
   useEffect(() => {
     const onPop = () => {
+      // The pop from our own Back (above). If an overlay opened while it was on
+      // its way, that overlay's entry is now the one behind us: push it again so
+      // her next Back still closes the overlay instead of leaving the app.
+      if (selfBackRef.current && Date.now() - selfBackRef.current < 2000) {
+        selfBackRef.current = 0;
+        if (overlayPushedRef.current && !(window.history.state && window.history.state.ngwOverlay)) {
+          try { window.history.pushState({ ngwOverlay: true }, ''); } catch { /* history blocked */ }
+        }
+        return;
+      }
+      selfBackRef.current = 0;
       // Back was pressed. If our entry was live, swallow it and close the overlay
       // instead of letting the browser leave the app.
       if (overlayPushedRef.current) {
@@ -6977,7 +6997,9 @@ export default function HostShellV2() {
       // Escape to cancel, so Escape there closes the sheet (the Guests kit's
       // "Import a list" lands focus on the file picker).
       const NOT_TEXT = ['file', 'checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'color', 'image'];
-      const isField = (n) => n && ((n.tagName === 'INPUT' && !NOT_TEXT.includes(String(n.type).toLowerCase())) || n.tagName === 'TEXTAREA' || n.isContentEditable);
+      // A field marked data-esc-closes has nothing for Escape to cancel (Ask's
+      // question, focused on open): there Escape closes the sheet (12/1/2026).
+      const isField = (n) => n && !n.hasAttribute('data-esc-closes') && ((n.tagName === 'INPUT' && !NOT_TEXT.includes(String(n.type).toLowerCase())) || n.tagName === 'TEXTAREA' || n.isContentEditable);
       if (isField(e.target) || isField(document.activeElement)) return;
       if (closeKitSheet()) return;
       closeSheet();
@@ -8102,7 +8124,7 @@ export default function HostShellV2() {
       // A copy is not a send, so the host says when it went out — one tap, and
       // only then is "Send the invite" credited (issue #100, D-10).
       toast('Invite link copied — guests can open it and reply.',
-        invitesOut(event) ? null : { label: 'I sent it', fn: () => patchEvent({ invitesSentAt: new Date().toISOString() }, 'Invite marked as sent.') });
+        invitesOut(event) ? null : { label: 'I sent it', fn: () => patchEvent(markedSentFields(event, new Date().toISOString()), 'Invite marked as sent.') });
       feedback('act');
     } catch { toast('Couldn’t copy on this browser — nothing was shared.'); }
   };
@@ -11166,9 +11188,13 @@ export default function HostShellV2() {
       const mark = !!(estDisclosure && estDisclosure.mustMark);
       const excl = (() => { try { return notIncludedFor(event.type, { isDestination: !!event.isDestination }); } catch (_e) { return []; } })();
       const short = (() => { try { return estimateShortfallNote(est, { short: true }); } catch (_e) { return null; } })();
+      // Why the tiers are up on this date (live check .16): getDatePremium's
+      // own reason, only when one moves the figure. "Christmas week prices".
+      const premiumLine = (() => { try { return datePremiumLine(event.date, event.type); } catch (_e) { return null; } })();
       return (
         <AskColumn>
           <BigValue valueProps={{ 'data-budget-fig': '' }} suffix={(pickedPer || mark) ? <span data-budget-per>{[pickedPer, mark ? 'est.' : ''].filter(Boolean).join(' · ')}</span> : null}>{fmt(picked)}</BigValue>
+          {premiumLine ? <Grounding><span data-budget-premium>{premiumLine}</span></Grounding> : null}
           {short ? <Grounding>{short}</Grounding> : null}
           {roomsNote}
           <OptionList ariaLabel="Budget" value={picked}
@@ -11176,7 +11202,10 @@ export default function HostShellV2() {
             options={[
               ...choices.map((c) => ({
                 value: c.amount,
-                label: (c.key === 'covers' || (ask.covers && c.lit)) ? <>{c.label}<small className="optnote">Covers your plan</small></> : c.label,
+                // The note says "Covers your plan" on the tier that does. The
+                // added "covers" row is NAMED that already, so it never says it
+                // twice (live check .16: label and note both read it).
+                label: (c.key !== 'covers' && ask.covers && c.lit) ? <>{c.label}<small className="optnote">Covers your plan</small></> : c.label,
                 // Owner, 11/26/2026: "Per head for each". The shared answer's own per-head.
                 sub: <>{fmt(c.amount)}{c.perHead ? <small className="optper">{c.perHead}</small> : null}</>,
               })),
@@ -15658,6 +15687,20 @@ export default function HostShellV2() {
                     </p>
                   )}
                   <div className="t-label">Where you stand{' '}{countedCaret()}</div>
+                  {/* YOUR PLAN'S PANEL (owner, 12/2/2026: "look at the spacing, font
+                      weights, and see if we need any more information", then "Yes"):
+                      the count in one line, over the bar; the three-line sentence
+                      it replaces is hidden in the panel (styles.css). Shown from
+                      1280 wide only, where Where you stand is the panel. */}
+                  {/* ONE PROGRESS READER (lib/planProgress): the same planParts the
+                      bar under it, the sidebar and What's counted read, so the line
+                      and the bar cannot disagree. */}
+                  {shellOn && planView === 'plan' && planTotal > 0 && (
+                    <p className="ws-count" data-ws-count data-done={planDone} data-total={planTotal}>
+                      {planDone} of {planTotal} handled
+                      {planTotal > planDone && <span>{' · '}{planTotal - planDone} open</span>}
+                    </p>
+                  )}
                   <div>
                     {(() => {
                       // TRUTH RULE (Todd, 2026-07-08): the tile reads the WIDER
@@ -15744,7 +15787,7 @@ export default function HostShellV2() {
                                     over the named chips and still asks "handled for WHAT?", then the
                                     gap was the goal-state, not the vocabulary — put a line back, but
                                     gated to the first visit, never always-on. */}
-                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 10px', marginTop: 8 }}>
+                                <div className="part-chips" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 10px', marginTop: 8 }}>
                                 {/* Each part is a real door (host report + audit #7):
                                     tap it to open that surface. stopPropagation so it
                                     routes instead of firing the tile's own handler.
@@ -15777,6 +15820,16 @@ export default function HostShellV2() {
                       );
                     })()}
                   </div>
+                  {/* What has gone past its date, NAMED (the sentence only said "one
+                      thing"): the engine's own lead item (eventOrientation
+                      severeBlocker), one tap to Next step, where it is the question. */}
+                  {shellOn && planView === 'plan' && orient && orient.blocker && orient.blocker.title && (
+                    <button type="button" className="ws-late" data-ws-late
+                      onClick={(e) => { e.stopPropagation(); goShellTab('next'); }}>
+                      <span className="ws-late-t"><small>Past its date</small>{orient.blocker.title}</span>
+                      <span className="chev" aria-hidden="true">›</span>
+                    </button>
+                  )}
                 </div>
                 <button className="tile tile-b" onClick={() => setSheet({ kind: 'guests' })}>
                   <div className="t-label">Guests</div>
@@ -18361,7 +18414,7 @@ export default function HostShellV2() {
                 preview of the guest's own invite. */}
             {/* WHAT WENT OUT (owner, 11/24/2026: render s2-5): read only. */}
             {sheet.kind === 'invite-sent' && event.invitesSentMessage && (
-              <InviteSentRecord sent={event.invitesSentMessage} recipients={sentRecipients(event)}
+              <InviteSentRecord sent={event.invitesSentMessage} recipients={sentRecipients(event)} label={inviteSentLabel(event)}
                 onUpdate={() => { try { openDraft('Update to everyone', draftGuestUpdate(event, {}, profile)); } catch { toast('Couldn’t draft it.'); } }} />
             )}
             {sheet.kind === 'invite-design' && (
@@ -22812,7 +22865,7 @@ export default function HostShellV2() {
                     <label className="field-wrap" style={{ flex: 1, minWidth: 0 }}>
                       <span className="field-label">Your question</span>
                       <input className="field ex-ph" style={{ maxWidth: 'none', width: '100%', fontSize: 'var(--t-input)' }} placeholder="For example: will $2,000 cover it?"
-                        value={askQ} onChange={e => setAskQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') ask(askQ); }} autoFocus />
+                        value={askQ} onChange={e => setAskQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') ask(askQ); }} autoFocus data-esc-closes />
                     </label>
                     <button className="cta" onClick={() => ask(askQ)} disabled={!askQ.trim()}>Ask</button>
                   </div>
@@ -29103,7 +29156,7 @@ export default function HostShellV2() {
               // myself" — shown only until it is recorded.
               const markInviteSent = invitesOut(event) ? null : {
                 label: 'I already sent it',
-                onClick: () => patchEvent({ invitesSentAt: new Date().toISOString() }, 'Invite marked as sent — the plan moves on.'),
+                onClick: () => patchEvent(markedSentFields(event, new Date().toISOString()), 'Invite marked as sent — the plan moves on.'),
               };
               const countInviteTools = (<>
                     {markInviteSent && <button className="mini" data-invite-sent onClick={markInviteSent.onClick}>{markInviteSent.label}</button>}
@@ -29181,7 +29234,7 @@ export default function HostShellV2() {
                     : { kind: 'first', label: `Invite your guest list (${n})`, line: 'You check it before anything goes. ' + whoGets(r.email, r.text) })
                   : (out && invited.length ? { kind: 'done', line: 'Add someone and this lights up to invite just them.' }
                     : { kind: 'none', line: guestsN.length ? 'Add a phone or email to a guest and this lights up to invite them.' : 'Add your guests and this lights up to invite them.' });
-                if (!out) send.onMarkSent = () => patchEvent({ invitesSentAt: new Date().toISOString() }, 'Invite marked as sent — the plan moves on.');
+                if (!out) send.onMarkSent = () => patchEvent(markedSentFields(event, new Date().toISOString()), 'Invite marked as sent — the plan moves on.');
                 if (send.kind === 'first' || send.kind === 'new') send.onSend = () => openInviteDraft('Your invite', draftInvite, { sendsInvite: true, mode: 'confirm' });
                 const nr = showsReplyTracking(event) ? nudgeRecipients(event) : null;
                 const nc = nr ? nudgeCount(nr) : 0;

@@ -24,7 +24,7 @@ export const GUESTS_PART = {
   steps: [
     { k: 'answers', label: 'Your answers', now: (s) => s.qs.length > 0, value: (s) => (s.qs.length ? s.qs.length + ' to answer' : '') },
     { k: 'names', label: 'Names', now: (s) => s.byName && !s.named, value: (s) => (!s.byName ? 'Count only' : s.named ? s.named + ' named' : 'None yet') },
-    { k: 'invite', label: 'Your invite', now: (s) => !s.sent, value: (s) => (s.sent ? 'Sent' : 'Not sent yet') },
+    { k: 'invite', label: 'Your invite', now: (s) => !s.sent, value: (s) => s.sentLabel || (s.sent ? 'Link shared' : 'Not sent yet') },
     { k: 'replies', label: 'Replies', now: (s) => !!s.toNudge || !s.replyByPassed, value: (s) => (s.sent ? s.replied + ' of ' + s.invited : 'After the invite') },
     { k: 'count', label: 'The count', now: (s) => s.replyByPassed && !s.locked, done: (s) => !!s.locked,
       value: (s) => (s.locked ? 'Locked at ' + s.locked : s.replyByPassed ? 'Not locked' : s.deadline ? 'After ' + day(s.deadline) : 'After the reply-by date') },
@@ -83,6 +83,32 @@ export const answersLine = (ev) => Object.keys(ANSWER).map((k) => ANSWER[k](ev))
  * passes at the end of that day where the host is. `waiting` is the count of
  * guest questions waiting (fetched by the shell).
  */
+/**
+ * How the invite went out, in words that never claim more than happened (UX_07,
+ * UX_08; owner, 12/1/2026). The one reader of invitesSentVia (lib/inviteSend):
+ *   guests with a delivery record (invitedAt) -> "Sent to N"
+ *   the host's own mark                       -> "You marked it sent"
+ *   the reply link, or an old plan with no channel and no one recorded -> "Link shared"
+ * null while it has not gone out.
+ */
+export function inviteSentLabel(ev) {
+  const e = ev || {};
+  if (!e.invitesSentAt) return null;
+  const reached = (Array.isArray(e.guests) ? e.guests : []).filter((g) => g && g.invitedAt).length;
+  if (reached) return 'Sent to ' + reached;
+  return e.invitesSentVia === 'marked' ? 'You marked it sent' : 'Link shared';
+}
+
+/** The claim with a surface's own date: "Link shared on Dec 1". One wording for
+ *  every surface (the invite row, the calendar, What went out). */
+export function sentLineFor(label, dateText) {
+  return (label || 'Link shared') + (dateText ? ' on ' + dateText : '');
+}
+/** inviteSentLabel with a date, for a surface that shows one. */
+export function inviteSentLine(ev, dateText) {
+  return sentLineFor(inviteSentLabel(ev), dateText);
+}
+
 export function guestPathState(ev, { now = new Date(), waiting = 0 } = {}) {
   const guests = Array.isArray(ev.guests) ? ev.guests : [];
   // Who had the invite (live signed-in check, 11/28/2026: "Replies 0 of 0" beside
@@ -111,6 +137,7 @@ export function guestPathState(ev, { now = new Date(), waiting = 0 } = {}) {
     byName: ev.guestMode !== 'count' || named > 0,
     named,
     sent: !!ev.invitesSentAt,
+    sentLabel: inviteSentLabel(ev),
     replyByPassed: !!ev.rsvpDeadline && String(ev.rsvpDeadline).slice(0, 10) < today,
     // Locked only when she locked it (guestCountLocked, the field the engine's
     // turnout band already reads): a headcount plan is stored the same way,

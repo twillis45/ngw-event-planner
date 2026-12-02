@@ -1016,7 +1016,7 @@ export const SURFACES = [
         const late = Math.abs(od);
         out.push({
           severity: 'critical',
-          title: `Send payment to ${v.name || 'this vendor'}.`,
+          title: `Send payment to ${v.name || 'this vendor'}${/\.$/.test(v.name || '') ? '' : '.'}`,
           askKind: 'vendor-pay',
           why: od === 0 ? 'Balance is due today' : `Balance was due ${late} ${late === 1 ? 'day' : 'days'} ago`,
           // Same row the ladder routes to: the vendor's payment section.

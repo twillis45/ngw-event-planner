@@ -91,5 +91,6 @@ test('the Invite message row says where the words stand', () => {
   expect(draftStatus({ inviteMessageDraft: { body: 'x', edited: true } }).line).toBe('Draft saved · edited');
   expect(draftStatus({ inviteMessageDraft: { body: 'x', edited: false } }).line).toBe('Draft saved');
   expect(draftStatus({ invitesSentMessage: { body: 'x', at: '2026-11-24T19:31:00' } }))
-    .toEqual({ kind: 'sent', line: 'Sent Nov 24 · see what went out' });
+    // How it went out, from lib/guestPath (12/1/2026): no one recorded, so the link.
+    .toEqual({ kind: 'sent', line: 'Link shared on Nov 24 · see what went out' });
 });
