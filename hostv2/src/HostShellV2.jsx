@@ -6805,7 +6805,19 @@ export default function HostShellV2() {
   // Back gesture consumed the history entry (overlayPushedRef already false)
   // and we are returning INTO an overlay, re-arm the entry so the next Back
   // still closes the parent instead of exiting the app.
+  // The part page whose lead card was closed this visit: it does not reopen it.
+  const [leadShut, setLeadShut] = useState(null);
+  const partPageUp = partsKitPage || partsBeside || partsUnder || null;
+  useEffect(() => { if (leadShut && partPageUp !== leadShut) setLeadShut(null); }, [partPageUp, leadShut]);
+  // The sheet as it is now, for closeSheet: it is also called from effects
+  // that captured an older render (the popstate handler), and the lead-card
+  // check below must not run as a side effect inside the setSheet updater
+  // (React may call an updater twice).
+  const sheetNowRef = useRef(sheet);
+  sheetNowRef.current = sheet;
   const closeSheet = () => {
+    const cur = sheetNowRef.current;
+    if (cur && cur.from && cur.lead) setLeadShut(partOf(cur.from));
     setSheet(s => {
       if (s && s.from) {
         if (!overlayPushedRef.current) {
@@ -6813,9 +6825,11 @@ export default function HostShellV2() {
           try { window.history.pushState({ ngwOverlay: true }, ''); } catch { /* history blocked */ }
         }
         // THE LEAD CARD IS THE PAGE'S OWN THIRD COLUMN (owner, 11/30/2026: "Open
-        // the lead item"): closing it leaves the page with it, since the page
-        // would only open it again. Any other card returns to the page.
-        if (s.lead) return s.from.from || null;
+        // the lead item"). Any other card returns to the page (and its lead).
+        // ESCAPE GOES INWARD (live check of #393, 12/1/2026): closing the lead
+        // card returns to its page, which then stays on its own for the visit
+        // (`leadShut`, set above); a second Escape closes the page. It used
+        // to close both.
         return s.from;
       }
       return null;
@@ -18080,7 +18094,9 @@ export default function HostShellV2() {
             onBack={partsBeside ? () => setSheet(here.from || null) : closeSheet}
             // From 1194 beside the sidebar the third column is always showing: a
             // page with nothing beside it opens its lead item there (PartsKitV2).
-            auto={!partsBeside && !partsUnder && partsNew && splitWide && (railUp || shellSide)}
+            auto={!partsBeside && !partsUnder && partsNew && splitWide && (railUp || shellSide) && leadShut !== partPage}
+            // A docked step card holds the step's action (live check of #393).
+            cardOwnsAction={!!besideTask}
             // Under a card (below 1024) the page is out of reach, so the shell keeps the line.
             status={toastMsg && !partsUnder ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction } : null}
             foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} spend={spend}
