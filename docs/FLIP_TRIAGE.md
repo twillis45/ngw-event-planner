@@ -437,3 +437,21 @@ One rule for every notice (HostShellV2's toast portal), not only Instacart.
   :36 (its 390 and 1440 rows on each project; the spec sets its own viewports),
   theNewShellsNoticesSitInThePage :70 (the negative control), aDateChangeIsUndoneNotConfirmed :15
   (the board helper's). None new.
+
+## Food: the rest (12/2)
+- (c), one tap down via toFoodSheet (⋯ > "Everything on one page" by default):
+  repastCommunityAttribution, totalSurvivesScroll, bringersComeFromTheGuestList, shoppingTakeaway,
+  theShoppingRowOpensInPlace, theSpreadCountsWhatTheHeroCounts, friendsBringTheSides, oneFoodPageNoTabs
+  (its non-door rows), oneRecordForWhoBrings (its non-door rows), theBarIsOnEveryFoodTab (its tap can
+  land on the food page; the sheet is one tap down). Assertions unchanged.
+- (a), the old food sheet's door rule (lib/foodBringing foodSheetKind: Plan while a menu question is
+  open, Shop while buying is left, Bringing once all is bought and a dish is unnamed) pinned
+  ?parts=old: everyFoodDoorAsksTheRule (6 rows; its 2 day-before rows ?shell=old&parts=old, the row
+  is the old board's), oneFoodPageNoTabs "every door lands on its section" (3),
+  oneRecordForWhoBrings's Food-door rows (2); its hero spread link and board index rows (3)
+  ?shell=old&parts=old. New row "part pages: a menu question open, the food page lights The menu"
+  (sensitivity: with the menu settled it reads "done", red).
+- ESCALATED: menu settled, buying left, 8 brought dishes unnamed. The old rule opens Shop (Bringing
+  only once everything is bought); the food page lights "Who brings what" ("Name who brings 8
+  dishes") because its path order is approach, menu, diet, bring, list, bought. Two owner-approved
+  designs disagree (#221 "single sources", the part-page path order); no row asserts either here.
