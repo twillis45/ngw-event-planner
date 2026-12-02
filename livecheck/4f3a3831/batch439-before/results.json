@@ -1,0 +1,492 @@
+[
+ {
+  "case": "safety",
+  "W": 390,
+  "qs": "",
+  "door": "all",
+  "frozen": "Safety — plan this first",
+  "undercooked": "Worth planning now",
+  "dietary": null,
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 390,
+  "qs": "&parts=new",
+  "door": "all",
+  "frozen": "Safety — plan this first",
+  "undercooked": "Worth planning now",
+  "dietary": "Keep an eye on it",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 390,
+  "qs": "&shell=new&parts=new",
+  "door": "tab",
+  "frozen": "Safety — plan this first",
+  "undercooked": "Worth planning now",
+  "dietary": "Keep an eye on it",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 1194,
+  "qs": "",
+  "door": ".srail-row:visible",
+  "frozen": "Safety — plan this first",
+  "undercooked": "Worth planning now",
+  "dietary": null,
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 1194,
+  "qs": "&parts=new",
+  "door": ".srail-row:visible",
+  "frozen": null,
+  "undercooked": "Worth planning now",
+  "dietary": "Keep an eye on it",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 1194,
+  "qs": "&shell=new&parts=new",
+  "door": "[data-shell-row]:visible",
+  "frozen": null,
+  "undercooked": "Worth planning now",
+  "dietary": "Keep an eye on it",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 1440,
+  "qs": "",
+  "door": ".srail-row:visible",
+  "frozen": "Safety — plan this first",
+  "undercooked": "Worth planning now",
+  "dietary": null,
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 1440,
+  "qs": "&parts=new",
+  "door": ".srail-row:visible",
+  "frozen": null,
+  "undercooked": "Worth planning now",
+  "dietary": "Keep an eye on it",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 1440,
+  "qs": "&shell=new&parts=new",
+  "door": "[data-shell-row]:visible",
+  "frozen": null,
+  "undercooked": "Worth planning now",
+  "dietary": "Keep an eye on it",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 1920,
+  "qs": "",
+  "door": ".srail-row:visible",
+  "frozen": "Safety — plan this first",
+  "undercooked": "Worth planning now",
+  "dietary": null,
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 1920,
+  "qs": "&parts=new",
+  "door": ".srail-row:visible",
+  "frozen": null,
+  "undercooked": "Worth planning now",
+  "dietary": "Keep an eye on it",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "safety",
+  "W": 1920,
+  "qs": "&shell=new&parts=new",
+  "door": "[data-shell-row]:visible",
+  "frozen": null,
+  "undercooked": "Worth planning now",
+  "dietary": "Keep an eye on it",
+  "labels": [
+   "Safety — plan this first",
+   "Worth planning now",
+   "Keep an eye on it",
+   "Minor"
+  ],
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "ink",
+  "style": "cloud-clay",
+  "W": 390,
+  "titleDelta": 22.42,
+  "layers": {
+   "clipped": [],
+   "isolation": "auto",
+   "beforeZ": "auto",
+   "afterZ": "auto",
+   "sheen": true,
+   "blend": [
+    "multiply",
+    "normal"
+   ]
+  },
+  "paper": {
+   "spread": 4.95,
+   "lift": 2.13
+  },
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "ink",
+  "style": "cloud-clay",
+  "W": 1194,
+  "titleDelta": 0,
+  "layers": {
+   "clipped": [],
+   "isolation": "auto",
+   "beforeZ": "auto",
+   "afterZ": "auto",
+   "sheen": true,
+   "blend": [
+    "multiply",
+    "normal"
+   ]
+  },
+  "paper": {
+   "spread": 8.79,
+   "lift": 2.15
+  },
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "ink",
+  "style": "midnight-gold:4",
+  "W": 390,
+  "titleDelta": 1.19,
+  "layers": {
+   "clipped": [],
+   "isolation": "auto",
+   "beforeZ": "auto",
+   "afterZ": "auto",
+   "sheen": true,
+   "blend": [
+    "multiply",
+    "normal"
+   ]
+  },
+  "paper": {
+   "spread": 5.66,
+   "lift": 2.91
+  },
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "ink",
+  "style": "midnight-gold:4",
+  "W": 1194,
+  "titleDelta": 0.88,
+  "layers": {
+   "clipped": [],
+   "isolation": "auto",
+   "beforeZ": "auto",
+   "afterZ": "auto",
+   "sheen": true,
+   "blend": [
+    "multiply",
+    "normal"
+   ]
+  },
+  "paper": {
+   "spread": 9.22,
+   "lift": 2.89
+  },
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "miy",
+  "W": 390,
+  "qs": "&parts=new",
+  "door": "all",
+  "kit": 0,
+  "sheetTitle": "Make it yours",
+  "what": false,
+  "protecting": true,
+  "photoRow": 1,
+  "after": null,
+  "photoBits": false,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "miy",
+  "W": 390,
+  "qs": "&shell=new&parts=new",
+  "door": "tab",
+  "kit": 0,
+  "sheetTitle": "Make it yours",
+  "what": false,
+  "protecting": true,
+  "photoRow": 1,
+  "after": null,
+  "photoBits": false,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "miy",
+  "W": 390,
+  "qs": "",
+  "door": "all",
+  "kit": 0,
+  "sheetTitle": "Make it yours",
+  "what": false,
+  "protecting": true,
+  "photoRow": 1,
+  "after": "Invite page",
+  "photoBits": true,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "miy",
+  "W": 1194,
+  "qs": "&parts=new",
+  "door": ".srail-row:visible",
+  "kit": 0,
+  "sheetTitle": "Make it yours",
+  "what": false,
+  "protecting": true,
+  "photoRow": 1,
+  "after": null,
+  "photoBits": false,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "miy",
+  "W": 1194,
+  "qs": "&shell=new&parts=new",
+  "door": "[data-shell-row]:visible",
+  "kit": 0,
+  "sheetTitle": "Make it yours",
+  "what": false,
+  "protecting": true,
+  "photoRow": 1,
+  "after": null,
+  "photoBits": false,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "miy",
+  "W": 1194,
+  "qs": "",
+  "door": ".srail-row:visible",
+  "kit": 0,
+  "sheetTitle": "Make it yours",
+  "what": false,
+  "protecting": true,
+  "photoRow": 1,
+  "after": "Invite page",
+  "photoBits": true,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "miy",
+  "W": 1440,
+  "qs": "&parts=new",
+  "door": ".srail-row:visible",
+  "kit": 0,
+  "sheetTitle": "Make it yours",
+  "what": false,
+  "protecting": true,
+  "photoRow": 1,
+  "after": null,
+  "photoBits": false,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "miy",
+  "W": 1440,
+  "qs": "&shell=new&parts=new",
+  "door": "[data-shell-row]:visible",
+  "kit": 0,
+  "sheetTitle": "Make it yours",
+  "what": false,
+  "protecting": true,
+  "photoRow": 1,
+  "after": null,
+  "photoBits": false,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "miy",
+  "W": 1440,
+  "qs": "",
+  "door": ".srail-row:visible",
+  "kit": 0,
+  "sheetTitle": "Make it yours",
+  "what": false,
+  "protecting": true,
+  "photoRow": 1,
+  "after": "Invite page",
+  "photoBits": true,
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "caps",
+  "W": 390,
+  "liquor": {
+   "caps": [
+    "WHAT",
+    "THIS",
+    "NUMBER",
+    "LIMITATION"
+   ],
+   "note": "Amount 0.06 bottle a guest · 35 guests − 3 bottles + Directly sourced — WHAT THIS NUMBER IS: a purchasing allowance sized so the bar does not run dry, not a prediction of how much anyone drinks, and not a target. LIMITATION: the 25% spirits share is the provis"
+  },
+  "err": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.sheet').last().locator('.fgroup').filter({ ha",
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "caps",
+  "W": 1194,
+  "liquor": {
+   "caps": [
+    "WHAT",
+    "THIS",
+    "NUMBER",
+    "LIMITATION"
+   ],
+   "note": "Amount 0.06 bottle a guest · 35 guests − 3 bottles + Directly sourced — WHAT THIS NUMBER IS: a purchasing allowance sized so the bar does not run dry, not a prediction of how much anyone drinks, and not a target. LIMITATION: the 25% spirits share is the provis"
+  },
+  "err": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.sheet').last().locator('.fgroup').filter({ ha",
+  "ok": false,
+  "errs": [],
+  "posts": []
+ }
+]
