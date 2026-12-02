@@ -15134,8 +15134,14 @@ export default function HostShellV2() {
                               // UX_04 Zone 4: on a real canvas a click SELECTS and the
                               // pane previews; the pane carries the CTA that navigates.
                               // On a phone the click still navigates, because there is
-                              // no second region to preview into.
-                              if (railUp) {
+                              // no second region to preview into. Nor on the new
+                              // shell (the default since 12/1/2026): beside the
+                              // sidebar this list is a pane of its own and the
+                              // question holds the other, so the preview pane had
+                              // no place and was hidden (styles.css, the side
+                              // shell's Next step); a tap selected nothing she
+                              // could see (flip triage, 12/2/2026, coreJourneyTruth).
+                              if (railUp && !shellOn) {
                                 // `go` is captured HERE, at selection, because
                                 // openThen lives inside this row's IIFE and the
                                 // pane renders outside it. Storing the closure
@@ -15790,7 +15796,7 @@ export default function HostShellV2() {
                   The CTA is the row's original handler, so selecting never
                   costs the host the navigation the row used to do — it defers
                   it behind one deliberate click. */}
-              {detail && railUp && (() => {
+              {detail && railUp && !shellOn && (() => {
                 const a = detail.a || {};
                 const reason = detail.reason;
                 const dest = (() => { try { return describeRoute(a.route, event); } catch { return null; } })();

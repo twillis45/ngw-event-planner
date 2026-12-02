@@ -554,6 +554,12 @@ Run on everything this batch touched, plus every spec that uses `openEventsSheet
   (HostShellV2.jsx, `railUp && !shellOn`).
   - Red first: both "Then" rows timed out on desktop, wide, tablet-land and tablet-tall.
   - Green after: 14 / 14. `?shell=old` still previews in the pane (desktop and wide, 4 / 4).
+  - Regression: the 16 other specs that touch "Then, in order", all projects, built with and without the
+    fix. With: 256 passed, 99 failed. Without: 252 passed, 103 failed.
+    - No failure is new with the fix.
+    - It also turns 4 rows green: theNudgeGoesToTheOnesWhoHaventAnswered "its row opens the nudge" on
+      desktop, tablet-land, tablet-tall and wide.
+    - The 99 are identical on both builds (other groups' residue).
 - *(c) "Then, in order" on a phone and an upright iPad is on Your plan:* helper `thenRow`, visible row
   first.
 - *(c) Venue:* the part page's ⋯ "Change the place" opens the existing editor.
