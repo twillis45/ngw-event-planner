@@ -62,6 +62,13 @@ const STATES = [
   { label: 'Wanda far-out', id: 'ev-x-wanda' },
   { label: 'Graduation (past)', id: 'ev-x-graduation' },
   { label: 'a destination trip with its dinner', custom: TRIP },
+  // THE DAY OF (owner, 12/2/2026: "make the bar echo the day-of button too").
+  // The elegant board's hero is the day's cue card ("Run the day"); the full
+  // board's day-of hero is the queue's ask ("Open the list"), which the bar
+  // said "Run the day" over. The no-cue branch ("Open the day" / "See the
+  // day", no card) needs a live day with an empty run of show, which no seed
+  // gives; the observer reads its button from the hero zone.
+  { label: 'Game Night day-of', id: 'test-two-days', patch: { date: dateIn(0), ...VENUE } },
 ];
 
 const boot = async (page, state, theme, elegant = '1') => {
@@ -133,7 +140,9 @@ const echoState = () => {
     }
     return b.bottom > top && b.top < bottom && b.right > left && b.left < right;
   };
-  const card = document.querySelector('.hero .hero-card');
+  // The hero card's button; a hero with no card (the day of, with no
+  // schedule) holds its button in the hero zone itself.
+  const card = document.querySelector('.hero .hero-card') || document.querySelector('.hero .hzone');
   const ask = card && ([...card.querySelectorAll('.cta')].find((c) => c.getClientRects().length && !c.matches('.soft, .ghost'))
     || [...card.querySelectorAll('.cta')].find((c) => c.getClientRects().length));
   const bar = document.querySelector('.next-bar');
@@ -143,8 +152,8 @@ const echoState = () => {
     bar: bar ? (bar.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 50) : null,
     barOnScreen: visibleIn(bar),
     // The bar's wording against the button it echoes, in full. Not compared
-    // on the day (the bar says "Run the day" and goes to The Day) or when the
-    // bar says the board is quiet: neither repeats a hero button.
+    // when the bar says the board is quiet: that repeats no hero button. The
+    // day of is compared too (12/2/2026): its bar echoes the day's button.
     askText: ask ? (ask.innerText || '').replace(/\s+/g, ' ').trim() : null,
     barTitle: bar ? ((bar.querySelector('.nb-title') || {}).innerText || '').replace(/\s+/g, ' ').trim() : null,
   };
@@ -170,7 +179,7 @@ const walkBoard = async (page) => {
     // THE BAR SAYS WHAT THE BUTTON SAYS (owner, 12/2/2026). It read the queue
     // head's title ("Resolve 6 decisions") over a hero whose button said "Go
     // with family-style" (#378). An echo that names a different act is not one.
-    if (e.barOnScreen && e.askText && e.barTitle !== 'Run the day' && !/^All quiet/.test(e.barTitle)
+    if (e.barOnScreen && e.askText && !/^All quiet/.test(e.barTitle)
       && e.barTitle !== e.askText) misnamed.push(`bar "${e.barTitle}" over button "${e.askText}"`);
   };
   await take();
@@ -273,4 +282,26 @@ test('Dinner T-1: the pinned bar says the hero button’s words, and its tap mak
   await bar.click();
   await expect(page.locator('.toast, [role="status"]').filter({ hasText: /Decided|Undo|planned|set/i }).first()).toBeVisible();
   await expect(page.locator('.hero [data-pick-go]').filter({ hasText: words })).toHaveCount(0);
+});
+
+// THE DAY OF ECHOES TOO (owner, 12/2/2026). On the full board the day-of hero's
+// button is the queue's ask; the bar said "Run the day" over it. It now says
+// the button's words, and a tap does what the button does (here it opens a
+// sheet), not a trip to The Day.
+test('Game Night day-of, ?elegant=0: the bar says the hero button’s words, and its tap does what the button does', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'landscape', 'behaviour test, pinned to the 860x430 geometry');
+  test.setTimeout(60_000);
+  await boot(page, { id: 'test-two-days', patch: { date: dateIn(0), ...VENUE } }, 'light', '0');
+  const words = (await page.locator('.hero .hero-card .cta:not(.soft):not(.ghost)').first().innerText()).trim();
+  expect(words).not.toBe('Run the day');
+  const bar = page.locator('.next-bar');
+  for (let i = 0; i < 30 && !(await bar.isVisible()); i++) {
+    await page.evaluate(() => { const a = document.querySelector('.app'); if (a) a.scrollTop += 60; });
+    await page.waitForTimeout(120);
+  }
+  await expect(bar).toBeVisible();
+  await expect(bar.locator('.nb-title')).toHaveText(words);
+  await bar.click();
+  await expect(page.locator('.sheet').first()).toBeVisible();
+  await expect(page.locator('.app.dark-stage')).toHaveCount(0); // not sent to The Day
 });

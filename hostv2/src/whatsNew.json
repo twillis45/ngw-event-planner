@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-02",
+    "through": "v2026.12.02.11",
+    "headline": "On the day, the Next bar says what your button says too",
+    "bullets": [
+      "On the day of your event, the Next bar at the bottom now shows the same words as the button at the top of your plan, and tapping it does just that."
+    ]
+  },
+  {
+    "date": "2026-12-02",
     "through": "v2026.12.02.9",
     "headline": "Change what you paid right on the row",
     "bullets": [

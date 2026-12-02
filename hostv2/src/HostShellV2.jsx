@@ -6009,7 +6009,9 @@ export default function HostShellV2() {
   const [heroAskLabel, setHeroAskLabel] = useState(null);
   const observeHero = useCallback((zone) => {
     const hero = zone && zone.closest('.hero');
-    const card = hero && hero.querySelector('.hero-card');
+    // The hero card's button; the day of with no cue has no card, and its
+    // button ("Open the day" / "See the day") sits in the zone itself.
+    const card = hero && (hero.querySelector('.hero-card') || zone);
     const ctas = card ? [...card.querySelectorAll('.cta')].filter((c) => c.getClientRects().length) : [];
     // The ask: the card's first full-tier .cta (the dark soft tier is CSS, not a class).
     const ask = ctas.find((c) => !c.matches('.soft, .ghost')) || ctas[0] || null;
@@ -6033,6 +6035,9 @@ export default function HostShellV2() {
     observeHero(el);
   }, [observeHero]);
   useLayoutEffect(() => { if (heroZoneRef.current) observeHero(heroZoneRef.current); });
+  // The bar echoes the hero's button whenever there is one and the board is not
+  // quiet, and on the day of the event always (owner, 12/2/2026).
+  const heroEchoes = !!heroAskLabel && ((days === 0 || !!dayHero) || !listIsCalm);
   useEffect(() => () => { const cur = heroIoRef.current; if (cur.io) cur.io.disconnect(); heroIoRef.current = { zone: null, ask: null, io: null }; }, []);
   const handled = plan.handled || [];
   const rollup = plan.vendorReadinessRollup;
@@ -29736,18 +29741,28 @@ export default function HostShellV2() {
              back so the result is in view. A label that names an act must do it
              (ctaNamesTheAct); scrolling back under "Go with family-style" would
              not. The day ("Run the day") and the quiet board keep their own. */
-          data-echo={(!(days === 0 || dayHero) && !listIsCalm && heroAskLabel) ? '' : undefined}
-          title={(days === 0 || dayHero) ? 'Run the day' : (listIsCalm ? (calmVeto ? calmVeto.label : 'All quiet') : (heroAskLabel || String(queue[0].title || '')))}
+          /* THE DAY OF ECHOES TOO (owner, 12/2/2026). The bar said "Run the day"
+             over every day-of hero, but on the full board that hero's button is
+             the queue's ask ("Open the list"). With a hero button the bar now
+             wears its words and presses it, the day included; it says "Run the
+             day" and opens The Day only where the hero has no button. */
+          data-echo={heroEchoes ? '' : undefined}
+          title={heroEchoes ? heroAskLabel : (days === 0 || dayHero) ? 'Run the day' : (listIsCalm ? (calmVeto ? calmVeto.label : 'All quiet') : String(queue[0].title || ''))}
           onClick={() => {
-            if (days === 0 || dayHero) { setStage('day'); return; }
             const ask = heroIoRef.current.ask;
-            if (!listIsCalm && heroAskLabel && ask && ask.isConnected) ask.click();
+            if (heroEchoes && ask && ask.isConnected) {
+              ask.click();
+              // The day's button changes the stage; any other is answered on the board.
+              if (!(days === 0 || dayHero)) backToHero();
+              return;
+            }
+            if (days === 0 || dayHero) { setStage('day'); return; }
             backToHero();
           }}
-          aria-label={(!(days === 0 || dayHero) && !listIsCalm && heroAskLabel) ? ('Next: ' + heroAskLabel) : 'Next thing that needs you'}
+          aria-label={heroEchoes ? ('Next: ' + heroAskLabel) : 'Next thing that needs you'}
         >
           <span className="nb-label">Next</span>
-          <span className="nb-title">{(days === 0 || dayHero) ? 'Run the day' : (listIsCalm ? (calmVeto ? calmVeto.label : 'All quiet') : (heroAskLabel || String(queue[0].title || '').replace(/\.+$/, '')))}</span>
+          <span className="nb-title">{heroEchoes ? heroAskLabel : (days === 0 || dayHero) ? 'Run the day' : (listIsCalm ? (calmVeto ? calmVeto.label : 'All quiet') : String(queue[0].title || '').replace(/\.+$/, ''))}</span>
           {days !== 0 && !dayHero && !listIsCalm && queue.length > 1 && (
             /* LABEL THE COUNT, DO NOT RENUMBER IT (both panels ruled, 2026-07-30).
                This badge counts QUEUE ITEMS while the sentence beside it counts
