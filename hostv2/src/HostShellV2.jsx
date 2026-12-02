@@ -16975,7 +16975,7 @@ export default function HostShellV2() {
                         onClick={() => { if (r.id) patchEvent({ rosDone: { ...(event.rosDone || {}), [r.id]: true } }, 'Recorded: ' + String(r.segment || '').slice(0, 44) + '…'); }}>
                         <span className="dot" aria-hidden="true" />
                         <span className="d" style={behind ? { color: 'var(--warn)', fontWeight: 800 } : i === 0 ? { color: 'var(--steel-soft)', fontWeight: 800 } : undefined}>
-                          {behind ? 'BEHIND · ' + fmt12h(r.time || '') : i === 0 ? 'NEXT · ' + fmt12h(r.time || '') : fmt12h(r.time)}
+                          {behind ? 'Behind · ' + fmt12h(r.time || '') : i === 0 ? 'Next · ' + fmt12h(r.time || '') : fmt12h(r.time)}
                         </span>
                         <span>{r.segment}{r.vendorName ? ' — ' + r.vendorName : ''}{(() => {
                           const v = (event.vendors || []).find(x => x && (x.id === r.vendorId || (r.vendorName && x.name === r.vendorName)));
@@ -17424,7 +17424,7 @@ export default function HostShellV2() {
                               now only for the cue the clock is on (lib/dayOfHero,
                               the reader the board's hero uses). */}
                           {timeSet
-                            ? fmt12h(cur.time) + ((() => { try { const h = dayOfHero(event, new Date()); return !!(h && h.state === 'now' && h.cue && (h.cue === cur || (h.cue.id && h.cue.id === cur.id))); } catch (_e) { return false; } })() ? ' · NOW · you run this' : ' · you run this')
+                            ? fmt12h(cur.time) + ((() => { try { const h = dayOfHero(event, new Date()); return !!(h && h.state === 'now' && h.cue && (h.cue === cur || (h.cue.id && h.cue.id === cur.id))); } catch (_e) { return false; } })() ? ' · now · you run this' : ' · you run this')
                             : (dayIdx === 0 ? (isPast ? 'How it started' : 'Today · you run it') : 'Then')}
                         </div>
                         {dayIdx === 0 && !timeSet && !solemn && <div className="of" style={{ marginTop: 6, color: 'var(--muted)' }}>First thing</div>}
