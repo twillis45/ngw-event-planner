@@ -39,8 +39,10 @@ async function open(p, name) {
   return null;
 }
 async function stage(p, label) { const t = 6000;
-  const bar = p.locator('[data-tt-bar]'); if (await bar.count()) { const b = bar.getByRole('button', { name: label, exact: true }); if (await b.count()) { await b.first().click({ timeout: t }); return 'bar'; } }
-  const rs = p.locator('.srail [data-rail-stage]').filter({ hasText: label }); if (await rs.count()) { await rs.first().click({ timeout: t }); return 'rail'; }
+  const bar = p.locator('[data-tt-bar]'); if (await bar.count()) { const b = bar.getByRole('button', { name: label, exact: true }).filter({ visible: true }); if (await b.count()) { await b.first().click({ timeout: t }); return 'bar'; } }
+  const rs = p.locator('.srail [data-rail-stage]').filter({ hasText: label, visible: true }); if (await rs.count()) { await rs.first().click({ timeout: t }); return 'rail'; }
+  // ?shell=new: its own "The Day" button (the home's stage door), seen 12/1 on 22248e49 at 390 and 1194.
+  const own = p.getByRole('button', { name: label, exact: true }).filter({ visible: true }); if (await own.count()) { await own.first().click({ timeout: t }); return 'shell-button'; }
   const eb = p.locator('.ev-eyebrow'); if (await eb.count()) { await eb.first().click({ timeout: t }); await p.locator('.navseg-b').filter({ hasText: label }).first().click({ timeout: t }); return 'eyebrow'; }
   return null; }
 const stored = (p, id) => p.evaluate((i) => (JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').find((e) => e.id === i) || {}), id);
