@@ -127,7 +127,7 @@ const fishFry = {
   ],
 
   risks: [
-    { id: 'r_hotoil', hazard: 'fire', target: 'none', trigger: 'Hot-oil burn, overflow, or grease fire from the propane fryer', severity: 'critical', mitigation: 'USFA fryer rules: Level ground at least 10 feet from the house, never under eaves. Size the oil with a water test before heating, clip on a thermometer (no thermostat means oil can overheat to ignition), and fry only fully-thawed, patted-dry fish — ice meets hot oil violently. Never leave it unattended; 3-foot kid-and-pet zone. Keep a Class B/K extinguisher and a metal lid in reach — water makes a grease fire worse.' },
+    { id: 'r_hotoil', hazard: 'fire', target: 'none', trigger: 'Hot-oil burn, overflow, or grease fire from the propane fryer', severity: 'critical', mitigation: 'Fry on level ground at least 10 feet from the house, and never leave it alone. Fish goes in fully thawed and patted dry.' },
     { id: 'r_fuel', target: 'list', trigger: 'Propane runs out / burner won\'t light mid-fry', severity: 'high', mitigation: 'Test-fire the burner at a week out; start with a full tank and a backup on hand.' },
     { id: 'r_undersold', target: 'none', trigger: 'Fundraiser plates under-sell or no-show', severity: 'med', mitigation: 'Take pre-orders + pre-pay where possible; set a realistic target; plan to sell walk-up and to-go plates to clear extras.' },
     { id: 'r_fishqty', target: 'list', trigger: 'Run out of fish (or buy way too much)', severity: 'med', mitigation: 'Lock the count at 3 days out; plan ~0.5 lb/person; buy fresh the day before so it isn\'t sitting.' },

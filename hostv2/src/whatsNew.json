@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-02",
+    "through": "v2026.12.02.13",
+    "headline": "What could go wrong takes you where the fix is, in fewer words",
+    "bullets": [
+      "Plan for this now opens the page where you fix it: an allergy opens the allergy counts, a way home opens rides, the headcount opens Guests, running out opens your list.",
+      "The longest fixes are now two short sentences, with the steps that prevent the problem. What to do if it happens is still under “If something goes wrong” on the day."
+    ]
+  },
+  {
+    "date": "2026-12-02",
     "through": "v2026.12.02.12",
     "headline": "On the day, the Next bar says what your button says too",
     "bullets": [
