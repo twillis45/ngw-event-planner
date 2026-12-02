@@ -173,8 +173,31 @@ for (const vp of [[1194, 834], [390, 844]]) {
       })).toEqual([24, true]);
       // The row says it was paid, and Money counts it as the host's own figure.
       await expect(sheet.locator('.frow.got').first()).toContainText('$24');
+      // THE OWNER (12/2/2026): "the original ask was to allow host to input true
+      // cost without the extra click of those lines." The field stays on the row
+      // with what she paid in it, and a correction is typed right there.
+      const again = sheet.getByLabel('What you paid for ' + name, { exact: true });
+      await expect(again).toBeVisible();
+      await expect(again).toHaveValue('24');
+      await again.fill('26');
+      await again.press('Enter');
+      await expect.poll(() => page.evaluate(() => {
+        const ev = JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0];
+        const id = Object.keys(ev.foodGot || {}).find((k) => ev.foodGot[k]);
+        return ev.foodLocked[id];
+      })).toBe(26);
+      await expect(sheet.locator('[data-food-open]')).toHaveCount(0);
+      // Opened anyway, its own box holds the amount, and the estimate buttons
+      // give way to one way to clear it.
+      await sheet.getByRole('button', { name: 'Open ' + name, exact: true }).click();
+      const open = sheet.locator('[data-food-open]');
+      await expect(open.locator('.fo-paid')).toHaveValue('26');
+      await expect(open.getByRole('button', { name: /^Low end/ })).toHaveCount(0);
+      await expect(open.getByRole('button', { name: /^High end/ })).toHaveCount(0);
+      await expect(open.getByRole('button', { name: 'Clear what I paid' })).toBeVisible();
+      await open.getByRole('button', { name: 'Close ' + name }).click();
       const kit = await toMoney(page);
-      await expect(kit.locator('[data-part-lead]')).toContainText('$24 spent');
+      await expect(kit.locator('[data-part-lead]')).toContainText('$26 spent');
       await expect(kit.locator('[data-part-lead]')).not.toContainText('est.');
     });
 

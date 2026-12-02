@@ -8847,6 +8847,8 @@ export default function HostShellV2() {
   // used to be gated behind a locked cost — that COST-TRUTH GATE was removed in
   // the 2026-07-12 ungate; the honest firm-vs-estimated handling now lives in
   // the check-off itself, described below.)
+  // What she paid, as she would write it in a box: $24 → "24", $5.6 → "5.60".
+  const paidText = (n) => { const v = Number(n) || 0; return Number.isInteger(v) ? String(v) : v.toFixed(2); };
   const toggleGot = (it, cost) => {
     const cur = !!(event.foodGot || {})[it.id];
     // Ungated check-off (2026-07-12): a tap marks bought — no price required, so a
@@ -26482,9 +26484,10 @@ export default function HostShellV2() {
                         const commitPaid = () => {
                           if (tuneCost === '' || !(parseFloat(tuneCost) >= 0)) return;
                           const n = Math.max(0, roundCurrency(parseFloat(tuneCost) || 0));   // cents kept: $42.50, not $43
+                          if (real && n === Number(it.locked)) return;   // the box opens holding what she paid
                           patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true } },
                             name + ' set at ' + fmt(n) + ' — a real price now, not a range.');
-                          setTuneCost('');
+                          setTuneCost(paidText(n));   // the box keeps showing what she paid
                         };
                         const setEnd = (n, which) => {
                           patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: false } },
@@ -26555,13 +26558,16 @@ export default function HostShellV2() {
                           // opened row's box (foodLocked + foodReal), so spent reads
                           // what she paid. The estimate is the placeholder, never
                           // written as paid on its own.
-                          const showPaid = got && !it.skipped && !it.added && !real && !it.broughtByCommunity && !withDish;
+                          // It STAYS once she has typed one (owner, 12/2/2026: "the original
+                          // ask was to allow host to input true cost without the extra
+                          // click"), holding what she paid, so a correction is typed here too.
+                          const showPaid = got && !it.skipped && !it.added && !it.broughtByCommunity && !withDish;
                           const estPaid = it.locked != null ? Number(it.locked) : Math.round(((Number(it.low) || 0) + (Number(it.high) || 0)) / 2);
                           const commitRowPaid = (el) => {
                             const v = String(el.value || '').trim().replace(/^\$/, '').replace(/,/g, '');
                             if (v === '' || !(parseFloat(v) >= 0)) return;
                             const n = Math.max(0, roundCurrency(parseFloat(v)));
-                            el.value = '';
+                            if (real && n === Number(it.locked)) return;   // unchanged
                             patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true } },
                               name + ' — paid ' + fmt(n) + '.');
                           };
@@ -26574,7 +26580,7 @@ export default function HostShellV2() {
                                 aria-label={it.skipped ? 'Bring back ' + name : 'Open ' + name}
                                 onClick={() => {
                                   if (it.skipped) { restore(); return; }
-                                  setTuneCost(''); setFoodTune(it.id);
+                                  setTuneCost(real ? paidText(it.locked) : ''); setFoodTune(it.id);
                                 }}>
                                 <span className="f-main">
                                   {runLead ? (
@@ -26611,16 +26617,17 @@ export default function HostShellV2() {
                               <div className="f-paid-row" data-paid-row={it.id}>
                                 <label className="f-paid-l" htmlFor={'rowpaid-' + it.id}>Paid</label>
                                 <span className="f-paid-box">$
-                                  <input id={'rowpaid-' + it.id} type="text" inputMode="decimal" autoComplete="off"
+                                  <input id={'rowpaid-' + it.id} key={'rowpaid-' + it.id + ':' + (real ? it.locked : '')} type="text" inputMode="decimal" autoComplete="off"
+                                    defaultValue={real ? paidText(it.locked) : ''}
                                     placeholder={estPaid > 0 ? String(estPaid) : '0'}
                                     aria-label={'What you paid for ' + name}
                                     onKeyDown={e => {
                                       if (e.key === 'Enter') { e.preventDefault(); commitRowPaid(e.currentTarget); }
-                                      else if (e.key === 'Escape') { e.currentTarget.value = ''; }
+                                      else if (e.key === 'Escape') { e.currentTarget.value = real ? paidText(it.locked) : ''; }
                                     }}
                                     onBlur={e => commitRowPaid(e.currentTarget)} />
                                 </span>
-                                <span className="f-paid-est">{estPaid > 0 ? 'est. ' + fmt(estPaid) + ' · ' : ''}optional</span>
+                                {!real ? <span className="f-paid-est">{(estPaid > 0 ? 'est. ' + fmt(estPaid) + ' · ' : '') + 'optional'}</span> : null}
                               </div>
                             ) : null}
                             </Fragment>
@@ -26790,10 +26797,22 @@ export default function HostShellV2() {
                                 value={tuneCost} onChange={e => setTuneCost(e.target.value)}
                                 onKeyDown={e => {
                                   if (e.key === 'Enter') commitPaid();
-                                  else if (e.key === 'Escape') setTuneCost('');
+                                  else if (e.key === 'Escape') setTuneCost(real ? paidText(it.locked) : '');
                                 }}
                                 onBlur={commitPaid} />
-                              {(!it.added && foodPlan.hasRealCount && (Number(it.low) || Number(it.high))) || it.locked != null ? (
+                              {real ? (
+                                /* Once she has typed what she paid, one tap on an estimate end
+                                   would quietly overwrite it (owner, 12/2/2026): the ends give
+                                   way to one plain way to take it back out. */
+                                <div className="chips" style={{ marginTop: 'var(--sp-2)' }}>
+                                  <button type="button" className="mini" onClick={() => {
+                                    const m = { ...(event.foodLocked || {}) }; delete m[it.id];
+                                    const rm = { ...(event.foodReal || {}) }; delete rm[it.id];
+                                    setTuneCost('');
+                                    patchEvent({ foodLocked: m, foodReal: rm }, name + ' — what you paid cleared; back to the estimate.');
+                                  }}>Clear what I paid</button>
+                                </div>
+                              ) : (!it.added && foodPlan.hasRealCount && (Number(it.low) || Number(it.high))) || it.locked != null ? (
                                 <div className="chips" style={{ marginTop: 'var(--sp-2)' }}>
                                   {/* One-tap ends of THIS item's estimate, already reshaped
                                       by its own store pick (perItemStoreRange) — legacy's
