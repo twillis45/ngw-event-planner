@@ -73,7 +73,8 @@ test('the picks that change the cost with no source yet, each saying why (owner 
     'Dinner Party · help',
     'Ethiopian Coffee Ceremony · injera_source',
     'Fish Fry · fish', 'PTA / Booster Fundraiser · concessions', 'Pupusa Gathering · curtido_ahead', 'Pupusa Gathering · make_vs_order',
-    'Retirement Party · bar',
+    // 'Retirement Party · bar' left 12/1/2026: the full open bar is priced by the
+    // shared bar lines (barSpirits.js), its spirits share cited to bar-provision-2026.
   ]);
 });
 
