@@ -1,0 +1,1553 @@
+[
+ {
+  "QS": "&parts=new",
+  "W": 390,
+  "part": "vendors",
+  "door": "all-sections",
+  "open": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Get Fired Up BBQ’s insurance",
+   "title": null,
+   "hist": 3
+  },
+  "checkOnce": 0,
+  "actSeen": 1,
+  "esc1": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "&parts=new",
+  "W": 390,
+  "part": "calls",
+  "door": "all-sections",
+  "open": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Go with family-style",
+   "title": null,
+   "hist": 3
+  },
+  "checkOnce": 0,
+  "actSeen": 1,
+  "esc1": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "&parts=new",
+  "W": 390,
+  "part": "checklist",
+  "door": "all-sections",
+  "open": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Check it off",
+   "title": null,
+   "hist": 3
+  },
+  "checkOnce": 1,
+  "actSeen": 1,
+  "esc1": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1194,
+  "part": "vendors",
+  "door": ".srail-row:visible",
+  "open": {
+   "kit": true,
+   "beside": true,
+   "dlg": 1,
+   "anyKit": 1,
+   "act": "Get Fired Up BBQ’s insurance",
+   "title": "Fired Up BBQ",
+   "hist": 3
+  },
+  "checkOnce": 0,
+  "actSeen": 1,
+  "esc1": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Get Fired Up BBQ’s insurance",
+   "title": null,
+   "hist": 3
+  },
+  "retap": {
+   "kit": true,
+   "beside": true,
+   "dlg": 1,
+   "anyKit": 1,
+   "act": "Get Fired Up BBQ’s insurance",
+   "title": "Ironwood Room",
+   "hist": 3
+  },
+  "retapEsc": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Get Fired Up BBQ’s insurance",
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1194,
+  "part": "calls",
+  "door": ".srail-row:visible",
+  "open": {
+   "kit": true,
+   "beside": true,
+   "dlg": 1,
+   "anyKit": 1,
+   "act": "Go with family-style",
+   "title": "Lock the menu",
+   "hist": 3
+  },
+  "checkOnce": 0,
+  "actSeen": 1,
+  "esc1": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Go with family-style",
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1194,
+  "part": "checklist",
+  "door": ".srail-row:visible",
+  "open": {
+   "kit": true,
+   "beside": true,
+   "dlg": 1,
+   "anyKit": 1,
+   "act": null,
+   "title": "Chill white wine + sparkling 2-3h before",
+   "hist": 3
+  },
+  "checkOnce": 1,
+  "actSeen": null,
+  "esc1": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Check it off",
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1440,
+  "part": "vendors",
+  "door": ".srail-row:visible",
+  "open": {
+   "kit": true,
+   "beside": true,
+   "dlg": 1,
+   "anyKit": 1,
+   "act": "Get Fired Up BBQ’s insurance",
+   "title": "Fired Up BBQ",
+   "hist": 3
+  },
+  "checkOnce": 0,
+  "actSeen": 1,
+  "esc1": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Get Fired Up BBQ’s insurance",
+   "title": null,
+   "hist": 3
+  },
+  "retap": {
+   "kit": true,
+   "beside": true,
+   "dlg": 1,
+   "anyKit": 1,
+   "act": "Get Fired Up BBQ’s insurance",
+   "title": "Ironwood Room",
+   "hist": 3
+  },
+  "retapEsc": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Get Fired Up BBQ’s insurance",
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io",
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1440,
+  "part": "calls",
+  "door": ".srail-row:visible",
+  "open": {
+   "kit": true,
+   "beside": true,
+   "dlg": 1,
+   "anyKit": 1,
+   "act": "Go with family-style",
+   "title": "Lock the menu",
+   "hist": 3
+  },
+  "checkOnce": 0,
+  "actSeen": 1,
+  "esc1": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Go with family-style",
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io",
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1440,
+  "part": "checklist",
+  "door": ".srail-row:visible",
+  "open": {
+   "kit": true,
+   "beside": true,
+   "dlg": 1,
+   "anyKit": 1,
+   "act": null,
+   "title": "Chill white wine + sparkling 2-3h before",
+   "hist": 3
+  },
+  "checkOnce": 1,
+  "actSeen": null,
+  "esc1": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Check it off",
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io",
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1920,
+  "part": "vendors",
+  "door": ".srail-row:visible",
+  "open": {
+   "kit": true,
+   "beside": true,
+   "dlg": 1,
+   "anyKit": 1,
+   "act": "Get Fired Up BBQ’s insurance",
+   "title": "Fired Up BBQ",
+   "hist": 3
+  },
+  "checkOnce": 0,
+  "actSeen": 1,
+  "esc1": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Get Fired Up BBQ’s insurance",
+   "title": null,
+   "hist": 3
+  },
+  "retap": {
+   "kit": true,
+   "beside": true,
+   "dlg": 1,
+   "anyKit": 1,
+   "act": "Get Fired Up BBQ’s insurance",
+   "title": "Ironwood Room",
+   "hist": 3
+  },
+  "retapEsc": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Get Fired Up BBQ’s insurance",
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1920,
+  "part": "calls",
+  "door": ".srail-row:visible",
+  "open": {
+   "kit": true,
+   "beside": true,
+   "dlg": 1,
+   "anyKit": 1,
+   "act": "Go with family-style",
+   "title": "Lock the menu",
+   "hist": 3
+  },
+  "checkOnce": 0,
+  "actSeen": 1,
+  "esc1": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Go with family-style",
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1920,
+  "part": "checklist",
+  "door": ".srail-row:visible",
+  "open": {
+   "kit": true,
+   "beside": true,
+   "dlg": 1,
+   "anyKit": 1,
+   "act": null,
+   "title": "Chill white wine + sparkling 2-3h before",
+   "hist": 3
+  },
+  "checkOnce": 1,
+  "actSeen": null,
+  "esc1": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Check it off",
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "&shell=new&parts=new",
+  "W": 390,
+  "part": "vendors",
+  "door": "shell-tab",
+  "open": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Get Fired Up BBQ’s insurance",
+   "title": null,
+   "hist": 3
+  },
+  "checkOnce": 0,
+  "actSeen": 1,
+  "esc1": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "&shell=new&parts=new",
+  "W": 390,
+  "part": "calls",
+  "door": "shell-tab",
+  "open": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Go with family-style",
+   "title": null,
+   "hist": 3
+  },
+  "checkOnce": 0,
+  "actSeen": 1,
+  "esc1": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "&shell=new&parts=new",
+  "W": 390,
+  "part": "checklist",
+  "door": "shell-tab",
+  "open": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Check it off",
+   "title": null,
+   "hist": 3
+  },
+  "checkOnce": 1,
+  "actSeen": 1,
+  "esc1": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "&shell=new&parts=new",
+  "W": 1194,
+  "part": "vendors",
+  "door": "[data-shell-row]:visible",
+  "open": {
+   "kit": true,
+   "beside": true,
+   "dlg": 1,
+   "anyKit": 1,
+   "act": "Get Fired Up BBQ’s insurance",
+   "title": "Fired Up BBQ",
+   "hist": 3
+  },
+  "checkOnce": 0,
+  "actSeen": 1,
+  "esc1": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Get Fired Up BBQ’s insurance",
+   "title": null,
+   "hist": 3
+  },
+  "retap": {
+   "kit": true,
+   "beside": true,
+   "dlg": 1,
+   "anyKit": 1,
+   "act": "Get Fired Up BBQ’s insurance",
+   "title": "Ironwood Room",
+   "hist": 3
+  },
+  "retapEsc": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Get Fired Up BBQ’s insurance",
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "&shell=new&parts=new",
+  "W": 1194,
+  "part": "calls",
+  "door": "[data-shell-row]:visible",
+  "open": {
+   "kit": true,
+   "beside": true,
+   "dlg": 1,
+   "anyKit": 1,
+   "act": "Go with family-style",
+   "title": "Lock the menu",
+   "hist": 3
+  },
+  "checkOnce": 0,
+  "actSeen": 1,
+  "esc1": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Go with family-style",
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "&shell=new&parts=new",
+  "W": 1194,
+  "part": "checklist",
+  "door": "[data-shell-row]:visible",
+  "open": {
+   "kit": true,
+   "beside": true,
+   "dlg": 1,
+   "anyKit": 1,
+   "act": null,
+   "title": "Chill white wine + sparkling 2-3h before",
+   "hist": 3
+  },
+  "checkOnce": 1,
+  "actSeen": null,
+  "esc1": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Check it off",
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "&shell=new&parts=new",
+  "W": 1440,
+  "part": "vendors",
+  "door": "[data-shell-row]:visible",
+  "open": {
+   "kit": true,
+   "beside": true,
+   "dlg": 1,
+   "anyKit": 1,
+   "act": "Get Fired Up BBQ’s insurance",
+   "title": "Fired Up BBQ",
+   "hist": 3
+  },
+  "checkOnce": 0,
+  "actSeen": 1,
+  "esc1": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Get Fired Up BBQ’s insurance",
+   "title": null,
+   "hist": 3
+  },
+  "retap": {
+   "kit": true,
+   "beside": true,
+   "dlg": 1,
+   "anyKit": 1,
+   "act": "Get Fired Up BBQ’s insurance",
+   "title": "Ironwood Room",
+   "hist": 3
+  },
+  "retapEsc": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Get Fired Up BBQ’s insurance",
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "&shell=new&parts=new",
+  "W": 1440,
+  "part": "calls",
+  "door": "[data-shell-row]:visible",
+  "open": {
+   "kit": true,
+   "beside": true,
+   "dlg": 1,
+   "anyKit": 1,
+   "act": "Go with family-style",
+   "title": "Lock the menu",
+   "hist": 3
+  },
+  "checkOnce": 0,
+  "actSeen": 1,
+  "esc1": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Go with family-style",
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "&shell=new&parts=new",
+  "W": 1440,
+  "part": "checklist",
+  "door": "[data-shell-row]:visible",
+  "open": {
+   "kit": true,
+   "beside": true,
+   "dlg": 1,
+   "anyKit": 1,
+   "act": null,
+   "title": "Chill white wine + sparkling 2-3h before",
+   "hist": 3
+  },
+  "checkOnce": 1,
+  "actSeen": null,
+  "esc1": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Check it off",
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "&shell=new&parts=new",
+  "W": 1920,
+  "part": "vendors",
+  "door": "[data-shell-row]:visible",
+  "open": {
+   "kit": true,
+   "beside": true,
+   "dlg": 1,
+   "anyKit": 1,
+   "act": "Get Fired Up BBQ’s insurance",
+   "title": "Fired Up BBQ",
+   "hist": 3
+  },
+  "checkOnce": 0,
+  "actSeen": 1,
+  "esc1": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Get Fired Up BBQ’s insurance",
+   "title": null,
+   "hist": 3
+  },
+  "retap": {
+   "kit": true,
+   "beside": true,
+   "dlg": 1,
+   "anyKit": 1,
+   "act": "Get Fired Up BBQ’s insurance",
+   "title": "Ironwood Room",
+   "hist": 3
+  },
+  "retapEsc": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Get Fired Up BBQ’s insurance",
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "&shell=new&parts=new",
+  "W": 1920,
+  "part": "calls",
+  "door": "[data-shell-row]:visible",
+  "open": {
+   "kit": true,
+   "beside": true,
+   "dlg": 1,
+   "anyKit": 1,
+   "act": "Go with family-style",
+   "title": "Lock the menu",
+   "hist": 3
+  },
+  "checkOnce": 0,
+  "actSeen": 1,
+  "esc1": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Go with family-style",
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "&shell=new&parts=new",
+  "W": 1920,
+  "part": "checklist",
+  "door": "[data-shell-row]:visible",
+  "open": {
+   "kit": true,
+   "beside": true,
+   "dlg": 1,
+   "anyKit": 1,
+   "act": null,
+   "title": "Chill white wine + sparkling 2-3h before",
+   "hist": 3
+  },
+  "checkOnce": 1,
+  "actSeen": null,
+  "esc1": {
+   "kit": true,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 1,
+   "act": "Check it off",
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "default",
+  "W": 390,
+  "part": "vendors",
+  "door": "all-sections",
+  "open": {
+   "kit": false,
+   "beside": false,
+   "dlg": 1,
+   "anyKit": 0,
+   "act": null,
+   "title": "People you’re hiring",
+   "hist": 3
+  },
+  "checkOnce": 0,
+  "actSeen": null,
+  "esc1": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "default",
+  "W": 390,
+  "part": "calls",
+  "door": "all-sections",
+  "open": {
+   "kit": false,
+   "beside": false,
+   "dlg": 1,
+   "anyKit": 0,
+   "act": null,
+   "title": "Calls to make",
+   "hist": 3
+  },
+  "checkOnce": 0,
+  "actSeen": null,
+  "esc1": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "default",
+  "W": 390,
+  "part": "checklist",
+  "door": "all-sections",
+  "open": {
+   "kit": false,
+   "beside": false,
+   "dlg": 1,
+   "anyKit": 0,
+   "act": null,
+   "title": "Your checklist",
+   "hist": 3
+  },
+  "checkOnce": 1,
+  "actSeen": null,
+  "esc1": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "default",
+  "W": 1194,
+  "part": "vendors",
+  "door": ".srail-row:visible",
+  "open": {
+   "kit": false,
+   "beside": false,
+   "dlg": 1,
+   "anyKit": 0,
+   "act": null,
+   "title": "People you’re hiring",
+   "hist": 3
+  },
+  "checkOnce": 0,
+  "actSeen": null,
+  "esc1": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "default",
+  "W": 1194,
+  "part": "calls",
+  "door": ".srail-row:visible",
+  "open": {
+   "kit": false,
+   "beside": false,
+   "dlg": 1,
+   "anyKit": 0,
+   "act": null,
+   "title": "Calls to make",
+   "hist": 3
+  },
+  "checkOnce": 0,
+  "actSeen": null,
+  "esc1": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "default",
+  "W": 1194,
+  "part": "checklist",
+  "door": ".srail-row:visible",
+  "open": {
+   "kit": false,
+   "beside": false,
+   "dlg": 1,
+   "anyKit": 0,
+   "act": null,
+   "title": "Your checklist",
+   "hist": 3
+  },
+  "checkOnce": 1,
+  "actSeen": null,
+  "esc1": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "default",
+  "W": 1440,
+  "part": "vendors",
+  "door": ".srail-row:visible",
+  "open": {
+   "kit": false,
+   "beside": false,
+   "dlg": 1,
+   "anyKit": 0,
+   "act": null,
+   "title": "People you’re hiring",
+   "hist": 3
+  },
+  "checkOnce": 0,
+  "actSeen": null,
+  "esc1": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "default",
+  "W": 1440,
+  "part": "calls",
+  "door": ".srail-row:visible",
+  "open": {
+   "kit": false,
+   "beside": false,
+   "dlg": 1,
+   "anyKit": 0,
+   "act": null,
+   "title": "Calls to make",
+   "hist": 3
+  },
+  "checkOnce": 0,
+  "actSeen": null,
+  "esc1": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "default",
+  "W": 1440,
+  "part": "checklist",
+  "door": ".srail-row:visible",
+  "open": {
+   "kit": false,
+   "beside": false,
+   "dlg": 1,
+   "anyKit": 0,
+   "act": null,
+   "title": "Your checklist",
+   "hist": 3
+  },
+  "checkOnce": 1,
+  "actSeen": null,
+  "esc1": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "default",
+  "W": 1920,
+  "part": "vendors",
+  "door": ".srail-row:visible",
+  "open": {
+   "kit": false,
+   "beside": false,
+   "dlg": 1,
+   "anyKit": 0,
+   "act": null,
+   "title": "People you’re hiring",
+   "hist": 3
+  },
+  "checkOnce": 0,
+  "actSeen": null,
+  "esc1": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "default",
+  "W": 1920,
+  "part": "calls",
+  "door": ".srail-row:visible",
+  "open": {
+   "kit": false,
+   "beside": false,
+   "dlg": 1,
+   "anyKit": 0,
+   "act": null,
+   "title": "Calls to make",
+   "hist": 3
+  },
+  "checkOnce": 0,
+  "actSeen": null,
+  "esc1": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ },
+ {
+  "QS": "default",
+  "W": 1920,
+  "part": "checklist",
+  "door": ".srail-row:visible",
+  "open": {
+   "kit": false,
+   "beside": false,
+   "dlg": 1,
+   "anyKit": 0,
+   "act": null,
+   "title": "Your checklist",
+   "hist": 3
+  },
+  "checkOnce": 1,
+  "actSeen": null,
+  "esc1": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "esc2": {
+   "kit": false,
+   "beside": false,
+   "dlg": 0,
+   "anyKit": 0,
+   "act": null,
+   "title": null,
+   "hist": 3
+  },
+  "ok": true,
+  "posts": [
+   "POST o4511174955565056.ingest.us.sentry.io"
+  ],
+  "errs": []
+ }
+]
