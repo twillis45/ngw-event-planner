@@ -402,8 +402,6 @@
 .gk.gk-part .tablet .view > .partpage.with-aside { max-width: 1180px; display: grid; grid-template-columns: min(780px, calc(100% - 292px)) minmax(260px, 1fr); column-gap: 32px; align-items: start; }
 .gk .partpage.with-aside > * { grid-column: 1; min-width: 0; }
 .gk .partpage.with-aside > .pathside { grid-column: 2; grid-row: 1 / span 60; position: sticky; top: 0; }
-/* It stays in view below the bar's band, never under it. */
-.gk.gk-part .tablet .partpage.with-aside > .pathside { top: calc(60px + env(safe-area-inset-top, 0px)); }
 .gk .partpage .pathside > .psh { margin-top: 0; }
 /* The pane's button stays on the page's column (the same expression as the
    grid's first track, in the pane's terms: 64px of padding, 292px of path). */
