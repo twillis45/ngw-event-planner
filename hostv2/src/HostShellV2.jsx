@@ -13419,7 +13419,10 @@ export default function HostShellV2() {
                       {handledOpen && showProg && <div className="wc-slot" ref={setWcSlot} />}
                     </div>
                     {groups.map((g, gi) => {
-                      const rows = g.rows.filter((r) => r.k !== 'pass');
+                      // FEELING STUCK? rides right after Ask, as on All sections'
+                      // index: the phone's four tabs had no other way in (12/1/2026).
+                      // Its line is the help sheet's own promise.
+                      const rows = g.rows.filter((r) => r.k !== 'pass').flatMap((r) => (r.k === 'ask' ? [r, { k: 'help', label: 'Feeling stuck?', sub: 'Where you stand, and the next move' }] : [r]));
                       return rows.length ? (
                         <section key={g.title} className="yp-g" data-yp-group aria-label={g.title === 'Your plan' ? 'Sections' : g.title}>
                           <h3 className="yp-gt">{g.title === 'Your plan' ? 'Sections' : g.title}</h3>
