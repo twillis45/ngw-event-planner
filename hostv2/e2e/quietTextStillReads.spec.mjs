@@ -12,7 +12,7 @@
 // (the Sample tag reuses `.eb-sample`, the sample chip the header already has).
 // This spec measures the rendered pixels, not the source, so a dim that comes
 // back from anywhere — an inline style, a class, an ancestor — fails it.
-import { test, expect, settled, sheetSettled, openSectionByName, dateIn, openEventsSheet } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, openMoneySheet, openVendorCards, dateIn, openEventsSheet } from './fixtures.mjs';
 
 // Composited WCAG contrast of an element's text against what is really behind it.
 // Waits for any finite animation on the element or an ancestor first: a row
@@ -104,7 +104,11 @@ const NOTES = [
 for (const [section, note] of NOTES) {
   test(`${section}: the helper note clears AA`, async ({ page }) => {
     await boot(page);
-    await openSectionByName(page, section);
+    // Your money and People you're hiring are part pages (the default since
+    // 12/1/2026); their sheets, where these notes are, are one tap down.
+    if (section === 'Your money') await openMoneySheet(page);
+    else if (section === 'People you’re hiring') await openVendorCards(page);
+    else await openSectionByName(page, section);
     await sheetSettled(page);
     const el = page.locator('.sheet .grounding', { hasText: note }).first();
     await expect(el).toBeVisible({ timeout: 8000 });
