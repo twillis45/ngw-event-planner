@@ -1,0 +1,1750 @@
+[
+ {
+  "QS": "&parts=new",
+  "W": 1440,
+  "key": "vendors",
+  "how": "rail",
+  "page": "vendors",
+  "hybrid": {
+   "fold": "Start to finish 0 of 1 done",
+   "expanded": "false",
+   "guide": "No vendors on this event yet.",
+   "guideBeforeFold": true,
+   "left": 233,
+   "width": 780,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 797,
+   "actW": 216
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "who",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "who"
+  ],
+  "action": "Add who you’re hiring",
+  "ctl": 3,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "People this kind of event usually needs",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 1,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1440,
+  "key": "calls",
+  "how": "rail",
+  "page": "calls",
+  "hybrid": {
+   "fold": "Start to finish 0 of 2 done",
+   "expanded": "false",
+   "guide": "Each one settles in a tap below and reshapes the plan.",
+   "guideBeforeFold": true,
+   "left": 233,
+   "width": 376,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 472,
+   "actW": 145
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "now",
+    "s": "now"
+   },
+   {
+    "k": "settled",
+    "s": "later"
+   }
+  ],
+  "now": [
+   "now"
+  ],
+  "action": "Make the call",
+  "ctl": 19,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Any allergies, vegetarians, or diets to ",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 6,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": false,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1440,
+  "key": "food",
+  "how": "rail",
+  "page": "food",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "Estimate, all in · $32–$83 a head · 13 guests · seating & gear include",
+   "left": 233,
+   "width": 1174,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 794,
+   "actW": 219
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "menu",
+    "s": "now"
+   },
+   {
+    "k": "diet",
+    "s": "later"
+   },
+   {
+    "k": "list",
+    "s": "done"
+   },
+   {
+    "k": "bought",
+    "s": "later"
+   }
+  ],
+  "now": [
+   "menu"
+  ],
+  "action": "Make the 2 menu calls",
+  "ctl": 10,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "How it’s sourced\nOur pick · Best flavor ",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 5,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1440,
+  "key": "venue",
+  "how": "rail",
+  "page": "venue",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": null,
+   "left": 233,
+   "width": 780,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": null,
+   "actW": null
+  },
+  "question": "Where is it?",
+  "unnamedList": [],
+  "steps": [],
+  "now": [],
+  "action": null,
+  "ctl": 4,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Where is it?",
+  "heroes": 0,
+  "bigHeads": [
+   "Where is it? 52"
+  ],
+  "rows": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1440,
+  "key": "money",
+  "how": "rail",
+  "page": "money",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": null,
+   "left": 233,
+   "width": 780,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": null,
+   "actW": null
+  },
+  "question": "How much do you want to spend?",
+  "unnamedList": [],
+  "steps": [],
+  "now": [],
+  "action": null,
+  "ctl": 5,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "How much do you want to spend?",
+  "heroes": 0,
+  "bigHeads": [
+   "How much do you want to spend? 52"
+  ],
+  "rows": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1440,
+  "key": "checklist",
+  "how": "rail",
+  "page": "checklist",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "Draft your checklist from the playbook.",
+   "left": 233,
+   "width": 780,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 675,
+   "actW": 338
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [],
+  "now": [],
+  "action": "Draft my checklist from the playbook",
+  "ctl": 0,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Start to finish",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 0,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1440,
+  "key": "date",
+  "how": "aria",
+  "page": "date",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "Every countdown, deadline and shopping window counts back from it.",
+   "left": 233,
+   "width": 1174,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": null,
+   "actW": null
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "day",
+    "s": "done"
+   },
+   {
+    "k": "time",
+    "s": "done"
+   }
+  ],
+  "now": [],
+  "action": null,
+  "ctl": 5,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "The day and the time",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1440,
+  "key": "space",
+  "how": "rail",
+  "page": "space",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "Still to get: plates, glasses, flatware and 2 more.",
+   "left": 233,
+   "width": 1174,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 863,
+   "actW": 150
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "place",
+    "s": "later"
+   },
+   {
+    "k": "tables",
+    "s": "later"
+   },
+   {
+    "k": "bring",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "bring"
+  ],
+  "action": "Get the plates",
+  "ctl": 14,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "What to bring",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 10,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1440,
+  "key": "seating",
+  "how": "rail",
+  "page": "seating",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "2 tables.",
+   "left": 233,
+   "width": 1174,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 865,
+   "actW": 148
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "tables",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "tables"
+  ],
+  "action": "Set the tables",
+  "ctl": 3,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Tables",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 0,
+  "afterAction": {
+   "sheets": 1,
+   "focus": "One table more"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1920,
+  "key": "vendors",
+  "how": "rail",
+  "page": "vendors",
+  "hybrid": {
+   "fold": "Start to finish 0 of 1 done",
+   "expanded": "false",
+   "guide": "No vendors on this event yet.",
+   "guideBeforeFold": true,
+   "left": 233,
+   "width": 780,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 797,
+   "actW": 216
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "who",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "who"
+  ],
+  "action": "Add who you’re hiring",
+  "ctl": 3,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "People this kind of event usually needs",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 1,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1920,
+  "key": "calls",
+  "how": "rail",
+  "page": "calls",
+  "hybrid": {
+   "fold": "Start to finish 0 of 2 done",
+   "expanded": "false",
+   "guide": "Each one settles in a tap below and reshapes the plan.",
+   "guideBeforeFold": true,
+   "left": 233,
+   "width": 376,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 472,
+   "actW": 145
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "now",
+    "s": "now"
+   },
+   {
+    "k": "settled",
+    "s": "later"
+   }
+  ],
+  "now": [
+   "now"
+  ],
+  "action": "Make the call",
+  "ctl": 19,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Any allergies, vegetarians, or diets to ",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 6,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": false,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1920,
+  "key": "food",
+  "how": "rail",
+  "page": "food",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "Estimate, all in · $32–$83 a head · 13 guests · seating & gear include",
+   "left": 233,
+   "width": 1180,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 794,
+   "actW": 219
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "menu",
+    "s": "now"
+   },
+   {
+    "k": "diet",
+    "s": "later"
+   },
+   {
+    "k": "list",
+    "s": "done"
+   },
+   {
+    "k": "bought",
+    "s": "later"
+   }
+  ],
+  "now": [
+   "menu"
+  ],
+  "action": "Make the 2 menu calls",
+  "ctl": 10,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "How it’s sourced\nOur pick · Best flavor ",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 5,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1920,
+  "key": "venue",
+  "how": "rail",
+  "page": "venue",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": null,
+   "left": 233,
+   "width": 780,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": null,
+   "actW": null
+  },
+  "question": "Where is it?",
+  "unnamedList": [],
+  "steps": [],
+  "now": [],
+  "action": null,
+  "ctl": 4,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Where is it?",
+  "heroes": 0,
+  "bigHeads": [
+   "Where is it? 52"
+  ],
+  "rows": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1920,
+  "key": "money",
+  "how": "rail",
+  "page": "money",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": null,
+   "left": 233,
+   "width": 780,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": null,
+   "actW": null
+  },
+  "question": "How much do you want to spend?",
+  "unnamedList": [],
+  "steps": [],
+  "now": [],
+  "action": null,
+  "ctl": 5,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "How much do you want to spend?",
+  "heroes": 0,
+  "bigHeads": [
+   "How much do you want to spend? 52"
+  ],
+  "rows": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1920,
+  "key": "checklist",
+  "how": "rail",
+  "page": "checklist",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "Draft your checklist from the playbook.",
+   "left": 233,
+   "width": 780,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 675,
+   "actW": 338
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [],
+  "now": [],
+  "action": "Draft my checklist from the playbook",
+  "ctl": 0,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Start to finish",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 0,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1920,
+  "key": "date",
+  "how": "aria",
+  "page": "date",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "Every countdown, deadline and shopping window counts back from it.",
+   "left": 233,
+   "width": 1180,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": null,
+   "actW": null
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "day",
+    "s": "done"
+   },
+   {
+    "k": "time",
+    "s": "done"
+   }
+  ],
+  "now": [],
+  "action": null,
+  "ctl": 5,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "The day and the time",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1920,
+  "key": "space",
+  "how": "rail",
+  "page": "space",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "Still to get: plates, glasses, flatware and 2 more.",
+   "left": 233,
+   "width": 1180,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 863,
+   "actW": 150
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "place",
+    "s": "later"
+   },
+   {
+    "k": "tables",
+    "s": "later"
+   },
+   {
+    "k": "bring",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "bring"
+  ],
+  "action": "Get the plates",
+  "ctl": 14,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "What to bring",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 10,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new",
+  "W": 1920,
+  "key": "seating",
+  "how": "rail",
+  "page": "seating",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "2 tables.",
+   "left": 233,
+   "width": 1180,
+   "paneLeft": 201,
+   "sideR": 201,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 865,
+   "actW": 148
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "tables",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "tables"
+  ],
+  "action": "Set the tables",
+  "ctl": 3,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Tables",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 0,
+  "afterAction": {
+   "sheets": 1,
+   "focus": "One table more"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1440,
+  "key": "vendors",
+  "how": "shell-side",
+  "page": "vendors",
+  "hybrid": {
+   "fold": "Start to finish 0 of 1 done",
+   "expanded": "false",
+   "guide": "No vendors on this event yet.",
+   "guideBeforeFold": true,
+   "left": 293,
+   "width": 780,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 857,
+   "actW": 216
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "who",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "who"
+  ],
+  "action": "Add who you’re hiring",
+  "ctl": 3,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "People this kind of event usually needs",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 1,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1440,
+  "key": "calls",
+  "how": "shell-side",
+  "page": "calls",
+  "hybrid": {
+   "fold": "Start to finish 0 of 2 done",
+   "expanded": "false",
+   "guide": "Each one settles in a tap below and reshapes the plan.",
+   "guideBeforeFold": true,
+   "left": 293,
+   "width": 376,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 532,
+   "actW": 145
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "now",
+    "s": "now"
+   },
+   {
+    "k": "settled",
+    "s": "later"
+   }
+  ],
+  "now": [
+   "now"
+  ],
+  "action": "Make the call",
+  "ctl": 19,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Any allergies, vegetarians, or diets to ",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 6,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": false,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1440,
+  "key": "food",
+  "how": "shell-side",
+  "page": "food",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "Estimate, all in · $32–$83 a head · 13 guests · seating & gear include",
+   "left": 293,
+   "width": 1114,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 854,
+   "actW": 219
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "menu",
+    "s": "now"
+   },
+   {
+    "k": "diet",
+    "s": "later"
+   },
+   {
+    "k": "list",
+    "s": "done"
+   },
+   {
+    "k": "bought",
+    "s": "later"
+   }
+  ],
+  "now": [
+   "menu"
+  ],
+  "action": "Make the 2 menu calls",
+  "ctl": 10,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "How it’s sourced\nOur pick · Best flavor ",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 5,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1440,
+  "key": "venue",
+  "how": "shell-side",
+  "page": "venue",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": null,
+   "left": 293,
+   "width": 780,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": null,
+   "actW": null
+  },
+  "question": "Where is it?",
+  "unnamedList": [],
+  "steps": [],
+  "now": [],
+  "action": null,
+  "ctl": 4,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Where is it?",
+  "heroes": 0,
+  "bigHeads": [
+   "Where is it? 52"
+  ],
+  "rows": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1440,
+  "key": "money",
+  "how": "shell-side",
+  "page": "money",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": null,
+   "left": 293,
+   "width": 780,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": null,
+   "actW": null
+  },
+  "question": "How much do you want to spend?",
+  "unnamedList": [],
+  "steps": [],
+  "now": [],
+  "action": null,
+  "ctl": 5,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "How much do you want to spend?",
+  "heroes": 0,
+  "bigHeads": [
+   "How much do you want to spend? 52"
+  ],
+  "rows": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1440,
+  "key": "checklist",
+  "how": "shell-side",
+  "page": "checklist",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "Draft your checklist from the playbook.",
+   "left": 293,
+   "width": 780,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 735,
+   "actW": 338
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [],
+  "now": [],
+  "action": "Draft my checklist from the playbook",
+  "ctl": 0,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Start to finish",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 0,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1440,
+  "key": "date",
+  "how": "shell-side",
+  "page": "date",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "Every countdown, deadline and shopping window counts back from it.",
+   "left": 293,
+   "width": 1114,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": null,
+   "actW": null
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "day",
+    "s": "done"
+   },
+   {
+    "k": "time",
+    "s": "done"
+   }
+  ],
+  "now": [],
+  "action": null,
+  "ctl": 5,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "The day and the time",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1440,
+  "key": "space",
+  "how": "shell-side",
+  "page": "space",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "Still to get: plates, glasses, flatware and 2 more.",
+   "left": 293,
+   "width": 1114,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 923,
+   "actW": 150
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "place",
+    "s": "later"
+   },
+   {
+    "k": "tables",
+    "s": "later"
+   },
+   {
+    "k": "bring",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "bring"
+  ],
+  "action": "Get the plates",
+  "ctl": 14,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "What to bring",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 10,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1440,
+  "key": "seating",
+  "how": "shell-side",
+  "page": "seating",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "2 tables.",
+   "left": 293,
+   "width": 1114,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 925,
+   "actW": 148
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "tables",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "tables"
+  ],
+  "action": "Set the tables",
+  "ctl": 3,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Tables",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 0,
+  "afterAction": {
+   "sheets": 1,
+   "focus": "One table more"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1920,
+  "key": "vendors",
+  "how": "shell-side",
+  "page": "vendors",
+  "hybrid": {
+   "fold": "Start to finish 0 of 1 done",
+   "expanded": "false",
+   "guide": "No vendors on this event yet.",
+   "guideBeforeFold": true,
+   "left": 293,
+   "width": 780,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 857,
+   "actW": 216
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "who",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "who"
+  ],
+  "action": "Add who you’re hiring",
+  "ctl": 3,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "People this kind of event usually needs",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 1,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1920,
+  "key": "calls",
+  "how": "shell-side",
+  "page": "calls",
+  "hybrid": {
+   "fold": "Start to finish 0 of 2 done",
+   "expanded": "false",
+   "guide": "Each one settles in a tap below and reshapes the plan.",
+   "guideBeforeFold": true,
+   "left": 293,
+   "width": 376,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 532,
+   "actW": 145
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "now",
+    "s": "now"
+   },
+   {
+    "k": "settled",
+    "s": "later"
+   }
+  ],
+  "now": [
+   "now"
+  ],
+  "action": "Make the call",
+  "ctl": 19,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Any allergies, vegetarians, or diets to ",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 6,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": false,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1920,
+  "key": "food",
+  "how": "shell-side",
+  "page": "food",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "Estimate, all in · $32–$83 a head · 13 guests · seating & gear include",
+   "left": 293,
+   "width": 1180,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 854,
+   "actW": 219
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "menu",
+    "s": "now"
+   },
+   {
+    "k": "diet",
+    "s": "later"
+   },
+   {
+    "k": "list",
+    "s": "done"
+   },
+   {
+    "k": "bought",
+    "s": "later"
+   }
+  ],
+  "now": [
+   "menu"
+  ],
+  "action": "Make the 2 menu calls",
+  "ctl": 10,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "How it’s sourced\nOur pick · Best flavor ",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 5,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1920,
+  "key": "venue",
+  "how": "shell-side",
+  "page": "venue",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": null,
+   "left": 293,
+   "width": 780,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": null,
+   "actW": null
+  },
+  "question": "Where is it?",
+  "unnamedList": [],
+  "steps": [],
+  "now": [],
+  "action": null,
+  "ctl": 4,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Where is it?",
+  "heroes": 0,
+  "bigHeads": [
+   "Where is it? 52"
+  ],
+  "rows": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1920,
+  "key": "money",
+  "how": "shell-side",
+  "page": "money",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": null,
+   "left": 293,
+   "width": 780,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": null,
+   "actW": null
+  },
+  "question": "How much do you want to spend?",
+  "unnamedList": [],
+  "steps": [],
+  "now": [],
+  "action": null,
+  "ctl": 5,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "How much do you want to spend?",
+  "heroes": 0,
+  "bigHeads": [
+   "How much do you want to spend? 52"
+  ],
+  "rows": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1920,
+  "key": "checklist",
+  "how": "shell-side",
+  "page": "checklist",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "Draft your checklist from the playbook.",
+   "left": 293,
+   "width": 780,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 735,
+   "actW": 338
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [],
+  "now": [],
+  "action": "Draft my checklist from the playbook",
+  "ctl": 0,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Start to finish",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 0,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1920,
+  "key": "date",
+  "how": "shell-side",
+  "page": "date",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "Every countdown, deadline and shopping window counts back from it.",
+   "left": 293,
+   "width": 1180,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": null,
+   "actW": null
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "day",
+    "s": "done"
+   },
+   {
+    "k": "time",
+    "s": "done"
+   }
+  ],
+  "now": [],
+  "action": null,
+  "ctl": 5,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "The day and the time",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1920,
+  "key": "space",
+  "how": "shell-side",
+  "page": "space",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "Still to get: plates, glasses, flatware and 2 more.",
+   "left": 293,
+   "width": 1180,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 923,
+   "actW": 150
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "place",
+    "s": "later"
+   },
+   {
+    "k": "tables",
+    "s": "later"
+   },
+   {
+    "k": "bring",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "bring"
+  ],
+  "action": "Get the plates",
+  "ctl": 14,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "What to bring",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 10,
+  "afterAction": {
+   "sheets": 2,
+   "focus": "DIV"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": true,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&parts=new&shell=new",
+  "W": 1920,
+  "key": "seating",
+  "how": "shell-side",
+  "page": "seating",
+  "hybrid": {
+   "fold": null,
+   "expanded": null,
+   "guide": "2 tables.",
+   "left": 293,
+   "width": 1180,
+   "paneLeft": 261,
+   "sideR": 261,
+   "fromSide": 32,
+   "backL": null,
+   "actL": 925,
+   "actW": 148
+  },
+  "question": null,
+  "unnamedList": [],
+  "steps": [
+   {
+    "k": "tables",
+    "s": "now"
+   }
+  ],
+  "now": [
+   "tables"
+  ],
+  "action": "Set the tables",
+  "ctl": 3,
+  "unnamed": 0,
+  "small": [],
+  "side": false,
+  "title": "Tables",
+  "heroes": 1,
+  "bigHeads": [],
+  "rows": 0,
+  "afterAction": {
+   "sheets": 1,
+   "focus": "One table more"
+  },
+  "actionErrs": 0,
+  "backLeft": true,
+  "litPastOpen": false,
+  "errs": [],
+  "ok": true
+ }
+]

@@ -1,0 +1,15 @@
+OK  photo 390 &parts=new {"door":"all-sections","frames":1,"img":1,"ini":0,"loaded":true,"rowImg":1,"photoGets":2,"posts":[],"errs":[]}
+OK  photo 1194 &parts=new {"door":".srail-row:visible","frames":1,"img":1,"ini":0,"loaded":true,"rowImg":1,"photoGets":2,"posts":[],"errs":[]}
+OK  vcard 390 &parts=new {"door":"all-sections","m":{"nameTop":13,"nameBottom":33,"bodyTop":0,"bodyBottom":844,"cardH":2781,"vh":844},"posts":[],"errs":[]}
+OK  vcard 390 &parts=new&shell=new {"door":"shell-tab","m":{"nameTop":13,"nameBottom":33,"bodyTop":0,"bodyBottom":844,"cardH":2781,"vh":844},"posts":[],"errs":[]}
+OK  tabs 320 &shell=new {"minClear":20.9,"labels":["Next step","Your plan","The Day","After"],"bad":[],"posts":[],"errs":[]}
+OK  tabs 320 &shell=old {"minClear":8.8,"labels":["Create","Plan","The Day","After"],"bad":[],"posts":[],"errs":[]}
+OK  stuck 390 &shell=new {"order":["venue","guests","food","budget","vendors","space","seating","tasks","calendar","decisions","risks","messages","split","meaning","family","cohosts","ask","help","settings","pass"],"has":1,"text":"Feeling stuck? Where you stand, and the next move ›","h":62,"title":"Feeling stuck?","posts":[],"errs":[]}
+OK  caps 390 default {"stage":"bar","capsHits":[],"sentence":["Next · 4:00 PM"],"reached":["day","Your checklist"],"posts":[],"errs":[]}
+OK  caps 390 &shell=new {"stage":"shell-button","capsHits":[],"sentence":["Next · 4:00 PM"],"reached":["day","Your checklist"],"posts":[],"errs":[]}
+OK  caps 1440 default {"stage":"rail","capsHits":[],"sentence":["Next · 4:00 PM"],"reached":["day","Your checklist"],"posts":[],"errs":[]}
+OK  caps 1440 &parts=new {"stage":"rail","capsHits":[],"sentence":["Next · 4:00 PM"],"reached":["day","Your checklist"],"posts":[],"errs":[]}
+OK  forgot 390 default {"door":"all-sections","seen":{"drinks":["16.5 lbs · about 1 × 20 lb bag · $0.20–$0.39/lb · often forgotten"],"supplies":["1 kit · $9.79–$20/kit · often forgotten","Price covers the sponges and trash and recycling bags too · often forgotten"]},"iceFlag":true,"supplyFlags":2,"posts":[],"errs":[]}
+OK  forgot 1440 default {"door":".srail-row:visible","seen":{"drinks":["16.5 lbs · about 1 × 20 lb bag · $0.20–$0.39/lb · often forgotten"],"supplies":["1 kit · $9.79–$20/kit · often forgotten","Price covers the sponges and trash and recycling bags too · often forgotten"]},"iceFlag":true,"supplyFlags":2,"posts":[],"errs":[]}
+OK  forgot 1440 &parts=new {"door":".srail-row:visible","seen":{"drinks":["16.5 lbs · about 1 × 20 lb bag · $0.20–$0.39/lb · often forgotten"],"supplies":["1 kit · $9.79–$20/kit · often forgotten","Price covers the sponges and trash and recycling bags too · often forgotten"]},"iceFlag":true,"supplyFlags":2,"posts":[],"errs":[]}
+PASS 14/14

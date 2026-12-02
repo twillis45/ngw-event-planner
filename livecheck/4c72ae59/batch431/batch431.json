@@ -1,0 +1,262 @@
+[
+ {
+  "k": "photo",
+  "W": 390,
+  "QS": "&parts=new",
+  "door": "all-sections",
+  "frames": 1,
+  "img": 1,
+  "ini": 0,
+  "loaded": true,
+  "rowImg": 1,
+  "photoGets": 2,
+  "ok": true,
+  "posts": [],
+  "errs": []
+ },
+ {
+  "k": "photo",
+  "W": 1194,
+  "QS": "&parts=new",
+  "door": ".srail-row:visible",
+  "frames": 1,
+  "img": 1,
+  "ini": 0,
+  "loaded": true,
+  "rowImg": 1,
+  "photoGets": 2,
+  "ok": true,
+  "posts": [],
+  "errs": []
+ },
+ {
+  "k": "vcard",
+  "W": 390,
+  "QS": "&parts=new",
+  "door": "all-sections",
+  "m": {
+   "nameTop": 13,
+   "nameBottom": 33,
+   "bodyTop": 0,
+   "bodyBottom": 844,
+   "cardH": 2781,
+   "vh": 844
+  },
+  "ok": true,
+  "posts": [],
+  "errs": []
+ },
+ {
+  "k": "vcard",
+  "W": 390,
+  "QS": "&parts=new&shell=new",
+  "door": "shell-tab",
+  "m": {
+   "nameTop": 13,
+   "nameBottom": 33,
+   "bodyTop": 0,
+   "bodyBottom": 844,
+   "cardH": 2781,
+   "vh": 844
+  },
+  "ok": true,
+  "posts": [],
+  "errs": []
+ },
+ {
+  "k": "tabs",
+  "W": 320,
+  "H": 640,
+  "QS": "&shell=new",
+  "minClear": 20.9,
+  "labels": [
+   "Next step",
+   "Your plan",
+   "The Day",
+   "After"
+  ],
+  "bad": [],
+  "ok": true,
+  "posts": [],
+  "errs": []
+ },
+ {
+  "k": "tabs",
+  "W": 320,
+  "H": 640,
+  "QS": "&shell=old",
+  "minClear": 8.8,
+  "labels": [
+   "Create",
+   "Plan",
+   "The Day",
+   "After"
+  ],
+  "bad": [],
+  "ok": true,
+  "posts": [],
+  "errs": []
+ },
+ {
+  "k": "stuck",
+  "W": 390,
+  "QS": "&shell=new",
+  "order": [
+   "venue",
+   "guests",
+   "food",
+   "budget",
+   "vendors",
+   "space",
+   "seating",
+   "tasks",
+   "calendar",
+   "decisions",
+   "risks",
+   "messages",
+   "split",
+   "meaning",
+   "family",
+   "cohosts",
+   "ask",
+   "help",
+   "settings",
+   "pass"
+  ],
+  "has": 1,
+  "text": "Feeling stuck? Where you stand, and the next move ›",
+  "h": 62,
+  "title": "Feeling stuck?",
+  "ok": true,
+  "posts": [],
+  "errs": []
+ },
+ {
+  "k": "caps",
+  "W": 390,
+  "QS": "",
+  "stage": "bar",
+  "capsHits": [],
+  "sentence": [
+   "Next · 4:00 PM"
+  ],
+  "reached": [
+   "day",
+   "Your checklist"
+  ],
+  "ok": true,
+  "posts": [],
+  "errs": []
+ },
+ {
+  "k": "caps",
+  "W": 390,
+  "QS": "&shell=new",
+  "stage": "shell-button",
+  "capsHits": [],
+  "sentence": [
+   "Next · 4:00 PM"
+  ],
+  "reached": [
+   "day",
+   "Your checklist"
+  ],
+  "ok": true,
+  "posts": [],
+  "errs": []
+ },
+ {
+  "k": "caps",
+  "W": 1440,
+  "QS": "",
+  "stage": "rail",
+  "capsHits": [],
+  "sentence": [
+   "Next · 4:00 PM"
+  ],
+  "reached": [
+   "day",
+   "Your checklist"
+  ],
+  "ok": true,
+  "posts": [],
+  "errs": []
+ },
+ {
+  "k": "caps",
+  "W": 1440,
+  "QS": "&parts=new",
+  "stage": "rail",
+  "capsHits": [],
+  "sentence": [
+   "Next · 4:00 PM"
+  ],
+  "reached": [
+   "day",
+   "Your checklist"
+  ],
+  "ok": true,
+  "posts": [],
+  "errs": []
+ },
+ {
+  "k": "forgot",
+  "W": 390,
+  "QS": "",
+  "door": "all-sections",
+  "seen": {
+   "drinks": [
+    "16.5 lbs · about 1 × 20 lb bag · $0.20–$0.39/lb · often forgotten"
+   ],
+   "supplies": [
+    "1 kit · $9.79–$20/kit · often forgotten",
+    "Price covers the sponges and trash and recycling bags too · often forgotten"
+   ]
+  },
+  "iceFlag": true,
+  "supplyFlags": 2,
+  "ok": true,
+  "posts": [],
+  "errs": []
+ },
+ {
+  "k": "forgot",
+  "W": 1440,
+  "QS": "",
+  "door": ".srail-row:visible",
+  "seen": {
+   "drinks": [
+    "16.5 lbs · about 1 × 20 lb bag · $0.20–$0.39/lb · often forgotten"
+   ],
+   "supplies": [
+    "1 kit · $9.79–$20/kit · often forgotten",
+    "Price covers the sponges and trash and recycling bags too · often forgotten"
+   ]
+  },
+  "iceFlag": true,
+  "supplyFlags": 2,
+  "ok": true,
+  "posts": [],
+  "errs": []
+ },
+ {
+  "k": "forgot",
+  "W": 1440,
+  "QS": "&parts=new",
+  "door": ".srail-row:visible",
+  "seen": {
+   "drinks": [
+    "16.5 lbs · about 1 × 20 lb bag · $0.20–$0.39/lb · often forgotten"
+   ],
+   "supplies": [
+    "1 kit · $9.79–$20/kit · often forgotten",
+    "Price covers the sponges and trash and recycling bags too · often forgotten"
+   ]
+  },
+  "iceFlag": true,
+  "supplyFlags": 2,
+  "ok": true,
+  "posts": [],
+  "errs": []
+ }
+]
