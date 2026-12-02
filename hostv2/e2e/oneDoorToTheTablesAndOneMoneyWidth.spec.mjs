@@ -10,7 +10,7 @@
 //   #62 Your money's summary card sat at the 820px prose measure beside a
 //       1,130px list at 1440. It takes the list's width.
 // Made-up names and places only.
-import { test, expect, settled, sheetSettled, openSectionByName, dateIn } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, openMoneySheet, dateIn } from './fixtures.mjs';
 
 const EVENT = {
   id: 'one-door', name: 'Jordan’s 40th Birthday', type: 'Birthday', createdAt: '2026-11-01',
@@ -76,8 +76,9 @@ test('#18, part pages: Space says the tables and routes to Who sits where; the �
 test('#62: at 1440 the money summary is as wide as the list beside it', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await boot(page);
-  await openSectionByName(page, 'Your money');
-  await sheetSettled(page);
+  // The money sheet, one tap down from its part page (the default since
+  // 12/1/2026): ⋯ "Everything on one page" (fixtures openMoneySheet).
+  await openMoneySheet(page);
   const widths = await page.evaluate(() => {
     const sheet = [...document.querySelectorAll('.sheet')].pop();
     const panelOf = (el) => { let e = el; while (e && !(e.parentElement && e.parentElement.classList.contains('sheet-body'))) e = e.parentElement; return e; };

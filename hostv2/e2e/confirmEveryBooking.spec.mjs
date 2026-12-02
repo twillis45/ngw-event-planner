@@ -8,7 +8,7 @@
 // banner, which reads the same list. Its subtitle claimed "their arrival time
 // and your address" for every note; it now says only what the note carries.
 // Jest twin: src/lib/__tests__/confirmEveryBooking.test.js.
-import { test, expect, settled, sheetSettled, dateIn, openSectionByName, checklistStepAction, partSurface, partTitle } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, dateIn, openSectionByName, checklistStepAction, partSurface, partTitle, goToStage } from './fixtures.mjs';
 
 const STEP = 'Confirm every reservation: the place to stay, the dinners, and anything else that is booked';
 const trip = (id, days, extra = {}) => ({
@@ -75,6 +75,9 @@ test('"Open the stay" goes to Where everyone stays', async ({ page }) => {
 
 test('two days out, the reconfirm banner counts only the booked vendor', async ({ page }) => {
   await boot(page, trip('e2e-confirm-banner', 2));
+  // On the new shell (the default since 12/1/2026) Next step is the one
+  // question; the board, and this banner on it, live on Your plan.
+  if (await page.locator('[data-shell-tabs], [data-shell-side]').count()) await goToStage(page, 'Your plan');
   const banner = page.locator('.sweepcard');
   await expect(banner).toBeVisible();
   await expect(banner).toContainText('Husk dinner holds your day');

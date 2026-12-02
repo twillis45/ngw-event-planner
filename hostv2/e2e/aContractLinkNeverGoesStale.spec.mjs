@@ -23,6 +23,7 @@
 // RUN: cd hostv2 && npx playwright test e2e/aContractLinkNeverGoesStale.spec.mjs --project=desktop
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
+import { openVendorCards } from './fixtures.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_SYNCTEST_PORT || 5244));
 const PROJECT = 'https://synctest.supabase.co';
@@ -107,11 +108,9 @@ const openContract = async (page) => {
     return !!a && (a.innerText || '').trim().length > 120;
   }, null, { timeout: 20000 });
   await page.waitForTimeout(1500);   // hydrate
-  await page.evaluate(() => {
-    const el = [...document.querySelectorAll('button,[role="button"],a')]
-      .find((x) => /Vendors/i.test((x.innerText || '').trim()));
-    if (el) el.click();
-  });
+  // The cards are one tap down from the part page (the default since
+  // 12/1/2026): ⋯ "Everyone, card by card" (fixtures openVendorCards).
+  await openVendorCards(page);
   const card = page.locator('.vcard', { hasText: 'Ironwood' }).first();
   await card.waitFor({ state: 'visible', timeout: 10_000 });
   await card.click();

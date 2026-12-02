@@ -124,3 +124,25 @@ row ("Set on Who sits where", N tables · your number / our estimate) opens Who 
 where the ± is. New row "#18, part pages: …" (desktop and mobile green). Red-proofed: the
 Tables row hidden in a copy of the build → red; clean → green. #62 (money width) stays with
 the vendors helper.
+
+theIpadPortraitShellHasAMenu and theIpadShellHasASidebar (negative controls, ?shell=old).
+
+## Vendors group (desktop), flip-triage-vendors-board
+Spec set: the 31 specs named for vendors, money, deposits, contracts, bookings and
+sponsors (the triage's own name list was not in the repo, so this set read 74
+failing rows, not 93). Run on the e2e build (`npm run e2e:build`; note that
+`scripts/hostv2-artifact.mjs --check` rebuilds dist without the mock API and
+turns the vendor-brief specs red, so rebuild after running it).
+
+Result: 73 rows in scope, 72 green, 1 handed on. Re-run of the set: 120 passed, 1 failed.
+
+| Bucket | Rows | What |
+|---|---|---|
+| (c) | 70 | The card list is one tap down: `openVendorCards` (part page ⋯ "Everyone, card by card"); the money sheet likewise, `openMoneySheet` (⋯ "Everything on one page"); `openPartMore` for any part page's ⋯ row. From 1194 an opened card is its own column, so loops address cards by data-vid and the saved line is the part page's `[data-done]`. The reconfirm banner lives on Your plan. `toWholeChecklist` mistook the docked up-next card for the whole list (fixed; 26 more rows green across the 24 specs that use it, none newly red). |
+| (a) | 1 | vendorDeskPanel "detail BESIDE its face" pins ?parts=old. New view: aDockedCardReadsCleanly :44, groupAHasItsPages :237. |
+| (b) | 1 | ?demo=1's open bar sat on the phone shell's tabs (Next step, Your plan, The Day). It now sits above them. Red first: theDemoBarClearsTheTabs (new, self-pinned 390) listed the three tabs. |
+
+Handed on (not vendors):
+- oneDoorToTheTablesAndOneMoneyWidth #18 (Space → Who sits where): the Space part page, sheets & part pages.
+- borrowedPlaybook: a checklist spec. Likely (b): the "borrowed playbook" note (grounding doctrine, "not optional") renders only on the old tasks sheet; the checklist part page shows borrowed steps without it, and partFeatureMap has no row for it.
+- theDemoShowsWhatItSays (5 rows, vendor cards on the demo plan): same `openVendorCards` move, not in this set.

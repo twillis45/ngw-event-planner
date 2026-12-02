@@ -9,7 +9,7 @@
 // by reading CSS instead of measuring: a rule can be present and beaten, scoped
 // to the wrong ancestor, or overridden a thousand lines later. All measured on
 // a live drive.
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openVendorCards } from './fixtures.mjs';
 
 const boot = async (page) => {
   await page.addInitScript(() => {
@@ -20,39 +20,45 @@ const boot = async (page) => {
   });
   await page.goto('?elegant=1');
   await settled(page);
-  const rail = page.locator('.srail-row', { hasText: /People you/ });
-  if (await rail.count()) { await rail.first().click(); } else {
-    await openSectionByName(page, /People you/);
-  }
+  await openVendorCards(page);
   await settled(page);
 };
 
 test.describe('the desktop detail panel', () => {
   test.skip(({ viewport }) => !viewport || viewport.width < 1280, 'the dead third only exists at desktop');
 
-  test('an opened card puts its detail BESIDE its face, not below it', async ({ page }) => {
-    await boot(page);
-    const cards = page.locator('.vcard');
-    expect(await cards.count()).toBeGreaterThan(1);
+  // THE OLD SHEET'S PANEL, ONE RELEASE MORE (owner, 12/1/2026). On the part
+  // page (the default) an opened vendor is its own column beside the list, so
+  // the face-and-detail split inside one card is the old sheet's: pinned to
+  // ?parts=old. New-view equivalents: aDockedCardReadsCleanly "the docked vendor
+  // card is one column, no band inside it" (:44) and groupAHasItsPages "a row
+  // opens its card beside the list from 1024" (:237).
+  test.describe('the old sheet (?parts=old)', () => {
+    test.use({ partsOld: true });
+    test('an opened card puts its detail BESIDE its face, not below it', async ({ page }) => {
+      await boot(page);
+      const cards = page.locator('.vcard');
+      expect(await cards.count()).toBeGreaterThan(1);
 
-    await cards.first().click();
-    await settled(page);
-    await page.waitForTimeout(500);
+      await cards.first().click();
+      await settled(page);
+      await page.waitForTimeout(500);
 
-    const box = await page.locator('.vcard.open').first().evaluate((card) => {
-      const head = card.querySelector('.vc-head');
-      const more = card.querySelector('.vc-more');
-      if (!head || !more) return null;
-      const h = head.getBoundingClientRect();
-      const m = more.getBoundingClientRect();
-      return { headRight: h.right, moreLeft: m.left, moreTop: m.top, headTop: h.top, moreW: m.width };
+      const box = await page.locator('.vcard.open').first().evaluate((card) => {
+        const head = card.querySelector('.vc-head');
+        const more = card.querySelector('.vc-more');
+        if (!head || !more) return null;
+        const h = head.getBoundingClientRect();
+        const m = more.getBoundingClientRect();
+        return { headRight: h.right, moreLeft: m.left, moreTop: m.top, headTop: h.top, moreW: m.width };
+      });
+      expect(box, 'the open card has no detail region').not.toBeNull();
+      // BESIDE: the detail starts right of where the face ends, and its top is
+      // level with the face rather than stacked under it.
+      expect(box.moreLeft).toBeGreaterThanOrEqual(box.headRight - 1);
+      expect(Math.abs(box.moreTop - box.headTop)).toBeLessThan(60);
+      expect(box.moreW).toBeGreaterThan(240);
     });
-    expect(box, 'the open card has no detail region').not.toBeNull();
-    // BESIDE: the detail starts right of where the face ends, and its top is
-    // level with the face rather than stacked under it.
-    expect(box.moreLeft).toBeGreaterThanOrEqual(box.headRight - 1);
-    expect(Math.abs(box.moreTop - box.headTop)).toBeLessThan(60);
-    expect(box.moreW).toBeGreaterThan(240);
   });
 
   test('it is ON-DEMAND — a closed list is a single column', async ({ page }) => {

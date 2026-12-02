@@ -9,7 +9,7 @@
 //          against $5,000".
 //   P2-9   the money fix said "drop Open Bar" when the drinks call has a
 //          cash bar the plan prices for less.
-import { test, expect, settled, openSectionByName, goToStage } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, openPartMore, openMoneySheet, goToStage } from './fixtures.mjs';
 
 const boot = async (page) => {
   await page.addInitScript(() => {
@@ -26,7 +26,7 @@ const boot = async (page) => {
 
 test('Your money shows the budget her lines set, not a proposal', async ({ page }) => {
   await boot(page);
-  await openSectionByName(page, 'Your money');
+  await openMoneySheet(page);
   const sheet = page.locator('.sheet').last();
   await expect(sheet).toContainText('Your budget');
   await expect(sheet).toContainText('$5,000');
@@ -36,7 +36,7 @@ test('Your money shows the budget her lines set, not a proposal', async ({ page 
 
 test('the money fix offers the cash bar before dropping the bar', async ({ page }) => {
   await boot(page);
-  await openSectionByName(page, 'Your money');
+  await openMoneySheet(page);
   const sheet = page.locator('.sheet').last();
   await expect(sheet).toContainText('A way back under');
   await expect(sheet).not.toContainText('drop “Open Bar”');
@@ -46,6 +46,18 @@ test('the money fix offers the cash bar before dropping the bar', async ({ page 
 test('Food, drinks & supplies prices the catering at the quote', async ({ page }) => {
   await boot(page);
   await openSectionByName(page, 'Food, drinks & supplies');
+  // The food part page (the default since 12/1/2026) asks how the food is
+  // happening first, while it is unanswered (partFeatureMap food-approach), and
+  // keeps the full list, each item's amount and price, one tap down: ⋯
+  // "Everything on one page". Wanda's answer is the pick the old sheet already
+  // priced (drop-off catering, "Our pick"), so she takes it, then the list.
+  const kit = page.locator('[data-parts-kit="food"]');
+  if (await kit.locator('[data-question]').count()) {
+    await expect(kit.getByRole('radio', { name: /Drop-off catering.*Our pick/ })).toBeChecked();
+    await kit.getByRole('button', { name: 'Go with drop-off catering', exact: true }).click();
+  }
+  await openPartMore(page, 'food', 'Everything on one page');
+  await sheetSettled(page);
   const sheet = page.locator('.sheet').last();
   // One food page (owner, 11/24/2026): no Shop tab, and the list is always open.
   await settled(page);
