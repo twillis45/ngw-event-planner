@@ -1,0 +1,64 @@
+[
+ {
+  "case": "form",
+  "W": 390,
+  "action": "Log a payment",
+  "geo": [
+   {
+    "text": "Budget entry",
+    "textLeft": 36,
+    "textBottom": 548,
+    "ctrlLeft": 36,
+    "ctrlTop": 548
+   },
+   {
+    "text": "Category",
+    "textLeft": 36,
+    "textBottom": 614,
+    "ctrlLeft": 36,
+    "ctrlTop": 614
+   },
+   {
+    "text": "Payment amount",
+    "textLeft": 36,
+    "textBottom": 682,
+    "ctrlLeft": 36,
+    "ctrlTop": 682
+   }
+  ],
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "form",
+  "W": 1194,
+  "action": "Log a payment",
+  "geo": [
+   {
+    "text": "Budget entry",
+    "textLeft": 317,
+    "textBottom": 447,
+    "ctrlLeft": 415,
+    "ctrlTop": 412
+   },
+   {
+    "text": "Category",
+    "textLeft": 735,
+    "textBottom": 447,
+    "ctrlLeft": 805,
+    "ctrlTop": 413
+   },
+   {
+    "text": "Payment amount",
+    "textLeft": 317,
+    "textBottom": 495,
+    "ctrlLeft": 444,
+    "ctrlTop": 461
+   }
+  ],
+  "ok": false,
+  "errs": [],
+  "posts": []
+ }
+]

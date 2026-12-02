@@ -1,0 +1,19 @@
+BAD tick {"case":"tick","W":390,"lead0":"$0 spent · $0 booked, not paid · of $300. How we got this","bar":"$50 in the cart · $305 to go","cart":50,"lead":"$0 spent · $0 booked, not paid · of $300. How we got this","ok":false,"errs":[],"posts":[]}
+BAD paid {"case":"paid","W":390,"name":"Pizza or grill proteins","field":0,"lead":"$0 spent · $0 booked, not paid · of $300. How we got this","ok":false,"errs":[],"posts":[]}
+BAD soft {"case":"soft","W":390,"with":[" Priced with the soft drinks"," Priced with the soft drinks"],"zeroRange":true,"prices":["$26–$52 est.","$0–$0 est.","$0–$0 est.","$117–$234 est.","$4–$8 est."],"ok":false,"errs":[],"posts":[]}
+BAD deposit {"case":"deposit","W":390,"lead":"$0 spent · $0 booked, not paid · of $300. How we got this","ok":false,"errs":[],"posts":[]}
+BAD form {"case":"form","W":390,"action":"Log a payment","geo":[{"textBottom":583,"textLeft":36,"ctrlTop":548,"ctrlLeft":36,"w":318},{"textBottom":648,"textLeft":36,"ctrlTop":614,"ctrlLeft":36,"w":318},{"textBottom":716,"textLeft":36,"ctrlTop":682,"ctrlLeft":36,"w":318}],"ok":false,"errs":[],"posts":[]}
+BAD shared {"case":"shared","W":390,"lbl":"watch","drives":null,"allergy":null,"foodTemp":null,"dietaryOwn":null,"ok":false,"errs":[],"posts":[]}
+ok  shared {"case":"shared","W":390,"lbl":"thanksgiving","drives":null,"allergy":null,"foodTemp":null,"dietaryOwn":"Safety — plan this first","ok":true,"errs":[],"posts":[]}
+BAD tick {"case":"tick","W":1194,"lead0":"$0 spent · $0 booked, not paid · of $300. How we got this","bar":"$50 in the cart · $305 to go","cart":50,"lead":"$0 spent · $0 booked, not paid · of $300. How we got this","ok":false,"errs":[],"posts":[]}
+BAD paid {"case":"paid","W":1194,"name":"Pizza or grill proteins","field":0,"lead":"$0 spent · $0 booked, not paid · of $300. How we got this","ok":false,"errs":[],"posts":[]}
+BAD soft {"case":"soft","W":1194,"with":[" Priced with the soft drinks"," Priced with the soft drinks"],"zeroRange":true,"prices":["$26–$52 est.","$0–$0 est.","$0–$0 est.","$117–$234 est.","$4–$8 est."],"ok":false,"errs":[],"posts":[]}
+BAD deposit {"case":"deposit","W":1194,"lead":"$0 spent · $0 booked, not paid · of $300. How we got this","ok":false,"errs":[],"posts":[]}
+BAD form {"case":"form","W":1194,"action":"Log a payment","geo":[{"textBottom":447,"textLeft":317,"ctrlTop":412,"ctrlLeft":415,"w":320},{"textBottom":447,"textLeft":735,"ctrlTop":413,"ctrlLeft":805,"w":320},{"textBottom":495,"textLeft":317,"ctrlTop":461,"ctrlLeft":444,"w":320}],"ok":false,"errs":[],"posts":[]}
+BAD shared {"case":"shared","W":1194,"lbl":"watch","drives":null,"allergy":null,"foodTemp":null,"dietaryOwn":null,"ok":false,"errs":[],"posts":[]}
+ok  shared {"case":"shared","W":1194,"lbl":"thanksgiving","drives":null,"allergy":null,"foodTemp":null,"dietaryOwn":"Safety — plan this first","ok":true,"errs":[],"posts":[]}
+TOTAL 2/14
+# form rerun with the spec's label measurement (supersedes the two form lines above)
+ok  form {"case":"form","W":390,"action":"Log a payment","geo":[{"text":"Budget entry","textLeft":36,"textBottom":548,"ctrlLeft":36,"ctrlTop":548},{"text":"Category","textLeft":36,"textBottom":614,"ctrlLeft":36,"ctrlTop":614},{"text":"Payment amount","textLeft":36,"textBottom":682,"ctrlLeft":36,"ctrlTop":682}],"ok":true,"errs":[],"posts":[]}
+BAD form {"case":"form","W":1194,"action":"Log a payment","geo":[{"text":"Budget entry","textLeft":317,"textBottom":447,"ctrlLeft":415,"ctrlTop":412},{"text":"Category","textLeft":735,"textBottom":447,"ctrlLeft":805,"ctrlTop":413},{"text":"Payment amount","textLeft":317,"textBottom":495,"ctrlLeft":444,"ctrlTop":461}],"ok":false,"errs":[],"posts":[]}
+TOTAL 1/2
