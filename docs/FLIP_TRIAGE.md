@@ -81,3 +81,24 @@ The explicit old-view rows now name ?parts=old / ?shell=old: eachPartHasItsPage,
 groupAHasItsPages, theChecklistHasItsPage (old-shell rows also ?shell=old, beside
 their "new shell" rows), theDayTheRoomAndTheSeatsHaveTheirPages (?parts=old only),
 theIpadPortraitShellHasAMenu and theIpadShellHasASidebar (negative controls, ?shell=old).
+
+## iPad / landscape and Day / After (branch flip-triage-ipad-day)
+Desktop project, run on its own. aTallIPadGetsItsOwnBoard is pinned by the triage session and not touched here.
+
+| Spec | Rows | Bucket | What changed | New-view coverage |
+|---|---|---|---|---|
+| theTouchFrameIsFullBleed, touch and mouse frames | 8 | (a) ?shell=old | The rows measure the old 200px rail as the inner layout. `open()` takes the query; these rows pass `?elegant=1&shell=old`. | Same spec, new rows "new shell, touch" (6) and "new shell, mouse" (2): the same frame, corner and inset checks, with the sidebar at the frame's inner left edge and the pane running to its inner right edge. |
+| anIPadTurnedMidSessionReLaysOut | 6 | (c) | The seed waited on the first `h2`, which in the new shell is the pane's hidden title. It now waits on the board's question, `h2.ask`. Assertions unchanged. | same spec |
+| aTabletTurnsWithoutLosingItsPlace | 2 | (c) | The same `h2` wait, and `measure` read the first `h2` as "the board's question". It now reads `h2.ask`. A hidden title would have measured at 0,0 and passed whatever the question did. | same spec |
+| helperConfirm | 3 | (c) | The Space part page lists each helper. The row opens the sheet's own helper section, where the `.helper-confirm` chip is (`openHelpers`). | same spec |
+| theDayBeforeHasTheWeather | 3 | (c) | The day-before card is on the board under the question. In the new shell, Next step shows the question alone and the board lives in Your plan, so `boot` opens Your plan. The "no forecast" row now proves the card is absent where the board actually is. | same spec |
+| seatingAndRainBaseline, Who sits where | 3 | (c) | Who sits where is a part page. The surface this baseline characterizes (every name and table, tap a name then a table) is its ⋯ › "Seat people, table by table", one tap down (`openSeating`). Every line is unchanged. | same spec |
+| aMultiDayTripIsHeardAtCreation | 4 | (c) | Space's dates line and its "Change" link are on the Space sheet, ⋯ › "Everything on one page". "Change" opens the Date & time part page, which holds the sheet's own From / To editor. The checklist's "no row asks for the date" check now reads the whole list (`openAllPhases`). Against the part page it had been reading no `.sheet` at all. | same spec |
+
+Red-proofing (fault added to a copy of dist's CSS, then restored; clean before and after):
+| Rows | Fault | Result |
+|---|---|---|
+| new shell, touch / mouse frame (8) | `(pointer: coarse) .stagewrap{border-radius:12px}` and pane `margin-right:40px` | 8 red (6 corners, 2 pane edge) |
+| aTabletTurns "the board's question is on screen" (2) | `.hero h2.ask{top:3000px}` | 2 red |
+
+Found failing on the desktop project and left to their owners by spec name: everyWideBoardKnowsItsEventAndStages 7, theStatColumnStandsBesideTheQuestion 8, theRailIsTheList 5, railCollapse 1.
