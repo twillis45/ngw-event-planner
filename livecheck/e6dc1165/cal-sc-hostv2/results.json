@@ -1,0 +1,576 @@
+[
+ {
+  "vp": "390x844-dark",
+  "shell": "hostv2",
+  "section": "/Calendar/i",
+  "base": "https://twillis45.github.io/ngw-event-planner/",
+  "page": {
+   "controls": 9,
+   "unnamed": [],
+   "small": [],
+   "tiny": [],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [
+   {
+    "opener": "+ Add a date",
+    "risky": false,
+    "title": "Add a date",
+    "floors": {
+     "controls": 7,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": true,
+    "tabOut": 0,
+    "escape": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "focusBack": "+ Add a date",
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [
+     {
+      "n": "Save",
+      "disabled": true,
+      "tried": [],
+      "pageErrs": [],
+      "said": ""
+     }
+    ],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "ok": true
+   }
+  ],
+  "presses": [
+   {
+    "opener": "Today",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Week",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Nov 29 – Dec 5, 2026"
+   },
+   {
+    "opener": "Month",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "December 2026"
+   },
+   {
+    "opener": "Add to my calendar",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Sign in",
+    "risky": true,
+    "noSheet": true,
+    "tried": [
+     "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/",
+     "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/",
+     "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/"
+    ],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Open the checklist",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   }
+  ],
+  "blocked": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/",
+   "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/",
+   "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+  ],
+  "errs": [],
+  "root": "sheet",
+  "candidates": 7,
+  "blockedAll": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/"
+  ]
+ },
+ {
+  "vp": "390x844-light",
+  "shell": "hostv2",
+  "section": "/Calendar/i",
+  "base": "https://twillis45.github.io/ngw-event-planner/",
+  "page": {
+   "controls": 9,
+   "unnamed": [],
+   "small": [],
+   "tiny": [],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [
+   {
+    "opener": "+ Add a date",
+    "risky": false,
+    "title": "Add a date",
+    "floors": {
+     "controls": 7,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": true,
+    "tabOut": 0,
+    "escape": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "focusBack": "+ Add a date",
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [
+     {
+      "n": "Save",
+      "disabled": true,
+      "tried": [],
+      "pageErrs": [],
+      "said": ""
+     }
+    ],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "ok": true
+   }
+  ],
+  "presses": [
+   {
+    "opener": "Today",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Week",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Nov 29 – Dec 5, 2026"
+   },
+   {
+    "opener": "Month",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "December 2026"
+   },
+   {
+    "opener": "Add to my calendar",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Sign in",
+    "risky": true,
+    "noSheet": true,
+    "tried": [
+     "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/",
+     "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/",
+     "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/"
+    ],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Open the checklist",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   }
+  ],
+  "blocked": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/",
+   "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/",
+   "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+  ],
+  "errs": [],
+  "root": "sheet",
+  "candidates": 7,
+  "blockedAll": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/"
+  ]
+ },
+ {
+  "vp": "1194x834-dark",
+  "shell": "hostv2",
+  "section": "/Calendar/i",
+  "base": "https://twillis45.github.io/ngw-event-planner/",
+  "page": {
+   "controls": 8,
+   "unnamed": [],
+   "small": [],
+   "tiny": [],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [
+   {
+    "opener": "+ Add a date",
+    "risky": false,
+    "title": "Add a date",
+    "floors": {
+     "controls": 7,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": true,
+    "tabOut": 0,
+    "escape": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "focusBack": "+ Add a date",
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [
+     {
+      "n": "Save",
+      "disabled": true,
+      "tried": [],
+      "pageErrs": [],
+      "said": ""
+     }
+    ],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "ok": true
+   }
+  ],
+  "presses": [
+   {
+    "opener": "Today",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Week",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Nov 29 – Dec 5, 2026"
+   },
+   {
+    "opener": "Month",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "December 2026"
+   },
+   {
+    "opener": "Add to my calendar",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Sign in",
+    "risky": true,
+    "noSheet": true,
+    "tried": [
+     "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/",
+     "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/",
+     "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/"
+    ],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Open the checklist",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   }
+  ],
+  "blocked": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/",
+   "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/",
+   "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+  ],
+  "errs": [],
+  "root": "sheet",
+  "candidates": 7,
+  "blockedAll": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/"
+  ]
+ },
+ {
+  "vp": "1194x834-light",
+  "shell": "hostv2",
+  "section": "/Calendar/i",
+  "base": "https://twillis45.github.io/ngw-event-planner/",
+  "page": {
+   "controls": 8,
+   "unnamed": [],
+   "small": [],
+   "tiny": [],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [
+   {
+    "opener": "+ Add a date",
+    "risky": false,
+    "title": "Add a date",
+    "floors": {
+     "controls": 7,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": true,
+    "tabOut": 0,
+    "escape": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "focusBack": "+ Add a date",
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [
+     {
+      "n": "Save",
+      "disabled": true,
+      "tried": [],
+      "pageErrs": [],
+      "said": ""
+     }
+    ],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "ok": true
+   }
+  ],
+  "presses": [
+   {
+    "opener": "Today",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Week",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "Nov 29 – Dec 5, 2026"
+   },
+   {
+    "opener": "Month",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "December 2026"
+   },
+   {
+    "opener": "Add to my calendar",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Sign in",
+    "risky": true,
+    "noSheet": true,
+    "tried": [
+     "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/",
+     "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/",
+     "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/"
+    ],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Open the checklist",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   }
+  ],
+  "blocked": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/",
+   "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/",
+   "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+  ],
+  "errs": [],
+  "root": "sheet",
+  "candidates": 7,
+  "blockedAll": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/"
+  ]
+ }
+]

@@ -1,0 +1,12 @@
+390x844-dark hostv2 page: unnamed 0 small 0 tiny 0 lowC 0 side 0 | sheets 1/7 ok 1 | presses 6 | writes stopped 23 | errs 0
+   press {"o":"Sign in","tried":["POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/","POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/","POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/"],"errs":[],"said":""}
+   in "Add a date" [{"n":"Save","off":true,"tried":[],"errs":[],"said":""}]
+390x844-light hostv2 page: unnamed 0 small 0 tiny 0 lowC 0 side 0 | sheets 1/7 ok 1 | presses 6 | writes stopped 24 | errs 0
+   press {"o":"Sign in","tried":["POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/","POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/","POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/"],"errs":[],"said":""}
+   in "Add a date" [{"n":"Save","off":true,"tried":[],"errs":[],"said":""}]
+1194x834-dark hostv2 page: unnamed 0 small 0 tiny 0 lowC 0 side 0 | sheets 1/7 ok 1 | presses 6 | writes stopped 24 | errs 0
+   press {"o":"Sign in","tried":["POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/","POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/","POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/"],"errs":[],"said":""}
+   in "Add a date" [{"n":"Save","off":true,"tried":[],"errs":[],"said":""}]
+1194x834-light hostv2 page: unnamed 0 small 0 tiny 0 lowC 0 side 0 | sheets 1/7 ok 1 | presses 6 | writes stopped 23 | errs 0
+   press {"o":"Sign in","tried":["POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/","POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/","POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/fo/"],"errs":[],"said":""}
+   in "Add a date" [{"n":"Save","off":true,"tried":[],"errs":[],"said":""}]
