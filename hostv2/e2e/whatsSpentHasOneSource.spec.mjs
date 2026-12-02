@@ -178,6 +178,28 @@ for (const vp of [[1194, 834], [390, 844]]) {
       await expect(kit.locator('[data-part-lead]')).not.toContainText('est.');
     });
 
+    // A PART PRICED WITH ITS DISH never reads "$0–$0" (owner's list, 12/2/2026):
+    // bottled water and juice ride the soft drinks' price, and the row says so.
+    test('a line priced with its dish says “with the soft drinks”, never $0–$0', async ({ page }) => {
+      await boot(page, vp, { ...PLAN, guestEstimate: 12, guestCountSource: 'host', foodChoices: { food_style: 'Cook/grill yourself' } });
+      await page.keyboard.press('Escape');
+      await openSectionByName(page, /The spread|Food/, { settle: 700 });
+      await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+      const sheet = page.locator('.sheet[role="dialog"]').last();
+      const drinks = sheet.getByRole('button', { name: /^Drinks \d+ of \d+ bought/ });
+      if (await drinks.count()) await drinks.click();
+      for (const nm of ['Bottled water', 'Juice']) {
+        const row = sheet.locator('.frow.food-row').filter({ has: page.locator('.f-name', { hasText: nm }) }).first();
+        await expect(row).toBeVisible();
+        await expect(row.locator('.f-price')).not.toContainText('$0');
+        await expect(row.locator('.f-price')).toContainText('with the soft drinks');
+        // Ticked, it takes no Paid field of its own: its price is the soft drinks'.
+        await row.locator('button[aria-label^="Mark "]').click();
+        await expect(sheet.getByLabel('What you paid for ' + nm, { exact: true })).toHaveCount(0);
+      }
+      await expect(sheet).not.toContainText('$0–$0');
+    });
+
     test('nothing priced yet: what it should cost is open, not done beside “Nothing yet”', async ({ page }) => {
       const kit = await boot(page, vp, PLAN);
       await openPath(kit);

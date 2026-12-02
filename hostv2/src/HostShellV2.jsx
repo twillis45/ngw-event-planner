@@ -26454,12 +26454,18 @@ export default function HostShellV2() {
                         // time is an honest state, not a fake number: "bringing it" when
                         // someone's named, "no cost yet" otherwise. Never "$0–$0" — the
                         // honesty rule legacy's money() helper applies (App.js ~11246).
-                        const priceMain = it.locked != null
+                        // A PART PRICED WITH ITS DISH (owner's list, 12/2/2026): bottled
+                        // water read "$0–$0 est." because its price is the soft drinks'.
+                        // It says where its price is, never a zero range.
+                        const withDish = it.pricedWith && it.locked == null && !(Number(it.low) || Number(it.high))
+                          ? String(it.priceNote || '').replace(/^Priced /, '') || 'priced with its dish' : null;
+                        const priceMain = withDish ? withDish
+                          : it.locked != null
                           ? fmt(it.locked)
                           : it.added
                             ? (it.low > 0 ? fmt(it.low) : (it.owner ? 'bringing it' : 'no cost yet'))
                             : (foodPlan.hasRealCount ? fmt(it.low) + '–' + fmt(it.high) : '—');
-                        const priceSub = real ? 'you paid'
+                        const priceSub = withDish ? null : real ? 'you paid'
                           : (it.added && it.locked == null) || priceMain === '—' ? null : 'est.';
                         // In a run at the store she priced, a line with a shelf price
                         // leads with that store's product and price (render f-3).
@@ -26549,7 +26555,7 @@ export default function HostShellV2() {
                           // opened row's box (foodLocked + foodReal), so spent reads
                           // what she paid. The estimate is the placeholder, never
                           // written as paid on its own.
-                          const showPaid = got && !it.skipped && !it.added && !real && !it.broughtByCommunity;
+                          const showPaid = got && !it.skipped && !it.added && !real && !it.broughtByCommunity && !withDish;
                           const estPaid = it.locked != null ? Number(it.locked) : Math.round(((Number(it.low) || 0) + (Number(it.high) || 0)) / 2);
                           const commitRowPaid = (el) => {
                             const v = String(el.value || '').trim().replace(/^\$/, '').replace(/,/g, '');
@@ -26593,7 +26599,7 @@ export default function HostShellV2() {
                                   )}
                                 </span>
                                 <span className="f-price">
-                                  <span className="amt">{runLead && !real ? '$' + shelf.exact.toFixed(2) : priceMain}</span>
+                                  <span className={'amt' + (withDish && !(runLead && !real) ? ' amt-note' : '')}>{runLead && !real ? '$' + shelf.exact.toFixed(2) : priceMain}</span>
                                   {(runLead && !real)
                                     ? <span className="f-price-s">{[shelf.size, shelf.onSale ? 'on sale' : null].filter(Boolean).join(' · ')}</span>
                                     : priceSub ? <span className="f-price-s">{priceSub}</span> : null}
