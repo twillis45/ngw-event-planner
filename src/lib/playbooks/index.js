@@ -5298,6 +5298,12 @@ export function sourcedBudget(event, asOf = new Date()) {
   const asOfIso = (asOf instanceof Date ? asOf : new Date(asOf)).toISOString();
   const lines = []; const leftOut = [];
   for (const raw of playbook.purchases) {
+    // THE SAME GATE THE LIST USES (12/1/2026): a line tagged whenChoice is on
+    // the plan only for the picks that show it (Watch Party's dry-party soda,
+    // only with "Dry / family-friendly"). Counting it for every event put a
+    // line the host never sees into the essentials. choiceShown is the one
+    // reader the food plan and the buy-tasks already gate through.
+    if (!choiceShown(ev, raw.whenChoice)) continue;
     const p = governedPurchase(playbook, raw);
     const range = Array.isArray(p.unitCostRange) ? p.unitCostRange : null;
     if (!range || !(Number(range[1]) > 0)) continue;           // priced with another line, or unpriced
