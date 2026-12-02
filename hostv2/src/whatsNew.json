@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-02",
+    "through": "v2026.12.02.16",
+    "headline": "Pescatarian guests get a main too",
+    "bullets": [
+      "When a guest’s meal is Pescatarian and your menu has no fish or seafood, your food list adds them to the meatless main, so they have a real plate, not just sides.",
+      "If your menu already has fish or seafood, nothing is added; they eat that. Either way, you no longer buy meat for them."
+    ]
+  },
+  {
+    "date": "2026-12-02",
     "through": "v2026.12.02.12",
     "headline": "On the day, the Next bar says what your button says too",
     "bullets": [

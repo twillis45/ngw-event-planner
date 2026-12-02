@@ -92,7 +92,7 @@ import { resolveEffectiveItem } from '../effectiveItem'; // FOOD-2A: read-only n
 import { buildCrabPlan } from '../crabPlan';
 import { isVendorBooked, bookedVendorIn, hiredVendors, isReconfirmable } from '../workstreams';
 import { crabsPerPicker, crabsPerBushel } from '../crabServing';
-import { kidCount, vegCount, veganCount, KID_PROTEIN_FACTOR } from '../appetite';
+import { kidCount, vegCount, veganCount, pescCount, KID_PROTEIN_FACTOR } from '../appetite';
 import { perHead } from '../perHead';
 import { getCompressionLevel, getStandardLeadProvenance, isGroundedLead } from '../workflowCompression';
 import { effectiveTimingProvenance, isGroundedTiming, timingConflict } from '../knowledge/timingProvenance';
@@ -6056,6 +6056,11 @@ export function playbookFoodPlan(event, opts = {}) {
   // used it. The copies were value-identical, so no numeric bug yet, but identical-today
   // is exactly how the crab tables drifted apart. One reader, for real now.
   const vegN = vegCount(event);
+  // PESCATARIANS (owner, 12/2/2026): read through the same one count, so a guest
+  // whose RSVP says Pescatarian moves it. They eat no meat: they come out of the
+  // MEAT lines below (not the fish/seafood ones), and eat the menu's fish main or,
+  // when it has none, join the meatless main's count.
+  const pescN = pescCount(event);
 
   // PORTION SKEW — appetite-driven food (the PROTEINS) is over-bought when the crowd skews to
   // kids / light eaters / vegetarians. event.kidsCount (default 0 → today's flat math, byte-
@@ -6077,6 +6082,16 @@ export function playbookFoodPlan(event, opts = {}) {
   // for exactly this call site).
   const _kids = kidCount(event, _rosterMode ? (sizing.band && sizing.band.kids) : undefined);
   const proteinGuests = (_kids > 0 || vegN > 0) ? Math.max(1, guests - _kids * (1 - KID_PROTEIN_FACTOR) - vegN) : guests;
+  // Meat lines also leave the pescatarians out; fish/seafood lines keep them.
+  const meatGuests = pescN > 0 ? Math.max(1, proteinGuests - pescN) : proteinGuests;
+  // A fish or seafood line, by the same vocabulary as the Fish/Shellfish dietary
+  // flags. A name that also names meat ("Beef short rib (or salmon …)") is not one:
+  // the host may well buy the beef, so pescatarians are not counted on it.
+  const isFishLine = (name) => {
+    const s = String(name || '');
+    const fish = (DIET_KEYWORDS.Fish.re.test(s) && !DIET_KEYWORDS.Fish.not.test(s)) || DIET_KEYWORDS.Shellfish.re.test(s);
+    return fish && !DIET_KEYWORDS.Pescatarian.re.test(s);
+  };
   // The appetite-driven mains a kid/light eater eats less of. Plural-tolerant on purpose
   // (matches "crabs", "ribs", "wings") — broader than the sourcing isProteinItem, whose
   // strict word boundaries miss plurals (that's why crabs weren't scaling). Used ONLY for
@@ -6159,7 +6174,8 @@ export function playbookFoodPlan(event, opts = {}) {
       const _itemName = swappedName || p.item;
       const _qtyGuests = (_pickers != null && isShellfish(_itemName))
         ? _pickers
-        : (((_kids > 0 || vegN > 0) && isAppetiteFood(_itemName)) ? proteinGuests : guests);
+        : (((_kids > 0 || vegN > 0 || pescN > 0) && isAppetiteFood(_itemName))
+          ? (isFishLine(_itemName) ? proteinGuests : meatGuests) : guests);
       // ── The blue-crab line reads through the crab engine, it does not re-derive ──
       // These two disagreed in production, on one screen: the food row said
       // "12.6 dozens · ¾ dozen/guest × 18 guests" (~151 crabs) while the crab plan
@@ -6390,8 +6406,21 @@ export function playbookFoodPlan(event, opts = {}) {
   // re-declaration here; the protein base already nets these guests out.)
   // A caterer cooks for every guest, the vegetarians included (the same gate
   // hostCooksIt reads): no grocery main on top of the catering line.
-  if (vegN > 0 && !_foodOffPlate) {
+  // Pescatarians eat the menu's fish or seafood main when it has one the host is
+  // buying (not skipped); with none, they join the meatless main (owner, 12/2/2026).
+  const _hasFishMain = list.some((it) => it && it.group === 'Food' && !it.skipped && !it.dietDerived && isFishLine(it.item));
+  const _pescOnVeg = (pescN > 0 && !_hasFishMain) ? pescN : 0;
+  const mainN = vegN + _pescOnVeg;
+  if (mainN > 0 && !_foodOffPlate) {
     const { name: vegDish, vegan: veganMain, check: veganCheck } = plannedVegMain(playbook, event);
+    // The note names who the main is for. With no pescatarians on it, the wording
+    // is the one hosts already know.
+    const _veganN = veganCount(event);
+    const _whoFor = (() => {
+      if (!_pescOnVeg) return null;
+      const groups = [_veganN > 0 && 'vegan', vegN - _veganN > 0 && 'vegetarian', 'pescatarian'].filter(Boolean);
+      return groups.length > 1 ? `${groups.slice(0, -1).join(', ')} and ${groups[groups.length - 1]}` : groups[0];
+    })();
     // A PLATE OF TWO DISHES IS TWO LINES (owner, 11/24/2026): "Stuffed peppers +
     // grilled veg platter" searched the store for one thing. The plate splits at
     // its "+" / "plus" into the dish (diet-veg, which keeps the cited per-serving
@@ -6401,18 +6430,18 @@ export function playbookFoodPlan(event, opts = {}) {
     // vegan mark.
     const [vegMainDish, vegSideDish] = vegDish.split(/\s+(?:\+|plus)\s+/i).map((s) => s.trim()).filter(Boolean)
       .reduce((acc, s, i) => (i === 0 ? [s] : [acc[0], acc[1] ? `${acc[1]} + ${s}` : s]), []);
-    const forN = `(for ${vegN} ${vegN === 1 ? 'guest' : 'guests'})`;
+    const forN = `(for ${mainN} ${mainN === 1 ? 'guest' : 'guests'})`;
     list.push({
       id: 'diet-veg', group: 'Food', item: `${vegMainDish} ${forN}`,
-      short: `${vegMainDish} · ${vegN}`, owner: '', qty: vegN, unit: 'servings', essential: true, where: ['Grocery'],
-      qtyOverridden: false, baseQty: vegN, perGuest: null,
-      low: Math.round(vegN * VEG_MAIN_PER_SERVING[0] * pf), high: Math.round(vegN * VEG_MAIN_PER_SERVING[1] * pf), units: vegN, unitBase: 'servings',
+      short: `${vegMainDish} · ${mainN}`, owner: '', qty: mainN, unit: 'servings', essential: true, where: ['Grocery'],
+      qtyOverridden: false, baseQty: mainN, perGuest: null,
+      low: Math.round(mainN * VEG_MAIN_PER_SERVING[0] * pf), high: Math.round(mainN * VEG_MAIN_PER_SERVING[1] * pf), units: mainN, unitBase: 'servings',
       perUnitLow: roundCurrency(VEG_MAIN_PER_SERVING[0] * pf), perUnitHigh: roundCurrency(VEG_MAIN_PER_SERVING[1] * pf),
       costProvenance: VEG_MAIN_PROVENANCE,
       skipped: !!skip['diet-veg'], locked: ('diet-veg' in lockedMap) ? Math.max(0, roundCurrency(Number(lockedMap['diet-veg']) || 0)) : null,
       note: veganMain
-        ? ['So your vegan and vegetarian guests have a real main, not just sides. This one is vegan: no meat, fish, dairy, eggs or honey.', labelCheckSentence(veganCheck)].filter(Boolean).join(' ')
-        : 'So your vegetarian/vegan guests have a real main, not just sides.',
+        ? [`So your ${_whoFor || 'vegan and vegetarian'} guests have a real main, not just sides. This one is vegan: no meat, fish, dairy, eggs or honey.`, labelCheckSentence(veganCheck)].filter(Boolean).join(' ')
+        : `So your ${_whoFor || 'vegetarian/vegan'} guests have a real main, not just sides.`,
       forgotten: false, dietDerived: true,
       ...(veganMain ? { vegan: true } : {}),
       // The regional factor moved this band, so the line says so (audit G #6).
@@ -6422,9 +6451,9 @@ export function playbookFoodPlan(event, opts = {}) {
       const side = vegSideDish.charAt(0).toUpperCase() + vegSideDish.slice(1);
       list.push({
         id: 'diet-veg_side', group: 'Food', item: `${side} ${forN}`,
-        short: `${side} · ${vegN}`, owner: '', qty: vegN, unit: 'servings', essential: true, where: ['Grocery'],
-        qtyOverridden: false, baseQty: vegN, perGuest: null,
-        low: 0, high: 0, units: vegN, unitBase: 'servings', perUnitLow: 0, perUnitHigh: 0,
+        short: `${side} · ${mainN}`, owner: '', qty: mainN, unit: 'servings', essential: true, where: ['Grocery'],
+        qtyOverridden: false, baseQty: mainN, perGuest: null,
+        low: 0, high: 0, units: mainN, unitBase: 'servings', perUnitLow: 0, perUnitHigh: 0,
         skipped: !!skip['diet-veg'], locked: null, forgotten: false, dietDerived: true,
         partOf: 'diet-veg', pricedWith: 'diet-veg',
         note: 'The side for the vegetarian main; its price is in the main\'s line.',

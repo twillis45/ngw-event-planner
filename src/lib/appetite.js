@@ -46,6 +46,13 @@ export function veganCount(event) {
   return Math.max(0, Math.round(num(dietCountsFor(event || {}).Vegan)));
 }
 
+/** Pescatarians among the people coming, through the same one count
+ *  (owner, 12/2/2026). They eat fish and seafood but no meat: they come out of
+ *  the meat count, and eat the menu's fish main or, with none, the meatless one. */
+export function pescCount(event) {
+  return Math.max(0, Math.round(num(dietCountsFor(event || {}).Pescatarian)));
+}
+
 /**
  * Children among the people actually coming.
  * A roster's own per-guest `kids` ("Children in Party") is the ground truth once a
