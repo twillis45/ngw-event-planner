@@ -4,8 +4,9 @@
 // playbook drops its sort helper; the host's own rows never had one), so it
 // bucketed by kind alone: a host's own rows all landed in "The event" and the
 // spine hid. It now reads lib/partPathsDay daySpine, the path's own reader:
-// minutes from each row's time, anchored on her start time. No flag: this is
-// the spine everyone sees.
+// minutes from each row's time, anchored on her start time. Behind ?parts=new
+// with The Day (coordinator, 12/2/2026: no owner OK on record to ship it
+// unflagged); without the flag the spine is as it was.
 import { test, expect, settled, goToStage, dateIn } from './fixtures.mjs';
 
 const party = { id: 'spine-host', type: 'Birthday', name: 'Spine probe', date: dateIn(10), startTime: '18:00', startTimeSource: 'host',
@@ -17,6 +18,23 @@ const party = { id: 'spine-host', type: 'Birthday', name: 'Spine probe', date: d
     { id: 'p4', time: '20:30', segment: 'Cake' },
   ] };
 
+const seed = (page) => page.addInitScript((e) => {
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
+    localStorage.setItem('ngw-welcomed', '1');
+    localStorage.setItem('ngw-v2-welcomed', '1');
+    localStorage.setItem('ngw-hostv2-last-event', e.id);
+    if (!localStorage.getItem('ngw-hostv2-custom-events')) localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e]));
+  }, party);
+
+test('without ?parts=new the spine is as it was: her own rows, one phase, no spine', async ({ page }) => {
+  await seed(page);
+  await page.goto('?elegant=1');
+  await settled(page);
+  await goToStage(page, 'The Day');
+  await settled(page);
+  await expect(page.locator('[data-day-spine]')).toHaveCount(0);
+});
+
 test('her own rows: the spine shows Setup, Doors and The event', async ({ page }) => {
   await page.addInitScript((e) => {
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
@@ -25,7 +43,7 @@ test('her own rows: the spine shows Setup, Doors and The event', async ({ page }
     localStorage.setItem('ngw-hostv2-last-event', e.id);
     if (!localStorage.getItem('ngw-hostv2-custom-events')) localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e]));
   }, party);
-  await page.goto('?elegant=1');
+  await page.goto('?elegant=1&parts=new');
   await settled(page);
   await goToStage(page, 'The Day');
   await settled(page);
