@@ -1,7 +1,17 @@
 [
   {
-    "date": "2026-12-01",
-    "through": "v2026.12.01.18",
+    "date": "2026-12-02",
+    "through": "v2026.12.02.3",
+    "headline": "Calmer labels, your photo in the preview, and cards that open at the top",
+    "bullets": [
+      "Notes and your schedule on the day speak in plain sentence case, like \"Commonly forgotten\" and \"Next · 7:00 PM\", never in capitals.",
+      "Your invite preview now shows the photo you set, not your initial.",
+      "Tapping a vendor opens their card at the top, and on a small phone the bottom tab names no longer run into each other."
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "through": "v2026.12.02.1",
     "headline": "Your note to guests says the time the same way your page does",
     "bullets": [
       "When dinner starts after people arrive, the note you send reads \"2:00 PM, dinner at 3:00 PM\", exactly like your guests' page.",

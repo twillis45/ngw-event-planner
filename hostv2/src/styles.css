@@ -9231,6 +9231,20 @@ button.tt-row{ cursor:pointer; }
 .tt-pill .tt-act{ flex:0 0 46px; width:46px; height:var(--tap-min,46px); padding:0; border:0; background:none; color:var(--ink-soft); }
 .tt-pill .tt-act .srail-i{ width:20px; height:20px; }
 @media (prefers-reduced-motion: reduce){ .tt-bar.tt-pill{ transition:none; } }
+/* THE PILL AT 320 (12/1/2026): at 15px the four names need ~205px and the
+   pill gives them ~177px, so every segment sank to its 44px floor and the
+   longer names spilled over their neighbors ("The Day" 14px into "After").
+   Below 360 the names drop to 14px, the pill sits 8px from the edges, and
+   the icon buttons and the divider give back what they can: the buttons keep
+   the 44px tap floor (a short name sits centered in it, which is its clear
+   space). ~201px for ~196px of names. Every name stays whole.
+   Pinned: theTabLabelsKeepClearAt320 (?shell=old). */
+@media (max-width: 359px){
+  .tt-bar.tt-pill{ left:8px; right:8px; }
+  .tt-pill .tt-seg .tt-seg-b{ padding:0 2px; font-size:14px; }
+  .tt-pill-div{ margin:12px 2px; }
+  .tt-pill .tt-act{ flex-basis:44px; width:44px; }
+}
 
 /* The index on a phone: the tall iPad's tiles, two to a row. */
 .stagewrap[data-pill="1"] .tt-tiles{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }

@@ -80,6 +80,7 @@ const SELF_PINNED = [
   '**/upNextGoesWhereTheRowGoes.spec.mjs',
   '**/theChecklistOpensInPlace.spec.mjs',
   '**/theChecklistHasItsPage.spec.mjs',
+  '**/aVendorRowOpensAtItsName.spec.mjs',
   // Its own viewports, 390, 1440 and 1920 (a docked part page has one action and Escape goes inward, live check of #393, 12/1/2026).
   '**/aDockedPartHasOneActionAndEscapeGoesInward.spec.mjs',
   // Its own viewports, 390, 1194 and 1440 (Date & time, Space and Who sits where have their pages, Wave 2 group B, 12/1/2026).
@@ -386,6 +387,11 @@ const VIEWPORT_INDEPENDENT = [
   // Its own viewport, 390 (a phone reaches Date & time from the header date,
   // live check 12/1/2026).
   '**/aPhoneReachesDateAndTime.spec.mjs',
+  // Its own viewports, 390 and 1194, on its own 5277 bundle (the invite
+  // preview shows her photo, owner report 12/1/2026).
+  '**/theInvitePreviewShowsHerPhoto.spec.mjs',
+  // Its own viewport, 320×640, both shells (tab labels keep clear, 12/1/2026).
+  '**/theTabLabelsKeepClearAt320.spec.mjs',
 ];
 
 const NON_RESPONSIVE = [...SELF_PINNED, ...VIEWPORT_INDEPENDENT];
