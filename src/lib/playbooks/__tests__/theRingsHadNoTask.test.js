@@ -48,7 +48,7 @@ describe('(premise) the rings row really does describe two acts', () => {
     expect(r.buyAt).toBe('T-3d');
     expect(r.essential).toBe(true);
     expect(r.unitCostRange).toEqual([100, 2000]);
-    expect(r.note).toMatch(/PACK-IT date/);
+    expect(r.note).toMatch(/pack-it date/);   // sentence case since 12/2/2026 (capitals step 2)
     expect(r.note).toMatch(/eight weeks out/);
   });
 });

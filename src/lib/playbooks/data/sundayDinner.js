@@ -302,7 +302,7 @@ const sundayDinner = {
       buyAt: 'T-2d',
       note: 'Baked mac and cheese is non-negotiable at most Sunday tables. Shred from blocks for a smoother bake.',
       alternatives: ['Store-bought baked mac pan (Walmart/Costco) — if time is short', 'Stovetop mac with good cheese — faster, not the baked version; last resort'],
-     provenance: { tier: 'estimate', confidence: 'low', verificationStatus: 'synthesized' }, costProvenance: { tier: 'estimate', confidence: 'low', verificationStatus: 'partial', sources: ['bls-pasta-2026', 'fred-cheddar-2026', 'bls-staples-2026'], lastVerified: '2026-11-23', claim: 'AN ESTIMATE BUILT FROM CITED UNIT PRICES; THE CHEESE AND MILK PER PAN ARE OUR ASSUMPTION. BLS: macaroni $1.381 a pound, natural cheddar $6.127 a pound (October 2026), milk $4.32 a gallon. A pan for about 8, a pound of pasta with 1 to 2 pounds of cheese and 2 to 3 cups of milk: $1.38 + $6.13 + $0.54 = $8.05 to $1.38 + $12.25 + $0.81 = $14.44. Was $8-16 with no source.', sufficientWhen: 'The host\'s own recipe priced item by item.' } },
+     provenance: { tier: 'estimate', confidence: 'low', verificationStatus: 'synthesized' }, costProvenance: { tier: 'estimate', confidence: 'low', verificationStatus: 'partial', sources: ['bls-pasta-2026', 'fred-cheddar-2026', 'bls-staples-2026'], lastVerified: '2026-11-23', claim: 'An estimate built from cited unit prices; the cheese and milk per pan are our assumption. BLS: macaroni $1.381 a pound, natural cheddar $6.127 a pound (October 2026), milk $4.32 a gallon. A pan for about 8, a pound of pasta with 1 to 2 pounds of cheese and 2 to 3 cups of milk: $1.38 + $6.13 + $0.54 = $8.05 to $1.38 + $12.25 + $0.81 = $14.44. Was $8-16 with no source.', sufficientWhen: 'The host\'s own recipe priced item by item.' } },
     { id: 'p_mac_cheese', partOf: 'p_mac', pricedWith: 'p_mac', item: 'Block cheeses (sharp cheddar, plus a melting cheese)', category: 'food', qtyFlat: 1, qtyPer: 8, unit: 'baked pan (serves ~8)', where: ['grocery store', 'warehouse club'], essential: true, buyAt: 'T-2d', unitCostRange: [0, 0], provenance: { tier: 'heuristic', confidence: 'low', verificationStatus: 'synthesized', sources: [], note: 'Split from a combined line (owner ruling 11/23/2026, batch 4). No price of its own: the elbow macaroni line\'s band covered the whole set and still does, so the total is unchanged. The quantity is that line\'s own.' } },
     {
       id: 'p_yams',
@@ -419,7 +419,7 @@ const sundayDinner = {
       buyAt: 'T-2d',
       note: 'Fixing a plate to send home is part of the meal, not an afterthought. Buy one per guest plus a few extra.',
      provenance: { tier: 'estimate', confidence: 'low', verificationStatus: 'synthesized' },
-      costProvenance: { tier: 'researched', confidence: 'low', verificationStatus: 'cited', sources: ['disposable-kit-2026', 'foil-wrap-2026'], lastVerified: '2026-08-16', claim: 'A SUM of two components: disposable foil pans and containers at $1.18-4.45 each in small packs or $22.99 per 50 in bulk, plus aluminium foil at $0.08-0.14 per square foot ($5.99 for 75 sq ft standard). Cited to each; the summed band is low-confidence by construction.', sufficientWhen: 'Current shelf prices for one container pack and one foil roll at the same store, summed, confirm the band.' }
+      costProvenance: { tier: 'researched', confidence: 'low', verificationStatus: 'cited', sources: ['disposable-kit-2026', 'foil-wrap-2026'], lastVerified: '2026-08-16', claim: 'A sum of two components: disposable foil pans and containers at $1.18-4.45 each in small packs or $22.99 per 50 in bulk, plus aluminium foil at $0.08-0.14 per square foot ($5.99 for 75 sq ft standard). Cited to each; the summed band is low-confidence by construction.', sufficientWhen: 'Current shelf prices for one container pack and one foil roll at the same store, summed, confirm the band.' }
     },
     { id: 'p_togo_plates', partOf: 'p_togo', pricedWith: 'p_togo', item: 'Foil plates', category: 'cleanup', qtyPerGuest: 1, unit: 'container', where: ['grocery store', 'dollar store', 'warehouse club'], essential: true, buyAt: 'T-2d', unitCostRange: [0, 0], provenance: { tier: 'heuristic', confidence: 'low', verificationStatus: 'synthesized', sources: [], note: 'Split from a combined line (owner ruling 11/23/2026, batch 4). No price of its own: the to-go containers line\'s band covered the whole set and still does, so the total is unchanged. The quantity is that line\'s own.' } },
     {
@@ -476,7 +476,7 @@ const sundayDinner = {
       id: 'r-foodsafe', target: 'none',
       trigger: 'Undercooked chicken or cross-contamination from the raw bird',
       severity: 'high',
-      mitigation: 'Cook chicken to 165°F internal at the thickest part (fried or baked); brine/season in the REFRIGERATOR, never on the counter; discard used brine; and wash hands, boards, and utensils after the raw bird before they touch the sides.',
+      mitigation: 'Cook chicken to 165°F internal at the thickest part (fried or baked); brine/season in the refrigerator, never on the counter; discard used brine; and wash hands, boards, and utensils after the raw bird before they touch the sides.',
     },
     {
       id: 'r-late-shop', target: 'none',

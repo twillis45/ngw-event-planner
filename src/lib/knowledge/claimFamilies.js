@@ -145,7 +145,7 @@ export const ICE_RECOVERED_LOGIC = Object.freeze({
   status: 'pending-board-confirmation',
   observedPattern: 'Higher authored ice values appear on outdoor, warm-weather or high-volume playbooks; lower values on short indoor ones.',
   explicitAuthoredEvidence: Object.freeze([
-    'Graduation: board-corrected to ~2 lb/guest because it is an OUTDOOR event.',
+    'Graduation: board-corrected to ~2 lb/guest because it is an outdoor event.',
     'Juneteenth Cookout: ~2 lb/guest for outdoor June coolers — it melts fast in the heat.',
     'Gender Reveal: ~1 lb/guest, 2 if hot/outdoor.',
     'Sweet 16: ~1 lb/guest baseline; bump to 1.5 for a hot room or outdoor party.',

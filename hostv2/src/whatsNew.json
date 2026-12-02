@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-02",
+    "through": "v2026.12.01.19",
+    "headline": "Tips and steps in plain sentence case",
+    "bullets": [
+      "Every plan's tips, steps and shopping notes now read in sentence case. Words like \"NOT\" and \"BEFORE\" are no longer in capitals; abbreviations like RSVP and DJ stay as they are."
+    ]
+  },
+  {
+    "date": "2026-12-02",
     "through": "v2026.12.01.18",
     "headline": "No more shouting in your notes",
     "bullets": [
