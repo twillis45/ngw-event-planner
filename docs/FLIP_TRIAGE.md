@@ -430,3 +430,10 @@ One rule for every notice (HostShellV2's toast portal), not only Instacart.
   search.
 - Red first: with the portal switched off in a build, both rows and instacart's '"Next" opens
   the next item's search' failed (notice not in the sheet; Next unreachable). With it: 11 / 11.
+- Notice specs on all projects (theNewShellsNoticesSitInThePage, aNoticeRaisedInASheetSitsInTheSheet,
+  oneUndoAndAnHonestQuiet, theAnalyticsNoticeStandsOut, vendorRemovalUndo, wandaTheLastPickKeepsItsUndo,
+  aDateChangeIsUndoneNotConfirmed, instacartStepsTheList): 123 passed, 1 skipped, 15 failed. All 15
+  are rows already failing on the unpinned baseline before this change: theAnalyticsNoticeStandsOut
+  :36 (its 390 and 1440 rows on each project; the spec sets its own viewports),
+  theNewShellsNoticesSitInThePage :70 (the negative control), aDateChangeIsUndoneNotConfirmed :15
+  (the board helper's). None new.
