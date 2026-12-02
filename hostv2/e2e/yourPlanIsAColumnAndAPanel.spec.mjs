@@ -11,14 +11,14 @@
 // The sample plan is the shipped test-day-before-vendors.
 import { test, expect, settled } from './fixtures.mjs';
 
-const boot = async (page, { w, h, shell = true }) => {
+const boot = async (page, { w, h, shell = true, id = 'test-day-before-vendors' }) => {
   await page.setViewportSize({ width: w, height: h });
-  await page.addInitScript(() => {
+  await page.addInitScript((id) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
-    localStorage.setItem('ngw-hostv2-last-event', 'test-day-before-vendors');
+    localStorage.setItem('ngw-hostv2-last-event', id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
-  });
+  }, id);
   await page.goto(shell ? '?elegant=1&shell=new' : '?elegant=1');
   await settled(page);
   if (shell) {
@@ -52,8 +52,41 @@ for (const [w, h] of [[1440, 900], [1920, 1080]]) {
     // Its title is a section heading, the size of Who's confirmed's (owner: it "blends in").
     const size = (sel) => page.locator(sel).first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
     expect(await size(`${BOARD} .bento .tile-a > .t-label`), 'the section size, 20').toBe(20);
+    // The count is one line over its bar; the three-line sentence it replaces is gone.
+    await expect(page.locator(`${BOARD} [data-ws-count]`)).toHaveText(/^\d+ of \d+ handled( · \d+ open)?$/);
+    expect(await shownCount(page, `${BOARD} .bento .tile-a > .v-meta`)).toBe(0);
+    // The bar spans the panel and fills to the same count the line prints.
+    const bar = await page.locator(`${BOARD} [data-ws-count]`).evaluate((c) => {
+      const b = c.closest('.tile-a').querySelector('.bar'); const i = b.querySelector('i');
+      return { done: +c.dataset.done, total: +c.dataset.total, track: b.getBoundingClientRect().width,
+        fill: i.getBoundingClientRect().width, panel: c.closest('.tile-a').getBoundingClientRect().width };
+    });
+    expect(bar.track, 'the bar is as wide as its row').toBeGreaterThan(bar.panel - 2);
+    expect(Math.abs(bar.fill / bar.track - bar.done / bar.total), 'fill = done / total').toBeLessThan(0.01);
+    // What is past its date is named (the engine's lead item), and one tap opens Next step.
+    const late = page.locator(`${BOARD} [data-ws-late]`);
+    await expect(late).toContainText('Past its date');
+    await late.click();
+    await expect(page.locator('.board[data-shell-view="next"]')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Your plan', exact: true }).first().click();
+    await settled(page);
     // Every part is still one tap away, from the sidebar's list.
     await expect(page.getByText('Food, drinks & supplies', { exact: true }).first()).toBeVisible();
+  });
+}
+
+// Wanda's and the crab feast's bar box end-aligns its children, which once left
+// the panel's bar 0 wide (owner: "Make sure the progress bar is correct").
+for (const id of ['ev-x-wanda', 'my-crab-feast']) {
+  test(`1440, ${id}: the bar spans the panel and fills to its count`, async ({ page }) => {
+    await boot(page, { w: 1440, h: 900, id });
+    const bar = await page.locator(`${BOARD} [data-ws-count]`).evaluate((c) => {
+      const b = c.closest('.tile-a').querySelector('.bar'); const i = b.querySelector('i');
+      return { done: +c.dataset.done, total: +c.dataset.total, track: b.getBoundingClientRect().width,
+        fill: i.getBoundingClientRect().width, panel: c.closest('.tile-a').getBoundingClientRect().width };
+    });
+    expect(bar.track).toBeGreaterThan(bar.panel - 2);
+    expect(Math.abs(bar.fill / bar.track - bar.done / bar.total)).toBeLessThan(0.01);
   });
 }
 
@@ -64,6 +97,8 @@ test('1194: under 1280 the layout is unchanged, chips and all', async ({ page })
   expect(panel.y, 'under the title').toBeGreaterThanOrEqual(head.y + head.height - 1);
   expect(Math.abs(panel.x - head.x), 'in the one column').toBeLessThanOrEqual(1);
   expect(await shownCount(page, `${BOARD} .bento .part-chips`)).toBe(1);
+  expect(await shownCount(page, `${BOARD} [data-ws-count], ${BOARD} [data-ws-late]`), 'the panel-only rows stay off').toBe(0);
+  expect(await shownCount(page, `${BOARD} .bento .tile-a > .v-meta`)).toBe(1);
 });
 
 // NEGATIVE CONTROL: the default shell has no Your plan view and is unchanged.
