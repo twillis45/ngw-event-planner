@@ -12,6 +12,7 @@ import { playbookFoodPlan } from '../playbooks';
 import { budgetPaymentPatch } from '../vendorMoney';
 import { shoppingSpent, shoppingLineCost } from '../shoppingSpent';
 import { formatCurrency } from '../currency';
+import { budgetHeroCopy } from '../budgetCopy';
 
 // The owner's shape: a $300 budget and no headcount of the host's own, so
 // nothing is priced yet.
@@ -90,5 +91,36 @@ describe('a vendor', () => {
   });
   test('paid in full: the whole cost is spent', () => {
     expect(page({ ...PLAN, vendors: [{ ...DJ, status: 'Confirmed', balancePaid: true }] }).spent).toBe(200);
+  });
+});
+
+// ── EXPECTED READS THE LIST (owner ruling, 12/2/2026) ────────────────────────
+// "Nothing priced yet" and "$0 expected" while the list priced $85.
+describe('expected, room left and spoken for', () => {
+  const plan = playbookFoodPlan(PLAN, { priceFactor: 1 });
+  const [cake] = plan.list.filter((i) => i.group !== 'Supplies');
+  const ticked = { ...PLAN, foodGot: { [cake.id]: true } };
+  test('a list in use is the forecast: expected is the list’s own total, all of it est.', () => {
+    const sh = shoppingSpent(ticked, playbookFoodPlan(ticked, { priceFactor: 1 }));
+    const s = hostSpending(ticked, 1);
+    expect(s.expected).toBe(sh.listTotal);
+    expect(s.expectedEstimated).toBe(s.expected);
+    expect(budgetHeroCopy(ticked, 1).state).not.toBe('waiting');
+  });
+  test('bought groceries are spent, not spoken for', () => {
+    const s = hostSpending(ticked, 1);
+    expect(s.spent).toBeGreaterThan(0);
+    expect(s.spokenFor).toBe(0);
+    const dj = { ...ticked, vendors: [{ id: 'dj', name: 'Sable & Sound', category: 'DJ', status: 'Contracted', cost: 200 }] };
+    expect(hostSpending(dj, 1).spokenFor).toBe(200);
+  });
+  test('an untouched list sized to the typical guess stays a preview', () => {
+    expect(hostSpending(PLAN, 1).expected).toBe(0);
+    expect(budgetHeroCopy(PLAN, 1).state).toBe('waiting');
+  });
+  test('a typed price is not an estimate', () => {
+    const ev = { ...ticked, foodLocked: { [cake.id]: 25 }, foodReal: { [cake.id]: true } };
+    const s = hostSpending(ev, 1);
+    expect(s.expectedEstimated).toBe(s.expected - 25);
   });
 });

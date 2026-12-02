@@ -77,10 +77,15 @@ for (const vp of [[1194, 834], [390, 844]]) {
       for (let i = 0; i < 3; i++) { await marks.first().click(); await page.waitForTimeout(250); }
       const cart = await cartTotal(page);
       expect(cart).toBeGreaterThan(0);
+      const barText = (await page.locator('.ftotal-r').innerText()).replace(/\s+/g, ' ');
+      const listed = (barText.match(/\$[\d,]+(?:\.\d\d)?/g) || []).map((t) => Number(t.slice(1).replace(/,/g, ''))).reduce((a, b) => a + b, 0);
       let kit = await toMoney(page);
       await expect(kit.locator('[data-part-lead]')).toContainText(usd(cart) + ' spent');
       await expect(kit.locator('[data-part-lead]')).toContainText('est.');
-      await expect(kit).toContainText(usd(300 - cart));
+      // Room left is the budget less what the list expects in all (owner
+      // ruling, 12/2/2026), and says est. while any of it is.
+      await expect(kit).toContainText(usd(Math.abs(300 - listed)));
+      await expect(kit).toContainText('(est.)');
       await openPath(kit);
       await expect(kit.locator('[data-step="spent"]')).toContainText(usd(cart) + ' so far');
       // Untick one: it leaves spent by its own price, as the list says.
@@ -97,6 +102,44 @@ for (const vp of [[1194, 834], [390, 844]]) {
       expect(cart2).toBeLessThan(cart);
       kit = await toMoney(page);
       await expect(kit.locator('[data-part-lead]')).toContainText((cart2 > 0 ? usd(cart2) : '$0') + ' spent');
+    });
+
+    // THE OWNER'S SECOND REPRO (12/2/2026): the old sheet read "Your budget's
+    // set — nothing priced yet", "$0 expected" and "Room left $300" while the
+    // list priced $85 ($80 bought, $5 to buy). Ruling: expected reads the list,
+    // spent reads what's bought, room left is budget − expected and says est.,
+    // and "How we got this" names the list. Both money surfaces agree.
+    test('a priced, partly bought list: Money’s expected, spent and room left match it', async ({ page }) => {
+      await boot(page, vp, { ...PLAN, foodChoices: { food_style: 'Cook/grill yourself' } });
+      await page.keyboard.press('Escape');
+      await openSectionByName(page, /The spread|Food/, { settle: 700 });
+      await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+      const sheet = page.locator('.sheet[role="dialog"]').last();
+      const group = sheet.getByRole('button', { name: /^Food \d+ of \d+ bought/ });
+      if (await group.count()) await group.click();
+      const marks = sheet.locator('button[aria-label^="Mark "][aria-label$=" bought"]');
+      for (let i = 0; i < 2; i++) { await marks.first().click(); await page.waitForTimeout(250); }
+      const bar = (await page.locator('.ftotal-r').innerText()).replace(/\s+/g, ' ');
+      const [bought, toGo] = (bar.match(/\$[\d,]+(?:\.\d\d)?/g) || []).map((t) => Number(t.slice(1).replace(/,/g, '')));
+      expect(bought).toBeGreaterThan(0);
+      const listed = bought + toGo;
+      const room = 300 - listed;
+      const kit = await toMoney(page);
+      // The part page.
+      await expect(kit.locator('[data-part-lead]')).toContainText(usd(bought) + ' spent (est., from your shopping list)');
+      await expect(kit).toContainText(room >= 0 ? 'Room left in your budget (est.)' : 'Expected over by (est.)');
+      await expect(kit).toContainText(usd(Math.abs(room)));
+      await expect(kit.locator('[data-parts="costs"], [data-part-rows="costs"]').first()).toContainText('From your shopping list');
+      await openPath(kit);
+      await expect(kit.locator('[data-step="cost"]')).toContainText(usd(listed));
+      // The old sheet, through "How we got this".
+      await kit.locator('[data-how]').click();
+      const old = page.locator('.sheet[role="dialog"]').last();
+      await expect(old).not.toContainText('nothing priced yet');
+      await expect(old).toContainText(usd(listed) + ' expected (est.)');
+      await expect(old).toContainText(usd(bought) + ' actually spent');
+      await expect(old).toContainText('$0 spoken for');
+      await expect(old).toContainText('From your shopping list');
     });
 
     test('nothing priced yet: what it should cost is open, not done beside “Nothing yet”', async ({ page }) => {

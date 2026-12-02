@@ -40,7 +40,7 @@ export function shoppingLineIsFirm(it, event) {
 /**
  * @param {object} event  the plan (reads foodGot, foodReal)
  * @param {object} plan   playbookFoodPlan(event, …) — the SAME list the sheet renders
- * @returns {{ food, drinks, supplies, total, firm, estimated, toBuy, bought }}
+ * @returns {{ food, drinks, supplies, total, firm, estimated, toBuy, bought, listed, listTotal }}
  *   food/drinks/supplies: { total, firm }. `food` is every non-Supplies line
  *   (drinks included), the convention hostSpending's Catering row splits.
  *   `toBuy` is the figure for lines not yet ticked, the bar's "to go".
@@ -48,6 +48,7 @@ export function shoppingLineIsFirm(it, event) {
 export function shoppingSpent(event, plan) {
   const zero = () => ({ total: 0, firm: 0 });
   const out = { food: zero(), drinks: zero(), supplies: zero(), toBuy: 0, bought: 0 };
+  const left = { food: 0, drinks: 0, supplies: 0 };
   const list = plan && Array.isArray(plan.list) ? plan.list : [];
   const got = (event && event.foodGot && typeof event.foodGot === 'object') ? event.foodGot : {};
   for (const it of list) {
@@ -55,7 +56,12 @@ export function shoppingSpent(event, plan) {
     if (it.excludeFromFoodTotal) continue; // the crab order is tracked on its own (crabBought)
     if (it.friendBrings || it.broughtByCommunity) continue; // someone else's dish, not her money (hostBuysLine)
     const c = shoppingLineCost(it);
-    if (!got[it.id]) { out.toBuy += c; continue; }
+    if (!got[it.id]) {
+      out.toBuy += c;
+      if (it.group === 'Supplies') left.supplies += c;
+      else { left.food += c; if (it.cat === 'beverage') left.drinks += c; }
+      continue;
+    }
     out.bought += 1;
     const firm = shoppingLineIsFirm(it, event);
     const add = (b) => { b.total += c; if (firm) b.firm += c; };
@@ -68,5 +74,8 @@ export function shoppingSpent(event, plan) {
   for (const k of ['food', 'drinks', 'supplies']) out[k] = { total: cents(out[k].total), firm: cents(out[k].firm) };
   const total = cents(out.food.total + out.supplies.total);
   const firm = cents(out.food.firm + out.supplies.firm);
-  return { ...out, toBuy: cents(out.toBuy), total, firm, estimated: cents(total - firm) };
+  // `listed`: the whole list's figure by group, bought and still to buy, the
+  // forecast Your money's expected reads (owner ruling 12/2/2026).
+  const listed = { food: cents(out.food.total + left.food), drinks: cents(out.drinks.total + left.drinks), supplies: cents(out.supplies.total + left.supplies) };
+  return { ...out, toBuy: cents(out.toBuy), total, firm, estimated: cents(total - firm), listed, listTotal: cents(listed.food + listed.supplies) };
 }
