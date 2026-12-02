@@ -56,7 +56,10 @@ const boot = async (page) => {
     localStorage.setItem('ngw-welcomed', '1');
     localStorage.setItem('ngw-v2-welcomed', '1');
   }, EV);
-  await page.goto('./?elegant=1');
+  // ?shell=old: the fold handle is the old board's. The new shell's Next step
+  // has no fold (theShellHasFourTabs: "Next step is the one question; the rest
+  // of the board is not on it"; "Your plan: … the board below the fold").
+  await page.goto('./?elegant=1&shell=old');
   await settled(page);
 };
 
