@@ -254,8 +254,10 @@ const retirementParty = {
     { category: 'DJ / Music', required: false, altToDIY: 'A DJ (~$300-600) reads the room, MCs, and cues the tribute\'s music beats; a curated playlist through a real Bluetooth speaker is the free DIY alt', when: 'T-14d', costRange: [300, 600], costUnit: 'flat' },
   ],
 
+  // The days out the shared headcount risk names (sharedCommon.js).
+  headcountLockDays: 4,
+
   risks: [
-    { id: 'r_headcount', target: 'food', trigger: 'Final headcount still not confirmed 4 days out', severity: 'high', mitigation: 'Chase the maybes; buy fresh after headcount locks; over-provision drinks ~10%, food ~10-15%, not 30%.', mitigationByMode: { count: 'Confirm the final count; buy fresh after headcount locks; over-provision drinks ~10%, food ~10-15%, not 30%.' } },
     // whenAnswered + "they’re here" (owner's demo, 11/15/2026): this printed "she's
     // here" while "Surprise or announced?" was unanswered — a surprise and a gender
     // the host never gave. It waits for a surprise answer and names no one.
@@ -264,7 +266,6 @@ const retirementParty = {
     { id: 'r_slideshow_fail', target: 'none', trigger: 'Slideshow/video won\'t play day-of (wrong cable, dead device, no internet)', severity: 'med', mitigation: 'Export the slideshow to a local file, test it on the actual screen at setup, charge the device, and have a phone backup of the same file.' },
     { id: 'r_accessibility', target: 'seating', trigger: 'Too few chairs, stairs-only entrance, or a buffet hard for older guests to navigate', severity: 'high', mitigation: 'Confirm a no-stairs accessible room + parking at booking; seat-per-guest plus extras; keep walkways clear; station a helper at the buffet to plate for anyone who needs it.' },
     { id: 'r_underfood', target: 'food', trigger: 'Under-counting servings — it overlaps a meal and guests expect to eat', severity: 'med', mitigation: 'Plan 1 to 1¼ servings a guest, about ½ lb of protein each at a buffet (est., your playbook); keep cocktail-hour apps out before the buffet so no one is hungry during the wait.' },
-    { id: 'r_ice', target: 'none', trigger: 'No ice / warm bar', severity: 'med', mitigation: 'Buy about 1.5 lb of ice a guest (est., your playbook) the day of; keep chilling ice separate from drink ice; pre-chill bottles 3-4h ahead.' },
     { id: 'r_no_card', target: 'none', trigger: 'People leave before signing the card / the honoree never gets the keepsakes', severity: 'low', mitigation: 'Put the card + pens by the entrance/bar early, assign someone to nudge signatures, and gather card + photos + gifts before the end to hand over.' },
     { id: 'r_overserved', hazard: 'impaired-driving', target: 'food', trigger: 'A guest gets visibly over-served', severity: 'critical', mitigation: 'Keep substantial food and coffee flowing, push the zero-proof options, slow pours late, and have rideshare/numbers ready.' },
   ],
