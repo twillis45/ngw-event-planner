@@ -92,7 +92,11 @@ test('turning the device keeps one way back on the draft note', async ({ page })
   await expect(partTitle(page)).toHaveText(/Harvest Table Catering/);
   expect(await headControls(page)).toEqual(['Done']);
   await page.locator('.sheet .sheet-head .sheet-done').click();
-  await expect(partTitle(page)).toHaveText('People you’re hiring', { timeout: 8000 });
+  // Back to where the draft came from, at the width she now holds: from 1024
+  // the opened card is its own column, titled by the vendor (as in the test
+  // above); narrower, the list.
+  const back = vp.height >= 1024 ? /Harvest Table Catering/ : 'People you’re hiring';
+  await expect(partTitle(page)).toHaveText(back, { timeout: 8000 });
 });
 
 test('"‹ Sections" is on a section, and not on sheets that are not one', async ({ page }) => {
@@ -103,7 +107,12 @@ test('"‹ Sections" is on a section, and not on sheets that are not one', async
   // is up the rail IS the list, so "‹ Sections" is not shown (cohesion F4,
   // owner 11/24/2026: it was a third door beside the rail and ☰).
   const railUp = (await page.locator('.srail').count()) > 0;
-  await expect(page.locator('.sheet .sheet-back')).toHaveCount(railUp ? 0 : 1);
+  // Your money is a part page (the default since 12/1/2026): its door back is
+  // the page's own back link, one, wherever the rail is. On the old sheet,
+  // "‹ Sections" below the rail band.
+  const money = page.locator('[data-parts-kit="money"]');
+  if (await money.count()) await expect(money.locator('.navbar .backbtn')).toHaveCount(1);
+  else await expect(page.locator('.sheet .sheet-back')).toHaveCount(railUp ? 0 : 1);
   await page.keyboard.press('Escape');
   // Your plans is a list of plans, not a section of this one.
   const rail = page.locator('.srail-row[aria-label="This event"]');

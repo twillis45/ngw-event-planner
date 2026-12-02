@@ -514,3 +514,17 @@ reached. While a sheet is open the line now floats over it, as on the old shell
 
 Fixture: `openEventsSheet` knows the new shell. In the sidebar, the plan's name (`[data-shell-plan]`) opens
 Your plans. On a phone, it steps to Next step first, where the title is the switcher.
+
+### Regression over the touched specs (all projects, e2e:build)
+Run on everything this batch touched, plus every spec that uses `openEventsSheet`: 318 passed,
+36 skipped, 8 failed. Rerun with the fixtures from before this batch: the same 8 failed.
+
+- **oneWayBackFromADraft (mine, only measured on desktop before), fixed:**
+  - *Rotating the device:* from 1024 the opened card is its own column, so Done returns to the vendor
+    card there and to the list below 1024.
+  - *"‹ Sections":* on the Your money part page the way back is the page's back link (exactly one).
+    Red-proofed: back link removed in a temporary build, the row failed (1 expected, 0 received).
+  - Now 21 / 21.
+- **Not in this hand-off, left for their owners (pre-existing, unchanged by this batch):**
+  - everyTapIsFortyFourSquare, mobile: the `.conflictbar` premise is not on screen.
+  - qaFixturesAreDemoOnly, desktop (2): still walks the old `.ev-eyebrow` door.
