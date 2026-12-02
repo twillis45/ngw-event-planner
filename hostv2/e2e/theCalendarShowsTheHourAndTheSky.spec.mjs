@@ -7,7 +7,7 @@
 // and every event in the 14-day window gets the day's forecast as plain facts
 // in the Calendar and in Date & time. The outdoor alerts (the weather pill,
 // the rain plan) stay outdoor-only.
-import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, dateIn, goToStage, openPartMore } from './fixtures.mjs';
 
 const ISO = dateIn(3);
 const EV = (extra) => ({
@@ -70,10 +70,28 @@ test('a time the app suggested says so', async ({ page }) => {
 test('Date & time shows the forecast for the day', async ({ page }) => {
   await boot(page, EV({}));
   // The door coreJourneyTruth uses: the start-time row of the plan opens Date & time.
-  const row = page.locator('.then-fold .ef-row').filter({ hasText: /start time/i }).first();
+  // On the new shell (the default since 12/1/2026) "Then, in order" is the list
+  // pane beside the sidebar, and on Your plan on a phone or an upright iPad; its
+  // row goes straight to the editor there. The old shell's wide board previews
+  // it in a pane first, whose button opens the editor.
+  let row = page.locator('.then-fold .ef-row:visible').filter({ hasText: /start time/i }).first();
+  if (!(await row.count()) && (await page.locator('[data-shell-tabs], [data-shell-place]').count())) {
+    await goToStage(page, 'Your plan');
+    await settled(page);
+    row = page.locator('.then-fold .ef-row:visible').filter({ hasText: /start time/i }).first();
+  }
   await row.click();
-  if (await page.locator('.srail-row').count()) await page.locator('.cpane-cta').click();
-  const sheet = page.getByRole('dialog', { name: 'Date & time' });
+  let sheet = page.getByRole('dialog', { name: 'Date & time' });
+  const cta = page.locator('.cpane-cta');
+  await cta.or(sheet).first().waitFor({ state: 'visible' });
+  if (await cta.isVisible()) await cta.click();
+  // Date & time is a part page (the default since 12/1/2026). While it asks
+  // the start time the question holds the page, and the day's forecast (its
+  // guide line otherwise) is on ⋯ "Everything on one page", the sheet read here.
+  if (await page.locator('[data-parts-kit="date"]').count()) {
+    await openPartMore(page, 'date', 'Everything on one page');
+    sheet = page.locator('.sheet', { has: page.locator('#sheet-title', { hasText: /^Date & time$/ }) });
+  }
   await expect(sheet).toBeVisible();
   await expect(sheet.locator('[data-day-forecast]')).toContainText('Scattered clouds · 41°–55°F · 10% chance of rain or snow');
   await expect(sheet.locator('[data-day-forecast] [data-wx-glyph]')).toHaveAttribute('data-wx-glyph', 'cloudy');

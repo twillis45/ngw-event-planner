@@ -528,3 +528,42 @@ Run on everything this batch touched, plus every spec that uses `openEventsSheet
 - **Not in this hand-off, left for their owners (pre-existing, unchanged by this batch):**
   - everyTapIsFortyFourSquare, mobile: the `.conflictbar` premise is not on screen.
   - qaFixturesAreDemoOnly, desktop (2): still walks the old `.ev-eyebrow` door.
+
+### The four rows nobody had (coordinator, 12/2: on the same terms)
+**qaFixturesAreDemoOnly (desktop, 2): bucket c.**
+- Search on the new shell is the Your plan tab's "Search your plan" on a phone, and the sidebar's Search
+  row beside it. The old `.ev-eyebrow` menu is kept for `?shell=old`.
+- Red-proofed: Search read the unfiltered roster in a temporary build, and the visitor row found
+  6 Test fixtures (0 expected).
+- The coordinator named 3a861333 for the flake fix. That commit and the qaFixtures one (333db1852) both
+  change the vitest files under `hostv2/test/`, not this e2e spec, so there was nothing to merge or
+  cherry-pick.
+
+**everyTapIsFortyFourSquare (mobile): bucket c.**
+- The conflict bar moved, it isn't gone. "N things between vendors need a look" is on the vendor cards
+  (⋯ "Everyone, card by card"), not on the People you're hiring part page. Re-anchored there.
+- The Day's way off the screen is the new shell's tab bar; it was added to that row's selector.
+- Red-proofed: tabs at 30px measured 42px tall and failed; the bar at 30px measured 31px and failed.
+- Open question to the coordinator: should the part page itself show the conflict count?
+
+**coreJourneyTruth (4 on desktop, 13 across projects): b + c.**
+- *(b) A Then row's tap did nothing visible beside the sidebar.* The old wide board selects a row and
+  previews it in a side pane (`.cpane`) whose button opens the editor. The new shell hides every hero
+  child but the question and the list on Next step (styles.css, the side shell), so the pane rendered
+  hidden. In the new shell the row now goes straight to its editor, as on a phone
+  (HostShellV2.jsx, `railUp && !shellOn`).
+  - Red first: both "Then" rows timed out on desktop, wide, tablet-land and tablet-tall.
+  - Green after: 14 / 14. `?shell=old` still previews in the pane (desktop and wide, 4 / 4).
+- *(c) "Then, in order" on a phone and an upright iPad is on Your plan:* helper `thenRow`, visible row
+  first.
+- *(c) Venue:* the part page's ⋯ "Change the place" opens the existing editor.
+- *(c) Horizon:* beside the sidebar the line she reads is the list pane's progress line (the board's
+  copy is hidden there). The check now requires the visible one. Red-proofed: hiding
+  `[data-panel-prog]` fails it.
+
+**theCalendarShowsTheHourAndTheSky (1 on desktop, 7 across projects): bucket c.**
+- Same "Then" door, then Date & time is a part page. While it asks the start time, the question holds
+  the page and the guide line (where its forecast is) is not shown. The forecast assertions, unchanged,
+  read the sheet on ⋯ "Everything on one page".
+- Open question to the coordinator: should the forecast stay visible while the page asks the time?
+  It isn't a dietary or safety fact, so I didn't change it.
