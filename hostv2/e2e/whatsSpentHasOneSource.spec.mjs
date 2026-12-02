@@ -36,8 +36,69 @@ const backToPage = async (page, kit) => {
   await expect(kit).not.toHaveAttribute('data-under', '');
 };
 
+// The list's pinned bar: its first dollar figure is what's bought so far.
+const cartTotal = async (page) => {
+  const t = (await page.locator('.ftotal-r').innerText()).replace(/\s+/g, ' ');
+  const m = t.match(/\$([\d,]+(?:\.\d\d)?)/);
+  return m ? Number(m[1].replace(/,/g, '')) : 0;
+};
+const usd = (n) => '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+const toMoney = async (page) => {
+  for (let i = 0; i < 3 && await page.locator('.sheet[role="dialog"], [data-parts-kit]').count(); i++) {
+    await page.evaluate(() => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); });
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+  }
+  await openSectionByName(page, 'Your money', { settle: 700 });
+  const kit = page.locator('[data-parts-kit="money"]');
+  await expect(kit).toBeVisible();
+  return kit;
+};
+
 for (const vp of [[1194, 834], [390, 844]]) {
   test.describe(`${vp[0]}`, () => {
+    // THE OWNER'S REPRO (12/2/2026): items ticked bought on the list ("$80 in
+    // the cart") while Money read "$0 spent" and "Room left $300". Ticking moves
+    // spent and the room left by the same total the list shows; unticking
+    // takes it back out; an estimate says it is one.
+    test('ticking items bought on the shopping list moves spent by the list’s own total', async ({ page }) => {
+      const money0 = await boot(page, vp, { ...PLAN, foodChoices: { food_style: 'Cook/grill yourself' } });
+      await expect(money0.locator('[data-part-lead]')).toContainText('$0 spent');
+      await page.keyboard.press('Escape');
+      await openSectionByName(page, /The spread|Food/, { settle: 700 });
+      const food = page.locator('[data-parts-kit="food"]');
+      await expect(food).toBeVisible();
+      await food.locator('[data-part-rows="groups"] [data-row]').first().click();
+      const sheet = page.locator('.sheet[role="dialog"]').last();
+      // The list opens on its groups; Food holds the lines.
+      const group = sheet.getByRole('button', { name: /^Food \d+ of \d+ bought/ });
+      if (await group.count()) await group.click();
+      const marks = sheet.locator('button[aria-label^="Mark "][aria-label$=" bought"]');
+      for (let i = 0; i < 3; i++) { await marks.first().click(); await page.waitForTimeout(250); }
+      const cart = await cartTotal(page);
+      expect(cart).toBeGreaterThan(0);
+      let kit = await toMoney(page);
+      await expect(kit.locator('[data-part-lead]')).toContainText(usd(cart) + ' spent');
+      await expect(kit.locator('[data-part-lead]')).toContainText('est.');
+      await expect(kit).toContainText(usd(300 - cart));
+      await openPath(kit);
+      await expect(kit.locator('[data-step="spent"]')).toContainText(usd(cart) + ' so far');
+      // Untick one: it leaves spent by its own price, as the list says.
+      await page.keyboard.press('Escape');
+      await openSectionByName(page, /The spread|Food/, { settle: 700 });
+      await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+      const again = page.locator('.sheet[role="dialog"]').last();
+      const group2 = again.getByRole('button', { name: /^Food \d+ of \d+ bought/ });
+      // The group may still be open from the first visit.
+      if (!(await again.locator('button[aria-label^="Unmark "]').count())) await group2.click();
+      await again.locator('button[aria-label^="Unmark "]').first().click();
+      await page.waitForTimeout(250);
+      const cart2 = await cartTotal(page);
+      expect(cart2).toBeLessThan(cart);
+      kit = await toMoney(page);
+      await expect(kit.locator('[data-part-lead]')).toContainText((cart2 > 0 ? usd(cart2) : '$0') + ' spent');
+    });
+
     test('nothing priced yet: what it should cost is open, not done beside “Nothing yet”', async ({ page }) => {
       const kit = await boot(page, vp, PLAN);
       await openPath(kit);

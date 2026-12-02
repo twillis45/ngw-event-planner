@@ -1,0 +1,72 @@
+// ─── shoppingSpent — what the host has bought off the shopping list ──────────
+//
+// ONE FUNCTION, TWO READERS (owner, 12/2/2026: "What's spent not being
+// tracked"). The list's pinned bar said "$80 in the cart" from the plan's own
+// low-end, $5-rounded sum, while Your money summed the same ticks a second
+// way (each line's midpoint) and dropped them entirely when the host hadn't
+// given a headcount: "$0 spent", "Room left $300". Now the bar and
+// hostSpending both read this, so the two figures cannot disagree.
+//
+// A ticked line (event.foodGot) is money the host says she spent. Its figure
+// is the price she typed (event.foodLocked with event.foodReal), the cost of a
+// line she added herself, or else the line's estimate (locked price, else the
+// low/high midpoint). The estimate is still an estimate and is reported as
+// one (`estimated`), never presented as paid; a typed price replaces it.
+// Unticking a line takes its figure back out. PURE.
+
+const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+const mid = (lo, hi) => {
+  const l = num(lo);
+  const h = num(hi);
+  if (h <= 0 && l <= 0) return 0;
+  if (h <= 0) return l;
+  if (l <= 0) return h;
+  return Math.round((l + h) / 2);
+};
+const cents = (n) => Math.max(0, Math.round(n * 100) / 100);
+
+/** One line's figure: the host's own price when she gave one, else the estimate. */
+export function shoppingLineCost(it) {
+  if (!it) return 0;
+  return it.locked != null ? num(it.locked) : mid(it.low, it.high);
+}
+
+/** True when the line's figure is the host's, not an estimate. */
+export function shoppingLineIsFirm(it, event) {
+  const real = (event && event.foodReal && typeof event.foodReal === 'object') ? event.foodReal : {};
+  return !!(it && (it.added || (it.locked != null && real[it.id] === true)));
+}
+
+/**
+ * @param {object} event  the plan (reads foodGot, foodReal)
+ * @param {object} plan   playbookFoodPlan(event, …) — the SAME list the sheet renders
+ * @returns {{ food, drinks, supplies, total, firm, estimated, toBuy, bought }}
+ *   food/drinks/supplies: { total, firm }. `food` is every non-Supplies line
+ *   (drinks included), the convention hostSpending's Catering row splits.
+ *   `toBuy` is the figure for lines not yet ticked, the bar's "to go".
+ */
+export function shoppingSpent(event, plan) {
+  const zero = () => ({ total: 0, firm: 0 });
+  const out = { food: zero(), drinks: zero(), supplies: zero(), toBuy: 0, bought: 0 };
+  const list = plan && Array.isArray(plan.list) ? plan.list : [];
+  const got = (event && event.foodGot && typeof event.foodGot === 'object') ? event.foodGot : {};
+  for (const it of list) {
+    if (!it || it.skipped) continue;
+    if (it.excludeFromFoodTotal) continue; // the crab order is tracked on its own (crabBought)
+    if (it.friendBrings || it.broughtByCommunity) continue; // someone else's dish, not her money (hostBuysLine)
+    const c = shoppingLineCost(it);
+    if (!got[it.id]) { out.toBuy += c; continue; }
+    out.bought += 1;
+    const firm = shoppingLineIsFirm(it, event);
+    const add = (b) => { b.total += c; if (firm) b.firm += c; };
+    if (it.group === 'Supplies') add(out.supplies);
+    else {
+      add(out.food);
+      if (it.cat === 'beverage') add(out.drinks);
+    }
+  }
+  for (const k of ['food', 'drinks', 'supplies']) out[k] = { total: cents(out[k].total), firm: cents(out[k].firm) };
+  const total = cents(out.food.total + out.supplies.total);
+  const firm = cents(out.food.firm + out.supplies.firm);
+  return { ...out, toBuy: cents(out.toBuy), total, firm, estimated: cents(total - firm) };
+}

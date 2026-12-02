@@ -10,6 +10,8 @@ import { moneyPathState, MONEY_PART } from '../partPaths';
 import { partPath } from '../partPath';
 import { playbookFoodPlan } from '../playbooks';
 import { budgetPaymentPatch } from '../vendorMoney';
+import { shoppingSpent, shoppingLineCost } from '../shoppingSpent';
+import { formatCurrency } from '../currency';
 
 // The owner's shape: a $300 budget and no headcount of the host's own, so
 // nothing is priced yet.
@@ -53,9 +55,29 @@ describe('the shopping list', () => {
     expect(playbookFoodPlan(ev, { priceFactor: 1 }).list.find((i) => i.id === 'add-cake')).toMatchObject({ added: true });
     expect(page(ev).spent).toBe(18);
   });
-  test('an estimate sized to a typical headcount stays out (the engine rule): checked off, no price typed', () => {
+  // The owner's repro (12/2/2026): ticks on the list, "$80 in the cart", and
+  // Money at $0. Ruling: bought is spent; an estimate is labeled one.
+  test('a line ticked bought with no price typed is spent at its estimate, and says so', () => {
     const ev = { ...PLAN, foodGot: { [chips.id]: true } };
-    expect(page(ev).spent).toBe(0);
+    const est = shoppingLineCost(chips);
+    expect(est).toBeGreaterThan(0);
+    const s = page(ev);
+    expect(s.spent).toBe(est);
+    expect(step(ev, 'spent')).toMatchObject({ val: formatCurrency(est) + ' so far', sub: 'est., from your shopping list' });
+  });
+  test('the list’s bar and Money read one sum; unticking takes it back out', () => {
+    const ticked = { ...PLAN, foodGot: { [cake.id]: true, [chips.id]: true } };
+    const bar = shoppingSpent(ticked, playbookFoodPlan(ticked, { priceFactor: 1 }));
+    expect(page(ticked).spent).toBe(bar.total);
+    const one = { ...PLAN, foodGot: { [cake.id]: true, [chips.id]: false } };
+    expect(page(one).spent).toBe(shoppingLineCost(cake));
+    expect(page({ ...PLAN, foodGot: {} }).spent).toBe(0);
+  });
+  test('a typed price replaces the estimate; part-estimated spent says how much', () => {
+    const ev = { ...PLAN, foodGot: { [cake.id]: true, [chips.id]: true }, foodLocked: { [cake.id]: 25 }, foodReal: { [cake.id]: true } };
+    const est = shoppingLineCost(chips);
+    expect(page(ev).spent).toBe(25 + est);
+    expect(step(ev, 'spent').sub).toBe(formatCurrency(est) + ' of it est., from your shopping list');
   });
 });
 

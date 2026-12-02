@@ -203,6 +203,7 @@ import { deriveEventCompressionSummary } from '@app/lib/workflowCompression';
 import { buildDayBeforePlan } from '@app/lib/dayBefore';
 import { resolveRoute } from '@app/lib/routeResolver';
 import { hostSpending } from '@app/lib/hostSpending';
+import { shoppingSpent } from '@app/lib/shoppingSpent';
 import { formatCurrency, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan } from '@app/lib/vendorMoney';
@@ -8776,7 +8777,8 @@ export default function HostShellV2() {
           {priceCoverage.storeTotal > 0
             ? `${fmt(priceCoverage.storeSum)} priced at your store`
             : shopTally.bought > 0
-              ? `${fmt((foodPlan.spentLow || 0) + (foodPlan.suppliesSpentLow || 0))} in the cart · ${fmt(Math.max(0, listTotal(foodPlan).low - ((foodPlan.spentLow || 0) + (foodPlan.suppliesSpentLow || 0))))} to go`
+              // lib/shoppingSpent: the one sum Your money's spent reads too (12/2/2026).
+              ? (() => { const sh = shoppingSpent(event, foodPlan); return `${fmt(sh.total)} in the cart · ${fmt(sh.toBuy)} to go`; })()
               : 'nothing in the cart yet'}
         </span>
       )}
