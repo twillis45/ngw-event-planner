@@ -28488,8 +28488,6 @@ export default function HostShellV2() {
                     const scale = over ? committed : planned;         // over-budget rescales, never clips
                     const pct = (n) => scale > 0 ? Math.max(0, Math.min(100, (n / scale) * 100)) : 0;
                     const free = Math.max(0, planned - committed);
-                    // The cap says "not yet spoken for", so it reads spokenFor (no groceries).
-                    const unspoken = Math.max(0, planned - Math.round(money.spokenFor || 0));
                     return (
                       <div style={{ margin: '2px 0 var(--sp-4)' }}>
                         <div className="mbar" role="img"
@@ -28529,7 +28527,7 @@ export default function HostShellV2() {
                               committed total in the line above). This segment is the
                               part of it not paid yet, so it says that. */}
                           {pledged > 0 && <span><i className="mbar-dot" style={{ background: over ? 'var(--danger-solid)' : 'var(--steel)' }} />{fmt(pledged)} booked, not yet paid</span>}
-                          <span className="mbar-cap">{over ? fmt(committed - planned) + ' over ' + fmt(planned) : fmt(unspoken) + ' of ' + fmt(planned) + ' ' + MONEY_LABELS.unpledged}</span>
+                          <span className="mbar-cap">{over ? fmt(committed - planned) + ' over ' + fmt(planned) : fmt(free) + ' of ' + fmt(planned) + ' ' + MONEY_LABELS.unpledged}</span>
                         </div>
                       </div>
                     );
@@ -28545,7 +28543,10 @@ export default function HostShellV2() {
                   )}
                   {!payment && <button className="mini" style={{ minHeight: 'var(--tap-min)' }} onClick={() => { const planCat = hostRows.find(c => c.source === 'estimate' && !['Lodging', 'Crab order'].includes(c.label)); setPaymentEntry({ eventId: event.id, rowId: manualRows[0] ? manualRows[0].id : planCat ? 'est:' + planCat.label : 'new', category: '', amount: '', error: '' }); }}>Log a payment</button>}
                   {payment && (
-                    <form onSubmit={e => {
+                    // className payform: each label over its field, one left edge, the
+                    // buttons on their own row (owner, 1194, 12/2/2026: "Payment /
+                    // amount" split and the fields misaligned).
+                    <form className="payform" onSubmit={e => {
                       e.preventDefault();
                       // ASKED ONCE, NEVER REFUSED: a payment larger than the whole
                       // plan is confirmed before it is recorded (gold run, 11/5/2026).
@@ -28573,8 +28574,10 @@ export default function HostShellV2() {
                       {payment.rowId === 'new' && <label>Category<input className="field" style={{ minHeight: 'var(--tap-min)' }} aria-label="Payment category" required value={payment.category} onChange={e => setPaymentEntry({ ...payment, category: e.target.value, error: '' })} /></label>}
                       <label>Payment amount<input className="field" style={{ minHeight: 'var(--tap-min)' }} aria-label="Payment amount" type="number" min="0.01" step="0.01" required value={payment.amount} onChange={e => setPaymentEntry({ ...payment, amount: e.target.value, error: '' })} /></label>
                       {payment.error && <p role="alert" className="grounding">{payment.error}</p>}
-                      <button className="mini" style={{ minHeight: 'var(--tap-min)' }} type="submit">Record payment</button>{' '}
-                      <button className="mini" style={{ minHeight: 'var(--tap-min)' }} type="button" onClick={() => setPaymentEntry(null)}>Cancel</button>
+                      <div className="payform-acts">
+                        <button className="mini" style={{ minHeight: 'var(--tap-min)' }} type="submit">Record payment</button>
+                        <button className="mini" style={{ minHeight: 'var(--tap-min)' }} type="button" onClick={() => setPaymentEntry(null)}>Cancel</button>
+                      </div>
                     </form>
                   )}
                   </Panel>

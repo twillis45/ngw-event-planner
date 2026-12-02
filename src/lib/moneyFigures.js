@@ -45,7 +45,10 @@ export const MONEY_LABELS = Object.freeze({
   leftToSpend: 'Still to pay',
   headroomUnder: 'Room left in your budget',
   headroomOver: 'Expected over by',
-  unpledged: 'not yet spoken for',
+  // budget − committed: committed is what's booked plus what's bought, so the
+  // words say both (coordinator ruling, 12/2/2026: "$300 of $300 not yet
+  // spoken for" sat beside "$188 spent").
+  unpledged: 'not yet spent or booked',
 });
 export function headroomLabel(figures) {
   return figures && figures.headroom != null && figures.headroom < 0 ? MONEY_LABELS.headroomOver : MONEY_LABELS.headroomUnder;

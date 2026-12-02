@@ -131,3 +131,17 @@ test('the old sheet’s headline does not call bought groceries booked', () => {
   const c = budgetHeroCopy({ ...PLAN, totalBudget: 5000, foodGot: { [cake.id]: true } }, 1);
   expect(c.line).toMatch(/none of it booked yet/);
 });
+
+// ── EXPECTED NEVER READS BELOW THE LIST (coordinator ruling, 12/2/2026) ──────
+// With a host headcount the plan's forecast sets expected, but it rounds its
+// bands to $5, and the list's own total can come out above it ($358 against
+// $350 on an 8-guest backyard BBQ). Expected never reads below what the list
+// already shows.
+test('with a host headcount, expected is never below the list’s own total', () => {
+  const ev = { id: 'bbq', type: 'Backyard BBQ', date: '2099-03-10', guestCount: 8, guestCountSource: 'host', guestMode: 'count', guests: [], budget: [], vendors: [], totalBudget: 300 };
+  const sh = shoppingSpent(ev, playbookFoodPlan(ev, { priceFactor: 1 }));
+  const s = hostSpending(ev, 1);
+  const fromList = s.categories.filter((c) => ['Catering', 'Bar / Beverage', 'Supplies'].includes(c.label)).reduce((t, c) => t + c.expected, 0);
+  expect(sh.listTotal).toBeGreaterThan(0);
+  expect(fromList).toBeGreaterThanOrEqual(sh.listTotal);
+});

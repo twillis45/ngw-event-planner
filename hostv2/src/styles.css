@@ -9560,7 +9560,7 @@ input[data-cue], textarea[data-cue]{ outline:revert-layer; border-color:color-mi
 .frow.food-row.has-paid + .f-paid-row{border-top:0}
 .f-paid-row{display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2) var(--sp-3); padding:0 var(--sp-2) var(--sp-3) 48px}
 .f-paid-l{font-weight:650; font-size:var(--t-row)}
-.f-paid-box{display:inline-flex; align-items:center; padding:0 10px; border:1px solid var(--line); border-radius:10px; color:var(--ink); font-variant-numeric:tabular-nums}
+.f-paid-box{display:inline-flex; align-items:center; padding:0 12px; border:1px solid var(--line); border-radius:10px; color:var(--ink); font-variant-numeric:tabular-nums}
 .f-paid-box:focus-within{border-color:var(--steel-soft)}
 .f-paid-box input{border:0; background:transparent; color:inherit; font:inherit; font-size:16px; width:6.5em; min-height:44px; padding:0 0 0 4px; outline:none}
 .f-paid-est{font-size:var(--t-caption-min); color:var(--muted)}
@@ -10217,3 +10217,11 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .stagewrap[data-parts-beside] .vcard.open > .vc-more{ padding-left:0; border-left:0; }
 /* The list column is narrow: its button leaves room for the back link. */
 .gk.gk-v2[data-beside] .tablet .action{ max-width:calc(100% - 192px); }
+
+/* The Record payment form (owner, 1194, 12/2/2026): each label over its field,
+   one left edge, the buttons on their own row. */
+.payform{display:grid; gap:var(--sp-3); max-width:480px}
+.payform > .grounding{margin:0}
+.payform label{display:grid; gap:var(--sp-1); font-weight:600; justify-items:start}
+.payform label > .field{width:100%; margin:0}
+.payform-acts{display:flex; flex-wrap:wrap; gap:var(--sp-2)}

@@ -83,7 +83,9 @@ test('the audited default sample keeps its contract total when the caterer is pa
   // $13,568 → $13,446 on 11/22/2026 (Wanda audit P1-5): the sample's caterer
   // brings the warmers, so the buffet serveware and the chafing-dish rental
   // leave a catered Retirement Party's supplies (−$122).
-  await expect(page.locator('.sheet').last()).toContainText('$13,446 expected in total');
+  // $13,446 → $13,448 on 12/2/2026 (coordinator ruling): expected never reads
+  // below the shopping list's own total, which is $2 above the $5-rounded forecast.
+  await expect(page.locator('.sheet').last()).toContainText('$13,448 expected in total');
   await page.screenshot({ path: testInfo.outputPath('sample-before-payment.png'), fullPage: true });
   await page.getByRole('button', { name: 'Review vendor payments' }).click();
   const card = page.locator('.vcard').filter({ hasText: 'Hearthstone Catering Co.' });

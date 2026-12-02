@@ -200,6 +200,56 @@ for (const vp of [[1194, 834], [390, 844]]) {
       await expect(sheet).not.toContainText('$0–$0');
     });
 
+    // THE BAR'S FREE FIGURE (coordinator ruling, 12/2/2026): "$300 of $300 not
+    // yet spoken for" beside "$188 spent" was dishonest. Free is the budget less
+    // what's spent and what's booked, and the label says both.
+    test('the old sheet’s bar: free is budget − spent − booked, “not yet spent or booked”', async ({ page }) => {
+      await boot(page, vp, { ...PLAN, foodChoices: { food_style: 'Cook/grill yourself' } });
+      await page.keyboard.press('Escape');
+      await openSectionByName(page, /The spread|Food/, { settle: 700 });
+      await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+      const sheet = page.locator('.sheet[role="dialog"]').last();
+      const group = sheet.getByRole('button', { name: /^Food \d+ of \d+ bought/ });
+      if (await group.count()) await group.click();
+      await sheet.locator('button[aria-label^="Mark "][aria-label$=" bought"]').first().click();
+      await page.waitForTimeout(250);
+      const spent = await cartTotal(page);
+      expect(spent).toBeGreaterThan(0);
+      const kit = await toMoney(page);
+      await kit.locator('[data-how]').click();
+      const old = page.locator('.sheet[role="dialog"]').last();
+      const cap = old.locator('.mbar-cap');
+      await expect(cap).toHaveText(usd(Math.round(300 - spent)) + ' of $300 not yet spent or booked');
+      await expect(old).not.toContainText('not yet spoken for');
+    });
+
+    // THE RECORD PAYMENT FORM (owner, 1194, 12/2/2026): "Payment / amount"
+    // split across lines and the fields misaligned. Each label sits on its own
+    // line directly over its field, every field starts at one left edge, and
+    // the buttons share their own row.
+    test('the Record payment form: each label over its field, one left edge', async ({ page }) => {
+      const kit = await boot(page, vp, PLAN);
+      await kit.locator('[data-part-action]').click();
+      const form = page.locator('.sheet[role="dialog"]').last().locator('form').filter({ has: page.getByLabel('Payment amount') });
+      await expect(form).toBeVisible();
+      const geo = await form.evaluate((f) => [...f.querySelectorAll('label')].map((l) => {
+        const c = l.querySelector('input, select');
+        const lb = l.getBoundingClientRect(); const cb = c.getBoundingClientRect();
+        const r = document.createRange(); r.selectNodeContents(l.firstChild); const tb = r.getBoundingClientRect();
+        return { text: l.firstChild.textContent, textLeft: tb.left, textBottom: tb.bottom, textLines: Math.round(tb.height / parseFloat(getComputedStyle(l).lineHeight || '20')), ctrlLeft: cb.left, ctrlTop: cb.top, labelLeft: lb.left };
+      }));
+      expect(geo.length).toBeGreaterThanOrEqual(2);
+      const left = geo[0].ctrlLeft;
+      for (const g of geo) {
+        expect(g.textBottom).toBeLessThanOrEqual(g.ctrlTop + 1);      // the words are above the field
+        expect(Math.abs(g.textLeft - g.ctrlLeft)).toBeLessThanOrEqual(1); // and start where it starts
+        expect(Math.abs(g.ctrlLeft - left)).toBeLessThanOrEqual(1);       // every field on one edge
+      }
+      const btns = await form.locator('button').evaluateAll((bs) => bs.map((b) => b.getBoundingClientRect().top));
+      expect(Math.abs(btns[0] - btns[1])).toBeLessThanOrEqual(1);
+      expect(btns[0]).toBeGreaterThan(Math.max(...geo.map((g) => g.ctrlTop)));
+    });
+
     test('nothing priced yet: what it should cost is open, not done beside “Nothing yet”', async ({ page }) => {
       const kit = await boot(page, vp, PLAN);
       await openPath(kit);

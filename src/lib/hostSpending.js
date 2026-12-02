@@ -253,9 +253,16 @@ export function hostSpending(event, priceFactor, itemFactors) {
     || Object.keys(ev.foodLocked || {}).length > 0
     || (Array.isArray(ev.foodAdd) && ev.foodAdd.length > 0)));
   const useList = !!(shop && !hasFood && !listWithheld && listInUse && shop.listTotal > 0);
-  const listFood = useList ? shop.listed.food - shop.listed.drinks : foodEstimate - drinks;
-  const listDrinks = useList ? shop.listed.drinks : drinks;
-  const listSupplies = useList ? shop.listed.supplies : suppliesEstimate;
+  // With her headcount the plan's forecast stands, but it rounds its bands to
+  // $5 and can land a few dollars under the list's own total. Expected never
+  // reads below what the list already shows (coordinator ruling, 12/2/2026).
+  const floor = (forecast, listed) => (shop && !listWithheld ? Math.max(forecast, listed) : forecast);
+  const listFood = useList ? shop.listed.food - shop.listed.drinks : (hasFood ? floor(foodEstimate - drinks, shop ? shop.listed.food - shop.listed.drinks : 0) : foodEstimate - drinks);
+  const listDrinks = useList ? shop.listed.drinks : (hasFood ? floor(drinks, shop ? shop.listed.drinks : 0) : drinks);
+  const listSupplies = useList ? shop.listed.supplies : (hasRealCount ? floor(suppliesEstimate, shop ? shop.listed.supplies : 0) : suppliesEstimate);
+  // What the floor added over the forecast, reported so the sum of the named
+  // estimates plus this term is expected, to the dollar.
+  const listFloor = useList ? 0 : roundCurrency(Math.max(0, listFood - (foodEstimate - drinks)) + Math.max(0, listDrinks - drinks) + Math.max(0, listSupplies - suppliesEstimate));
   const categories = moneyCategories(ev, [
     { label: 'Catering', expected: listFood, spent: foodBought - drinkBought.total, spentEstimated: foodBoughtEstimated - (drinkBought.total - drinkBought.firm) },
     { label: 'Bar / Beverage', expected: listDrinks, spent: drinkBought.total, spentEstimated: drinkBought.total - drinkBought.firm },
@@ -345,7 +352,7 @@ export function hostSpending(event, priceFactor, itemFactors) {
   // another until a source exists. Only when those prices are in the total.
   const priceSources = (hasFood || suppliesEstimate > 0) ? priceSourceNote(plan) : null;
 
-  return { priceSources, expected, expectedEstimated, spokenFor, categories, moneyDiscrepancies, optionalLow, optionalHigh, optionalEstimate, optionalLines, priceBasis, total: roundCurrency(total), spent, spentFirm, spentEstimated, committed, committedEstimated, uncommitted, vendorOwed, unpricedBooked, lodgingCommitted: lodgingCommitted_, foodEstimate, foodBought, foodBoughtFirm, foodBoughtEstimated, hasFood, foodListApplies, foodUnpriced, suppliesEstimate, suppliesBought, capacityEstimate, capacityBought, hasCapacity: !!(cap && hasRealCount && cap.hasCost), crabEstimate, crabBought };
+  return { priceSources, expected, expectedEstimated, spokenFor, listFloor, categories, moneyDiscrepancies, optionalLow, optionalHigh, optionalEstimate, optionalLines, priceBasis, total: roundCurrency(total), spent, spentFirm, spentEstimated, committed, committedEstimated, uncommitted, vendorOwed, unpricedBooked, lodgingCommitted: lodgingCommitted_, foodEstimate, foodBought, foodBoughtFirm, foodBoughtEstimated, hasFood, foodListApplies, foodUnpriced, suppliesEstimate, suppliesBought, capacityEstimate, capacityBought, hasCapacity: !!(cap && hasRealCount && cap.hasCost), crabEstimate, crabBought };
 }
 
 export default hostSpending;
