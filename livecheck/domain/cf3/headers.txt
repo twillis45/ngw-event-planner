@@ -1,0 +1,37 @@
+Wed Dec  2 18:48:54 EST 2026
+== https://events.noguessworksystems.com/hostv2/
+HTTP/2 200 
+permissions-policy: camera=(), microphone=(), geolocation=(self)
+referrer-policy: strict-origin-when-cross-origin
+x-frame-options: SAMEORIGIN
+strict-transport-security: max-age=2592000
+x-content-type-options: nosniff
+== https://events.noguessworksystems.com/hostv2/?invite-preview=x
+HTTP/2 200 
+permissions-policy: camera=(), microphone=(), geolocation=(self)
+referrer-policy: strict-origin-when-cross-origin
+x-frame-options: SAMEORIGIN
+strict-transport-security: max-age=2592000
+x-content-type-options: nosniff
+== https://events.noguessworksystems.com/hostv4/
+HTTP/2 200 
+permissions-policy: camera=(), microphone=(), geolocation=(self)
+referrer-policy: strict-origin-when-cross-origin
+x-frame-options: SAMEORIGIN
+strict-transport-security: max-age=2592000
+x-content-type-options: nosniff
+== https://events.noguessworksystems.com/?intake=E2E_TEST_x&embed=1
+HTTP/2 200 
+x-content-type-options: nosniff
+strict-transport-security: max-age=2592000
+== https://events.noguessworksystems.com/hostv2/?intake=E2E_TEST_x&embed=1
+HTTP/2 200 
+x-content-type-options: nosniff
+strict-transport-security: max-age=2592000
+== https://events.noguessworksystems.com/?intake=E2E_TEST_x
+HTTP/2 200 
+permissions-policy: camera=(), microphone=(), geolocation=(self)
+referrer-policy: strict-origin-when-cross-origin
+x-frame-options: SAMEORIGIN
+strict-transport-security: max-age=2592000
+x-content-type-options: nosniff
