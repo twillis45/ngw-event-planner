@@ -5,7 +5,7 @@
 // only ever uses what the host already told us (name, type, date, time, place,
 // honoree, head count). An AI key can polish later; the honest baseline is here.
 
-import { eventClock, clockLabel12 } from './eventWhen';
+import { eventClock, eventTimeLine } from './eventWhen';
 import { isVendorBooked } from './workstreams';
 import { transportDecision } from './travelPlan';
 import { venueFor } from './venueFor';
@@ -75,7 +75,9 @@ export function timePhrase(event) {
   // arrive and when it is served (lib/eventWhen.eventClock, cause 5).
   if (t) {
     const c = eventClock(event);
-    if (c.serveMin != null && c.arrivalMin != null && c.arrivalMin !== c.serveMin) return `${clockLabel12(c.arrivalMin)} (dinner at ${clockLabel12(c.serveMin)})`;
+    // The wording is the guest page's own line (eventWhen.eventTimeLine, owner
+    // 12/1/2026: "2:00 PM, dinner at 3:00 PM"), read from it, never a copy.
+    if (c.serveMin != null && c.arrivalMin != null && c.arrivalMin !== c.serveMin) return eventTimeLine(event);
     return t;
   }
   const tod = (event && event.timeOfDay ? String(event.timeOfDay) : '').toLowerCase().trim();

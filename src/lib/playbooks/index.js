@@ -12,7 +12,8 @@ import { rsvpState, rsvpIsSettled, notRepliedYet } from '../rsvp';
 import { guestCountFor, guestCountIsConfirmed } from '../guestCountFor';
 import { plusOneCount } from '../plusOneCount';
 import { isHostName } from '../hostNameFor';
-import { cookDecisionFor, cookTasksFor, cookRisksFor } from './cookLever';
+import { cookDecisionFor, cookTasksFor, cookRisksFor, cookLeverOf } from './cookLever';
+import { sharedSafetyRisksFor, inWarmMonths } from './sharedSafety';
 import { cashBarDecisionsFor, cashBarKeeps, aliasedChoices } from './cashBarCover';
 import { cateredCourseDecisionsFor, cateredCourseCovers, cateredCoursePendingWhy } from './cateredCourse';
 import { buildFacts, proposedPickFor, resolveCopy } from './recommendedPick';
@@ -3526,8 +3527,13 @@ export function playbookRisks(event, domain) {
   const pb = getPlaybook(event.type);
   if (!pb || !Array.isArray(pb.risks)) return null;
   const authoredRisks = [...pb.risks, ...cookRisksFor(pb)];
+  // THE SHARED SAFETY RISKS (owner, 12/2/2026; playbooks/sharedSafety.js): one
+  // copy per hazard, attached from what the plan involves, unless a risk the
+  // plan already shows names the same hazard.
+  const shown = authoredRisks.filter((r) => r && choiceShown(event, r.whenChoice) && (!r.whenAnswered || standsDown(event, r.whenAnswered)));
+  const sharedRisks = sharedSafetyRisksFor(safetyFactsFor(event, pb), shown.map((r) => r.hazard).filter(Boolean));
   const dre = domain ? RISK_DOMAIN_RE[domain] : null;
-  const items = authoredRisks
+  const items = [...authoredRisks, ...sharedRisks]
     .filter((r) => r && r.trigger && r.mitigation)
     // whenChoice gate (2026-09-13, found auditing Watch Party's new formats):
     // r_derby_time/r_rivalry were showing for EVERY major_event answer,
@@ -3576,11 +3582,31 @@ export function playbookRisks(event, domain) {
         trigger: resolveAnsweredCopy(String(kidWording || r.trigger).trim(), r.copyByAnswer && r.copyByAnswer.trigger, event),
         mitigation: resolveAnsweredCopy(String(byGuestMode(event, { list: r.mitigation, count: r.mitigationByMode && r.mitigationByMode.count })).trim(), r.copyByAnswer && r.copyByAnswer.mitigation, event),
         severity: sev, rank: (sev in RISK_RANK) ? RISK_RANK[sev] : 2,
+        hazard: r.hazard || null,
       };
     })
     .sort((a, b) => (a.rank - b.rank));
   if (!items.length) return null;
   return { items, count: items.length };
+}
+
+// WHAT THE PLAN INVOLVES, for the shared safety risks: read off the plan, never
+// the type's name. Food is a food plan with something besides drinks on it; a
+// restaurant holds its own food at temperature; a grill is the cook lever's own
+// gate (a cookout's host grilling, or an indoor host who picked the grill);
+// heat is outside on a June-to-September date.
+function safetyFactsFor(event, pb) {
+  const safe = (fn) => { try { return !!fn(); } catch (_e) { return false; } };
+  const L = cookLeverOf(pb);
+  return {
+    alcohol: safe(() => servesAlcohol(event)),
+    food: safe(() => { const fp = playbookFoodPlan(event); return fp && Array.isArray(fp.list) && fp.list.some((l) => l && !isAlcoholLine(l)); }),
+    foodHeld: safe(() => venueFor(event).kind === 'restaurant'),
+    grill: safe(() => L && (L.kind === 'grill'
+      ? choiceShown(event, { id: L.decision, in: L.hostCooks })
+      : choiceShown(event, [{ id: L.decision, in: L.hostCooks }, { id: 'cook_method', in: ['Grill or smoker outside'] }]))),
+    heat: safe(() => inWarmMonths(event.date) && placeIsOutdoors(event)),
+  };
 }
 
 // ── Day-of "Before the big day" readiness checklist reader ─────────────────────
@@ -5298,6 +5324,12 @@ export function sourcedBudget(event, asOf = new Date()) {
   const asOfIso = (asOf instanceof Date ? asOf : new Date(asOf)).toISOString();
   const lines = []; const leftOut = [];
   for (const raw of playbook.purchases) {
+    // THE SAME GATE THE LIST USES (12/1/2026): a line tagged whenChoice is on
+    // the plan only for the picks that show it (Watch Party's dry-party soda,
+    // only with "Dry / family-friendly"). Counting it for every event put a
+    // line the host never sees into the essentials. choiceShown is the one
+    // reader the food plan and the buy-tasks already gate through.
+    if (!choiceShown(ev, raw.whenChoice)) continue;
     const p = governedPurchase(playbook, raw);
     const range = Array.isArray(p.unitCostRange) ? p.unitCostRange : null;
     if (!range || !(Number(range[1]) > 0)) continue;           // priced with another line, or unpriced

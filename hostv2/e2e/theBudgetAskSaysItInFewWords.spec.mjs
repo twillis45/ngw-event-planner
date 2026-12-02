@@ -59,8 +59,10 @@ test(`the budget ask is short, and its numbers agree — ${w}x${h}`, async ({ pa
   await expect(hero.locator('.optrow[aria-checked="true"]')).toContainText('Covers your plan');
   expect(text).toMatch(/\d+ things? not included/);
   // The plan's lines sentence is one tap down, in "How we got these".
+  // $342, not the approved render's $334 (12/2/2026): expected never reads below
+  // the shopping list's own total (listFloor), and this plan's list comes to $342.
   await hero.locator('[data-budget-why] summary').click();
-  await expect(hero.locator('[data-budget-why]')).toContainText('Your plan’s lines come to about $334. The mid-range for 12 at a Thanksgiving is $300.');
+  await expect(hero.locator('[data-budget-why]')).toContainText('Your plan’s lines come to about $342. The mid-range for 12 at a Thanksgiving is $300.');
 
   // The mid-range is a choice, tappable at 44px.
   const typical = hero.locator('.optrow', { hasText: /Mid.range\s*\$300/ });
