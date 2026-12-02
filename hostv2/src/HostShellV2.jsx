@@ -24369,7 +24369,9 @@ export default function HostShellV2() {
                     // A TAG ON EVERY LINE SAYS NOTHING (owner, 12/2/2026): the list carries
                     // only essential supplies (optional ones are counted apart), so every
                     // supply row wore "essential". It stays where it tells lines apart.
-                    const gAllEssential = gActive.length > 1 && gActive.every(x => x.essential);
+                    // A group's only line has nothing to be told apart from either
+                    // (owner, 12/2/2026: "Approve dropping the tag"): Dessert's lone cake.
+                    const gAllEssential = gActive.length > 0 && gActive.every(x => x.essential);
                     // The header says what this group has bought, and whether it is an estimate.
                     const gMoneyText = boughtMoneyLine(groupMoney(event, gActive));
                     const gBought = gActive.filter(it => (event.foodGot || {})[it.id]).length;
