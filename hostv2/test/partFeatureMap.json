@@ -2962,7 +2962,7 @@
    },
    "reach": {
     "file": "src/DayPage.jsx",
-    "contains": "pathLitsTheList ? ' soft' : ''"
+    "contains": "(pathLitsTheList || (partsNew && !nowActive))"
    }
   },
   {

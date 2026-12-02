@@ -154,7 +154,7 @@ export default function DayPage(props) {
                   <div className="card dayof-card">
                     <button type="button" className="frow got" data-dayof-collapsed onClick={() => setDayofSettledOpen(true)}>
                       <span className="fcheck" aria-hidden="true" />
-                      <span className="f-main"><span className="f-name">{DAY_OF_LIST_LABEL}</span><span className="f-sub">All {rc.items.length} confirmed</span></span>
+                      <span className="f-main"><span className="f-name">{DAY_OF_LIST_LABEL}</span><span className="f-sub">All {rc.items.length} confirmed{hasMoment ? ' · 1 suggestion' : ''}</span></span>
                       <span aria-hidden="true">›</span>
                     </button>
                   </div>
@@ -241,6 +241,14 @@ export default function DayPage(props) {
   // today". Preview keeps the path open: it is the planning view.
   const foldDay = !!partsNew && liveDay;
   const nowStep = dayPath ? dayPath.steps.find((st) => st.state === 'now') : null;
+  // ONE WORDING (owner's standing "go with recommendations", 12/2/2026): the
+  // path names the moment the way the now card does: "Next up" until it has
+  // started, "Now" once it has. The day-of list, when lit, is now.
+  const nowWord = (st) => (liveDay && st && st.k !== 'before' && !nowActive ? 'Next up' : 'Now');
+  // With the day-of list settled, optional suggestions fold away with it; the
+  // folded line says so and reopens both (?parts=new).
+  const listSettled = !!(partsNew && dayOfRc && dayOfRc.items && dayOfRc.items.length && dayOfRc.done === dayOfRc.items.length && !dayofSettledOpen);
+  const hasMoment = (() => { try { return (suggestableMoments(event.type, ros) || []).length > 0; } catch { return false; } })();
   const showSteps = !foldDay || pathOpen;
   // THE START-TIME QUESTION (spec §4a, Q2): on the preview day, only while the
   // start time is ours. Date & time owns the fact; this asks with its own
@@ -259,7 +267,7 @@ export default function DayPage(props) {
     <div className="card dayof-card" data-day-path data-folded={foldDay ? (pathOpen ? 'open' : 'closed') : undefined} aria-label="The day, start to finish">
       {foldDay ? (
         <button type="button" className="frow" data-day-path-fold aria-expanded={pathOpen} onClick={() => setPathOpen((o) => !o)}>
-          <span className="f-main"><span className="f-name">Start to finish</span>{nowStep ? <span className="f-sub">Now: {nowStep.label}</span> : null}</span>
+          <span className="f-main"><span className="f-name">Start to finish</span>{nowStep ? <span className="f-sub">{nowWord(nowStep)}: {nowStep.label}</span> : null}</span>
           <span className="amt">{nowStep ? nowStep.val : dayPath.steps.filter((st) => st.state === 'done').length + ' of ' + dayPath.steps.length + ' done'}</span>
           <span aria-hidden="true">{pathOpen ? '⌄' : '›'}</span>
         </button>
@@ -274,7 +282,7 @@ export default function DayPage(props) {
         </div>
       )}
       {showSteps && dayPath.steps.map((st) => {
-        const sub = [st.sub, st.state === 'now' ? 'Now' : null].filter(Boolean).join(' · ');
+        const sub = [st.sub, st.state === 'now' ? nowWord(st) : null].filter(Boolean).join(' · ');
         const inner = (<>
           <span className="fcheck" aria-hidden="true" />
           <span className="f-main"><span className="f-name">{st.label}</span>{sub ? <span className="f-sub">{sub}</span> : null}</span>
@@ -435,7 +443,7 @@ export default function DayPage(props) {
                       </p>
                     );
                   })()}
-                  <button className={'cta' + (pathLitsTheList ? ' soft' : '')} style={{ marginTop: 6 }} onClick={() => {
+                  <button className={'cta' + ((pathLitsTheList || (partsNew && !nowActive)) ? ' soft' : '')} style={{ marginTop: 6 }} onClick={() => {
                     // Same single-truth write as ever: per-cue rosDone only; the
                     // NOW cue re-derives, so this IS the advance.
                     if (nowCue.id) {
@@ -608,7 +616,7 @@ export default function DayPage(props) {
               {dayWeatherCard()}
               {dayRemindersRow()}
               {dayOfCard('Before the big day')}
-              {momentSuggestion()}
+              {!listSettled && momentSuggestion()}
               <div className="eyebrow">{event.date ? new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : 'No date'} · {isPast ? 'as it ran' : 'preview'}</div>
               {days === 0 && rosState === 'untimed' && (
                 <p className="grounding" style={{ margin: 'var(--sp-2) 0 0', color: 'var(--carbon-muted)' }}>

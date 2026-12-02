@@ -119,3 +119,37 @@ test('without ?parts=new nothing changes: full card, the alert, the lit rehearsa
   await expect(page.locator('[data-day-alert="heads-next"]')).toHaveCount(1);
   await expect(page.locator('[data-dayof-collapsed]')).toHaveCount(0);
 });
+
+// ── THE LAST THREE (owner's standing "go with recommendations", relayed 12/2) ─
+test('a. before a moment starts its button is not lit; at its start time it lights', async ({ page }) => {
+  await boot(page, { day: DAY, at: '17:30:00', done: { p1: true } });
+  await tickAll(page);
+  await expect(page.locator('#ros-now')).toContainText('Next up · 6:00 PM');
+  expect(await litCount(page)).not.toContain('Done — what’s next');
+  await page.clock.setFixedTime(new Date(DAY + 'T18:05:00'));
+  await open(page, true);
+  await expect(page.locator('#ros-now')).toContainText('Happening now');
+  expect(await litCount(page)).toContain('Done — what’s next');
+});
+
+test('b. the path and the now card name the moment the same way', async ({ page }) => {
+  await boot(page, { day: DAY, at: '17:30:00', done: { p1: true } });
+  await tickAll(page);
+  await expect(page.locator('[data-day-path-fold]')).toContainText('Next up: Doors');
+  await page.locator('[data-day-path-fold]').click();
+  await expect(page.locator('[data-day-path] [data-step="doors"]')).toContainText('Next up');
+  await page.clock.setFixedTime(new Date(DAY + 'T18:05:00'));
+  await open(page, true);
+  await expect(page.locator('[data-day-path-fold]')).toContainText('Now: Doors');
+});
+
+test('c. with the list settled, optional suggestions fold with it and stay reachable', async ({ page }) => {
+  await boot(page, { day: EVE, at: '10:00:00' });
+  await expect(page.getByText(/Worth a spot on the schedule/)).toBeVisible();
+  await tickAll(page);
+  await expect(page.getByText(/Worth a spot on the schedule/)).toHaveCount(0);
+  const line = page.locator('[data-dayof-collapsed]');
+  await expect(line).toContainText('1 suggestion');
+  await line.click();
+  await expect(page.getByText(/Worth a spot on the schedule/)).toBeVisible();
+});
