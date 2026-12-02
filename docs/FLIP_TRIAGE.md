@@ -48,8 +48,7 @@ Of the 895:
 | board lit, empty / under way, light (4) | a sidebar row wears --cta-grad | 4 red ("Your plan" outside the hero) |
 | board lit, dark ?elegant=0 (3) | the slot lit in dark | 3 red |
 | short landscape answers (12) | the answers pushed 900px down | 12 red |
-Not proven by injection: the 12 short-landscape rows under the sign-in row. They run
-on the synctest build (port 5244), which the injected copy does not reach.
+| short landscape answers under the sign-in row (12) | the same fault, in a copy of the synctest build served on its own port (PW_SYNCTEST_PORT) | 12 red; clean before and after, 12 green |
 
 ## Helper fixes, verification
 Re-running the 895 (plus whatCouldGoWrongHasItsPage from main) with clusters 1–4
