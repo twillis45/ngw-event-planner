@@ -1,6 +1,6 @@
 # #428 live check: v2026.12.02.4 / a3c6e2a6 (the pinned Next bar)
 
-Live at 5:27 AM EST, Dec 2. Checked 6:25–6:50 AM EST. Signed out, every non-GET aborted, share, clipboard and window.open stubbed. Plans: the bundled "Dinner T-1, vendors" and "Game Night T-2" samples, and a made-up `E2E_TEST_` plan with no budget. Probe: `livecheck/nextbar-428.cjs`.
+Live at 5:27 AM EST, Dec 2. Checked 6:20–6:28 AM EST. Signed out, every non-GET aborted, share, clipboard and window.open stubbed. Plans: the bundled "Dinner T-1, vendors" and "Game Night T-2" samples, and a made-up `E2E_TEST_` plan with no budget. Probe: `livecheck/nextbar-428.cjs`.
 
 **Result: 44/44 applicable checks pass.** No page errors, and nothing was sent apart from Sentry and Cloudflare.
 
