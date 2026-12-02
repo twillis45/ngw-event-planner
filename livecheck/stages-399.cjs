@@ -12,7 +12,7 @@ const EV = { id: 'E2E_TEST_st', name: 'E2E_TEST_ Stages', type: 'Dinner Party', 
       if (e) localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e ? e.id : 'test-day-before-vendors');
       localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); }, ev);
     const p = await c.newPage(); p.setDefaultTimeout(6000); const errs = []; p.on('pageerror', (e) => errs.push(e.message.slice(0, 100)));
-    try { await p.goto('https://twillis45.github.io/ngw-event-planner/hostv2/?noanalytics=1&elegant=1' + QS, { waitUntil: 'networkidle' }); await p.waitForTimeout(1500);
+    try { await p.goto('https://events.noguessworksystems.com/hostv2/?noanalytics=1&elegant=1' + QS, { waitUntil: 'networkidle' }); await p.waitForTimeout(1500);
       for (const name of ['The Day', 'After']) {
         const l = p.getByRole('tab', { name: new RegExp('^' + name + '$') }).or(p.getByRole('button', { name: new RegExp('^' + name + '$') })).or(p.getByRole('link', { name: new RegExp('^' + name + '$') }));
         const n = await l.count(); let vis = null; for (let i = 0; i < n; i++) if (await l.nth(i).isVisible()) { vis = l.nth(i); break; }

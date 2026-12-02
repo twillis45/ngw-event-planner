@@ -12,7 +12,7 @@
 //   [CASES=...] node livecheck/batch-441.cjs <out>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const OUT = process.argv[2] || 'batch441'; fs.mkdirSync(OUT, { recursive: true });
-const ROOT = 'https://twillis45.github.io/ngw-event-planner/hostv2/?noanalytics=1&elegant=1';
+const ROOT = 'https://events.noguessworksystems.com/hostv2/?noanalytics=1&elegant=1';
 const CASES = (process.env.CASES || 'tick,paid,soft,deposit,form,shared').split(',');
 const day = (n) => { const d = new Date(Date.now() - 5 * 3600e3); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const quiet = () => { const d = new Date(Date.now() + 30 * 864e5); while (d.getDay() !== 2 || (d.getMonth() === 11 && d.getDate() > 15) || (d.getMonth() === 0 && d.getDate() < 3)) d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); };

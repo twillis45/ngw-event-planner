@@ -3,7 +3,7 @@
 // error; Back returns. Floors: sideways scroll, unnamed controls, targets under 44px. Made-up plan, signed out, writes
 // aborted. hostv2 at 390 and 1194.   [BASE=...] [QSS='&parts=new|&parts=new&shell=new'] node livecheck/parts-367.cjs <out>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const B = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/?noanalytics=1&elegant=1';
+const B = (process.env.BASE || 'https://events.noguessworksystems.com/') + 'hostv2/?noanalytics=1&elegant=1';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-parts367'); fs.mkdirSync(OUT, { recursive: true });
 const QSS = (process.env.QSS || '&parts=new|&parts=new&shell=new').split('|');
 const PARTS = (process.env.GROUPA === '0' ? [] : [['vendors', /People you.re hiring|Vendors/i], ['calls', /Calls to make/i]]).concat([['food', /Food, drinks & supplies|Food & drinks|spread/i], ['venue', /^Venue|Where/i], ['money', /Your money|Money|Budget/i], ['checklist', /Your checklist|Checklist/i], ['date', /^Date & time/i], ['space', /Space, seats & helpers/i], ['seating', /Who sits where/i]]).filter(([k]) => !process.env.ONLY || process.env.ONLY.split(',').includes(k));

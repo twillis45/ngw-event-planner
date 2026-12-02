@@ -7,7 +7,7 @@
 // sheet, Back closes only the sheet. Signed out, made-up E2E_TEST_ plan, every write aborted, share/clipboard/open/sms stubbed.
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const SHELL = process.env.SHELL_APP === 'hostv4' ? 'hostv4' : 'hostv2';
-const BASE = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/').replace(/\/?$/, '/');
+const BASE = (process.env.BASE || 'https://events.noguessworksystems.com/').replace(/\/?$/, '/');
 const U = BASE + SHELL + '/?noanalytics=1';
 const SECTION = new RegExp(process.env.SECTION || 'Guests', 'i');
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-section'); fs.mkdirSync(OUT, { recursive: true });

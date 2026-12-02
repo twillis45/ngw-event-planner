@@ -16,7 +16,7 @@ const SHEETS = {
 (async () => { const b = await chromium.launch(); const res = [];
   for (const shell of ['hostv2', 'hostv4']) for (const [w, h] of [[390, 844], [1194, 834]]) for (const [name, openIt] of Object.entries(SHEETS)) for (const how of ['Escape', 'Back']) {
     const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, timezoneId: 'America/New_York' }); await c.route('**/*', (rt) => ['POST', 'PUT', 'PATCH', 'DELETE'].includes(rt.request().method()) ? rt.abort() : rt.continue());
-    const p = await c.newPage(); p.setDefaultTimeout(7000); const U = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + shell + '/?noanalytics=1'; const out = { shell, vp: w + 'x' + h, sheet: name, how };
+    const p = await c.newPage(); p.setDefaultTimeout(7000); const U = (process.env.BASE || 'https://events.noguessworksystems.com/') + shell + '/?noanalytics=1'; const out = { shell, vp: w + 'x' + h, sheet: name, how };
     try {
       await p.goto(U); await p.evaluate((e) => { localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id); }, ev);
       await p.goto(U + (shell === 'hostv2' ? '&elegant=1&guests=kit' : ''), { waitUntil: 'networkidle' }).catch(() => {}); await p.waitForTimeout(1500);

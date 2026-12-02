@@ -5,7 +5,7 @@
 // weight >= 700 (800 expected), and not the sheet title. Default shell and ?shell=new&parts=new. Signed out, writes aborted.
 //   [BASE=...] [WIDTHS=390,1194,1440,1920] [SHELLS=default,flags] node livecheck/headline-397.cjs <out>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const BASE = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/?noanalytics=1&elegant=1';
+const BASE = (process.env.BASE || 'https://events.noguessworksystems.com/') + 'hostv2/?noanalytics=1&elegant=1';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-headline397'); fs.mkdirSync(OUT, { recursive: true });
 const WIDTHS = (process.env.WIDTHS || '390,1194,1440,1920').split(',').map(Number); const H = { 390: 844, 1194: 834, 1440: 900, 1920: 1080 };
 const SHELLS = (process.env.SHELLS || 'default,flags').split(',');

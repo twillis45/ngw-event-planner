@@ -2,7 +2,7 @@
 // browser does not anchor scrolling and the line above reflows late (600ms, 850ms). Made-up plan, writes aborted.
 //   [WIDTHS=390,402,1194] node livecheck/hold-409.cjs <out>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const B = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/?noanalytics=1&elegant=1';
+const B = (process.env.BASE || 'https://events.noguessworksystems.com/') + 'hostv2/?noanalytics=1&elegant=1';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-hold409'); fs.mkdirSync(OUT, { recursive: true });
 const SHELLS = (process.env.SHELLS || 'default').split(',');
 const MODES = (process.env.MODES || 'anchor,noanchor-late,phone').split(',');

@@ -8,7 +8,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
 const [STATE, OUTD] = process.argv.slice(2); const PHASE = process.env.PHASE || 'walk'; const ID = process.env.TESTID;
 const GA = (process.env.GUEST_ALIASES || '').toLowerCase().split(',').filter(Boolean); const NAMES = (process.env.GUEST_NAMES || 'Ada Pine (test),Bo Reed (test)').split(',');
 if (!ID || GA.length < NAMES.length) throw new Error('TESTID and one alias per guest required');
-const U = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/?noanalytics=1';
+const U = (process.env.BASE || 'https://events.noguessworksystems.com/') + 'hostv2/?noanalytics=1';
 const PEOPLE = /communication|\/invite|nudge|\/sms|\/email|\/send|broadcast|\/text|announcement|\/updates?\b|\/post\b|notify|message/i;
 let HOST = ''; const mask = (t) => String(t).replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, (e) => (GA.includes(e.toLowerCase()) ? '<guest-alias-' + (GA.indexOf(e.toLowerCase()) + 1) + '>' : e.toLowerCase() === HOST ? '<host>' : '<OTHER-EMAIL>')).replace(/rsvp=[A-Za-z0-9_-]+/g, 'rsvp=<code>');
 fs.mkdirSync(OUTD, { recursive: true });

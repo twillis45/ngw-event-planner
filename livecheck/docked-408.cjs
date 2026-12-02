@@ -4,7 +4,7 @@
 //   [WIDTHS=390,1194,1440,1920] [QSS='&parts=new|&shell=new&parts=new|'] node livecheck/docked-408.cjs <out>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const OUT = process.argv[2] || 'docked408'; fs.mkdirSync(OUT, { recursive: true });
-const BASE = 'https://twillis45.github.io/ngw-event-planner/hostv2/?noanalytics=1&elegant=1';
+const BASE = 'https://events.noguessworksystems.com/hostv2/?noanalytics=1&elegant=1';
 const WIDTHS = (process.env.WIDTHS || '390,1194,1440,1920').split(',').map(Number);
 const QSS = (process.env.QSS ?? '&parts=new|&shell=new&parts=new|').split('|');
 const H = { 390: 844, 1194: 834, 1440: 900, 1920: 1080 };

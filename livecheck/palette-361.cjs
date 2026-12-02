@@ -3,7 +3,7 @@
 // Read-only, signed out, writes aborted. hostv2 and hostv4 at 390 and 1194.
 //   [BASE=...] [TERMS=spread,shopping,supplies,rentals] [WANT="Food, drinks & supplies"] node livecheck/palette-361.cjs <outdir>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const B = process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/';
+const B = process.env.BASE || 'https://events.noguessworksystems.com/';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-palette361'); fs.mkdirSync(OUT, { recursive: true });
 const TERMS = (process.env.TERMS || 'spread,shopping,supplies,rentals,food').split(',');
 const WANT = process.env.WANT || 'Food, drinks & supplies';

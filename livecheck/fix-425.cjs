@@ -4,7 +4,7 @@
 //  wn    : What's new opens on "Your note to guests says the time the same way your page does" with the empty-count bullet.
 //   [WIDTHS=390,1194,1440,1920] [QSS='|&shell=new|&shell=new&parts=new'] node livecheck/fix-425.cjs <out>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const B = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/?noanalytics=1&elegant=1';
+const B = (process.env.BASE || 'https://events.noguessworksystems.com/') + 'hostv2/?noanalytics=1&elegant=1';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-fix425'); fs.mkdirSync(OUT, { recursive: true });
 const WIDTHS = (process.env.WIDTHS || '390,1194,1440,1920').split(',').map(Number); const H = { 390: 844, 1194: 834, 1440: 900, 1920: 1080 };
 const QSS = (process.env.QSS ?? '|&shell=new|&shell=new&parts=new').split('|'); const CASES = (process.env.CASES || 'empty,real').split(',');

@@ -3,7 +3,7 @@
 //   node livecheck/kit-floors-0068.cjs <outdir>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const SHELL = process.env.SHELL_APP === 'hostv4' ? 'hostv4' : 'hostv2'; // hostv4 loads the same Guests kit
-const U = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + SHELL + '/?noanalytics=1';
+const U = (process.env.BASE || 'https://events.noguessworksystems.com/') + SHELL + '/?noanalytics=1';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-floors'); fs.mkdirSync(OUT, { recursive: true });
 const T = '2026-11-20T15:00:00.000Z'; const G = (id, name, x = {}) => ({ id, name, rsvp: 'pending', invitedAt: T, ...x });
 const ev = { id: 'E2E_TEST_fl', name: 'E2E_TEST_ Dinner', type: 'Dinner Party', date: '2026-12-19', startTime: '18:00', startTimeSource: 'host', venueKind: 'home', venue: 'Our place', venueAddress: '123 Example St, Springfield, VA 22150', guestMode: 'list', guestCount: 9, guestCountSource: 'host', plusOnePolicy: 'plus_one_ok', kidsPolicy: 'kids_welcome', rsvpDeadline: '2026-12-09', invitesSentAt: T, vendors: [], budget: [], timeline: [],

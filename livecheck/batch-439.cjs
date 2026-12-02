@@ -9,7 +9,7 @@
 //   [CASES=...] node livecheck/batch-439.cjs <out>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const OUT = process.argv[2] || 'batch439'; fs.mkdirSync(OUT, { recursive: true });
-const BASEURL = 'https://twillis45.github.io/ngw-event-planner/hostv2/'; const ROOT = BASEURL + '?noanalytics=1&elegant=1';
+const BASEURL = 'https://events.noguessworksystems.com/hostv2/'; const ROOT = BASEURL + '?noanalytics=1&elegant=1';
 const CASES = (process.env.CASES || 'safety,ink,miy,caps').split(',');
 const day = (n) => { const d = new Date(Date.now() - 5 * 3600e3); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const TG = { id: 'E2E_TEST_tg439', name: 'E2E_TEST_ Thanksgiving at ours', type: 'Thanksgiving Hosting', createdAt: day(-10), date: day(30), startTime: '15:00', startTimeSource: 'host',

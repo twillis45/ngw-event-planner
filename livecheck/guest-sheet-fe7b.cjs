@@ -3,7 +3,7 @@
 //   node livecheck/guest-sheet-fe7b.cjs <outdir>
 // Signed out; seeded E2E_TEST_ plan in this browser only; every POST/PUT/PATCH/DELETE aborted; sms:/mailto:/tel: never opened. Nothing sent.
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const U = ((process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/?noanalytics=1');
+const U = ((process.env.BASE || 'https://events.noguessworksystems.com/') + 'hostv2/?noanalytics=1');
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-gs'); fs.mkdirSync(OUT, { recursive: true });
 const ev = { id: 'E2E_TEST_gs', name: 'E2E_TEST_ Dinner', type: 'Dinner Party', date: '2026-12-19', startTime: '18:00', startTimeSource: 'host', venueKind: 'home', venue: 'Our place', venueAddress: '123 Example St, Springfield, VA 22150',
   guestMode: 'list', guestCount: 3, guestCountSource: 'host', plusOnePolicy: 'no_plus_ones', kidsPolicy: 'adults_only', rsvpDeadline: '2026-12-09', invitesSentAt: '2026-11-27T15:00:00.000Z', vendors: [], budget: [], timeline: [],

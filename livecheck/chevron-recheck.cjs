@@ -3,7 +3,7 @@
 // computed transform of each svg/[aria-hidden] glyph inside it, before and after a press. Signed out, writes aborted.
 //   node livecheck/chevron-recheck.cjs <out>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const B = 'https://twillis45.github.io/ngw-event-planner/hostv2/?noanalytics=1&elegant=1';
+const B = 'https://events.noguessworksystems.com/hostv2/?noanalytics=1&elegant=1';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-chevron'); fs.mkdirSync(OUT, { recursive: true });
 const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 const EV = { id: 'E2E_TEST_chev', name: 'E2E_TEST_ Chevron dinner', type: 'Dinner Party', createdAt: day(-3), date: day(30), startTime: '18:00', guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], vendors: [], budget: [], timeline: [] };

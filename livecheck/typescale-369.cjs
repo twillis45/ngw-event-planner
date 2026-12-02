@@ -3,7 +3,7 @@
 // Reports the distinct (size/weight) pairs per role, any off-scale sizes, and any uppercase headings. Screenshots each.
 // Read-only, signed out, writes aborted, made-up plan. hostv2 at 390 and 1194.  [BASE=...] node livecheck/typescale-369.cjs <out>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const B = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/?noanalytics=1&elegant=1';
+const B = (process.env.BASE || 'https://events.noguessworksystems.com/') + 'hostv2/?noanalytics=1&elegant=1';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-type369'); fs.mkdirSync(OUT, { recursive: true });
 const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 const EV = { id: 'E2E_TEST_type', name: 'E2E_TEST_ Type dinner', type: 'Dinner Party', createdAt: day(-3), date: day(30), startTime: '18:00',

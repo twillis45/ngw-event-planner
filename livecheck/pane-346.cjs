@@ -1,7 +1,7 @@
 // #346 (owner's screenshot): with Ada open in the guest pane, importing her email shows in the pane's Email field.
 //   [SHELL_APP=hostv4] [BASE=...] node livecheck/pane-346.cjs <outdir>     signed out, made-up data, writes aborted
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const SHELL = process.env.SHELL_APP === 'hostv4' ? 'hostv4' : 'hostv2'; const U = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + SHELL + '/?noanalytics=1';
+const SHELL = process.env.SHELL_APP === 'hostv4' ? 'hostv4' : 'hostv2'; const U = (process.env.BASE || 'https://events.noguessworksystems.com/') + SHELL + '/?noanalytics=1';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-346'); fs.mkdirSync(OUT, { recursive: true }); const CSV = path.resolve(__dirname, 'fixtures/import-4rows.csv');
 const ev = { id: 'E2E_TEST_pane', name: 'E2E_TEST_ Dinner', type: 'Dinner Party', date: '2026-12-19', startTime: '18:00', startTimeSource: 'host', venueKind: 'home', guestMode: 'list', guestCount: 2, guestCountSource: 'host', plusOnePolicy: 'no_plus_ones', kidsPolicy: 'adults_only', rsvpDeadline: '2026-12-09', vendors: [], budget: [], timeline: [],
   guests: [{ id: 'g1', name: 'Ada Pine', rsvp: 'Yes' }, { id: 'g2', name: 'Bo Reed', email: 'bo.reed@example.com', rsvp: 'pending' }] };

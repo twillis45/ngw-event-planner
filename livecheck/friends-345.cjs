@@ -3,7 +3,7 @@
 // The guest page is fed a made-up public payload (as the PR's own spec does); the reply POST is answered locally.
 //   [BASE=...] node livecheck/friends-345.cjs <outdir>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const U = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/';
+const U = (process.env.BASE || 'https://events.noguessworksystems.com/') + 'hostv2/';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-345'); fs.mkdirSync(OUT, { recursive: true });
 const EV = (policy, mode, extra = {}) => ({ id: 'E2E_TEST_fr-' + policy + '-' + mode, rsvpCode: 'e2e-test-' + policy + '-' + mode, name: 'E2E_TEST_ Thanksgiving', type: 'Thanksgiving', date: '2027-11-25', startTime: '15:00', startTimeSource: 'host', venue: 'Our place', plusOnePolicy: policy, guestEstimate: 12, guestMode: mode, guests: [{ id: 'g1', name: 'Rosa Lane' }], vendors: [], budget: [], timeline: [], ...extra });
 const CASES = [['closed list, no +1s', EV('no_plus_ones', 'list'), false], ['+1s welcome', EV('plus_one_ok', 'list'), true], ['open headcount', EV('no_plus_ones', 'count'), true], ['meal time (serve, 60 min lead)', EV('no_plus_ones', 'list', { startTimeMeans: 'serve', arrivalLeadMin: 60 }), null]];

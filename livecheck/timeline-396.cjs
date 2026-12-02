@@ -17,7 +17,7 @@ const times = () => [...new Set(document.body.innerText.split('\n').map((l) => l
       let ss; try { ss = sessionStorage; } catch (x) { return; } if (ss.getItem('seeded')) return; ss.setItem('seeded', '1'); localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
       localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); }, EV);
     const p = await c.newPage(); p.setDefaultTimeout(6000); const errs = []; p.on('pageerror', (e) => errs.push(e.message.slice(0, 100)));
-    try { await p.goto('https://twillis45.github.io/ngw-event-planner/hostv2/?noanalytics=1&elegant=1&guests=kit', { waitUntil: 'networkidle' }); await p.waitForTimeout(1800);
+    try { await p.goto('https://events.noguessworksystems.com/hostv2/?noanalytics=1&elegant=1&guests=kit', { waitUntil: 'networkidle' }); await p.waitForTimeout(1800);
       r.home = await p.evaluate(times);
       if (await p.locator('.srail-row:visible').count()) await p.locator('.srail-row', { hasText: /Guests & invite/ }).first().click();
       else { await p.locator('[data-tt-bar]').getByRole('button', { name: 'All sections' }).click(); await p.waitForTimeout(400); await p.locator('.sheet').last().locator('[data-door]').filter({ hasText: /Guests/ }).first().click(); }

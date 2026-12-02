@@ -2,7 +2,7 @@
 // start time, so the time is the rule-of-thumb suggestion; reads the reason on home and in Date & time. Signed out, writes aborted.
 //   [BASE=...] [WIDTHS=390,1440] node livecheck/plural-394.cjs <out>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const B = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/?noanalytics=1&elegant=1' + (process.env.QS ?? '&shell=new');
+const B = (process.env.BASE || 'https://events.noguessworksystems.com/') + 'hostv2/?noanalytics=1&elegant=1' + (process.env.QS ?? '&shell=new');
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-plural'); fs.mkdirSync(OUT, { recursive: true });
 const WIDTHS = (process.env.WIDTHS || '1440,1920').split(',').map(Number); const H = { 390: 844, 1194: 834, 1440: 900, 1920: 1080 };
 const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };

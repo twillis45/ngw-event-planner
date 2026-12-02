@@ -3,7 +3,7 @@
 // No account. Seeded E2E_TEST_ Thanksgiving plan in this browser only; guests at example.com.
 // Every POST/PUT/PATCH/DELETE aborted and recorded; share/clipboard/open stubbed and recorded; sms:/mailto: clicks stopped and recorded. Nothing sent.
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const U = ((process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/?noanalytics=1');
+const U = ((process.env.BASE || 'https://events.noguessworksystems.com/') + 'hostv2/?noanalytics=1');
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-so'); fs.mkdirSync(OUT, { recursive: true });
 const VPS = [[390, 844, true, 'dark'], [390, 844, true, 'light'], [1194, 834, true, 'dark']];
 const ev = { id: 'E2E_TEST_so-tg', name: 'E2E_TEST_ Thanksgiving', type: 'Thanksgiving', date: '2026-12-19', startTime: '15:00', startTimeSource: 'host', venue: 'Our place', venueAddress: '123 Example St, Springfield, VA 22150', venueKind: 'home', venueCity: 'Springfield, VA', guestMode: 'list', vendors: [], budget: [], timeline: [],

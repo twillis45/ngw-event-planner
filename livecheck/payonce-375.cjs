@@ -2,7 +2,7 @@
 // on its card (it rendered twice). Counts the links and reads their href; never clicks them (no payment page opens).
 // Made-up plan, signed out, writes aborted.   [BASE=...] [WIDTHS=390,1194,1440,1920] [QSS='|&shell=new&parts=new'] node livecheck/payonce-375.cjs <out>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const B = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/?noanalytics=1&elegant=1';
+const B = (process.env.BASE || 'https://events.noguessworksystems.com/') + 'hostv2/?noanalytics=1&elegant=1';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-payonce'); fs.mkdirSync(OUT, { recursive: true });
 const WIDTHS = (process.env.WIDTHS || '390,1194,1440,1920').split(',').map(Number); const QSS = (process.env.QSS ?? '|&shell=new&parts=new').split('|');
 const H = { 390: 844, 1194: 834, 1440: 900, 1920: 1080 };

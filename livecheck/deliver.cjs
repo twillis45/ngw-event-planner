@@ -6,7 +6,7 @@
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const [STATE, OUTD] = process.argv.slice(2); const MODE = process.env.MODE || 'dry'; const ACT = process.env.ACT || 'invite'; const ID = process.env.TESTID;
 const GA = (process.env.GUEST_ALIASES || '').toLowerCase().split(',').filter(Boolean); if (!ID || !GA.length) throw new Error('TESTID and GUEST_ALIASES required');
-const U = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/?noanalytics=1';
+const U = (process.env.BASE || 'https://events.noguessworksystems.com/') + 'hostv2/?noanalytics=1';
 const PEOPLE = /communication|\/invite|nudge|\/sms|\/email|\/send|broadcast|\/text|announcement|\/updates?\b|\/post\b|notify|message/i;
 const mask = (t) => String(t).replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, (e) => (GA.includes(e.toLowerCase()) ? '<guest-alias-' + (GA.indexOf(e.toLowerCase()) + 1) + '>' : e.toLowerCase() === HOST ? '<host>' : '<OTHER-EMAIL>'));
 let HOST = ''; fs.mkdirSync(OUTD, { recursive: true });

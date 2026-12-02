@@ -2,7 +2,7 @@
 // one day ring once with the count; the Calendar says where alerts ring. Signed out, writes aborted; the download is
 // read in the browser (nothing leaves). hostv2 at 390 and 1194.   [BASE=...] node livecheck/calics-353.cjs <outdir>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const B = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/?noanalytics=1&elegant=1';
+const B = (process.env.BASE || 'https://events.noguessworksystems.com/') + 'hostv2/?noanalytics=1&elegant=1';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-calics'); fs.mkdirSync(OUT, { recursive: true });
 const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 // Party in 30 days. Steps: one alone at -20, three together at -10, one alone at -5, one done (-15, should not alert).

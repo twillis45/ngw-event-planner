@@ -9,7 +9,7 @@
 //  quiet  : no budget yet, on a premium-free date (quietDateIn rule): budget ask has "Covers your plan", "Plan with $…".
 //  xmas   : the same plan in Christmas week: records what the ask shows (the premium the specs now avoid).
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const B = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/?noanalytics=1&elegant=1';
+const B = (process.env.BASE || 'https://events.noguessworksystems.com/') + 'hostv2/?noanalytics=1&elegant=1';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-risks403'); fs.mkdirSync(OUT, { recursive: true });
 const WIDTHS = (process.env.WIDTHS || '390,1194,1440,1920').split(',').map(Number); const H = { 390: 844, 1194: 834, 1440: 900, 1920: 1080 };
 const QSS = (process.env.QSS ?? '&parts=new|&shell=new&parts=new|').split('|');

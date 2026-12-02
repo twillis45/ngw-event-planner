@@ -4,7 +4,7 @@ const SENT=["Mom Linda's Thanksgiving dinner for 14 at her house in Springfield,
 for(const t of SENT){const ctx=await b.newContext({viewport:{width:1194,height:834},hasTouch:true,isMobile:true,timezoneId:'America/New_York'});
 await ctx.route('**/*',r=>['POST','PUT','PATCH','DELETE'].includes(r.request().method())?r.abort():r.continue());
 const p=await ctx.newPage();await p.clock.setFixedTime(new Date('2026-11-24T12:00:00-05:00'));
-await p.goto(((process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/?noanalytics=1&elegant=1'));
+await p.goto(((process.env.BASE || 'https://events.noguessworksystems.com/') + 'hostv2/?noanalytics=1&elegant=1'));
 await p.getByRole('button',{name:'Start my event'}).first().click({timeout:30000});
 await p.getByPlaceholder(/crab feast/i).first().fill(t);
 await p.getByRole('button',{name:/^Put my plan together$/}).click();

@@ -5,7 +5,7 @@
 // with replies). Signed out, writes aborted.
 //   [BASE=...] [WIDTHS=390,1194,1440,1920] [SHELLS=hostv2,hostv2+flags,hostv4] node livecheck/headline-377.cjs <out>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const BASE = process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/';
+const BASE = process.env.BASE || 'https://events.noguessworksystems.com/';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-headline377'); fs.mkdirSync(OUT, { recursive: true });
 const WIDTHS = (process.env.WIDTHS || '390,1194,1440,1920').split(',').map(Number); const H = { 390: 844, 1194: 834, 1440: 900, 1920: 1080 };
 const SHELLS = (process.env.SHELLS || 'hostv2,hostv2+flags,hostv4').split(',');

@@ -2,7 +2,7 @@
 // Read-only (writes aborted, signed out). hostv2 + hostv4 at 390, 834, 1024, 1194, 1440.
 //   [BASE=...] node livecheck/leave-kit-338.cjs <outdir>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const B = process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/';
+const B = process.env.BASE || 'https://events.noguessworksystems.com/';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-leavekit'); fs.mkdirSync(OUT, { recursive: true });
 const VPS = [[390, 844], [834, 1194], [1024, 1366], [1194, 834], [1440, 900]];
 async function door(p, name) {

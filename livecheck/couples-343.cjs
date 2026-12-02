@@ -1,7 +1,7 @@
 // #343: the couples she said reach the kit's add box. Made-up plans, signed out, writes aborted.
 //   [SHELL_APP=hostv4] [BASE=...] node livecheck/couples-343.cjs <outdir>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const SHELL = process.env.SHELL_APP === 'hostv4' ? 'hostv4' : 'hostv2'; const U = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + SHELL + '/?noanalytics=1';
+const SHELL = process.env.SHELL_APP === 'hostv4' ? 'hostv4' : 'hostv2'; const U = (process.env.BASE || 'https://events.noguessworksystems.com/') + SHELL + '/?noanalytics=1';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-couples'); fs.mkdirSync(OUT, { recursive: true });
 const EV = { id: 'E2E_TEST_cp', name: 'E2E_TEST_ Reunion weekend', type: 'Family Reunion', createdAt: '2026-11-20', date: '2027-01-08', guestMode: 'list', guestEstimate: 16, guestCount: 16, guestCountSource: 'host', guestPairs: 8, plusOnePolicy: 'no_plus_ones', kidsPolicy: 'adults_only', rsvpDeadline: '2026-12-20', vendors: [], budget: [], timeline: [], guests: [] };
 const { guestPairs, ...NOP } = EV;

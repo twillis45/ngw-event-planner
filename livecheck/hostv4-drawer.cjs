@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
     const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch });
     let writes = 0; await ctx.route('**/*', (rt) => ['POST','PUT','PATCH','DELETE'].includes(rt.request().method()) ? (writes++, rt.abort()) : rt.continue());
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-    await p.goto(((process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv4/?noanalytics=1'), { waitUntil: 'networkidle' }); await p.waitForTimeout(800);
+    await p.goto(((process.env.BASE || 'https://events.noguessworksystems.com/') + 'hostv4/?noanalytics=1'), { waitUntil: 'networkidle' }); await p.waitForTimeout(800);
     const show = p.getByRole('button', { name: 'Show places' });
     const hasShow = await show.isVisible().catch(() => false);
     const drawerState = () => p.evaluate(() => { const a = document.querySelector('aside[aria-label="Places"]'); if (!a) return null; const r = a.getBoundingClientRect(); return { inert: a.inert || !!a.closest('[inert]'), ariaHidden: a.getAttribute('aria-hidden'), onScreen: r.right > 0 && r.left < innerWidth && r.width > 0 }; });

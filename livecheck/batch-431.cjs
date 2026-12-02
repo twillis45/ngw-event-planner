@@ -12,7 +12,7 @@
 //   [CASES=photo,vcard,tabs,stuck,caps,forgot] node livecheck/batch-431.cjs <out>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const OUT = process.argv[2] || 'batch431'; fs.mkdirSync(OUT, { recursive: true });
-const BASE = 'https://twillis45.github.io/ngw-event-planner/hostv2/?noanalytics=1&elegant=1';
+const BASE = 'https://events.noguessworksystems.com/hostv2/?noanalytics=1&elegant=1';
 const CASES = (process.env.CASES || 'photo,vcard,tabs,stuck,caps,forgot').split(',');
 const day = (n) => { const d = new Date(Date.now() - 5 * 3600e3); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const VER = 'abc123def456';

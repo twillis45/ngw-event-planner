@@ -2,7 +2,7 @@
 // or sideways scroll. Read-only (writes aborted, signed out). 390 and 1194.
 //   [BASE=...] [WANT_DATE=2026-11-29] [WANT_HEAD="A new Guests screen"] node livecheck/whatsnew-338.cjs <outdir>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const U = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/?noanalytics=1';
+const U = (process.env.BASE || 'https://events.noguessworksystems.com/') + 'hostv2/?noanalytics=1';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-338wn'); fs.mkdirSync(OUT, { recursive: true });
 const WANT_HEAD = process.env.WANT_HEAD || 'A new Guests screen';
 (async () => { const b = await chromium.launch(); const res = [];

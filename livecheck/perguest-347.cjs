@@ -4,7 +4,7 @@
 // and "bring a friend" forwarding the shared link. 390 and 1194.
 //   [BASE=...] node livecheck/perguest-347.cjs <outdir>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const U = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/';
+const U = (process.env.BASE || 'https://events.noguessworksystems.com/') + 'hostv2/';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-347'); fs.mkdirSync(OUT, { recursive: true });
 const TOKEN = 'E2eTestRosaToken_0123456789'; const UNKNOWN = 'E2eTestNobodyToken_987654321';
 const EV = { id: 'E2E_TEST_pg', rsvpCode: 'e2e-test-perguest-01', name: 'E2E_TEST_ Thanksgiving', type: 'Thanksgiving', date: '2027-11-25', startTime: '15:00', startTimeSource: 'host', venue: 'Our place', plusOnePolicy: 'plus_one_ok', guestEstimate: 12, guestMode: 'list', guests: [], vendors: [], budget: [], timeline: [] };

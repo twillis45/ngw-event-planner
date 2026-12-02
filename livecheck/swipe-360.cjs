@@ -2,7 +2,7 @@
 // mouse, at phone and tablet sizes; also the mouse for parity. A short swipe and a drag on the body must not close it.
 // Made-up plan, signed out, writes aborted.   [BASE=...] [SHELLS=hostv2,hostv4] node livecheck/swipe-360.cjs <outdir>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const B = process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/';
+const B = process.env.BASE || 'https://events.noguessworksystems.com/';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-swipe'); fs.mkdirSync(OUT, { recursive: true });
 const EV = { id: 'E2E_TEST_swipe', name: 'E2E_TEST_ Pie night', type: 'Dinner Party', createdAt: '2026-11-20', date: '2026-12-17',
   guestMode: 'list', guestEstimate: 10, guestCountSource: 'host', plusOnePolicy: 'no_plus_ones', kidsPolicy: 'adults_only', rsvpDeadline: '2026-12-09', vendors: [], budget: [], timeline: [],

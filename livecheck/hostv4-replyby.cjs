@@ -2,7 +2,7 @@
 //   node livecheck/hostv4-replyby.cjs <outdir>
 const { chromium } = require('playwright');
 const fs = require('fs'); const path = require('path');
-const BASE = ((process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv4/?noanalytics=1');
+const BASE = ((process.env.BASE || 'https://events.noguessworksystems.com/') + 'hostv4/?noanalytics=1');
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-replyby'); fs.mkdirSync(OUT, { recursive: true });
 const KEY = 'ngw-hostv2-custom-events', LAST = 'ngw-hostv2-last-event';
 const base = { type: 'Birthday', startTime: '18:00', startTimeSource: 'derived', totalBudget: 550, guestEstimate: 20, guestCountSource: 'host', guestMode: 'list', plusOnePolicy: 'plus_one_ok', kidsPolicy: 'kids_welcome', guests: [], vendors: [] };

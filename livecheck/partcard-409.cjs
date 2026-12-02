@@ -3,7 +3,7 @@
 // Records where the vendor's name sits; ok when it is in the viewport. Made-up plan, writes aborted.
 //   [WIDTHS=390,1194] node livecheck/partcard-409.cjs <out>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const B = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/?noanalytics=1&elegant=1&shell=new&parts=new';
+const B = (process.env.BASE || 'https://events.noguessworksystems.com/') + 'hostv2/?noanalytics=1&elegant=1&shell=new&parts=new';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-partcard'); fs.mkdirSync(OUT, { recursive: true });
 const WIDTHS = (process.env.WIDTHS || '390,1194').split(',').map(Number); const H = { 390: 844, 1194: 834, 1440: 900, 1920: 1080 };
 const d = (n) => { const x = new Date(); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };

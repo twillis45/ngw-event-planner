@@ -5,7 +5,7 @@
 // signed-in real-delivery run covers the actual sends); "I already sent it another way" advances the invite step.
 //   [SHELL_APP=hostv4] [BASE=...] [SIZES=390,1194] node livecheck/guests-e2e.cjs <out>      writes aborted
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const SHELL = process.env.SHELL_APP === 'hostv4' ? 'hostv4' : 'hostv2'; const U = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + SHELL + '/?noanalytics=1';
+const SHELL = process.env.SHELL_APP === 'hostv4' ? 'hostv4' : 'hostv2'; const U = (process.env.BASE || 'https://events.noguessworksystems.com/') + SHELL + '/?noanalytics=1';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-e2e'); fs.mkdirSync(OUT, { recursive: true });
 const SIZES = (process.env.SIZES || '390,1194').split(',').map(Number).map((w) => ({ 390: [390, 844], 834: [834, 1194], 1194: [1194, 834], 1440: [1440, 900], 1920: [1920, 1080] }[w]));
 const EV = { id: 'E2E_TEST_e2e', name: 'E2E_TEST_ Dinner', type: 'Dinner Party', createdAt: '2026-11-20', date: '2026-12-19', startTime: '18:00', startTimeSource: 'host', venueKind: 'home', venue: 'Our place', venueAddress: '123 Example St, Springfield, VA 22150', vendors: [], budget: [], timeline: [], guests: [] };

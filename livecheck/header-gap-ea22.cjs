@@ -1,6 +1,6 @@
 const { chromium } = require('playwright');
 (async () => {
-  const b = await chromium.launch(); const B = ((process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/?noanalytics=1');
+  const b = await chromium.launch(); const B = ((process.env.BASE || 'https://events.noguessworksystems.com/') + 'hostv2/?noanalytics=1');
   const ev = { id: 'E2E_TEST_gap', name: 'E2E_TEST_ Thanksgiving at the Lanes', type: 'Thanksgiving', createdAt: '2026-11-20', date: '2026-12-18', startTime: '15:00', startTimeSource: 'host', venue: 'Our place', venueKind: 'home', venueCity: 'Springfield, VA', guestMode: 'count', guestCount: 12, guestCountSource: 'host', guests: [], vendors: [], budget: [], timeline: [] };
   for (const touch of [false, true]) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: touch, isMobile: touch, timezoneId: 'America/New_York' });

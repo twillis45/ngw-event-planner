@@ -3,7 +3,7 @@
 // Seeded E2E_TEST_ plans in this browser only; network writes aborted; share/clipboard/open stubbed. Nothing sent.
 const { chromium } = require('playwright');
 const fs = require('fs'); const path = require('path');
-const BASE = ((process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv4/?noanalytics=1');
+const BASE = ((process.env.BASE || 'https://events.noguessworksystems.com/') + 'hostv4/?noanalytics=1');
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-278'); fs.mkdirSync(OUT, { recursive: true });
 const VPS = [[390, 844, true], [834, 1194, true], [1024, 1366, true], [1194, 834, true], [1440, 900, false]];
 const CENTER_VPS = [[834, 1194, true], [844, 390, true], [1024, 768, true]];

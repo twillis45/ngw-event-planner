@@ -3,7 +3,7 @@
 // covers a control. Read-only, signed out, writes aborted, made-up plan.
 //   [BASE=...] [WIDTHS=390,1194,1440,1920] [QSS='|&shell=new'] node livecheck/toast-373.cjs <out>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const B = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/?noanalytics=1&elegant=1';
+const B = (process.env.BASE || 'https://events.noguessworksystems.com/') + 'hostv2/?noanalytics=1&elegant=1';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-toast373'); fs.mkdirSync(OUT, { recursive: true });
 const WIDTHS = (process.env.WIDTHS || '390,1194,1440,1920').split(',').map(Number); const QSS = (process.env.QSS ?? '|&shell=new').split('|');
 const H = { 390: 844, 834: 1194, 1194: 834, 1440: 900, 1920: 1080 };

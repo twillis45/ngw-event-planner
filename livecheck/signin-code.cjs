@@ -6,7 +6,7 @@
 // file live in the scratchpad (mode 600) and are deleted after the run; nothing here is committed with a value in it.
 const fs = require('fs');
 const [EMAIL, STATE, CODEF] = process.argv.slice(2);
-const BASE = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/';
+const BASE = (process.env.BASE || 'https://events.noguessworksystems.com/') + 'hostv2/';
 const ORIGIN = new URL(BASE).origin;
 (async () => {
   const html = await (await fetch(BASE)).text(); const main = (html.match(/assets\/index-[^"]+\.js/) || [])[0];

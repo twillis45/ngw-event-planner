@@ -5,7 +5,7 @@
 // Screenshots are skipped when the page shows the account address.
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const [STATE, OUTD, PHASE] = process.argv.slice(2);
-const U0 = ((process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/?noanalytics=1'); let U = U0;
+const U0 = ((process.env.BASE || 'https://events.noguessworksystems.com/') + 'hostv2/?noanalytics=1'); let U = U0;
 let ID = (() => { try { return require('fs').readFileSync(require('path').join(process.argv[3], '.testid'), 'utf8').trim(); } catch { return 'E2E_TEST_signed-tg'; } })();
 const known = new Set(); let eventsRead = false; // plan ids already in the account, read from its own GETs
 const PEOPLE = /communication|\/invite|nudge|\/sms|\/email|\/send|broadcast|\/text|announcement|\/updates?\b|\/post\b/i;

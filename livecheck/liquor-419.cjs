@@ -6,7 +6,7 @@
 //   node livecheck/liquor-419.cjs <out>   (SIZES=390,1194,1440,1920  QSS=",&shell=new")
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const OUT = process.argv[2] || 'liquor419'; fs.mkdirSync(OUT, { recursive: true });
-const BASE = 'https://twillis45.github.io/ngw-event-planner/hostv2/?noanalytics=1&elegant=1';
+const BASE = 'https://events.noguessworksystems.com/hostv2/?noanalytics=1&elegant=1';
 const SIZES = (process.env.SIZES || '390,1194,1440,1920').split(',').map(Number); const HT = { 390: 844, 1194: 834, 1440: 900, 1920: 1080 };
 const QSS = (process.env.QSS ?? ',&shell=new').split(',');
 const day = (n) => { const d = new Date(Date.now() - 5 * 3600e3); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };

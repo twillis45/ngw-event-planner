@@ -2,7 +2,7 @@
 // lists each section once (19 expected). Both shells, sample plan, writes aborted, America/New_York.
 //   node livecheck/extra-404.cjs <out>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const B = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + 'hostv2/?noanalytics=1&elegant=1';
+const B = (process.env.BASE || 'https://events.noguessworksystems.com/') + 'hostv2/?noanalytics=1&elegant=1';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-extra404'); fs.mkdirSync(OUT, { recursive: true });
 const heading = (p) => p.evaluate(() => { const t = [...document.querySelectorAll('h1.lt, h2.lt, .lt')].find((e) => e.offsetParent) || document.querySelector('#sheet-title') || document.querySelector('.partpage h1, [data-part] h1, main h1, h1'); return t ? t.innerText.trim() : ''; });
 const ctx = async (b, w, h, touch) => { const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, timezoneId: 'America/New_York' });

@@ -10,7 +10,7 @@
 //   [CASES=...] node livecheck/batch-438.cjs <out>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const OUT = process.argv[2] || 'batch438'; fs.mkdirSync(OUT, { recursive: true });
-const ROOT = 'https://twillis45.github.io/ngw-event-planner/hostv2/?noanalytics=1&elegant=1';
+const ROOT = 'https://events.noguessworksystems.com/hostv2/?noanalytics=1&elegant=1';
 const CASES = (process.env.CASES || 'partbar,panebar,ask,esc,panel').split(',');
 const day = (n) => { const d = new Date(Date.now() - 5 * 3600e3); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

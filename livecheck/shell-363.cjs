@@ -2,7 +2,7 @@
 // (arrows and Enter in the sidebar, / opens Find, Esc closes); every sidebar row opens and Back returns. Floors.
 // Chromium only. Made-up plan, signed out, writes aborted.   [BASE=...] [QS=&shell=new] node livecheck/shell-363.cjs <outdir>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const B = process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/'; const QS = process.env.QS ?? '&shell=new';
+const B = process.env.BASE || 'https://events.noguessworksystems.com/'; const QS = process.env.QS ?? '&shell=new';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-shell363'); fs.mkdirSync(OUT, { recursive: true });
 const EV = { id: 'cust-E2E_TEST_shell', name: 'E2E_TEST_ Thanksgiving at ours', type: 'Thanksgiving', createdAt: '2026-11-20', date: '2026-12-17',
   startTime: '15:00', startTimeSource: 'host', venueKind: 'home', venueAddress: '12 Elm St', venueCity: 'Springfield, VA',

@@ -4,7 +4,7 @@
 // (?people=1), the guest detail, and a toast. Read-only, signed out, writes aborted.
 //   [BASE=...] [WIDTHS=390,1194,1440,1920] node livecheck/caps-373.cjs <out>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const ROOT = process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/';
+const ROOT = process.env.BASE || 'https://events.noguessworksystems.com/';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-caps373'); fs.mkdirSync(OUT, { recursive: true });
 const WIDTHS = (process.env.WIDTHS || '390,1194,1440,1920').split(',').map(Number); const H = { 390: 844, 1194: 834, 1440: 900, 1920: 1080 };
 const TRIP = JSON.parse(fs.readFileSync(path.join(__dirname, 'seeds/trip-lodging.json'), 'utf8'));

@@ -2,7 +2,7 @@
 // (must not read "Locked", The count step not done) and the same plan with guestCountLocked:true (reads "Locked at 40").
 //   [SHELL_APP=hostv4] [BASE=...] node livecheck/lock-341.cjs <outdir>   Signed out, writes aborted.
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const SHELL = process.env.SHELL_APP === 'hostv4' ? 'hostv4' : 'hostv2'; const U = (process.env.BASE || 'https://twillis45.github.io/ngw-event-planner/') + SHELL + '/?noanalytics=1';
+const SHELL = process.env.SHELL_APP === 'hostv4' ? 'hostv4' : 'hostv2'; const U = (process.env.BASE || 'https://events.noguessworksystems.com/') + SHELL + '/?noanalytics=1';
 const OUT = path.resolve(process.argv[2] || 'livecheck/_run-lock'); fs.mkdirSync(OUT, { recursive: true });
 const base = { id: 'E2E_TEST_lk', name: 'E2E_TEST_ Open house', type: 'Open House', date: '2026-12-19', startTime: '15:00', startTimeSource: 'host', venueKind: 'home', venue: 'Our place', venueAddress: '123 Example St, Springfield, VA 22150', guestMode: 'count', guestCount: 40, guestCountSource: 'host', plusOnePolicy: 'no_plus_ones', kidsPolicy: 'adults_only', rsvpDeadline: '2026-12-09', vendors: [], budget: [], timeline: [], guests: [] };
 const CASES = { headcount: base, locked: { ...base, guestCountLocked: true } };

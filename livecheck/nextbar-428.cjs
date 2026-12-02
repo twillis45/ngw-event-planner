@@ -7,7 +7,7 @@
 //   node livecheck/nextbar-428.cjs <out>
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const OUT = process.argv[2] || 'nextbar428'; fs.mkdirSync(OUT, { recursive: true });
-const ROOT = 'https://twillis45.github.io/ngw-event-planner/hostv2/?noanalytics=1';
+const ROOT = 'https://events.noguessworksystems.com/hostv2/?noanalytics=1';
 const day = (n) => { const d = new Date(Date.now() - 5 * 3600e3); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const NOBUDGET = { id: 'E2E_TEST_nb428', name: 'E2E_TEST_ Supper club', type: 'Dinner Party', createdAt: day(-10), date: day(30), guestMode: 'list', guestEstimate: 14, guestCountSource: 'host',
   venue: 'The Ironwood Room', venueCity: 'Annapolis, MD', guests: [{ id: 'g1', name: 'Jordan Avery', rsvp: 'Yes' }], vendors: [], budget: [], timeline: [{ id: 't1', task: 'Confirm headcount', week: 'This week' }] };
