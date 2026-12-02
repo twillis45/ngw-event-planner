@@ -9,7 +9,8 @@
 // engine's `broughtBy` and `broughtByCommunity`, which come from it.
 import { routeByWords } from '../__fixtures__/stepByWords';
 import { playbookFoodPlan, hostBuysLine, namedHelperCount } from '../playbooks';
-import { migrateBringing, foodSheetKind, bringingRows } from '../foodBringing';
+import { migrateBringing, bringingRows } from '../foodBringing';
+import { foodDoorKind } from '../partPaths';
 import { deriveHelperResponsibilities } from '../helperResponsibility';
 import { resolveRoute } from '../routeResolver';
 import { checklistRouteFor } from '../taskRoute';
@@ -101,20 +102,30 @@ describe('the migration, on load, idempotent', () => {
   });
 });
 
-describe('the spread opens on the tab the work is on', () => {
+// RULING 12/2/2026 (coordinator, under the owner's standing rules): the door
+// follows the food path, who brings what before shopping. foodSheetKind and
+// its "Shop before Bringing" order are retired; lib/partPaths foodDoorKind
+// decides (theFoodDoorFollowsThePath.test.js holds the rule against the path).
+describe('the spread opens on the section the path is on', () => {
   test('menu questions open → Plan', () => {
-    expect(foodSheetKind(TG())).toBe('foodplan');
+    expect(foodDoorKind(TG())).toBe('foodplan');
   });
-  test('menu set, buying left → Shop', () => {
-    expect(foodSheetKind(TG({ foodChoices: ALL_SET }))).toBe('food');
+  test('menu set, brought dishes unnamed, buying left → Bringing (ruling 12/2: name them before you shop)', () => {
+    expect(foodDoorKind(TG({ foodChoices: ALL_SET }))).toBe('bringing');
+  });
+  test('menu set, every dish named, buying left → Shop; all bought too → Shop', () => {
+    const base = TG({ foodChoices: ALL_SET });
+    const p = playbookFoodPlan(base);
+    const got = Object.fromEntries(p.list.filter((i) => hostBuysLine(i)).map((i) => [i.id, true]));
+    const named = Object.fromEntries(bringingRows(p).map((r) => [r.id, 'Jordan Pike']));
+    expect(foodDoorKind({ ...base, foodOwner: named })).toBe('food');
+    expect(foodDoorKind({ ...base, foodGot: got, foodOwner: named })).toBe('food');
   });
   test('menu set, all bought, a brought dish with nobody named → Bringing', () => {
     const base = TG({ foodChoices: ALL_SET });
     const p = playbookFoodPlan(base);
     const got = Object.fromEntries(p.list.filter((i) => hostBuysLine(i)).map((i) => [i.id, true]));
-    expect(foodSheetKind({ ...base, foodGot: got })).toBe('bringing');
-    const named = Object.fromEntries(bringingRows(p).map((r) => [r.id, 'Jordan Pike']));
-    expect(foodSheetKind({ ...base, foodGot: got, foodOwner: named })).toBe('food');
+    expect(foodDoorKind({ ...base, foodGot: got })).toBe('bringing');
   });
 });
 

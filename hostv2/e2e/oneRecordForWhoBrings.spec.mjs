@@ -184,14 +184,16 @@ test('?shell=old: menu questions open: the hero\'s spread link opens Plan', asyn
   await expect(sheet(page).locator('[data-food-section="choices"] .fstat', { hasText: 'Menu' })).toContainText(/\d+ open/);
 });
 
+// Ruling 12/2/2026: with the brought dishes unnamed the door opens Bringing,
+// where the food path is lit (who brings what before shopping).
 // ?shell=old&parts=old: the old board's section index rows.
-test('?shell=old: menu set, buying left: the board row says "bought" and opens Shop', async ({ page }) => {
+test('?shell=old: menu set, buying left, dishes unnamed: the board row says "bought" and opens Bringing', async ({ page }) => {
   await boot(page, seed('e2e-bring-6', { foodChoices: ALL_SET }), '?elegant=0&shell=old&parts=old');
   const row = page.locator('.qidx-row', { hasText: 'Food, drinks & supplies' });
   await expect(row).toContainText(/food & drinks · 0 of \d+ bought/);
   await row.click();
   await settled(page);
-  expect(await selectedTab(page)).toBe('Shop');
+  expect(await selectedTab(page)).toBe('Bringing');
 });
 
 test('?shell=old: menu open: the board row names the menu and opens Plan', async ({ page }) => {

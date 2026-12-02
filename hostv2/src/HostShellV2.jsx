@@ -135,7 +135,7 @@ import ContactInput from './ContactInput.jsx';
 import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
 import PartsKitV2 from './PartsKitV2.jsx';
-import { engineStepFor, goWithLabel } from '@app/lib/partPaths';
+import { engineStepFor, goWithLabel, foodDoorKind } from '@app/lib/partPaths';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement, honoreeApplies } from '@app/lib/eventIdentity';
 import { daysUntil, daysUntilEnd, eventDateStatus, rsvpDeadlineFor , taskTimeStatus, isDuringEvent, dayIndexOf, spanNights, spanEnd, targetMonthLabel, saturdaysOfMonth, localISO, usShortDate } from '@app/lib/dates';
@@ -235,7 +235,7 @@ import BringerPicker from './BringerPicker';
 import { dietTagText } from './dietTags';
 import InviteRules from './InviteRules';
 import { rowStatus, sourcingSettled } from '@app/lib/rowStatus';
-import { migrateBringing, foodSheetKind, bringingRows, bringingTally as bringingTallyOf } from '@app/lib/foodBringing';
+import { migrateBringing, bringingRows, bringingTally as bringingTallyOf } from '@app/lib/foodBringing';
 import { foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, menuChoicesTally, menuBoardRowSub } from '@app/lib/playbooks';
 import InviteToTheList from './InviteToTheList';
 import ShareInviteCard from './ShareInviteCard';
@@ -8230,9 +8230,11 @@ export default function HostShellV2() {
   // "When going from hero to food decide when to go to plan vs shopping tab").
   // Plan while a menu question is open, Shop while there is buying left,
   // Bringing only when the rest is done and a brought dish has nobody named.
-  // The rule is lib/foodBringing's foodSheetKind, asked by every door from the
-  // board: the hero's spread link, the board row, a route with no row in it.
-  const openSpread = () => setSheet({ kind: foodSheetKind(event, foodPlan), focus: null });
+  // The rule is the food path's lit step (lib/partPaths foodDoorKind; ruling
+  // 12/2/2026: who brings what before shopping, one reader for the door and the
+  // food page), asked by every door from the board: the hero's spread link, the
+  // board row, a route with no row in it.
+  const openSpread = () => setSheet({ kind: foodDoorKind(event, foodPlan, { noKitchen }), focus: null });
   // ── ONE EDITOR FOR WHO BRINGS A DISH (owner's iPad, 11/21/2026) ──────────
   // Rendered on Bringing and inside Shop's "… bringing" group, and both write
   // the ONE record, `event.foodOwner`, so a name set on either is on the other
@@ -16617,7 +16619,7 @@ export default function HostShellV2() {
                     // The sub names the work on the tab the row opens (openSpread):
                     // the open menu questions while it lands on Plan.
                     ? { key: 'food', label: 'Food, drinks & supplies', sub: (() => {
-                      const k = foodSheetKind(event, foodPlan);
+                      const k = foodDoorKind(event, foodPlan, { noKitchen });
                       if (k === 'foodplan') return menuBoardRowSub(event, foodPlan); // one count with the hero (D-12)
                       return 'food & drinks · ' + foodPlan.boughtCount + ' of ' + foodPlan.itemCount + ' bought';
                     })(), go: openSpread } : null,

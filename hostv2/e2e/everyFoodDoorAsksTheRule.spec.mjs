@@ -71,7 +71,11 @@ const landsOn = async (page, want) => {
 
 const CASES = [
   { name: 'a menu question open', choices: MENU_OPEN, want: 'Plan' },
-  { name: 'the menu settled, buying left', choices: ALL_SET, want: 'Shop' },
+  // RULING 12/2/2026 (coordinator, under the owner's standing rules): who brings
+  // what before shopping. With the menu settled, buying left and the brought
+  // dishes unnamed, the door opens Bringing, where the food path is lit (it
+  // opened Shop under the retired foodSheetKind order).
+  { name: 'the menu settled, buying left, the brought dishes unnamed', choices: ALL_SET, want: 'Bringing' },
 ];
 
 for (const c of CASES) {
@@ -147,4 +151,21 @@ test('part pages: a menu question open, the food page lights The menu', async ({
   const menu = await partStep(page, 'food', 'menu');
   await expect(menu).toHaveAttribute('data-state', 'now');
   await expect(page.locator('[data-parts-kit="food"] [data-step][data-state="now"]')).toHaveCount(1);
+});
+
+// ONE READER (ruling 12/2/2026): the old sheet's door and the food page's lit
+// step agree on the ruled case, menu settled, buying left, 8 dishes unnamed.
+test('the door and the food page agree: menu settled, buying left, 8 dishes unnamed → Who brings what', async ({ page }) => {
+  const ev = seed('e2e-door-agree', { foodChoices: ALL_SET });
+  await boot(page, ev, '?elegant=1');
+  await openSectionByName(page, /Food, drinks & supplies/);
+  await settled(page);
+  await expect(page.locator('[data-parts-kit="food"] [data-step][data-state="now"]')).toHaveCount(1);
+  const lit = await page.locator('[data-parts-kit="food"] [data-step][data-state="now"]').getAttribute('data-step');
+  expect(lit, 'the food page lights Who brings what').toBe('bring');
+  // The same event through the old sheet's door.
+  await page.goto('?elegant=1&parts=old');
+  await settled(page);
+  await openSectionByName(page, /Food, drinks & supplies/);
+  await landsOn(page, 'Bringing');
 });

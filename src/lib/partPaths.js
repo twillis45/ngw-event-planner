@@ -5,7 +5,7 @@
 // to ask, the steps start to finish, and the one button for the step that is
 // now. Every value is read from the lib the old sheet already reads, so the
 // page and the sheet never disagree (UX_11 rule 12).
-import { foodApproach, whoCooksCallId, openFoodChoices, dietaryNoted, isDietaryChoice, getPlaybook } from './playbooks';
+import { foodApproach, whoCooksCallId, openFoodChoices, dietaryNoted, isDietaryChoice, getPlaybook, playbookFoodPlan } from './playbooks';
 import { boardDecisionND } from './decisionND';
 import { decisionIdentityFor } from './selectedAction';
 import { actionRoute } from './taskRoute';
@@ -20,7 +20,7 @@ import { coiNextAction } from './vendorIntelligence';
 import { SURFACES } from './surfaceRegistry';
 import { budgetFor } from './budgetFor';
 import { formatCurrency } from './currency';
-import { partQuestions } from './partPath';
+import { partQuestions, partPath } from './partPath';
 import { groupBStepFor } from './partPathsB';
 
 const picksOf = (ev) => ((ev && ev.foodChoices && typeof ev.foodChoices === 'object') ? ev.foodChoices : {});
@@ -110,6 +110,24 @@ export function foodPathState(ev, plan, { noKitchen = false } = {}) {
     bought: Number(plan && plan.shoppingBought) || 0,
     noKitchen: !!noKitchen,
   };
+}
+
+// ── WHERE A FOOD DOOR OPENS: THE PATH'S LIT STEP (coordinator ruling, 12/2/2026)
+// One reader for the food door and the food page's lit step. Ruling under the
+// owner's standing rules: "Naming who brings what before shopping is the
+// better order for a host. You can't finish a shopping list until you know
+// which 8 dishes friends are covering, and shopping first risks buying what
+// someone is already bringing. #221's point was one source, not that order."
+// So the old sheet's section is derived from the path (approach, menu and
+// dietary needs → Your choices; who brings what → Bringing; the list and
+// buying → the list), and lib/foodBringing's ordering no longer decides.
+const FOOD_DOOR = { approach: 'foodplan', menu: 'foodplan', diet: 'foodplan', bring: 'bringing', list: 'food', bought: 'food' };
+export function foodDoorKind(ev, plan, opts) {
+  let p = plan;
+  if (p === undefined) p = safe(() => playbookFoodPlan(ev), null);
+  if (!p) return 'food';
+  const cur = safe(() => partPath(FOOD_PART, foodPathState(ev, p, opts || {}), {}).current, null);
+  return FOOD_DOOR[cur] || 'food';
 }
 
 // ── VENUE ────────────────────────────────────────────────────────────────────
