@@ -2796,6 +2796,188 @@
     "file": "src/RisksPartPage.jsx",
     "contains": "key: 'all', label: 'Every risk on one page'"
    }
+  },
+  {
+   "id": "meaning-headline",
+   "part": "meaning",
+   "home": "path",
+   "where": "The headline: 'For <name>' once she's said who it's for, else 'What matters most about this one?' (the sheet's own, MEANING_ASK)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "star={MEANING_ASK}"
+   },
+   "reach": {
+    "file": "src/MeaningPartPage.jsx",
+    "contains": "figure: h.honoree ? 'For '"
+   }
+  },
+  {
+   "id": "meaning-ask",
+   "part": "meaning",
+   "home": "question",
+   "where": "Who it's for, why it matters and the one moment, asked one at a time in one card, with Skip for now",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "'Who is it for?'"
+   },
+   "reach": {
+    "file": "src/MeaningPartPage.jsx",
+    "contains": "data-heart-ask={ask.k}"
+   }
+  },
+  {
+   "id": "meaning-save",
+   "part": "meaning",
+   "home": "path",
+   "where": "The bottom button saves the one asked: 'Saved. Your plan keeps this front and center.' (the sheet's own line)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "patchEvent(clean, MEANING_SAVED);"
+   },
+   "reach": {
+    "file": "src/MeaningPartPage.jsx",
+    "contains": "msg: MEANING_SAVED"
+   }
+  },
+  {
+   "id": "meaning-placeholders",
+   "part": "meaning",
+   "home": "question",
+   "where": "Each ask's example is the event type's own (heartPlaceholders), never a stranger's life",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "exampleText(ph)"
+   },
+   "reach": {
+    "file": "src/MeaningPartPage.jsx",
+    "contains": "heartPlaceholders(event.type)"
+   }
+  },
+  {
+   "id": "meaning-path",
+   "part": "meaning",
+   "home": "path",
+   "where": "Start to finish: who, why, the moment, the hashtag, each answer on its own line under its step; its own column from 1440",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "id={'mean-' + key}"
+   },
+   "reach": {
+    "file": "src/MeaningPartPage.jsx",
+    "contains": "meaningPart(h, event, !!ask)"
+   }
+  },
+  {
+   "id": "meaning-story",
+   "part": "meaning",
+   "home": "oneTapDown",
+   "where": "Their story, in a line or two: on the sheet, one tap down (every step and All five)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "'Their story, in a line or two'"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "meaningAll: legacy('meaning')"
+   }
+  },
+  {
+   "id": "meaning-feeling",
+   "part": "meaning",
+   "home": "oneTapDown",
+   "where": "How the day should feel: on the sheet, one tap down",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "'How the day should feel'"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "meaningAll: legacy('meaning')"
+   }
+  },
+  {
+   "id": "meaning-protocol",
+   "part": "meaning",
+   "home": "row",
+   "where": "A military retirement's protocol (the ceremony order, what needs lead time): a row, one tap down (owner, 12/2/2026)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "What carries a decision or real lead time:"
+   },
+   "reach": {
+    "file": "src/MeaningPartPage.jsx",
+    "contains": "key: 'protocol'"
+   }
+  },
+  {
+   "id": "meaning-ceremony-separate",
+   "part": "meaning",
+   "home": "oneTapDown",
+   "where": "An official ceremony held separately: said on the sheet, one tap down",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "data-ceremony-separate"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "meaningAll: legacy('meaning')"
+   }
+  },
+  {
+   "id": "meaning-toast",
+   "part": "meaning",
+   "home": "row",
+   "where": "Draft the toast from her words, once there is something to draft from",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "openDraft('Your toast'"
+   },
+   "reach": {
+    "file": "src/MeaningPartPage.jsx",
+    "contains": "key: 'toast'"
+   }
+  },
+  {
+   "id": "meaning-hashtag",
+   "part": "meaning",
+   "home": "row",
+   "where": "The event hashtag: a row and a step, set on the sheet",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "<EventHashtag"
+   },
+   "reach": {
+    "file": "src/MeaningPartPage.jsx",
+    "contains": "key: 'tag'"
+   }
+  },
+  {
+   "id": "meaning-invite-line",
+   "part": "meaning",
+   "home": "oneTapDown",
+   "where": "The invite page's message row: on the sheet, one tap down",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "label=\"Invite page message\""
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "meaningAll: legacy('meaning')"
+   }
+  },
+  {
+   "id": "meaning-all",
+   "part": "meaning",
+   "home": "more",
+   "where": "All five on one page: the whole sheet, in More",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": ">Save it<"
+   },
+   "reach": {
+    "file": "src/MeaningPartPage.jsx",
+    "contains": "key: 'all', label: 'All five on one page'"
+   }
   }
  ]
 }

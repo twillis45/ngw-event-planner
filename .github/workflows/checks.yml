@@ -594,7 +594,7 @@ jobs:
     # Root in the container is fine for WebKit (Firefox is the browser that
     # needs a non-root HOME, and it does not run here).
     container:
-      image: mcr.microsoft.com/playwright:v1.61.1-noble
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
     # 45 -> 30: the suite itself takes ~13 min (95 tests); with no install
     # left, 30 is the suite plus checkout, two npm ci and the build, with room.
     timeout-minutes: 30

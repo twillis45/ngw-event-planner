@@ -40,7 +40,9 @@ test('a vendor’s deposit and balance are on their due dates, until paid', () =
 
 test('the invite shows on the day it went, as a sent row', () => {
   const [s] = of(EV, 'sent');
-  expect(s).toMatchObject({ date: '2026-11-20', label: 'Invite sent' });
+  // It says how it went out, from lib/guestPath (12/1/2026): this plan has only
+  // the date and no one recorded, so the link.
+  expect(s).toMatchObject({ date: '2026-11-20', label: 'Invite · Link shared' });
 });
 
 test('suggested sends sit on their dates, and none of them sends anything', () => {

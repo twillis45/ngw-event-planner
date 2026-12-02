@@ -3581,7 +3581,7 @@ export function _selectEventNextActionInner(event, prices = null) {
     return {
       level: 'critical',
       category: 'vendor',
-      title: `Send payment to ${v.name || 'this vendor'}.`,
+      title: `Send payment to ${v.name || 'this vendor'}${/\.$/.test(v.name || '') ? '' : '.'}`,
       // Declared (cause 1, part 2): the noun comes from this vendor's category.
       askKind: 'vendor-pay', vendorId: v.id,
       consequence: `Balance was due ${daysWord(od)} ago${v.cost ? ` (${fmtMoney0(v.cost)})` : ''}. Late payments can affect how the vendor prioritizes your event — better to settle now.`,

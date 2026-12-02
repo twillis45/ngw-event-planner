@@ -5,7 +5,7 @@
 // palette study's (renders-palettes/pal.js).
 import {
   INVITE_PALETTES, parseInviteStyle, formatInviteStyle, autoInvitePalette, monthPalette, arrangementsFor, arrange,
-  invitePaletteFor, inviteTone, measureColors, passesGate, worstOnPaper, contrastRatio, paperFoot, TODAY_CREAM,
+  invitePaletteFor, inviteTone, measureColors, passesGate, worstOnPaper, contrastRatio, paperFoot, TODAY_CREAM, worstOnDrawnDark,
 } from '../inviteTone';
 
 describe('the parser reads every value, old and new', () => {
@@ -73,8 +73,10 @@ describe('"Match my event", the whole mapping', () => {
 });
 
 describe('the contrast gate, at the sheet’s darkest point', () => {
-  test('all eight palettes, in their own order, pass', () => {
-    expect(INVITE_PALETTES).toHaveLength(8);
+  // Eight since 11/24/2026; burgundy, aubergine and teal & burnt orange added
+  // on the owner's word (12/2/2026: "rich burgundy, deep purple, deep orange paper too").
+  test('all eleven palettes, in their own order, pass', () => {
+    expect(INVITE_PALETTES).toHaveLength(11);
     for (const p of INVITE_PALETTES) {
       expect(passesGate(p)).toBe(true);
       expect(arrangementsFor(p)[0].index).toBe(0);
@@ -85,7 +87,9 @@ describe('the contrast gate, at the sheet’s darkest point', () => {
     for (const p of INVITE_PALETTES) {
       for (const a of arrangementsFor(p)) {
         offered++;
-        const m = measureColors(a);
+        // The cream-ink dark papers (owner, 12/2/2026) are admitted on the paper as
+        // drawn (a.gate 'drawn'); each is measured on the gate that admitted it.
+        const m = measureColors(a, a.gate === 'drawn' ? worstOnDrawnDark : worstOnPaper);
         expect([p.key, a.index, m.ink >= 4.5, m.accent >= 4.5, m.sub >= 4.5, m.yes >= 4.5]).toEqual([p.key, a.index, true, true, true, true]);
         // "Darkest point": the paper's shaded foot is one of the three it is measured on.
         expect(worstOnPaper(a.accent, a.paper)).toBeLessThanOrEqual(contrastRatio(a.accent, paperFoot(a.paper)) + 1e-9);

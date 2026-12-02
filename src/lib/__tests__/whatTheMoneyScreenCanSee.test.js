@@ -140,7 +140,10 @@ describe('what the money screen can and cannot see', () => {
     // section; Friendsgiving's host wine; NYE's all-cider toast; The Cookout's punch.
     // +1 on 11/22/2026 (Wanda audit P1-4): Retirement's signature-cocktail batch,
     // bought only on the signature pick.
-    expect(gated.length).toBe(61);
+    // +37 on 12/1/2026 (owner: liquor with complete coverage): the full bar's
+    // shared lines (barSpirits.js: liquor, mixers, garnish; a cooler bar has no
+    // garnish) on thirteen playbooks, bought only on the full, open or cooler bar.
+    expect(gated.length).toBe(98);
   });
 
   test('THE RED-PROOF, IN THE TEST: perturbing decor moves nothing, food moves a lot', () => {
