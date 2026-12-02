@@ -10168,6 +10168,12 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
    The part chips are not in the panel: the sidebar beside it already lists every
    part with its state (UX_11 rule 8, one door). Under 1280 nothing changes. */
 .part-chips{ display:flex; }
+/* Where you stand is a section heading here, like Who's confirmed and Worth
+   having a plan for beside it (owner, 12/2/2026: "Where You Stand title blends
+   in"): the board's small muted tile label read as a caption. The type scale's
+   small-label rule is !important, so this is too. */
+.stagewrap[data-shell="side"] .board[data-shell-view="plan"] .hero.elegant .bento .tile-a > .t-label{
+  font-size:var(--t-section) !important; font-weight:700 !important; letter-spacing:-.01em !important; color:var(--ink); margin:0 0 var(--sp-2); }
 @media (min-width:1280px){
   .stagewrap[data-shell="side"] .board[data-shell-view="plan"]{ display:grid; grid-template-columns:minmax(0, 760px) 320px minmax(0, 1fr); column-gap:var(--sp-7); align-items:start; }
   .stagewrap[data-shell="side"] .board[data-shell-view="plan"] > *,

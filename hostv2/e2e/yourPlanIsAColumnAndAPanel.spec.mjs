@@ -49,6 +49,9 @@ for (const [w, h] of [[1440, 900], [1920, 1080]]) {
     await expect(page.locator(`${BOARD} .bento .tile-b`)).toBeVisible();
     await expect(page.locator(`${BOARD} .bento .tile-c`)).toBeVisible();
     expect(await shownCount(page, `${BOARD} .bento .part-chips`)).toBe(0);
+    // Its title is a section heading, the size of Who's confirmed's (owner: it "blends in").
+    const size = (sel) => page.locator(sel).first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+    expect(await size(`${BOARD} .bento .tile-a > .t-label`), 'the section size, 20').toBe(20);
     // Every part is still one tap away, from the sidebar's list.
     await expect(page.getByText('Food, drinks & supplies', { exact: true }).first()).toBeVisible();
   });
