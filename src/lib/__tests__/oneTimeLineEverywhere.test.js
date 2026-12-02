@@ -51,7 +51,16 @@ describe('the exact case: "Start my event" for a Thanksgiving at 3 PM', () => {
   test('the card line, the note and the invite page say the same two times', () => {
     const ev = build('Thanksgiving on Saturday December 19 at 3pm');
     expect(eventTimeLine(ev)).toBe('2:00 PM, dinner at 3:00 PM');
-    // The host's note (doItForMe.timePhrase) is prose around the same clock.
-    expect(timePhrase(ev)).toBe('2:00 PM (dinner at 3:00 PM)');
+    // The host's note (doItForMe.timePhrase) says it the way the page does,
+    // from the same reader (owner, 12/1/2026): not "(dinner at 3:00 PM)".
+    expect(timePhrase(ev)).toBe('2:00 PM, dinner at 3:00 PM');
+    expect(timePhrase(ev)).toBe(eventTimeLine(ev));
   });
+});
+
+describe('the host note takes its wording from eventTimeLine, not a copy', () => {
+  test.each(CASES.filter((c) => c.event.startTimeMeans === 'serve' && /dinner at/.test(c.expect)).map((c) => [c.id, c]))(
+    '%s', (_id, c) => {
+      expect(timePhrase(c.event)).toBe(eventTimeLine(c.event));
+    });
 });
