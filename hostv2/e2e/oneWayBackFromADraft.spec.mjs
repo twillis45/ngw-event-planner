@@ -10,7 +10,7 @@
 // The rule now: a sheet opened from inside another has ONE control in its
 // header, "Done" (was "Close" until wave 1, 11/29/2026), and it returns to the sheet it came from. "‹ Sections" shows
 // only where the sheet is a section. Checked again after the phone turns.
-import { test, expect, settled, sheetSettled, openSectionByName, dateIn, openEventsSheet, partSurface, partTitle } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, dateIn, openEventsSheet, partSurface, partTitle, openVendorCards, openMoneySheet } from './fixtures.mjs';
 
 const EVENT = {
   id: 'oneback-ev', name: 'Maya’s 40th Birthday', type: 'Birthday', createdAt: '2026-11-01',
@@ -34,8 +34,11 @@ const boot = async (page) => {
   await settled(page);
 };
 
+// People you're hiring and Your money are part pages (the default since
+// 12/1/2026); the cards and the money sheet are one tap down (fixtures
+// openVendorCards, openMoneySheet), and the draft opens from a card there.
 const openDraft = async (page) => {
-  await openSectionByName(page, 'People you’re hiring');
+  await openVendorCards(page);
   await expect(partTitle(page)).toHaveText('People you’re hiring', { timeout: 8000 });
   await sheetSettled(page);
   const card = page.locator('.vcard', { hasText: 'Harvest Table Catering' }).first();
@@ -44,12 +47,19 @@ const openDraft = async (page) => {
   // (then the tap closes it). Measured ~1 in 60 on tablet. Retry the pair
   // until the draft is what is showing — the draft is the precondition here,
   // not the thing under test.
+  // Where the draft comes from, read just before it opens: the list on a phone
+  // ("People you’re hiring"), the opened card from 1024, where the card is its
+  // own column titled by the vendor (the part page is the default since 12/1/2026).
+  let from = '';
   await expect(async () => {
     await card.evaluate((c) => c.click());
+    await page.waitForTimeout(300);
+    from = (await title.innerText()).trim();
     await card.getByRole('button', { name: 'Draft a note instead', exact: true }).click({ timeout: 2000 });
     await expect(title).toHaveText(/Harvest Table Catering/, { timeout: 2000 });
   }).toPass({ timeout: 15000 });
   await sheetSettled(page);
+  return from;
 };
 
 // What the sheet header offers, as a host sees it: every visible control.
@@ -58,8 +68,7 @@ const headControls = (page) => page.locator('.sheet .sheet-head button:visible')
 
 // The label every other sheet's way out uses.
 const closeLabelOfASection = async (page) => {
-  await openSectionByName(page, 'Your money');
-  await sheetSettled(page);
+  await openMoneySheet(page);
   return page.locator('.sheet .sheet-head .sheet-done').innerText();
 };
 
@@ -67,10 +76,10 @@ test('the draft note has one way back, labeled like the rest, to where it came f
   await boot(page);
   const label = await closeLabelOfASection(page);
   expect(label).toBe('Done');
-  await openDraft(page);
+  const from = await openDraft(page);
   expect(await headControls(page)).toEqual([label]);
   await page.locator('.sheet .sheet-head .sheet-done').click();
-  await expect(partTitle(page)).toHaveText('People you’re hiring', { timeout: 8000 });
+  await expect(partTitle(page)).toHaveText(from, { timeout: 8000 });
 });
 
 test('turning the device keeps one way back on the draft note', async ({ page }) => {
