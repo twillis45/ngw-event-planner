@@ -9464,7 +9464,7 @@ input[data-cue], textarea[data-cue]{ outline:revert-layer; border-color:color-mi
    the colors leading the left and the preview pinned on the right. */
 @media (max-width:1023px){ .ivd-pv-frame{ max-height:340px; } }
 @media (min-width:1024px){
-  .ivd-split{ display:flex; gap:28px; align-items:flex-start; }
+  .ivd-split{ display:flex; gap:var(--sp-7); align-items:flex-start; }
   .ivd-main{ order:1; flex:1.15 1 0; min-width:0; }
   .ivd-side{ order:2; flex:1 1 0; min-width:0; position:sticky; top:0; }
   .ivd-side .ivd-pv{ margin-top:0; }
