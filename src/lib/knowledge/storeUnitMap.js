@@ -394,7 +394,7 @@ const SEARCH_ONLY = Object.freeze([
   { id: 'p_snacks', item: 'Session snacks (between catered meals)', term: 'snack variety pack' }, // DOT'S SNACK MIX ORIGINAL $6.99 · 14.0 oz
   { id: 'p_softdrinks', item: 'Soda', term: 'soda' }, // Sprite Lemon-Lime Caffeine Free Soda Cans $11.99 · 12 pk / 12 fl oz
   { id: 'p_starch', item: 'Roast potatoes (or rice / risotto)', term: 'red potatoes' }, // Harris Teeter Farmers Market Baby Red Potatoes $5.49 · 3 lb
-  { id: 'p_starch', item: 'Spaghetti OR grits', term: 'spaghetti' }, // Harris Teeter Spaghetti Pasta $1.99 ($1.18 sale) · 16 oz
+  { id: 'p_starch', item: 'Spaghetti or grits', term: 'spaghetti' }, // Harris Teeter Spaghetti Pasta $1.99 ($1.18 sale) · 16 oz
   { id: 'p_tableware', item: 'Paper towels', term: 'paper towels' }, // Bounty Paper Towels Select-A-Size White 6 Doub… $17.49 ($12.99 sale) · 6 rolls
   { id: 'p_veg', item: 'Crudité veg', term: 'veggie tray' }, // Fruit and Vegetable Tray Fresh Cut In Store Da… $16.00 · 64 oz
   { id: 'p_veg', item: 'Roasted vegetables', term: 'mixed vegetables' }, // Fresh Express Chopped Caesar Salad Kit $5.49 ($3.99 sale) · 10.4 oz
