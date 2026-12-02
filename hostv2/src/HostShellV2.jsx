@@ -1295,6 +1295,9 @@ export default function HostShellV2() {
   // The quiet line above the bar (toasts and Undo), in the page's flow, so it
   // never covers a control; and the first-open privacy note as a page row.
   const [shellLineSlot, setShellLineSlot] = useState(null);
+  // The open sheet's own line (flip triage, 12/2/2026): while a sheet is open a
+  // notice is drawn there, in the sheet's flow at its foot, above its buttons.
+  const [sheetLineSlot, setSheetLineSlot] = useState(null);
   const [privacyRow, setPrivacyRow] = useState(false);
   // The iPad held upright (?shell=new, S3): the sidebar slides in from the
   // pane bar's menu button, over the page.
@@ -30393,6 +30396,11 @@ export default function HostShellV2() {
               );
             })()}
             </div>
+            {/* A NOTICE RAISED IN A SHEET SITS IN THE SHEET (decision relayed
+                12/2/2026; UX_12 §1.3). The shell's own line is in the page, which
+                an open sheet covers, so on the new shell the sheet's notices are
+                drawn here: after the scroller, before the footer bar, in flow. */}
+            {shellOn && <div className="sheet-line" data-sheet-line ref={setSheetLineSlot} />}
             {pinnedBar}
           </div>
         </>
@@ -30636,7 +30644,8 @@ export default function HostShellV2() {
       {toastMsg && !kitLayer && !partsBeside && toastMeta.spotlight && !shellOn && <div className="toast-dim" aria-hidden="true" data-toast-dim />}
       {/* ?shell=new: the same line, drawn into the page's flow above the bar
           (.shell-line), so it never covers a control (UX_12 §1.3). */}
-      {toastMsg && !kitLayer && !partsBeside && ((el) => (shellOn && shellLineSlot ? createPortal(el, shellLineSlot) : el))(
+      {toastMsg && !kitLayer && !partsBeside && ((el) => (shellOn && sheet && sheetLineSlot ? createPortal(el, sheetLineSlot)
+        : shellOn && shellLineSlot ? createPortal(el, shellLineSlot) : el))(
         <div className={'toast on' + (toastTone === 'ok' ? ' ok' : '') + (toastMeta.spotlight ? ' spot' : '')} role="status" aria-live="polite">
           {toastMeta.title && <div className="toast-eye" data-toast-title>{toastMeta.title}</div>}
           {toastMeta.busy && <span className="busy-dot" aria-hidden="true" data-toast-busy />}

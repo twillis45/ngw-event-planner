@@ -90,10 +90,11 @@ export function foodPathState(ev, plan, { noKitchen = false } = {}) {
     menuOpen,
     dietNoted: safe(() => dietaryNoted(ev), false),
     dietLine,
-    // The host's own answers to the dietary question, as picked: a list, or one
-    // answer; "Nobody has one" says nothing to show.
-    dietPicked: Object.keys(picks).filter((id) => safe(() => isDietaryChoice({ id }), false))
-      .flatMap((id) => (Array.isArray(picks[id]) ? picks[id] : [picks[id]]))
+    // The restrictions the host recorded on the dietary question's chips, as
+    // picked; "Nobody has one" says nothing to show, and a single "how many"
+    // answer is not a restriction.
+    dietPicked: Object.keys(picks).filter((id) => safe(() => isDietaryChoice({ id }), false) && Array.isArray(picks[id]))
+      .flatMap((id) => picks[id])
       .map((x) => String(x || '').trim()).filter((x) => x && !/^\s*(nobody|no one|none)\b/i.test(x)).join(', '),
     bring: safe(() => bringingTally(plan), { named: 0, total: 0 }),
     lines: Number(plan && plan.shoppingCount) || 0,
