@@ -419,3 +419,14 @@ theBoardPackageFollowUps (row 5, dietary); dietaryHoldsTwo done.
   rule that is not loosened here. dietaryNoted is unchanged; the gate conflict is escalated.
   Unit: the dietary suites 77 / 77; full root suite before the revert 14946 / 14947, the one
   failure being that negative control.
+
+## A notice raised in a sheet sits in the sheet (decision relayed 12/2: option 1)
+While a sheet is open on the new shell, its notices render in the sheet's own line
+(`.sheet-line`, after `.sheet-body`, before the footer bar), in flow, never over a control.
+One rule for every notice (HostShellV2's toast portal), not only Instacart.
+- New spec aNoticeRaisedInASheetSitsInTheSheet (self-pinned, 390x844 and 1194x834): the
+  stepper's notice is inside the sheet, no visible control is under it (clipped to each
+  control's scroll container), a tap at Next's center reaches Next, and it opens the next
+  search.
+- Red first: with the portal switched off in a build, both rows and instacart's '"Next" opens
+  the next item's search' failed (notice not in the sheet; Next unreachable). With it: 11 / 11.

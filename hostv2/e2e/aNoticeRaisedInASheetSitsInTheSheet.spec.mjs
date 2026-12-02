@@ -52,14 +52,28 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
     await expect(toast, 'premise: the stepper raised its notice').toBeVisible();
     // In the sheet's own layer.
     expect(await toast.evaluate((t) => !!t.closest('.sheet'))).toBe(true);
-    // Over no control: no visible control of the sheet outside the notice overlaps it.
+    // Over no control: no control of the sheet outside the notice is drawn under
+    // it. A control scrolled past the scroller's edge is clipped there, so each
+    // control's box is cut to every clipping ancestor's box before it is compared.
     const overlaps = await toast.evaluate((t) => {
       const r = t.getBoundingClientRect();
       const sh = t.closest('.sheet') || document;
+      const visibleBox = (c) => {
+        let b = c.getBoundingClientRect();
+        let box = { l: b.left, r: b.right, t: b.top, b: b.bottom };
+        for (let p = c.parentElement; p && p !== document.body; p = p.parentElement) {
+          const cs = getComputedStyle(p);
+          if (/(auto|scroll|hidden|clip)/.test(cs.overflow + cs.overflowY + cs.overflowX)) {
+            const q = p.getBoundingClientRect();
+            box = { l: Math.max(box.l, q.left), r: Math.min(box.r, q.right), t: Math.max(box.t, q.top), b: Math.min(box.b, q.bottom) };
+          }
+        }
+        return box;
+      };
       return [...sh.querySelectorAll('button, a, input, select, textarea, [role="button"]')]
         .filter((c) => !t.contains(c))
-        .filter((c) => { const b = c.getBoundingClientRect(); return b.width > 0 && b.height > 0; })
-        .filter((c) => { const b = c.getBoundingClientRect(); return b.left < r.right - 1 && b.right > r.left + 1 && b.top < r.bottom - 1 && b.bottom > r.top + 1; })
+        .filter((c) => { const b = visibleBox(c); return b.r - b.l > 0 && b.b - b.t > 0; })
+        .filter((c) => { const b = visibleBox(c); return b.l < r.right - 1 && b.r > r.left + 1 && b.t < r.bottom - 1 && b.b > r.top + 1; })
         .map((c) => (c.innerText || c.getAttribute('aria-label') || c.tagName).trim().slice(0, 40));
     });
     expect(overlaps, 'controls under the notice').toEqual([]);
