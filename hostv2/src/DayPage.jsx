@@ -26,7 +26,7 @@ import { proposeStartTime, startTimeIsConfirmed } from '@app/lib/startTime';
 import { startTimeReading } from '@app/lib/startTimeFieldsToPersist';
 import { suggestableMoments } from '@app/lib/momentLibrary';
 import { partPath } from '@app/lib/partPath';
-import { DAY_PART, dayPathState, cueDoneLabel, dayStartQuestion } from '@app/lib/partPathsDay';
+import { DAY_PART, DAY_OF_LIST_LABEL, dayPathState, cueDoneLabel, dayStartQuestion } from '@app/lib/partPathsDay';
 
 export default function DayPage(props) {
   const {
@@ -40,6 +40,8 @@ export default function DayPage(props) {
   } = props;
   // The live day's path folds to one row; it opens in place (?parts=new).
   const [pathOpen, setPathOpen] = useState(false);
+  // After the doors open the day-of card steps aside; its path step still opens it (?parts=new).
+  const [listAfterDoors, setListAfterDoors] = useState(false);
   // THE DAY'S PENCIL OFFER, ONCE: an untimed day proposes a start (or asks her to
   // confirm ours). Read by the offer card and by the walk-through's button, which
   // steps down to soft while the offer is up — one lit button on The Day (owner,
@@ -154,7 +156,7 @@ export default function DayPage(props) {
                 return (
                   <div className="card dayof-card">
                     <SheetHero
-                      eyebrow={eyebrow}
+                      eyebrow={partsNew ? DAY_OF_LIST_LABEL : eyebrow}
                       star={`${done} of ${rc.items.length}`}
                       tone={done === rc.items.length ? 'ok' : undefined}
                       sub={done === rc.items.length
@@ -211,10 +213,13 @@ export default function DayPage(props) {
   })() : null;
   const pathLitsTheList = !!(dayPath && dayPath.action && dayPath.action.kind === 'day-of-list');
   // The list is on the page until the doors open (live), and always in preview.
-  const listOnPage = !liveDay || !doorsOpen;
+  // Under ?parts=new the step always opens it: unticked prep after the doors is
+  // still true (orchestrator, 12/2/2026), so the list opens in place under the path.
+  const listOnPage = !liveDay || !doorsOpen || !!partsNew;
   const openDayOfList = () => {
     setDayofHidden(false);
-    requestAnimationFrame(() => { const el = document.querySelector('[data-dayof-item]'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+    if (liveDay && doorsOpen) setListAfterDoors(true);
+    requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.querySelector('[data-dayof-item]'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }));
   };
   // THE LIVE DAY IS UNCLUTTERED (owner, 12/1/2026: "Day of information needs
   // to be extremely uncluttered"). On the live day the path folds to one row,
@@ -428,6 +433,7 @@ export default function DayPage(props) {
                 </div>
               )}
               {foldDay && !pathLitsTheList && dayPathEl}
+              {foldDay && doorsOpen && listAfterDoors && dayOfCard(DAY_OF_LIST_LABEL)}
               {cuesAfterNow.length > 0 && (
                 <div className="then">
                   {/* Bridges the Happening Now bounding box straight into the

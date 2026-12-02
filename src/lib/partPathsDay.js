@@ -22,6 +22,9 @@ import { parseMin } from './dayAlerts';
 import { partPath } from './partPath';
 import { DATE_PART, datePathState } from './partPathsB';
 
+/** The day-of list's one name: the path's step and the card it opens (orchestrator, 12/2/2026). */
+export const DAY_OF_LIST_LABEL = 'Before guests arrive';
+
 const PHASE_STEPS = [
   { k: 'setup', label: 'Setup' },
   { k: 'doors', label: 'Doors' },
@@ -99,7 +102,7 @@ export const DAY_PART = {
   key: 'day',
   questions: [],
   steps: [
-    { k: 'before', label: 'Before guests arrive', when: (s) => !!s.dayOf,
+    { k: 'before', label: DAY_OF_LIST_LABEL, when: (s) => !!s.dayOf,
       done: (s) => s.dayOf.done >= s.dayOf.total, now: (s) => s.beforeLit,
       value: (s) => s.dayOf.done + ' of ' + s.dayOf.total },
     ...PHASE_STEPS.map(phaseStep),

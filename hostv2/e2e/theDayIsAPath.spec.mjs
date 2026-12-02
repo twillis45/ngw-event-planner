@@ -224,3 +224,29 @@ test('without ?parts=new the pencil offer is as it was', async ({ page }) => {
   await expect(page.getByText('Want me to pencil in times?')).toBeVisible();
   await expect(page.locator('[data-day-question]')).toHaveCount(0);
 });
+
+// ── THE LIST STAYS REACHABLE, UNDER ONE NAME (orchestrator, 12/2/2026) ──────
+test('after the doors open, the day-of step still opens its list', async ({ page }) => {
+  await boot(page, { at: '19:10:00' });
+  // The card steps aside once guests are due...
+  await expect(page.locator('.dayof-card:not([data-day-path])')).toHaveCount(0);
+  await openPath(page);
+  // ...but unticked prep is still true: the step opens the list in place.
+  const before = step(page, 'before');
+  await expect(before).toHaveJSProperty('tagName', 'BUTTON');
+  await before.click();
+  await expect(page.locator('.dayof-card:not([data-day-path]) [data-dayof-item]').first()).toBeInViewport();
+  await expect(page.locator('.dayof-card:not([data-day-path])')).toContainText('Before guests arrive');
+});
+
+test('preview: the path step and the card it opens share one name', async ({ page }) => {
+  await boot(page, { date: dateIn(10) });
+  const card = page.locator('.dayof-card:not([data-day-path])');
+  await expect(card).toContainText('Before guests arrive');
+  await expect(card).not.toContainText('Before the big day');
+});
+
+test('without ?parts=new the preview card keeps its old name', async ({ page }) => {
+  await boot(page, { date: dateIn(10), flag: false });
+  await expect(page.locator('.dayof-card').first()).toContainText('Before the big day');
+});

@@ -190,3 +190,12 @@ describe('dayStartQuestion: asked only while the start time is ours', () => {
     expect(dayStartQuestion({ id: 'q', type: 'Birthday' }, { hhmm: '18:00', label: '6:00 PM' })).toBe(null);
   });
 });
+
+// ── ONE NAME FOR THE DAY-OF LIST (orchestrator, 12/2/2026) ──────────────────
+// The path's step and the card it opens are one list with one name.
+import { DAY_OF_LIST_LABEL } from '../partPathsDay';
+
+test('the day-of list has one name, and the path step reads it', () => {
+  expect(DAY_OF_LIST_LABEL).toBe('Before guests arrive');
+  expect(DAY_PART.steps.find((s) => s.k === 'before').label).toBe(DAY_OF_LIST_LABEL);
+});
