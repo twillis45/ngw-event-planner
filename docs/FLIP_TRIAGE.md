@@ -30,7 +30,7 @@ Of the 895:
 | aShortLandscapeFitsEveryAsk, answers | (c) the new shell must show no fold; the limit is the screen | same spec |
 | aShortLandscapeFitsEveryAsk, fold handle | (a) ?shell=old | theShellHasFourTabs :40, :47 |
 | foldAtTheFoot | (a) ?shell=old | theShellHasFourTabs :40, :47 |
-| aTallIPadGetsItsOwnBoard | (a), to pin | new: theIpadShellHasASidebar "fill the screen between them", "centered in the pane"; theIpadPortraitShellHasAMenu "equal gutters" |
+| aTallIPadGetsItsOwnBoard | (a) ?shell=old&parts=old on the 25 failing rows; the ribbon and "Who’s confirmed" rows pass on the new views and stay unpinned | new: theIpadShellHasASidebar "fill the screen between them", "centered in the pane"; theIpadPortraitShellHasAMenu "equal gutters" |
 
 ## Bucket (b), fixed
 - ?elegant=0 in dark: the shell's action slot lit the ask (ruling 31). The stagewrap
@@ -80,10 +80,23 @@ still wait on the old part page's .sheet / #sheet-title; the part page is [data-
 The explicit old-view rows now name ?parts=old / ?shell=old: eachPartHasItsPage,
 groupAHasItsPages, theChecklistHasItsPage (old-shell rows also ?shell=old, beside
 their "new shell" rows), theDayTheRoomAndTheSeatsHaveTheirPages (?parts=old only),
-theIpadPortraitShellHasAMenu and theIpadShellHasASidebar (negative controls, ?shell=old).
+theIpadPortraitShellHasAMenu and theIpadShellHasASidebar (negative controls, ?shell=old),
+aTallIPadGetsItsOwnBoard (25 rows, ?shell=old&parts=old; 38 / 39 green after the pin).
+
+Not the flip: aTallIPadGetsItsOwnBoard:352 (the weather in the tall header) fails on
+12/2 on the new views and on ?shell=old&parts=old alike, so it is outside this triage.
+
+## Sheets & part pages (this session; vendors, board, iPad and Day/After are on sibling branches)
+In progress. fixtures.mjs gains partSurface(page) / partTitle(page): the open part page
+([data-parts-kit], not under a card) or the guests kit under the new default, the .sheet
+under ?parts=old. The 83 specs in this group that wait on .sheet / #sheet-title had
+`.locator('.sheet').last()` → partSurface and `.locator('#sheet-title')` → partTitle
+mechanically; no assertion changed. Run: scratchpad sheetRun.sh (resumable chunks).
+Where a part page keeps the old sheet one tap down (Food's "The list" opens the old
+food sheet), the spec takes that tap; listed per spec below as each one lands.
 
 ## iPad / landscape and Day / After (branch flip-triage-ipad-day)
-Desktop project, run on its own. aTallIPadGetsItsOwnBoard is pinned by the triage session and not touched here.
+Desktop project, run on its own. aTallIPadGetsItsOwnBoard belongs to the triage session and is not touched here.
 
 | Spec | Rows | Bucket | What changed | New-view coverage |
 |---|---|---|---|---|

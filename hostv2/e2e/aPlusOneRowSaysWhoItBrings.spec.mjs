@@ -5,7 +5,7 @@
 //   · Marcus's row reads "+3 (Nia + 2 boys)", never "+1 +3 (Nia + 2 boys)";
 //   · the vendor sheet's "Booked so far" counts the seven hired vendors, not
 //     the two friends on the list — "3 of 7", the board's own numbers.
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, partSurface } from './fixtures.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
 // sheet. The shared kit is now the default Guests door (its own specs cover the
@@ -27,7 +27,7 @@ const boot = async (page) => {
 test('the guest row prints the party as written', async ({ page }) => {
   await boot(page);
   await openSectionByName(page, 'Guests', { settle: 700 });
-  const sheet = page.locator('.sheet').last();
+  const sheet = partSurface(page);
   await expect(sheet.getByText('+3 (Nia + 2 boys)').first()).toBeVisible();
   expect(await sheet.textContent()).not.toContain('+1 +3');
 });
@@ -35,7 +35,7 @@ test('the guest row prints the party as written', async ({ page }) => {
 test('"Booked so far" counts hired vendors only', async ({ page }) => {
   await boot(page);
   await openSectionByName(page, /People you/);
-  const sheet = page.locator('.sheet').last();
+  const sheet = partSurface(page);
   const hero = sheet.getByText('Booked so far').first().locator('xpath=..');
   await expect(hero).toContainText('3 of 7');
 });

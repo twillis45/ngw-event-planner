@@ -8,7 +8,7 @@
 // one now (lib/taskEngine timelineStepResolved). Unit proof, including the
 // arrivals-grid and bought-shop cases:
 // src/lib/__tests__/aStepTheChecklistCallsHandledIsNotOverdue.test.js.
-import { test, expect, dateIn, settled } from './fixtures.mjs';
+import { test, expect, dateIn, settled, partSurface } from './fixtures.mjs';
 
 const EV = {
   id: 'E2E_retired_steps', name: 'Test', type: 'Other', date: dateIn(20),
@@ -38,7 +38,7 @@ test('the hero does not ask to catch up on steps the checklist calls handled', a
   await settled(page);
   // PREMISE: the checklist calls every step handled.
   await page.locator('.srail-row', { hasText: 'Your checklist' }).first().click();
-  await expect(page.locator('.sheet').last()).toContainText(/Every step is handled/i);
+  await expect(partSurface(page)).toContainText(/Every step is handled/i);
   await page.keyboard.press('Escape');
   const hero = await page.locator('.hero').first().innerText();
   expect(hero.length).toBeGreaterThan(40);

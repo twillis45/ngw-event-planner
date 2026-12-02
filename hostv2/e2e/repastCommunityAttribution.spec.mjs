@@ -18,7 +18,7 @@
 // fallback, so a plain localStorage write after load loses a race with the
 // sync — driven by hand first and watched the server restore a different event
 // over the seed, twice. addInitScript runs before the app boots and wins.
-import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, dateIn, partSurface } from './fixtures.mjs';
 
 const REPAST_ID = 'e2e-repast-community';
 
@@ -135,11 +135,11 @@ const bootCookout = async (page) => {
 
 // ONE FOOD PAGE (owner, 11/24/2026): Bringing is a section of the page, not a
 // tab, and its head carries the count the tab did.
-const bringingSection = (page) => page.locator('.sheet').last().locator('[data-food-section="bringing"]');
+const bringingSection = (page) => partSurface(page).locator('[data-food-section="bringing"]');
 test('the page offers Bringing, counted', async ({ page }) => {
   await boot(page);
   await expect(bringingSection(page).locator('.shelf-label').first()).toHaveText(/Bringing\s*·\s*0 of 11 spoken for/i);
-  await expect(page.locator('.sheet').last().locator('[data-food-section="list"]')).toBeVisible();
+  await expect(partSurface(page).locator('[data-food-section="list"]')).toBeVisible();
 });
 
 test('the Bringing panel lists the dishes and charges the host nothing', async ({ page }) => {

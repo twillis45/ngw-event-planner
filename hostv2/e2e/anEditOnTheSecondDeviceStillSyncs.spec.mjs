@@ -19,6 +19,7 @@
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
 
+import { partTitle } from './fixtures.mjs';
 const BASE = previewUrl(5244);
 const PROJECT = 'https://synctest.supabase.co';
 const STUDIO = '11111111-2222-3333-4444-555555555555';
@@ -77,7 +78,7 @@ const boot = async (page) => {
 
 const shownGuests = async (page) => {
   await page.locator('button', { hasText: 'planned around' }).first().click();
-  await expect(page.locator('#sheet-title')).toBeVisible();
+  await expect(partTitle(page)).toBeVisible();
   const text = (await page.locator('body').innerText()).replace(/\s+/g, ' ');
   const m = text.match(/Your people (\d+)/);
   if (!m) throw new Error('guest count not found in: ' + text.slice(0, 300));

@@ -9,7 +9,7 @@
 // writing the invite needs (the link in it is verified first).
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
-import { dateIn } from './fixtures.mjs';
+import { dateIn, partTitle } from './fixtures.mjs';
 
 const BASE = previewUrl(5255);
 const API = 'https://gold07-mock.invalid';
@@ -52,7 +52,7 @@ test('a missing place and an unconfirmed time are asked for before the invite is
 
   const check = page.locator('[data-invite-check]');
   await expect(check).toBeVisible({ timeout: 10_000 });
-  await expect(page.locator('#sheet-title')).toHaveText('Before your invite goes out');
+  await expect(partTitle(page)).toHaveText('Before your invite goes out');
   await expect(check.locator('[data-invite-check-item="date"]')).toHaveAttribute('data-ok', '1');
   await expect(check.locator('[data-invite-check-item="time"]')).toHaveAttribute('data-ok', '0');
   await expect(check.locator('[data-invite-check-item="place"]')).toHaveAttribute('data-ok', '0');

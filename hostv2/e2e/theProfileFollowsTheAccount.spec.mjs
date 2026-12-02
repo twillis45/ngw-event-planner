@@ -21,6 +21,7 @@
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
 
+import { partSurface, partTitle } from './fixtures.mjs';
 const BASE = previewUrl(Number(process.env.PW_SYNCTEST_PORT || 5244));
 const PROJECT = 'https://synctest.supabase.co';
 const STUDIO = '11111111-2222-3333-4444-555555555555';
@@ -111,7 +112,7 @@ const settle = async (page, ms = 2000) => {
 const openSettings = async (page) => {
   await page.goto(BASE + '?elegant=1&open=settings');
   await settle(page);
-  await expect(page.locator('#sheet-title')).toHaveText('You & settings', { timeout: 15000 });
+  await expect(partTitle(page)).toHaveText('You & settings', { timeout: 15000 });
 };
 
 const localProfile = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-profile') || 'null'));
@@ -182,7 +183,7 @@ test.describe('preferences follow the account', () => {
     const pa = await a.newPage();
     await install(pa, account, { local: { 'ngw-hostv2-last-event': 'test-day-before-vendors' } });
     await openSettings(pa);
-    const sheet = pa.locator('.sheet').last();
+    const sheet = partSurface(pa);
     // Toggles say On / Off since cohesion G5 (owner, 11/24/2026); the row names the setting.
     const tog = (s, label) => s.locator('.later-row', { has: pa.locator('.t', { hasText: new RegExp('^' + label + '$') }) }).first().getByRole('button');
     await expect(tog(sheet, 'Light mode')).toHaveText('Off'); await tog(sheet, 'Light mode').click();
@@ -196,8 +197,8 @@ test.describe('preferences follow the account', () => {
     await pa.waitForTimeout(300);
     await pa.locator('.srail-row', { hasText: 'Food, drinks & supplies' }).first().click();
     // One food page (owner, 11/24/2026): no Shop tab; Copy heads the list.
-    await pa.locator('.sheet').last().getByText('Copy the shopping list').first().click({ timeout: 10000 });
-    await pa.locator('.sheet').last().getByRole('radio', { name: 'Tighter' }).click();
+    await partSurface(pa).getByText('Copy the shopping list').first().click({ timeout: 10000 });
+    await partSurface(pa).getByRole('radio', { name: 'Tighter' }).click();
     await pa.waitForTimeout(1200);
     await expect.poll(() => account.profile && account.profile.draftTone, { timeout: 8000 }).toBe('tighter');
     expect(account.profile).toMatchObject({ theme: 'light', messageSoundMuted: true, analyticsOff: true, draftTone: 'tighter' });
@@ -216,7 +217,7 @@ test.describe('preferences follow the account', () => {
       optout: localStorage.getItem('ngw-analytics-optout'),
     }));
     expect(stored).toEqual({ theme: 'light', voice: 'tighter', muted: '1', optout: '1' });
-    const sb = pb.locator('.sheet').last();
+    const sb = partSurface(pb);
     const togB = (label) => sb.locator('.later-row', { has: pb.locator('.t', { hasText: new RegExp('^' + label + '$') }) }).first().getByRole('button');
     await expect(togB('Light mode')).toHaveText('On');
     await expect(togB('Sound')).toHaveText('Off');

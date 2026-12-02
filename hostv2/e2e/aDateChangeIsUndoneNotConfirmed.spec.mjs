@@ -5,7 +5,7 @@
 // deleted."). Nothing is deleted, so the change now lands, its toast says what
 // falls after the last day ("they're kept"), and Undo puts the dates back.
 import { test, expect } from '@playwright/test';
-import { settled, sheetSettled, dateIn } from './fixtures.mjs';
+import { settled, sheetSettled, dateIn, partSurface } from './fixtures.mjs';
 
 const TRIP = { id: 'g-dates', name: 'Lake Weekend', type: 'Group Trip', date: dateIn(40), endDate: dateIn(43),
   createdAt: new Date(Date.now() - 30 * 864e5).toISOString(), venueCity: 'Annapolis', venueState: 'MD',
@@ -27,9 +27,9 @@ test('shrinking the dates asks nothing: the toast says two things now fall after
   await settled(page);
   await page.locator('button.chip', { hasText: /^Date & time$/ }).first().click();
   await sheetSettled(page);
-  const last = page.locator('.sheet').last().getByLabel('Last day');
+  const last = partSurface(page).getByLabel('Last day');
   await last.fill(dateIn(41));
-  await page.locator('.sheet').last().getByRole('button', { name: 'Move everything to these dates' }).click();
+  await partSurface(page).getByRole('button', { name: 'Move everything to these dates' }).click();
   await expect(page.locator('.toast')).toContainText('Dates changed. 2 things now fall after the last day — they’re kept.');
   expect(dialogs, 'no native confirm').toBe(0);
   await expect.poll(async () => (await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0])).endDate).toBe(dateIn(41));

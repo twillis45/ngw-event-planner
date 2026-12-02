@@ -4,7 +4,7 @@
 // the guests who haven't declined, plus "Someone not on the list…" for the
 // church kitchen or a neighbor. With no named guests it stays a text field
 // (friendsBringTheSides covers that).
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, partSurface } from './fixtures.mjs';
 
 const EV = {
   id: 'e2e-bringers', name: 'My Friendsgiving', type: 'Friendsgiving', date: dateIn(10), startTime: '16:00',
@@ -31,7 +31,7 @@ const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw
 test('Bringing: each dish picks from guests who haven\'t declined, or someone not on the list', async ({ page }) => {
   await boot(page);
   // One food page (owner, 11/24/2026): Bringing is a section, not a tab.
-  const sheet = page.locator('.sheet').last();
+  const sheet = partSurface(page);
   await sheet.locator('.fstat', { hasText: 'Mac and cheese' }).first().click();
   const pick = sheet.getByLabel(/Who is bringing/);
   const options = await pick.locator('option').allTextContents();
@@ -67,7 +67,7 @@ test('Add an item: who\'s bringing it is picked from the guest list too', async 
 test('Bringing: tapping away closes the picker, and Escape leaves a dish as it was', async ({ page }) => {
   await boot(page);
   // One food page (owner, 11/24/2026): Bringing is a section, not a tab.
-  const sheet = page.locator('.sheet').last();
+  const sheet = partSurface(page);
   await sheet.locator('.fstat', { hasText: 'Mac and cheese' }).first().click();
   await expect(sheet.getByLabel(/Who is bringing/)).toBeFocused();
   await page.keyboard.press('Tab');

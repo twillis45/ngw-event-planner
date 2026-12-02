@@ -6,7 +6,7 @@
 // instead. Neither sends anything. Done or Escape returns to Guests. Without
 // the flag the old QR sheet opens. The reply-link check is a mocked GET; every
 // non-GET request is aborted. Made-up names only.
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, partTitle } from './fixtures.mjs';
 
 const CODE = 'w2dqrcode00000001';
 const NAMES = ['Rosa Lane', 'Marcus Bell'];
@@ -64,6 +64,6 @@ test('Escape closes the QR first, and keeps Guests', async ({ page }) => {
 
 test('without the flag the old QR sheet opens, unchanged', async ({ page }) => {
   await boot(page, [390, 844], false);
-  await expect(page.locator('#sheet-title')).toHaveText('Scan to RSVP');
+  await expect(partTitle(page)).toHaveText('Scan to RSVP');
   await expect(page.locator('[data-qr-sheet]')).toHaveCount(0);
 });

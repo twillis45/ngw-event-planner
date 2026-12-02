@@ -18,7 +18,7 @@
 //   5  DIETARY NEEDS COUNTS THE MEALS. The food page's "Dietary needs" row says
 //      "N meals unanswered" while guests who answered have company who did not.
 import { test, expect } from '@playwright/test';
-import { settled, sheetSettled, dateIn, openSectionByName } from './fixtures.mjs';
+import { settled, sheetSettled, dateIn, openSectionByName, partTitle } from './fixtures.mjs';
 
 const PHONE = { width: 390, height: 844 };
 // iPad landscape too (owner, 11/24/2026: the 1000-1279 widths still wore the
@@ -81,7 +81,7 @@ for (const vp of DESKS) {
     // One click is still the events sheet.
     await page.locator('[data-tt-title]').click();
     await sheetSettled(page);
-    await expect(page.locator('#sheet-title')).toHaveText('Your plans');
+    await expect(partTitle(page)).toHaveText('Your plans');
     await ctx.close();
   });
 }

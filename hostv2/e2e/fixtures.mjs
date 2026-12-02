@@ -272,6 +272,16 @@ export const sheetSettled = (page, timeout = 15_000) =>
     return (sh.innerText || '').trim().length > 40;          // and it has content
   }, null, { timeout });
 
+// THE OPEN PART'S SURFACE (flip triage, 12/2/2026): a part page or the guests
+// kit under the new default, the .sheet under ?parts=old (and every section
+// that is still a sheet, e.g. Your plans). A part page with a card open over it
+// is data-under and inert, so the card is the surface. partTitle is that
+// surface's title: #sheet-title on a sheet, the page's h1 on a part page.
+export const partSurface = (page) =>
+  page.locator('.sheet, [data-parts-kit]:not([data-under]), [data-guests-kit]').last();
+export const partTitle = (page) =>
+  page.locator('.sheet #sheet-title, [data-parts-kit]:not([data-under]) h1.lt, [data-guests-kit] h1.lt').last();
+
 // ─── THE PHONE'S PILL TUCKS AWAY ON SCROLL DOWN (owner ruling 5, 11/23/2026) ─
 // It comes back when she scrolls up, so a door that starts on the pill first
 // scrolls the board up a little, the way she would, and waits for it. A no-op

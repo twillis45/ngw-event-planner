@@ -10,7 +10,7 @@
 // sidebar the lead risk docks beside the list, alone, titled with its name at
 // section size; below 1024 a row opens the old sheet over the page at that risk.
 // Without the flag the old sheet opens, unchanged. Made-up plans only.
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, partTitle } from './fixtures.mjs';
 
 const PLAN = {
   createdAt: '2026-11-20', date: dateIn(40), guestCount: 60, guestCountSource: 'host', guestMode: 'list',
@@ -44,7 +44,7 @@ const openPage = async (page) => {
 const oldCount = async (page, kit) => {
   await kit.getByRole('button', { name: 'More' }).click();
   await page.locator('[data-more] [data-row="all"]').click();
-  await expect(page.locator('#sheet-title')).toHaveText(DOOR);
+  await expect(partTitle(page)).toHaveText(DOOR);
   const star = await page.locator('.sheet[role="dialog"]').last().getByText(/to know about$/).first().innerText();
   return Number(star.match(/^(\d+)/)[1]);
 };
@@ -56,7 +56,7 @@ for (const vp of [[390, 844], [834, 1194], [1024, 768], [1194, 834], [390, 844, 
     await boot(page, vp, PLAN, false);
     await openSectionByName(page, DOOR, { settle: 600 });
     await expect(page.locator('[data-parts-kit]')).toHaveCount(0);
-    await expect(page.locator('#sheet-title')).toHaveText(DOOR);
+    await expect(partTitle(page)).toHaveText(DOOR);
   });
 
   test(`${at}: the page: the old sheet's count and sentence, the tiers start to finish, every risk a row`, async ({ page }) => {
@@ -103,8 +103,8 @@ for (const vp of [[390, 844], [834, 1194], [1024, 768], [1194, 834], [390, 844, 
       // That one risk, titled with its name at section size, no hero.
       await expect(sheet.locator('[data-risk-row]')).toHaveCount(1);
       const name = await kit.locator('[data-part-rows="risks"] [data-row]').first().locator('.nm').evaluate((el) => el.firstChild.textContent.trim());
-      await expect(page.locator('#sheet-title')).toHaveText(name);
-      await expect(page.locator('#sheet-title')).toHaveCSS('font-size', '20px');
+      await expect(partTitle(page)).toHaveText(name);
+      await expect(partTitle(page)).toHaveCSS('font-size', '20px');
       await expect(sheet.getByText(/to know about$/)).toHaveCount(0);
       // The tier says itself once in the card (its tag), not again as a group
       // head (coordinator's 1440 render, 12/1/2026: "Worth planning now" three
@@ -115,13 +115,13 @@ for (const vp of [[390, 844], [834, 1194], [1024, 768], [1194, 834], [390, 844, 
       const second = kit.locator('[data-part-rows="risks"] [data-row]').nth(1);
       const name2 = await second.locator('.nm').evaluate((el) => el.firstChild.textContent.trim());
       await second.click();
-      await expect(page.locator('#sheet-title')).toHaveText(name2);
+      await expect(partTitle(page)).toHaveText(name2);
     } else {
       await expect(page.locator('.sheet[role="dialog"]')).toHaveCount(0);
       const row = kit.locator('[data-part-rows="risks"] [data-row]').first();
       const name = await row.locator('.nm').evaluate((el) => el.firstChild.textContent.trim());
       await row.click();
-      await expect(page.locator('#sheet-title')).toHaveText(DOOR);
+      await expect(partTitle(page)).toHaveText(DOOR);
       await expect(kit).toHaveAttribute('data-under', '');
       await expect(sheet.locator('[data-risk-row].rowfocus')).toContainText(name);
       await page.keyboard.press('Escape');

@@ -22,7 +22,7 @@
 // Pinned to 390px — the dietary picker is the mobile-flagship surface and this
 // is the geometry the behavior was driven at. Running it at six viewports
 // would buy six identical results.
-import { test, expect, settled } from './fixtures.mjs';
+import { test, expect, settled, partSurface } from './fixtures.mjs';
 
 const EV = 'my-crab-feast';
 
@@ -40,7 +40,7 @@ const boot = async (page) => {
   // real path, not a hand-seeded sheet.
   await page.getByText('Plan the food', { exact: false }).first().click();
   await settled(page);
-  const sheet = page.locator('.sheet').last();
+  const sheet = partSurface(page);
   // YOUR CHOICES MOVED TO THE PLAN TAB (2026-09-24). The spread sheet split
   // into Plan / Bringing / Shop so the planning rows would stop sitting on top
   // of the shopping list; the sheet opens on Shop, so the door is one tap

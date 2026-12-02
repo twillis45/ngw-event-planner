@@ -8,7 +8,7 @@
 // banner, which reads the same list. Its subtitle claimed "their arrival time
 // and your address" for every note; it now says only what the note carries.
 // Jest twin: src/lib/__tests__/confirmEveryBooking.test.js.
-import { test, expect, settled, sheetSettled, dateIn, openSectionByName, checklistStepAction } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, dateIn, openSectionByName, checklistStepAction, partSurface, partTitle } from './fixtures.mjs';
 
 const STEP = 'Confirm every reservation: the place to stay, the dinners, and anything else that is booked';
 const trip = (id, days, extra = {}) => ({
@@ -42,13 +42,13 @@ const openFromTheRow = async (page) => {
   await sheetSettled(page);
   await (await checklistStepAction(page, 'Reconfirm each booking')).click();
   await sheetSettled(page);
-  return page.locator('.sheet').last();
+  return partSurface(page);
 };
 
 test('the row opens "Confirm every booking": the stay first, then only the booked vendors', async ({ page }) => {
   await boot(page, trip('e2e-confirm-all', 20));
   const sheet = await openFromTheRow(page);
-  await expect(sheet.locator('#sheet-title')).toHaveText('Confirm every booking');
+  await expect(partTitle(sheet)).toHaveText('Confirm every booking');
   const rows = sheet.locator('.sweep-row');
   await expect(rows).toHaveCount(2);
   await expect(rows.first()).toHaveAttribute('data-sweep-stay');
@@ -70,7 +70,7 @@ test('"Open the stay" goes to Where everyone stays', async ({ page }) => {
   await stay.getByRole('button', { name: 'Open the stay' }).click();
   // The cockpit is its own page (?demo=lodging); a pass-locked trip opens the lodging sheet.
   await expect.poll(async () => /[?&]demo=lodging\b/.test(page.url())
-    || (await page.locator('#sheet-title').allInnerTexts()).includes('Travel & where everyone stays'), { timeout: 15_000 }).toBe(true);
+    || (await partTitle(page).allInnerTexts()).includes('Travel & where everyone stays'), { timeout: 15_000 }).toBe(true);
 });
 
 test('two days out, the reconfirm banner counts only the booked vendor', async ({ page }) => {
@@ -81,8 +81,8 @@ test('two days out, the reconfirm banner counts only the booked vendor', async (
   await expect(banner).not.toContainText('2 vendors');
   await banner.getByRole('button', { name: 'Draft a reconfirm for each' }).click();
   await sheetSettled(page);
-  const sheet = page.locator('.sheet').last();
-  await expect(sheet.locator('#sheet-title')).toHaveText('Reconfirm your vendors');
+  const sheet = partSurface(page);
+  await expect(partTitle(sheet)).toHaveText('Reconfirm your vendors');
   await expect(sheet.locator('[data-sweep-stay]')).toHaveCount(0);
   await expect(sheet.locator('.sweep-row')).toHaveCount(1);
   await expect(sheet).not.toContainText('Biscuit Love');

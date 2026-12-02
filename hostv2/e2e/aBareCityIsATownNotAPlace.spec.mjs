@@ -8,7 +8,7 @@
 // and the toast says "Springfield, VA noted. Add the place's name when you have
 // it." A real place name is still saved as the place (the control).
 import { test, expect } from '@playwright/test';
-import { settled, openSectionByName, sheetSettled } from './fixtures.mjs';
+import { settled, openSectionByName, sheetSettled, partSurface } from './fixtures.mjs';
 
 const OWN = { id: 'g-bare-city', name: 'Rosa’s 40th', type: 'Birthday', date: '2027-04-17', guests: [], vendors: [], budget: [], timeline: [] };
 const boot = async (page) => {
@@ -27,7 +27,7 @@ const boot = async (page) => {
 };
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
 const save = async (page, text) => {
-  const sheet = page.locator('.sheet').last();
+  const sheet = partSurface(page);
   await sheet.getByLabel('The place’s name or street address').fill(text);
   await sheet.getByRole('button', { name: 'Save', exact: true }).first().click();
 };

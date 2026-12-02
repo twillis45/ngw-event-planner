@@ -4,7 +4,7 @@
 // sides." Each traditional side is now its own line. Under the default potluck
 // (the host makes the main) every side is a friend's dish: listed under
 // Bringing, $0 to the host, and each one asks who is bringing it.
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, partSurface } from './fixtures.mjs';
 
 const boot = async (page) => {
   await page.addInitScript((e) => {
@@ -29,9 +29,9 @@ const boot = async (page) => {
 test('the potluck sides are friends\' dishes: under Bringing, each one asks who brings it', async ({ page }) => {
   await boot(page);
   // One food page (owner, 11/24/2026): Bringing is a section of it, not a tab.
-  const bringing = page.locator('.sheet').last().locator('[data-food-section="bringing"]');
+  const bringing = partSurface(page).locator('[data-food-section="bringing"]');
   await expect(bringing).toBeVisible();
-  const sheet = page.locator('.sheet').last();
+  const sheet = partSurface(page);
   await expect(sheet).toContainText('Your friends are bringing these dishes. You are buying the rest.');
   for (const dish of ['Green beans', 'Sweet potatoes', 'Mac and cheese', 'Cranberry sauce', 'Stuffing']) {
     await expect(sheet.locator('.fstat', { hasText: dish }).first()).toBeVisible();

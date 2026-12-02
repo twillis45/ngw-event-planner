@@ -6,7 +6,7 @@
 // "+ New plan" in the plan switcher; All sections and Search move into Your plan.
 // Nothing the old bar did is lost; the last test is the old bar, unchanged.
 // Made-up plan.
-import { test, expect, settled, dateIn, openEventsSheet } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openEventsSheet, partTitle } from './fixtures.mjs';
 
 const EV = {
   id: 'cust-shell', name: 'Thanksgiving at ours', type: 'Thanksgiving', createdAt: '2026-11-20', date: dateIn(18),
@@ -65,7 +65,7 @@ test('a section row opens that section', async ({ page }) => {
   await boot(page);
   await tab(page, 'Your plan').click();
   await page.locator('[data-your-plan] [data-yp-section]', { hasText: 'Your money' }).click();
-  await expect(page.locator('#sheet-title')).toHaveText('Your money');
+  await expect(partTitle(page)).toHaveText('Your money');
 });
 
 test('The Day and After are their own tabs', async ({ page }) => {
@@ -83,7 +83,7 @@ test('Create is "+ New plan" in the plan switcher', async ({ page }) => {
   await boot(page);
   await openEventsSheet(page);
   await page.getByRole('button', { name: '+ New plan' }).click();
-  await expect(page.locator('#sheet-title')).toHaveCount(0);
+  await expect(partTitle(page)).toHaveCount(0);
   await expect(page.getByPlaceholder(/crab feast/i).first()).toBeVisible();
 });
 

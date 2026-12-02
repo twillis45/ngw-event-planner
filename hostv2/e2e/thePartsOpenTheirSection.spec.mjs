@@ -6,7 +6,7 @@
 // a door to its section (the one opener the chips and the tall iPad's ribbon
 // use), and the panel says what a host needs and nothing about the engine.
 import { test, expect } from '@playwright/test';
-import { settled, dateIn } from './fixtures.mjs';
+import { settled, dateIn, partSurface } from './fixtures.mjs';
 
 const EV = { id: 'ev-parts-open', name: 'Rosa’s Harvest Dinner', type: 'Dinner Party', date: dateIn(24), startTime: '18:00', startTimeSource: 'host',
   venue: 'Home', venueKind: 'home', venueAddress: '42 Elm Ct, Springfield, VA 22150', venueCity: 'Springfield', venueState: 'VA',
@@ -42,7 +42,7 @@ test('a handled part opens its section: Date & time, Where it happens, Guests', 
     await expect(row, name).toContainText('handled');
     expect(await row.evaluate((e) => e.tagName), `${name} is a button`).toBe('BUTTON');
     await row.click();
-    const sh = page.locator('.sheet').last();
+    const sh = partSurface(page);
     await expect(sh, `${name} opens a section`).toBeVisible();
     await expect(sh).toContainText(sheetText);
     await page.keyboard.press('Escape');

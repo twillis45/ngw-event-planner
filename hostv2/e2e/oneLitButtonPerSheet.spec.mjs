@@ -12,7 +12,7 @@
 // counts (rounds 1 and 2) never exceeded one either. This is the guard that
 // keeps it so. Red-proofed: "Change" beside "Use $2,200" in Your money turned
 // from .mini into .cta fails it with "Your money: Use $2,200 | Change".
-import { test, expect, settled, sheetSettled, openSectionByName, dateIn } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, dateIn, partSurface } from './fixtures.mjs';
 import { OWN, MOMENTS } from './theDayStageFixture.mjs';
 
 const EVENT = {
@@ -58,10 +58,10 @@ const sectionNames = async (page) => {
     await page.locator('[data-tt-bar]').getByRole('button', { name: 'All sections', exact: true }).click();
   } else {
     await page.locator('.ev-eyebrow').first().click();
-    await page.locator('.sheet').last().getByText('Jump to a section', { exact: false }).first().click();
+    await partSurface(page).getByText('Jump to a section', { exact: false }).first().click();
   }
   await sheetSettled(page);
-  const names = await page.locator('.sheet').last().locator('.sec-row .f-name, [data-door] > span').allInnerTexts();
+  const names = await partSurface(page).locator('.sec-row .f-name, [data-door] > span').allInnerTexts();
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);
   return names.map((n) => n.trim()).filter(Boolean);

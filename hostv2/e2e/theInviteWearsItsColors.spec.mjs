@@ -8,7 +8,7 @@
 //   · an existing event with a blank inviteStyle still renders today's cream,
 //     with the contrast-passing rust.
 // Made-up names and places only; every API request is answered here.
-import { test, expect } from './fixtures.mjs';
+import { test, expect, partTitle } from './fixtures.mjs';
 import { dateIn, sheetSettled } from './fixtures.mjs';
 
 const API = 'https://e2e-mock.invalid';
@@ -54,7 +54,7 @@ const settledInvite = async (page) => {
 test('a palette, then an arrangement, recolors the live preview, and the guest sees the same after save', async ({ page }) => {
   await seed(page, EVENT({ inviteStyle: '' }));
   await page.goto('?open=invite');
-  await expect(page.locator('#sheet-title')).toHaveText('Invite page', { timeout: 10_000 });
+  await expect(partTitle(page)).toHaveText('Invite page', { timeout: 10_000 });
   await sheetSettled(page);
   const pv = '[data-invite-preview]';
   await expect(page.locator(`${pv} .inv2-sheet`)).toBeVisible();

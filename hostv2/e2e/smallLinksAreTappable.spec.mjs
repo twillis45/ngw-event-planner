@@ -5,7 +5,7 @@
 // ::after), so the line keeps its look and the target grows. Measured as a
 // finger would find it — elementFromPoint up and down from the center — not by
 // the box, which an ::after does not change.
-import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, dateIn, partSurface } from './fixtures.mjs';
 
 const EVENT = { id: 'cust-taps', name: 'Linden Supper', type: 'Dinner Party', date: dateIn(30),
   guestCount: 24, guestMode: 'count', guestCountSource: 'host', budget: [], vendors: [], guests: [], timeline: [] };
@@ -70,7 +70,7 @@ test('the "Mid-range $…" tier and the Space rows are big enough to tap', async
   // since the owner's 11/24/2026 copy ruling it is the "Mid-range $300" tier in
   // the tier row, and it is held to the same 44px. Since 11/26/2026 ("As
   // rendered is fine") the tiers are the question's choice rows.
-  const use = page.locator('.sheet').last().locator('.optrow', { hasText: /^Mid.range/ }).first();
+  const use = partSurface(page).locator('.optrow', { hasText: /^Mid.range/ }).first();
   await expect(use).toHaveCount(1);
   await use.evaluate((el) => el.scrollIntoView({ block: 'center' }));
   expect(await hitHeight(use), 'Mid-range $… tier').toBeGreaterThanOrEqual(44);

@@ -14,7 +14,7 @@
 // On the passgate bundle (5266), the only one with billing live; every request
 // to its API host is answered below. Same harness as
 // passSalesPausedSaysPaused.spec.mjs.
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, partSurface, partTitle } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
 
 const API = 'https://passgate-mock.invalid';
@@ -53,7 +53,7 @@ const boot = async (page, stamp, { held = false, path = '?elegant=1' } = {}) => 
 };
 const bootShell = async (page, stamp, opts) => { await boot(page, stamp, opts); await settled(page); };
 
-const sheet = (page) => page.locator('.sheet').last();
+const sheet = (page) => partSurface(page);
 const LODGING_LOCK = /Where everyone stays lives here .* It’s part of the destination toolkit/;
 const DAYS_LOCK = /The weekend plan lives here .* It’s part of the destination toolkit/;
 const POOL_LOCK = /Who pays for what lives here .* It’s part of the destination toolkit/;
@@ -62,11 +62,11 @@ test.describe('no pass held: each surface the pass sells is teased with the pass
   test('lodging: the board door opens the locked sheet instead of leaving for the cockpit', async ({ page }) => {
     await bootShell(page, LOCKED);
     await openSectionByName(page, 'Travel & where everyone stays');
-    await expect(page.locator('#sheet-title')).toHaveText('Travel & where everyone stays');
+    await expect(partTitle(page)).toHaveText('Travel & where everyone stays');
     await expect(sheet(page).getByText(LODGING_LOCK)).toBeVisible();
     expect(new URL(page.url()).searchParams.get('demo')).toBeNull();
     await sheet(page).getByRole('button', { name: DOOR, exact: true }).click();
-    await expect(page.locator('#sheet-title')).toHaveText('The One-Event Pass');
+    await expect(partTitle(page)).toHaveText('The One-Event Pass');
   });
 
   test('lodging cockpit, reached by its own URL: the backstop teases it too, and its door opens the pass', async ({ page }) => {
@@ -75,14 +75,14 @@ test.describe('no pass held: each surface the pass sells is teased with the pass
     await expect(page.locator('.lc-rail')).toHaveCount(0);
     await page.getByRole('button', { name: DOOR, exact: true }).click();
     await settled(page);
-    await expect(page.locator('#sheet-title')).toHaveText('The One-Event Pass');
+    await expect(partTitle(page)).toHaveText('The One-Event Pass');
     expect(new URL(page.url()).searchParams.get('open')).toBeNull();
   });
 
   test('the weekend plan: teased in Your days, no editor', async ({ page }) => {
     await bootShell(page, LOCKED);
     await openSectionByName(page, 'Your days');
-    await expect(page.locator('#sheet-title')).toHaveText('Your days');
+    await expect(partTitle(page)).toHaveText('Your days');
     const lock = sheet(page).getByText(DAYS_LOCK);
     await lock.scrollIntoViewIfNeeded();
     await expect(lock).toBeVisible();
@@ -90,17 +90,17 @@ test.describe('no pass held: each surface the pass sells is teased with the pass
     // Inward planning stays open: the dates are one tap away in Date & time.
     await expect(sheet(page).getByRole('button', { name: /Change the dates in Date & time/ })).toBeVisible();
     await sheet(page).getByRole('button', { name: DOOR, exact: true }).click();
-    await expect(page.locator('#sheet-title')).toHaveText('The One-Event Pass');
+    await expect(partTitle(page)).toHaveText('The One-Event Pass');
   });
 
   test('who pays for what: teased, no pool controls', async ({ page }) => {
     await bootShell(page, LOCKED);
     await openSectionByName(page, 'Who pays for what');
-    await expect(page.locator('#sheet-title')).toHaveText('Who pays for what');
+    await expect(partTitle(page)).toHaveText('Who pays for what');
     await expect(sheet(page).getByText(POOL_LOCK)).toBeVisible();
     await expect(sheet(page).getByText('How the money works')).toHaveCount(0);
     await sheet(page).getByRole('button', { name: DOOR, exact: true }).click();
-    await expect(page.locator('#sheet-title')).toHaveText('The One-Event Pass');
+    await expect(partTitle(page)).toHaveText('The One-Event Pass');
   });
 
   // G63 (owner ruling 11/19/2026): "Find places near the party" sold the pass
@@ -111,7 +111,7 @@ test.describe('no pass held: each surface the pass sells is teased with the pass
     const row = page.locator('[data-venue-stay]');
     await expect(row.getByRole('button', { name: 'Find places near the party' })).toHaveCount(0);
     await row.getByRole('button', { name: 'Where everyone stays — with the Pass', exact: true }).click();
-    await expect(page.locator('#sheet-title')).toHaveText('Travel & where everyone stays');
+    await expect(partTitle(page)).toHaveText('Travel & where everyone stays');
     await expect(sheet(page).getByText(LODGING_LOCK)).toBeVisible();
   });
 });
@@ -131,7 +131,7 @@ for (const [label, stamp, held] of [['pass held', LOCKED, true], ['stamped free 
     test('the weekend plan: the editor is there', async ({ page }) => {
       await bootShell(page, stamp, { held });
       await openSectionByName(page, 'Your days');
-      await expect(page.locator('#sheet-title')).toHaveText('Your days');
+      await expect(partTitle(page)).toHaveText('Your days');
       const use = sheet(page).getByRole('button', { name: 'Use this plan' });
       await use.scrollIntoViewIfNeeded();
       await expect(use).toBeVisible();

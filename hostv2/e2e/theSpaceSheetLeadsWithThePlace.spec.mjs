@@ -7,7 +7,7 @@
 //   · "Venue / location — Set: 271 Whitaker Rd, Pasadena MD, Pasadena" sat
 //     directly above "Guest arrival — Add your street address so guests know
 //     exactly where to go." The street she typed is the address.
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, partSurface } from './fixtures.mjs';
 
 const openSpace = async (page) => {
   await page.addInitScript((e) => {
@@ -28,7 +28,7 @@ const openSpace = async (page) => {
   await openSectionByName(page, 'Space, seats');
   await expect(page.locator('.sheet').getByText(/^The place$/i).first()).toBeVisible();
   await settled(page);
-  return page.locator('.sheet').last();
+  return partSurface(page);
 };
 
 test('the hero speaks to the place, not to helpers listed at the bottom', async ({ page }) => {
@@ -66,7 +66,7 @@ test('a place named for a person reads "Vida\'s is set", not "The Vida\'s"', asy
   await page.goto('?elegant=1');
   await settled(page);
   await openSectionByName(page, 'Space, seats');
-  const text = (await page.locator('.sheet').last().textContent()).replace(/\s+/g, ' ');
+  const text = (await partSurface(page).textContent()).replace(/\s+/g, ' ');
   expect(text).toMatch(/Vida['’]s is set/);
   expect(text).not.toMatch(/The Vida/);
 });

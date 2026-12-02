@@ -13,7 +13,7 @@
 // `event.foodOwner` is the one record. A name set on Bringing is on Shop and
 // Plan; a name set on Shop is on Bringing; a brought dish is neither bought nor
 // skipped; and the spread opens on the tab the work is on.
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, partSurface } from './fixtures.mjs';
 
 const ALL_SET = {
   hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts',
@@ -51,7 +51,7 @@ const boot = async (page, ev, route = '?elegant=1') => {
   await settled(page);
 };
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
-const sheet = (page) => page.locator('.sheet').last();
+const sheet = (page) => partSurface(page);
 // ONE FOOD PAGE (owner, 11/24/2026): no tabs. Bringing is the one section
 // that lists a brought dish (the list's "… are bringing" group and Plan's
 // "Who's bringing what" row are gone), and a door lands on a SECTION:

@@ -17,7 +17,7 @@
 //      harness, every request answered here), and on the guest's invite.
 // Every name, address and number below is made up. Nothing is sent: every
 // request to the API or the auth project is answered by this file.
-import { test, expect } from './fixtures.mjs';
+import { test, expect, partTitle } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
 import { dateIn, settled, sheetSettled } from './fixtures.mjs';
 
@@ -50,7 +50,7 @@ const seed = async (page, ev) => {
 const openPanel = async (page, over) => {
   await seed(page, EVENT(over));
   await page.goto('?open=invite');
-  await expect(page.locator('#sheet-title')).toHaveText('Invite page', { timeout: 10_000 });
+  await expect(partTitle(page)).toHaveText('Invite page', { timeout: 10_000 });
   await sheetSettled(page);
   await expect(page.locator('[data-invite-preview] .inv2-sheet')).toBeVisible();
 };
@@ -270,7 +270,7 @@ test.describe('the host photo in You & settings', () => {
     }, [session(), EVENT()]);
     await page.goto(BASE + '?open=settings');
     await settled(page);
-    await expect(page.locator('#sheet-title')).toHaveText('You & settings', { timeout: 10_000 });
+    await expect(partTitle(page)).toHaveText('You & settings', { timeout: 10_000 });
     await sheetSettled(page);
     const row = page.locator('[data-host-photo-row]').first();
     await expect(row).toContainText('initials');

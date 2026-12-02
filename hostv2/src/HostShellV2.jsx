@@ -17757,7 +17757,11 @@ export default function HostShellV2() {
                       <span className="of">of {planned} planned</span>
                       <button className="mini" onClick={() => {
                         const el = document.getElementById('v2-actual-attendance');
-                        const actual = Number(el && el.value);
+                        // An empty field is not a count: Number('') is 0, and recording
+                        // that nobody came would size the next plan from 0 (12/2/2026).
+                        const typed = String((el && el.value) || '').trim();
+                        if (!typed) { toast('Add a count.'); if (el) el.focus(); return; }
+                        const actual = Number(typed);
                         if (!Number.isFinite(actual) || actual < 0) { toast('The real headcount — a number.'); return; }
                         try {
                           const entry = { eventId: event.id, date: (event.date && String(event.date).slice(0, 10)) || undefined, attendance: { planned, actual } };

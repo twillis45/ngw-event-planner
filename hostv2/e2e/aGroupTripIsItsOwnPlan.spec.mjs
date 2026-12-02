@@ -1,4 +1,4 @@
-import { test, expect, settled, openSectionByName, checklistText } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, checklistText, partSurface } from './fixtures.mjs';
 
 // ─── A GROUP TRIP IS ITS OWN PLAN (G61, 11/19/2026) ─────────────────────────
 // The plan item's own sentence, typed the way a host types it. In the 40-host
@@ -32,7 +32,7 @@ test('typed in one sentence, a girls’ trip becomes a multi-day destination pla
 
   // The calls a group-trip organizer makes, in its own words.
   await openSectionByName(page, 'Calls to make');
-  const calls = page.locator('.sheet').last();
+  const calls = partSurface(page);
   await expect(calls).toContainText('How does the money work');
   await expect(calls).toContainText('Are you playing golf');
 
