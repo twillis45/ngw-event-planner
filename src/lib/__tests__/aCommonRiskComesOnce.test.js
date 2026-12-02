@@ -106,6 +106,11 @@ describe('setup and cleanup are the host\'s when the host has the space', () => 
     expect(out).not.toContain(shared('running-late'));
     expect(out).not.toContain(shared('cleanup'));
   });
+  test('a booked caterer sets up and clears, so neither is hers', () => {
+    const catered = ids(ev('Birthday', { venueKind: 'home', vendors: BOOKED }));
+    expect(catered).not.toContain(shared('running-late'));
+    expect(catered).not.toContain(shared('cleanup'));
+  });
 });
 
 describe('a risk she already covered stays covered', () => {

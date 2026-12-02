@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-02",
+    "through": "v2026.12.02.11",
+    "headline": "Common problems read the same in every plan",
+    "bullets": [
+      "The final headcount, running out of ice or drinks, weather, a vendor who cancels, setup running late and cleanup now read the same way in every kind of event, each with one short fix and a page to open.",
+      "Each shows only when it applies: weather only when part of your event is outside, a vendor cancelling only once you’ve booked one."
+    ]
+  },
+  {
+    "date": "2026-12-02",
     "through": "v2026.12.02.9",
     "headline": "Change what you paid right on the row",
     "bullets": [

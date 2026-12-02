@@ -11,8 +11,8 @@
 //   vendor-no-show   Worth planning now   a hired vendor is booked
 //   weather          Worth planning now   any part may be outside, no rain plan yet
 //   ice              Keep an eye on it    food on the plan
-//   running-late     Keep an eye on it    the host sets up the space
-//   cleanup          Minor                the host has the space afterward
+//   running-late     Keep an eye on it    the host sets up the space (no booked caterer)
+//   cleanup          Minor                the host has the space afterward (no booked caterer)
 //
 // The playbook rows that said the same thing in other words were removed. A
 // row that is the same problem WITH its own detail (Juneteenth's red drink,

@@ -3619,14 +3619,16 @@ function safetyFactsFor(event, pb) {
 }
 // …and for the shared common risks: a booked hire can cancel; an outdoor part
 // with no rain plan written needs one; the host sets up and clears a space
-// that is hers or rented, never a restaurant's or a hotel's.
+// that is hers or rented, never a restaurant's or a hotel's, and not when a
+// booked caterer is doing it (the renders, 12/2/2026: a catered wedding at a
+// hall was told cleanup falls on her).
 function commonFactsFor(event, safety) {
   const safe = (fn) => { try { return !!fn(); } catch (_e) { return false; } };
   return {
     food: !!(safety && safety.food),
     vendorBooked: safe(() => (Array.isArray(event.vendors) ? event.vendors : []).some((v) => isReconfirmable(v))),
     outdoorsNoPlan: safe(() => mayBeOutdoors(event) && !String(event.rainPlan || '').trim()),
-    hostsSpace: !!(safety && safety.food) && safe(() => !['restaurant', 'hotel'].includes(venueFor(event).kind)),
+    hostsSpace: !!(safety && safety.food) && safe(() => !['restaurant', 'hotel'].includes(venueFor(event).kind) && !bookedVendorIn(event, 'catering')),
   };
 }
 
