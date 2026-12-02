@@ -59,14 +59,14 @@ From the 11/17 self-test (`docs/audits/2026-11-17_SECURITY_SELF_TEST.md`) and th
 | ID | Was | Fixed by |
 |---|---|---|
 | H1 | Any account could email any address from the product's domain (phishing relay) | Recipient must be stored on the account's own event; 40 sends per event per day; escaping |
-| F1 | A deleted event's id could be recreated and its guests' answers read | Migration 029 retires deleted ids |
+| F1 | A deleted event's id could be recreated and its guests' answers read | Migration 029 retires deleted ids. **12/2: 029 appears not applied in production (§9); until the owner confirms it, F1 is in scope** |
 | M1 | The pass charge could be skipped by editing the event | Migration 030: the stamp survives edits |
 | M2 | AI cost abuse (per-minute limit only) | Daily caps per user and overall |
 | M3 | Anonymous overwrite of price records | Insert-if-absent; lists capped |
 | M4 | Repeated co-host invite emails | 20 per event per day |
 | M5 | Adding someone to a studio as owner without consent | Invitations only as planner or assistant (030) |
 | D1 | Backend dependency advisories | Upgraded; `pip-audit` clean on 11/17 |
-| S9-1 | The RSVP purge function was callable by the anon key | Migration 019 revokes it; attested in production 11/11 |
+| S9-1 | The RSVP purge function was callable by the anon key | Migration 019 revokes it; attested in production 11/11; rechecked live 12/2 |
 
 **Open and accepted (Low), known:** L1 DocuSign OAuth state (legacy shell only); L2 webhook relay DNS-rebinding probe and raw error text; L3 no unique index on family and calendar codes; L4 cached sign-ins outlive expiry by up to 5 minutes; L5 guest email opt-in not verified; L6 weak client-portal approval token (legacy); L7 `safe_fetch` lets 100.64.0.0/10 and Teredo through; L8 bookmarklet host match by substring; L9 root build-tool npm advisories (not shipped); L10 route-auth test gaps; M5 remainder (legacy shell sign-in join).
 
@@ -118,7 +118,7 @@ No costs are given here: none were sourced. Get written quotes (a fixed price fo
 
 ## 9. Recheck of what changed since 11/17 (not independent)
 
-Done by the development assistant on 12/2/2026. Like the self-test, it is **not independent**.
+Done by the development assistant on 12/2/2026. Like the self-test, it is **not independent**: it does not close SEC-4.
 
 **From the repo (static), done:**
 
@@ -129,4 +129,23 @@ Done by the development assistant on 12/2/2026. Like the self-test, it is **not 
 | Tables added since the self-test (031–037) | All have RLS on. `push_subscriptions` is owner-scoped (`user_id = auth.uid()`) for signed-in users; `email_stops`, `host_reminders_sent`, `guest_links` and `held_host_alerts` have no browser policy or grant (server only) |
 | CORS (repo config) | `ALLOWED_ORIGINS` on Render lists the old github.io origin, the custom domain, `http://localhost:3000` and `capacitor://localhost`, and the default regex admits localhost and LAN origins. Credentials are off and auth is a bearer token, so this is Low/informational; trimming the development origins from production is a tidy-up |
 
-**Live checks: not yet run.** The live half (TLS and headers on the new domain, HSTS, mixed content, the github.io redirect, CORS on the live API, a live grant check of the purge function through the anon key, and the self-test's open items) sends requests to production and is held for the owner's go-ahead. Its results will be added here.
+**Live, black-box, 12/2/2026, with the owner's go-ahead.** Read-only requests only. Nothing was written, no email was sent, and no real row was read: the table checks asked for a row *count* only (`HEAD` with `Prefer: count=exact`), and the function checks used an argument proven harmless first (below). TLS certificates could not be inspected from this environment, whose outbound proxy terminates TLS; an outside tester should check them.
+
+| Severity | Finding | Evidence | Next step |
+|---|---|---|---|
+| **High (to confirm)** | **Migration 029 appears not to be applied in production**, so the 11/17 fix for F1 (a deleted event's id could be recreated and its guests' answers read) may not be live | `public.retired_event_ids` (029) answers `PGRST205: Could not find the table in the schema cache`. Four tables with the identical "revoke all from public, anon, authenticated" (`rate_counters` 030, `email_stops` 031, `host_reminders_sent` 032, `held_host_alerts` 037) answer 401, so they exist. Later migrations are applied; 029 is not | Owner, in the SQL Editor (read-only): `select to_regclass('public.retired_event_ids');` and `select tgname from pg_trigger where tgname ilike '%retire%';`. If missing, apply 029. Proving the takeover itself needs writes: test environment only |
+| Medium (O2, still open) | **The web app sends no security headers**: no CSP, no HSTS, no X-Frame-Options or frame-ancestors, no X-Content-Type-Options, no Referrer-Policy. GitHub Pages cannot set response headers, and HSTS is not sent for a custom domain even with Enforce HTTPS on. The sign-in token is in localStorage, so with no CSP any script injection could read it; the app can also be framed (clickjacking) | Response headers of `/`, `/hostv2/` and `/hostv4/` show only `server: GitHub.com` and `cache-control`. No `<meta>` CSP in `/hostv2/` | A meta CSP in the HTML (it cannot set frame-ancestors); for full headers, a host or CDN in front that can set them (for example Cloudflare in front of Pages) |
+| Low | The production API accepts development origins in CORS: `http://localhost:3000`, LAN addresses (`http://192.168.1.50:5173` was allowed) and `capacitor://localhost` | Preflight responses echo those origins. Credentials are off and auth is a bearer token, so this is not a data path on its own | Drop the localhost and LAN entries from the production `ALLOWED_ORIGINS` and regex, keeping the app origins |
+| Low | The API's responses observed carry no HSTS header | `GET /` on the API: `server: cloudflare`, `x-render-origin-server: uvicorn`, no `strict-transport-security` | Add HSTS at the API (a response middleware) or at the edge |
+| Owner check (O1) | CAPTCHA on sign-in: the client is wired for Cloudflare Turnstile (`captchaToken` in the bundle); whether Supabase **enforces** it server-side cannot be checked without a real sign-in, which sends an email | Bundle contains Turnstile and `captchaToken`; `/auth/v1/settings` shows sign-up open, email and Google sign-in | Owner: confirm in Supabase → Authentication that CAPTCHA protection is on |
+
+**Checked and sound (live):**
+- **S9-1:** the anon key calling `purge_old_rsvp_submissions` gets `42501 permission denied for function`. So do the two other server-only cleanup functions, `purge_old_guest_activity` and `guest_photos_due_for_purge`. The permission check fails before the function runs.
+- **Row-level security:** every one of the 34 tables that exist answers the anon key with either no grant (401, 21 tables) or **zero visible rows** (13 tables).
+- **Schema listing locked:** `/rest/v1/` (the schema listing) refuses the anon key: "Only the service_role API key can be used for this endpoint".
+- **Redirects:** `http://` on the custom domain redirects 301 to `https://`. Every `twillis45.github.io/ngw-event-planner/…` path, over http or https, redirects 301 to the https custom domain, so the old http holdout is gone.
+- **No mixed content:** the page and all 23 script chunks call HTTPS hosts only.
+- **Only the publishable key ships:** the bundle holds one Supabase key, role `anon`; no service-role key.
+- **CORS on the API:** the https app origin is allowed; the http twin, an unrelated origin and `null` are refused (400).
+
+How the function argument was proven harmless before use: `older_than_days = 2147483647` pushes the cutoff past PostgreSQL's timestamp range, so the delete statement itself fails with `timestamp out of range` and removes nothing. Checked on a local PostgreSQL 16 with the function's own body: all seeded rows survived, including one dated 500 BC, and a revoked role got `permission denied`. Each call also asked PostgREST to roll back (`Prefer: tx=rollback`).
