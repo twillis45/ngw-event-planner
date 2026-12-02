@@ -1,0 +1,32 @@
+== https://events.noguessworksystems.com/hostv2/
+HTTP/1.1 200 Connection Established
+HTTP/2 200 
+server: cloudflare
+cache-control: max-age=600
+cf-cache-status: DYNAMIC
+== https://events.noguessworksystems.com/hostv4/
+HTTP/1.1 200 Connection Established
+HTTP/2 200 
+server: cloudflare
+cache-control: max-age=600
+cf-cache-status: DYNAMIC
+== http://events.noguessworksystems.com/hostv4/
+HTTP/1.1 301 Moved Permanently
+location: https://events.noguessworksystems.com/hostv4/
+server: cloudflare
+== https://twillis45.github.io/ngw-event-planner/hostv4/
+HTTP/1.1 200 Connection Established
+HTTP/2 301 
+server: GitHub.com
+location: https://events.noguessworksystems.com/hostv4/
+== https://events.noguessworksystems.com/hostv2/sw.js
+HTTP/1.1 200 Connection Established
+HTTP/2 200 
+server: cloudflare
+cache-control: max-age=14400
+cf-cache-status: HIT
+== API
+HTTP/1.1 200 Connection Established
+HTTP/2 200 
+access-control-allow-origin: https://events.noguessworksystems.com
+200
