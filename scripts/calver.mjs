@@ -68,9 +68,15 @@ export function latestCalverDate(tags = []) {
 // A newest entry without `through` is behind: a same-day date used to pass
 // while eight releases shipped under one entry. No tags (a shallow checkout)
 // → nothing to compare against.
+//
+// QUIET RELEASES (owner, 12/1/2026): a release that shipped nothing a host can
+// see (work behind a flag) has nothing to write. hostv2/src/whatsNew.quiet.json
+// names them; `quiet` here skips them. Every other release still needs an entry
+// whose `through` reaches it.
 const order = (t) => (t ? `${t.day}.${String(t.n).padStart(4, '0')}` : '');
-export function whatsNewIsBehind(entries, tags) {
-  const last = (tags || []).map(parse).filter(Boolean).map(order).sort().pop();
+export function whatsNewIsBehind(entries, tags, quiet = []) {
+  const skip = new Set((quiet || []).map(parse).filter(Boolean).map(order));
+  const last = (tags || []).map(parse).filter(Boolean).map(order).filter((o) => !skip.has(o)).sort().pop();
   if (!last) return false;
   // The list is newest first (whatsNewIsCurrent pins that); among same-day
   // entries the first one is the newest, and it is the one that says `through`.
@@ -98,11 +104,13 @@ if (isMain) {
   } else if (cmd === 'check-whats-new') {
     const file = process.argv[3] || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'hostv2', 'src', 'whatsNew.json');
     const entries = JSON.parse(fs.readFileSync(file, 'utf8'));
+    let quiet = [];
+    try { quiet = JSON.parse(fs.readFileSync(file.replace(/whatsNew\.json$/, 'whatsNew.quiet.json'), 'utf8')).quiet || []; } catch { quiet = []; }
     const tags = git('tag', '-l', 'v*');
     const covers = (entries.find((e) => e.through) || {}).through || '(no `through`)';
     const lastTag = tags.filter((t) => /^v\d{4}\./.test(t)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).pop() || null;
-    if (whatsNewIsBehind(entries, tags)) {
-      console.log(`::warning::What's new is behind: the newest entry covers ${covers}, the last release is ${lastTag}. Add an entry for what shipped to hostv2/src/whatsNew.json and set its \`through\`.`);
+    if (whatsNewIsBehind(entries, tags, quiet)) {
+      console.log(`::warning::What's new is behind: the newest entry covers ${covers}, the last release is ${lastTag}. Add an entry for what shipped to hostv2/src/whatsNew.json and set its \`through\`, or, if it shipped nothing a host can see, name it in hostv2/src/whatsNew.quiet.json.`);
     } else {
       console.log(`What's new is current: covers ${covers}, last release ${lastTag || '(no tags fetched)'}.`);
     }
