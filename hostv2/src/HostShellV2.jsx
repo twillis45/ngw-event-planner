@@ -12269,24 +12269,6 @@ export default function HostShellV2() {
           in one outlined pill with no fill. It hides while she scrolls down
           and comes back when she scrolls up (the dock's own reading,
           dockHidden). Not at the 13" portrait iPad: the rail is its menu. */}
-      {/* ── THE FOUR TABS (owner, 11/29/2026; UX_12 §2) ──────────────────────
-          ?shell=new on the phone: four places, never actions. Create is
-          "+ New plan" in the plan switcher; All sections and Search live in
-          Your plan (⌘K still opens search). Only the selected tab wears the
-          accent. Without the switch the pill below is unchanged. */}
-      {shellTabs && (
-        <nav className="shell-tabs" data-shell-tabs aria-label="Places in your plan">
-          {SHELL_TABS.map(([id, label, glyph]) => (
-            <button key={id} type="button" className={'shell-tab' + (shellView === id ? ' on' : '')} data-shell-tab={id}
-              aria-current={shellView === id ? 'page' : undefined} onClick={() => goShellTab(id)}>
-              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{glyph}</svg>
-              <span>{label}</span>
-            </button>
-          ))}
-        </nav>
-      )}
-      {shellTabs && <div className="shell-line" data-shell-line ref={setShellLineSlot} />}
-      {shellTabs && shellView === 'next' && <div className="shell-cta" data-shell-cta ref={setShellCtaSlot} />}
       {/* ── THE IPAD HELD UPRIGHT: ONE PANE (?shell=new, S3; UX_13 §1–§2) ─────
           The pane's bar: the menu button on its left (it slides the sidebar in
           over the page), the place's name, and the pane's one action on its
@@ -17965,6 +17947,29 @@ export default function HostShellV2() {
             </p>
           )}
       </div>
+      {/* AFTER THE APP IN THE DOCUMENT (flip triage, 12/2/2026): the phone's
+          action slot, saved line and tabs sit under the page by flex order
+          (styles.css, THE NEW SHELL ON THE PHONE). Before the app in the DOM,
+          a screen reader and the Tab key met "Plan with $4,000" and the tabs
+          before the question it answers (theRoomsReachTheBudgetScreen). */}
+      {/* ── THE FOUR TABS (owner, 11/29/2026; UX_12 §2) ──────────────────────
+          ?shell=new on the phone: four places, never actions. Create is
+          "+ New plan" in the plan switcher; All sections and Search live in
+          Your plan (⌘K still opens search). Only the selected tab wears the
+          accent. Without the switch the pill below is unchanged. */}
+      {shellTabs && (
+        <nav className="shell-tabs" data-shell-tabs aria-label="Places in your plan">
+          {SHELL_TABS.map(([id, label, glyph]) => (
+            <button key={id} type="button" className={'shell-tab' + (shellView === id ? ' on' : '')} data-shell-tab={id}
+              aria-current={shellView === id ? 'page' : undefined} onClick={() => goShellTab(id)}>
+              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{glyph}</svg>
+              <span>{label}</span>
+            </button>
+          ))}
+        </nav>
+      )}
+      {shellTabs && <div className="shell-line" data-shell-line ref={setShellLineSlot} />}
+      {shellTabs && shellView === 'next' && <div className="shell-cta" data-shell-cta ref={setShellCtaSlot} />}
 
       {/* ── THE GUESTS KIT (G2c-1): Guests as the shared kit's screens. Each page is
           a sheet of kind 'guests-kit' whose `from` is the page before it, so Back

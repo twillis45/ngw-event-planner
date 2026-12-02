@@ -11,7 +11,7 @@
 // $2,000-$6,000 party range, so it does NOT trip the boolean, and that is the
 // DEFAULT case. Wiring the boolean alone would have left the real shortlist
 // silent on the screen where one tap commits.
-import { test, expect, settled } from './fixtures.mjs';
+import { test, expect, settled, openMoneySheet } from './fixtures.mjs';
 
 const SANTA_FE = [
   { name: 'Private backyard with BBQ near the Plaza', priceShown: 2180, url: 'https://www.airbnb.com/rooms/1' },
@@ -68,11 +68,16 @@ const openBudget = async (page, over = {}) => {
   // the plan's front, with its "Plan with $N" button: no tap needed.
   const opened = (await page.locator('[data-budget-plan]').count()) > 0 || await tapText(page, 'Set your budget');
   if (!opened) {
-    await page.evaluate(() => {
-      const chip = [...document.querySelectorAll('button,[role=button],a')]
-        .find((e) => (e.innerText || '').trim() === 'Budget');
-      if (chip) chip.click();
+    const chip = await page.evaluate(() => {
+      const c = [...document.querySelectorAll('button,[role=button],a')]
+        .find((e) => (e.innerText || '').trim() === 'Budget' && e.checkVisibility());
+      if (c) c.click();
+      return !!c;
     });
+    // On the new shell (the default since 12/1/2026) there is no Budget chip on
+    // Next step: Your money's part page, then its ⋯ "Everything on one page",
+    // is the sheet the chip opened (fixtures openMoneySheet).
+    if (!chip) await openMoneySheet(page);
     await page.waitForTimeout(1200);
     await tapText(page, 'Your budget');
   }
