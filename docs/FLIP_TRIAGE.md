@@ -164,3 +164,27 @@ Red-proofing (fault added to dist's CSS, then restored):
 | rail list, new views (5) | `.gk .backbtn{height:30px}` | 5 red |
 
 Combined run of the 17 specs this group touched, on an e2e:build bundle: 120 passed, 2 failed (the two open rows above).
+
+### Bucket (b): a part page keeps ⋯ while it asks its question (ruling 12/2/2026)
+src/guestsKit/PartPage.jsx hid ⋯ whenever the page asked a question (`acts = !question && …`).
+For a trip, Food asks "How is the food happening?" first, so the whole sheet (the Spread's two
+layers, Your choices) could not be reached until the host answered. ⋯ now shows beside the
+question. It is the same quiet header button as on a page without one, and the answer stays the
+one lit action.
+
+Red first, then green:
+- partEveryFeatureHasAHome: new rows food-trip-spread and food-trip-choices. Their reach is
+  the condition that shows ⋯, so the map catches a question walling them off again. Red: 2 rows
+  unreached. Green: 4 / 4.
+- theDinnerInsideTheTrip: the Spread and "decided" rows, plus a new row: "while Food asks its
+  question, ⋯ stays, quiet, and opens the whole sheet with the Spread" (the answer is the one
+  lit button). Red: 3. Green: the spec is 12 / 12.
+
+Nothing else moved. 25 part-page and one-lit-action specs (food, venue, money, date, space,
+seating, checklist pages; oneLitButton*, thePrimaryIsLit), run on the same commit with and
+without the change: 343 passed, 55 failed, 4 skipped on both. The failing sets are identical.
+The 55 belong to the sheets / board groups' residue.
+
+Screens for the owner (Food asking its question, ⋯ in the header):
+- docs/flip-triage/food-question-more-390.png (phone, 390x844)
+- docs/flip-triage/food-question-more-1194.png (iPad landscape, 1194x834, beside the sidebar)
