@@ -5692,8 +5692,10 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
   display:flex; align-items:center;
 }
 /* watch-row deliberately keeps its top alignment: its rows wrap to two lines and
-   centring a wrapped row moves the first line off the rhythm of the ones above. */
-.hero.elegant .watch-row{ align-items:flex-start; padding-block:12px; }
+   centring a wrapped row moves the first line off the rhythm of the ones above.
+   Its floor is --tap-min (46), the gate's own number: a one-line row ("If a guest
+   who has been drinking drives home", 12/2/2026) measured 44 against it. */
+.hero.elegant .watch-row{ align-items:flex-start; padding-block:12px; min-height:var(--tap-min); }
 
 /* PILLS DO NOT GROW. A pill is a chip — inflating it to 44px would make the
    quietest element on the surface one of the loudest, which is the opposite of
