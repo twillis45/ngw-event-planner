@@ -13,7 +13,7 @@
 // Doors that name their tab or their line (the tab buttons, a row with a
 // dish in it, the Supplies money row that opens its shelf) stay direct and are
 // not walked here.
-import { test, expect, settled, dateIn, openSectionByName, partSurface } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, partSurface, toFoodSheet } from './fixtures.mjs';
 
 const ALL_SET = {
   hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts',
@@ -75,6 +75,8 @@ for (const c of CASES) {
     test('the section door (rail, or Jump to a section)', async ({ page }) => {
       await boot(page, seed('e2e-door-sec-' + c.want, { foodChoices: c.choices }));
       await openSectionByName(page, /Food, drinks & supplies/);
+      // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
+      await toFoodSheet(page);
       await landsOn(page, c.want);
     });
 

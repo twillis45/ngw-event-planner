@@ -13,7 +13,7 @@
 // `event.foodOwner` is the one record. A name set on Bringing is on Shop and
 // Plan; a name set on Shop is on Bringing; a brought dish is neither bought nor
 // skipped; and the spread opens on the tab the work is on.
-import { test, expect, settled, dateIn, openSectionByName, partSurface } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, partSurface, toFoodSheet } from './fixtures.mjs';
 
 const ALL_SET = {
   hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts',
@@ -75,6 +75,8 @@ test('a name set on Bringing is on Shop and on Plan', async ({ page }) => {
   await boot(page, seed('e2e-bring-1', { foodChoices: ALL_SET }));
   await openSectionByName(page, /Food, drinks & supplies/);
   await settled(page);
+  // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
+  await toFoodSheet(page);
   const n = await bringing(page).locator('[data-bringer-row]').count();
   await sheet(page).locator('.fstat', { hasText: 'Mac and cheese' }).first().click();
   // The picker offers the guest list.
@@ -93,6 +95,8 @@ test('a name set on Shop is on Bringing, and on the guest\'s row', async ({ page
   await boot(page, seed('e2e-bring-2', { foodChoices: ALL_SET, plusOnePolicy: 'no_plus_ones', kidsPolicy: 'adults_only', rsvpDeadline: dateIn(5) }));
   await openSectionByName(page, /Food, drinks & supplies/);
   await settled(page);
+  // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
+  await toFoodSheet(page);
   expect(await selectedTab(page)).toBe('Shop');
   const beans = bringing(page).locator('[data-bringer-row="p_green_beans"]');
   await expect(beans).toContainText('Add a name');
@@ -127,6 +131,8 @@ test('a brought dish is not bought, not skipped, and not in the counts; an old "
   await expect.poll(async () => (await saved(page)).foodSkip).toEqual({ p_rolls: true });
   await openSectionByName(page, /Food, drinks & supplies/);
   await settled(page);
+  // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
+  await toFoodSheet(page);
   const food = sheet(page).locator('.fgroup', { has: page.locator('.fg-label', { hasText: /^Food/ }) }).first();
   if (!(await food.evaluate((el) => el.classList.contains('open')))) await food.locator('.fg-head').click();
   // None of the guests' dishes is on the host's shelf, struck through or not.
@@ -153,6 +159,8 @@ test('"I\'ll make it myself" puts a guest\'s dish on the host\'s list; "Hand it 
   await boot(page, seed('e2e-bring-4', { foodChoices: ALL_SET }));
   await openSectionByName(page, /Food, drinks & supplies/);
   await settled(page);
+  // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
+  await toFoodSheet(page);
   await sheet(page).locator('[data-bringer-row="p_corn"]').click();
   await sheet(page).getByRole('button', { name: 'I’ll make it myself' }).click();
   await expect.poll(async () => ((await saved(page)).foodOwner || {}).p_corn).toBe(false);
@@ -198,6 +206,8 @@ test('menu set, everything bought, a guest\'s dish unnamed: the spread opens on 
   // Tick off everything she buys, from her own Shop list.
   await openSectionByName(page, /Food, drinks & supplies/);
   await settled(page);
+  // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
+  await toFoodSheet(page);
   const closed = sheet(page).locator('.fgroup:not([data-brought-group]):not(.open) .fg-head');
   while (await closed.count()) await closed.first().click();
   const checkAll = sheet(page).getByRole('button', { name: /^Check off all \d+/ });

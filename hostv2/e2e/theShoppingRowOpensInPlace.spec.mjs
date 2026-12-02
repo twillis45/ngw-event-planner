@@ -12,7 +12,7 @@
 //   6. a Bringing dish takes a typed name with a lit Save.
 //
 // No real store is called: the Kroger routes are stubbed, with a made-up store.
-import { test, expect, settled, dateIn, openSectionByName, sheetSettled, partSurface } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, sheetSettled, partSurface, toFoodSheet } from './fixtures.mjs';
 
 const ALL_SET = {
   hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts',
@@ -51,6 +51,8 @@ const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ng
 const foodGroup = (page) => sheet(page).locator('.fgroup', { has: page.locator('.fg-label', { hasText: /^Food/ }) }).first();
 const openShopList = async (page) => {
   await openSectionByName(page, /Food, drinks & supplies/);
+  // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
+  await toFoodSheet(page);
   await sheetSettled(page);
   const g = foodGroup(page);
   await expect(g).toBeVisible();
@@ -211,6 +213,8 @@ test('diet tags are plain English, on the list and on Bringing', async ({ page }
 test('Bringing: a typed name gets a lit Save; "Not serving it" sits alone at the bottom', async ({ page }) => {
   await boot(page, seed('e2e-row-bring', {}));
   await openSectionByName(page, /Food, drinks & supplies/);
+  // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
+  await toFoodSheet(page);
   await sheetSettled(page);
   await sheet(page).locator('[data-bringer-row="p_mac"]').click();
   const card = sheet(page).locator('[data-bringer-row="p_mac"]');

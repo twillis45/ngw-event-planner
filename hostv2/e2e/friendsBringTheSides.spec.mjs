@@ -4,7 +4,7 @@
 // sides." Each traditional side is now its own line. Under the default potluck
 // (the host makes the main) every side is a friend's dish: listed under
 // Bringing, $0 to the host, and each one asks who is bringing it.
-import { test, expect, settled, dateIn, openSectionByName, partSurface } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, partSurface, toFoodSheet } from './fixtures.mjs';
 
 const boot = async (page) => {
   await page.addInitScript((e) => {
@@ -24,6 +24,8 @@ const boot = async (page) => {
   await settled(page);
   await openSectionByName(page, /Food, drinks & supplies/);
   await settled(page);
+  // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
+  await toFoodSheet(page);
 };
 
 test('the potluck sides are friends\' dishes: under Bringing, each one asks who brings it', async ({ page }) => {
