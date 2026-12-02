@@ -1,0 +1,25 @@
+BAD host 390 - {"how":"all-sections","drinks":[],"bringing":[],"anyLiquor":false,"bar":290,"barBeer":290,"errs":[],"posts":[]}
+ok  byob 390 - {"how":"all-sections","drinks":[],"bringing":[],"anyLiquor":false,"bar":16,"errs":[],"posts":[]}
+BAD guests 390 - {"how":"all-sections","drinks":[],"bringing":[],"anyLiquor":false,"bar":16,"barBeer":16,"errs":[],"posts":[]}
+BAD host 390 &shell=new {"how":"shell-tab","drinks":[],"bringing":[],"anyLiquor":false,"bar":290,"barBeer":290,"errs":[],"posts":[]}
+ok  byob 390 &shell=new {"how":"shell-tab","drinks":[],"bringing":[],"anyLiquor":false,"bar":16,"errs":[],"posts":[]}
+BAD guests 390 &shell=new {"how":"shell-tab","drinks":[],"bringing":[],"anyLiquor":false,"bar":16,"barBeer":16,"errs":[],"posts":[]}
+BAD host 1194 - {"how":".srail-row:visible","drinks":[],"bringing":[],"anyLiquor":false,"bar":290,"barBeer":290,"errs":[],"posts":[]}
+ok  byob 1194 - {"how":".srail-row:visible","drinks":[],"bringing":[],"anyLiquor":false,"bar":16,"errs":[],"posts":[]}
+BAD guests 1194 - {"how":".srail-row:visible","drinks":[],"bringing":[],"anyLiquor":false,"bar":16,"barBeer":16,"errs":[],"posts":[]}
+BAD host 1194 &shell=new {"how":"[data-shell-row]:visible","drinks":[],"bringing":[],"anyLiquor":false,"bar":290,"barBeer":290,"errs":[],"posts":[]}
+ok  byob 1194 &shell=new {"how":"[data-shell-row]:visible","drinks":[],"bringing":[],"anyLiquor":false,"bar":16,"errs":[],"posts":[]}
+BAD guests 1194 &shell=new {"how":"[data-shell-row]:visible","drinks":[],"bringing":[],"anyLiquor":false,"bar":16,"barBeer":16,"errs":[],"posts":[]}
+BAD host 1440 - {"how":".srail-row:visible","drinks":[],"bringing":[],"anyLiquor":false,"bar":290,"barBeer":290,"errs":[],"posts":[]}
+ok  byob 1440 - {"how":".srail-row:visible","drinks":[],"bringing":[],"anyLiquor":false,"bar":16,"errs":[],"posts":[]}
+BAD guests 1440 - {"how":".srail-row:visible","drinks":[],"bringing":[],"anyLiquor":false,"bar":16,"barBeer":16,"errs":[],"posts":[]}
+BAD host 1440 &shell=new {"how":"[data-shell-row]:visible","drinks":[],"bringing":[],"anyLiquor":false,"bar":290,"barBeer":290,"errs":[],"posts":[]}
+ok  byob 1440 &shell=new {"how":"[data-shell-row]:visible","drinks":[],"bringing":[],"anyLiquor":false,"bar":16,"errs":[],"posts":[]}
+BAD guests 1440 &shell=new {"how":"[data-shell-row]:visible","drinks":[],"bringing":[],"anyLiquor":false,"bar":16,"barBeer":16,"errs":[],"posts":[]}
+BAD host 1920 - {"how":".srail-row:visible","drinks":[],"bringing":[],"anyLiquor":false,"bar":290,"barBeer":290,"errs":[],"posts":[]}
+ok  byob 1920 - {"how":".srail-row:visible","drinks":[],"bringing":[],"anyLiquor":false,"bar":16,"errs":[],"posts":[]}
+BAD guests 1920 - {"how":".srail-row:visible","drinks":[],"bringing":[],"anyLiquor":false,"bar":16,"barBeer":16,"errs":[],"posts":[]}
+BAD host 1920 &shell=new {"how":"[data-shell-row]:visible","drinks":[],"bringing":[],"anyLiquor":false,"bar":290,"barBeer":290,"errs":[],"posts":[]}
+ok  byob 1920 &shell=new {"how":"[data-shell-row]:visible","drinks":[],"bringing":[],"anyLiquor":false,"bar":16,"errs":[],"posts":[]}
+BAD guests 1920 &shell=new {"how":"[data-shell-row]:visible","drinks":[],"bringing":[],"anyLiquor":false,"bar":16,"barBeer":16,"errs":[],"posts":[]}
+TOTAL 8/24
