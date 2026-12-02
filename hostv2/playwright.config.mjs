@@ -383,6 +383,8 @@ const VIEWPORT_INDEPENDENT = [
   // Its own viewport, 390 (a phone reaches Date & time from the header date,
   // live check 12/1/2026).
   '**/aPhoneReachesDateAndTime.spec.mjs',
+  // Its own viewport, 320×640, both shells (tab labels keep clear, 12/1/2026).
+  '**/theTabLabelsKeepClearAt320.spec.mjs',
 ];
 
 const NON_RESPONSIVE = [...SELF_PINNED, ...VIEWPORT_INDEPENDENT];
