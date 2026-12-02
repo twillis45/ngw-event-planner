@@ -17,6 +17,22 @@
 - 🔴 **Trap: the recertification ruled stage 4 on the wrong definition.** The spine's stage 4 critique P0/P1s block **stage 6**, not stage 4. Read the gate text, not the audit that summarized it.)
 
 Before that, 2026-11-02 (sixtieth entry:
+## December 2, 2026 — open, cause not found: the open card still moves 15px on WebKit phone in CI
+
+- **What fails.** `anOpenCardHoldsStill.spec.mjs` "Mark asked holds the card even where the browser does not anchor scrolling" (webkit-phone) received 15 against a limit of 2. It failed in main's run 45851381053 on 11/26 and in #429's WebKit job 143211021628 (run 46808072668, 12/2). #429's head `ad0eedd` already had both hold fixes: the settle window (11/26) and "until it is still" (`92c16a1`, 12/1). So this failure is not the one those fixed.
+- **What the #429 trace shows.**
+  - The test's `waitForTimeout(400)` took 682 ms, so the runner was loaded.
+  - The write's re-render committed about 315 ms after the tap. The `[v2ctx]` effect logged the new priority ("Set your budget.") at that point.
+  - The card was measured about 750 ms after the tap.
+  - 15 px is the full uncorrected drift (16 px without the hold), so the hold put none of it back.
+  - The trace has no screencast frames in that window, so it cannot show when the hold's last frame ran or whether it ran at all. Main's 11/26 artifact has the same failure text.
+- **Not reproduced.**
+  - 30/30 alone and 60/60 loaded (6 workers) on webkit-2311 (Playwright 1.61.1, main `80f0557`).
+  - The same on webkit-2388 (1.65.2, `fix-webkit-bump`).
+  - 180 clean local runs in all, so there is no red to prove a holdOpenCard change against.
+  - The full serial WebKit loop was not run, because it costs too much for a failure this rare.
+- **What not to do.** Don't raise the 2 px limit, and don't change holdOpenCard's timing on a guess: a longer window only moves the edge an injected late reflow can beat. The next real failure's trace, with screencast on, is the evidence to wait for.
+
 ## November 30, 2026 (overnight, latest) — eleven PRs live, every section has a strong headline; #381 waits on the owner
 
 - **Live:** `11f405b0` (#380), at 6:20 AM EST. Main is `f8726601` (#382, test only, Checks green). The deploys tonight went out one at a time, each checked at 390, 1194, 1440 and 1920 with writes aborted, America/New_York, 0 page errors:
