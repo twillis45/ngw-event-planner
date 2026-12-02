@@ -17,6 +17,23 @@
 // both lines and called it present. Only executing the module catches it.
 import { describe, it, expect, beforeEach } from 'vitest';
 
+// WARM THE POOL'S GRAPH ONCE, AT FILE SCOPE (flake fix, 12/2/2026). Each test
+// still imports its own fresh copy of eventPool.js (?visibleN), because the
+// module reads storage when it loads and each test seeds different storage.
+// But the first copy also paid the cold transform of every module the pool
+// imports (about 2.3 s idle; the same cause as qaFixturesAreDemoOnly's flake),
+// inside its own test budget, which is why that test once carried 20 s. The
+// pool's dependencies hold no storage state, so they are loaded here, before
+// any test runs, and each ?visibleN copy re-evaluates only the pool itself.
+// Kept to the pool's own import list (src/eventPool.js); eventPool.js itself is
+// not imported here, so no copy runs before its test has seeded its storage.
+await Promise.all([
+  import('@app/lib/failureTelemetry'), import('@app/lib/playbooks'), import('@app/lib/artworkMarks'),
+  import('@app/lib/welcomeGate'), import('@app/lib/eventDates'), import('@app/data/sampleEventsExtra'),
+  import('@app/data/sampleEventsDMV'), import('@app/data/wandaGoldEvent'), import('@app/data/repastSampleEvent'),
+  import('@app/lib/customEventStore'), import('../src/inviteShared.js'), import('@app/lib/eventIds'),
+]);
+
 const withStore = (seed) => {
   const store = { ...seed };
   globalThis.localStorage = {
@@ -31,7 +48,9 @@ const withStore = (seed) => {
 describe("a host's own events are visible to the event pool", () => {
   beforeEach(() => { });
 
-  // ── THIS TEST PAYS THE COLD IMPORT (2026-11-17) ──────────────────────────
+  // ── THIS TEST USED TO PAY THE COLD IMPORT (2026-11-17; warmed 12/2/2026) ─
+  // History, kept for the next reader: the 20 s below is gone. The graph is
+  // warmed at file scope (above), so this test runs on the default 5 s again.
   // The first import of eventPool.js transforms its whole module graph. Measured
   // alone: 2333 / 2180 / 2247 ms for this test, ~20 ms for each test after it.
   // In CI the hostv2 unit files run in parallel (26 s of test time in a 9.4 s
@@ -43,7 +62,7 @@ describe("a host's own events are visible to the event pool", () => {
     withStore({ 'ngw-hostv2-custom-events': JSON.stringify([{ id: 'vis-1', name: 'Mine', type: 'Repast' }]) });
     const mod = await import('../src/eventPool.js?visible1');
     expect(mod.loadCustomEvents().map((e) => e.id)).toContain('vis-1');
-  }, 20000);
+  });
 
   it('LS_CUSTOMS is a real local binding here, not only a re-export', async () => {
     // The specific defect: the module could still EXPORT the key while being
