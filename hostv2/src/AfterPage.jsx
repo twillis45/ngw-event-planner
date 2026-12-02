@@ -42,7 +42,11 @@ function writers(p) {
   const recordTurnout = () => {
     const planned = guests || 0;
     const el = document.getElementById('v2-actual-attendance');
-    const actual = Number(el && el.value);
+    // An empty field is not a count: Number('') is 0, and recording that
+    // nobody came would size the next plan from 0 (12/2/2026).
+    const typed = String((el && el.value) || '').trim();
+    if (!typed) { toast('Add a count.'); if (el) el.focus(); return; }
+    const actual = Number(typed);
     if (!Number.isFinite(actual) || actual < 0) { toast('The real headcount — a number.'); return; }
     try {
       const entry = { eventId: event.id, date: (event.date && String(event.date).slice(0, 10)) || undefined, attendance: { planned, actual } };
@@ -427,7 +431,8 @@ function AfterPartPage(p) {
   const go = {
     thanks: () => setSheet({ kind: 'thanks' }),
     recap: () => { if (s.recapDirty && albumOk) { setRecapPreview(true); toStep('recap')(); } else focusOn('v2-recap-note')(); },
-    turnout: () => { const el = document.getElementById('v2-actual-attendance'); if (el && String(el.value).trim()) recordTurnout(); else focusOn('v2-actual-attendance')(); },
+    // recordTurnout asks for a count when the field is empty (one guard for both buttons).
+    turnout: recordTurnout,
     lesson: () => { const t = String(lessonDraft || '').trim(); if (t && t !== getLesson(event)) saveLesson(); else focusOn('v2-lesson')(); },
   };
   if (routed) go.engine = go[routed];
