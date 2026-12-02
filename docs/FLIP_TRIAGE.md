@@ -142,10 +142,13 @@ Result: 73 rows in scope, 72 green, 1 handed on. Re-run of the set: 120 passed, 
 | (a) | 1 | vendorDeskPanel "detail BESIDE its face" pins ?parts=old. New view: aDockedCardReadsCleanly :44, groupAHasItsPages :237. |
 | (b) | 1 | ?demo=1's open bar sat on the phone shell's tabs (Next step, Your plan, The Day). It now sits above them. Red first: theDemoBarClearsTheTabs (new, self-pinned 390) listed the three tabs. |
 
-Handed on (not vendors):
-- oneDoorToTheTablesAndOneMoneyWidth #18 (Space → Who sits where): the Space part page, sheets & part pages.
+Added after: theDemoShowsWhatItSays, 5 rows (c), vendor cards on the demo plan via
+`openVendorCards`. After merging flip-triage-sheets (ee8a395), on `npm run e2e:build`:
+the set plus theDemoShowsWhatItSays and theDemoBarClearsTheTabs, 130 passed, 0 failed.
+
+Handed on (not vendors), now in the sheets session's hands:
+- oneDoorToTheTablesAndOneMoneyWidth #18 (Space → Who sits where): green after the merge.
 - borrowedPlaybook: a checklist spec. Likely (b): the "borrowed playbook" note (grounding doctrine, "not optional") renders only on the old tasks sheet; the checklist part page shows borrowed steps without it, and partFeatureMap has no row for it.
-- theDemoShowsWhatItSays (5 rows, vendor cards on the demo plan): same `openVendorCards` move, not in this set.
 
 ## iPad / landscape and Day / After (branch flip-triage-ipad-day)
 Desktop project, run on its own. aTallIPadGetsItsOwnBoard belongs to the triage session and is not touched here.

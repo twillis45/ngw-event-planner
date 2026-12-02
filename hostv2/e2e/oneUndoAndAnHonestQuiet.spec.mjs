@@ -11,7 +11,7 @@
 //   P1-3  "All quiet" / "The plan is quiet" while Calls to make read
 //         "Open now · N to settle" (NYE, Reunion, Elopement…).
 //   P1-1  The hero's Undo on a food pick put the data back but not the ask.
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, openPartMore, closeKitLayer, heroButtons } from './fixtures.mjs';
 
 const dateIn = (d) => { const t = new Date(); t.setDate(t.getDate() + d); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
 const mk = (id, type, name, guestCount, days = 86) => ({ id, name, type, date: dateIn(days), guestMode: 'count', guestCount,
@@ -30,6 +30,8 @@ const boot = async (page, ev) => {
   await page.waitForTimeout(600);
 };
 const hero = (page) => page.locator('.escreen.on');
+// The hero's lit button and an answer's Save are drawn into the new shell's
+// action slot (fixtures heroButtons); its rows and fields stay in the hero.
 const heroText = async (page) => ((await hero(page).count()) ? (await hero(page).first().innerText()) : (await page.locator('.hero').first().innerText()));
 const askText = async (page) => { const h = page.locator('.escreen.on h2.ask'); return (await h.count()) ? (await h.first().innerText()).trim() : ''; };
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
@@ -37,20 +39,25 @@ const visibleUndos = (page) => page.evaluate(() => [...document.querySelectorAll
   .filter((b) => /^Undo$/.test((b.innerText || '').trim()) && b.getBoundingClientRect().width > 0)
   .map((b) => (b.closest('.toast') ? 'toast: ' + b.closest('.toast').innerText.replace(/\s+/g, ' ') : 'hero')));
 const budgetThenVenue = async (page) => {
-  await hero(page).locator('button.cta').first().click(); await page.waitForTimeout(1200);
+  await heroButtons(page, '.cta').first().click(); await page.waitForTimeout(1200);
   const inp = hero(page).locator('input:visible');
   if (await inp.count()) {
     await inp.first().fill('Our place, Annapolis, MD');
-    await hero(page).locator('button').filter({ hasText: /^Save/ }).first().click(); await page.waitForTimeout(1200);
+    await heroButtons(page).filter({ hasText: /^Save/ }).first().click(); await page.waitForTimeout(1200);
   }
 };
 // The Calls to make sheet's own words: "Open now" is its eyebrow while calls wait.
 const callsOpenNow = async (page) => {
   await openSectionByName(page, 'Calls to make');
+  // Calls to make is a part page (the default since 12/1/2026) whose headline
+  // label always reads "Open now"; the sheet's own "Open now" group is on ⋯
+  // "Every call on one page". No-op on ?parts=old.
+  await openPartMore(page, 'calls', 'Every call on one page');
   const sheet = page.locator('.sheet').last();
   await expect(sheet).toBeVisible();
   const open = /Open now/.test(await sheet.innerText());
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
+  await closeKitLayer(page);   // and the part page under it, back to the board
   return open;
 };
 const CALM = /All quiet|The plan is quiet|Everything’s ready|Every open call is made/;
@@ -103,7 +110,7 @@ for (const [type, name, n] of [['New Year’s Eve', 'NYE at ours', 30], ['Reunio
       seen.push(ask);
       if (seen.filter((a) => a === ask).length > 2) break;
       const pick = hero(page).locator('.decopt.pick');
-      const cta = hero(page).locator('button.cta:not(.soft)');
+      const cta = heroButtons(page, '.cta:not(.soft)');
       const use = hero(page).locator('button').filter({ hasText: /^use /i });
       const opt = hero(page).locator('.decopt');
       const inp = hero(page).locator('input:visible:not([type=date]):not([type=checkbox]):not([type=radio]), textarea:visible');
@@ -115,7 +122,7 @@ for (const [type, name, n] of [['New Year’s Eve', 'NYE at ours', 30], ['Reunio
           const el = inp.nth(i); const ty = await el.getAttribute('type');
           await el.fill(ty === 'time' ? '17:00' : ty === 'number' ? '40' : 'Move under the garage and the big tent');
         }
-        const sv = hero(page).locator('button').filter({ hasText: /^(Save|Done|Set|Add|Next|Continue)/ });
+        const sv = heroButtons(page).filter({ hasText: /^(Save|Done|Set|Add|Next|Continue)/ });
         if (await sv.count()) await sv.first().click();
       } else if (await cta.count()) await cta.first().click();
       else {

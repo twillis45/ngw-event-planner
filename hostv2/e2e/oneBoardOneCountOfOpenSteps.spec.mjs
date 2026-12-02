@@ -33,7 +33,14 @@ test('the day-of board prints one past-their-window number everywhere', async ({
   const dayText = await page.locator('body').innerText();
   await goToStage(page, 'Plan');
   await settled(page);
-  const text = dayText + '\n' + await page.locator('body').innerText();
+  let text = dayText + '\n' + await page.locator('body').innerText();
+  // On the new shell (the default since 12/1/2026) Plan is Next step, the
+  // question alone, and the board (its run-through included) lives in Your plan.
+  if (await page.locator('[data-shell-tabs], [data-shell-side]').count()) {
+    await goToStage(page, 'Your plan');
+    await settled(page);
+    text += '\n' + await page.locator('body').innerText();
+  }
   // The old words are gone…
   expect(text).not.toMatch(/\d+ things? still open/);
   expect(text).not.toMatch(/\d+ plan steps? still open/);

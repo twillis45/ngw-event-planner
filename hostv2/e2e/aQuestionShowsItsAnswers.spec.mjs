@@ -10,6 +10,15 @@
 // in the first screen (aShortLandscapeFitsEveryAsk). The owner's sample.
 import { test, expect, settled } from './fixtures.mjs';
 
+// THE OLD SHELL'S PLACEMENT, ONE RELEASE MORE (owner, 12/1/2026). "Go with …"
+// between our pick and the other answers is the old hero's layout; the new
+// shell (the default) draws the one lit button into its action slot, at the
+// foot on a phone (UX_12 §1.2) and in the pane's bar from 1194 (UX_13 §2).
+// Pinned to ?shell=old. New-shell equivalents: theNewShellKeepsEveryFeature
+// :64 ("Go with …") and :80 (our pick), aShortLandscapeFitsEveryAsk (every
+// answer on the first screen).
+test.use({ shellOld: true });
+
 const boot = async (page, w, h) => {
   await page.setViewportSize({ width: w, height: h });
   await page.addInitScript(() => {

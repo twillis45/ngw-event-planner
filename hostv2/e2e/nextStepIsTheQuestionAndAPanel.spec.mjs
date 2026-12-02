@@ -33,7 +33,9 @@ const boot = async (page, { w, h, ev = null, shell = true, clock = null }) => {
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, [ev]);
-  await page.goto(shell ? '?elegant=1&shell=new' : '?elegant=1');
+  // shell: false is the old shell, ?shell=old, kept one release more (the new
+  // shell is the default since 12/1/2026).
+  await page.goto(shell ? '?elegant=1&shell=new' : '?elegant=1&shell=old');
   await settled(page);
 };
 
@@ -67,7 +69,9 @@ for (const [w, h] of [[1440, 900], [1920, 1080]]) {
     await expect(page.getByText('What comes next shows here, in order.')).toHaveCount(0);
     // A row still opens what it names (selection on a wide canvas, then the bar's action).
     await page.locator('[data-panel-calls]').click();
-    await expect(page.locator('#sheet-title')).toHaveText('Calls to make');
+    // Calls to make is a part page (the default since 12/1/2026), titled in its
+    // h1; from 1194 its lead call opens beside it as a sheet of its own.
+    await expect(page.locator('[data-parts-kit="calls"] h1.lt')).toHaveText('Calls to make');
   });
 
   test(`${w}: on the day the panel is the day's run; with nothing next, an honest line`, async ({ page }) => {
@@ -96,9 +100,10 @@ test('1440: a plan with one next step lists one; nothing is padded', async ({ pa
   expect(await page.locator('.then-fold .ef-list > .ef-row').count()).toBe(1);
 });
 
-// NEGATIVE CONTROLS: the default shell is unchanged.
+// NEGATIVE CONTROLS: the old shell (?shell=old, the default until 12/1/2026) is
+// unchanged. The new shell's own rows are the tests above.
 for (const [w, h] of [[1194, 834], [1440, 900], [1920, 1080]]) {
-  test(`default shell, ${w}: no panel, the hairline and Calls to make stay with the question`, async ({ page }) => {
+  test(`old shell (?shell=old), ${w}: no panel, the hairline and Calls to make stay with the question`, async ({ page }) => {
     await boot(page, { w, h, shell: false });
     expect(await shown(page, '[data-panel-prog]')).toBe(false);
     expect(await shown(page, '[data-panel-calls]')).toBe(false);
