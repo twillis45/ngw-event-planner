@@ -116,3 +116,11 @@ reach every feature"), and borrowedPlaybook "a town hall is told whose playbook 
 failed on the new default (element(s) not found). The page now renders the old sheet's own
 sentence (.borrowed-note) under the headline, at every width, split or not. Green:
 borrowedPlaybook 4 / 4 (desktop, mobile), theChecklistHasItsPage 48 / 48, unit 255 / 255.
+
+## oneDoorToTheTablesAndOneMoneyWidth #18 (handed over)
+(a) + a new-view row. The old Space sheet's seat check (± on Space until a guest says yes,
+then a door) is pinned ?parts=old. On the part pages Space never carries the ±: its Tables
+row ("Set on Who sits where", N tables · your number / our estimate) opens Who sits where,
+where the ± is. New row "#18, part pages: …" (desktop and mobile green). Red-proofed: the
+Tables row hidden in a copy of the build → red; clean → green. #62 (money width) stays with
+the vendors helper.
