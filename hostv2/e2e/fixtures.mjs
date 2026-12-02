@@ -31,6 +31,7 @@
 // lodgingCockpit.spec.mjs) still wins over this fallback.
 import { test as base, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { getDatePremium } from '../../src/lib/estimatorFactors.js';
 
 // THE SITE-ROOT MANIFEST (WebKit full run, 11/17/2026). index.html links
 // /ngw-event-planner/hostv2-manifest.json, which the deploy serves from the
@@ -139,6 +140,24 @@ export const dateIn = (days = 0) => {
   const d = new Date();
   d.setDate(d.getDate() + Number(days || 0));
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+// ─── A DATE WITH NO PRICE PREMIUM, FOR A SPEC THAT ASSERTS PRICES (12/2/2026) ─
+// The estimate adds a planning premium on certain dates (lib/estimatorFactors:
+// Christmas week, New Year's, the holiday weekends), and with it the tiers move.
+// A plan dated dateIn(n) walks into one as the calendar turns: main went red on
+// 12/1 (theBudgetQuestionWearsT2, #388) and again on 12/2 (eachPartHasItsPage's
+// money ask) with no code change. quietDateIn asks the product's own reader,
+// getDatePremium, so it cannot drift from the rules: the first date at least
+// `days` out (local, like dateIn) that carries no premium. `now` is for tests.
+/** A LOCAL calendar date at least `days` from today with no price premium, as YYYY-MM-DD. */
+export const quietDateIn = (days = 0, now = new Date()) => {
+  const d = new Date(now);
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() + Number(days || 0));
+  const ymd = (x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+  for (let i = 0; i < 60 && getDatePremium(ymd(d)).multiplier !== 1; i++) d.setDate(d.getDate() + 1);
+  return ymd(d);
 };
 
 /** True where the section rail is rendered and can be used as the door.
