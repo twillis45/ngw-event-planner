@@ -36,7 +36,8 @@ const boot = async (page) => {
 
 const rgba = (s) => (s.match(/[\d.]+/g) || []).map(Number);
 
-// Scroll the view that holds this bar to the bottom, then read the bar's strip.
+// Scroll the view that holds this bar to the bottom, then read the bar's strip:
+// the view's top border plus its top padding (#421 made the 60px a border).
 const checkBar = async (page, label) => {
   const m = await page.evaluate(() => {
     const k = document.querySelector('[data-guests-kit]');
@@ -48,7 +49,7 @@ const checkBar = async (page, label) => {
     const p = box(pane);
     const acts = [...pane.querySelectorAll('.action')].filter((a) => a.getBoundingClientRect().width > 0 && a.getBoundingClientRect().top < p.y + 80);
     // 16px in from each side: the kit frame's rounded corners are not the bar's.
-    return { strip: { x: Math.ceil(p.x) + 16, y: Math.ceil(p.y), w: Math.floor(p.w) - 32, h: Math.floor(parseFloat(getComputedStyle(view).paddingTop)) - 2 },
+    return { strip: { x: Math.ceil(p.x) + 16, y: Math.ceil(p.y), w: Math.floor(p.w) - 32, h: Math.floor(parseFloat(getComputedStyle(view).borderTopWidth) + parseFloat(getComputedStyle(view).paddingTop)) - 2 },
       masks: [nav, ...acts].map(box), bg: getComputedStyle(k).backgroundColor, scrolled: view.scrollTop, max: view.scrollHeight - view.clientHeight };
   });
   expect(m.max, `${label}: the pane scrolls, so something sits under the bar`).toBeGreaterThan(40);

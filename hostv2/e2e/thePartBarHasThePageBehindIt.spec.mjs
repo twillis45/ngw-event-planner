@@ -56,7 +56,10 @@ const measureBar = async (page, part) => {
     const box = (el) => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
     const a = box(app); const v = box(view);
     // The bar's strip: the pane's width, from its top to the view's content edge.
-    const pad = parseFloat(getComputedStyle(view).paddingTop);
+    // The bar's strip runs to where the page's content may start: the view's
+    // top border plus its top padding (#421 made the 60px a border).
+    const vcs = getComputedStyle(view);
+    const pad = parseFloat(vcs.borderTopWidth) + parseFloat(vcs.paddingTop);
     const band = getComputedStyle(app, '::before');
     const bg = getComputedStyle(kit).backgroundColor;
     return { strip: { x: Math.ceil(a.x), y: Math.ceil(a.y), w: Math.floor(a.w) - 16, h: Math.floor(pad) - 2 },
