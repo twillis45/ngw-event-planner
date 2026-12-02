@@ -253,7 +253,11 @@ test('Wanda: "Go with …" under our pick settles it, and the lead says what the
 // THE BAR DOES WHAT IT SAYS (owner, 12/2/2026; ctaNamesTheAct). Once it says
 // "Go with family-style", a tap must make that call, not scroll back to it:
 // the same write as the hero's button, with its undo.
-test('Dinner T-1: the pinned bar says the hero button’s words, and its tap makes that call', async ({ page }) => {
+// Landscape only: the geometry where the bar was measured over the button
+// (860x430), and one where a wheel reaches the board's scroller. The walk
+// above checks the bar's words at every project; this checks the tap once.
+test('Dinner T-1: the pinned bar says the hero button’s words, and its tap makes that call', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'landscape', 'behaviour test, pinned to the 860x430 geometry');
   test.setTimeout(60_000);
   await boot(page, { id: 'test-day-before-vendors' }, 'light');
   const go = page.locator('.hero [data-pick-go]');
