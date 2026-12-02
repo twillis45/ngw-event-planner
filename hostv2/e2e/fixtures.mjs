@@ -259,10 +259,12 @@ export const settled = (page) =>
 // wrong about the product.
 // THE GUESTS KIT IS A LAYER, NOT A .sheet (G2c-2c, the kit is the default
 // Guests door): it counts as the open section here, and closeKitLayer below
-// takes it down before a helper walks to the next door.
+// takes it down before a helper walks to the next door. A part page (the
+// default since 12/1/2026; ?parts=old keeps the sheets) is the same kind of
+// layer and counts the same way.
 export const sheetSettled = (page, timeout = 15_000) =>
   page.waitForFunction(() => {
-    const sh = document.querySelector('.sheet') || document.querySelector('[data-guests-kit]');
+    const sh = document.querySelector('.sheet') || document.querySelector('[data-guests-kit]') || document.querySelector('[data-parts-kit]');
     if (!sh) return false;
     const cs = getComputedStyle(sh);
     if (cs.display === 'none' || cs.visibility === 'hidden') return false;
@@ -289,6 +291,18 @@ export const revealBar = async (page) => {
 // The new shell's four tabs (?shell=new, owner 11/29/2026) are a door too.
 const anyDoor = (page, timeout = 15_000) =>
   page.locator('.srail-row, [data-tt-bar], [data-shell-tabs], .ev-eyebrow').first().waitFor({ state: 'attached', timeout });
+
+// THE IPAD UPRIGHT'S SIDEBAR SLIDES IN (the new shell's pane, the default
+// since 12/1/2026): its rows are in the page but inert until the menu button
+// opens it, so a helper that walks the rail opens it first, as she would. A
+// no-op where the sidebar is always showing or there is none.
+const openShellMenu = async (page, timeout = 8000) => {
+  const btn = page.locator('[data-shell-menu]');
+  if (!(await btn.count()) || (await btn.first().getAttribute('aria-expanded')) === 'true') return;
+  await btn.first().click({ timeout });
+  await page.locator('[data-shell-side]').first().waitFor({ state: 'visible', timeout });
+  await page.waitForTimeout(300);   // its slide in
+};
 
 // The Guests kit covers the whole stage, the rail and the bar included, so a
 // helper that walks to another door closes it first: Escape closes a kit
@@ -321,6 +335,7 @@ export const openSectionByName = async (page, name, opts = {}) => {
   await closeKitLayer(page);
   const rail = page.locator('.srail-row', { hasText: name });
   if (await page.locator('.srail-row').count()) {
+    await openShellMenu(page, timeout);
     await rail.first().click({ timeout });
   } else if (await page.locator('[data-shell-tabs]').count()) {
     // THE NEW SHELL'S PHONE DOOR (?shell=new, #363): every section is a row on
@@ -412,6 +427,15 @@ export const goToStage = async (page, label, opts = {}) => {
     await tabs.getByRole('button', { name: label === 'Plan' ? 'Next step' : label, exact: true }).click({ timeout });
     return;
   }
+  // The new shell's sidebar (the default since 12/1/2026): the same four
+  // places as the phone's tabs, Plan being Next step.
+  const place = page.locator('[data-shell-side] [data-shell-place]');
+  if (await place.count() && label !== 'Create') {
+    await closeSheets();
+    await openShellMenu(page, timeout);
+    await page.locator('[data-shell-side]').getByRole('button', { name: label === 'Plan' ? 'Next step' : label, exact: true }).click({ timeout });
+    return;
+  }
   // The 13" iPad upright: the rail's Your event group (owner ruling 8, 11/23/2026).
   const railStage = page.locator('.srail [data-rail-stage]', { hasText: label });
   if (await railStage.count()) {
@@ -434,7 +458,7 @@ export const openMenuDoor = async (page, label, opts = {}) => {
   const timeout = opts.timeout || 8000;
   await anyDoor(page);
   const rail = page.locator('.srail-row', { hasText: label });
-  if (await rail.count()) { await rail.first().click({ timeout }); return; }
+  if (await rail.count()) { await openShellMenu(page, timeout); await rail.first().click({ timeout }); return; }
   const bar = page.locator('[data-tt-bar]');
   if (await bar.count()) {
     if (await page.locator('.sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
@@ -472,7 +496,21 @@ export const passRow = (page) => page.locator('.nav-pass, .tt-index-pass, .srail
 // spec that wants a step's own action asks here, wherever that step sits.
 // Rows carry `data-step-action` (the route's label), so nothing reads words
 // to find them.
+// THE CHECKLIST IS A PART PAGE (the default since 12/1/2026; ?parts=old keeps
+// the sheet): its count, its sentence and Start to finish by phase. Every
+// step's own controls stay on the whole list, which the page's ⋯ opens as
+// "Every step on one page", one tap more. A helper that wants a step walks
+// there first, as she would. A no-op when the list is already open.
+const toWholeChecklist = async (page) => {
+  if (await page.locator('.sheet [data-step-row], .sheet [data-up-next] [data-row-action]').count()) return;
+  const kit = page.locator('[data-parts-kit="checklist"]');
+  if (!(await kit.count())) return;
+  await kit.getByRole('button', { name: 'More', exact: true }).first().click();
+  await page.locator('[data-more="checklist"]').getByText('Every step on one page', { exact: true }).first().click();
+  await expect(page.locator('#sheet-title')).toHaveText('Your checklist');
+};
 export const openAllPhases = async (page) => {
+  await toWholeChecklist(page);
   const sheet = page.locator('.sheet').last();
   const closed = sheet.locator('[data-phase][data-open="false"] [data-phase-toggle]');
   for (let n = await closed.count(); n > 0; n -= 1) {
@@ -508,6 +546,7 @@ export const openChecklistStep = async (page, text) => {
 // A step's own action button by its label: Up next's lit button when that
 // step is next, else the button inside the (opened) step.
 export const checklistStepAction = async (page, label, { nth = 0 } = {}) => {
+  await toWholeChecklist(page);
   const sheet = page.locator('.sheet').last();
   const up = sheet.locator('[data-up-next] [data-row-action]').filter({ hasText: label });
   const upN = await up.count();
@@ -527,6 +566,7 @@ export const checklistRow = (page, text) => page.locator('.sheet').last().locato
 // A step's own action, found by the step's title: Up next's lit button when
 // that step is next, else the button inside the opened step.
 export const checklistActionByTitle = async (page, text) => {
+  await toWholeChecklist(page);
   const sheet = page.locator('.sheet').last();
   const up = sheet.locator('[data-up-next]').filter({ has: page.locator('.ck-next-name', { hasText: text }) });
   if (await up.count()) return up.locator('[data-row-action]').first();
@@ -553,6 +593,7 @@ export const checklistText = async (page) => {
 // Bring a step's controls on screen by its title: nothing to do when it is up
 // next (the card shows them), else open it in place.
 export const revealChecklistStep = async (page, text) => {
+  await toWholeChecklist(page);
   const up = page.locator('.sheet').last().locator('[data-up-next]').filter({ has: page.locator('.ck-next-name', { hasText: text }) });
   if (await up.count()) return up.first();
   return openChecklistStep(page, text);

@@ -11,7 +11,19 @@ with a named new-view equivalent; (b) a real gap in the new views: fixed red-fir
 
 ## Attribution (desktop, the failing tests only)
 - parts=old pinned (new shell on): 423 of 895 still fail (pass covered 1008 of 1089 tests before a container restart).
-- shell=old pinned: in progress.
+- shell=old pinned (new part pages on): 614 still fail (12 of them passed unpinned: new-shell-only checks).
+
+Of the 895:
+| Fixed by | Tests | Reads as |
+|---|---|---|
+| shell=old only | 255 | shell-caused |
+| parts=old only | 436 | parts-caused |
+| either pin | 38 | needs both new views together |
+| neither pin | 166 | need both pins, or fail in the shared helpers either way |
+
+## Helper fixes, verification
+Re-running the 895 (plus whatCouldGoWrongHasItsPage from main) with clusters 1–4
+fixed, after merging main at 1572251a. Resumable: scratchpad attrFix.sh, one log per chunk.
 
 ## Shared-layer clusters (by the fixtures.mjs line each failure stopped in)
 1. sheetSettled, 113: a part page is [data-parts-kit], not .sheet. (c)
