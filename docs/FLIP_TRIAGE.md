@@ -592,3 +592,8 @@ tablet / tablet-land: those five 172 / 172 but one row; noKitchenNoShoppingList 
   decides; it had checked a beat too early after the Food door.
 Result: the six specs on mobile, landscape, tablet, tablet-land and desktop: 250 / 250.
 Unit: root 15061 passed, 0 failed; hostv2 vitest 264 / 264.
+- aFullBarBuysTheLiquor (from main via #419, desktop-only, self-pinned 390 / 1194), (c): the Drinks
+  group and Bringing are read on the food sheet, now one tap down (toFoodSheet, with a premise
+  that the sheet is open, so the BYOB row's "not in Drinks" cannot pass on an empty read); Your
+  money's Bar / Beverage line on the money sheet, one tap down (openMoneySheet). Assertions
+  unchanged. 6 / 6 on the new defaults and 6 / 6 on ?shell=old&parts=old.
