@@ -79,11 +79,19 @@ describe('every surface says it the same way', () => {
     ['two named guests got it', { ...EV, date: '2026-12-26', invitesSentAt: AT, invitesSentVia: 'delivered', invitesSentMessage: msg,
       guests: [{ ...G[0], invitedAt: AT, invitedVia: 'email' }, { ...G[1], invitedAt: AT, invitedVia: 'text' }, { id: 'g3', name: 'Ann Cho' }] }, 'Sent to 2'],
   ];
+  test('in UTC the fixture is Dec 1 (the day the rows above expect there)', () => {
+    expect(new Date(AT).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })).toBe('Dec 1');
+  });
   for (const [what, ev, says] of PLANS) {
     test(`${what}: the invite row's line`, () => {
       const s = draftStatus(ev);
       expect(s.kind).toBe('sent');
-      expect(s.line).toBe(says + ' on Dec 1 · see what went out');
+      // The host's own calendar day for the stored instant (the line shows it in
+      // her zone). No one instant is Dec 1 from UTC−11 to UTC+14 (Dec 1 in
+      // Midway needs ≥ 11:00 UTC, in Kiritimati < 10:00 UTC), so the expected
+      // day is read in the run's zone, the way the product formats it.
+      const day = new Date(AT).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      expect(s.line).toBe(says + ' on ' + day + ' · see what went out');
     });
     test(`${what}: the calendar's entry`, () => {
       const item = calendarItems(ev, new Date('2026-12-02T12:00:00')).items.find((x) => x.id === 'sent-invite');
