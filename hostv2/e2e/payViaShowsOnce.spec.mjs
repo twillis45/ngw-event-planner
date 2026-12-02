@@ -2,7 +2,7 @@
 // The vendor card's money row rendered the same "Pay via {method}" link twice:
 // one block pasted two times in HostShellV2. A host saw two identical links to
 // the same payment page. Made-up plan; nothing is sent.
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openVendorCards } from './fixtures.mjs';
 
 const EV = { id: 'e2e-payonce', name: 'The Wedding', type: 'Wedding', date: dateIn(21), createdAt: '2026-11-20',
   guestMode: 'count', guestCount: 80, totalBudget: 40000, budget: [], guests: [], timeline: [],
@@ -18,8 +18,7 @@ test('a booked vendor with a balance shows one "Pay via" link, not two', async (
   }, EV);
   await page.goto('?elegant=1');
   await settled(page);
-  await page.evaluate(() => { const b = [...document.querySelectorAll('button,[role="button"],a')].find((x) => /Vendors|People you/i.test(x.innerText || '')); if (b) b.click(); });
-  await page.waitForTimeout(900);
+  await openVendorCards(page, { settle: 900 });
   await settled(page);
   const card = page.locator('.vcard', { hasText: 'Fired Up' }).first();
   await card.click();

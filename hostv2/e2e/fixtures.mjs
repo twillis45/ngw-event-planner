@@ -507,12 +507,30 @@ export const openVendorCards = async (page, opts = {}) => {
   const timeout = opts.timeout || 8000;
   if (await page.locator('#sheet-title', { hasText: /hiring/i }).count()) return;
   if (!(await page.locator('[data-parts-kit="vendors"]').count())) await openSectionByName(page, /People you/, opts);
-  const kit = page.locator('[data-parts-kit="vendors"]');
-  if (await kit.count()) {
-    await kit.getByRole('button', { name: 'More', exact: true }).first().click({ timeout });
-    await page.locator('[data-more="vendors"]').getByRole('button', { name: /^Everyone, card by card/ }).first().click({ timeout });
-  }
+  await openPartMore(page, 'vendors', 'Everyone, card by card', opts);
   await expect(page.locator('#sheet-title')).toHaveText(/hiring/i, { timeout });
+  await page.waitForTimeout(opts.settle == null ? 400 : opts.settle);
+};
+// A row on a part page's ⋯ sheet, by the start of its label: a no-op when that
+// part page is not up (?parts=old, or the sheet is already open).
+export const openPartMore = async (page, part, label, opts = {}) => {
+  const timeout = opts.timeout || 8000;
+  const kit = page.locator(`[data-parts-kit="${part}"]`);
+  if (!(await kit.count())) return;
+  await kit.getByRole('button', { name: 'More', exact: true }).first().click({ timeout });
+  const esc = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  await page.locator(`[data-more="${part}"]`).getByRole('button', { name: new RegExp('^' + esc) }).first().click({ timeout });
+};
+// THE MONEY SHEET IS ONE TAP DOWN TOO: "Your money" opens its part page, and
+// the old sheet (spoken for, actually spent, the records that disagree and
+// which line, Log a payment, Expected costs) is its ⋯ "Everything on one page"
+// (test/partFeatureMap.json, money). A no-op past the walk on ?parts=old.
+export const openMoneySheet = async (page, opts = {}) => {
+  const timeout = opts.timeout || 8000;
+  if (!(await page.locator('[data-parts-kit="money"]').count())) await openSectionByName(page, 'Your money', opts);
+  await openPartMore(page, 'money', 'Everything on one page', opts);
+  await page.locator('.sheet').last().waitFor({ state: 'visible', timeout });
+  await sheetSettled(page);
   await page.waitForTimeout(opts.settle == null ? 400 : opts.settle);
 };
 // THE CHECKLIST IS A PART PAGE (the default since 12/1/2026; ?parts=old keeps
@@ -521,7 +539,11 @@ export const openVendorCards = async (page, opts = {}) => {
 // "Every step on one page", one tap more. A helper that wants a step walks
 // there first, as she would. A no-op when the list is already open.
 const toWholeChecklist = async (page) => {
-  if (await page.locator('.sheet [data-step-row], .sheet [data-up-next] [data-row-action]').count()) return;
+  // Open already only when the sheet IS the whole list: from 1024 the part
+  // page docks its up-next step beside it as a sheet of its own, which carries
+  // [data-up-next] but not the other steps (flip triage, 12/2/2026).
+  if (await page.locator('.sheet #sheet-title', { hasText: /^Your checklist$/ }).count()
+    && await page.locator('.sheet [data-step-row], .sheet [data-up-next] [data-row-action]').count()) return;
   const kit = page.locator('[data-parts-kit="checklist"]');
   if (!(await kit.count())) return;
   await kit.getByRole('button', { name: 'More', exact: true }).first().click();
