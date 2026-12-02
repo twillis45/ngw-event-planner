@@ -1,6 +1,43 @@
 [
   {
     "date": "2026-12-01",
+    "through": "v2026.12.01.13",
+    "headline": "Your plans, Search and All sections look like the rest of the app",
+    "bullets": [
+      "Your plans shows your own plans first, says when each one is in words, like \"in 11 days\", and keeps Rename, Run it again and Delete on one quiet line.",
+      "Search lists the parts of your plan before your plans. On a keyboard, the up and down arrows move through the results and Enter opens one.",
+      "All sections and the Menu now use the same titles, headings and panels as Your plan."
+    ]
+  },
+  {
+    "date": "2026-12-01",
+    "through": "v2026.12.01.10",
+    "headline": "Every reply reaches you",
+    "bullets": [
+      "We still send at most one reply alert an hour for each event, but replies that come in meanwhile are no longer skipped. The next alert lists all of them, and if nothing else comes in, they arrive in one note when the hour is up."
+    ]
+  },
+  {
+    "date": "2026-12-01",
+    "through": "v2026.12.01.9",
+    "headline": "Seven more sections open with what matters",
+    "bullets": [
+      "Split the costs, Share with family, Co-hosts and Feeling stuck? now open with one big line: what's left to settle, whether the family link is on, who plans with you, or the question you came with.",
+      "On a new plan, People you're hiring, Who sits where and Your checklist keep their big line too: \"No one hired yet\", \"No one to seat yet\" and \"No checklist yet\"."
+    ]
+  },
+  {
+    "date": "2026-12-01",
+    "through": "v2026.12.01.7",
+    "headline": "Your invite says one arrival time, and your account and dates are easier to reach",
+    "bullets": [
+      "For a dinner, the invite email's card now says when to arrive and when dinner is served, matching your note and the invite page, even when you typed the time as \"3pm\". Helpers see the same time.",
+      "Signed in with no plans yet? The welcome screen now shows your account, with Account settings and Sign out.",
+      "On a phone, tap the date under your event's name to open Date & time."
+    ]
+  },
+  {
+    "date": "2026-12-01",
     "through": "v2026.12.01.5",
     "headline": "Start-time hints read naturally",
     "bullets": [

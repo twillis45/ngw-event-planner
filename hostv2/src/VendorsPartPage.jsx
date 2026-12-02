@@ -14,6 +14,7 @@ import PartPage, { PartRows, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { partPath } from '@app/lib/partPath';
 import { VENDORS_PART, vendorsPathState } from '@app/lib/partPaths';
 import { vendorDepositOwed } from '@app/lib/workstreams';
+import { vendorsEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { led, engineGo } from './partsEngine.js';
 
 export const VENDORS_TITLE = 'People you’re hiring';
@@ -84,7 +85,8 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
         : s.total ? 'Everyone’s locked in.'
         // No one yet: the old sheet's own empty line, so every state has its sentence.
         : 'No vendors on this event yet.'}
-      hero={need ? { label: 'Booked so far', figure: s.booked + ' of ' + need } : { label: 'Who you’re hiring', figure: 'No one yet' }}
+      // Nothing yet: the sheet's own headline, from its one source (lib/sectionHeadlines).
+      hero={need ? { label: 'Booked so far', figure: s.booked + ' of ' + need } : (({ label, figure }) => ({ label, figure }))(vendorsEmptyHeadline())}
       heading="Who you’re hiring, start to finish" path={path}
       tap={tap} go={go} after={after} moreTitle={VENDORS_TITLE}
       more={[[

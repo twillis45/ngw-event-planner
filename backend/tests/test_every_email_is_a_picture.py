@@ -336,7 +336,7 @@ def test_the_host_alert_is_sent_with_its_picture(pics, monkeypatch):  # noqa: F8
     monkeypatch.setattr(ha, "_send_via_resend", fake)
     monkeypatch.setattr(ha, "is_email_configured", lambda: True)
     monkeypatch.setattr(ha, "get_pool", gp)
-    ha._last_sent.clear()
+    ha._reset()
     asyncio.run(ha.alert_host("ev1", "rsvp", "Jordan", "Yes"))
     assert picture(sent[0]) and "Jordan replied Yes for Friendsgiving." in sent[0]
     assert "Jordan" not in _html.unescape(picture(sent[0])[1])          # the guest's name stays out of the picture

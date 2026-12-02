@@ -66,7 +66,7 @@ test("a host's typed words stay with the event she typed them for", async ({ pag
   // Switch to a different event, the phone way.
   const before = (await page.locator(HEAD).first().innerText()).trim();
   await openEventsSheet(page);
-  await expect(page.getByRole('heading', { name: 'Your events' })).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole('heading', { name: 'Your plans' })).toBeVisible({ timeout: 15000 });
   await page.locator('.sheet .frow').filter({ hasNotText: 'current' }).first().click();
   await expect.poll(async () => (await page.locator(HEAD).first().innerText()).trim(),
     { timeout: 10_000, message: 'premise: the event really changed' }).not.toBe(before);

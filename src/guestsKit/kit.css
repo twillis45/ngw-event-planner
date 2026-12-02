@@ -392,3 +392,8 @@
 /* A card's question under the page's headline is section-size (Your checklist's
    Up next; Wave 2 group C). */
 .gk .gk-card .gk-q.sec { font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+
+/* The guest QR (QrSheet, ?parts=new): white card so a screenshot or a print reads, the tag inside it. */
+.gk .qrcard { background: #ffffff; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; align-items: center; margin: 12px 0 14px; }
+.gk .qrcard img { width: 100%; max-width: 300px; display: block; }
+.gk .qrtag { margin-top: 8px; color: #1a1a1a; font-size: 1.25rem; font-weight: 700; text-align: center; }

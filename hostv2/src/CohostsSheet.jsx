@@ -12,6 +12,18 @@ import { useEffect, useState } from 'react';
 import { track as trackEvent, EVENTS as ANALYTICS } from '@app/lib/analytics';
 import { listCohosts, inviteCohost, removeCohost, leaveCohostedEvent, isCohostApiConfigured } from '@app/lib/api/cohosts';
 import BusyLine from './BusyLine.jsx';
+import { cohostsHeadline } from '@app/lib/sectionHeadlines';
+import { Eyebrow, BigValue, GuideLine } from './parity/askKit';
+
+// The strong headline (owner, 11/29/2026; UX_12 §4): the people planning with
+// her, from the list this sheet loads, or the invite question.
+const Headline = ({ h }) => (
+  <div className="sect-headline" data-section-headline>
+    <Eyebrow>{h.label}</Eyebrow>
+    <BigValue>{h.figure}</BigValue>
+    {h.sub ? <GuideLine>{h.sub}</GuideLine> : null}
+  </div>
+);
 
 export default function CohostsSheet({ event, signedIn, onLine, onLeft, onSignIn }) {
   const isCohost = Boolean(event._cohostOf);
@@ -33,6 +45,7 @@ export default function CohostsSheet({ event, signedIn, onLine, onLeft, onSignIn
   if (isCohost) {
     return (
       <div data-cohosts data-role="cohost">
+        <Headline h={cohostsHeadline({ isCohost: true })} />
         <p className="grounding" style={{ margin: '2px 0 var(--sp-3)' }}>
           You’re co-hosting this event. You can see and change the plan; only the host can invite others or delete the event.
         </p>
@@ -78,6 +91,7 @@ export default function CohostsSheet({ event, signedIn, onLine, onLeft, onSignIn
 
   return (
     <div data-cohosts data-role="host">
+      <Headline h={cohostsHeadline({ cohosts: state && state.cohosts ? state.cohosts : null })} />
       <p className="grounding" style={{ margin: '2px 0 var(--sp-3)' }}>
         Invite someone to plan this event with you. When they sign in with that email, they can see and change this plan — not your other events, and they can’t delete it or invite others.
       </p>

@@ -34,7 +34,7 @@ def test_compose_escapes_and_flattens_guest_text():
 
 
 def test_one_per_event_per_hour():
-    ha._last_sent.clear()
+    ha._reset()
     assert ha._claim("ev1", now=1000.0)
     assert not ha._claim("ev1", now=1000.0 + 3599)
     assert ha._claim("ev2", now=1001.0)
@@ -70,7 +70,7 @@ def sent(monkeypatch):
         return {"id": "r1"}
     monkeypatch.setattr(ha, "_send_via_resend", fake_send)
     monkeypatch.setattr(ha, "is_email_configured", lambda: True)
-    ha._last_sent.clear()
+    ha._reset()
     return out
 
 
@@ -156,7 +156,9 @@ def test_a_failed_send_gives_the_hour_back(monkeypatch, sent):
         sent.append((to, subject)); return {"id": "r2"}
     monkeypatch.setattr(ha, "_send_via_resend", ok)
     _run(monkeypatch, ROW, "ev1", "rsvp", "Sam", "No")
-    assert sent == [("casey.host@example.test", "Sam replied No — Friendsgiving")]
+    # Every reply reaches her (owner decisions, 12/1/2026): Jordan's reply, which
+    # no one received, rides in the next alert beside Sam's.
+    assert sent == [("casey.host@example.test", "Jordan replied Yes · Sam replied No — Friendsgiving")]
 
 
 def test_the_email_opens_the_event_it_is_about():

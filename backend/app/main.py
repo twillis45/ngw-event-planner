@@ -327,6 +327,19 @@ async def capabilities():
         "service": "ngw-events-api",
     }
 
+# THE HELD-REPLY SWEEP (owner decision 12/1/2026; migration 037): replies the
+# alert cap held before a restart get their catch-up re-armed. In the
+# background, fail-soft: a database that is slow or absent never delays boot.
+_startup_tasks: list = []
+
+
+@app.on_event("startup")
+async def _resume_held_alerts():
+    import asyncio
+    from .host_alerts import resume_held
+    _startup_tasks.append(asyncio.get_running_loop().create_task(resume_held()))
+
+
 @app.on_event("shutdown")
 async def _shutdown():
     await close_pool()

@@ -2658,6 +2658,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .welcome section > *:nth-child(3){animation-delay:.18s}
 .welcome section > *:nth-child(4){animation-delay:.3s}
 .welcome section > *:nth-child(5){animation-delay:.4s}
+.welcome section > *:nth-child(6){animation-delay:.48s}
 @keyframes welcomein{to{opacity:1; transform:none}}
 @media(prefers-reduced-motion:reduce){
   .welcome section > *{animation:none; opacity:1; transform:none}
@@ -2714,6 +2715,14 @@ button:disabled, .cta:disabled{ pointer-events:none; }
   box-shadow:inset 0 1px 1px rgba(255,255,255,.38), inset 0 -1.5px 2.5px rgba(15,26,34,.5), 0 0 6px rgba(111,147,168,.42), 0 0 12px rgba(78,104,119,.2)}
 .welcome-ctas{display:flex; flex-direction:column; gap:10px; margin-top:30px}
 .welcome-ctas .cta.big{width:100%}
+/* Signed in (bug 4, 12/1/2026): who she is, and the way to her account and out
+   of it. Below the one decision, quiet, never competing with Start. Carbon
+   tokens, as every line on the welcome reads. */
+.welcome-account{align-self:stretch; text-align:center; margin-top:24px; padding-top:16px; border-top:1px solid var(--carbon-line)}
+.welcome-account-who{margin:0 0 12px; font-size:var(--t-body); font-weight:500; line-height:1.5;
+  color:var(--carbon-ink-soft); overflow-wrap:anywhere}
+.welcome-account-who strong{color:var(--carbon-ink); font-weight:650}
+.welcome-account-actions{display:flex; flex-wrap:wrap; justify-content:center; gap:12px}
 /* secondary path: quiet ghost — present, never competing with Start */
 .cta.ghost{background:transparent; color:var(--steel-soft); font-weight:650;
   font-size:var(--t-sub); padding:var(--sp-3) 22px; border-radius:var(--r-row);
@@ -9075,6 +9084,13 @@ button.vc-pill::after{
 .stagewrap[data-bp="mobile"] .tt-head > .tt-r1{ order:-1; }
 .stagewrap[data-bp="mobile"] .tt-head > .tt-title-row:not(.has-nameit) > .tt-nameit{ align-self:flex-start; margin-top:0 !important; }
 .stagewrap[data-bp="mobile"] .tt-r1{ font-size:15px; font-weight:500; letter-spacing:0; text-transform:none; }
+/* The phone's date line is the Date & time door (bug 5, 12/1/2026): a real
+   44px-tall tap box (UX_03 rule 2), the same 44px row the other .tt-r1 taps
+   hold. One inner span is the only flex item, so the line reads as one line. */
+.tt-when-door{ display:inline-flex; align-items:center; min-height:var(--tap-min,46px); min-width:44px; margin:0; padding:0; background:none; border:0;
+  color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.tt-when-text{ text-decoration:underline; text-decoration-color:var(--line-strong); text-underline-offset:4px; }
+.tt-when-door:active .tt-when-text{ text-decoration-color:currentColor; }
 .stagewrap[data-bp="mobile"] .tt-title-row:not(.has-nameit) .tt-name{ font-size:28px; letter-spacing:-.02em; }
 .stagewrap[data-bp="mobile"] .tt-title{ margin-top:0 !important; }
 /* The rename field opens where the name was, so it loses the same margin. */
@@ -10092,6 +10108,9 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
    screen's edge, where it sat before the scale (ignitionBudget, CI on #369). */
 @media (max-height:500px){ :root{ --t-display:36px; } }
 
+/* A section's strong headline outside SheetHero (Split the costs, Co-hosts):
+   SheetHero's own spacing (UX_12 §4, 11/30/2026). */
+.sect-headline{ padding:2px 0 var(--sp-3); }
 /* TWO COLUMNS, NOT THREE (owner, 12/1/2026: "Still don't like the middle row
    design. 2 columns"). Next step is the sidebar and one column: the question,
    then what comes next under it, in the same measure. The list pane and its

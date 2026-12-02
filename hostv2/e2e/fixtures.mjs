@@ -141,6 +141,33 @@ export const dateIn = (days = 0) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
+// ─── A DATE WITH NO PRICE PREMIUM, FOR A SPEC THAT ASSERTS PRICES (12/2/2026) ─
+// The estimate adds a planning premium on certain dates (lib/estimatorFactors:
+// Christmas week, New Year's, Valentine's, the holiday weekends), and with it
+// the tiers move. A plan dated dateIn(n) walks into one as the calendar turns:
+// main went red on 12/1 (theBudgetQuestionWearsT2, #388) and again on 12/2
+// (eachPartHasItsPage's money ask) with no code change.
+//
+// NOT IMPORTED: CI's Node loads src/lib as CommonJS (as the specs reading
+// heroAsk.js as text note), so this file cannot import getDatePremium. It keeps
+// a deliberately wide rule instead: a Tuesday, Wednesday or Thursday outside
+// every holiday window, with days to spare. test/aPricedFixtureStaysOffThePremium
+// (vitest, which can load the product) checks it against getDatePremium for
+// every day of several years, so a new premium in the product fails CI there.
+const QUIET_DOW = new Set([2, 3, 4]);
+const AWAY = [ // [month (0-11), first day, last day], inclusive, wider than each window
+  [0, 1, 3], [1, 12, 16], [4, 22, 31], [5, 1, 1], [6, 1, 7], [7, 29, 31], [8, 1, 9], [10, 20, 30], [11, 1, 1], [11, 19, 31],
+];
+const premiumFree = (d) => QUIET_DOW.has(d.getDay()) && !AWAY.some(([m, a, b]) => d.getMonth() === m && d.getDate() >= a && d.getDate() <= b);
+/** A LOCAL calendar date at least `days` from today with no price premium, as YYYY-MM-DD. */
+export const quietDateIn = (days = 0, now = new Date()) => {
+  const d = new Date(now);
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() + Number(days || 0));
+  for (let i = 0; i < 60 && !premiumFree(d); i++) d.setDate(d.getDate() + 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
 /** True where the section rail is rendered and can be used as the door.
  *  From 1024 in either orientation: the 13" iPad held upright (1024x1366,
  *  tablet-tall) has the rail again (owner ruling 8, 11/23/2026; 11/22 had
@@ -332,7 +359,7 @@ export const openEventsSheet = async (page, opts = {}) => {
   const title = page.locator('[data-tt-title]');
   if (await title.count()) { await title.first().click({ timeout }); return; }
   await page.locator('.ev-eyebrow').first().click({ timeout });
-  await page.locator('.navrow', { hasText: 'This event' }).first().click({ timeout });
+  await page.locator('.navrow', { hasText: 'Your plans' }).first().click({ timeout });
 };
 
 // The phases (Create · Plan · The Day · After): the tall iPad's bar, or the
@@ -403,11 +430,11 @@ export const openJumpTo = async (page) => {
   if (await bar.count()) {
     await revealBar(page);
     await bar.getByRole('button', { name: 'All sections' }).click();
-    await expect(page.locator('#sheet-title')).toHaveText('Everything in your plan');
+    await expect(page.locator('#sheet-title')).toHaveText('All sections');
     return;
   }
   await page.locator('[aria-label="Menu"]').first().click();
-  await expect(page.locator('#sheet-title')).toHaveText('Jump to');
+  await expect(page.locator('#sheet-title')).toHaveText('Menu');
 };
 export const passRow = (page) => page.locator('.nav-pass, .tt-index-pass, .srail:has([data-rail-stage]) .srail-pass');
 

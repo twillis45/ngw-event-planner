@@ -208,6 +208,7 @@ import { publicAppUrl } from '@app/lib/publicAppUrl';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan } from '@app/lib/vendorMoney';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
 import { guestCountFor } from '@app/lib/guestCountFor';
+import { bringRowFor } from '@app/lib/bringRows';
 import { plusOneCount, plusOneLabel } from '@app/lib/plusOneCount';
 import { serviceStyle } from '@app/lib/serviceStyle';
 import { marketFor } from '@app/lib/marketFor';
@@ -244,6 +245,7 @@ import { publicHostPhotoUrl } from '@app/lib/api/hostPhoto';
 import InviteDesignSheet from './InviteDesignSheet.jsx';
 import { inviteStyleLabel } from '@app/lib/inviteTone';
 import HostPhotoRow from './HostPhotoRow.jsx';
+import { kitPageForSheet, kitSheetForDoor } from './sendingDoors.js';
 import NudgeTheList from './NudgeTheList';
 import { takeEventLink, isOwnEvent } from '@app/lib/eventLink';
 import { trackHelperEmail, takeReminderTag, trackPlanDrafted, trackKeepPrompt, trackSignInCodeRequested } from '@app/lib/flowAnalytics';
@@ -380,7 +382,7 @@ import { stepToggleEdit } from '@app/lib/stepToggle';
 import { voiceDraft, voicesFor, draftAudience } from '@app/lib/draftVoice';
 import { worryLabel } from '@app/lib/worryLabel';
 import { venueFor, setVenue, confirmVenue, formatVenueAddress, venueGeoQuery } from '@app/lib/venueFor';
-import { venueHeadline } from '@app/lib/sectionHeadlines';
+import { venueHeadline, familyHeadline, helpHeadline, vendorsEmptyHeadline, seatingEmptyHeadline, tasksEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { moneyDatesFor, settleUpDraft } from '@app/lib/moneyDates';
 import { guestItinerary, dayLabelFor } from '@app/lib/itinerary';
 import { tripDays, celebrationNight, celebrationTitle, celebrationPlace, aroundMeals, mealsOutPayer, placeWithArticle, MEAL_PLANS, MEAL_MODES, MEAL_PAYERS, MEAL_LABEL, tripIsMultiDay, DINNER_GROUP, groupDinnerSteps } from '@app/lib/tripMeals';
@@ -415,6 +417,10 @@ import { parseMin } from '@app/lib/dayAlerts';
 import { useBreakpoint, useWideScreen, usePortrait } from '@app/lib/viewport';
 import { sectionGroups, ASK_LABEL, LODGING_LABEL } from '@app/lib/sectionDirectory';
 import { sectionIcon } from './sectionIcons';
+import PlanSwitcherSheet from './PlanSwitcherSheet.jsx';
+import SearchPalette from './SearchPalette.jsx';
+import AllSectionsSheet from './AllSectionsSheet.jsx';
+import ShellMenuSheet from './ShellMenuSheet.jsx';
 
 // Which engine tiers are NOT actually asks. The calm check used to fingerprint the
 // engine's PROSE — /on track|nothing urgent|good shape/ against actions[0].title —
@@ -794,7 +800,14 @@ const fmt12h = (t) => {
 // 11/26/2026: 15px left over). Her own touch, wheel or key ends the hold at
 // once, so it never fights her scrolling. A browser that already anchored
 // leaves no drift, and this does nothing.
+// UNTIL IT IS STILL, NOT FOR A FIXED TIME (#408's WebKit phone run, 12/1/2026:
+// 15px again). On a loaded phone a write's commits land late and come in more
+// than one go; a fixed 700ms window put back the first and stopped before the
+// next. The hold now runs at least HOLD_MS, then until the card has gone
+// HOLD_QUIET_MS without needing a correction, and never past HOLD_CAP_MS.
 const HOLD_MS = 700;
+const HOLD_QUIET_MS = 300;
+const HOLD_CAP_MS = 2000;
 function holdOpenCard() {
   try {
     const open = () => document.querySelector('.sheet .vcard.open');
@@ -802,7 +815,8 @@ function holdOpenCard() {
     if (!card) return;
     const id = card.id;
     const before = card.getBoundingClientRect().top;
-    const end = performance.now() + HOLD_MS;
+    const start = performance.now();
+    let lastMove = start;
     let stopped = false;
     const stop = () => { stopped = true; ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach((t) => window.removeEventListener(t, stop, true)); };
     ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach((t) => window.addEventListener(t, stop, true));
@@ -815,8 +829,11 @@ function holdOpenCard() {
         let sc = now.parentElement;
         while (sc && sc !== document.body && !(/(auto|scroll)/.test(getComputedStyle(sc).overflowY) && sc.scrollHeight > sc.clientHeight)) sc = sc.parentElement;
         (sc && sc !== document.body ? sc : document.scrollingElement).scrollTop += delta;
+        lastMove = performance.now();
       }
-      if (performance.now() < end) requestAnimationFrame(step); else stop();
+      const t = performance.now();
+      const keep = t - start < HOLD_MS || (t - lastMove < HOLD_QUIET_MS && t - start < HOLD_CAP_MS);
+      if (keep) requestAnimationFrame(step); else stop();
     };
     requestAnimationFrame(step);
   } catch (_e) { /* a hold is a nicety; the write itself already happened */ }
@@ -1365,6 +1382,23 @@ export default function HostShellV2() {
     if (dest !== 'create') { try { localStorage.setItem(LS_WELCOMED, '1'); } catch { /* private mode — shows again next load, never blocks */ } }
     setWelcome(false);
     if (dest === 'create') setStage('create');
+  };
+  // THE ONE SIGN-OUT (real-delivery run 12/1/2026, bug 4): You & settings'
+  // "Sign out" and the welcome's call this, so there is one path and one set of
+  // words after it.
+  const signOutHere = async () => {
+    try { await signOutThisDevice(() => supabase.auth.signOut()); toast('Signed out. Changes you make here are kept and saved to your account when you sign in.'); } catch { toast('Couldn’t sign out.'); }
+  };
+  // A SIGNED-IN WELCOME HAS AN ACCOUNT (bug 4): a host signed in with no plans
+  // opens on the welcome, which has no appbar, so she had no way to her account.
+  // "Account settings" opens You & settings at Your account over the shell
+  // WITHOUT marking the welcome seen, and closing it brings the welcome back
+  // while she still has no plan of her own (effect below).
+  const sheetFromWelcome = useRef(false);
+  const openAccountFromWelcome = () => {
+    sheetFromWelcome.current = true;
+    setWelcome(false);
+    setSheet({ kind: 'settings', account: true });
   };
   // Host report 2026-09-13: "when in an event need to create new events on
   // occasion." Every apparent way to start a second event while one is
@@ -2925,6 +2959,14 @@ export default function HostShellV2() {
   // playbook risks). Quiet index row and the sheet hero both read this, so the
   // number on the way in always equals the rows on arrival.
   const riskCount = ((ctx && ctx.activeRisks) || []).length + staticRisks.length;
+  // The sheet's rows and the part page's (Wave 2 group C2): one list, so the page
+  // shows exactly what the sheet does.
+  // A risk row's checklist act, written once for the sheet and the part page.
+  const addRiskRow = (x) => addRiskToChecklist(x.r, x.id);
+  const riskRows = [
+    ...((ctx && ctx.activeRisks) || []).map((r, i) => ({ r, key: 'ctx-' + (r.type || i), id: r.type, title: r.description, focusKey: r.type })),
+    ...staticRisks.map((r, i) => ({ r, key: r.id || 's-' + i, id: r.id, title: r.trigger, focusKey: r.id })),
+  ];
   // Row-level routing for a risk (re-audit P1 + the standing Row-Level CTA rule):
   // map a risk to the surface that actually addresses it, most specific first.
   // Returns a routeSheet() route or null — no route means no button, never a dead
@@ -4206,12 +4248,27 @@ export default function HostShellV2() {
       ? (() => { try { return new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); } catch { return e.when; } })()
       : e.when;
     const urgency = e.urgency.map(cap);
+    // The phone's door to Date & time (bug 5): the wide header's chip, the same
+    // part, its handled state from the same progress (phaseCues).
+    const dateDoor = (plain && !shellOn && event.date)
+      ? ((((phaseCues && phaseCues.items) || []).find((c) => c && (c.id === 'datetime' || c.id === 'date'))) || { id: 'datetime', handled: false })
+      : null;
     return (
       <header className="tt-head" data-tt-head>
         <div className="tt-r1">
           {menu}
           {!eventIsTheHostsOwn && <span className="tt-chip" data-sample-event>Sample</span>}
-          <span>{when}{when && urgency.length ? ' · ' : ''}<span data-tt-urgency>{urgency.join(' · ')}</span></span>
+          {dateDoor ? (
+            /* THE PHONE'S DATE LINE IS THE DATE & TIME DOOR (live check
+               12/1/2026, bug 5): at 390 nothing else opened the editor. The
+               same handler and name as the wide header's "Date & time" chip. */
+            <button type="button" className="tt-when-door" data-tt-when-door onClick={() => openPart(dateDoor)}
+              aria-label={areaLabelFor(dateDoor.id) + (dateDoor.handled ? ' — handled' : ' — still open') + '. Open it.'}>
+              <span className="tt-when-text">{when}{when && urgency.length ? ' · ' : ''}<span data-tt-urgency>{urgency.join(' · ')}</span></span>
+            </button>
+          ) : (
+            <span>{when}{when && urgency.length ? ' · ' : ''}<span data-tt-urgency>{urgency.join(' · ')}</span></span>
+          )}
           {/* The weather pill lands here when it would show (near the date). */}
           {ttHead && <span className="tt-wx-slot" ref={setTtWxSlot} />}
         </div>
@@ -6087,6 +6144,12 @@ export default function HostShellV2() {
     if (!sheetKind) return;
     try { trackEvent(ANALYTICS.SECTION_OPENED, { section: sheetKind }); } catch (_e) { /* a counter never blocks a sheet */ }
   }, [sheetKind]);
+  // The Day and After are stages, not sheets (Wave 3 spec Q1, owner 12/1/2026):
+  // their opens are counted the same way, kind only, so usage can order Wave 4.
+  useEffect(() => {
+    if (stage !== 'day' && stage !== 'after') return;
+    try { trackEvent(ANALYTICS.SECTION_OPENED, { section: 'stage-' + stage }); } catch (_e) { /* a counter never blocks a stage */ }
+  }, [stage]);
   // The dietary panel closes when the sheet changes (round 2, 11/16/2026): opened
   // on the food Plan tab, it stayed open on Shop and on every later visit,
   // covering "The list". Plan, Shop and Bringing are separate sheet kinds.
@@ -6646,7 +6709,8 @@ export default function HostShellV2() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [paletteOpen]);
-  useEffect(() => { if (paletteOpen) { setPaletteQ(''); setTimeout(() => { try { paletteInputRef.current?.focus(); } catch { /* not mounted */ } }, 20); } }, [paletteOpen]);
+  // The field is emptied as Search closes, so it opens empty on its first frame (Enter there opens the first place).
+  useEffect(() => { if (!paletteOpen) { setPaletteQ(''); return; } setTimeout(() => { try { paletteInputRef.current?.focus(); } catch { /* not mounted */ } }, 20); }, [paletteOpen]);
   // Audit #1/#2 (host review board): on a phone the Back gesture must CLOSE an
   // open overlay (a sheet or the command palette), not exit the app. Push ONE
   // history entry when an overlay opens; Back pops it and we close the overlay.
@@ -6654,9 +6718,9 @@ export default function HostShellV2() {
   // pushed entry so the history stack stays balanced.
   // The Guests kit's page, when the switch is on (G2c-1): its own pages, or the
   // plain Guests door (not a focused one: photos, questions stay on the sheet).
-  const guestsKitPage = !guestsKitOn || !sheet ? null
-    : sheet.kind === 'guests-kit' ? sheet.page
-      : (sheet.kind === 'guests' && !sheet.focus && !peopleMode) ? 'guests' : null;
+  // WAVE 2 GROUP D (behind ?parts=new): the invite's design, its check and
+  // "What went out" open the kit's own pages too (sendingDoors.js).
+  const guestsKitPage = kitPageForSheet(sheet, { guestsKitOn, partsNew, peopleMode });
   // THE KIT'S OWN SHEETS CLOSE FIRST (seen live 11/28/2026 on 006820cb):
   // Escape or Back on the kit's More, Import a list, Nudge, Lock or a guest
   // sheet closed the whole Guests kit. "Close" is back one level. Every kit
@@ -6669,7 +6733,10 @@ export default function HostShellV2() {
   // Wave 2 group A (spec frozen 11/30/2026): People you're hiring and Calls to
   // make join them. A vendor route with a section (payment, insurance) is a
   // focused door too, so it keeps the old sheet's card.
-  const PART_OF_KIND = { food: 'food', foodplan: 'food', bringing: 'food', venue: 'venue', budget: 'money', vendors: 'vendors', decisions: 'calls', tasks: 'checklist' };
+  // Wave 2 group B (spec §4): Date & time, Space, seats & helpers and Who sits
+  // where. A focused door (the poll, Borrowed, a place note, one guest's seat)
+  // keeps the old sheet, the same rule.
+  const PART_OF_KIND = { food: 'food', foodplan: 'food', bringing: 'food', venue: 'venue', budget: 'money', vendors: 'vendors', decisions: 'calls', tasks: 'checklist', date: 'date', space: 'space', seating: 'seating', risks: 'risks' };
   const partOf = (s) => (!s ? null : s.kind === 'parts-kit' ? s.page
     : (!s.legacy && !s.focus && !s.vendorSection && PART_OF_KIND[s.kind]) || null);
   const partsKitPage = !partsNew || !sheet || guestsKitPage ? null : partOf(sheet);
@@ -6679,7 +6746,7 @@ export default function HostShellV2() {
   // its Back still returns to the page alone. A sheet opened from the card
   // (from is the card, not the page) is the screen, as before.
   const partsBeside = partsNew && splitWide && (railUp || shellSide) && sheet && sheet.legacy && !guestsKitPage
-    && ['vendors', 'calls', 'checklist'].includes(partOf(sheet.from)) ? partOf(sheet.from) : null;
+    && ['vendors', 'calls', 'checklist', 'risks'].includes(partOf(sheet.from)) ? partOf(sheet.from) : null;
   // THE CARD IS THE SELECTED ITEM (owner, 11/30/2026: "Selected item only"):
   // docked beside the list, a card opened on one vendor or one call shows that
   // one, titled with its name, not the whole sheet again. With no item (More's
@@ -6687,6 +6754,7 @@ export default function HostShellV2() {
   const besideOne = partsBeside && sheet && sheet.focus ? String(sheet.focus) : null;
   const besideVendor = besideOne && sheet.kind === 'vendors' ? ((event && event.vendors) || []).find(v => v && String(v.id) === besideOne) || null : null;
   // Your checklist (Wave 2 group C1): docked beside the list, one step.
+  const besideRisk = besideOne && sheet.kind === 'risks' ? riskRows.find(x => String(x.focusKey) === besideOne) || null : null;
   const besideTask = besideOne && sheet.kind === 'tasks' ? ((event && event.timeline) || []).find(t => t && String(t.id) === besideOne) || null : null;
   // THE CARD OPENS OVER ITS PAGE (owner, 11/30/2026: at 834 a vendor's card
   // floated over the home board): with no room beside it, the page it came
@@ -7983,13 +8051,14 @@ export default function HostShellV2() {
   };
   const [qrDataUrl, setQrDataUrl] = useState(null);
   // `from`: the sheet to return to on close (the Guests kit shows the QR over itself).
-  const showQr = async (from) => {
+  // inKit: `from` IS the sheet to open (the kit's page with its QR over it, ?parts=new).
+  const showQr = async (from, inKit) => {
     const url = await verifiedRsvpUrl();
     if (!url) return;
     try {
       const data = await QRCode.toDataURL(url, { width: 520, margin: 2, color: { dark: '#1a1a1a', light: '#ffffff' } });
       setQrDataUrl(data);
-      setSheet({ kind: 'qr', ...(from && from.kind ? { from } : null) });
+      setSheet(inKit ? from : { kind: 'qr', ...(from && from.kind ? { from } : null) });
     } catch { toast('Couldn’t draw the QR — check and share the link instead.'); }
   };
   const shareInviteLink = async () => {
@@ -10691,7 +10760,10 @@ export default function HostShellV2() {
             to answer twice — so offer that month's real Saturdays, the same
             OPTIONS-not-guesses affordance intake uses. Still never invents a day:
             nothing is written until one of these is tapped. */}
-        {!event.date && targetMonthLabel(event) && (() => {
+        {/* ONE ASK AT A TIME (Wave 2 group B): the Date & time part page asks
+            the day, then the time, from this same editor (`only`); the sheet
+            and the page's own editor show both. */}
+        {a.only !== 'time' && !event.date && targetMonthLabel(event) && (() => {
           const sats = saturdaysOfMonth(event.targetMonth.year, event.targetMonth.month);
           if (!sats.length) return null;
           return (
@@ -10711,12 +10783,13 @@ export default function HostShellV2() {
         })()}
         {/* The days are owed: her sentence meant more than one day and did not
             say which (lib/smartParseEvent datesToConfirm). Ask for the range. */}
-        {event.datesToConfirm && (
+        {a.only !== 'time' && event.datesToConfirm && (
           <p className="grounding" data-dates-owed style={{ width: '100%', margin: '0 0 var(--sp-1)' }}>
             {/* A known start is asked as the range too (owner 11/22/2026): never the last day alone. */}
             Which dates? Set the first and last day.
           </p>
         )}
+        {a.only !== 'time' && (<>
         <div className="actions-row" data-date-range style={{ width: '100%', alignItems: 'center', flexWrap: 'wrap' }}>
           <label className="of" style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>From
             <input className="field" type="date" value={dateShown} aria-label="Event date" style={{ minHeight: 'var(--tap-min)' }}
@@ -10743,6 +10816,7 @@ export default function HostShellV2() {
             {endShown && endShown > dateShown ? 'Move everything to these dates' : 'Move everything to this date'}
           </button>
         )}
+        </>)}
         {/* AN EVENT SHOULD START WITH A GROUNDED TIME (2026-07-14).
             A date without a time is half a decision, and the app was quietly filling the
             other half by inventing one: the run of show anchored the whole day to a bare
@@ -10754,7 +10828,7 @@ export default function HostShellV2() {
             proposal (lib/startTime.js): a real sunset from the forecast, the playbook's own
             authored run-length, or — failing both — the host's own time-of-day word made
             precise. If we know none of those, we propose nothing and simply ask. */}
-        {String(event.date || '').trim() && (() => {
+        {a.only !== 'day' && String(event.date || '').trim() && (() => {
           const prop = (() => { try { return proposeStartTime(event, wx); } catch (_e) { return null; } })();
           return (
             <>
@@ -11380,6 +11454,22 @@ export default function HostShellV2() {
   // row, which adds no notice and no line to the first screen.)
   // The sign-in sits below the profile rows: bring it to her. A declined ask
   // (the sheet closed signed out) forgets where she was going.
+  // Opened from the welcome (openAccountFromWelcome): bring Your account to her,
+  // and when the sheet closes with still no plan of hers, the welcome comes back
+  // rather than leaving her inside the sample (bug 4, 12/1/2026).
+  useEffect(() => {
+    if (sheet && sheet.kind === 'settings' && sheet.account) {
+      const t = setTimeout(() => {
+        try { const el = document.getElementById('your-account'); if (el) el.scrollIntoView({ block: 'start' }); } catch { /* scrolling is a courtesy */ }
+      }, 350);
+      return () => clearTimeout(t);
+    }
+    if (!sheet && sheetFromWelcome.current) {
+      sheetFromWelcome.current = false;
+      if (!(customs || []).some(Boolean)) setWelcome(true);
+    }
+    return undefined;
+  }, [sheet]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!sheet || sheet.kind !== 'settings' || !sheet.keep) { keepIntentRef.current = null; return undefined; }
     const t = setTimeout(() => {
@@ -11751,9 +11841,26 @@ export default function HostShellV2() {
                 <button className="cta ghost" onClick={() => dismissWelcome()}>Explore a sample first</button>
               </div>
               <p className="welcome-note">The sample’s a demo — yours starts fresh.</p>
+              {isSupabaseConfigured() && session && (
+                <div className="welcome-account" data-welcome-account>
+                  <p className="welcome-account-who">Signed in as <strong>{(session.user && session.user.email) || 'your account'}</strong></p>
+                  <div className="welcome-account-actions">
+                    <button className="cta ghost" onClick={openAccountFromWelcome}>Account settings</button>
+                    <button className="cta ghost" onClick={signOutHere}>Sign out</button>
+                  </div>
+                </div>
+              )}
             </section>
           </div>
         </div>
+        {/* The welcome's own line (bug 4, 12/1/2026): signing out here says so,
+            the same words the settings sheet's sign-out leaves. The shell's
+            toast below never renders on this gate. */}
+        {toastMsg && (
+          <div className={'toast on' + (toastTone === 'ok' ? ' ok' : '')} role="status" aria-live="polite" data-welcome-toast>
+            {toastMsg}
+          </div>
+        )}
         {splashEl}
       </div>
     );
@@ -17902,6 +18009,8 @@ export default function HostShellV2() {
           onBack={closeSheet}
           status={toastMsg ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction } : null}
           push={(pg) => setSheet((s) => ({ kind: 'guests-kit', page: pg, from: s && s.kind === 'guests' ? { kind: 'guests-kit', page: 'guests', from: s.from } : s }))}
+          openSheet={kitSheetForDoor(sheet)}
+          qr={sheet.kind === 'guests-kit' && sheet.qr && qrDataUrl ? { dataUrl: qrDataUrl, onShare: shareInviteLink, onDone: closeSheet } : null}
           actions={(() => {
             // hostv2's own sheets for the kit's steps (G2c-2a): each opens over
             // this page and returns to it, so nothing points to "the current app".
@@ -17911,8 +18020,16 @@ export default function HostShellV2() {
               openSignIn: () => openKeepSignIn(here),
               date: over({ kind: 'date' }),
               venue: over({ kind: 'venue' }),
-              photo: over({ kind: 'invite-design' }),
-              qr: () => showQr(here),
+              // ?parts=new: the photo is a row on the kit's design page, and the
+              // guest QR is the kit's own sheet over the page it came from.
+              ...(partsNew ? {
+                photoRow: (hostName) => <HostPhotoRow profile={profile} patchProfile={patchProfile} signedIn={Boolean(session)} hostName={hostName} variant="panel" />,
+                hasArtwork: !!eventArtworkFile(event),
+                qr: () => showQr({ kind: 'guests-kit', page: guestsKitPage, from: here, qr: true }, true),
+              } : {
+                photo: over({ kind: 'invite-design' }),
+                qr: () => showQr(here),
+              }),
               // The day's details live on the guest sheet until G2c-2b-5
               // brings them into the kit; it opens at that spot.
               // Who sits where keeps its own page (UX_12 §8a); guest photos sit
@@ -18007,6 +18124,7 @@ export default function HostShellV2() {
             engine={engineFor(partPage)}
             costRows={hostRows.map(r => ({ ...r, go: r.kind === 'budget' ? pay(r.budgetRowIds[0]) : r.kind === 'vendors' ? legacy('vendors', { focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : r.kind === 'space' ? over({ kind: 'space' }) : legacy('budget') }))}
             calls={{ board: decisionBoard, ordered: callsOrdered, ndFor: playbookDecisionND }}
+            risks={{ rows: riskRows.map(x => ({ ...x, mitigation: x.r.mitigation, route: riskRouteFor(x.r) })) }}
             dinnerIds={new Set(groupDinnerSteps(event.timeline, dinnerStepIds).filter(x => x.inGroup && x.t).map(x => x.t.id))}
             // THE STRONG HERO HEADLINE (owner, 11/29/2026; UX_12 §4): each part
             // page opens with the figure its sheet's hero shows, from the SAME
@@ -18042,7 +18160,9 @@ export default function HostShellV2() {
               // Venue
               venue: legacy('venue'),
               capture: renderVenueCapture(),
-              space: over({ kind: 'space' }),
+              // Venue owns the place checks (spec §7), and they are edited on
+              // the Space sheet's place rows: one tap down, not Space's page.
+              space: legacy('space'),
               // The old vendor sheet, one tap down (Venue's "Book the venue",
               // Money's "Review vendor payments", and People you're hiring's
               // own rows), never the vendors page over itself.
@@ -18063,12 +18183,54 @@ export default function HostShellV2() {
               openCall: (id, extra) => legacy('decisions', { focus: id, ...(extra || {}) })(),
               calls: legacy('decisions'),
               decide: (nd, v) => decide(nd, v),
+              // ── Wave 2 group B ──
+              // Date & time: the sheet's own editor and poll, held by the page.
+              dateEditor: (only) => renderEditor({ domain: 'date', only }),
+              datePoll: renderDatePoll(),
+              forecast: (dayWx && forecastLine(dayWx)) || null,
+              proposal: (() => { try { return proposeStartTime(event, wx); } catch { return null; } })(),
+              useTime: (hhmm) => writeStartTime({ startTime: hhmm }, 'Start time set — the day now runs on a real clock.'),
+              confirmTime: () => writeStartTime({ confirm: true }, 'Start time confirmed — your invite and the details you send vendors can name it now.'),
+              usePoll: (id) => { const p = dateOptionPatch(event, id); const r = datePollTally(event).rows.find(x => x.id === id); if (p) patchEvent(p, 'Dates set: ' + (r ? r.label : 'from the poll') + ' — every countdown counts back from them now.'); },
+              calendar: over({ kind: 'calendar' }),
+              days: spanNights(event) >= 1 ? over({ kind: 'days' }) : null,
+              dateSheet: legacy('date'),
+              dateLine: event.date ? eventSpanLabel(event) + (event.datesToConfirm ? ' · last day not set' : '') : null,
+              datePage: over({ kind: 'date' }),
+              // Space, seats & helpers: links to the owners, the sheet one tap down.
+              helpers,
+              hasHelpers: (helperData.helpers || []).length > 0,
+              seatingPlan: seating,
+              guestCount: (() => { try { return guestCountFor(event).count; } catch { return null; } })(),
+              serviceStyle: (() => { try { return serviceStyle(event); } catch { return null; } })(),
+              occasion: aOccasion(event.type || 'event'),
+              openBring: (key) => { if (key != null) setSettledOpen(m => ({ ...m, ['cap_' + key]: true })); legacy('space')(); },
+              borrowed: legacy('space', { focus: 'borrowed' }),
+              helpersSheet: legacy('space'),
+              helperMessages: () => { startHelperMessages(); keepHere(); },
+              confirmHelper: (itemId, name) => confirmHelper(itemId, name),
+              venuePage: over({ kind: 'venue' }),
+              seatingPage: over({ kind: 'seating' }),
+              rain: (() => { try { return placeIsOutdoors(event) || !!event.rainPlan; } catch { return !!event.rainPlan; } })() ? legacy('rain') : null,
+              decor: supplGroupName && !noKitchen ? () => { setFoodGroupsOpen(m => ({ ...m, [supplGroupName]: true })); legacy('food')(); } : null,
+              // Who sits where: the table count is this page's (stepTableCount), the rest one tap down.
+              stepTables: (d) => stepTableCount(d),
+              spread: autoSeatByGroup,
+              seating: legacy('seating'),
+              floorPlan: () => { setSeatView('plan'); legacy('seating')(); },
               // Your checklist: a step on the old sheet; the whole sheet; check
               // one off in place; draft the list from the playbook.
               tasks: legacy('tasks'),
               openTask: (id, extra) => legacy('tasks', { focus: id, ...(extra || {}) })(),
               checkTask: (id) => { const i = (event.timeline || []).findIndex(t => t && t.id === id); if (i >= 0) toggleTask(i); },
               draftTasks: () => draftTimeline(),
+              // What could go wrong: a risk on the old sheet; the whole sheet; its
+              // own acts, the sheet's (Plan for this, Add it to my checklist, covered).
+              risksAll: legacy('risks'),
+              openRisk: (key, extra) => legacy('risks', { focus: key, ...(extra || {}) })(),
+              planRisk: (x) => { if (!routeSheet(x.route)) legacy('risks')(); },
+              addRisk: (x) => addRiskRow(x),
+              coverRisk: (id) => patchEvent({ riskStatus: { ...(event.riskStatus || {}), [id]: 'dismissed' } }, 'Covered — that one stops surfacing.'),
             }}
             save={(ed) => {
               if (!ed) return false;
@@ -18131,7 +18293,7 @@ export default function HostShellV2() {
                     ‹ Sections
                   </button>
                 )}
-              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask ? '' : undefined}>{sheet.kind === 'nav' ? 'Jump to' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'Everything in your plan' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : 'People you’re hiring') : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? 'What could go wrong' : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your events' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
+              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : 'People you’re hiring') : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
               </div>
               {(() => {
                 // ── CLOSE EARNS ITS WEIGHT AS THE WORK LANDS (2026-09-17) ────────
@@ -19153,16 +19315,9 @@ export default function HostShellV2() {
                   const links = it.owned ? null : (() => { try { return supplyRetailLinks(it.short || it.item, vf.name); } catch { return null; } })();
                   // Whole units only — nobody rents 3.2 canopies. The engine's
                   // scaled qty rounds UP for the host (short beats stranded).
-                  const baseNeed = (() => {
-                    const ov = event.capacityQty && event.capacityQty[it.key];
-                    const raw = (event.capacityHave && event.capacityHave[it.key] != null && ov != null)
-                      ? ov + (event.capacityHave[it.key] || 0)  // reconstruct the true need when we've overridden
-                      : it.qty;
-                    return Math.ceil(Number(raw) || 0);
-                  })();
-                  const have = Math.min(baseNeed, (event.capacityHave && event.capacityHave[it.key]) || 0);
-                  const remaining = Math.max(0, baseNeed - have);
-                  const helperName = (event.capacityHelpers && event.capacityHelpers[it.key]) || '';
+                  // One formula with the Space part page (lib/bringRows): the true
+                  // need is rebuilt from what she has when we've overridden it.
+                  const { need: baseNeed, have, remaining, helper: helperName } = bringRowFor(event, it);
                   const capKey = 'cap_' + (it.key || i);
                   const open = !!settledOpen[capKey];
                   // Writes go through the ENGINE's own knobs: capacityQty holds
@@ -19399,11 +19554,11 @@ export default function HostShellV2() {
                 onLeft={() => { try { window.location.reload(); } catch { /* the next load drops it */ } }} />
             )}
             {sheet.kind === 'messages' && (
-              <MessagesSheet event={event} helperAnswers={helperAnswers} entry={sheet.entry} signedIn={Boolean(session)}
+              <MessagesSheet event={event} helperAnswers={helperAnswers} entry={sheet.entry} signedIn={Boolean(session)} unreachableIsUnknown={partsNew}
                 helpers={(helperData.responsibilities || []).map(r => ({ id: r.helperId, name: r.helperName }))}
                 onOpenGuests={() => setSheet({ kind: 'guests' })} />
             )}
-            {sheet.kind === 'remind' && <RemindersSheet event={event} />}
+            {sheet.kind === 'remind' && <RemindersSheet event={event} showSource={partsNew} />}
             {sheet.kind === 'calendar' && (
               <CalendarSheet event={event} forecast={dayWx && forecastLine(dayWx) ? { date: dayWx.date, line: forecastLine(dayWx), kind: skyKind(dayWx) } : null} onOpenChecklist={() => setSheet({ kind: 'tasks' })}
                 onToggleStep={toggleTask}
@@ -19426,6 +19581,7 @@ export default function HostShellV2() {
                 }}
                 signedIn={Boolean(session)} onSave={(patch, msg) => patchEvent(patch, msg)} onLine={(l) => toast(l)} onSignIn={signInFromSheet} />
             )}
+            {sheet.kind === 'family' && (() => { const h = familyHeadline(event); return <div data-section-headline><SheetHero eyebrow={h.label} star={h.figure} sub={h.sub || null} /></div>; })()}
             {/* The family link asks the one outward guard first (cause 6). */}
             {/* Signed out, the sheet's own ask (sign in first) comes before this. */}
             {sheet.kind === 'family' && session && outwardGaps(event, 'family').length > 0 && (
@@ -21717,7 +21873,9 @@ export default function HostShellV2() {
               // only occupancy, the average, and the evenness the engine derives.
               const sp = seating;
               if (!sp.hasRoster || sp.totals.confirmed === 0) {
-                return <div className="v-meta" style={{ padding: 'var(--pad-empty)' }}>Seating works from your guest list — once someone says yes, their name shows up here to be seated.</div>;
+                // The headline stays on a new plan (owner, 11/29/2026; UX_12 §4).
+                const h = seatingEmptyHeadline();
+                return <div data-section-headline><SheetHero eyebrow={h.label} star={h.figure} sub={h.sub} /></div>;
               }
               const picked = seatPick != null ? sp.confirmed.find(g => String(g.id) === String(seatPick)) : null;
               const focusId = sheet.focus != null ? String(sheet.focus) : null;
@@ -22076,14 +22234,14 @@ export default function HostShellV2() {
                 {/* Hero copy (host request 2026-07-11): riskCount is the SAME
                     number the quiet index row shows — exactly the rows below.
                     Authored possibilities, never live alerts — no alarm tone. */}
-                <SheetHero
+                {!besideRisk && <SheetHero
                   eyebrow="Eyes open"
                   star={riskCount ? `${riskCount} to know about` : 'All quiet'}
                   tone={riskCount ? undefined : 'ok'}
                   sub={riskCount
                     ? 'None of these are happening; they’re worth a plan. Clear any you’ve covered.'
                     : 'Everything flagged has a plan or got dismissed.'}
-                />
+                />}
                 {/* ONE ROW SHAPE, GROUPED BY THE TAG EACH CARD WEARS (cohesion G1/#26,
                     owner 11/24/2026). Both sources — ctx.activeRisks (PC-2, the
                     reveal's deriver, already filtered through event.riskStatus) and
@@ -22095,10 +22253,8 @@ export default function HostShellV2() {
                     does not — then "I’ve covered this", whose toast keeps Undo.
                     Dismissing writes the SAME riskStatus field production writes. */}
                 {(() => {
-                  const rows = [
-                    ...((ctx && ctx.activeRisks) || []).map((r, i) => ({ r, key: 'ctx-' + (r.type || i), id: r.type, title: r.description, focusKey: r.type })),
-                    ...staticRisks.map((r, i) => ({ r, key: r.id || 's-' + i, id: r.id, title: r.trigger, focusKey: r.id })),
-                  ];
+                  // Docked beside the list (three columns), the card is that one risk.
+                  const rows = besideRisk ? [besideRisk] : riskRows;
                   const order = ['critical', 'high', 'medium', 'low'];
                   const groups = order.map((sev) => ({ sev, label: riskSeverityLabel(sev), rows: rows.filter((x) => normalizeRiskSeverity(x.r.severity) === sev) }))
                     .filter((g) => g.rows.length);
@@ -22108,7 +22264,8 @@ export default function HostShellV2() {
                     const route = riskRouteFor(r);
                     // Row-level landing: a raise routes {tab:'Risks', riskId}, stored as
                     // sheet.focus; land on the row, never the sheet top.
-                    const focused = sheet.focus != null && String(sheet.focus) === String(x.focusKey);
+                    // Docked beside the list the card IS the selection: not lit as a landing.
+                    const focused = !besideRisk && sheet.focus != null && String(sheet.focus) === String(x.focusKey);
                     return (
                       <div key={x.key} data-risk-row className={'brow' + (focused ? ' rowfocus' : '')}
                         ref={scrollIntoViewOnOpen(focused)} style={{ animation: rowEnter(i) }}>
@@ -22121,12 +22278,15 @@ export default function HostShellV2() {
                         <div className="actions-row" style={{ marginTop: 6 }}>
                           {route
                             ? <button className="mini" onClick={() => { if (!routeSheet(route)) setSheet({ kind: 'risks' }); }}>Plan for this ›</button>
-                            : <button className="mini" onClick={() => addRiskToChecklist(r, x.id)}>Add it to my checklist</button>}
+                            : <button className="mini" onClick={() => addRiskRow(x)}>Add it to my checklist</button>}
                           {x.id && <button className="mini" onClick={() => patchEvent({ riskStatus: { ...(event.riskStatus || {}), [x.id]: 'dismissed' } }, 'Covered — that one stops surfacing.')}>I’ve covered this</button>}
                         </div>
                       </div>
                     );
                   };
+                  // Docked beside the list, the one risk wears its tier on its own
+                  // tag; a group head would say it a second time.
+                  if (besideRisk) return groups.flatMap((g) => g.rows.map(row));
                   return groups.map((g) => {
                     const quiet = g.sev === 'medium' || g.sev === 'low';
                     // A folded group opens itself when a raise lands on one of its rows.
@@ -22276,113 +22436,15 @@ export default function HostShellV2() {
                 </div>
               </>
             )}
-            {sheet.kind === 'sections' && (() => {
-              // WAYFINDING FIX (host friction audit #1): the guaranteed, labeled
-              // door to EVERY surface. A directory only — it holds no event data,
-              // just named rows that route into the existing specialist sheets, so
-              // it's a nav layer at L3, not a duplicate surface. Conditional groups
-              // (travel/crab/cost-share/rain) show only when the event actually has
-              // them, but the CORE eight always have a door, on-track or not — the
-              // whole point (before this, checklist/decisions/vendors/etc. had no
-              // visible entry when the event was calm).
-              const go = goToSection;   // hoisted — the rail routes through this too
-              // THE LIST NOW LIVES IN lib/sectionDirectory.js (2026-08-07).
-              // VIEWPORT_PORT_RULING step 3 puts a persistent section rail at
-              // tablet-land and above, and a rail needs these same rows. Building
-              // the list twice gives the app two answers to “what is in my plan”
-              // the first time someone adds a door to one and not the other — the
-              // Duplicate Surface Rule, and a claim (“a door to EVERY surface”)
-              // only one list can keep. The sheet renders it below tablet-land,
-              // the rail at and above; both call the same function.
-              const groups = sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() });
-              // ── THE TALL IPAD'S INDEX (owner rulings, 11/22/2026) ──────────
-              // "All sections" on the bar opens THIS sheet, laid out as the index:
-              // the search field (the same palette as the bar's Search), the
-              // same doors as tiles, "Feeling stuck?" beside Ask in More (the
-              // old menu's rows land here), and the pass as a row at the foot.
-              // Every door appears once; nothing here is a second list.
-              // The phone's pill opens the same index (owner ruling 4, 11/23/2026).
-              if (ttHead) {
-                const passRow = groups.flatMap((g) => g.rows).find((r) => r.k === 'pass');
-                return (
-                  <>
-                    <button type="button" className="tt-index-search" data-tt-index-search onClick={() => { setSheet(null); setPaletteOpen(true); }}>
-                      {sectionIcon('search')}<span>Search your plan</span>
-                    </button>
-                    {groups.map((g) => {
-                      const rows = g.rows.filter((r) => r.k !== 'pass').flatMap((r) => (r.k === 'ask' ? [r, { k: 'help', label: 'Feeling stuck?' }] : [r]));
-                      return rows.length ? (
-                        <div key={g.title} className="tt-index-g">
-                          <div className="shelf-label">{g.title}</div>
-                          <div className="tt-tiles">
-                            {rows.map((r) => (
-                              <button key={r.k} type="button" className="tt-tile" data-door={r.k} onClick={() => go(r.k)}>
-                                {sectionIcon(r.k)}<span>{r.label}</span>
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      ) : null;
-                    })}
-                    {passRow && (
-                      <button type="button" className="tt-index-pass" data-door="pass" onClick={() => go('pass')}>
-                        {sectionIcon('pass')}<span className="tt-ip-l">{passRow.label}</span>
-                        <span className="tt-ip-r">{passNote()}<span className="chev" aria-hidden="true">›</span></span>
-                      </button>
-                    )}
-                  </>
-                );
-              }
-              return (
-                <>
-                  {/* SAME HERO TREATMENT AS EVERY OTHER SHEET (host, 2026-08-07).
-                      Sections opened with a bare grounding line while money, guests,
-                      space, lodging, air and ground all open with SheetHero
-                      (Eyebrow -> BigValue -> Newsreader guide line). That made the one
-                      surface the host reaches MOST OFTEN the only one that did not
-                      look like the app — and it is the door to everything else, so it
-                      sets the expectation for whatever it opens.
-
-                      The star is the count of doors, which is a real number derived
-                      from the same `groups` the list renders — not a decorative
-                      figure. Conditional groups drop out when the event lacks them,
-                      so this number genuinely moves. */}
-                  <SheetHero
-                    /* The eyebrow LABELS THE NUMBER — it must not repeat the sheet
-                       title. Shipped as "Everything in your plan", which is exactly
-                       what the sheet head already says one line above, so the surface
-                       printed the same six words twice. Every other hero does this
-                       correctly: money reads "Left to spend" over "$3,165". Caught by
-                       driving it, not by the suite. */
-                    eyebrow="Places to go"
-                    star={String(groups.reduce((n, g) => n + g.rows.length, 0))}
-                    tone="ink"
-                    sub="Every part of your plan, in one place — tap any to open it."
-                  />
-                  {groups.map(g => g.rows.length ? (
-                    <div key={g.title} style={{ marginBottom: 'var(--sp-3)' }}>
-                      <div className="shelf-label" style={{ margin: '0 0 4px' }}>{g.title}</div>
-                      {g.rows.map(r => (
-                        <button key={r.k} className="later-row sec-row" style={{ width: '100%', textAlign: 'left', cursor: 'pointer' }} onClick={() => go(r.k)}>
-                          {/* THE SAME MARK THE RAIL USES (host, 2026-08-07:
-                              "bring the icons to mobile as well"). One glyph per
-                              door across every viewport — so the icon a host
-                              learns on the phone is the icon they scan in the
-                              rail on a laptop. Same sectionIcon(), same kinds,
-                              no second set to drift. */}
-                          {sectionIcon(r.k)}
-                          <span className="f-main">
-                            <span className="f-name">{r.label}</span>
-                            <span className="v-meta">{r.sub}</span>
-                          </span>
-                          <span className="chev" aria-hidden="true">›</span>
-                        </button>
-                      ))}
-                    </div>
-                  ) : null)}
-                </>
-              );
-            })()}
+            {sheet.kind === 'sections' && (
+              // WAYFINDING FIX (host friction audit #1): the labeled door to every
+              // surface, from lib/sectionDirectory (the list the rail reads too).
+              // Its body is AllSectionsSheet (Wave 1 leftovers, owner 12/1/2026).
+              <AllSectionsSheet
+                groups={sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() })}
+                index={ttHead} go={goToSection} passNote={passNote} Hero={SheetHero}
+                onSearch={() => { setSheet(null); setPaletteOpen(true); }} />
+            )}
             {sheet.kind === 'pass' && (() => {
               // #2 COMMERCE — the One-Event Pass surface (wedge: DIY host, one
               // event, one price — NO subscription). CTA TRUTHFULNESS: only offer
@@ -22606,13 +22668,14 @@ export default function HostShellV2() {
                 { done: guests > 0, label: 'Set the guest count', route: { tab: 'Guests', focusField: 'guests-entry' } },
                 { done: !!money.planned, label: 'Set a budget', route: { tab: 'Budget', focusField: 'budget' } },
               ].filter(f => !f.done);
+              const hh = helpHeadline(nc);
               return (
                 <>
+                  <div data-section-headline><SheetHero eyebrow={hh.label} star={hh.figure} sub={hh.sub} /></div>
                   <p className="grounding" style={{ margin: '0 0 14px' }}>Take a breath — you don’t have to figure this out alone. Here’s exactly where you stand and the next move.{ready ? ` So far, ${ready}.` : ''}</p>
                   {nc && (
                     <div className="brow" style={{ borderTop: 'none', background: 'var(--steel-tint)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3) 14px', marginBottom: 'var(--sp-3)' }}>
-                      <div className="shelf-label" style={{ margin: '0 0 4px', color: 'var(--steel-soft)' }}>Your next move</div>
-                      <p className="f-name" style={{ margin: '0 0 8px' }}>{nc.label}</p>
+                      {/* The move itself is the headline above; the box keeps its act. */}
                       {/* nc IS a phase cue — it carries its own act label (CUE_ACTIONS). */}
                       <button className="cta" onClick={() => { if (!routeSheet(nc.route)) { setStage('plan'); setSheet(null); } }}>{nc.actionLabel || ctaLabelFor(null, nc.route, event)}</button>
                     </div>
@@ -22634,7 +22697,7 @@ export default function HostShellV2() {
                       ))}
                     </>
                   )}
-                  <div className="shelf-label" style={{ margin: '14px 0 6px' }}>Have a specific question?</div>
+                  {/* "Have a specific question?" is the headline above; its button stays here. */}
                   <button className="cta" style={{ background: 'var(--bg-band)', color: 'var(--ink)' }}
                     onClick={() => { setAskQ(''); setAskResult(null); setAskLLM(null); setSheet({ kind: 'ask' }); }}>
                     {ASK_LABEL} — answered from your own numbers
@@ -22826,203 +22889,30 @@ export default function HostShellV2() {
                 </>
               );
             })()}
-            {/* NAV SHEET (Figma Nav B) — summoned from the eyebrow ▾; replaces the floating
-                dock in elegant mode. Phase segmented control + the quiet rows. */}
+            {/* THE ☰ MENU (Figma Nav B): its body is ShellMenuSheet (Wave 1
+                leftovers, owner 12/1/2026). ?shell=new drops the stage row. */}
             {sheet.kind === 'nav' && (
-              <>
-                <div className="shelf-label" style={{ margin: '0 0 9px' }}>Where in the event</div>
-                <div className="navseg">
-                  {[['create', 'Create'], ['plan', 'Plan'], ['day', 'The Day'], ['after', 'After']].map(([s, label]) => (
-                    <button key={s} className={'navseg-b' + (stage === s ? ' on' : '')} onClick={() => goPhase(s)}>{label}</button>
-                  ))}
-                </div>
-                <div className="navrows">
-                  <button className="navrow" onClick={() => setSheet({ kind: 'events' })}>
-                    <span className="nr-l">This event</span>
-                    <span className="nr-r">{event.name}<span className="chev" aria-hidden="true">›</span></span>
-                  </button>
-                  {/* NOT WHEN THE RAIL IS UP (host, 2026-08-21). At desktop and
-                      widescreen the left rail already lists every section, so
-                      this row opened a sheet whose only content was a second
-                      copy of the rail — a door to the thing already on screen.
-                      Below the rail band it is the ONLY way in, so it stays. */}
-                  {!railUp && (
-                    <button className="navrow" onClick={() => setSheet({ kind: 'sections' })}>
-                      <span className="nr-l">Jump to a section</span>
-                      <span className="nr-r">vendors · food · guests…<span className="chev" aria-hidden="true">›</span></span>
-                    </button>
-                  )}
-                  <button className="navrow" onClick={() => { setSheet(null); setPaletteOpen(true); }}>
-                    <span className="nr-l">Search</span>
-                    <span className="nr-r"><span className="chev" aria-hidden="true">›</span></span>
-                  </button>
-                  <button className="navrow" onClick={() => { setAskQ(''); setAskResult(null); setAskLLM(null); setSheet({ kind: 'ask' }); }}>
-                    <span className="nr-l">{ASK_LABEL}</span>
-                    <span className="nr-r"><span className="chev" aria-hidden="true">›</span></span>
-                  </button>
-                  <button className="navrow" onClick={() => setSheet({ kind: 'help' })}>
-                    <span className="nr-l">Feeling stuck?</span>
-                    <span className="nr-r"><span className="chev" aria-hidden="true">›</span></span>
-                  </button>
-                  {/* THE PASS, ONE TAP FROM ANY EVENT (owner decision, 11/9/2026).
-                      Only while billing is live; the right side says the truth
-                      for THIS event, from passStatus. */}
-                  {isBillingLive() && (() => {
-                    const note = passNote();
-                    return (
-                      <button className="navrow nav-pass" onClick={() => setSheet({ kind: 'pass' })}>
-                        <span className="nr-l">The One-Event Pass</span>
-                        <span className="nr-r">{note}<span className="chev" aria-hidden="true">›</span></span>
-                      </button>
-                    );
-                  })()}
-                  <button className="navrow" onClick={() => setSheet({ kind: 'settings' })}>
-                    <span className="nr-l">You &amp; settings</span>
-                    <span className="nr-r"><span className="chev" aria-hidden="true">›</span></span>
-                  </button>
-                </div>
-              </>
+              <ShellMenuSheet shellOn={shellOn} stage={stage} goPhase={goPhase} eventName={event.name} railUp={railUp} askLabel={ASK_LABEL}
+                onPlans={() => setSheet({ kind: 'events' })}
+                onSections={() => setSheet({ kind: 'sections' })}
+                onSearch={() => { setSheet(null); setPaletteOpen(true); }}
+                onAsk={() => { setAskQ(''); setAskResult(null); setAskLLM(null); setSheet({ kind: 'ask' }); }}
+                onHelp={() => setSheet({ kind: 'help' })}
+                onSettings={() => setSheet({ kind: 'settings' })}
+                billingLive={isBillingLive()} passNote={passNote} onPass={() => setSheet({ kind: 'pass' })} />
             )}
+            {/* YOUR PLANS: the plan switcher's body is PlanSwitcherSheet (Wave 1
+                leftovers, owner 12/1/2026). What counts as "yours" is told there. */}
             {sheet.kind === 'events' && (
-              <>
-                {/* ── WHAT COUNTS AS "YOURS" ─────────────────────────────────
-                    A host's own event used to be the hardest row to find in
-                    this list. Measured 2026-09-27: 17 rows, 13 tagged Sample,
-                    and "My Graduation · current" at index 15 — past a
-                    Retirement Party, a Wedding, a Repast, a Crab Feast, The
-                    Cookout, Game Night, a Team Retreat, a Dinner Party and two
-                    Reunions to reach the only real event on the device. Sitting
-                    directly under it: "Delete this event."
-
-                    It was not an ordering mistake. REAL_EVENTS is built with
-                    `!isStoredCustomId(e.id)`, so an event the host CREATED HERE
-                    is excluded from this shelf by construction and can only
-                    render in the sample list below. The old comment down there
-                    said "a locally-created event is no less the host's" while
-                    putting it last.
-
-                    Storage is not ownership. Synced, seeded-real, or minted on
-                    this phone five minutes ago — if it is the host's, it is on
-                    this shelf, and nothing of theirs renders under "Samples". */}
-                {(REAL_EVENTS.length > 0 || hydratedEvents.length > 0 || customs.length > 0) && (
-                  <>
-                    <div className="shelf-label" style={{ margin: '0 0 6px' }}>Yours{hydratedEvents.length ? ' — synced to your account' : ' — on this device'}</div>
-                    {(() => {
-                      const seen = new Set();
-                      return [
-                        ...REAL_EVENTS,
-                        ...hydratedEvents,
-                        ...customs.map(c => ({ ...c, _custom: true })),
-                      ].filter(e => e && e.id && !seen.has(e.id) && seen.add(e.id));
-                    })().map((e, i) => {
-                      const isActive = e.id === eventId;
-                      const d = daysUntil(e.date);
-                      // RUN IT AGAIN sits only on events that have ALREADY HAPPENED — the
-                      // case this exists for (the annual feast, the reunion that rotates
-                      // hosts). Gating it there keeps the list calm rather than hanging a
-                      // second control off every future event a host is mid-way through.
-                      // It is a SIBLING of the row, never nested: the row is itself a
-                      // <button>, and interactive content inside interactive content is
-                      // invalid and reads unpredictably to a screen reader — the same
-                      // defect the "our pick" badge had.
-                      const isPast = d !== null && d < 0;
-                      // RENAME, ON THE CURRENT EVENT (owner, render 4b, 11/24/2026):
-                      // the same field as the board's title, in place of the row.
-                      if (isActive && renaming === 'sheet') return (
-                        <Fragment key={e.id}>
-                          <div className="frow evname-row">
-                            <EventNameField mode="sheet" name={e.name} saveLabel="Save" onSave={renameTo} onCancel={() => setRenaming(null)} />
-                            <span className="v-meta">{[eventTypeLabel(e), venueFor(e).name].filter(Boolean).join(' · ')}</span>
-                          </div>
-                        </Fragment>
-                      );
-                      return (
-                        <Fragment key={e.id}>
-                        <button className={'frow' + (isActive ? ' rowfocus' : '')} style={{ animation: rowEnter(i, 30) }}
-                          onClick={() => { switchEvent(e.id); setSheet(null); }}>
-                          <span className="f-main">
-                            <span className="f-name">{e.name}{isActive ? <span className="tag plan">current</span> : null}</span>
-                            <span className="v-meta">{[eventTypeLabel(e), venueFor(e).name].filter(Boolean).join(' · ')}</span>
-                          </span>
-                          <span className="of" style={{ whiteSpace: 'nowrap' }}>{d === null ? 'no date' : d === 0 ? 'today' : d < 0 ? `${-d}d ago` : 'in ' + d + 'd'}</span>
-                        </button>
-                        {isActive && (
-                          <button className="mini evrename" data-rename-open onClick={() => setRenaming('sheet')}
-                            aria-label={'Rename ' + (e.name || 'this event')}>Rename</button>
-                        )}
-                        {isPast && (
-                          <button className="mini runagain" onClick={() => runItAgain(e)}
-                            aria-label={'Start a new event from ' + (e.name || 'this one')}>
-                            Run it again
-                          </button>
-                        )}
-                        {/* DELETE — moved up with the events it acts on. Still the
-                            host's own only, still two steps, and still NAMING the
-                            event: "Delete?" with a bare Yes is how the wrong plan
-                            goes from a list where four rows look alike. */}
-                        {/* A co-hosted event (026) is the host's: it is labeled, and
-                            there is no Delete — the database refuses it anyway. */}
-                        {e._cohostOf && <span className="of" data-cohosting>Co-hosting</span>}
-                        {/* Hers wherever it came from: made on this device, or
-                            from the account on another (owner, 11/28/2026). */}
-                        {(e._custom || hydratedEvents.some(h => h && h.id === e.id)) && !e._cohostOf && (confirmDelete === e.id ? (
-                          <span className="frow-confirm">
-                            <span className="v-meta">Delete “{e.name || 'this event'}” for good?</span>
-                            <button className="mini danger" onClick={() => deleteThisEvent(e)}
-                              aria-label={'Delete ' + (e.name || 'this event') + ' for good'}>Delete it</button>
-                            <button className="mini" onClick={() => setConfirmDelete(null)}>Keep it</button>
-                          </span>
-                        ) : (
-                          <button className="delrow" onClick={() => setConfirmDelete(e.id)}
-                            aria-label={'Delete ' + (e.name || 'this event')}>Delete this event</button>
-                        ))}
-                        </Fragment>
-                      );
-                    })}
-                    <div className="shelf-label" style={{ margin: '10px 0 6px' }}>Samples</div>
-                  </>
-                )}
-                {/* ROSTER ONLY. The host's own events all render on the shelf
-                    above now, including the ones minted on this device, so
-                    nothing here belongs to anybody. Every `_custom` branch this
-                    block used to carry went up with them. */}
-                {LISTED_ROSTER.map((e, i) => {
-                  const isActive = e.id === eventId;
-                  const src = e;
-                  const d = daysUntil(src.date);
-                  const label = e === MY_CRAB_FEAST ? 'My Crab Feast' : eventTypeLabel(e);
-                  // DISAMBIGUATION-1: a seed/sample event can share a name+venue with the
-                  // host's own real event (e.g. both default to "My Crab Feast" / "Backyard"),
-                  // reading as an unlabeled duplicate. Every row on this shelf is synthetic
-                  // EXCEPT MY_CRAB_FEAST when it's been promoted to the host's real
-                  // crab-feast event (appCrab) — a real "Sample" tag, not invented.
-                  const isSample = !(e === MY_CRAB_FEAST && appCrab);
-                  return (
-                    <Fragment key={e.id}>
-                    <button className={'frow' + (isActive ? ' rowfocus' : '')} style={{ animation: rowEnter(i, 30) }}
-                      onClick={() => { switchEvent(e.id); setSheet(null); }}>
-                      <span className="f-main">
-                        <span className="f-name">{label}{isSample ? <span className="eb-sample">Sample</span> : null}{isActive ? <span className="tag plan">current</span> : null}</span>
-                        <span className="v-meta">{src.name === label ? '' : src.name}{src.venue ? (src.name === label ? '' : ' · ') + src.venue : ''}</span>
-                      </span>
-                      <span className="of" style={{ whiteSpace: 'nowrap' }}>{d === null ? 'no date' : d === 0 ? 'today' : d < 0 ? `${-d}d ago` : 'in ' + d + 'd'}</span>
-                    </button>
-                    </Fragment>
-                  );
-                })}
-                {!activeCustom && Object.keys(patch).length > 0 && (
-                  <div className="actions-row" style={{ marginTop: 'var(--sp-3)' }}>
-                    <button className="mini" onClick={() => { setPatch({}); toast('Your changes to this event were cleared.'); }}>Reset changes to this event</button>
-                  </div>
-                )}
-                {/* CREATE IS AN ACTION, NOT A PLACE (?shell=new; owner 11/29/2026):
-                    the bar's Create moves here, beside her other plans. */}
-                {shellOn && (
-                  <button type="button" className="frow yp-newplan" data-new-plan onClick={startNewEvent}>
-                    <span className="f-main"><span className="f-name">+ New plan</span></span>
-                  </button>
-                )}
-              </>
+              <PlanSwitcherSheet eventId={eventId} realEvents={REAL_EVENTS} hydratedEvents={hydratedEvents} customs={customs}
+                roster={LISTED_ROSTER} crabSample={MY_CRAB_FEAST} appCrab={appCrab}
+                onSwitch={(id) => { switchEvent(id); setSheet(null); }}
+                renaming={renaming} setRenaming={setRenaming} onRename={renameTo} runItAgain={runItAgain}
+                confirmDelete={confirmDelete} setConfirmDelete={setConfirmDelete} deleteThisEvent={deleteThisEvent}
+                eventTypeLabel={eventTypeLabel} venueFor={venueFor} daysUntil={daysUntil} rowEnter={rowEnter}
+                canReset={!activeCustom && Object.keys(patch).length > 0}
+                onReset={() => { setPatch({}); toast('Your changes to this event were cleared.'); }}
+                shellOn={shellOn} startNewEvent={startNewEvent} />
             )}
             {sheet.kind === 'crabs' && (() => {
               const cp = (event.crabPlan && typeof event.crabPlan === 'object') ? event.crabPlan : {};
@@ -23666,7 +23556,7 @@ export default function HostShellV2() {
                         <p className="grounding" style={{ margin: '0 0 var(--sp-2)' }}>You’re set up as a planner. This is the host view; your client roster and planner tools are in the full app.</p>
                       )}
                       <div className="actions-row">
-                        <button className="mini" onClick={async () => { try { await signOutThisDevice(() => supabase.auth.signOut()); toast('Signed out. Changes you make here are kept and saved to your account when you sign in.'); } catch { toast('Couldn’t sign out.'); } }}>Sign out</button>
+                        <button className="mini" onClick={signOutHere}>Sign out</button>
                       </div>
                       {isAccountDeletionAvailable() && !acctDelete && (
                         <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
@@ -24897,7 +24787,8 @@ export default function HostShellV2() {
               ) : (
                 <>
                   <Panel on={panels}>
-                  <div className="v-meta" style={{ padding: 'var(--pad-empty)' }}>No checklist yet. Draft one from the playbook:</div>
+                  {(() => { const h = tasksEmptyHeadline(); return <div data-section-headline><SheetHero eyebrow={h.label} star={h.figure} sub={h.sub || null} /></div>; })()}
+                  <div className="v-meta" style={{ padding: '0 0 var(--sp-3)' }}>Draft one from the playbook:</div>
                   <button className="cta" onClick={draftTimeline}>Draft my checklist from the playbook</button>
                   </Panel>
                 </>
@@ -27151,6 +27042,9 @@ export default function HostShellV2() {
                   a warm honest line under it — same treatment as guests + food.
                   Counts come straight from the vendor readiness rollup. */}
               <Panel on={panels}>
+              {/* No one on the list yet: the headline stays (owner, 11/29/2026; UX_12 §4),
+                  counting the kinds of help the sheet suggests below. */}
+              {!rc && (() => { const h = vendorsEmptyHeadline(unbookedSuggestions.length); return <div data-section-headline><SheetHero eyebrow={h.label} star={h.figure} sub={h.sub || null} /></div>; })()}
               {rc && (
                 <div style={{ padding: '2px 0 14px' }}>
                   {/* Port of Figma 416:60 — hero composes the parity kit
@@ -30712,7 +30606,8 @@ export default function HostShellV2() {
       </nav>
 
       {paletteOpen && (() => {
-        const q = paletteQ.trim().toLowerCase();
+        // Search (⌘K): the plans and the places it finds. Its sheet is
+        // SearchPalette (Wave 1 leftovers, owner 12/1/2026: places first).
         const seen = new Set();
         const evList = [...REAL_EVENTS, ...hydratedEvents, ...LISTED_ROSTER, ...customs].filter(e => e && e.id && !seen.has(e.id) && seen.add(e.id));
         const events = evList.map(e => ({
@@ -30748,30 +30643,7 @@ export default function HostShellV2() {
           { label: 'You & settings', sub: 'your name, your area', go: () => setSheet({ kind: 'settings' }) },
         ];
         const dests = dRaw.map(d => ({ kind: 'go', label: d.label, sub: d.sub, run: () => { d.go(); setPaletteOpen(false); } }));
-        const match = (it) => !q || (it.label + ' ' + (it.sub || '')).toLowerCase().includes(q);
-        const results = [...events, ...dests].filter(match).slice(0, 40);
-        return (
-          <div className="palette-scrim" onMouseDown={() => setPaletteOpen(false)}>
-            <div className="palette" role="dialog" aria-modal="true" aria-label="Jump to" onMouseDown={e => e.stopPropagation()}>
-              <input ref={paletteInputRef} className="palette-input" placeholder="Find food, vendors, seating, checklist, an event…" value={paletteQ}
-                onChange={e => setPaletteQ(e.target.value)}
-                onKeyDown={e => { if (e.key === 'Enter' && results[0]) { e.preventDefault(); results[0].run(); } }}
-                aria-label="Search events and destinations" />
-              <div className="palette-list">
-                {results.length === 0
-                  ? <div className="palette-empty">Nothing matches “{paletteQ}”.</div>
-                  : results.map((it, i) => (
-                    <button key={it.kind + '-' + (it.id || it.label) + i} className="palette-row" onClick={it.run}>
-                      <span className="palette-kind">{it.kind === 'event' ? 'Event' : 'Go'}</span>
-                      <span className="palette-main"><span className="palette-label">{it.label}</span>{it.sub ? <span className="palette-sub">{it.sub}</span> : null}</span>
-                    </button>
-                  ))}
-              </div>
-              {/* touch-truthful (was keyboard-only "Enter…/Esc…" on a touch-first palette) */}
-              <div className="palette-hint">Tap a result to jump there</div>
-            </div>
-          </div>
-        );
+        return <SearchPalette plans={events} places={dests} q={paletteQ} setQ={setPaletteQ} inputRef={paletteInputRef} onClose={() => setPaletteOpen(false)} />;
       })()}
       {/* Demo tools — QA/demo chrome, never product UI. Renders only when the
           operator armed it with ?demo=1 (disarm: ?demo=0). Plain inline style
