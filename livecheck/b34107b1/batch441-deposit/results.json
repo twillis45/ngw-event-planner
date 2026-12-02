@@ -1,0 +1,24 @@
+[
+ {
+  "case": "deposit",
+  "W": 390,
+  "lead0": "$0 spent · $200 booked, not paid · of $300. How we got this",
+  "depositPaid": true,
+  "markChip": 0,
+  "lead": "$50 spent · $150 booked, not paid · of $300. How we got this",
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "deposit",
+  "W": 1194,
+  "lead0": "$0 spent · $200 booked, not paid · of $300. How we got this",
+  "depositPaid": true,
+  "markChip": 0,
+  "lead": "$50 spent · $150 booked, not paid · of $300. How we got this",
+  "ok": true,
+  "errs": [],
+  "posts": []
+ }
+]

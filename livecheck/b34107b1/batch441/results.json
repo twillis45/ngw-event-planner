@@ -1,0 +1,226 @@
+[
+ {
+  "case": "tick",
+  "W": 390,
+  "lead0": "$0 spent · $0 booked, not paid · of $300. How we got this",
+  "bar": "$98 in the cart · $570 to go",
+  "cart": 98,
+  "lead": "$98 spent (est., from your shopping list) · $0 booked, not paid · of $300. How we got this",
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "paid",
+  "W": 390,
+  "name": "Pizza or grill proteins",
+  "field": 1,
+  "fieldH": 44,
+  "got24": true,
+  "keeps": "24",
+  "openedBefore": 0,
+  "openVal": "26",
+  "low": 0,
+  "high": 0,
+  "backEst": 0,
+  "clear": 1,
+  "lead": "$26 spent · $0 booked, not paid · of $300. How we got this",
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "soft",
+  "W": 390,
+  "with": [
+   " Priced with the soft drinks with the soft drinks",
+   " Priced with the soft drinks with the soft drinks"
+  ],
+  "zeroRange": false,
+  "prices": [
+   "$26–$52 est.",
+   "with the soft drinks",
+   "with the soft drinks",
+   "$117–$234 est.",
+   "$4–$8 est."
+  ],
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "deposit",
+  "W": 390,
+  "lead": "$0 spent · $0 booked, not paid · of $300. How we got this",
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "form",
+  "W": 390,
+  "action": "Log a payment",
+  "geo": [
+   {
+    "text": "Budget entry",
+    "textLeft": 36,
+    "textBottom": 565,
+    "ctrlLeft": 36,
+    "ctrlTop": 569
+   },
+   {
+    "text": "Category",
+    "textLeft": 36,
+    "textBottom": 647,
+    "ctrlLeft": 36,
+    "ctrlTop": 651
+   },
+   {
+    "text": "Payment amount",
+    "textLeft": 36,
+    "textBottom": 731,
+    "ctrlLeft": 36,
+    "ctrlTop": 735
+   }
+  ],
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "shared",
+  "W": 390,
+  "lbl": "watch",
+  "drives": "Safety — plan this first",
+  "allergy": "Safety — plan this first",
+  "foodTemp": "Safety — plan this first",
+  "dietaryOwn": null,
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "shared",
+  "W": 390,
+  "lbl": "thanksgiving",
+  "drives": "Safety — plan this first",
+  "allergy": null,
+  "foodTemp": null,
+  "dietaryOwn": "Safety — plan this first",
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "tick",
+  "W": 1194,
+  "lead0": "$0 spent · $0 booked, not paid · of $300. How we got this",
+  "bar": "$98 in the cart · $570 to go",
+  "cart": 98,
+  "lead": "$98 spent (est., from your shopping list) · $0 booked, not paid · of $300. How we got this",
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "paid",
+  "W": 1194,
+  "name": "Pizza or grill proteins",
+  "field": 1,
+  "fieldH": 44,
+  "got24": true,
+  "keeps": "24",
+  "openedBefore": 0,
+  "openVal": "26",
+  "low": 0,
+  "high": 0,
+  "backEst": 0,
+  "clear": 1,
+  "lead": "$26 spent · $0 booked, not paid · of $300. How we got this",
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "soft",
+  "W": 1194,
+  "with": [
+   " Priced with the soft drinks with the soft drinks",
+   " Priced with the soft drinks with the soft drinks"
+  ],
+  "zeroRange": false,
+  "prices": [
+   "$26–$52 est.",
+   "with the soft drinks",
+   "with the soft drinks",
+   "$117–$234 est.",
+   "$4–$8 est."
+  ],
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "deposit",
+  "W": 1194,
+  "lead": "$0 spent · $0 booked, not paid · of $300. How we got this",
+  "ok": false,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "form",
+  "W": 1194,
+  "action": "Log a payment",
+  "geo": [
+   {
+    "text": "Budget entry",
+    "textLeft": 317,
+    "textBottom": 447,
+    "ctrlLeft": 317,
+    "ctrlTop": 451
+   },
+   {
+    "text": "Category",
+    "textLeft": 317,
+    "textBottom": 529,
+    "ctrlLeft": 317,
+    "ctrlTop": 533
+   },
+   {
+    "text": "Payment amount",
+    "textLeft": 317,
+    "textBottom": 613,
+    "ctrlLeft": 317,
+    "ctrlTop": 617
+   }
+  ],
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "shared",
+  "W": 1194,
+  "lbl": "watch",
+  "drives": "Safety — plan this first",
+  "allergy": "Safety — plan this first",
+  "foodTemp": "Safety — plan this first",
+  "dietaryOwn": null,
+  "ok": true,
+  "errs": [],
+  "posts": []
+ },
+ {
+  "case": "shared",
+  "W": 1194,
+  "lbl": "thanksgiving",
+  "drives": "Safety — plan this first",
+  "allergy": null,
+  "foodTemp": null,
+  "dietaryOwn": "Safety — plan this first",
+  "ok": true,
+  "errs": [],
+  "posts": []
+ }
+]

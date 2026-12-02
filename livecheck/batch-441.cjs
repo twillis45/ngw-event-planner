@@ -5,7 +5,7 @@
 //  paid    : tick one → inline "What you paid for <name>" (≥44px) → 24 (row shows $24, box keeps 24) → 26 replaces it → opened row:
 //            box 26, no Low/High end or Back to the estimate, one "Clear what I paid" → lead "$26 spent", no "est.".
 //  soft    : Drinks parts priced with their dish read "with the soft drinks", never $0 / "$0–$0".
-//  deposit : DJ vendor status "Deposit paid", deposit $50 → lead "$50 spent".
+//  deposit : DJ vendor (contracted, $50 deposit): More → vendors → booking → "Deposit paid — …" (local) → lead "$50 spent".
 //  form    : Log a payment → form labels above fields, one left edge (measured, not sent).
 //  shared  : Watch Party (cooler bar) → "A guest who has been drinking drives home" + "Food allergies not collected…" under Safety;
 //            Thanksgiving (has its own dietary risk) → the shared allergy row is NOT added (one row per hazard).
@@ -17,7 +17,7 @@ const CASES = (process.env.CASES || 'tick,paid,soft,deposit,form,shared').split(
 const day = (n) => { const d = new Date(Date.now() - 5 * 3600e3); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const quiet = () => { const d = new Date(Date.now() + 30 * 864e5); while (d.getDay() !== 2 || (d.getMonth() === 11 && d.getDate() > 15) || (d.getMonth() === 0 && d.getDate() < 3)) d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); };
 const PLAN = { id: 'E2E_TEST_ws441', name: 'E2E_TEST_ Rosa’s 40th', type: 'Birthday Party', createdAt: day(-12), date: quiet(), guestMode: 'count', guests: [], budget: [], timeline: [], vendors: [], totalBudget: 300, foodChoices: { food_style: 'Cook/grill yourself' } };
-const DJ = { id: 'dj', name: 'Sable & Sound', category: 'DJ', status: 'Deposit paid', cost: 200, depositAmt: 50, email: 'dj@example.com', phone: '(555) 010-2200' };
+const DJ = { id: 'dj', name: 'Sable & Sound', category: 'DJ', status: 'Contracted', cost: 200, depositAmt: 50, email: 'dj@example.com', phone: '(555) 010-2200' };
 const WP = { id: 'E2E_TEST_wp441', name: 'E2E_TEST_ Game day', type: 'Watch Party', date: day(12), startTime: '16:00', startTimeSource: 'host', createdAt: day(-5), venue: 'Home', venueKind: 'home', venueCity: 'Austin', venueState: 'TX', guestMode: 'count', guestEstimate: 30, guestCountSource: 'host', guests: [], vendors: [], budget: [], totalBudget: 3000, foodChoices: { potluck: 'Host provides all', alcohol: 'Full cooler bar' }, timeline: [] };
 const TG = { id: 'E2E_TEST_tg441', name: 'E2E_TEST_ Thanksgiving at ours', type: 'Thanksgiving Hosting', createdAt: day(-10), date: day(30), startTime: '15:00', startTimeSource: 'host', venueKind: 'home', venue: 'Home', venueCity: 'Springfield, VA', guestMode: 'count', guestEstimate: 14, guestCountSource: 'host', guests: [], vendors: [], budget: [], timeline: [] };
 let ok = 0, n = 0; const rows = []; const log = (r) => { n++; if (r.ok) ok++; rows.push(r); console.log((r.ok ? 'ok ' : 'BAD') + ' ' + r.case + ' ' + JSON.stringify(r)); };
@@ -72,8 +72,12 @@ const usd = (x) => '$' + x.toLocaleString('en-US', { maximumFractionDigits: 2 })
       } catch (e) { r.err = String(e).slice(0, 140); }
       r.ok = !r.err && r.with.length > 0 && !r.zeroRange && !errs.length; log(tidy(r, errs, posts)); await c.close(); }
     if (CASES.includes('deposit')) { const { c, p, errs, posts } = await page(W, H, { ...PLAN, vendors: [DJ] }, QS); const r = { case: 'deposit', W };
-      try { r.lead = await lead(await money(p)); } catch (e) { r.err = String(e).slice(0, 140); }
-      r.ok = !r.err && /\$50 spent/.test(r.lead || '') && !errs.length; log(tidy(r, errs, posts)); await c.close(); }
+      try { const kit = await money(p); r.lead0 = await lead(kit); await kit.getByRole('button', { name: 'More' }).first().click(); await p.waitForTimeout(400);
+        await p.locator('[data-more] [data-row="vendors"]').first().click(); await p.waitForTimeout(800); const sh = p.locator('.sheet[role="dialog"]').last();
+        await sh.locator('[data-vaction="booking"]').first().click(); await p.waitForTimeout(400); await sh.getByRole('button', { name: /^Deposit paid — / }).first().click(); await p.waitForTimeout(600);
+        r.depositPaid = await p.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].vendors[0].depositPaid); r.markChip = await sh.getByRole('button', { name: 'Mark deposit paid' }).count();
+        r.lead = await lead(await money(p)); } catch (e) { r.err = String(e).slice(0, 140); }
+      r.ok = !r.err && /\$0 spent/.test(r.lead0 || '') && r.depositPaid === true && r.markChip === 0 && /\$50 spent/.test(r.lead || '') && !errs.length; log(tidy(r, errs, posts)); await c.close(); }
     if (CASES.includes('form')) { const { c, p, errs, posts } = await page(W, H, PLAN, QS); const r = { case: 'form', W };
       try { const kit = await money(p); r.action = (await kit.locator('[data-part-action]').first().innerText()).trim(); await kit.locator('[data-part-action]').first().click(); await p.waitForTimeout(800);
         const form = p.locator('.sheet[role="dialog"]').last().locator('form').filter({ has: p.getByLabel('Payment amount') }).first();
