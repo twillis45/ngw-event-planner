@@ -199,3 +199,27 @@ test('the day-of list has one name, and the path step reads it', () => {
   expect(DAY_OF_LIST_LABEL).toBe('Before guests arrive');
   expect(DAY_PART.steps.find((s) => s.k === 'before').label).toBe(DAY_OF_LIST_LABEL);
 });
+
+// ── ONE DERIVATION FOR THE SPINE AND THE PATH (orchestrator, 12/2/2026) ─────
+// The preview's phase spine read rows that carry no _min, so it bucketed by
+// kind alone: the host's own rows all landed in "The event" and the spine hid.
+// daySpine is the path's reader: minutes from each row's own time and day,
+// anchored on her start time.
+import { daySpine } from '../partPathsDay';
+
+describe('daySpine: the spine reads the phases the path reads', () => {
+  const bare = ROS.map(({ _min, type, ...r }) => r);
+  test('host rows with times: Setup · Doors · The event', () => {
+    const { phases, programme } = daySpine(ev(), bare);
+    expect(phases.map((p) => [p.id, p.total])).toEqual([['setup', 2], ['doors', 1], ['program', 3]]);
+    expect(programme).toHaveLength(1);
+  });
+  test('the same phases the path shows', () => {
+    const p = path(dayPathState(ev(), bare, now(null, false), { live: false, list: null }));
+    expect(daySpine(ev(), bare).phases.map((x) => x.id)).toEqual(p.steps.map((x) => x.k));
+  });
+  test('done comes from the record', () => {
+    const { phases } = daySpine(ev({ rosDone: { a: true } }), bare);
+    expect(phases.find((p) => p.id === 'setup')).toMatchObject({ done: 1, total: 2 });
+  });
+});

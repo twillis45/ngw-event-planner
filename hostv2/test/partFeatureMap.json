@@ -3280,7 +3280,7 @@
    "where": "The path itself: phases from dayPhases / programmeDays",
    "anchor": {
     "file": "src/DayPage.jsx",
-    "contains": "programmeDays(ros, anchorMin"
+    "contains": "daySpine(event, ros)"
    },
    "reach": {
     "file": "src/DayPage.jsx",

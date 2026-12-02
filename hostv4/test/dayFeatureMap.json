@@ -286,7 +286,7 @@
       "feature": "Phase spine (prep, guests, meal, wind-down)",
       "anchor": {
         "file": "src/DayPage.jsx",
-        "contains": "dayPhases("
+        "contains": "daySpine(event, ros)"
       },
       "home": "built",
       "where": "Today’s run replaces it: one line a step",

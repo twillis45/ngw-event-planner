@@ -26,7 +26,7 @@ import { proposeStartTime, startTimeIsConfirmed } from '@app/lib/startTime';
 import { startTimeReading } from '@app/lib/startTimeFieldsToPersist';
 import { suggestableMoments } from '@app/lib/momentLibrary';
 import { partPath } from '@app/lib/partPath';
-import { DAY_PART, DAY_OF_LIST_LABEL, dayPathState, cueDoneLabel, dayStartQuestion } from '@app/lib/partPathsDay';
+import { DAY_PART, DAY_OF_LIST_LABEL, dayPathState, cueDoneLabel, dayStartQuestion, daySpine } from '@app/lib/partPathsDay';
 
 export default function DayPage(props) {
   const {
@@ -1028,30 +1028,17 @@ export default function DayPage(props) {
                       ledger the rows tick, and a phase with no rows simply does not
                       render rather than being drawn empty. */}
                   {(() => {
-                    const anchorMin = (() => {
-                      const first = ros.find(r => r && r._min != null && r.time);
-                      if (!first) return null;
-                      const m = parseMin(first.time);
-                      return m == null ? null : first._min - 0;
-                    })();
-                    const phases = (() => { try { return dayPhases(ros, anchorMin, event.rosDone || {}); } catch { return []; } })();
-                    // THE DAY DIMENSION REACHES THE SURFACE (2026-08-07). The spine
-                    // used to be drawn once for the whole event, because dayPhases
-                    // bucketed every row against ONE anchor — so on a multi-day span
-                    // a day-2 row sat 1440+ minutes out and Setup/Doors could not
-                    // exist after day 1. programmeDays phases each day on its own
-                    // clock, so the host gets a spine PER DAY. Single-day events take
-                    // the identical path they always did: programmeDays returns one
-                    // day whose phases are byte-identical to the flat call (pinned in
-                    // programmeDays.test.js), so nothing below changes for them.
-                    const programme = (() => {
-                      try { return programmeDays(ros, anchorMin, event.rosDone || {}); } catch { return []; }
-                    })();
+                    // ONE DERIVATION (orchestrator, 12/2/2026): lib/partPathsDay daySpine,
+                    // the path's own reader. The rows carry a time, not _min, so the
+                    // spine used to bucket by kind alone and the host's own rows all
+                    // landed in "The event"; minutes now come from each row's time,
+                    // anchored on her start time (dayState's doors rule).
+                    const { phases, programme } = (() => { try { return daySpine(event, ros); } catch { return { phases: [], programme: [] }; } })();
                     const manyDays = programme.length > 1;
                     if (!manyDays && phases.length < 2) return null;   // one phase is not a spine
                     if (manyDays) {
                       return (
-                        <div style={{ marginTop: 34, display: 'grid', gap: 14 }}>
+                        <div data-day-spine="days" style={{ marginTop: 34, display: 'grid', gap: 14 }}>
                           {programme.map(d => (
                             <div key={d.day}>
                               <div style={{ display: 'flex', justifyContent: 'space-between',
@@ -1070,7 +1057,7 @@ export default function DayPage(props) {
                               </div>
                               <div style={{ display: 'flex', gap: 6 }}>
                                 {d.phases.map(ph => (
-                                  <div key={ph.id} style={{ flex: 1, height: 3, borderRadius: 2,
+                                  <div key={ph.id} data-phase={ph.id} style={{ flex: 1, height: 3, borderRadius: 2,
                                     overflow: 'hidden', background: 'var(--carbon-line)' }}>
                                     <div style={{ height: '100%',
                                       width: `${ph.total ? Math.round((ph.done / ph.total) * 100) : 0}%`,
@@ -1086,10 +1073,10 @@ export default function DayPage(props) {
                       );
                     }
                     return (
-                      <div style={{ marginTop: 34 }}>
+                      <div data-day-spine style={{ marginTop: 34 }}>
                         <div style={{ display: 'flex', gap: 6 }}>
                           {phases.map(ph => (
-                            <div key={ph.id} style={{ flex: 1, height: 3, borderRadius: 2, overflow: 'hidden',
+                            <div key={ph.id} data-phase={ph.id} style={{ flex: 1, height: 3, borderRadius: 2, overflow: 'hidden',
                               background: 'var(--carbon-line)' }}>
                               <div style={{ height: '100%', width: `${ph.total ? Math.round((ph.done / ph.total) * 100) : 0}%`,
                                 /* 'now' is IN PROGRESS, not a warning. --warn means "needs

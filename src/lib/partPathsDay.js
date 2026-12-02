@@ -55,6 +55,27 @@ export function dayAnchorMin(event, rows) {
   return start != null ? start : rosAnchorMin(rows);
 }
 
+// The rows, their anchor and the done ledger, read once for the path and the
+// spine alike (one derivation; orchestrator, 12/2/2026).
+function dayRows(event, ros) {
+  const rows = (Array.isArray(ros) ? ros : []).filter(Boolean).map(withMinute);
+  const done = (event && event.rosDone && typeof event.rosDone === 'object') ? event.rosDone : {};
+  return { rows, done, anchor: dayAnchorMin(event, rows) };
+}
+
+/**
+ * THE PHASE SPINE (The Day, preview): the same phases the path reads. Rows
+ * carry a time, not _min, so the spine used to bucket by kind alone and the
+ * host's own rows all landed in "The event". { phases, programme }.
+ */
+export function daySpine(event, ros) {
+  const { rows, done, anchor } = dayRows(event, ros);
+  return {
+    phases: (() => { try { return dayPhases(rows, anchor, done); } catch { return []; } })(),
+    programme: (() => { try { return programmeDays(rows, anchor, done); } catch { return []; } })(),
+  };
+}
+
 /**
  * @param event   the event (rosDone, startTime)
  * @param ros     the effective run of show (rows carry `done`)
@@ -62,9 +83,7 @@ export function dayAnchorMin(event, rows) {
  * @param opts    { live, list: dayOfList(event) or null, solemn }
  */
 export function dayPathState(event, ros, dayNow, { live = false, list = null, solemn = false } = {}) {
-  const rows = (Array.isArray(ros) ? ros : []).filter(Boolean).map(withMinute);
-  const done = (event && event.rosDone && typeof event.rosDone === 'object') ? event.rosDone : {};
-  const anchor = dayAnchorMin(event, rows);
+  const { rows, done, anchor } = dayRows(event, ros);
   const nowCue = live && dayNow && dayNow.nowCue ? rows.find((r) => r.id != null && r.id === dayNow.nowCue.id) || withMinute(dayNow.nowCue) : null;
   const at = nowCue ? phaseOfCue(rows, anchor, nowCue) : null;
   let phases; let dayLabel = '';
