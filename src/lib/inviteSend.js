@@ -62,7 +62,7 @@ export function invitesReachedEdit(event, reached, via, at, snapshot) {
   return {
     patch: {
       guests: markInvited(ev.guests || [], reached, via, at),
-      ...(ev.invitesSentAt ? {} : { invitesSentAt: at }),
+      ...(ev.invitesSentAt ? {} : { invitesSentAt: at, invitesSentVia: 'delivered' }),
       ...(reached && reached.length ? { invitesSentMessage: snapshot } : {}),
     },
     msg: null,
@@ -76,7 +76,10 @@ export function invitesReachedEdit(event, reached, via, at, snapshot) {
  */
 export function inviteSentFields(event, channel, snapshot, at) {
   if (channel === 'copy') return {};
-  return { ...((event && event.invitesSentAt) ? {} : { invitesSentAt: at }), invitesSentMessage: snapshot };
+  // "Another way" is the host's word that it went out; Share, Text, WhatsApp
+  // and a post put the reply link in front of guests.
+  const via = channel === 'other' ? 'marked' : 'link';
+  return { ...((event && event.invitesSentAt) ? {} : { invitesSentAt: at, invitesSentVia: via }), invitesSentMessage: snapshot };
 }
 
 /**
@@ -110,5 +113,16 @@ export function nudgedEdit(event, reached, via, at) {
 
 /** A completed share of the reply link is the invite going out; the first share's date stays. */
 export function linkSharedFields(event, at) {
-  return (event && event.invitesSentAt) ? {} : { invitesSentAt: at };
+  return (event && event.invitesSentAt) ? {} : { invitesSentAt: at, invitesSentVia: 'link' };
 }
+
+/** "I sent it" / "Mark it sent": the host's word, not a delivery. The first send's date stays. */
+export function markedSentFields(event, at) {
+  return (event && event.invitesSentAt) ? {} : { invitesSentAt: at, invitesSentVia: 'marked' };
+}
+
+// HOW THE INVITE WENT OUT (owner, 12/1/2026: "Your invite · Sent" with no one
+// named). Every writer above records it with the first send, in
+// invitesSentVia: 'delivered' (an email or text reached named guests), 'link'
+// (the reply link was shared, posted or sent in a message), 'marked' (the host
+// said so). lib/guestPath inviteSentLabel is the one reader.

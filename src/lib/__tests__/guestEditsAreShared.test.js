@@ -138,7 +138,8 @@ describe('the More section', () => {
     expect(replyAlertsEdit({ hostAlerts: false })).toEqual({ patch: { hostAlerts: null }, msg: 'Reply alerts are on.' });
   });
   test('a completed share is the invite going out; a second keeps the first date', () => {
-    expect(linkSharedFields({}, 'now')).toEqual({ invitesSentAt: 'now' });
+    // It says how it went out (theInviteSaysHowItWentOut, 12/1/2026): the link.
+    expect(linkSharedFields({}, 'now')).toEqual({ invitesSentAt: 'now', invitesSentVia: 'link' });
     expect(linkSharedFields({ invitesSentAt: 'earlier' }, 'now')).toEqual({});
   });
 });
