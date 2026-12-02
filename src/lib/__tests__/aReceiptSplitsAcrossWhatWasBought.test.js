@@ -1,0 +1,56 @@
+// ─── ONE RECEIPT TOTAL, SPLIT ACROSS WHAT WAS BOUGHT (owner, 12/2/2026: "Go
+// with recommendations") ─────────────────────────────────────────────────────
+// One number for a store run. It is shared across the ticked lines still at an
+// estimate, by their estimates, to the cent, and written as what she paid. A
+// line she already typed a price for keeps it. Made-up plans only.
+import { playbookFoodPlan } from '../playbooks';
+import { shoppingSpent, shoppingLineCost, receiptSplit, groupMoney } from '../shoppingSpent';
+
+const PLAN = { id: 'rs', type: 'Birthday Party', date: '2099-03-10', guestCount: 12, guestCountSource: 'host', guestMode: 'count', guests: [], budget: [], vendors: [], totalBudget: 300, foodChoices: { food_style: 'Cook/grill yourself' } };
+const lines = (ev) => playbookFoodPlan(ev, { priceFactor: 1 }).list.filter((i) => i.group === 'Food');
+
+describe('receiptSplit', () => {
+  const [a, b, c] = lines(PLAN);
+  const ticked = { ...PLAN, foodGot: { [a.id]: true, [b.id]: true, [c.id]: true }, foodLocked: { [c.id]: 20 }, foodReal: { [c.id]: true } };
+  const plan = playbookFoodPlan(ticked, { priceFactor: 1 });
+
+  test('shares the total across the ticked lines still at an estimate, by their estimates, to the cent', () => {
+    const r = receiptSplit(ticked, plan, 50);
+    expect(r.ids.sort()).toEqual([a.id, b.id].sort());
+    const ea = shoppingLineCost(plan.list.find((i) => i.id === a.id));
+    const eb = shoppingLineCost(plan.list.find((i) => i.id === b.id));
+    const got = r.patch.foodLocked;
+    expect(Math.round((got[a.id] + got[b.id]) * 100)).toBe(5000);
+    expect(Math.abs(got[a.id] / got[b.id] - ea / eb)).toBeLessThan(0.05);
+    expect(r.patch.foodReal[a.id]).toBe(true);
+    expect(r.patch.foodReal[b.id]).toBe(true);
+  });
+  test('a price she typed is kept', () => {
+    const r = receiptSplit(ticked, plan, 50);
+    expect(r.patch.foodLocked[c.id]).toBe(20);
+    expect(r.ids).not.toContain(c.id);
+  });
+  test('after it, everything bought is paid: spent is the receipt plus what she typed', () => {
+    const r = receiptSplit(ticked, plan, 50);
+    const after = { ...ticked, ...r.patch };
+    const sh = shoppingSpent(after, playbookFoodPlan(after, { priceFactor: 1 }));
+    expect(sh.total).toBe(70);
+    expect(sh.estimated).toBe(0);
+  });
+  test('nothing at an estimate, or no amount: nothing to split', () => {
+    expect(receiptSplit({ ...PLAN, foodGot: {} }, plan, 50).ids).toEqual([]);
+    expect(receiptSplit(ticked, plan, 0).ids).toEqual([]);
+    expect(receiptSplit(ticked, plan, 'x').ids).toEqual([]);
+  });
+});
+
+describe('groupMoney', () => {
+  const [a, b] = lines(PLAN);
+  test('what a group has bought, and how much of it is still an estimate', () => {
+    const ev = { ...PLAN, foodGot: { [a.id]: true, [b.id]: true }, foodLocked: { [b.id]: 9 }, foodReal: { [b.id]: true } };
+    const plan = playbookFoodPlan(ev, { priceFactor: 1 });
+    const m = groupMoney(ev, plan.list.filter((i) => i.group === 'Food'));
+    const ea = shoppingLineCost(plan.list.find((i) => i.id === a.id));
+    expect(m).toEqual({ total: ea + 9, firm: 9, estimated: ea });
+  });
+});

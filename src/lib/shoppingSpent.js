@@ -79,3 +79,52 @@ export function shoppingSpent(event, plan) {
   const listed = { food: cents(out.food.total + left.food), drinks: cents(out.drinks.total + left.drinks), supplies: cents(out.supplies.total + left.supplies) };
   return { ...out, toBuy: cents(out.toBuy), total, firm, estimated: cents(total - firm), listed, listTotal: cents(listed.food + listed.supplies) };
 }
+
+// A line the receipt can be shared across: ticked, hers to buy, priced, and
+// still counted at its estimate (a price she typed is kept).
+const splittable = (it, event, got) => !!(it && !it.skipped && got[it.id] && !it.friendBrings && !it.broughtByCommunity
+  && !it.excludeFromFoodTotal && !shoppingLineIsFirm(it, event) && shoppingLineCost(it) > 0);
+
+/**
+ * receiptSplit(event, plan, amount) — ONE RECEIPT TOTAL FOR A STORE RUN (owner,
+ * 12/2/2026). The amount is shared across the ticked lines still at an
+ * estimate, in proportion to their estimates, to the cent (the largest line
+ * takes the rounding), and each is written as what she paid: the same
+ * foodLocked + foodReal receipt a typed row price writes. Returns
+ * { ids, patch }; ids is empty, and patch carries no change, when there is
+ * nothing to split or no usable amount.
+ */
+export function receiptSplit(event, plan, amount) {
+  const ev = event || {};
+  const got = (ev.foodGot && typeof ev.foodGot === 'object') ? ev.foodGot : {};
+  const locked = { ...(ev.foodLocked || {}) };
+  const real = { ...(ev.foodReal || {}) };
+  const total = Math.round(Number(String(amount == null ? '' : amount).replace(/[$,\s]/g, '')) * 100);
+  const lines = (plan && Array.isArray(plan.list) ? plan.list : []).filter((it) => splittable(it, ev, got));
+  if (!(total > 0) || !lines.length) return { ids: [], patch: { foodLocked: locked, foodReal: real } };
+  const weights = lines.map(shoppingLineCost);
+  const sum = weights.reduce((a, b) => a + b, 0);
+  const cents = weights.map((w) => Math.floor((total * w) / sum));
+  let rest = total - cents.reduce((a, b) => a + b, 0);
+  const big = weights.indexOf(Math.max(...weights));
+  cents[big] += rest; rest = 0;
+  lines.forEach((it, i) => { locked[it.id] = cents[i] / 100; real[it.id] = true; });
+  return { ids: lines.map((it) => it.id), patch: { foodLocked: locked, foodReal: real } };
+}
+
+/**
+ * groupMoney(event, lines) — what one group of the list has bought: the total,
+ * the part she typed (firm), and the part still an estimate. The same per-line
+ * rules as shoppingSpent, so a group header and the bar cannot disagree.
+ */
+export function groupMoney(event, lines) {
+  const got = (event && event.foodGot && typeof event.foodGot === 'object') ? event.foodGot : {};
+  let total = 0; let firm = 0;
+  for (const it of lines || []) {
+    if (!it || it.skipped || !got[it.id] || it.friendBrings || it.broughtByCommunity || it.excludeFromFoodTotal) continue;
+    const c = shoppingLineCost(it);
+    total += c;
+    if (shoppingLineIsFirm(it, event)) firm += c;
+  }
+  return { total: cents(total), firm: cents(firm), estimated: cents(total - firm) };
+}

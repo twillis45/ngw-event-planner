@@ -7312,8 +7312,8 @@ button.vc-pill::after{
 /* The bar baseline-aligns two runs of text; a button in the right slot has to
    centre against them instead, or it hangs low by its own descender space. */
 .ftotal-exit{ align-items:center; }
-.ftotal-l{ font-size:14px; font-weight:600; color:var(--ink); }
-.ftotal-r{ font-size:13px; font-weight:400; color:var(--muted); text-align:right; }
+.ftotal-l{ font-size:14px; font-weight:600; color:var(--ink); white-space:nowrap; flex:0 0 auto; }
+.ftotal-r{ font-size:13px; font-weight:400; color:var(--muted); text-align:right; min-width:0; }
 
 /* ── ATTENTION ON THE WAY OUT (host, 2026-09-24) ─────────────────────────────
    "when making Your Choices selections Done should use attention system to draw
@@ -10226,3 +10226,18 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .payform label{display:grid; gap:var(--sp-1); font-weight:600; justify-items:start}
 .payform label > .field{width:100%; margin:0}
 .payform-acts{display:flex; flex-wrap:wrap; gap:var(--sp-2)}
+
+/* What you paid has one entry (owner, 12/2/2026). */
+.receipt-total{display:grid; gap:var(--sp-2); margin:var(--sp-4) 0; padding:var(--sp-4); border:1px solid var(--line); border-radius:12px}
+.receipt-total .rt-head{font-weight:700; font-size:var(--t-row)}
+.receipt-total .fine{margin:0}
+.rt-row{display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2)}
+.rt-row .mini{min-height:44px}
+.paid-entry{display:grid; gap:var(--sp-3)}
+.paid-entry .pe-h{margin:var(--sp-2) 0 0; font-size:var(--t-row); font-weight:700}
+.paid-entry > .fine{margin:0}
+.pe-list{display:grid}
+.pe-row{display:flex; align-items:center; gap:var(--sp-3); padding:var(--sp-2) 0; border-top:1px solid var(--line-soft)}
+.pe-name{flex:1; min-width:0; display:grid; gap:2px; font-weight:600}
+.pe-name .fine{font-weight:400; color:var(--muted)}
+.paid-entry .receipt-total{margin:0}

@@ -203,7 +203,7 @@ import { deriveEventCompressionSummary } from '@app/lib/workflowCompression';
 import { buildDayBeforePlan } from '@app/lib/dayBefore';
 import { resolveRoute } from '@app/lib/routeResolver';
 import { hostSpending } from '@app/lib/hostSpending';
-import { shoppingSpent } from '@app/lib/shoppingSpent';
+import { shoppingSpent, shoppingLineCost, shoppingLineIsFirm, receiptSplit, groupMoney } from '@app/lib/shoppingSpent';
 import { formatCurrency, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan } from '@app/lib/vendorMoney';
@@ -3728,6 +3728,7 @@ export default function HostShellV2() {
     // the state in, which is the exact moment this is for.
   }, [event.id, vf.city, vf.state, blsRegion]); // eslint-disable-line react-hooks/exhaustive-deps
   const [paymentEntry, setPaymentEntry] = useState(null);
+  const [receiptDraft, setReceiptDraft] = useState(''); // the list's one receipt total, while it is typed
   const [budgetFoldOpen, setBudgetFoldOpen] = useState(false); // budget editor folds once a number exists
   const [foodSect, setFoodSect] = useState({}); // dietary/choices/sourcing folds
   // "What's in the estimate" — the meta block's disclosure (owner picked board
@@ -8857,6 +8858,93 @@ export default function HostShellV2() {
   // the check-off itself, described below.)
   // What she paid, as she would write it in a box: $24 → "24", $5.6 → "5.60".
   const paidText = (n) => { const v = Number(n) || 0; return Number.isInteger(v) ? String(v) : v.toFixed(2); };
+  // ── WHAT YOU PAID HAS ONE ENTRY (owner, 12/2/2026: "Go with recommendations") ──
+  // What a group (or the list) has bought, in the host's words: "$9 paid",
+  // "est. $36 so far", or "$45 so far ($36 est.)". lib/shoppingSpent groupMoney.
+  const boughtMoneyLine = (m) => (!m || !(m.total > 0) ? null
+    : m.estimated <= 0 ? fmt(m.total) + ' paid'
+    : m.firm <= 0 ? 'est. ' + fmt(m.total) + ' so far'
+    : fmt(m.total) + ' so far (' + fmt(m.estimated) + ' est.)');
+  // One line's paid amount, written as her receipt (the row box's own write).
+  const commitLinePaid = (it, el) => {
+    const v = String(el.value || '').trim().replace(/^\$/, '').replace(/,/g, '');
+    if (v === '' || !(parseFloat(v) >= 0)) return;
+    const n = Math.max(0, roundCurrency(parseFloat(v)));
+    const isReal = it.locked != null && (event.foodReal || {})[it.id] === true;
+    if (isReal && n === Number(it.locked)) return;
+    patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true } },
+      (it.short || it.item) + ' — paid ' + fmt(n) + '.');
+  };
+  // The bought lines a host can say a price for: hers to buy, priced, not a part
+  // priced with its dish.
+  const boughtPayableLines = () => ((foodPlan && foodPlan.list) || []).filter((it) => it && !it.skipped
+    && (event.foodGot || {})[it.id] && !it.friendBrings && !it.broughtByCommunity && !it.excludeFromFoodTotal && !it.added
+    && shoppingLineCost(it) > 0);
+  // ONE RECEIPT TOTAL for a store run: shared across the ticked lines still at an
+  // estimate, by their estimates, to the cent (lib/shoppingSpent receiptSplit).
+  // Shown only when there are two or more to share across.
+  const receiptBlock = () => {
+    if (!foodPlan) return null;
+    const probe = receiptSplit(event, foodPlan, 1);
+    const n = probe.ids.length;
+    if (n < 2) return null;
+    const est = (foodPlan.list || []).filter((it) => probe.ids.includes(it.id)).reduce((t, it) => t + shoppingLineCost(it), 0);
+    const apply = () => {
+      const r = receiptSplit(event, foodPlan, receiptDraft);
+      if (!r.ids.length) return;
+      const amt = Number(String(receiptDraft).replace(/[$,\s]/g, ''));
+      patchEvent(r.patch, 'Receipt ' + fmt(amt) + ' shared across ' + r.ids.length + ' items — each now reads what you paid.');
+      setReceiptDraft('');
+    };
+    return (
+      <div className="receipt-total" data-receipt-total>
+        <div className="rt-head">Enter the receipt total</div>
+        <p className="fine">One number for the {n} items still at an estimate ({fmt(est)} est.). It’s shared across them by their estimates and saved as what you paid.</p>
+        <div className="rt-row">
+          <span className="f-paid-box">$
+            <input type="text" inputMode="decimal" autoComplete="off" aria-label="Receipt total" placeholder={String(Math.round(est))}
+              value={receiptDraft} onChange={(e) => setReceiptDraft(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); apply(); } }} />
+          </span>
+          <button type="button" className="mini lit" onClick={apply}>Split across {n} items</button>
+        </div>
+      </div>
+    );
+  };
+  // "Add what you paid": the bought lines, each with its own box (filled once she
+  // has typed one), then the receipt total. Your money's What's spent and Log a
+  // payment open it, above "Something else".
+  const paidEntryLines = () => {
+    const lines = boughtPayableLines();
+    return (
+      <>
+        <h3 className="pe-h">Add what you paid</h3>
+        {lines.length ? (
+          <>
+            <p className="fine">From your shopping list. Each is an estimate until you type what you paid.</p>
+            <div className="pe-list">
+              {lines.map((it) => {
+                const nm = it.short || it.item;
+                const isReal = it.locked != null && (event.foodReal || {})[it.id] === true;
+                return (
+                  <div className="pe-row" key={it.id + ':' + (isReal ? it.locked : '')}>
+                    <span className="pe-name">{nm}<span className="fine">{isReal ? 'you paid' : 'est. ' + fmt(shoppingLineCost(it))}</span></span>
+                    <span className="f-paid-box">$
+                      <input type="text" inputMode="decimal" autoComplete="off" aria-label={'What you paid for ' + nm}
+                        defaultValue={isReal ? paidText(it.locked) : ''} placeholder={String(Math.round(shoppingLineCost(it)))}
+                        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commitLinePaid(it, e.currentTarget); } }}
+                        onBlur={(e) => commitLinePaid(it, e.currentTarget)} />
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+            {receiptBlock()}
+          </>
+        ) : <p className="fine">Nothing ticked bought on your shopping list yet.</p>}
+      </>
+    );
+  };
   const toggleGot = (it, cost) => {
     const cur = !!(event.foodGot || {})[it.id];
     // Ungated check-off (2026-07-12): a tap marks bought — no price required, so a
@@ -26341,6 +26429,8 @@ export default function HostShellV2() {
                     // only essential supplies (optional ones are counted apart), so every
                     // supply row wore "essential". It stays where it tells lines apart.
                     const gAllEssential = gActive.length > 1 && gActive.every(x => x.essential);
+                    // The header says what this group has bought, and whether it is an estimate.
+                    const gMoneyText = boughtMoneyLine(groupMoney(event, gActive));
                     const gBought = gActive.filter(it => (event.foodGot || {})[it.id]).length;
                     const gLow = gActive.reduce((t, it) => t + (it.locked != null ? Number(it.locked) : Number(it.low) || 0), 0);
                     const gHigh = gActive.reduce((t, it) => t + (it.locked != null ? Number(it.locked) : Number(it.high) || 0), 0);
@@ -26366,7 +26456,7 @@ export default function HostShellV2() {
                     });
                     if (gDone && gActive.length > 0 && !shopStore && !focusHere && !gReopened) {
                       return (
-                        <DoneFold key={g} text={`${g} · all ${gActive.length} bought`}
+                        <DoneFold key={g} text={`${g} · all ${gActive.length} bought` + (gMoneyText ? ' · ' + gMoneyText : '')}
                           onOpen={() => { reopened.reopen('shop:' + g); setFoodGroupsOpen(m => ({ ...m, [g]: true })); }} />
                       );
                     }
@@ -26379,7 +26469,7 @@ export default function HostShellV2() {
                             {gDecisions > 0 ? <span className="tag essential" style={{ marginLeft: 'var(--sp-2)' }}>{gDecisions} decision{gDecisions === 1 ? '' : 's'} open</span> : null}
                           </div>
                           <div className="fg-sub" style={{ color: gDone ? 'var(--ok)' : 'var(--muted)' }}>
-                            {!gActive.length ? 'all skipped' : gDone ? 'all ' + gActive.length + ' bought' : gBought + ' of ' + gActive.length + ' bought' + (foodPlan.hasRealCount ? ' · ' + (gLow === gHigh ? fmt(gLow) : fmt(gLow) + '–' + fmt(gHigh)) + ' est.' : '')}
+                            {!gActive.length ? 'all skipped' : gDone ? 'all ' + gActive.length + ' bought' + (gMoneyText ? ' · ' + gMoneyText : '') : gBought + ' of ' + gActive.length + ' bought' + (gMoneyText ? ' · ' + gMoneyText : foodPlan.hasRealCount ? ' · ' + (gLow === gHigh ? fmt(gLow) : fmt(gLow) + '–' + fmt(gHigh)) + ' est.' : '')}
                           </div>
                           <div className={'fg-track' + (gDone ? ' done' : '')}><i style={{ '--fill': gActive.length ? gBought / gActive.length : 1 }} /></div>
                         </div>
@@ -27040,6 +27130,7 @@ export default function HostShellV2() {
                         && !items.some(it => it.id === sheet.focus || it.id === foodTune))
                         ? <DoneFold all text={`All ${shopTally.total} bought`} onOpen={() => reopened.reopen('shop:all')} />
                         : groupRows}
+                      {receiptBlock()}
                     </>
                   );
                 })()}
@@ -28579,9 +28670,12 @@ export default function HostShellV2() {
                   )}
                   {!payment && <button className="mini" style={{ minHeight: 'var(--tap-min)' }} onClick={() => { const planCat = hostRows.find(c => c.source === 'estimate' && !['Lodging', 'Crab order'].includes(c.label)); setPaymentEntry({ eventId: event.id, rowId: manualRows[0] ? manualRows[0].id : planCat ? 'est:' + planCat.label : 'new', category: '', amount: '', error: '' }); }}>Log a payment</button>}
                   {payment && (
-                    // className payform: each label over its field, one left edge, the
-                    // buttons on their own row (owner, 1194, 12/2/2026: "Payment /
-                    // amount" split and the fields misaligned).
+                    <div className="paid-entry" data-paid-entry>
+                    {paidEntryLines()}
+                    <h3 className="pe-h">Something else</h3>
+                    {/* className payform: each label over its field, one left edge, the
+                        buttons on their own row (owner, 1194, 12/2/2026: "Payment /
+                        amount" split and the fields misaligned). */}
                     <form className="payform" onSubmit={e => {
                       e.preventDefault();
                       // ASKED ONCE, NEVER REFUSED: a payment larger than the whole
@@ -28615,6 +28709,7 @@ export default function HostShellV2() {
                         <button className="mini" style={{ minHeight: 'var(--tap-min)' }} type="button" onClick={() => setPaymentEntry(null)}>Cancel</button>
                       </div>
                     </form>
+                    </div>
                   )}
                   </Panel>
                   {/* MONEY COMING IN · SPONSORS (owner pick B, 11/21/2026). Pledged
