@@ -22,6 +22,7 @@ until the owner rules it.
 | `OWNER_FILL_SHEET.md` | Every `[OWNER: …]` placeholder across these drafts, one row per fact, with file:line, what to supply, what the repo already knows, and the order to do them | grep of `docs/legal/` |
 | `COUNSEL_QUESTIONS_OPEN.md` | Every `COUNSEL` note moved out of the three drafts on 11/20/2026, verbatim, by document and section, with what the owner filled that day | the drafts as of 11/20/2026 |
 | `ATTORNEY_COVER_MEMO.md` | One page to send with the drafts: the product, what is live, the 30 numbered `COUNSEL` questions, decisions made and pending, what to send back | the drafts' `COUNSEL` notes, `OWNER_FILL_SHEET.md`, `HANDOFF.md` |
+| `ATTORNEY_PACKET_2026-12.md` | **Send this one (12/2/2026).** Every claim in the live policies re-checked against `main` with file:line, what shipped since 11/20, and the questions in priority order (price, tax and the $49 test first). `ATTORNEY_COVER_NOTE_2026-12.md` is the email to paste with it | `main` at `3185dfe` |
 | `PUBLISH_CHECKLIST.md` | The steps after sign-off: fill, remove markers, `npm run policies:publish` (refuses while any `[OWNER:`, `COUNSEL`, `VERIFY:` or `DRAFT` remains; strips `⟶ … ⟵` citations), set `BRAND.policies`, PR, curl for 200 | `scripts/publish-policies.mjs`, `scripts/policy-publish-core.js` |
 
 ## Placeholders the owner fills before anything ships
