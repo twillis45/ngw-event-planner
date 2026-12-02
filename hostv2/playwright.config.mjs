@@ -11,6 +11,8 @@ import { previewUrl } from './deployBase.mjs';
 const SELF_PINNED = [
   // Its own viewports, 390 and 1194 (Esc closes what it opened, 12/1/2026).
   '**/escapeClosesWhatItOpened.spec.mjs',
+  // Its own viewports, 390 and 1194 (the invite's copy is one solid ink on an even paper, owner 12/2/2026).
+  '**/theInviteCopyIsSolidInk.spec.mjs',
   '**/theShellListsWearTheFrame.spec.mjs',
   // Their own viewports, 390 and 1194 (Wave 2 group D, sending, owner-approved renders 12/1/2026).
   '**/theInviteDesignDoorOpensTheKit.spec.mjs',
@@ -403,6 +405,8 @@ const VIEWPORT_INDEPENDENT = [
   '**/theAskSaysWhyThePricesRose.spec.mjs',
   // Its own viewport, 1440 (the Guests kit's bar background, live check .16).
   '**/theGuestsBarHasThePageBehindIt.spec.mjs',
+  // Its own viewports, 390 and 1194 (the invite's copy sits on top of its paper; no fade over it in the preview frame, owner 12/2/2026).
+  '**/theInviteCopySitsOnThePaper.spec.mjs',
 ];
 
 const NON_RESPONSIVE = [...SELF_PINNED, ...VIEWPORT_INDEPENDENT];
