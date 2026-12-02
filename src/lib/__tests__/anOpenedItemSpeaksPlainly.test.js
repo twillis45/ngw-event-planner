@@ -126,3 +126,27 @@ describe('every opened item has a sentence a host would say', () => {
     expect(itemHostVoice(l.it, { guests: l.guests, hint: 'about 2 × 20 lb bags' }).sum).toMatch(/, about two 20 lb bags$/);
   });
 });
+
+// ─── COMMIT 3: "Based on …" names the quantity's source plainly ──────────────
+describe('a source is named the way a host would say it', () => {
+  // eslint-disable-next-line global-require
+  const { SOURCE_NAMES } = require('../itemSourceNames');
+  const cited = [...new Set(lines.flatMap((l) => ((l.it.provenance || {}).sources) || []))];
+  test('every guide a quantity cites has a short name (a store price page is not a quantity guide)', () => {
+    const guides = cited.filter((id) => !/^https?:/.test(id));
+    expect(guides.length).toBeGreaterThanOrEqual(13);
+    expect(guides.filter((id) => !SOURCE_NAMES[id])).toEqual([]);
+    expect(cited.filter((id) => /^https?:/.test(id) && SOURCE_NAMES[id])).toEqual([]);
+  });
+  test('names are short and plain', () => {
+    for (const n of Object.values(SOURCE_NAMES)) {
+      expect(n.length).toBeLessThanOrEqual(70);
+      expect(BANNED_HOST_WORDS.some((re) => re.test(n))).toBe(false);
+    }
+  });
+  test('the approved lines read as rendered', () => {
+    const l = (id) => lines.find((x) => x.type === 'Birthday' && x.it.id === id);
+    expect(itemHostVoice(l('p_ice').it, { guests: 12 }).basedOn).toMatch(/^Based on party-drink planning guides/);
+    expect(itemHostVoice(l('p_tableware').it, { guests: 12 }).basedOn).toBe('Based on a party-supply seller’s guide, so it may run a little high');
+  });
+});
