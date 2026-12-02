@@ -1,0 +1,254 @@
+[
+ {
+  "QS": "",
+  "W": 390,
+  "how": "doors",
+  "before": [
+   {
+    "name": "Keep an eye on it",
+    "open": false,
+    "label": "Keep an eye on it Show 2 ›",
+    "showVis": true,
+    "hideVis": false,
+    "count": 2,
+    "rows": 2,
+    "gap": 12,
+    "sumH": 44
+   },
+   {
+    "name": "Minor",
+    "open": false,
+    "label": "Minor Show 1 ›",
+    "showVis": true,
+    "hideVis": false,
+    "count": 1,
+    "rows": 1,
+    "gap": 12,
+    "sumH": 44
+   }
+  ],
+  "after": [
+   {
+    "name": "Keep an eye on it",
+    "open": true,
+    "label": "Keep an eye on it Hide",
+    "showVis": false,
+    "hideVis": true,
+    "count": 2,
+    "rows": 2,
+    "gap": null,
+    "sumH": 44
+   },
+   {
+    "name": "Minor",
+    "open": false,
+    "label": "Minor Show 1 ›",
+    "showVis": true,
+    "hideVis": false,
+    "count": 1,
+    "rows": 1,
+    "gap": 12,
+    "sumH": 44
+   }
+  ],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "",
+  "W": 1194,
+  "how": ".srail-row:visible",
+  "before": [
+   {
+    "name": "Keep an eye on it",
+    "open": false,
+    "label": "Keep an eye on it Show 2 ›",
+    "showVis": true,
+    "hideVis": false,
+    "count": 2,
+    "rows": 2,
+    "gap": 12,
+    "sumH": 44
+   },
+   {
+    "name": "Minor",
+    "open": false,
+    "label": "Minor Show 1 ›",
+    "showVis": true,
+    "hideVis": false,
+    "count": 1,
+    "rows": 1,
+    "gap": 12,
+    "sumH": 44
+   }
+  ],
+  "after": [
+   {
+    "name": "Keep an eye on it",
+    "open": true,
+    "label": "Keep an eye on it Hide",
+    "showVis": false,
+    "hideVis": true,
+    "count": 2,
+    "rows": 2,
+    "gap": null,
+    "sumH": 44
+   },
+   {
+    "name": "Minor",
+    "open": false,
+    "label": "Minor Show 1 ›",
+    "showVis": true,
+    "hideVis": false,
+    "count": 1,
+    "rows": 1,
+    "gap": 12,
+    "sumH": 44
+   }
+  ],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "",
+  "W": 1440,
+  "how": ".srail-row:visible",
+  "before": [
+   {
+    "name": "Keep an eye on it",
+    "open": false,
+    "label": "Keep an eye on it Show 2 ›",
+    "showVis": true,
+    "hideVis": false,
+    "count": 2,
+    "rows": 2,
+    "gap": 12,
+    "sumH": 44
+   },
+   {
+    "name": "Minor",
+    "open": false,
+    "label": "Minor Show 1 ›",
+    "showVis": true,
+    "hideVis": false,
+    "count": 1,
+    "rows": 1,
+    "gap": 12,
+    "sumH": 44
+   }
+  ],
+  "after": [
+   {
+    "name": "Keep an eye on it",
+    "open": true,
+    "label": "Keep an eye on it Hide",
+    "showVis": false,
+    "hideVis": true,
+    "count": 2,
+    "rows": 2,
+    "gap": null,
+    "sumH": 44
+   },
+   {
+    "name": "Minor",
+    "open": false,
+    "label": "Minor Show 1 ›",
+    "showVis": true,
+    "hideVis": false,
+    "count": 1,
+    "rows": 1,
+    "gap": 12,
+    "sumH": 44
+   }
+  ],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "",
+  "W": 1920,
+  "how": ".srail-row:visible",
+  "before": [
+   {
+    "name": "Keep an eye on it",
+    "open": false,
+    "label": "Keep an eye on it Show 2 ›",
+    "showVis": true,
+    "hideVis": false,
+    "count": 2,
+    "rows": 2,
+    "gap": 12,
+    "sumH": 44
+   },
+   {
+    "name": "Minor",
+    "open": false,
+    "label": "Minor Show 1 ›",
+    "showVis": true,
+    "hideVis": false,
+    "count": 1,
+    "rows": 1,
+    "gap": 12,
+    "sumH": 44
+   }
+  ],
+  "after": [
+   {
+    "name": "Keep an eye on it",
+    "open": true,
+    "label": "Keep an eye on it Hide",
+    "showVis": false,
+    "hideVis": true,
+    "count": 2,
+    "rows": 2,
+    "gap": null,
+    "sumH": 44
+   },
+   {
+    "name": "Minor",
+    "open": false,
+    "label": "Minor Show 1 ›",
+    "showVis": true,
+    "hideVis": false,
+    "count": 1,
+    "rows": 1,
+    "gap": 12,
+    "sumH": 44
+   }
+  ],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "QS": "&shell=new&parts=new",
+  "W": 390,
+  "how": "shell-tab",
+  "before": [],
+  "errs": [],
+  "ok": false
+ },
+ {
+  "QS": "&shell=new&parts=new",
+  "W": 1194,
+  "how": "[data-shell-row]:visible",
+  "before": [],
+  "errs": [],
+  "ok": false
+ },
+ {
+  "QS": "&shell=new&parts=new",
+  "W": 1440,
+  "how": "[data-shell-row]:visible",
+  "before": [],
+  "errs": [],
+  "ok": false
+ },
+ {
+  "QS": "&shell=new&parts=new",
+  "W": 1920,
+  "how": "[data-shell-row]:visible",
+  "before": [],
+  "errs": [],
+  "ok": false
+ }
+]

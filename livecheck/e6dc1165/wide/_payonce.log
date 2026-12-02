@@ -1,0 +1,4 @@
+ok   {"QS":"","W":1440,"how":".srail-row:visible","card":1,"inCard":["Pay via Venmo https://venmo.com"],"onPage":1,"errs":[]}
+ok   {"QS":"","W":1920,"how":".srail-row:visible","card":1,"inCard":["Pay via Venmo https://venmo.com"],"onPage":1,"errs":[]}
+ok   {"QS":"&shell=new&parts=new","W":1440,"how":"[data-shell-row]:visible","viaRow":true,"card":1,"inCard":["Pay via Venmo https://venmo.com"],"onPage":1,"errs":[]}
+ok   {"QS":"&shell=new&parts=new","W":1920,"how":"[data-shell-row]:visible","viaRow":true,"card":1,"inCard":["Pay via Venmo https://venmo.com"],"onPage":1,"errs":[]}
