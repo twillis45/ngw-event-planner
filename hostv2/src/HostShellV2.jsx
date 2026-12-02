@@ -41,6 +41,7 @@ import { Fragment, useMemo, useState, useEffect, useLayoutEffect, useRef, useCal
 import { createPortal } from 'react-dom';
 import PhotoStrip from './PhotoStrip.jsx';
 import CityField from './CityField.jsx';
+import CreatePage from './CreatePage.jsx';
 import BusyLine from './BusyLine.jsx';
 import { currentTheme, setStoredTheme } from './theme.js';
 import { AskColumn, Eyebrow, BigValue, BigValueInput, GuideLine, Grounding, CtaRow, TierRow, SettledRow, SettledCard, OptionList, ASK_RHYTHM, ASK_COMPACT } from './parity/askKit';
@@ -93,7 +94,7 @@ import SignInCheck, { signInCheckOn } from '@app/components/SignInCheck';
 import { signInSendDecision, signInErrorText } from '@app/lib/signInCheckGate';
 import { signUpData, MARKETING_OPT_IN_LABEL } from '@app/lib/marketingConsent';
 import { domainMove, moveNotice } from '@app/lib/domainMove';
-import { draftInvite, inviteVoicesFor, eventCulturalMeta, draftShoppingList, draftVendorOutreach, draftThankYou, draftRsvpChase, draftHelperBrief, draftHelperConfirm, draftVendorReconfirm, hasToastMaterial, draftToast, draftGuestUpdate, draftParkingInstructions, draftDietaryNote, draftRecap, draftDayBeforeDetails, draftVendorPaymentReminder, draftLodgingNote, draftRidesNote, draftGettingHereNote, draftGuestBrief, timePhrase, decisionApproach, draftVenueInquiry, venueSearchUrl, draftTripDetails } from '@app/lib/doItForMe';
+import { draftInvite, inviteVoicesFor, eventCulturalMeta, draftShoppingList, draftVendorOutreach, draftRsvpChase, draftHelperBrief, draftHelperConfirm, draftVendorReconfirm, hasToastMaterial, draftToast, draftGuestUpdate, draftParkingInstructions, draftDietaryNote, draftDayBeforeDetails, draftVendorPaymentReminder, draftLodgingNote, draftRidesNote, draftGettingHereNote, draftGuestBrief, timePhrase, decisionApproach, draftVenueInquiry, venueSearchUrl, draftTripDetails } from '@app/lib/doItForMe';
 // A PER-UNIT RATE IS NOT FORMATTED BY `fmt`. See src/lib/perUnitText.js: whole
 // dollars turned $0.20/lb of ice into "$0/lb" on 84 of the corpus's 440
 // per-unit lines. One definition, shared with the CRA food sheet.
@@ -137,7 +138,7 @@ import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
 import PartsKitV2 from './PartsKitV2.jsx';
 import { engineStepFor, goWithLabel } from '@app/lib/partPaths';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
-import { identityStatement, honoreeApplies } from '@app/lib/eventIdentity';
+import { identityStatement } from '@app/lib/eventIdentity';
 import { daysUntil, daysUntilEnd, eventDateStatus, rsvpDeadlineFor , taskTimeStatus, isDuringEvent, dayIndexOf, spanNights, spanEnd, targetMonthLabel, saturdaysOfMonth, localISO, usShortDate } from '@app/lib/dates';
 import { dayOfHero, dayRunAfter } from '@app/lib/dayOfHero';
 import { dayState } from '@app/lib/dayState';
@@ -167,7 +168,7 @@ import { incidentPlanFor } from '@app/lib/knowledge/incidentContext';
 import MustHaves from './MustHaves';
 import { lodgingStage, lodgingIntel, kitchenConsequence, lodgingCompare, extractPhotoUrls, lodgingRecommendation, lodgingSearchLinks, appliedByEveryDoor, lodgingSearchBlocked, extractListingMeta, unfurlListing, isUnfurlConfigured, stayFromPick, backupFromRunnerUp, extractListingCandidates, candidatesFromGroups, rankCandidates, lodgingIsHeld, KITCHEN_ANSWERS } from '@app/lib/lodgingIntel';
 import { accessNeedsFor } from '@app/lib/accessNeeds';
-import { clausesNotUsed, heardNotUsedFor, acknowledgeClausePatch, heardVendorIntents, vendorRolesLine } from '@app/lib/heardClauses';
+import { heardNotUsedFor, acknowledgeClausePatch, heardVendorIntents } from '@app/lib/heardClauses';
 import { timeOfDayFor } from '@app/lib/knownFacts';
 import { kidsCountAfterRoster } from '@app/lib/kidsCountAfterRoster';
 import { hostNameFor } from '@app/lib/hostNameFor';
@@ -221,11 +222,14 @@ import RemindersSheet, { hasDayReminders } from './RemindersSheet.jsx';
 import DayPage from './DayPage.jsx';
 import CohostsSheet from './CohostsSheet.jsx';
 import MessagesSheet from './MessagesSheet.jsx';
+import { AfterStage } from './AfterPage.jsx';
+import ThanksSheet from './ThanksSheet.jsx';
+import AfterGuestLines from './AfterGuestLines.jsx';
 import DeviceNotificationsRow from './DeviceNotificationsRow.jsx';
 import { claimCohostInvites } from '@app/lib/api/cohosts';
 import { isMultiDecision, answerList, answerText } from '@app/lib/decisionType';
 import { unfilledBlanks } from '@app/lib/guestFacing';
-import { expectedFromPlanned, likelyAttendancePhrase } from '@app/lib/attendanceModel';
+import { expectedFromPlanned } from '@app/lib/attendanceModel';
 import { estimateTotalRange, notIncludedFor } from '@app/lib/budgetEstimator';
 import { venueParked, parkVenuePatch, unparkVenuePatch } from '@app/lib/venuePark';
 import { venueLeadsStay } from '@app/lib/venueLeadsStay'; // owner ruling 11/20/2026: the venue leads the stay
@@ -253,7 +257,7 @@ import { kitPageForSheet, kitSheetForDoor } from './sendingDoors.js';
 import NudgeTheList from './NudgeTheList';
 import { takeEventLink, isOwnEvent } from '@app/lib/eventLink';
 import { trackHelperEmail, takeReminderTag, trackPlanDrafted, trackKeepPrompt, trackSignInCodeRequested } from '@app/lib/flowAnalytics';
-import { readArrival, rememberArrival, arrivalFor, spendArrival, exampleSentenceFor } from '@app/lib/acquisition';
+import { readArrival, rememberArrival, arrivalFor, spendArrival } from '@app/lib/acquisition';
 import { moneyDisclosure } from '@app/lib/budgetEstimator/moneyProvenance';
 import { geoPlanNote, regionForZip, regionForAddress, priceStateFor, ADD_STATE_NUDGE } from '@app/lib/knowledge/geoCostIndex';
 import { firstStoreIn, storesIn } from '@app/lib/communitySource';
@@ -326,7 +330,7 @@ import { buildBudgetRecoveryPlan } from '@app/lib/budgetRecovery';
 import { pickDroppableBudgetRow, cheaperBarOption } from '@app/lib/budgetSwap';
 import { eventContextNudge } from '@app/lib/eventContextNudges';
 import { derivePlaceIntelligence, placeIsOutdoors, outdoorsGuess } from '@app/lib/placeIntelligence';
-import { budgetHeroCopy, estimateShortfallNote, stayOnTopOfTheRangeNote, planHeadroomLine, expectedHeadroom, afterSpendVerdict, budgetAskCopy, notIncludedLine } from '@app/lib/budgetCopy';
+import { budgetHeroCopy, estimateShortfallNote, stayOnTopOfTheRangeNote, expectedHeadroom, afterSpendVerdict, budgetAskCopy, notIncludedLine } from '@app/lib/budgetCopy';
 import { CRAB_REFERENCE_MARKET } from '@app/lib/crabServing';
 import { priceSourceNote } from '@app/lib/priceBasis';
 import { rosOverlapCount, rosSlotTime } from '@app/lib/rosOverlap';
@@ -342,12 +346,12 @@ import { buildPayLink, getSuggestedPayMethod } from '@app/lib/payLinks';
 // still uses it for that) and wrong for a fixed-price product. hostv2 sells one
 // thing, and `createPassSession` is the route that prices it server-side.
 import { isStripeApiConfigured, createPassSession, verifySession, stripeCanHonourPurchases, passSalesPaused } from '@app/lib/stripeApi';
-import { isBillingLive, passVerdictAtCreation, briefAllowed, destinationLocked, creationDisclosure, isUserCreatedEvent, passHeld, passStatus, passSheetCopy, lockingReasons } from '@app/lib/passGate';
+import { isBillingLive, passVerdictAtCreation, briefAllowed, destinationLocked, isUserCreatedEvent, passHeld, passStatus, passSheetCopy, lockingReasons } from '@app/lib/passGate';
 import { refreshEventPass, subscribePassEntitlements, serverPassHeld } from '@app/lib/passEntitlement';
 import { withDemoSeeded, withDemoRemoved, isDemoEvent, listedSamples } from '@app/lib/demoSeed';
 import { recordHandoff, recordEmailSend, sendStateFor, sendStateLine, isVerifiedState } from '@app/lib/sendLedger';
 import { commApi, isCommApiConfigured, listSentMessages } from '@app/lib/commApi';
-import { summarizeHostIntel, clearAllMemory, applyReconciliation, isReconciled } from '@app/lib/hostIntel';
+import { summarizeHostIntel, clearAllMemory } from '@app/lib/hostIntel';
 import { confidencePersona, confidenceFor } from '@app/lib/confidenceGrammar';
 import { classifyClaim } from '@app/lib/knowledge/claimBasis';
 // The one wording for "our deadline disagrees with its own source" — see
@@ -374,7 +378,7 @@ import { VersionAndWhatsNew } from './WhatsNew.jsx';
 import { mergeGuestReplies, confirmSameGuest, keepSeparateGuest, sameGuestAskLine, renamedGuestPatch } from '@app/lib/guestMerge';
 import { importPreview, importApplyEdit, importUndoEdit, importPlatformLabel } from '@app/lib/guestImport';
 import { MAX_DATE_OPTIONS, dateOptionsOf, datePollTally, dateOptionPatch, nextDateOptionId } from '@app/lib/datePoll';
-import { giftCashTotal, isAbsentGiver, thankYouGiftLine } from '@app/lib/giftLog';
+
 import { borrowedList, markReturned, addBorrowed } from '@app/lib/borrowedList';
 import { BAR_COVER_ID } from '@app/lib/playbooks/cashBarCover';
 import { CATERED_COURSE_ID } from '@app/lib/playbooks/cateredCourse';
@@ -8804,8 +8808,16 @@ export default function HostShellV2() {
             ? `${fmt(priceCoverage.storeSum)} priced at your store`
             : shopTally.bought > 0
               // lib/shoppingSpent: the one sum Your money's spent reads too (12/2/2026).
-              ? (() => { const sh = shoppingSpent(event, foodPlan); return `${fmt(sh.total)} in the cart · ${fmt(sh.toBuy)} to go`; })()
-              : 'nothing in the cart yet'}
+              // Bought is not "in the cart" (owner, 12/2/2026): it says bought while
+              // any of it is an estimate, paid once it is all what she typed.
+              ? (() => {
+                const sh = shoppingSpent(event, foodPlan);
+                const head = sh.estimated <= 0 ? `${fmt(sh.total)} paid`
+                  : sh.firm <= 0 ? `${fmt(sh.total)} bought (est.)`
+                  : `${fmt(sh.total)} bought (${fmt(sh.estimated)} est.)`;
+                return `${head} · ${fmt(sh.toBuy)} still to buy`;
+              })()
+              : 'nothing bought yet'}
         </span>
       )}
     </div>
@@ -11698,18 +11710,16 @@ export default function HostShellV2() {
   // rulings A and B, 11/16/2026). One renderer for the Plan board and After:
   // her own plan lands on After once its day is past (cohesion batch E), so the
   // lines must be where she lands, not only on the board.
-  const afterGuestLines = () => ((photosWaitingLine(guestPhotoList) || questionsWaitingLine(guestQuestionsWaiting)) ? (
-                <section data-after-guest-lines aria-label="Waiting on you from guests" style={{ marginTop: 'var(--sp-3)', padding: 'var(--sp-3)', border: '1px solid var(--line-soft)', borderRadius: 'var(--r-md)', minWidth: 0 }}>
-                  {photosWaitingLine(guestPhotoList) && (
-                    <button className="mini rowlink" data-after-photos style={{ display: 'block', color: 'var(--warn)', textAlign: 'left', whiteSpace: 'normal' }}
-                      onClick={() => setSheet({ kind: 'guests', focus: 'photos' })}>{photosWaitingLine(guestPhotoList)}</button>
-                  )}
-                  {questionsWaitingLine(guestQuestionsWaiting) && (
-                    <button className="mini rowlink" data-after-questions style={{ display: 'block', marginTop: photosWaitingLine(guestPhotoList) ? 'var(--sp-2)' : 0, color: 'var(--warn)', textAlign: 'left', whiteSpace: 'normal' }}
-                      onClick={() => setSheet({ kind: 'guests', focus: 'questions' })}>{questionsWaitingLine(guestQuestionsWaiting)}</button>
-                  )}
-                </section>
-  ) : null);
+  const afterGuestLines = () => <AfterGuestLines guestPhotoList={guestPhotoList} guestQuestionsWaiting={guestQuestionsWaiting} setSheet={setSheet} />;
+  // After (stage 'after', AfterPage.jsx) reads the shell's own state and writers.
+  const afterProps = {
+    event, profile, isPast, money, spend, guests, fmt, elegantMode, ttHead, titleHead, setSheet, hostRowsGo,
+    toast, patchEvent, patchProfile, writeGuest, giftsAsked, albumAsked,
+    recapDraft, setRecapDraft, albumDraft, setAlbumDraft, recapPreview, setRecapPreview, lessonDraft, setLessonDraft,
+    guestPhotoList, guestQuestionsWaiting,
+    // ?parts=new: After as a path (Wave 3, AfterPage.jsx AfterPartPage).
+    partsNew,
+  };
   // DAY-OF resume: entering The Day on the day itself picks up at the first
   // cue not already done (event.rosDone persists across reloads — the same
   // per-cue flag the production app writes; effectiveRos overlays it).
@@ -12429,769 +12439,15 @@ export default function HostShellV2() {
                    is a vertically centered display moment while the screen is
                    blank; the instant the host types, the stage collapses to the
                    top and the recognition flow takes over. */
-                <div className={'create-stage' + (smartText.trim() === '' ? ' centered' : '')}>
-                  {/* A WAY BACK (P1-1): Create opened over a plan of hers keeps
-                      the plan one tap away; where it lands is the one rule. */}
-                  {eventIsTheHostsOwn && (
-                    <button className="mini" data-back-to-plan onClick={() => setStage(landingStage({ event, ownPlan: true, now: new Date() }))}
-                      style={{ alignSelf: 'flex-start', marginBottom: 'var(--sp-2)' }}>
-                      ‹ Back to my plan
-                    </button>
-                  )}
-                  <div className="eyebrow">New event</div>
-                  <h1 className="mega create-prompt">What are we planning?</h1>
-                  {/* ── IT NAMED A REGISTER, NOT A TASK (host, 2026-10-06) ───────
-                      This read "Say it like you'd text a friend — I'll take it
-                      from there", and the host's verdict was "too ambitious and
-                      not enough direction". Both halves hold, and UX_06 already
-                      said so twice: its opening rule is that copy must tell the
-                      planner WHAT TO DO, and its empty-state rule is "explain
-                      what goes here and how to start". Telling someone to write
-                      like they text leaves them not knowing whether three words
-                      or a paragraph, or which facts carry weight.
-                      "I'll take it from there" was the ambition. The parser is
-                      good and it is not that good — DIDN'T MAKE IT INTO THE PLAN
-                      exists precisely because it isn't — so the promise was one
-                      the very next screen walked back. The smaller promise is
-                      true, and it turns the honesty block into something the
-                      host is told to expect rather than something that lands on
-                      them as an apology.
-                      The three named are the three the plan cannot start
-                      without, and the same three the recognition chips hand
-                      back: occasion, headcount, date.
-                      THE EXAMPLE IS VISIBLE NOW, which reverses the 2026-07-11
-                      ruling that took example chips off this screen so "the
-                      prompt stands alone". Same owner, revisited deliberately on
-                      2026-10-06 — recorded here so the next reader sees a
-                      decision and not a lapse. It is one worked sentence rather
-                      than a chip rack, and it is a DIFFERENT shape from the
-                      placeholder's short "crab feast for 20, Aug 2", so the two
-                      teach a range instead of printing one example twice. */}
-                  <p className="mega-sub" style={{ fontWeight: 550, color: 'var(--muted)' }}>
-                    The occasion, roughly how many, and when — I’ll tell you what I couldn’t use.
-                  </p>
-                  {/* The example retires the moment it has done its job. Once
-                      there is text in the field the host has stopped needing to
-                      know what a sentence looks like, and the line is only
-                      pushing the recognition chips — the thing they now
-                      actually want to read — further down a 390px screen. The
-                      DIRECTION above stays, because it is still explaining the
-                      "didn't make it into the plan" block they are about to
-                      meet. */}
-                  {smartText.trim() === '' && (
-                    <p className="grounding">
-                      Like “{exampleSentenceFor(arrival)}”.
-                    </p>
-                  )}
-                  {/* ── RETURN DID NOTHING, AND THE ONE BUTTON WAS A MIC ────────
-                      `grep -c '<form'` over this whole shell returns ZERO, so there
-                      is no implicit submission, and this input carried `onChange`
-                      and nothing else. The real submit renders only once `effType`
-                      resolves and sits below the keyboard-reduced fold at 390px —
-                      so for the whole time a host is typing, the only affordance
-                      beside the field was the microphone.
-                      The audit's own capture robot fell into it before any human
-                      was looking: typed the sentence, clicked the adjacent button,
-                      and put the app into dictation. A demo host then said the
-                      same thing in their own words — "Say it" read innately like
-                      an enter or submit button.
-                      THE GUARD IS COPIED FROM THE BUTTON, NOT INVENTED. Enter must
-                      not be a back door around the date-conflict block: a keyboard
-                      path that creates a plan the pointer path refuses is worse
-                      than no keyboard path. Same two conditions, same order. */}
-                  <div className="create-inputrow">
-                    <input
-                      id="smart-text-input"
-                      className="field"
-                      placeholder={listening ? 'Listening…' : 'Try: crab feast for 20, Aug 2'}
-                      value={smartText}
-                      onChange={e => { setSmartText(e.target.value); setFType(null); setCreateEdit(null); }}
-                      onKeyDown={e => {
-                        if (e.key !== 'Enter') return;
-                        if (!effType) return;                       // nothing to assemble yet
-                        if (effDate && dstatC.blocking) return;     // the button is disabled here
-                        e.preventDefault();
-                        assemble();
-                      }}
-                      enterKeyHint="go"
-                      aria-label="Describe your event"
-                    />
-                  </div>
-                  {/* ── THE MIC WAS DRAWN AS THE FIELD'S SUBMIT (demo host, 2026-10-06) ──
-                      "the say it seemed innately like an enter or submit button",
-                      from a host using it — which settles a question three board
-                      seats had split on. The cause was geometry, not wording:
-                      `.create-inputrow` is `align-items:stretch` and `.cta.soft`
-                      took the field's own `--r-lg`, so the control was rendered as
-                      the input's right-hand cap. Composition said "this completes
-                      the field" and the word on it could not argue.
-                      Renaming it would not have helped. The seat that measured this
-                      said so in advance — change the label and leave it welded to
-                      the field and the next host taps it too, because the thing
-                      teaching them to tap it is the geometry.
-                      Voice is now a quiet text link, which is the pattern this very
-                      screen already uses for its other secondary door ("Rather
-                      answer a few quick questions? ›") — not a new shape invented
-                      at the board. The primary slot is left to the one control that
-                      submits, and there is now exactly ONE of those on the screen
-                      instead of an inline button and a below-fold CTA. */}
-                  {/* A MIC, NOT A CHEVRON — and the chevron was the bug. The
-                      link below this one carries `›` under a comment that says
-                      "honest glyph — it navigates", which is the house rule:
-                      a glyph only when the handler routes. Dictation settles in
-                      PLACE, so `›` was false navigation, and I had written it
-                      one commit earlier.
-                      A mic says what the control does instead of pretending it
-                      goes somewhere, which is also what the host asked for. Drawn
-                      in this file's own 24-grid stroke idiom rather than an
-                      emoji (standing rule: no emoji in product copy), and
-                      `aria-hidden` because the label already says it. */}
-                  {/* ── IT RETIRES WHEN THE FIELD IS NO LONGER EMPTY ──────────
-                      The 42px this line occupies is the whole of a regression I
-                      shipped and then claimed to have fixed. Demoting the mic
-                      freed no vertical space, because it sat BESIDE the field
-                      (`align-items:stretch`), and this replacement line sits
-                      ABOVE the submit: marginTop 8 + paddingBlock 8x2 + an 18px
-                      line. Two benches measured the submit moving 576 -> 618 at
-                      390px while my commit message said it had come above the
-                      fold. I inferred that from the edit instead of measuring a
-                      screen.
-                      The condition is not invented for the occasion — it is the
-                      one its SIBLING secondary door 20 lines below already uses.
-                      The intake link retires the moment there is text; so does
-                      the example sentence above. Dictation is a way to FILL an
-                      empty field, so it belongs to the same set, and the screen
-                      is left with one loud thing once a draft exists: the
-                      control that submits it.
-                      ── `|| listening` IS NOT OPTIONAL (bench, 2026-10-07) ──
-                      The bare empty-text guard shipped for four hours and it
-                      left a LIVE MICROPHONE the host could not switch off.
-                      Dictation's first interim word sets `smartText`, which
-                      unmounted this button — and this button is the only
-                      user-reachable `stopVoice()` in the file, the only thing
-                      that renders "Listening…", and the only `aria-pressed`.
-                      The 20s idle backstop resets on every result, so it never
-                      fires while someone is speaking.
-                      Visibility of system state and user control, both lost,
-                      on a microphone. The door therefore retires on TEXT, not
-                      on dictation: while `listening` it stays, because the
-                      host needs the way out more than the screen needs to be
-                      quiet. */}
-                  {(smartText.trim() === '' || listening) && (
-                  <button className="voice-door" onClick={() => listening ? stopVoice() : startVoice()} aria-pressed={listening}>
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                      strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-                      <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" />
-                      <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                      <line x1="12" y1="19" x2="12" y2="22" />
-                      <line x1="8" y1="22" x2="16" y2="22" />
-                    </svg>
-                    {listening ? 'Listening… tap to stop' : 'or speak it instead'}
-                  </button>
-                  )}
-                  {smartText.trim() === '' && !intakeOpen && (
-                    <>
-                      {/* Intake link (Figma 626:61): quiet steel, honest glyph — it navigates. */}
-                      {/* MEASURED 261x17 on the first screen of the product, found
-                          the moment the tap sweep was finally pointed at this
-                          screen. Seventeen pixels: the worst offender in the app
-                          and it was sitting on the door a host takes when the
-                          free-text field intimidates them.
-                          Classed for the same two reasons as `.voice-door` — the
-                          floor has to come from somewhere the ratchets can see,
-                          and `padding: 0` in an inline style object is invisible
-                          to them. Type stays 14px: the 16px on the voice door is
-                          an owner ruling about emphasis, and height is not type
-                          size, so clearing the floor costs the hierarchy nothing. */}
-                      <button className="intake-door" onClick={() => setIntakeOpen(true)}>
-                        Rather answer a few quick questions? ›
-                      </button>
-                      {/* Empty state: one honest what-you-get line, no example
-                         chips (host ruling 2026-07-11 — the prompt stands alone). */}
-                      <p className="grounding" style={{ marginTop: 18, maxWidth: '36ch' }}>
-                        A real plan — guests, food, budget, the day. Change anything.
-                      </p>
-                    </>
-                  )}
-                  {smartText.trim() === '' && intakeOpen && (() => {
-                    /* SMALL INTAKE (Figma 626:78): three chip questions mapping 1:1 to what
-                       the parser reads from the placeholder ("crab feast for 20, Aug 2" =
-                       occasion + count + date). Build composes the sentence into smartText. */
-                    const OCCS = ['Birthday', 'Cookout', 'Retirement', 'Graduation', 'Reunion', 'Something else'];
-                    const COUNTS = [['10-ish', 10], ['25', 25], ['50', 50], ['75+', 75]];
-                    const pick = intakePick;
-                    const setP = (k, v) => setIntakePick(prev => ({ ...prev, [k]: prev[k] === v ? null : v }));
-                    const canBuild = !!(pick.occ || pick.count);
-                    const build = () => {
-                      const bits = [];
-                      if (pick.occ) bits.push(pick.occ.toLowerCase());
-                      if (pick.count) bits.push((pick.occ ? 'for ' : 'party for ') + pick.count);
-                      let out = bits.join(' ');
-                      // 'this month' is the parser's own vocabulary (smartParseEvent
-                      // monthYear rule) — it surfaces real Saturdays as OPTIONS, never
-                      // inventing a day. 'in July' would silently parse to nothing.
-                      if (pick.when === 'month') out += ' this month';
-                      if (pick.when === 'date' && pick.date) {
-                        const d = new Date(pick.date + 'T12:00:00');
-                        if (!isNaN(d)) out += ' ' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-                      }
-                      setIntakeOpen(false);
-                      setSmartText(out);
-                      setFType(null); setCreateEdit(null);
-                    };
-                    return (
-                      <div style={{ marginTop: 22, display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'stretch', width: '100%' }}>
-                        <div style={{ fontSize: 16, fontWeight: 650 }}>What’s the occasion?</div>
-                        <div className="chips">
-                          {OCCS.map(o => (
-                            <button key={o} className="chip" aria-pressed={pick.occ === o}
-                              onClick={() => {
-                                // 'Something else' has no honest sentence — hand back to the field.
-                                // Host report 2026-09-13: this closed the panel with zero feedback,
-                                // reading as a dead pill ("doesn't extend the type list"). Focusing
-                                // the text field is the honest hand-off it always meant to be.
-                                if (o === 'Something else') {
-                                  setIntakeOpen(false);
-                                  setTimeout(() => document.getElementById('smart-text-input')?.focus(), 0);
-                                  return;
-                                }
-                                setP('occ', o);
-                              }}>{o}</button>
-                          ))}
-                        </div>
-                        <div style={{ fontSize: 16, fontWeight: 650, marginTop: 10 }}>About how many people?</div>
-                        <div className="chips">
-                          {COUNTS.map(([l, v]) => (
-                            <button key={l} className="chip" aria-pressed={pick.count === v} onClick={() => setP('count', v)}>{l}</button>
-                          ))}
-                        </div>
-                        <div style={{ fontSize: 16, fontWeight: 650, marginTop: 10 }}>When?</div>
-                        <div className="chips">
-                          <button className="chip" aria-pressed={pick.when === 'month'} onClick={() => setP('when', 'month')}>This month</button>
-                          <button className="chip" aria-pressed={pick.when === 'date'} onClick={() => setP('when', 'date')}>Pick a date</button>
-                          <button className="chip" aria-pressed={pick.when === null || pick.when === 'none'} onClick={() => setP('when', 'none')}>Not sure yet</button>
-                        </div>
-                        {pick.when === 'date' && (
-                          <input type="date" className="field" style={{ maxWidth: 200, fontSize: 'var(--t-input)' }}
-                            value={pick.date} onChange={e => setIntakePick(prev => ({ ...prev, date: e.target.value }))}
-                            aria-label="Event date" />
-                        )}
-                        <p className="grounding" style={{ margin: '2px 0 0' }}>Rough is fine — everything can change later.</p>
-                        <button className="cta" disabled={!canBuild} style={{ marginTop: 8, opacity: canBuild ? 1 : .5 }} onClick={build}>
-                          Build my plan
-                        </button>
-                        <button onClick={() => setIntakeOpen(false)}
-                          style={{ background: 'none', border: 'none', padding: 0, alignSelf: 'flex-start', fontFamily: 'var(--sans)', fontSize: 14, color: 'var(--muted)', cursor: 'pointer' }}>
-                          ‹ Back to just telling me
-                        </button>
-                      </div>
-                    );
-                  })()}
-                  {smartText.trim() !== '' && (
-                    <>
-                      {/* Recognition chips — what was understood; tap to correct. */}
-                      {/* ONE LOUD THING (host 2026-08-04: "does the CTA stand out
-                          enough?"). These chips are a READ-OUT of what was heard, not
-                          a set of live selections — but they wore `.chip[aria-pressed]`'s
-                          solid --steel, the same weight the primary CTA carries, so five
-                          of them shouted alongside "Put my plan together" and the one
-                          action on the screen had to compete with the recap above it.
-                          `.chips.heard` keeps the filled/known reading at tint weight,
-                          scoped to this row so every real toggle chip elsewhere is
-                          untouched. Steel still means identity + selection (theme.js S1);
-                          it is now spent ONCE per screen, on the act. */}
-                      <div className="chips heard" style={{ marginTop: 14 }}>
-                        <button className="chip" aria-pressed={!!effType}
-                          onClick={() => { setCreateEdit(createEdit === 'type' ? null : 'type'); setTypeOpen(true); setTypeQuery(''); }}>
-                          {/* The type's own name (11/20/2026): dropping " Party" read
-                              "Holiday", "Day" and "Card" for three different events. */}
-                          {effType || 'Which occasion?'}
-                        </button>
-                        <button className="chip" onClick={() => setCreateEdit(createEdit === 'count' ? null : 'count')}>
-                          {effGuests ? '~' + effGuests + (fGuests == null && parsed.guests == null ? ' · typical' : '') : 'How many?'}
-                        </button>
-                        <button className="chip" onClick={() => setCreateEdit(createEdit === 'date' ? null : 'date')}>
-                          {/* A day read off a bare weekday or "this weekend" shows its
-                              weekday, "Sat, Nov 28", so she sees which one we took and
-                              can change it here (owner ruling 11/22/2026). */}
-                          {effDate ? new Date(effDate + 'T12:00:00').toLocaleDateString('en-US', { ...(parsed.dateBasis === 'resolved-weekday' && effDate === parsed.date ? { weekday: 'short' } : {}), month: 'short', day: 'numeric' }) + (effEndDate ? ' – ' + new Date(effEndDate + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '') : (parsed.monthYear ? parsed.monthYear.label + ' · pick a day' : 'No date yet')}
-                        </button>
-                        {/* No "Who's it for?" ask where the occasion honors nobody
-                            (Friendsgiving, game night — lib/eventIdentity
-                            honoreeApplies); a name the host typed still shows. */}
-                        {(effName || honoreeApplies(effType)) && (
-                        <button className="chip" onClick={() => setCreateEdit(createEdit === 'name' ? null : 'name')}>
-                          {effName ? 'For ' + effName : 'Who’s it for?'}
-                        </button>
-                        )}
-                        {/* ONE PLACE, ONE CHIP (sim drive 2026-08-04). "family reunion
-                            in Deep Creek Lake, MD" produced BOTH a venue chip reading
-                            "Deep Creek Lake" and a town chip reading "Deep Creek Lake,
-                            MD" — the same fact twice, and the venue one is the only
-                            dead chip in the row (pointerEvents:none, nothing to tap if
-                            the parse got it wrong). It earns its space only when it
-                            says something the town chip does not. */}
-                        {(() => {
-                          const v = String(parsed.venue || '').trim();
-                          if (!v) return null;
-                          const town = String(effCityText || '').trim().toLowerCase();
-                          const lv = v.toLowerCase();
-                          if (town && (town === lv || town.startsWith(lv + ',') || town.startsWith(lv + ' ') || lv.startsWith(town))) return null;
-                          // Not a chip: nothing to tap. Plain words (cohesion G #49).
-                          return <span className="heard-found" data-heard-found>Found: {v}</span>;
-                        })()}
-                        {/* THE STREET SHE TYPED, SHOWN BACK TO HER (host report 2026-09-18:
-                            "Address from creation field not carrying to venue"). The row
-                            above confirms the venue NAME and nothing confirmed the street,
-                            so a host who typed "…at 8100 Ryan Way, Greenbelt MD" saw only
-                            a town chip and had no way to know the address had been heard —
-                            it had, and was stored correctly, but silence reads as dropped.
-                            Same rules as the venue chip beside it: dead (nothing to tap),
-                            and only when it says something the other chips do not. */}
-                        {(() => {
-                          const a = String(parsed.venueAddress || '').trim();
-                          if (!a) return null;
-                          const vname = String(parsed.venue || '').trim().toLowerCase();
-                          if (vname && vname.includes(a.toLowerCase())) return null;
-                          // A read-out, not a control: plain and unbordered, so it never
-                          // looks pressable (cohesion G #49, owner 11/24/2026).
-                          return <span className="heard-found" data-heard-found>Found: {a}</span>;
-                        })()}
-                        {/* A TOWN THAT CANNOT BE SAVED SAYS SO HERE (run 2, R2-4):
-                            "in Chicago" showed a settled "Chicago" chip, then the
-                            creation gate (parseVenueLocation needs a state or ZIP)
-                            wrote venueCity '' and said nothing — the reveal asked
-                            "Where is the event?". The chip now asks for the state
-                            before she commits, and is not shown as settled. */}
-                        {(() => {
-                          // Read by the sentence's own reader (lib/readPlace, 11/24/2026): a
-                          // street address, "City, ST" or a ZIP settles it; otherwise the
-                          // chip asks only for what is missing (the state, or the town).
-                          const place = effCityText.trim() ? readPlace(effCityText) : null;
-                          const savable = !place || place.located;
-                          return (
-                            <button className="chip" aria-pressed={!!effCityText && savable} onClick={() => setCreateEdit(createEdit === 'city' ? null : 'city')}>
-                              {!effCityText ? 'Which town?' : savable ? effCityText : effCityText + (place.missing === 'state' ? ' — which state?' : ' — which town?')}
-                            </button>
-                          );
-                        })()}
-                        <button className="chip" aria-pressed={!!effBudget} onClick={() => setCreateEdit(createEdit === 'budget' ? null : 'budget')}>
-                          {effBudget ? '$' + effBudget.toLocaleString() + (fBudget == null && parsed.budget != null ? ' · heard' : '') : 'Budget?'}
-                        </button>
-                        {/* ── "HEARD" MEANS SHE SAID IT, HERE TOO (2026-09-17) ──────────
-                            The same defect the overnight chip above was fixed for on
-                            2026-08-06, in the same chip row, unfixed until now: this said
-                            "· heard" whenever the host had not overridden it — including
-                            when the flag was a pure GUESS. destinationBasis has carried the
-                            three cases the whole time ('travel-language' = she said it,
-                            'place-differs-from-your-area' = derived from her profile,
-                            'place-named' = no home city known, so a bare city fired the
-                            flag by default) and the shell read it zero times.
-                            'place-named' is the one that mattered: with no profile, a local
-                            party "in Greenbelt, MD" reads Destination, and the chip claimed
-                            the host had SAID so. It says what it actually is instead. */}
-                        <button className="chip" aria-pressed={effIsDestination === true}
-                          onClick={() => setFIsDestination(effIsDestination === true ? false : effIsDestination === false ? null : true)}>
-                          {effIsDestination === true
-                            ? 'Destination event' + (fIsDestination != null ? ''
-                              : (parsed.destinationBasis === 'travel-language' || parsed.destinationBasis === 'stay-language') ? ' · heard'
-                                : parsed.destinationBasis === 'place-differs-from-your-area' ? ' · not your area' : '')
-                            : effIsDestination === false ? 'Local event'
-                              : 'Local, or folks traveling in?'}
-                        </button>
-                        {/* ── The two axes, asked rather than guessed ──────────────────
-                            One boolean gated lodging, transport, travel-mix and health
-                            identically, so a staycation and a fly-in wedding got the same
-                            four rows. These separate them. They appear only once the event
-                            is a destination, so a local dinner's chip row is unchanged.
-
-                            Distance is deliberately NOT used to infer these: the app holds
-                            no city coordinates (usCitiesFull is names only), so any mileage
-                            would be invented. The host knows both answers in one tap, and a
-                            known fact beats a derived guess. Three states each — the third
-                            is "unanswered", which stays honest instead of defaulting. */}
-                        {/* OVERNIGHT IS ITS OWN AXIS, not a sub-question of "destination".
-                            A STAYCATION is the case that proves it: local, nobody travels,
-                            and yet everyone sleeps somewhere — so the lodging decisions are
-                            live while transport is not. Nesting this under isDestination hid
-                            the question for exactly that event. It shows whenever the event
-                            is a destination, or spans days, or overnight was heard. */}
-                        {(effIsDestination || effOvernight !== null || !!effEndDate) ? (
-                          <button className="chip" aria-pressed={effOvernight === true}
-                            onClick={() => setFOvernight(effOvernight === true ? false : effOvernight === false ? null : true)}>
-                            {/* ── "HEARD" MEANS SHE SAID IT (2026-08-06, board, copy seat) ──
-                                This said "· heard" whenever the host had not
-                                overridden the chip — including when overnight was
-                                DERIVED from a multi-day span. Driven live: a host
-                                who typed a date range and never used the word was
-                                told "Staying overnight · heard". That is the app
-                                claiming she said something she did not.
-                                smartParseEvent has carried `overnightBasis`
-                                ('said-so' vs 'multi-day-span') the whole time,
-                                with a comment saying it was built FOR this chip,
-                                and the shell read it zero times. */}
-                            {/* The suffix reads the SAME two facts the value above
-                                reads — `saidOvernight` and the EFFECTIVE span — so the
-                                label cannot name a basis the value no longer has. It
-                                used to read parsed.overnightBasis, which survived the
-                                span being dropped and said "from your dates" over a
-                                single date (2026-09-27). */}
-                            {effOvernight === true
-                              ? 'Staying overnight' + (fOvernight != null ? ''
-                                : saidOvernight ? ' · heard'
-                                  : effEndDate ? ' · from your dates' : '')
-                              : effOvernight === false ? 'Same day, no stay' : 'Staying over?'}
-                          </button>
-                        ) : null}
-                        {/* Mode stays destination-only: "driving or flying" is meaningless
-                            when nobody is travelling in. */}
-                        {effIsDestination ? (
-                          <button className="chip" aria-pressed={!!effTravelMode}
-                            onClick={() => setFTravelMode(effTravelMode === 'drive' ? 'fly' : effTravelMode === 'fly' ? 'mixed' : effTravelMode === 'mixed' ? null : 'drive')}>
-                            {effTravelMode === 'drive' ? 'Driving in' + (fTravelMode == null ? ' · heard' : '')
-                              : effTravelMode === 'fly' ? 'Flying in' + (fTravelMode == null ? ' · heard' : '')
-                              : effTravelMode === 'mixed' ? 'Some drive, some fly' + (fTravelMode == null ? ' · heard' : '')
-                              : 'Driving or flying?'}
-                          </button>
-                        ) : null}
-                        {/* Kids policy — CAPTURED silently since the Vida fixes but never
-                            echoed; a heard fact the host can't see is a fact they'll
-                            re-type. Display-only (edits live on the invite settings). */}
-                        {parsed.kidsPolicy ? (
-                          <span className="chip" aria-pressed="true" style={{ pointerEvents: 'none' }}>
-                            {parsed.kidsPolicy === 'adults_only' ? 'No kids · heard' : 'Kids welcome · heard'}
-                          </span>
-                        ) : null}
-                      </div>
-                      {(createEdit === 'type' || !effType) && (
-                        <div className="typebrowser" style={{ marginTop: 'var(--sp-3)' }}>
-                          <input
-                            className="field" style={{ maxWidth: 'none' }}
-                            placeholder="Search occasions — bbq, boil, sweet 16…"
-                            value={typeQuery}
-                            onChange={e => setTypeQuery(e.target.value)}
-                            aria-label="Search occasions"
-                          />
-                          {typeMatches ? (
-                            <div className="chips" style={{ marginTop: 'var(--sp-3)' }}>
-                              {typeMatches.length
-                                ? typeMatches.map(t => (
-                                  <button key={t} className="chip" aria-pressed={effType === t} onClick={() => { pickType(t); setCreateEdit(null); }}>{t.replace(' Party', '')}</button>
-                                ))
-                                : <p className="grounding">Nothing matches — “bbq”, “boil”, and “get together” all work.</p>}
-                            </div>
-                          ) : browseAllTypes ? (
-                            TYPE_GROUPS.map(([group, list]) => (
-                              <div key={group} className="shelf-wrap">
-                                <div className="shelf-label">{group}</div>
-                                <div className="shelf">
-                                  {list.map(t => (
-                                    <button key={t} className="chip" aria-pressed={effType === t} onClick={() => { pickType(t); setCreateEdit(null); }}>{t.replace(' Party', '')}</button>
-                                  ))}
-                                </div>
-                              </div>
-                            ))
-                          ) : (
-                            <>
-                              <div className="chips" style={{ marginTop: 'var(--sp-3)' }}>
-                                {QUICK_TYPES.map(t => (
-                                  <button key={t} className="chip" aria-pressed={effType === t} onClick={() => { pickType(t); setCreateEdit(null); }}>{t.replace(' Party', '')}</button>
-                                ))}
-                              </div>
-                              <button type="button" style={{ marginTop: 'var(--sp-2)', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
-                                onClick={() => setBrowseAllTypes(true)}>
-                                <span style={{ color: 'var(--faint)', fontWeight: 450, fontSize: '12.5px' }}>See every occasion  ▸</span>
-                              </button>
-                            </>
-                          )}
-                        </div>
-                      )}
-                      {createEdit === 'count' && (
-                        <div className="chips hc-row">
-                          {[10, 18, 30, 50, 75, 120].map(n => (
-                            <button key={n} className="chip" aria-pressed={effGuests === n} onClick={() => { setFGuests(n); setCreateEdit(null); }}>~{n}</button>
-                          ))}
-                        </div>
-                      )}
-                      {createEdit === 'date' && (
-                        <div className="hc-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 6 }}>
-                          {parsed.monthYear && !fDate && (() => {
-                            // A month + year is a real signal, but never precise enough to
-                            // commit alone — same principle as the type/count pickers:
-                            // offer real OPTIONS (Saturdays, the usual day for a
-                            // celebration) rather than guessing one day silently.
-                            const { year, month, label } = parsed.monthYear;
-                            const sats = [];
-                            const d = new Date(year, month, 1);
-                            while (d.getMonth() === month) {
-                              // LOCAL format, not toISOString (UTC): east of Greenwich the UTC
-                              // slice shifts a local-midnight Saturday to FRIDAY's date — the
-                              // chip would say Saturday and write the day before.
-                              if (d.getDay() === 6) sats.push(localISO(d));
-                              d.setDate(d.getDate() + 1);
-                            }
-                            return (
-                              <>
-                                <p className="grounding" style={{ margin: '0 0 2px' }}>Got {label} — pick a Saturday, or set the exact day below.</p>
-                                <div className="chips">
-                                  {sats.map(s => (
-                                    <button key={s} className="chip" onClick={() => setFDate(s)}>
-                                      {new Date(s + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
-                                    </button>
-                                  ))}
-                                </div>
-                              </>
-                            );
-                          })()}
-                          <label className="field-lbl">
-                            <span>{effEndDate ? 'First day' : 'Event date'}</span>
-                            <input className="field" type="date" value={effDate} onChange={e => setFDate(e.target.value)} />
-                          </label>
-                          {effDate && dstatC.status !== 'ok' && (
-                            <p className={'grounding' + (dstatC.blocking ? '' : ' warn-note')} style={dstatC.blocking ? { color: 'var(--danger)' } : undefined}>{dstatC.reason}</p>
-                          )}
-                          {/* ── THE LAST DAY, WHICH USED TO HAVE NOWHERE TO GO ──────────
-                              A host who typed a range got one, and lost it the moment
-                              she corrected the start, with no field to put it back in.
-                              This is that field.
-
-                              It appears when a span is already in play — heard in the
-                              sentence, set here, or implied by an overnight the host
-                              stated — rather than on every event, because most events
-                              are one day and a permanently empty second date input is
-                              dead chrome on the first screen of the app.
-
-                              `runs` is the quiet way IN for the rest: one line, only
-                              once a start exists, and it disappears the moment there is
-                              an end to show. */}
-                          {effDate && (effEndDate || fEndDate !== '' || saidOvernight) ? (
-                            <>
-                              <label className="field-lbl" style={{ marginTop: 'var(--sp-2)' }}>
-                                <span>Last day</span>
-                                <input className="field" type="date" value={effEndDate}
-                                  min={effDate} onChange={e => setFEndDate(e.target.value)} />
-                              </label>
-                              {effEndDate && effEndDate <= effDate && (
-                                <p className="grounding warn-note">
-                                  The last day needs to be after {new Date(effDate + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}.
-                                </p>
-                              )}
-                            </>
-                          ) : effDate ? (
-                            <button type="button" onClick={() => setFEndDate(effDate)}
-                              style={{ font: 'inherit', color: 'var(--steel-soft)', background: 'none',
-                                border: 'none', padding: 'var(--sp-2) 0 0', cursor: 'pointer',
-                                textDecoration: 'underline', textUnderlineOffset: '2px' }}>
-                              Runs more than one day?
-                            </button>
-                          ) : null}
-                        </div>
-                      )}
-                      {createEdit === 'name' && (
-                        <div className="hc-row">
-                          <input className="field" placeholder="Who’s it for?" value={effName} onChange={e => setFName(e.target.value)} aria-label="Who is it for" />
-                        </div>
-                      )}
-                      {createEdit === 'city' && (
-                        <div className="hc-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 6 }}>
-                          {/* CityField, not a bare input (host report 2026-07-23 "location is not
-                              autocompleting"): the create flow was the one city entry WITHOUT the
-                              shared 29.7k-city suggestion dropdown. Same "City, ST" emit shape. */}
-                          <CityField value={fCity || effCityText} onChange={v => setFCity(v)} onPick={v => setFCity(v)}
-                            placeholder="Street, city, state — or a city or ZIP" ariaLabel="Town or ZIP" />
-                          <p className="grounding" style={{ margin: 0 }}>The town is how weather and maps find a backyard — it rides into the plan from day one.</p>
-                        </div>
-                      )}
-                      {createEdit === 'budget' && (() => {
-                        // PROPOSE-DON'T-ASK (open item, shipped 2026-07-22): the create flow was
-                        // the ONE budget surface still opening a blank form while lean/typical/
-                        // all-out is proposed everywhere else. Same estimator, same TierRow atoms,
-                        // grounded in the type + count already on this screen. No estimate (no
-                        // type yet) → the honest custom field alone.
-                        const estC = (() => {
-                          try {
-                            return effType ? estimateTotalRange({ type: effType, guestCount: effGuests, date: effDate || undefined, isDestination: effIsDestination, nights: spanNights({ date: effDate, endDate: effEndDate }) }) : null;
-                          } catch { return null; }
-                        })();
-                        const midC = estC ? Math.round(((estC.lowTotal + estC.highTotal) / 2) / 100) * 100 : 0;
-                        const optsC = estC ? [...new Set([estC.lowTotal, midC, estC.highTotal])] : [];
-                        // 'Typical' claimed a central tendency nothing measured, and the
-                        // hero was renamed for exactly that reason — but this array was
-                        // missed, so the same band read 'Mid‑range' on one screen and
-                        // 'Typical' on the next. `midC` directly above is literally
-                        // `(low + high) / 2`: a midpoint of a planning band, which is what
-                        // the new word says and the old one did not. U+2011 matches the
-                        // hero so it cannot break across the hyphen in a narrow row.
-                        const LABELS_C = ['Lean', 'Mid‑range', 'All-out'];
-                        const fmtC = (n) => '$' + Number(n).toLocaleString();
-                        return (
-                          <div className="hc-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
-                            {optsC.length > 0 && optsC.map((n, idx) => (
-                              <TierRow key={n}
-                                label={optsC.length === 3 ? LABELS_C[idx] : fmtC(n)}
-                                amount={optsC.length === 3 ? fmtC(n) : null}
-                                selected={effBudget === n}
-                                pick={optsC.length === 3 && idx === 1}
-                                onClick={() => { setFBudget(n); setCreateEdit(null); }}
-                                ariaLabel={(optsC.length === 3 ? LABELS_C[idx] + ' ' : '') + fmtC(n)} />
-                            ))}
-                            <input className="field" type="number" min="0" placeholder="Your own number"
-                              value={fBudget ?? (parsed.budget ?? '')}
-                              onChange={e => setFBudget(e.target.value === '' ? null : Math.max(0, parseInt(e.target.value, 10) || 0))}
-                              aria-label="Total budget" />
-                            {estC && (
-                              <p className="grounding" style={{ margin: 0 }}>
-                                For {effGuests} at a {String(effType).toLowerCase()}: lean runs about {fmtC(estC.lowTotal)}, all-out about {fmtC(estC.highTotal)}.{estC.destinationAdjusted ? ' These ranges run wider because guests are traveling in.' : estC.nightsAdjusted ? ' Food and drinks for the extra days are in these numbers.' : (effEndDate ? ' That prices the main day — a multi-day stretch adds food and drinks for each extra day.' : '')}
-                              </p>
-                            )}
-                          </div>
-                        );
-                      })()}
-                      {/* ── WHAT WE DID NOT USE ───────────────────────────────────
-                          Found driving an 80th birthday from the cold open: the
-                          host typed "…sit-down lunch, she uses a walker" and BOTH
-                          vanished without a word — for an 80th, mobility is the
-                          constraint that decides venue access, seating and where
-                          the cake table goes.
-
-                          This is not an apology and not a promise. It hands the
-                          fact back so the host carries it themselves, instead of
-                          assuming the app has it. `unusedClauses` decides by
-                          re-parsing without each clause and keeping only the ones
-                          that change NOTHING — the parser's own behaviour as the
-                          measurement, so this can never tell a host their
-                          headcount was missed when it was read. */}
-                      {/* ── AND SAY SO WHEN THE TYPE WAS A GUESS ────────────────
-                          MEASURED 2026-09-23: delete ONE character from the type
-                          word and 35 of 45 playbook types resolve to Birthday —
-                          "Graduaton party", "Bridl Shower", "Retiement Party" all
-                          land on a birthday playbook, with a birthday checklist,
-                          birthday risks and birthday food, stated with no hedge.
-
-                          The catch-all that does it ("party" → Birthday) is
-                          reasonable for a host who genuinely just says "a party".
-                          It is not a reasonable silent answer to a typo. The rule
-                          stays; the guess is declared and one tap from correction. */}
-                      {parsed && parsed.typeBasis === 'milestone' && effType && parsed.milestone && (
-                        // The guess is the honey chip; the sentence stays calm (B, owner
-                        // 11/22/2026: no orange body copy, in either theme).
-                        <p className="grounding" style={{ margin: '12px 0 0' }}>
-                          Reading this as a <strong className="honey">{String(effType).toLowerCase()}</strong> from “{parsed.milestone}” —
-                          nothing else named the occasion. If that’s not it, change it above: the checklist,
-                          the risks and the food all follow from it.
-                        </p>
-                      )}
-                      {parsed && parsed.typeBasis === 'generic' && effType && (
-                        <p className="grounding" style={{ margin: '12px 0 0' }}>
-                          Reading this as a <strong className="honey">{String(effType).toLowerCase()}</strong> because you said
-                          “{String(parsed.typeHeard || 'party').toLowerCase()}” — nothing named the kind of event. If that’s not it, change it above:
-                          the checklist, the risks and the food all follow from it.
-                        </p>
-                      )}
-                      {(() => {
-                        const line = vendorRolesLine(heardVendorIntents(smartText));
-                        if (!line) return null;
-                        return <p className="grounding" style={{ margin: '12px 0 0' }}>{line}</p>;
-                      })()}
-                      {(() => {
-                        let dropped = [];
-                        // THE SEAM CONSUMERS ARE PASSED IN (2026-10-18, Sprint 0 P1-3).
-                        // Creation reads this same sentence with three readers the
-                        // parser knows nothing about — heardMustHaves, heardStayStyle,
-                        // heardAccessNeeds, all three a few hundred lines up at :8222
-                        // — and writes real fields from them. Without them here, every
-                        // clause they consumed was listed under "Didn't make it into
-                        // the plan": measured, "a house with a hot tub", "resort spa"
-                        // and "she uses a walker" were all read AND all reported
-                        // dropped. Three false alarms in the mechanism whose own rule
-                        // is that a false alarm costs the host her belief in the list.
-                        try { dropped = clausesNotUsed(smartText); } catch { dropped = []; }
-                        if (!dropped.length) return null;
-                        return (
-                          <div className="line" style={{ display: 'block', marginTop: 18, padding: 'var(--sp-2) 0',
-                            borderTop: '1px solid var(--line)' }}>
-                            <div className="shelf-label" style={{ marginBottom: 4 }}>Didn’t make it into the plan</div>
-                            <p className="grounding" style={{ margin: 0 }}>
-                              {dropped.map((d, i) => (
-                                <span key={d}>{i ? ' · ' : ''}“{d}”</span>
-                              ))}
-                            </p>
-                            <p className="grounding" style={{ margin: '6px 0 0', color: 'var(--faint)' }}>
-                              Kept in your description, but the plan won’t act on {dropped.length === 1 ? 'it' : 'them'} yet. Review or handle {dropped.length === 1 ? 'it' : 'them'} yourself.
-                            </p>
-                          </div>
-                        );
-                      })()}
-                      {effType && (
-                        /* The sticky lives HERE, on the direct child of
-                           `.create-stage`, and not on an inner wrapper around the
-                           button. A sticky element can only travel inside its own
-                           CONTAINING BLOCK: my first attempt wrapped just the
-                           button, whose parent was 105px tall, so it had 41px of
-                           travel and moved almost nowhere (584 against a 508
-                           fold — measurably worse than before, since it also
-                           added its own padding). Parented to the 617px stage it
-                           has the travel it needs. */
-                        <div className="create-submitbar" style={{ marginTop: 26 }}>
-                          {/* PINNED, BECAUSE THE STACK ABOVE IT IS NOT A FIXED HEIGHT.
-                              Measured at 390px, CTA bottom by draft:
-                                short  "crab feast for 20, Aug 2"          470
-                                dual   "90th birthday and retirement..."   576
-                                heavy  "...walker, altitude, bbq and cake" 702
-                              The keyboard-up viewport is ~508, so two of three
-                              realistic drafts put the submit under the keyboard —
-                              including the 80th-birthday seed this surface was
-                              built for. A spacing diet cannot fix that class: the
-                              recognition chips and the "didn't make it" block grow
-                              with the sentence, so any fixed budget passes for one
-                              seed and fails the next. My first gate here did
-                              exactly that, and passed on the short seed alone.
-                              `sticky` is content-length independent and is the
-                              idiom this app already owns (`.ftotal`, the pinned
-                              grocery total). It is NOT `fixed`: a button whose
-                              flow position would fall below the scrollport is
-                              pinned; anything above it is left alone.
-                              A CLAIM HERE WAS WRONG (bench, 2026-10-07): this
-                              said the short draft "still renders at 470,
-                              untouched". It does not — measured 459 pinned
-                              against 478 in flow, because that draft's
-                              scroller overflows too. Sticky still beats fixed,
-                              but the difference shows when there is NOTHING to
-                              scroll, which is what the gate now measures. */}
-                          <button className="cta big" onClick={assemble}
-                            disabled={!!effDate && dstatC.blocking}
-                            style={effDate && dstatC.blocking ? { opacity: .45, cursor: 'not-allowed' } : undefined}>
-                            Put my plan together
-                          </button>
-                          {/* A DISABLED BUTTON SAYS WHY (run 2, R2-3): a past date
-                              disabled this with the reason only inside the date
-                              editor — the host saw "Jun 3" and a dead button. */}
-                          {effDate && dstatC.blocking && <p className="grounding" role="alert">{dstatC.reason}</p>}
-                          <p className="grounding" style={{ marginTop: 10 }}>
-                            {effGuests ? `Planning around ${effGuests}${fGuests == null && parsed.guests == null ? ' (the ' + effType.replace(' Party', '').toLowerCase() + ' typical)' : ''}` : ''}
-                            {expectC ? ` — likely ${likelyAttendancePhrase(expectC)} make it.` : ''}
-                            {!effDate && parsed.impossibleDate ? ` “${parsed.impossibleDate.trim()}” isn’t a day on the calendar, so there’s no date yet — the plan will ask.` : !effDate ? ' No date yet is fine — the plan will ask.' : ''}
-                          </p>
-                          {/* MODEL D creation-time disclosure (Grandmother's rider: this
-                              line INFORMS — blunt boundary, before any work is invested;
-                              the pass sheet is where the selling happens). Predicts the
-                              same verdict `assemble` will stamp, from the same draft
-                              facts. Null while billing is dormant, so nothing renders
-                              today and no invented urgency ever does. */}
-                          {(() => {
-                            let line = null;
-                            try {
-                              line = creationDisclosure(passVerdictAtCreation(
-                                { id: 'cust-draft', isDestination: !!effIsDestination, date: effDate || null, endDate: effEndDate || null, type: effType },
-                                customs), devicePassPriceCents());
-                            } catch { line = null; }
-                            return line ? <p className="grounding" style={{ marginTop: 6 }}>{line}</p> : null;
-                          })()}
-                        </div>
-                      )}
-                    </>
-                  )}
-                </div>
+                <CreatePage c={{
+                  smartText, setSmartText, listening, startVoice, stopVoice, intakeOpen, setIntakeOpen, intakePick, setIntakePick,
+                  arrival, eventIsTheHostsOwn, event, setStage, assemble, dstatC, expectC, customs, parsed,
+                  effType, effGuests, effDate, effEndDate, effName, effCityText, effBudget, effIsDestination, effOvernight, effTravelMode, saidOvernight,
+                  fGuests, fDate, fEndDate, fCity, fBudget, fIsDestination, fOvernight, fTravelMode,
+                  setFType, setFName, setFCity, setFDate, setFEndDate, setFGuests, setFBudget, setFIsDestination, setFOvernight, setFTravelMode,
+                  createEdit, setCreateEdit, setTypeOpen, typeQuery, setTypeQuery, typeMatches, browseAllTypes, setBrowseAllTypes, pickType,
+                  QUICK_TYPES, TYPE_GROUPS,
+                }} />
               ) : (
                 /* Full-screen ceremonial takeover (host request 2026-07-11 —
                    see styles.css for the why). SAME data as before, kept
@@ -16783,314 +16039,7 @@ export default function HostShellV2() {
           {stage === 'day' && <DayPage {...dayPageProps} />}
 
           {/* ══════════ AFTER — real budget lines, honest tense ══════════ */}
-          {stage === 'after' && (
-            <section role="main">
-              {/* Same day-of nav dead-end fix as the Day tab — see the comment
-                  on the liveDay day-sec branch above. After had the identical gap. */}
-              {/* AFTER NAMES ITS EVENT, AND ITS TITLE IS THE SWITCHER (cohesion F,
-                  answering D's open question, 11/25/2026). A past plan lands on
-                  After, which had no event name and, on a phone or iPad, no way to
-                  another plan but back through Plan. It wears Plan's own title
-                  block: the same door (the title opens the events sheet), the same
-                  name, the Sample chip in its first row. Not a new surface. */}
-              {elegantMode && (ttHead ? titleHead(null) : titleHead(
-                <button className="ev-eyebrow tt-menu" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
-                  <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
-                </button>
-              ))}
-              <div className="eyebrow">{isPast ? 'Afterward' : 'Preview — how it’ll wrap up'}</div>
-              {/* Sans, not serif (font audit): After is an OPERATIONAL host-shell
-                  tab, so its hero matches Plan's "56 days" / the sheet heroes (the
-                  .mega sans display face). Serif stays reserved for the ceremonial
-                  /editorial surfaces — welcome gate, invite, the create Reveal. */}
-              <h1 className="mega" style={{ fontSize: 'var(--t-display-xl)', lineHeight: 1.08 }}>
-                {isPast ? 'How it landed.' : 'How it’ll land.'}
-              </h1>
-              <p className="mega-sub">
-                {/* Headroom and overage are BOTH derived from `committed`, so when
-                    committed is part guess so are they (app-wide estimate pass,
-                    2026-07-29). Stating "$X of headroom" as a flat fact hid that
-                    the figure moves the moment a real price replaces a guess. */}
-                {/* ONE FIGURE WITH THE TOTAL BELOW (Wanda audit P0-15): it read
-                    "$3,410 of headroom" from what is spoken for, over an
-                    "Expected total $5,263 · against $5,000". lib/budgetCopy
-                    planHeadroomLine reads the figure that row prints. */}
-                {money.planned
-                  ? planHeadroomLine(money, isPast)
-                  // Booked vendors with no price are not "nothing to settle" (live hunt item 5).
-                  : ((spend.unpricedBooked || []).length
-                    ? 'No budget yet — ' + spend.unpricedBooked.map(x => x.name).join(', ') + ' ' + (spend.unpricedBooked.length === 1 ? 'has' : 'have') + ' no price on record, so there’s nothing to total yet.'
-                    : 'No budget yet — nothing to settle up when it’s over.')}
-              </p>
-
-              {/* HOST MODEL (Rule 4): the money reads as ONE number plus where
-                  the plan priced it — never planner category rows. */}
-              {(money.committed > 0 || money.planned > 0) && (
-                <>
-                  <div className="sect"><h2>The money</h2><div className="rule" /><span className="when">from your plan</span></div>
-                  <div className="card no-hover"><div className="card-head">
-                    {/* Same row-level CTA rule as the live Budget sheet — tapping
-                        "Food, drinks & supplies" here opens the same food/shopping sheet for
-                        reference, even after the event. Used to be inert divs
-                        (cursor:default, no onClick) — the one thing on this whole
-                        screen you couldn't tap into. */}
-                    {hostRowsGo().map(r => (
-                      // .line-go: its inline padding:0 left this row 20px tall, so the
-                      // touch floor is a class (styles.css, audit 2 lane F P1-5).
-                      <button key={r.label} className="line line-go" style={{ width: '100%', background: 'none', border: 'none', font: 'inherit', color: 'inherit', textAlign: 'left', cursor: 'pointer', padding: 0 }}
-                        onClick={r.go} aria-label={'Open ' + r.label}>
-                        <span>{r.label} <span className="chev" aria-hidden="true" style={{ position: 'static', color: 'var(--faint)' }}>›</span></span>
-                        <span className="amt">{fmt(r.got)} <span className="of">of ~{fmt(r.est)}</span></span>
-                      </button>
-                    ))}
-                    {/* Same missing-on-purpose food row as the Budget sheet — this
-                        block renders the identical hostRowsGo() and would
-                        otherwise just drop Food, drinks & supplies and Supplies silently. */}
-                    {spend.foodUnpriced ? (
-                      <p className="grounding" style={{ margin: '6px 0 0' }}>
-                        Food is not in this total — with no kitchen the meals are eaten out, and this app
-                        only has grocery prices.
-                      </p>
-                    ) : null}
-                    <div className="line total">
-                      <span>{isPast ? 'Recorded spent' : 'Expected total'}</span>
-                      <span className={'amt' + (money.planned && (isPast ? afterSpendVerdict(money).state === 'inside' : (expectedHeadroom(money) || 0) >= 0) ? ' under' : '')}>
-                        {/* The rows above each wear "~" (est.); this total is the
-                            sum of them, so it wears the marker too (app-wide
-                            estimate pass 2026-07-29) — a total is not firmer than
-                            its parts. Suppressed once the event is past, where
-                            "Spent, all in" is real money, not a projection. */}
-                        {fmt(isPast ? money.spent : money.expected)}{money.planned ? ' · against ' + fmt(money.planned) : ''}
-                      </span>
-                    </div>
-                  </div></div>
-                </>
-              )}
-
-              {/* Waiting on her from guests, where she lands after the day. */}
-              {isPast && afterGuestLines()}
-
-              {/* The final number — teaches attendance learning (INTEL R1).
-                  Production contract verbatim: applyReconciliation entry
-                  {eventId, date, attendance:{planned, actual}} onto
-                  profile.hostIntelligence. Once per event; past events only. */}
-              {isPast && (() => {
-                const done = (() => { try { return isReconciled(profile, event.id); } catch { return false; } })();
-                const planned = guests || 0;
-                if (!planned) return null;
-                if (done) return (
-                  <p className="grounding" style={{ marginTop: 'var(--sp-3)' }}>Turnout recorded — the next plan sizes smarter for it.</p>
-                );
-                return (
-                  <>
-                  <div className="sect"><h2>How many came?</h2><div className="rule" /><span className="when">{planned} planned</span></div>
-                  <div className="card no-hover"><div className="card-head" style={{ cursor: 'default' }}>
-                    <label className="of" htmlFor="v2-actual-attendance" style={{ display: 'block', marginBottom: 'var(--sp-1)' }}>The final number</label>
-                    <div className="actions-row" style={{ alignItems: 'center', marginTop: 0 }}>
-                      <input className="field" type="number" min="0" style={{ maxWidth: 110, fontSize: 'var(--t-input)' }}
-                        placeholder={String(planned)} aria-label="Actual attendance" id="v2-actual-attendance" />
-                      <span className="of">of {planned} planned</span>
-                      <button className="mini" onClick={() => {
-                        const el = document.getElementById('v2-actual-attendance');
-                        // An empty field is not a count: Number('') is 0, and recording
-                        // that nobody came would size the next plan from 0 (12/2/2026).
-                        const typed = String((el && el.value) || '').trim();
-                        if (!typed) { toast('Add a count.'); if (el) el.focus(); return; }
-                        const actual = Number(typed);
-                        if (!Number.isFinite(actual) || actual < 0) { toast('The real headcount — a number.'); return; }
-                        try {
-                          const entry = { eventId: event.id, date: (event.date && String(event.date).slice(0, 10)) || undefined, attendance: { planned, actual } };
-                          patchProfile({ hostIntelligence: applyReconciliation(profile && profile.hostIntelligence, entry) },
-                            `Recorded — ${BRAND.short} learns from the real number.`);
-                        } catch { toast('Couldn’t record it.'); }
-                      }}>Record it</button>
-                    </div>
-                    <p className="grounding" style={{ margin: 'var(--sp-2) 0 0' }}>One number, once. Your next plan sizes the food and chairs from it.</p>
-                  </div></div>
-                  </>
-                );
-              })()}
-              {/* Thank-yous & gifts — per-guest flags on the SAME roster rows the
-                  wrap-up meter reads (phaseProgress post_event counts
-                  thankYouSent), so thanking someone literally moves the meter. */}
-              {(isPast || giftsAsked) && (event.guests || []).some(g => g && String(g.name || '').trim()) && (() => {
-                const all = (event.guests || []).map((g, i) => ({ g, i })).filter(x => x.g && String(x.g.name || '').trim());
-                const yesIdx = all.filter(x => x.g.rsvp === 'Yes');
-                // THE GIFT LOG (owner pick A, 11/21/2026): a received gift takes
-                // what it was and the cash or card amount, on the same row; guests
-                // who said No or Maybe join "Couldn't come, sent a gift" from the
-                // + chips. One list of people, never a second log.
-                const absent = all.filter(x => isAbsentGiver(x.g) && x.g.giftReceived);
-                const couldAdd = all.filter(x => isAbsentGiver(x.g) && !x.g.giftReceived && ['No', 'Maybe'].includes(x.g.rsvp));
-                const thanked = yesIdx.filter(x => x.g.thankYouSent === true).length;
-                const cash = giftCashTotal(event);
-                const row = ({ g, i }) => (
-                  <div key={i} data-gift-row={g.id || i} style={{ borderTop: '1px solid var(--line-soft)', padding: 'var(--sp-2) 0' }}>
-                    <div className="actions-row after-gift-line">
-                      <span className="after-gift-name">{g.name}{plusOneCount(g) ? <span className="of"> +{plusOneCount(g)}</span> : null}</span>
-                      <span className="after-gift-flags">
-                        <button className="mini" aria-pressed={g.giftReceived ? 'true' : 'false'} style={g.giftReceived ? { color: 'var(--ok)', background: 'var(--ok-tint)' } : undefined}
-                          onClick={() => writeGuest(i, { giftReceived: !g.giftReceived }, null)}>
-                          {g.giftReceived ? '✓ Gift received' : 'Gift received'}
-                        </button>
-                        {/* A RECORD, NOT A SEND (audit #12, owner E3 11/24/2026): the
-                            thank-you run's own words. The toast offers Undo. */}
-                        <button className="mini" aria-pressed={g.thankYouSent ? 'true' : 'false'} style={g.thankYouSent ? { color: 'var(--ok)', background: 'var(--ok-tint)' } : undefined}
-                          onClick={() => writeGuest(i, { thankYouSent: !g.thankYouSent }, g.thankYouSent ? `${g.name || 'Guest'} is not marked thanked.` : `Marked ${g.name || 'Guest'} thanked.`)}>
-                          {g.thankYouSent ? '✓ Thanked' : 'Mark thanked'}
-                        </button>
-                      </span>
-                    </div>
-                    {g.giftReceived && (
-                      <div className="actions-row" style={{ marginTop: 'var(--sp-2)', flexWrap: 'nowrap' }}>
-                        <input className="field" style={{ flex: '1 1 auto', minWidth: 0, minHeight: 'var(--tap-min)', fontSize: 'var(--t-input)' }} maxLength={80}
-                          placeholder="What it was" aria-label={'What ' + g.name + ' gave'} defaultValue={g.giftWhat || ''}
-                          onBlur={(e) => { const v = e.target.value.trim(); if (v !== String(g.giftWhat || '')) writeGuest(i, { giftWhat: v }, null); }} />
-                        <input className="field" style={{ flex: '0 0 112px', width: 112, minHeight: 'var(--tap-min)', fontSize: 'var(--t-input)' }} type="number" min="0" step="1" inputMode="decimal"
-                          placeholder="$ cash/card" aria-label={'Cash or card amount from ' + g.name} defaultValue={Number(g.giftCash) > 0 ? String(g.giftCash) : ''}
-                          onBlur={(e) => { const n = Math.max(0, Number(e.target.value) || 0); if (n !== (Number(g.giftCash) || 0)) writeGuest(i, { giftCash: n }, null); }} />
-                      </div>
-                    )}
-                  </div>
-                );
-                return (
-                  <div id="after-gifts" data-gift-log>
-                    <div className="sect"><h2>Thank-yous &amp; gifts</h2><div className="rule" /><span className="when">{thanked} of {yesIdx.length} thanked</span></div>
-                    <div className="card no-hover"><div className="card-head" style={{ cursor: 'default' }}>
-                      {/* THE ONE DOOR TO THE THANK-YOUS (audit #11, #29; owner E1): the
-                          run, one note at a time, each naming the gift. The stage's
-                          one lit action. */}
-                      <button className="cta" style={{ width: '100%' }} onClick={() => setSheet({ kind: 'thanks' })}>Write the thank-yous</button>
-                      <p className="grounding" style={{ margin: 'var(--sp-2) 0 var(--sp-3)', textAlign: 'center' }}>One at a time. Each note names what they gave. You send it from your phone.</p>
-                      {yesIdx.map(row)}
-                      {absent.length > 0 && <div className="shelf-label" style={{ margin: 'var(--sp-3) 0 var(--sp-1)' }}>Couldn’t come, sent a gift</div>}
-                      {absent.map(row)}
-                      {couldAdd.length > 0 && (
-                        <>
-                          <p className="grounding" style={{ margin: 'var(--sp-2) 0 6px' }}>A gift by mail, or from someone who couldn’t come:</p>
-                          <div className="actions-row" style={{ flexWrap: 'wrap' }}>
-                            {couldAdd.map(({ g, i }) => (
-                              <button key={i} className="mini" style={{ minHeight: 'var(--tap-min)' }} onClick={() => writeGuest(i, { giftReceived: true }, null)}>+ {g.name}</button>
-                            ))}
-                          </div>
-                        </>
-                      )}
-                      <div className="line" data-gift-cash style={{ marginTop: 'var(--sp-2)' }}>
-                        <span>Cash and gift cards</span>
-                        <span className="amt">{fmt(cash.total)}{cash.from ? <span className="of"> from {cash.from}</span> : null}</span>
-                      </div>
-                      <p className="grounding" style={{ margin: 'var(--sp-2) 0 0' }}>Your record, not a bank. “Mark thanked” only checks them off here; it sends nothing.</p>
-                    </div></div>
-                  </div>
-                );
-              })()}
-              {/* No named guests (a headcount plan): the thank-yous keep their one
-                  door, the run, which writes one note for everyone (owner E1). */}
-              {isPast && !(event.guests || []).some(g => g && String(g.name || '').trim()) && (
-                <>
-                  <div className="sect"><h2>Thank-yous</h2><div className="rule" /></div>
-                  <div className="card no-hover"><div className="card-head" style={{ cursor: 'default' }}>
-                    <button className="cta" style={{ width: '100%' }} onClick={() => setSheet({ kind: 'thanks' })}>Write the thank-yous</button>
-                  </div></div>
-                </>
-              )}
-              {/* THE RECAP FOR GUESTS, PREVIEWED FIRST (audit #30, owner E2
-                  11/24/2026): it goes on every guest's invite link, so nothing
-                  reaches it in one tap. Draft → preview → "Put it on the invite
-                  link". The host's note and a real album link only; blank ones
-                  never show (the recap never fabricates content). */}
-              {(isPast || albumAsked) && (() => {
-                const clean = albumDraft.trim();
-                const albumOk = !clean || /^https?:\/\//i.test(clean);
-                const dirty = recapDraft.trim() !== String(event.recapNote || '').trim() || clean !== String(event.albumUrl || '').trim();
-                const live = !!(event.recapNote || event.albumUrl);
-                const state = recapPreview ? 'preview' : live && !dirty ? 'on the invite link' : dirty ? 'not published' : 'not started';
-                return (
-                  <>
-                    <div className="sect"><h2>The recap for guests</h2><div className="rule" /><span className="when">{state}</span></div>
-                    <div className="card no-hover"><div className="card-head" style={{ cursor: 'default' }}>
-                      {recapPreview ? (
-                        <div data-recap-preview>
-                          <div className="shelf-label" style={{ margin: '0 0 var(--sp-2)' }}>What guests will see on the invite link</div>
-                          <div className="recap-preview">
-                            <div className="of" style={{ marginBottom: 'var(--sp-2)' }}>Preview · nothing is published yet</div>
-                            {recapDraft.trim()
-                              ? <p style={{ margin: '0 0 var(--sp-2)', whiteSpace: 'pre-wrap' }}>{recapDraft.trim()}</p>
-                              : <p className="v-meta" style={{ margin: '0 0 var(--sp-2)' }}>No note.</p>}
-                            {clean ? <span className="mini" aria-hidden="true">See the photos</span> : null}
-                            {!recapDraft.trim() && !clean ? <p className="v-meta" style={{ margin: 0 }}>Guests see the invitation again.</p> : null}
-                          </div>
-                          <p className="grounding" style={{ margin: 'var(--sp-2) 0' }}>
-                            {isPast ? 'Anyone who opens your invite link sees this, in place of the invitation.' : 'Anyone who opens your invite link sees this once the party’s over.'} You can change it or take it down any time.
-                          </p>
-                          <div className="actions-row" style={{ marginTop: 0 }}>
-                            <button className="mini" data-recap-publish onClick={() => {
-                              patchEvent({ recapNote: recapDraft.trim(), albumUrl: clean },
-                                (recapDraft.trim() || clean) ? 'It’s on your invite link now.' : 'Recap taken down.');
-                              setRecapPreview(false);
-                            }}>{(recapDraft.trim() || clean) ? 'Put it on the invite link' : 'Take it down'}</button>
-                            <button className="mini" onClick={() => setRecapPreview(false)}>Keep editing</button>
-                          </div>
-                        </div>
-                      ) : (
-                        <>
-                          {!isPast && <p className="grounding" style={{ margin: '0 0 var(--sp-3)' }}>On your invite link, guests see it once the party’s over.</p>}
-                          <label className="of" htmlFor="v2-recap-note" style={{ display: 'block', marginBottom: 'var(--sp-1)' }}>A note to everyone</label>
-                          <textarea id="v2-recap-note" className="field" style={{ maxWidth: 'none', minHeight: 52, resize: 'vertical', fontSize: 'var(--t-input)' }}
-                            placeholder="For example: “What a day. Thank you all for coming.”"
-                            value={recapDraft} onChange={e => setRecapDraft(e.target.value)} />
-                          <label className="of" htmlFor="v2-recap-album" style={{ display: 'block', margin: 'var(--sp-3) 0 var(--sp-1)' }}>Photo album link</label>
-                          <input id="v2-recap-album" className="field" style={{ maxWidth: 'none', fontSize: 'var(--t-input)' }}
-                            type="url" inputMode="url" placeholder="Google Photos, iCloud, a shared drive…"
-                            value={albumDraft} onChange={e => setAlbumDraft(e.target.value)} aria-label="Photo album link" />
-                          {clean && !albumOk && (
-                            <p className="grounding warn-note" style={{ margin: '4px 0 0' }}>Add the full link (starts with https://) so it opens for guests.</p>
-                          )}
-                          <div className="actions-row">
-                            <button className="mini" onClick={() => { try { setRecapDraft(String((draftRecap(event, profile) || {}).body || '')); } catch { toast('Couldn’t draft it.'); } }}>Write it for me</button>
-                            <button className="mini" data-recap-preview-open disabled={!dirty || !albumOk} onClick={() => setRecapPreview(true)}>Preview what guests see</button>
-                          </div>
-                          <p className="grounding" style={{ margin: 'var(--sp-2) 0 0' }}>
-                            {live && !dirty ? 'This is on your invite link now.' : 'Nothing goes on the invite link until you’ve seen the preview.'}
-                          </p>
-                        </>
-                      )}
-                    </div></div>
-                  </>
-                );
-              })()}
-              {/* Event memory capture — writes event.lessons via the canonical
-                  setLesson (lib/eventMemory); recalled on Plan for the next
-                  same-type event. Past events only. Quiet, never lit (one lit
-                  action on After, audit #11). The carry-forward line replaces
-                  "What carries forward" (audit #34: no "foundation facts", no
-                  "wrap-up meter"). */}
-              {isPast && (
-                <>
-                  <div className="sect"><h2>For next time</h2><div className="rule" /></div>
-                  <div className="card no-hover"><div className="card-head" style={{ cursor: 'default' }}>
-                    <label className="of" htmlFor="v2-lesson" style={{ display: 'block', marginBottom: 'var(--sp-1)' }}>The one thing you’d tell yourself</label>
-                    <textarea id="v2-lesson" className="field" style={{ maxWidth: 'none', minHeight: 58, resize: 'vertical', fontSize: 'var(--t-input)' }}
-                      placeholder="For example: two bags of ice per cooler wasn’t enough — get three"
-                      value={lessonDraft} onChange={e => setLessonDraft(e.target.value)} aria-label="Lesson for next time" />
-                    <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
-                      <button className="mini" disabled={lessonDraft.trim() === getLesson(event)}
-                        onClick={() => patchEvent({ lessons: setLesson(event, lessonDraft).lessons },
-                          lessonDraft.trim() ? 'Saved — it’ll come back when you plan the next one.' : 'Note cleared.')}>
-                        {getLesson(event) ? 'Update it' : 'Save it'}
-                      </button>
-                      {getLesson(event) && lessonDraft.trim() === getLesson(event) && (
-                        <span className="of" style={{ color: 'var(--ok)' }}>on record</span>
-                      )}
-                    </div>
-                    <p className="grounding" style={{ margin: 'var(--sp-3) 0 0' }}>
-                      It comes back the next time you plan {event.type ? `${/^[aeiou]/i.test(String(event.type)) ? 'an' : 'a'} ${String(event.type).toLowerCase()}` : 'one of these'}. Your guest list, vendors and every money line above stay saved with this plan.
-                    </p>
-                  </div></div>
-                </>
-              )}
-            </section>
-          )}
+          {stage === 'after' && <AfterStage {...afterProps} />}
         </div>
           {/* THE KEYS, SHOWN ONCE, QUIETLY, AT THE FOOT OF THE PANE (UX_13 §4;
               never on a phone). They never fire while she types in a field. */}
@@ -22791,84 +21740,7 @@ export default function HostShellV2() {
                 </>
               );
             })()}
-            {sheet.kind === 'thanks' && (() => {
-              const yes = (event.guests || []).map((g, i) => ({ g, i })).filter(x => x.g && x.g.rsvp === 'Yes');
-              // `sent` counts ONLY real thank-yous. `queue` also drops the skipped,
-              // so the run does not re-offer someone the host deliberately passed —
-              // two different questions that used to share one field.
-              const sent = yes.filter(x => x.g.thankYouSent).length;
-              const skipped = yes.filter(x => !x.g.thankYouSent && x.g.thankYouSkipped).length;
-              const queue = yes.filter(x => !x.g.thankYouSent && !x.g.thankYouSkipped);
-              const cur = queue[0] || null;
-              const pct = yes.length ? Math.round((sent / yes.length) * 100) : 0;
-              const noteFor = (g) => {
-                const first = String(g.name || '').trim().split(/\s+/)[0] || 'friend';
-                let base = { body: '' };
-                try { base = draftThankYou(event, profile); } catch { /* draft optional */ }
-                const gift = thankYouGiftLine(g);   // names the gift when the log says what it was (11/21/2026)
-                return (first + ' — ' + String(base.body || 'Thank you for celebrating with us.').replace(/^\s*(hi|hey|hello)[^,\n]*,?\s*/i, '')).trim() + gift;
-              };
-              return (
-                <>
-                  {/* Hero copy (host request 2026-07-11): the thanked count is
-                      the star — the old count line and the all-done line are
-                      PROMOTED here. Same rsvp==='Yes' / thankYouSent reads. */}
-                  {yes.length > 0 && (
-                    <SheetHero
-                      eyebrow="Thanked so far"
-                      star={`${sent} of ${yes.length}`}
-                      tone={sent >= yes.length ? 'ok' : undefined}
-                      sub={sent >= yes.length
-                        ? 'That’s everyone — every yes has a thank-you.'
-                        // THE RUN CAN END WITHOUT BEING COMPLETE. When the queue
-                        // is empty but some were skipped, the old copy said
-                        // "That's everyone" because skipping wrote thankYouSent.
-                        // Name the remainder instead of absorbing it.
-                        : !queue.length && skipped
-                          ? `${sent} thanked · ${skipped} skipped — ${skipped === 1 ? 'that one is' : 'those are'} still unthanked if you want to come back to ${skipped === 1 ? 'it' : 'them'}.`
-                          : 'One at a time — each note already knows who came and what they brought.'}
-                    />
-                  )}
-                  <div className="bar" aria-hidden style={{ marginBottom: 'var(--sp-3)' }}><i style={{ '--fill': pct / 100, background: 'var(--ok)' }} /></div>
-                  {!yes.length && <p className="grounding">No confirmed guests on this one yet.</p>}
-                  {/* ONE NOTE FOR EVERYONE (owner E1, 11/24/2026): the group thank-you
-                      lives inside the run now, not as a second door on After. */}
-                  <div className="actions-row" style={{ marginTop: 0, marginBottom: 'var(--sp-3)' }}>
-                    <button className="mini" data-thanks-group onClick={() => openDraft('The thank-you', draftThankYou(event, profile))}>One note for everyone</button>
-                  </div>
-                  {cur && (() => {
-                    const { g, i } = cur;
-                    const body = noteFor(g);
-                    const phone = String(g.phone || '').trim();
-                    return (
-                      <div className="brow" style={{ padding: '14px var(--sp-4)' }}>
-                        <div className="f-name">{g.name}</div>
-                        {/* UX_02 amber budget: a noted gift is identification, not urgency — steel. */}
-                        {g.giftReceived && <p className="grounding" style={{ margin: '2px 0 0', color: 'var(--steel-soft)' }}>gift noted</p>}
-                        <p className="grounding" style={{ margin: 'var(--sp-2) 0 0', whiteSpace: 'pre-wrap' }}>{body}</p>
-                        <div className="actions-row" style={{ marginTop: 10 }}>
-                          {phone && <a className="mini" style={{ textDecoration: 'none' }} href={'sms:' + phone.replace(/[^+\d]/g, '') + '?&body=' + encodeURIComponent(body)}>Text it</a>}
-                          {String(g.email || '').trim() && <a className="mini" style={{ textDecoration: 'none' }} href={'mailto:' + encodeURIComponent(g.email.trim()) + '?subject=' + encodeURIComponent('Thank you') + '&body=' + encodeURIComponent(body)}>Email it</a>}
-                          <button className="mini" onClick={() => { try { navigator.clipboard.writeText(body); toast('Copied.'); } catch { /* nothing */ } }}>Copy</button>
-                          <button className="cta" onClick={() => writeGuest(i, { thankYouSent: true }, queue.length > 1 ? g.name.split(' ')[0] + ' thanked — next up.' : (skipped ? 'That was the last in the queue — ' + skipped + ' skipped and still unthanked.' : 'That was the last one — every yes is thanked.'))}>Mark thanked</button>
-                          {/* SKIP IS NOT THANKED (audit finding, 2026-09-18). This wrote
-                              `thankYouSent: true` — byte-identical to "Mark thanked" one
-                              line up — so a host who skipped four guests to thank in
-                              person and two she'd decided not to thank was told "12 of
-                              12 · That's everyone — every yes has a thank-you." Six
-                              people had not been thanked and the app had erased the
-                              difference. `thankYouSkipped` keeps the queue moving without
-                              claiming the note was sent; the count below reads only
-                              `thankYouSent`, so the tally is now true. */}
-                          <button className="mini" onClick={() => writeGuest(i, { thankYouSkipped: true }, 'Skipped — left unthanked, and the count says so.')}>Skip</button>
-                        </div>
-                      </div>
-                    );
-                  })()}
-                  {queue.length > 1 && <p className="grounding">Up next: {queue.slice(1, 4).map(x => String(x.g.name || '').split(' ')[0]).join(', ')}{queue.length > 4 ? '…' : ''}</p>}
-                </>
-              );
-            })()}
+            {sheet.kind === 'thanks' && <ThanksSheet event={event} profile={profile} SheetHero={SheetHero} openDraft={openDraft} writeGuest={writeGuest} toast={toast} />}
             {sheet.kind === 'qr' && (
               <>
                 {sheet.vendorQr ? (
@@ -25401,6 +24273,10 @@ export default function HostShellV2() {
                     const gItems = items.filter(it => (it.group || 'Other') === g);
                     if (!gItems.length) return null;
                     const gActive = gItems.filter(it => !it.skipped);
+                    // A TAG ON EVERY LINE SAYS NOTHING (owner, 12/2/2026): the list carries
+                    // only essential supplies (optional ones are counted apart), so every
+                    // supply row wore "essential". It stays where it tells lines apart.
+                    const gAllEssential = gActive.length > 1 && gActive.every(x => x.essential);
                     const gBought = gActive.filter(it => (event.foodGot || {})[it.id]).length;
                     const gLow = gActive.reduce((t, it) => t + (it.locked != null ? Number(it.locked) : Number(it.low) || 0), 0);
                     const gHigh = gActive.reduce((t, it) => t + (it.locked != null ? Number(it.locked) : Number(it.high) || 0), 0);
@@ -25533,13 +24409,18 @@ export default function HostShellV2() {
                         // It says where its price is, never a zero range.
                         const withDish = it.pricedWith && it.locked == null && !(Number(it.low) || Number(it.high))
                           ? String(it.priceNote || '').replace(/^Priced /, '') || 'priced with its dish' : null;
-                        const priceMain = withDish ? withDish
+                        // BOUGHT, NO AMOUNT YET (owner, 12/2/2026): the green range read as
+                        // money paid. It says it is an estimate, and that it is bought.
+                        const boughtEst = got && !real && !withDish && !it.added && !it.skipped
+                          ? (it.locked != null ? Number(it.locked) : Math.round(((Number(it.low) || 0) + (Number(it.high) || 0)) / 2)) : null;
+                        const priceMain = boughtEst != null && boughtEst > 0 ? 'est. ' + fmt(boughtEst)
+                          : withDish ? withDish
                           : it.locked != null
                           ? fmt(it.locked)
                           : it.added
                             ? (it.low > 0 ? fmt(it.low) : (it.owner ? 'bringing it' : 'no cost yet'))
                             : (foodPlan.hasRealCount ? fmt(it.low) + '–' + fmt(it.high) : '—');
-                        const priceSub = withDish ? null : real ? 'you paid'
+                        const priceSub = boughtEst != null && boughtEst > 0 ? 'bought' : withDish ? null : real ? 'you paid'
                           : (it.added && it.locked == null) || priceMain === '—' ? null : 'est.';
                         // In a run at the store she priced, a line with a shelf price
                         // leads with that store's product and price (render f-3).
@@ -25579,7 +24460,7 @@ export default function HostShellV2() {
                             else if (it.owner) tags.push(<span key="own" className="tag plan">{it.owner}</span>);
                             else if (it.added) tags.push(<span key="yours" className="tag plan">yours</span>);
                             if (undecidedAffects[it.id]) tags.push(<span key="dec" className="tag essential" title={undecidedAffects[it.id]}>decision open</span>);
-                            if (it.essential && !got) tags.push(<span key="ess" className="tag essential">essential</span>);
+                            if (it.essential && !got && !gAllEssential) tags.push(<span key="ess" className="tag essential">essential</span>);
                             // WAVE-5 (UX_02 amber budget): "day-of" is an IDENTIFICATION
                             // label, so it takes the neutral .tag.plan treatment.
                             if (it.buyAt === 'day-of') tags.push(<span key="dof" className="tag plan">day-of</span>);
@@ -25677,7 +24558,7 @@ export default function HostShellV2() {
                                   )}
                                 </span>
                                 <span className="f-price">
-                                  <span className={'amt' + (withDish && !(runLead && !real) ? ' amt-note' : '')}>{runLead && !real ? '$' + shelf.exact.toFixed(2) : priceMain}</span>
+                                  <span className={'amt' + (withDish && !(runLead && !real) ? ' amt-note' : '') + (boughtEst != null && boughtEst > 0 && !(runLead && !real) ? ' amt-est' : '')}>{runLead && !real ? '$' + shelf.exact.toFixed(2) : priceMain}</span>
                                   {(runLead && !real)
                                     ? <span className="f-price-s">{[shelf.size, shelf.onSale ? 'on sale' : null].filter(Boolean).join(' · ')}</span>
                                     : priceSub ? <span className="f-price-s">{priceSub}</span> : null}
@@ -25983,7 +24864,7 @@ export default function HostShellV2() {
                               ) : (
                                 <button type="button" className="cta" onClick={toggle}>Mark {name} bought</button>
                               )}
-                              <p className="fo-note">{got ? 'It is in the cart total.' : 'Same as tapping its box. It moves into the cart total.'}</p>
+                              <p className="fo-note">{got ? 'It counts as bought.' : 'Same as tapping its box. It counts as bought.'}</p>
                             </div>
                             {/* SKIP, ALONE AT THE BOTTOM (owner, 11/24/2026). This
                                 reverses the 9/22/2026 move onto the row: skipping is the

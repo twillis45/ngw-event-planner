@@ -14,7 +14,6 @@ import { SCHEDULE_WORD, THE_SCHEDULE } from '@app/lib/scheduleWords';
 import { addMomentEdit, dayOfList, dayOfTickEdit, vendorArrivalEdit } from '@app/lib/dayOfEdits';
 import { coversWithWord } from '@app/lib/confirmedCovers';
 import { dayOfHero } from '@app/lib/dayOfHero';
-import { dayPhases, programmeDays, rosAnchorMin } from '@app/lib/dayPhases';
 import { draftHelperBrief, draftParkingInstructions } from '@app/lib/doItForMe';
 import { expectedHeadroom } from '@app/lib/budgetCopy';
 import { hasDayReminders } from './RemindersSheet.jsx';
@@ -1059,16 +1058,9 @@ export default function DayPage(props) {
                     // spine used to bucket by kind alone and the host's own rows all
                     // landed in "The event"; minutes now come from each row's time,
                     // anchored on her start time (dayState's doors rule).
-                    // Behind ?parts=new with The Day (coordinator, 12/2/2026: no owner
-                    // OK on record to ship it unflagged). Without the flag, the spine
-                    // as it was: the first timed row's anchor, rows as they come.
-                    const { phases, programme } = (() => {
-                      try {
-                        if (partsNew) return daySpine(event, ros);
-                        const anchorMin = rosAnchorMin(ros);
-                        return { phases: dayPhases(ros, anchorMin, event.rosDone || {}), programme: programmeDays(ros, anchorMin, event.rosDone || {}) };
-                      } catch { return { phases: [], programme: [] }; }
-                    })();
+                    // For everyone, flag or not (owner, 12/2/2026: "Approve the spine
+                    // for everyone").
+                    const { phases, programme } = (() => { try { return daySpine(event, ros); } catch { return { phases: [], programme: [] }; } })();
                     const manyDays = programme.length > 1;
                     if (!manyDays && phases.length < 2) return null;   // one phase is not a spine
                     if (manyDays) {

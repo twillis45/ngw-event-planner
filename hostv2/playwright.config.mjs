@@ -16,6 +16,8 @@ const SELF_PINNED = [
   // Its own viewports, 390 and 1194 (a full bar buys the liquor, owner 12/1/2026).
   '**/aFullBarBuysTheLiquor.spec.mjs',
   '**/theShellListsWearTheFrame.spec.mjs',
+  // Its own viewports, 390 and 1440 (Create reads as rows on the Wave 1 frame, owner 12/1/2026).
+  '**/createReadsAsRows.spec.mjs',
   // Their own viewports, 390 and 1194 (Wave 2 group D, sending, owner-approved renders 12/1/2026).
   '**/theInviteDesignDoorOpensTheKit.spec.mjs',
   '**/theGuestQrIsAKitSheet.spec.mjs',

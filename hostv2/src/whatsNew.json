@@ -1,6 +1,31 @@
 [
   {
     "date": "2026-12-02",
+    "through": "v2026.12.02.11",
+    "headline": "Starting a new plan reads more clearly",
+    "bullets": [
+      "After you describe your event, \"What I heard\" lists each detail on its own line: the occasion, how many, the date, who it's for, the town, the budget and travel. Tap a line to change it; anything you didn't mention says \"Add\".",
+      "The box shows your whole sentence, and on a phone the \"Put my plan together\" button stays in view. If the date has already passed, the reason shows right above the button."
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "through": "v2026.12.02.11",
+    "headline": "Your shopping list says what's bought",
+    "bullets": [
+      "Something bought with no price entered yet shows as an estimate, and the total at the bottom says bought and still to buy."
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "through": "v2026.12.02.11",
+    "headline": "The Day follows your own times",
+    "bullets": [
+      "The Day's phase bars now follow your times: Setup, Doors and The event, from your own schedule."
+    ]
+  },
+  {
+    "date": "2026-12-02",
     "through": "v2026.12.02.9",
     "headline": "Change what you paid right on the row",
     "bullets": [
