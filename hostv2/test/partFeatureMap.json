@@ -1,5 +1,5 @@
 {
- "about": "Every feature of today's Food, Venue, Money, People you're hiring and Calls to make, Your checklist, Date & time, Space, seats & helpers and Who sits where sheets, and The Day (stage day; Wave 3, spec https://claude.ai/artifact/5MHXNhAFhAFAgD52p8v6Ev §3), with where it lands on the part pages (?parts=new; renders https://claude.ai/artifact/FgRvZoqgSx56wfua5etj1m). partEveryFeatureHasAHome.test.mjs checks each still exists in today's sheet (anchor) and that the page reaches it (reach). The e2e eachPartHasItsPage taps through them.",
+ "about": "Every feature of today's Food, Venue, Money, People you're hiring and Calls to make, Your checklist, Date & time, Space, seats & helpers, Who sits where and What could go wrong sheets, and The Day (stage day; Wave 3, spec https://claude.ai/artifact/5MHXNhAFhAFAgD52p8v6Ev §3), with where it lands on the part pages (?parts=new; renders https://claude.ai/artifact/FgRvZoqgSx56wfua5etj1m). partEveryFeatureHasAHome.test.mjs checks each still exists in today's sheet (anchor) and that the page reaches it (reach). The e2e eachPartHasItsPage taps through them.",
  "places": {
   "question": "Asked once at the top of the part's page until answered",
   "path": "A step on the part's path, or its bottom button",
@@ -2627,6 +2627,174 @@
    "reach": {
     "file": "src/RemindersSheet.jsx",
     "contains": "data-remind-source"
+   }
+  },
+  {
+   "id": "risks-count",
+   "part": "risks",
+   "home": "path",
+   "where": "The headline 'Worth a plan · N open': N is the sheet's riskCount, the one count",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "eyebrow=\"Eyes open\""
+   },
+   "reach": {
+    "file": "src/RisksPartPage.jsx",
+    "contains": "label: 'Worth a plan'"
+   }
+  },
+  {
+   "id": "risks-sentence",
+   "part": "risks",
+   "home": "row",
+   "where": "The sheet's own sentence under the count, word for word",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "None of these are happening; they’re worth a plan. Clear any you’ve covered."
+   },
+   "reach": {
+    "file": "src/RisksPartPage.jsx",
+    "contains": "None of these are happening; they’re worth a plan. Clear any you’ve covered."
+   }
+  },
+  {
+   "id": "risks-tiers",
+   "part": "risks",
+   "home": "path",
+   "where": "Start to finish folds to one row; its steps are the sheet's groups (Safety, Worth planning now, Keep an eye on it)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "riskSeverityLabel(sev)"
+   },
+   "reach": {
+    "file": "src/RisksPartPage.jsx",
+    "contains": "risksPart(rows, lead)"
+   }
+  },
+  {
+   "id": "risks-quiet-fold",
+   "part": "risks",
+   "home": "path",
+   "where": "The quiet groups (Keep an eye on it, Minor) are one step, 'Keep an eye on it · N open'",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "data-risk-show"
+   },
+   "reach": {
+    "file": "src/RisksPartPage.jsx",
+    "contains": "k: 'rest', label: 'Keep an eye on it'"
+   }
+  },
+  {
+   "id": "risks-every-row",
+   "part": "risks",
+   "home": "row",
+   "where": "Every risk is a row, its name with its tier under it; a row opens it on the sheet",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "data-risk-row"
+   },
+   "reach": {
+    "file": "src/RisksPartPage.jsx",
+    "contains": "sub: r.tierLabel"
+   }
+  },
+  {
+   "id": "risks-mitigation",
+   "part": "risks",
+   "home": "row",
+   "where": "The lead risk's card says what to do about it (its mitigation)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "{r.mitigation}</p>"
+   },
+   "reach": {
+    "file": "src/RisksPartPage.jsx",
+    "contains": "lead.mitigation"
+   }
+  },
+  {
+   "id": "risks-plan",
+   "part": "risks",
+   "home": "path",
+   "where": "The bottom button is the lead risk's act: Plan for this where it routes",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": ">Plan for this ›<"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "planRisk: (x) =>"
+   }
+  },
+  {
+   "id": "risks-add",
+   "part": "risks",
+   "home": "path",
+   "where": "…or Add it to my checklist where it does not",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": ">Add it to my checklist<"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "addRisk: (x) => addRiskRow(x)"
+   }
+  },
+  {
+   "id": "risks-covered",
+   "part": "risks",
+   "home": "row",
+   "where": "I’ve covered this: on the lead card, and on every risk one tap down",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "'Covered — that one stops surfacing.'"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "coverRisk: (id) =>"
+   }
+  },
+  {
+   "id": "risks-why",
+   "part": "risks",
+   "home": "oneTapDown",
+   "where": "The grounded why line (the forecast for a weather risk): on the risk, one tap down",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "const why = riskWhy(r);"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "openRisk: (key, extra) => legacy('risks'"
+   }
+  },
+  {
+   "id": "risks-focus",
+   "part": "risks",
+   "home": "oneTapDown",
+   "where": "A raise lands on its row, its folded group opened: the sheet's focus, from a row or a step",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "const holdsFocus"
+   },
+   "reach": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "openRisk: (key, extra) => legacy('risks'"
+   }
+  },
+  {
+   "id": "risks-all",
+   "part": "risks",
+   "home": "more",
+   "where": "Every risk on one page: the whole sheet, in More",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "sheet.kind === 'risks' && ("
+   },
+   "reach": {
+    "file": "src/RisksPartPage.jsx",
+    "contains": "key: 'all', label: 'Every risk on one page'"
    }
   },
   {
