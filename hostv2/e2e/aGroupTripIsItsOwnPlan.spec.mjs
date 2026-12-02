@@ -32,7 +32,11 @@ test('typed in one sentence, a girls’ trip becomes a multi-day destination pla
 
   // The calls a group-trip organizer makes, in its own words.
   await openSectionByName(page, 'Calls to make');
-  const calls = partSurface(page);
+  // The calls are the part page's list. From 1024 beside the sidebar the first
+  // call also opens beside it, as a card over the page (partSurface would be
+  // that one call), so the list is read from the page itself.
+  const kit = page.locator('[data-parts-kit="calls"]');
+  const calls = (await kit.count()) ? kit : partSurface(page);
   await expect(calls).toContainText('How does the money work');
   await expect(calls).toContainText('Are you playing golf');
 

@@ -123,4 +123,26 @@ Red-proofing (fault added to a copy of dist's CSS, then restored; clean before a
 | new shell, touch / mouse frame (8) | `(pointer: coarse) .stagewrap{border-radius:12px}` and pane `margin-right:40px` | 8 red (6 corners, 2 pane edge) |
 | aTabletTurns "the board's question is on screen" (2) | `.hero h2.ask{top:3000px}` | 2 red |
 
-Found failing on the desktop project and left to their owners by spec name: everyWideBoardKnowsItsEventAndStages 7, theStatColumnStandsBesideTheQuestion 8, theRailIsTheList 5, railCollapse 1.
+Also this group's, by the triage session's assignment (12/2), so the other sessions skip them:
+everyWideBoardKnowsItsEventAndStages 7, theStatColumnStandsBesideTheQuestion 8, theRailIsTheList 5,
+railCollapse 1 (wide / landscape layout); theDinnerInsideTheTrip 8, theTripDetailsDraft 4,
+groupTripRowsLandRight 4, theHelperEmailSaysWhatItDoes 3, theTripDetailsPostToEveryone 1,
+aGroupTripIsItsOwnPlan 1 (Day / After / trip). Re-measured on an e2e:build bundle after merging
+852ece2 and the guard: same 42 red, and batch 1's specs still green.
+
+### The whole checklist beside the sidebar (fixtures.mjs, toWholeChecklist)
+From 1024 wide, ChecklistPartPage docks the step up next beside the list: a sheet titled with
+that step, holding its Up next card and no step rows. toWholeChecklist's early return treated
+that card's action as the whole list being open, so checklistStepAction, checklistActionByTitle,
+openChecklistStep, openAllPhases and checklistText searched one step. Negative checks on the list
+could pass with nothing behind them, including batch 1's aMultiDayTrip "no row asks for the date",
+which now reads all 13 steps. The early return now needs a step row, or the Up next action in a
+sheet titled "Your checklist". Otherwise it takes ⋯ > "Every step on one page", as before.
+
+| Spec | Rows | Bucket | What changed |
+|---|---|---|---|
+| groupTripRowsLandRight | 4 | (c) | The fixture fix (3). "Reserve the group dinners" reads partTitle(page): a part page's title is h1.lt, not #sheet-title. |
+| theHelperEmailSaysWhatItDoes | 3 | (c) | The fixture fix alone. |
+| theTripDetailsDraft | 4 | (c) | The fixture fix. partTitle(page), not partTitle(sheet). The ticked step row is read on the whole list (openAllPhases, checklistRow), because the part page has no .frow rows. |
+| theTripDetailsPostToEveryone | 1 | (c) | The ticked row is read on the whole list, as above. |
+| aGroupTripIsItsOwnPlan | 1 | (c) | The calls are read from [data-parts-kit="calls"]. From 1024 the first call opens beside the list as a card, and partSurface is that one card. |
