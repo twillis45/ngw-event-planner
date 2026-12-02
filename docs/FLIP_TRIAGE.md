@@ -380,3 +380,21 @@ Sheets residue now 234 (this branch 167, the helper's 54 plus theProfileFollowsT
   fiftyHostsHeroClears, oneWayOutOfASection, theGuestEditorReadsInGroups,
   theBoardPackageFollowUps): 137 passed, 49 skipped, 7 failed, every one of the 7 already failing
   before the change with the same error (baseline and verification lists). None new.
+
+### The sheets split, second hand-off (coordinator, 12/2: food is this branch's only queue)
+To the vendors/board helper (flip-triage-vendors-board), whole specs, ~102 rows: theNavigationPackage,
+theHostChoosesTheInvite, theShellListsWearTheFrame, everySheetHasAGrabberAndDone, aFinishedGroupCollapses,
+theNumbersAgree, watchPartyMajorEvent, theRailIsTheList, taskOwnership, everyActionIsReallyFortyFour,
+indoorsOrOutside, mobileTapFloor, noSmallCapitalsOnTheBoard, theSpaceSheetLeadsWithThePlace,
+aSheetOpensAtItsTop, everyInputHasAVisibleLabel, oneWayBackFromADraft, rankedReorder,
+theSmallSheetsSayItPlainly, wandaHerNight, yourWordsStayWithTheirEvent, tryFirstSignInToKeep,
+theInviteAsksForWhatIsMissing, aDateChangeIsUndoneNotConfirmed, aChosenCallIsNotACatchUp,
+aFriendsgivingIsItsOwnPlan, anEditOnTheSecondDeviceStillSyncs, aPlusOneRowSaysWhoItBrings,
+everyDraftHasItsOwnVoices, everySheetKeepsTheCohesionRules, theDatePollAsksOnTheInvite,
+theGuestListAsksTheRest, theGuestQrIsAKitSheet, theGuestsKitStaysInHostv2, theInviteWearsItsColors,
+theStartTimeHasTwoEditorsAndOneStore, theShellHasFourTabs.
+This branch keeps food (~73 rows): instacartStepsTheList, everyFoodDoorAsksTheRule, oneRecordForWhoBrings,
+repastCommunityAttribution, theBarIsOnEveryFoodTab, theShoppingRowOpensInPlace, oneFoodPageNoTabs,
+totalSurvivesScroll, bringersComeFromTheGuestList, shoppingTakeaway, theSpreadCountsWhatTheHeroCounts,
+aTownSuggestsItsMarket, marketUnderTwoNames, friendsBringTheSides, theMenuHeroRollsToTheNextQuestion,
+theBoardPackageFollowUps (row 5, dietary); dietaryHoldsTwo done.
