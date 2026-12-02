@@ -123,7 +123,30 @@ const litWithContext = (sel) => {
   };
   const litOnes = [...root.querySelectorAll('button, a, [role="button"]')].filter(visible)
     .filter((e) => getComputedStyle(e).backgroundImage === lit || e.matches('.hero .cta:not(.soft):not(.ghost)'));
+  // A button in the shell's action slot ([data-shell-cta]) sits in the pane's
+  // bar, above the question it answers (UX_13 §2, owner 11/25/2026). Read by
+  // screen, not DOM order (coordinator ruling 12/2/2026, FLIP_TRIAGE.md): its
+  // context is the pane's question, and only the words of it that are in the
+  // viewport at this moment, unscrolled. A question scrolled away or hidden
+  // names nothing.
+  const onScreenQuestion = () => {
+    const out = [];
+    for (const q of document.querySelectorAll('.ask, .hero-card')) {
+      if (!visible(q)) continue;
+      const walk = document.createTreeWalker(q, NodeFilter.SHOW_TEXT);
+      for (let t = walk.nextNode(); t; t = walk.nextNode()) {
+        if (!t.parentElement || !visible(t.parentElement)) continue;
+        const r = document.createRange(); r.selectNodeContents(t);
+        const b = r.getBoundingClientRect();
+        if (b.width && b.height && b.top >= 0 && b.left >= 0 && b.bottom <= innerHeight && b.right <= innerWidth) out.push(t.textContent);
+      }
+    }
+    return out.join(' ').replace(/\s+/g, ' ');
+  };
   return litOnes.map((e) => {
+    if (e.closest('[data-shell-cta]')) {
+      return { label: (e.innerText || e.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim(), around: onScreenQuestion() };
+    }
     const box = e.closest('.card, article, .hero, .sheet') || root;
     const r = document.createRange();
     r.setStart(box, 0);
