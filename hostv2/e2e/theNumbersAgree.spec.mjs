@@ -326,6 +326,13 @@ test('every screen tells a host’s own plan the same numbers', async ({ page })
 
 // ── 6, everywhere: every section a host can open, not only the six above ─────
 const sectionNames = async (page) => {
+  // The new shell's sidebar (the default since 12/1/2026) also holds its own
+  // chrome as rows (Icons only, the plan switcher, Search, the four places);
+  // its sections are the rows that open one.
+  const side = page.locator('[data-yp-part], [data-side-section]');
+  if (await side.count()) {
+    return side.evaluateAll((rows) => rows.map((r) => (r.querySelector('.srail-l') || r).innerText.split('\n')[0].trim()).filter(Boolean));
+  }
   if (await page.locator('.srail-row').count()) {
     return page.locator('.srail-row').evaluateAll((rows) => rows.map((r) => (r.querySelector('.srail-l, .srail-name') || r).innerText.split('\n')[0].trim()).filter(Boolean));
   }
@@ -382,6 +389,10 @@ test('the family page counts the checklist the host counts', async ({ page }) =>
   test.setTimeout(120_000);
   await bootOwn(page);
   await openSectionByName(page, 'Your checklist', { settle: 600 });
+  // The checklist is a part page (the default since 12/1/2026); from 1024 its
+  // up-next step docks beside it, so the count she reads is on the whole list,
+  // ⋯ "Every step on one page". No-op on ?parts=old.
+  await openPartMore(page, 'checklist', 'Every step on one page');
   await sheetSettled(page);
   const host = /Checked off\s*(\d+) of (\d+)/.exec(await partSurface(page).innerText());
   expect(host, 'premise: the host checklist shows N of M').not.toBeNull();
