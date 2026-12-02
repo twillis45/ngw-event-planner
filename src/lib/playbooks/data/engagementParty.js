@@ -175,7 +175,7 @@ const engagementParty = {
     { id: 'r_underfood', target: 'food', trigger: 'Under-counting bites — guests treat it like dinner', severity: 'high', mitigation: 'Plan ~10-12 bites/guest and a grazing station; alcohol increases food appetite — round up, never down.' },
     { id: 'r_toast_flop', target: 'none', trigger: 'Toast runs long / open-mic rambles / no one can hear', severity: 'med', mitigation: 'Pre-assign 1-2 speakers at ≤2 min, pre-pour champagne, lower the music, gather the room before starting.' },
     { id: 'r_bar_bottleneck', target: 'none', trigger: 'One bar/one host can\'t keep up → a line forms', severity: 'med', mitigation: 'Batch the signature cocktail, self-serve beer/wine on ice, and hire or assign a dedicated pourer.' },
-    { id: 'r_champagne_short', target: 'none', trigger: 'Not enough flutes or champagne for everyone to toast', severity: 'med', mitigation: 'Provision ~1 flute/guest and ~1 bottle per 6-8; a guest with an empty hand during the toast is a visible miss.' },
+    { id: 'r_champagne_short', target: 'list', trigger: 'Not enough flutes or champagne for everyone to toast', severity: 'med', mitigation: 'Provision ~1 flute/guest and ~1 bottle per 6-8; a guest with an empty hand during the toast is a visible miss.' },
     { id: 'r_overserved', hazard: 'impaired-driving', target: 'food', trigger: 'A guest gets visibly over-served', severity: 'critical', mitigation: 'Keep substantial food flowing, push the zero-proof option, slow pours late, and have rideshare/numbers ready.' },
   ],
 

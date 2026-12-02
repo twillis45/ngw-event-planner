@@ -646,7 +646,7 @@ const watchParty = {
     // authored, pass one).
     { id: 'r_kickoff', target: 'food', trigger: 'Food not ready when the game starts', severity: 'high', mitigation: 'Back-time the cook so everything is out ~30 min before kickoff; use the slow cooker for hot dishes; pre-order pizza for delivery at kickoff.' },
     { id: 'r_stream', target: 'none', trigger: 'Game not on / stream or channel fails', severity: 'high', mitigation: 'Test the exact channel/stream at 3 days out; know the backup (antenna, alternate app, or a nearby bar) before guests arrive.' },
-    { id: 'r_drinks', topic: 'ice', target: 'none', trigger: 'Run out of drinks or ice mid-game', severity: 'med', mitigation: 'Buy a buffer (~4 drinks + ~1.5 lb ice/guest); top up ice at halftime; ask a guest to do a beer run.', copyByAnswer: { mitigation: { major_event: Object.fromEntries(FORMAT_NO_HALFTIME.map((k) => [k, 'Buy a buffer (~4 drinks + ~1.5 lb ice/guest); top up ice partway through; ask a guest to do a beer run.'])) } } },
+    { id: 'r_drinks', topic: 'ice', target: 'list', trigger: 'Run out of drinks or ice mid-game', severity: 'med', mitigation: 'Buy a buffer (~4 drinks + ~1.5 lb ice/guest); top up ice at halftime; ask a guest to do a beer run.', copyByAnswer: { mitigation: { major_event: Object.fromEntries(FORMAT_NO_HALFTIME.map((k) => [k, 'Buy a buffer (~4 drinks + ~1.5 lb ice/guest); top up ice partway through; ask a guest to do a beer run.'])) } } },
     // r_grill_cold is Watch-Party's OWN: missing the game is a cost no other
     // playbook has. The generic carbon-monoxide risk that sat beside it moved to
     // playbooks/cookLever.js, where every indoor playbook gets it from one copy.

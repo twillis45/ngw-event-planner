@@ -476,7 +476,7 @@ const quinceanera = {
     { id: 'r_gown_delay', target: 'seating', trigger: 'Ballgown arrives late or does not fit at the final fitting', severity: 'high', mitigation: 'Order the gown by 8 months out, schedule alterations early, and hold the final fitting at 30 days out with buffer for re-alterations.' },
     { id: 'r_court_unready', target: 'none', trigger: 'Court members drop out or the vals/surprise dance is under-rehearsed', severity: 'high', mitigation: 'Pick a court that will commit, book a choreographer at 4 months out, run weekly rehearsals, and keep one or two alternates ready.' },
     { id: 'r_budget_overrun', target: 'vendors-tab', trigger: 'Costs spiral past the family budget across many vendors', severity: 'med', mitigation: 'Build the budget at 9 months out, line up padrinos/sponsors for specific items, and track deposits vs balances as each vendor is booked.' },
-    { id: 'r_headcount', topic: 'headcount', target: 'vendors-tab', trigger: 'Final guest count drifts from RSVPs at a large family event', severity: 'med', mitigation: 'Send invitations by 88 days out, chase RSVPs, lock the count at 30 days out, and order ~5-10% over for the caterer.' },
+    { id: 'r_headcount', topic: 'headcount', target: 'guests', trigger: 'Final guest count drifts from RSVPs at a large family event', severity: 'med', mitigation: 'Send invitations by 88 days out, chase RSVPs, lock the count at 30 days out, and order ~5-10% over for the caterer.' },
   ],
 
   contingencies: [
