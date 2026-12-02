@@ -15646,6 +15646,20 @@ export default function HostShellV2() {
                     </p>
                   )}
                   <div className="t-label">Where you stand{' '}{countedCaret()}</div>
+                  {/* YOUR PLAN'S PANEL (owner, 12/2/2026: "look at the spacing, font
+                      weights, and see if we need any more information", then "Yes"):
+                      the count in one line, over the bar; the three-line sentence
+                      it replaces is hidden in the panel (styles.css). Shown from
+                      1280 wide only, where Where you stand is the panel. */}
+                  {/* ONE PROGRESS READER (lib/planProgress): the same planParts the
+                      bar under it, the sidebar and What's counted read, so the line
+                      and the bar cannot disagree. */}
+                  {shellOn && planView === 'plan' && planTotal > 0 && (
+                    <p className="ws-count" data-ws-count data-done={planDone} data-total={planTotal}>
+                      {planDone} of {planTotal} handled
+                      {planTotal > planDone && <span>{' · '}{planTotal - planDone} open</span>}
+                    </p>
+                  )}
                   <div>
                     {(() => {
                       // TRUTH RULE (Todd, 2026-07-08): the tile reads the WIDER
@@ -15732,7 +15746,7 @@ export default function HostShellV2() {
                                     over the named chips and still asks "handled for WHAT?", then the
                                     gap was the goal-state, not the vocabulary — put a line back, but
                                     gated to the first visit, never always-on. */}
-                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 10px', marginTop: 8 }}>
+                                <div className="part-chips" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 10px', marginTop: 8 }}>
                                 {/* Each part is a real door (host report + audit #7):
                                     tap it to open that surface. stopPropagation so it
                                     routes instead of firing the tile's own handler.
@@ -15765,6 +15779,16 @@ export default function HostShellV2() {
                       );
                     })()}
                   </div>
+                  {/* What has gone past its date, NAMED (the sentence only said "one
+                      thing"): the engine's own lead item (eventOrientation
+                      severeBlocker), one tap to Next step, where it is the question. */}
+                  {shellOn && planView === 'plan' && orient && orient.blocker && orient.blocker.title && (
+                    <button type="button" className="ws-late" data-ws-late
+                      onClick={(e) => { e.stopPropagation(); goShellTab('next'); }}>
+                      <span className="ws-late-t"><small>Past its date</small>{orient.blocker.title}</span>
+                      <span className="chev" aria-hidden="true">›</span>
+                    </button>
+                  )}
                 </div>
                 <button className="tile tile-b" onClick={() => setSheet({ kind: 'guests' })}>
                   <div className="t-label">Guests</div>
