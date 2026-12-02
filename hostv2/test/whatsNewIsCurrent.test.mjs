@@ -17,6 +17,7 @@ import { execFileSync } from 'node:child_process';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import entries from '../src/whatsNew.json';
+import quietFile from '../src/whatsNew.quiet.json';
 import { VersionAndWhatsNew, WhatsNewList } from '../src/WhatsNew.jsx';
 import { latestCalverDate, whatsNewIsBehind } from '../../scripts/calver.mjs';
 
@@ -71,11 +72,35 @@ describe('the guard: never older than the last release', () => {
     expect(whatsNewIsBehind([{ date: '2026-11-24' }], tags)).toBe(true);
   });
 
+  // A RELEASE WITH NOTHING A HOST CAN SEE (owner, 12/1/2026). v2026.12.01.11
+  // and .12 shipped only work behind a flag, so there was nothing to write, yet
+  // the guard flagged them. They are named in whatsNew.quiet.json, a checked-in
+  // list the guard skips. A release with no entry that is NOT named there is
+  // still behind.
+  it('the rule, with quiet releases', () => {
+    const list = [{ date: '2026-12-01', through: 'v2026.12.01.10' }];
+    const quiet = ['v2026.12.01.11', 'v2026.12.01.12'];
+    expect(whatsNewIsBehind(list, ['v2026.12.01.10', 'v2026.12.01.11', 'v2026.12.01.12'], quiet)).toBe(false);
+    // A visible release after the quiet ones, with no entry: behind.
+    expect(whatsNewIsBehind(list, ['v2026.12.01.11', 'v2026.12.01.12', 'v2026.12.01.13'], quiet)).toBe(true);
+    // A visible release between quiet ones still counts.
+    expect(whatsNewIsBehind(list, ['v2026.12.01.11', 'v2026.12.01.12'], ['v2026.12.01.12'])).toBe(true);
+    // No quiet list: as before.
+    expect(whatsNewIsBehind(list, ['v2026.12.01.11'])).toBe(true);
+  });
+
+  it('the quiet list is only release names, and never one an entry covers by name', () => {
+    expect(Array.isArray(quietFile.quiet)).toBe(true);
+    for (const t of quietFile.quiet) expect(t).toMatch(/^v\d{4}\.\d{2}\.\d{2}\.\d+$/);
+    const named = new Set(entries.map((e) => e.through).filter(Boolean));
+    for (const t of quietFile.quiet) expect(named.has(t), `${t} is both quiet and an entry's through`).toBe(false);
+  });
+
   it('the real list against the real tags', () => {
     let tags = [];
     try { tags = execFileSync('git', ['tag', '-l', 'v*'], { encoding: 'utf8' }).split('\n').filter(Boolean); } catch { tags = []; }
     const last = latestCalverDate(tags);
-    expect(whatsNewIsBehind(entries, tags), `newest What's new entry covers ${entries[0].through || 'no release (no `through`)'}; the last release is ${[...tags].sort().pop()} (${last}). Write the entry for what shipped.`).toBe(false);
+    expect(whatsNewIsBehind(entries, tags, quietFile.quiet), `newest What's new entry covers ${entries[0].through || 'no release (no `through`)'}; the last release is ${[...tags].sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).pop()} (${last}). Write the entry for what shipped, or, if it shipped nothing a host can see, name it in whatsNew.quiet.json.`).toBe(false);
   });
 });
 
