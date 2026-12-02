@@ -38,9 +38,10 @@ test('R2-3: a past date says why the button is off', async ({ page }) => {
 
 test('R2-4: a town with no state asks for it, never shows as settled', async ({ page }) => {
   await type(page, 'holiday party for 40 people in Chicago december 12');
-  const chip = page.getByRole('button', { name: 'Chicago — which state?' });
-  await expect(chip).toBeVisible();
-  await expect(chip).toHaveAttribute('aria-pressed', 'false');
+  // The Town row (rows, owner 12/1/2026) asks for the state and is not settled.
+  const value = page.locator('[data-heard-row="city"] .heard-v');
+  await expect(value).toHaveText('Chicago — which state?');
+  await expect(value).toHaveClass(/unset/);
 });
 
 test('R2-5: "for 10000 people" keeps 10000', async ({ page }) => {

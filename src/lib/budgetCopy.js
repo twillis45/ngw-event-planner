@@ -74,7 +74,10 @@ export function budgetHeroCopy(event, priceFactor, itemFactors) {
   }
 
   const left = expectedHeadroom({ planned: total, expected });
-  const booked = committed > 0 ? `${fmt(committed)} of it booked so far` : 'none of it booked yet';
+  // Booked is money promised to someone; the lists' bought lines are spent,
+  // not booked (owner ruling, 12/2/2026: hostSpending spokenFor).
+  const promised = Number.isFinite(Number(sp.spokenFor)) ? Number(sp.spokenFor) : committed;
+  const booked = promised > 0 ? `${fmt(promised)} of it booked so far` : 'none of it booked yet';
   const est = expected > committed ? ', some of it still an estimate' : '';
 
   // 5. Over — direct, not alarming; the action is in the line.

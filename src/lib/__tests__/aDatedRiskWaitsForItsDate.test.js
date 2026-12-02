@@ -17,6 +17,7 @@
 // not be — 314 risks say nothing about time and must keep showing.
 import { _datedRiskNotYetInReach, RISK_REACH_DAYS, eventPlan } from '../../CommandCenter';
 import { ALL_PLAYBOOKS } from '../playbooks';
+import { SHARED_COMMON_RISKS } from '../playbooks/sharedCommon';
 
 const iso = (d) => new Date(Date.now() + d * 86400000).toISOString().slice(0, 10);
 const R = (title) => ({ surface: 'risks', title });
@@ -34,9 +35,13 @@ describe('(premise) the corpus is the shape the gate assumes', () => {
         }
       }
     }
-    expect(dated.length).toBe(10);
-    // All one family — every one is about locking a headcount.
-    for (const t of dated) expect(t).toMatch(/headcount/i);
+    // The family was ten playbook rows; since 12/2/2026 it is ONE shared copy
+    // (sharedCommon.js), whose days out each playbook declares. No playbook row
+    // names a horizon of its own.
+    expect(dated).toEqual([]);
+    const shared = SHARED_COMMON_RISKS.filter((r) => typeof r.trigger === 'function');
+    expect(shared.map((r) => r.id)).toEqual(['r_common_headcount']);
+    for (const n of [3, 4, 5]) expect(shared[0].trigger(n)).toMatch(new RegExp('headcount.*\\b' + n + ' days out'));
   });
 });
 
@@ -86,7 +91,10 @@ describe('THE ACTUAL BOARD — the 80th birthday that found this', () => {
     guestMode: 'count', guestEstimate: 45, guestCountSource: 'host', guests: [], totalBudget: 7000,
     venueCity: 'Baltimore', budget: [], vendors: [],
   });
-  const worryTitles = (days) => (eventPlan(EV(days)).worries || []).map((w) => String(w.title || ''));
+  // A bundle's rows are read one by one: three or more risks fold into "Have a
+  // plan for N things" (the shared safety risks, 12/2/2026, made it four here).
+  const worryTitles = (days) => (eventPlan(EV(days)).worries || [])
+    .flatMap((w) => (w.kind === 'bundle' ? w.items : [w])).map((w) => String(w.title || ''));
 
   test('at 264 days the headcount row is gone', () => {
     expect(worryTitles(264).join(' | ')).not.toMatch(/\d+ days out/);

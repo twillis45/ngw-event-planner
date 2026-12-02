@@ -20,6 +20,7 @@ import { inferPromisesFromVendor, promiseNeedsHost } from './vendorAccountabilit
 import { typicalDurationHours } from './startTime';
 import { effectiveRos } from './playbooks';
 import { parseMin } from './dayAlerts';
+import { inviteSentLabel } from './guestPath';
 import { isVendorBooked } from './workstreams';
 import { vendorDisplayName } from './vendorDisplayName';
 import { stepTitle } from './dayOfEdits';
@@ -206,7 +207,7 @@ function hostWork(ev, start, today) {
     }
   }
   const sentDay = DAY(String(ev.invitesSentAt || '').slice(0, 10));
-  if (sentDay) out.push({ id: 'sent-invite', date: localISO(sentDay), kind: 'sent', label: 'Invite sent', done: true, overdue: false });
+  if (sentDay) out.push({ id: 'sent-invite', date: localISO(sentDay), kind: 'sent', label: 'Invite · ' + (inviteSentLabel(ev) || 'Link shared'), done: true, overdue: false });
   // Suggested sends. A nudge is due three days before the reply-by; once that
   // day has passed with the reply-by still ahead, it comes to today.
   if (listHost && deadline && sentDay && waiting.length && localISO(deadline) >= today) {

@@ -65,7 +65,8 @@ test('a palette, then an arrangement, recolors the live preview, and the guest s
 
   const colors = page.getByRole('radiogroup', { name: 'Colors' });
   await expect(colors.getByRole('radio').first()).toHaveAccessibleName(/Match my event/);
-  await expect(colors.getByRole('radio')).toHaveCount(9);
+  // "Match my event" and eleven palettes (three deep ones added, owner 12/2/2026).
+  await expect(colors.getByRole('radio')).toHaveCount(12);
   await colors.getByRole('radio', { name: /Forest & Oxblood/ }).click();
   await expect(page.locator(`${pv} .inv2-sheet`)).toHaveAttribute('data-pal', 'forest-oxblood');
   const forest = await colorsIn(page, pv);

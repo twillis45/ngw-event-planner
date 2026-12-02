@@ -25,6 +25,13 @@ const boot = async (page, [w, h], flag = true) => {
   await page.goto(flag ? '?elegant=1&parts=new' : '?elegant=1');
   await settled(page);
   await openSectionByName(page, 'Make it yours', { settle: 700 });
+  // With ?parts=new Make it yours is its page (group C3, 12/2/2026); the old
+  // sheet, and its "Invite page message" row, is one tap down: More → All five.
+  if (flag) {
+    await page.locator('[data-parts-kit="meaning"]').getByRole('button', { name: 'More' }).click();
+    await page.locator('[data-more] [data-row="all"]').click();
+    await expect(page.locator('#sheet-title')).toHaveText('Make it yours');
+  }
   await page.getByRole('button', { name: /Invite page message/ }).first().click();
 };
 const stored = (page) => page.evaluate((id) => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').find((e) => e.id === id) || {}, EV.id);

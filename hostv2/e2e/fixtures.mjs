@@ -357,7 +357,13 @@ export const openSectionByName = async (page, name, opts = {}) => {
   await closeKitLayer(page);
   const rail = page.locator('.srail-row', { hasText: name });
   if (await page.locator('.srail-row').count()) {
-    await openShellMenu(page, timeout);
+    // THE NEW SHELL'S ONE-PANE DOOR (?shell=new at 601-1023, 12/2/2026): the
+    // rail is drawn but tucked away behind "Show places"; open it first
+    // (main's invite-swatch-proximity hunk, through this branch's openShellMenu).
+    if (!(await rail.first().isVisible()) && await page.locator('[data-shell-menu]').isVisible()) {
+      await openShellMenu(page, timeout);
+      await rail.first().waitFor({ state: 'visible', timeout });
+    }
     await rail.first().click({ timeout });
   } else if (await page.locator('[data-shell-tabs]').count()) {
     // THE NEW SHELL'S PHONE DOOR (?shell=new, #363): every section is a row on

@@ -179,7 +179,7 @@ for (const theme of ['dark', 'light']) {
       await page.getByRole('button', { name: 'Start my event' }).first().click({ timeout: 30_000 });
       await page.getByText(/what are we planning/i).first().waitFor({ timeout: 20_000 });
       await page.waitForTimeout(900);
-      check(await page.evaluate(measure, ['.create-stage .mega-sub', null]), 'create');
+      check(await page.evaluate(measure, ['.create-stage .create-sub', null]), 'create');
       await page.getByPlaceholder(/crab feast/i).first().fill('Backyard crab feast for 20 people on Saturday');
       await page.getByRole('button', { name: /^Put my plan together$/ }).click();
       await page.getByRole('button', { name: /^Open your plan$|^Keep this plan$/ }).waitFor({ timeout: 30_000 });

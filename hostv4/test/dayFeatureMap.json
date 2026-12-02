@@ -164,7 +164,7 @@
       "id": "day-of-list",
       "feature": "The day-of checks (Before guests arrive)",
       "anchor": {
-        "file": "src/HostShellV2.jsx",
+        "file": "src/DayPage.jsx",
         "contains": "dayOfList(event)"
       },
       "home": "built",
@@ -175,8 +175,8 @@
       "id": "done-next",
       "feature": "Happening now · Done, what’s next",
       "anchor": {
-        "file": "src/HostShellV2.jsx",
-        "contains": "Done — what’s next"
+        "file": "src/DayPage.jsx",
+        "contains": "cueDoneLabel({ solemn, last: openCues.length === 1 })"
       },
       "home": "built",
       "where": "The Day’s bottom button",
@@ -186,7 +186,7 @@
       "id": "then-list",
       "feature": "Then · N more moments",
       "anchor": {
-        "file": "src/HostShellV2.jsx",
+        "file": "src/DayPage.jsx",
         "contains": "The rest, in their time"
       },
       "home": "built",
@@ -208,7 +208,7 @@
       "id": "rides",
       "feature": "Everyone has a sober way home (when drinks are served)",
       "anchor": {
-        "file": "src/HostShellV2.jsx",
+        "file": "src/DayPage.jsx",
         "contains": "dayOfList(event)"
       },
       "home": "built",
@@ -230,7 +230,7 @@
       "id": "moments",
       "feature": "Worth a spot on the schedule (photo moments)",
       "anchor": {
-        "file": "src/HostShellV2.jsx",
+        "file": "src/DayPage.jsx",
         "contains": "momentSuggestion"
       },
       "home": "built",
@@ -285,8 +285,8 @@
       "id": "phase-spine",
       "feature": "Phase spine (prep, guests, meal, wind-down)",
       "anchor": {
-        "file": "src/HostShellV2.jsx",
-        "contains": "dayPhases("
+        "file": "src/DayPage.jsx",
+        "contains": "daySpine(event, ros)"
       },
       "home": "built",
       "where": "Today’s run replaces it: one line a step",
@@ -296,7 +296,7 @@
       "id": "how-many-came",
       "feature": "How many came?",
       "anchor": {
-        "file": "src/HostShellV2.jsx",
+        "file": "src/AfterPage.jsx",
         "contains": "applyReconciliation"
       },
       "home": "linked",
@@ -307,7 +307,7 @@
       "id": "thank-yous",
       "feature": "Thank-yous and gifts",
       "anchor": {
-        "file": "src/HostShellV2.jsx",
+        "file": "src/ThanksSheet.jsx",
         "contains": "draftThankYou"
       },
       "home": "linked",
@@ -318,7 +318,7 @@
       "id": "recap",
       "feature": "The recap for guests",
       "anchor": {
-        "file": "src/HostShellV2.jsx",
+        "file": "src/AfterPage.jsx",
         "contains": "draftRecap"
       },
       "home": "linked",

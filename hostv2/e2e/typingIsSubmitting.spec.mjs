@@ -107,7 +107,7 @@ test('THE PRIMARY SLOT SUBMITS: no control impersonates the field\'s cap', async
     if (!el) return null;
     return {
       buttons: [...el.querySelectorAll('button')].map((b) => (b.innerText || '').trim()),
-      hasInput: !!el.querySelector('input'),
+      hasInput: !!el.querySelector('input, textarea'),   // the field is a growing textarea since 12/1/2026
     };
   });
   expect(row, 'the creation input row exists').toBeTruthy();

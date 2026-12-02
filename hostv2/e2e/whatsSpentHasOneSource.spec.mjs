@@ -1,0 +1,364 @@
+// ─── WHAT'S SPENT HAS ONE SOURCE (owner, 12/2/2026, live v2026.12.02.3, iPad
+// landscape, Your money: "What's spent not being tracked") ─────────────────
+// The page read "$0 spent · $0 booked, not paid · of $300" with "What it
+// should cost ✓ Nothing yet". Every way a host records money going out moves
+// the page's one figure: "$X spent" in the lead, "What's spent" on the path,
+// and the bar's room left. Made-up plans only; nothing is sent.
+import { test, expect, settled, openSectionByName, quietDateIn } from './fixtures.mjs';
+
+const PLAN = { id: 'ws-money', name: 'Rosa’s 40th', type: 'Birthday Party', createdAt: '2026-11-20', date: quietDateIn(30),
+  guestMode: 'count', guests: [], budget: [], timeline: [], vendors: [], totalBudget: 300 };
+const DJ = { id: 'dj', name: 'Sable & Sound', category: 'DJ', status: 'Contracted', cost: 200, depositAmt: 50, email: 'dj@example.com', phone: '(555) 010-2200' };
+
+const boot = async (page, [w, h], ev) => {
+  await page.setViewportSize({ width: w, height: h });
+  await page.addInitScript((e) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, ev);
+  await page.goto('?elegant=1&parts=new&shell=new');
+  await settled(page);
+  await openSectionByName(page, 'Your money', { settle: 700 });
+  const kit = page.locator('[data-parts-kit="money"]');
+  await expect(kit).toBeVisible();
+  return kit;
+};
+const openPath = async (kit) => {
+  if (await kit.locator('[data-path-aside]').count()) return;
+  const fold = kit.locator('[data-path-fold] button');
+  if ((await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
+  await expect(kit.locator('[data-path]')).toBeVisible();
+};
+const backToPage = async (page, kit) => {
+  await page.evaluate(() => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); });
+  await page.keyboard.press('Escape');
+  await expect(kit).not.toHaveAttribute('data-under', '');
+};
+
+// The list's pinned bar: its first dollar figure is what's bought so far.
+const cartTotal = async (page) => {
+  const t = (await page.locator('.ftotal-r').innerText()).replace(/\s+/g, ' ');
+  const m = t.match(/\$([\d,]+(?:\.\d\d)?)/);
+  return m ? Number(m[1].replace(/,/g, '')) : 0;
+};
+const usd = (n) => '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+const toMoney = async (page) => {
+  for (let i = 0; i < 3 && await page.locator('.sheet[role="dialog"], [data-parts-kit]').count(); i++) {
+    await page.evaluate(() => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); });
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+  }
+  await openSectionByName(page, 'Your money', { settle: 700 });
+  const kit = page.locator('[data-parts-kit="money"]');
+  await expect(kit).toBeVisible();
+  return kit;
+};
+
+for (const vp of [[1194, 834], [390, 844]]) {
+  test.describe(`${vp[0]}`, () => {
+    // THE OWNER'S REPRO (12/2/2026): items ticked bought on the list ("$80 in
+    // the cart") while Money read "$0 spent" and "Room left $300". Ticking moves
+    // spent and the room left by the same total the list shows; unticking
+    // takes it back out; an estimate says it is one.
+    test('ticking items bought on the shopping list moves spent by the list’s own total', async ({ page }) => {
+      const money0 = await boot(page, vp, { ...PLAN, foodChoices: { food_style: 'Cook/grill yourself' } });
+      await expect(money0.locator('[data-part-lead]')).toContainText('$0 spent');
+      await page.keyboard.press('Escape');
+      await openSectionByName(page, /The spread|Food/, { settle: 700 });
+      const food = page.locator('[data-parts-kit="food"]');
+      await expect(food).toBeVisible();
+      await food.locator('[data-part-rows="groups"] [data-row]').first().click();
+      const sheet = page.locator('.sheet[role="dialog"]').last();
+      // The list opens on its groups; Food holds the lines.
+      const group = sheet.getByRole('button', { name: /^Food \d+ of \d+ bought/ });
+      if (await group.count()) await group.click();
+      const marks = sheet.locator('button[aria-label^="Mark "][aria-label$=" bought"]');
+      for (let i = 0; i < 3; i++) { await marks.first().click(); await page.waitForTimeout(250); }
+      const cart = await cartTotal(page);
+      expect(cart).toBeGreaterThan(0);
+      const barText = (await page.locator('.ftotal-r').innerText()).replace(/\s+/g, ' ');
+      const listed = (barText.match(/\$[\d,]+(?:\.\d\d)?/g) || []).map((t) => Number(t.slice(1).replace(/,/g, ''))).reduce((a, b) => a + b, 0);
+      let kit = await toMoney(page);
+      await expect(kit.locator('[data-part-lead]')).toContainText(usd(cart) + ' spent');
+      await expect(kit.locator('[data-part-lead]')).toContainText('est.');
+      // Room left is the budget less what the list expects in all (owner
+      // ruling, 12/2/2026), and says est. while any of it is.
+      await expect(kit).toContainText(usd(Math.abs(300 - listed)));
+      await expect(kit).toContainText('(est.)');
+      await openPath(kit);
+      await expect(kit.locator('[data-step="spent"]')).toContainText(usd(cart) + ' so far');
+      // Untick one: it leaves spent by its own price, as the list says.
+      await page.keyboard.press('Escape');
+      await openSectionByName(page, /The spread|Food/, { settle: 700 });
+      await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+      const again = page.locator('.sheet[role="dialog"]').last();
+      const group2 = again.getByRole('button', { name: /^Food \d+ of \d+ bought/ });
+      // The group may still be open from the first visit.
+      if (!(await again.locator('button[aria-label^="Unmark "]').count())) await group2.click();
+      await again.locator('button[aria-label^="Unmark "]').first().click();
+      await page.waitForTimeout(250);
+      const cart2 = await cartTotal(page);
+      expect(cart2).toBeLessThan(cart);
+      kit = await toMoney(page);
+      await expect(kit.locator('[data-part-lead]')).toContainText((cart2 > 0 ? usd(cart2) : '$0') + ' spent');
+    });
+
+    // THE OWNER'S SECOND REPRO (12/2/2026): the old sheet read "Your budget's
+    // set — nothing priced yet", "$0 expected" and "Room left $300" while the
+    // list priced $85 ($80 bought, $5 to buy). Ruling: expected reads the list,
+    // spent reads what's bought, room left is budget − expected and says est.,
+    // and "How we got this" names the list. Both money surfaces agree.
+    test('a priced, partly bought list: Money’s expected, spent and room left match it', async ({ page }) => {
+      await boot(page, vp, { ...PLAN, foodChoices: { food_style: 'Cook/grill yourself' } });
+      await page.keyboard.press('Escape');
+      await openSectionByName(page, /The spread|Food/, { settle: 700 });
+      await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+      const sheet = page.locator('.sheet[role="dialog"]').last();
+      const group = sheet.getByRole('button', { name: /^Food \d+ of \d+ bought/ });
+      if (await group.count()) await group.click();
+      const marks = sheet.locator('button[aria-label^="Mark "][aria-label$=" bought"]');
+      for (let i = 0; i < 2; i++) { await marks.first().click(); await page.waitForTimeout(250); }
+      const bar = (await page.locator('.ftotal-r').innerText()).replace(/\s+/g, ' ');
+      const [bought, toGo] = (bar.match(/\$[\d,]+(?:\.\d\d)?/g) || []).map((t) => Number(t.slice(1).replace(/,/g, '')));
+      expect(bought).toBeGreaterThan(0);
+      const listed = bought + toGo;
+      const room = 300 - listed;
+      const kit = await toMoney(page);
+      // The part page.
+      await expect(kit.locator('[data-part-lead]')).toContainText(usd(bought) + ' spent (est., from your shopping list)');
+      await expect(kit).toContainText(room >= 0 ? 'Room left in your budget (est.)' : 'Expected over by (est.)');
+      await expect(kit).toContainText(usd(Math.abs(room)));
+      await expect(kit.locator('[data-parts="costs"], [data-part-rows="costs"]').first()).toContainText('From your shopping list');
+      await openPath(kit);
+      await expect(kit.locator('[data-step="cost"]')).toContainText(usd(listed));
+      // The old sheet, through "How we got this".
+      await kit.locator('[data-how]').click();
+      const old = page.locator('.sheet[role="dialog"]').last();
+      await expect(old).not.toContainText('nothing priced yet');
+      await expect(old).toContainText(usd(listed) + ' expected (est.)');
+      await expect(old).toContainText(usd(bought) + ' actually spent');
+      await expect(old).toContainText('$0 spoken for');
+      await expect(old).toContainText('From your shopping list');
+    });
+
+    // THE OWNER (12/2/2026): "Allow entering paid without the extra click on the
+    // food and beverage or shopping list screen." A bought row carries its own
+    // Paid field; no opening the row first. A typed amount is what she paid.
+    test('a bought row takes what was paid right on the row, and spent reads it', async ({ page }) => {
+      await boot(page, vp, { ...PLAN, foodChoices: { food_style: 'Cook/grill yourself' } });
+      await page.keyboard.press('Escape');
+      await openSectionByName(page, /The spread|Food/, { settle: 700 });
+      await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+      const sheet = page.locator('.sheet[role="dialog"]').last();
+      const group = sheet.getByRole('button', { name: /^Food \d+ of \d+ bought/ });
+      if (await group.count()) await group.click();
+      const mark = sheet.locator('button[aria-label^="Mark "][aria-label$=" bought"]').first();
+      const name = (await mark.getAttribute('aria-label')).replace(/^Mark /, '').replace(/ bought$/, '');
+      // Not bought: no paid field on the row.
+      await expect(sheet.getByLabel('What you paid for ' + name, { exact: true })).toHaveCount(0);
+      await mark.click();
+      // Bought: the field is on the row, with no row opened.
+      const paid = sheet.getByLabel('What you paid for ' + name, { exact: true });
+      await expect(paid).toBeVisible();
+      await expect(sheet.locator('[data-food-open]')).toHaveCount(0);
+      const box = await paid.boundingBox();
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      await paid.fill('24');
+      await paid.press('Enter');
+      await expect.poll(() => page.evaluate((n) => {
+        const ev = JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0];
+        const id = Object.keys(ev.foodGot || {}).find((k) => ev.foodGot[k]);
+        return id ? [ev.foodLocked && ev.foodLocked[id], ev.foodReal && ev.foodReal[id]] : null;
+      })).toEqual([24, true]);
+      // The row says it was paid, and Money counts it as the host's own figure.
+      await expect(sheet.locator('.frow.got').first()).toContainText('$24');
+      // THE OWNER (12/2/2026): "the original ask was to allow host to input true
+      // cost without the extra click of those lines." The field stays on the row
+      // with what she paid in it, and a correction is typed right there.
+      const again = sheet.getByLabel('What you paid for ' + name, { exact: true });
+      await expect(again).toBeVisible();
+      await expect(again).toHaveValue('24');
+      await again.fill('26');
+      await again.press('Enter');
+      await expect.poll(() => page.evaluate(() => {
+        const ev = JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0];
+        const id = Object.keys(ev.foodGot || {}).find((k) => ev.foodGot[k]);
+        return ev.foodLocked[id];
+      })).toBe(26);
+      await expect(sheet.locator('[data-food-open]')).toHaveCount(0);
+      // Opened anyway, its own box holds the amount, and the estimate buttons
+      // give way to one way to clear it.
+      await sheet.getByRole('button', { name: 'Open ' + name, exact: true }).click();
+      const open = sheet.locator('[data-food-open]');
+      await expect(open.locator('.fo-paid')).toHaveValue('26');
+      await expect(open.getByRole('button', { name: /^Low end/ })).toHaveCount(0);
+      await expect(open.getByRole('button', { name: /^High end/ })).toHaveCount(0);
+      await expect(open.getByRole('button', { name: 'Clear what I paid' })).toBeVisible();
+      await open.getByRole('button', { name: 'Close ' + name }).click();
+      const kit = await toMoney(page);
+      await expect(kit.locator('[data-part-lead]')).toContainText('$26 spent');
+      await expect(kit.locator('[data-part-lead]')).not.toContainText('est.');
+    });
+
+    // A PART PRICED WITH ITS DISH never reads "$0–$0" (owner's list, 12/2/2026):
+    // bottled water and juice ride the soft drinks' price, and the row says so.
+    test('a line priced with its dish says “with the soft drinks”, never $0–$0', async ({ page }) => {
+      await boot(page, vp, { ...PLAN, guestEstimate: 12, guestCountSource: 'host', foodChoices: { food_style: 'Cook/grill yourself' } });
+      await page.keyboard.press('Escape');
+      await openSectionByName(page, /The spread|Food/, { settle: 700 });
+      await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+      const sheet = page.locator('.sheet[role="dialog"]').last();
+      const drinks = sheet.getByRole('button', { name: /^Drinks \d+ of \d+ bought/ });
+      if (await drinks.count()) await drinks.click();
+      for (const nm of ['Bottled water', 'Juice']) {
+        const row = sheet.locator('.frow.food-row').filter({ has: page.locator('.f-name', { hasText: nm }) }).first();
+        await expect(row).toBeVisible();
+        await expect(row.locator('.f-price')).not.toContainText('$0');
+        await expect(row.locator('.f-price')).toContainText('with the soft drinks');
+        // Ticked, it takes no Paid field of its own: its price is the soft drinks'.
+        await row.locator('button[aria-label^="Mark "]').click();
+        await expect(sheet.getByLabel('What you paid for ' + nm, { exact: true })).toHaveCount(0);
+      }
+      await expect(sheet).not.toContainText('$0–$0');
+    });
+
+    // THE BAR'S FREE FIGURE (coordinator ruling, 12/2/2026): "$300 of $300 not
+    // yet spoken for" beside "$188 spent" was dishonest. Free is the budget less
+    // what's spent and what's booked, and the label says both.
+    test('the old sheet’s bar: free is budget − spent − booked, “not yet spent or booked”', async ({ page }) => {
+      await boot(page, vp, { ...PLAN, foodChoices: { food_style: 'Cook/grill yourself' } });
+      await page.keyboard.press('Escape');
+      await openSectionByName(page, /The spread|Food/, { settle: 700 });
+      await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+      const sheet = page.locator('.sheet[role="dialog"]').last();
+      const group = sheet.getByRole('button', { name: /^Food \d+ of \d+ bought/ });
+      if (await group.count()) await group.click();
+      await sheet.locator('button[aria-label^="Mark "][aria-label$=" bought"]').first().click();
+      await page.waitForTimeout(250);
+      const spent = await cartTotal(page);
+      expect(spent).toBeGreaterThan(0);
+      const kit = await toMoney(page);
+      await kit.locator('[data-how]').click();
+      const old = page.locator('.sheet[role="dialog"]').last();
+      const cap = old.locator('.mbar-cap');
+      await expect(cap).toHaveText(usd(Math.round(300 - spent)) + ' of $300 not yet spent or booked');
+      await expect(old).not.toContainText('not yet spoken for');
+    });
+
+    // THE RECORD PAYMENT FORM (owner, 1194, 12/2/2026): "Payment / amount"
+    // split across lines and the fields misaligned. Each label sits on its own
+    // line directly over its field, every field starts at one left edge, and
+    // the buttons share their own row.
+    test('the Record payment form: each label over its field, one left edge', async ({ page }) => {
+      const kit = await boot(page, vp, PLAN);
+      await kit.locator('[data-part-action]').click();
+      const form = page.locator('.sheet[role="dialog"]').last().locator('form').filter({ has: page.getByLabel('Payment amount') });
+      await expect(form).toBeVisible();
+      const geo = await form.evaluate((f) => [...f.querySelectorAll('label')].map((l) => {
+        const c = l.querySelector('input, select');
+        const lb = l.getBoundingClientRect(); const cb = c.getBoundingClientRect();
+        const r = document.createRange(); r.selectNodeContents(l.firstChild); const tb = r.getBoundingClientRect();
+        return { text: l.firstChild.textContent, textLeft: tb.left, textBottom: tb.bottom, textLines: Math.round(tb.height / parseFloat(getComputedStyle(l).lineHeight || '20')), ctrlLeft: cb.left, ctrlTop: cb.top, labelLeft: lb.left };
+      }));
+      expect(geo.length).toBeGreaterThanOrEqual(2);
+      const left = geo[0].ctrlLeft;
+      for (const g of geo) {
+        expect(g.textBottom).toBeLessThanOrEqual(g.ctrlTop + 1);      // the words are above the field
+        expect(Math.abs(g.textLeft - g.ctrlLeft)).toBeLessThanOrEqual(1); // and start where it starts
+        expect(Math.abs(g.ctrlLeft - left)).toBeLessThanOrEqual(1);       // every field on one edge
+      }
+      const btns = await form.locator('button').evaluateAll((bs) => bs.map((b) => b.getBoundingClientRect().top));
+      expect(Math.abs(btns[0] - btns[1])).toBeLessThanOrEqual(1);
+      expect(btns[0]).toBeGreaterThan(Math.max(...geo.map((g) => g.ctrlTop)));
+    });
+
+    // THE LIST SAYS WHAT BOUGHT MEANS (owner, 12/2/2026, "look at all 3"):
+    // a bought line with no amount reads as an estimate, not a green price; the
+    // bar says bought / paid / still to buy, never "in the cart"; and a tag
+    // that sits on every line of a group is dropped there.
+    test('bought rows read est., the bar says bought / paid, and every-line tags go', async ({ page }) => {
+      await boot(page, vp, { ...PLAN, guestEstimate: 12, guestCountSource: 'host', foodChoices: { food_style: 'Cook/grill yourself' } });
+      await page.keyboard.press('Escape');
+      await openSectionByName(page, /The spread|Food/, { settle: 700 });
+      await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+      const sheet = page.locator('.sheet[role="dialog"]').last();
+      for (const g of ['Food', 'Drinks', 'Supplies']) {
+        const b = sheet.getByRole('button', { name: new RegExp('^' + g + ' \\d+ of \\d+ bought') });
+        if (await b.count() && !(await b.evaluate((e) => e.closest('.fgroup').classList.contains('open')))) await b.click();
+      }
+      const bar = page.locator('.ftotal-r');
+      await expect(bar).toHaveText('nothing bought yet');
+      const row = (nm) => sheet.locator('.frow.food-row').filter({ has: page.locator('.f-name', { hasText: nm }) }).first();
+      // Bought, no amount: "est. $X" and "bought", never the green range.
+      await row('Chips').locator('button[aria-label="Mark Chips bought"]').click();
+      await expect(row('Chips').locator('.f-price')).toContainText(/^est\. \$\d+\s*bought$/);
+      await expect(bar).toHaveText(/^\$\d+ bought \(est\.\) · \$[\d,]+ still to buy$/);
+      // Paid: the bar says paid.
+      const paid = sheet.getByLabel('What you paid for Chips', { exact: true });
+      await paid.fill('9'); await paid.press('Enter');
+      await expect(bar).toHaveText(/^\$9 paid · \$[\d,]+ still to buy$/);
+      // Part paid, part estimated: it says how much is still an estimate.
+      await row('Salad').locator('button[aria-label="Mark Salad bought"]').click();
+      await expect(bar).toHaveText(/^\$\d+ bought \(\$\d+ est\.\) · \$[\d,]+ still to buy$/);
+      await expect(sheet).not.toContainText('in the cart');
+      // Every supply line is essential by construction, so the tag says nothing there.
+      const supplies = sheet.locator('.fgroup').filter({ has: page.locator('.fg-label', { hasText: /^Supplies/ }) });
+      await expect(supplies.locator('.frow.food-row').first()).toBeVisible();
+      await expect(supplies.locator('.tag.essential')).toHaveCount(0);
+      // Where it distinguishes lines, it stays: Soft drinks is, Beer / wine isn't.
+      await expect(row('Soft drinks').locator('.tag.essential')).toHaveCount(1);
+      await expect(row('Beer / wine').locator('.tag.essential')).toHaveCount(0);
+    });
+
+    test('nothing priced yet: what it should cost is open, not done beside “Nothing yet”', async ({ page }) => {
+      const kit = await boot(page, vp, PLAN);
+      await openPath(kit);
+      const cost = kit.locator('[data-step="cost"]');
+      await expect(cost).toContainText('Nothing yet');
+      await expect(cost).not.toHaveAttribute('data-state', 'done');
+      await expect(kit.locator('[data-part-action]')).toHaveText('Log a payment');
+    });
+
+    test('Log a payment records and moves what’s spent', async ({ page }) => {
+      const kit = await boot(page, vp, PLAN);
+      await expect(kit.locator('[data-part-lead]')).toContainText('$0 spent');
+      await kit.locator('[data-part-action]').click();
+      const sheet = page.locator('.sheet[role="dialog"]').last();
+      await sheet.getByLabel('Payment category').fill('Cake');
+      await sheet.getByLabel('Payment amount').fill('40');
+      await sheet.getByRole('button', { name: 'Record payment' }).click();
+      await backToPage(page, kit);
+      await expect(kit.locator('[data-part-lead]')).toContainText('$40 spent');
+      await openPath(kit);
+      await expect(kit.locator('[data-step="spent"]')).toContainText('$40 so far');
+      await expect(kit.locator('[data-step="spent"]')).toHaveAttribute('data-state', 'done');
+    });
+
+    test('a vendor set to “Deposit paid” counts the deposit as spent', async ({ page }) => {
+      const kit = await boot(page, vp, { ...PLAN, vendors: [DJ] });
+      await expect(kit.locator('[data-part-lead]')).toContainText('$0 spent');
+      await kit.getByRole('button', { name: 'More' }).click();
+      await page.locator('[data-more] [data-row="vendors"]').click();
+      const sheet = page.locator('.sheet[role="dialog"]').last();
+      await sheet.locator('[data-vaction="booking"]').first().click();
+      await sheet.getByRole('button', { name: /^Deposit paid — / }).click();
+      await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].vendors[0].depositPaid)).toBe(true);
+      // The deposit is in, so the chip that asks for it is gone.
+      await expect(sheet.getByRole('button', { name: 'Mark deposit paid' })).toHaveCount(0);
+      await backToPage(page, kit);
+      await expect(kit.locator('[data-part-lead]')).toContainText('$50 spent');
+      await openPath(kit);
+      await expect(kit.locator('[data-step="spent"]')).toContainText('$50 so far');
+      await expect(kit.locator('[data-step="owed"]')).toContainText('$150');
+    });
+
+    test('a shopping line bought at the host’s own price is spent without a headcount', async ({ page }) => {
+      // A line the host added with its own price, checked off as bought.
+      const kit = await boot(page, vp, { ...PLAN, foodAdd: [{ id: 'add-cake', name: 'Bakery cake', cost: 18 }], foodGot: { 'add-cake': true } });
+      await expect(kit.locator('[data-part-lead]')).toContainText('$18 spent');
+      await openPath(kit);
+      await expect(kit.locator('[data-step="spent"]')).toContainText('$18 so far');
+    });
+  });
+}

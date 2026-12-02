@@ -21,8 +21,8 @@ const openCreate = async (page, sentence) => {
   await page.getByText(/Start my event/i).first().click();
   const box = page.getByPlaceholder(/crab feast/i).first();
   await box.fill(sentence);
-  // The confirm screen's date row opens from the date chip.
-  const chip = page.locator('button', { hasText: /pick a day|^[A-Z][a-z]{2} \d/ }).first();
+  // The confirm screen's date editor opens from the Date row (rows, owner 12/1/2026).
+  const chip = page.locator('[data-heard-row="date"]');
   await chip.waitFor({ state: 'visible', timeout: 15000 });
   await chip.click();
   await expect(page.locator('input[type="date"]').first()).toBeVisible({ timeout: 10000 });

@@ -2858,30 +2858,36 @@ button:disabled, .cta:disabled{ pointer-events:none; }
   position:relative; border-radius:22px; padding:20px 20px 18px; overflow:hidden;
   display:flex; flex-direction:column; min-height:calc(852px - 132px);
   color:#1a1a1a;
-  background:
-    radial-gradient(130% 90% at 32% -10%, rgba(255,253,248,.98), rgba(253,250,245,0) 58%),
-    radial-gradient(160% 120% at 50% 118%, rgba(226,213,192,.5), rgba(240,232,218,0) 46%),
-    linear-gradient(168deg, var(--paper-top) 0%, var(--stock-paper) 48%, var(--paper-foot) 100%);
+  /* ONE EVEN COLOR (owner, 12/2/2026: "Gradient coming from the top left is still
+     too strong … more consistency in the color across the paper"): the lit
+     top-left and the warm foot are gone; a gentle straight-down shade is left. */
+  background:linear-gradient(180deg, var(--paper-top) 0%, var(--stock-paper) 38%, var(--paper-foot) 100%);
+  isolation:isolate;
   box-shadow:
     inset 0 0 0 1px rgba(196,178,148,.5), inset 0 2px 0 rgba(255,255,255,.95),
     inset 1.5px 0 0 rgba(255,255,255,.55), inset -1.5px 0 1px rgba(140,110,70,.12),
     inset 0 -2px 3px rgba(140,110,70,.14),
     0 1px 2px rgba(60,40,20,.18), 0 6px 14px -6px rgba(60,40,20,.22), 0 26px 60px -24px rgba(60,40,20,.5);
 }
-.inv2-sheet::before{ content:""; position:absolute; inset:0; pointer-events:none; mix-blend-mode:multiply;
+/* The paper's grain and its light sit UNDER the copy (owner, 12/1/2026: "Don't
+   want copy to have gradient on top"): on a phone .inv2-face is display:contents,
+   so z-index:1 on the sheet's children never reached the text. The sheet is its
+   own layer (isolation, above) and these paint at -1 inside it. The 420px cloud
+   layer is gone (owner, 12/2/2026: "too mottled"); the fine grain stays.
+   No blend mode on either layer: a blend inside the sheet makes Chrome draw the
+   copy into an offscreen layer and drop subpixel text smoothing, so where it is on
+   (CI, Windows, Linux) the copy's own pixels change with the paper. At this
+   grain's strength plain alpha matches multiply/screen within 4/255. */
+.inv2-sheet::before{ content:""; position:absolute; inset:0; pointer-events:none; z-index:-1;
   background-image:
     repeating-linear-gradient(0deg, rgba(120,96,60,.05) 0 1px, rgba(120,96,60,0) 1px 3px),
     repeating-linear-gradient(90deg, rgba(120,96,60,.038) 0 1px, rgba(120,96,60,0) 1px 4px),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='t'%3E%3CfeTurbulence stitchTiles='stitch' type='fractalNoise' baseFrequency='0.8' numOctaves='2' seed='11'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.45 0 0 0 0 0.38 0 0 0 0 0.28 0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23t)'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='m'%3E%3CfeTurbulence stitchTiles='stitch' type='fractalNoise' baseFrequency='0.03' numOctaves='3' seed='4'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.48 0 0 0 0 0.40 0 0 0 0 0.28 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23m)'/%3E%3C/svg%3E");
-  background-size:auto, auto, 300px 300px, 420px 420px;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='t'%3E%3CfeTurbulence stitchTiles='stitch' type='fractalNoise' baseFrequency='0.8' numOctaves='2' seed='11'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.45 0 0 0 0 0.38 0 0 0 0 0.28 0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23t)'/%3E%3C/svg%3E");
+  background-size:auto, auto, 300px 300px;
 }
-.inv2-sheet::after{ content:""; position:absolute; inset:0; pointer-events:none;
-  background:
-    linear-gradient(118deg, rgba(255,255,255,.62) 0%, rgba(255,255,255,.16) 26%, rgba(255,255,255,0) 42%),
-    radial-gradient(140% 105% at 50% 45%, rgba(0,0,0,0) 62%, rgba(110,85,50,.10) 100%),
-    linear-gradient(0deg, rgba(120,96,60,.09) 0%, rgba(120,96,60,0) 20%),
-    linear-gradient(180deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 8%);
+.inv2-sheet::after{ content:""; position:absolute; inset:0; pointer-events:none; z-index:-1;
+  /* No sheen (the 118° white wash read as a gradient on the copy); a faint edge only. */
+  background:radial-gradient(140% 105% at 50% 45%, rgba(0,0,0,0) 72%, rgba(110,85,50,.05) 100%);
 }
 .inv2-sheet > *{ position:relative; z-index:1; }
 /* The card fills the screen's height through tablet portrait (was phones only,
@@ -2915,26 +2921,23 @@ button:disabled, .cta:disabled{ pointer-events:none; }
   --paper-top:#191b1f; --stock-paper:#131518; --paper-foot:#0d0f11;
   --hue:#d99a63; --hue-deep:#c9854f; --stock-ink:#e4dbc6; --stock-sub:#a89f8e;
   color:#ece5d8;
-  background:
-    radial-gradient(130% 90% at 32% -10%, rgba(44,47,52,.85), rgba(22,24,27,0) 58%),
-    radial-gradient(160% 120% at 50% 118%, rgba(0,0,0,.55), rgba(20,22,25,0) 46%),
-    linear-gradient(168deg, var(--paper-top) 0%, var(--stock-paper) 48%, var(--paper-foot) 100%);
+  /* One even color (owner, 12/2/2026): the fixed grey glow at the top left read
+     as a wash over a colored paper ("too washed"); the paper's own shade is left. */
+  background:linear-gradient(180deg, var(--paper-top) 0%, var(--stock-paper) 38%, var(--paper-foot) 100%);
   box-shadow:
     inset 0 0 0 1px rgba(255,244,224,.09), inset 0 1.5px 0 rgba(255,246,230,.14),
     inset 0 -2px 3px rgba(0,0,0,.5),
     0 1px 2px rgba(0,0,0,.5), 0 26px 60px -24px rgba(0,0,0,.85);
 }
-.inv2-dark .inv2-sheet::before{ mix-blend-mode:screen; opacity:.85;
+.inv2-dark .inv2-sheet::before{ opacity:.45; /* was .85: "too mottled" (owner, 12/2/2026) */
   background-image:
     repeating-linear-gradient(0deg, rgba(236,229,216,.045) 0 1px, rgba(236,229,216,0) 1px 3px),
     repeating-linear-gradient(90deg, rgba(236,229,216,.035) 0 1px, rgba(236,229,216,0) 1px 4px),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='td'%3E%3CfeTurbulence stitchTiles='stitch' type='fractalNoise' baseFrequency='0.8' numOctaves='2' seed='11'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.92 0 0 0 0 0.86 0 0 0 0 0.74 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23td)'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='md'%3E%3CfeTurbulence stitchTiles='stitch' type='fractalNoise' baseFrequency='0.03' numOctaves='3' seed='4'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.90 0 0 0 0 0.84 0 0 0 0 0.70 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23md)'/%3E%3C/svg%3E");
-  background-size:auto, auto, 300px 300px, 420px 420px;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='td'%3E%3CfeTurbulence stitchTiles='stitch' type='fractalNoise' baseFrequency='0.8' numOctaves='2' seed='11'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.92 0 0 0 0 0.86 0 0 0 0 0.74 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23td)'/%3E%3C/svg%3E");
+  background-size:auto, auto, 300px 300px;
 }
 .inv2-dark .inv2-sheet::after{ background:
-    linear-gradient(118deg, rgba(255,246,228,.10) 0%, rgba(255,246,228,.03) 26%, rgba(255,255,255,0) 42%),
-    radial-gradient(140% 105% at 50% 45%, rgba(0,0,0,0) 58%, rgba(0,0,0,.4) 100%);
+    radial-gradient(140% 105% at 50% 45%, rgba(0,0,0,0) 72%, rgba(0,0,0,.14) 100%);
 }
 /* muted (somber) keeps the cream stock but trades the hue for quiet taupe */
 .inv2-muted .inv2-sheet{ --hue:#8a7a66; --hue-deep:#6f6152; }
@@ -5695,8 +5698,10 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
   display:flex; align-items:center;
 }
 /* watch-row deliberately keeps its top alignment: its rows wrap to two lines and
-   centring a wrapped row moves the first line off the rhythm of the ones above. */
-.hero.elegant .watch-row{ align-items:flex-start; padding-block:12px; }
+   centring a wrapped row moves the first line off the rhythm of the ones above.
+   Its floor is --tap-min (46), the gate's own number: a one-line row ("If a guest
+   who has been drinking drives home", 12/2/2026) measured 44 against it. */
+.hero.elegant .watch-row{ align-items:flex-start; padding-block:12px; min-height:var(--tap-min); }
 
 /* PILLS DO NOT GROW. A pill is a chip — inflating it to 44px would make the
    quietest element on the surface one of the loudest, which is the opposite of
@@ -7315,8 +7320,8 @@ button.vc-pill::after{
 /* The bar baseline-aligns two runs of text; a button in the right slot has to
    centre against them instead, or it hangs low by its own descender space. */
 .ftotal-exit{ align-items:center; }
-.ftotal-l{ font-size:14px; font-weight:600; color:var(--ink); }
-.ftotal-r{ font-size:13px; font-weight:400; color:var(--muted); text-align:right; }
+.ftotal-l{ font-size:14px; font-weight:600; color:var(--ink); white-space:nowrap; flex:0 0 auto; }
+.ftotal-r{ font-size:13px; font-weight:400; color:var(--muted); text-align:right; min-width:0; }
 
 /* ── ATTENTION ON THE WAY OUT (host, 2026-09-24) ─────────────────────────────
    "when making Your Choices selections Done should use attention system to draw
@@ -9234,6 +9239,20 @@ button.tt-row{ cursor:pointer; }
 .tt-pill .tt-act{ flex:0 0 46px; width:46px; height:var(--tap-min,46px); padding:0; border:0; background:none; color:var(--ink-soft); }
 .tt-pill .tt-act .srail-i{ width:20px; height:20px; }
 @media (prefers-reduced-motion: reduce){ .tt-bar.tt-pill{ transition:none; } }
+/* THE PILL AT 320 (12/1/2026): at 15px the four names need ~205px and the
+   pill gives them ~177px, so every segment sank to its 44px floor and the
+   longer names spilled over their neighbors ("The Day" 14px into "After").
+   Below 360 the names drop to 14px, the pill sits 8px from the edges, and
+   the icon buttons and the divider give back what they can: the buttons keep
+   the 44px tap floor (a short name sits centered in it, which is its clear
+   space). ~201px for ~196px of names. Every name stays whole.
+   Pinned: theTabLabelsKeepClearAt320 (?shell=old). */
+@media (max-width: 359px){
+  .tt-bar.tt-pill{ left:8px; right:8px; }
+  .tt-pill .tt-seg .tt-seg-b{ padding:0 2px; font-size:14px; }
+  .tt-pill-div{ margin:12px 2px; }
+  .tt-pill .tt-act{ flex-basis:44px; width:44px; }
+}
 
 /* The index on a phone: the tall iPad's tiles, two to a row. */
 .stagewrap[data-pill="1"] .tt-tiles{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
@@ -9544,6 +9563,16 @@ input[data-cue], textarea[data-cue]{ outline:revert-layer; border-color:color-mi
 .f-price .amt{font-size:var(--t-row)}
 .f-price-s{font-size:var(--t-caption-min); color:var(--muted); font-weight:600; white-space:nowrap}
 .frow.got .f-price .amt{color:var(--ok)}
+.frow.got .f-price .amt.amt-est{color:var(--muted)}
+.f-price .amt.amt-note, .frow.got .f-price .amt.amt-note{font-size:var(--t-caption-min); font-weight:600; color:var(--muted); white-space:normal; max-width:9em; text-align:right}
+/* Paid, right on the bought row (owner, 12/2/2026): no opening the row first. */
+.frow.food-row.has-paid + .f-paid-row{border-top:0}
+.f-paid-row{display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2) var(--sp-3); padding:0 var(--sp-2) var(--sp-3) 48px}
+.f-paid-l{font-weight:650; font-size:var(--t-row)}
+.f-paid-box{display:inline-flex; align-items:center; padding:0 12px; border:1px solid var(--line); border-radius:10px; color:var(--ink); font-variant-numeric:tabular-nums}
+.f-paid-box:focus-within{border-color:var(--steel-soft)}
+.f-paid-box input{border:0; background:transparent; color:inherit; font:inherit; font-size:16px; width:6.5em; min-height:44px; padding:0 0 0 4px; outline:none}
+.f-paid-est{font-size:var(--t-caption-min); color:var(--muted)}
 .f-chev{flex:0 0 auto; align-self:center; color:var(--faint); font-size:18px}
 /* In the store: a bigger check, the store's product first. */
 .frow.food-row.run .fcheck-hit{flex-basis:64px; min-height:64px; align-items:center; padding:0}
@@ -10177,6 +10206,52 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
   .stagewrap[data-shell="side"] .board[data-shell-view="next"]:has(.then-fold) > .hero > .escreen > .eprog,
   .stagewrap[data-shell="side"] .board[data-shell-view="next"]:has(.then-fold) [data-calls-link]{ display:none !important; }
 }
+/* YOUR PLAN, THE SAME WAY (owner, 12/2/2026: "Yes, render it", then "go with
+   recommended"). From 1280 wide, Your plan is one column of the plan's work
+   (760 at most) with Where you stand in a 320 panel beside it, top-aligned with
+   the title: the count, Guests and Budget stay in view while the column scrolls.
+   The part chips are not in the panel: the sidebar beside it already lists every
+   part with its state (UX_11 rule 8, one door). Under 1280 nothing changes. */
+.part-chips{ display:flex; }
+/* Where you stand is a section heading here, like Who's confirmed and Worth
+   having a plan for beside it (owner, 12/2/2026: "Where You Stand title blends
+   in"): the board's small muted tile label read as a caption. The type scale's
+   small-label rule is !important, so this is too. */
+.stagewrap[data-shell="side"] .board[data-shell-view="plan"] .hero.elegant .bento .tile-a > .t-label{
+  font-size:var(--t-section) !important; font-weight:700 !important; letter-spacing:-.01em !important; color:var(--ink); margin:0 0 var(--sp-2); }
+@media (min-width:1280px){
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"]{ display:grid; grid-template-columns:minmax(0, 760px) 320px minmax(0, 1fr); column-gap:var(--sp-7); align-items:start; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] > *,
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] > .hero > *{ grid-column:1 !important; grid-row:auto !important; min-width:0; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] > .hero > .bento{ grid-column:2 !important; grid-row:1 / span 30 !important; position:sticky; top:var(--sp-5); }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .bento .part-chips{ display:none !important; }
+  /* The panel, on one 16px step with a hairline between blocks: the count and
+     its bar, what is past its date, Guests, Budget (owner, 12/2/2026, "Yes"). */
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .bento .tile-a{ display:flex; flex-direction:column; padding:0 0 var(--sp-4); }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .bento .tile-a > .v-meta{ display:none; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .bento .tile-a > .t-label{ order:-2; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .bento .ws-count{ display:block; order:-1; }
+  /* align-self: the bar's box is a column that some plans end-align (Wanda, the
+     crab feast), which left the bar 0 wide; it always spans the panel. */
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .bento .tile-a .bar{ align-self:stretch; width:100%; height:4px; margin:var(--sp-2) 0 0; background:var(--seg-open); border-radius:var(--r-pill); }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .bento .tile-a .bar > i{ background:var(--seg-done); border-radius:var(--r-pill); }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .bento .ws-late{ display:grid; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .hero.elegant .bento .tile-b,
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .hero.elegant .bento .tile-c{ flex-wrap:wrap; row-gap:var(--sp-1); padding:var(--sp-4) 0; border-top:1px solid var(--line-soft); }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .hero.elegant .bento .tile-b .t-label,
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .hero.elegant .bento .tile-c .t-label{ color:var(--ink); }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .hero.elegant .bento .t-sub{ margin:0; font-size:var(--t-meta); font-weight:400; line-height:1.45; }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .hero.elegant .bento .t-sub b{ font-weight:600; color:var(--ink); }
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .hero.elegant .bento .tile-b .t-num,
+  .stagewrap[data-shell="side"] .board[data-shell-view="plan"] .hero.elegant .bento .tile-c .t-num{ margin:0; }
+}
+.ws-count, .ws-late{ display:none; }
+.ws-count{ margin:0; font-size:var(--t-label); font-weight:600; color:var(--ink); }
+.ws-count > span{ font-weight:400; color:var(--muted); }
+.ws-late{ grid-template-columns:1fr auto; align-items:center; gap:var(--sp-2); width:100%; margin:var(--sp-3) 0 0; padding:var(--sp-3);
+  background:var(--warn-tint); border:0; border-radius:var(--r-md); color:var(--ink); font:inherit; font-size:var(--t-body-s); line-height:1.35; text-align:left; cursor:pointer; }
+.ws-late-t small{ display:block; margin:0 0 2px; font-size:var(--t-meta); font-weight:600; color:var(--warn); }
+.ws-late .chev{ color:var(--muted); }
 /* ── THREE COLUMNS: SIDEBAR · LIST · OPEN CARD (owner, 11/30/2026) ──────────
    From 1024 with the sidebar up, a card that People you're hiring or Calls to
    make opens one tap down docks beside the page (HostShellV2 partsBeside). The
@@ -10216,3 +10291,79 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
    aLongActionLeavesTheMore). */
 .gk.gk-v2[data-beside] .tablet .action{ position:static; max-width:none; padding:10px 24px 12px; }
 .gk.gk-v2[data-beside] .tablet .action .primary{ width:100%; min-height:52px; }
+
+/* ── CREATE, ON THE WAVE 1 FRAME (owner, 12/1/2026: approved from renders) ────
+   CreatePage.jsx. The question wears the display size (h1.mega above), the
+   line under it the verdict size, headings the section size, and "What I
+   heard" is Next step's row: a label at the label size, a value at meta, a
+   faint arrow. From 1280 wide the rows and the button sit in Next step's
+   panel beside the question (the .then-fold panel's border and band); under
+   1280 they fall under the field, and the button spans the column, pinned. */
+.create-head{ display:flex; flex-direction:column; }
+.create-sub{ font-size:var(--t-verdict); font-weight:400; color:var(--muted); line-height:1.4; margin:0 0 var(--sp-2); max-width:62ch; }
+.create-inputrow{ margin-top:var(--sp-3); }
+#smart-text-input{ display:block; width:100%; box-sizing:border-box; min-height:56px; resize:none; overflow:hidden; font-family:inherit; line-height:1.4; }
+.create-get{ margin-top:var(--sp-4); max-width:40ch; }
+.create-intake{ margin-top:var(--sp-5); display:flex; flex-direction:column; gap:var(--sp-3); width:100%; }
+.create-q{ font-size:var(--t-label); font-weight:600; color:var(--ink); margin-top:var(--sp-2); }
+.create-intake > .create-q:first-child{ margin-top:0; }
+.create-more{ align-self:flex-start; background:none; border:none; padding:var(--sp-2) 0; min-height:var(--tap-min); font:inherit; font-size:var(--t-meta); font-weight:600; color:var(--steel-soft); cursor:pointer; text-align:left; }
+.create-flush{ margin:0; }
+.create-note{ margin:var(--sp-1) 0 0; }
+.create-build{ margin-top:var(--sp-2); }
+.create-build:disabled{ opacity:.5; }
+.create-h{ font-size:var(--t-section); font-weight:700; letter-spacing:-.01em; color:var(--ink); margin:0 0 var(--sp-1); }
+.create-ask{ margin-top:var(--sp-5); }
+.create-ask .typebrowser{ margin-top:var(--sp-3); }
+.heard-panel{ margin-top:var(--sp-5); }
+.heard-row{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); width:100%; min-height:var(--tap-min); padding:var(--sp-3) 0; border:none; border-top:1px solid var(--hair-07); background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; }
+[data-heard] > .heard-row:first-child{ border-top:none; }
+div.heard-row{ cursor:default; }
+.heard-t{ flex:0 0 auto; font-size:var(--t-label); font-weight:600; }
+.heard-v{ display:flex; align-items:center; gap:var(--sp-2); min-width:0; font-size:var(--t-meta); color:var(--ink-soft); text-align:right; }
+.heard-v.unset{ color:var(--muted); }
+.heard-v.bad{ color:var(--danger); font-weight:600; }
+button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight:800; }
+.heard-editor{ padding:0 0 var(--sp-3); }
+.heard-editor .hc-row{ margin-top:0; }
+.create-notes > *{ margin:var(--sp-3) 0 0; }
+.create-notes > .create-dropped{ margin-top:var(--sp-5); }
+.create-quotes{ font-size:var(--t-row); color:var(--ink-soft); margin:var(--sp-1) 0 0; }
+.create-stage.has-heard > .create-submitbar{ margin-top:var(--sp-5); }
+.create-submitbar .cta.big{ width:100%; }
+.create-submitbar .create-why{ color:var(--danger); font-weight:600; margin:0 0 var(--sp-2); }
+.create-submitbar .create-planline{ margin-top:var(--sp-2); }
+@media (min-width:1280px){
+  .create-stage.has-heard{ display:grid; grid-template-columns:minmax(0,1fr) 340px; column-gap:var(--sp-6); align-items:start;
+    grid-template-areas:"head panel" "notes panel" "notes submit" "notes ."; grid-template-rows:auto auto auto 1fr; }
+  .create-stage.has-heard > .create-head{ grid-area:head; }
+  .create-stage.has-heard > .create-notes{ grid-area:notes; }
+  .create-stage.has-heard > .heard-panel{ grid-area:panel; margin-top:var(--sp-2); padding:var(--sp-4) var(--sp-5) var(--sp-2);
+    border:1px solid var(--line-soft); border-bottom:none; border-radius:var(--r-md) var(--r-md) 0 0; background:var(--bg-band); }
+  /* A stage class, not :has() (owner, 12/1/2026): CreatePage sets has-submit when it draws the button. */
+  .create-stage.has-heard:not(.has-submit) > .heard-panel{ border-bottom:1px solid var(--line-soft); border-radius:var(--r-md); }
+  .create-stage.has-heard > .create-submitbar{ grid-area:submit; position:static; margin:0; padding:var(--sp-2) var(--sp-5) var(--sp-4);
+    border:1px solid var(--line-soft); border-top:none; border-radius:0 0 var(--r-md) var(--r-md); background:var(--bg-band); }
+}
+/* The Record payment form (owner, 1194, 12/2/2026): each label over its field,
+   one left edge, the buttons on their own row. */
+.payform{display:grid; gap:var(--sp-3); max-width:480px}
+.payform > .grounding{margin:0}
+.payform label{display:grid; gap:var(--sp-1); font-weight:600; justify-items:start}
+.payform label > .field{width:100%; margin:0}
+.payform-acts{display:flex; flex-wrap:wrap; gap:var(--sp-2)}
+
+/* What you paid has one entry (owner, 12/2/2026). */
+.receipt-total{display:grid; gap:var(--sp-2); margin:var(--sp-4) 0; padding:var(--sp-4); border:1px solid var(--line); border-radius:12px}
+.receipt-total .rt-head{font-weight:700; font-size:var(--t-row)}
+.receipt-total .fine{margin:0}
+.rt-row{display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2)}
+.rt-row .mini{min-height:44px}
+.paid-entry{display:grid; gap:var(--sp-3)}
+.paid-entry .pe-h{margin:var(--sp-2) 0 0; font-size:var(--t-row); font-weight:700}
+.paid-entry > .fine{margin:0}
+.pe-list{display:grid}
+.pe-row{display:flex; align-items:center; gap:var(--sp-3); padding:var(--sp-2) 0; border-top:1px solid var(--line-soft)}
+.pe-name{flex:1; min-width:0; display:grid; gap:2px; font-weight:600}
+.pe-name .fine{font-weight:400; color:var(--muted)}
+.paid-entry .receipt-total{margin:0}

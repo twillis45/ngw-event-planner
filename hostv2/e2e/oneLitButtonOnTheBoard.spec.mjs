@@ -62,6 +62,13 @@ const STATES = [
   { label: 'Wanda far-out', id: 'ev-x-wanda' },
   { label: 'Graduation (past)', id: 'ev-x-graduation' },
   { label: 'a destination trip with its dinner', custom: TRIP },
+  // THE DAY OF (owner, 12/2/2026: "make the bar echo the day-of button too").
+  // The elegant board's hero is the day's cue card ("Run the day"); the full
+  // board's day-of hero is the queue's ask ("Open the list"), which the bar
+  // said "Run the day" over. The no-cue branch ("Open the day" / "See the
+  // day", no card) needs a live day with an empty run of show, which no seed
+  // gives; the observer reads its button from the hero zone.
+  { label: 'Game Night day-of', id: 'test-two-days', patch: { date: dateIn(0), ...VENUE } },
 ];
 
 const boot = async (page, state, theme, elegant = '1', extra = '') => {
@@ -108,11 +115,59 @@ const litOnBoard = () => {
   return { lit, found };
 };
 
+// Runs in the page: is the hero's ask on screen, and is the pinned bar?
+//
+// THE BAR ECHOES AN ASK THAT HAS LEFT (12/1/2026). The bar was driven by an
+// observer on `.hzone`, the hero's display slot. The ask sits BELOW that slot,
+// on the hero card, so at 860x430 on "Dinner T-1, vendors" the slot left the
+// screen at scrollTop ~300 and the bar appeared while "Go with family-style"
+// was still whole on screen until ~480, in both themes. The lit count above
+// stopped seeing it once the bar went soft, so it is measured here directly:
+// at no scroll stop may the bar and the hero's ask both be on screen.
+//
+// The ask is the hero card's first `.cta` that is not `.soft` or `.ghost`
+// (every hero branch, the day-of cue included, renders an `.hero-card`; the
+// dark soft tier is CSS, not a class). On screen means inside the viewport
+// AND inside every clipping ancestor, since wider frames scroll inner columns.
+const echoState = () => {
+  const visibleIn = (e) => {
+    if (!e || !e.getClientRects().length) return false;
+    const b = e.getBoundingClientRect();
+    let top = 0, bottom = innerHeight, left = 0, right = innerWidth;
+    for (let a = e.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+      if (!/(auto|scroll|hidden|clip)/.test(getComputedStyle(a).overflowY)) continue;
+      const r = a.getBoundingClientRect();
+      top = Math.max(top, r.top); bottom = Math.min(bottom, r.bottom);
+      left = Math.max(left, r.left); right = Math.min(right, r.right);
+    }
+    return b.bottom > top && b.top < bottom && b.right > left && b.left < right;
+  };
+  // The hero card's button; a hero with no card (the day of, with no
+  // schedule) holds its button in the hero zone itself.
+  const card = document.querySelector('.hero .hero-card') || document.querySelector('.hero .hzone');
+  const ask = card && ([...card.querySelectorAll('.cta')].find((c) => c.getClientRects().length && !c.matches('.soft, .ghost'))
+    || [...card.querySelectorAll('.cta')].find((c) => c.getClientRects().length));
+  const bar = document.querySelector('.next-bar');
+  return {
+    ask: ask ? (ask.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 40) : null,
+    askOnScreen: visibleIn(ask),
+    bar: bar ? (bar.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 50) : null,
+    barOnScreen: visibleIn(bar),
+    // The bar's wording against the button it echoes, in full. Not compared
+    // when the bar says the board is quiet: that repeats no hero button. The
+    // day of is compared too (12/2/2026): its bar echoes the day's button.
+    askText: ask ? (ask.innerText || '').replace(/\s+/g, ' ').trim() : null,
+    barTitle: bar ? ((bar.querySelector('.nb-title') || {}).innerText || '').replace(/\s+/g, ' ').trim() : null,
+  };
+};
+
 // Walk every scroller on the board (the phone scrolls `.app`, wider frames
 // scroll inner columns) from top to bottom, collecting lit controls as it goes.
 const walkBoard = async (page) => {
   const seen = new Map();
   const together = [];
+  const echoed = [];
+  const misnamed = [];
   let barSeen = false;
   const take = async () => {
     const r = await page.evaluate(litOnBoard);
@@ -121,6 +176,13 @@ const walkBoard = async (page) => {
     for (const f of r.found) seen.set(`${f.hero ? 'hero' : 'board'}:${f.label}`, f);
     const onScreen = r.found.filter((f) => f.onScreen);
     if (onScreen.length > 1) together.push(onScreen.map((f) => f.label).join(' + '));
+    const e = await page.evaluate(echoState);
+    if (e.askOnScreen && e.barOnScreen) echoed.push(`${e.ask} + ${e.bar}`);
+    // THE BAR SAYS WHAT THE BUTTON SAYS (owner, 12/2/2026). It read the queue
+    // head's title ("Resolve 6 decisions") over a hero whose button said "Go
+    // with family-style" (#378). An echo that names a different act is not one.
+    if (e.barOnScreen && e.askText && !/^All quiet/.test(e.barTitle)
+      && e.barTitle !== e.askText) misnamed.push(`bar "${e.barTitle}" over button "${e.askText}"`);
   };
   await take();
   for (let i = 0; i < 40; i++) {
@@ -143,7 +205,7 @@ const walkBoard = async (page) => {
     await take();
     if (!moved) break;
   }
-  return { lit: [...seen.values()], together, barSeen };
+  return { lit: [...seen.values()], together, echoed, misnamed, barSeen };
 };
 
 // ?elegant=0, the full board (11/21/2026): the hero's money ask "Use $2,200"
@@ -158,9 +220,12 @@ test(`the board shows at most one lit primary, and only in the hero — ${state.
   // A hero that proposes a pick (our pick, not yet settled) carries the
   // board's one lit act (owner F1, 11/24/2026: "Go with drop-off catering").
   const heroPick = await page.locator('.hero .decopts .decopt.pick:not([aria-pressed])').count();
-  const { lit, together, barSeen } = await walkBoard(page);
+  const { lit, together, echoed, misnamed, barSeen } = await walkBoard(page);
   test.info().annotations.push({ type: 'lit', description: JSON.stringify(lit) });
   test.info().annotations.push({ type: 'next-bar seen', description: String(barSeen) });
+  test.info().annotations.push({ type: 'echoed', description: JSON.stringify(echoed) });
+  expect(echoed, 'the next bar on screen while the hero ask it echoes is still on screen').toEqual([]);
+  expect([...new Set(misnamed)], 'the next bar names the act the hero button names').toEqual([]);
   expect(lit.filter((f) => !f.hero).map((f) => f.label), 'lit primaries outside the hero (the board\'s lit button is the hero ask)').toEqual([]);
   const heroLit = lit.filter((f) => f.hero).map((f) => f.label);
   expect(heroLit.length, `lit primaries in the hero: ${heroLit.join(' | ')}`).toBeLessThanOrEqual(1);
@@ -197,4 +262,51 @@ test('?shell=old, Wanda: "Go with …" under our pick settles it, and the lead s
   await go.click();
   await expect(page.locator('.toast, [role="status"]').filter({ hasText: /Decided|Undo|planned|set/i }).first()).toBeVisible();
   await expect(page.locator('.hero').getByText('How is the food handled?', { exact: false })).toHaveCount(0);
+});
+
+// THE BAR DOES WHAT IT SAYS (owner, 12/2/2026; ctaNamesTheAct). Once it says
+// "Go with family-style", a tap must make that call, not scroll back to it:
+// the same write as the hero's button, with its undo.
+// Landscape only: the geometry where the bar was measured over the button
+// (860x430), and one where a wheel reaches the board's scroller. The walk
+// above checks the bar's words at every project; this checks the tap once.
+test('Dinner T-1: the pinned bar says the hero button’s words, and its tap makes that call', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'landscape', 'behaviour test, pinned to the 860x430 geometry');
+  test.setTimeout(60_000);
+  await boot(page, { id: 'test-day-before-vendors' }, 'light');
+  const go = page.locator('.hero [data-pick-go]');
+  const words = (await go.innerText()).trim();
+  expect(words).toMatch(/^Go with /);
+  const bar = page.locator('.next-bar');
+  // Scroll the board until the button has left and the bar is up.
+  for (let i = 0; i < 30 && !(await bar.isVisible()); i++) {
+    await page.mouse.move(200, 200); await page.mouse.wheel(0, 150); await page.waitForTimeout(120);
+  }
+  await expect(bar).toBeVisible();
+  await expect(bar.locator('.nb-title')).toHaveText(words);
+  await bar.click();
+  await expect(page.locator('.toast, [role="status"]').filter({ hasText: /Decided|Undo|planned|set/i }).first()).toBeVisible();
+  await expect(page.locator('.hero [data-pick-go]').filter({ hasText: words })).toHaveCount(0);
+});
+
+// THE DAY OF ECHOES TOO (owner, 12/2/2026). On the full board the day-of hero's
+// button is the queue's ask; the bar said "Run the day" over it. It now says
+// the button's words, and a tap does what the button does (here it opens a
+// sheet), not a trip to The Day.
+test('Game Night day-of, ?elegant=0: the bar says the hero button’s words, and its tap does what the button does', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'landscape', 'behaviour test, pinned to the 860x430 geometry');
+  test.setTimeout(60_000);
+  await boot(page, { id: 'test-two-days', patch: { date: dateIn(0), ...VENUE } }, 'light', '0');
+  const words = (await page.locator('.hero .hero-card .cta:not(.soft):not(.ghost)').first().innerText()).trim();
+  expect(words).not.toBe('Run the day');
+  const bar = page.locator('.next-bar');
+  for (let i = 0; i < 30 && !(await bar.isVisible()); i++) {
+    await page.evaluate(() => { const a = document.querySelector('.app'); if (a) a.scrollTop += 60; });
+    await page.waitForTimeout(120);
+  }
+  await expect(bar).toBeVisible();
+  await expect(bar.locator('.nb-title')).toHaveText(words);
+  await bar.click();
+  await expect(page.locator('.sheet').first()).toBeVisible();
+  await expect(page.locator('.app.dark-stage')).toHaveCount(0); // not sent to The Day
 });

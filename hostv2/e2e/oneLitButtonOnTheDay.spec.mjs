@@ -69,9 +69,9 @@ for (const ev of UNTIMED) {
 //
 // Rule 1: one lit, primary action per screen, and it moves as the state
 // changes. Walked top to bottom, each stage the host meets around her day —
-// the board on the day, The Day on the day and The Day's walkthrough the day
-// before — shows exactly one lit control in light, and
-// never two at once in either theme (ruling 31 keeps dark's asks soft).
+// the board on the day and The Day on the day — shows exactly one lit control
+// in light, and never two at once in either theme (ruling 31 keeps dark's
+// asks soft). The Day the day before shows none (see SCREENS).
 import { EVENTS as AROUND, MOMENTS, boot as bootAt, openStage } from './theDayStageFixture.mjs';
 
 const litAll = () => {
@@ -124,7 +124,11 @@ const walkStage = async (page) => {
 const SCREENS = [
   { label: 'the board on the day', stage: 'Plan', at: MOMENTS.dayBeforeFirstCue },
   { label: 'The Day on the day', stage: 'The Day', at: MOMENTS.during },
-  { label: 'The Day the day before', stage: 'The Day', at: MOMENTS.dayBefore },
+  // The day before nothing can be done yet, so nothing is lit: the walk-through
+  // steps with a quiet "Next moment ›" (owner, 12/2/2026: "Go with
+  // Recommended", then "Unflag both for everyone too"). This row pinned one
+  // lit control ("Done — next") until then; it now pins none.
+  { label: 'The Day the day before', stage: 'The Day', at: MOMENTS.dayBefore, none: true },
   // After is NOT here yet. Measured 11/24/2026 it lights three ("Save it",
   // "Publish the recap", "Draft the thank-you"; audit P1 #11, batch E). Which
   // one stays lit is a design change the owner approves from renders first;
@@ -141,6 +145,7 @@ test(`one lit action — ${sc.label}, ${ev.label}, ${theme}`, async ({ page }) =
   const { lit, together } = await walkStage(page);
   test.info().annotations.push({ type: 'lit', description: JSON.stringify(lit) });
   expect(together, 'two lit controls on screen at once').toEqual([]);
-  if (theme === 'light') expect(lit, 'exactly one lit action on this stage').toHaveLength(1);
+  if (sc.none) expect(lit, 'nothing lit the day before').toEqual([]);
+  else if (theme === 'light') expect(lit, 'exactly one lit action on this stage').toHaveLength(1);
   else expect(lit.length, `lit in dark: ${lit.join(' | ')}`).toBeLessThanOrEqual(1);
 });
