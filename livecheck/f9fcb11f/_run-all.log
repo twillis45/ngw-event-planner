@@ -1,2 +1,7 @@
 run exit=0
 hostv4 exit=0
+gk exit=0
+gs exit=0
+ge exit=0
+swipe exit=0
+batch exit=0

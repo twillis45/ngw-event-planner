@@ -2,7 +2,8 @@
 // share/clipboard/open stubbed. Ticking a list row / typing what was paid / seeding a "Deposit paid" vendor are local plan edits only.
 // The Record payment form is opened and measured, never submitted.  ?elegant=1&parts=new&shell=new at 390 and 1194 (as the PR's spec).
 //  tick    : Food → tick 3 → Your money lead "$<list bought> spent" + "est."; path "spent" step "$X so far".
-//  paid    : tick one → inline "What you paid for <name>" (≥44px) → 24 → lead "$24 spent", no "est.".
+//  paid    : tick one → inline "What you paid for <name>" (≥44px) → 24 (row shows $24, box keeps 24) → 26 replaces it → opened row:
+//            box 26, no Low/High end or Back to the estimate, one "Clear what I paid" → lead "$26 spent", no "est.".
 //  soft    : Drinks parts priced with their dish read "with the soft drinks", never $0 / "$0–$0".
 //  deposit : DJ vendor status "Deposit paid", deposit $50 → lead "$50 spent".
 //  form    : Log a payment → form labels above fields, one left edge (measured, not sent).
@@ -52,10 +53,19 @@ const usd = (x) => '$' + x.toLocaleString('en-US', { maximumFractionDigits: 2 })
     if (CASES.includes('paid')) { const { c, p, errs, posts } = await page(W, H, PLAN, QS); const r = { case: 'paid', W };
       try { const sh = await foodSheet(p, 'Food'); const mk = sh.locator('button[aria-label^="Mark "][aria-label$=" bought"]').first(); r.name = (await mk.getAttribute('aria-label')).replace(/^Mark /, '').replace(/ bought$/, '');
         await mk.click(); await p.waitForTimeout(400); const f = sh.getByLabel('What you paid for ' + r.name, { exact: true }); r.field = await f.count();
-        if (r.field) { r.fieldH = Math.round((await f.first().boundingBox()).height); await f.first().fill('24'); await f.first().press('Tab'); await p.waitForTimeout(500); }
+        if (r.field) { r.fieldH = Math.round((await f.first().boundingBox()).height); await f.first().fill('24'); await f.first().press('Enter'); await p.waitForTimeout(600);
+          r.got24 = await sh.locator('.frow.got').first().innerText().then((t) => /\$24/.test(t)).catch(() => false);
+          const again = sh.getByLabel('What you paid for ' + r.name, { exact: true }); r.keeps = await again.count() ? await again.first().inputValue() : null;
+          if (r.keeps !== null) { await again.first().fill('26'); await again.first().press('Enter'); await p.waitForTimeout(600); }
+          r.openedBefore = await sh.locator('[data-food-open]').count();
+          const ob = sh.getByRole('button', { name: 'Open ' + r.name, exact: true }); if (await ob.count()) { await ob.first().click(); await p.waitForTimeout(500); const op = sh.locator('[data-food-open]').first();
+            r.openVal = await op.locator('.fo-paid').first().inputValue().catch(() => null); r.low = await op.getByRole('button', { name: /^Low end/ }).count(); r.high = await op.getByRole('button', { name: /^High end/ }).count();
+            r.backEst = await op.getByRole('button', { name: /Back to the estimate/ }).count(); r.clear = await op.getByRole('button', { name: 'Clear what I paid' }).count();
+            if (W === 390) await p.screenshot({ path: path.join(OUT, `paid-open-${W}.jpg`), type: 'jpeg', quality: 60 });
+            await op.getByRole('button', { name: 'Close ' + r.name }).first().click().catch(() => {}); await p.waitForTimeout(300); } }
         const kit = await money(p); r.lead = await lead(kit);
       } catch (e) { r.err = String(e).slice(0, 140); }
-      r.ok = !r.err && r.field === 1 && r.fieldH >= 44 && /\$24 spent/.test(r.lead || '') && !/est\./.test(r.lead || '') && !errs.length; log(tidy(r, errs, posts)); await c.close(); }
+      r.ok = !r.err && r.field === 1 && r.fieldH >= 44 && r.got24 && r.keeps === '24' && r.openedBefore === 0 && r.openVal === '26' && r.low === 0 && r.high === 0 && r.backEst === 0 && r.clear === 1 && /\$26 spent/.test(r.lead || '') && !/est\./.test(r.lead || '') && !errs.length; log(tidy(r, errs, posts)); await c.close(); }
     if (CASES.includes('soft')) { const { c, p, errs, posts } = await page(W, H, { ...PLAN, guestEstimate: 12, guestCountSource: 'host' }, QS); const r = { case: 'soft', W };
       try { const sh = await foodSheet(p, 'Drinks'); const t = (await sh.innerText()).replace(/\s+/g, ' '); r.with = (t.match(/[^·$]{0,30}with the soft drinks/g) || []).slice(0, 4); r.zeroRange = /\$0–\$0/.test(t);
         r.prices = await sh.locator('.frow .f-price').allInnerTexts().then((a) => a.map((x) => x.replace(/\s+/g, ' ').trim()).slice(0, 10));
