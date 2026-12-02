@@ -98,6 +98,8 @@ const readSpread = async (page) => {
  * only a "catch up" prompt with no items to assert against. */
 const readChecklist = async (page) => {
   await openSectionByName(page, 'Your checklist', { timeout: 8000 });
+  // The checklist is a part page; every step is on ⋯ "Every step on one page".
+  await openPartMore(page, 'checklist', 'Every step on one page');
   await expect(partTitle(page)).toHaveText(/checklist/i, { timeout: 8000 });
   const sheet = partSurface(page);
   const draftBtn = sheet.locator('button', { hasText: 'Draft my checklist from the playbook' }).first();
