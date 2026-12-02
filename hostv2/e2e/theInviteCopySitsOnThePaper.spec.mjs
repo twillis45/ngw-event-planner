@@ -30,6 +30,12 @@ const shot = async (page, box, css) => {
   return png;
 };
 
+// Captured at 2x so each piece's solid ink is ~4x the pixels: at 1x, CI's font
+// hinting left the avatar's 11px initials 29 solid pixels, at the edge of the
+// 'has ink' guard (12/2/2026). The paint-over check is unchanged: every solid
+// pixel must keep its color.
+test.describe('the copy on the paper', () => {
+test.use({ deviceScaleFactor: 2 });
 for (const [paper, extra] of [['cream', {}], ['dark', { inviteStyle: 'elegant' }]]) {
   for (const vp of [[390, 844], [1194, 834]]) {
     test(`${paper} paper at ${vp[0]}: nothing paints over the masthead, the title or the avatar`, async ({ page }) => {
@@ -67,6 +73,7 @@ for (const [paper, extra] of [['cream', {}], ['dark', { inviteStyle: 'elegant' }
     });
   }
 }
+});
 
 // ─── AND NOTHING FADES OVER IT IN THE PREVIEW FRAME (owner, 12/2/2026) ───────
 // The framed preview (Your invite, Design this page) faded its bottom 56px into
