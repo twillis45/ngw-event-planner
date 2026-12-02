@@ -572,3 +572,23 @@ one source, not that order."
 ## Re-measure before the CI push (12/2)
 This branch's 23 specs plus theCalendarRowsAct, desktop and mobile, at the merge of both helpers
 (9d3b4a02): 270 passed, 3 skipped, 0 failed.
+
+## The six food-sheet specs from the partial full suite (12/2, after merging origin/main)
+The helper's partial run (fdd6fb8f9) predates this branch's food work (c4b4dccc is not in
+flip-triage-vendors-board), which is why instacartStepsTheList, theBarIsOnEveryFoodTab,
+repastCommunityAttribution, oneRecordForWhoBrings and everyFoodDoorAsksTheRule failed there.
+Re-measured at this branch with origin/main merged (9bb4a046), e2e:build, mobile / landscape /
+tablet / tablet-land: those five 172 / 172 but one row; noKitchenNoShoppingList 0 / 28.
+- noKitchenNoShoppingList, (c): its taps searched the whole page, so on the new shell "Shop" and
+  "The list … item" hit rows behind the open sheet; they are now scoped to the open sheet (as
+  theBarIsOnEveryFoodTab's are). And on the part pages the dietary drill-in's "Done" returns to
+  the food page, so the route takes the food sheet one tap down again (a no-op on ?parts=old). One
+  route helper, toTheList, for both fixtures. Assertions unchanged. Old views (main's spec,
+  ?shell=old&parts=old) 7 / 7 before and after.
+- oneRecordForWhoBrings "?parts=old: a name set on Shop …" on tablet, (c): the upright iPad's
+  places are behind the menu button, which the open food sheet's scrim covered; the row closes the
+  sheet (Escape) before taking the Guests door, as a host would.
+- fixtures toFoodSheet waits for the food page (or, on ?parts=old, the sheet) to mount before it
+  decides; it had checked a beat too early after the Food door.
+Result: the six specs on mobile, landscape, tablet, tablet-land and desktop: 250 / 250.
+Unit: root 15061 passed, 0 failed; hostv2 vitest 264 / 264.

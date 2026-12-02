@@ -302,6 +302,9 @@ export const partStep = async (page, part, key) => {
 // With no step named it takes ⋯ > "Everything on one page", which every food
 // page has (a repast with nothing to buy has no shopping-list step).
 export const toFoodSheet = async (page, step = null) => {
+  // The page (or, under ?parts=old, the sheet) mounts a beat after the door.
+  await page.locator('[data-parts-kit="food"], .sheet [data-food-section]').first()
+    .waitFor({ state: 'attached', timeout: 8000 }).catch(() => {});
   const kit = page.locator('[data-parts-kit="food"]:not([data-under])');
   if (await kit.count()) {
     if (step) await (await partStep(page, 'food', step)).click();

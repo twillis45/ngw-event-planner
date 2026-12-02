@@ -109,6 +109,10 @@ test('?parts=old: a name set on Shop is on Bringing, and on the guest\'s row', a
 
   // The guest list reads the same record: her row names the dish.
   // The door reads "Guests & invite" since 11/24/2026 (owner); was /^Guests$/.
+  // Close the food sheet first, as she would: on the upright iPad the places
+  // are behind the menu button, which an open sheet's scrim covers.
+  await page.keyboard.press('Escape');
+  await settled(page);
   await openSectionByName(page, 'Guests');
   await settled(page);
   // The Guests kit (G2c-2c): her row is in one of the reply groups; her sheet
