@@ -9555,6 +9555,7 @@ input[data-cue], textarea[data-cue]{ outline:revert-layer; border-color:color-mi
 .f-price .amt{font-size:var(--t-row)}
 .f-price-s{font-size:var(--t-caption-min); color:var(--muted); font-weight:600; white-space:nowrap}
 .frow.got .f-price .amt{color:var(--ok)}
+.frow.got .f-price .amt.amt-est{color:var(--muted)}
 .f-price .amt.amt-note, .frow.got .f-price .amt.amt-note{font-size:var(--t-caption-min); font-weight:600; color:var(--muted); white-space:normal; max-width:9em; text-align:right}
 /* Paid, right on the bought row (owner, 12/2/2026): no opening the row first. */
 .frow.food-row.has-paid + .f-paid-row{border-top:0}

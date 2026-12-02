@@ -8780,8 +8780,16 @@ export default function HostShellV2() {
             ? `${fmt(priceCoverage.storeSum)} priced at your store`
             : shopTally.bought > 0
               // lib/shoppingSpent: the one sum Your money's spent reads too (12/2/2026).
-              ? (() => { const sh = shoppingSpent(event, foodPlan); return `${fmt(sh.total)} in the cart · ${fmt(sh.toBuy)} to go`; })()
-              : 'nothing in the cart yet'}
+              // Bought is not "in the cart" (owner, 12/2/2026): it says bought while
+              // any of it is an estimate, paid once it is all what she typed.
+              ? (() => {
+                const sh = shoppingSpent(event, foodPlan);
+                const head = sh.estimated <= 0 ? `${fmt(sh.total)} paid`
+                  : sh.firm <= 0 ? `${fmt(sh.total)} bought (est.)`
+                  : `${fmt(sh.total)} bought (${fmt(sh.estimated)} est.)`;
+                return `${head} · ${fmt(sh.toBuy)} still to buy`;
+              })()
+              : 'nothing bought yet'}
         </span>
       )}
     </div>
@@ -26329,6 +26337,10 @@ export default function HostShellV2() {
                     const gItems = items.filter(it => (it.group || 'Other') === g);
                     if (!gItems.length) return null;
                     const gActive = gItems.filter(it => !it.skipped);
+                    // A TAG ON EVERY LINE SAYS NOTHING (owner, 12/2/2026): the list carries
+                    // only essential supplies (optional ones are counted apart), so every
+                    // supply row wore "essential". It stays where it tells lines apart.
+                    const gAllEssential = gActive.length > 1 && gActive.every(x => x.essential);
                     const gBought = gActive.filter(it => (event.foodGot || {})[it.id]).length;
                     const gLow = gActive.reduce((t, it) => t + (it.locked != null ? Number(it.locked) : Number(it.low) || 0), 0);
                     const gHigh = gActive.reduce((t, it) => t + (it.locked != null ? Number(it.locked) : Number(it.high) || 0), 0);
@@ -26461,13 +26473,18 @@ export default function HostShellV2() {
                         // It says where its price is, never a zero range.
                         const withDish = it.pricedWith && it.locked == null && !(Number(it.low) || Number(it.high))
                           ? String(it.priceNote || '').replace(/^Priced /, '') || 'priced with its dish' : null;
-                        const priceMain = withDish ? withDish
+                        // BOUGHT, NO AMOUNT YET (owner, 12/2/2026): the green range read as
+                        // money paid. It says it is an estimate, and that it is bought.
+                        const boughtEst = got && !real && !withDish && !it.added && !it.skipped
+                          ? (it.locked != null ? Number(it.locked) : Math.round(((Number(it.low) || 0) + (Number(it.high) || 0)) / 2)) : null;
+                        const priceMain = boughtEst != null && boughtEst > 0 ? 'est. ' + fmt(boughtEst)
+                          : withDish ? withDish
                           : it.locked != null
                           ? fmt(it.locked)
                           : it.added
                             ? (it.low > 0 ? fmt(it.low) : (it.owner ? 'bringing it' : 'no cost yet'))
                             : (foodPlan.hasRealCount ? fmt(it.low) + '–' + fmt(it.high) : '—');
-                        const priceSub = withDish ? null : real ? 'you paid'
+                        const priceSub = boughtEst != null && boughtEst > 0 ? 'bought' : withDish ? null : real ? 'you paid'
                           : (it.added && it.locked == null) || priceMain === '—' ? null : 'est.';
                         // In a run at the store she priced, a line with a shelf price
                         // leads with that store's product and price (render f-3).
@@ -26507,7 +26524,7 @@ export default function HostShellV2() {
                             else if (it.owner) tags.push(<span key="own" className="tag plan">{it.owner}</span>);
                             else if (it.added) tags.push(<span key="yours" className="tag plan">yours</span>);
                             if (undecidedAffects[it.id]) tags.push(<span key="dec" className="tag essential" title={undecidedAffects[it.id]}>decision open</span>);
-                            if (it.essential && !got) tags.push(<span key="ess" className="tag essential">essential</span>);
+                            if (it.essential && !got && !gAllEssential) tags.push(<span key="ess" className="tag essential">essential</span>);
                             // WAVE-5 (UX_02 amber budget): "day-of" is an IDENTIFICATION
                             // label, so it takes the neutral .tag.plan treatment.
                             if (it.buyAt === 'day-of') tags.push(<span key="dof" className="tag plan">day-of</span>);
@@ -26605,7 +26622,7 @@ export default function HostShellV2() {
                                   )}
                                 </span>
                                 <span className="f-price">
-                                  <span className={'amt' + (withDish && !(runLead && !real) ? ' amt-note' : '')}>{runLead && !real ? '$' + shelf.exact.toFixed(2) : priceMain}</span>
+                                  <span className={'amt' + (withDish && !(runLead && !real) ? ' amt-note' : '') + (boughtEst != null && boughtEst > 0 && !(runLead && !real) ? ' amt-est' : '')}>{runLead && !real ? '$' + shelf.exact.toFixed(2) : priceMain}</span>
                                   {(runLead && !real)
                                     ? <span className="f-price-s">{[shelf.size, shelf.onSale ? 'on sale' : null].filter(Boolean).join(' · ')}</span>
                                     : priceSub ? <span className="f-price-s">{priceSub}</span> : null}
@@ -26911,7 +26928,7 @@ export default function HostShellV2() {
                               ) : (
                                 <button type="button" className="cta" onClick={toggle}>Mark {name} bought</button>
                               )}
-                              <p className="fo-note">{got ? 'It is in the cart total.' : 'Same as tapping its box. It moves into the cart total.'}</p>
+                              <p className="fo-note">{got ? 'It counts as bought.' : 'Same as tapping its box. It counts as bought.'}</p>
                             </div>
                             {/* SKIP, ALONE AT THE BOTTOM (owner, 11/24/2026). This
                                 reverses the 9/22/2026 move onto the row: skipping is the
