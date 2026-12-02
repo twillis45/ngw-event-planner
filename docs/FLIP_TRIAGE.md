@@ -54,6 +54,22 @@ Of the 895:
 Re-running the 895 (plus whatCouldGoWrongHasItsPage from main) with clusters 1–4
 fixed, after merging main at 1572251a. Resumable: scratchpad attrFix.sh, one log per chunk.
 
+Result (desktop, helpers at 073cbf2f): 327 passed, 18 skipped, 722 failed. Failures stopping
+in fixtures.mjs fell from about 230 to a handful. Chunk 0 ran before the heavy-spec edits
+(6ae21b3c); re-run on the current build, aShortLandscapeFitsEveryAsk, oneLitButtonOnTheBoard,
+oneLitButtonOnTheDay and foldAtTheFoot are 95 / 95 green, so the residue is 710.
+
+| Group | Residue | Of which wait on .sheet / #sheet-title | Heaviest specs |
+|---|---|---|---|
+| Sheets & part pages | 488 | 206 | aSheetFillsTheColumnAndTheScreen 21, theNavigationPackage 12, everySectionHasADisplayHeadline 10, instacartStepsTheList 9 |
+| Vendors | 93 | 46 | whereThisVendorStands 19, theVendorDetailOpensInGroups 8, moneyHasOneOwner 5, vendorCostHasCents 5 |
+| Board / ask / hero | 65 | 27 | boardMatrix 14, nextStepIsTheQuestionAndAPanel 5 (baseline), oneUndoAndAnHonestQuiet 5, whatSurvivedTheRetirement 5 |
+| iPad / landscape | 45 | 2 | aTallIPadGetsItsOwnBoard 25 ((a), to pin), theTouchFrameIsFullBleed 8, anIPadTurnedMidSessionReLaysOut 7 |
+| Day / After | 19 | 4 | aMultiDayTripIsHeardAtCreation 4, helperConfirm 3, seatingAndRainBaseline 3, theDayBeforeHasTheWeather 3 |
+
+Groups are assigned by spec name. The largest single cause (285 rows) is spec bodies that
+still wait on the old part page's .sheet / #sheet-title; the part page is [data-parts-kit].
+
 ## Shared-layer clusters (by the fixtures.mjs line each failure stopped in)
 1. sheetSettled, 113: a part page is [data-parts-kit], not .sheet. (c)
 2. goToStage, 68: the new sidebar's places replace the menu's .navseg-b. (c)
