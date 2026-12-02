@@ -48,7 +48,7 @@ const openFromTheRow = async (page) => {
 test('the row opens "Confirm every booking": the stay first, then only the booked vendors', async ({ page }) => {
   await boot(page, trip('e2e-confirm-all', 20));
   const sheet = await openFromTheRow(page);
-  await expect(partTitle(sheet)).toHaveText('Confirm every booking');
+  await expect(partTitle(page)).toHaveText('Confirm every booking');
   const rows = sheet.locator('.sweep-row');
   await expect(rows).toHaveCount(2);
   await expect(rows.first()).toHaveAttribute('data-sweep-stay');
@@ -82,7 +82,7 @@ test('two days out, the reconfirm banner counts only the booked vendor', async (
   await banner.getByRole('button', { name: 'Draft a reconfirm for each' }).click();
   await sheetSettled(page);
   const sheet = partSurface(page);
-  await expect(partTitle(sheet)).toHaveText('Reconfirm your vendors');
+  await expect(partTitle(page)).toHaveText('Reconfirm your vendors');
   await expect(sheet.locator('[data-sweep-stay]')).toHaveCount(0);
   await expect(sheet.locator('.sweep-row')).toHaveCount(1);
   await expect(sheet).not.toContainText('Biscuit Love');

@@ -65,7 +65,7 @@ test('"search the listing\'s address" opens Where everyone stays', async ({ page
 test('"Reserve the group dinners" opens People you’re hiring, not the Space list', async ({ page }) => {
   await tapRow(page, ROWS.dinners, 'Line them up');
   await sheetSettled(page);
-  await expect(partSurface(page).locator('#sheet-title')).toHaveText('People you’re hiring');
+  await expect(partTitle(page)).toHaveText('People you’re hiring');
 });
 
 test('"Send a short list of house norms" opens Updates to everyone on the Guest list', async ({ page }) => {

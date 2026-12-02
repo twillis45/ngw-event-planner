@@ -36,7 +36,7 @@ const boot = async (page, e) => {
 
 test('the draft is built from what is on file, and keeps its handoffs', async ({ page }) => {
   const sheet = await boot(page, tripEvent(ID));
-  await expect(partTitle(sheet)).toHaveText('The trip details');
+  await expect(partTitle(page)).toHaveText('The trip details');
   const body = await sheet.getByRole('textbox', { name: 'Edit the draft' }).inputValue();
   expect(body).toContain('The Gulch House, Nashville, TN');
   expect(body).toContain('- Pinewood Social bowling');
