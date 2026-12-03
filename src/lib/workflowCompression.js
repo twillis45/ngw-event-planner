@@ -229,20 +229,20 @@ export const COMPRESSION_META = {
     badge: '⏱ TIGHT',
     tone: 'accent',
     headline: 'A little less runway than usual — still very doable.',
-    sub: 'Some vendors may want quicker decisions. I\'ll flag what to do first.',
+    sub: 'Some vendors want quicker answers. The steps to do first are at the top.',
   },
   compressed: {
     label: 'Compressed timeline',
     badge: '⏱ COMPRESSED',
     tone: 'warn',
     headline: 'Half the usual lead time — focus on the must-haves.',
-    sub: 'I\'ll skip phases that have already passed and tag what still fits.',
+    sub: 'Do the must-haves at the top first; steps whose time has passed are marked.',
   },
   rush: {
     label: 'Rush timeline',
     badge: '⏱ RUSH',
     tone: 'danger',
-    headline: 'Short turnaround — I\'ll keep the plan tight and honest.',
+    headline: 'Short turnaround. The plan keeps to what still fits.',
     sub: 'Expect to swap a few templates for faster substitutes. That\'s normal at this lead time.',
   },
 };

@@ -25,6 +25,7 @@ const fs = require('fs');
 const path = require('path');
 // Vocabulary consolidation 2026-07-31: the chip's labels now come from here.
 const { timeStatusLabel, PAST_WINDOW } = require('../timeStatusLabel');
+const { heroStatusLine } = require('../heroStatusLine');
 const { useFrozenClock, daysFromNow } = require('../../testUtils/frozenClock');
 
 const SHELL = path.join(__dirname, '..', '..', '..', 'hostv2', 'src', 'HostShellV2.jsx');
@@ -106,8 +107,12 @@ describe('ruling B — the overdue scold is said once, not twice', () => {
     // The guard has since gained a second suppressor (`!solemn`, 2026-07-30 — a repast
     // is never "past its easy window"). Assert both conditions rather than the exact
     // expression, so a THIRD legitimate suppressor doesn't read as a regression.
-    expect(src).toMatch(/if \(od && !heroSpeaksThisOverdue[^)]*\) slips\.push\(/);
-    expect(src).toMatch(/if \(od && !heroSpeaksThisOverdue && !solemn\) slips\.push\(/);
+    // MOVED 12/3/2026 (owner OK "Ok all", Guests audit F-14): the status line's words
+    // live in lib/heroStatusLine; the shell passes the same inputs. Same rule, its new home.
+    expect(src).toMatch(/heroStatusLine\(\{[\s\S]{0,400}heroSpeaksThisOverdue[\s\S]{0,400}overdueDecisions: od[\s\S]{0,200}solemn/);
+    expect(heroStatusLine({ overdueDecisions: 3, heroSpeaksThisOverdue: true })).toBeNull();
+    expect(heroStatusLine({ overdueDecisions: 3, solemn: true })).toBeNull();
+    expect(heroStatusLine({ overdueDecisions: 3 }).text).toBe('A few decisions are late.');
   });
 
   // GATE RE-POINTED (PR #70, 2026-07-31) — and, like the widening below, not a
@@ -150,8 +155,10 @@ describe('ruling B — the overdue scold is said once, not twice', () => {
   });
 
   it('only the DECISIONS clause is suppressed — time and spending slips survive', () => {
-    expect(src).toMatch(/slips\.push\('time got tight'\)/);
-    expect(src).toMatch(/slips\.push\('spending is past your number'\)/);
+    // MOVED 12/3/2026 (owner OK "Ok all", Guests audit F-14): the status line's words
+    // live in lib/heroStatusLine; the shell passes the same inputs. Same rule, its new home.
+    expect(heroStatusLine({ overdueDecisions: 2, heroSpeaksThisOverdue: true, compressed: true, overBy: 10 }).text)
+      .toBe('The date is close, and spending is $10 over your budget.');
   });
 
   it('a specific instance is KEPT in the hero — B cut the generalisation, not the slot', () => {
@@ -168,8 +175,9 @@ describe('ruling B — the overdue scold is said once, not twice', () => {
     // its own stated intent, so the gate now guards the INVARIANT instead: the hero
     // speaks the assurance, and speaks it exactly ONCE. Both halves are required —
     // delete either and this goes red, which is the property the literal was proxying.
-    expect(src).toMatch(/heroAssuranceSpoken = true/);                        // the join happens
-    expect(src).toMatch(/', but ' \+ String\(heroDecisionRow\.assurance\)/);  // …into the slip sentence
+    expect(src).toMatch(/if \(line\.joinedAssurance\) heroAssuranceSpoken = true/);  // the join happens
+    // …and the line speaks the assurance itself (since 12/3/2026: alone, one headline).
+    expect(heroStatusLine({ heroSpeaksThisOverdue: true, assurance: 'A.', compressed: true })).toEqual({ text: 'A.', joinedAssurance: true });
     expect(src).toMatch(                                                      // …and the slot defers to it
       /dec\.assurance && !heroAssuranceSpoken && <p className="because">\{dec\.assurance\}<\/p>/
     );
@@ -299,7 +307,7 @@ describe('re-sit — the hero says what is true forward', () => {
     // And where it IS set, it must be the grounded claim, not a generic softener.
     const set = overdueRows().filter(x => x.r.assurance);
     expect(set.length).toBeGreaterThan(0);
-    for (const { r } of set) expect(r.assurance).toMatch(/running on my pick/);
+    for (const { r } of set) expect(r.assurance).toMatch(/uses our pick/);   // "our", no first person (12/3/2026)
   });
 
   it('`because` still EXISTS on the row — the fact is kept, not deleted', () => {
@@ -354,7 +362,7 @@ describe('re-sit — the sheet rows use the hero’s theory', () => {
     // is on the token — and the constant's VALUE is pinned just below.
     expect(block).toMatch(/runningOnOurPick[\s\S]*--warn-tint[\s\S]*\{PAST_WINDOW\}/);
     expect(block).toMatch(/--danger-tint[\s\S]*overdue/);
-    expect(PAST_WINDOW).toBe('past its window');
+    expect(PAST_WINDOW).toBe('late');   // host words since 12/3/2026 (Guests audit F-15)
   });
 
   it('the anonymous heart banner stays deleted — keep the instance, cut the generalisation', () => {
@@ -375,21 +383,29 @@ describe('re-sit — the guide stops re-reassuring, but keeps its one fact', () 
     // "Mostly on course" restates "Nothing's stalled"; "Worth a look today." is the
     // Review-status/Check-details vagueness 04 bans. Both go — but only on the frame
     // where the hero already reassures.
-    expect(src).toMatch(/statusNode = heroSpeaksThisOverdue \? \(/);
-    expect(src).toMatch(/slipText\.charAt\(0\)\.toUpperCase\(\) \+ slipText\.slice\(1\)/);
+    // MOVED 12/3/2026 (owner OK "Ok all", Guests audit F-14): the status line's words
+    // live in lib/heroStatusLine; the shell passes the same inputs. Same rule, its new home.
+    expect(heroStatusLine({ heroSpeaksThisOverdue: true, assurance: 'The plan uses our pick until you change it. Nothing else changes.', overBy: 5 }).text)
+      .toBe('The plan uses our pick until you change it. Nothing else changes.');
   });
 
   it('KEEPS the slip fact — suppressing it would delete information, not duplication', () => {
     // compression.headline renders in full ONLY in the non-elegant block, and elegant is
     // the default, so this fragment is an elegant host's only telling that time got tight.
-    expect(src).toMatch(/slips\.push\('time got tight'\)/);
-    expect(src).toMatch(/const slipText = slips\.slice\(0, 2\)\.join\(', and '\)/);
+    // MOVED 12/3/2026 (owner OK "Ok all", Guests audit F-14): the status line's words
+    // live in lib/heroStatusLine; the shell passes the same inputs. Same rule, its new home.
+    expect(heroStatusLine({ compressed: true }).text).toBe('The date is close.');
+    expect(src).toMatch(/compressed: !!\(compression && compression\.headline\)/);
   });
 
-  it('the full frame SURVIVES where the hero is not the overdue decision', () => {
-    // Driven: Wanda still reads "Mostly on course — spending is past your number.
-    // Worth a look today." Its hero is not a board decision, so heroDecisionRow is null.
-    expect(src).toMatch(/Mostly on course — \{slipText\}\. Worth a look today\./);
+  // REPLACED 12/3/2026 (owner OK "Ok all", Guests audit F-14): the frame this
+  // pinned ("Mostly on course — … Worth a look today.") was a second headline under
+  // the hero. Where the hero is not the overdue decision the line is now one plain
+  // fact, with no verdict and no call to action.
+  it('no verdict frame: one plain fact where the hero is not the overdue decision', () => {
+    expect(src).not.toMatch(/Mostly on course —/);
+    expect(src).not.toMatch(/Worth a look today\./);
+    expect(heroStatusLine({ overBy: 244, fmt: (n) => `$${n}` }).text).toBe('Spending is $244 over your budget.');
   });
 });
 
@@ -585,7 +601,10 @@ describe('a solemn day is not late — the hostv2 hero too', () => {
     // The planHeroCopy fix reached the CRA Plan tab only — hostv2 does NOT consume
     // planHeroCopy (a grep matched a comment, not a call). This is the same defect on
     // the other surface, and it needed its own guard.
-    expect(src2).toMatch(/if \(od && !heroSpeaksThisOverdue && !solemn\) slips\.push\(/);
+    // MOVED 12/3/2026 (owner OK "Ok all", Guests audit F-14): the status line's words
+    // live in lib/heroStatusLine; the shell passes the same inputs. Same rule, its new home.
+    expect(src2).toMatch(/heroStatusLine\(\{[\s\S]{0,600}\bsolemn\b/);
+    expect(heroStatusLine({ overdueDecisions: 4, solemn: true })).toBeNull();
   });
 
   it('solemn is derived from the SHARED classifier, not a local regex', () => {

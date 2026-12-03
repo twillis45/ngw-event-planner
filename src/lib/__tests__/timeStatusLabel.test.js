@@ -9,10 +9,13 @@
 import { timeStatusLabel } from '../timeStatusLabel';
 
 // The two implementations as they stood before consolidation, verbatim.
-const ORIGINAL_CHIP = (d) => (d < 0 ? 'past its window' : d === 0 ? 'due today' : d === 1 ? 'due tomorrow' : 'due in ' + d + ' days');
+// Since 12/3/2026 (owner OK, Guests audit F-15) a past offset reads "N days late",
+// and plain "late" past the counting limit (60 days, taskLead's rule).
+const LATE = (d) => (d < -60 ? 'late' : (-d) + (d === -1 ? ' day late' : ' days late'));
+const ORIGINAL_CHIP = (d) => (d < 0 ? LATE(d) : d === 0 ? 'due today' : d === 1 ? 'due tomorrow' : 'due in ' + d + ' days');
 const plural = (n, one, many) => `${n} ${Math.abs(n) === 1 ? one : many}`;
 const ORIGINAL_LADDER = (d) => {
-  if (d < 0) return 'past its window';
+  if (d < 0) return LATE(d);
   if (d === 0) return 'due today';
   if (d === 1) return 'due tomorrow';
   if (d <= 7) return `due in ${plural(d, 'day', 'days')}`;
@@ -21,7 +24,7 @@ const ORIGINAL_LADDER = (d) => {
 
 describe('the four labels', () => {
   test('negative days — any distance past the window reads the same', () => {
-    for (const d of [-1, -2, -7, -30, -365, -4000]) expect(timeStatusLabel(d)).toBe('past its window');
+    for (const d of [-1, -2, -7, -30, -365, -4000]) expect(timeStatusLabel(d)).toBe(LATE(d));
   });
 
   test('zero days', () => { expect(timeStatusLabel(0)).toBe('due today'); });
@@ -102,8 +105,11 @@ describe('the shared constant closes the vendor/status surface', () => {
     .replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
 
   test('the constant IS the string — no drift between the two forms', () => {
-    expect(PAST_WINDOW).toBe('past its window');
-    expect(timeStatusLabel(-1)).toBe(PAST_WINDOW);
+    expect(PAST_WINDOW).toBe('late');
+    // Since 12/3/2026 a countable lateness says its count ("1 day late"); past the
+    // counting limit the two forms are the same word.
+    expect(timeStatusLabel(-1)).toBe('1 day late');
+    expect(timeStatusLabel(-61)).toBe(PAST_WINDOW);
   });
 
   // The vendor late-chip keys on `r.status === 'overdue'`, not a day count, so it

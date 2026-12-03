@@ -26,6 +26,7 @@ const fs = require('fs');
 const path = require('path');
 // Vocabulary consolidation 2026-07-31: the chip's labels now come from here.
 const { timeStatusLabel, PAST_WINDOW } = require('../timeStatusLabel');
+const { heroStatusLine } = require('../heroStatusLine');
 
 const SHELL = path.resolve(__dirname, '../../../hostv2/src/HostShellV2.jsx');
 const raw = fs.readFileSync(SHELL, 'utf8');
@@ -47,7 +48,10 @@ describe('a solemn day is never told it is late', () => {
     // The converged guard carries a second suppressor (heroSpeaksThisOverdue,
     // so the scold is said once). Assert BOTH conditions rather than the exact
     // expression, so a third legitimate suppressor is not read as a regression.
-    expect(src).toMatch(/if \(od && !heroSpeaksThisOverdue && !solemn\) slips\.push\(/);
+    // Since 12/3/2026 the line's words live in lib/heroStatusLine (owner OK, Guests
+    // audit F-14); the shell passes `solemn`, and the lib drops the count for it.
+    expect(src).toMatch(/heroStatusLine\(\{[\s\S]{0,600}\bsolemn\b/);
+    expect(heroStatusLine({ overdueDecisions: 3, solemn: true })).toBeNull();
     expect(src).not.toMatch(/if \(od\) slips\.push\(/);
   });
 
@@ -69,13 +73,13 @@ describe('a solemn day is never told it is late', () => {
     expect(timeStatusLabel(1)).toBe('due tomorrow');
     expect(timeStatusLabel(3)).toBe('due in 3 days');
     // and the one state a solemn event must never reach, which the guard above drops
-    expect(timeStatusLabel(-1)).toBe('past its window');
+    expect(timeStatusLabel(-1)).toBe('1 day late');
   });
 
   it('non-solemn events are untouched — every guard only ADDS a condition', () => {
     // Each guard is a narrowing of an existing condition, never a rewrite of the
     // non-solemn path, so ordinary events cannot change behaviour.
-    expect(src).toMatch(/if \(od && !heroSpeaksThisOverdue && !solemn\)/);
+    expect(heroStatusLine({ overdueDecisions: 3 }).text).toBe('A few decisions are late.');
     expect(src).toMatch(/if \(solemn && a\.dueInDays < 0\) return null;/);
     // The blame strings still EXIST for non-solemn events to use. After the
     // 2026-07-31 vocabulary consolidation NEITHER shell surface carries the
@@ -83,10 +87,10 @@ describe('a solemn day is never told it is late', () => {
     // late-chip renders the shared PAST_WINDOW constant — so the assertion moved
     // to the owner. Suppression is still per-surface and unchanged; only the
     // SOURCE of the language moved.
-    expect(src).toMatch(/past their easy window/);
+    expect(heroStatusLine({ overdueDecisions: 1 }).text).toBe('One decision is late.');
     expect(src).toMatch(/\{PAST_WINDOW\}/);            // the vendor/status late chip
     expect(src).toMatch(/timeStatusLabel\(a\.dueInDays\)/);  // the hero due chip
-    expect(PAST_WINDOW).toBe('past its window');
-    expect(timeStatusLabel(-1)).toBe('past its window');
+    expect(PAST_WINDOW).toBe('late');
+    expect(timeStatusLabel(-1)).toBe('1 day late');
   });
 });

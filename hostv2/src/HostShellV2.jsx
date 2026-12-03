@@ -74,6 +74,7 @@ import { parseVendorReply, isAiProxyConfigured, extractDocumentAI } from '@app/l
 import { buildReplyDiff, buildPatch, replyLogEntry } from '@app/lib/vendorReplyParse';
 import { positiveAttention } from '@app/lib/positiveAttention';
 import { isSolemnEvent } from '@app/lib/solemn';
+import { heroStatusLine } from '@app/lib/heroStatusLine';
 import { heroAskFor, heroRecord, foodCallsAsk, asksForTheVenue } from '@app/lib/heroAsk'; // the ASK vocabulary — see src/lib/heroAsk.js
 // ONE selected decision across the hero, the panel and the CTA — see src/lib/selectedAction.js
 import { resolveSelection, decisionIdentityFor } from '@app/lib/selectedAction';
@@ -13036,75 +13037,31 @@ export default function HostShellV2() {
                   if (queue.some(a => a && a.level === 'critical') && !heroOwnsUrgency) {
                     statusNode = <p className="verdict slipping">Something can’t wait — it’s first on your list.</p>;
                   } else {
-                    const slips = [];
-                    // Hoisted out of the try below: the frame around the slips depends on it too.
+                    // Hoisted: the line below and the hero card both read it.
                     const heroSpeaksThisOverdue = !!(heroDecisionRow && heroDecisionRow.status === 'overdue');
-                    try {
-                      const od = (decisionBoard.open || []).filter(r => r && r.status === 'overdue').length;
-                      // RULING B (2026-07-30, Rams' dissent sustained): when the hero IS the
-                      // overdue decision, it already says the SPECIFIC thing one line below
-                      // ("Was due 5 days ago.", from dec.because). Saying "a few decisions are
-                      // past their easy window" above that is the same scold twice — once
-                      // vaguely, once with a number. Keep the instance, cut the generalisation.
-                      // Structural, via heroDecisionRow (~:2311): never a title regex, and it
-                      // covers BOTH shapes — a lone decision hero and a decisions bundle whose
-                      // first call is the one rendering. Other slips (time, spending) are
-                      // untouched; only the clause that NAMES DECISIONS is suppressed.
-                      // ── AND NEVER ON A SOLEMN DAY (2026-07-30) ──────────────────────
-                      // Same defect as planHeroCopy's, on the other surface. "Past its
-                      // easy window" is shame grammar measured backwards from a deadline
-                      // the host never agreed to — on a repast, nobody was late, somebody
-                      // died. repast.js authors T-5d leads because a burial is on
-                      // Saturday. The count is suppressed here rather than softened:
-                      // there is no gentle way to tell the bereaved they are behind, and
-                      // the decisions themselves still render below with their own rows.
-                      if (od && !heroSpeaksThisOverdue && !solemn) slips.push(od === 1 ? 'one decision is past its easy window' : 'a few decisions are past their easy window');
-                    } catch { /* board unavailable */ }
-                    if (compression && compression.headline) slips.push('time got tight');
-                    { const r = expectedHeadroom(money); if (r != null && r < 0) slips.push('spending is past your number'); }
-                    if (slips.length) {
-                      // ── THE FRAME GOES, THE FACT STAYS (Grandmother, board re-sit 2026-07-30) ──
-                      // She read "Mostly on course — time got tight. Worth a look today." sitting
-                      // directly on the hero's own line and ruled that one of the two was lying.
-                      // Ruling B suppressed only the clause that NAMES DECISIONS, so this frame
-                      // survived and kept competing.
-                      // When the hero already carries its own assurance, this line must not
-                      // re-reassure: "Mostly on course" restates "Nothing's stalled", and
-                      // "Worth a look today." is the vague CTA 04 bans (the Review-status /
-                      // Check-details class). Both are dropped.
-                      // WHAT IS NOT DROPPED IS THE FACT. `compression.headline` renders in full
-                      // only at the non-elegant block (~:7380), and elegant is the DEFAULT — so
-                      // this fragment is the ONLY place an elegant host is told time got tight.
-                      // Suppressing the clause would delete the information, not the duplication.
-                      // So the slips stand alone as a plain statement, and the reassurance is left
-                      // to the one line that earned it.
-                      const slipText = slips.slice(0, 2).join(', and ');
-                      // ONE SENTENCE, ONE AUTHOR: when the hero is the overdue decision AND
-                      // that decision has an assurance, the slip and the reassurance are two
-                      // halves of one thought — "time got tight, BUT nothing's stalled". Said
-                      // as two stacked sentences by two files, they read as a contradiction.
-                      // Joined here (the shell owns the slip, playbooks owns the assurance,
-                      // and this is the only place that sees both), then flagged so the hero
-                      // card below does not repeat the second half.
-                      const joinAssurance = heroSpeaksThisOverdue && heroDecisionRow && heroDecisionRow.assurance;
-                      if (joinAssurance) heroAssuranceSpoken = true;
-                      statusNode = heroSpeaksThisOverdue ? (
-                        <p className={'verdict' + (elegantMode ? '' : ' slipping')}>
-                          {slipText.charAt(0).toUpperCase() + slipText.slice(1)}
-                          {joinAssurance
-                            ? ', but ' + String(heroDecisionRow.assurance).charAt(0).toLowerCase() + String(heroDecisionRow.assurance).slice(1)
-                            : '.'}
-                        </p>
-                      ) : (
-                        // AMBER RESTRAINT (host 2026-07-18): a "mostly on course · worth a look"
-                        // NUDGE is not a warning — painting the whole reassuring line amber
-                        // over-signals and cries wolf. In elegant, keep it the calm serif guide
-                        // voice (the WORDS carry the caution); amber stays reserved for the
-                        // genuinely can't-wait (critical) verdict above. Non-elegant unchanged.
-                        <p className={'verdict' + (elegantMode ? '' : ' slipping')}>
-                          Mostly on course — {slipText}. Worth a look today.
-                        </p>
-                      );
+                    // ONE HEADLINE (owner OK "Ok all", 12/3/2026, Guests audit F-14).
+                    // The line under the hero was a second headline: "Mostly on
+                    // course — time got tight, and spending is past your number.
+                    // Worth a look today." lib/heroStatusLine now says it, or not:
+                    // nothing under a late step (it says it is late; the overspend is
+                    // in Where you stand), "the plan uses our pick" alone under a late
+                    // call, else one plain fact. Ruling B and the solemn-day rule (no
+                    // count of late decisions under that decision, or at a repast)
+                    // are kept: the lib takes the same inputs.
+                    const od = (() => { try { return (decisionBoard.open || []).filter(r => r && r.status === 'overdue').length; } catch { return 0; } })();
+                    const q0 = queue[0];
+                    const heroIsLateStep = !!(q0 && q0.taskId && q0.category === 'decision');
+                    const room = (() => { try { return expectedHeadroom(money); } catch { return null; } })();
+                    const line = heroStatusLine({
+                      heroIsLateStep, heroSpeaksThisOverdue,
+                      heroIsBudget: !!(q0 && (q0.askKind === 'budget-over' || q0.askKind === 'budget')),
+                      assurance: heroSpeaksThisOverdue && heroDecisionRow ? heroDecisionRow.assurance : null,
+                      overdueDecisions: od, compressed: !!(compression && compression.headline),
+                      overBy: (room != null && room < 0) ? -room : 0, solemn, fmt,
+                    });
+                    if (line) {
+                      if (line.joinedAssurance) heroAssuranceSpoken = true;
+                      statusNode = line.text ? <p className="verdict" data-hero-status>{line.text}</p> : null;
                     } else if (listIsCalm && calmVeto && calmVeto.kind === 'overdue-steps') {
                       // THE VERDICT LINE READ THE UNVETOED PREDICATE TOO (2026-09-18).
                       // Vetoing the calm POLE was not enough: this is the sentence that
@@ -14545,7 +14502,7 @@ export default function HostShellV2() {
                       switch (sec.key) {
                         // One count (lib/openSteps): "left", with the past-window part
                         // named in the same words as the alert and the checklist row.
-                        case 'tasks': { const p = Number(sec.past) || 0; return n ? `${n} plan step${n === 1 ? '' : 's'} left${p ? ` · ${p} past their window` : ''}` : 'Plan steps — nothing open'; }
+                        case 'tasks': { const p = Number(sec.past) || 0; return n ? `${n} plan step${n === 1 ? '' : 's'} left${p ? ` · ${p} late` : ''}` : 'Plan steps — nothing open'; }
                         // Rule 12: n is the list's remainder; rentals are their own fact,
                         // so "all in hand" only when none of them is open either.
                         case 'shopping': { const g = Number(sec.openGear) || 0; const l = sec.listLeft != null ? Number(sec.listLeft) || 0 : n; return l ? `${l} item${l === 1 ? '' : 's'} still to get` : g ? `${g} rental${g === 1 ? '' : 's'} still to sort` : 'Shopping — all in hand'; }

@@ -82,7 +82,7 @@ test('the certificate is still VISIBLE as late — demotion is not silence', asy
   const t = await openBoard(page);
   const at = t.search(/Ask Ironwood about insurance/);
   expect(at).toBeGreaterThan(-1);
-  expect(t.slice(at, at + 90)).toMatch(/past its window/i);
+  expect(t.slice(at, at + 90)).toMatch(/\blate\b/i);
 });
 
 test('an ordinary day-of chore was NOT lifted with it', async ({ page }) => {

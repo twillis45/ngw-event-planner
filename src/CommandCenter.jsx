@@ -1089,9 +1089,9 @@ export function getEventReadiness(event) {
   // openSteps' `past`, the number the day-of alert and the run-through card
   // print; the color still weighs only `late` (overdueCount: due after the plan
   // was made). `overdue` and `past` ride as fields so readers stop parsing words.
-  else if (overdueCount > 2)                   timelineR = { status: 'AT_RISK',  label: 'At risk', note: `${pastCount} past their window` };
-  else if (overdueCount > 0)                   timelineR = { status: 'ATTENTION', label: 'Attention', note: `${pastCount} past their window` };
-  else if (pastCount > 0)                      timelineR = { status: 'ATTENTION', label: 'Attention', note: `${pastCount} past their window` };
+  else if (overdueCount > 2)                   timelineR = { status: 'AT_RISK',  label: 'At risk', note: `${pastCount} late` };
+  else if (overdueCount > 0)                   timelineR = { status: 'ATTENTION', label: 'Attention', note: `${pastCount} late` };
+  else if (pastCount > 0)                      timelineR = { status: 'ATTENTION', label: 'Attention', note: `${pastCount} late` };
   else if (taskPct >= 0.8)                     timelineR = { status: 'ON_TRACK', label: 'On track', note: `${Math.round(taskPct*100)}%` };
   else if (taskPct >= 0.5)                     timelineR = { status: 'ATTENTION', label: 'Attention', note: `${Math.round(taskPct*100)}%` };
   else                                          timelineR = { status: 'ATTENTION', label: 'Attention', note: `${Math.round(taskPct*100)}%` };
@@ -3511,9 +3511,15 @@ export function _selectEventNextActionInner(event, prices = null) {
       // so the step is named whole. The consequence was engine copy ("Open
       // decisions block timeline, vendor, and approval progress downstream.").
       // It now says what is true of a late step, in her words.
-      title: `Resolve "${urgent.title || 'an open decision'}".`,
+      // ONE HEADLINE, LATE ONCE (owner OK "Ok all", 12/3/2026, Guests audit
+      // F-14/F-15): a checklist step names itself ("Send the invite."), never
+      // `Resolve "…"`, and the hero asks it in the same words (heroAsk reads
+      // `stepTitle`). Its label already says how late ("3 days late"), so the
+      // consequence no longer repeats it ("Overdue by 3 days.").
+      title: `${String(urgent.title || 'An open step').replace(/\.+$/, '')}.`,
+      stepTitle: urgent.title || null,
       consequence: od > 0
-        ? `Overdue by ${daysWord(od)}. The steps after it wait on it.`
+        ? 'The steps after it wait on it.'
         : `Still open. The steps after it wait on it.`,
       // AN OVERDUE STEP GOES WHERE IT CAN BE DONE (owner, live, 11/18/2026: "Can't
       // get past this screen"). Every overdue checklist step lands in this list

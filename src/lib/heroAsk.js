@@ -112,7 +112,17 @@ export function heroAskFor(a, event) {
     // ── A LATE CHECKLIST STEP IS ASKED AS ONE (owner screenshot, 11/18/2026) ──
     // A late step is not a menu, budget or guest question; its card already
     // names it. A bunch of late steps led by a step is asked as a step too.
-    if (a && a.taskId && a.category === 'decision') return ASK_KINDS['catch-up'];
+    // …in the step's own words (owner OK "Ok all", 12/3/2026, Guests audit
+    // F-14): "Send the invite.", not "Catch up on this step." over it. The
+    // generic line is kept for a step with no words of its own.
+    if (a && a.taskId && a.category === 'decision') {
+      // The card names the step in its title (CommandCenter, 12/3/2026); `stepTitle`
+      // when a producer carries it. A title still wrapped as `Resolve "…"` is not
+      // the step's own words, so it keeps the generic line.
+      const words = a.stepTitle || (/^Resolve\b/.test(String(a.title || '')) ? '' : a.title);
+      const own = words ? normalizeAsk(String(words).replace(/\.+$/, '').trim() + '.') : null;
+      return own || ASK_KINDS['catch-up'];
+    }
     if (a && a.category === 'compression' && a.leadIsStep) return ASK_KINDS['catch-up'];
     // THE DECLARED KIND (cause 1, part 2): the producer says what its item asks.
     if (a && a.askKind) { const k = askForKind(a.askKind, a, event); if (k) return k; }

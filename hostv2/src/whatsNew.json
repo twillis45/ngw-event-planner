@@ -2,6 +2,25 @@
   {
     "date": "2026-12-03",
     "through": "v2026.12.03.3",
+    "headline": "A late step says what to do, once",
+    "bullets": [
+      "When a step is late, the top of your plan names it, like “Send the invite.”, and says how late just once: “3 days late”.",
+      "There’s no second headline under it. Anything else that slipped, like spending over your budget, shows in Where you stand.",
+      "“Past its window” now reads “late”, and a pick the plan is using says “our pick”."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.3",
+    "headline": "Potluck asks show only for a potluck",
+    "bullets": [
+      "Sending the invite and asking who’s bringing the drinks are now two steps, and the asking shows only when guests are bringing something.",
+      "Picks with a name keep their capitals: “Go with Super Bowl”."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.3",
     "headline": "Your guest counts say the same thing everywhere",
     "bullets": [
       "Your plan, your guest list and Who’s confirmed now count guests the same way: people coming (a plus-one counts), maybe, and invitations that haven’t had a reply. The nudge button says how many it can reach.",

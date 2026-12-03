@@ -21,6 +21,8 @@ const SELF_PINNED = [
   '**/theGuestsKitSaysItOnce.spec.mjs',
   // Its own viewports, 1194x834 and 1440x900 (on The Day a kit sheet clears the sidebar, 12/3/2026).
   '**/theDaySheetsClearTheSidebar.spec.mjs',
+  // Its own viewports, 390 and 1194 (a late step leads as itself, owner 12/3/2026).
+  '**/aLateStepLeadsAsItself.spec.mjs',
   // Its own viewports, 390 and 1194 (a pescatarian gets a main, owner 12/2/2026).
   '**/aPescatarianGetsAMain.spec.mjs',
   // Its own viewports, 1194x834, 834x1194 and 1024x1366 (the invite's colors sit by its preview, owner 12/2/2026).

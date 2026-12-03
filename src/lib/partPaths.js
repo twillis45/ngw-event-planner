@@ -401,5 +401,10 @@ export function engineStepFor(part, a, ev, plan) {
 /** "Go with <the pick>" (cohesion F1, owner 11/24/2026): the option's head, as the board's lit pick says it. */
 export function goWithLabel(label) {
   const t = String(label || '').replace(/\s*\/.*$/, '').trim();
-  return 'Go with ' + (/^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+  // A name keeps its capitals (owner OK 12/3/2026, Guests audit F-25): "Go with
+  // Super Bowl", not "Go with super Bowl". A title-cased pick (a later word is
+  // Capitalized, or a number: "Daytona 500") is a name; a plain phrase still
+  // reads lower case ("living-room TV": an acronym is not a title word).
+  const isName = /\s(?:[A-Z][a-z]|\d)/.test(t);
+  return 'Go with ' + (/^[A-Z][a-z]/.test(t) && !isName ? t.charAt(0).toLowerCase() + t.slice(1) : t);
 }
