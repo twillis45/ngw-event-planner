@@ -24,11 +24,23 @@
 // pre-existing legacy bug, not parity worth reproducing. The tags with no
 // DIET_KEYWORDS entry (Egg/Soy allergy, Diabetic-friendly) still count toward
 // headcount tracking — the same honest limit legacy has for those.
+// Fish allergy and Sesame allergy (owner OK, 12/2/2026) count the invite
+// allergens Fish and Sesame; the keyword table already flags lines for both.
 export const DIET_TAGS = Object.freeze([
   'Vegetarian', 'Vegan', 'Pescatarian', 'Gluten-free', 'Dairy-free', 'Nut allergy',
   'Shellfish', 'Halal', 'Kosher', 'Alcohol-free', 'Egg allergy', 'Soy allergy',
+  'Fish allergy', 'Sesame allergy',
   'Diabetic-friendly',
 ]);
+
+// The invite's answers (dietOptions ALLERGENS, DIET_RULES) whose words are not
+// a tag's own (owner OK, 12/2/2026). Without these a guest who picked "Peanut"
+// or "No alcohol" counted toward nothing.
+const ANSWER_TAGS = Object.freeze({
+  peanut: 'Nut allergy', peanuts: 'Nut allergy', 'tree nuts': 'Nut allergy', 'tree nut': 'Nut allergy',
+  milk: 'Dairy-free', 'wheat / gluten': 'Gluten-free', wheat: 'Gluten-free', gluten: 'Gluten-free',
+  'no alcohol': 'Alcohol-free',
+});
 
 const countOf = (map, k) => Number((map || {})[k]) || 0;
 
@@ -38,6 +50,7 @@ const countOf = (map, k) => Number((map || {})[k]) || 0;
 export const dietTagFor = (s) => {
   const t = String(s || '').trim().toLowerCase();
   if (!t) return null;
+  if (ANSWER_TAGS[t]) return ANSWER_TAGS[t];
   return DIET_TAGS.find((tag) => {
     const tl = tag.toLowerCase();
     return tl === t || tl.startsWith(t) || (t.length > 2 && tl.startsWith(t.replace(/ (allergy|free)$/, '')));

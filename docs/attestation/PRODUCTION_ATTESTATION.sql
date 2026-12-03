@@ -54,6 +54,24 @@
 --                      once; its function is a SECURITY DEFINER no browser
 --                      role may run, and no guest activity is left whose
 --                      event row is gone.
+--   email stops        038 (owner approval 12/2; applied by the owner 12/3,
+--                      as reported by the coordinating session: 9 orphan rows
+--                      before, then trigger on, definer and table closed to
+--                      the browser, 0 orphans): an enabled AFTER DELETE trigger
+--                      events_drop_email_stops on public.events removes the
+--                      event's email_stops rows; its function is a SECURITY
+--                      DEFINER no browser role may run; no event stop is left
+--                      whose event row is gone. 'account/...' stops (a host's
+--                      own reminder and offer opt-outs) are excluded on purpose.
+--   retention jobs     039 + pg_cron (owner, applied 12/2 ~8:25 PM EST, as
+--                      reported by the coordinating session): pg_cron enabled;
+--                      purge_old_rsvp_submissions is date-safe (a bad event
+--                      date no longer aborts it); jobs purge-rsvps '0 4 * * *'
+--                      and purge-guest-activity '15 4 * * *', both postgres,
+--                      active. Catch-up deleted 2 RSVPs (preview said 2) and 0
+--                      guest activity. Run docs/retention/4_verify.sql to
+--                      re-check; its second query shows each night's result.
+--                      Guest photos: Render cron ngw-guest-photo-purge.
 --   event files        022: storage.objects policies for the event-files bucket
 --                      grant nothing to anon/public and all check auth.uid();
 --                      the bucket is private with the app's 10 MB / type limits.
@@ -156,6 +174,7 @@ expected_definers (sig, authenticated_execute) as (values
   ('events_drop_guest_activity()',        false),
   ('events_drop_guest_links()',           false),
   ('held_host_alerts_drop_for_event()',   false),
+  ('events_drop_email_stops()',           false),
   ('events_retire_id()',                  false),
   ('events_refuse_retired_id()',          false),
   ('events_pass_stamp_sticks()',          false)
@@ -364,7 +383,25 @@ migration_objects (migration, object, present) as (values
                  not has_function_privilege('anon', to_regprocedure('public.held_host_alerts_drop_for_event()'), 'execute')
                  and not has_function_privilege('authenticated', to_regprocedure('public.held_host_alerts_drop_for_event()'), 'execute') end
                from role_present r
-              where to_regprocedure('public.held_host_alerts_drop_for_event()') is not null), false))
+              where to_regprocedure('public.held_host_alerts_drop_for_event()') is not null), false)),
+  ('038', 'enabled trigger events_drop_email_stops on public.events',
+     exists (select 1 from pg_trigger t where t.tgname = 'events_drop_email_stops'
+               and t.tgrelid = to_regclass('public.events') and t.tgenabled = 'O')),
+  ('038', 'anon and authenticated cannot execute events_drop_email_stops()',
+     coalesce((select case when r.anon and r.authenticated then
+                 not has_function_privilege('anon', to_regprocedure('public.events_drop_email_stops()'), 'execute')
+                 and not has_function_privilege('authenticated', to_regprocedure('public.events_drop_email_stops()'), 'execute') end
+               from role_present r
+              where to_regprocedure('public.events_drop_email_stops()') is not null), false)),
+  ('038', 'the browser cannot read or write email_stops',
+     coalesce((select not bool_or(has_table_privilege(r.rolname, 'public.email_stops', p))
+                 from pg_roles r, unnest(array['select','insert','update','delete']) p
+                where r.rolname in ('anon','authenticated')
+                  and to_regclass('public.email_stops') is not null), false)),
+  ('038', 'no email stop is left from a deleted event (account stops excepted)',
+     coalesce((select not exists (select 1 from public.email_stops s where s.event_id not like 'account/%'
+                                    and not exists (select 1 from public.events e where e.id = s.event_id))
+              where to_regclass('public.email_stops') is not null), false))
 ),
 
 -- supabase_migrations.schema_migrations may not exist; read it only through
