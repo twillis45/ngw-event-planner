@@ -2,6 +2,25 @@
   {
     "date": "2026-12-03",
     "through": "v2026.12.03.8",
+    "headline": "Your invite's message stands apart from its tone choices",
+    "bullets": [
+      "On Your invite, the message your guests get now sits on its own raised card, set apart from the tone choices above it.",
+      "As written, Tighter, Warmer, Playful and Formal now fit on one row.",
+      "Save this version is now a button of its own, set apart from the note about the reply link."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.8",
+    "headline": "Retry only tries the plan you're looking at",
+    "bullets": [
+      "Retry now shows only when this plan has a change waiting, and it tells you about this plan alone. Before, it could appear on a plan that was already synced and report another plan's problem.",
+      "A plan made while signed in to a different account is never saved into the account you're signed in to now. Its changes wait on this device for its own account."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.8",
     "headline": "Your guest list says when you can nudge again",
     "bullets": [
       "When everyone who hasn’t replied was nudged in the last 3 days, the Guests page says so, for example “Nudged 4 on Tue. You can nudge again Fri.”",

@@ -25,6 +25,8 @@ const SELF_PINNED = [
   '**/aSharedLinkGuestIsNudgedByText.spec.mjs',
   // Its own viewports, 390 and 1194 (the nudge's wait is said, owner OK 12/3/2026).
   '**/theNudgeWaitIsSaid.spec.mjs',
+  // Its own viewports, 1194x834, 834x1194 and 390, dark and light (the invite's message stands apart, owner 12/3/2026).
+  '**/theInvitePreviewStandsApart.spec.mjs',
   // Its own viewports, 1194x834 and 390 (the kit's invite page fits its pane, Guests path audit 12/3/2026).
   '**/theInvitePageFitsItsPane.spec.mjs',
   // Its own viewport, 390 (a guest's reply is only what she said, Guests path audit 12/3/2026).

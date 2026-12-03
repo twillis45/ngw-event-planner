@@ -73,6 +73,21 @@ Before that, 2026-11-02 (sixtieth entry:
   - a guarded, re-runnable insert of `038 email_stops_go_with_event` and `039 rsvp_purge_date_safe` that refuses unless 038's trigger and 039's guard are present.
   - Per D5, run it only once both files are on `main`. Guard: `runbookRecords038And039.test.js`.
 
+## December 3, 2026 — the invite's message stands apart (branch `invite-preview-stands-out`, not merged)
+
+- **Ask (owner report 12/3 4:53 PM EST, iPad landscape, dark):** on Your invite the message preview "blends" into the tone picker above it. Measured on main (6eb0018), dark and light, at 390, 834, 1194 and 1440:
+  - picker and preview were one surface, 1.00:1 (dark #1e1f22, light #fffefb), 10px apart, with no edge;
+  - the picker wrapped 3 + 2 at every width;
+  - "Save this version" ran on 0px after its sentence, with no edge.
+- **Renders first:** two options as screenshots of the built bundle (artifact `3Rp3dbe56VxTRZvQ5F7Fuq`). The owner OK'd option A without its "What they'll read" label (12/3 5:23 PM EST).
+- **Fix (`src/guestsKit/kit.css`, `InvitePage.jsx`, `hostv2/src/guestsKitSkin.css`):**
+  - `.msg` is lifted: a shade off the picker in dark, white paper in light (on a tray stepped down to `--raised-2`). It has a 1px edge and a soft drop, 18px under the picker. The surfaces are the `--gk-paper*` and `--gk-voices-tray` tokens; hostv4 takes the kit fallbacks.
+  - `.seg.voices` is one flex row, each choice as wide as its word, with 14px labels under 600px. It wraps only where five can't fit, and never clips (F-22).
+  - "Save this version" is `.gk-save`, a 44px outlined pill in `.saveline`: right of the sentence on wide screens, below it on a phone.
+  - Measured after: message vs picker 1.322:1 dark and 1.185:1 light (the floors), 1 row with nothing clipped at all four widths, Save 287px from the sentence at 834+.
+- **Tests:** e2e `theInvitePreviewStandsApart` (dark and light at 1194x834 and 834x1194, plus dark at 390) is red on main and green here.
+- **whatsNew:** `through` is `v2026.12.03.8` as the owner said "for now"; correct it if the release slips.
+
 ## December 3, 2026 — one invite path under ?parts=new (branch `invite-one-path`, not merged)
 
 - **Ask (owner reports 12/2 11:45 PM and 12/3 12:01 AM EST; Guests path audit 12/3, F-03/F-04/F-05/F-06/F-24):** under `?parts=new` the old invite path still opened: the board hero's "Open the invite" on a late step, then choosing guests, showed InviteToTheList.
