@@ -9,6 +9,22 @@ import { previewUrl } from './deployBase.mjs';
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Its own viewports, 390 and 1440 (small text reads, small targets tap: Stage 9 W7, 12/3/2026).
+  '**/smallTextReadsAndSmallTargetsTap.spec.mjs',
+  // Its own viewport, 390 (the preview shows what a guest sees, owner 12/3/2026).
+  '**/thePreviewShowsWhatAGuestSees.spec.mjs',
+  // Its own viewport, 390 (the Guests page keeps its one button, 12/3/2026).
+  '**/theGuestsPageKeepsItsOneButton.spec.mjs',
+  // Its own viewports, 1194x834 and 390 (the kit's invite page fits its pane, Guests path audit 12/3/2026).
+  '**/theInvitePageFitsItsPane.spec.mjs',
+  // Its own viewport, 390 (a guest's reply is only what she said, Guests path audit 12/3/2026).
+  '**/aGuestsReplyIsOnlyWhatSheSaid.spec.mjs',
+  // Its own viewport, 390 (the Guests kit says each thing once, Guests path audit 12/3/2026).
+  '**/theGuestsKitSaysItOnce.spec.mjs',
+  // Its own viewports, 1194x834 and 1440x900 (on The Day a kit sheet clears the sidebar, 12/3/2026).
+  '**/theDaySheetsClearTheSidebar.spec.mjs',
+  // Its own viewports, 390 and 1194 (a late step leads as itself, owner 12/3/2026).
+  '**/aLateStepLeadsAsItself.spec.mjs',
   // Its own viewports, 390 and 1194 (a pescatarian gets a main, owner 12/2/2026).
   '**/aPescatarianGetsAMain.spec.mjs',
   // Its own viewports, 1194x834, 834x1194 and 1024x1366 (the invite's colors sit by its preview, owner 12/2/2026).
@@ -422,6 +438,16 @@ const VIEWPORT_INDEPENDENT = [
   '**/theGuestsBarHasThePageBehindIt.spec.mjs',
   // Its own viewports, 390 and 1194 (the invite's copy sits on top of its paper; no fade over it in the preview frame, owner 12/2/2026).
   '**/theInviteCopySitsOnThePaper.spec.mjs',
+  // Its own viewports, 390 and 1194, on its own 5277 bundle (one invite path under ?parts=new, owner report 12/2/2026).
+  '**/theInviteHasOnePath.spec.mjs',
+  // Its own viewports, 390 and 1194 (guest photos live in Updates and questions, Guests path audit 12/3/2026).
+  '**/guestPhotosLiveInUpdates.spec.mjs',
+  // Its own viewports, 390 and 1194 (Messages lives in Updates and questions, Guests path audit F-06, owner 12/3/2026).
+  '**/messagesLiveInUpdates.spec.mjs',
+  // Its own viewports, 390 and 1194, on its own 5277 bundle (a send waits for the save, owner report 12/2/2026).
+  '**/aSendWaitsForTheSave.spec.mjs',
+  // Its own viewports, 390 and 1194, on its own 5277 bundle (each guest gets one line, Guests path audit F-07/F-08/F-11/F-12).
+  '**/eachGuestGetsOneLine.spec.mjs',
 ];
 
 const NON_RESPONSIVE = [...SELF_PINNED, ...VIEWPORT_INDEPENDENT];

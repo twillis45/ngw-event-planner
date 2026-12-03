@@ -91,7 +91,7 @@ describe('a closed window does not masquerade as "today"', () => {
   // know which one they have.
   test('past its window says so, and names the gap', () => {
     const t = { leadDays: -14, done: false };
-    expect(taskDueLabel(t, { date: inDays(1) })).toBe('13 days past its window');
+    expect(taskDueLabel(t, { date: inDays(1) })).toBe('13 days late');
   });
   test('due today still says today', () => {
     expect(taskDueLabel({ leadDays: -5, done: false }, { date: inDays(5) })).toBe('today');

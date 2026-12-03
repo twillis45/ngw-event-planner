@@ -1,6 +1,54 @@
 [
   {
     "date": "2026-12-03",
+    "through": "v2026.12.03.3",
+    "headline": "Keep mine works with the plan open on another device",
+    "bullets": [
+      "With your plan open on your phone and your iPad, Keep mine could be refused again and again. It now goes through, unless the other device really changed something.",
+      "When both devices have the same plan, such as the same guest reply arriving on each, you are no longer asked to choose."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.3",
+    "headline": "A late step says what to do, once",
+    "bullets": [
+      "When a step is late, the top of your plan names it, like “Send the invite.”, and says how late just once: “3 days late”.",
+      "There’s no second headline under it. Anything else that slipped, like spending over your budget, shows in Where you stand.",
+      "“Past its window” now reads “late”, and a pick the plan is using says “our pick”."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.3",
+    "headline": "Potluck asks show only for a potluck",
+    "bullets": [
+      "Sending the invite and asking who’s bringing the drinks are now two steps, and the asking shows only when guests are bringing something.",
+      "Picks with a name keep their capitals: “Go with Super Bowl”."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.3",
+    "headline": "Your guest counts say the same thing everywhere",
+    "bullets": [
+      "Your plan, your guest list and Who’s confirmed now count guests the same way: people coming (a plus-one counts), maybe, and invitations that haven’t had a reply. The nudge button says how many it can reach.",
+      "On your invite page, no meal is picked for a guest; if they skip it, your list shows no meal instead of Standard. After a yes, the page counts them in and says Just you instead of 1 of you. Your own preview shows how many said yes, as a guest sees it, not their names.",
+      "Easier to read and tap: a darker footer on the invite page, larger targets for What’s in the estimate and the offers checkbox, and the five voices on two rows on a phone."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.3",
+    "headline": "Sending the invite saves your changes first",
+    "bullets": [
+      "When you add or change a guest’s email and tap Send right away, the invite now waits a moment for your change to save, then goes out. Before, it could say “not saved to your account yet” and send nothing.",
+      "If your changes can’t save, nothing is sent, and the sheet says why and what to do.",
+      "A guest with no email or phone is now named under “Can’t reach yet”, with “Copy the invite” so you can send it yourself."
+    ]
+  },
+  {
+    "date": "2026-12-03",
     "through": "v2026.12.03.2",
     "headline": "Phone numbers and emails are checked for you",
     "bullets": [

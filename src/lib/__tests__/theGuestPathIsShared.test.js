@@ -41,7 +41,7 @@ describe('the questions and the path come from one place', () => {
     expect(s).toMatchObject({ qs: [], byName: true, named: 2, sent: false, replyByPassed: false, locked: 0, deadline: '2099-12-07' });
     const p = guestPath(s);
     expect(p.current).toBe('invite');
-    expect(p.action).toMatchObject({ kind: 'invite', label: 'Review your invite' });
+    expect(p.action).toMatchObject({ kind: 'invite', label: 'Open your invite' });
     expect(p.steps.map((x) => x.state)).toEqual(['done', 'done', 'now', 'later', 'later']);
   });
   test('the reply-by date passes in the phone’s own day', () => {

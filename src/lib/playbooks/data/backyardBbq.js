@@ -59,7 +59,10 @@ const backyardBbq = {
   ],
 
   tasks: [
-    { id: 't_invite', target: 'invite', facts: ['invites-out'], milestoneId: 'bbq_invite', phase: 'guest', label: 'Group text invite; assign sides/drinks if potluck', when: 'T-10d' },
+    // Split 12/3/2026 (owner OK, Guests audit): the potluck half is its own step, shown only when guests bring something.
+    { id: 't_invite', target: 'invite', facts: ['invites-out'], milestoneId: 'bbq_invite', phase: 'guest', label: 'Send the invite', when: 'T-10d' },
+    { id: 't_bring_drinks', target: 'bringing', facts: [], milestoneId: 'bbq_invite', phase: 'guest', label: 'Ask who’s bringing the drinks', when: 'T-10d', whenChoice: { id: 'potluck', in: ['Host grills, guests bring drinks'] } },
+    { id: 't_bring_sides', target: 'bringing', facts: [], milestoneId: 'bbq_invite', phase: 'guest', label: 'Ask who’s bringing sides and drinks', when: 'T-10d', whenChoice: { id: 'potluck', in: ['Potluck sides'] } },
     { id: 't_weather', target: 'weather', facts: ['guest-count'], milestoneId: 'bbq_rsvp', phase: 'guest', label: 'Check the forecast; confirm shade/rain plan; loose headcount', when: 'T-3d' },
     { id: 't_nonperish_shop', target: 'list', facts: [], shopClock: true, milestoneId: 'bbq_shop_nonperish', phase: 'shopping', label: 'Drinks, charcoal/propane, disposables, bug spray, sunscreen', when: 'T-3d' },
     { id: 't_fresh_shop', target: 'list', facts: [], shopClock: true, milestoneId: 'bbq_shop_fresh', phase: 'shopping', label: 'Proteins, buns, produce, condiments', when: 'T-1d' },

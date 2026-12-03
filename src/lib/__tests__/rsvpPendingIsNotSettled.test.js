@@ -77,5 +77,5 @@ test('attendanceBand and guestCountResolved cannot disagree about "Pending" any 
   expect(band.pending).toBe(2);          // attendanceBand always knew
   expect(gc.pending).toBe(2);            // now guestCountResolved agrees
   expect(gc.resolved).toBe(false);
-  expect(band.because).toMatch(/2 replies still out/);
+  expect(band.because).toMatch(/2 haven’t replied/);
 });

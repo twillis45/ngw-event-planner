@@ -28,7 +28,7 @@ test(`the list pane's button sits beside its back link, whole and tappable — $
   await openSectionByName(page, 'Guests', { settle: 700 });
   await expect(page.locator('[data-guests-kit] .tablet[data-layout="split"]')).toBeVisible();
   const act = page.locator('.gk .action .primary').first();
-  await expect(act).toHaveText(/Nudge the 2 who haven.t replied/);
+  await expect(act).toHaveText(/Nudge the 2 you can reach/);
   const m = await page.evaluate(() => {
     const back = document.querySelector('[data-guests-kit] .backbtn').getBoundingClientRect();
     const el = document.querySelector('.gk .action .primary');

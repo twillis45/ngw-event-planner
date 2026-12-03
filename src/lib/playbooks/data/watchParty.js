@@ -423,7 +423,10 @@ const watchParty = {
   ],
 
   tasks: [
-    { id: 't_invite', target: 'invite', facts: ['invites-out'], milestoneId: 'wp_invite', phase: 'guest', label: 'Group text invite; assign snacks/drinks if potluck', when: 'T-7d' },
+    // Split 12/3/2026 (owner OK, Guests audit): the potluck half is its own step, shown only when guests bring something.
+    { id: 't_invite', target: 'invite', facts: ['invites-out'], milestoneId: 'wp_invite', phase: 'guest', label: 'Send the invite', when: 'T-7d' },
+    { id: 't_bring_drinks', target: 'bringing', facts: [], milestoneId: 'wp_invite', phase: 'guest', label: 'Ask who’s bringing the drinks', when: 'T-7d', whenChoice: { id: 'potluck', in: ['Host feeds, guests bring drinks'] } },
+    { id: 't_bring_snacks', target: 'bringing', facts: [], milestoneId: 'wp_invite', phase: 'guest', label: 'Ask who’s bringing snacks and drinks', when: 'T-7d', whenChoice: { id: 'potluck', in: ['Potluck snacks'] } },
     { id: 't_stream', target: 'guests', facts: ['guest-count'], milestoneId: 'wp_rsvp', phase: 'guest', label: 'Confirm headcount; verify the game channel/stream works on the TV', when: 'T-3d' },
     // ── A TASK MAY NOT NAME FOOD THE HOST REMOVED (2026-09-17) ───────────────
     // These three labels hard-coded the menu: "chili meat/beans", "Make chili",

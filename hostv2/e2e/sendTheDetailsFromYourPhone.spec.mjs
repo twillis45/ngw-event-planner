@@ -121,7 +121,7 @@ test('Who’s confirmed: one block on the event home, right counts, names still 
   await boot(page);
   const block = page.locator('[data-who-confirmed]');
   await expect(block).toBeVisible();
-  await expect(block.locator('[data-who-part]')).toHaveText(['Vendors 0 of 2 confirmed', 'Helpers 1 of 2', 'Guests 2 yes, 1 maybe']);
+  await expect(block.locator('[data-who-part]')).toHaveText(['Vendors 0 of 2 confirmed', 'Helpers 1 of 2', 'Guests 2 coming, 1 maybe']);
   // The waiting names are rows now, at every width (cohesion #40, 11/24/2026).
   await expect(block.locator('[data-who-waiting]')).toHaveCount(0);
   await expect(block.locator('[data-who-group="vendors"] [data-who-row] .tt-row-t')).toHaveText(['Harbor Rotisserie', 'Bakery']);

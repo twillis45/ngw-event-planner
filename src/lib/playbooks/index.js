@@ -11,6 +11,7 @@
 import { rsvpState, rsvpIsSettled, notRepliedYet } from '../rsvp';
 import { guestCountFor, guestCountIsConfirmed } from '../guestCountFor';
 import { plusOneCount } from '../plusOneCount';
+import { guestTally, tallyLine } from '../guestTally';
 import { isHostName } from '../hostNameFor';
 import { cookDecisionFor, cookTasksFor, cookRisksFor, cookLeverOf } from './cookLever';
 import { sharedSafetyRisksFor, inWarmMonths } from './sharedSafety';
@@ -697,11 +698,10 @@ export function attendanceBand(event) {
     const kids = kidsConfirmed + kidsOut; // total kids among everyone who hasn't said no
     const low = confirmed + kidsConfirmed; // only a CONFIRMED row's kids are locked in
     const high = confirmed + maybe + pending + kids; // everyone who hasn't said no, plus the kids they bring
-    const out = maybe + pending;
     const band = high > low; // a real range only when replies are still outstanding
-    const because = band
-      ? `${confirmed} confirmed · ${out} ${out === 1 ? 'reply' : 'replies'} still out`
-      : `${confirmed} confirmed`;
+    // One count, one vocabulary (lib/guestTally, Guests audit F-09, 12/3/2026):
+    // people coming, people maybe, invitations not yet replied.
+    const because = tallyLine(guestTally(event));
     return {
       applicable: high > 0,
       basis: 'rsvp', band,
@@ -4217,8 +4217,8 @@ function decisionRankReason(row) {
   if (pb && typeof pb.rationale === 'string' && pb.rationale.trim()) return pb.rationale.trim();
   const od = decisionOverdueDays(row);
   if (row.deliversHeartMoment) return 'The moment your guests will remember.';
-  if (od > 0 && row.weight === 'high') return `High-stakes — and ${od} ${od === 1 ? 'day' : 'days'} past its window.`;
-  if (od > 0) return `${od} ${od === 1 ? 'day' : 'days'} past its window.`;
+  if (od > 0 && row.weight === 'high') return `High-stakes — and ${od} ${od === 1 ? 'day' : 'days'} late.`;
+  if (od > 0) return `${od} ${od === 1 ? 'day' : 'days'} late.`;
   if (row.reversibility === 'locked') return 'Hard to change once it’s set — worth settling early.';
   if (row.weight === 'high') return 'High-stakes — it shapes everything after it.';
   // Wave-2b DERIVED reasons — machine-derived from the decision's own structure. Phrased so
@@ -4716,7 +4716,7 @@ export function playbookDecisionBoard(event, asOf, profile) {
         // ask-mode) -- the hero then prints nothing rather than a generic reassurance.
         assurance = d.default
           ? (d.reversibility === 'costly'
-            ? 'The plan’s been running on my pick — swapping it now costs more than it did.'
+            ? 'The plan uses our pick. Changing it now costs more than it did.'
             // BOARD, 2026-09-03, bereaved-host seat decisive: "Nothing's stalled"
             // answers an anxiety the host did not raise and plants it by denying
             // it — a grieving host reads it and wonders what might have stalled.
@@ -4733,7 +4733,11 @@ export function playbookDecisionBoard(event, asOf, profile) {
             // caught the regression. This keeps every improvement that ruling made
             // (no "Nothing's stalled", the act named, "moves" not "changes") and
             // restores the attribution. One word; revert by dropping "my pick".
-            : 'The plan’s been running on my pick. Change it if it’s wrong — nothing else moves.')
+            // OUR PICK, NOT MY PICK (owner OK "Ok all", 12/3/2026, Guests audit F-16):
+            // the attribution the 2026-09 board asked for ("our pick", never "you
+            // chose") without the first person. "Nothing else changes" replaces
+            // "nothing else moves" as rendered and approved.
+            : 'The plan uses our pick until you change it. Nothing else changes.')
           : null;
       } else {
         // never in the easy window — surface as an open, do-this-first item,

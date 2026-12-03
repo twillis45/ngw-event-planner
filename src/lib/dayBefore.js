@@ -149,7 +149,7 @@ export function buildDayBeforePlan(event, now = new Date(), forecast = null) {
     {
       key: 'tasks', label: 'Open plan steps', open: openTasks.length, past: pastTasks.length,
       detail: openTasks.length
-        ? `${openTasks.length} left${pastTasks.length ? `, ${pastTasks.length} past their window` : ''}. Knock out what matters, let the rest go.`
+        ? `${openTasks.length} left${pastTasks.length ? `, ${pastTasks.length} late` : ''}. Knock out what matters, let the rest go.`
         : 'Nothing open. Stop worrying about the plan.',
       items: openTasks.slice(0, 4).map(t => t.task),
       route: openTasks.length ? { tab: 'Planning Tasks', taskId: '__compressed__' } : null,

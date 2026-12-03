@@ -30,7 +30,7 @@ describe('B. the turnout line', () => {
   const list = (rs) => ({ id: 't1', type: 'Thanksgiving', guestMode: 'list', guests: rs.map((r, i) => ({ id: 'g' + i, name: 'G' + i, rsvp: r })) });
   test('replies still out: a range, and its reason', () => {
     const t = turnoutLine(list(['Yes', 'Yes', 'Yes', '', 'Maybe', 'No']));
-    expect(t).toEqual({ line: 'Likely 3–5 on the day.', why: '3 confirmed · 2 replies still out' });
+    expect(t).toEqual({ line: 'Likely 3–5 on the day.', why: '3 coming · 1 maybe · 1 hasn’t replied' });
   });
   test('everyone answered (no range): no line', () => {
     expect(turnoutLine(list(['Yes', 'Yes', 'No']))).toBeNull();

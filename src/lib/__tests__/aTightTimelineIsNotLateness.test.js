@@ -35,11 +35,11 @@ describe('a window that closed before the plan existed is not "past its window"'
   });
   test('created with time to spare and then missed: still past its window, with the count', () => {
     const ev = eventIn(2, 30);
-    expect(taskDueLabel(invite, ev, now)).toBe('5 days past its window');
+    expect(taskDueLabel(invite, ev, now)).toBe('5 days late');
     expect(taskIsOverdue(invite, ev, now)).toBe(true);
   });
   test('no createdAt (legacy events): unchanged behavior', () => {
-    expect(taskDueLabel(invite, { date: eventIn(2, 0).date }, now)).toBe('5 days past its window');
+    expect(taskDueLabel(invite, { date: eventIn(2, 0).date }, now)).toBe('5 days late');
   });
 });
 

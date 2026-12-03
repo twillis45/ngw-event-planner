@@ -40,7 +40,7 @@ const toTheQuiet = async (page) => {
   // her plan was expected over budget — the defect. The board now names what is
   // still open (the money first, then the calls) instead of calm.
   await expect(page.locator('.hero article.hero-card')).toHaveCount(0);
-  await expect(page.locator('.hero')).toContainText(/spending is past your number|calls? still to make/);
+  await expect(page.locator('.hero')).toContainText(/Spending is \$[\d,]+ over your budget|calls? still to make/);
   await expect(page.locator('.hero')).not.toContainText('All quiet');
 };
 

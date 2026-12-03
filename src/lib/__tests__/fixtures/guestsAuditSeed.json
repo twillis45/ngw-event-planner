@@ -1,0 +1,239 @@
+{
+ "plan": {
+  "id": "audit-guests",
+  "name": "Supper at ours",
+  "type": "Dinner Party",
+  "createdAt": "2026-11-20",
+  "date": "2026-12-20",
+  "startTime": "18:00",
+  "startTimeSource": "host",
+  "venueKind": "home",
+  "venueAddress": "12 Elm St",
+  "venueCity": "Springfield, VA",
+  "guestMode": "list",
+  "guestEstimate": 12,
+  "guestCountSource": "host",
+  "plusOnePolicy": "plus_one_ok",
+  "kidsPolicy": "kids_welcome",
+  "rsvpDeadline": "2026-12-12",
+  "hostName": "Dana Lane",
+  "hostContact": "(555) 010-2299",
+  "vendors": [],
+  "budget": [],
+  "timeline": [],
+  "guests": [
+   {
+    "id": "g-casey",
+    "name": "Casey Morgan",
+    "rsvp": "",
+    "email": "casey@example.com"
+   },
+   {
+    "id": "g-jamie",
+    "name": "Jamie Fox",
+    "rsvp": "",
+    "email": "jamie@example.com"
+   },
+   {
+    "id": "g-jordan",
+    "name": "Jordan Lee",
+    "rsvp": "Maybe",
+    "email": "jordan@example.com"
+   },
+   {
+    "id": "g-avery",
+    "name": "Avery Chen",
+    "rsvp": "Yes",
+    "email": "avery@example.com",
+    "plusOne": "Pat Chen",
+    "invitedAt": "2026-11-24T15:00:00.000Z",
+    "invitedVia": "email"
+   },
+   {
+    "id": "g-sam",
+    "name": "Sam Ortiz",
+    "rsvp": "",
+    "phone": "(555) 010-0144"
+   },
+   {
+    "id": "g-taylor",
+    "name": "Taylor Brooks",
+    "rsvp": "",
+    "email": "taylor@example"
+   },
+   {
+    "id": "g-riley",
+    "name": "Riley Park",
+    "rsvp": ""
+   },
+   {
+    "id": "g-robin",
+    "name": "Robin Hart",
+    "rsvp": ""
+   },
+   {
+    "id": "g-morgan",
+    "name": "Morgan Diaz",
+    "rsvp": "No",
+    "email": "morgan@example.com",
+    "kids": 2,
+    "invitedAt": "2026-11-24T15:00:00.000Z",
+    "invitedVia": "email"
+   },
+   {
+    "id": "g-drew",
+    "name": "Drew Vance",
+    "rsvp": "No",
+    "email": "drew@example.com",
+    "invitedAt": "2026-11-24T15:00:00.000Z",
+    "invitedVia": "email"
+   },
+   {
+    "id": "g-kai",
+    "name": "Kai Ellis",
+    "rsvp": "No",
+    "email": "kai@example.com",
+    "invitedAt": "2026-11-24T15:00:00.000Z",
+    "invitedVia": "email"
+   },
+   {
+    "id": "g-lee",
+    "name": "Lee Nunez",
+    "rsvp": "No",
+    "phone": "(555) 010-0177",
+    "invitedAt": "2026-11-24T15:00:00.000Z",
+    "invitedVia": "text"
+   }
+  ]
+ },
+ "allInvited": {
+  "id": "audit-guests",
+  "name": "Supper at ours",
+  "type": "Dinner Party",
+  "createdAt": "2026-11-20",
+  "date": "2026-12-20",
+  "startTime": "18:00",
+  "startTimeSource": "host",
+  "venueKind": "home",
+  "venueAddress": "12 Elm St",
+  "venueCity": "Springfield, VA",
+  "guestMode": "list",
+  "guestEstimate": 12,
+  "guestCountSource": "host",
+  "plusOnePolicy": "plus_one_ok",
+  "kidsPolicy": "kids_welcome",
+  "rsvpDeadline": "2026-12-12",
+  "hostName": "Dana Lane",
+  "hostContact": "(555) 010-2299",
+  "vendors": [],
+  "budget": [],
+  "timeline": [],
+  "guests": [
+   {
+    "id": "g-casey",
+    "name": "Casey Morgan",
+    "rsvp": "",
+    "email": "casey@example.com",
+    "invitedAt": "2026-11-24T15:00:00.000Z",
+    "invitedVia": "email"
+   },
+   {
+    "id": "g-jamie",
+    "name": "Jamie Fox",
+    "rsvp": "",
+    "email": "jamie@example.com",
+    "invitedAt": "2026-11-24T15:00:00.000Z",
+    "invitedVia": "email"
+   },
+   {
+    "id": "g-jordan",
+    "name": "Jordan Lee",
+    "rsvp": "Maybe",
+    "email": "jordan@example.com",
+    "invitedAt": "2026-11-24T15:00:00.000Z",
+    "invitedVia": "email"
+   },
+   {
+    "id": "g-avery",
+    "name": "Avery Chen",
+    "rsvp": "Yes",
+    "email": "avery@example.com",
+    "plusOne": "Pat Chen",
+    "invitedAt": "2026-11-24T15:00:00.000Z",
+    "invitedVia": "email"
+   },
+   {
+    "id": "g-sam",
+    "name": "Sam Ortiz",
+    "rsvp": "",
+    "phone": "(555) 010-0144",
+    "invitedAt": "2026-11-24T15:00:00.000Z",
+    "invitedVia": "text"
+   },
+   {
+    "id": "g-taylor",
+    "name": "Taylor Brooks",
+    "rsvp": "",
+    "email": "taylor@example",
+    "invitedAt": "2026-11-24T15:00:00.000Z",
+    "invitedVia": "email"
+   },
+   {
+    "id": "g-riley",
+    "name": "Riley Park",
+    "rsvp": "",
+    "invitedAt": "2026-11-24T15:00:00.000Z",
+    "invitedVia": "link"
+   },
+   {
+    "id": "g-robin",
+    "name": "Robin Hart",
+    "rsvp": "",
+    "invitedAt": "2026-11-24T15:00:00.000Z",
+    "invitedVia": "link"
+   },
+   {
+    "id": "g-morgan",
+    "name": "Morgan Diaz",
+    "rsvp": "No",
+    "email": "morgan@example.com",
+    "kids": 2,
+    "invitedAt": "2026-11-24T15:00:00.000Z",
+    "invitedVia": "email"
+   },
+   {
+    "id": "g-drew",
+    "name": "Drew Vance",
+    "rsvp": "No",
+    "email": "drew@example.com",
+    "invitedAt": "2026-11-24T15:00:00.000Z",
+    "invitedVia": "email"
+   },
+   {
+    "id": "g-kai",
+    "name": "Kai Ellis",
+    "rsvp": "No",
+    "email": "kai@example.com",
+    "invitedAt": "2026-11-24T15:00:00.000Z",
+    "invitedVia": "email"
+   },
+   {
+    "id": "g-lee",
+    "name": "Lee Nunez",
+    "rsvp": "No",
+    "phone": "(555) 010-0177",
+    "invitedAt": "2026-11-24T15:00:00.000Z",
+    "invitedVia": "text"
+   }
+  ],
+  "invitesSentAt": "2026-11-24T15:00:00.000Z"
+ },
+ "truth": {
+  "comingPeople": 2,
+  "maybe": 1,
+  "notReplied": 6,
+  "cantMakeIt": 4,
+  "reachableNotReplied": 3,
+  "planned": 12
+ }
+}
