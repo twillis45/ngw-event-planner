@@ -6,8 +6,8 @@
 // A cookout has no fish. When a guest's meal is set to Pescatarian, the food
 // list gains the meatless main for one guest, and the ribs are bought for one
 // fewer. The count reads the guest's own meal (dietCountsFor), so the host's
-// edit in the Guests sheet is what moves it. (The line's note, naming who it is
-// for, is pinned in jest: pescatariansGetAMain.test.js.)
+// edit in the Guests sheet is what moves it. Opened, the line says who it is
+// for (owner OK, 12/2/2026).
 //
 // Self-pinned: drives a 390 phone and a 1194 iPad landscape itself.
 // Made-up names only.
@@ -102,6 +102,12 @@ for (const size of SIZES) {
       await expect(main).toHaveAttribute('aria-label', 'Open Grilled portobello burgers · 1');
       // They are not bought ribs: the amount drops.
       expect(await ribsRow(sheet).innerText()).not.toBe(ribsBefore);
+      // Opened, the line says who it is for (diet spec decision 1, owner OK 12/2/2026).
+      await main.click();
+      const note = sheet.locator('[data-food-open] [data-diet-note]');
+      await expect(note).toHaveText('So your pescatarian guests have a real main, not just sides.');
+      await note.scrollIntoViewIfNeeded();
+      await expect(note).toBeInViewport();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await page.screenshot({ path: testInfo.outputPath(`pescatarian-main-${size.use.viewport.width}.png`) });
     });

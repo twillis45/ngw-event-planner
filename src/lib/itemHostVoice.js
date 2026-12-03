@@ -156,7 +156,7 @@ export function basedOn(it) {
  * `ctx` = { guests, hint } — foodPlan.guests and the line's shopping hint.
  */
 export function itemHostVoice(it, ctx = {}) {
-  if (!it) return { head: null, say: null, sum: null, changes: null, basedOn: null };
+  if (!it) return { head: null, say: null, sum: null, changes: null, basedOn: null, diet: null };
   const written = HOST_SENTENCES[it.id];
   const r = rateOf(it);
   const vars = {
@@ -174,7 +174,18 @@ export function itemHostVoice(it, ctx = {}) {
     sum: amountSum(it, ctx.guests, ctx.hint),
     changes: changes || null,
     basedOn: (written && written.basedOn ? fill(written.basedOn) : null) || basedOn(it),
+    diet: dietLine(it),
   };
+}
+
+// WHO A LINE IS FOR (owner OK, 12/2/2026, diet spec decision 1). A line the
+// diet rules added (lib/dietAlternatives) says who it is for in its note; a
+// line that stays may carry notes (nuts, halal, kosher). Shown on the opened
+// item, under Amount. Null when no reply touches the line.
+function dietLine(it) {
+  const parts = [it.dietDerived ? it.note : null, ...(Array.isArray(it.dietNotes) ? it.dietNotes : [])]
+    .map((x) => String(x || '').trim()).filter(Boolean);
+  return parts.length ? [...new Set(parts)].join(' ') : null;
 }
 
 /**
@@ -196,6 +207,6 @@ export function priceBasisPhrase(label) {
 /** Every string an opened item shows a host, for the ratchet. */
 export function openedItemHostText(it, ctx = {}, layer = null) {
   const v = itemHostVoice(it, ctx);
-  return [v.head, v.say, v.sum, v.changes, v.basedOn,
+  return [v.head, v.diet, v.say, v.sum, v.changes, v.basedOn,
     priceLayerPhrase(layer), priceBasisPhrase(it && it.priceBasis && it.priceBasis.label)].filter(Boolean);
 }

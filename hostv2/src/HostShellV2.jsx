@@ -24723,6 +24723,9 @@ export default function HostShellV2() {
                                   one sentence a host would say, the working folded
                                   below. lib/itemHostVoice is the one source of this
                                   text; the research note stays on the playbook. */}
+                              {/* WHO IT IS FOR (owner OK, 12/2/2026, diet spec): a line a
+                                  guest's reply added, or a note a reply put on it. */}
+                              {voice.diet ? <p className="fo-why" data-diet-note>{voice.diet}</p> : null}
                               {(() => {
                                 if (!voice.say && !voice.sum && !voice.basedOn) return null;
                                 return (

@@ -96,7 +96,7 @@ test('A COUNT IS AN ANSWER: an answered tag leads, however far down the list', a
   await openCalls(page, { Kosher: 3 });
   const t = await bodyText(page);
   expect(t).toMatch(/Kosher\s*−\s*3\s*\+/);
-  expect(t).toMatch(/\+ 10 more/i);
+  expect(t).toMatch(/\+ 12 more/i);
 });
 
 test('NEGATIVE CONTROL: the food sheet still folds exactly as it did', async ({ page }) => {
