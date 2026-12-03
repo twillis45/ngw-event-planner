@@ -89,7 +89,7 @@ async function pixelPass(p) {
 (async () => { const b = await chromium.launch(); const res = [];
   for (const theme of (process.env.THEMES || 'light,dark').split(',')) for (const W of (process.env.WIDTHS || '390,1440').split(',').map(Number)) for (const sc of SCREENS) {
     const H = W === 390 ? 844 : 900; const r = { theme, W, key: sc.key };
-    const c = await b.newContext({ viewport: { width: W, height: H }, isMobile: W === 390, hasTouch: W === 390, deviceScaleFactor: 1, colorScheme: theme, reducedMotion: 'reduce', timezoneId: 'America/New_York' });
+    const c = await b.newContext({ viewport: { width: W, height: H }, isMobile: W === 390, hasTouch: W === 390, deviceScaleFactor: 1, bypassCSP: true, colorScheme: theme, reducedMotion: 'reduce', timezoneId: 'America/New_York' });
     const posts = []; await c.route('**/*', (rt) => { const m = rt.request().method(); if (['GET', 'HEAD', 'OPTIONS'].includes(m)) return rt.continue(); posts.push(m + ' ' + new URL(rt.request().url()).host); return rt.abort(); });
     await c.addInitScript(([e, th]) => { navigator.share = async () => {}; window.open = () => null; try { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} }, configurable: true }); } catch (x) {}
       let ss; try { ss = sessionStorage; } catch (x) { return; } if (ss.getItem('seeded')) return; ss.setItem('seeded', '1'); localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);

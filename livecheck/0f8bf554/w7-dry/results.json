@@ -1,0 +1,3608 @@
+[
+ {
+  "theme": "light",
+  "W": 390,
+  "key": "board",
+  "status": 200,
+  "htmlTheme": "light",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 19
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 67,
+   "unknownBg": 37,
+   "small12": 0,
+   "low": [],
+   "controls": 35,
+   "tiny": [],
+   "px": {
+    "measured": 15,
+    "skipped": 22,
+    "low": [],
+    "positions": 5,
+    "occluded": 8
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 390,
+  "key": "food",
+  "status": 200,
+  "how": "doors",
+  "htmlTheme": "light",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 50
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 107,
+   "unknownBg": 40,
+   "small12": 2,
+   "low": [],
+   "controls": 60,
+   "tiny": [
+    {
+     "sel": "button.tap-44",
+     "name": "What’s in the estimate",
+     "w": 118,
+     "h": 14
+    }
+   ],
+   "px": {
+    "measured": 3,
+    "skipped": 37,
+    "low": [],
+    "positions": 8,
+    "occluded": 44
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 390,
+  "key": "venue",
+  "status": 200,
+  "how": "doors",
+  "htmlTheme": "light",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 58
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 81,
+   "unknownBg": 48,
+   "small12": 0,
+   "low": [],
+   "controls": 41,
+   "tiny": [],
+   "px": {
+    "measured": 11,
+    "skipped": 37,
+    "low": [],
+    "positions": 5,
+    "occluded": 35
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 390,
+  "key": "money",
+  "status": 200,
+  "how": "doors",
+  "htmlTheme": "light",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 50
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 100,
+   "unknownBg": 40,
+   "small12": 0,
+   "low": [],
+   "controls": 43,
+   "tiny": [],
+   "px": {
+    "measured": 3,
+    "skipped": 37,
+    "low": [],
+    "positions": 7,
+    "occluded": 41
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 390,
+  "key": "checklist",
+  "status": 200,
+  "how": "doors",
+  "htmlTheme": "light",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 51
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 74,
+   "unknownBg": 41,
+   "small12": 0,
+   "low": [],
+   "controls": 38,
+   "tiny": [],
+   "px": {
+    "measured": 4,
+    "skipped": 37,
+    "low": [],
+    "positions": 5,
+    "occluded": 35
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 390,
+  "key": "date",
+  "status": 200,
+  "how": "aria",
+  "htmlTheme": "light",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 54
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 74,
+   "unknownBg": 44,
+   "small12": 0,
+   "low": [],
+   "controls": 39,
+   "tiny": [],
+   "px": {
+    "measured": 7,
+    "skipped": 37,
+    "low": [],
+    "positions": 5,
+    "occluded": 35
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 390,
+  "key": "space",
+  "status": 200,
+  "how": "doors",
+  "htmlTheme": "light",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 50
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 116,
+   "unknownBg": 40,
+   "small12": 0,
+   "low": [],
+   "controls": 53,
+   "tiny": [],
+   "px": {
+    "measured": 3,
+    "skipped": 37,
+    "low": [],
+    "positions": 8,
+    "occluded": 44
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 390,
+  "key": "seating",
+  "status": 200,
+  "how": "doors",
+  "htmlTheme": "light",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 62
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 83,
+   "unknownBg": 51,
+   "small12": 0,
+   "low": [],
+   "controls": 44,
+   "tiny": [],
+   "px": {
+    "measured": 14,
+    "skipped": 37,
+    "low": [],
+    "positions": 5,
+    "occluded": 35
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 390,
+  "key": "vendors",
+  "status": 200,
+  "how": "doors",
+  "htmlTheme": "light",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 50
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 94,
+   "unknownBg": 40,
+   "small12": 0,
+   "low": [],
+   "controls": 42,
+   "tiny": [],
+   "px": {
+    "measured": 3,
+    "skipped": 37,
+    "low": [],
+    "positions": 7,
+    "occluded": 41
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 390,
+  "key": "calls",
+  "status": 200,
+  "how": "doors",
+  "htmlTheme": "light",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 77
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 109,
+   "unknownBg": 65,
+   "small12": 0,
+   "low": [],
+   "controls": 58,
+   "tiny": [],
+   "px": {
+    "measured": 28,
+    "skipped": 37,
+    "low": [],
+    "positions": 8,
+    "occluded": 44
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 390,
+  "key": "guests",
+  "status": 200,
+  "how": "doors",
+  "htmlTheme": "light",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 19
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 73,
+   "unknownBg": 37,
+   "small12": 0,
+   "low": [],
+   "controls": 38,
+   "tiny": [],
+   "px": {
+    "measured": 0,
+    "skipped": 37,
+    "low": [],
+    "positions": 5,
+    "occluded": 35
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 390,
+  "key": "invite",
+  "status": 200,
+  "reached": true,
+  "htmlTheme": "light",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 71
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 130,
+   "unknownBg": 81,
+   "small12": 0,
+   "low": [],
+   "controls": 64,
+   "tiny": [],
+   "px": {
+    "measured": 23,
+    "skipped": 58,
+    "low": [],
+    "positions": 9,
+    "occluded": 150
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 390,
+  "key": "settings",
+  "status": 200,
+  "reached": true,
+  "htmlTheme": "light",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 95
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 119,
+   "unknownBg": 83,
+   "small12": 0,
+   "low": [],
+   "controls": 58,
+   "tiny": [
+    {
+     "sel": "[data-offers-opt-in] > input",
+     "name": "on",
+     "w": 13,
+     "h": 13
+    }
+   ],
+   "px": {
+    "measured": 46,
+    "skipped": 37,
+    "low": [],
+    "positions": 9,
+    "occluded": 47
+   }
+  },
+  "errs": [],
+  "posts": 5,
+  "postsAll": 5,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 390,
+  "key": "rsvp",
+  "status": 200,
+  "htmlTheme": "light",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 32
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 28,
+   "unknownBg": 27,
+   "small12": 0,
+   "low": [
+    {
+     "sel": ".grounding > a[data-plan-yours=\"true\"]",
+     "text": "Planning something of your own? Make it ",
+     "px": 14,
+     "need": 4.5,
+     "ratio": 4.17,
+     "worst": 3.54,
+     "fg": "rgb(109, 109, 120)",
+     "bg": "pixels"
+    }
+   ],
+   "controls": 11,
+   "tiny": [],
+   "px": {
+    "measured": 27,
+    "skipped": 0,
+    "low": [
+     {
+      "sel": ".grounding > a[data-plan-yours=\"true\"]",
+      "text": "Planning something of your own? Make it ",
+      "px": 14,
+      "need": 4.5,
+      "ratio": 4.17,
+      "worst": 3.54,
+      "fg": "rgb(109, 109, 120)",
+      "bg": "pixels"
+     }
+    ],
+    "positions": 4,
+    "occluded": 0
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": false
+ },
+ {
+  "theme": "light",
+  "W": 390,
+  "key": "legal-privacy",
+  "status": 200,
+  "htmlTheme": null,
+  "axe": [],
+  "incomplete": [],
+  "measure": {
+   "overflow": 0,
+   "texts": 262,
+   "unknownBg": 0,
+   "small12": 0,
+   "low": [],
+   "controls": 6,
+   "tiny": [],
+   "px": {
+    "measured": 0,
+    "skipped": 0,
+    "low": [],
+    "positions": 5,
+    "occluded": 0
+   }
+  },
+  "errs": [],
+  "posts": 0,
+  "postsAll": 0,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 390,
+  "key": "legal-terms",
+  "status": 200,
+  "htmlTheme": null,
+  "axe": [],
+  "incomplete": [],
+  "measure": {
+   "overflow": 0,
+   "texts": 171,
+   "unknownBg": 0,
+   "small12": 0,
+   "low": [],
+   "controls": 8,
+   "tiny": [
+    {
+     "sel": "a",
+     "name": "events@noguessworksystems.com",
+     "w": 284,
+     "h": 20
+    }
+   ],
+   "px": {
+    "measured": 0,
+    "skipped": 0,
+    "low": [],
+    "positions": 5,
+    "occluded": 0
+   }
+  },
+  "errs": [],
+  "posts": 0,
+  "postsAll": 0,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 390,
+  "key": "legal-refunds",
+  "status": 200,
+  "htmlTheme": null,
+  "axe": [],
+  "incomplete": [],
+  "measure": {
+   "overflow": 0,
+   "texts": 54,
+   "unknownBg": 0,
+   "small12": 0,
+   "low": [],
+   "controls": 6,
+   "tiny": [
+    {
+     "sel": "a",
+     "name": "events@noguessworksystems.com",
+     "w": 284,
+     "h": 20
+    }
+   ],
+   "px": {
+    "measured": 0,
+    "skipped": 0,
+    "low": [],
+    "positions": 5,
+    "occluded": 0
+   }
+  },
+  "errs": [],
+  "posts": 0,
+  "postsAll": 0,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 390,
+  "key": "legal-security",
+  "status": 404,
+  "htmlTheme": null,
+  "error": "page.addScriptTag: Executing inline script violates the following Content Security Policy directive 'default-src 'none''. Either the 'unsafe",
+  "errs": [],
+  "posts": 0,
+  "postsAll": 0,
+  "ok": false
+ },
+ {
+  "theme": "light",
+  "W": 1440,
+  "key": "board",
+  "status": 200,
+  "htmlTheme": "light",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 21
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 100,
+   "unknownBg": 34,
+   "small12": 0,
+   "low": [],
+   "controls": 59,
+   "tiny": [
+    {
+     "sel": ".t-label > span.counted-caret",
+     "name": "▾ what’s counted",
+     "w": 138,
+     "h": 41
+    },
+    {
+     "sel": ".part-chips > button.chip",
+     "name": "Date & time — handled. Open it",
+     "w": 108,
+     "h": 28
+    },
+    {
+     "sel": ".part-chips > button.chip",
+     "name": "Where it happens — handled. Op",
+     "w": 147,
+     "h": 28
+    },
+    {
+     "sel": ".part-chips > button.chip",
+     "name": "Guests — handled. Open it.",
+     "w": 79,
+     "h": 28
+    },
+    {
+     "sel": ".part-chips > button.chip",
+     "name": "Food — still open. Open it.",
+     "w": 66,
+     "h": 28
+    },
+    {
+     "sel": ".part-chips > button.chip",
+     "name": "Budget — handled. Open it.",
+     "w": 80,
+     "h": 28
+    },
+    {
+     "sel": ".actions-row > button[data-who-part=\"guests\"]",
+     "name": "Guests 2 yes, 1 maybe",
+     "w": 172,
+     "h": 32
+    }
+   ],
+   "px": {
+    "measured": 13,
+    "skipped": 21,
+    "low": [],
+    "positions": 7,
+    "occluded": 24
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 1440,
+  "key": "food",
+  "status": 200,
+  "how": "rail",
+  "htmlTheme": "light",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 49
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 135,
+   "unknownBg": 37,
+   "small12": 2,
+   "low": [],
+   "controls": 79,
+   "tiny": [
+    {
+     "sel": ".bento-head > span.counted-caret",
+     "name": "▾ what’s counted",
+     "w": 138,
+     "h": 41
+    },
+    {
+     "sel": ".actions-row > button[data-who-part=\"guests\"]",
+     "name": "Guests 2 yes, 1 maybe",
+     "w": 172,
+     "h": 32
+    },
+    {
+     "sel": "button.tap-44",
+     "name": "What’s in the estimate",
+     "w": 118,
+     "h": 14
+    },
+    {
+     "sel": ".list-acts > button.mini",
+     "name": "Check store prices",
+     "w": 390,
+     "h": 32
+    },
+    {
+     "sel": ".list-acts > button.mini",
+     "name": "Use typical prices (12)",
+     "w": 390,
+     "h": 32
+    },
+    {
+     "sel": "button.mini",
+     "name": "Open the food plan",
+     "w": 151,
+     "h": 32
+    },
+    {
+     "sel": "button.mini",
+     "name": "Dismiss",
+     "w": 78,
+     "h": 32
+    },
+    {
+     "sel": ".chiprail > button.chip",
+     "name": "Butcher",
+     "w": 78,
+     "h": 32
+    },
+    {
+     "sel": ".chiprail > button.chip",
+     "name": "Grocery",
+     "w": 79,
+     "h": 32
+    },
+    {
+     "sel": ".chiprail > button.chip",
+     "name": "Bakery",
+     "w": 72,
+     "h": 32
+    },
+    {
+     "sel": ".chiprail > button.chip",
+     "name": "Wine shop",
+     "w": 96,
+     "h": 32
+    },
+    {
+     "sel": ".chiprail > button.chip",
+     "name": "Liquor store",
+     "w": 105,
+     "h": 32
+    }
+   ],
+   "px": {
+    "measured": 4,
+    "skipped": 33,
+    "low": [],
+    "positions": 11,
+    "occluded": 132
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 1440,
+  "key": "venue",
+  "status": 200,
+  "how": "rail",
+  "htmlTheme": "light",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 57
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 108,
+   "unknownBg": 45,
+   "small12": 0,
+   "low": [],
+   "controls": 60,
+   "tiny": [
+    {
+     "sel": ".bento-head > span.counted-caret",
+     "name": "▾ what’s counted",
+     "w": 138,
+     "h": 41
+    },
+    {
+     "sel": ".actions-row > button[data-who-part=\"guests\"]",
+     "name": "Guests 2 yes, 1 maybe",
+     "w": 172,
+     "h": 32
+    },
+    {
+     "sel": "button.mini",
+     "name": "It’s a private home",
+     "w": 147,
+     "h": 32
+    },
+    {
+     "sel": "button.mini",
+     "name": "It’s a venue",
+     "w": 101,
+     "h": 32
+    }
+   ],
+   "px": {
+    "measured": 12,
+    "skipped": 33,
+    "low": [],
+    "positions": 8,
+    "occluded": 87
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 1440,
+  "key": "money",
+  "status": 200,
+  "how": "rail",
+  "htmlTheme": "light",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 49
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 127,
+   "unknownBg": 37,
+   "small12": 0,
+   "low": [],
+   "controls": 62,
+   "tiny": [
+    {
+     "sel": ".bento-head > span.counted-caret",
+     "name": "▾ what’s counted",
+     "w": 138,
+     "h": 41
+    },
+    {
+     "sel": ".actions-row > button[data-who-part=\"guests\"]",
+     "name": "Guests 2 yes, 1 maybe",
+     "w": 172,
+     "h": 32
+    }
+   ],
+   "px": {
+    "measured": 2,
+    "skipped": 35,
+    "low": [],
+    "positions": 9,
+    "occluded": 118
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 1440,
+  "key": "checklist",
+  "status": 200,
+  "how": "rail",
+  "htmlTheme": "light",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 50
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 101,
+   "unknownBg": 38,
+   "small12": 0,
+   "low": [],
+   "controls": 57,
+   "tiny": [
+    {
+     "sel": ".bento-head > span.counted-caret",
+     "name": "▾ what’s counted",
+     "w": 138,
+     "h": 41
+    },
+    {
+     "sel": ".actions-row > button[data-who-part=\"guests\"]",
+     "name": "Guests 2 yes, 1 maybe",
+     "w": 172,
+     "h": 32
+    }
+   ],
+   "px": {
+    "measured": 3,
+    "skipped": 35,
+    "low": [],
+    "positions": 7,
+    "occluded": 88
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 1440,
+  "key": "date",
+  "status": 200,
+  "how": "aria",
+  "htmlTheme": "light",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 54
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 102,
+   "unknownBg": 42,
+   "small12": 0,
+   "low": [],
+   "controls": 59,
+   "tiny": [
+    {
+     "sel": ".bento-head > span.counted-caret",
+     "name": "▾ what’s counted",
+     "w": 138,
+     "h": 41
+    },
+    {
+     "sel": ".actions-row > button[data-who-part=\"guests\"]",
+     "name": "Guests 2 yes, 1 maybe",
+     "w": 172,
+     "h": 32
+    }
+   ],
+   "px": {
+    "measured": 9,
+    "skipped": 33,
+    "low": [],
+    "positions": 8,
+    "occluded": 87
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 1440,
+  "key": "space",
+  "status": 200,
+  "how": "rail",
+  "htmlTheme": "light",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 49
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 143,
+   "unknownBg": 37,
+   "small12": 0,
+   "low": [],
+   "controls": 72,
+   "tiny": [
+    {
+     "sel": ".bento-head > span.counted-caret",
+     "name": "▾ what’s counted",
+     "w": 138,
+     "h": 41
+    },
+    {
+     "sel": ".actions-row > button[data-who-part=\"guests\"]",
+     "name": "Guests 2 yes, 1 maybe",
+     "w": 172,
+     "h": 32
+    },
+    {
+     "sel": ".actions-row > button[data-indoor-outdoor=\"indoor\"]",
+     "name": "Indoors",
+     "w": 72,
+     "h": 28
+    },
+    {
+     "sel": ".actions-row > button[data-indoor-outdoor=\"outdoor\"]",
+     "name": "Outside",
+     "w": 74,
+     "h": 28
+    },
+    {
+     "sel": ".actions-row > button[data-indoor-outdoor=\"both\"]",
+     "name": "Both",
+     "w": 53,
+     "h": 28
+    },
+    {
+     "sel": ".line > button.mini",
+     "name": "no",
+     "w": 46,
+     "h": 32
+    },
+    {
+     "sel": "button.place-line",
+     "name": "Add note for Parking & access",
+     "w": 788,
+     "h": 33
+    },
+    {
+     "sel": ".panel > button.line.place-line",
+     "name": "Open Rain backup",
+     "w": 788,
+     "h": 33
+    },
+    {
+     "sel": ".lodge-f > button.mini",
+     "name": "Add this helper",
+     "w": 788,
+     "h": 32
+    }
+   ],
+   "px": {
+    "measured": 2,
+    "skipped": 35,
+    "low": [],
+    "positions": 9,
+    "occluded": 118
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 1440,
+  "key": "seating",
+  "status": 200,
+  "how": "rail",
+  "htmlTheme": "light",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 61
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 110,
+   "unknownBg": 48,
+   "small12": 0,
+   "low": [],
+   "controls": 63,
+   "tiny": [
+    {
+     "sel": ".bento-head > span.counted-caret",
+     "name": "▾ what’s counted",
+     "w": 138,
+     "h": 41
+    },
+    {
+     "sel": ".actions-row > button[data-who-part=\"guests\"]",
+     "name": "Guests 2 yes, 1 maybe",
+     "w": 172,
+     "h": 32
+    },
+    {
+     "sel": "button.mini",
+     "name": "One table fewer",
+     "w": 46,
+     "h": 32
+    },
+    {
+     "sel": "button.mini",
+     "name": "One table more",
+     "w": 46,
+     "h": 32
+    },
+    {
+     "sel": ".seat-tray > div.frow",
+     "name": "Jordan Hale — needs a seat. Ta",
+     "w": 1130,
+     "h": 43
+    },
+    {
+     "sel": ".seat-tray > div.frow",
+     "name": "Dee Park — needs a seat. Tap, ",
+     "w": 1130,
+     "h": 43
+    },
+    {
+     "sel": ".chips > button.chip",
+     "name": "List",
+     "w": 45,
+     "h": 26
+    },
+    {
+     "sel": ".chips > button.chip",
+     "name": "Floor plan",
+     "w": 85,
+     "h": 26
+    },
+    {
+     "sel": "button.frow",
+     "name": "Table 1 — 0 seated. Tap to ope",
+     "w": 1130,
+     "h": 43
+    }
+   ],
+   "px": {
+    "measured": 13,
+    "skipped": 35,
+    "low": [],
+    "positions": 7,
+    "occluded": 88
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 1440,
+  "key": "vendors",
+  "status": 200,
+  "how": "rail",
+  "htmlTheme": "light",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 49
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 121,
+   "unknownBg": 37,
+   "small12": 0,
+   "low": [],
+   "controls": 61,
+   "tiny": [
+    {
+     "sel": ".bento-head > span.counted-caret",
+     "name": "▾ what’s counted",
+     "w": 138,
+     "h": 41
+    },
+    {
+     "sel": ".actions-row > button[data-who-part=\"guests\"]",
+     "name": "Guests 2 yes, 1 maybe",
+     "w": 172,
+     "h": 32
+    },
+    {
+     "sel": ".line > button.mini",
+     "name": "Add",
+     "w": 53,
+     "h": 32
+    },
+    {
+     "sel": ".line > button.mini",
+     "name": "Add",
+     "w": 53,
+     "h": 32
+    },
+    {
+     "sel": ".line > button.mini",
+     "name": "Add",
+     "w": 53,
+     "h": 32
+    },
+    {
+     "sel": ".line > button.mini",
+     "name": "Add",
+     "w": 53,
+     "h": 32
+    }
+   ],
+   "px": {
+    "measured": 2,
+    "skipped": 35,
+    "low": [],
+    "positions": 7,
+    "occluded": 88
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 1440,
+  "key": "calls",
+  "status": 200,
+  "how": "rail",
+  "htmlTheme": "light",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 76
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 136,
+   "unknownBg": 62,
+   "small12": 0,
+   "low": [],
+   "controls": 77,
+   "tiny": [
+    {
+     "sel": ".bento-head > span.counted-caret",
+     "name": "▾ what’s counted",
+     "w": 138,
+     "h": 41
+    },
+    {
+     "sel": ".actions-row > button[data-who-part=\"guests\"]",
+     "name": "Guests 2 yes, 1 maybe",
+     "w": 172,
+     "h": 32
+    },
+    {
+     "sel": "button.mini",
+     "name": "Why this call matters",
+     "w": 142,
+     "h": 40
+    },
+    {
+     "sel": "button[data-call-more=\"true\"]",
+     "name": "More for this call",
+     "w": 44,
+     "h": 40
+    },
+    {
+     "sel": "button.mini",
+     "name": "Pin to top",
+     "w": 88,
+     "h": 32
+    }
+   ],
+   "px": {
+    "measured": 27,
+    "skipped": 35,
+    "low": [],
+    "positions": 10,
+    "occluded": 133
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 1440,
+  "key": "guests",
+  "status": 200,
+  "how": "rail",
+  "htmlTheme": "light",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 28
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 102,
+   "unknownBg": 35,
+   "small12": 0,
+   "low": [],
+   "controls": 58,
+   "tiny": [
+    {
+     "sel": ".bento-head > span.counted-caret",
+     "name": "▾ what’s counted",
+     "w": 138,
+     "h": 41
+    },
+    {
+     "sel": ".actions-row > button[data-who-part=\"guests\"]",
+     "name": "Guests 2 yes, 1 maybe",
+     "w": 172,
+     "h": 32
+    }
+   ],
+   "px": {
+    "measured": 0,
+    "skipped": 35,
+    "low": [],
+    "positions": 7,
+    "occluded": 88
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 1440,
+  "key": "invite",
+  "status": 200,
+  "reached": true,
+  "htmlTheme": "light",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 71
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 158,
+   "unknownBg": 79,
+   "small12": 0,
+   "low": [],
+   "controls": 84,
+   "tiny": [
+    {
+     "sel": ".bento-head > span.counted-caret",
+     "name": "▾ what’s counted",
+     "w": 138,
+     "h": 41
+    },
+    {
+     "sel": ".actions-row > button[data-who-part=\"guests\"]",
+     "name": "Guests 2 yes, 1 maybe",
+     "w": 172,
+     "h": 32
+    },
+    {
+     "sel": ".actions-row > button.mini",
+     "name": "Forward this invite",
+     "w": 148,
+     "h": 32
+    }
+   ],
+   "px": {
+    "measured": 25,
+    "skipped": 54,
+    "low": [],
+    "positions": 11,
+    "occluded": 323
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 1440,
+  "key": "settings",
+  "status": 200,
+  "reached": true,
+  "htmlTheme": "light",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 94
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 146,
+   "unknownBg": 80,
+   "small12": 0,
+   "low": [],
+   "controls": 77,
+   "tiny": [
+    {
+     "sel": ".bento-head > span.counted-caret",
+     "name": "▾ what’s counted",
+     "w": 138,
+     "h": 41
+    },
+    {
+     "sel": ".actions-row > button[data-who-part=\"guests\"]",
+     "name": "Guests 2 yes, 1 maybe",
+     "w": 172,
+     "h": 32
+    },
+    {
+     "sel": ".later-row > button.mini",
+     "name": "On",
+     "w": 46,
+     "h": 32
+    },
+    {
+     "sel": ".later-row > button.mini",
+     "name": "On",
+     "w": 46,
+     "h": 32
+    },
+    {
+     "sel": ".later-row > button.mini",
+     "name": "Off",
+     "w": 47,
+     "h": 32
+    },
+    {
+     "sel": ".actions-row > button.mini",
+     "name": "Download a copy",
+     "w": 139,
+     "h": 32
+    },
+    {
+     "sel": ".actions-row > button.mini",
+     "name": "Restore from a file",
+     "w": 146,
+     "h": 32
+    },
+    {
+     "sel": ".later-row > button.mini",
+     "name": "Put this back",
+     "w": 111,
+     "h": 32
+    },
+    {
+     "sel": "[data-offers-opt-in] > input",
+     "name": "on",
+     "w": 13,
+     "h": 13
+    }
+   ],
+   "px": {
+    "measured": 45,
+    "skipped": 35,
+    "low": [],
+    "positions": 11,
+    "occluded": 148
+   }
+  },
+  "errs": [],
+  "posts": 5,
+  "postsAll": 5,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 1440,
+  "key": "rsvp",
+  "status": 200,
+  "htmlTheme": "light",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 32
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 28,
+   "unknownBg": 27,
+   "small12": 0,
+   "low": [
+    {
+     "sel": ".grounding > a[data-plan-yours=\"true\"]",
+     "text": "Planning something of your own? Make it ",
+     "px": 14,
+     "need": 4.5,
+     "ratio": 4.31,
+     "worst": 4.12,
+     "fg": "rgb(109, 109, 120)",
+     "bg": "pixels"
+    },
+    {
+     "sel": ".inv2-foot > p.grounding.policy-links",
+     "text": "How your answer is used:",
+     "px": 14,
+     "need": 4.5,
+     "ratio": 4.46,
+     "worst": 4.3,
+     "fg": "rgb(109, 109, 120)",
+     "bg": "pixels"
+    },
+    {
+     "sel": "a",
+     "text": "Privacy",
+     "px": 14,
+     "need": 4.5,
+     "ratio": 4.37,
+     "worst": 4.15,
+     "fg": "rgb(109, 109, 120)",
+     "bg": "pixels"
+    },
+    {
+     "sel": "a",
+     "text": "Terms",
+     "px": 14,
+     "need": 4.5,
+     "ratio": 4.37,
+     "worst": 4.18,
+     "fg": "rgb(109, 109, 120)",
+     "bg": "pixels"
+    },
+    {
+     "sel": "a",
+     "text": "Refunds",
+     "px": 14,
+     "need": 4.5,
+     "ratio": 4.35,
+     "worst": 4.11,
+     "fg": "rgb(109, 109, 120)",
+     "bg": "pixels"
+    }
+   ],
+   "controls": 11,
+   "tiny": [
+    {
+     "sel": ".actions-row > button.mini",
+     "name": "Forward this invite",
+     "w": 148,
+     "h": 32
+    }
+   ],
+   "px": {
+    "measured": 27,
+    "skipped": 0,
+    "low": [
+     {
+      "sel": ".grounding > a[data-plan-yours=\"true\"]",
+      "text": "Planning something of your own? Make it ",
+      "px": 14,
+      "need": 4.5,
+      "ratio": 4.31,
+      "worst": 4.12,
+      "fg": "rgb(109, 109, 120)",
+      "bg": "pixels"
+     },
+     {
+      "sel": ".inv2-foot > p.grounding.policy-links",
+      "text": "How your answer is used:",
+      "px": 14,
+      "need": 4.5,
+      "ratio": 4.46,
+      "worst": 4.3,
+      "fg": "rgb(109, 109, 120)",
+      "bg": "pixels"
+     },
+     {
+      "sel": "a",
+      "text": "Privacy",
+      "px": 14,
+      "need": 4.5,
+      "ratio": 4.37,
+      "worst": 4.15,
+      "fg": "rgb(109, 109, 120)",
+      "bg": "pixels"
+     },
+     {
+      "sel": "a",
+      "text": "Terms",
+      "px": 14,
+      "need": 4.5,
+      "ratio": 4.37,
+      "worst": 4.18,
+      "fg": "rgb(109, 109, 120)",
+      "bg": "pixels"
+     },
+     {
+      "sel": "a",
+      "text": "Refunds",
+      "px": 14,
+      "need": 4.5,
+      "ratio": 4.35,
+      "worst": 4.11,
+      "fg": "rgb(109, 109, 120)",
+      "bg": "pixels"
+     }
+    ],
+    "positions": 1,
+    "occluded": 0
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": false
+ },
+ {
+  "theme": "light",
+  "W": 1440,
+  "key": "legal-privacy",
+  "status": 200,
+  "htmlTheme": null,
+  "axe": [],
+  "incomplete": [],
+  "measure": {
+   "overflow": 0,
+   "texts": 262,
+   "unknownBg": 0,
+   "small12": 0,
+   "low": [],
+   "controls": 6,
+   "tiny": [],
+   "px": {
+    "measured": 0,
+    "skipped": 0,
+    "low": [],
+    "positions": 5,
+    "occluded": 0
+   }
+  },
+  "errs": [],
+  "posts": 0,
+  "postsAll": 0,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 1440,
+  "key": "legal-terms",
+  "status": 200,
+  "htmlTheme": null,
+  "axe": [],
+  "incomplete": [],
+  "measure": {
+   "overflow": 0,
+   "texts": 171,
+   "unknownBg": 0,
+   "small12": 0,
+   "low": [],
+   "controls": 8,
+   "tiny": [
+    {
+     "sel": "a",
+     "name": "events@noguessworksystems.com",
+     "w": 284,
+     "h": 20
+    }
+   ],
+   "px": {
+    "measured": 0,
+    "skipped": 0,
+    "low": [],
+    "positions": 5,
+    "occluded": 0
+   }
+  },
+  "errs": [],
+  "posts": 0,
+  "postsAll": 0,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 1440,
+  "key": "legal-refunds",
+  "status": 200,
+  "htmlTheme": null,
+  "axe": [],
+  "incomplete": [],
+  "measure": {
+   "overflow": 0,
+   "texts": 54,
+   "unknownBg": 0,
+   "small12": 0,
+   "low": [],
+   "controls": 6,
+   "tiny": [
+    {
+     "sel": "a",
+     "name": "events@noguessworksystems.com",
+     "w": 284,
+     "h": 20
+    }
+   ],
+   "px": {
+    "measured": 0,
+    "skipped": 0,
+    "low": [],
+    "positions": 4,
+    "occluded": 0
+   }
+  },
+  "errs": [],
+  "posts": 0,
+  "postsAll": 0,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "W": 1440,
+  "key": "legal-security",
+  "status": 404,
+  "htmlTheme": null,
+  "error": "page.addScriptTag: Executing inline script violates the following Content Security Policy directive 'default-src 'none''. Either the 'unsafe",
+  "errs": [],
+  "posts": 0,
+  "postsAll": 0,
+  "ok": false
+ },
+ {
+  "theme": "dark",
+  "W": 390,
+  "key": "board",
+  "status": 200,
+  "htmlTheme": "dark",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 41
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 67,
+   "unknownBg": 61,
+   "small12": 0,
+   "low": [],
+   "controls": 35,
+   "tiny": [],
+   "px": {
+    "measured": 36,
+    "skipped": 25,
+    "low": [],
+    "positions": 4,
+    "occluded": 6
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 390,
+  "key": "food",
+  "status": 200,
+  "how": "doors",
+  "htmlTheme": "dark",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 50
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 107,
+   "unknownBg": 64,
+   "small12": 2,
+   "low": [],
+   "controls": 60,
+   "tiny": [
+    {
+     "sel": "button.tap-44",
+     "name": "What’s in the estimate",
+     "w": 118,
+     "h": 14
+    }
+   ],
+   "px": {
+    "measured": 3,
+    "skipped": 61,
+    "low": [],
+    "positions": 7,
+    "occluded": 126
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 390,
+  "key": "venue",
+  "status": 200,
+  "how": "doors",
+  "htmlTheme": "dark",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 60
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 81,
+   "unknownBg": 74,
+   "small12": 0,
+   "low": [],
+   "controls": 41,
+   "tiny": [],
+   "px": {
+    "measured": 13,
+    "skipped": 61,
+    "low": [],
+    "positions": 4,
+    "occluded": 66
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 390,
+  "key": "money",
+  "status": 200,
+  "how": "doors",
+  "htmlTheme": "dark",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 50
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 100,
+   "unknownBg": 64,
+   "small12": 0,
+   "low": [],
+   "controls": 43,
+   "tiny": [],
+   "px": {
+    "measured": 3,
+    "skipped": 61,
+    "low": [],
+    "positions": 6,
+    "occluded": 106
+   }
+  },
+  "errs": [],
+  "posts": 2,
+  "postsAll": 2,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 390,
+  "key": "checklist",
+  "status": 200,
+  "how": "doors",
+  "htmlTheme": "dark",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 51
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 74,
+   "unknownBg": 65,
+   "small12": 0,
+   "low": [],
+   "controls": 38,
+   "tiny": [],
+   "px": {
+    "measured": 4,
+    "skipped": 61,
+    "low": [],
+    "positions": 4,
+    "occluded": 66
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 390,
+  "key": "date",
+  "status": 200,
+  "how": "aria",
+  "htmlTheme": "dark",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 54
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 74,
+   "unknownBg": 68,
+   "small12": 0,
+   "low": [],
+   "controls": 39,
+   "tiny": [],
+   "px": {
+    "measured": 7,
+    "skipped": 61,
+    "low": [],
+    "positions": 4,
+    "occluded": 66
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 390,
+  "key": "space",
+  "status": 200,
+  "how": "doors",
+  "htmlTheme": "dark",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 50
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 116,
+   "unknownBg": 64,
+   "small12": 0,
+   "low": [],
+   "controls": 53,
+   "tiny": [],
+   "px": {
+    "measured": 3,
+    "skipped": 61,
+    "low": [],
+    "positions": 7,
+    "occluded": 126
+   }
+  },
+  "errs": [],
+  "posts": 2,
+  "postsAll": 2,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 390,
+  "key": "seating",
+  "status": 200,
+  "how": "doors",
+  "htmlTheme": "dark",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 63
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 83,
+   "unknownBg": 76,
+   "small12": 0,
+   "low": [],
+   "controls": 44,
+   "tiny": [],
+   "px": {
+    "measured": 15,
+    "skipped": 61,
+    "low": [],
+    "positions": 4,
+    "occluded": 66
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 390,
+  "key": "vendors",
+  "status": 200,
+  "how": "doors",
+  "htmlTheme": "dark",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 50
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 94,
+   "unknownBg": 64,
+   "small12": 0,
+   "low": [],
+   "controls": 42,
+   "tiny": [],
+   "px": {
+    "measured": 3,
+    "skipped": 61,
+    "low": [],
+    "positions": 6,
+    "occluded": 106
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 390,
+  "key": "calls",
+  "status": 200,
+  "how": "doors",
+  "htmlTheme": "dark",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 80
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 109,
+   "unknownBg": 92,
+   "small12": 0,
+   "low": [
+    {
+     "sel": ".decopt-badge-wrap > span.decopt-why",
+     "text": "Fully DIY is the default: a dinner party",
+     "px": 13,
+     "need": 4.5,
+     "ratio": 4.32,
+     "worst": 4.32,
+     "fg": "rgb(160, 162, 166)",
+     "bg": "pixels"
+    }
+   ],
+   "controls": 58,
+   "tiny": [],
+   "px": {
+    "measured": 31,
+    "skipped": 61,
+    "low": [
+     {
+      "sel": ".decopt-badge-wrap > span.decopt-why",
+      "text": "Fully DIY is the default: a dinner party",
+      "px": 13,
+      "need": 4.5,
+      "ratio": 4.32,
+      "worst": 4.32,
+      "fg": "rgb(160, 162, 166)",
+      "bg": "pixels"
+     }
+    ],
+    "positions": 7,
+    "occluded": 126
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": false
+ },
+ {
+  "theme": "dark",
+  "W": 390,
+  "key": "guests",
+  "status": 200,
+  "how": "doors",
+  "htmlTheme": "dark",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 41
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 73,
+   "unknownBg": 61,
+   "small12": 0,
+   "low": [],
+   "controls": 38,
+   "tiny": [],
+   "px": {
+    "measured": 0,
+    "skipped": 61,
+    "low": [],
+    "positions": 4,
+    "occluded": 66
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 390,
+  "key": "invite",
+  "status": 200,
+  "reached": true,
+  "htmlTheme": "dark",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 72
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 130,
+   "unknownBg": 106,
+   "small12": 0,
+   "low": [],
+   "controls": 64,
+   "tiny": [],
+   "px": {
+    "measured": 24,
+    "skipped": 82,
+    "low": [],
+    "positions": 8,
+    "occluded": 233
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 390,
+  "key": "settings",
+  "status": 200,
+  "reached": true,
+  "htmlTheme": "dark",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 101
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 119,
+   "unknownBg": 113,
+   "small12": 0,
+   "low": [],
+   "controls": 58,
+   "tiny": [
+    {
+     "sel": "[data-offers-opt-in] > input",
+     "name": "on",
+     "w": 13,
+     "h": 13
+    }
+   ],
+   "px": {
+    "measured": 52,
+    "skipped": 61,
+    "low": [],
+    "positions": 8,
+    "occluded": 146
+   }
+  },
+  "errs": [],
+  "posts": 5,
+  "postsAll": 5,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 390,
+  "key": "rsvp",
+  "status": 200,
+  "htmlTheme": "dark",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 32
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 28,
+   "unknownBg": 27,
+   "small12": 0,
+   "low": [
+    {
+     "sel": ".grounding > a[data-plan-yours=\"true\"]",
+     "text": "Planning something of your own? Make it ",
+     "px": 14,
+     "need": 4.5,
+     "ratio": 4.17,
+     "worst": 3.54,
+     "fg": "rgb(109, 109, 120)",
+     "bg": "pixels"
+    }
+   ],
+   "controls": 11,
+   "tiny": [],
+   "px": {
+    "measured": 27,
+    "skipped": 0,
+    "low": [
+     {
+      "sel": ".grounding > a[data-plan-yours=\"true\"]",
+      "text": "Planning something of your own? Make it ",
+      "px": 14,
+      "need": 4.5,
+      "ratio": 4.17,
+      "worst": 3.54,
+      "fg": "rgb(109, 109, 120)",
+      "bg": "pixels"
+     }
+    ],
+    "positions": 4,
+    "occluded": 0
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": false
+ },
+ {
+  "theme": "dark",
+  "W": 390,
+  "key": "legal-privacy",
+  "status": 200,
+  "htmlTheme": null,
+  "axe": [],
+  "incomplete": [],
+  "measure": {
+   "overflow": 0,
+   "texts": 262,
+   "unknownBg": 0,
+   "small12": 0,
+   "low": [],
+   "controls": 6,
+   "tiny": [],
+   "px": {
+    "measured": 0,
+    "skipped": 0,
+    "low": [],
+    "positions": 5,
+    "occluded": 0
+   }
+  },
+  "errs": [],
+  "posts": 0,
+  "postsAll": 0,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 390,
+  "key": "legal-terms",
+  "status": 200,
+  "htmlTheme": null,
+  "axe": [],
+  "incomplete": [],
+  "measure": {
+   "overflow": 0,
+   "texts": 171,
+   "unknownBg": 0,
+   "small12": 0,
+   "low": [],
+   "controls": 8,
+   "tiny": [
+    {
+     "sel": "a",
+     "name": "events@noguessworksystems.com",
+     "w": 284,
+     "h": 20
+    }
+   ],
+   "px": {
+    "measured": 0,
+    "skipped": 0,
+    "low": [],
+    "positions": 5,
+    "occluded": 0
+   }
+  },
+  "errs": [],
+  "posts": 0,
+  "postsAll": 0,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 390,
+  "key": "legal-refunds",
+  "status": 200,
+  "htmlTheme": null,
+  "axe": [],
+  "incomplete": [],
+  "measure": {
+   "overflow": 0,
+   "texts": 54,
+   "unknownBg": 0,
+   "small12": 0,
+   "low": [],
+   "controls": 6,
+   "tiny": [
+    {
+     "sel": "a",
+     "name": "events@noguessworksystems.com",
+     "w": 284,
+     "h": 20
+    }
+   ],
+   "px": {
+    "measured": 0,
+    "skipped": 0,
+    "low": [],
+    "positions": 5,
+    "occluded": 0
+   }
+  },
+  "errs": [],
+  "posts": 0,
+  "postsAll": 0,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 390,
+  "key": "legal-security",
+  "status": 404,
+  "htmlTheme": null,
+  "error": "page.addScriptTag: Executing inline script violates the following Content Security Policy directive 'default-src 'none''. Either the 'unsafe",
+  "errs": [],
+  "posts": 0,
+  "postsAll": 0,
+  "ok": false
+ },
+ {
+  "theme": "dark",
+  "W": 1440,
+  "key": "board",
+  "status": 200,
+  "htmlTheme": "dark",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 45
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 100,
+   "unknownBg": 60,
+   "small12": 0,
+   "low": [],
+   "controls": 59,
+   "tiny": [
+    {
+     "sel": ".t-label > span.counted-caret",
+     "name": "▾ what’s counted",
+     "w": 138,
+     "h": 41
+    },
+    {
+     "sel": ".part-chips > button.chip",
+     "name": "Date & time — handled. Open it",
+     "w": 108,
+     "h": 28
+    },
+    {
+     "sel": ".part-chips > button.chip",
+     "name": "Where it happens — handled. Op",
+     "w": 147,
+     "h": 28
+    },
+    {
+     "sel": ".part-chips > button.chip",
+     "name": "Guests — handled. Open it.",
+     "w": 79,
+     "h": 28
+    },
+    {
+     "sel": ".part-chips > button.chip",
+     "name": "Food — still open. Open it.",
+     "w": 66,
+     "h": 28
+    },
+    {
+     "sel": ".part-chips > button.chip",
+     "name": "Budget — handled. Open it.",
+     "w": 80,
+     "h": 28
+    },
+    {
+     "sel": ".actions-row > button[data-who-part=\"guests\"]",
+     "name": "Guests 2 yes, 1 maybe",
+     "w": 172,
+     "h": 32
+    }
+   ],
+   "px": {
+    "measured": 36,
+    "skipped": 24,
+    "low": [],
+    "positions": 7,
+    "occluded": 25
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 1440,
+  "key": "food",
+  "status": 200,
+  "how": "rail",
+  "htmlTheme": "dark",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 49
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 135,
+   "unknownBg": 62,
+   "small12": 2,
+   "low": [],
+   "controls": 79,
+   "tiny": [
+    {
+     "sel": ".bento-head > span.counted-caret",
+     "name": "▾ what’s counted",
+     "w": 138,
+     "h": 41
+    },
+    {
+     "sel": ".actions-row > button[data-who-part=\"guests\"]",
+     "name": "Guests 2 yes, 1 maybe",
+     "w": 172,
+     "h": 32
+    },
+    {
+     "sel": "button.tap-44",
+     "name": "What’s in the estimate",
+     "w": 118,
+     "h": 14
+    },
+    {
+     "sel": ".list-acts > button.mini",
+     "name": "Check store prices",
+     "w": 390,
+     "h": 32
+    },
+    {
+     "sel": ".list-acts > button.mini",
+     "name": "Use typical prices (12)",
+     "w": 390,
+     "h": 32
+    },
+    {
+     "sel": "button.mini",
+     "name": "Open the food plan",
+     "w": 151,
+     "h": 32
+    },
+    {
+     "sel": "button.mini",
+     "name": "Dismiss",
+     "w": 78,
+     "h": 32
+    },
+    {
+     "sel": ".chiprail > button.chip",
+     "name": "Butcher",
+     "w": 78,
+     "h": 32
+    },
+    {
+     "sel": ".chiprail > button.chip",
+     "name": "Grocery",
+     "w": 79,
+     "h": 32
+    },
+    {
+     "sel": ".chiprail > button.chip",
+     "name": "Bakery",
+     "w": 72,
+     "h": 32
+    },
+    {
+     "sel": ".chiprail > button.chip",
+     "name": "Wine shop",
+     "w": 96,
+     "h": 32
+    },
+    {
+     "sel": ".chiprail > button.chip",
+     "name": "Liquor store",
+     "w": 105,
+     "h": 32
+    }
+   ],
+   "px": {
+    "measured": 4,
+    "skipped": 58,
+    "low": [],
+    "positions": 10,
+    "occluded": 201
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 1440,
+  "key": "venue",
+  "status": 200,
+  "how": "rail",
+  "htmlTheme": "dark",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 59
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 108,
+   "unknownBg": 72,
+   "small12": 0,
+   "low": [],
+   "controls": 60,
+   "tiny": [
+    {
+     "sel": ".bento-head > span.counted-caret",
+     "name": "▾ what’s counted",
+     "w": 138,
+     "h": 41
+    },
+    {
+     "sel": ".actions-row > button[data-who-part=\"guests\"]",
+     "name": "Guests 2 yes, 1 maybe",
+     "w": 172,
+     "h": 32
+    },
+    {
+     "sel": "button.mini",
+     "name": "It’s a private home",
+     "w": 147,
+     "h": 32
+    },
+    {
+     "sel": "button.mini",
+     "name": "It’s a venue",
+     "w": 101,
+     "h": 32
+    }
+   ],
+   "px": {
+    "measured": 14,
+    "skipped": 58,
+    "low": [],
+    "positions": 7,
+    "occluded": 114
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 1440,
+  "key": "money",
+  "status": 200,
+  "how": "rail",
+  "htmlTheme": "dark",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 49
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 127,
+   "unknownBg": 62,
+   "small12": 0,
+   "low": [],
+   "controls": 62,
+   "tiny": [
+    {
+     "sel": ".bento-head > span.counted-caret",
+     "name": "▾ what’s counted",
+     "w": 138,
+     "h": 41
+    },
+    {
+     "sel": ".actions-row > button[data-who-part=\"guests\"]",
+     "name": "Guests 2 yes, 1 maybe",
+     "w": 172,
+     "h": 32
+    }
+   ],
+   "px": {
+    "measured": 4,
+    "skipped": 58,
+    "low": [],
+    "positions": 9,
+    "occluded": 195
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 1440,
+  "key": "checklist",
+  "status": 200,
+  "how": "rail",
+  "htmlTheme": "dark",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 50
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 101,
+   "unknownBg": 63,
+   "small12": 0,
+   "low": [],
+   "controls": 57,
+   "tiny": [
+    {
+     "sel": ".bento-head > span.counted-caret",
+     "name": "▾ what’s counted",
+     "w": 138,
+     "h": 41
+    },
+    {
+     "sel": ".actions-row > button[data-who-part=\"guests\"]",
+     "name": "Guests 2 yes, 1 maybe",
+     "w": 172,
+     "h": 32
+    }
+   ],
+   "px": {
+    "measured": 5,
+    "skipped": 58,
+    "low": [],
+    "positions": 7,
+    "occluded": 137
+   }
+  },
+  "errs": [],
+  "posts": 2,
+  "postsAll": 2,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 1440,
+  "key": "date",
+  "status": 200,
+  "how": "aria",
+  "htmlTheme": "dark",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 54
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 102,
+   "unknownBg": 67,
+   "small12": 0,
+   "low": [],
+   "controls": 59,
+   "tiny": [
+    {
+     "sel": ".bento-head > span.counted-caret",
+     "name": "▾ what’s counted",
+     "w": 138,
+     "h": 41
+    },
+    {
+     "sel": ".actions-row > button[data-who-part=\"guests\"]",
+     "name": "Guests 2 yes, 1 maybe",
+     "w": 172,
+     "h": 32
+    }
+   ],
+   "px": {
+    "measured": 9,
+    "skipped": 58,
+    "low": [],
+    "positions": 7,
+    "occluded": 114
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 1440,
+  "key": "space",
+  "status": 200,
+  "how": "rail",
+  "htmlTheme": "dark",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 49
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 143,
+   "unknownBg": 62,
+   "small12": 0,
+   "low": [],
+   "controls": 72,
+   "tiny": [
+    {
+     "sel": ".bento-head > span.counted-caret",
+     "name": "▾ what’s counted",
+     "w": 138,
+     "h": 41
+    },
+    {
+     "sel": ".actions-row > button[data-who-part=\"guests\"]",
+     "name": "Guests 2 yes, 1 maybe",
+     "w": 172,
+     "h": 32
+    },
+    {
+     "sel": ".actions-row > button[data-indoor-outdoor=\"indoor\"]",
+     "name": "Indoors",
+     "w": 72,
+     "h": 28
+    },
+    {
+     "sel": ".actions-row > button[data-indoor-outdoor=\"outdoor\"]",
+     "name": "Outside",
+     "w": 74,
+     "h": 28
+    },
+    {
+     "sel": ".actions-row > button[data-indoor-outdoor=\"both\"]",
+     "name": "Both",
+     "w": 53,
+     "h": 28
+    },
+    {
+     "sel": ".line > button.mini",
+     "name": "no",
+     "w": 46,
+     "h": 32
+    },
+    {
+     "sel": "button.place-line",
+     "name": "Add note for Parking & access",
+     "w": 788,
+     "h": 33
+    },
+    {
+     "sel": ".panel > button.line.place-line",
+     "name": "Open Rain backup",
+     "w": 788,
+     "h": 33
+    },
+    {
+     "sel": ".lodge-f > button.mini",
+     "name": "Add this helper",
+     "w": 788,
+     "h": 32
+    }
+   ],
+   "px": {
+    "measured": 4,
+    "skipped": 58,
+    "low": [],
+    "positions": 9,
+    "occluded": 195
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 1440,
+  "key": "seating",
+  "status": 200,
+  "how": "rail",
+  "htmlTheme": "dark",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 62
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 110,
+   "unknownBg": 74,
+   "small12": 0,
+   "low": [],
+   "controls": 63,
+   "tiny": [
+    {
+     "sel": ".bento-head > span.counted-caret",
+     "name": "▾ what’s counted",
+     "w": 138,
+     "h": 41
+    },
+    {
+     "sel": ".actions-row > button[data-who-part=\"guests\"]",
+     "name": "Guests 2 yes, 1 maybe",
+     "w": 172,
+     "h": 32
+    },
+    {
+     "sel": "button.mini",
+     "name": "One table fewer",
+     "w": 46,
+     "h": 32
+    },
+    {
+     "sel": "button.mini",
+     "name": "One table more",
+     "w": 46,
+     "h": 32
+    },
+    {
+     "sel": ".seat-tray > div.frow",
+     "name": "Jordan Hale — needs a seat. Ta",
+     "w": 1130,
+     "h": 43
+    },
+    {
+     "sel": ".seat-tray > div.frow",
+     "name": "Dee Park — needs a seat. Tap, ",
+     "w": 1130,
+     "h": 43
+    },
+    {
+     "sel": ".chips > button.chip",
+     "name": "List",
+     "w": 45,
+     "h": 26
+    },
+    {
+     "sel": ".chips > button.chip",
+     "name": "Floor plan",
+     "w": 85,
+     "h": 26
+    },
+    {
+     "sel": "button.frow",
+     "name": "Table 1 — 0 seated. Tap to ope",
+     "w": 1130,
+     "h": 43
+    }
+   ],
+   "px": {
+    "measured": 16,
+    "skipped": 58,
+    "low": [],
+    "positions": 7,
+    "occluded": 137
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 1440,
+  "key": "vendors",
+  "status": 200,
+  "how": "rail",
+  "htmlTheme": "dark",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 49
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 121,
+   "unknownBg": 62,
+   "small12": 0,
+   "low": [],
+   "controls": 61,
+   "tiny": [
+    {
+     "sel": ".bento-head > span.counted-caret",
+     "name": "▾ what’s counted",
+     "w": 138,
+     "h": 41
+    },
+    {
+     "sel": ".actions-row > button[data-who-part=\"guests\"]",
+     "name": "Guests 2 yes, 1 maybe",
+     "w": 172,
+     "h": 32
+    },
+    {
+     "sel": ".line > button.mini",
+     "name": "Add",
+     "w": 53,
+     "h": 32
+    },
+    {
+     "sel": ".line > button.mini",
+     "name": "Add",
+     "w": 53,
+     "h": 32
+    },
+    {
+     "sel": ".line > button.mini",
+     "name": "Add",
+     "w": 53,
+     "h": 32
+    },
+    {
+     "sel": ".line > button.mini",
+     "name": "Add",
+     "w": 53,
+     "h": 32
+    }
+   ],
+   "px": {
+    "measured": 4,
+    "skipped": 58,
+    "low": [],
+    "positions": 7,
+    "occluded": 137
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 1440,
+  "key": "calls",
+  "status": 200,
+  "how": "rail",
+  "htmlTheme": "dark",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 79
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 136,
+   "unknownBg": 90,
+   "small12": 0,
+   "low": [],
+   "controls": 77,
+   "tiny": [
+    {
+     "sel": ".bento-head > span.counted-caret",
+     "name": "▾ what’s counted",
+     "w": 138,
+     "h": 41
+    },
+    {
+     "sel": ".actions-row > button[data-who-part=\"guests\"]",
+     "name": "Guests 2 yes, 1 maybe",
+     "w": 172,
+     "h": 32
+    },
+    {
+     "sel": "button.mini",
+     "name": "Why this call matters",
+     "w": 142,
+     "h": 40
+    },
+    {
+     "sel": "button[data-call-more=\"true\"]",
+     "name": "More for this call",
+     "w": 44,
+     "h": 40
+    },
+    {
+     "sel": "button.mini",
+     "name": "Pin to top",
+     "w": 88,
+     "h": 32
+    }
+   ],
+   "px": {
+    "measured": 32,
+    "skipped": 58,
+    "low": [],
+    "positions": 10,
+    "occluded": 224
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 1440,
+  "key": "guests",
+  "status": 200,
+  "how": "rail",
+  "htmlTheme": "dark",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 51
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 102,
+   "unknownBg": 60,
+   "small12": 0,
+   "low": [],
+   "controls": 58,
+   "tiny": [
+    {
+     "sel": ".bento-head > span.counted-caret",
+     "name": "▾ what’s counted",
+     "w": 138,
+     "h": 41
+    },
+    {
+     "sel": ".actions-row > button[data-who-part=\"guests\"]",
+     "name": "Guests 2 yes, 1 maybe",
+     "w": 172,
+     "h": 32
+    }
+   ],
+   "px": {
+    "measured": 2,
+    "skipped": 58,
+    "low": [],
+    "positions": 7,
+    "occluded": 137
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 1440,
+  "key": "invite",
+  "status": 200,
+  "reached": true,
+  "htmlTheme": "dark",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 72
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 158,
+   "unknownBg": 105,
+   "small12": 0,
+   "low": [],
+   "controls": 84,
+   "tiny": [
+    {
+     "sel": ".bento-head > span.counted-caret",
+     "name": "▾ what’s counted",
+     "w": 138,
+     "h": 41
+    },
+    {
+     "sel": ".actions-row > button[data-who-part=\"guests\"]",
+     "name": "Guests 2 yes, 1 maybe",
+     "w": 172,
+     "h": 32
+    },
+    {
+     "sel": ".actions-row > button.mini",
+     "name": "Forward this invite",
+     "w": 148,
+     "h": 32
+    }
+   ],
+   "px": {
+    "measured": 26,
+    "skipped": 79,
+    "low": [],
+    "positions": 10,
+    "occluded": 375
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 1440,
+  "key": "settings",
+  "status": 200,
+  "reached": true,
+  "htmlTheme": "dark",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 100
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 146,
+   "unknownBg": 111,
+   "small12": 0,
+   "low": [],
+   "controls": 77,
+   "tiny": [
+    {
+     "sel": ".bento-head > span.counted-caret",
+     "name": "▾ what’s counted",
+     "w": 138,
+     "h": 41
+    },
+    {
+     "sel": ".actions-row > button[data-who-part=\"guests\"]",
+     "name": "Guests 2 yes, 1 maybe",
+     "w": 172,
+     "h": 32
+    },
+    {
+     "sel": ".later-row > button.mini",
+     "name": "On",
+     "w": 46,
+     "h": 32
+    },
+    {
+     "sel": ".later-row > button.mini",
+     "name": "Off",
+     "w": 47,
+     "h": 32
+    },
+    {
+     "sel": ".later-row > button.mini",
+     "name": "Off",
+     "w": 47,
+     "h": 32
+    },
+    {
+     "sel": ".actions-row > button.mini",
+     "name": "Download a copy",
+     "w": 139,
+     "h": 32
+    },
+    {
+     "sel": ".actions-row > button.mini",
+     "name": "Restore from a file",
+     "w": 146,
+     "h": 32
+    },
+    {
+     "sel": ".later-row > button.mini",
+     "name": "Put this back",
+     "w": 111,
+     "h": 32
+    },
+    {
+     "sel": "[data-offers-opt-in] > input",
+     "name": "on",
+     "w": 13,
+     "h": 13
+    }
+   ],
+   "px": {
+    "measured": 53,
+    "skipped": 58,
+    "low": [],
+    "positions": 11,
+    "occluded": 253
+   }
+  },
+  "errs": [],
+  "posts": 5,
+  "postsAll": 5,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 1440,
+  "key": "rsvp",
+  "status": 200,
+  "htmlTheme": "dark",
+  "axe": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "n": 32
+   }
+  ],
+  "measure": {
+   "overflow": 0,
+   "texts": 28,
+   "unknownBg": 27,
+   "small12": 0,
+   "low": [
+    {
+     "sel": ".grounding > a[data-plan-yours=\"true\"]",
+     "text": "Planning something of your own? Make it ",
+     "px": 14,
+     "need": 4.5,
+     "ratio": 4.31,
+     "worst": 4.12,
+     "fg": "rgb(109, 109, 120)",
+     "bg": "pixels"
+    },
+    {
+     "sel": ".inv2-foot > p.grounding.policy-links",
+     "text": "How your answer is used:",
+     "px": 14,
+     "need": 4.5,
+     "ratio": 4.46,
+     "worst": 4.3,
+     "fg": "rgb(109, 109, 120)",
+     "bg": "pixels"
+    },
+    {
+     "sel": "a",
+     "text": "Privacy",
+     "px": 14,
+     "need": 4.5,
+     "ratio": 4.37,
+     "worst": 4.15,
+     "fg": "rgb(109, 109, 120)",
+     "bg": "pixels"
+    },
+    {
+     "sel": "a",
+     "text": "Terms",
+     "px": 14,
+     "need": 4.5,
+     "ratio": 4.37,
+     "worst": 4.18,
+     "fg": "rgb(109, 109, 120)",
+     "bg": "pixels"
+    },
+    {
+     "sel": "a",
+     "text": "Refunds",
+     "px": 14,
+     "need": 4.5,
+     "ratio": 4.35,
+     "worst": 4.11,
+     "fg": "rgb(109, 109, 120)",
+     "bg": "pixels"
+    }
+   ],
+   "controls": 11,
+   "tiny": [
+    {
+     "sel": ".actions-row > button.mini",
+     "name": "Forward this invite",
+     "w": 148,
+     "h": 32
+    }
+   ],
+   "px": {
+    "measured": 27,
+    "skipped": 0,
+    "low": [
+     {
+      "sel": ".grounding > a[data-plan-yours=\"true\"]",
+      "text": "Planning something of your own? Make it ",
+      "px": 14,
+      "need": 4.5,
+      "ratio": 4.31,
+      "worst": 4.12,
+      "fg": "rgb(109, 109, 120)",
+      "bg": "pixels"
+     },
+     {
+      "sel": ".inv2-foot > p.grounding.policy-links",
+      "text": "How your answer is used:",
+      "px": 14,
+      "need": 4.5,
+      "ratio": 4.46,
+      "worst": 4.3,
+      "fg": "rgb(109, 109, 120)",
+      "bg": "pixels"
+     },
+     {
+      "sel": "a",
+      "text": "Privacy",
+      "px": 14,
+      "need": 4.5,
+      "ratio": 4.37,
+      "worst": 4.15,
+      "fg": "rgb(109, 109, 120)",
+      "bg": "pixels"
+     },
+     {
+      "sel": "a",
+      "text": "Terms",
+      "px": 14,
+      "need": 4.5,
+      "ratio": 4.37,
+      "worst": 4.18,
+      "fg": "rgb(109, 109, 120)",
+      "bg": "pixels"
+     },
+     {
+      "sel": "a",
+      "text": "Refunds",
+      "px": 14,
+      "need": 4.5,
+      "ratio": 4.35,
+      "worst": 4.11,
+      "fg": "rgb(109, 109, 120)",
+      "bg": "pixels"
+     }
+    ],
+    "positions": 1,
+    "occluded": 0
+   }
+  },
+  "errs": [],
+  "posts": 1,
+  "postsAll": 1,
+  "ok": false
+ },
+ {
+  "theme": "dark",
+  "W": 1440,
+  "key": "legal-privacy",
+  "status": 200,
+  "htmlTheme": null,
+  "axe": [],
+  "incomplete": [],
+  "measure": {
+   "overflow": 0,
+   "texts": 262,
+   "unknownBg": 0,
+   "small12": 0,
+   "low": [],
+   "controls": 6,
+   "tiny": [],
+   "px": {
+    "measured": 0,
+    "skipped": 0,
+    "low": [],
+    "positions": 5,
+    "occluded": 0
+   }
+  },
+  "errs": [],
+  "posts": 0,
+  "postsAll": 0,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 1440,
+  "key": "legal-terms",
+  "status": 200,
+  "htmlTheme": null,
+  "axe": [],
+  "incomplete": [],
+  "measure": {
+   "overflow": 0,
+   "texts": 171,
+   "unknownBg": 0,
+   "small12": 0,
+   "low": [],
+   "controls": 8,
+   "tiny": [
+    {
+     "sel": "a",
+     "name": "events@noguessworksystems.com",
+     "w": 284,
+     "h": 20
+    }
+   ],
+   "px": {
+    "measured": 0,
+    "skipped": 0,
+    "low": [],
+    "positions": 5,
+    "occluded": 0
+   }
+  },
+  "errs": [],
+  "posts": 0,
+  "postsAll": 0,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 1440,
+  "key": "legal-refunds",
+  "status": 200,
+  "htmlTheme": null,
+  "axe": [],
+  "incomplete": [],
+  "measure": {
+   "overflow": 0,
+   "texts": 54,
+   "unknownBg": 0,
+   "small12": 0,
+   "low": [],
+   "controls": 6,
+   "tiny": [
+    {
+     "sel": "a",
+     "name": "events@noguessworksystems.com",
+     "w": 284,
+     "h": 20
+    }
+   ],
+   "px": {
+    "measured": 0,
+    "skipped": 0,
+    "low": [],
+    "positions": 4,
+    "occluded": 0
+   }
+  },
+  "errs": [],
+  "posts": 0,
+  "postsAll": 0,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "W": 1440,
+  "key": "legal-security",
+  "status": 404,
+  "htmlTheme": null,
+  "error": "page.addScriptTag: Executing inline script violates the following Content Security Policy directive 'default-src 'none''. Either the 'unsafe",
+  "errs": [],
+  "posts": 0,
+  "postsAll": 0,
+  "ok": false
+ }
+]
