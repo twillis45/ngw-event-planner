@@ -1,0 +1,7 @@
+Wed Dec  2 20:38:41 EST 2026
+GET https://events.noguessworksystems.com    access-control-allow-origin: https://events.noguessworksystems.com
+GET http://localhost:3000                    
+GET http://localhost:5173                    
+GET https://twillis45.github.io              access-control-allow-origin: https://twillis45.github.io
+GET capacitor://localhost                    access-control-allow-origin: capacitor://localhost
+preflight localhost:3000 -> 400, no ACAO; prod -> 200 with ACAO
