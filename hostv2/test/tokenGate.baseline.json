@@ -1,7 +1,7 @@
 {
   "totals": {
     "color": 266,
-    "inline": 815
+    "inline": 813
   },
   "files": {
     "AfterGuestLines.jsx": {
@@ -55,7 +55,7 @@
     },
     "HostShellV2.jsx": {
       "color": 26,
-      "inline": 525
+      "inline": 523
     },
     "HostUpdates.jsx": {
       "inline": 12
