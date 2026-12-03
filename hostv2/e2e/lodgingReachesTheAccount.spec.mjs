@@ -187,7 +187,8 @@ test.describe('lodging reaches the account', () => {
     await addTwoHotels(page);
     expect(lodgingWrites(writes, EVENT_ID).length, 'premise: the save was attempted').toBeGreaterThan(0);
     const line = page.locator(STATUS);
-    await expect(line).toHaveText(/Changed somewhere else — your edit is on this device only/);
+    // Owner, 12/3/2026 (renders approved "Ok"): the conflict title in her words.
+    await expect(line).toHaveText(/This plan was changed on another device/);
     await expect(line).not.toHaveText(/^Synced$/);
     expect((await stored(page, EVENT_ID)).options, 'the refused edit was lost from this device').toBe(2);
   });

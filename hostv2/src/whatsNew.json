@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-03",
+    "through": "v2026.12.03.4",
+    "headline": "A changed plan tells you what’s different",
+    "bullets": [
+      "When the plan really was changed on another device, You & settings says so, names what’s different (the guest list, the date…), and lets you pick which version to keep. Each choice says what it does before you tap, and both can be undone."
+    ]
+  },
+  {
+    "date": "2026-12-03",
     "through": "v2026.12.03.3",
     "headline": "Keep mine works with the plan open on another device",
     "bullets": [
