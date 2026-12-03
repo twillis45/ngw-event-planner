@@ -287,7 +287,7 @@ import {
 } from '@app/lib/vendorIntelligence';
 import { isVendorBooked, isVendorConfirmed, vendorDepositOwed, isReconfirmable, hiredVendors, vendorCounts } from '@app/lib/workstreams';
 import { EVENT_TAXONOMY, resolveCanonicalType } from '@app/lib/eventTaxonomy.mjs';
-import { isPlausibleCityText, parseVenueLocation, proposeTownFromHeard } from '@app/lib/cityText';
+import { isPlausibleCityText, proposeTownFromHeard } from '@app/lib/cityText';
 import { foodShopItems } from '@app/lib/foodShopItems';
 import { eventGeoQuery } from '@app/lib/eventGeoQuery';
 // ── SEND THE LIST TO THE STORE (ported to hostv2 2026-09-23) ────────────────
@@ -303,7 +303,7 @@ import { storeSearchTerm } from '@app/lib/knowledge/storeUnitMap';
 // threw after the "1 of N" notice and before the tab opened (owner, 11/18/2026).
 const icSearchTerm = (line) => storeSearchTerm(line);
 import { parseSmartEventText, HOST_TYPES } from '@app/lib/smartParseEvent';
-import { townFieldsToPersist, bareTownFields, bareTownNote } from '@app/lib/townFieldsToPersist';
+import { townFieldsToPersist, bareTownFields, bareTownNote, townChipFields } from '@app/lib/townFieldsToPersist';
 import { readPlace } from '@app/lib/readPlace';
 import { createSetDown, undoThatBringsBack, settleCountRow, carrySettled } from './setDown.js';
 import { shouldShowWelcome, isRealHostEvent, LS_WELCOMED } from '@app/lib/welcomeGate';
@@ -390,7 +390,7 @@ import { aOccasion } from '@app/lib/occasionWords';
 import { stepToggleEdit } from '@app/lib/stepToggle';
 import { voiceDraft, voicesFor, draftAudience } from '@app/lib/draftVoice';
 import { worryLabel } from '@app/lib/worryLabel';
-import { venueFor, setVenue, confirmVenue, formatVenueAddress, venueGeoQuery } from '@app/lib/venueFor';
+import { venueFor, setVenue, confirmVenue, formatVenueAddress, venueGeoQuery, addressPickFields } from '@app/lib/venueFor';
 import { venueHeadline, familyHeadline, helpHeadline, vendorsEmptyHeadline, seatingEmptyHeadline, tasksEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { moneyDatesFor, settleUpDraft } from '@app/lib/moneyDates';
 import { guestItinerary, dayLabelFor } from '@app/lib/itinerary';
@@ -1828,6 +1828,7 @@ export default function HostShellV2() {
   const redoEventId = useRef(null);
   const [addressOpen, setAddressOpen] = useState(false);
   const [addressDraft, setAddressDraft] = useState('');
+  const [addressPick, setAddressPick] = useState(null); // the lookup result picked for it: its ZIP is saved (placeZip, 12/3/2026)
   const [venueDraft, setVenueDraft] = useState('');
   const [venueErr, setVenueErr] = useState(null);
   // Venue validation: a real place has letters and substance — not "", "1",
@@ -1893,7 +1894,7 @@ export default function HostShellV2() {
     // read a city as a place to go. Only a town (or a ZIP) is saved as the
     // town; the name stays empty and is asked for later.
     const townOnly = (!pendingPick && !homeRead) ? bareTownFields(v) : null;
-    const patch = pendingPick ? setVenue(event, { resolved: pendingPick })
+    const patch = pendingPick ? setVenue(event, { resolved: pendingPick, typed: v })
       : homeRead ? homeRead
       : townOnly ? townOnly
       : setVenue(event, { name: v, locationText: pendingCity });
@@ -2061,12 +2062,11 @@ export default function HostShellV2() {
     // weather geocode (limit=1) will silently resolve to the wrong one with
     // no error. Require "City, ST" or a ZIP; reject a bare city outright
     // rather than accept something the app can't actually locate.
-    const parsed = parseVenueLocation(c);
+    // townChipFields (12/3/2026): a ZIP is saved as the ZIP too, and a new town
+    // clears the old place's ZIP.
+    const parsed = townChipFields(c);
     if (!parsed) { toast('Add the state or ZIP, like “Annapolis, MD” or “21401”. A city alone could be in any state.'); return; }
-    patchEvent(
-      parsed.zip ? { venueCity: parsed.zip } : { venueCity: parsed.city, venueState: parsed.state },
-      'City noted — weather and the venue check now line up.'
-    );
+    patchEvent(parsed, 'City noted — weather and the venue check now line up.');
     setCityDraft('');
   };
   // Voice input (Web Speech API) — the browser's own recognizer; nothing fake.
@@ -3630,6 +3630,7 @@ export default function HostShellV2() {
   const [peopleAdminOpen, setPeopleAdminOpen] = useState(false);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [placeNoteDraft, setPlaceNoteDraft] = useState(''); // controlled draft for the place-note editor (address field autocompletes)
+  const [placeNotePick, setPlaceNotePick] = useState(null); // the address picked for the arrival row: its ZIP is saved (placeZip, 12/3/2026)
   const PLACE_NOTE_FIELD = { venue: 'venue', arrival: 'venueAddress', parking: 'parkingNotes', loadIn: 'loadInNotes', contact: 'venueContact', rules: 'houseRules' };
   const [shopStore, setShopStore] = useState(null); // shopping-run mode: 'I'm at X' filter (session-only)
   // ── LAYER 2: A REAL STORE ────────────────────────────────────────────────
@@ -15906,7 +15907,7 @@ export default function HostShellV2() {
               )}
               {!isPast && vf.name && !venueBlockerShown && !vf.address && !vf.isHome && (vf.kind === 'home' || /backyard|house|place|yard|home|garden|farm|cabin/i.test(vf.name)) && addressOpen && (
                 <div className="hc-row" style={{ marginTop: 'var(--sp-2)' }}>
-                  <AddressField value={addressDraft} onChange={setAddressDraft} onPick={sg => setAddressDraft(sg.label)}
+                  <AddressField value={addressDraft} onChange={setAddressDraft} onPick={sg => { setAddressDraft(sg.label); setAddressPick(sg); }}
                     inputStyle={{ maxWidth: 'none' }} placeholder="Street address — invites and rain notes will carry it" ariaLabel="Venue address" />
                   <button className="cta" disabled={!addressDraft.trim()}
                     onClick={() => {
@@ -15916,7 +15917,10 @@ export default function HostShellV2() {
                       // ("Backyard — 12 Elm St") polluted every name reader and
                       // was the CITY-LEAK compound shape. venueAddress feeds
                       // maps/geo through venueFor; the name stays the name.
-                      patchEvent({ venueAddress: addressDraft.trim() }, 'Address on the plan — invites and the rain note now carry it.'); setAddressOpen(false); setAddressDraft('');
+                      // A picked address keeps the ZIP, town and state the lookup
+                      // returned (addressPickFields → placeZip, 12/3/2026); a line
+                      // typed by hand is saved as typed.
+                      patchEvent(addressPickFields(event, addressPick, addressDraft) || { venueAddress: addressDraft.trim() }, 'Address on the plan — invites and the rain note now carry it.'); setAddressOpen(false); setAddressDraft(''); setAddressPick(null);
                     }}>
                     Save
                   </button>
@@ -17432,11 +17436,14 @@ export default function HostShellV2() {
                           // venueAddress — a real street address — so it gets the
                           // shared AddressField autocomplete like the venue field;
                           // parking/load-in/contact/rules are free-text notes.
-                          const save = () => { patchEvent({ [noteField]: placeNoteDraft.trim() }, s.label + ' saved.'); setPlaceNoteOpen(null); };
+                          // The arrival row's picked address keeps its ZIP, town and
+                          // state (addressPickFields → placeZip, 12/3/2026).
+                          const picked = noteField === 'venueAddress' ? addressPickFields(event, placeNotePick, placeNoteDraft) : null;
+                          const save = () => { patchEvent(picked || { [noteField]: placeNoteDraft.trim() }, s.label + ' saved.'); setPlaceNoteOpen(null); setPlaceNotePick(null); };
                           return (
                             <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
                               {noteField === 'venueAddress' ? (
-                                <AddressField value={placeNoteDraft} onChange={setPlaceNoteDraft} onPick={sg => setPlaceNoteDraft(sg.label)} onEnter={save}
+                                <AddressField value={placeNoteDraft} onChange={setPlaceNoteDraft} onPick={sg => { setPlaceNoteDraft(sg.label); setPlaceNotePick(sg); }} onEnter={save}
                                   placeholder={'Add ' + s.label.toLowerCase() + '…'} ariaLabel={s.label} />
                               ) : (
                                 <input className="field" style={{ flex: 1 }} placeholder={'Add ' + s.label.toLowerCase() + '…'}

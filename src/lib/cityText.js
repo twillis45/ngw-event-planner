@@ -1,4 +1,5 @@
 import US_CITIES from './usCities';
+import { zip5 } from './placeZip';
 
 // CITY-LEAK-1 — shared gate for "is this a city name, or a whole venue/address
 // string?" Guards every seam where a remembered city crosses events (the
@@ -49,8 +50,8 @@ export const US_STATE_NAME_TO_ABBR = {
 export function parseVenueLocation(v) {
   const s = String(v || '').trim();
   if (!s) return null;
-  const zip = s.match(/^(\d{5})(-\d{4})?$/);
-  if (zip) return { zip: zip[1] };
+  const zip = zip5(s);
+  if (zip) return { zip };
   if (/\d/.test(s)) return null;          // digits outside a bare ZIP → address-shaped, not "City, ST"
   if (/[—–]/.test(s)) return null;
   if (s.length > 60) return null;

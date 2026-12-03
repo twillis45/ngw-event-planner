@@ -2,20 +2,20 @@
   {
     "date": "2026-12-03",
     "through": "v2026.12.03.8",
-    "headline": "Your invite's message stands apart from its tone choices",
+    "headline": "A picked address keeps its ZIP",
     "bullets": [
-      "On Your invite, the message your guests get now sits on its own raised card, set apart from the tone choices above it.",
-      "As written, Tighter, Warmer, Playful and Formal now fit on one row.",
-      "Save this version is now a button of its own, set apart from the note about the reply link."
+      "When you pick an address from the list in Add the address or the arrival note, the plan now saves its ZIP, town and state, not just the first line you saw.",
+      "A ZIP typed into a city box is saved as the ZIP. If you type a ZIP at the end of an address yourself, yours is kept."
     ]
   },
   {
     "date": "2026-12-03",
     "through": "v2026.12.03.8",
-    "headline": "Retry only tries the plan you're looking at",
+    "headline": "Your invite's message stands apart from its tone choices",
     "bullets": [
-      "Retry now shows only when this plan has a change waiting, and it tells you about this plan alone. Before, it could appear on a plan that was already synced and report another plan's problem.",
-      "A plan made while signed in to a different account is never saved into the account you're signed in to now. Its changes wait on this device for its own account."
+      "On Your invite, the message your guests get now sits on its own raised card, set apart from the tone choices above it.",
+      "As written, Tighter, Warmer, Playful and Formal now fit on one row.",
+      "Save this version is now a button of its own, set apart from the note about the reply link."
     ]
   },
   {
