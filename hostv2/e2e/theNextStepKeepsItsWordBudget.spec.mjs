@@ -91,9 +91,14 @@ for (const p of PLANS) {
 const nextDec23 = () => {
   const now = new Date(); now.setHours(12, 0, 0, 0);
   const d = new Date(now.getFullYear(), 11, 23, 12);
-  if (d.getTime() - now.getTime() < 2 * 86400000) d.setFullYear(d.getFullYear() + 1);
+  // At least 30 days out, like the premium-free plan it is compared with
+  // (quietDateIn(30)): inside that, the hero reads the schedule as tight
+  // ("Mostly on course — …"), and the calendar, not the premium, adds words.
+  // Red from 12/3/2026, when Dec 23 came 20 days out.
+  if (d.getTime() - now.getTime() < 30 * 86400000) d.setFullYear(d.getFullYear() + 1);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
+const daysTo = (ymd) => { const now = new Date(); now.setHours(12, 0, 0, 0); const [y, m, d] = ymd.split('-').map(Number); return Math.round((new Date(y, m - 1, d, 12) - now) / 86400000); };
 const ASK = PLANS.find((p) => p.k === 'the budget question').ev;
 // The date itself is spelled on screen ("Wednesday, December 23"), so weekday
 // and month names are compared as a date too, not by value.
@@ -101,7 +106,8 @@ const DATE_WORD = /^(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?$|^(January|Februa
 const shape = (words) => words.map((w) => (/[0-9$]/.test(w) || DATE_WORD.test(w) ? '#' : w)).sort();
 
 test('Next step, the budget question on a holiday date: one short premium line, and nothing else added', async ({ page, browser }) => {
-  await boot(page, { ...ASK, date: nextDec23() });
+  const holidayDate = nextDec23();
+  await boot(page, { ...ASK, date: holidayDate });
   const line = page.locator('[data-budget-premium]');
   await expect(line).toHaveCount(1);
   const premium = (await line.innerText()).trim().split(/\s+/).filter((w) => /[A-Za-z0-9$]/.test(w));
@@ -109,7 +115,8 @@ test('Next step, the budget question on a holiday date: one short premium line, 
   const holiday = await onScreen(page);
 
   const quietPage = await (await browser.newContext()).newPage();
-  await boot(quietPage, ASK);
+  // The same distance out, premium-free, so only the premium differs.
+  await boot(quietPage, { ...ASK, date: quietDateIn(daysTo(holidayDate)) });
   await expect(quietPage.locator('[data-budget-premium]')).toHaveCount(0);
   const quiet = await onScreen(quietPage);
 

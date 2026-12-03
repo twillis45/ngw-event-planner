@@ -9,9 +9,11 @@
 # I had deferred this believing an env-backed allowlist would fail closed
 # wherever it was unset. The board showed that reasoning is false for this
 # variable: `config.py` gives ALLOWED_ORIGINS a real non-empty default (the
-# production Pages origin plus localhost) and ALLOWED_ORIGIN_REGEX a second one
-# covering localhost/127.0.0.1/RFC1918 on any port. The canonical list I was
+# production app origins) and, with NGW_DEV_ORIGINS=1, ALLOWED_ORIGIN_REGEX a
+# second one covering localhost/127.0.0.1/RFC1918 on any port. The canonical list I was
 # waiting to decide on already existed and already gates every browser caller.
+import importlib
+
 import pytest
 
 from app import app_origins as AO
@@ -22,13 +24,18 @@ ALLOWED = [
     "https://twillis45.github.io/ngw-event-planner/?stripe_paid=1&fee_id=abc",
     "https://twillis45.github.io/ngw-event-planner/hostv2/?stripe_cancel=1",
     "https://twillis45.github.io/ngw-event-planner/?stripe_paid=1&session={CHECKOUT_SESSION_ID}",
+    # The domain move (owner ruling 11/19/2026): one build, both addresses.
+    "https://events.noguessworksystems.com/hostv2/?pass_paid=1&event_id=e1&session_id={CHECKOUT_SESSION_ID}",
+    "https://events.noguessworksystems.com/hostv2/?pass_cancel=1",
+]
+
+# Local and on-device development (SEC-4 recheck, 12/2/2026): allowed only with
+# NGW_DEV_ORIGINS=1; a production API refuses them (tests below, both ways).
+DEV_ALLOWED = [
     "http://localhost:3000/?stripe_paid=1&fee_id=x",
     "http://localhost:5199/ngw-event-planner/hostv2/?stripe_cancel=1",
     "http://127.0.0.1:5233/ngw-event-planner/hostv2/",
     "http://192.168.1.230:5199/",
-    # The domain move (owner ruling 11/19/2026): one build, both addresses.
-    "https://events.noguessworksystems.com/hostv2/?pass_paid=1&event_id=e1&session_id={CHECKOUT_SESSION_ID}",
-    "https://events.noguessworksystems.com/hostv2/?pass_cancel=1",
 ]
 
 REFUSED = [
@@ -53,6 +60,36 @@ def test_our_own_redirects_are_allowed(url):
     # Premise guard: a check that refuses everything would satisfy every
     # REFUSED case below while breaking payments entirely.
     assert is_app_redirect(url) is True, f"{url} must be allowed"
+
+
+def _origins(monkeypatch, dev: bool):
+    for k in ("ALLOWED_ORIGINS", "ALLOWED_ORIGIN_REGEX", "NGW_DEV_ORIGINS"):
+        monkeypatch.delenv(k, raising=False)
+    if dev:
+        monkeypatch.setenv("NGW_DEV_ORIGINS", "1")
+    import app.config as config
+    cfg = importlib.reload(config)
+    monkeypatch.setattr(AO, "ALLOWED_ORIGINS", cfg.ALLOWED_ORIGINS)
+    monkeypatch.setattr(AO, "ALLOWED_ORIGIN_REGEX", cfg.ALLOWED_ORIGIN_REGEX)
+
+
+@pytest.fixture
+def _reload_config_after():
+    yield
+    import app.config as config
+    importlib.reload(config)
+
+
+@pytest.mark.parametrize("url", DEV_ALLOWED)
+def test_development_redirects_need_the_dev_flag(monkeypatch, _reload_config_after, url):
+    _origins(monkeypatch, dev=True)
+    assert is_app_redirect(url) is True, f"{url} must be allowed in development"
+
+
+@pytest.mark.parametrize("url", DEV_ALLOWED)
+def test_production_refuses_development_redirects(monkeypatch, _reload_config_after, url):
+    _origins(monkeypatch, dev=False)
+    assert is_app_redirect(url) is False, f"{url} must be refused in production"
 
 
 @pytest.mark.parametrize("url", REFUSED)

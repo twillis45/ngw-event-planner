@@ -10,6 +10,9 @@
 //   · a LIVE preview that is the guest's own invite component (InviteV2 with
 //     `preview`), not a copy, and one lit "Save your invite page".
 // Nothing is sent from here. Saving writes the event; the link shows it.
+// Order (owner, 12/2/2026, renders approved): the preview, then Paper's colors and
+// Arrange, then the layout, the message, who it's from and the rest; from 1024
+// wide the preview is pinned in its own column beside them.
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { SettledRow, OptionList } from './parity/askKit';
 import HostPhotoRow, { useMyHostPhoto } from './HostPhotoRow.jsx';
@@ -87,104 +90,112 @@ export default function InviteDesignSheet({
     <div className="ivd" data-invite-panel>
       <p className="grounding ivd-sub">{event.name || 'Your event'} · what guests see when they open your link</p>
 
-      <div className="ivd-cap">Layout</div>
-      <div className="ivd-pick" role="radiogroup" aria-label="Layout">
-        {LAYOUTS.map(([val, label]) => (
-          <button key={val} type="button" role="radio" aria-checked={layout === val} className={'ivd-lo' + (layout === val ? ' on' : '')}
-            onClick={() => setLayout(val)}>
-            <span className={'ivd-thumb ivd-thumb-' + val} aria-hidden="true">
-              <i className="t-mast" /><i className="t-name" /><i className="t-name s" /><i className="t-msg" />
-              {val === 'classic'
-                ? (<><i className="t-rule" /><i className="t-line" /><i className="t-line" /><i className="t-count" /></>)
-                : (<><i className="t-row" /><i className="t-row" /><i className="t-row" /><i className="t-btns" /></>)}
-            </span>
-            <span className="ivd-lo-name">{layout === val ? '✓ ' : ''}{label}</span>
-          </button>
-        ))}
-      </div>
-
-      <div className="ivd-pv">
-        <div className="ivd-pv-top">
-          <span className="ivd-live"><i aria-hidden="true" />Live preview · {layout === 'glance' ? 'At a glance' : 'Classic'}</span>
-          <button type="button" className="ghost ivd-full" aria-expanded={full} onClick={() => setFull((f) => !f)}>{full ? 'Show less' : 'See the full invite'}</button>
+      {/* THE COLORS SIT BY THE PREVIEW (owner, 12/2/2026, renders approved): below
+          1024 the colors come straight under the preview, then Layout; from 1024
+          the preview is pinned in its own column beside them (styles.css .ivd-split). */}
+      <div className="ivd-split" data-invite-split>
+        <div className="ivd-side">
+          <div className="ivd-pv">
+            <div className="ivd-pv-top">
+              <span className="ivd-live"><i aria-hidden="true" />Live preview · {layout === 'glance' ? 'At a glance' : 'Classic'}</span>
+              <button type="button" className="ghost ivd-full" aria-expanded={full} onClick={() => setFull((f) => !f)}>{full ? 'Show less' : 'See the full invite'}</button>
+            </div>
+            <div className={'ivd-pv-frame' + (full ? ' full' : '')} data-invite-preview inert>
+              <Suspense fallback={<p className="grounding">Loading the preview…</p>}>
+                <InviteV2 code={event.rsvpCode || event.id} preview={draft} previewPhotoUrl={photoUrl} />
+              </Suspense>
+            </div>
+          </div>
         </div>
-        <div className={'ivd-pv-frame' + (full ? ' full' : '')} data-invite-preview inert>
-          <Suspense fallback={<p className="grounding">Loading the preview…</p>}>
-            <InviteV2 code={event.rsvpCode || event.id} preview={draft} previewPhotoUrl={photoUrl} />
-          </Suspense>
-        </div>
-      </div>
-
-      <h3 className="ivd-h">Your message</h3>
-      <p className="ivd-why">The first thing guests read, under your event’s name, in your words.</p>
-      <div className="ivd-lab"><label htmlFor="ivd-msg">Message</label><span className="ivd-n" data-message-count>{message.length} / {INVITE_MESSAGE_MAX}</span></div>
-      <textarea id="ivd-msg" className="field ivd-msg" aria-label="Message" maxLength={INVITE_MESSAGE_MAX} value={message}
-        onChange={(e) => setMessage(e.target.value)} placeholder={suggestion} />
-      <div className="ivd-help">
-        <span className="grounding">
-          {stored ? (first ? `Signed “— ${first}.” ` : '') + 'These are your words.' : 'Our line for this event, unsigned. Write your own and it’s signed with your name.'}
-        </span>
-        <button type="button" className="ghost" onClick={() => setMessage(suggestion)}>Start over</button>
-      </div>
-
-      <h3 className="ivd-h">Who it’s from</h3>
-      <p className="ivd-why">So guests know who’s asking, see who it is, and can reach you.</p>
-      <label className="ivd-lab" htmlFor="ivd-host">Hosted by</label>
-      <input id="ivd-host" className="field" aria-label="Hosted by" value={host} maxLength={120} placeholder="Dana — or “Dana & Sam”"
-        onChange={(e) => setHost(e.target.value)} />
-      <div className="ivd-lab ivd-gap">Your photo</div>
-      <HostPhotoRow profile={profile} patchProfile={patchProfile} signedIn={signedIn} hostName={host} variant="panel" />
-      <label className="ivd-lab ivd-gap" htmlFor="ivd-contact">How guests reach you</label>
-      <input id="ivd-contact" className="field" aria-label="How guests reach you" value={contact} maxLength={120} inputMode="email"
-        placeholder="A cell phone number or an email" onChange={(e) => { setContact(e.target.value); setContactErr(''); }} />
-      <p className="grounding ivd-note">{contactErr || `Shows as a “Message ${first || 'the host'}” link. Your number is never printed on the invite.`}</p>
-
-      <div className="ivd-cap ivd-gap">Other invite options</div>
-      <div className="ivd-lab ivd-colors-h">Colors</div>
-      <div className="ivd-colors" role="radiogroup" aria-label="Colors" data-invite-colors>
-        <button type="button" role="radio" aria-checked={style.kind === 'auto'} className={'ivd-col' + (style.kind === 'auto' ? ' on' : '')}
-          onClick={() => setPaper('auto')}>
-          <span className="ivd-auto" aria-hidden="true">✦</span><span className="ivd-col-name">Match my event</span>
-        </button>
-        {ordered.map((p) => (
-          <button key={p.key} type="button" role="radio" aria-checked={style.kind === 'palette' && style.key === p.key}
-            className={'ivd-col' + (style.kind === 'palette' && style.key === p.key ? ' on' : '')} data-palette={p.key}
-            onClick={() => setPaper(formatInviteStyle(p.key, 0))}>
-            <Swatch {...p} /><span className="ivd-col-name">{p.name}</span>
-          </button>
-        ))}
-      </div>
-      <p className="grounding ivd-note">
-        {style.kind === 'legacy' ? `Now: ${LEGACY_LABEL[style.value] || 'Today’s cream'}, the invite’s original paper.`
-          : style.kind === 'auto' ? 'Picked for your occasion and its month. Change the date or the type and it follows.'
-          : `${paletteByKey(style.key).name}. Swap which color is the paper, the words and the accent below.`}
-      </p>
-      {arrangements.length > 1 && (
-        <>
-          <div className="ivd-lab ivd-gap">Arrange</div>
-          <div className="ivd-arr" role="radiogroup" aria-label="Arrange" data-invite-arrange>
-            {arrangements.map((a, i) => (
-              <button key={a.index} type="button" role="radio" aria-checked={style.arrangement === a.index}
-                aria-label={`Arrangement ${i + 1}${a.index === 0 ? ', as designed' : ''}`} data-arrangement={a.index}
-                className={'ivd-arr-b' + (style.arrangement === a.index ? ' on' : '')}
-                onClick={() => setPaper(formatInviteStyle(style.key, a.index))}>
-                <Swatch {...a} />
+        <div className="ivd-main">
+          <div className="ivd-lab ivd-colors-h">Colors</div>
+          <div className="ivd-colors" role="radiogroup" aria-label="Colors" data-invite-colors>
+            <button type="button" role="radio" aria-checked={style.kind === 'auto'} className={'ivd-col' + (style.kind === 'auto' ? ' on' : '')}
+              onClick={() => setPaper('auto')}>
+              <span className="ivd-auto" aria-hidden="true">✦</span><span className="ivd-col-name">Match my event</span>
+            </button>
+            {ordered.map((p) => (
+              <button key={p.key} type="button" role="radio" aria-checked={style.kind === 'palette' && style.key === p.key}
+                className={'ivd-col' + (style.kind === 'palette' && style.key === p.key ? ' on' : '')} data-palette={p.key}
+                onClick={() => setPaper(formatInviteStyle(p.key, 0))}>
+                <Swatch {...p} /><span className="ivd-col-name">{p.name}</span>
               </button>
             ))}
           </div>
-        </>
-      )}
-      <SettledRow label="Replies by" value={replyLabel} onOpen={() => setOpen(open === 'reply' ? '' : 'reply')} />
-      {open === 'reply' && <div className="ivd-reply">{renderDeadlineEditor()}</div>}
-      {hasArtwork && (
-        <>
-          <SettledRow label="Artwork" value={crest === 'off' ? 'Words only' : 'On the invite'} onOpen={() => setOpen(open === 'art' ? '' : 'art')} />
-          {open === 'art' && (
-            <OptionList ariaLabel="Artwork" options={[{ value: '', label: 'On the invite' }, { value: 'off', label: 'Words only' }]} value={crest}
-              onPick={(v) => { setCrest(v); setOpen(''); }} />
+          <p className="grounding ivd-note">
+            {style.kind === 'legacy' ? `Now: ${LEGACY_LABEL[style.value] || 'Today’s cream'}, the invite’s original paper.`
+              : style.kind === 'auto' ? 'Picked for your occasion and its month. Change the date or the type and it follows.'
+              : `${paletteByKey(style.key).name}. Swap which color is the paper, the words and the accent below.`}
+          </p>
+          {arrangements.length > 1 && (
+            <>
+              <div className="ivd-lab ivd-gap">Arrange</div>
+              <div className="ivd-arr" role="radiogroup" aria-label="Arrange" data-invite-arrange>
+                {arrangements.map((a, i) => (
+                  <button key={a.index} type="button" role="radio" aria-checked={style.arrangement === a.index}
+                    aria-label={`Arrangement ${i + 1}${a.index === 0 ? ', as designed' : ''}`} data-arrangement={a.index}
+                    className={'ivd-arr-b' + (style.arrangement === a.index ? ' on' : '')}
+                    onClick={() => setPaper(formatInviteStyle(style.key, a.index))}>
+                    <Swatch {...a} />
+                  </button>
+                ))}
+              </div>
+            </>
           )}
-        </>
-      )}
+          <div className="ivd-cap ivd-gap">Layout</div>
+          <div className="ivd-pick" role="radiogroup" aria-label="Layout">
+            {LAYOUTS.map(([val, label]) => (
+              <button key={val} type="button" role="radio" aria-checked={layout === val} className={'ivd-lo' + (layout === val ? ' on' : '')}
+                onClick={() => setLayout(val)}>
+                <span className={'ivd-thumb ivd-thumb-' + val} aria-hidden="true">
+                  <i className="t-mast" /><i className="t-name" /><i className="t-name s" /><i className="t-msg" />
+                  {val === 'classic'
+                    ? (<><i className="t-rule" /><i className="t-line" /><i className="t-line" /><i className="t-count" /></>)
+                    : (<><i className="t-row" /><i className="t-row" /><i className="t-row" /><i className="t-btns" /></>)}
+                </span>
+                <span className="ivd-lo-name">{layout === val ? '✓ ' : ''}{label}</span>
+              </button>
+            ))}
+          </div>
+
+          <h3 className="ivd-h">Your message</h3>
+          <p className="ivd-why">The first thing guests read, under your event’s name, in your words.</p>
+          <div className="ivd-lab"><label htmlFor="ivd-msg">Message</label><span className="ivd-n" data-message-count>{message.length} / {INVITE_MESSAGE_MAX}</span></div>
+          <textarea id="ivd-msg" className="field ivd-msg" aria-label="Message" maxLength={INVITE_MESSAGE_MAX} value={message}
+            onChange={(e) => setMessage(e.target.value)} placeholder={suggestion} />
+          <div className="ivd-help">
+            <span className="grounding">
+              {stored ? (first ? `Signed “— ${first}.” ` : '') + 'These are your words.' : 'Our line for this event, unsigned. Write your own and it’s signed with your name.'}
+            </span>
+            <button type="button" className="ghost" onClick={() => setMessage(suggestion)}>Start over</button>
+          </div>
+
+          <h3 className="ivd-h">Who it’s from</h3>
+          <p className="ivd-why">So guests know who’s asking, see who it is, and can reach you.</p>
+          <label className="ivd-lab" htmlFor="ivd-host">Hosted by</label>
+          <input id="ivd-host" className="field" aria-label="Hosted by" value={host} maxLength={120} placeholder="Dana — or “Dana & Sam”"
+            onChange={(e) => setHost(e.target.value)} />
+          <div className="ivd-lab ivd-gap">Your photo</div>
+          <HostPhotoRow profile={profile} patchProfile={patchProfile} signedIn={signedIn} hostName={host} variant="panel" />
+          <label className="ivd-lab ivd-gap" htmlFor="ivd-contact">How guests reach you</label>
+          <input id="ivd-contact" className="field" aria-label="How guests reach you" value={contact} maxLength={120} inputMode="email"
+            placeholder="A cell phone number or an email" onChange={(e) => { setContact(e.target.value); setContactErr(''); }} />
+          <p className="grounding ivd-note">{contactErr || `Shows as a “Message ${first || 'the host'}” link. Your number is never printed on the invite.`}</p>
+
+          <div className="ivd-cap ivd-gap">Other invite options</div>
+          <SettledRow label="Replies by" value={replyLabel} onOpen={() => setOpen(open === 'reply' ? '' : 'reply')} />
+          {open === 'reply' && <div className="ivd-reply">{renderDeadlineEditor()}</div>}
+          {hasArtwork && (
+            <>
+              <SettledRow label="Artwork" value={crest === 'off' ? 'Words only' : 'On the invite'} onOpen={() => setOpen(open === 'art' ? '' : 'art')} />
+              {open === 'art' && (
+                <OptionList ariaLabel="Artwork" options={[{ value: '', label: 'On the invite' }, { value: 'off', label: 'Words only' }]} value={crest}
+                  onPick={(v) => { setCrest(v); setOpen(''); }} />
+              )}
+            </>
+          )}
+        </div>
+      </div>
 
       <div className="ivd-foot">
         <button type="button" className="cta" onClick={save}>Save your invite page</button>
