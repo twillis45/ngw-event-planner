@@ -8443,6 +8443,10 @@ button.vc-pill::after{
     border-radius:var(--r-xl);
     overflow:clip;
   }
+  /* The new shell's sidebar is 260 wide (#417 flip, 12/3/2026): lodging, a page
+     of its own with no sidebar, reserves the same room so its frame matches a
+     section's at 1920 (lodgingWearsTheAppFrame). ?shell=old keeps the 200 rail. */
+  .stagewrap--responsive-lodging[data-frame-shell="side"]{ --rail-w:var(--rail-w-side); }
   .stagewrap--responsive-lodging > .app{
     border-radius:0; box-shadow:none; height:100%; min-height:0;
   }
@@ -9973,7 +9977,8 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
    page. Each pane's one action sits at the right of its own bar, at the top.
    Every rule is scoped to [data-shell="side"] or [data-shell="pane"]; without
    the switch, and on the phone, none of it matches. */
-.stagewrap[data-shell="side"]:not([data-railmin="1"]){ --rail-w:260px; }
+:root{ --rail-w-side:260px; }
+.stagewrap[data-shell="side"]:not([data-railmin="1"]){ --rail-w:var(--rail-w-side); }
 .stagewrap[data-shell="side"]{ --shell-list-w:400px; }
 /* The sidebar's labels are sentence case, like every heading here (UX_12 §9). */
 .stagewrap[data-shell] .srail .srail-t{ text-transform:none; letter-spacing:normal; font-size:var(--t-meta); font-weight:650; color:var(--muted); }

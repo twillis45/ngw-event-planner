@@ -23,6 +23,7 @@ import { formatCurrency } from '@app/lib/currency';
 import { confirmVenue } from '@app/lib/venueFor';
 import { unparkVenuePatch } from '@app/lib/venuePark';
 import { sponsorsOf, SPONSOR_TYPES } from '@app/lib/sponsors';
+import { sizingRange } from '@app/lib/playbooks';
 import VendorsPartPage, { VENDORS_TITLE } from './VendorsPartPage.jsx';
 import CallsPartPage, { CALLS_TITLE } from './CallsPartPage.jsx';
 import DatePartPage, { DATE_TITLE } from './DatePartPage.jsx';
@@ -161,7 +162,13 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero }) {
   // The bar: spent, booked but not paid, and the room left (the sheet's money bar).
   const scale = Math.max(s.budget, s.committed, s.spent, 1);
   const bar = [['spent', s.spent], ['booked', booked], ['room', Math.max(0, s.budget - Math.max(s.committed, s.spent))]].filter(([, n]) => n > 0);
+  // THE GUEST COUNT IT IS SIZED FOR (coordinator ruling 12/2/2026): the old
+  // sheet's "· sized for N guests", as a quiet line under the headline figure.
+  // The same reader and the same rule (lib sizingRange: a band, or a planned
+  // count that outranks a short roster), so Money never states a second size.
+  const sized = (() => { try { const r = sizingRange(event); return r && (r.spread || r.plannedOverRoster) ? r.label : null; } catch { return null; } })();
   const lead = !q && (<>
+    {s.isSet && sized && <p className="fine" data-money-sized>This budget is sized for {sized} guests.</p>}
     {s.isSet && bar.length > 0 && <div className="hbar partbar" data-money-bar role="img" aria-label={usd(s.spent) + ' spent, ' + usd(booked) + ' booked, of ' + usd(s.budget)}>
       {bar.map(([k, n]) => <i key={k} className={k} style={{ flex: n / scale }} />)}
     </div>}

@@ -15,6 +15,8 @@ import { SEATING_PART, seatingPathState } from '@app/lib/partPathsB';
 import { tableCountBasis } from '@app/lib/seatingPlan';
 import { seatingEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { led, engineGo } from './partsEngine.js';
+import { serviceStyle } from '@app/lib/serviceStyle';
+import { guestCountFor } from '@app/lib/guestCountFor';
 
 export const SEATING_TITLE = 'Who sits where';
 const plural = (n, one, many) => (n === 1 ? one : many);
@@ -39,8 +41,15 @@ export default function SeatingPartPage({ event, engine, a, common }) {
     t.seated > 0 ? (t.tablesEven ? 'tables are even' : 'tables are uneven') : null,
   ].filter(Boolean).join(' · ');
   const tableVal = (tb) => (tb.over ? 'Over by ' + (tb.count - tb.seats) : tb.seats != null ? (tb.open ? tb.count + ' of ' + tb.seats + ' · ' + tb.open + ' open' : 'Full') : tb.count + ' seated');
+  // SIT-DOWN OR BUFFET (owner, 11/18/2026; its home is this page, coordinator
+  // ruling 12/2/2026): a buffet needs a seat for everyone, not a place at a
+  // table for everyone. The old Space sheet's sentence, word for word.
+  const buffetFor = (() => {
+    try { return serviceStyle(event) === 'buffet' ? guestCountFor(event).count || null : null; } catch { return null; }
+  })();
   const after = (<>
     <EngineBlock engine={engine} />
+    {buffetFor && <p className="fine" data-seat-check data-service-style="buffet">Buffet — a seat for each of {buffetFor} guests, not all at a table: chairs, the couch, a folding table. The food goes on the buffet.</p>}
     {sp.dietChips && sp.dietChips.length > 0 && <p className="fine" data-seat-diets>{sp.dietChips.join(' · ')}</p>}
     {sp.accessibleSeats && sp.accessibleSeats.length > 0 && <p className="fine" data-seat-access>Seat with easy access: {sp.accessibleSeats.join(', ')} — asked for a step-free spot.</p>}
     <h2 className="psh">Tables</h2>
