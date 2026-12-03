@@ -1749,9 +1749,10 @@ export default function HostShellV2() {
   const [toastTone, setToastTone] = useState(null);
   // ATTENTION, SCALED TO THE MESSAGE (owner, 11/16/2026: "combo of all 3 where
   // appropriate"). Every toast gets the lit steel edge (CSS). opts.title adds an
-  // eyebrow naming what kind of note it is. opts.spotlight dims the page behind
-  // it, kept for one-time notices a host must actually read, never a routine
-  // "Saved." Reset on every toast() call, so a stale title never carries over.
+  // eyebrow naming what kind of note it is. opts.spotlight lifts it above the
+  // rail, kept for one-time notices a host must actually read, never a routine
+  // "Saved." (It dimmed the page behind it until 12/3/2026; see styles.css
+  // SPOTLIGHT for why it no longer does.) Reset on every toast() call, so a stale title never carries over.
   const [toastMeta, setToastMeta] = useState({});
   const [handledOpen, setHandledOpen] = useState(false);
   // ── THE ONLY OPENER WAS HIDDEN ON THE PHONE (2026-09-17) ──────────────────
@@ -28928,8 +28929,9 @@ export default function HostShellV2() {
           status), so it never floats over a control (UX_12 §1.3). */}
       {/* kitLayer: the Guests kit or a plan-part page (?parts=new) owns the line. */}
       {/* In three columns the page beside the card owns the line too (live check of
-          #381: the shell drew its toast and dim while the page drew the same line). */}
-      {toastMsg && !kitLayer && !partsBeside && toastMeta.spotlight && !shellOn && <div className="toast-dim" aria-hidden="true" data-toast-dim />}
+          #381: the shell drew its toast while the page drew the same line). */}
+      {/* No dim behind a one-time notice (live audit W7, 12/3/2026): the page under
+          it still works, so it is not darkened below 4.5:1 (styles.css, SPOTLIGHT). */}
       {/* ?shell=new: the same line, drawn into the page's flow above the bar
           (.shell-line), so it never covers a control (UX_12 §1.3). */}
       {toastMsg && !kitLayer && !partsBeside && ((el) => (shellOn && shellLineSlot ? createPortal(el, shellLineSlot) : el))(
