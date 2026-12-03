@@ -6281,7 +6281,12 @@ export default function HostShellV2() {
   const shellLooseParts = () => ((shellRibbon && shellRibbon.parts) || []).filter((p) => !shellSectionOf(p.id));
   const shellPartState = (ps) => (!ps.length ? null : ps.some((p) => p.now) ? 'now' : ps.some((p) => !p.handled) ? 'open' : 'done');
   const SHELL_STATE = { now: 'Needs you', open: 'Open', done: 'Done' };
-  const shellStateTag = (s0) => s0 && <span className={'yp-st is-' + s0} data-yp-state={s0}>{SHELL_STATE[s0]}</span>;
+  // LABEL IN NAME (WCAG 2.5.3; #417 flip, 12/3/2026): a sidebar row is named by
+  // what it shows, its label and then its state ("Venue, Done"), through
+  // aria-labelledby, so a collapsed rail (label display:none) still names it.
+  // The comma between them is one hidden span in the sidebar (side-comma), for
+  // the ear only; the tag's own text stays the bare state, as Your plan reads it.
+  const shellStateTag = (s0, id) => s0 && <span className={'yp-st is-' + s0} data-yp-state={s0} id={id}>{SHELL_STATE[s0]}</span>;
   // The sidebar's date line: the day, and how far off it is.
   const shellSideWhen = (() => {
     if (!event.date) return '';
@@ -12189,16 +12194,18 @@ export default function HostShellV2() {
           {shellOn && (
             <div className="srail-g srail-head" key="__plan">
               <button type="button" className="srail-row srail-plan" data-shell-plan data-shell-row aria-haspopup="dialog"
-                aria-label={'Your plans. This one: ' + String(event.name || '').trim()} title={String(event.name || '').trim()}
+                aria-labelledby={'side-plan-name' + (shellSideWhen ? ' side-plan-when' : '') + ' side-plan-ctx'} title={String(event.name || '').trim()}
                 onClick={() => { setShellMenu(false); setSheet({ kind: 'events' }); }}>
                 {sectionIcon('events')}
-                <span className="srail-l"><b>{String(event.name || '').trim()} <span className="srail-car" aria-hidden="true">▾</span></b>
-                  {shellSideWhen && <small>{shellSideWhen}</small>}</span>
+                <span className="srail-l"><b><span id="side-plan-name">{String(event.name || '').trim()}</span> <span className="srail-car" aria-hidden="true">▾</span></b>
+                  {shellSideWhen && <small id="side-plan-when">{shellSideWhen}</small>}</span>
+                <span className="sr-only" id="side-plan-ctx">, your plans</span>
+                <span className="sr-only" id="side-comma" aria-hidden="true">, </span>
               </button>
-              <button type="button" className="srail-row srail-find" data-shell-search data-shell-row aria-label="Search your plan" title="Search"
+              <button type="button" className="srail-row srail-find" data-shell-search data-shell-row aria-labelledby="side-find-l" title="Search"
                 onClick={() => { setShellMenu(false); setSheet(null); setPaletteOpen(true); }}>
                 {sectionIcon('search')}
-                <span className="srail-l">Search</span>
+                <span className="srail-l" id="side-find-l">Search</span>
                 <kbd className="srail-kbd" aria-hidden="true">⌘K</kbd>
               </button>
             </div>
@@ -12251,10 +12258,10 @@ export default function HostShellV2() {
               ) : <div className="shelf-label srail-t">{g.title}</div>}
               {shellOn && gi === 0 && shellLooseParts().map((p) => (
                 <button key={'part-' + p.id} type="button" className="srail-row" data-yp-part={p.id} data-shell-row
-                  aria-label={areaLabelFor(p.id)} title={areaLabelFor(p.id)} onClick={() => { setShellMenu(false); openPart(p); }}>
+                  aria-labelledby={'side-l-part-' + p.id + (shellPartState([p]) ? ' side-comma side-st-part-' + p.id : '')} title={areaLabelFor(p.id)} onClick={() => { setShellMenu(false); openPart(p); }}>
                   {sectionIcon(p.id === 'datetime' || p.id === 'date' ? 'calendar' : 'tasks')}
-                  <span className="srail-l">{areaLabelFor(p.id)}</span>
-                  {shellStateTag(shellPartState([p]))}
+                  <span className="srail-l" id={'side-l-part-' + p.id}>{areaLabelFor(p.id)}</span>
+                  {shellStateTag(shellPartState([p]), 'side-st-part-' + p.id)}
                 </button>
               ))}
               {g.rows.map((r) => {
@@ -12268,10 +12275,11 @@ export default function HostShellV2() {
                        that span is display:none and leaves the a11y tree with it,
                        so a row named only by its text would go nameless exactly
                        when its icon is all the user has. */
-                    aria-label={r.k === 'pass' ? r.label + ' · ' + passNote() : r.label} title={r.label}
+                    aria-labelledby={shellOn ? 'side-l-' + r.k + (shellPartState(shellPartsOf(r.k)) ? ' side-comma side-st-' + r.k : '') : undefined}
+                    aria-label={shellOn ? undefined : (r.k === 'pass' ? r.label + ' · ' + passNote() : r.label)} title={r.label}
                     onClick={() => { setShellMenu(false); goToSection(r.k); }}>
                     {sectionIcon(r.k)}
-                    <span className="srail-l">{r.label}
+                    <span className="srail-l" id={shellOn ? 'side-l-' + r.k : undefined}>{r.label}
                       {/* The ☰ menu's pass row said where this event stands
                           (passNote). The rail is the menu on every wide layout
                           (owner, 11/23 and 11/24/2026: every menu item stays
@@ -12279,7 +12287,7 @@ export default function HostShellV2() {
                           its pass row says it on every rail. */}
                       {r.k === 'pass' && <span className="srail-note" data-pass-note>{' · ' + passNote()}</span>}
                     </span>
-                    {shellOn && shellStateTag(shellPartState(shellPartsOf(r.k)))}
+                    {shellOn && shellStateTag(shellPartState(shellPartsOf(r.k)), 'side-st-' + r.k)}
                   </button>
                 );
               })}
@@ -16265,7 +16273,7 @@ export default function HostShellV2() {
           };
         };
         return (
-          <PartsKitV2 event={event} page={partPage} beside={!!partsBeside} under={!!partsUnder}
+          <PartsKitV2 event={event} page={partPage} tapRef={lastTapRef} beside={!!partsBeside} under={!!partsUnder}
             backTo={here.from ? (here.from.kind === 'sections' ? 'All sections' : 'Back') : 'Your plan'}
             onBack={partsBeside ? () => setSheet(here.from || null) : closeSheet}
             // From 1194 beside the sidebar the third column is always showing: a

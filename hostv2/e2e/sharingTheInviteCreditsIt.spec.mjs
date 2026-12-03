@@ -14,7 +14,7 @@
 // with an RSVP API configured, which the share path needs to offer a link.
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
-import { dateIn } from './fixtures.mjs';
+import { dateIn, openAllPhases } from './fixtures.mjs';
 
 const BASE = previewUrl(5255);
 const API = 'https://gold07-mock.invalid';
@@ -91,6 +91,9 @@ test('copy the invite, say it was sent, and the invite task is credited — with
   await page.reload();
   await page.waitForFunction(() => (document.querySelector('.app')?.innerText || '').trim().length > 120, null, { timeout: 20_000 });
   await openSection('Your checklist');
+  // Each step's own line is on the whole list, the checklist page's ⋯ "Every
+  // step on one page" (flip triage C3). A no-op under ?parts=old.
+  await openAllPhases(page);
   t = await sheetText();
   const row = t.slice(t.indexOf('Send the invite'), t.indexOf('Send the invite') + 220);
   expect(row).toMatch(/your plan did this/);
@@ -177,6 +180,7 @@ test('"I already sent it" credits the invite, survives a reload, and then goes a
   await page.reload();
   await page.waitForFunction(() => (document.querySelector('.app')?.innerText || '').trim().length > 120, null, { timeout: 20_000 });
   await openSection('Your checklist');
+  await openAllPhases(page);   // the whole list, as above (flip triage C3)
   const t = await page.evaluate(() => (document.querySelector('.sheet:last-of-type')?.innerText || document.body.innerText || '').replace(/\s+/g, ' '));
   const row = t.slice(t.indexOf('Send the invite'), t.indexOf('Send the invite') + 220);
   expect(row).toMatch(/your plan did this/);

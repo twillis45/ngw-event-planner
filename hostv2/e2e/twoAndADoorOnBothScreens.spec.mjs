@@ -7,7 +7,7 @@
 //
 // Engine proof: src/lib/__tests__/thirteenSteppersOrTwoAndADoor.test.js. What
 // is driven HERE is the thing jest cannot see — that both SCREENS now read it.
-import { test, expect, settled, sheetSettled } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, openPartMore } from './fixtures.mjs';
 
 const tapText = (page, src) => page.evaluate((s) => {
   const rx = new RegExp(s, 'i');
@@ -50,7 +50,11 @@ const seed = async (page, dietCounts) => {
 
 const openCalls = async (page, dietCounts) => {
   await seed(page, dietCounts);
-  await tapText(page, 'Calls to make');
+  // Calls to make is a part page (the default since 12/1/2026); every call's
+  // own editor, the dietary card among them, is on its ⋯ "Every call on one
+  // page", one tap down (flip triage C3). openPartMore is a no-op on ?parts=old.
+  await openSectionByName(page, 'Calls to make');
+  await openPartMore(page, 'calls', 'Every call on one page');
   await sheetSettled(page);
 };
 

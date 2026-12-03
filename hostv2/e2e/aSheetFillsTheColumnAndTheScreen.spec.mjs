@@ -20,7 +20,7 @@
 // sides of 1280, and the screen-height cap is the screen itself.
 //
 // SELF-PINNED: every test sets its own viewport.
-import { test, expect, settled, sheetSettled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, dateIn, withOldViews } from './fixtures.mjs';
 
 const EV = {
   id: 'E2E_TEST_sheet-column', name: 'Maya’s 40th Birthday', type: 'Birthday', createdAt: '2026-11-01',
@@ -49,7 +49,14 @@ const open = async (page, w, h, name) => {
     localStorage.setItem('ngw-v2-welcomed', '1');
   }, EV);
   await page.setViewportSize({ width: w, height: h });
-  await page.goto('./?elegant=1');
+  // PINNED TO THE OLD VIEWS (?shell=old&parts=old; flip triage (a), 12/3/2026):
+  // ruling 27 sizes the old sheet in the old rail's column. Under the default,
+  // Food and People you're hiring are part pages, and their sheets dock beside
+  // the page. The part pages' own geometry is covered by eachPartHasItsPage
+  // "on a wide layout the page sits against the sidebar at the old sheet's
+  // width" and theIpadShellHasASidebar "the sidebar and the question's pane
+  // fill the screen between them".
+  await page.goto(withOldViews('./?elegant=1'));
   await settled(page);
   await page.locator('.srail-row', { hasText: name }).first().click({ timeout: 8000 });
   await sheetSettled(page);

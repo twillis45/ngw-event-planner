@@ -10,7 +10,7 @@
 // Built here the way a host gets there: the shelves checked off in the
 // sheet, the region's factor from the price service (mocked), and a budget
 // set between the national and the local total.
-import { test, expect, dateIn, settled } from './fixtures.mjs';
+import { test, expect, dateIn, settled, openSectionByName, toFoodSheet, goToStage } from './fixtures.mjs';
 
 const EV = {
   id: 'E2E_local_prices', name: 'Maya’s 40th', type: 'Birthday', date: dateIn(30),
@@ -55,7 +55,10 @@ test('a host inside her number at local prices is not told she is over', async (
   const a = await browser.newPage();
   await mockPrices(a, 1);
   await boot(a, { ...EV, totalBudget: 999999 });
-  await a.locator('.srail-row', { hasText: 'Food, drinks & supplies' }).first().click();
+  // Food is a part page; the shelves are on its sheet, one tap down (flip
+  // triage C2/C6: the shared door, then toFoodSheet).
+  await openSectionByName(a, 'Food, drinks & supplies');
+  await toFoodSheet(a);
   const sheet = a.locator('.sheet').last();
   // One food page (owner, 11/24/2026): no Shop tab, and the list is always open.
   for (let k = 0; k < 8; k++) {
@@ -66,6 +69,8 @@ test('a host inside her number at local prices is not told she is over', async (
     await shut.first().click();
   }
   await a.keyboard.press('Escape');
+  // The Budget tile is on Your plan (flip triage C1).
+  await goToStage(a, 'Your plan');
   const national = await spokenFor(a);
   const foodGot = await a.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].foodGot);
   await a.close();
@@ -75,6 +80,7 @@ test('a host inside her number at local prices is not told she is over', async (
   const b = await browser.newPage();
   await mockPrices(b, 0.6);
   await boot(b, { ...EV, foodGot, totalBudget: 999999 });
+  await goToStage(b, 'Your plan');
   const local = await spokenFor(b);
   expect(local).toBeLessThan(national);
   await b.close();
@@ -84,8 +90,11 @@ test('a host inside her number at local prices is not told she is over', async (
   const c = await browser.newPage();
   await mockPrices(c, 0.6);
   await boot(c, { ...EV, foodGot, totalBudget: budget });
+  await goToStage(c, 'Your plan');
   await expect.poll(() => spokenFor(c)).toBe(local);
   const part = await c.locator('[aria-label^="Budget — "]').first().getAttribute('aria-label');
+  // The hero's question is on Next step (Plan); Your plan holds the board's blocks.
+  await goToStage(c, 'Plan');
   const hero = await c.locator('.hero').first().innerText();
   expect(hero).not.toMatch(/over your budget/i);
   expect(part).toMatch(/handled/);

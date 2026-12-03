@@ -15,7 +15,7 @@
 // On the passgate bundle (5266): the brief API is configured there and billing
 // is live, so the client gate is the real one. Every request to its API host
 // is answered below.
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openVendorCards } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
 
 const API = 'https://passgate-mock.invalid';
@@ -45,7 +45,9 @@ const boot = async (page, mint) => {
   await page.route(MINT, (route) => { calls.mint += 1; return route.fulfill(mint); });
   await page.goto(previewUrl(Number(process.env.PW_PASSGATE_PORT || 5266)) + '?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'People you’re hiring');
+  // The cards are one tap down from the hiring page (flip triage C3): its ⋯
+  // "Everyone, card by card", as she would.
+  await openVendorCards(page);
   await settled(page);
   // The share button lives inside the card's fold; open the card first.
   await page.locator('.vcard', { hasText: 'Spin Cycle' }).first().evaluate((c) => c.click());
