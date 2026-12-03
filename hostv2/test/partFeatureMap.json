@@ -2196,6 +2196,20 @@
    }
   },
   {
+   "id": "seating-buffet",
+   "part": "seating",
+   "home": "row",
+   "where": "A buffet needs a seat for each guest, not a place at a table: the sentence on Who sits where (coordinator ruling 12/2/2026)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "Buffet — a seat for each of"
+   },
+   "reach": {
+    "file": "src/SeatingPartPage.jsx",
+    "contains": "data-service-style=\"buffet\""
+   }
+  },
+  {
    "id": "send-design-door",
    "part": "sending",
    "home": "kitPage",

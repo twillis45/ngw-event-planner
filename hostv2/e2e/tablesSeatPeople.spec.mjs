@@ -6,7 +6,7 @@
 // how many tables of 8 the headcount needs, and the ± sets the host's number.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
 
-const boot = async (page, foodChoices = { service_style: 'Sit-down — everyone at the table' }) => {
+const boot = async (page, foodChoices = { service_style: 'Sit-down — everyone at the table' }, query = '?elegant=1') => {
   await page.addInitScript((e) => {
     if (sessionStorage.getItem('seeded')) return;
     sessionStorage.setItem('seeded', '1');
@@ -20,7 +20,7 @@ const boot = async (page, foodChoices = { service_style: 'Sit-down — everyone 
     venue: "Vida's", venueCity: 'Baltimore', venueState: 'MD', guestMode: 'count', guestEstimate: 15, guestCountSource: 'host',
     guests: [], vendors: [], budget: [], timeline: [], foodChoices,
   });
-  await page.goto('?elegant=1');
+  await page.goto(query);
   await settled(page);
   await openSectionByName(page, /Space/);
   await settled(page);
@@ -28,7 +28,10 @@ const boot = async (page, foodChoices = { service_style: 'Sit-down — everyone 
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].tables);
 
 test('15 guests, no names: about 2 tables of 8, and the ± sets her own number', async ({ page }) => {
-  await boot(page);
+  // The old Space sheet's seat check (#417 flip: the table count and its ± are
+  // Who sits where's on the new path, covered by theDayTheRoomAndTheSeatsHave
+  // TheirPages "Who sits where owns the tables and seats people").
+  await boot(page, undefined, '?elegant=1&parts=old');
   const line = page.locator('[data-seat-check]');
   await expect(line).toContainText('About 2 tables of 8 for 15 guests');
   await line.getByRole('button', { name: 'One more table' }).click();
@@ -41,6 +44,13 @@ test('15 guests, no names: about 2 tables of 8, and the ± sets her own number',
 // place at a table for everyone.
 test('a buffet says seats for everyone, not tables for everyone', async ({ page }) => {
   await boot(page, {});
+  // Its home is Who sits where (coordinator ruling 12/2/2026), its own door: a
+  // buffet's Space page has no Tables row. A no-op on ?parts=old, where the
+  // Space sheet says it.
+  if (await page.locator('[data-parts-kit="space"]').count()) {
+    await openSectionByName(page, 'Who sits where');
+    await expect(page.locator('[data-parts-kit="seating"]')).toHaveCount(1);
+  }
   const line = page.locator('[data-seat-check]');
   await expect(line).toHaveAttribute('data-service-style', 'buffet');
   await expect(line).toContainText('Buffet — a seat for each of 15 guests, not all at a table');
