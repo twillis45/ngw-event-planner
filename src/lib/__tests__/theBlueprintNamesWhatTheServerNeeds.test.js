@@ -55,6 +55,11 @@ const NOT_IN_BLUEPRINT = {
     + 'remain unset in every deployed environment so the X-Planner-Token bypass '
     + 'cannot be used in production. Declaring it would put the bypass one '
     + 'dashboard field away from being switched on.',
+  NGW_DEV_ORIGINS:
+    'DELIBERATE SECURITY OMISSION, like ALLOW_DEV_TOKEN: set to 1 it lets the '
+    + 'API accept browser calls from local development addresses. It must stay '
+    + 'unset in every deployed environment (SEC-4 CORS tidy), so declaring it '
+    + 'would put that one dashboard field away from being switched on.',
   SUPABASE_DB_URL:
     'An ALTERNATIVE spelling, not a second variable: config.py reads '
     + '`DATABASE_URL or SUPABASE_DB_URL`. DATABASE_URL is declared, and naming '
