@@ -9,6 +9,8 @@ import { previewUrl } from './deployBase.mjs';
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Its own viewports, 390, 834, 1194 and 1440 (the RSVP footer flows below the page, live check 12/3/2026).
+  '**/theRsvpFooterFlowsBelow.spec.mjs',
   // Its own viewport, 390 (the RSVP contact line names who sees it, owner 12/3/2026).
   '**/theContactLineNamesWhoSeesIt.spec.mjs',
   // Its own viewports, 390 and 1440 (the live accessibility audit is closed: Stage 9 W7, 12/3/2026).
