@@ -42,7 +42,9 @@ The legacy shell at the site root and the old `twillis45.github.io/ngw-event-pla
 
 ## 2. Out of scope
 
-- Denial of service, load or volume testing of any kind, including floods of sign-in emails.
+- Volumetric denial of service and load testing, including floods of sign-in emails.
+
+**In scope, though it takes volume (SEC-4 E3, 11/19/2026):** abuse of the product's own caps by volume. Send past the message email cap (40 per event per day), the co-host invite cap (20 per event per day) and the AI daily cap (200 per account) to show whether each cap holds. Use only your own test accounts and addresses you control (§3), and stop at the first request past the cap that is refused or succeeds.
 - Social engineering, phishing or physical access.
 - The infrastructure of third parties themselves: Stripe, Supabase, Render, GitHub (Pages), Resend, and any other vendor. Test how *this* app uses them, not the vendors.
 - Real people's data. If you reach anything that looks like a real guest's or host's data, stop, record only that you reached it (the route and the row count, not the content), and report it at once (§3).
