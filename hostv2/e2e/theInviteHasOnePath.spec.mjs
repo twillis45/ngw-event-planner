@@ -48,7 +48,11 @@ const LATE = () => EV(GUESTS, {
 });
 const heroOpensTheInvite = async (page) => {
   const card = page.locator(`[id="card-decision:${STEP}"]`);
-  await expect(card).toContainText('Group text invite');
+  // Since hero-step-plain (owner OK 12/3) the late step is the hero's own ask,
+  // renamed by the reconcile pass to "Send the invite"; the card under it no
+  // longer repeats the step.
+  await expect(page.locator('.hero h2.ask').first()).toHaveText(/^Send the invite\b/i);
+  await expect(card).toBeVisible();
   const cta = card.getByRole('button', { name: 'Open the invite' });
   await expect(cta).toBeVisible();
   await cta.click();

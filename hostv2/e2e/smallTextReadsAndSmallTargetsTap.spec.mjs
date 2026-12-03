@@ -31,11 +31,14 @@ const contrastOf = async (page, loc) => {
   await loc.scrollIntoViewIfNeeded();
   const fg = await loc.evaluate((e) => getComputedStyle(e).color);
   const box = await loc.boundingBox();
-  await loc.evaluate((e) => { e.dataset.w7 = e.getAttribute('style') || ''; e.style.setProperty('color', 'transparent', 'important'); e.style.setProperty('text-decoration-color', 'transparent', 'important');
+  await loc.evaluate((e) => { e.dataset.w7 = JSON.stringify(['color', 'text-decoration-color'].map((k) => [k, e.style.getPropertyValue(k), e.style.getPropertyPriority(k)])); e.style.setProperty('color', 'transparent', 'important'); e.style.setProperty('text-decoration-color', 'transparent', 'important');
     e.querySelectorAll('*').forEach((c) => { c.style.setProperty('color', 'transparent', 'important'); c.style.setProperty('text-decoration-color', 'transparent', 'important'); }); });
   await page.waitForTimeout(100);
   const png = PNG.sync.read(await page.screenshot({ clip: { x: box.x, y: box.y, width: Math.max(2, box.width), height: Math.max(2, box.height) } }));
-  await loc.evaluate((e) => { e.setAttribute('style', e.dataset.w7); e.querySelectorAll('*').forEach((c) => { c.style.removeProperty('color'); c.style.removeProperty('text-decoration-color'); }); });
+  // Restored through the CSSOM: the page's CSP (no 'unsafe-inline') refuses a
+  // style attribute written with setAttribute, which left the line transparent
+  // and every link after it inheriting that.
+  await loc.evaluate((e) => { for (const [k, v, pr] of JSON.parse(e.dataset.w7)) { if (v) e.style.setProperty(k, v, pr); else e.style.removeProperty(k); } e.querySelectorAll('*').forEach((c) => { c.style.removeProperty('color'); c.style.removeProperty('text-decoration-color'); }); });
   const m = fg.match(/[\d.]+/g).map(Number);
   const a = m.length > 3 ? m[3] : 1;
   let worst = null;
