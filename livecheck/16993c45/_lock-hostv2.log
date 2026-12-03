@@ -1,0 +1,4 @@
+ok   390x844 hostv2 headcount {"locked":null,"planning":"Planning for 40","count":{"state":"later","text":"The count After Dec 9"}}
+ok   390x844 hostv2 locked    {"locked":"Locked at 40","planning":null,"count":{"state":"done","text":"✓ The count Locked at 40"}}
+ok   1194x834 hostv2 headcount {"locked":null,"planning":"Planning for 40","count":{"state":"later","text":"The count After Dec 9"},"row":"Guests & invite"}
+ok   1194x834 hostv2 locked    {"locked":"Locked at 40","planning":null,"count":{"state":"done","text":"✓ The count Locked at 40"},"row":"Guests & invite"}
