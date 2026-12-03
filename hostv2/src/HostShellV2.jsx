@@ -364,8 +364,8 @@ import { orientation as deriveOrientation, segmentsText, hairlineLabel, planRibb
 import { stagewrapClass, showsRail, isTallTablet, navLayout } from '@app/lib/responsiveSurface';
 import { isSupabaseConfigured, supabase, authRedirectUrl } from '@app/lib/supabaseClient';
 import { syncProfile as cloudSyncProfile, saveProfile as cloudSaveProfile, installProfileOnlineFlush } from '@app/lib/api/profile';
-import { loadEvents as cloudLoadEvents, saveEvent as cloudSaveEvent, deleteEvent as cloudDeleteEvent, getPendingEventIds, resolveConflict, accountCopyOf, undoKeepMine, undoUseTheirs, cloudCopyIsStale, sameEventContent, forgetAccountCache } from '@app/lib/api/events';
-import { recordSaveResult, flushPendingEvents as flushSync, installOnlineFlush, getEventSyncStatus, SYNC_STATUS, SYNC_STATUS_LABEL, getLastSyncTime, getPendingCount, markEventSynced, markEventConflict, eventsToUploadOnSignIn, splitAccountCopies, forgetSyncState } from '@app/lib/api/syncState';
+import { loadEvents as cloudLoadEvents, saveEvent as cloudSaveEvent, deleteEvent as cloudDeleteEvent, getPendingEventIds, resolveConflict, accountCopyOf, undoKeepMine, undoUseTheirs, cloudCopyIsStale, sameEventContent, forgetAccountCache, accountOfPlan, planCopy, removeFromDevice } from '@app/lib/api/events';
+import { recordSaveResult, flushPendingEvents as flushSync, installOnlineFlush, getEventSyncStatus, SYNC_STATUS, SYNC_STATUS_LABEL, getLastSyncTime, markEventSynced, markEventConflict, eventsToUploadOnSignIn, splitAccountCopies, forgetSyncState, retryShownFor, markEventSyncAttemptFailed, NOT_IN_ACCOUNT_MARKER } from '@app/lib/api/syncState';
 import { signInCode } from '@app/lib/signInCode';
 import { buildVendorBriefPayload } from '@app/lib/vendorBrief';
 import { buildVendorDetailsMessage, vendorGreetingName, detailsSmsHref, detailsMailtoHref, draftSmsHref } from '@app/lib/vendorDetailsMessage';
@@ -4463,6 +4463,60 @@ export default function HostShellV2() {
     }
     toast(`“${ev.name || 'That event'}” is gone.`);
   };
+  // ── A PLAN FROM ANOTHER ACCOUNT (owner's iPad, 12/3/2026) ──────────────────
+  // Made while signed in as one account, opened here under another. Its own
+  // account is never touched from here. "Remove from this device" drops only
+  // this copy: no tombstone and no cloud delete, so signing in to its account
+  // brings it back. "Save a copy" makes a NEW plan in this account; replies and
+  // invite records stay with the original (lib planCopy).
+  const removeFromThisDevice = (ev) => {
+    const id = ev && ev.id;
+    if (!id) return;
+    // Only a plan saved to ANOTHER account may leave this way: its account
+    // keeps it. Any other plan is deleted with deleteThisEvent, or not at all.
+    let elsewhere = false;
+    try { elsewhere = getEventSyncStatus(ev) === SYNC_STATUS.NOT_IN_ACCOUNT && !!accountOfPlan(id); } catch { elsewhere = false; }
+    if (!elsewhere) return;
+    const next = (customs || []).filter(e => e && e.id !== id);
+    const res = saveCustomEvents(next, { reason: 'hostshell:remove-from-device', allowRemovingUserEvents: true });
+    if (!res || res.ok === false) { toast('Couldn’t remove that — your plan is still here.'); return; }
+    try { removeFromDevice(id); forgetSyncState([id]); } catch { /* best-effort: the account was never touched */ }
+    setCustoms(next);
+    const synced = (hydratedEvents || []).filter(e => e && e.id !== id);
+    setHydratedEvents(synced);
+    setConfirmRemoveHere(false);
+    // Land somewhere real, as deleteThisEvent does: the ladder ends at
+    // BOOT_EVENT_ID, which always resolves.
+    if (eventId === id) {
+      const to = (next[0] && next[0].id) || (synced[0] && synced[0].id)
+        || (REAL_EVENTS[0] && REAL_EVENTS[0].id) || (ROSTER[0] && ROSTER[0].id) || BOOT_EVENT_ID;
+      switchEvent(to);
+      if (!(next.length || REAL_EVENTS.some(e => e && e.id !== id) || synced.length > 0)) {
+        try { localStorage.removeItem(LS_WELCOMED); } catch { /* private mode — the gate still shows now */ }
+        setWelcome(true);
+      }
+    }
+    toast(`Removed “${ev.name || 'that plan'}” from this device. Its account keeps it.`);
+  };
+  const saveCopyToThisAccount = (src) => {
+    if (!src) return;
+    let copy = null;
+    try { copy = planCopy(src); } catch { copy = null; }
+    if (!copy) { toast('Couldn’t save a copy. Nothing was changed.'); return; }
+    // Its own invite link: the server resolves a code to ONE plan.
+    copy.rsvpCode = mintRsvpToken();
+    // A pass bought in the other account stays there (owner, 12/3/2026).
+    try { Object.assign(copy, passVerdictAtCreation(copy, customs), { briefSharedVendorIds: [], passPurchased: false }); } catch { /* unstamped = free */ }
+    const next = [...(customs || []), copy];
+    const res = saveCustomEvents(next, { reason: 'hostshell:copy-to-account' });
+    if (!res || res.ok === false) { toast('Couldn’t save a copy. Nothing was changed.'); return; }
+    setCustoms(next);
+    switchEvent(copy.id);
+    if (isSupabaseConfigured() && session) { cloudSaveEvent(copy).then(r => noteSaveResult(copy, r)).catch(() => {}); }
+    toast('Saved a copy to this account. The original stays with its account.');
+  };
+  const [confirmRemoveHere, setConfirmRemoveHere] = useState(false);
+  useEffect(() => { setConfirmRemoveHere(false); }, [eventId]);
 
   // ── DEMO TOOLS actions (armed via ?demo=1 — see DEMO_TOOLS_ARMED above) ─────
   // Seed/reset is DELETE + RESEED with fresh ids (shared demoSeed.js owns the
@@ -9670,7 +9724,11 @@ export default function HostShellV2() {
       } else if (r && (r.reason === 'no-studio' || r.reason === 'not-configured')) {
         setConflictErr('Sign in to choose. Your plan comes with you. Nothing was changed.');
       } else if (r && r.reason === 'gone') {
-        setConflictErr('The other copy is no longer in your account, so there’s nothing to replace. Nothing was changed.');
+        // No row in the account signed in now: the plan belongs to another
+        // account (owner's iPad, 12/3/2026). Not a conflict, not a dead end —
+        // the block under the status says where it lives and what she can do.
+        try { markEventSyncAttemptFailed(hers.id, NOT_IN_ACCOUNT_MARKER); } catch { /* status is best-effort */ }
+        setConflictErr('');
       } else {
         setConflictErr('Couldn’t save your choice. Check your connection, then choose again. Nothing was changed.');
       }
@@ -9721,6 +9779,15 @@ export default function HostShellV2() {
       if (!conflictCueShown.current) {
         conflictCueShown.current = true;
         toast('This event changed somewhere else after you opened it. Your edit is saved on this device only; your account keeps the newer version.', toastActionRef.current);
+      }
+      return;
+    }
+    // A PLAN SAVED TO ANOTHER ACCOUNT (owner's iPad, 12/3/2026): nothing was
+    // written to the account signed in now. Said once, with where it lives.
+    if (res && res.reason === 'not-in-account') {
+      if (!syncCueShown.current) {
+        syncCueShown.current = true;
+        toast('Saved on this device. This plan is saved to another account, so it syncs when you sign in to that account.', toastActionRef.current);
       }
       return;
     }
@@ -18585,7 +18652,9 @@ export default function HostShellV2() {
                         {li.options.length > 0 && (() => {
                           let st = null;
                           try { st = getEventSyncStatus(event); } catch (_e) { st = null; }
-                          const line = st === SYNC_STATUS.SYNCED
+                          const line = st === SYNC_STATUS.NOT_IN_ACCOUNT
+                            ? 'Saved on this device — they’ll be here tomorrow. This plan is saved to another account; they reach it when you sign in there.'
+                            : st === SYNC_STATUS.SYNCED
                             ? 'Saved in your account — they’ll be here tomorrow, on any device you sign in on.'
                             : st === SYNC_STATUS.PENDING || st === SYNC_STATUS.SYNC_FAILED
                               ? 'Saved on this phone, and still trying to reach your account — they’ll be here tomorrow either way.'
@@ -21776,10 +21845,15 @@ export default function HostShellV2() {
                     const status = getEventSyncStatus(event);
                     if (!status) return null;
                     const lastSync = status === SYNC_STATUS.SYNCED ? getLastSyncTime(event.id) : null;
-                    const pending = getPendingCount();
-                    // RETRY CAN'T SETTLE A CONFLICT (owner's iPad, 12/3/2026; renders approved
-                    // "Ok"): only her choice does, so while this plan waits on one there is no Retry.
-                    const showRetry = status !== SYNC_STATUS.CONFLICT && (status === SYNC_STATUS.SYNC_FAILED || pending > 0);
+                    // RETRY IS THIS PLAN'S OWN (owner, 12/3/2026: "Retry now" under "Synced ·
+                    // just now", then a red "Still couldn't reach" for another account's write).
+                    // It shows only while THIS plan has an unsent write it can still try: never
+                    // when synced, waiting on a choice, or saved to another account.
+                    const showRetry = retryShownFor(event);
+                    const notHere = status === SYNC_STATUS.NOT_IN_ACCOUNT;
+                    const owner = notHere ? accountOfPlan(event.id) : null;
+                    const ownerEmail = (owner && owner.email) || '';
+                    const hereEmail = (session && session.user && session.user.email) || '';
                     const fmtSyncTime = (iso) => {
                       const t = iso ? new Date(iso).getTime() : NaN;
                       if (!Number.isFinite(t)) return '';
@@ -21802,11 +21876,15 @@ export default function HostShellV2() {
                               if (syncRetrying) return;
                               setSyncRetrying(true); setSyncRetryErr('');
                               const failed = 'Still couldn’t reach your account — your changes are safe on this device, and we’ll keep trying.';
-                              flushSync().then(res => {
-                                if (res && res.flushed > 0) toast((res.flushed === 1 ? 'This change' : res.flushed + ' changes') + ' synced to your account.');
-                                // A retry that met a changed plan is not "couldn't reach": the
-                                // choice below says what happened (owner's iPad, 12/3/2026).
-                                else if (res && (res.failedOps || []).some((o) => o && o.error === 'conflict')) setSyncRetryErr('');
+                              // Only this plan's writes are tried, and only its result is said.
+                              flushSync(undefined, { onlyId: event.id }).then(res => {
+                                const mine = (res && res.flushedIds || []).filter(x => x === event.id).length;
+                                if (mine > 0) toast('This plan synced to your account.');
+                                // A retry that met a changed plan, or a plan saved to another
+                                // account, is not "couldn't reach": the block below says what
+                                // happened (owner's iPad, 12/3/2026).
+                                else if (res && (res.failedOps || []).some((o) => o && o.id === event.id && o.error === 'conflict')) setSyncRetryErr('');
+                                else if (res && (res.heldIds || []).includes(event.id)) setSyncRetryErr('');
                                 else setSyncRetryErr(failed);
                               }).catch(() => setSyncRetryErr(failed))
                                 .finally(() => setSyncRetrying(false));
@@ -21830,6 +21908,39 @@ export default function HostShellV2() {
                               <span className="t">Use the other device’s version<small style={{ display: 'block' }} className="of">What you changed here is set aside.</small></span>
                               <button className="mini" data-use-theirs disabled={resolvingConflict} onClick={() => resolveSyncConflict('theirs')}>Use that</button>
                             </div>
+                          </div>
+                        )}
+                        {/* SAVED TO ANOTHER ACCOUNT (owner's iPad, 12/3/2026): not a conflict, so
+                            no Keep this / Use that and no Retry. Where it lives, and three ways on. */}
+                        {notHere && (
+                          <div data-not-in-account style={{ margin: 'var(--sp-2) 0 0' }}>
+                            <p className="grounding" data-not-in-account-why style={{ margin: '0 0 var(--sp-2)' }}>
+                              {ownerEmail ? <>It was made while you were signed in as <strong>{ownerEmail}</strong>.</> : <>It was made while you were signed in to another account.</>}
+                              {' '}{hereEmail ? <>You’re signed in as <strong>{hereEmail}</strong>, so changes here stay on this device until you switch back.</> : <>Changes here stay on this device until you sign in to that account.</>}
+                            </p>
+                            <div className="later-row" style={{ borderTop: 'none', padding: 'var(--sp-1) 2px' }}>
+                              <span className="t">{ownerEmail ? <>Sign in as {ownerEmail}</> : 'Sign in to the account it belongs to'}<small style={{ display: 'block' }} className="of">Its guests, replies and sends are there.</small></span>
+                              <button className="mini" data-switch-account onClick={async () => { if (session) await signOutHere(); setAuthEmail(ownerEmail); setAuthErr(''); }}>{session ? 'Switch account' : 'Sign in'}</button>
+                            </div>
+                            {session && (
+                              <div className="later-row" style={{ padding: 'var(--sp-1) 2px' }}>
+                                <span className="t">Save a copy to this account<small style={{ display: 'block' }} className="of">Makes a new plan here. Replies and invite records stay with the original.</small></span>
+                                <button className="mini" data-save-copy onClick={() => saveCopyToThisAccount(customs.find(c => c && c.id === event.id) || event)}>Save a copy</button>
+                              </div>
+                            )}
+                            <div className="later-row" style={{ padding: 'var(--sp-1) 2px' }}>
+                              <span className="t">Remove from this device<small style={{ display: 'block' }} className="of">Deletes this copy here only. The original account keeps its plan.</small></span>
+                              {!confirmRemoveHere && <button className="mini" data-remove-here onClick={() => setConfirmRemoveHere(true)}>Remove…</button>}
+                            </div>
+                            {confirmRemoveHere && (
+                              <div data-remove-here-confirm role="group" aria-label="Remove from this device" style={{ margin: 'var(--sp-1) 0 0' }}>
+                                <p className="grounding" style={{ margin: '0 0 var(--sp-2)', fontWeight: 600 }}>Remove “{event.name || 'this plan'}” from this device? Its account keeps it.</p>
+                                <div className="actions-row">
+                                  <button className="mini" data-remove-here-yes onClick={() => removeFromThisDevice(customs.find(c => c && c.id === event.id) || event)}>Remove</button>
+                                  <button className="mini" onClick={() => setConfirmRemoveHere(false)}>Cancel</button>
+                                </div>
+                              </div>
+                            )}
                           </div>
                         )}
                         {resolvingConflict && <BusyLine>Saving your choice to your account…</BusyLine>}

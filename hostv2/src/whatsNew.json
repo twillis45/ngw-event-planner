@@ -1,6 +1,25 @@
 [
   {
     "date": "2026-12-03",
+    "through": "v2026.12.03.6",
+    "headline": "A plan from your other account says where it lives",
+    "bullets": [
+      "A plan made while you were signed in to another account is no longer called changed or missing. You & settings says which account it’s saved to, and your changes here wait on this device until you sign in there.",
+      "From there you can switch to that account, save a copy to the account you’re in (named “(copy)”, without the original’s replies, invite records or pass), or remove it from this device. Its own account always keeps it.",
+      "Retry now shows only for a plan with its own unsent change, and says only how that plan went."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.6",
+    "headline": "Retry only tries the plan you're looking at",
+    "bullets": [
+      "Retry now shows only when this plan has a change waiting, and it tells you about this plan alone. Before, it could appear on a plan that was already synced and report another plan's problem.",
+      "A plan made while signed in to a different account is never saved into the account you're signed in to now. Its changes wait on this device for its own account."
+    ]
+  },
+  {
+    "date": "2026-12-03",
     "through": "v2026.12.03.5",
     "headline": "A shared invite link counts as sent",
     "bullets": [

@@ -96,8 +96,19 @@ describe('deleting an event', () => {
     //   · it runs only after the server confirmed the deletion;
     //   · e2e/theSignInTrapsAreClosed.spec.mjs drives it, red-proofed against
     //     the code before it.
+    //
+    // THE SIXTH, ARGUED (12/3/2026, owner's iPad): "Remove from this device" for
+    // a plan saved to ANOTHER account (made while signed in to one account,
+    // opened under another). It earns the lift the same way:
+    //   · the host is asked first, in a confirm that says its account keeps it;
+    //   · it removes ONLY a plan whose sync status is not-in-account and whose
+    //     owning account this device recorded; any other plan is refused;
+    //   · it writes no tombstone and sends no cloud delete, so the owning
+    //     account is never touched and signing in there brings the plan back;
+    //   · e2e/aPlanFromAnotherAccountSaysWhereItLives.spec.mjs drives it,
+    //     red-proofed against the code before it.
     const lifts = SHELL.match(/allowRemovingUserEvents\s*:/g) || [];
-    expect(lifts.length).toBe(5);
+    expect(lifts.length).toBe(6);
   });
 
   test('a refused write does not lie about having deleted anything', () => {
