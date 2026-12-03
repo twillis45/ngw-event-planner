@@ -10,7 +10,7 @@
 // when there are none.
 //
 // The API is mocked at the e2e bundle's fake host. Everything is synthetic.
-import { test, expect, settled, sheetSettled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, dateIn, goToStage } from './fixtures.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const EVENT_ID = 'upd-e2e';
@@ -67,6 +67,8 @@ const openGuestList = async (page) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('?elegant=1');
   await settled(page);
+  // C1 (#417 flip): the board's blocks are on Your plan, not Next step.
+  await goToStage(page, 'Your plan');
   await page.locator('[data-who-questions]').click();
   await sheetSettled(page);
   return page.locator('[data-host-updates]');

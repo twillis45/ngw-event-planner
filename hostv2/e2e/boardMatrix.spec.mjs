@@ -117,7 +117,7 @@ const stageWeather = async (page) => {
   } }));
 };
 
-const boot = async (page, state) => {
+const boot = async (page, state, query = '?elegant=1') => {
   if (state.weather) await stageWeather(page);
   await page.addInitScript(([id, patch]) => {
     localStorage.setItem('ngw-hostv2-last-event', id);
@@ -128,7 +128,7 @@ const boot = async (page, state) => {
     localStorage.setItem('ngw-welcomed', '1');
     localStorage.setItem('ngw-v2-welcomed', '1');
   }, [state.id, state.patch || null]);
-  await page.goto('?elegant=1');
+  await page.goto(query);
   await settled(page);
 };
 
@@ -545,7 +545,9 @@ for (const state of STATES) {
       });
 
       test('fold peek — the pull handle is in the first viewport', async ({ page }) => {
-        await boot(page, state);
+        // The pull handle is the old shell's fold (#417 flip). The new shell has no
+        // fold; its equivalent is theShellHasFourTabs (Next step / Your plan).
+        await boot(page, state, '?elegant=1&shell=old');
         const grab = page.locator('.efold-grab');
         // ── THE FOLD MODEL IS A PHONE MODEL (host ruling 2026-08-07) ────────
         // "progress yes, fold no." A pull handle means "there is more below the

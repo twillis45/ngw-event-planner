@@ -19,7 +19,7 @@
 // "hasn't answered", which is the truth in a signed-out browser.
 //
 // Synthetic names only.
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, goToStage, openVendorCards } from './fixtures.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const CODE = 'abcdefghij1234567890xy';
@@ -73,7 +73,8 @@ const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ng
 
 test('tap Send Marco the details: the Text link carries host, event, date, job and the minted link', async ({ page }) => {
   const calls = await boot(page);
-  await openSectionByName(page, 'People you’re hiring');
+  // The cards are one tap down from the vendors part page (#417 flip, C3).
+  await openVendorCards(page);
   await settled(page);
   await page.locator('.vcard', { hasText: 'Harbor Rotisserie' }).first().evaluate((c) => c.click());
   await page.getByRole('button', { name: 'Send Marco the details', exact: true }).click();
@@ -107,7 +108,8 @@ test('tap Send Marco the details: the Text link carries host, event, date, job a
 
 test('a vendor with no name, phone or email: "Send the details", no Text or Email link, and the card says what would make it one tap', async ({ page }) => {
   await boot(page);
-  await openSectionByName(page, 'People you’re hiring');
+  // The cards are one tap down from the vendors part page (#417 flip, C3).
+  await openVendorCards(page);
   await settled(page);
   await page.locator('.vcard', { hasText: 'Bakery' }).first().evaluate((c) => c.click());
   await page.getByRole('button', { name: 'Send the details', exact: true }).click();
@@ -119,6 +121,8 @@ test('a vendor with no name, phone or email: "Send the details", no Text or Emai
 
 test('Who’s confirmed: one block on the event home, right counts, names still waiting, each part opens its section', async ({ page }) => {
   await boot(page);
+  // C1 (#417 flip): the board's blocks are on Your plan, not Next step.
+  await goToStage(page, 'Your plan');
   const block = page.locator('[data-who-confirmed]');
   await expect(block).toBeVisible();
   await expect(block.locator('[data-who-part]')).toHaveText(['Vendors 0 of 2 confirmed', 'Helpers 1 of 2', 'Guests 2 yes, 1 maybe']);
