@@ -99,10 +99,23 @@ describe('no SQL file sits outside the gate', () => {
     // A read-only file creates no table, so it has nothing to scan; that it
     // cannot create one is proven by attestationSqlIsReadOnly.test.js.
     const READ_ONLY = ['docs/attestation/PRODUCTION_ATTESTATION.sql'];
-    const outside = allSql().filter((f) => !covered(f) && !READ_ONLY.includes(f));
+    // The owner's pg_cron schedule, preview, catch-up and verify SQL
+    // (docs/retention, 12/3/2026): run by hand, and they create no table
+    // (the next test proves it), so there is nothing to give RLS.
+    const NO_TABLES = (f) => f.startsWith('docs/retention/');
+    const outside = allSql().filter((f) => !covered(f) && !READ_ONLY.includes(f) && !NO_TABLES(f));
     // A new file here means: add it to FOLDERS (and give its tables RLS), or
     // move it into supabase/migrations where the Supabase integration applies it.
     expect(outside).toEqual([]);
+  });
+
+  test('the owner retention SQL creates no table', () => {
+    const files = allSql().filter((f) => f.startsWith('docs/retention/'));
+    expect(files.length).toBeGreaterThan(0);
+    for (const f of files) {
+      const clean = stripComments(fs.readFileSync(path.join(ROOT, f), 'utf8'));
+      expect([f, [...clean.matchAll(CREATE)].length]).toEqual([f, 0]);
+    }
   });
 
   test('kaw1 is scanned and its seven tables have RLS', () => {

@@ -63,6 +63,15 @@
 --                      DEFINER no browser role may run; no event stop is left
 --                      whose event row is gone. 'account/...' stops (a host's
 --                      own reminder and offer opt-outs) are excluded on purpose.
+--   retention jobs     039 + pg_cron (owner, applied 12/2 ~8:25 PM EST, as
+--                      reported by the coordinating session): pg_cron enabled;
+--                      purge_old_rsvp_submissions is date-safe (a bad event
+--                      date no longer aborts it); jobs purge-rsvps '0 4 * * *'
+--                      and purge-guest-activity '15 4 * * *', both postgres,
+--                      active. Catch-up deleted 2 RSVPs (preview said 2) and 0
+--                      guest activity. Run docs/retention/4_verify.sql to
+--                      re-check; its second query shows each night's result.
+--                      Guest photos: Render cron ngw-guest-photo-purge.
 --   event files        022: storage.objects policies for the event-files bucket
 --                      grant nothing to anon/public and all check auth.uid();
 --                      the bucket is private with the app's 10 MB / type limits.
