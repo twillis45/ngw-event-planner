@@ -74,7 +74,10 @@ test('PARKING IS NOT ANSWERING — the plan still shows the venue unknown', asyn
   // The dangerous version of this feature is one that quietly marks the venue
   // handled. The parts meter must be unmoved, and the card must say so.
   await openBoard(page);
-  const before = (await bodyText(page)).match(/(\d+) of (\d+) plan parts handled/i);
+  // The meter says "N of M parts of your plan handled" since the flip (#417).
+  // It must be found first, or the comparison below holds for two nulls.
+  const before = (await bodyText(page)).match(/(\d+) of (\d+) parts of your plan handled/i);
+  expect(before, 'the plan meter is not on the board').not.toBeNull();
   await tapText(page, 'I.ll sort this');
   await page.waitForTimeout(1600);
   await settled(page);
@@ -83,8 +86,9 @@ test('PARKING IS NOT ANSWERING — the plan still shows the venue unknown', asyn
   await goToStage(page, 'Your plan');
   await settled(page);
   const t = await bodyText(page);
-  const after = t.match(/(\d+) of (\d+) plan parts handled/i);
-  expect(after && after[0]).toBe(before && before[0]);
+  const after = t.match(/(\d+) of (\d+) parts of your plan handled/i);
+  expect(after, 'the plan meter is not on Your plan').not.toBeNull();
+  expect(after[0]).toBe(before[0]);
   expect(t).toMatch(/we don.t know the place yet/i);
 });
 
