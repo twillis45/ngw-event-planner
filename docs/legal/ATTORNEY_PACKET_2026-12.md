@@ -2,14 +2,15 @@
 
 **For:** `[OWNER: attorney name]` · **From:** No Guesswork Systems LLC · **Sent:** `[OWNER: date sent]`
 **Supersedes for review:** `ATTORNEY_COVER_MEMO.md` (11/11, updated 11/20). The questions below are the same 16 notes in `COUNSEL_QUESTIONS_OPEN.md`, now in priority order, plus new questions raised by what has shipped since 11/20.
-**Checked against:** the app repository's `main` at `3185dfe` (December 2, 2026). Every fact below cites the file that makes it true; anything the code cannot show is marked **Unverifiable** or asked as a question. Nothing here is legal advice, and it asks you for yours.
+**Checked against:** the app repository's `main` at `3185dfe` (December 2, 2026).
+**Please review the corrected text.** On December 3, 2026 the owner had the terms and privacy pages corrected to match the product (section 6, before and after). Those corrected pages are the version for your review. The refund policy is unchanged. Every fact below cites the file that makes it true; anything the code cannot show is marked **Unverifiable** or asked as a question. Nothing here is legal advice, and it asks you for yours.
 
 ---
 
 ## 1. Where things stand
 
 - **Three policies have been live since November 20, 2026, published before your review by the owner's choice.** Production had been taking payments since 11/7 with no policies. They are at `https://events.noguessworksystems.com/hostv2/legal/privacy.html`, `terms.html` and `refunds.html`. On 12/2 each returned 200 and matched the repository's copy byte for byte (`hostv2/public/legal/*.html`).
-- **The published text is now wrong in places that matter.** Section 3 lists every claim checked. The ones that change what a customer is promised (item F was fixed after the first check and is kept for the record):
+- **The text published 11/20 was wrong in places that matter**; all but item F were corrected in the pages dated December 3, 2026 (section 6). Section 3 lists every claim checked. The ones that change what a customer is promised (item F was fixed after the first check and is kept for the record):
 
 | # | Published text says | The product does | Where |
 |---|---|---|---|
@@ -208,7 +209,24 @@ These are facts only the owner can supply or settle. None of them is answered he
 4. **Confirm whether Stripe's receipt emails are on** (M17).
 5. Decide whether `email_stops` should be fixed in code before review, or the policy should disclose it (item H, question 13).
 
-## 6. What to send back
+## 6. Corrected on December 3, 2026 — before and after
+
+Factual corrections only, in the pages' existing voice. No commitment, warranty, liability, refund or dispute term was added or changed. Both pages now say **Effective: December 3, 2026**. Source: `TERMS_OF_SERVICE_DRAFT.md` and `PRIVACY_POLICY_DRAFT.md`, built to `hostv2/public/legal/*.html` with `npm run policies:publish`. Each correction is held by `src/lib/__tests__/thePoliciesDescribeTheApp.test.js`, which failed on the 11/20 text and passes on this one.
+
+| Item | Where | Before (11/20) | After (12/3) |
+|---|---|---|---|
+| A | Terms §4 | "Your **first event of your own** … is free to plan end to end"; the pass is needed for "**any event after your first** one of your own"; "Sample events … never use up the free event." | "Planning is free on every event. Any local, single-day event is free to plan end to end"; the pass list has two reasons (more than one vendor brief; destination or multi-day); "Sample events are for exploring; they are never behind the pass, and the pass is never sold for one." Terms §7: "one vendor-brief loop per event." |
+| B | Privacy §4 (AI row); Terms §8 | "under a prompt our server writes — you cannot send a free-form prompt and neither can anyone else"; Terms: "you cannot send a free-form prompt" | Privacy: "For a question you type into **Ask**: your question, as you wrote it, and the figures from your plan needed to answer it, sent to Anthropic. For a document you choose to have read: the document, sent to OpenAI. … The instructions given to the AI are written by our server." Terms: "Their instructions are written by our server, and they are rate-limited; a question you type into Ask is sent to the AI as you wrote it." |
+| C | Privacy §3 | "We may email you reminders about your own plans, such as a note the week before your event." | "On Mondays from 18 days before your event, we email you a short note of what is late and what is due that week, and we send a reminder about a week before your event." |
+| D | Privacy §1 (Guests); Terms §6 | "You do not create an account, and we do not set an identity on you." | Privacy: "If the host emailed you the invitation through the app, it carries a link of your own: it shows the name the host saved for you, and your reply is filed under that name on the host's guest list. Anyone you forward that email to holds the same link." Terms §6 says the same to hosts. |
+| E | Privacy §1 (Guests, Vendors), §10; Terms §7 | "Guest names and guest dietary details are not in that list"; sensitive fields "never shared with vendors unless the host chooses"; "never guests' details" | "Guest names and contact details are not in that list; the dietary part is counts per diet (for example, "2 gluten-free"), drawn partly from guests' replies," with the same exception stated in the sensitive-data paragraph, the short version and Terms §7. |
+| G | Privacy §4 (OpenWeather row) | "The venue's latitude and longitude (never its name) and the event date" | "The venue's ZIP code or town (or the venue's name, if no town was entered), to find it on the map; then its latitude and longitude and the event date" |
+| H | Privacy §5 (new bullet) | — (not mentioned) | "**Email stop records:** … we keep the address, the event, and whether it was stopped, so a stop is honored. They are kept until you delete your account or the event." **Depends on the separate `email_stops` fix shipping first**: until it does, the code keeps these with no deletion path (item H), and this sentence is not yet true. Question 13 stands. |
+| I | Privacy §1, §2; Terms §3, §6 | Sensitive fields "shown only to the host of that event"; "allow only that studio's members to read or change it"; Terms: "let only that studio's members read or change them" | "shown only to the event's host, anyone the host shares the event's studio with, and the event's co-hosts"; "co-hosts the host invited to that one event … can read and change the event but not delete it"; Terms §6: "Co-hosts you invite to an event can read and change that whole event, including guest details and money." |
+
+**Not corrected in the pages, deliberately:** item F needed no text change (HTTPS is now enforced). The widened Cloudflare row (T37), the other "Changed" rows in section 3 (P2, P7–P9, P15, P20, P26, P30, T4, T7, T8, T11, T14, T18–T20, T25, T26, T29, T31, T32) and the new recipients in question 26 are left for your review; they were outside the owner's 12/3 scope. Question 8 now covers this change too: the pages changed with no in-app notice, because none exists in code.
+
+## 7. What to send back
 
 1. An answer to each numbered question, or a redline that resolves it.
 2. The approved text of all three policies, with a note that they are approved for publication and the date or version you reviewed. We then re-publish with a new effective date (`PUBLISH_CHECKLIST.md`, "Later changes to a published policy").
