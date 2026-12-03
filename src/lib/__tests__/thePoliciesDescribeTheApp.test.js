@@ -92,6 +92,13 @@ describe('the terms and privacy pages say what the app does', () => {
     });
   });
 
+  test('T37. Cloudflare carries every request to the app, not only the sign-in check', () => {
+    both(privacy, (t) => {
+      expect(t).toMatch(/Cloudflare[^.]{0,120}every request your browser makes to the app/i);
+      expect(t).not.toMatch(/Cloudflare \(Turnstile\) \|? ?When you sign in, your browser's visit/);
+    });
+  });
+
   test('both pages carry the corrected effective date', () => {
     both(terms, (t) => expect(t).toMatch(/Effective[:*\s]*December 3, 2026/));
     both(privacy, (t) => expect(t).toMatch(/Effective[:*\s]*December 3, 2026/));
