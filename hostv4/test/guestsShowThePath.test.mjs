@@ -17,8 +17,8 @@ const base = { qs: [], byName: true, named: 10, sent: false, replyByPassed: fals
 const STATES = {
   'a question is open': [{ ...base, qs: ['count'] }, 'answers', 'Plan for'],
   'no names yet': [{ ...base, named: 0 }, 'names', 'Add names'],
-  'invite not sent': [base, 'invite', 'Review your invite'],
-  'sent, replies out': [{ ...base, sent: true, invited: 10, replied: 6, toNudge: 4 }, 'replies', 'Nudge the 4 who haven’t replied'],
+  'invite not sent': [base, 'invite', 'Open your invite'],
+  'sent, replies out': [{ ...base, sent: true, invited: 10, replied: 6, toNudge: 4 }, 'replies', 'Nudge the 4 you can reach'],
   'after the reply-by date': [{ ...base, sent: true, invited: 10, replied: 6, toNudge: 4, replyByPassed: true }, 'count', 'Lock the count'],
   'locked, everyone answered': [{ ...base, sent: true, invited: 10, replied: 10, replyByPassed: true, locked: 12 }, null, null],
 };
@@ -60,8 +60,10 @@ describe('the path on the page', () => {
     mount(ten);
     const steps = qa('[data-step]');
     expect(steps.map((e) => e.dataset.step)).toEqual(['answers', 'names', 'invite', 'replies', 'count', 'updates']);
-    expect(q('[data-step][aria-current="step"]').dataset.step).toBe('invite');
-    expect(q('.action .primary').textContent).toBe('Review your invite');
+    // Four said yes, so the invite went out (by the link: no stamp, no record,
+    // lib/invitesOut); the six still out have no phone or email (12/3/2026).
+    expect(q('[data-step][aria-current="step"]').dataset.step).toBe('replies');
+    expect(q('.action .primary').textContent).toBe('Add how to reach them');
     const all = [...host.querySelectorAll('[data-step], [data-groups]')];
     expect(all.indexOf(q('[data-groups]'))).toBe(all.length - 1);
   });

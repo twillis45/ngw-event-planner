@@ -124,7 +124,10 @@ export function guestPathState(ev, { now = new Date(), waiting = 0 } = {}) {
   // per-guest record at all (the link, shared) went to the whole list.
   const answered = (g) => rsvpState(g) !== 'pending';
   const anyRecord = guests.some((g) => wasInvited(ev, g));
-  const hadIt = (g) => wasInvited(ev, g) || answered(g) || (!!ev.invitesSentAt && !anyRecord);
+  // Out by the one reader (lib/invitesOut): a reply with no stamp and no
+  // record went out by the link too, so the whole list had it (12/3/2026).
+  const outByLink = invitesOut(ev) && !anyRecord;
+  const hadIt = (g) => wasInvited(ev, g) || answered(g) || outByLink;
   const named = guests.length;
   const pad = (n) => String(n).padStart(2, '0');
   const today = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
