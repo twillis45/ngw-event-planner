@@ -33,7 +33,9 @@ describe('status vocabulary and labels', () => {
     const statuses = Object.values(SYNC_STATUS);
     // 'conflict' joined 2026-11-02 (a save never silently overwrites): a write
     // refused because the row moved on — not failed, not pending, not retried.
-    expect(statuses.sort()).toEqual(['conflict', 'local-only', 'pending', 'sync-failed', 'synced']);
+    // 'not-in-account' joined 2026-12-03 (owner's iPad): a plan saved to another
+    // account than the one signed in now — not a conflict, not a failure.
+    expect(statuses.sort()).toEqual(['conflict', 'local-only', 'not-in-account', 'pending', 'sync-failed', 'synced']);
     for (const s of statuses) {
       expect(typeof SYNC_STATUS_LABEL[s]).toBe('string');
       expect(SYNC_STATUS_LABEL[s].trim().length).toBeGreaterThan(0);

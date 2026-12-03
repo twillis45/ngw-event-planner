@@ -96,10 +96,13 @@ test('a reply only one device has seen is a difference too', async () => {
   expect(r.reason).toBe('conflict');
 });
 
-test('a plan gone from the account is still a conflict', async () => {
+// No row in the account signed in now is not "changed somewhere else": the plan
+// belongs to another account, or is gone from this one (owner's iPad, 12/3/2026;
+// aPlanFromAnotherAccountStaysThere). Either way it is never a conflict to choose on.
+test('a plan with no row in this account is not in this account, not a conflict', async () => {
   mockCloud.row = null;
   const r = await saveEvent({ ...PLAN, _cloudUpdatedAt: T1 });
-  expect(r.reason).toBe('conflict');
+  expect(r.reason).toBe('not-in-account');
 });
 
 test('the same plan, leaving out what each device recomputes for itself', () => {

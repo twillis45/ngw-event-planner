@@ -15,6 +15,7 @@ import { supabase, isSupabaseConfigured } from '../supabaseClient';
 import { currentStudioId, isCloudStudioId } from './studio';
 import { captureError } from '../sentry';
 import { samePlan } from '../planCompare';
+import { mintEventId } from '../eventIds';
 
 const onLine = () => (typeof navigator !== 'undefined' ? navigator.onLine : null);
 
@@ -186,6 +187,38 @@ function clearHold(id) {
   if (id in all) { delete all[id]; try { localStorage.setItem(HOLD_KEY, JSON.stringify(all)); } catch {} }
 }
 
+// ─── EACH PLAN REMEMBERS ITS ACCOUNT (owner's iPad, 12/3/2026) ─────────────────
+// A plan made while one account was signed in stayed on the device when another
+// signed in, and every save of it then wrote against the other account's
+// studio: zero rows, "changed somewhere else", then "no longer in your
+// account" — it never was. So the account a plan was loaded from or saved to
+// is kept here, per id ({ studio, email }; the email only names it on this
+// device), first account wins: a different account never re-labels it.
+const OWNER_KEY = 'ngw-cache-owner';
+function readOwners() {
+  try { return JSON.parse(localStorage.getItem(OWNER_KEY) || '{}') || {}; } catch { return {}; }
+}
+function noteOwner(id, studio, email) {
+  if (!id || !studio) return;
+  const all = readOwners();
+  const cur = all[id];
+  if (cur && cur.studio !== studio) return;
+  all[id] = { studio, email: email || (cur && cur.email) || null };
+  try { localStorage.setItem(OWNER_KEY, JSON.stringify(all)); } catch {}
+}
+function forgetOwner(id) {
+  const all = readOwners();
+  if (id in all) { delete all[id]; try { localStorage.setItem(OWNER_KEY, JSON.stringify(all)); } catch {} }
+}
+/** The account this plan was loaded from or saved to on this device: { studio, email } or null. */
+export function accountOfPlan(id) {
+  const o = id ? readOwners()[id] : null;
+  return o && o.studio ? { studio: o.studio, email: o.email || null } : null;
+}
+async function signedInEmail() {
+  try { const { data } = await supabase.auth.getSession(); return (data && data.session && data.session.user && data.session.user.email) || null; } catch { return null; }
+}
+
 /** The version this device should write against: its copy's stamp or the newest on record, whichever is later — unless a refused save is holding the version she loaded. */
 export function knownVersion(event) {
   const held = event && event.id ? readHolds()[event.id] : undefined;
@@ -239,6 +272,7 @@ async function writeGuardedNow(sid, event, base) {
     if (error) throw error;
     if (rows && rows.length) {
       noteStamp(event.id, rows[0].updated_at);
+      noteOwner(event.id, sid, await signedInEmail());
       rebaseQueued(event.id, rows[0].updated_at);
       return { ok: true, updatedAt: rows[0].updated_at };
     }
@@ -253,6 +287,10 @@ async function writeGuardedNow(sid, event, base) {
     // An unsent edit still queued for this plan is hers too: until it lands,
     // the copies are not known to match, and the hold stays.
     const unsent = getPending().some((m) => m && m.type === 'upsert' && m.id === event.id && m.event && !samePlan(withCalendarFeed(m.event), cur && cur.data));
+    // NOT IN THIS ACCOUNT (owner's iPad, 12/3/2026): no row here at all is not
+    // "changed somewhere else". The plan is another account's (or gone from
+    // this one); nothing is held, and nothing is ever written here for it.
+    if (!cur) return { ok: false, queued: false, reason: 'not-in-account', account: accountOfPlan(event.id) };
     if (cur && cur.updated_at && !unsent && samePlan(data, cur.data)) {
       clearHold(event.id);
       noteStamp(event.id, cur.updated_at);
@@ -277,6 +315,7 @@ async function writeGuardedNow(sid, event, base) {
   if (error) throw error;
   const updatedAt = rows && rows[0] ? rows[0].updated_at : undefined;
   noteStamp(event.id, updatedAt);
+  noteOwner(event.id, sid, await signedInEmail());
   return { ok: true, updatedAt };
 }
 
@@ -434,6 +473,8 @@ export async function loadEvents() {
     // failure there costs only the co-hosted list, never the host's own events.
     (await cohosted).forEach((row) => events.push({ ...row.data, id: row.id, _cloudUpdatedAt: row.updated_at, _cohostOf: row.studio_id }));
     events.forEach((e) => noteStamp(e.id, e._cloudUpdatedAt));   // seen — see writeGuarded
+    const email = await signedInEmail();
+    events.forEach((e) => noteOwner(e.id, sid, email));          // the account it came from
     writeLocal(events);
     localStorage.setItem(LAST_SYNC_KEY, new Date().toISOString());
     return events;
@@ -522,13 +563,27 @@ async function saveEventToCloud(event, base) {
   // (the localStorage write above already persisted it). Do NOT send 'dev-studio'
   // to a uuid column (22P02 400). Real prod studios are uuids and proceed normally.
   if (!isCloudStudioId(sid)) return { ok: false, queued: false, reason: 'local-studio' };
+  // A PLAN FROM ANOTHER ACCOUNT IS NEVER WRITTEN INTO THIS ONE: her edit stays
+  // here and waits, tagged with its own account, for that account to sign in.
+  const acct = accountOfPlan(event.id);
+  if (acct && acct.studio !== sid) {
+    enqueueMutation({ type: 'upsert', id: event.id, data: event, base: madeOn, account: acct.studio });
+    return { ok: false, queued: true, reason: 'not-in-account', account: acct };
+  }
   try {
     // A conflict is an ANSWER, not an error: it is not queued (retrying a
     // refused overwrite would just refuse again) and it is not thrown.
-    return await writeGuarded(sid, event, base);
+    const res = await writeGuarded(sid, event, base);
+    // Not in this account, with no account on record: kept and waiting (no
+    // tag), so the account it belongs to can still take the edit.
+    if (res && res.reason === 'not-in-account') {
+      enqueueMutation({ type: 'upsert', id: event.id, data: event, base: madeOn });
+      return { ...res, queued: true };
+    }
+    return res;
   } catch (e) {
     captureError(e, { where: 'events.saveEvent', id: event.id, onLine: onLine(), pending: getPendingCount() });
-    enqueueMutation({ type: 'upsert', id: event.id, data: event, base: madeOn });
+    enqueueMutation({ type: 'upsert', id: event.id, data: event, base: madeOn, account: sid });
     return { ok: false, queued: true, reason: 'error', error: (e && e.message) || String(e) };
   }
 }
@@ -570,8 +625,9 @@ export async function deleteEvent(eventId) {
  *   flushedIds — event ids whose queued UPSERT reached the cloud this flush
  *   failedOps  — [{ id, type, error }] for ops that stayed queued
  */
-export async function flushPendingEvents() {
-  const empty = { flushed: 0, failed: 0, flushedIds: [], failedOps: [] };
+export async function flushPendingEvents(opts = {}) {
+  const onlyId = opts && opts.onlyId;
+  const empty = { flushed: 0, failed: 0, flushedIds: [], failedOps: [], heldIds: [] };
   if (!isSupabaseConfigured() || !supabase) return empty;
   const sid = await currentStudioId();
   // Sprint 58E-B: never retry the queue against a non-uuid (dev) studio — it would
@@ -582,11 +638,22 @@ export async function flushPendingEvents() {
   let flushed = 0;
   const flushedIds = [];
   const failedOps = [];
+  const heldIds = [];
   const remaining = [];
+  let errored = 0;   // ops that tried and stayed queued (held or skipped ops are not failures)
   for (const op of queue) {
+    // RETRY IS PER PLAN (owner's iPad, 12/3/2026): another plan's write is
+    // neither tried nor reported here.
+    if (onlyId && op.id !== onlyId) { remaining.push(op); continue; }
+    // ANOTHER ACCOUNT'S WRITE WAITS FOR THAT ACCOUNT: held, not tried, not failed.
+    // An untagged first save (no version) for a plan another account holds is
+    // held too: it must never be upserted into this one.
+    const owner = op.account || ((accountOfPlan(op.id) || {}).studio);
+    if (op.type === 'upsert' && owner && owner !== sid) { remaining.push(op); heldIds.push(op.id); continue; }
     try {
       if (op.type === 'upsert') {
         const r = await writeGuarded(sid, { ...op.data, id: op.id }, op.base);
+        if (r && r.reason === 'not-in-account') { remaining.push(op); heldIds.push(op.id); continue; }
         if (r && r.reason === 'conflict') {
           // Not retried: the refusal is final until the host sees a newer
           // version. Dropped from the queue, reported by name, and the local
@@ -603,11 +670,12 @@ export async function flushPendingEvents() {
       flushed++;
     } catch (e) {
       remaining.push(op);
+      errored++;
       failedOps.push({ id: op.id, type: op.type, error: (e && e.message) || String(e) });
     }
   }
   setPending(remaining);
-  return { flushed, failed: remaining.length, flushedIds, failedOps };
+  return { flushed, failed: errored, flushedIds, failedOps, heldIds };
 }
 
 /** Import localStorage events into the current studio (first-time migration). */
@@ -638,3 +706,45 @@ export async function migrateLocalToCloud(localEvents) {
 
 export function getLastSyncTime() { return localStorage.getItem(LAST_SYNC_KEY) || null; }
 export function getPendingCount() { return getPending().length; }
+
+
+// ─── A PLAN FROM ANOTHER ACCOUNT: THE TWO WAYS ON (owner's iPad, 12/3/2026) ───
+// Fields that belong to the original plan's guests and sends, never a copy's:
+// its reply link, what went out and when, and each guest's reply and invite.
+const PLAN_ONLY_KEYS = /^(rsvpCode|invitesSent|sendLedger|guestTold|nudge|lastNudge|guestLink|_cloudUpdatedAt|_cohostOf)/;
+const GUEST_ONLY_KEYS = /^(rsvp|invited|nudged|replied|responded|reply|told)/i;
+/**
+ * "Save a copy to this account": a new plan, with a new id, in the account
+ * signed in now. The guests come along; their replies and invite records stay
+ * with the original, which is not touched.
+ */
+export async function copyToAccount(event) {
+  if (!event) return { ok: false, reason: 'nothing' };
+  const copy = { id: mintEventId() };
+  for (const [k, v] of Object.entries(event)) if (k !== 'id' && !PLAN_ONLY_KEYS.test(k)) copy[k] = v;
+  if (Array.isArray(event.guests)) {
+    copy.guests = event.guests.map((g) => (g && typeof g === 'object'
+      ? Object.fromEntries(Object.entries(g).filter(([k]) => !GUEST_ONLY_KEYS.test(k))) : g));
+  }
+  const res = await saveEvent(copy);
+  return { ...res, ok: !!(res && res.ok), event: res && res.ok && res.updatedAt ? { ...copy, _cloudUpdatedAt: res.updatedAt } : copy };
+}
+
+/**
+ * "Remove from this device": the copy here and everything this device kept
+ * about it (its version, account, hold and unsent writes). No account is
+ * touched: its own account keeps the plan.
+ */
+export function removeFromDevice(id) {
+  if (!id) return;
+  writeLocal(readLocal().filter((e) => e && e.id !== id));
+  forgetStamp(id);
+  forgetOwner(id);
+  clearHold(id);
+  dropQueuedAll(id);
+}
+function dropQueuedAll(id) {
+  const q = getPending();
+  const kept = q.filter((m) => !(m && m.id === id));
+  if (kept.length !== q.length) setPending(kept);
+}

@@ -56,6 +56,7 @@ export const SYNC_STATUS = {
   PENDING:     'pending',     // a write is queued; no failed cloud attempt recorded
   SYNCED:      'synced',      // real success stamp, and no newer write queued
   SYNC_FAILED: 'sync-failed', // a write is queued and the last attempt failed
+  NOT_IN_ACCOUNT: 'not-in-account', // saved to an account other than the one signed in now (owner's iPad, 12/3/2026)
   CONFLICT:    'conflict',    // the cloud row moved on since this device loaded it; the
                               // edit was REFUSED (not written, not queued) and lives here only
 };
@@ -68,6 +69,7 @@ export const SYNC_STATUS_LABEL = {
   'synced':      'Synced',
   'sync-failed': 'Couldn’t sync — will retry',
   'conflict':    'This plan was changed on another device',
+  'not-in-account': 'This plan is saved to another account',
 };
 
 // ─── Storage helpers (corrupt-safe) ──────────────────────────────────────────
@@ -137,6 +139,9 @@ export function markEventSyncAttemptFailed(eventId, error = null) {
  * fixed marker so one successful save (markEventSynced clears attempts) ends it.
  */
 export const CONFLICT_MARKER = 'conflict';
+// A plan saved to another account than the one signed in now: its edits wait
+// here for that account (lib/api/events, accountOfPlan). Not a failure, not a conflict.
+export const NOT_IN_ACCOUNT_MARKER = 'not-in-account';
 export function markEventConflict(eventId) {
   markEventSyncAttemptFailed(eventId, CONFLICT_MARKER);
 }
@@ -180,6 +185,8 @@ export function getEventSyncStatus(event) {
   let sending = false;
   try { sending = isEventWriteInFlight(id); } catch { sending = false; }
   if (sending && !queued) return SYNC_STATUS.PENDING;
+  const marked = readMap(ATTEMPTS_KEY)[id];
+  if (marked && marked.error === NOT_IN_ACCOUNT_MARKER) return SYNC_STATUS.NOT_IN_ACCOUNT;
   if (queued) {
     const a = readMap(ATTEMPTS_KEY)[id];
     return a && a.error ? SYNC_STATUS.SYNC_FAILED : SYNC_STATUS.PENDING;
@@ -229,6 +236,22 @@ export function forgetSyncState(ids) {
   writeMap(ATTEMPTS_KEY, attempts);
 }
 
+/**
+ * RETRY IS PER PLAN (owner's iPad, 12/3/2026: "Retry now" under "Synced · just
+ * now"). Retry shows for a plan only when that plan has its own unsent write
+ * that can still be tried: never while it is synced, waits on a choice
+ * (conflict), or belongs to another account.
+ */
+export function retryShownFor(event) {
+  const id = event && event.id;
+  if (id == null || id === '') return false;
+  const st = getEventSyncStatus(event);
+  if (st === SYNC_STATUS.SYNCED || st === SYNC_STATUS.CONFLICT || st === SYNC_STATUS.NOT_IN_ACCOUNT) return false;
+  let own = false;
+  try { own = getPendingEventIds().includes(id); } catch { own = false; }
+  return own;
+}
+
 /** Count of queued (unflushed) writes — pass-through to the one real queue. */
 export function getPendingCount() {
   try { return eventsGetPendingCount(); } catch { return 0; }
@@ -254,6 +277,10 @@ export function recordSaveResult(event, result) {
     markEventConflict(id);
     return SYNC_STATUS.CONFLICT;
   }
+  if (result && result.reason === NOT_IN_ACCOUNT_MARKER) {
+    markEventSyncAttemptFailed(id, NOT_IN_ACCOUNT_MARKER);
+    return SYNC_STATUS.NOT_IN_ACCOUNT;
+  }
   if (result && result.queued) {
     // reason 'error' = the cloud attempt genuinely failed; 'no-studio' = queued
     // while waiting on account setup — that is waiting, not failure.
@@ -272,9 +299,9 @@ export function recordSaveResult(event, result) {
  * that stayed queued. `flushFn` is injectable for tests.
  * Resolves { flushed, failed, flushedIds, failedOps } (events.js shape).
  */
-export async function flushPendingEvents(flushFn = eventsFlushPendingEvents) {
+export async function flushPendingEvents(flushFn = eventsFlushPendingEvents, opts = {}) {
   let res = null;
-  try { res = await flushFn(); } catch { res = null; }
+  try { res = await flushFn(opts); } catch { res = null; }
   if (!res || typeof res !== 'object') return { flushed: 0, failed: getPendingCount(), flushedIds: [], failedOps: [] };
   const flushedIds = Array.isArray(res.flushedIds) ? res.flushedIds : [];
   if (flushedIds.length) markEventSynced(flushedIds);
