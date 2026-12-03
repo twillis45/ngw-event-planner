@@ -201,6 +201,9 @@ export function knownVersion(event) {
   return newerStamp(own, carried) ? own : carried;
 }
 
+import { samePlan } from '../planCompare';
+export { samePlan };
+
 const inFlight = new Map();   // eventId → the write currently running for it
 function writeGuarded(sid, event, base) {
   const id = event && event.id;
@@ -239,10 +242,23 @@ async function writeGuardedNow(sid, event, base) {
       rebaseQueued(event.id, rows[0].updated_at);
       return { ok: true, updatedAt: rows[0].updated_at };
     }
-    // Zero rows: newer write, or gone. One cheap read tells the host which.
+    // Zero rows: newer write, or gone. One read tells which, and what it holds.
     const { data: cur, error: e2 } = await supabase
-      .from('events').select('updated_at').eq('id', event.id).eq('studio_id', owner).maybeSingle();
+      .from('events').select('updated_at, data').eq('id', event.id).eq('studio_id', owner).maybeSingle();
     if (e2) throw e2;
+    // THE SAME PLAN IS NO CONFLICT (owner's iPad, 12/3/2026): another device
+    // that merged the same guest replies, or recounted its checklist, moved the
+    // version without changing the plan. Her copy takes the account's version;
+    // nothing is written and nothing is asked of her.
+    // An unsent edit still queued for this plan is hers too: until it lands,
+    // the copies are not known to match, and the hold stays.
+    const unsent = getPending().some((m) => m && m.type === 'upsert' && m.id === event.id && m.event && !samePlan(withCalendarFeed(m.event), cur && cur.data));
+    if (cur && cur.updated_at && !unsent && samePlan(data, cur.data)) {
+      clearHold(event.id);
+      noteStamp(event.id, cur.updated_at);
+      rebaseQueued(event.id, cur.updated_at);
+      return { ok: true, updatedAt: cur.updated_at, matched: true };
+    }
     setHold(event.id, loadedAt);
     return { ok: false, queued: false, reason: 'conflict', loadedAt, serverUpdatedAt: cur ? cur.updated_at : null };
   }
@@ -280,6 +296,12 @@ async function readCloudRow(sid, id) {
   if (error) throw error;
   return row || null;
 }
+const KEEP_MINE_TRIES = 3;
+function dropQueued(id) {
+  const q = getPending();
+  const kept = q.filter((m) => !(m && m.type === 'upsert' && m.id === id));
+  if (kept.length !== q.length) setPending(kept);
+}
 function replaceLocal(ev) {
   const local = readLocal();
   writeLocal(local.some((e) => e.id === ev.id) ? local.map((e) => (e.id === ev.id ? ev : e)) : [...local, ev]);
@@ -293,6 +315,20 @@ function replaceLocal(ev) {
  *   new conflict and is refused like any other — a choice is never a blind
  *   overwrite. Returns { ok, event: hers (new stamp), replaced: theirs }.
  */
+/**
+ * The account's copy of a plan in conflict, read only, for "What's different"
+ * (lib/conflictSummary). null when there is none to read, or no account.
+ */
+export async function accountCopyOf(eventId) {
+  if (!isSupabaseConfigured() || !supabase || !eventId) return null;
+  try {
+    const sid = await currentStudioId();
+    if (!sid || !isCloudStudioId(sid)) return null;
+    const row = await readCloudRow(sid, eventId);
+    return row ? row.data || null : null;
+  } catch { return null; }
+}
+
 export async function resolveConflict(localEvent, choice) {
   if (!isSupabaseConfigured() || !supabase) return { ok: false, reason: 'not-configured' };
   const sid = await currentStudioId();
@@ -309,10 +345,25 @@ export async function resolveConflict(localEvent, choice) {
   }
   // Write against EXACTLY the version she was shown — not "the newest this
   // device has on record", which could differ — by holding it for this write.
-  setHold(id, row.updated_at);
-  const res = await writeGuarded(sid, { ...localEvent, _cloudUpdatedAt: row.updated_at });
-  if (!res.ok) return res;                       // moved again: refused, and still held
+  // KEEP MINE HOLDS (owner, 12/3/2026: "Keep mine didn't work"): another device
+  // that only recounted (RECOMPUTED) between the read and the write moved the
+  // version without changing the plan she chose over, so it is read again and
+  // written again, a few times at most. A real change in between still stops.
+  let shown = row;
+  let res = null;
+  for (let attempt = 0; attempt < KEEP_MINE_TRIES; attempt++) {
+    setHold(id, shown.updated_at);
+    res = await writeGuarded(sid, { ...localEvent, _cloudUpdatedAt: shown.updated_at });
+    if (res.ok || res.reason !== 'conflict') break;
+    const again = await readCloudRow(sid, id);
+    if (!again || !samePlan(again.data, shown.data)) break;
+    shown = again;
+  }
+  if (!res.ok) return res;                       // moved again for real: refused, and still held
   clearHold(id);
+  // What was queued before her choice is older than the copy she kept: it must
+  // not be flushed over it.
+  dropQueued(id);
   const hers = { ...localEvent, _cloudUpdatedAt: res.updatedAt };
   replaceLocal(hers);
   return { ok: true, event: hers, replaced: theirs };
