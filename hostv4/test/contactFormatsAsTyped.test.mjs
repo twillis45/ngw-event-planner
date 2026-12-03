@@ -37,14 +37,14 @@ describe('contact formats as it is typed and says what is wrong', () => {
     type(p, '41055');
     expect(host.querySelector('[data-contact-problem="phone"]')).toBeNull();
     leave(p);
-    expect(host.querySelector('[data-contact-problem="phone"]').textContent).toMatch(/Needs 10 digits/);
+    expect(host.querySelector('[data-contact-problem="phone"]').textContent).toBe('That number looks short; it needs 10 digits.'); // the one contact rule's words (lib/contactFormat, owner-approved 12/3/2026)
     expect(p.getAttribute('aria-invalid')).toBe('true');
   });
   it('a bad email says so; a good one is saved trimmed', () => {
     const e = input('Email');
     type(e, 'ana@example');
     leave(e);
-    expect(host.querySelector('[data-contact-problem="email"]').textContent).toMatch(/Needs a full email/);
+    expect(host.querySelector('[data-contact-problem="email"]').textContent).toBe('That email needs an ending, like .com.'); // the one contact rule names the fault (12/3/2026)
     type(e, '  ana@example.com ');
     leave(e);
     expect(lastGuest().email).toBe('ana@example.com');
