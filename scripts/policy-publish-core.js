@@ -32,6 +32,8 @@ const POLICIES = Object.freeze([
   { slug: 'privacy', label: 'Privacy', file: 'docs/legal/PRIVACY_POLICY_DRAFT.md' },
   { slug: 'terms', label: 'Terms', file: 'docs/legal/TERMS_OF_SERVICE_DRAFT.md' },
   { slug: 'refunds', label: 'Refunds', file: 'docs/legal/REFUND_POLICY_DRAFT.md' },
+  // Owner, 12/2/2026: where to report a security problem; /.well-known/security.txt names it.
+  { slug: 'security', label: 'Security', file: 'docs/legal/SECURITY_POLICY_DRAFT.md' },
 ]);
 
 const MARKERS = [

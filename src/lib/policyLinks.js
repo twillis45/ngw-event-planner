@@ -13,7 +13,7 @@
 import { BRAND } from './brand';
 import { publicAppUrl } from './publicAppUrl';
 
-const LABELS = [['privacy', 'Privacy'], ['terms', 'Terms'], ['refunds', 'Refunds']];
+const LABELS = [['privacy', 'Privacy'], ['terms', 'Terms'], ['refunds', 'Refunds'], ['security', 'Security']];
 const APP_PAGE = /^legal\/[a-z0-9-]+\.html$/;
 
 function currentAppUrl() {

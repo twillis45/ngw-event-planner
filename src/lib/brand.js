@@ -158,6 +158,8 @@ export const BRAND = Object.freeze({
     privacy: 'legal/privacy.html',
     terms:   'legal/terms.html',
     refunds: 'legal/refunds.html',
+    // Reporting a security problem (owner, 12/2/2026); also in /.well-known/security.txt.
+    security: 'legal/security.html',
   }),
   // Two stacked lines, big type. Joining them with a space must equal `full`,
   // and a test asserts exactly that — the split is a typographic decision, not

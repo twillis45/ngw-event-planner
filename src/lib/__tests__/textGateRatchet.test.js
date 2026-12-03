@@ -477,7 +477,12 @@ const ROOT = path.join(__dirname, '..', '..', '..');
 // inline textTransform, labels typed in capitals). A content census of rules
 // and strings, not a behavior claim; what the host sees is the e2e
 // typeParity walk, which reads rendered text on every stage and section.
-const MAX_HOSTV2_TEXT_GATES = 74;
+// 74 → 75 (12/3/2026, security contact): aSecurityProblemHasAPlaceToGo.test.js
+// reads hostv2/public/legal/security.html, a static page built from
+// docs/legal/SECURITY_POLICY_DRAFT.md with no app code in it. The page IS the
+// content. (policy-facts takes the same step for thePoliciesDescribeTheApp;
+// whichever merges second makes it 76.)
+const MAX_HOSTV2_TEXT_GATES = 75;
 
 const walk = (d, out = []) => {
   if (!fs.existsSync(d)) return out;

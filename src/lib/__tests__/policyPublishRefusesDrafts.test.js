@@ -24,7 +24,8 @@ test('today\'s policies publish cleanly, and each committed page is exactly what
   for (const page of result.pages) {
     const committed = fs.readFileSync(path.join(ROOT, 'hostv2', 'public', 'legal', `${page.slug}.html`), 'utf8');
     expect(committed).toBe(page.html);
-    expect(page.effective).toBe('November 20, 2026');
+    // The security page joined on 12/3/2026 (owner, 12/2); the others were published 11/20.
+    expect(page.effective).toBe(page.slug === 'security' ? 'December 3, 2026' : 'November 20, 2026');
     for (const scaffold of ['⟶', '⟵', '[OWNER', 'COUNSEL', 'VERIFY:']) expect(page.html).not.toContain(scaffold);
   }
 });
