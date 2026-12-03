@@ -1,0 +1,30 @@
+# Cover note — paste into the email to counsel
+
+Fill the two bracketed slots and attach `ATTORNEY_PACKET_2026-12.md` (or a PDF of it) and the three live pages. Nothing here is legal advice.
+
+---
+
+Subject: Review of our live privacy policy, terms and refund policy — No Guesswork Events
+
+Hi `[OWNER: attorney name]`,
+
+We'd like your review of the three policies for No Guesswork Events, our event-planning web app sold by No Guesswork Systems LLC (a Maryland LLC). We published them on November 20, 2026, before review, because we had been taking payments since November 7 with no policies at all. They are live here:
+
+- https://events.noguessworksystems.com/hostv2/legal/privacy.html
+- https://events.noguessworksystems.com/hostv2/legal/terms.html
+- https://events.noguessworksystems.com/hostv2/legal/refunds.html
+
+The attached packet does three things:
+
+1. **Lists where the live text no longer matches the product.** We checked every claim against our code on December 2. Eight still matter, and the biggest is that every event is now free, not only the first. Each mismatch comes with the replacement text we'd propose.
+2. **Asks 26 numbered questions, in priority order.** The first tier covers price, payment and sales tax, plus a $49 price test that is built but switched off. We will not run that test until you've answered tier 1.
+3. **Lists what has shipped since November 20 that touches personal data or money:** per-guest reply links, a weekly email to hosts, calendar feeds, and amounts paid.
+
+What we need back: an answer or a redline for each question, and the final text of the three policies marked approved for publication. We'll re-publish with a new effective date once we have them.
+
+Our product is a $39 one-time pass per event, sold to US consumers. We'd welcome a quote or estimate of hours before you start.
+
+Thank you,
+`[OWNER: name]`
+No Guesswork Systems LLC
+events@noguessworksystems.com
