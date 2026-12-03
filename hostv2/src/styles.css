@@ -10142,8 +10142,10 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .shelf-label:not(.srail-t), .bento-head, .hero .ef-sect, .sect > h2, .cal-group-label, .gk.gk-v2 h3.sh, .gk.gk-v2 .sh h3{
   font-size:var(--t-section) !important; font-weight:700 !important; letter-spacing:-.01em !important; text-transform:none !important; color:var(--ink);
 }
-/* Small label — 15 / 600, no tracking, sentence case, muted. */
-.t-label, #whats-counted .wc-bar-t, .palette-kind, .now-label, .eyebrow, .counted-caret, .eb-text, [data-tt-head] .tt-r1, .shelf-label.srail-t{
+/* Small label — 15 / 600, no tracking, sentence case, muted. The sidebar's
+   progress line (.srail-prog, "Your plan · 4 of 5 handled") is a .srail-t
+   label that is a button, so it wears the same type (#417 flip, 12/3/2026). */
+.t-label, #whats-counted .wc-bar-t, .palette-kind, .now-label, .eyebrow, .counted-caret, .eb-text, [data-tt-head] .tt-r1, .shelf-label.srail-t, .srail-t.srail-prog{
   font-size:var(--t-label) !important; font-weight:600 !important; letter-spacing:0 !important; text-transform:none !important;
 }
 .t-label, .palette-kind, .now-label, .eyebrow, .eb-text, [data-tt-head] .tt-r1, .shelf-label.srail-t{ color:var(--muted); }
