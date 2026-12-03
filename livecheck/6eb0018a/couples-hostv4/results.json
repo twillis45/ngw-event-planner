@@ -1,0 +1,61 @@
+[
+ {
+  "vp": "390x844",
+  "shell": "hostv4",
+  "case": "pairs",
+  "error": "page.goto: Timeout 8000ms exceeded.",
+  "ok": false
+ },
+ {
+  "vp": "390x844",
+  "shell": "hostv4",
+  "case": "paired",
+  "addBox": true,
+  "hintCount": 0,
+  "ok": true,
+  "sideways": 0
+ },
+ {
+  "vp": "390x844",
+  "shell": "hostv4",
+  "case": "nopairs",
+  "addBox": true,
+  "hintCount": 0,
+  "ok": true,
+  "sideways": 0
+ },
+ {
+  "vp": "1194x834",
+  "shell": "hostv4",
+  "case": "pairs",
+  "addBox": true,
+  "hintCount": 1,
+  "hint": {
+   "text": "You said 8 couples. Type each pair on one line — “Denise & Ray” — and they are counted as two people sharing a room, which is what sizes the bedrooms.",
+   "px": 14,
+   "color": "rgb(142, 142, 147)",
+   "w": 363,
+   "clipped": false
+  },
+  "ok": true,
+  "sideways": 0
+ },
+ {
+  "vp": "1194x834",
+  "shell": "hostv4",
+  "case": "paired",
+  "addBox": true,
+  "hintCount": 0,
+  "ok": true,
+  "sideways": 0
+ },
+ {
+  "vp": "1194x834",
+  "shell": "hostv4",
+  "case": "nopairs",
+  "addBox": true,
+  "hintCount": 0,
+  "ok": true,
+  "sideways": 0
+ }
+]
