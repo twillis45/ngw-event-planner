@@ -18,7 +18,10 @@ test('1440x900: Up next wears its step\'s route and goes there', async ({ browse
     localStorage.setItem('ngw-hostv2-last-event', 'ev-x-wanda');
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   });
-  await page.goto('./?elegant=1');
+  // The destination this reads (h1.mega "How it'll land") is the old After stage;
+  // the path is the default since the flip (#417), and theAlbumRowAddsTheLink
+  // ("Add the album link" opens After on the album field) walks the same route there.
+  await page.goto('./?elegant=1&parts=old');
   await settled(page);
   await page.locator('.srail-row', { hasText: 'Your checklist' }).first().click();
   const go = page.locator('[data-up-next] [data-up-next-go]');
