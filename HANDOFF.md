@@ -17,12 +17,20 @@
 - 🔴 **Trap: the recertification ruled stage 4 on the wrong definition.** The spine's stage 4 critique P0/P1s block **stage 6**, not stage 4. Read the gate text, not the audit that summarized it.)
 
 Before that, 2026-11-02 (sixtieth entry:
-## December 3, 2026 — the nightly purges get a schedule (branch `purge-schedule`, not merged, not applied)
+## December 3, 2026 — the nightly purges get a schedule (branch `purge-schedule`, not merged; applied in production 12/2 evening)
 
 - **Finding (owner, 12/2):** `cron.job` does not exist in production, so pg_cron was never on. 009 and 024 schedule their purges only where pg_cron already exists, so the RSVP and guest-activity purges have never run there on a schedule. The guest-photo purge is a Render cron (`ngw-guest-photo-purge`) and does not depend on pg_cron.
 - **Bug fixed first (039):** 009's `purge_old_rsvp_submissions` cast the event date with `::timestamptz`. One event dated "Saturday" or "2026-02-30" made the whole purge throw, so every scheduled run would have deleted nothing. 039 applies 024's date guard: a date is used only if it starts YYYY-MM-DD, and it is built by arithmetic; otherwise the purge falls back to `submitted_at`. 019's revokes and grant are restated.
 - **Owner SQL, in run order:** apply `039`, then the files in `docs/retention/`: `1_preview_counts.sql` (read-only), `2_schedule.sql` (refuses to run without pg_cron or 039; safe to re-run), `3_catch_up.sql` (deletes what 1 counted), `4_verify.sql` (read-only).
 - **Tests:** `backend/tests/test_purge_schedule.py`. The static guard runs in CI: every `purge_*` function in the migrations must have a job in `2_schedule.sql`, and every `*_due_for_purge` lister must have a Render cron. The real-PostgreSQL fixture (`NGW_PURGE_TEST_DATABASE_URL`) checks bad dates, that the preview counts equal what the purges delete, and runs the schedule SQL twice against a stand-in cron schema. Red: under 009 alone the purge throws on "Saturday"; without `2_schedule.sql`, or with one job removed, the guard fails. `everyPublicTableHasRls` exempts `docs/retention/` and asserts those files create no table.
+- **Applied in production by the owner, 12/2 about 8:25 PM EST** (as reported by the coordinating session):
+  - pg_cron enabled; 039 applied.
+  - Preview: rsvp 2, threads 0, messages 0, opens 0, open_days 0, devices 5.
+  - Schedule applied.
+  - Catch-up: `rsvps_deleted=2` (matches the preview), `guest_activity_deleted=0`. The 5 device codes are not in that number.
+  - Verify: `purge-guest-activity` at `15 4 * * *` and `purge-rsvps` at `0 4 * * *`, both run as postgres, `active=true`.
+  - **Open:** first scheduled runs at 04:00/04:15 UTC (11:00/11:15 PM EST). The owner runs `4_verify.sql` query 2 the next day to confirm both show `succeeded`.
+  - The privacy page's "run by hand today" / "until the owner confirms" sentences in §5 are out of date once that check passes.
 - **Render crons:** `ngw-guest-photo-purge` and `ngw-host-reminders` exist in Blueprint `ngw-events-backend`; last runs Successful (owner screenshot, 12/2 8:14 PM EST).
 
 ## December 2, 2026 (day) — releases .5 to .12, the move to events.noguessworksystems.com, and what's waiting on the owner
