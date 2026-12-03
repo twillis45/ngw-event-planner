@@ -24,7 +24,8 @@ test('today\'s policies publish cleanly, and each committed page is exactly what
   for (const page of result.pages) {
     const committed = fs.readFileSync(path.join(ROOT, 'hostv2', 'public', 'legal', `${page.slug}.html`), 'utf8');
     expect(committed).toBe(page.html);
-    expect(page.effective).toBe('November 20, 2026');
+    // Terms and privacy were corrected to match the app on 12/3/2026 (ATTORNEY_PACKET_2026-12.md §6).
+    expect(page.effective).toBe({ terms: 'December 3, 2026', privacy: 'December 3, 2026', refunds: 'November 20, 2026' }[page.slug]);
     for (const scaffold of ['⟶', '⟵', '[OWNER', 'COUNSEL', 'VERIFY:']) expect(page.html).not.toContain(scaffold);
   }
 });

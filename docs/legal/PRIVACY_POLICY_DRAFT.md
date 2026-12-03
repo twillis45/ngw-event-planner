@@ -1,6 +1,6 @@
 # Privacy Policy — No Guesswork Events
 
-**Effective:** November 20, 2026
+**Effective:** December 3, 2026
 **Who we are:** No Guesswork Systems LLC (“we,” “us”), a Maryland limited liability company, 306 W Redwood St, Ste 201, Baltimore, MD 21201.
 **How to reach us about privacy:** events@noguessworksystems.com. ⟶ `src/lib/brand.js:145` (owner decision 11/11/2026) ⟵
 
@@ -94,10 +94,13 @@ other fields) ⟵
 Allergies, diets, and access needs can reveal health information, and **access
 needs may describe a disability.** We treat those fields, and your phone number,
 email, mailing address, and note, as sensitive. They are stored only for the
-purpose listed above and shown only to the host of that event. They never
+purpose listed above and shown only to the event's host, anyone the host shares
+the event's studio with, and the event's co-hosts. They never
 appear on any public page and are never sent to analytics; the only analytics
 event a reply sends is your Yes / No / Maybe and the type of event. They are
-never shared with vendors unless the host chooses to pass them on. ⟶ `009:28-33`
+never shared with vendors unless the host chooses to pass them on, with one
+exception: a vendor brief shows counts per diet, such as "2 gluten-free," drawn
+partly from replies, never with a name. ⟶ `vendor_brief.py:148-195` ⟵ ⟶ `009:28-33`
 and `015:13-16` (marked sensitive; host read-back only); `rsvp.py:186-191`;
 `InviteV2.jsx:733` (analytics payload); `src/lib/vendorBrief.js` (vendor payload
 is an explicit whitelist) ⟵ When you reply, the host gets a short email saying
@@ -105,9 +108,13 @@ who answered and how (Yes, No, or Maybe), never your needs, contact details, or
 note. ⟶ `backend/app/host_alerts.py` ("never the answer's body"); called from
 `rsvp.py:413` ⟵
 
-You do not create an account, and we do not set an identity on you. Your
-reply is tied to the invitation code and an idempotency key your browser
-generates so a double-tap does not double-submit. ⟶ `009:23-24` ⟵
+You do not create an account. Your reply is tied to the invitation code and
+an idempotency key your browser generates so a double-tap does not
+double-submit. ⟶ `009:23-24` ⟵ If the host emailed you the invitation through
+the app, it carries a link of your own: it shows the name the host saved for
+you, and your reply is filed under that name on the host's guest list. Anyone
+you forward that email to holds the same link. ⟶ `supabase/migrations/036_guest_links.sql`;
+`backend/app/routers/guest_links.py`; `rsvp.py:622-627` ⟵
 
 ### Guests sharing photos after the event
 
@@ -168,7 +175,9 @@ After the event, a guest can share photos from the invitation link.
 If a host shares a vendor brief with you, you receive a link that shows the
 event details the host chose to share — date, venue, headcount, timing, the
 host's requests — built from the host's current plan through a fixed list of
-vendor-safe fields. Guest names and guest dietary details are not in that list.
+vendor-safe fields. Guest names and contact details are not in that list; the
+dietary part is counts per diet (for example, "2 gluten-free"), drawn partly
+from guests' replies. ⟶ `vendor_brief.py:148-195, 235-237` ⟵
 ⟶ `supabase/migrations/013_vendor_brief_links.sql`, `src/lib/vendorBrief.js` ⟵
 
 If you confirm back through that link, we store your confirmation.
@@ -239,7 +248,9 @@ your questions and the host's replies at once. ⟶ `POST
   database so they survive a lost phone and can be shared. The database is
   hosted by **Supabase** in the United States. Each plan belongs to a studio,
   and database-level rules (row level security) allow only that studio's
-  members to read or change it — our public API key cannot bypass them.
+  members, and co-hosts the host invited to that one event, to read it; co-hosts
+  can read and change the event but not delete it. Our public API key cannot
+  bypass these rules. ⟶ `026_event_cohosts.sql:63-71` ⟵
   ⟶ `supabase/migrations/002_rls_policies.sql`, `docs/MULTITENANCY.md` ⟵
 - **If two of your devices disagree,** we do not silently overwrite either: a
   save against a plan another device changed is refused, kept on the device
@@ -321,9 +332,15 @@ Every email below goes through **Resend** (section 4).
   `WINDOW_SECONDS`, `hostAlerts: false`) ⟵
 - **Emails to a guest who asked for them** (section 1): the host's answers and
   the host's updates, each with a stop link. ⟶ `backend/app/guest_notices.py` ⟵
-- **Plan reminders to a host.** We may email you reminders about your own
-  plans, such as a note the week before your event. Each one has a link to stop
-  plan reminders.
+- **Plan reminders to a host.** When your event has a date and a guest count,
+  we email you a short note on Mondays from 18 days before it, with what is
+  late and what is due that week (no note in a week with nothing due), and a
+  reminder a week before your event. Each one has a link to stop plan
+  reminders. ⟶ `backend/app/host_reminders.py` (`compose_week_before`,
+  `DAYS_BEFORE = 7`, a real plan only; the Monday note, `WEEK_AHEAD_DAYS = 18`,
+  "A week with nothing in it sends nothing"); the daily `ngw-host-reminders`
+  cron in Render's "ngw-events-backend" Blueprint, last run Successful (owner's
+  screenshot, 12/2/2026) ⟵
 - **Offers and news**, only if you ticked "Email me offers and news from No
   Guesswork" when you created your account. Each one has its own stop link.
   Stopping offers does not stop plan reminders, and stopping plan reminders
@@ -331,9 +348,8 @@ Every email below goes through **Resend** (section 4).
   reminder or offer must pass: reminders unless stopped; offers only with the
   sign-up tick, not stopped, and with a postal address configured for the
   footer; a separate stop token and one-click List-Unsubscribe header for each
-  kind. As of 11/20/2026 nothing on `main` sends either kind; the week-before
-  reminder (`backend/app/host_reminders.py`) is on an unmerged branch. Hence
-  "may" and "only if." ⟵
+  kind. Reminders are sent today (above); no offer is sent today
+  (`prepare_offer` has no caller), hence "only if." ⟵
 
 ### Device notifications
 
@@ -375,7 +391,7 @@ These are the services the app calls. Each sees only what the row says.
 | Service | What it receives | Why |
 |---|---|---|
 | Supabase (US) | Everything in section 2 that is synced; your sign-in email; whether you ticked "Email me offers and news," when, and its words | Database and sign-in ⟶ `src/lib/marketingConsent.js` ⟵ |
-| Cloudflare (Turnstile) | When you sign in, your browser's visit to Cloudflare's bot check, including your IP address and browser details, as with any site your browser loads | Keeping bots from sending sign-in emails ⟶ `src/components/SignInCheck.jsx` (script from `challenges.cloudflare.com`; the token goes to Supabase with the sign-in request, `HostShellV2.jsx:2435`) ⟵ |
+| Cloudflare | Every request your browser makes to the app, including your IP address and browser details, as with any site your browser loads; and, when you sign in, your browser's visit to Cloudflare's bot check (Turnstile) | Delivering the app and keeping it secure; keeping bots from sending sign-in emails ⟶ since 12/2/2026 the domain is served through Cloudflare's proxy (response header `server: cloudflare`, checked 12/3; `ATTORNEY_PACKET_2026-12.md` T37); `src/components/SignInCheck.jsx` (script from `challenges.cloudflare.com`; the token goes to Supabase with the sign-in request, `HostShellV2.jsx:2716`) ⟵ |
 | Render (US) | API requests from the app, including analytics events on their way to PostHog | Hosts our server |
 | GitHub Pages | Your browser's request for the app itself | Serves the app |
 | Stripe | The pass's price and label; as metadata, the event id, your studio id, your account id, the price and whether it was a test price, and whether the event began from an invitation or a vendor brief; whatever you type on Stripe's own checkout page | Payment. Card details go to Stripe directly and never to us ⟶ `stripe_payments.py` (`create_pass_session` metadata: `event_id`, `studio_id`, `purchased_by`, `price_cents`, `price_variant`, `came_from`, `came_from_kind`) ⟵ |
@@ -383,11 +399,11 @@ These are the services the app calls. Each sees only what the row says.
 | Sentry | Error reports and a 10% sample of performance traces, with personal data off | Fixing what breaks ⟶ `src/lib/sentry.js` ⟵ |
 | Google, Mozilla, Apple or Microsoft push service | Only if you turned on device notifications: each notification, encrypted so the service cannot read it, addressed to your browser | Delivering device notifications (section 3) ⟶ `backend/app/web_push.py` ⟵ |
 | Resend | The address, subject and body of each email in section 3 ("Email we send") | Sending email ⟶ `backend/app/emailer.py`, `host_alerts.py`, `guest_notices.py`, `invite_email.py`, `routers/cohosts.py` ⟵ |
-| OpenWeather | The venue's latitude and longitude (never its name) and the event date | The event day's forecast ⟶ `routers/weather.py:92-98`; since 11/18/2026 the forecast runs for any event within 14 days that has a town, not only outdoor ones (`HANDOFF.md:68`) ⟵ |
+| OpenWeather | The venue's ZIP code or town (or the venue's name, if no town was entered), to find it on the map; then its latitude and longitude and the event date | The event day's forecast ⟶ `routers/weather.py:93-121`; also from the guest's invitation, `InviteV2.jsx:430-433` ⟵ |
 | OpenStreetMap (Nominatim), or Google Places if you supply your own key | The venue text you typed, US-restricted | Turning a venue into a map point ⟶ `HostShellV2.jsx:712-727` ⟵ |
 | Instacart | The shopping-list item names and quantities | Building a cart when you ask ⟶ `routers/instacart.py` ⟵ |
 | Kroger | Item names | Grocery price estimates ⟶ `routers/kroger.py` ⟵ |
-| Anthropic / OpenAI | The parts of your plan relevant to the feature you used (an event brief, a vendor follow-up draft, a vendor email to parse), under a prompt our server writes — you cannot send a free-form prompt and neither can anyone else | AI drafting features ⟶ `routers/ai.py:105-120` ⟵ |
+| Anthropic / OpenAI | For a question you type into **Ask**: your question, as you wrote it, and the figures from your plan needed to answer it, sent to Anthropic. For a document you choose to have read: the document, sent to OpenAI. For the named drafting features (an event brief, a vendor follow-up draft, a vendor email to parse): the parts of your plan that feature needs. The instructions given to the AI are written by our server | AI features ⟶ `routers/ai.py:57-58, 92, 115-122, 343-400, 479-600`; Ask, `HostShellV2.jsx:20891-20909` ⟵ |
 | DocuSign | A document you choose to send for signature and the signer's email | E-signature, only when used ⟶ `routers/docusign.py` ⟵ |
 | Lodging sites you paste a link from | Our server fetches the public page once to show a preview | Listing previews ⟶ `routers/lodging.py` ⟵ |
 | BLS, openFDA, Crossref | No personal data — these are public reference lookups | Cost and food-safety reference data |
@@ -402,15 +418,15 @@ receives. We do not send them more than the row says.
 - **Your plans and account:** until you delete them or ask us to (section 6).
   Deleting an event in the app deletes its database row. ⟶ `deleteEvent`,
   `src/lib/api/events.js` ⟵
-- **Guest replies:** we intend to delete replies 90 days after the event's
-  date. The routine that does this exists and is run by hand today; it is not
-  yet automatic, and this sentence will change when it is.
-  ⟶ `purge_old_rsvp_submissions`, `009:101-130`; not scheduled as of 2026-11-02 ⟵
+- **Guest replies:** deleted 90 days after the event's date (or, where the
+  event has no usable date, 90 days after the reply). A nightly job does this.
+  ⟶ `purge_old_rsvp_submissions` (`009`, made date-safe by `039`); pg_cron job
+  `purge-rsvps`, `0 4 * * *` UTC, live since 12/2/2026 (owner) ⟵
 - **Guest questions, replies, and invitation opens:** deleted 90 days after
-  the event's date (or, without a date, 90 days after the last activity). The
-  routine runs nightly where the database's scheduler is turned on; until the
-  owner confirms it is running there, it is run by hand. The scrambled device
-  codes are kept only for one day's count and deleted after two days.
+  the event's date (or, without a date, 90 days after the last activity). A
+  nightly job does this. The scrambled device codes are kept only for one
+  day's count and deleted after two days. ⟶ pg_cron job
+  `purge-guest-activity`, `15 4 * * *` UTC, live since 12/2/2026 (owner) ⟵
   **When the host deletes the event, its guest questions, the email
   addresses guests gave for answers, and its invitation opens are deleted
   with it, at once.**
@@ -432,6 +448,16 @@ receives. We do not send them more than the row says.
 - **Error reports and analytics:** on Sentry's and PostHog's default retention
   for our plan; they hold no name or email from us.
 - **Email we sent through Resend:** on Resend's default retention.
+- **Email stop records:** for each address the app emails about an event with a
+  "Stop emails" link, we keep the address, the event, and whether it was
+  stopped, so a stop is honored. They are kept until you delete your account or
+  the event. If you've told us to stop plan reminders or offers, we keep just
+  your email address and that choice, even after you delete your account, so we
+  never email you again. ⟶ `backend/app/host_email.py` (`STOP_KEY`: the
+  `account/reminders` and `account/promotions` rows are not removed with the
+  account; owner decision 12/2/2026) ⟵ ⟶ `supabase/migrations/031_email_stops.sql`; deletion with the
+  event or account depends on the separate `email_stops` fix shipping first
+  (`ATTORNEY_PACKET_2026-12.md`, item H) ⟵
 
 ---
 
@@ -535,7 +561,8 @@ change takes effect.
 - Guests: your name, reply, meal and any dietary needs go only to the host.
   Photos you share have their location and other hidden details removed, and
   other guests see one only after the host approves it.
-- Vendors see a fixed, limited slice of the plan — never guests' details.
+- Vendors see a fixed, limited slice of the plan, with counts per diet but
+  never guests' names or contact details.
 - Payment happens on Stripe; we never see card numbers.
 - Analytics are minimal and opt-out; error reports carry no personal data.
 - Nothing is sold, nothing is advertised.
