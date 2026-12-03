@@ -65,7 +65,8 @@ const boot = async (page, events, last) => {
 test('a second event of her own is stamped free at creation, and the creation screen says so', async ({ page }) => {
   await boot(page, [FIRST], FIRST.id);
   // PREMISE: we are on her first event, so the next one is truly her second.
-  await expect(page.getByText(/First Backyard Party/i).first()).toBeVisible();
+  // The visible name: the slide-in sidebar carries it too, off screen (#417).
+  await expect(page.getByText(/First Backyard Party/i).filter({ visible: true }).first()).toBeVisible();
   await openJumpTo(page);
   await goToStage(page, 'Create');
   await page.getByPlaceholder(/crab feast/i).first().fill('Game night at my place for 10 people on Friday');
@@ -88,7 +89,8 @@ test('an event stamped under door 3 alone is free: no pill, and its first vendor
     passRequired: true, passReasons: ['additional-event'],
     vendors: [{ id: 'v-dj', name: 'Spin Cycle', category: 'DJ' }] });
   const calls = await boot(page, [FIRST, SECOND], SECOND.id);
-  await expect(page.getByText(/Second Backyard Party/i).first()).toBeVisible();
+  // The visible name: the slide-in sidebar carries it too, off screen (#417).
+  await expect(page.getByText(/Second Backyard Party/i).filter({ visible: true }).first()).toBeVisible();
   await expect(page.locator('.pass-status')).toHaveCount(0);
   await openVendorCards(page);   // the cards are one tap down from the vendors page (#417)
   await settled(page);

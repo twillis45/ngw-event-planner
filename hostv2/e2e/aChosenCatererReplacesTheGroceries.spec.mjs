@@ -23,6 +23,11 @@ test('a chosen caterer replaces the homemade food and remains an unbooked vendor
   // The board's blocks are on Your plan on the new shell (#417); the phone held
   // sideways keeps the old board, where they already are.
   if (await page.locator('[data-shell-tabs], [data-shell-side]').count()) await goToStage(page, 'Your plan');
+  // Where the sidebar slides in (the upright iPad), it is still sliding shut
+  // after the tap; the next door reads its rows, so wait until it is put away.
+  if (await page.locator('[data-shell-menu]').isVisible()) {
+    await expect(page.locator('[data-shell-side] .srail-row').filter({ visible: true })).toHaveCount(0);
+  }
   await expect(page.getByRole('button', { name: /No catering booked yet/ })).toBeVisible();
   await openSectionByName(page, 'Food, drinks & supplies');
   await toFoodSheet(page);   // the list is one tap down from the Food page (#417)
