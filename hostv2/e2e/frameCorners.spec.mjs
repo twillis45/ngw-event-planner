@@ -16,7 +16,7 @@
 //
 // This asserts the rule instead: with the rail up the stage is a real canvas,
 // and every layer that fills the frame edge-to-edge takes the FRAME's corner.
-import { test, expect, settled, sheetSettled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, openPartMore } from './fixtures.mjs';
 
 const radius = (page, sel) => page.locator(sel).evaluate((n) => getComputedStyle(n).borderRadius);
 
@@ -51,6 +51,8 @@ test.describe('frame corners at desktop', () => {
     // Guests is the Guests kit now (G2c-2c), its own full-bleed layer, checked
     // below; Venue is a door that still opens a sheet.
     await openSectionByName(page, 'Venue');
+    // Venue is a part page (#417); its sheet is ⋯ "Everything on one page". No-op on ?parts=old.
+    await openPartMore(page, 'venue', 'Everything on one page');
     await sheetSettled(page);
     const frame = await radius(page, '.stagewrap');
     const sheet = await radius(page, '.sheet');
@@ -103,6 +105,8 @@ test.describe('frame corners on touch', () => {
       expect(await radius(page, '.splash'), 'splash').toBe('0px');
       await settled(page);
       await openSectionByName(page, 'Venue');
+      // The Venue sheet is one tap down from the Venue page since the flip (#417).
+      await openPartMore(page, 'venue', 'Everything on one page');
       await sheetSettled(page);
       expect(await radius(page, '.sheet'), 'sheet').toBe('0px');
       await page.getByRole('button', { name: /^Guests & invite$/ }).first().click();

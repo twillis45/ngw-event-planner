@@ -6,6 +6,8 @@
 // checked rows fold into one "N done" row (tap to see or reopen them); and the
 // whole list can be hidden under its count, remembered on this device.
 import { test, expect, settled, goToStage } from './fixtures.mjs';
+// The day-of list is `.dayof-card:not([data-day-path])`: the Day path (the default since
+// the flip, #417) is a `.dayof-card` too, and theDayIsAPath reads the list the same way.
 
 const DAY = '2026-11-26';
 const boot = async (page) => {
@@ -27,7 +29,7 @@ const boot = async (page) => {
   await settled(page);
   await goToStage(page, 'The Day');
   await settled(page);
-  return page.locator('.dayof-card');
+  return page.locator('.dayof-card:not([data-day-path])');
 };
 const plain = '.frow:not([data-dayof-item="weather"])';
 
@@ -66,7 +68,7 @@ test('the whole list hides under its count, and stays hidden after a reload', as
   await settled(page);
   await goToStage(page, 'The Day');
   await settled(page);
-  await expect(page.locator('.dayof-card .frow')).toHaveCount(0);
-  await page.locator('.dayof-card [data-dayof-fold]').click();
-  await expect(page.locator('.dayof-card .frow').first()).toBeVisible();
+  await expect(page.locator('.dayof-card:not([data-day-path]) .frow')).toHaveCount(0);
+  await page.locator('.dayof-card:not([data-day-path]) [data-dayof-fold]').click();
+  await expect(page.locator('.dayof-card:not([data-day-path]) .frow').first()).toBeVisible();
 });

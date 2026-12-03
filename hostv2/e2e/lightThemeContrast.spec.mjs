@@ -13,7 +13,7 @@
 // Walks every visible text element, so a role added later on a moded token
 // fails here without anyone having to list it. Ground = translucent layers
 // composited down to the first opaque background.
-import { test, expect, openSectionByName, withGuestsOld } from './fixtures.mjs';
+import { test, expect, openSectionByName, openVendorCards, sheetSettled, withGuestsOld } from './fixtures.mjs';
 
 const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const EV = {
@@ -173,10 +173,13 @@ for (const theme of ['dark', 'light']) {
     expect(chips.length, 'premise: unselected filter chips were measured').toBeGreaterThan(0);
     assertRows(chips, theme, 'Guests chips');
     await page.keyboard.press('Escape'); await page.waitForTimeout(400);
-    await openSectionByName(page, 'People you’re hiring', { settle: 800 });
+    await openVendorCards(page, { settle: 800 });   // the cards are one tap down from the vendors page (#417)
     const card = page.locator('.vcard', { hasText: 'Rosa Catering' }).first();
     await card.waitFor({ state: 'visible', timeout: 10000 });
     await card.click();
+    // The cards' sheet fades in over the vendors page (#417); measure it opaque,
+    // not mid-fade (0.41 opacity read 1.88:1 on a pill that holds 6.33:1).
+    await sheetSettled(page);
     const pill = await page.evaluate(measure, ['.vc-pill.mid', '.sheet']);
     expect(pill.length, 'premise: the in-progress booking pill was measured').toBeGreaterThan(0);
     assertRows(pill, theme, 'vendor booking pill');

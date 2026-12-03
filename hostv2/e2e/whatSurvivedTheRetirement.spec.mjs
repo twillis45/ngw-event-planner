@@ -13,7 +13,7 @@
 // "Event Boss", and "Ask the Boss" survived the sweep in five host-visible
 // places because the guard proving the rename read the frozen CRA shell and
 // matched the two-word name only. This is the screen it was wrong about.
-import { test, expect, settled, dateIn, openSectionByName, openJumpTo, checklistText } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, openJumpTo, checklistText, toFoodSheet } from './fixtures.mjs';
 
 const boot = async (page, { id, type, choices }) => {
   await page.addInitScript(([evId, evType, evChoices, SEED_DATE]) => {
@@ -116,6 +116,7 @@ test.describe('the moved content reaches a real screen', () => {
       choices: { concessions: 'Volunteer-run concession stand' },
     });
     await openSection(page, 'Food, drinks & supplies');
+    await toFoodSheet(page);   // the list is one tap down from the Food page (#417)
     await openTheList(page);
     await openCategory(page, 'drinks');
     // The item itself, by its authored name — not a category count, which would
@@ -139,6 +140,7 @@ test.describe('the shopping list can leave the app', () => {
     // at a time, so the label says "Search Instacart".
     await boot(page, { id: 'cart-probe', type: 'Birthday' });
     await openSection(page, 'Food, drinks & supplies');
+    await toFoodSheet(page);   // the list is one tap down from the Food page (#417)
     // The section door opens on Plan while a menu question is open
     // (foodSheetKind); the store actions are on Shop, so tap Shop.
     // One food page (owner, 11/24/2026): no Shop tab, and the list is always open.
@@ -252,7 +254,9 @@ test.describe('the rename reached the door that says the name', () => {
     await openJumpTo(page);
     await settled(page);
     // The 13" upright has no menu sheet: the rail is its menu (owner ruling 8).
-    const menu = (await page.locator('.sheet').count()) ? page.locator('.sheet').last() : page.locator('.srail');
+    // On the phone's new shell the index is Your plan (#417).
+    const menu = (await page.locator('.sheet').count()) ? page.locator('.sheet').last()
+      : (await page.locator('[data-your-plan]:visible').count()) ? page.locator('[data-your-plan]') : page.locator('.srail');
     const nav = (await menu.innerText()).toLowerCase();
     expect(nav).not.toContain('the boss');
   });

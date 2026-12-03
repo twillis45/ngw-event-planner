@@ -6,7 +6,7 @@
 // "+ New plan" in the plan switcher; All sections and Search move into Your plan.
 // Nothing the old bar did is lost; the last test is the old bar, unchanged.
 // Made-up plan.
-import { test, expect, settled, dateIn, openEventsSheet, partTitle } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openEventsSheet, partTitle, openPartMore } from './fixtures.mjs';
 
 const EV = {
   id: 'cust-shell', name: 'Thanksgiving at ours', type: 'Thanksgiving', createdAt: '2026-11-20', date: dateIn(18),
@@ -119,6 +119,8 @@ test('Your plan has Date & time, and it opens', async ({ page }) => {
   await expect(row).toBeVisible();
   await expect(row).toContainText('Date & time');
   await row.click();
+  // The row opens the Date part page since the flip (#417); the sheet is its ⋯.
+  await openPartMore(page, 'date', 'Everything on one page');
   await expect(page.locator('#sheet-title')).toHaveText('Date & time');
 });
 

@@ -296,7 +296,11 @@ test('Dinner T-1: the pinned bar says the hero button’s words, and its tap mak
 test('Game Night day-of, ?elegant=0: the bar says the hero button’s words, and its tap does what the button does', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'landscape', 'behaviour test, pinned to the 860x430 geometry');
   test.setTimeout(60_000);
-  await boot(page, { id: 'test-two-days', patch: { date: dateIn(0), ...VENUE } }, 'light', '0');
+  // Pinned to the old path (#417): there the button opens a sheet. Since the flip
+  // it opens the Food part page, and the bar does the same; the bar's tap doing
+  // the hero's act on the new path is held by "Dinner T-1: the pinned bar says
+  // the hero button's words, and its tap makes that call" above.
+  await boot(page, { id: 'test-two-days', patch: { date: dateIn(0), ...VENUE } }, 'light', '0', '&parts=old');
   const words = (await page.locator('.hero .hero-card .cta:not(.soft):not(.ghost)').first().innerText()).trim();
   expect(words).not.toBe('Run the day');
   const bar = page.locator('.next-bar');

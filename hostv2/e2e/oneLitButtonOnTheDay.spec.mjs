@@ -41,7 +41,10 @@ for (const ev of UNTIMED) {
         localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
         localStorage.setItem('ngw-theme', th);
       }, [ev, theme]);
-      await page.goto(`?elegant=1&theme=${theme}`);
+      // The pencil offer is the old Day's; the path is the default since the flip
+      // (#417), and theDayIsAPath ("no start time yet: … Use {proposal} is the one
+      // lit button") holds the path's untimed day to one lit button.
+      await page.goto(`?elegant=1&theme=${theme}&parts=old`);
       await settled(page);
       await goToStage(page, 'The Day');
       await settled(page);

@@ -144,7 +144,9 @@ test('on Design this page, a palette, then an arrangement, recolors the framed p
 
   const colors = page.getByRole('group', { name: 'Colors' });
   await expect(colors.getByRole('button').first()).toHaveAccessibleName(/Match my event/);
-  await expect(colors.getByRole('button')).toHaveCount(9);
+  // "Match my event" and eleven palettes: the owner's three deep ones were added
+  // 12/2/2026 (2b9ef32), so 9 became 12.
+  await expect(colors.getByRole('button')).toHaveCount(12);
   await colors.getByRole('button', { name: /Forest & Oxblood/ }).click();
   await expect(colors.getByRole('button', { name: /Forest & Oxblood/ })).toHaveAttribute('aria-pressed', 'true');
   await expect(frame.locator('.inv2-sheet')).toHaveAttribute('data-pal', 'forest-oxblood', { timeout: 10_000 });
