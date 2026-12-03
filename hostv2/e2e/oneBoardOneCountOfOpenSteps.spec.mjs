@@ -39,6 +39,12 @@ test('the day-of board prints one past-their-window number everywhere', async ({
   if (await page.locator('[data-shell-tabs], [data-shell-side]').count()) {
     await goToStage(page, 'Your plan');
     await settled(page);
+    // On the phone the run-through sits far down Your plan, in a block the
+    // browser skips painting until it nears the screen (content-visibility),
+    // so its words are not in the page's text until she scrolls to it.
+    const runThrough = page.locator('.db-rows').last();
+    await runThrough.scrollIntoViewIfNeeded();
+    await runThrough.evaluate((el) => new Promise((ok) => { const t = Date.now(); (function f() { if (el.innerText.trim() || Date.now() - t > 3000) ok(); else requestAnimationFrame(f); })(); }));   // painted
     text += '\n' + await page.locator('body').innerText();
   }
   // The old words are gone…
