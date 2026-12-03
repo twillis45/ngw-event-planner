@@ -66,8 +66,10 @@ for (const app of ['hostv2', 'hostv4']) {
       }
     });
 
-    it('frames only Turnstile; no plugins; base and forms stay home', () => {
-      expect(p['frame-src']).toEqual(['https://challenges.cloudflare.com']);
+    // The Guests kit frames the guest's own page (?invite-preview=) from this
+    // site, so 'self' must be framable; the only outside frame is Turnstile.
+    it('frames only this site and Turnstile; no plugins; base and forms stay home', () => {
+      expect([...p['frame-src']].sort()).toEqual(["'self'", 'https://challenges.cloudflare.com'].sort());
       expect(p['object-src']).toEqual(["'none'"]);
       expect(p['base-uri']).toEqual(["'self'"]);
       expect(p['form-action']).toEqual(["'self'"]);

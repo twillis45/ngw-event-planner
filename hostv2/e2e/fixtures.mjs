@@ -536,3 +536,20 @@ export const revealChecklistStep = async (page, text) => {
   if (await up.count()) return up.first();
   return openChecklistStep(page, text);
 };
+
+// ─── TEST-ONLY CSS UNDER THE REAL CSP (12/2/2026) ───────────────────────────
+// The built app ships a Content-Security-Policy whose style-src allows no inline
+// <style> (only hashed ones), so page.addStyleTag is refused. A constructed
+// stylesheet adopted through CSSOM is not an inline <style> and applies under
+// the same policy, so specs keep running against the real CSP (no bypassCSP).
+// Returns { remove() } to take the sheet off again.
+export const addSheet = async (page, css) => {
+  const key = await page.evaluate((c) => {
+    const s = new CSSStyleSheet(); s.replaceSync(c);
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, s];
+    const k = '__e2eSheet' + Math.random().toString(36).slice(2); window[k] = s; return k;
+  }, css);
+  return { remove: () => page.evaluate((k) => {
+    const s = window[k]; document.adoptedStyleSheets = document.adoptedStyleSheets.filter((x) => x !== s); delete window[k];
+  }, key) };
+};

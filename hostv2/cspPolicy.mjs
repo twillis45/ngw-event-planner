@@ -11,6 +11,7 @@
 //   · Sentry ingest, the host of REACT_APP_SENTRY_DSN, when one is baked;
 //   · PostHog direct (us.i.posthog.com) only when no API or POSTHOG_HOST is set;
 //   · Cloudflare Turnstile (src/components/SignInCheck.jsx): script + frame;
+//   · this site in a frame: the Guests kit's invite preview (?invite-preview=);
 //   · Google Maps Places (src/lib/maps.js, HostShellV2): script + calls;
 //   · OpenWeather (src/lib/weather.js) and OpenStreetMap's geocoder (address
 //     suggestions), called from the browser;
@@ -84,7 +85,9 @@ export function buildCsp(env = {}, { styleHashes = [] } = {}) {
     ['script-src', ["'self'", TURNSTILE, MAPS]],
     ['connect-src', uniq(["'self'", api, supabase, sentryOrigin(env.REACT_APP_SENTRY_DSN), posthog,
       OPENWEATHER, OSM_GEOCODER, MAPS, TURNSTILE])],
-    ['frame-src', [TURNSTILE]],
+    // 'self': the Guests kit previews the guest page in a same-origin <iframe>
+    // (src/guestsKit/InvitePreview.jsx, ?invite-preview=).
+    ['frame-src', ["'self'", TURNSTILE]],
     ['img-src', uniq(["'self'", 'data:', 'blob:', 'https:', supabase])],
     ['style-src', uniq(["'self'", ...styleHashes.map((h) => `'${h}'`), FONTS_CSS])],
     ['font-src', ["'self'", 'data:', FONTS_FILES]],
