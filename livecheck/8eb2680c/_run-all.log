@@ -21,3 +21,15 @@ inv2 exit=0
 inv4 exit=0
 couples-hostv2 exit=0
 lock-hostv2 exit=0
+sc-hostv2 exit=0
+couples-hostv4 exit=0
+lock-hostv4 exit=0
+sc-hostv4 exit=0
+pane-hostv2 exit=0
+pane-hostv4 exit=0
+wf-hostv2 exit=0
+wf-hostv4 exit=0
+rulings-hostv2 exit=0
+rulings-hostv4 exit=0
+wn exit=0
+STOPPED at 1h limit after 34 steps; 25a93656 deployed mid-run (7:24 AM EST). Superseded by livecheck/25a93656 full set.
