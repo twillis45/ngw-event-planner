@@ -88,10 +88,11 @@ const sheetText = (p) => p.evaluate(() => { const s = [...document.querySelector
           rec.useBtn = (await choice.locator('[data-use-theirs]').count()) ? await choice.locator('[data-use-theirs]').innerText() : null;
           await p.locator('[data-conflict-diff]').waitFor({ timeout: 10000 }).catch(() => {});
           rec.diff = (await p.locator('[data-conflict-diff]').count()) ? (await p.locator('[data-conflict-diff]').innerText()).trim() : null;
+          rec.local = await p.evaluate(() => { const e = JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').find((x) => /conflict455/.test(x.id)); return e ? { date: e.date, guests: (e.guests || []).map((g) => g.name), tasks: (e.timeline || []).length, stamp: e._cloudUpdatedAt } : null; });
           await p.screenshot({ path: path.join(OUT, `screen-${W}.jpg`), type: 'jpeg', quality: 55 });
         }
         if (await choice.locator('[data-keep-mine]').count()) {
-          if (reason === 'network') mode.net = true; if (reason === 'gone') mode.gone = true; if (reason === 'signedout') mode.signedOut = true;
+          if (reason === 'network') mode.net = true; if (reason === 'gone') mode.gone = true; if (reason === 'signedout') { mode.signedOut = true; await p.evaluate((k) => localStorage.removeItem(k), KEY); }
           const before = rec.patches; await choice.locator('[data-keep-mine]').click();
           await p.locator('[data-conflict-err]').waitFor({ timeout: 15000 }).catch(() => {});
           rec.err = (await p.locator('[data-conflict-err]').count()) ? (await p.locator('[data-conflict-err]').innerText()).trim() : null;
