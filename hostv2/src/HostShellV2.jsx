@@ -6985,6 +6985,10 @@ export default function HostShellV2() {
       // A sheet on top of this one (the calendar's step sheet, the kit's one
       // Sheet) handled the key first: Tab stays in it, Escape closes it only.
       if (e.defaultPrevented) return;
+      // Inert under a modal on top of it (a part page's ⋯ sheet over the beside
+      // card, #417 aPartsMoreSheetHoldsTheFocus; found by p1): that modal owns
+      // the keys, and this card must not pull focus back.
+      if (el && el.inert) return;
       // FOCUS TRAP (a11y audit #12): aria-modal="true" promises containment, but
       // Tab used to walk out into the background behind the sheet. Keep Tab inside
       // the dialog — cycle first<->last, and pull focus back in if it's escaped.
