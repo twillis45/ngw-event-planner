@@ -32,3 +32,7 @@ Run finished 9:35 AM EST, 51 steps, all exit 0, ALLDONE. Live stamps: hostv2 12:
 ## Script follow-ups (livecheck only, not app)
 - `send-401.cjs` msgs: read the kit page under `&parts=new`.
 - `v2kit-f3b6.cjs`, `guests-e2e.cjs`: "Review your invite" → "Open your invite" / the kit's Send.
+
+## Script updates (2026-12-03, after parent OK)
+- `send-401.cjs` msgs: under `&parts=new`, passes on the kit's `[data-went-out]` with Everyone pressed and the `[data-went-note]` note shown (still never "Nothing yet"/"Nothing has gone", never a 0). Old sheet still checked without the flag. Re-run on 25a93656: 12/12 ok (`fix/send401`).
+- `v2kit-f3b6.cjs`: "Review your invite" → "(Open|Review) your invite" (the kit's path button). Re-run on 25a93656: every step ok at all 6 sizes (`fix/v2kit`).

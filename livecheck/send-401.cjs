@@ -100,7 +100,11 @@ const stored = (p, id) => p.evaluate((i) => (JSON.parse(localStorage.getItem('ng
         const m = p.locator('[data-messages]'); r.sheet = await m.count() > 0; const txt = r.sheet ? await m.innerText() : '';
         r.nothingYet = /Nothing yet/.test(txt); r.zero = /\b0 (emails?|messages?|sent)\b/i.test(txt); r.note = (await m.locator('[data-messages-note]').innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 140) || null;
         r.side = await side(); await p.screenshot({ path: path.join(OUT, `${r.QS.replace(/[&=]/g, '')}-${W}-msgs.jpg`), type: 'jpeg', quality: 55 });
-        r.ok = r.sheet && !r.nothingYet && !r.zero && !r.side; }
+        // #454 (90fa1936): under ?parts=new Messages opens Updates and questions with Everyone on, not the sheet.
+        if (!r.sheet && flag) { const w = p.locator('[data-went-out]'); r.kitWentOut = await w.count() > 0;
+          if (r.kitWentOut) { const t = await w.first().innerText(); r.everyoneOn = await w.first().locator('button[aria-pressed="true"]').innerText().catch(() => null);
+            r.nothingYet = /Nothing (yet|has gone)/.test(t); r.zero = /\b0 (emails?|messages?|sent)\b/i.test(t); r.note = (await w.first().locator('[data-went-note]').innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 140) || null; } }
+        r.ok = (r.sheet || (flag && r.kitWentOut && r.everyoneOn === 'Everyone' && !!r.note)) && !r.nothingYet && !r.zero && !r.side; }
     } catch (e) { r.error = String(e.message).split('\n')[0].slice(0, 160); r.ok = false; }
     r.errs = errs; r.posts = posts.filter((x) => !/sentry|cloudflare|challenges/i.test(x)); if (errs.length) r.ok = false;
     res.push(r); console.log(r.ok ? 'ok  ' : 'BAD ', JSON.stringify(r).slice(0, 700)); await c.close(); }
