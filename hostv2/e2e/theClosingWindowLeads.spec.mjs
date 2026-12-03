@@ -25,7 +25,7 @@
 // and not CONFIRMED, which is the one state that admits the row. Measured
 // first: with two Confirmed vendors the reconfirm is filtered out entirely and
 // this spec would be asserting over a row the shell never renders.
-import { test, expect, settled } from './fixtures.mjs';
+import { test, expect, settled, goToStage } from './fixtures.mjs';
 
 const bodyText = (page) => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
 
@@ -53,6 +53,10 @@ const openBoard = async (page) => {
     localStorage.setItem('ngw-v2-welcomed', '1');
   });
   await page.goto('?elegant=1');
+  await settled(page);
+  // The board's queue ("Then, in order") is on Your plan; Next step shows only
+  // the question (flip triage C1).
+  await goToStage(page, 'Your plan');
   await settled(page);
   return bodyText(page);
 };
