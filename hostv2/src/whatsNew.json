@@ -1,5 +1,32 @@
 [
   {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.1",
+    "headline": "Every guest’s reply shapes your food list",
+    "bullets": [
+      "When a guest replies gluten-free, halal, kosher, no alcohol, or with a shellfish, fish, nut, dairy or egg allergy, your food list adds what they need: gluten-free buns, a fruit dessert when every dessert has gluten, dairy or eggs, a meatless main when every main is off their plate, or sparkling cider when every drink has alcohol.",
+      "Each added line is sized for those guests and taken out of the line it stands in for, so you don’t buy twice.",
+      "Open a line to see who it’s for and what to check on the label."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.1",
+    "headline": "Every allergy on the invite now counts",
+    "bullets": [
+      "Invite answers like Peanut, Tree nuts, Milk, Wheat, Sesame, Fish and No alcohol now count toward your dietary needs."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.1",
+    "headline": "Buns and hot dogs are sized for who eats them",
+    "bullets": [
+      "Buns no longer shrink when a guest skips the meat, since they eat a burger too, and hot dogs now shrink like the other meat.",
+      "Burger patties and hot dogs are now marked for guests who don’t eat meat."
+    ]
+  },
+  {
     "date": "2026-12-02",
     "through": "v2026.12.02.16",
     "headline": "A long shopping list shows every line on your phone",
