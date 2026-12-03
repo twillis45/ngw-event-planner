@@ -2742,8 +2742,9 @@ export default function HostShellV2() {
                     <>
                       <ContactInput kind="email" label="Email for sign-in link" className="field" style={{ maxWidth: 'none' }} placeholder="you@example.com"
                         value={authEmail} onWrite={(v) => { setAuthEmail(v); setAuthErr(''); }} problemClassName="grounding warn-note" />
-                      <label className="grounding" data-offers-opt-in style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'flex-start', margin: 'var(--sp-2) 0 0', cursor: 'pointer' }}>
-                        <input type="checkbox" checked={offersOptIn} onChange={e => setOffersOptIn(e.target.checked)} style={{ marginTop: 4, flex: 'none' }} />
+                      {/* The row is the target, at least 44px tall; the box is 24px (W7 a11y, owner OK 12/3/2026). */}
+                      <label className="grounding" data-offers-opt-in style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', minHeight: 44, margin: 'var(--sp-2) 0 0', cursor: 'pointer' }}>
+                        <input type="checkbox" checked={offersOptIn} onChange={e => setOffersOptIn(e.target.checked)} style={{ width: 24, height: 24, margin: 0, flex: 'none' }} />
                         <span>{MARKETING_OPT_IN_LABEL}</span>
                       </label>
                       <SignInCheck onToken={takeCaptchaToken} onError={() => setCaptchaFailed(true)} resetKey={'form-' + captchaRound} />
@@ -23175,6 +23176,8 @@ export default function HostShellV2() {
                         aria-expanded={estOpen}
                         style={{ font: 'inherit', fontSize: 'var(--t-caption-min)', fontWeight: 600,
                           color: 'var(--steel-soft)', background: 'none', border: 'none', padding: 0,
+                          /* A 44px target (W7 a11y, owner OK 12/3/2026; it was 118x14). */
+                          display: 'inline-flex', alignItems: 'center', minHeight: 44,
                           cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: '3px' }}>
                         {estOpen ? 'Hide what’s in the estimate' : 'What’s in the estimate'}
                       </button>

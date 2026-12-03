@@ -135,8 +135,10 @@
 .gk h3.sh { font-size: 1rem; margin: 22px 2px 8px; }
 /* The invite page. */
 .gk .msg { background: var(--raised); border-radius: 12px; padding: 14px; white-space: pre-wrap; font-size: 1rem; line-height: 1.45; color: var(--ink); margin-top: 10px; overflow-wrap: anywhere; }
-.gk .seg.voices { overflow-x: auto; scrollbar-width: none; }
-.gk .seg.voices button { flex: none; padding: 0 12px; }
+/* Five voices on two even rows, 3 + 2 (Guests audit F-22, owner OK 12/3/2026):
+   the scrolling row cut "Formal" off at 390. */
+.gk .seg.voices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.gk .seg.voices button { min-width: 0; padding: 0 8px; }
 .gk .rule .lbl { margin-top: 14px; }
 .gk .val.warnv { color: var(--warn); }
 .gk .okline { color: var(--ok); }
@@ -194,6 +196,9 @@
    back link and the button are positioned from the pane, outside that clip. */
 .gk .tablet .view { padding: 0 24px 32px; border-top: calc(60px + env(safe-area-inset-top, 0px)) solid transparent; }
 .gk .tablet .view > * { max-width: 680px; }
+/* A sheet's dimmed backdrop covers the whole screen, not the page's 680px
+   (The Day, 1194: "Send the day's details" opened under the sidebar, 12/3/2026). */
+.gk .tablet .view > .scrim { max-width: none; }
 .gk .tablet .view > .navbar { position: absolute; top: calc(6px + env(safe-area-inset-top, 0px)); left: 16px; margin: 0; }
 .gk .tablet .action { position: absolute; top: calc(8px + env(safe-area-inset-top, 0px)); right: 16px; padding: 0; z-index: 5; }
 .gk .tablet .primary { width: auto; min-height: 44px; padding: 0 18px; }

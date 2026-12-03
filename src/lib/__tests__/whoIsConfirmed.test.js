@@ -54,7 +54,7 @@ describe('summarizeWhoIsConfirmed', () => {
   });
 
   test('guests: replies on the roster, any letter case', () => {
-    expect(summarizeWhoIsConfirmed(EV, {}).guests).toEqual({ invited: 5, yes: 2, maybe: 1, no: 1 });
+    expect(summarizeWhoIsConfirmed(EV, {}).guests).toEqual({ invited: 5, yes: 2, maybe: 1, no: 1, coming: 2, maybePeople: 1 });
   });
 
   test('an empty event has nothing to say — every part is null', () => {
@@ -66,16 +66,16 @@ describe('summarizeWhoIsConfirmed', () => {
 describe('whoIsConfirmedLines', () => {
   test('the compact line, the names still waiting, and who flagged a problem', () => {
     const l = whoIsConfirmedLines(summarizeWhoIsConfirmed(EV, CONFIRMS));
-    expect(l.parts.map((p) => p.text)).toEqual(['Vendors 1 of 3 confirmed', 'Helpers 2 of 4', 'Guests 2 yes, 1 maybe']);
+    expect(l.parts.map((p) => p.text)).toEqual(['Vendors 1 of 3 confirmed', 'Helpers 2 of 4', 'Guests 2 coming, 1 maybe']);
     expect(l.parts.map((p) => p.key)).toEqual(['vendors', 'helpers', 'guests']);
     expect(l.waiting).toBe('Still waiting: Bakery, Stuffing (Jordan), Photography (Cousin Remy)');
     expect(l.flagged).toBe('Flagged a problem: Petal Row');
   });
 
-  test('no maybes: the guest part says only yes; nobody waiting: no waiting line', () => {
+  test('no maybes: the guest part says only who is coming; nobody waiting: no waiting line', () => {
     const ev = { vendors: [{ id: 'v1', name: 'Solo Cater' }], guests: [{ rsvp: 'Yes' }] };
     const l = whoIsConfirmedLines(summarizeWhoIsConfirmed(ev, { v1: { state: 'confirmed' } }));
-    expect(l.parts.map((p) => p.text)).toEqual(['Vendors 1 of 1 confirmed', 'Guests 1 yes']);
+    expect(l.parts.map((p) => p.text)).toEqual(['Vendors 1 of 1 confirmed', 'Guests 1 coming']);
     expect(l.waiting).toBe('');
     expect(l.flagged).toBe('');
     expect(JSON.stringify(l)).not.toMatch(/undefined|null|NaN/);

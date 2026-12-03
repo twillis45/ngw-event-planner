@@ -13,6 +13,10 @@ import { guestCountFor } from './guestCountFor';
 import { isMalformedEmail } from './contactFormat';
 import { showsReplyTracking } from './guestMode';
 import { partPath, partQuestions } from './partPath';
+import { invitesOut } from './invitesOut';
+import { inviteRecipients } from './inviteBatch';
+import { guestToldMap } from './guestTold';
+import { nudgeLabel } from './guestTally';
 
 const day = (iso) => { try { return new Date(String(iso).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch { return ''; } };
 
@@ -24,7 +28,9 @@ export const GUESTS_PART = {
   steps: [
     { k: 'answers', label: 'Your answers', now: (s) => s.qs.length > 0, value: (s) => (s.qs.length ? s.qs.length + ' to answer' : '') },
     { k: 'names', label: 'Names', now: (s) => s.byName && !s.named, value: (s) => (!s.byName ? 'Count only' : s.named ? s.named + ' named' : 'None yet') },
-    { k: 'invite', label: 'Your invite', now: (s) => !s.sent, value: (s) => s.sentLabel || (s.sent ? 'Link shared' : 'Not sent yet') },
+    // Current until it is out, and again while guests added since haven't had it
+    // (lib/guestRows lateInvite reads the same list; F-10, 12/3/2026).
+    { k: 'invite', label: 'Your invite', now: (s) => !s.sent || s.lateCount > 0, value: (s) => s.sentLabel || (s.sent ? 'Link shared' : 'Not sent yet') },
     { k: 'replies', label: 'Replies', now: (s) => !!s.toNudge || !s.replyByPassed, value: (s) => (s.sent ? s.replied + ' of ' + s.invited : 'After the invite') },
     { k: 'count', label: 'The count', now: (s) => s.replyByPassed && !s.locked, done: (s) => !!s.locked,
       value: (s) => (s.locked ? 'Locked at ' + s.locked : s.replyByPassed ? 'Not locked' : s.deadline ? 'After ' + day(s.deadline) : 'After the reply-by date') },
@@ -32,9 +38,9 @@ export const GUESTS_PART = {
   order: ['answers', 'names', 'invite', 'count', 'replies'],
   action: (s, current, planLabel) => (current === 'answers' ? (s.qs[0] === 'count' ? { step: 'answers', kind: 'plan', label: planLabel } : null)
     : current === 'names' ? { step: 'names', kind: 'add', label: 'Add names' }
-      : current === 'invite' ? { step: 'invite', kind: 'invite', label: 'Review your invite' }
+      : current === 'invite' ? { step: 'invite', kind: 'invite', label: 'Open your invite' }
         : current === 'count' ? { step: 'count', kind: 'lock', label: 'Lock the count' }
-          : current === 'replies' && s.toNudge ? { step: 'replies', kind: 'nudge', label: s.toNudge === 1 ? 'Nudge the one who hasn’t replied' : 'Nudge the ' + s.toNudge + ' who haven’t replied' }
+          : current === 'replies' && s.toNudge ? { step: 'replies', kind: 'nudge', label: nudgeLabel(s.toNudge) }
             // No one to nudge because no phone or email is on file (owner, 11/26/2026: "Yes add button").
             : current === 'replies' && s.noReach ? { step: 'replies', kind: 'reach', label: 'Add how to reach them' }
               : null),
@@ -93,9 +99,11 @@ export const answersLine = (ev) => Object.keys(ANSWER).map((k) => ANSWER[k](ev))
  */
 export function inviteSentLabel(ev) {
   const e = ev || {};
-  if (!e.invitesSentAt) return null;
   const reached = (Array.isArray(e.guests) ? e.guests : []).filter((g) => g && g.invitedAt).length;
+  // A delivery record is the invite out (lib/invitesOut, F-10, 12/3/2026), with
+  // or without the plan-level stamp.
   if (reached) return 'Sent to ' + reached;
+  if (!e.invitesSentAt) return null;
   return e.invitesSentVia === 'marked' ? 'You marked it sent' : 'Link shared';
 }
 
@@ -136,7 +144,11 @@ export function guestPathState(ev, { now = new Date(), waiting = 0 } = {}) {
     // (locking writes guestMode 'count', as hostv2's lock does).
     byName: ev.guestMode !== 'count' || named > 0,
     named,
-    sent: !!ev.invitesSentAt,
+    // The one reader (lib/invitesOut): the invite page and the path agree (F-10).
+    sent: invitesOut(ev),
+    // Reachable guests added after the invite went out, never invited: the
+    // invite page's "Invite N new guests" (lib/guestRows lateInvite).
+    lateCount: (() => { if (!invitesOut(ev)) return 0; const r = inviteRecipients(guests, guestToldMap(ev)); return r.email.length + r.text.length; })(),
     sentLabel: inviteSentLabel(ev),
     replyByPassed: !!ev.rsvpDeadline && String(ev.rsvpDeadline).slice(0, 10) < today,
     // Locked only when she locked it (guestCountLocked, the field the engine's

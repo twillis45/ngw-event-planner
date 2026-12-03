@@ -13,7 +13,7 @@ import { calendarToday } from './planCalendar';
 import { localISO, getToday } from './dates';
 import { guestPathState } from './guestPath';
 import { guestCountFor } from './guestCountFor';
-import { confirmedRsvpCovers } from './confirmedCovers';
+import { guestTally, tallyLine } from './guestTally';
 import { rsvpState } from './rsvp';
 import { readSplit, settle, formatCents } from './costSplit';
 
@@ -57,10 +57,11 @@ export function guestsHeadline(event, { now = new Date() } = {}) {
   const tracking = ps.byName && guests.length > 0
     && (ev.guestMode !== 'count' || !!ev.invitesSentAt || guests.some((g) => rsvpState(g) !== 'pending'));
   if (tracking) {
-    const coming = confirmedRsvpCovers(ev);
-    const pending = guests.filter((g) => rsvpState(g) === 'pending').length;
-    const by = ev.rsvpDeadline && !ps.replyByPassed ? 'replies by ' + shortDay(ev.rsvpDeadline) : '';
-    const sub = pending ? [plural(pending, 'hasn’t replied', 'haven’t replied'), by].filter(Boolean).join(' · ') + '.'
+    // One count, one vocabulary (lib/guestTally, Guests audit F-09, 12/3/2026).
+    const t = guestTally(ev);
+    const coming = t.coming;
+    const by = t.notReplied && ev.rsvpDeadline && !ps.replyByPassed ? 'replies by ' + shortDay(ev.rsvpDeadline) : '';
+    const sub = t.notReplied || t.maybe ? [tallyLine(t, { coming: false }), by].filter(Boolean).join(' · ') + '.'
       : 'Everyone has replied.';
     return { label: 'Who’s coming', figure: of ? coming + ' of ' + of + ' coming' : coming + ' coming', sub };
   }
