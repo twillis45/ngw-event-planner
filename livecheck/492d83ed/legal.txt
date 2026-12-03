@@ -1,0 +1,15 @@
+privacy 200 | eff: Effective: December 3, 2026 | purge:  A nightly job does this | cloudflare:  Before the email is sent, Cloudflare's bot check runs on the sign-in form (section 4)
+terms 200 | eff: Effective: December 3, 2026 | purge:  | cloudflare:  A bot check from Cloudflare runs on the sign-in form first
+refunds 200 | eff: Effective: November 20, 2026 | purge:  | cloudflare: 
+security 200 | eff: Effective: December 3, 2026 | purge:  | cloudflare: 
+
+security.txt 200
+Contact: mailto:info@noguessworksystems.com
+Expires: 2027-12-03T05:00:00.000Z
+Preferred-Languages: en
+Policy: https://events.noguessworksystems.com/hostv2/legal/security.html
+Canonical: https://events.noguessworksystems.com/.well-known/security.txt
+
+200
+content-type: text/plain; charset=utf-8
+x-content-type-options: nosniff

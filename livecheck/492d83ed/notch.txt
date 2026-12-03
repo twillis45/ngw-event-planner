@@ -1,0 +1,2 @@
+left ok {"envL":47,"envR":0,"footL":47,"footR":824,"textMinL":47,"textMaxR":824,"safeR":"0px","safeL":"47px","W":844}
+right ok {"envL":0,"envR":47,"footL":20,"footR":797,"textMinL":20,"textMaxR":797,"safeR":"47px","safeL":"0px","W":844}
