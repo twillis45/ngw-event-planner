@@ -27,7 +27,7 @@
 // DRIVEN, BECAUSE JEST CANNOT EXECUTE hostv2. The unit tests in
 // src/lib/knowledge/timingProvenance.test.js prove the carry, the sentence and
 // the empty population; only a browser proves a host is no longer shown it.
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, openPartMore } from './fixtures.mjs';
 
 const tapText = (page, src) => page.evaluate((s) => {
   const rx = new RegExp(s, 'i');
@@ -65,7 +65,10 @@ const openDecisionCard = async (page, type, rowLabel) => {
   }, [type, dateIn(52)]);
   await page.goto('?elegant=1');
   await settled(page);
-  await tapText(page, 'Calls to make');
+  // The calls page keeps every call one tap down (flip triage C3): Calls to
+  // make from its door, then its ⋯ "Every call on one page", as she would.
+  await openSectionByName(page, 'Calls to make');
+  await openPartMore(page, 'calls', 'Every call on one page');
   await page.waitForTimeout(1400);
   await settled(page);
   const opened = await page.evaluate((lbl) => {
