@@ -32,3 +32,22 @@ test('with no host name: your host, and your hosts', async ({ page }) => {
   const line = await open(page, EVENT);
   await expect(line).toHaveText('Optional. Your host will use this to send you updates and day-of details. Only your hosts can see it.');
 });
+
+// The note under "Send my reply" (InviteV2 replyFoot), the same clause.
+const note = async (page, ev) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route(`${API}/**`, (r) => (r.request().method() === 'GET' ? r.fulfill({ status: 404, json: { detail: 'not found' } }) : r.abort()));
+  await page.route(`${API}/api/public/invite/${CODE}`, (r) => r.fulfill({ status: 200, json: { ok: true, event: ev } }));
+  await page.goto('?rsvp=' + CODE);
+  const p = page.locator('.inv2-delivery').first();
+  await expect(p).toBeAttached({ timeout: 15_000 });
+  return p;
+};
+
+test('the reply note, with a host name: only she and anyone hosting with her see it', async ({ page }) => {
+  await expect(await note(page, { ...EVENT, hostNames: 'Vida Ramos' })).toHaveText('Your reply goes straight to your host’s plan — nothing to install, no account. Only Vida and anyone hosting with them see it; the guest list stays private.');
+});
+
+test('the reply note, with no host name: only your hosts see it', async ({ page }) => {
+  await expect(await note(page, EVENT)).toHaveText('Your reply goes straight to your host’s plan — nothing to install, no account. Only your hosts see it; the guest list stays private.');
+});
