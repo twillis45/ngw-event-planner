@@ -63,6 +63,15 @@ SANS_FILE = HERE / "fonts" / "Inter-opsz-wght.ttf"
 W = 520          # the email's card width, in CSS px
 S = 2            # drawn at 2x: 1040 px wide
 PADX = 28
+# BOUNDS (delta review for SEC-4 C5, 12/3/2026). The event name has no length
+# cap, and the card grows with its text, so an unbounded name drew a card of
+# unbounded height (12k characters: 2.95 GB). Each line of text is cut to
+# TEXT_MAX characters, each fixed block to BLOCK_MAX, and the card's height to
+# MAX_CARD_H CSS px; text past it is simply not drawn. Real cards are far
+# inside all three (test_every_email_is_a_picture.py).
+TEXT_MAX = 200
+BLOCK_MAX = 2000
+MAX_CARD_H = 2000
 JPEG_QUALITY = 92
 
 
@@ -115,14 +124,19 @@ COLORS = {
 }
 
 
+def _cut(text, limit=TEXT_MAX) -> str:
+    text = str(text or "").strip()
+    return text if len(text) <= limit else text[:limit - 1].rstrip() + "\u2026"
+
+
 def _plan(card: dict):
     """The layout, in CSS px: a list of ops and the card's height."""
     ops = []
     inner = W - PADX * 2
     y = 30.0
-    eyebrow = str(card.get("eyebrow") or "").strip()
-    lede = str(card.get("lede") or "").strip()
-    title = str(card.get("title") or "").strip()
+    eyebrow = _cut(card.get("eyebrow"))
+    lede = _cut(card.get("lede"))
+    title = _cut(card.get("title"))
     matte = card.get("theme") == "matte"
     if eyebrow and matte:
         # The host's own emails (owner, 11/28/2026): no eyebrow; its news is a plain line.
@@ -169,7 +183,8 @@ def _plan(card: dict):
                 lf = _font("sans", 10.5, 800)
                 ops.append(("spaced_at", str(fact.get("label") or "").upper(), cx, cy + 8.5, lf, 10.5 * 0.16))
             cy += 10.5 + 6
-            for text, is_sub in fact.get("lines") or []:
+            for text, is_sub in list(fact.get("lines") or [])[:6]:
+                text = _cut(text)
                 vf = _font("sans", 14.5, 500 if is_sub else 600)
                 for line in _wrap(vf, text, cell_w - 12):
                     cy += 20.3
@@ -186,14 +201,14 @@ def _plan(card: dict):
     bf = _font("sans", 15, 400)
     for block in card.get("fixed") or []:
         y += 18                                   # the block's top margin, as in the HTML card
-        for para in str(block or "").replace("\r", "").split("\n"):
+        for para in _cut(block, BLOCK_MAX).replace("\r", "").split("\n"):
             if not para.strip():
                 y += 12
                 continue
             for line in _wrap(bf, para, inner):
                 ops.append(("left", line, PADX, y + 17, bf, "ink"))
                 y += 24                           # 15 px at a 1.6 line height
-    return ops, int(round(y + 26))
+    return ops, min(int(round(y + 26)), MAX_CARD_H)
 
 
 def _wrap_spaced(font, text: str, spacing: float, max_px: float) -> list:

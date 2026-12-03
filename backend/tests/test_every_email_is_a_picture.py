@@ -452,3 +452,35 @@ def test_the_nightly_purge_job_runs_the_picture_purge(monkeypatch):
     monkeypatch.setattr(mod, "purge_old_email_cards", cards)
     monkeypatch.setattr(mod, "close_pool", close)
     assert asyncio.run(mod.main()) == 0 and calls == [("photos", 90), ("cards", 90)]
+
+
+# ── A long name can't exhaust the server (delta review for SEC-4 C5, 12/3/2026) ──
+# The event name has no length cap, and the picture grew as tall as its title;
+# _paper then scaled the paper's width with its height, so memory grew with the
+# square of the name's length (12k characters drew a 2.95 GB card). Any signed-in
+# account could name an event that way and invite one co-host. The card now
+# caps each line of text and its own height; the paper never scales past it.
+def test_a_huge_name_draws_a_bounded_card():
+    import io as _io
+    import tracemalloc
+    from PIL import Image as _Image
+    from app import email_card as ec
+    card = {"title": "Party " * 2000, "lede": "x " * 3000, "eyebrow": "y " * 3000,
+            "facts": [{"label": "When", "lines": [("z " * 3000, False)]}],
+            "fixed": ["w " * 20000]}
+    _ops, h = ec._plan(card)
+    assert h <= ec.MAX_CARD_H, h
+    tracemalloc.start()
+    jpeg = ec.draw_card(card)
+    peak = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    assert _Image.open(_io.BytesIO(jpeg)).height <= ec.MAX_CARD_H * ec.S
+    assert peak < 200 * 1024 * 1024, f"peak {peak / 1e6:.0f} MB"
+
+
+def test_an_ordinary_card_is_unchanged_by_the_caps():
+    from app import email_card as ec
+    card = {"title": "Reyes Friendsgiving", "lede": "You're invited",
+            "facts": [{"label": "When", "lines": [("Thursday, November 26", False), ("4:00 PM", True)]}]}
+    ops, h = ec._plan(card)
+    assert any(op[1] == "Reyes Friendsgiving" for op in ops) and h < 600
