@@ -57,10 +57,16 @@ export default function InvitePage({ ev, save, nav, status, onDesign, openSheet 
   const saved = savedInviteDraft(ev);
   const voices = useMemo(() => { try { return inviteVoicesFor(ev); } catch { return ['as-written']; } }, [ev]);
   const [voice, setVoice] = useState(() => (saved && voices.includes(saved.voice) ? saved.voice : 'as-written'));
-  // openSheet: the shell opened this page on one of its sheets (?parts=new): "What went
-  // out", and every hostv2 invite door (one invite path, owner report 12/2/2026):
-  // the send sheet (only once nothing is missing, as its button), the words, the copy.
-  const [sending, setSending] = useState(() => openSheet === 'send' && !gaps.length);
+  // Guests added after the invite went out (lib/guestRows lateInvite): the
+  // button invites only them, and the send sheet is titled the same (audit F-10).
+  const late = lateInvite(ev);
+  // The send sheet's title, fixed when it opens (audit F-10): its own sends make
+  // the rest "late", and the title must not change under her. null: closed.
+  // openSheet: the shell opened this page on one of its sheets (?parts=new): "What
+  // went out", and every hostv2 invite door (one invite path, owner report
+  // 12/2/2026): the send sheet (only once nothing is missing, as its button),
+  // the words, the copy.
+  const [sending, setSending] = useState(() => (openSheet === 'send' && !gaps.length ? (late ? late.label : 'Send the invite') : null));
   const [sheet, setSheet] = useState(() => (openSheet === 'sent' ? (ev.invitesSentMessage ? 'sent' : null) : openSheet === 'words' || openSheet === 'copy' ? openSheet : null)); // words | copy | sent
   const profile = useMemo(readProfile, []);
   const subject = useMemo(() => { try { return draftInvite(ev, profile, { voice }).subject || 'You’re invited'; } catch { return 'You’re invited'; } }, [ev, profile, voice]);
@@ -72,7 +78,6 @@ export default function InvitePage({ ev, save, nav, status, onDesign, openSheet 
   const isSaved = !!saved && saved.voice === voice && saved.body === body;
   const gift = (ev.giftWish && ev.giftWish.mode) || null;
   const wentOut = sentSummary(ev);
-  const late = lateInvite(ev);
 
   return (<>
     <main className="view" data-view="invite">
@@ -139,11 +144,11 @@ export default function InvitePage({ ev, save, nav, status, onDesign, openSheet 
         : <a className="primary" href="../hostv2/">Add what’s missing in the current app</a>)
       : (<>
         {late && <p className="fine" data-late-guests>{late.line}</p>}
-        <button className="primary" data-open-send onClick={() => setSending(true)}>{late ? late.label : ev.invitesSentAt ? 'Send it again' : 'Send the invite'}</button>
+        <button className="primary" data-open-send onClick={() => setSending(late ? late.label : 'Send the invite')}>{late ? late.label : ev.invitesSentAt ? 'Send it again' : 'Send the invite'}</button>
       </>)}</div>
     {sheet === 'words' && <WordsSheet ev={ev} body={body} voice={voice} save={save} onDone={() => setSheet(null)} />}
     {sheet === 'copy' && <CopySheet ev={ev} body={body} onDone={() => setSheet(null)} />}
     {sheet === 'sent' && <SentSheet ev={ev} onDone={() => setSheet(null)} />}
-    {sending && <SendSheet ev={ev} draft={body} subject={subject} voice={voice} hostName={(profile && profile.name) || ''} save={save} onDone={() => setSending(false)} />}
+    {sending && <SendSheet ev={ev} draft={body} subject={subject} voice={voice} hostName={(profile && profile.name) || ''} save={save} onDone={() => setSending(null)} title={sending} />}
   </>);
 }

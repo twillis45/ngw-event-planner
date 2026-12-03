@@ -48,7 +48,8 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
     await expect(inv.locator('[data-late-guests]')).toHaveText('Priya Shah and Dev Okafor were added after your invite went out. They get the same message by email or text.');
     await expect(inv.locator('[data-open-send]')).toHaveText('Invite 2 new guests');
     await inv.locator('[data-open-send]').click();
-    await expect(page.getByRole('dialog', { name: 'Send the invite' })).toBeVisible();
+    // One name for the act (Guests path audit F-10, 12/3/2026): the sheet is titled like its button.
+    await expect(page.getByRole('dialog', { name: 'Invite 2 new guests' })).toBeVisible();
   });
 
   test(`what went out: when, the words, who got it, read only — ${w}x${h}`, async ({ page }) => {

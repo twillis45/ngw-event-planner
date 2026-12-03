@@ -428,6 +428,10 @@ const VIEWPORT_INDEPENDENT = [
   '**/guestPhotosLiveInUpdates.spec.mjs',
   // Its own viewports, 390 and 1194 (Messages lives in Updates and questions, Guests path audit F-06, owner 12/3/2026).
   '**/messagesLiveInUpdates.spec.mjs',
+  // Its own viewports, 390 and 1194, on its own 5277 bundle (a send waits for the save, owner report 12/2/2026).
+  '**/aSendWaitsForTheSave.spec.mjs',
+  // Its own viewports, 390 and 1194, on its own 5277 bundle (each guest gets one line, Guests path audit F-07/F-08/F-11/F-12).
+  '**/eachGuestGetsOneLine.spec.mjs',
 ];
 
 const NON_RESPONSIVE = [...SELF_PINNED, ...VIEWPORT_INDEPENDENT];

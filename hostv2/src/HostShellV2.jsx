@@ -22145,7 +22145,9 @@ export default function HostShellV2() {
               const linkBox = noLink ? (
                 <div className="si-warn" role="alert" data-link-not-ready>
                   <p><b>Your reply link isn’t ready.</b>{' '}
-                    {sheet.linkReason === 'unpublished' && !session
+                    {/* FREEZE EXCEPTION (integrity, audit F-12, 12/3/2026): the words promise
+                        sign-in only when the Sign in button is there to keep it. */}
+                    {sheet.linkReason === 'unpublished' && !session && isSupabaseConfigured()
                       ? 'Sign in to save this plan, then try again.'
                       : 'Check your connection and try again.'} Nothing can go out without it.</p>
                   {sheet.linkReason === 'unpublished' && !session && isSupabaseConfigured()
