@@ -61,6 +61,7 @@ import GuestPhotosV2 from './GuestPhotosV2.jsx';
 import { isGuestMessagesApiConfigured, recordInviteOpened, inviteDeviceId } from '@app/lib/api/guestMessages';
 import { isGuestPhotosApiConfigured } from '@app/lib/api/guestPhotos';
 import { MEALS, ALLERGENS, DIET_RULES } from '@app/lib/dietOptions';
+import { rsvpContactLine } from '@app/lib/rsvpContactLine';
 
 // Identity crest — the SAME registry the app's glyph system reads (real PD
 // artwork; artwork doctrine), and the HOST'S call whether it appears:
@@ -1490,7 +1491,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
                           the host sees it (the roster never travels to guests;
                           the invite shows first names only). */}
                       <div className="shelf-label" style={{ margin: '14px 0 6px' }}>How to reach you — optional</div>
-                      <p className="grounding" style={{ margin: '0 0 6px' }}>A phone or email lets your host reach you with day-of details. Only your host sees it — skip it if you’d rather not.</p>
+                      <p className="grounding" style={{ margin: '0 0 6px' }}>{rsvpContactLine(hostFirst)}</p>
                       <ContactInput kind="phone" label="Your phone — optional" className="field" style={{ maxWidth: 'none', fontSize: 'var(--t-input)' }} placeholder="Phone"
                         value={contactPhone} onWrite={setContactPhone} problemClassName="inv2-fine contact-problem-guest" problemSuffix="Your reply sends either way." />
                       <ContactInput kind="email" label="Your email — optional" className="field" style={{ maxWidth: 'none', marginTop: 8, fontSize: 'var(--t-input)' }} placeholder="Email"

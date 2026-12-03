@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-03",
+    "through": "v2026.12.03.7",
+    "headline": "Your guests see who gets their phone or email",
+    "bullets": [
+      "When a guest leaves a phone or email on your invite page, it now says you will use it to send updates and day-of details, and that only you and anyone hosting with you can see it."
+    ]
+  },
+  {
+    "date": "2026-12-03",
     "through": "v2026.12.03.5",
     "headline": "A shared invite link counts as sent",
     "bullets": [
