@@ -158,6 +158,48 @@ export function PeopleHero({ event, src, fixture }) {
  * — `confirmedCovers` and `kidsTotal` still drive food and seating exactly as
  * before; they simply stopped narrating themselves on the primary surface.
  */
+// ONE COMPONENT, NOT ONE PER RENDER (coordinator, 12/3/2026; W8). These were
+// made inside AttendanceDecision and StillUnknown, so every toggle handed React
+// new component types and it remounted the disclosure she had just pressed:
+// keyboard focus fell to the page (aDisclosureKeepsItsFocus). Module-level
+// now, their state passed in. The same defect as After's gift card (48af96e40).
+const AttFig = ({ solemn, children }) => (
+  <span className="mega" style={{ margin: 0, ...(solemn ? { fontFamily: 'var(--serif-read)', fontWeight: 600 } : null) }}>{children}</span>
+);
+const AttGuide = ({ children }) => (
+  <p style={{ margin: '4px 0 0', fontFamily: 'var(--serif-read)', fontStyle: 'normal', fontSize: 'var(--t-sub)', color: 'var(--ink-soft)' }}>{children}</p>
+);
+const AttMore = ({ label, why, setWhy, children }) => (
+  <>
+    <button onClick={() => setWhy((o) => !o)} aria-expanded={why}
+      style={{ marginTop: 'var(--sp-3)', background: 'none', border: 'none', padding: '6px 0', font: 'inherit', fontSize: 'var(--t-pill)', fontWeight: 650, color: 'var(--steel-soft)', cursor: 'pointer' }}>
+      {why ? 'Less' : label}
+    </button>
+    {why ? <div style={{ marginTop: 'var(--sp-2)' }}>{children}</div> : null}
+  </>
+);
+const CountRow = ({ mark, title, note, onToggle, expanded, children }) => (
+  <div style={{ padding: '9px 0' }}>
+    <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+      <span aria-hidden="true" style={{ color: 'var(--steel-soft)', fontSize: 13, lineHeight: '20px', flex: '0 0 auto' }}>{mark}</span>
+      <div style={{ minWidth: 0, flex: 1 }}>
+        <div style={{ fontSize: 'var(--t-row)', color: 'var(--ink)', lineHeight: 1.35 }}>{title}</div>
+        {note ? (
+          <div style={{ marginTop: 2, fontFamily: 'var(--serif-read)', fontStyle: 'normal', fontSize: 'var(--t-body-s)', color: 'var(--ink-soft)' }}>
+            {note}
+          </div>
+        ) : null}
+        {onToggle ? (
+          <button className="pr-quiet" aria-expanded={!!expanded} onClick={onToggle}>
+            {expanded ? 'Hide who' : 'Who'}
+          </button>
+        ) : null}
+        {expanded ? children : null}
+      </div>
+    </div>
+  </div>
+);
+
 export function AttendanceDecision({ event, solemn, onConfirmCount, onAdjust, adjusting }) {
   const s = attendanceStatement(event);
   const [why, setWhy] = React.useState(false);
@@ -173,21 +215,6 @@ export function AttendanceDecision({ event, solemn, onConfirmCount, onAdjust, ad
   }
 
   const estimate = s.standing === 'expected' && s.confirmable;
-  const Fig = ({ children }) => (
-    <span className="mega" style={{ margin: 0, ...(solemn ? { fontFamily: 'var(--serif-read)', fontWeight: 600 } : null) }}>{children}</span>
-  );
-  const Guide = ({ children }) => (
-    <p style={{ margin: '4px 0 0', fontFamily: 'var(--serif-read)', fontStyle: 'normal', fontSize: 'var(--t-sub)', color: 'var(--ink-soft)' }}>{children}</p>
-  );
-  const More = ({ label, children }) => (
-    <>
-      <button onClick={() => setWhy((o) => !o)} aria-expanded={why}
-        style={{ marginTop: 'var(--sp-3)', background: 'none', border: 'none', padding: '6px 0', font: 'inherit', fontSize: 'var(--t-pill)', fontWeight: 650, color: 'var(--steel-soft)', cursor: 'pointer' }}>
-        {why ? 'Less' : label}
-      </button>
-      {why ? <div style={{ marginTop: 'var(--sp-2)' }}>{children}</div> : null}
-    </>
-  );
 
   return (
     <div className="people-tight" style={{ padding: 'var(--sp-6) 0 var(--sp-5)' }}>
@@ -199,10 +226,10 @@ export function AttendanceDecision({ event, solemn, onConfirmCount, onAdjust, ad
             Plan around
           </div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-            <Fig>{s.confirmable}</Fig>
+            <AttFig solemn={solemn}>{s.confirmable}</AttFig>
             <span style={{ fontSize: 'var(--t-sub)', fontWeight: 600, color: 'var(--muted)' }}>guests</span>
           </div>
-          <Guide>We’d expect {s.figure} on the day. Nobody has replied yet.</Guide>
+          <AttGuide>We’d expect {s.figure} on the day. Nobody has replied yet.</AttGuide>
           <div style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', marginTop: 'var(--sp-4)', flexWrap: 'wrap' }}>
             <button className="cta" onClick={() => onConfirmCount && onConfirmCount(s.confirmable)}>
               Plan for {s.confirmable}
@@ -214,34 +241,34 @@ export function AttendanceDecision({ event, solemn, onConfirmCount, onAdjust, ad
               </button>
             ) : null}
           </div>
-          <More label="Why this number">
+          <AttMore why={why} setWhy={setWhy} label="Why this number">
             {s.because ? <p className="grounding" style={{ margin: '0 0 6px' }}>{s.because}</p> : null}
             <p className="grounding" style={{ margin: 0 }}>
               It stays out of anything we send — invites, vendor briefs, the caterer — until you confirm it.
             </p>
-          </More>
+          </AttMore>
         </>
       ) : (
         <>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-            <Fig>{s.figure}</Fig>
+            <AttFig solemn={solemn}>{s.figure}</AttFig>
             <span style={{ fontSize: 'var(--t-sub)', fontWeight: 600, color: 'var(--muted)' }}>{s.unit}</span>
           </div>
-          <Guide>{s.headline}</Guide>
+          <AttGuide>{s.headline}</AttGuide>
           {/* §3: "What's behind this" was a label for NGW's reasoning, and
               sitting one line above the One Move card it read as that card's
               heading. These name what the disclosure actually CONTAINS — who is
               counted — so it attaches upward to the number instead of downward
               to the consequence. */}
           {(s.because || s.preparingFor) ? (
-            <More label={s.standing === 'replied' ? 'Who’s counted' : 'How that’s counted'}>
+            <AttMore why={why} setWhy={setWhy} label={s.standing === 'replied' ? 'Who’s counted' : 'How that’s counted'}>
               {s.because ? <p className="grounding" style={{ margin: '0 0 6px' }}>{s.because}</p> : null}
               {s.preparingFor ? (
                 <p className="grounding" style={{ margin: '0 0 6px' }}>
                   The plan buys for {s.preparingFor} — the larger of your yeses and the number you told us to expect.
                 </p>
               ) : null}
-            </More>
+            </AttMore>
           ) : null}
         </>
       )}
@@ -300,27 +327,6 @@ export function StillUnknown({ needs }) {
     return [...m.entries()];
   };
 
-  const Row = ({ mark, title, note, onToggle, expanded, children }) => (
-    <div style={{ padding: '9px 0' }}>
-      <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-        <span aria-hidden="true" style={{ color: 'var(--steel-soft)', fontSize: 13, lineHeight: '20px', flex: '0 0 auto' }}>{mark}</span>
-        <div style={{ minWidth: 0, flex: 1 }}>
-          <div style={{ fontSize: 'var(--t-row)', color: 'var(--ink)', lineHeight: 1.35 }}>{title}</div>
-          {note ? (
-            <div style={{ marginTop: 2, fontFamily: 'var(--serif-read)', fontStyle: 'normal', fontSize: 'var(--t-body-s)', color: 'var(--ink-soft)' }}>
-              {note}
-            </div>
-          ) : null}
-          {onToggle ? (
-            <button className="pr-quiet" aria-expanded={!!expanded} onClick={onToggle}>
-              {expanded ? 'Hide who' : 'Who'}
-            </button>
-          ) : null}
-          {expanded ? children : null}
-        </div>
-      </div>
-    </div>
-  );
 
   return (
     <div style={{ padding: '0 0 var(--sp-4)' }}>
@@ -336,7 +342,7 @@ export function StillUnknown({ needs }) {
             const label = String(group[0].label || '').toLowerCase();
             const one = group.length === 1;
             return (
-              <Row key={'k' + k} mark="✓"
+              <CountRow key={'k' + k} mark="✓"
                 title={one ? `${group[0].who} needs ${label}` : `${group.length} people need ${label}`}
                 note="Their seat and where they stay are both checked against it."
                 onToggle={one ? null : () => setOpenIds((m) => ({ ...m, [k]: !m[k] }))}
@@ -344,7 +350,7 @@ export function StillUnknown({ needs }) {
                 <div style={{ marginTop: 4, fontSize: 'var(--t-body-s)', color: 'var(--muted)', lineHeight: 1.5 }}>
                   {group.map((r) => r.who).join(' · ')}
                 </div>
-              </Row>
+              </CountRow>
             );
           })}
         </>
@@ -362,7 +368,7 @@ export function StillUnknown({ needs }) {
             // dropped, and still never attached to a person.
             const phrases = group.map((r) => r.phrase).filter(Boolean);
             return (
-              <Row key={'o' + k} mark="○"
+              <CountRow key={'o' + k} mark="○"
                 title={group.length === 1 ? `Who needs ${label}` : `Who needs ${label} (${group.length} mentions)`}
                 note={phrases.length
                   ? `${phrases.map((x) => '\u201c' + x + '\u201d').join(' \u00b7 ')} — we won’t guess which person.`
