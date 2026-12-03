@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-03",
+    "through": "v2026.12.03.9",
+    "headline": "Your guests see who reads their questions",
+    "bullets": [
+      "The “Ask your host” box on your invite page now says that only you and anyone hosting with you can see a guest’s question. It used to say only you."
+    ]
+  },
+  {
+    "date": "2026-12-03",
     "through": "v2026.12.03.8",
     "headline": "A picked address keeps its ZIP",
     "bullets": [

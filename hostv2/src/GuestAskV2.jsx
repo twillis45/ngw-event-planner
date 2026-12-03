@@ -17,6 +17,7 @@ import {
 import { rsvpIdempotencyKey, existingRsvpKey } from '@app/lib/api/rsvp';
 import { isMalformedEmail, cleanEmail } from '@app/lib/contactFormat';
 import ContactInput from './ContactInput.jsx';
+import { guestAskLine } from '@app/lib/rsvpContactLine';
 
 const MAX = 1000;
 const fmtWhen = (iso) => {
@@ -131,7 +132,7 @@ export default function GuestAskV2({ code, eventKey, hostName, guestName }) {
         ) : (
           <>
             {msgs.length === 0 && (
-              <p className="grounding" style={{ margin: '0 0 8px' }}>A question about the day — parking, timing, what to bring. Only {hostWord} sees it.</p>
+              <p className="grounding" style={{ margin: '0 0 8px' }}>{guestAskLine(hostFirst)}</p>
             )}
             {!(thread && thread.guest_name) && (
               <input className="field" style={{ maxWidth: 'none', marginBottom: 8, fontSize: 'var(--t-input)' }} placeholder="Your name"

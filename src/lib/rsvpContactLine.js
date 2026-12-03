@@ -16,3 +16,13 @@ export function rsvpReplyNote(hostFirst) {
   const who = name ? `Only ${name} and anyone hosting with them see it` : 'Only your hosts see it';
   return `Your reply goes straight to your host’s plan — nothing to install, no account. ${who}; the guest list stays private.`;
 }
+
+/** The "Ask your host" card's line on the invite. A claimed co-host and the
+ *  event's studio read guest questions too (every host route in
+ *  guest_messages authorizes with rsvp._assert_event_studio_read), so it
+ *  follows the contact line's wording (owner, 12/3/2026, wording A). */
+export function guestAskLine(hostFirst) {
+  const name = String(hostFirst || '').trim();
+  const who = name ? `Only ${name} and anyone hosting with them can see it.` : 'Only your hosts can see it.';
+  return `A question about the day — parking, timing, what to bring. ${who}`;
+}
