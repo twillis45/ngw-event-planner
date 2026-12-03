@@ -9382,6 +9382,11 @@ button.tt-row{ cursor:pointer; }
 /* THE DESKTOP'S TITLE (owner, 11/24/2026): the ☰ leads the date line, a
    full tap square with no words of its own (the rows below say them). */
 .tt-menu{ min-width:var(--tap-min,46px); min-height:var(--tap-min,46px); padding:0; justify-content:flex-start; }
+/* The title line under it overlapped the ☰'s last pixel row on the new shell
+   at 1024x768 (.tt-name took y=102 of a 57-103 square: hit 45 of 46,
+   nothingPressableIsUnderTheFloor). The menu sits above it, so its whole
+   square takes the tap and nothing moves (#417 flip, 12/3/2026). */
+.stagewrap[data-shell] .tt-menu{ z-index:1; }
 /* THE DESKTOP RENAME HINT (owner, 11/24/2026): with a mouse, hovering the
    title shows a pencil and "Double-click to rename" on the title's own line,
    just after the pencil (owner, 11/24/2026: under the title it sat over the
