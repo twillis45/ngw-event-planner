@@ -14,7 +14,7 @@ const door = async (p, re) => { for (const sel of ['[data-shell-row]:visible', '
     if (await all.count()) { await all.first().click(); await p.waitForTimeout(500); const d = p.locator('.sheet').last().locator('.sl-row, [data-door]').filter({ hasText: re }); if (await d.count()) { await d.first().click(); return 'all'; } }
     const any = p.getByRole('button', { name: re }).filter({ visible: true }); if (await any.count()) { await any.first().click(); return 'button'; }
     return null; };
-const EVK = { ...EV, id: 'E2E_TEST_453k', rsvpCode: 'e2etest453kcode', guestMode: 'count', guestEstimate: 20, kidsPolicy: 'kids_welcome', deckLine: 'Come hungry, leave happy', guests: [{ id: 'g0', name: 'Rosa Lane', email: 'rosa@example.com' }] };
+const EVK = { createdAt: day(-15), date: day(20), startTime: '18:00', startTimeSource: 'host', guestCountSource: 'host', vendors: [], budget: [], timeline: [], id: 'E2E_TEST_iv453', name: 'E2E_TEST_ Supper at ours', type: 'Dinner Party', venueKind: 'home', venueAddress: '12 Elm St', venueCity: 'Springfield, VA', guestMode: 'list', guestEstimate: 8, rsvpCode: 'e2e-test-iv453-code', plusOnePolicy: 'plus_one_ok', kidsPolicy: 'kids_welcome', rsvpDeadline: day(10), hostName: 'Dana Lane', hostContact: '(555) 010-2299', deckLine: 'Come hungry, leave happy', guests: [{ id: 'g0', name: 'Rosa Lane', email: 'rosa@example.com' }] };
 const SIZES = [[390, 844], [1194, 834]];
 async function ctx(b, W, H, rec, ev = EV) {
   const c = await b.newContext({ viewport: { width: W, height: H }, isMobile: W === 390, hasTouch: W === 390, timezoneId: 'America/New_York' });
