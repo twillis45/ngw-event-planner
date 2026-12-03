@@ -10,6 +10,7 @@
 // Made-up event; no real names.
 import { test, expect } from '@playwright/test';
 import { PNG } from 'pngjs';
+import { addSheet } from './fixtures.mjs';
 
 const EVENT = (style) => ({
   id: 'cust-solid-ink', rsvpCode: 'solid-ink-code', name: "Sam's Football Watch Party", type: 'Watch Party', date: '2027-01-17',
@@ -80,7 +81,7 @@ for (const [label, style] of CASES) for (const size of SIZES) {
 
     test('the paper is one even colour: no top-left glow, no mottle', async ({ page }) => {
       await open(page, size, style);
-      await page.addStyleTag({ content: '.inv2-sheet > *{visibility:hidden !important}' });
+      await addSheet(page, '.inv2-sheet > *{visibility:hidden !important}');
       await page.waitForTimeout(200);
       const box = await page.locator('.inv2-sheet').boundingBox();
       const clip = { x: box.x, y: box.y, width: box.width, height: Math.min(box.height, size.height - box.y) };
