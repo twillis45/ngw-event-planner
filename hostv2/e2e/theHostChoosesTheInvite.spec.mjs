@@ -337,10 +337,13 @@ test('"See the full invite" shows the whole invite being edited, in place, in th
   // The guest-facing notice, at the invite's very foot, is inside it too.
   const note = await preview(page).getByText(/Just a preview/).first().boundingBox();
   expect(note.y + note.height, 'the preview notice sits inside the frame').toBeLessThanOrEqual(fb.y + fb.height + 1);
-  // And it folds back to the window it was.
+  // And it folds back to the window it was: 340px below 1024 wide, and from 1024
+  // min(560px, 100vh - 260px) in its own column beside the colors (owner,
+  // 12/2/2026, renders approved; was 440px everywhere).
   await page.getByRole('button', { name: 'Show less' }).click();
   await expect(page.getByRole('button', { name: 'See the full invite' })).toBeVisible();
-  expect((await preview(page).boundingBox()).height, 'back to the 440px window').toBeLessThanOrEqual(441);
+  const win = await page.evaluate(() => (innerWidth >= 1024 ? Math.min(560, innerHeight - 260) : 340));
+  expect((await preview(page).boundingBox()).height, `back to the ${win}px window`).toBeLessThanOrEqual(win + 1);
 });
 
 // ─── THE KIT'S DESIGN THIS PAGE: THE SAME FOUR, ON THE DEFAULT (flip triage,

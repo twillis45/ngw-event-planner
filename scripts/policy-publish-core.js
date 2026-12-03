@@ -32,6 +32,8 @@ const POLICIES = Object.freeze([
   { slug: 'privacy', label: 'Privacy', file: 'docs/legal/PRIVACY_POLICY_DRAFT.md' },
   { slug: 'terms', label: 'Terms', file: 'docs/legal/TERMS_OF_SERVICE_DRAFT.md' },
   { slug: 'refunds', label: 'Refunds', file: 'docs/legal/REFUND_POLICY_DRAFT.md' },
+  // Owner, 12/2/2026: where to report a security problem; /.well-known/security.txt names it.
+  { slug: 'security', label: 'Security', file: 'docs/legal/SECURITY_POLICY_DRAFT.md' },
 ]);
 
 const MARKERS = [
@@ -267,8 +269,29 @@ function publishPolicies(sources) {
   return { ok: true, problems: [], pages: results };
 }
 
+// /.well-known/security.txt (RFC 9116), generated from the security page so the
+// contact address lives in ONE place: that page's **Contact:** line (the first
+// address on the page, `page.email`). Expires is the page's effective date plus
+// one year, at midnight EST, so re-publishing with a new date renews it.
+const SITE = 'https://events.noguessworksystems.com';
+const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+function buildSecurityTxt({ email, effective }) {
+  const m = /^([A-Za-z]+)\s+(\d{1,2}),\s+(\d{4})$/.exec(String(effective || '').trim());
+  const month = m ? MONTHS.indexOf(m[1].toLowerCase()) : -1;
+  if (!m || month < 0 || !email) throw new Error(`security.txt needs a contact and an effective date like "December 3, 2026" (got ${JSON.stringify({ email, effective })})`);
+  const expires = new Date(Date.UTC(Number(m[3]) + 1, month, Number(m[2]), 5)).toISOString();
+  return [
+    `Contact: mailto:${email}`,
+    `Expires: ${expires}`,
+    'Preferred-Languages: en',
+    `Policy: ${SITE}/hostv2/legal/security.html`,
+    `Canonical: ${SITE}/.well-known/security.txt`,
+    '',
+  ].join('\n');
+}
+
 function formatProblem(p) {
   return `${p.file}:${p.line}  ${p.marker}  ${p.text}`;
 }
 
-module.exports = { POLICIES, findProblems, stripScaffolding, renderMarkdown, buildPage, publishPolicies, formatProblem };
+module.exports = { POLICIES, findProblems, stripScaffolding, renderMarkdown, buildPage, publishPolicies, formatProblem, buildSecurityTxt };

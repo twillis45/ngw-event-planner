@@ -126,10 +126,10 @@ const backyardBbq = {
   ],
 
   risks: [
-    { id: 'r_fuel', target: 'none', trigger: 'Out of charcoal / empty propane tank', severity: 'high', mitigation: 'Check + buy fuel at 3 days out; keep a spare bag/tank.' },
-    { id: 'r_grillfire', hazard: 'fire', target: 'rain', trigger: 'Grill flare-up or grease fire', severity: 'critical', mitigation: 'NFPA/USFA rules: grill outdoors only, well away from the house, deck rails, and eaves — never a porch or balcony — with a 3-foot kid-and-pet zone, and never left alone while lit. A dirty grill is the top fire factor, so scrape the grease. If a grease fire starts: lid on, burner off, never water; any doubt — everyone away and 911. Cool coals go in a lidded metal can.' },
+    { id: 'r_fuel', target: 'list', trigger: 'Out of charcoal / empty propane tank', severity: 'high', mitigation: 'Check + buy fuel at 3 days out; keep a spare bag/tank.' },
+    { id: 'r_grillfire', hazard: 'fire', target: 'rain', trigger: 'Grill flare-up or grease fire', severity: 'critical', mitigation: 'Grill outdoors only, well away from the house, deck rails and eaves, with a 3-foot zone kids and pets stay out of. Scrape the grease first, and never leave it alone while lit.' },
     { id: 'r_foodsafe', hazard: 'food-poisoning', target: 'food', trigger: 'Food left out in the heat', severity: 'critical', mitigation: 'Keep cold food on ice; don\'t leave perishables out >1h in 90°F+; grill to safe temps.' },
-    { id: 'r_bugs', target: 'none', trigger: 'Mosquitoes / sun run guests off', severity: 'low', mitigation: 'Bug spray, citronella, shade, and water available.' },
+    { id: 'r_bugs', target: 'list', trigger: 'Mosquitoes / sun run guests off', severity: 'low', mitigation: 'Bug spray, citronella, shade, and water available.' },
   ],
 
   contingencies: [

@@ -11,8 +11,12 @@ import { previewUrl } from './deployBase.mjs';
 const SELF_PINNED = [
   // Its own viewports, 390 and 1194 (the new shell and part pages are the default, 12/1/2026).
   '**/theNewShellIsTheDefault.spec.mjs',
+  // Its own viewports, 390 and 1194 (a pescatarian gets a main, owner 12/2/2026).
+  '**/aPescatarianGetsAMain.spec.mjs',
   // Its own viewports, 1194x834, 834x1194 and 1024x1366 (the invite's colors sit by its preview, owner 12/2/2026).
   '**/theInviteColorsSitByThePreview.spec.mjs',
+  // Its own viewports, 1194x834, 834x1194 and 1024x1366 (the Invite page sheet's colors sit by its preview, owner 12/2/2026).
+  '**/theInviteSheetColorsSitByThePreview.spec.mjs',
   // Its own viewports, 390 and 1194 (Esc closes what it opened, 12/1/2026).
   '**/escapeClosesWhatItOpened.spec.mjs',
   // Its own viewports, 390 and 1194 (the invite's copy is one solid ink on an even paper, owner 12/2/2026).
@@ -213,6 +217,8 @@ const SELF_PINNED = [
   '**/everySheetHasAGrabberAndDone.spec.mjs',
   // Its own viewports, 390 and 1194 (a page for each plan part, 11/29/2026).
   '**/eachPartHasItsPage.spec.mjs',
+  '**/aTagTellsLinesApart.spec.mjs',
+  '**/anOpenedItemSpeaksPlainly.spec.mjs',
   '**/whatsSpentHasOneSource.spec.mjs',
   '**/whatYouPaidHasOneEntry.spec.mjs',
   // Its own viewports, 390 and 1194 (the bundle hero answers its own question, owner 11/30/2026).

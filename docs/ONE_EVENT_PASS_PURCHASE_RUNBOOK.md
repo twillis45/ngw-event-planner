@@ -86,6 +86,7 @@ cd hostv2 && npm run dev     # → http://localhost:5199
 
 **Port 5199 is deliberate and it matters.** The backend validates
 `success_url`/`cancel_url` against its origin allowlist, and
+with `NGW_DEV_ORIGINS=1` (set it for local runs; never in production)
 `ALLOWED_ORIGIN_REGEX` defaults to localhost on any port — so `:5199` passes.
 If you serve the UI from somewhere that isn't localhost or a private LAN
 address, `create-pass-session` returns **400 "success_url must point at this

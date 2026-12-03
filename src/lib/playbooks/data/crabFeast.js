@@ -276,7 +276,7 @@ const crabFeast = {
     { id: 'r_boil', target: 'crab', trigger: 'Crabs come out boiled/waterlogged instead of steamed', severity: 'med', mitigation: 'Keep the liquid (water + vinegar + beer) below the rack so the crabs steam in vapor, not submerged. Season heavy per layer and steam ~20–30 min until bright red; don\'t crowd the pot — work in batches.' },
     { id: 'r_cold', target: 'crab', trigger: 'Steamed crabs go cold before the table is ready', severity: 'low', mitigation: 'Time pickup/steam to the start of the feast; transport hot in a cooler or insulated box; have the table covered and tools laid out before the crabs land.' },
     { id: 'r_shell', topic: 'cleanup', target: 'vendors-tab', trigger: 'Shell trash overwhelms the cleanup / starts to smell', severity: 'med', mitigation: 'Keep a shell bucket on the table during; roll the paper-and-shell straight into heavy contractor bags; double-bag and get it out of the house/heat quickly (it sours fast in summer).' },
-    { id: 'r_seafood', hazard: 'allergy', target: 'crab', trigger: 'A guest has a shellfish allergy', severity: 'critical', mitigation: 'Ask ahead. Have a clearly separate non-shellfish plate (corn, slaw, potato salad, a grilled item) and keep it away from the crab/shrimp steam and tools.' },
+    { id: 'r_seafood', hazard: 'allergy', target: 'diet', trigger: 'A guest has a shellfish allergy', severity: 'critical', mitigation: 'Ask ahead. Have a clearly separate non-shellfish plate (corn, slaw, potato salad, a grilled item) and keep it away from the crab/shrimp steam and tools.' },
   ],
 
   contingencies: [

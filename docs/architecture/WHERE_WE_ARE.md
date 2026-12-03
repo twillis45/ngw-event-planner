@@ -1,5 +1,17 @@
 # Where We Are -- live status board
 
+## December 2, 2026 (day) — eight more releases, and the app moves to its own address
+
+Eight more releases went out one at a time through the day, from the full bar buying its liquor at 6:38 AM to batch 7 at 2:13 PM Eastern, and each was checked on the live site afterwards: every check passed, apart from a few misses that were the probes' own. Among them: safety risks lead What could go wrong, the invitation prints in one solid ink, what you've spent is counted from the shopping list and what you paid can be entered right on the row, and on the day of the event the Next bar says what the hero's button says.
+
+The app now lives at events.noguessworksystems.com. It works over https; the old github.io address forwards to the plain-http version, which can't reach the server, so turning on Enforce HTTPS is the open step. Plans made while signed out at the old address stay with that address.
+
+## December 1–2, 2026 — three more parts get their own page, and the app stops overclaiming
+
+Wave 2's group C is built. Behind the step-by-step switch, Your checklist, What could go wrong and Make it yours each open as their own page in the shape every part page now shares: one strong headline, one sentence, the part's own content, and Start to finish. On the checklist, Start to finish is the list itself, the months and weeks up to the day; on the risks page, every risk gets a full row with its tier under its name; Make it yours asks one thing at a time and opens with who it's for, or, on a new plan, "What matters most about this one?", the owner's host-speak replacement for "What are we really protecting?", which every host now sees on the old sheet too. The checklist and the risks pages are merged; Make it yours (#429) waits in the queue.
+
+Two honesty fixes came out of the owner's iPad: the Guests page said the invite was "Sent" with no one named, and now says what happened ("Link shared", "You marked it sent", or "Sent to N"), everywhere the invite's state appears; and every part page's top bar became ground the page can't scroll under. Two date bombs (a test plan drifting into Christmas-week pricing, and a test date that is a different day at UTC−11 and UTC+14) and a Node 20 import trap are recorded in HANDOFF. Still waiting on the owner: six rulings on which risks count as Safety, across every playbook.
+
 ## December 2, 2026 (early morning) — four releases overnight, and the Next bar is live
 
 Four merges went out one at a time between 1:26 and 5:29 AM Eastern: six small fixes, the docked part pages (behind a flag), five reviewed fixes, and the Next bar change, which is now live. On the live site the bar no longer covers the button it repeats, says the button's words, and its tap makes the call; checked on a short landscape screen and an iPad-sized one, light and dark, with no page errors. A merge just before midnight is named for the day it deploys, and HANDOFF records what that does to What's new.
