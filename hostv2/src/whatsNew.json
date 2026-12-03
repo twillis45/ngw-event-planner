@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-03",
+    "through": "v2026.12.03.8",
+    "headline": "Your invite's message stands apart from its tone choices",
+    "bullets": [
+      "On Your invite, the message your guests get now sits on its own raised card, set apart from the tone choices above it.",
+      "As written, Tighter, Warmer, Playful and Formal now fit on one row.",
+      "Save this version is now a button of its own, set apart from the note about the reply link."
+    ]
+  },
+  {
+    "date": "2026-12-03",
     "through": "v2026.12.03.6",
     "headline": "A plan from your other account says where it lives",
     "bullets": [
