@@ -131,7 +131,7 @@ import { answerPlanQuestion } from '@app/lib/askPlan';
 import { askExchange, appendAskExchange, attachBroaderLook } from '@app/lib/askHistory';
 import { runOrchestration } from '@app/lib/orchestrator';
 import { orchestratorStreamTransport, isOrchestratorApiConfigured } from '@app/lib/orchestratorClient';
-import { formatPhoneUS, isMalformedEmail } from '@app/lib/contactFormat';
+import { formatPhoneUS, phoneForStore, phoneHref, isMalformedEmail, emailProblem, cleanEmail } from '@app/lib/contactFormat';
 import ContactInput from './ContactInput.jsx';
 import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
@@ -2707,8 +2707,11 @@ export default function HostShellV2() {
   // tick records the opt-in on a new account (lib/marketingConsent).
   const [offersOptIn, setOffersOptIn] = useState(false);
   const sendMagicLink = async () => {
-    const em = authEmail.trim();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { setAuthErr('A real email address — the sign-in link goes there.'); return; }
+    // lib/contactFormat (owner, 12/2/2026: "Format verification everywhere.").
+    // A blank asks for one; a typo is named under the field, as she leaves it.
+    const em = cleanEmail(authEmail);
+    if (!em) { setAuthErr('A real email address — the sign-in link goes there.'); return; }
+    if (emailProblem(em)) { setAuthErr(''); return; }
     const gate = signInSendDecision({ checkOn: signInCheckOn(), token: captchaToken, failed: captchaFailed });
     if (!gate.send) { setAuthErr(gate.message); return; }
     setAuthBusy(true); setAuthErr('');
@@ -2754,8 +2757,8 @@ export default function HostShellV2() {
                     </>
                   ) : (
                     <>
-                      <input className="field" style={{ maxWidth: 'none' }} type="email" placeholder="you@example.com" value={authEmail}
-                        onChange={e => { setAuthEmail(e.target.value); setAuthErr(''); }} aria-label="Email for sign-in link" />
+                      <ContactInput kind="email" label="Email for sign-in link" className="field" style={{ maxWidth: 'none' }} placeholder="you@example.com"
+                        value={authEmail} onWrite={(v) => { setAuthEmail(v); setAuthErr(''); }} problemClassName="grounding warn-note" />
                       <label className="grounding" data-offers-opt-in style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'flex-start', margin: 'var(--sp-2) 0 0', cursor: 'pointer' }}>
                         <input type="checkbox" checked={offersOptIn} onChange={e => setOffersOptIn(e.target.checked)} style={{ marginTop: 4, flex: 'none' }} />
                         <span>{MARKETING_OPT_IN_LABEL}</span>
@@ -22760,7 +22763,7 @@ export default function HostShellV2() {
                     const ci = cvbIntelFor(event);
                     const savedCvb = ci.contact;
                     const saveCvb = () => {
-                      const c = { name: cvbForm.name.trim(), phone: cvbForm.phone.trim(), url: cvbForm.url.trim() };
+                      const c = { name: cvbForm.name.trim(), phone: phoneForStore(cvbForm.phone), url: cvbForm.url.trim() };
                       if (!c.name && !c.phone && !c.url) { toast('Nothing to save yet — add a name, number, or site.'); return; }
                       patchEvent({ cvb: { ...(event.cvb || {}), ...c } }, 'Bureau contact saved — it rides this row now.');
                       setCvbForm({ name: '', phone: '', url: '' });
@@ -22785,8 +22788,10 @@ export default function HostShellV2() {
                                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                                   <input className="field" style={{ flex: '1 1 120px' }} placeholder="Bureau name" value={cvbForm.name}
                                     onChange={e => setCvbForm(f => ({ ...f, name: e.target.value }))} />
-                                  <input className="field" style={{ flex: '1 1 100px' }} placeholder="Phone" inputMode="tel" value={cvbForm.phone}
-                                    onChange={e => setCvbForm(f => ({ ...f, phone: e.target.value }))} />
+                                  <span style={{ flex: '1 1 100px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                                    <ContactInput kind="phone" label="Bureau phone" className="field" placeholder="Phone" value={cvbForm.phone}
+                                      onWrite={(x) => setCvbForm(f => ({ ...f, phone: x }))} problemClassName="grounding warn-note" />
+                                  </span>
                                   <input className="field" style={{ flex: '1 1 120px' }} placeholder="Website" inputMode="url" value={cvbForm.url}
                                     onChange={e => setCvbForm(f => ({ ...f, url: e.target.value }))} />
                                   <button className="mini" onClick={saveCvb}>Save</button>
@@ -25705,10 +25710,9 @@ export default function HostShellV2() {
                           <div className="vd-group" data-vgroup="reach">
                             <div className="shelf-label vd-group-label"><span>Reach them</span>{axesBy.communication ? <span className={'vd-group-state' + (axisWarn('communication') ? ' warn' : '')}>{axesBy.communication.note}</span> : null}</div>
                             <label className="vd-field" htmlFor={'v-phone-' + v.id}><span className="of vd-label">Phone</span>
-                              <input id={'v-phone-' + v.id} className="field vd-input" type="tel" value={v.phone || ''} onChange={e => writeVendor(v.id, { phone: formatPhoneUS(e.target.value) }, null)} /></label>
+                              <ContactInput kind="phone" label="Phone" id={'v-phone-' + v.id} className="field vd-input" value={v.phone} onWrite={(x) => writeVendor(v.id, { phone: x }, null)} problemClassName="grounding warn-note" /></label>
                             <label className="vd-field" htmlFor={'v-email-' + v.id}><span className="of vd-label">Email</span>
-                              <input id={'v-email-' + v.id} className="field vd-input" type="email" value={v.email || ''} onChange={e => writeVendor(v.id, { email: e.target.value }, null)} aria-invalid={isMalformedEmail(v.email)} /></label>
-                            {isMalformedEmail(v.email) && <p className="grounding warn-note" role="alert" style={{ margin: '-4px 0 var(--sp-2)' }}>That doesn’t look like an email address.</p>}
+                              <ContactInput kind="email" label="Email" id={'v-email-' + v.id} className="field vd-input" value={v.email} onWrite={(x) => writeVendor(v.id, { email: x }, null)} problemClassName="grounding warn-note" /></label>
                             {/* contactName rides the details' whitelist: the page opens "Hi <name>," (VB2). */}
                             <label className="vd-field" htmlFor={'v-contact-' + v.id}><span className="of vd-label">Your contact there</span>
                               <input id={'v-contact-' + v.id} className="field vd-input" value={v.contactName || ''} onChange={e => writeVendor(v.id, { contactName: e.target.value }, null)} /></label>
@@ -25815,7 +25819,7 @@ export default function HostShellV2() {
                                 <span className="tag plan" style={vConfirm.state === 'confirmed' ? { color: 'var(--ok)', background: 'var(--ok-tint)' } : { color: 'var(--warn)', background: 'var(--warn-tint)' }}>{vConfirm.state === 'confirmed' ? 'confirmed' : 'issue'}</span>
                               </div>
                               {(vConfirm.on_site_name || vConfirm.on_site_phone) && (
-                                <p className="grounding" style={{ margin: '0 0 2px' }}>On-site: {[vConfirm.on_site_name, vConfirm.on_site_phone].filter(Boolean).join(' · ')}</p>
+                                <p className="grounding" style={{ margin: '0 0 2px' }}>On-site: {[vConfirm.on_site_name, formatPhoneUS(vConfirm.on_site_phone)].filter(Boolean).join(' · ')}</p>
                               )}
                               {vConfirm.note && <p className="grounding" style={{ margin: '0 0 2px' }}>“{vConfirm.note}”</p>}
                               <p className="grounding" style={{ margin: 0, color: 'var(--faint)' }}>Answered {(() => { try { return new Date(vConfirm.updated_at || vConfirm.submitted_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch { return 'recently'; } })()} — from the details link you sent.</p>
@@ -26370,8 +26374,8 @@ export default function HostShellV2() {
                                     <input id={'v-dayof-name-' + v.id} className="field vd-input" placeholder="day-of contact name"
                                       value={event.briefContactName || ''} onChange={e => patchEvent({ briefContactName: e.target.value })} aria-label="Day-of contact name vendors see" /></label>
                                   <label className="vd-field" htmlFor={'v-dayof-phone-' + v.id}><span className="of vd-label">Their phone</span>
-                                    <input id={'v-dayof-phone-' + v.id} className="field vd-input" placeholder="their phone" type="tel"
-                                      value={event.briefContactPhone || ''} onChange={e => patchEvent({ briefContactPhone: formatPhoneUS(e.target.value) })} aria-label="Day-of contact phone vendors see" /></label>
+                                    <ContactInput kind="phone" label="Day-of contact phone vendors see" id={'v-dayof-phone-' + v.id} className="field vd-input" placeholder="their phone"
+                                      value={event.briefContactPhone} onWrite={(x) => patchEvent({ briefContactPhone: x })} problemClassName="grounding warn-note" /></label>
                                   <p className="vc-detail" style={{ margin: 'var(--sp-2) 0 0' }}>{(v.name || 'They')} will see only their arrival time, your address, their part of the day, who to call, and — if they bring food, drink or rentals — your guest count. Nothing about budget, payments, guests’ names, or other vendors.</p>
                                 </>
                               )}
@@ -27372,8 +27376,11 @@ export default function HostShellV2() {
               const guestDetail = (g, i) => {
                 const name = String(g.name || '').trim();
                 const first = name.split(/\s+/)[0] || 'them';
-                const digits = String(g.phone || '').replace(/[^+\d]/g, ''); // sms:/tel: want digits, not "(919) 555-…"
-                const email = String(g.email || '').trim();
+                // sms:/tel: dial the full number (E.164), and only a number that
+                // can be dialed: no Call or Text for one still being typed
+                // (lib/contactFormat; owner, 12/2/2026).
+                const digits = (phoneHref(g.phone, 'tel') || '').replace(/^tel:/, '');
+                const email = emailProblem(g.email) ? '' : cleanEmail(g.email);
                 const kids = Number(g.kids) || 0;
                 const plus = plusOneCount(g);
                 const party = 1 + plus + kids;

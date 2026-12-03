@@ -22,6 +22,7 @@
 
 import { venueFor } from './venueFor';
 import { DESTINATION_SOURCES } from './knowledge/destinationContext';
+import { formatPhoneUS, phoneHref } from './contactFormat';
 
 const search = (q) => 'https://www.google.com/search?q=' + encodeURIComponent(q);
 
@@ -30,14 +31,16 @@ const search = (q) => 'https://www.google.com/search?q=' + encodeURIComponent(q)
 export function normalizeCvbContact(raw) {
   const c = raw || {};
   const name = String(c.name || '').trim();
-  const phone = String(c.phone || '').trim();
+  // Shown the one way every phone reads (lib/contactFormat); a number that
+  // isn't a complete one is shown as it was saved.
+  const phone = formatPhoneUS(String(c.phone || '').trim());
   const url = String(c.url || '').trim();
   const email = String(c.email || '').trim();
   if (!name && !phone && !url && !email) return null;
   const dial = phone.replace(/[^\d+]/g, '');
   return {
     name, phone, url, email,
-    telHref: dial.length >= 7 ? `tel:${dial}` : null,
+    telHref: phoneHref(phone, 'tel') || (dial.length >= 7 ? `tel:${dial}` : null),
     siteHref: /^https?:\/\//i.test(url) ? url : (/^[^\s/]+\.[^\s]{2,}$/.test(url) ? `https://${url}` : null),
     mailHref: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? `mailto:${email}` : null,
   };

@@ -40,7 +40,8 @@ describe('cvb intelligence', () => {
   test('contact is host-entered: absent stays null, entered yields real links', () => {
     expect(cvbIntelFor(EV).contact).toBe(null);
     const withContact = cvbIntelFor({ ...EV, cvb: { name: 'Garrett County CVB', phone: '(301) 555-0100', url: 'visitdeepcreek.com', email: 'info@visitdeepcreek.com' } });
-    expect(withContact.contact.telHref).toBe('tel:3015550100');
+    // 12/3/2026: a complete US number dials in E.164 (lib/contactFormat phoneHref).
+    expect(withContact.contact.telHref).toBe('tel:+13015550100');
     expect(withContact.contact.siteHref).toBe('https://visitdeepcreek.com');
     expect(withContact.contact.mailHref).toBe('mailto:info@visitdeepcreek.com');
   });

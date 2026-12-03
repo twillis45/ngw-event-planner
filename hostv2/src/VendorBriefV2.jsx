@@ -30,7 +30,8 @@ import { fetchPublicVendorBrief, isVendorBriefApiConfigured, looksLikeBriefCode,
 import { buildConfirmationPayload } from '@app/lib/vendorBriefConfirm';
 import { snapshotStillLive } from '@app/lib/vendorBriefSunset';
 import { briefShowsHeadcount, briefFeedsGuests, briefDietLine } from '@app/lib/vendorBrief';
-import { formatPhoneUS } from '@app/lib/contactFormat';
+import { formatPhoneUS, phoneHref } from '@app/lib/contactFormat';
+import ContactInput from './ContactInput.jsx';
 import { toneVarsFor } from './inviteShared.js';
 import { clock12 } from '@app/lib/clock';
 import { fmtLongSpan } from '@app/lib/doItForMe';
@@ -60,7 +61,8 @@ const fmtDate = (d) => {
   return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
     .toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 };
-const telHref = (p) => 'tel:' + String(p || '').replace(/[^+\d]/g, '');
+// lib/contactFormat: E.164 for a valid number; else the digits, as before.
+const telHref = (p) => phoneHref(p, 'tel') || 'tel:' + String(p || '').replace(/[^+\d]/g, '');
 // A website only ever becomes an http(s) link; anything else stays text.
 const webHref = (url) => {
   const u = String(url || '').trim();
@@ -166,7 +168,7 @@ function BriefPage({ brief: b, briefCode }) {
     b.briefNote ? `Notes: ${b.briefNote}` : '',
     '',
     contact.name ? `Day-of contact: ${contact.name}` : '',
-    contact.phone ? `Phone: ${contact.phone}` : '',
+    contact.phone ? `Phone: ${formatPhoneUS(contact.phone)}` : '',
     contact.email ? `Email: ${contact.email}` : '',
     contact.website ? `Web: ${contact.website}` : '',
   ].join('\n').replace(/\n{3,}/g, '\n\n').trim();
@@ -228,7 +230,7 @@ function BriefPage({ brief: b, briefCode }) {
               <div className="vb2-contact" data-brief="day-of-contact">
                 {contact.name && <div className="inv2-val vb2-tight">{contact.name}</div>}
                 {!contact.named && sender && sender !== contact.name && <p className="inv2-fine vb2-tight">{sender}</p>}
-                {contact.phone && <a className="vb2-link" href={telHref(contact.phone)}>{contact.phone}</a>}
+                {contact.phone && <a className="vb2-link" href={telHref(contact.phone)}>{formatPhoneUS(contact.phone)}</a>}
                 {contact.email && <a className="vb2-link" href={'mailto:' + contact.email}>{contact.email}</a>}
                 {site && <a className="vb2-link" href={site} target="_blank" rel="noopener noreferrer">{contact.website}</a>}
                 {contact.ig && <p className="inv2-fine vb2-tight">{contact.ig}</p>}
@@ -317,7 +319,7 @@ function ConfirmBlock({ briefCode, contactName, priorState, sender }) {
     <div className="vb2-confirm">
       <div className="inv2-label">{state === 'confirmed' ? 'Confirm your details' : `Tell ${to} what’s off`}</div>
       <input className="field" placeholder="On-site contact name" aria-label="On-site contact name" value={name} onChange={(e) => setName(e.target.value)} />
-      <input className="field" placeholder="On-site phone" aria-label="On-site phone" type="tel" value={phone} onChange={(e) => setPhone(formatPhoneUS(e.target.value))} />
+      <ContactInput kind="phone" label="On-site phone" className="field" placeholder="On-site phone" value={phone} onWrite={setPhone} problemClassName="inv2-fine contact-problem-guest" />
       <textarea className="field" rows={3} aria-label="Note"
         placeholder={state === 'confirmed' ? `Anything ${to} should know (optional)` : 'What’s off?'}
         value={note} onChange={(e) => setNote(e.target.value)} />

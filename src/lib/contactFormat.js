@@ -11,8 +11,8 @@
 //
 // PHONES
 //   - A US number is accepted however it is typed (spaces, dashes, dots,
-//     parens, a leading 1 or +1), checked (10 digits; an area code and an
-//     exchange can't start with 0 or 1), and saved and shown as
+//     parens, a leading 1 or +1), checked (10 digits; an area code can't
+//     start with 0 or 1), and saved and shown as
 //     "(240) 555-0123". That shape is what every phone field already saved
 //     (the backend keeps a phone as the text it is given, clipped, and sends
 //     nothing by SMS), so a saved number needs no migration. tel:/sms: links
@@ -35,7 +35,6 @@ export function normalizePhone(v) {
   return str(v).replace(/\D/g, '');
 }
 
-const US_SHAPE = /^[2-9]\d{2}[2-9]\d{6}$/;
 const TYPED_PHONE = /^[\d\s().+\-]*$/;
 
 /**
@@ -56,7 +55,6 @@ export function parsePhone(v) {
   if (ten.length < 10) return { kind: 'bad', digits, e164: null, problem: 'That number looks short; it needs 10 digits.' };
   if (ten.length > 10) return { kind: 'bad', digits, e164: null, problem: 'That number has too many digits. For a number outside the US, start with + and the country code.' };
   if (!/^[2-9]/.test(ten)) return { kind: 'bad', digits, e164: null, problem: 'A US area code can’t start with 0 or 1.' };
-  if (!US_SHAPE.test(ten)) return { kind: 'bad', digits, e164: null, problem: 'That number doesn’t look right; check the middle three digits.' };
   return { kind: 'us', digits: ten, e164: '+1' + ten, problem: null };
 }
 
@@ -136,4 +134,23 @@ export function cleanEmail(v) {
   return i > 0 && s.indexOf('@') === i ? s.slice(0, i + 1) + s.slice(i + 1).toLowerCase() : s;
 }
 
-export default { normalizePhone, parsePhone, formatPhoneUS, phoneForStore, phoneHref, isValidPhone, isIncompletePhone, phoneProblem, isValidEmail, isMalformedEmail, cleanEmail, emailProblem };
+// ── A phone OR an email (the invite's "How guests reach you") ────────────────
+const CONTACT_PROBLEM = 'Add a phone number or an email address, or leave it empty.';
+const contactKind = (s) => (s.includes('@') ? 'email' : TYPED_PHONE.test(s) ? 'phone' : 'other');
+
+/** What a phone-or-email field saves: whichever it is, in its saved form. */
+export function contactForStore(v) {
+  const s = str(v).trim();
+  const k = contactKind(s);
+  return k === 'email' ? cleanEmail(s) : k === 'phone' ? phoneForStore(s) : s;
+}
+
+/** ONE PLAIN LINE about what's wrong with a phone-or-email, or null. */
+export function contactProblem(v) {
+  const s = str(v).trim();
+  if (!s) return null;
+  const k = contactKind(s);
+  return k === 'email' ? emailProblem(s) : k === 'phone' ? phoneProblem(s) : CONTACT_PROBLEM;
+}
+
+export default { contactForStore, contactProblem, normalizePhone, parsePhone, formatPhoneUS, phoneForStore, phoneHref, isValidPhone, isIncompletePhone, phoneProblem, isValidEmail, isMalformedEmail, cleanEmail, emailProblem };

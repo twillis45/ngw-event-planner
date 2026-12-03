@@ -85,3 +85,41 @@ describe('an email', () => {
     expect(isValidEmail(raw)).toBe(false);
   });
 });
+
+// "How guests reach you" on the invite takes a phone OR an email (the owner's
+// screenshot: a 10-digit number saved and shown unformatted).
+describe('a phone-or-email field', () => {
+  // eslint-disable-next-line global-require
+  const { contactForStore, contactProblem } = require('../contactFormat');
+  it('a number reads as a phone; an address reads as an email', () => {
+    expect(contactForStore('2405550123')).toBe('(240) 555-0123');
+    expect(contactForStore(' +1 240.555.0123 ')).toBe('(240) 555-0123');
+    expect(contactForStore(' Rosa@Example.COM ')).toBe('Rosa@example.com');
+    expect(contactForStore('')).toBe('');
+  });
+  it('says what is wrong with whichever it is', () => {
+    expect(contactProblem('')).toBeNull();
+    expect(contactProblem('(240) 555-0123')).toBeNull();
+    expect(contactProblem('rosa@example.com')).toBeNull();
+    expect(contactProblem('240 555')).toBe('That number looks short; it needs 10 digits.');
+    expect(contactProblem('rosa@example')).toBe('That email needs an ending, like .com.');
+    expect(contactProblem('call me')).toBe('Add a phone number or an email address, or leave it empty.');
+  });
+  it('keeps what was typed when it is wrong', () => {
+    expect(contactForStore('240 555')).toBe('240 555');
+    expect(contactForStore('call me')).toBe('call me');
+  });
+});
+
+// The bureau and lodging "Call …" lines, and the lodging note drafted for
+// guests, print the number through lib/cvbIntel.
+describe('a saved bureau or hotel number reads one way', () => {
+  // eslint-disable-next-line global-require
+  const { normalizeCvbContact } = require('../cvbIntel');
+  it('formats on the way out, without rewriting what was saved', () => {
+    const c = normalizeCvbContact({ name: 'Visit Elm County', phone: '2405550123' });
+    expect(c.phone).toBe('(240) 555-0123');
+    expect(c.telHref).toBe('tel:+12405550123');
+    expect(normalizeCvbContact({ phone: '555-0123' })).toMatchObject({ phone: '555-0123', telHref: 'tel:5550123' });
+  });
+});

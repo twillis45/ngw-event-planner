@@ -19,6 +19,8 @@ import HostPhotoRow, { useMyHostPhoto } from './HostPhotoRow.jsx';
 import { suggestedInviteLine, INVITE_MESSAGE_MAX } from '@app/lib/inviteDeck';
 import { hostNameFor } from '@app/lib/hostNameFor';
 import { storedInviteMessage, inviteDesignEdit } from '@app/lib/inviteDesign';
+import ContactInput from './ContactInput.jsx';
+import { contactForStore } from '@app/lib/contactFormat';
 import { INVITE_PALETTES, parseInviteStyle, formatInviteStyle, arrangementsFor, autoInvitePalette, monthPalette, paletteByKey } from '@app/lib/inviteTone';
 
 const InviteV2 = lazy(() => import('./InviteV2.jsx'));
@@ -60,13 +62,15 @@ export default function InviteDesignSheet({
   const stored = storedInviteMessage(event, message);
   const first = String(host || '').trim().split(/\s+/)[0] || '';
   const draft = useMemo(() => ({
-    ...event, inviteLayout: layout, deckLine: stored, hostName: host.trim(), hostContact: contact.trim(),
+    ...event, inviteLayout: layout, deckLine: stored, hostName: host.trim(), hostContact: contactForStore(contact),
     inviteStyle: paper, inviteCrest: crest,
   }), [event, layout, stored, host, contact, paper, crest]);
 
   const save = () => {
     const ed = inviteDesignEdit(event, { inviteLayout: layout, message, hostName: host, hostContact: contact, inviteStyle: paper, inviteCrest: crest });
-    if (ed.error) { setContactErr(ed.error); return; }
+    // The field's own line names what's wrong (ContactInput); this one says
+    // what stops the save, so guests never get a link that can't reach her.
+    if (ed.error) { setContactErr('Fix how guests reach you, or clear it, then save.'); return; }
     setContactErr('');
     patchEvent(ed.patch, ed.msg);
     onDone();
@@ -178,8 +182,11 @@ export default function InviteDesignSheet({
           <div className="ivd-lab ivd-gap">Your photo</div>
           <HostPhotoRow profile={profile} patchProfile={patchProfile} signedIn={signedIn} hostName={host} variant="panel" />
           <label className="ivd-lab ivd-gap" htmlFor="ivd-contact">How guests reach you</label>
-          <input id="ivd-contact" className="field" aria-label="How guests reach you" value={contact} maxLength={120} inputMode="email"
-            placeholder="A cell phone number or an email" onChange={(e) => { setContact(e.target.value); setContactErr(''); }} />
+          {/* lib/contactFormat: a number reads "(240) 555-0123", an address is
+              tidied, and what's wrong is named under the field (owner,
+              12/2/2026: "Format verification everywhere."). */}
+          <ContactInput kind="contact" id="ivd-contact" label="How guests reach you" className="field" value={contact} maxLength={120}
+            placeholder="A cell phone number or an email" onWrite={(v) => { setContact(v); setContactErr(''); }} problemClassName="grounding warn-note ivd-note" />
           <p className="grounding ivd-note">{contactErr || `Shows as a “Message ${first || 'the host'}” link. Your number is never printed on the invite.`}</p>
 
           <div className="ivd-cap ivd-gap">Other invite options</div>
