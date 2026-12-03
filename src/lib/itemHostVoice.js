@@ -91,27 +91,30 @@ function rateWhat(r, it) {
   return u;
 }
 
-/** One sentence from the line's own rate, when nothing better is written. */
-export function generatedSentence(it) {
+/**
+ * The line's rate as the Amount header reads it: "1½ lb a guest",
+ * "1 cake for every 15 guests". Null for a flat line (one kit of trash bags).
+ */
+export function rateText(it) {
   const r = rateOf(it);
-  if (!r) {
-    // A flat line (one kit of trash bags, six serving spoons): no rate, a set
-    // count for the party.
-    const q = num(it && it.qty);
-    if (!(q > 0)) return null;
-    return `${cap(countWord(q))} for the whole party.`;
-  }
+  if (!r) return null;
   const what = rateWhat(r, it);
   if (r.kind === 'perGuest') {
     const unitWord = /^(lb|lbs|oz|ounce|l)$/i.test(what) ? what.replace(/^lbs$/i, 'lb') : plural(what, r.n);
-    return `About ${amountWords(r.n)}${unitWord ? ' ' + unitWord : ''} a guest.`;
+    return `${amountWords(r.n)}${unitWord ? ' ' + unitWord : ''} a guest`;
   }
-  return r.n === 1
-    ? `One ${slashOr(what)} for every ${r.per} guests.`
-    : `${cap(countWord(r.n))} ${plural(what, r.n)} for every ${r.per} guests.`;
+  return `${amountWords(r.n)} ${plural(what, r.n)} for every ${r.per} guests`;
 }
 
-/** The sum behind the amount: "1.5 lb a guest × 13 guests = 19.5 lb". */
+/** The Amount header: "1½ lb a guest · 13 guests", or "For the whole party". */
+export function amountHead(it, guests) {
+  const rate = rateText(it);
+  const g = num(guests);
+  if (!rate) return num(it && it.qty) > 0 ? 'For the whole party' : (g ? `${g} ${g === 1 ? 'guest' : 'guests'}` : null);
+  return g ? `${rate} · ${g} ${g === 1 ? 'guest' : 'guests'}` : rate;
+}
+
+/** The sum behind the amount: "1½ lb × 13 guests = 19½ lbs". */
 // shoppingHint's "about 1 × 20 lb bag" reads "about one 20 lb bag".
 const hintWords = (h) => String(h || '').replace(/\b(\d+) × /, (_m, n) => `${countWord(Number(n))} `);
 
@@ -126,10 +129,10 @@ export function amountSum(it, guests, hint) {
     if (!g) return null;
     const what = rateWhat(r, it);
     const w = /^(lb|lbs|oz|l)$/i.test(what) ? what.replace(/^lbs$/i, 'lb') : plural(what, r.n);
-    return `${amountWords(r.n)}${w ? ' ' + w : ''} a guest × ${g} ${g === 1 ? 'guest' : 'guests'} = ${amountWords(qty)} ${unit}`.trim()
+    return `${amountWords(r.n)}${w ? ' ' + w : ''} × ${g} ${g === 1 ? 'guest' : 'guests'} = ${amountWords(qty)} ${unit}`.trim()
       + (hint ? `, ${hint}` : '');
   }
-  return `${r.n} ${plural(r.what, r.n)} for every ${r.per} guests → ${amountWords(qty)} ${unit}`.trim();
+  return g ? `${amountWords(qty)} ${unit} for ${g} ${g === 1 ? 'guest' : 'guests'}`.trim() : null;
 }
 
 /** "Based on …" for the AMOUNT: the quantity's own sources, named plainly. */
@@ -146,11 +149,14 @@ export function basedOn(it) {
 
 /**
  * Everything an opened item says about its amount, in host words:
- *   { say, sum, changes, basedOn }
+ *   { head, say, sum, changes, basedOn }
+ * `head` is the Amount header (the rate); `say` is a written line that adds
+ * what the header cannot, or null (owner, 12/3/2026: "Feels wordy and takes
+ * over a bit"). `changes` is one sentence, shown without a label.
  * `ctx` = { guests, hint } — foodPlan.guests and the line's shopping hint.
  */
 export function itemHostVoice(it, ctx = {}) {
-  if (!it) return { say: null, sum: null, changes: null, basedOn: null };
+  if (!it) return { head: null, say: null, sum: null, changes: null, basedOn: null };
   const written = HOST_SENTENCES[it.id];
   const r = rateOf(it);
   const vars = {
@@ -159,9 +165,11 @@ export function itemHostVoice(it, ctx = {}) {
     guests: String(num(ctx.guests) || ''),
   };
   const fill = (s) => (typeof s === 'function' ? s({ it, ...vars, sources: ((it.provenance || {}).sources) || [] }) : s);
-  const say = (written && written.say && (!written.when || written.when(it)) ? fill(written.say) : null) || generatedSentence(it);
-  const changes = written && written.changes ? fill(written.changes) : null;
+  const fits = !!(written && (!written.when || written.when(it)));
+  const say = fits && written.say ? fill(written.say) : null;
+  const changes = fits && written.changes ? fill(written.changes) : null;
   return {
+    head: amountHead(it, ctx.guests),
     say: say || null,
     sum: amountSum(it, ctx.guests, ctx.hint),
     changes: changes || null,
@@ -188,6 +196,6 @@ export function priceBasisPhrase(label) {
 /** Every string an opened item shows a host, for the ratchet. */
 export function openedItemHostText(it, ctx = {}, layer = null) {
   const v = itemHostVoice(it, ctx);
-  return [v.say, v.sum, v.changes ? 'What could change it: ' + v.changes : null, v.basedOn,
+  return [v.head, v.say, v.sum, v.changes, v.basedOn,
     priceLayerPhrase(layer), priceBasisPhrase(it && it.priceBasis && it.priceBasis.label)].filter(Boolean);
 }

@@ -24670,10 +24670,10 @@ export default function HostShellV2() {
                         // held is here: the stepper and its reset, the basis, the
                         // ice card, the price entry, back-to-estimate, store and
                         // swap chips.
-                        const amountHead = [
-                          it.basis ? String(it.basis).replace(/\/guest\b/, ' a guest') : null,
-                          foodPlan.guests ? foodPlan.guests + (foodPlan.guests === 1 ? ' guest' : ' guests') : null,
-                        ].filter(Boolean).join(' · ');
+                        // The rate lives in the header, so the line under the
+                        // stepper never repeats it (owner, 12/3/2026).
+                        const voice = itemHostVoice(it, { guests: foodPlan.guests, hint: shoppingHint(it, it.qty) });
+                        const amountHead = voice.head;
                         const estLayer = shelf ? layerForLine({ purchase: it, geoBasis: it.geoBasis, storeIndex: null }) : L;
                         const rate = foodPlan.hasRealCount ? perUnitBand(it.perUnitLow, it.perUnitHigh, it.unitBase) : null;
                         const where = Array.isArray(it.where) ? it.where.slice(0, 4) : [];
@@ -24724,7 +24724,6 @@ export default function HostShellV2() {
                                   below. lib/itemHostVoice is the one source of this
                                   text; the research note stays on the playbook. */}
                               {(() => {
-                                const voice = itemHostVoice(it, { guests: foodPlan.guests, hint: shoppingHint(it, it.qty) });
                                 if (!voice.say && !voice.sum && !voice.basedOn) return null;
                                 return (
                                   <>
@@ -24732,7 +24731,7 @@ export default function HostShellV2() {
                                     <details data-where-from style={{ marginTop: 'var(--sp-2)' }}>
                                       <summary className="of">Where this number came from</summary>
                                       {voice.sum ? <p className="v-meta" style={{ margin: '2px 0 0' }}>{voice.sum}.</p> : null}
-                                      {voice.changes ? <p className="v-meta" style={{ margin: '2px 0 0' }}>What could change it: {voice.changes}.</p> : null}
+                                      {voice.changes ? <p className="v-meta" style={{ margin: '2px 0 0' }}>{voice.changes}</p> : null}
                                       {voice.basedOn ? <p className="v-meta" style={{ margin: '2px 0 0' }}>{voice.basedOn}.</p> : null}
                                     </details>
                                   </>

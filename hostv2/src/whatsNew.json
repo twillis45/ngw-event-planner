@@ -4,7 +4,7 @@
     "through": "v2026.12.02.16",
     "headline": "Opening a shopping item now speaks plainly",
     "bullets": [
-      "Open any item on your shopping list and you get one plain sentence about how much to buy, like “About 1½ lb a guest covers chilling drinks and filling glasses.”",
+      "Open any item on your shopping list and the amount shows its rate up top, like “1½ lb a guest · 13 guests”, with at most one short tip under it.",
       "Tap “Where this number came from” to see the math, what could change it, and where the amount comes from.",
       "The price says where it comes from in plain words, like “Average price for your area.”"
     ]

@@ -50,73 +50,75 @@ describe('an opened item speaks plainly', () => {
   });
 });
 
-describe('the approved four read as rendered', () => {
+// ─── TRIMMED (owner, 12/3/2026, on the Ice render: "Feels wordy and takes
+// over a bit") ─────────────────────────────────────────────────────────────────
+// The Amount header carries the rate for every line ("1½ lb a guest · 13
+// guests"), so the sentence under it says only what the header cannot, in one
+// short line, or nothing. The fold (closed) holds three short lines: the sum,
+// what could change it, what it is based on.
+describe('the header carries the rate; the sentence never repeats it', () => {
   const find = (type, id) => lines.find((l) => l.type === type && l.it.id === id);
+  const voiceOf = (l, hint) => itemHostVoice(l.it, { guests: l.guests, hint });
   test('Ice', () => {
     const l = find('Birthday', 'p_ice');
-    const v = itemHostVoice(l.it, { guests: l.guests, hint: 'about one 20 lb bag' });
-    expect(v.say).toBe('About 1½ lb a guest covers chilling drinks and filling glasses. Grab an extra bag if it’s hot or the coolers are opened a lot.');
-    expect(v.sum).toBe(`1½ lb a guest × ${l.guests} guests = ${amountWords(l.it.qty)} lbs, about one 20 lb bag`);
+    const v = voiceOf(l, 'about 1 × 20 lb bag');
+    expect(v.head).toBe(`1½ lb a guest · ${l.guests} guests`);
+    expect(v.say).toBe('Covers coolers and glasses. Add a bag if it’s hot.');
+    expect(v.sum).toBe(`1½ lb × ${l.guests} guests = ${amountWords(l.it.qty)} lbs, about one 20 lb bag`);
+    expect(v.changes).toBe('More if it’s hot, outdoors or runs long; less if the venue supplies ice.');
   });
   test('Paper plates', () => {
-    const l = find('Birthday', 'p_tableware');
-    const v = itemHostVoice(l.it, { guests: l.guests });
-    expect(v.say).toBe('About 1½ sets a guest, since people take a second plate for dessert or seconds. Napkins go faster: plan on about 3 a guest.');
-    expect(v.changes).toBe('a sit-down meal needs fewer; a long buffet needs more');
+    const v = voiceOf(find('Birthday', 'p_tableware'));
+    expect(v.head).toMatch(/^1½ sets a guest · \d+ guests$/);
+    expect(v.say).toBe('People take a second plate for dessert. Napkins go faster: about 3 a guest.');
+    expect(v.changes).toBe('Fewer for a sit-down meal, more for a long buffet.');
   });
   test('Pizza or grill proteins', () => {
-    const l = find('Birthday', 'p_mains');
-    expect(itemHostVoice(l.it, { guests: l.guests }).say).toBe('About ½ lb of the main a guest is right for a casual party meal.');
+    const v = voiceOf(find('Birthday', 'p_mains'));
+    expect(v.say).toBe('Right for a casual party meal.');
+    expect(v.changes).toBe('More for a big-appetite crowd, less with lots of sides.');
   });
   test('Cake or cupcakes', () => {
     const l = find('Birthday', 'p_cake');
-    const v = itemHostVoice(l.it, { guests: l.guests });
-    expect(v.say).toBe(`One cake serves about 15, so one covers your ${l.guests} guests.`);
+    const v = voiceOf(l);
+    expect(v.head).toBe(`1 cake for every 15 guests · ${l.guests} guests`);
+    expect(v.say).toBe(`One covers your ${l.guests} guests.`);
+    expect(v.changes).toBe('Cupcakes instead? Plan one a guest, plus a few.');
     expect(v.basedOn).toBe('A planning rule of thumb');
   });
-});
-
-// ─── COMMIT 2: a sentence for every line, in good English ────────────────────
-// Measured 12/2/2026 at 12 guests: 342 of 1,051 lines had no sentence at all
-// (flat lines such as trash bags, one kit whatever the count), and the rate
-// sentence said "About 1 servings a guest" and "About ½ bottles a guest".
-describe('every opened item has a sentence a host would say', () => {
-  const voiceOf = (l) => itemHostVoice(l.it, { guests: l.guests });
-  test('no line is left without one', () => {
-    const missing = lines.filter((l) => !voiceOf(l).say).map((l) => `${l.type} · ${l.it.id}`);
-    expect(missing).toEqual([]);
+  test('the split tableware lines and beer say one short thing', () => {
+    const l = (id) => find('Birthday', id);
+    expect(voiceOf(l('p_tableware_napkins')).say).toBe('Napkins go faster than plates; a few extra never hurt.');
+    expect(voiceOf(l('p_tableware_cups')).say).toBe('One with every plate.');
+    expect(voiceOf(l('p_tableware_cutlery')).say).toBe('A fork, knife and spoon with every plate.');
+    const beer = lines.find((x) => x.it.id === 'p_beer' && /50% to beer/.test((x.it.provenance || {}).note || ''));
+    expect(voiceOf(beer).say).toBe('About one drink an hour, half of it beer at a casual party.');
   });
-  test('one or less of a thing is singular; a slash reads as "or"', () => {
-    const bad = lines.map((l) => voiceOf(l).say || '')
-      .filter((s) => /(?:^|[^\d.])(?:1|½|¼|¾) [a-z]+s a guest\b/.test(s) || /\/[a-z]/.test(s));
-    expect([...new Set(bad)]).toEqual([]);
+  test('a flat line: the header says so, and no sentence', () => {
+    const v = voiceOf(lines.find((x) => x.it.id === 'p_cleanup'));
+    expect(v.head).toBe('For the whole party');
+    expect(v.say).toBe(null);
   });
-  test('more than one of a thing is plural, every part of it; the sum reads the same way', () => {
-    const says = lines.map((l) => voiceOf(l).say || '');
-    expect([...new Set(says.filter((s) => /\b(?:[2-9]|\d{2,}|\d+½) cup a guest/.test(s)))]).toEqual([]);
-    expect([...new Set(says.filter((s) => /\b(?:[2-9]|\d{2,})\S* [a-z]*[^s ] or [a-z]+ a guest/.test(s)))]).toEqual([]);
+  test('every line has a header; no sentence repeats its rate or runs long', () => {
+    const bad = [];
+    for (const l of lines) {
+      const v = voiceOf(l);
+      if (!v.head) bad.push(`${l.type} · ${l.it.id}: no header`);
+      const rate = (v.head || '').split(' · ')[0];
+      if (v.say && /a guest|every \d+ guests/.test(rate) && v.say.includes(rate)) bad.push(`${l.type} · ${l.it.id}: repeats "${rate}"`);
+      if (v.say && v.say.length > 80) bad.push(`${l.type} · ${l.it.id}: ${v.say.length} chars`);
+    }
+    expect(bad).toEqual([]);
+  });
+  test('the header and sum read in good English', () => {
+    const heads = lines.map((l) => voiceOf(l).head || '');
+    expect([...new Set(heads.filter((s) => /(?:^|[^\d.])(?:1|½|¼|¾) [a-z]+s a guest\b/.test(s) || /\/[a-z]/.test(s)))]).toEqual([]);
+    expect([...new Set(heads.filter((s) => /\b(?:[2-9]|\d{2,}|\d+½) cup a guest/.test(s)))]).toEqual([]);
+    expect([...new Set(heads.filter((s) => /\b(?:[2-9]|\d{2,})\S* [a-z]*[^s ] or [a-z]+ a guest/.test(s)))]).toEqual([]);
     const sums = lines.map((l) => voiceOf(l).sum || '');
     expect([...new Set(sums.filter((s) => /\/|\bLs\b/.test(s)))]).toEqual([]);
-  });
-  test('a flat line says it is for the whole party', () => {
-    const l = lines.find((x) => x.type === 'Birthday' && x.it.id === 'p_cleanup')
-      || lines.find((x) => x.it.id === 'p_cleanup');
-    expect(voiceOf(l).say).toBe('One for the whole party.');
-  });
-  test('the split tableware lines name their own thing, not "sets"', () => {
-    const l = (id) => lines.find((x) => x.type === 'Birthday' && x.it.id === id);
-    expect(voiceOf(l('p_tableware_napkins')).say).toBe('One napkin with every plate, about 1½ a guest. Napkins go faster than plates, so a few extra never hurt.');
-    expect(voiceOf(l('p_tableware_cups')).say).toBe('One cup with every plate, about 1½ a guest.');
-    expect(voiceOf(l('p_tableware_cutlery')).say).toBe('A fork, knife and spoon with every plate, about 1½ sets a guest.');
-  });
-  test('beer says the rule its note gives', () => {
-    const l = lines.find((x) => x.it.id === 'p_beer' && /50% to beer/.test((x.it.provenance || {}).note || ''));
-    expect(voiceOf(l).say).toBe('About 1½ cans or bottles a guest. People have about one drink an hour, and at a casual party about half of that is beer.');
-  });
-  test('the bag hint reads in words', () => {
-    const l = lines.find((x) => x.type === 'Birthday' && x.it.id === 'p_ice');
-    expect(itemHostVoice(l.it, { guests: l.guests, hint: 'about 1 × 20 lb bag' }).sum).toMatch(/, about one 20 lb bag$/);
-    expect(itemHostVoice(l.it, { guests: l.guests, hint: 'about 2 × 20 lb bags' }).sum).toMatch(/, about two 20 lb bags$/);
+    const l = find('Birthday', 'p_ice');
+    expect(voiceOf(l, 'about 2 × 20 lb bags').sum).toMatch(/, about two 20 lb bags$/);
   });
 });
 
