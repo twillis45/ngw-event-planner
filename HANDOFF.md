@@ -24,6 +24,22 @@ Before that, 2026-11-02 (sixtieth entry:
   - The work order has W1–W8 and K1–K16.
   - **Rule D5: no migration reaches production unless it is merged to `main` first.**
   - This entry records only those facts. Read the minutes for everything else; this session could not open the workspace repo.
+  - **E2, quoted verbatim** from the workspace's `SEC4_AMENDMENT_MINUTES_2026-11-19.md`, lines 87–100 (relayed by the coordinating session):
+
+    > **SEC-4.** Both parts are required.
+    >
+    > **(1)** The security self-test of 11/17/2026 (`docs/audits/2026-11-17_SECURITY_SELF_TEST.md`) is restated on the commit given to the independent tester, covering every route and migration on that commit, with no open High or Critical finding.
+    >
+    > **(2)** One independent check is completed with a written report and no open High or Critical finding. The tester must not have written the code.
+    > - **Form:** a freelance tester engaged for 2–3 working days, or an invite-only bug bounty.
+    > - **Scope:** the scope recorded in the 11/19/2026 SEC-4 minutes.
+    > - **Booked** by 11/20/2026, with a start date no later than 12/18/2026.
+    > - **Completed** before paid promotion starts, and in any case by 12/31/2026.
+    > - **A bounty counts as completed** only when its fixed window has closed, at least one invited researcher has actually tested, and every report received has been triaged.
+    >
+    > **If the booking is missed on 11/20, or no report is in hand by 12/31, selling stops** (`PASS_SALES_PAUSED`).
+
+  - **Dates now in force (Stage 9 re-sit 12/2, D3/W6):** booked by 11:59 PM EST 12/9, start ≤ 12/18, report by 11:59 PM EST 12/31; PASS_SALES_PAUSED=1 at 9:00 AM EST 12/10 if unbooked, 9:00 AM EST 1/1/2027 if no report.
 - **W3(a) (due 12/4), done.** The RUNBOOK's two rollback checks (front-end build stamp, `RELEASE_SHA.txt`) now read `https://events.noguessworksystems.com/…`. The old `twillis45.github.io` address only redirects, so `curl -s` there never showed the stamp. No other old-host line was left in the RUNBOOK. Guard: `runbookPointsAtTheLiveHost.test.js`, red first.
 - **W4(a) (due 12/5), done:**
   - `PRODUCTION_ATTESTATION.sql` gains guarded rows for 032–035 and 039:
