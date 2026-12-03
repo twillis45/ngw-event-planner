@@ -11,7 +11,7 @@
 //
 // Self-pinned: drives a 390 phone and a 1194 iPad landscape itself.
 // Made-up names only.
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, toFoodSheet } from './fixtures.mjs';
 
 const EVENT = {
   id: 'pesc-cookout', name: 'Block Cookout', type: 'Cookout', date: dateIn(30),
@@ -43,6 +43,8 @@ const boot = async (page) => {
 
 const openFoodList = async (page) => {
   await openSectionByName(page, 'Food, drinks & supplies');
+  // The food door lands on the Food page; its list is one tap down (#417 flip).
+  await toFoodSheet(page);
   await expect(page.locator('#sheet-title')).toBeVisible({ timeout: 8000 });
   const sheet = page.locator('.sheet').last();
   // The group remembers it was open, so open it only when its rows are hidden.
