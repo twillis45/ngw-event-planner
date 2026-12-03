@@ -142,7 +142,7 @@ const kwanzaaGathering = {
     { id: 'r_candle_safety', hazard: 'fire', target: 'seating', trigger: 'Seven open flames near children, fabric (mkeka), and a crowded table', severity: 'critical', mitigation: 'Place the kinara on a stable, heat-safe surface away from edges and reach of small children; never leave lit candles unattended; extinguish before guests leave.' },
     { id: 'r_respect', target: 'rain', trigger: 'Theming or "explaining" Kwanzaa drifts into caricature, or it\'s framed as religious', severity: 'med', mitigation: 'Keep it dignity-first: Kwanzaa is cultural, not religious, created by Dr. Maulana Karenga in 1966; center the principles, the ancestors, and heritage; keep red/black/green restrained — never costume or kitsch.' },
     { id: 'r_commercial_gifts', target: 'none', trigger: 'Zawadi default to last-minute commercial gifts, against the spirit of the day', severity: 'low', mitigation: 'Decide the gift approach at 2 weeks out; favor handmade (Kuumba), heritage/educational, or Black-owned-sourced (Ujamaa) — especially for children.' },
-    { id: 'r_food_gaps', target: 'seating', trigger: 'Potluck overlaps or leaves gaps in the Karamu spread', severity: 'low', mitigation: 'Assign dishes by category at 4 days out (a main, greens, black-eyed peas, a starch, a dessert) so the communal table is complete.' },
+    { id: 'r_food_gaps', target: 'bringing', trigger: 'Potluck overlaps or leaves gaps in the Karamu spread', severity: 'low', mitigation: 'Assign dishes by category at 4 days out (a main, greens, black-eyed peas, a starch, a dessert) so the communal table is complete.' },
   ],
 
   contingencies: [

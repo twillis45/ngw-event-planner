@@ -168,7 +168,7 @@ const wedding = {
   ],
 
   risks: [
-    { id: 'r_count', topic: 'headcount', target: 'vendors-tab', trigger: 'Final headcount wrong or late to the caterer', severity: 'high', mitigation: 'Lock RSVPs, chase non-responders, and give the caterer the final count at 2 weeks out — most contracts bill off it and won\'t go down after.' },
+    { id: 'r_count', topic: 'headcount', target: 'guests', trigger: 'Final headcount wrong or late to the caterer', severity: 'high', mitigation: 'Lock RSVPs, chase non-responders, and give the caterer the final count at 2 weeks out — most contracts bill off it and won\'t go down after.' },
     { id: 'r_vendor_payment', target: 'vendors-tab', trigger: 'Outstanding vendor balances on the day', severity: 'high', mitigation: 'Pay all final balances by 2 weeks out; pre-stage labeled tip envelopes and assign one person to hand them out so the couple never touches money.' },
     { id: 'r_gift_theft', target: 'vendors-tab', trigger: 'Gift table or card box walks off at a big reception', severity: 'medium', mitigation: 'The insurance-industry pattern (Markel/III): name one trusted gift attendant, use a locked card box, keep the table in a populated corner away from exits, and ship registry gifts home. Gifts are also an insurable rider on event policies.' },
     { id: 'r_timeline', target: 'timeline', trigger: `No ${SCHEDULE_WORD} / hair + makeup runs long`, severity: 'med', mitigation: 'Build an hour-by-hour timeline at 2 months out, pad hair/makeup (start early, ~45 min/face + bride buffer), and have the coordinator hold the schedule on the day.' },
