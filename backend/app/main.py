@@ -118,6 +118,37 @@ async def _error_capture(request: Request, call_next):
         return JSONResponse(status_code=500, content={"detail": "Internal server error"}, headers=headers)
 
 
+# ── HSTS ON EVERY API RESPONSE (Stage 9 K13, 12/3/2026) ─────────────────────
+# The API is HTTPS-only behind Render and Cloudflare, but sent no
+# Strict-Transport-Security (EXTERNAL_TEST_KIT §9). One month, the value the
+# front end's edge sends; no includeSubDomains and no preload yet, since both
+# are hard to undo. A raw ASGI wrapper, added last so it is the OUTERMOST layer:
+# CORS preflights (answered inside CORSMiddleware, including refused ones), the
+# 500 from _error_capture and every 404 all pass through it.
+# tests/test_the_api_sends_hsts_and_no_dev_cors.py.
+_HSTS = (b"strict-transport-security", b"max-age=2592000")
+
+
+class _HSTSMiddleware:
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+
+        async def send_with_hsts(message):
+            if message["type"] == "http.response.start":
+                headers = [h for h in message.get("headers", []) if h[0].lower() != _HSTS[0]]
+                message["headers"] = headers + [_HSTS]
+            await send(message)
+
+        await self.app(scope, receive, send_with_hsts)
+
+
+app.add_middleware(_HSTSMiddleware)
+
+
 # When this process started, so /health can say which deploy is answering.
 _STARTED_AT = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
