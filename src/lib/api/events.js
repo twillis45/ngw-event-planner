@@ -201,23 +201,8 @@ export function knownVersion(event) {
   return newerStamp(own, carried) ? own : carried;
 }
 
-// THE ONE LIST of what two copies may differ in and still be the same plan.
-// Nothing else is ignored; key order is not a difference, array order is.
-//   checklistCount  the checklist's count, which each device saves on open (HostShellV2)
-//   calendarFeed    the dated items, rebuilt on every save (planCalendar.withCalendarFeed)
-//   _cloudUpdatedAt, _cohostOf  this device's bookkeeping, never saved as plan data
-const RECOMPUTED = ['checklistCount', 'calendarFeed', '_cloudUpdatedAt', '_cohostOf'];
-const canon = (v) => {
-  if (Array.isArray(v)) return v.map(canon);
-  if (v && typeof v === 'object') return Object.keys(v).sort().reduce((o, k) => { if (v[k] !== undefined) o[k] = canon(v[k]); return o; }, {});
-  return v;
-};
-/** True when two copies of a plan hold the same plan (key order and the recomputed fields aside). */
-export function samePlan(a, b) {
-  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
-  const strip = (x) => { const o = { ...x }; for (const k of RECOMPUTED) delete o[k]; return o; };
-  try { return JSON.stringify(canon(strip(a))) === JSON.stringify(canon(strip(b))); } catch { return false; }
-}
+import { samePlan } from '../planCompare';
+export { samePlan };
 
 const inFlight = new Map();   // eventId → the write currently running for it
 function writeGuarded(sid, event, base) {
@@ -330,6 +315,20 @@ function replaceLocal(ev) {
  *   new conflict and is refused like any other — a choice is never a blind
  *   overwrite. Returns { ok, event: hers (new stamp), replaced: theirs }.
  */
+/**
+ * The account's copy of a plan in conflict, read only, for "What's different"
+ * (lib/conflictSummary). null when there is none to read, or no account.
+ */
+export async function accountCopyOf(eventId) {
+  if (!isSupabaseConfigured() || !supabase || !eventId) return null;
+  try {
+    const sid = await currentStudioId();
+    if (!sid || !isCloudStudioId(sid)) return null;
+    const row = await readCloudRow(sid, eventId);
+    return row ? row.data || null : null;
+  } catch { return null; }
+}
+
 export async function resolveConflict(localEvent, choice) {
   if (!isSupabaseConfigured() || !supabase) return { ok: false, reason: 'not-configured' };
   const sid = await currentStudioId();
