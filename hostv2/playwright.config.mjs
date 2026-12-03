@@ -450,6 +450,8 @@ const VIEWPORT_INDEPENDENT = [
   '**/eachGuestGetsOneLine.spec.mjs',
   // Its own viewports, 390 and 1194, on its own 5277 bundle (a conflict says what each choice does, owner's iPad 12/3/2026).
   '**/aConflictSaysWhatEachChoiceDoes.spec.mjs',
+  // Its own viewports, 390 and 1194, on its own 5277 bundle (Retry is this plan's own, owner's report 12/3/2026).
+  '**/retryIsThisPlansOwn.spec.mjs',
 ];
 
 const NON_RESPONSIVE = [...SELF_PINNED, ...VIEWPORT_INDEPENDENT];

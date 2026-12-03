@@ -365,7 +365,7 @@ import { stagewrapClass, showsRail, isTallTablet, navLayout } from '@app/lib/res
 import { isSupabaseConfigured, supabase, authRedirectUrl } from '@app/lib/supabaseClient';
 import { syncProfile as cloudSyncProfile, saveProfile as cloudSaveProfile, installProfileOnlineFlush } from '@app/lib/api/profile';
 import { loadEvents as cloudLoadEvents, saveEvent as cloudSaveEvent, deleteEvent as cloudDeleteEvent, getPendingEventIds, resolveConflict, accountCopyOf, undoKeepMine, undoUseTheirs, cloudCopyIsStale, sameEventContent, forgetAccountCache } from '@app/lib/api/events';
-import { recordSaveResult, flushPendingEvents as flushSync, installOnlineFlush, getEventSyncStatus, SYNC_STATUS, SYNC_STATUS_LABEL, getLastSyncTime, getPendingCount, markEventSynced, markEventConflict, eventsToUploadOnSignIn, splitAccountCopies, forgetSyncState } from '@app/lib/api/syncState';
+import { recordSaveResult, flushPendingEvents as flushSync, installOnlineFlush, getEventSyncStatus, SYNC_STATUS, SYNC_STATUS_LABEL, getLastSyncTime, markEventSynced, markEventConflict, eventsToUploadOnSignIn, splitAccountCopies, forgetSyncState, retryShownFor } from '@app/lib/api/syncState';
 import { signInCode } from '@app/lib/signInCode';
 import { buildVendorBriefPayload } from '@app/lib/vendorBrief';
 import { buildVendorDetailsMessage, vendorGreetingName, detailsSmsHref, detailsMailtoHref, draftSmsHref } from '@app/lib/vendorDetailsMessage';
@@ -21776,10 +21776,11 @@ export default function HostShellV2() {
                     const status = getEventSyncStatus(event);
                     if (!status) return null;
                     const lastSync = status === SYNC_STATUS.SYNCED ? getLastSyncTime(event.id) : null;
-                    const pending = getPendingCount();
-                    // RETRY CAN'T SETTLE A CONFLICT (owner's iPad, 12/3/2026; renders approved
-                    // "Ok"): only her choice does, so while this plan waits on one there is no Retry.
-                    const showRetry = status !== SYNC_STATUS.CONFLICT && (status === SYNC_STATUS.SYNC_FAILED || pending > 0);
+                    // RETRY IS THIS PLAN'S OWN (owner, 12/3/2026: "Retry now" under "Synced ·
+                    // just now", then a red "Still couldn't reach" for another account's write).
+                    // It shows only while THIS plan has an unsent write it can still try: never
+                    // when synced, waiting on a choice, or saved to another account.
+                    const showRetry = retryShownFor(event);
                     const fmtSyncTime = (iso) => {
                       const t = iso ? new Date(iso).getTime() : NaN;
                       if (!Number.isFinite(t)) return '';
@@ -21802,11 +21803,14 @@ export default function HostShellV2() {
                               if (syncRetrying) return;
                               setSyncRetrying(true); setSyncRetryErr('');
                               const failed = 'Still couldn’t reach your account — your changes are safe on this device, and we’ll keep trying.';
-                              flushSync().then(res => {
-                                if (res && res.flushed > 0) toast((res.flushed === 1 ? 'This change' : res.flushed + ' changes') + ' synced to your account.');
-                                // A retry that met a changed plan is not "couldn't reach": the
-                                // choice below says what happened (owner's iPad, 12/3/2026).
-                                else if (res && (res.failedOps || []).some((o) => o && o.error === 'conflict')) setSyncRetryErr('');
+                              // Only this plan's writes are tried, and only its result is said.
+                              flushSync(undefined, { onlyId: event.id }).then(res => {
+                                const mine = (res && res.flushedIds || []).filter(x => x === event.id).length;
+                                if (mine > 0) toast('This plan synced to your account.');
+                                // A retry that met a changed plan, or a plan saved to another
+                                // account, is not "couldn't reach" (owner's iPad, 12/3/2026).
+                                else if (res && (res.failedOps || []).some((o) => o && o.id === event.id && o.error === 'conflict')) setSyncRetryErr('');
+                                else if (res && (res.heldIds || []).includes(event.id)) setSyncRetryErr('');
                                 else setSyncRetryErr(failed);
                               }).catch(() => setSyncRetryErr(failed))
                                 .finally(() => setSyncRetrying(false));
