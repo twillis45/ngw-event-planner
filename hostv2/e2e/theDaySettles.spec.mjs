@@ -26,7 +26,8 @@ const party = { id: 'settle-probe', type: 'Birthday', name: 'Settle probe', date
     { id: 'p4', time: '20:30', segment: 'Cake' },
   ] };
 const open = async (page, flag) => {
-  await page.goto(flag ? '?elegant=1&parts=new' : '?elegant=1');
+  // The flip makes new the default (#417), so "without the flag" names the old path.
+  await page.goto(flag ? '?elegant=1&parts=new' : '?elegant=1&parts=old');
   await settled(page);
   await goToStage(page, 'The Day');
   await settled(page);

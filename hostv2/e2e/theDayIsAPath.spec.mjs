@@ -32,7 +32,8 @@ const boot = async (page, { date = DAY, at = null, flag = true } = {}) => {
     localStorage.setItem('ngw-hostv2-last-event', e.id);
     if (!localStorage.getItem('ngw-hostv2-custom-events')) localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e]));
   }, party(date));
-  await page.goto(flag ? '?elegant=1&parts=new' : '?elegant=1');
+  // The flip makes new the default (#417), so "without the flag" names the old path.
+  await page.goto(flag ? '?elegant=1&parts=new' : '?elegant=1&parts=old');
   await settled(page);
   await goToStage(page, 'The Day');
   await settled(page);
@@ -190,7 +191,8 @@ const bootEvent = async (page, ev, flag = true) => {
     localStorage.setItem('ngw-hostv2-last-event', e.id);
     if (!localStorage.getItem('ngw-hostv2-custom-events')) localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e]));
   }, ev);
-  await page.goto(flag ? '?elegant=1&parts=new' : '?elegant=1');
+  // The flip makes new the default (#417), so "without the flag" names the old path.
+  await page.goto(flag ? '?elegant=1&parts=new' : '?elegant=1&parts=old');
   await settled(page);
   await goToStage(page, 'The Day');
   await settled(page);
