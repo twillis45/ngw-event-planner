@@ -140,7 +140,9 @@ test('the rail lists exactly the sections this walk opens — 1194x834', async (
   // 12/3/2026): its rows after the plan switcher, search and the four places
   // are the sections, Date & time first and Feeling stuck? last.
   const rail = await page.locator('[data-shell-side] [data-shell-row]:not([data-shell-plan]):not([data-shell-search]):not([data-shell-place])').evaluateAll((els) =>
-    els.map((e) => (e.getAttribute('aria-label') || '').split(' · ')[0]).filter((l) => l && !/^(This event|Search|Icons only)$/.test(l)));
+    // A row is named by its visible label (aria-labelledby since the merge of
+    // flip-triage-vendors-board), so read that label, not aria-label.
+    els.map((e) => ((e.querySelector('.srail-l') || {}).textContent || e.getAttribute('aria-label') || '').split(' · ')[0].trim()).filter((l) => l && !/^(This event|Search|Icons only)$/.test(l)));
   expect(rail).toEqual(SECTIONS);
 });
 
