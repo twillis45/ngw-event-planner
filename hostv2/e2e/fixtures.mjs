@@ -512,6 +512,14 @@ export const goToStage = async (page, label, opts = {}) => {
     await bar.getByRole('button', { name: label, exact: true }).click({ timeout });
     return;
   }
+  // The new shell has no Create stage: Create is "+ New plan" in the plan
+  // switcher (theShellHasFourTabs, "Create is '+ New plan'"). #417 flip, 12/3.
+  if (label === 'Create' && await page.locator('[data-shell-tabs], [data-shell-side]').count()) {
+    await closeSheets();
+    await openEventsSheet(page, { timeout });
+    await page.getByRole('button', { name: '+ New plan' }).first().click({ timeout });
+    return;
+  }
   // The new shell's tabs (?shell=new): Plan is Next step, the question.
   const tabs = page.locator('[data-shell-tabs]');
   if (await tabs.count() && label !== 'Create') {

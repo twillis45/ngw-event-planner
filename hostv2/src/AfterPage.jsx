@@ -399,11 +399,16 @@ function LegacyAfter(p) {
 // lights the thank-yous and after-album the recap (afterStepFor).
 // On the path, the thank-yous door in the card is a plain button, and none at
 // all while the thank-yous are the lit step (the bottom button is that door).
-const kitUi = (door) => ({
-  Head: ({ t }) => <h2 className="psh">{t}</h2>,
-  Card: ({ children }) => <div className="gk-card after-card">{children}</div>,
-  door,
-});
+// ONE COMPONENT, NOT ONE PER RENDER (#417 flip, 12/3/2026, data loss). Head
+// and Card were arrow functions made inside kitUi, so every render handed React
+// a new component type and it remounted the whole card. Saving "What they gave"
+// on blur re-rendered the page, and the amount field the host had just tapped
+// was replaced: focus fell to the body and the typed amount was never stored
+// (theGiftLogLivesOnTheGuestRows). LEGACY's are module-level, which is why the
+// old stage kept them. These are too now.
+const KitHead = ({ t }) => <h2 className="psh">{t}</h2>;
+const KitCard = ({ children }) => <div className="gk-card after-card">{children}</div>;
+const kitUi = (door) => ({ Head: KitHead, Card: KitCard, door });
 const toStep = (k) => () => {
   try {
     const el = document.querySelector('[data-after-page] [data-after-step="' + k + '"]');
