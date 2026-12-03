@@ -254,6 +254,7 @@ import InviteDesignSheet from './InviteDesignSheet.jsx';
 import { inviteStyleLabel } from '@app/lib/inviteTone';
 import HostPhotoRow from './HostPhotoRow.jsx';
 import { kitPageForSheet, kitSheetForDoor } from './sendingDoors.js';
+import { whatDiffersLine } from '@app/lib/conflictSummary';
 import NudgeTheList from './NudgeTheList';
 import { takeEventLink, isOwnEvent } from '@app/lib/eventLink';
 import { trackHelperEmail, takeReminderTag, trackPlanDrafted, trackKeepPrompt, trackSignInCodeRequested } from '@app/lib/flowAnalytics';
@@ -362,7 +363,7 @@ import { orientation as deriveOrientation, segmentsText, hairlineLabel, planRibb
 import { stagewrapClass, showsRail, isTallTablet, navLayout } from '@app/lib/responsiveSurface';
 import { isSupabaseConfigured, supabase, authRedirectUrl } from '@app/lib/supabaseClient';
 import { syncProfile as cloudSyncProfile, saveProfile as cloudSaveProfile, installProfileOnlineFlush } from '@app/lib/api/profile';
-import { loadEvents as cloudLoadEvents, saveEvent as cloudSaveEvent, deleteEvent as cloudDeleteEvent, getPendingEventIds, resolveConflict, undoKeepMine, undoUseTheirs, cloudCopyIsStale, sameEventContent, forgetAccountCache } from '@app/lib/api/events';
+import { loadEvents as cloudLoadEvents, saveEvent as cloudSaveEvent, deleteEvent as cloudDeleteEvent, getPendingEventIds, resolveConflict, accountCopyOf, undoKeepMine, undoUseTheirs, cloudCopyIsStale, sameEventContent, forgetAccountCache } from '@app/lib/api/events';
 import { recordSaveResult, flushPendingEvents as flushSync, installOnlineFlush, getEventSyncStatus, SYNC_STATUS, SYNC_STATUS_LABEL, getLastSyncTime, getPendingCount, markEventSynced, markEventConflict, eventsToUploadOnSignIn, splitAccountCopies, forgetSyncState } from '@app/lib/api/syncState';
 import { signInCode } from '@app/lib/signInCode';
 import { buildVendorBriefPayload } from '@app/lib/vendorBrief';
@@ -9604,6 +9605,19 @@ export default function HostShellV2() {
   // version she loaded), so nothing is overwritten behind her back either way.
   const [resolvingConflict, setResolvingConflict] = useState(false);
   const [syncRetrying, setSyncRetrying] = useState(false);   // "Retry now" in flight (attention audit 11/18/2026)
+  // WHAT'S DIFFERENT (owner, 12/3/2026, renders v2 "Ok"): with this plan in
+  // conflict and You & settings open, the account's copy is read once so the
+  // choice can say which parts of the plan differ (lib/conflictSummary).
+  const [conflictDiff, setConflictDiff] = useState(null);
+  const conflictNow = (() => { try { return !!event && getEventSyncStatus(event) === SYNC_STATUS.CONFLICT; } catch { return false; } })();
+  const settingsUp = !!(sheet && sheet.kind === 'settings');
+  useEffect(() => {
+    if (!conflictNow || !settingsUp || !event || !event.id) { setConflictDiff(null); return undefined; }
+    let live = true;
+    accountCopyOf(event.id).then((theirs) => { if (live) setConflictDiff(whatDiffersLine(event, theirs)); }).catch(() => {});
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [conflictNow, settingsUp, event && event.id]);
   const [syncRetryErr, setSyncRetryErr] = useState('');      // its failure, said under it (G68, 11/19/2026)
   // A failed choice is said under the two buttons (G68), not in a toast that
   // leaves before she has read it.
@@ -9623,11 +9637,17 @@ export default function HostShellV2() {
     try { r = await resolveConflict(hers, choice); } catch { r = null; }
     setResolvingConflict(false);
     if (!r || !r.ok) {
+      // Each reason in its own words (owner, 12/3/2026: "Keep mine didn't work";
+      // renders v2 "Ok").
       if (r && r.reason === 'conflict') {
         try { markEventConflict(hers.id); } catch { /* status is best-effort */ }
-        setConflictErr('It changed again just now — nothing was overwritten. Choose again when you’re ready.');
+        setConflictErr('It changed again on the other device, so nothing was replaced. Choose again.');
+      } else if (r && (r.reason === 'no-studio' || r.reason === 'not-configured')) {
+        setConflictErr('Sign in to choose. Your plan comes with you. Nothing was changed.');
+      } else if (r && r.reason === 'gone') {
+        setConflictErr('The other copy is no longer in your account, so there’s nothing to replace. Nothing was changed.');
       } else {
-        setConflictErr('Couldn’t reach your account — nothing was changed. Try again in a moment.');
+        setConflictErr('Couldn’t save your choice. Check your connection, then choose again. Nothing was changed.');
       }
       return;
     }
@@ -21809,6 +21829,7 @@ export default function HostShellV2() {
                             renders approved "Ok"): each choice says what it does to her plan. */}
                         {status === SYNC_STATUS.CONFLICT && (
                           <div data-conflict-choice style={{ margin: 'var(--sp-2) 0 0' }}>
+                            {conflictDiff && <p className="grounding" data-conflict-diff style={{ margin: '0 0 var(--sp-1)', fontWeight: 600 }}>{conflictDiff}</p>}
                             <p className="grounding" style={{ margin: '0 0 var(--sp-2)' }}>Pick which version to keep. You can undo it right after.</p>
                             <div className="later-row" style={{ borderTop: 'none', padding: 'var(--sp-1) 2px' }}>
                               <span className="t">Keep this version<small style={{ display: 'block' }} className="of">Replaces the other device’s changes with what’s here.</small></span>

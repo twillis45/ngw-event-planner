@@ -5,7 +5,9 @@
 // now; Retry then said "Still couldn't reach your account" with the server up.
 // Retry can't settle a conflict, only her choice can. Now the title says what
 // happened, each choice says what it does to her plan before she taps, and
-// there is no Retry while she has a choice to make.
+// there is no Retry while she has a choice to make. Renders v2 (owner "Ok",
+// about 3:30 AM EST): a "What's different" line names the parts that differ,
+// and a choice that can't be saved says why, in its own words.
 // The account is mocked: the guarded write is refused and the account's copy
 // differs, so the conflict is the real one. Nothing is written anywhere.
 // Its own viewports, 390 and 1194, on its own 5277 bundle.
@@ -75,4 +77,18 @@ for (const vp of [[390, 844], [1194, 834]]) {
     await expect(sheet.getByRole('button', { name: 'Retry now' })).toHaveCount(0);
     await expect(sheet).not.toContainText('couldn’t reach your account');
   });
+
+  test(`what's different is named, and a choice refused again says so in its words · ${vp[0]}`, async ({ page }) => {
+    const writes = await boot(page, vp);
+    const sheet = page.locator('.sheet').last();
+    const choice = sheet.locator('[data-conflict-choice]');
+    await expect(choice.locator('[data-conflict-diff]')).toHaveText(/^What’s different: .+\.$/, { timeout: 15_000 });
+    const before = writes.length;
+    // The account copy keeps differing (the other device): Keep this is refused again.
+    await choice.locator('[data-keep-mine]').click();
+    await expect(sheet.locator('[data-conflict-err]')).toHaveText('It changed again on the other device, so nothing was replaced. Choose again.', { timeout: 15_000 });
+    expect(writes.length).toBeGreaterThan(before);
+    await expect(sheet).not.toContainText('Couldn’t reach your account');
+  });
 }
+

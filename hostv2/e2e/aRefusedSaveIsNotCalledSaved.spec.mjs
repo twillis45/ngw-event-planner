@@ -372,7 +372,8 @@ test.describe('a refused save is not called saved — the shell half', () => {
     await expect(CHOICE(page).getByRole('button', { name: 'Use that' })).toBeDisabled();
     release();
     const err = page.locator('[data-conflict-err]');
-    await expect(err).toHaveText('Couldn’t reach your account — nothing was changed. Try again in a moment.');
+    // Owner, 12/3/2026 (renders v2 "Ok"): each reason in its own words; this one is the connection.
+    await expect(err).toHaveText('Couldn’t save your choice. Check your connection, then choose again. Nothing was changed.');
     await expect(err).toBeVisible();
     await page.waitForTimeout(4500);   // past a toast's lifetime: it is still there
     await expect(err).toBeVisible();

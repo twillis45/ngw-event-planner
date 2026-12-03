@@ -14,6 +14,7 @@ import { withCalendarFeed } from '../planCalendar';
 import { supabase, isSupabaseConfigured } from '../supabaseClient';
 import { currentStudioId, isCloudStudioId } from './studio';
 import { captureError } from '../sentry';
+import { samePlan } from '../planCompare';
 
 const onLine = () => (typeof navigator !== 'undefined' ? navigator.onLine : null);
 
@@ -201,7 +202,6 @@ export function knownVersion(event) {
   return newerStamp(own, carried) ? own : carried;
 }
 
-import { samePlan } from '../planCompare';
 export { samePlan };
 
 const inFlight = new Map();   // eventId → the write currently running for it
