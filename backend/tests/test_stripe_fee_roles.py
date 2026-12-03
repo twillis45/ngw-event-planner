@@ -22,7 +22,7 @@ def test_trusted_planner_can_mint_fee(monkeypatch, role):
     monkeypatch.setattr(auth, 'verify_supabase_token', user)
     monkeypatch.setattr(SP, 'STRIPE_SECRET_KEY', 'test')
     monkeypatch.setattr(SP.stripe.checkout.Session, 'create', lambda **kw: type('Session', (), {'id':'cs', 'url':'https://checkout.stripe.com/cs'})())
-    body = SP.CheckoutRequest(amount_cents=1, label='Fee', fee_id='x', success_url='http://localhost:3000/', cancel_url='http://localhost:3000/')
+    body = SP.CheckoutRequest(amount_cents=1, label='Fee', fee_id='x', success_url='https://events.noguessworksystems.com/hostv2/', cancel_url='https://events.noguessworksystems.com/hostv2/')  # a production app origin (localhost is development-only since 12/2/2026)
     assert asyncio.run(SP.create_checkout_session(body, 'Bearer valid', None))['session_id'] == 'cs'
 
 

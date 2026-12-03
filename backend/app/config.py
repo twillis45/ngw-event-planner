@@ -32,21 +32,34 @@ API_PUBLIC_BASE_URL      = os.environ.get("API_PUBLIC_BASE_URL") or os.environ.g
 #   it explicit. The unauthenticated public RSVP endpoints rely on the unguessable
 #   rsvpCode as their gate (CORS is not their security boundary), but an explicit
 #   origin list still keeps browser callers scoped to your own front door.
-#   ALLOWED_ORIGIN_REGEX: also allow origins matching this regex. Defaults to
-#                    localhost + private LAN IPs (any port) so device/LAN testing
-#                    and local dev work without listing every address.
+#   ALLOWED_ORIGIN_REGEX: also allow origins matching this regex. Empty in
+#                    production; with NGW_DEV_ORIGINS=1 it defaults to localhost +
+#                    private LAN IPs (any port) so device/LAN testing and local
+#                    dev work without listing every address.
 #   The default carries BOTH app addresses (domain move, owner ruling
 #   11/19/2026): the same front end is served at twillis45.github.io until the
 #   Pages custom domain is set and at events.noguessworksystems.com after, so a
 #   checkout started at either must be allowed to return there.
+#   PRODUCTION BY DEFAULT, DEVELOPMENT BY FLAG (SEC-4 recheck, 12/2/2026): the
+#   default is the two app origins plus the native apps' WebView origins, which
+#   are real production clients (iOS `capacitor://localhost`, Android
+#   `https://localhost`). `http://localhost:3000` and the localhost / LAN regex
+#   are development origins: they are added only when NGW_DEV_ORIGINS=1, so a
+#   production API no longer answers them (they also bound where a Stripe
+#   checkout may return, app_origins.py). tests/test_cors_production_origins.py.
+NGW_DEV_ORIGINS = os.environ.get("NGW_DEV_ORIGINS", "").strip().lower() in ("1", "true", "yes", "on")
+_PROD_ORIGINS = "https://twillis45.github.io,https://events.noguessworksystems.com,capacitor://localhost,https://localhost"
+_DEV_ORIGINS = "http://localhost:3000"
+_DEV_ORIGIN_REGEX = r"https?://(localhost|127\.0\.0\.1|10(?:\.\d{1,3}){3}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2}|192\.168(?:\.\d{1,3}){2})(?::\d+)?"
+
 ALLOWED_ORIGINS = [o.strip() for o in os.environ.get(
     "ALLOWED_ORIGINS",
-    "https://twillis45.github.io,https://events.noguessworksystems.com,http://localhost:3000",
+    _PROD_ORIGINS + ("," + _DEV_ORIGINS if NGW_DEV_ORIGINS else ""),
 ).split(",") if o.strip()]
 
 ALLOWED_ORIGIN_REGEX = os.environ.get(
     "ALLOWED_ORIGIN_REGEX",
-    r"https?://(localhost|127\.0\.0\.1|10(?:\.\d{1,3}){3}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2}|192\.168(?:\.\d{1,3}){2})(?::\d+)?",
+    _DEV_ORIGIN_REGEX if NGW_DEV_ORIGINS else "",
 )
 
 # ── Supabase Auth ──────────────────────────────────────────────────────────────
