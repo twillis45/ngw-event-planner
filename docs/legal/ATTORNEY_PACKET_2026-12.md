@@ -24,7 +24,7 @@
 | H | Privacy §6 / Terms §12: account deletion removes the account's events and what hangs off them | One table, `email_stops`, keeps every emailed address with its event id and **has no deletion path**: not on event deletion, not on account deletion, not on a schedule | `supabase/migrations/031_email_stops.sql:15-24`; `backend/app/host_email.py:56-63` |
 | I | Privacy §2 / Terms §3: only a studio's members can read or change a plan | **Co-hosts** a host invites to one event can read and change the whole event record (budget and cost-split included), though not delete it | `supabase/migrations/026_event_cohosts.sql:63-71` |
 
-- **A $49 price test is built and switched off.** The server charges $39 unless two Render settings are both filled in. When they are, a set share of devices is charged the test price instead (`stripe_payments.py:81-124`; `config.py:86-93`; `render.yaml:70-78`). The owner approved the test on 11/19 and decided on 11/28 to keep $39 for now (`HANDOFF.md:231`). The code cannot show whether the settings are filled in production: **Unverifiable from the repository**, and the owner should confirm.
+- **A $49 price test is built and switched off.** The server charges $39 unless two Render settings are both filled in. When they are, a set share of devices is charged the test price instead (`stripe_payments.py:81-124`; `config.py:86-93`; `render.yaml:70-78`). The owner approved the test on 11/19 and decided on 11/28 to keep $39 for now (`HANDOFF.md:231`). **Confirmed by the owner, 12/2/2026 (evening, EST):** neither setting is set in Render, so the test is off in production and every host is charged $39. The code alone could not show this.
 
 ## 2. Questions, in priority order
 
@@ -34,7 +34,7 @@ Answer by number, or strike any that do not apply. **Tier 1 blocks the $49 test*
 
 1. **Terms §4(a), sales tax.** Checkout adds no tax line. Stripe's automatic tax and Managed Payments (merchant of record) are off (`stripe_payments.py:423-437`; no `automatic_tax`, `tax_rates` or `tax_code` anywhere in `backend/app`, `src` or `hostv2/src`). Is that right for a one-time digital service sold to US consumers? Which states require collection at this volume, and must the price say "plus tax"?
 2. **Terms §4(b), price changes.** Is "we may change the price for future purchases" enough, or is a notice period needed?
-3. **new — the price test itself.** While the test runs, two people can be shown different prices for the same pass, by device (a random key in browser storage, `ngw-pass-price-key`, `src/lib/passPrice.js:113-150`). The pass sheet, the buy button and the refund line all show that device's price (`HostShellV2.jsx:20752, 20790`). Is per-device price variation lawful as built? What must the terms and the sheet say? Is "Today it is $39" in Terms §4 false for test devices?
+3. **new — the price test itself.** The test is off in production today (owner, 12/2), so nothing below applies until it is switched on; this question is what we need answered before switching it on. While the test runs, two people can be shown different prices for the same pass, by device (a random key in browser storage, `ngw-pass-price-key`, `src/lib/passPrice.js:113-150`). The pass sheet, the buy button and the refund line all show that device's price (`HostShellV2.jsx:20752, 20790`). Is per-device price variation lawful as built? What must the terms and the sheet say? Would "Today it is $39" in Terms §4 become false for test devices once it runs?
 4. **new — the price key.** Is `ngw-pass-price-key` a device identifier that needs disclosure or consent? It is not named in the privacy policy. The price a device saw is sent to analytics (`src/lib/analytics.js:244-249`), and privacy §3 does say that.
 5. **Terms §4(c), the preview period.** Does "we'll tell you before anything changes" create an obligation to define? Billing has been live since 11/7, so the preview period is no longer in effect (`passGate.js:49-52, 68-70`).
 6. **new — the free tier as published.** The terms in force describe a narrower free tier (first event only) than the product gives (every event). Does correcting it need anything beyond a new version with a new effective date?
@@ -89,7 +89,7 @@ Status: **True** = still holds (current file:line given); **Changed** = the prod
 | M6 | One-time payment, not a subscription | True | `stripe_payments.py:432` (`mode="payment"`) | |
 | M7 | No second purchase once one is recorded | True | `stripe_payments.py:398-407` | |
 | M8 | Vendors are never charged | True (a commitment stated in app copy) | `passGate.js:54-59`; `HostShellV2.jsx:20754` | |
-| M9 | "Today it is $39," fixed on the server | True by default; see the $49 test (section 1) | `stripe_payments.py:71, 81-124, 419` | Before the test runs: "the price shown in the app before you buy." |
+| M9 | "Today it is $39," fixed on the server | **True**: the price-test settings are unset in production (owner, 12/2) | `stripe_payments.py:71, 81-124, 419` | Before the test runs: "the price shown in the app before you buy." |
 | M10 | Charged in US dollars | True | `stripe_payments.py:426` | |
 | M11 | No sales tax added | True | `stripe_payments.py:423-437` | |
 | M12 | Preview period | True as a rule; not in effect since billing went live 11/7 | `passGate.js:49-52, 68-70` | |
@@ -208,7 +208,7 @@ Earlier and still undisclosed: **Split the costs** (11/16). It stores names the 
 These are facts only the owner can supply or settle. None of them is answered here.
 
 1. ~~Turn on HTTPS enforcement~~ **Done 12/2, about 7 PM EST** (Cloudflare, Always Use HTTPS, HSTS; checked live 12/3). The privacy §4 Cloudflare row is widened in the 12/3 page (T37).
-2. **Confirm the $49 test's settings** in Render (`PASS_PRICE_TEST_CENTS`, `PASS_PRICE_TEST_SHARE`): empty means everyone pays $39.
+2. ~~Confirm the $49 test's settings~~ **Confirmed 12/2 by the owner:** `PASS_PRICE_TEST_CENTS` and `PASS_PRICE_TEST_SHARE` are not set in Render, so the test is off and everyone pays $39. Still pending: regions (item 3), the purges (item 3) and Stripe receipts (item 4).
 3. **Confirm in Supabase** whether pg_cron runs `purge_old_rsvp_submissions` and `purge_old_guest_activity` (P23, P24), and the database region (T22). In Render, confirm the region (T23).
 4. **Confirm whether Stripe's receipt emails are on** (M17).
 5. Decide whether `email_stops` should be fixed in code before review, or the policy should disclose it (item H, question 13).
