@@ -242,8 +242,9 @@ test.describe('the accessibility floor', () => {
     // claimed it.
     test.setTimeout(180_000);
     // Pinned to the old path (#417): its sections open as modal sheets. Since the
-    // flip a section opens its part page, which is not a dialog; the kit's modal
-    // sheets are held to the same trap by aKitSheetHoldsTheFocus.
+    // flip a section opens its part page, which is not a dialog. The new-path
+    // counterpart is aPartsMoreSheetHoldsTheFocus (every part page's modal ⋯
+    // sheet); the Guests kit's sheets are held by aKitSheetHoldsTheFocus.
     const OLD = '?elegant=1&parts=old';
     await boot(page, OLD);
     const rows = await sectionRows(page);
