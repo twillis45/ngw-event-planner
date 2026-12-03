@@ -14,16 +14,7 @@
 //
 // The two rows simply VANISH from the breakdown (hostSpendRows filters
 // `est > 0 || got > 0`), which is the quiet failure this spec is aimed at.
-import { test, expect, settled } from './fixtures.mjs';
-
-const tapText = (page, src) => page.evaluate((s) => {
-  const rx = new RegExp(s, 'i');
-  const el = [...document.querySelectorAll('button,[role="button"],a')]
-    .find((x) => rx.test((x.innerText || x.textContent || '').trim()));
-  if (!el) return null;
-  el.click();
-  return (el.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 60);
-}, src);
+import { test, expect, settled, openMoneySheet } from './fixtures.mjs';
 
 const bodyText = (page) => page.evaluate(() => (document.body.innerText || '').replace(/\s+/g, ' '));
 
@@ -47,9 +38,11 @@ const openBudget = async (page, pick) => {
   }, pick);
   await page.goto('?elegant=1');
   await settled(page);
-  // The BUDGET tile on the command board — "$4,000 · $N spoken for (est.)".
-  await tapText(page, 'BUDGET[\\s\\S]*spoken for');
-  await page.waitForTimeout(1600);
+  // The money sheet. Under the new default the board's BUDGET tile is on Your
+  // plan and "Your money" is a part page whose sheet (the breakdown read here)
+  // is its ⋯ "Everything on one page" (flip triage C1/C3); openMoneySheet walks
+  // there, and opens the sheet straight from the door on ?parts=old.
+  await openMoneySheet(page);
   await settled(page);
 };
 
