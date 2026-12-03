@@ -18,6 +18,7 @@ import { sponsorAskDone } from './sponsors';
 import { stepFactsFor, declaredStepFor } from './stepTarget';
 // Live binding, read only at call time: tripFood imports playbooks, which imports this module.
 import { dinnerParts } from './tripFood';
+import { invitesOut } from './invitesOut';
 
 // The trip-details draft's title, which is also its send-ledger key: the
 // draft sheet records under it, and the checklist row reads it back.
@@ -53,7 +54,6 @@ export function hasNamedVendor(event) {
 // ─── THE INVITE IS OUT ─────────────────────────────────────────────────────
 // One reader, lib/invitesOut (Guests path audit F-10, 12/3/2026); re-exported
 // so every existing consumer keeps working.
-import { invitesOut } from './invitesOut';
 export { invitesOut };
 
 // ─── WHO IS BOOKED, BY ROLE: ONE TABLE ──────────────────────────────────────
