@@ -201,6 +201,22 @@ export function knownVersion(event) {
   return newerStamp(own, carried) ? own : carried;
 }
 
+// What every device recomputes for itself, so two copies differing only here
+// are the same plan: the checklist's count (HostShellV2 saves it on open) and
+// the calendar feed (planCalendar.withCalendarFeed, written on every save).
+const RECOMPUTED = ['checklistCount', 'calendarFeed'];
+const canon = (v) => {
+  if (Array.isArray(v)) return v.map(canon);
+  if (v && typeof v === 'object') return Object.keys(v).sort().reduce((o, k) => { if (v[k] !== undefined) o[k] = canon(v[k]); return o; }, {});
+  return v;
+};
+/** True when two copies of a plan hold the same plan (key order and the recomputed fields aside). */
+export function samePlan(a, b) {
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+  const strip = (x) => { const o = { ...x }; for (const k of RECOMPUTED) delete o[k]; delete o._cloudUpdatedAt; delete o._cohostOf; return o; };
+  try { return JSON.stringify(canon(strip(a))) === JSON.stringify(canon(strip(b))); } catch { return false; }
+}
+
 const inFlight = new Map();   // eventId → the write currently running for it
 function writeGuarded(sid, event, base) {
   const id = event && event.id;
@@ -239,10 +255,20 @@ async function writeGuardedNow(sid, event, base) {
       rebaseQueued(event.id, rows[0].updated_at);
       return { ok: true, updatedAt: rows[0].updated_at };
     }
-    // Zero rows: newer write, or gone. One cheap read tells the host which.
+    // Zero rows: newer write, or gone. One read tells which, and what it holds.
     const { data: cur, error: e2 } = await supabase
-      .from('events').select('updated_at').eq('id', event.id).eq('studio_id', owner).maybeSingle();
+      .from('events').select('updated_at, data').eq('id', event.id).eq('studio_id', owner).maybeSingle();
     if (e2) throw e2;
+    // THE SAME PLAN IS NO CONFLICT (owner's iPad, 12/3/2026): another device
+    // that merged the same guest replies, or recounted its checklist, moved the
+    // version without changing the plan. Her copy takes the account's version;
+    // nothing is written and nothing is asked of her.
+    if (cur && cur.updated_at && samePlan(data, cur.data)) {
+      clearHold(event.id);
+      noteStamp(event.id, cur.updated_at);
+      rebaseQueued(event.id, cur.updated_at);
+      return { ok: true, updatedAt: cur.updated_at, matched: true };
+    }
     setHold(event.id, loadedAt);
     return { ok: false, queued: false, reason: 'conflict', loadedAt, serverUpdatedAt: cur ? cur.updated_at : null };
   }
