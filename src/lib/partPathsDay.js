@@ -21,6 +21,7 @@ import { dayPhases, programmeDays, isMultiDay, phaseOfCue, rosAnchorMin, dayOfRo
 import { parseMin } from './dayAlerts';
 import { partPath } from './partPath';
 import { DATE_PART, datePathState } from './partPathsB';
+import { startTimeReading } from './startTimeFieldsToPersist';
 
 /** The day-of list's one name: the path's step and the card it opens (orchestrator, 12/2/2026). */
 export const DAY_OF_LIST_LABEL = 'Before guests arrive';
@@ -153,7 +154,9 @@ export function dayStartQuestion(event, proposal) {
   return {
     k: 'start-time',
     ask: 'Is ' + (use ? s.proposal.label : s.time) + ' right?',
-    why: use ? s.proposal.why || '' : String(e.startTimeWhy || ''),
+    // A read hour ("at 5", stored 5:00 PM) says what she said and what we made
+    // of it, the approved sentence (startTimeReading), not a silent guess.
+    why: use ? s.proposal.why || '' : ((() => { try { const r = startTimeReading(e); return r ? r.line : ''; } catch { return ''; } })() || String(e.startTimeWhy || '')),
     action: d.action,
     hhmm: use ? s.proposal.hhmm : String(e.startTime || ''),
   };
