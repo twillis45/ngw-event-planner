@@ -86,6 +86,11 @@ test(`the checklist has one next step, groups by when and opens in place — ${w
   const checkedOff = async () => ((await sheet.innerText()).match(/\b(\d+) of (\d+)\b/) || [''])[0];
   const heroBefore = await checkedOff();
   expect(heroBefore, 'premise: the hero counts checked-off steps').toMatch(/of 41/);
+  // The rows' staggered entrance (cardin, rowEnter) must end before the row is
+  // measured: the frozen clock above holds rowEnter's 900ms gate open, so a row
+  // can still sit 10px low when step 4 reads it (flip triage, timing door).
+  await sheet.evaluate((s) => Promise.all(s.getAnimations({ subtree: true })
+    .filter((a) => a.animationName === 'cardin').map((a) => a.finished)));
   await row.locator('[data-step-body]').click();
   await expect(row.locator('[data-step-body]')).toHaveAttribute('aria-expanded', 'true');
   const opened = row.locator('[data-step-open]');
