@@ -17,6 +17,31 @@
 - 🔴 **Trap: the recertification ruled stage 4 on the wrong definition.** The spine's stage 4 critique P0/P1s block **stage 6**, not stage 4. Read the gate text, not the audit that summarized it.)
 
 Before that, 2026-11-02 (sixtieth entry:
+## December 3, 2026 — an event's email stops go with the event (branch `email-stops-retention`, not merged; 038 applied in production 12/3)
+
+- **Ask (owner-approved 12/2):** attorney packet 2026-12, mismatch #8: `email_stops` (031) kept every emailed address with its event id, and nothing deleted it, not even account deletion.
+- **Fix:** migration `038_email_stops_go_with_event.sql`. An AFTER DELETE trigger on `public.events` deletes that event's `email_stops` rows, the way 028 drops guest activity. Account deletion is covered because `cleanup_deleted_account` deletes the account's solo studios and their events cascade. A one-time cleanup removes rows whose event is already gone. RLS and revokes are restated as in 031, and the definer function is revoked from public, anon and authenticated.
+- **Stop guarantee:** only a live event can be emailed (the route refuses an unsaved event; 029 retires deleted ids), so only rows nothing can email for again are removed. Live events' rows, stopped or not, are untouched.
+- **Kept on purpose:** the hosts' own `account/reminders` and `account/promotions` stops (`app/host_email.py`) live in the same table and span every event. Neither the trigger nor the cleanup touches `account/%`. The trigger checks the key itself too: `events.id` is any client string, so without that check an event named `account/promotions`, once deleted, would erase every host's "stop offers and news".
+- **Tests:** `backend/tests/test_email_stops_go_with_event.py`: 12 checks on a real disposable PostgreSQL (`NGW_STOPSDROP_TEST_DATABASE_URL`, skipped in CI) plus a static check that runs in CI. Red on main (no 038); with `NGW_STOPSDROP_UNDER_TEST=none` the 4 deletion checks fail; with either `account/` guard removed, the account-stop checks fail.
+- **Applied in production 12/3** (by the owner, as reported by the coordinating session): preview counted 9 orphan rows; verify after: `trigger_on=true`, `definer_closed=true`, `table_closed=true`, `orphan_rows=0`. **Decision still open:** when an account is deleted, should its host's own reminder and offer stops be deleted too? They are kept today; a re-created account with the same address stays stopped.
+
+## December 3, 2026 — the nightly purges get a schedule (branch `purge-schedule`, not merged; applied in production 12/2 evening)
+
+- **Finding (owner, 12/2):** `cron.job` does not exist in production, so pg_cron was never on. 009 and 024 schedule their purges only where pg_cron already exists, so the RSVP and guest-activity purges have never run there on a schedule. The guest-photo purge is a Render cron (`ngw-guest-photo-purge`) and does not depend on pg_cron.
+- **Bug fixed first (039):** 009's `purge_old_rsvp_submissions` cast the event date with `::timestamptz`. One event dated "Saturday" or "2026-02-30" made the whole purge throw, so every scheduled run would have deleted nothing. 039 applies 024's date guard: a date is used only if it starts YYYY-MM-DD, and it is built by arithmetic; otherwise the purge falls back to `submitted_at`. 019's revokes and grant are restated.
+- **Owner SQL, in run order:** apply `039`, then the files in `docs/retention/`: `1_preview_counts.sql` (read-only), `2_schedule.sql` (refuses to run without pg_cron or 039; safe to re-run), `3_catch_up.sql` (deletes what 1 counted), `4_verify.sql` (read-only).
+- **Tests:** `backend/tests/test_purge_schedule.py`. The static guard runs in CI: every `purge_*` function in the migrations must have a job in `2_schedule.sql`, and every `*_due_for_purge` lister must have a Render cron. The real-PostgreSQL fixture (`NGW_PURGE_TEST_DATABASE_URL`) checks bad dates, that the preview counts equal what the purges delete, and runs the schedule SQL twice against a stand-in cron schema. Red: under 009 alone the purge throws on "Saturday"; without `2_schedule.sql`, or with one job removed, the guard fails. `everyPublicTableHasRls` exempts `docs/retention/` and asserts those files create no table.
+- **Applied in production by the owner, 12/2 about 8:25 PM EST** (as reported by the coordinating session):
+  - pg_cron enabled; 039 applied.
+  - Preview: rsvp 2, threads 0, messages 0, opens 0, open_days 0, devices 5.
+  - Schedule applied.
+  - Catch-up: `rsvps_deleted=2` (matches the preview), `guest_activity_deleted=0`. The 5 device codes are not in that number.
+  - Verify: `purge-guest-activity` at `15 4 * * *` and `purge-rsvps` at `0 4 * * *`, both run as postgres, `active=true`.
+  - **Open:** first scheduled runs at 04:00/04:15 UTC (11:00/11:15 PM EST). The owner runs `4_verify.sql` query 2 the next day to confirm both show `succeeded`.
+  - The privacy page's "run by hand today" / "until the owner confirms" sentences in §5 are out of date once that check passes.
+- **Render crons:** `ngw-guest-photo-purge` and `ngw-host-reminders` exist in Blueprint `ngw-events-backend`; last runs Successful (owner screenshot, 12/2 8:14 PM EST).
+
 ## December 2, 2026 (day) — releases .5 to .12, the move to events.noguessworksystems.com, and what's waiting on the owner
 
 - **Live:** `v2026.12.02.12` (`890dc528`, #445), build stamped 2:13 PM EST. At 4:53 PM EST https://events.noguessworksystems.com/hostv2/ served `2026.12.02.12` (checked from this session).

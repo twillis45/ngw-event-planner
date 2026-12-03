@@ -1,6 +1,6 @@
 # Terms of Service — No Guesswork Events
 
-**Effective:** November 20, 2026
+**Effective:** December 3, 2026
 **Provider:** No Guesswork Systems LLC (“we,” “us”), a Maryland limited liability company, 306 W Redwood St, Ste 201, Baltimore, MD 21201
 **Contact:** events@noguessworksystems.com ⟶ `src/lib/brand.js:145` (owner decision 11/11/2026) ⟵
 
@@ -46,20 +46,24 @@ guest (section 6).
   in as you. You are responsible for what happens under your account, and you
   should tell us promptly at events@noguessworksystems.com if you think someone
   else has used it.
-- **Studios.** Signed-in plans belong to a studio; database rules let only that
-  studio's members read or change them. ⟶ `supabase/migrations/002_rls_policies.sql` ⟵
-  If you share a studio with someone, they can see and change its events.
+- **Studios and co-hosts.** Signed-in plans belong to a studio; database rules
+  let that studio's members, and co-hosts you invite to one event, read and
+  change them. ⟶ `supabase/migrations/002_rls_policies.sql`;
+  `026_event_cohosts.sql:63-71` ⟵ If you share a studio with someone, they can
+  see and change its events. A co-host can read and change the one event you
+  invited them to, but cannot delete it.
 
 ## 4. The free tier and the One-Event Pass
 
 ### What is free
 
-Planning is free. Your **first event of your own** — a local, single-day event —
-is free to plan end to end: budgets, guests, timeline, every vendor tracked, the
-day itself, and **one complete vendor-brief loop**. ⟶ `src/lib/passGate.js:7-8,
-137, 188` ⟵ Budgets, guests, timelines, and reading anything are never behind the
-pass on any event. ⟶ `passGate.js:23-25` ⟵ Sample events are for exploring and
-never use up the free event. ⟶ `passGate.js:58-64` ⟵
+Planning is free on every event. Any local, single-day event is free to plan
+end to end: budgets, guests, timeline, every vendor tracked, the day itself, and
+**one complete vendor-brief loop**. ⟶ `src/lib/passGate.js:1-18` (Model H, owner
+ruling 11/13/2026: every event is free; there is no event-count door) ⟵ Budgets,
+guests, timelines, and reading anything are never behind the pass on any event.
+Sample events are for exploring; they are never behind the pass, and the pass is
+never sold for one. ⟶ `passGate.js:72-78, 205` ⟵
 
 ### What the pass is
 
@@ -69,11 +73,12 @@ pass for any of these:
 
 1. sharing vendor briefs with **more than one vendor** on that event;
 2. a **destination or multi-day** event (where everyone stays, getting there,
-   getting around, the multi-day program);
-3. **any event after your first** one of your own.
+   getting around, the multi-day program).
 
-⟶ `passGate.js:76-84` (the three reasons), `:128-138` (brief gate),
-`:147-153` (destination toolkit), `:165-176` (what the app says the pass covers) ⟵
+⟶ `passGate.js:93-100` (the two reasons, stamped at creation), `:167-177`
+(brief gate), `:186-191` (destination toolkit). An event stamped under the
+removed third reason ("any event after your first") alone is free,
+`:106-113`. ⟵
 
 Whichever reason applies, one pass unlocks that whole event. Whether an event
 needs the pass is decided **once, when you create it**, and the app tells you
@@ -164,17 +169,26 @@ you are the one collecting it, and you are responsible for having the right to.
   event's public details, including the venue address — and reply. ⟶
   `backend/app/routers/rsvp.py:10-22, 49-55, 214-233`; `rsvp.py:57-74` (the
   venue address is shown on purpose) ⟵ Share it with the people you are inviting.
+  An invitation you email through the app gives each guest a link of their own:
+  it shows the name you saved for that guest, and a reply through it is filed
+  under that guest. Anyone the guest forwards that email to holds the same link.
+  ⟶ `supabase/migrations/036_guest_links.sql`; `backend/app/routers/guest_links.py`;
+  `communication.py:592-602` ⟵
   One invitation accepts at most 500 distinct replies by default. ⟶ `rsvp.py:115-122, 346` ⟵
-- **Shared studios.** Anyone you add to your studio can see and change its
-  events, including guest details.
+- **Shared studios and co-hosts.** Anyone you add to your studio can see and
+  change its events, including guest details. Co-hosts you invite to an event
+  can read and change that whole event, including guest details and money. ⟶
+  `026_event_cohosts.sql:63-71` ⟵
 
 ## 7. Vendor-brief links
 
 - A vendor brief is a link a host shares with one vendor. It shows a fixed,
   limited slice of the plan: the vendor's own details and the host's note to
   them, the event's name, date, and venue, and that vendor's part of the run of
-  show — never guests' details, money, contracts, or other vendors. ⟶
-  `vendor_brief.py:129-147, 19-22` ⟵
+  show. It also carries the headcount and counts per diet (for example, "2
+  gluten-free"), partly from guests' replies, but never guests' names or
+  contact details, money, contracts, or other vendors. ⟶
+  `vendor_brief.py:148-195, 201-238` ⟵
 - **It is live.** The brief is rebuilt from the host's current plan every time
   it is opened, so a vendor always sees the latest version. ⟶ `vendor_brief.py:1-6` ⟵
 - **It stays on until it is switched off by us.** There is no button in the app
@@ -185,7 +199,7 @@ you are the one collecting it, and you are responsible for having the right to.
 - **Vendors** do not need an account and are never charged. A vendor can confirm
   the booking or report a problem through the link, and we store that answer for
   the host. ⟶ `vendor_brief.py:331-399`; `passGate.js:41-46` ⟵
-- The free tier includes one vendor-brief loop per free event; more vendors
+- The free tier includes one vendor-brief loop per event; more vendors
   take the pass (section 4).
 
 ## 8. Acceptable use
@@ -203,9 +217,9 @@ Do not use the app to:
   `supabase/migrations/002_rls_policies.sql` ⟵;
 - get around the pass, or resell, sublicense, or frame the app;
 - upload anything unlawful, or anything you do not have the right to upload;
-- misuse the AI drafting features. They run on prompts our server writes; you
-  cannot send a free-form prompt, and they are rate-limited. ⟶
-  `backend/app/routers/ai.py:12-15, 113-147` ⟵
+- misuse the AI features. Their instructions are written by our server, and
+  they are rate-limited; a question you type into Ask is sent to the AI as you
+  wrote it. ⟶ `backend/app/routers/ai.py:92, 115-122, 343-400` ⟵
 
 ## 9. Your content, and the license you give us
 

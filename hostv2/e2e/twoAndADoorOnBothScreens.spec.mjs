@@ -65,7 +65,7 @@ test('THE FIX: Calls to make no longer dumps all thirteen', async ({ page }) => 
   await openCalls(page, null);
   const t = await bodyText(page);
   for (const tag of FOLDED) {
-    // Each folded tag may still appear inside the "+ 11 more — ..." preview
+    // Each folded tag may still appear inside the "+ 13 more — ..." preview
     // line, so the check is that it is not a row of its own: a stepper row
     // renders the tag with its own −/+ controls and a count.
     expect(t).not.toMatch(new RegExp(tag + '\\s*−\\s*\\d+\\s*\\+'));
@@ -77,13 +77,13 @@ test('THE FIX: Calls to make no longer dumps all thirteen', async ({ page }) => 
 
 test('the door is there, and it says what is behind it', async ({ page }) => {
   await openCalls(page, null);
-  expect(await bodyText(page)).toMatch(/\+ 11 more/i);
+  expect(await bodyText(page)).toMatch(/\+ 13 more/i);
 });
 
 test('opening the door brings the rest back', async ({ page }) => {
   // A fold that cannot be opened is a deletion.
   await openCalls(page, null);
-  await tapText(page, '\\+ 11 more');
+  await tapText(page, '\\+ 13 more');
   await sheetSettled(page);
   const t = await bodyText(page);
   expect(t).toMatch(/Kosher\s*−\s*0\s*\+/);
@@ -96,7 +96,7 @@ test('A COUNT IS AN ANSWER: an answered tag leads, however far down the list', a
   await openCalls(page, { Kosher: 3 });
   const t = await bodyText(page);
   expect(t).toMatch(/Kosher\s*−\s*3\s*\+/);
-  expect(t).toMatch(/\+ 10 more/i);
+  expect(t).toMatch(/\+ 12 more/i);
 });
 
 test('NEGATIVE CONTROL: the food sheet still folds exactly as it did', async ({ page }) => {
@@ -118,7 +118,7 @@ test('NEGATIVE CONTROL: the food sheet still folds exactly as it did', async ({ 
   await sheetSettled(page);
   const t = await bodyText(page);
   expect(t).toMatch(/Vegetarian/);
-  expect(t).toMatch(/\+ 11 more/i);
+  expect(t).toMatch(/\+ 13 more/i);
 });
 
 // Owner's phone, 11/19/2026 (9:09 PM): "Copy and counters clipped." With two

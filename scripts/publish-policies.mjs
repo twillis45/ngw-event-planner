@@ -40,4 +40,13 @@ for (const page of result.pages) {
   // domain move), so this names the path under whichever site serves it.
   console.log(`    after deploy: <site>/hostv2/legal/${page.slug}.html`);
 }
+// security.txt is generated from the security page (its Contact line and
+// effective date), so the address has one source: docs/legal/SECURITY_POLICY_DRAFT.md.
+const security = result.pages.find((p) => p.slug === 'security');
+if (security) {
+  const wellKnown = join(ROOT, 'public', '.well-known');
+  mkdirSync(wellKnown, { recursive: true });
+  writeFileSync(join(wellKnown, 'security.txt'), core.buildSecurityTxt(security));
+  console.log(`✓ public/.well-known/security.txt — Contact ${security.email}`);
+}
 console.log("\nNext: set 'legal/<slug>.html' in BRAND.policies (src/lib/brand.js) and open a PR — docs/legal/PUBLISH_CHECKLIST.md.");

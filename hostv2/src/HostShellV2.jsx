@@ -264,6 +264,7 @@ import { firstStoreIn, storesIn } from '@app/lib/communitySource';
 import { typeLineFor } from '@app/lib/eventMasthead';
 import { confirmedCovers, coversWithWord } from '@app/lib/confirmedCovers';
 import { shoppingHint } from '@app/lib/shoppableUnit';
+import { itemHostVoice, priceLayerPhrase, priceBasisPhrase } from '@app/lib/itemHostVoice';
 import { markSignal, lastSignalNote } from './offline/lastSignal';
 import { ALL_PLAYBOOKS, getPlaybook, withheldPlaybookBeats, rosSuggestions, hostRosRows, playbookDuringCues, playbookFoodPlan, effectiveRos, classifyRos, hostIsCooking, foodApproach, guestCountResolved, attendanceBand, sizingRange, playbookDecisionBoard, playbookDecisionOptions, playbookCapacity, playbookRisks, supplyRetailLinks, playbookHeartMoments, playbookChecklist, playbookContingencyForWeather, crabPriceLadder, playbookOpenDecisionAffects, playbookGuestBand, normalizeAlternative, computeMomentum, dietaryNoted, playbookPacing } from '@app/lib/playbooks';
 import { buildReturnSnapshot, readReturnSnapshot, writeReturnSnapshot, deriveReturnNarration, narrationDuplicatesTelling } from '@app/lib/returnNarration';
@@ -353,12 +354,10 @@ import { recordHandoff, recordEmailSend, sendStateFor, sendStateLine, isVerified
 import { commApi, isCommApiConfigured, listSentMessages } from '@app/lib/commApi';
 import { summarizeHostIntel, clearAllMemory } from '@app/lib/hostIntel';
 import { confidencePersona, confidenceFor } from '@app/lib/confidenceGrammar';
-import { classifyClaim } from '@app/lib/knowledge/claimBasis';
 // The one wording for "our deadline disagrees with its own source" — see
 // knowledge/timingProvenance.js. Two surfaces phrasing it differently is how
 // this product ended up with six readers of "is the budget set".
 import { timingDisagreementNote } from '@app/lib/knowledge/timingProvenance';
-import { iceRecommendation, ICE_CHANGE_FACTORS } from '@app/lib/knowledge/claimFamilies';
 import { orientation as deriveOrientation, segmentsText, hairlineLabel, planRibbon } from '@app/lib/eventOrientation';
 import { stagewrapClass, showsRail, isTallTablet, navLayout } from '@app/lib/responsiveSurface';
 import { isSupabaseConfigured, supabase, authRedirectUrl } from '@app/lib/supabaseClient';
@@ -2308,22 +2307,6 @@ export default function HostShellV2() {
   // venue/city/state/kind question below asks the constitution, never a raw
   // field — the CITY-LEAK gate and the at-home carve-out ride every consumer.
   const vf = useMemo(() => venueFor(event), [event]);
-
-  // ── EXPLICIT event facts for claim recommendations (Phase 5G-C1) ───────────
-  // Facts a HOST actually entered — the venue text and their own notes — never the
-  // event type. A playbook named "Juneteenth Cookout" is a naming convention, not
-  // evidence that THIS party is outdoors, and reading it as one would be exactly the
-  // inference the directive forbids.
-  //
-  // Deliberately ASYMMETRIC: a venue reading "backyard" tells us outdoor; a venue
-  // that mentions nothing tells us NOTHING and must never be recorded as indoor.
-  // Unknown stays unknown, which is what puts the line in "Confirm before committing"
-  // rather than quietly assuming the mild case.
-  const claimFacts = useMemo(() => {
-    let outdoor = false;
-    try { outdoor = placeIsOutdoors(event || {}); } catch (_e) { outdoor = false; }
-    return { setting: outdoor ? 'outdoor' : null };
-  }, [vf, event]);
 
   // ── Regional price factor (queue item 3) — the production pipeline:
   // getFoodPriceFactor via the API base (BLS regional). State comes ONLY from
@@ -24694,16 +24677,10 @@ export default function HostShellV2() {
                         // held is here: the stepper and its reset, the basis, the
                         // ice card, the price entry, back-to-estimate, store and
                         // swap chips.
-                        const amountHead = [
-                          it.basis ? String(it.basis).replace(/\/guest\b/, ' a guest') : null,
-                          foodPlan.guests ? foodPlan.guests + (foodPlan.guests === 1 ? ' guest' : ' guests') : null,
-                        ].filter(Boolean).join(' · ');
-                        // The claim behind the amount — reachable, not in the aisle
-                        // (host, 2026-09-24). The detail is whatever the author wrote;
-                        // never synthesised.
-                        const claim = classifyClaim(it.provenance, it.costProvenance, it.costFactorApplied);
-                        const claimDetail = (it.provenance && typeof it.provenance === 'object' && it.provenance.note)
-                          ? it.provenance.note : claim.rationale;
+                        // The rate lives in the header, so the line under the
+                        // stepper never repeats it (owner, 12/3/2026).
+                        const voice = itemHostVoice(it, { guests: foodPlan.guests, hint: shoppingHint(it, it.qty) });
+                        const amountHead = voice.head;
                         const estLayer = shelf ? layerForLine({ purchase: it, geoBasis: it.geoBasis, storeIndex: null }) : L;
                         const rate = foodPlan.hasRealCount ? perUnitBand(it.perUnitLow, it.perUnitHigh, it.unitBase) : null;
                         const where = Array.isArray(it.where) ? it.where.slice(0, 4) : [];
@@ -24749,48 +24726,25 @@ export default function HostShellV2() {
                                   }}>reset</button>
                                 </div>
                               )}
-                              {claim.hostLabel ? (
-                                <p className="fo-why">{claim.hostLabel}{claimDetail ? ` — ${claimDetail}` : ''}</p>
-                              ) : null}
-                              {/* WHERE THIS NUMBER CAME FROM (Phase 5G-C1): the canonical-
-                                  family card — ice only, by design (familyFor). It never
-                                  shows an adjusted quantity. */}
+                              {/* HOST VOICE (owner, 12/2/2026, artifact EkmYWitsoeA3FpUtsRMP4W):
+                                  one sentence a host would say, the working folded
+                                  below. lib/itemHostVoice is the one source of this
+                                  text; the research note stays on the playbook. */}
+                              {/* WHO IT IS FOR (owner OK, 12/2/2026, diet spec): a line a
+                                  guest's reply added, or a note a reply put on it. */}
+                              {voice.diet ? <p className="fo-why" data-diet-note>{voice.diet}</p> : null}
                               {(() => {
-                                const rec = iceRecommendation(event.type, it.id, {
-                                  guestCount: foodPlan.guests || 0,
-                                  claim,
-                                  facts: claimFacts,
-                                });
-                                if (!rec) return null;
-                                const settledRec = rec.recommendationState === 'recommended';
+                                if (!voice.say && !voice.sum && !voice.basedOn) return null;
                                 return (
-                                  <div style={{ marginTop: 'var(--sp-2)' }}>
-                                    <div className="of">Where this number came from</div>
-                                    <p className="v-meta" style={{ margin: '2px 0 0' }}>
-                                      {rec.perGuest} {it.unitBase || 'lb'} per guest
-                                      {rec.total != null ? ` × ${foodPlan.guests} ${foodPlan.guests === 1 ? 'guest' : 'guests'} = ${rec.total} ${it.unitBase || 'lb'}` : ''}
-                                      {rec.basisLabel ? ` · ${rec.basisLabel}` : ''}
-                                    </p>
-                                    {rec.why && <p className="v-meta" style={{ margin: '2px 0 0' }}>{rec.why}</p>}
-                                    {rec.assumption && (
-                                      <p className="v-meta" style={{ margin: '2px 0 0' }}>{rec.recommendationStateLabel} — {rec.assumption}</p>
-                                    )}
-                                    {!settledRec && (
-                                      <p className="v-meta" style={{ margin: '2px 0 0' }}>
-                                        What could change it: {ICE_CHANGE_FACTORS.slice(0, 3).join(' · ').toLowerCase()}.
-                                      </p>
-                                    )}
-                                    {/* A BUTTON only when there is somewhere real to go. */}
-                                    {rec.nextAction && rec.nextAction.route && (
-                                      <button className="mini" style={{ marginTop: 'var(--sp-1)' }} title={rec.nextAction.why}
-                                        onClick={() => { if (!routeSheet(rec.nextAction.route)) toast('Not wired here yet.'); }}>
-                                        {rec.nextAction.label}
-                                      </button>
-                                    )}
-                                    {rec.nextAction && !rec.nextAction.route && (
-                                      <p className="v-meta" style={{ margin: '2px 0 0' }}>{rec.nextAction.why}</p>
-                                    )}
-                                  </div>
+                                  <>
+                                    {voice.say ? <p className="fo-why" data-host-say>{voice.say}</p> : null}
+                                    <details data-where-from style={{ marginTop: 'var(--sp-2)' }}>
+                                      <summary className="of">Where this number came from</summary>
+                                      {voice.sum ? <p className="v-meta" style={{ margin: '2px 0 0' }}>{voice.sum}.</p> : null}
+                                      {voice.changes ? <p className="v-meta" style={{ margin: '2px 0 0' }}>{voice.changes}</p> : null}
+                                      {voice.basedOn ? <p className="v-meta" style={{ margin: '2px 0 0' }}>{voice.basedOn}.</p> : null}
+                                    </details>
+                                  </>
                                 );
                               })()}
                             </section>
@@ -24805,11 +24759,10 @@ export default function HostShellV2() {
                                       {/* The estimate's own layer: with a shelf price on the
                                           line, the band below it is still the area's or the
                                           nation's, and says which. */}
-                                      {estLayer.layer === 'regional' ? <span className="fo-line">{estLayer.label} · {estLayer.scopeLabel}</span>
-                                        : estLayer.layer === 'national' ? <span className="fo-line">{estLayer.label}</span> : null}
+                                      {priceLayerPhrase(estLayer) ? <span className="fo-line">{priceLayerPhrase(estLayer)}</span> : null}
                                       {/* The price's own basis, in words, when it is not a
                                           cited source (lib/priceBasis). */}
-                                      {it.priceBasis && it.priceBasis.label ? <span className="fo-line" data-testid="price-basis">{it.priceBasis.label}</span> : null}
+                                      {it.priceBasis && it.priceBasis.label ? <span className="fo-line" data-testid="price-basis">{priceBasisPhrase(it.priceBasis.label)}</span> : null}
                                     </div>
                                   </div>
                                   <div className="v">

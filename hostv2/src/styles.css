@@ -3229,7 +3229,10 @@ button:disabled, .cta:disabled{ pointer-events:none; }
   .inv2-stage .content{ padding-bottom:0; }
   .inv2-stage .inv2{ position:relative; }
   .inv2-stage .inv2 > .inv2-foot{ position:absolute; right:0; bottom:var(--sp-7); width:max(400px, calc(100% / 2.3));
-    max-width:none; margin:0; padding-inline:var(--sp-5); z-index:2; }
+    max-width:none; margin:0; padding-inline:var(--sp-5) max(var(--sp-5), var(--safe-r)); z-index:2; }
+  /* The footer column sits against the right edge, so it clears a sideways
+     phone's sensor band (12/3/2026: the policy line gained Security and ran
+     2px into the 47px band). */
   /* Footer pieces under the full-screen card keep a readable measure. */
   .inv2-stage .inv2 > :not(.inv2-sheet):not(.inv2-foot){ max-width:720px; margin-inline:auto; padding-inline:var(--sp-5); }
 }
@@ -3260,7 +3263,10 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .fg-track.done i{background:var(--ok)}
 .fg-items{max-height:0; opacity:0; overflow:hidden;
   transition:max-height .4s var(--ease-standard), opacity .3s var(--ease-standard)}
-.fgroup.open .fg-items{max-height:2000px; opacity:1; margin-top:6px}
+/* No height cap when open (12/2/2026): a 2000px cap clipped the last lines of a
+   long group on a phone (Cookout Food: 2,371px of rows), out of reach. The rows
+   mount only while the group is open, so the cap animated nothing anyway. */
+.fgroup.open .fg-items{max-height:none; opacity:1; margin-top:6px}
 .fgroup.open .fg-chev{transform:rotate(90deg)}
 .fstatus-row{display:flex; gap:var(--sp-2); margin:0 0 var(--sp-3)}
 .fstatus{flex:1; text-align:left; background:var(--card); border:1px solid var(--line-soft);

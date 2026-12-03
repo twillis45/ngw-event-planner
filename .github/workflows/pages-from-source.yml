@@ -419,6 +419,22 @@ jobs:
       # value attached). Scanning names here would fail every clean build and
       # train people to ignore the gate. This layer therefore catches values
       # that reached the artifact by ANY route, including ones no env check saw.
+      # ── the security contact is in the artifact (owner, 12/2/2026) ─────────
+      # RFC 9116 wants it at /.well-known/security.txt. A dot-directory survives
+      # here because the site deploys with actions/deploy-pages (no Jekyll) and
+      # upload-pages-artifact@v3 keeps hidden files; this check fails the build
+      # if a future change to either drops it, or drops the page it points to.
+      - name: Check the security contact is in the artifact
+        run: |
+          set -euo pipefail
+          test -s build/.well-known/security.txt \
+            || { echo "::error::build/.well-known/security.txt is missing"; exit 1; }
+          grep -qE '^Contact: mailto:[^@ ]+@noguessworksystems\.com$' build/.well-known/security.txt \
+            || { echo "::error::security.txt has no Contact line"; exit 1; }
+          test -s build/hostv2/legal/security.html \
+            || { echo "::error::build/hostv2/legal/security.html is missing"; exit 1; }
+          echo "security contact present: build/.well-known/security.txt, build/hostv2/legal/security.html"
+
       - name: Scan artifact for server secrets
         run: |
           set -uo pipefail
