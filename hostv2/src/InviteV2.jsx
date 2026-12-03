@@ -50,7 +50,7 @@ import { geocodeVenue } from '@app/lib/weather';
 // downloaded ~490 KB gzip to tap "yes" while the invite's own code is 9 KB. The four
 // small things live in inviteShared (free); the pool is dynamic-imported inside
 // findInviteEvent, off the critical path. Same pool, same patch layers, same truth.
-import { LS_PATCH, LS_CUSTOM, eventArtworkFile, AVA_TINTS, toneVarsFor } from './inviteShared.js';
+import { LS_PATCH, LS_CUSTOM, eventArtworkFile, toneVarsFor } from './inviteShared.js';
 // Guest questions + "opened" (ruling A) and guest photos (rulings B–D),
 // 11/16/2026. Both are server-backed: rendered only for an invite the server
 // resolved, never for a same-device preview (localEvent).
@@ -593,9 +593,15 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
 
   // Her reply, as sent: a yes that reached the host (or sits in the outbox).
   const herYes = submitted && rsvp === 'Yes';
-  // The server's count of yeses with hers in it once: a restored yes is in it
-  // already; a fresh one is not; a restored yes she changed comes out.
-  const goingBase = Number.isFinite(Number(event.goingCount)) ? Number(event.goingCount) : null;
+  // The count of yeses a guest sees (owner, 12/3/2026: "Match what guest sees"):
+  // the server's anonymized goingCount on a guest's invite; on the host's own
+  // device and the Your invite preview, the plan's own yeses, counted the same
+  // way and shown the same way, with no names and no faces. Hers is in it once:
+  // a restored yes is in it already; a fresh one is not; a restored yes she
+  // changed comes out.
+  const goingBase = event.rosterUnknown
+    ? (Number.isFinite(Number(event.goingCount)) ? Number(event.goingCount) : null)
+    : (event.guests || []).filter(g => g && g.rsvp === 'Yes').length;
   const yesWithHer = goingBase == null ? null
     : Math.max(0, goingBase + (herYes && !restoredYesRef.current ? 1 : 0) - (!herYes && submitted && restoredYesRef.current ? 1 : 0));
   // Who's coming with her, in words: "Just you", "You and Pat", "You, Pat and 2 kids".
@@ -607,67 +613,17 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
     if (po || kidsW) return 'You and ' + (po || kidsW);
     return 'Just you';
   })();
-  // Social proof from the REAL roster only — never a fabricated number.
+  // Social proof: the count of yeses, as a guest sees it — never names, never a
+  // fabricated number. A count of REPLIES, not people (audit 2 E P2-1,
+  // 11/22/2026): one yes can bring a plus-one, and "7 going" sat beside the
+  // host's 17 people. A null count (older server) stays silent.
   const social = (() => {
-    if (somber) return null;
-    // Backend-resolved invite: the roster (names) is never sent to a stranger's
-    // device (server whitelist), but the server DOES send an anonymized
-    // goingCount — so show the tally, not names. A null count (older server /
-    // not sent) still stays silent rather than fabricate a number.
-    if (event.rosterUnknown) {
-      if (event.goingCount == null) return null;
-      // Her own yes counts once she has sent it (Guests audit F-19, owner OK
-      // 12/3/2026): the header said "3 have said yes" over "You + 3 others".
-      const n = yesWithHer;
-      if (n <= 0) return null;   // owner, 11/11/2026: no "Be the first to say yes"
-      // A count of REPLIES, not people (audit 2 E P2-1, 11/22/2026): one yes
-      // can bring a plus-one, and "7 going" sat beside the host's 17 people.
-      if (herYes) return n === 1 ? null : `${n} have said yes, you included`;
-      return n === 1 ? '1 has said yes' : `${n} have said yes`;
-    }
-    const yes = (event.guests || []).filter(g => g && g.rsvp === 'Yes');
-    if (!yes.length) return null;
-    const names = [];
-    for (const g of yes) {
-      const n = String(g.name || '').trim();
-      if (!n || /\(|group|table|family|team|&| and /i.test(n)) continue;
-      const first = n.split(/\s+/)[0];
-      if (first && !names.includes(first)) names.push(first);
-      if (names.length >= 2) break;
-    }
-    if (names.length >= 2 && yes.length > 2) return `${names[0]}, ${names[1]} + ${yes.length - 2} more said yes`;
-    if (names.length >= 2) return `${names[0]} & ${names[1]} are in`;
-    if (names.length === 1 && yes.length > 1) return `${names[0]} + ${yes.length - 1} more said yes`;
-    if (names.length === 1) return `${names[0]} is in`;
-    return yes.length === 1 ? '1 guest is in' : `${yes.length} guests are in`;
-  })();
-
-  // Live momentum faces (Goal 2) — colored-initial avatars, LOCAL invites only.
-  // The SAME deterministic tint + initial mechanism as the Guests tab (.gav /
-  // AVA_TINTS in HostShellV2), so the invite and the host roster read as one
-  // system. REAL names only: backend-resolved invites (rosterUnknown) send an
-  // anonymized goingCount with NO names, so they get zero faces here (count-only,
-  // matching the `social` string) — never a fabricated or privacy-withheld face.
-  // AVA_TINTS now shared from eventPool (audit Cr1) — one source with the host roster.
-  const avaTintFor = (nm) => { const s = String(nm || ''); let h = 0; for (let k = 0; k < s.length; k++) h = (h * 31 + s.charCodeAt(k)) >>> 0; return AVA_TINTS[h % AVA_TINTS.length]; };
-  const socialFaces = (() => {
-    if (somber || event.rosterUnknown) return []; // no names to honestly show
-    const seen = [];
-    const out = [];
-    for (const g of (event.guests || [])) {
-      if (!g || g.rsvp !== 'Yes') continue;
-      const nm = String(g.name || '').trim();
-      // Same guard the `social` string uses: skip group/table/family entries — a
-      // single initial can't honestly stand for "The Diaz Family" or "Table 4".
-      if (!nm || /\(|group|table|family|team|&| and /i.test(nm)) continue;
-      const first = nm.split(/\s+/)[0];
-      const key = first.toLowerCase();
-      if (!first || seen.includes(key)) continue;
-      seen.push(key);
-      out.push({ initial: first.charAt(0).toUpperCase(), tint: avaTintFor(nm) });
-      if (out.length >= 5) break;
-    }
-    return out;
+    if (somber || yesWithHer == null) return null;
+    const n = yesWithHer;
+    if (n <= 0) return null;   // owner, 11/11/2026: no "Be the first to say yes"
+    // Her own yes counts once she has sent it (Guests audit F-19, 12/3/2026).
+    if (herYes) return n === 1 ? null : `${n} have said yes, you included`;
+    return n === 1 ? '1 has said yes' : `${n} have said yes`;
   })();
 
   // Honest going tally for the post-RSVP signature moment (Goal 1). The base
@@ -676,9 +632,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
   // null count yields no line (the moment falls back to "You're in") — never a
   // fabricated number. Phrased "You + N others" so the base (which predates this
   // fresh reply) reads as the crowd the guest is joining.
-  const goingTally = event.rosterUnknown
-    ? (yesWithHer == null ? null : herYes ? yesWithHer - 1 : yesWithHer)
-    : (event.guests || []).filter(g => g && g.rsvp === 'Yes').length;
+  const goingTally = yesWithHer == null ? null : herYes ? yesWithHer - 1 : yesWithHer;
   const goingJoinLine = (goingTally != null && goingTally > 0)
     ? (goingTally === 1 ? 'You + 1 other going' : `You + ${goingTally} others going`)
     : null;
@@ -1218,19 +1172,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
                   urgency. Now it stops when it lapses. */}
               {!isPast && social ? (
                 <div style={{ margin: '8px 0 0', textAlign: 'center' }}>
-                  {/* Live momentum (Goal 2): real first-name initials on the same
-                      deterministic tints as the Guests tab, overlapped into a
-                      cluster. LOCAL invites only — backend invites show the
-                      count-only `social` string with no faces (roster withheld). */}
-                  {socialFaces.length > 0 && (
-                    <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-                      {socialFaces.map((f, i) => (
-                        <span key={i} className="gav" aria-hidden="true"
-                          style={{ width: 26, height: 26, fontSize: 10, marginLeft: i ? -8 : 0, background: f.tint, boxShadow: '0 0 0 2px var(--card)' }}>{f.initial}</span>
-                      ))}
-                    </div>
-                  )}
-                  <p className="grounding" style={{ margin: socialFaces.length ? '5px 0 0' : 0 }}>
+                  <p className="grounding" data-social style={{ margin: 0 }}>
                     {social}
                   </p>
                 </div>
