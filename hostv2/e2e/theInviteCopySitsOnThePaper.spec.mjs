@@ -11,7 +11,7 @@
 // color; the avatar's initials for the avatar) must keep that color with the
 // paper's layers on. Cream and dark paper; 390 and 1194. Made-up plan,
 // read from this browser only (?invite-preview), nothing fetched or sent.
-import { test, expect, dateIn, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, dateIn, settled, openSectionByName, addSheet } from './fixtures.mjs';
 import { PNG } from 'pngjs';
 
 const EV = {
@@ -23,10 +23,10 @@ const PIECES = [['the masthead', '.inv2-mast'], ['the title', '.inv2-name'], ['t
 const NO_PAPER = '.inv2-sheet::before, .inv2-sheet::after{ display:none!important; }';
 
 const shot = async (page, box, css) => {
-  const h = css ? await page.addStyleTag({ content: css }) : null;
+  const h = css ? await addSheet(page, css) : null;
   await page.waitForTimeout(150);
   const png = PNG.sync.read(await page.screenshot({ clip: box, animations: 'disabled' }));
-  if (h) { await h.evaluate((n) => n.remove()); await page.waitForTimeout(150); }
+  if (h) { await h.remove(); await page.waitForTimeout(150); }
   return png;
 };
 
@@ -44,7 +44,7 @@ for (const [paper, extra] of [['cream', {}], ['dark', { inviteStyle: 'elegant' }
       await page.goto('./?invite-preview=' + EV.id);
       await expect(page.locator('.inv2-name')).toBeVisible({ timeout: 15_000 });
       if (paper === 'dark') await expect(page.locator('.inv2.inv2-dark')).toHaveCount(1);
-      await page.addStyleTag({ content: '*{ transition:none!important; animation:none!important; } .inv2 .rv{ opacity:1!important; transform:none!important; }' });
+      await addSheet(page, '*{ transition:none!important; animation:none!important; } .inv2 .rv{ opacity:1!important; transform:none!important; }');
       await page.waitForTimeout(1200);
       for (const [label, sel] of PIECES) {
         const el = page.locator('.inv2-sheet ' + sel).first();
@@ -105,10 +105,10 @@ for (const vp of [[390, 844], [1194, 834]]) {
     const b = await frame.boundingBox();
     const clip = { x: Math.ceil(b.x) + 2, y: Math.floor(b.y + b.height - 58), width: Math.floor(b.width) - 4, height: 56 };
     const asIs = PNG.sync.read(await page.screenshot({ clip, animations: 'disabled' }));
-    const h = await page.addStyleTag({ content: '[data-preview-frame]::before, [data-preview-frame]::after{ display:none!important; }' });
+    const h = await addSheet(page, '[data-preview-frame]::before, [data-preview-frame]::after{ display:none!important; }');
     await page.waitForTimeout(150);
     const bare = PNG.sync.read(await page.screenshot({ clip, animations: 'disabled' }));
-    await h.evaluate((n) => n.remove());
+    await h.remove();
     let off = 0;
     for (let i = 0; i < asIs.data.length; i += 4) {
       if (Math.abs(asIs.data[i] - bare.data[i]) + Math.abs(asIs.data[i + 1] - bare.data[i + 1]) + Math.abs(asIs.data[i + 2] - bare.data[i + 2]) > 6) off++;

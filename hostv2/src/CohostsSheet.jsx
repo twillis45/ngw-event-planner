@@ -9,6 +9,8 @@
 // "Sign in" (onSignIn, the same sheet the keep-this-plan banner opens). It said
 // "Sign in … first" with no button to do it (design audit 11/20/2026).
 import { useEffect, useState } from 'react';
+import ContactInput from './ContactInput.jsx';
+import { cleanEmail, emailProblem } from '@app/lib/contactFormat';
 import { track as trackEvent, EVENTS as ANALYTICS } from '@app/lib/analytics';
 import { listCohosts, inviteCohost, removeCohost, leaveCohostedEvent, isCohostApiConfigured } from '@app/lib/api/cohosts';
 import BusyLine from './BusyLine.jsx';
@@ -66,8 +68,10 @@ export default function CohostsSheet({ event, signedIn, onLine, onLeft, onSignIn
   }
 
   const send = async () => {
-    const v = email.trim();
-    if (!v) return;
+    // lib/contactFormat: a typo is named under the field (it shows as she
+    // leaves it, and pressing Invite leaves it), and nothing is sent.
+    const v = cleanEmail(email);
+    if (!v || emailProblem(v)) return;
     setBusy('invite'); setErr(''); setWarn('');
     const r = await inviteCohost(event.id, v);
     setBusy('');
@@ -103,9 +107,11 @@ export default function CohostsSheet({ event, signedIn, onLine, onLeft, onSignIn
       ) : (
         <>
           <div className="actions-row" style={{ alignItems: 'center', flexWrap: 'wrap' }}>
-            <input className="field" type="email" inputMode="email" autoComplete="off" style={{ maxWidth: 260, fontSize: 'var(--t-input)' }}
-              placeholder="Their email" aria-label="Co-host’s email" value={email}
-              onChange={(e) => setEmail(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') send(); }} />
+            <span style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: '0 1 260px' }}>
+              <ContactInput kind="email" label="Co-host’s email" className="field" style={{ maxWidth: 260, fontSize: 'var(--t-input)' }}
+                autoComplete="off" placeholder="Their email" value={email} onWrite={setEmail} problemClassName="grounding warn-note"
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.currentTarget.blur(); send(); } }} />
+            </span>
             <button className="mini" data-cohost-invite disabled={!email.trim() || busy === 'invite'} onClick={send}>{busy === 'invite' ? 'Inviting…' : 'Invite'}</button>
           </div>
           {busy === 'invite' && <BusyLine>Inviting {email.trim()}, and emailing them the link…</BusyLine>}

@@ -210,7 +210,7 @@ const SELF_PINNED = [
   // Its own viewports, 390 and 1194 (every sheet has a grabber and Done, wave 1, 11/29/2026).
   '**/everySheetHasAGrabberAndDone.spec.mjs',
   // Its own viewports, 390 and 1194 (a page for each plan part, 11/29/2026).
-  '**/eachPartHasItsPage.spec.mjs',
+  '**/eachPartHasItsPage.spec.mjs', '**/aContactReadsOneWayEverywhere.spec.mjs',
   '**/aTagTellsLinesApart.spec.mjs',
   '**/anOpenedItemSpeaksPlainly.spec.mjs',
   '**/whatsSpentHasOneSource.spec.mjs',

@@ -175,8 +175,10 @@ for (const size of SIZES) {
       for (const label of ['Phone', 'Email', 'Group']) await expect(reach.getByLabel(label, { exact: true })).toBeVisible();
       const hrefs = await reach.locator('a[href]').evaluateAll((as) => as.map((a) => [a.getAttribute('aria-label'), a.getAttribute('href')]));
       expect(hrefs).toEqual([
-        ['Call Linda', 'tel:2025550187'],
-        ['Text Linda', 'sms:2025550187'],
+        // 12/3/2026: a complete number dials in E.164 (lib/contactFormat
+        // phoneHref); a number still being typed gets no Call or Text.
+        ['Call Linda', 'tel:+12025550187'],
+        ['Text Linda', 'sms:+12025550187'],
         ['Email Linda', 'mailto:linda.park%40example.com'],
       ]);
       // Nothing in this group is a button that could send.

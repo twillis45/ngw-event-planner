@@ -27,7 +27,8 @@ import { inviteTone, invitePalette, invitePaletteFor, inviteSheetVars } from '@a
 // with the host shell (lib/contactFormat — zero imports, so the guest bundle
 // pays nothing), so a number typed here reads identically in the roster and
 // the host's call/text/email affordances.
-import { formatPhoneUS, isIncompletePhone, isValidPhone, isMalformedEmail, normalizePhone } from '@app/lib/contactFormat';
+import { phoneForStore, isValidPhone, isMalformedEmail, normalizePhone, cleanEmail } from '@app/lib/contactFormat';
+import ContactInput from './ContactInput.jsx';
 import { detectCoupleNames } from '@app/lib/guestSplit';
 import { hashtagLine } from '@app/lib/eventHashtag';
 import { venueFor, formatVenueAddress, venueGeoQuery, venueLineParts } from '@app/lib/venueFor';
@@ -733,8 +734,8 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
       // (stored in the roster's one display format) or an email-shaped email.
       // Garbage is dropped here — the inline hints already said it wouldn't
       // send — and the reply itself is never held up by it.
-      ...(normalizePhone(contactPhone) && isValidPhone(contactPhone) ? { phone: formatPhoneUS(contactPhone) } : {}),
-      ...(contactEmail.trim() && !isMalformedEmail(contactEmail) ? { email: contactEmail.trim() } : {}),
+      ...(normalizePhone(contactPhone) && isValidPhone(contactPhone) ? { phone: phoneForStore(contactPhone) } : {}),
+      ...(contactEmail.trim() && !isMalformedEmail(contactEmail) ? { email: cleanEmail(contactEmail) } : {}),
     };
     const idk = rsvpIdempotencyKey(event.id + ':' + code);
     const key = 'ngw-rsvp-queue-' + event.id;
@@ -1524,20 +1525,10 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
                           the invite shows first names only). */}
                       <div className="shelf-label" style={{ margin: '14px 0 6px' }}>How to reach you — optional</div>
                       <p className="grounding" style={{ margin: '0 0 6px' }}>A phone or email lets your host reach you with day-of details. Only your host sees it — skip it if you’d rather not.</p>
-                      <input className="field" style={{ maxWidth: 'none', fontSize: 'var(--t-input)' }} placeholder="Phone"
-                        inputMode="tel" autoComplete="tel" value={contactPhone}
-                        onChange={e => setContactPhone(formatPhoneUS(e.target.value))}
-                        aria-label="Your phone — optional" aria-invalid={isIncompletePhone(contactPhone) || undefined} />
-                      {isIncompletePhone(contactPhone) && (
-                        <p className="inv2-fine" style={{ margin: '4px 0 0' }}>That doesn’t look like a full number — finish it or leave it blank. Your reply sends either way.</p>
-                      )}
-                      <input className="field" style={{ maxWidth: 'none', marginTop: 8, fontSize: 'var(--t-input)' }} placeholder="Email"
-                        type="email" inputMode="email" autoComplete="email" value={contactEmail}
-                        onChange={e => setContactEmail(e.target.value)}
-                        aria-label="Your email — optional" aria-invalid={isMalformedEmail(contactEmail) || undefined} />
-                      {isMalformedEmail(contactEmail) && (
-                        <p className="inv2-fine" style={{ margin: '4px 0 0' }}>That doesn’t look like an email address — check it or leave it blank. Your reply sends either way.</p>
-                      )}
+                      <ContactInput kind="phone" label="Your phone — optional" className="field" style={{ maxWidth: 'none', fontSize: 'var(--t-input)' }} placeholder="Phone"
+                        value={contactPhone} onWrite={setContactPhone} problemClassName="inv2-fine contact-problem-guest" problemSuffix="Your reply sends either way." />
+                      <ContactInput kind="email" label="Your email — optional" className="field" style={{ maxWidth: 'none', marginTop: 8, fontSize: 'var(--t-input)' }} placeholder="Email"
+                        value={contactEmail} onWrite={setContactEmail} problemClassName="inv2-fine contact-problem-guest" problemSuffix="Your reply sends either way." />
                     </>
                   )}
 

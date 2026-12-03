@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { HOSTV2_BASE } from './deployBase.mjs';
 import offlineShell from './src/offline/vitePluginOfflineShell.mjs';
+import { cspPlugin } from './cspPolicy.mjs';
 
 // ── __dirname, DERIVED RATHER THAN INHERITED ───────────────────────────────
 // This config is real ESM (hostv2 is "type": "module"), and Vite's planned
@@ -88,6 +89,8 @@ export default defineConfig(({ command, mode }) => {
     // dist at /hostv2/ too.
     base: command === 'build' ? './' : process.env.E2E_BASE ? HOSTV2_BASE : '/',
     plugins: [
+      // The Content Security Policy, as a meta tag in the built index.html (SEC-4, 12/2/2026).
+      cspPlugin(appEnv, command),
       react(),
       // ── THE OFFLINE SHELL (host ruling 2026-09-27) ────────────────────
       // Emits sw.js with a precache manifest read off the bundle vite

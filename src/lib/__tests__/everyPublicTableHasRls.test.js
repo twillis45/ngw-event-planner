@@ -98,7 +98,7 @@ describe('no SQL file sits outside the gate', () => {
     const covered = (f) => FOLDERS.some((src) => (src.endsWith('.sql') ? f === src : f.startsWith(`${src}/`)));
     // A read-only file creates no table, so it has nothing to scan; that it
     // cannot create one is proven by attestationSqlIsReadOnly.test.js.
-    const READ_ONLY = ['docs/attestation/PRODUCTION_ATTESTATION.sql'];
+    const READ_ONLY = ['docs/attestation/PRODUCTION_ATTESTATION.sql', 'docs/attestation/F1_EXPOSURE_CHECK.sql'];
     // The owner's pg_cron schedule, preview, catch-up and verify SQL
     // (docs/retention, 12/3/2026): run by hand, and they create no table
     // (the next test proves it), so there is nothing to give RLS.

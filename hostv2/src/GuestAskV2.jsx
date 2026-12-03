@@ -15,7 +15,8 @@ import {
   isGuestMessagesApiConfigured, fetchMyGuestThread, askHost, setGuestEmail, deleteMyGuestThread,
 } from '@app/lib/api/guestMessages';
 import { rsvpIdempotencyKey, existingRsvpKey } from '@app/lib/api/rsvp';
-import { isMalformedEmail } from '@app/lib/contactFormat';
+import { isMalformedEmail, cleanEmail } from '@app/lib/contactFormat';
+import ContactInput from './ContactInput.jsx';
 
 const MAX = 1000;
 const fmtWhen = (iso) => {
@@ -139,9 +140,8 @@ export default function GuestAskV2({ code, eventKey, hostName, guestName }) {
             <textarea className="field" style={{ maxWidth: 'none', minHeight: 72, resize: 'vertical', fontSize: 'var(--t-input)' }}
               maxLength={MAX} placeholder={msgs.length ? 'Type another question' : 'Type your question'}
               value={body} onChange={(e) => setBody(e.target.value)} aria-label="Your question for your host" />
-            <input className="field" style={{ maxWidth: 'none', marginTop: 8, fontSize: 'var(--t-input)' }} placeholder="Your email — optional"
-              type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}
-              aria-label="Email for answers — optional" aria-invalid={emailBad || undefined} />
+            <ContactInput kind="email" label="Email for answers — optional" className="field" style={{ maxWidth: 'none', marginTop: 8, fontSize: 'var(--t-input)' }}
+              placeholder="Your email — optional" value={email} onWrite={setEmail} problemClassName="inv2-fine contact-problem-guest" />
             {/* PROMINENT, directly under the email, unchecked by default (owner).
                 Ticked: one email per host reply and per host update. */}
             <label className="guest-optin" data-email-optin>

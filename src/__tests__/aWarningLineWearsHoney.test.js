@@ -33,7 +33,10 @@ test('the warning lines carry warn-note', () => {
   const all = files.map(([, t]) => t).join('\n');
   const n = (all.match(/warn-note/g) || []).length;
   expect(n).toBeGreaterThanOrEqual(12);
-  for (const marker of ['Add the full link (starts with https://)', 'That doesn’t look like an email address.', 'The last day needs to be after']) {
+  // 12/3/2026: a malformed email's line now comes from ContactInput (lib/
+  // contactFormat; owner: "Format verification everywhere."), whose problem
+  // line is the marker for it.
+  for (const marker of ['Add the full link (starts with https://)', 'data-contact-problem={kind}', 'The last day needs to be after']) {
     const at = all.indexOf(marker);
     expect(at).toBeGreaterThan(-1);
     expect(all.slice(Math.max(0, at - 400), at)).toMatch(/warn-note/);

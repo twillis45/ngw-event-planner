@@ -2998,6 +2998,8 @@ button:disabled, .cta:disabled{ pointer-events:none; }
    being written as `inv2-fine` with no rule behind it, so it rendered at default
    body size, LOUDER than the chips it explains. Every size on this page is a role. */
 .inv2-fine{ font-size:12.5px; font-weight:500; text-align:center; color:var(--stock-sub); }
+/* A contact field's one line (ContactInput), under the field it names. */
+.inv2-fine.contact-problem-guest{ margin:4px 0 0; }
 /* The exact start time, beside the date. Quieter than the date, never a second
    heading — the date leads, the time follows it. */
 .inv2-when-time{ font-weight:400; color:var(--stock-sub); }
@@ -6659,6 +6661,9 @@ button.vc-pill::after{
 .ged-li:first-child{ border-top:none; }
 .ged-li .ged-k{ flex:0 0 3em; }
 .ged-v{ flex:1 1 auto; min-width:0; max-width:none; background:transparent; border-color:transparent; padding:var(--sp-2) 0; }
+/* A value that isn't right wears the field's red border (aria-invalid), so it
+   gets the field's inner room back too (contact format, 12/3/2026). */
+.ged-v[aria-invalid="true"]{ padding:var(--sp-2) var(--sp-3); }
 .ged-sec[data-ged-group="actions"] > .cta{ display:flex; width:100%; margin-bottom:var(--sp-2); text-decoration:none; }
 .ged-told{
   display:flex; align-items:center; gap:var(--sp-3); width:100%; min-height:var(--tap-min); padding:var(--sp-2) var(--sp-3);
