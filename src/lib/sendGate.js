@@ -15,7 +15,8 @@ import { isEventWriteInFlight } from './api/events';
 export const SEND_GATE = Object.freeze({
   unsaved: 'Your latest changes didn’t save, so nothing was sent. Check your connection, then tap Send again.',
   conflict: 'This plan was changed on another device, so nothing was sent. Open it again to get the latest, then send.',
-  signin: 'This plan isn’t saved to your account yet, so nothing was sent. Sign in to save it, then send.',
+  // Host words (audit F-13): what to do, not where the plan is stored.
+  signin: 'Sign in to send it. Your plan comes with you. Nothing was sent.',
 });
 
 const WAIT_MS = 8000;

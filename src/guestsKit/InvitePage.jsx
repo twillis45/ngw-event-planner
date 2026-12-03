@@ -57,7 +57,9 @@ export default function InvitePage({ ev, save, nav, status, onDesign, openSheet 
   const saved = savedInviteDraft(ev);
   const voices = useMemo(() => { try { return inviteVoicesFor(ev); } catch { return ['as-written']; } }, [ev]);
   const [voice, setVoice] = useState(() => (saved && voices.includes(saved.voice) ? saved.voice : 'as-written'));
-  const [sending, setSending] = useState(false);
+  // The send sheet's title, fixed when it opens (audit F-10): its own sends make
+  // the rest "late", and the title must not change under her. null: closed.
+  const [sending, setSending] = useState(null);
   // openSheet: the shell opened this page on one of its sheets (hostv2's "What went out" door, ?parts=new).
   const [sheet, setSheet] = useState(() => (openSheet === 'sent' && ev.invitesSentMessage ? 'sent' : null)); // words | copy | sent
   const profile = useMemo(readProfile, []);
@@ -137,11 +139,11 @@ export default function InvitePage({ ev, save, nav, status, onDesign, openSheet 
         : <a className="primary" href="../hostv2/">Add what’s missing in the current app</a>)
       : (<>
         {late && <p className="fine" data-late-guests>{late.line}</p>}
-        <button className="primary" data-open-send onClick={() => setSending(true)}>{late ? late.label : ev.invitesSentAt ? 'Send it again' : 'Send the invite'}</button>
+        <button className="primary" data-open-send onClick={() => setSending(late ? late.label : 'Send the invite')}>{late ? late.label : ev.invitesSentAt ? 'Send it again' : 'Send the invite'}</button>
       </>)}</div>
     {sheet === 'words' && <WordsSheet ev={ev} body={body} voice={voice} save={save} onDone={() => setSheet(null)} />}
     {sheet === 'copy' && <CopySheet ev={ev} body={body} onDone={() => setSheet(null)} />}
     {sheet === 'sent' && <SentSheet ev={ev} onDone={() => setSheet(null)} />}
-    {sending && <SendSheet ev={ev} draft={body} subject={subject} voice={voice} hostName={(profile && profile.name) || ''} save={save} onDone={() => setSending(false)} />}
+    {sending && <SendSheet ev={ev} draft={body} subject={subject} voice={voice} hostName={(profile && profile.name) || ''} save={save} onDone={() => setSending(null)} title={sending} />}
   </>);
 }

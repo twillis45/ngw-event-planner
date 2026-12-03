@@ -16,7 +16,7 @@
 // and Text wherever they have that contact, and how they were already invited.
 // The rules (who, how, nobody twice) are in lib/inviteBatch.js.
 import { useEffect, useState } from 'react';
-import { inviteRecipients, inviteContacts, sendInviteEmails, smsHref, sendFailedLine } from '@app/lib/inviteBatch';
+import { inviteRecipients, inviteContacts, sendInviteEmails, smsHref, sendFailedLine, reachReason } from '@app/lib/inviteBatch';
 
 // ONE LIT BUTTON (11/21/2026, UX_05 "maximum ONE primary"): this block's lit
 // control is the step it is on. The email to the list (the send the app makes
@@ -188,9 +188,9 @@ export default function InviteToTheList({ guests, told, textBody, canEmail, send
                     ? <button className="mini" disabled>Text</button>
                     : <a className="mini" style={{ textDecoration: 'none' }} data-invite-one-text
                       href={smsHref(g, textBody)} onClick={() => onReached([g], 'text')}>Text</a>)}
-                  {!g.phone && !(g.email && canEmail) && (
-                    <span className="of">{g.email ? 'Sign in to email them from here.' : 'No email or phone yet — add one in Guests.'}</span>
-                  )}
+                  {/* FREEZE EXCEPTION (integrity, audit F-07, 12/3/2026): one reason per
+                      guest; a mistyped address is "Check the address", not "No email". */}
+                  {reachReason(g, { canEmail }) && <span className="of">{reachReason(g, { canEmail })}</span>}
                 </div>
               </li>
             );
@@ -198,10 +198,13 @@ export default function InviteToTheList({ guests, told, textBody, canEmail, send
         </ul>
       )}
 
-      {(r.alreadyInvited > 0 || r.unreachable.length > 0) && (
+      {/* FREEZE EXCEPTION (integrity, audit F-07, 12/3/2026): a guest with no
+          email or phone is named here, not dropped from the send. */}
+      {(r.alreadyInvited > 0 || r.unreachable.length > 0 || r.noContact.length > 0) && (
         <p className="of" style={{ margin: 'var(--sp-2) 0 0' }}>
           {r.alreadyInvited > 0 ? `${plural(r.alreadyInvited, 'guest is', 'guests are')} already invited. ` : ''}
-          {r.unreachable.length > 0 ? `${r.unreachable.map((g) => g.name || 'A guest').join(', ')}: the address doesn’t look right — fix it in Guests.` : ''}
+          {r.unreachable.length > 0 ? `${r.unreachable.map((g) => g.name || 'A guest').join(', ')}: the address doesn’t look right — fix it in Guests. ` : ''}
+          {r.noContact.length > 0 ? `${r.noContact.map((g) => g.name || 'A guest').join(', ')}: no email or phone yet — add how to reach them in Guests.` : ''}
         </p>
       )}
     </div>

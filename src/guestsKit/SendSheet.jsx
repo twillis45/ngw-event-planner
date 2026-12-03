@@ -12,9 +12,9 @@
 // email carries the HTML card the server builds (the designed fallback).
 import { useState } from 'react';
 import { isCommApiConfigured } from '@app/lib/commApi';
-import { emailInviteTo, invitesReachedEdit, inviteSentFields } from '@app/lib/inviteSend';
+import { emailInviteTo, invitesReachedEdit, inviteSentFields, isRetryable } from '@app/lib/inviteSend';
 import { useSendReady, NotReady } from './sendKit.jsx';
-import { inviteRecipients, inviteContacts, sendInviteEmails, smsHref, inviteSubjectAndBody, sendFailedLine } from '@app/lib/inviteBatch';
+import { inviteRecipients, inviteContacts, sendInviteEmails, smsHref, inviteSubjectAndBody, sendFailedLine, reachReason, mergeRun } from '@app/lib/inviteBatch';
 import { guestToldMap } from '@app/lib/guestTold';
 import { withLink, textMessageBody, sentSnapshot } from '@app/lib/inviteMessageDraft';
 import { recordHandoff } from '@app/lib/sendLedger';
@@ -23,7 +23,7 @@ import Sheet from './Sheet.jsx';
 
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 const names = (xs) => xs.map((g) => g.name || 'A guest').join(', ');
-export default function SendSheet({ ev, draft, subject, voice, hostName, save, onDone }) {
+export default function SendSheet({ ev, draft, subject, voice, hostName, save, onDone, title = 'Send the invite' }) {
   const { acct, link, ready, check } = useSendReady(ev);
   // Who it goes to is fixed when the sheet opens, so the labels hold still as each send is recorded.
   const [r] = useState(() => inviteRecipients(ev.guests, guestToldMap(ev)));
@@ -66,6 +66,18 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
     if (out.sent.length) reached(out.sent, 'email');
     setResult(out); setStep('done');
   };
+  // TRY AGAIN, FOR THE ONES THAT CAN PASS (audit F-11): only the guests whose
+  // refusal a second try can fix go again; the rest keep their reason.
+  const retryList = step === 'done' && result ? result.failed.filter(isRetryable) : [];
+  const retry = async () => {
+    const list = retryList;
+    setStep('saving');
+    if (!(await gateOpen())) { setStep('done'); return; }
+    setStep('sending'); setProgress([0, list.length]);
+    const out = await sendInviteEmails(list, sendOne, (n, total) => setProgress([n, total]));
+    if (out.sent.length) reached(out.sent, 'email');
+    setResult((p) => mergeRun(p, out)); setStep('done');
+  };
   const emailOne = async (g) => {
     setOneState((m) => ({ ...m, [g.id]: 'sending' }));
     if (!(await gateOpen())) { setOneState((m) => ({ ...m, [g.id]: undefined })); return; }
@@ -94,7 +106,8 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
   const rows = inviteContacts(ev.guests);
   // THE ONE LIT BUTTON is the step she is on: the emails, else the texts, else the text queue.
   const emailLit = canEmail && ready && r.email.length > 0 && step === 'idle';
-  const textsLit = ready && r.text.length > 0 && queueAt == null && step !== 'sending' && !emailLit;
+  const retryLit = retryList.length > 0;
+  const textsLit = ready && r.text.length > 0 && queueAt == null && step !== 'sending' && !emailLit && !retryLit;
 
   const gate = <NotReady acct={acct} link={link} check={check} />;
   let body;
@@ -125,6 +138,7 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
         {result.capped ? ' This event has sent its email for today. The other ' + result.notTried.length + ' can go tomorrow.' : ''}
       </p>
     )}
+    {retryLit && <button className="primary" data-send-retry onClick={retry}>{'Try again for ' + (retryList.length === 1 ? (retryList[0].name || '1 guest') : retryList.length + ' guests')}</button>}
     {textsLit && <button className="primary" data-send-texts onClick={() => setQueueAt(0)}>{r.email.length && canEmail ? 'Then text the other ' + r.text.length : 'Text ' + plural(r.text.length, 'guest', 'guests') + ', one at a time'}</button>}
     {current && (<>
       <p className="fine">{queueAt + 1} of {r.text.length}: {current.name || 'this guest'}. Your messages app opens with the invite; tap send there.</p>
@@ -137,9 +151,11 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
       <div className="grp" data-one>
         {rows.map((g) => {
           const st = oneState[g.id];
+          // One reason per guest who can't be sent to from here (audit F-08).
+          const why = reachReason(g, { canEmail });
           return (
             <div className="row one" key={g.id}>
-              <span className="nm">{g.name || 'A guest'}<small>{st === 'sent' ? 'Emailed just now.' : st && st !== 'sending' ? st : g.invitedVia ? 'Invited by ' + g.invitedVia.replace('+', ' and ') : 'Not invited yet'}</small></span>
+              <span className="nm">{g.name || 'A guest'}<small>{st === 'sent' ? 'Emailed just now.' : st && st !== 'sending' ? st : g.invitedVia ? 'Invited by ' + g.invitedVia.replace('+', ' and ') : why || 'Not invited yet'}</small></span>
               {g.email && canEmail && <button className="link" disabled={st === 'sending' || st === 'sent'} onClick={() => emailOne(g)}>{st === 'sending' ? 'Sending…' : 'Email'}</button>}
               {g.phone && <a className="link" href={smsHref(g, textBody)} onClick={() => reached([g], 'text')}>Text</a>}
             </div>
@@ -151,9 +167,11 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
   </>);
 
   return (
-    <Sheet label="Send the invite" onDone={onDone}>
+    // ONE NAME FOR THE ACT (audit F-10, 12/3/2026): opened from "Invite 4 new
+    // guests", the sheet is titled the same; the first send keeps its title.
+    <Sheet label={title} onDone={onDone}>
       <div className="grabber" aria-hidden="true" />
-      <div className="sheethead"><h2>Send the invite</h2><button className="link" onClick={onDone}>Done</button></div>
+      <div className="sheethead"><h2>{title}</h2><button className="link" onClick={onDone}>Done</button></div>
       <div className="sendbody">{body}</div>
     </Sheet>
   );

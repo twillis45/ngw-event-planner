@@ -269,7 +269,8 @@ export default function UpdatesPage({ ev, save, nav, status }) {
       {nav}
       {status}
       {host && host.openSignIn
-        ? <p className="fine" data-updates-signed-out>Updates and guests’ questions need this plan saved to your account. <button className="link" onClick={host.openSignIn}>Sign in</button></p>
+        // Host words inside hostv2 (audit F-13); hostv4 keeps its pointer to the current app.
+        ? <p className="fine" data-updates-signed-out>Sign in to post updates and read guests’ questions. Your plan comes with you. <button className="link" onClick={host.openSignIn}>Sign in</button></p>
         : <p className="fine" data-updates-signed-out>Updates and guests’ questions need this plan saved to your account. Sign in from the current app first. <a className="link" href="../hostv2/">Open the current app</a></p>}
       <WentOut ev={ev} />
     </main>

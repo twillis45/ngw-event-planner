@@ -7,15 +7,18 @@ import { supabase, isSupabaseConfigured } from '@app/lib/supabaseClient';
 import { replyLinkFor } from '@app/lib/inviteSend';
 import { useKitHost } from './kitHost.js';
 
+// hostv4's own words (no host to sign in with): it can only point to the
+// current app. Inside hostv2 the kit uses linkWhy's host words (audit F-13).
 export const LINK_WHY = {
   unpublished: 'Your plan isn’t saved to your account yet. Open it once in the current app, signed in, and it saves.',
   'not-configured': 'Replies aren’t switched on for this app.',
   unavailable: 'We couldn’t reach your reply page. Check your connection and try again.',
 };
 // Why the reply link isn't ready, in the host's words. Inside hostv2 (a host
-// that can open its own sign-in) the unsaved plan asks her to sign in here.
+// that can open its own sign-in) the unsaved plan asks her to sign in here,
+// in her words: what to do, and that her plan comes with her (audit F-13).
 export const linkWhy = (reason, host) => (reason === 'unpublished' && host && host.openSignIn
-  ? 'Your plan isn’t saved to your account yet. Sign in and it saves.'
+  ? 'Sign in to send it. Your plan comes with you.'
   : (LINK_WHY[reason] || LINK_WHY.unavailable));
 
 export function readProfile() { try { return JSON.parse(window.localStorage.getItem('ngw-profile')) || null; } catch { return null; } }

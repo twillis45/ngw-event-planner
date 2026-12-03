@@ -14,6 +14,29 @@ import { markInvited } from './inviteBatch';
 import { markNudged } from './replyNudge';
 import { messageEmailResult } from './appEmail';
 
+// ─── EACH REFUSAL SAYS WHAT TO DO (Guests path audit 12/3/2026, F-11) ───────
+// A 403 is one of two refusals (backend communication.py): the guest's address
+// is not in the saved plan yet (its edit is still on its way), or this account
+// can't send from the plan. The server's detail says which; without it nothing
+// is guessed. Each is a phrase that follows "<Name> didn't get it: ".
+export const SEND_WORDS = Object.freeze({
+  address: 'their new email is still saving — try again in a moment',
+  access: 'this account can’t send from this plan — sign in as its host or a co-host',
+  unknown: 'the email didn’t go — try again',
+  signin: 'sign in to send it — your plan comes with you',
+});
+const refused403 = (e) => {
+  const d = String((e && e.detail) || '');
+  if (/address saved on this event/i.test(d)) return SEND_WORDS.address;
+  if (/access to this event|no studio|identity required/i.test(d)) return SEND_WORDS.access;
+  return SEND_WORDS.unknown;
+};
+// What a second try can fix: a save still on its way, the connection, a hiccup.
+const RETRY = new Set([SEND_WORDS.address, SEND_WORDS.unknown, 'no connection', 'request failed',
+  'the saved copy of your event is missing the day, time or place — give it a moment to save, then try again']);
+/** True when sending to this failed guest again can work ("Try again"). */
+export const isRetryable = (f) => !!f && RETRY.has(String(f.error || ''));
+
 /** The public reply page for this plan. */
 export const replyLinkUrl = (event) => publicAppUrl() + '?rsvp=' + encodeURIComponent((event && (event.rsvpCode || event.id)) || '');
 
@@ -47,10 +70,10 @@ export async function emailInviteTo(event, guest, { subject, body, hostName, rep
   } catch (e) {
     const m = String((e && e.message) || '');
     if (/→ 429/.test(m)) return { ok: false, capped: true };
-    // 403: this address is not in the account's saved copy yet; 409: the plan
-    // itself is not in the account (communication.py). Said with what to do.
-    if (/→ 403/.test(m)) return { ok: false, error: 'their email hasn’t reached your account yet — tap Send again in a moment' };
-    if (/→ 409/.test(m)) return { ok: false, error: 'this plan isn’t saved to your account yet — sign in, then send' };
+    // 403 says which refusal it is (refused403); 409: the plan itself is not in
+    // the account yet (communication.py). Each said with what to do.
+    if (/→ 403/.test(m)) return { ok: false, error: refused403(e) };
+    if (/→ 409/.test(m)) return { ok: false, error: SEND_WORDS.signin };
     if (/→ 410/.test(m)) return { ok: false, error: 'they asked not to get emails about this event — text them instead' };
     // The server read the SAVED event and found no day, hour or place (backend
     // invite_gaps). The app checked its own copy first, so the saved copy lags.
@@ -104,7 +127,7 @@ export async function emailNudgeTo(event, guest, { subject, body, hostName, repl
     const r = messageEmailResult(null, e);
     if (r.kind === 'capped') return { ok: false, capped: true };
     if (r.kind === 'stopped') return { ok: false, error: 'they asked not to get emails about this event — text them instead' };
-    if (r.kind === 'refused') return { ok: false, error: 'their email hasn’t reached your account yet — tap Send again in a moment' };
+    if (r.kind === 'refused') return { ok: false, error: refused403(e) };
     return { ok: false, error: r.kind === 'network' ? 'no connection' : 'request failed' };
   }
 }

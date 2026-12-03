@@ -53,7 +53,7 @@ test('a plan changed on another device is not sent from this one', async () => {
 
 test('a plan not in the account says so, with sign-in when signed out', async () => {
   const out = await readyToSend({ id: 'e1' }, deps({ status: SYNC_STATUS.LOCAL_ONLY, signedIn: false }));
-  expect(out).toEqual({ ok: false, kind: 'signin', message: 'This plan isn’t saved to your account yet, so nothing was sent. Sign in to save it, then send.' });
+  expect(out).toEqual({ ok: false, kind: 'signin', message: 'Sign in to send it. Your plan comes with you. Nothing was sent.' });
   const inAcct = await readyToSend({ id: 'e1' }, deps({ status: SYNC_STATUS.LOCAL_ONLY, flushTo: SYNC_STATUS.LOCAL_ONLY }));
   expect(inAcct.kind).toBe('unsaved');
 });
