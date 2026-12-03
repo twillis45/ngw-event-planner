@@ -68,8 +68,13 @@ test.describe('section rail collapse', () => {
 
     for (let i = 0; i < n; i++) {
       const d = doors.nth(i);
-      const name = await d.getAttribute('aria-label');
-      expect(name, `door ${i} has no accessible name while collapsed`).toBeTruthy();
+      // The ACCESSIBLE NAME, not the aria-label attribute: since the label-in-
+      // name fix (#417 flip, 12/3/2026) the new shell's rows are named through
+      // aria-labelledby (their label and state, which a collapsed rail hides
+      // but the name still reads). An attribute check would call those
+      // nameless; a row with no name of any kind still fails here.
+      await expect(d, `door ${i} has no accessible name while collapsed`).toHaveAccessibleName(/\S/);
+      const name = (await d.getAttribute('aria-label')) || (await d.getAttribute('aria-labelledby')) || String(i);
       const h = await d.evaluate((x) => x.getBoundingClientRect().height);
       expect(h, `door "${name}" is under the 44px tap floor`).toBeGreaterThanOrEqual(44);
     }
