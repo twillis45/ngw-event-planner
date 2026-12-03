@@ -20,7 +20,9 @@ const boot = async (page, type = 'Dinner Party', days = 5) => {
 
 test('a chosen caterer replaces the homemade food and remains an unbooked vendor', async ({ page }, testInfo) => {
   await boot(page);
-  await goToStage(page, 'Your plan');   // the board's blocks are on Your plan since the new shell (#417)
+  // The board's blocks are on Your plan on the new shell (#417); the phone held
+  // sideways keeps the old board, where they already are.
+  if (await page.locator('[data-shell-tabs], [data-shell-side]').count()) await goToStage(page, 'Your plan');
   await expect(page.getByRole('button', { name: /No catering booked yet/ })).toBeVisible();
   await openSectionByName(page, 'Food, drinks & supplies');
   await toFoodSheet(page);   // the list is one tap down from the Food page (#417)
