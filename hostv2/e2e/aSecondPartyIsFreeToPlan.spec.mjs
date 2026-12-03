@@ -19,7 +19,7 @@
 //
 // Same harness as passSalesPausedSaysPaused.spec.mjs; every request to the
 // bundle's API host is answered below. Port: 5266, or PW_PASSGATE_PORT.
-import { test, expect, settled, dateIn, openJumpTo, passRow, goToStage, openEventsSheet, openVendorCards } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openJumpTo, passRow, goToStage, openVendorCards } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
 
 const API = 'https://passgate-mock.invalid';
@@ -66,14 +66,8 @@ test('a second event of her own is stamped free at creation, and the creation sc
   await boot(page, [FIRST], FIRST.id);
   // PREMISE: we are on her first event, so the next one is truly her second.
   await expect(page.getByText(/First Backyard Party/i).first()).toBeVisible();
-  // The new shell's Create is "+ New plan" in the plan switcher (theShellHasFourTabs); the old one's is a stage (#417).
-  if (await page.locator('[data-shell-tabs], [data-shell-side]').count()) {
-    await openEventsSheet(page);
-    await page.getByRole('button', { name: '+ New plan' }).click();
-  } else {
-    await openJumpTo(page);
-    await goToStage(page, 'Create');
-  }
+  await openJumpTo(page);
+  await goToStage(page, 'Create');
   await page.getByPlaceholder(/crab feast/i).first().fill('Game night at my place for 10 people on Friday');
   // The blunt disclosure, before any work is invested.
   await expect(page.getByText(/^Planning this event is free, including sending one vendor the details \(that takes a free account\)\./)).toBeVisible();
