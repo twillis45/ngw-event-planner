@@ -30,7 +30,8 @@ import { answerText, answerList } from '../decisionType';
 import { marketFor } from '../marketFor';
 // A real price keeps its cents ($42.50, not $43): round to the cent, not the dollar.
 import { roundCurrency } from '../currency';
-import { guestDietCounts } from '../dietRows';
+import { guestDietCounts, dietCountsFor } from '../dietRows';
+import { guestsWhoSkip, anyProteinRule, meatlessMainGuests, meatlessMainNote, dietAlternatives, isProteinLine } from '../dietAlternatives';
 // No cycle: lodgingIntel reads destLodgingOptions, never this module — that
 // split exists precisely so the two can refer to one option list safely.
 import { lodgingKitchen } from '../lodgingIntel';
@@ -92,7 +93,7 @@ import { resolveEffectiveItem } from '../effectiveItem'; // FOOD-2A: read-only n
 import { buildCrabPlan } from '../crabPlan';
 import { isVendorBooked, bookedVendorIn, hiredVendors, isReconfirmable } from '../workstreams';
 import { crabsPerPicker, crabsPerBushel } from '../crabServing';
-import { kidCount, vegCount, veganCount, pescCount, KID_PROTEIN_FACTOR } from '../appetite';
+import { kidCount, veganCount, KID_PROTEIN_FACTOR } from '../appetite';
 import { perHead } from '../perHead';
 import { getCompressionLevel, getStandardLeadProvenance, isGroundedLead } from '../workflowCompression';
 import { effectiveTimingProvenance, isGroundedTiming, timingConflict } from '../knowledge/timingProvenance';
@@ -6062,12 +6063,11 @@ export function playbookFoodPlan(event, opts = {}) {
   // lib/appetite.js was created as "the one reader" and its header claimed both engines
   // used it. The copies were value-identical, so no numeric bug yet, but identical-today
   // is exactly how the crab tables drifted apart. One reader, for real now.
-  const vegN = vegCount(event);
-  // PESCATARIANS (owner, 12/2/2026): read through the same one count, so a guest
-  // whose RSVP says Pescatarian moves it. They eat no meat: they come out of the
-  // MEAT lines below (not the fish/seafood ones), and eat the menu's fish main or,
-  // when it has none, join the meatless main's count.
-  const pescN = pescCount(event);
+  // EVERY REPLIED DIET (owner OK, 12/2/2026): the one count, read once, drives the
+  // protein sizing and every alternative below through lib/dietAlternatives.js,
+  // the one rule table. A guest whose reply says Pescatarian, Halal or Shellfish
+  // moves the lines they cannot eat.
+  const _dietCounts = dietCountsFor(event);
 
   // PORTION SKEW — appetite-driven food (the PROTEINS) is over-bought when the crowd skews to
   // kids / light eaters / vegetarians. event.kidsCount (default 0 → today's flat math, byte-
@@ -6088,17 +6088,11 @@ export function playbookFoodPlan(event, opts = {}) {
   // roster mode doesn't re-sum the roster (appetite.kidCount's bandKids parameter exists
   // for exactly this call site).
   const _kids = kidCount(event, _rosterMode ? (sizing.band && sizing.band.kids) : undefined);
-  const proteinGuests = (_kids > 0 || vegN > 0) ? Math.max(1, guests - _kids * (1 - KID_PROTEIN_FACTOR) - vegN) : guests;
-  // Meat lines also leave the pescatarians out; fish/seafood lines keep them.
-  const meatGuests = pescN > 0 ? Math.max(1, proteinGuests - pescN) : proteinGuests;
-  // A fish or seafood line, by the same vocabulary as the Fish/Shellfish dietary
-  // flags. A name that also names meat ("Beef short rib (or salmon …)") is not one:
-  // the host may well buy the beef, so pescatarians are not counted on it.
-  const isFishLine = (name) => {
-    const s = String(name || '');
-    const fish = (DIET_KEYWORDS.Fish.re.test(s) && !DIET_KEYWORDS.Fish.not.test(s)) || DIET_KEYWORDS.Shellfish.re.test(s);
-    return fish && !DIET_KEYWORDS.Pescatarian.re.test(s);
-  };
+  // Each protein line leaves out the replies whose rule excludes it (vegetarians
+  // every one, pescatarians the meat, a shellfish allergy the shellfish, halal
+  // the pork): lib/dietAlternatives guestsWhoSkip. Never below one.
+  const _dietRule = anyProteinRule(_dietCounts);
+  const proteinGuestsFor = (name) => Math.max(1, guests - _kids * (1 - KID_PROTEIN_FACTOR) - guestsWhoSkip(name, _dietCounts));
   // The appetite-driven mains a kid/light eater eats less of. Plural-tolerant on purpose
   // (matches "crabs", "ribs", "wings") — broader than the sourcing isProteinItem, whose
   // strict word boundaries miss plurals (that's why crabs weren't scaling). Used ONLY for
@@ -6106,8 +6100,8 @@ export function playbookFoodPlan(event, opts = {}) {
   // Hot dogs are meat (they never shrank: 12/2/2026), and a bun or bread line is
   // not, even when it names what it holds ("Burger + hot dog buns"): everyone
   // eats a bun, the meatless main's burger included.
-  const isAppetiteFood = (name) => !/\b(buns?|bread)\b/i.test(String(name || ''))
-    && /(rib|chicken|brisket|sausage|hot ?link|hot ?dog|half-?smoke|pork|beef|turkey|seafood|shrimp|prawn|fish|crab|crawfish|lobster|lamb|oxtail|wing|meatball|steak|burger|salmon|bacon|ham|goat|jerk|drumstick|thigh|fillet|filet|whiting|catfish|porg)/i.test(String(name || ''));
+  // One definition, in the diet rule table (lib/dietAlternatives isProteinLine).
+  const isAppetiteFood = isProteinLine;
 
   // CRAB-BUDGET-1: when a real, host-priced crab order exists (event.crabPlan
   // with at least one priced line), the dedicated crab-order card owns crab
@@ -6178,15 +6172,14 @@ export function playbookFoodPlan(event, opts = {}) {
       const pForQty = (effPerGuest !== p.qtyPerGuest) ? { ...p, qtyPerGuest: effPerGuest } : p;
       // Proteins size off the appetite-adjusted count (kids at 0.4, vegetarians/vegans at 0
       // — they eat the diet-derived veg main instead); everything else off the full guest
-      // count. _kids === 0 && vegN === 0 ⇒ proteinGuests === guests ⇒ no change.
+      // count. No kids and no replied diet ⇒ every line sizes to guests ⇒ no change.
       // Shellfish sizes to the host's declared PICKERS (see above) — a stronger,
       // host-stated signal than the kids/veg appetite adjustment, and the one the
       // rest of the app already claims to be using. Everything else is unchanged.
       const _itemName = swappedName || p.item;
       const _qtyGuests = (_pickers != null && isShellfish(_itemName))
         ? _pickers
-        : (((_kids > 0 || vegN > 0 || pescN > 0) && isAppetiteFood(_itemName))
-          ? (isFishLine(_itemName) ? proteinGuests : meatGuests) : guests);
+        : (((_kids > 0 || _dietRule) && isAppetiteFood(_itemName)) ? proteinGuestsFor(_itemName) : guests);
       // ── The blue-crab line reads through the crab engine, it does not re-derive ──
       // These two disagreed in production, on one screen: the food row said
       // "12.6 dozens · ¾ dozen/guest × 18 guests" (~151 crabs) while the crab plan
@@ -6417,21 +6410,15 @@ export function playbookFoodPlan(event, opts = {}) {
   // re-declaration here; the protein base already nets these guests out.)
   // A caterer cooks for every guest, the vegetarians included (the same gate
   // hostCooksIt reads): no grocery main on top of the catering line.
-  // Pescatarians eat the menu's fish or seafood main when it has one the host is
-  // buying (not skipped); with none, they join the meatless main (owner, 12/2/2026).
-  const _hasFishMain = list.some((it) => it && it.group === 'Food' && !it.skipped && !it.dietDerived && isFishLine(it.item));
-  const _pescOnVeg = (pescN > 0 && !_hasFishMain) ? pescN : 0;
-  const mainN = vegN + _pescOnVeg;
+  // WHO JOINS THE MEATLESS MAIN (owner OK, 12/2/2026), by the one rule table:
+  // vegetarians and vegans always; pescatarians, halal, kosher, shellfish- and
+  // fish-allergic guests when every main the host is buying (not skipped) is off
+  // their plate. A pescatarian at a fish fry eats the fish; at a cookout, this.
+  const _mains = list.filter((it) => it && it.group === 'Food' && !it.skipped && !it.dietDerived && isAppetiteFood(it.item)).map((it) => it.item);
+  const _joiners = meatlessMainGuests(_mains, _dietCounts);
+  const mainN = _joiners.n;
   if (mainN > 0 && !_foodOffPlate) {
     const { name: vegDish, vegan: veganMain, check: veganCheck } = plannedVegMain(playbook, event);
-    // The note names who the main is for. With no pescatarians on it, the wording
-    // is the one hosts already know.
-    const _veganN = veganCount(event);
-    const _whoFor = (() => {
-      if (!_pescOnVeg) return null;
-      const groups = [_veganN > 0 && 'vegan', vegN - _veganN > 0 && 'vegetarian', 'pescatarian'].filter(Boolean);
-      return groups.length > 1 ? `${groups.slice(0, -1).join(', ')} and ${groups[groups.length - 1]}` : groups[0];
-    })();
     // A PLATE OF TWO DISHES IS TWO LINES (owner, 11/24/2026): "Stuffed peppers +
     // grilled veg platter" searched the store for one thing. The plate splits at
     // its "+" / "plus" into the dish (diet-veg, which keeps the cited per-serving
@@ -6450,9 +6437,7 @@ export function playbookFoodPlan(event, opts = {}) {
       perUnitLow: roundCurrency(VEG_MAIN_PER_SERVING[0] * pf), perUnitHigh: roundCurrency(VEG_MAIN_PER_SERVING[1] * pf),
       costProvenance: VEG_MAIN_PROVENANCE,
       skipped: !!skip['diet-veg'], locked: ('diet-veg' in lockedMap) ? Math.max(0, roundCurrency(Number(lockedMap['diet-veg']) || 0)) : null,
-      note: veganMain
-        ? [`So your ${_whoFor || 'vegan and vegetarian'} guests have a real main, not just sides. This one is vegan: no meat, fish, dairy, eggs or honey.`, labelCheckSentence(veganCheck)].filter(Boolean).join(' ')
-        : `So your ${_whoFor || 'vegetarian/vegan'} guests have a real main, not just sides.`,
+      note: meatlessMainNote({ groups: _joiners.groups, vegan: veganMain, check: veganMain ? labelCheckSentence(veganCheck) : null }),
       forgotten: false, dietDerived: true,
       ...(veganMain ? { vegan: true } : {}),
       // The regional factor moved this band, so the line says so (audit G #6).
@@ -6793,6 +6778,44 @@ export function playbookFoodPlan(event, opts = {}) {
       const nouns = dish.priceCovers.map((id) => priceNoun((_lineById.get(id) || {}).item)).filter(Boolean);
       const said = nouns.length > 1 ? `${nouns.slice(0, -1).join(', ')} and ${nouns[nouns.length - 1]}` : nouns[0];
       dish.priceNote = `Price covers the ${said} too`;
+    }
+  }
+
+  // THE OTHER REPLIES (owner OK, 12/2/2026), placed after the brought and
+  // priced-with marks are set so it can see them: gluten-free buns, a dessert when
+  // every dessert names the allergen, a drink when every drink is alcohol, and
+  // notes for nuts, halal and kosher. lib/dietAlternatives decides; this only
+  // writes its answer onto the list. Food stand-ins stay off a catered plate.
+  {
+    const _alt = dietAlternatives({ list, counts: _dietCounts, guests, playbook });
+    for (const r of _alt.reduce) {
+      const it = list.find((x) => x.id === r.id);
+      const was = Number(it && it.qty) || 0;
+      if (!it || !(was > r.by)) continue;
+      const k = (was - r.by) / was;
+      it.qty = Math.round((was - r.by) * 100) / 100;
+      it.baseQty = it.qty;
+      if (it.units != null) it.units = it.qty;
+      it.low = Math.round((Number(it.low) || 0) * k);
+      it.high = Math.round((Number(it.high) || 0) * k);
+      it.dietShare = { to: r.to, by: r.by };
+    }
+    for (const a of _alt.add) {
+      const group = a.group || 'Food';
+      if (_foodOffPlate && group !== 'Drinks') continue;
+      list.push({
+        id: a.id, group, item: a.item, short: a.short, owner: '', qty: a.qty, unit: a.unit, essential: true,
+        where: a.where || ['Grocery'], qtyOverridden: false, baseQty: a.qty, perGuest: null,
+        low: a.low, high: a.high, units: a.qty, unitBase: a.unit,
+        perUnitLow: a.perUnitLow != null ? a.perUnitLow : null, perUnitHigh: a.perUnitHigh != null ? a.perUnitHigh : null,
+        skipped: !!skip[a.id], locked: (a.id in lockedMap) ? Math.max(0, roundCurrency(Number(lockedMap[a.id]) || 0)) : null,
+        note: a.note, forgotten: false, dietDerived: true, dietSwap: { tag: a.tag, standsInFor: a.standsInFor },
+        geoBasis: basketBasis,
+      });
+    }
+    for (const n of _alt.notes) {
+      const it = list.find((x) => x.id === n.id);
+      if (it && !(it.dietNotes || []).includes(n.text)) it.dietNotes = [...(it.dietNotes || []), n.text];
     }
   }
 
