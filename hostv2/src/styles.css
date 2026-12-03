@@ -10406,3 +10406,19 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .pe-name{flex:1; min-width:0; display:grid; gap:2px; font-weight:600}
 .pe-name .fine{font-weight:400; color:var(--muted)}
 .paid-entry .receipt-total{margin:0}
+
+/* NOTHING TAPPABLE WITHIN 12px OF A CLIP, ON A PART PAGE (UX_11 cohesion
+   rules, owner-ratified; coordinator ruling, #417 flip triage, 12/3/2026).
+   The kit's grouped list (.gk .grp) clips with overflow:hidden to round its
+   rows' pressed backgrounds, which put every full-width row at 0px from a
+   clipping edge (everySheetKeepsTheCohesionRules, "row … in grp"). On a part
+   page the group no longer clips; its first and last rows carry its corners
+   instead, so a pressed row still reads rounded. The guests kit's own lists
+   keep their clip (their swipe rows need it). */
+[data-parts-kit] .partpage .grp{ overflow:visible; }
+[data-parts-kit] .partpage .grp > :first-child{ border-top-left-radius:inherit; border-top-right-radius:inherit; }
+[data-parts-kit] .partpage .grp > :last-child{ border-bottom-left-radius:inherit; border-bottom-right-radius:inherit; }
+/* And the part page's back button keeps the view's 16px gutter: the kit pulls
+   the navbar 6px into it (margin 0 -6px), which left "‹ Your plan" 10px from
+   the scrolling view's edge on the phone ("backbtn … in view"). */
+[data-parts-kit] .view > .navbar{ margin-left:0; margin-right:0; }

@@ -55,8 +55,11 @@ export default function MeaningPartPage({ event, a, common, save }) {
     if (save({ patch: { [ask.k]: v }, msg: MEANING_SAVED })) setDraft('');
   };
   // One card: the question, its box and Skip for now (owner, 12/2/2026 renders).
+  // The card is one item (data-item): Skip for now is last and alone in it, the
+  // UX_11 rule 3 order, and the rows after the card are the page's, not its
+  // (coordinator ruling, #417 flip triage, 12/3/2026).
   const questionEl = ask && (
-    <div className="grp gk-card heart-ask" data-heart-ask={ask.k}>
+    <div className="grp gk-card heart-ask" data-heart-ask={ask.k} data-item>
       <h3 className="gk-q sec"><label htmlFor={'mi-' + ask.k}>{ask.ask}</label></h3>
       <textarea id={'mi-' + ask.k} rows={2} value={draft} placeholder={ph[ask.k] || ''} onChange={(e) => setDraft(e.target.value)} />
       <button className="link" onClick={() => { setSkipped((s) => ({ ...s, [ask.k]: true })); setDraft(''); }}>Skip for now</button>
