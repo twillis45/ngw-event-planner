@@ -72,7 +72,7 @@ const passBoot = async (page, { verifyFails = false, checkout = { status: 503, j
 test('pass view, checkout intent, and a real checkout failure are counted separately', async ({ page }) => {
   await passBoot(page);
   const rail = page.locator('.srail-row', { hasText: 'You & settings' });
-  if (await rail.count()) await rail.first().click();
+  if (await rail.count()) await openSectionByName(page, 'You & settings');
   else {
     await openMenuDoor(page, 'You & settings');
   }
@@ -90,7 +90,7 @@ test('pass view, checkout intent, and a real checkout failure are counted separa
 test('a signed-out checkout says to sign in, not that checkout is unavailable', async ({ page }) => {
   await passBoot(page, { checkout: { status: 401, json: { detail: 'Planner authentication required' } } });
   const rail = page.locator('.srail-row', { hasText: 'You & settings' });
-  if (await rail.count()) await rail.first().click();
+  if (await rail.count()) await openSectionByName(page, 'You & settings');
   else {
     await openMenuDoor(page, 'You & settings');
   }
@@ -120,7 +120,7 @@ test('a sample event offers no pass checkout, and says why', async ({ page }) =>
   await settled(page);
   await expect(page.getByText(/Margaret Adeyemi/i).first()).toBeVisible();   // PREMISE: on the sample
   const rail = page.locator('.srail-row', { hasText: 'You & settings' });
-  if (await rail.count()) await rail.first().click();
+  if (await rail.count()) await openSectionByName(page, 'You & settings');
   else {
     await openMenuDoor(page, 'You & settings');
   }
@@ -139,7 +139,7 @@ test('a sample event offers no pass checkout, and says why', async ({ page }) =>
 test('a refunded event\'s second purchase says why it was refused, not that checkout is unavailable', async ({ page }) => {
   await passBoot(page, { checkout: { status: 409, json: { detail: 'This event has a recorded purchase. If access was refunded or disputed, contact support before buying again.' } } });
   const rail = page.locator('.srail-row', { hasText: 'You & settings' });
-  if (await rail.count()) await rail.first().click();
+  if (await rail.count()) await openSectionByName(page, 'You & settings');
   else {
     await openMenuDoor(page, 'You & settings');
   }
@@ -156,7 +156,7 @@ test('a refunded event\'s second purchase says why it was refused, not that chec
 test('You & settings offers a way to email a person', async ({ page }) => {
   await passBoot(page);
   const rail = page.locator('.srail-row', { hasText: 'You & settings' });
-  if (await rail.count()) await rail.first().click();
+  if (await rail.count()) await openSectionByName(page, 'You & settings');
   else {
     await openMenuDoor(page, 'You & settings');
   }

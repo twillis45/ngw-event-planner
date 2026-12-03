@@ -29,7 +29,7 @@ const STEAMING = 'Steam them myself';
 // under another.
 const openChecklist = async (page) => {
   const door = page.locator('.srail-row', { hasText: 'Your checklist' }).first();
-  if (await door.count()) { await door.click(); } else {
+  if (await door.count()) { await openSectionByName(page, 'Your checklist'); } else {
     await openSectionByName(page, 'Your checklist');
   }
   await settled(page);

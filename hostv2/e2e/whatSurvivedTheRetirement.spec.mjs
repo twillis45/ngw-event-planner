@@ -46,7 +46,7 @@ const boot = async (page, { id, type, choices }) => {
 // specs use when the rail is collapsed at this width.
 const openSection = async (page, label) => {
   const row = page.locator('.srail-row', { hasText: label }).first();
-  if (await row.count()) { await row.click(); } else {
+  if (await row.count()) { await openSectionByName(page, label); } else {
     await openSectionByName(page, label);
   }
   await settled(page);

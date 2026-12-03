@@ -31,7 +31,7 @@ const boot = async (page) => {
 
 const openVendors = async (page) => {
   const rail = page.locator('.srail-row', { hasText: /People you/ });
-  if (await rail.count()) { await rail.first().click(); } else {
+  if (await rail.count()) { await openSectionByName(page, /People you/); } else {
     await openSectionByName(page, /People you/);
   }
   await settled(page);
