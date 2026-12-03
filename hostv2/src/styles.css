@@ -2016,6 +2016,10 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
    whole animation, which is safe: the resting state IS `transform:none;
    opacity:1`, so there is nothing to restore. */
 @keyframes sheetrise{from{transform:translateY(var(--from-y,24px)); opacity:.4} to{transform:none; opacity:1}}
+/* A part page rises like the sheet it replaces (coordinator ruling 12/2/2026):
+   the same keyframe, duration and curve, from the row that opened it
+   (PartsKitV2 writes --from-y and --sheet-ms). Under a card it holds still. */
+.gk-part:not([data-under]){ animation:sheetrise var(--sheet-ms, var(--ms-sheet)) var(--ease-standard) both; }
 /* Quick-switcher / command palette (build-map #9) — jump across events and
    destinations from one search box (Cmd/Ctrl-K or the header button). */
 .palette-scrim{ position:fixed; inset:0; z-index:130; background:var(--scrim-deep);

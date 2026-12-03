@@ -16273,7 +16273,7 @@ export default function HostShellV2() {
           };
         };
         return (
-          <PartsKitV2 event={event} page={partPage} beside={!!partsBeside} under={!!partsUnder}
+          <PartsKitV2 event={event} page={partPage} tapRef={lastTapRef} beside={!!partsBeside} under={!!partsUnder}
             backTo={here.from ? (here.from.kind === 'sections' ? 'All sections' : 'Back') : 'Your plan'}
             onBack={partsBeside ? () => setSheet(here.from || null) : closeSheet}
             // From 1194 beside the sidebar the third column is always showing: a
