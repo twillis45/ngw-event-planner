@@ -158,10 +158,11 @@ describe('flushPendingEvents per-op detail', () => {
 
   test('unconfigured / dev studio → empty result with the full shape', async () => {
     mockCloud.configured = false;
-    expect(await flushPendingEvents()).toEqual({ flushed: 0, failed: 0, flushedIds: [], failedOps: [] });
+    // heldIds joined 2026-12-03: writes waiting for another account (not failures).
+    expect(await flushPendingEvents()).toEqual({ flushed: 0, failed: 0, flushedIds: [], failedOps: [], heldIds: [] });
     mockCloud.configured = true;
     mockCloud.sid = 'dev-studio';
-    expect(await flushPendingEvents()).toEqual({ flushed: 0, failed: 0, flushedIds: [], failedOps: [] });
+    expect(await flushPendingEvents()).toEqual({ flushed: 0, failed: 0, flushedIds: [], failedOps: [], heldIds: [] });
   });
 
   test('legacy consumers still get { flushed, failed } exactly as before', async () => {
