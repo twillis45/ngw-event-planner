@@ -35,7 +35,7 @@ export function normalizePhone(v) {
   return str(v).replace(/\D/g, '');
 }
 
-const TYPED_PHONE = /^[\d\s().+\-]*$/;
+const TYPED_PHONE = /^[\d\s().+-]*$/;
 
 /**
  * What a typed phone is: { kind: 'empty' | 'us' | 'intl' | 'bad', digits, e164, problem }.
