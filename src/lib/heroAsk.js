@@ -116,10 +116,10 @@ export function heroAskFor(a, event) {
     // F-14): "Send the invite.", not "Catch up on this step." over it. The
     // generic line is kept for a step with no words of its own.
     if (a && a.taskId && a.category === 'decision') {
-      // The card names the step in its title (CommandCenter, 12/3/2026); `stepTitle`
-      // when a producer carries it. A title still wrapped as `Resolve "…"` is not
-      // the step's own words, so it keeps the generic line.
-      const words = a.stepTitle || (/^Resolve\b/.test(String(a.title || '')) ? '' : a.title);
+      // The card names the step in its title (CommandCenter, 12/3/2026), so the
+      // title is spoken back as-is (never matched: heroAskReadsNoTitleWords);
+      // `stepTitle` first when a producer carries it.
+      const words = a.stepTitle || a.title;
       const own = words ? normalizeAsk(String(words).replace(/\.+$/, '').trim() + '.') : null;
       return own || ASK_KINDS['catch-up'];
     }

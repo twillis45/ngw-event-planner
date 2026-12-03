@@ -3,16 +3,20 @@
 // lives there: oven size, refrigerator space, serving dishes, and parking".
 import { heroAskFor } from '../heroAsk';
 
-const late = (task) => ({ id: 'decision:t1', taskId: 't1', decisionId: 't1', category: 'decision', level: 'attention', title: `Resolve "${task}".` });
+// Since 12/3/2026 (owner OK "Ok all", Guests audit F-14) the card names the step
+// in its title and the hero asks it in those words, never "Catch up on this step.".
+const late = (task) => ({ id: 'decision:t1', taskId: 't1', decisionId: 't1', category: 'decision', level: 'attention', title: `${task}.` });
 
 test('the kitchen walk-through is not "Decide the menu."', () => {
-  const ask = heroAskFor(late('If it is not at your place, walk the kitchen with whoever lives there: oven size, refrigerator space, serving dishes, and parking'), {});
-  expect(ask).toBe('Catch up on this step.');
+  const step = 'If it is not at your place, walk the kitchen with whoever lives there: oven size, refrigerator space, serving dishes, and parking';
+  const ask = heroAskFor(late(step), {});
+  expect(ask).not.toBe('Decide the menu.');
+  expect(ask).toBe(`${step}.`);
 });
 
 test('nor is any other late step read for a topic in its prose', () => {
-  expect(heroAskFor(late('Set the budget line for the dessert table'), {})).toBe('Catch up on this step.');
-  expect(heroAskFor(late('Text the guests the parking map'), {})).toBe('Catch up on this step.');
+  expect(heroAskFor(late('Set the budget line for the dessert table'), {})).toBe('Set the budget line for the dessert table.');
+  expect(heroAskFor(late('Text the guests the parking map'), {})).toBe('Text the guests the parking map.');
 });
 
 test('a real menu decision still asks for the menu', () => {
