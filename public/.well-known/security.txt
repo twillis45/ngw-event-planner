@@ -1,4 +1,4 @@
-Contact: mailto:security@noguessworksystems.com
+Contact: mailto:info@noguessworksystems.com
 Expires: 2027-12-03T05:00:00.000Z
 Preferred-Languages: en
 Policy: https://events.noguessworksystems.com/hostv2/legal/security.html

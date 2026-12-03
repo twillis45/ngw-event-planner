@@ -6,14 +6,17 @@
 // linked wherever Terms and Privacy are.
 const fs = require('fs');
 const path = require('path');
-const { POLICIES, publishPolicies } = require('../../../scripts/policy-publish-core.js');
+const { POLICIES, publishPolicies, buildSecurityTxt } = require('../../../scripts/policy-publish-core.js');
 const { BRAND } = require('../brand');
 const { publishedPolicies } = require('../policyLinks');
 
 const ROOT = path.resolve(__dirname, '../../..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const SITE = 'https://events.noguessworksystems.com';
-const CONTACT = 'security@noguessworksystems.com';
+// info@ for now (owner, 12/2/2026: the mail host cannot add security@). The
+// address lives ONLY on the page source's **Contact:** line; security.txt is
+// generated from it, so a switch to security@ is a one-line change there.
+const CONTACT = 'info@noguessworksystems.com';
 const PAGE_URL = `${SITE}/hostv2/legal/security.html`;
 
 describe('security.txt (RFC 9116)', () => {
@@ -41,6 +44,14 @@ describe('security.txt (RFC 9116)', () => {
     expect(f.policy).toEqual([PAGE_URL]);
     expect(f.canonical).toEqual([`${SITE}/.well-known/security.txt`]);
     expect(f['preferred-languages']).toEqual(['en']);
+  });
+
+  test('is generated from the page source, so the contact lives in one place', () => {
+    const result = publishPolicies(POLICIES.map((p) => ({ ...p, source: read(p.file) })));
+    const page = result.pages.find((p) => p.slug === 'security');
+    expect(read(file)).toBe(buildSecurityTxt(page));
+    const src = read('docs/legal/SECURITY_POLICY_DRAFT.md');
+    expect(src.split(/[\s<>(),;]+/).filter((w) => /@noguessworksystems\.com/.test(w))).toEqual([CONTACT]);
   });
 
   test('expires once, in the future, and no more than a year out (RFC 9116 §2.5.5)', () => {

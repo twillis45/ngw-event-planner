@@ -429,7 +429,7 @@ jobs:
           set -euo pipefail
           test -s build/.well-known/security.txt \
             || { echo "::error::build/.well-known/security.txt is missing"; exit 1; }
-          grep -q '^Contact: mailto:security@noguessworksystems.com$' build/.well-known/security.txt \
+          grep -qE '^Contact: mailto:[^@ ]+@noguessworksystems\.com$' build/.well-known/security.txt \
             || { echo "::error::security.txt has no Contact line"; exit 1; }
           test -s build/hostv2/legal/security.html \
             || { echo "::error::build/hostv2/legal/security.html is missing"; exit 1; }

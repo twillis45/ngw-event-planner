@@ -1,14 +1,14 @@
 # Reporting a security problem — No Guesswork Events
 
 **Effective:** December 3, 2026
-**Contact:** security@noguessworksystems.com ⟶ owner decision 12/2/2026; also named in `/.well-known/security.txt` (`public/.well-known/security.txt`) ⟵
+**Contact:** info@noguessworksystems.com ⟶ The ONE place this address lives: `npm run policies:publish` writes it into `public/.well-known/security.txt` too. info@ for now, because the mail host cannot add security@ (owner, 12/2/2026); switching later is this line and a re-publish. ⟵
 
 If you think you've found a security problem in No Guesswork Events, please
 tell us. We read every report.
 
 ## How to report
 
-Email security@noguessworksystems.com. Please include:
+Email the contact address above. Please include:
 
 - what you found, and the page or address where you found it;
 - the steps to reproduce it;
