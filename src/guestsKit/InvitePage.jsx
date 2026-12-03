@@ -57,9 +57,11 @@ export default function InvitePage({ ev, save, nav, status, onDesign, openSheet 
   const saved = savedInviteDraft(ev);
   const voices = useMemo(() => { try { return inviteVoicesFor(ev); } catch { return ['as-written']; } }, [ev]);
   const [voice, setVoice] = useState(() => (saved && voices.includes(saved.voice) ? saved.voice : 'as-written'));
-  const [sending, setSending] = useState(false);
-  // openSheet: the shell opened this page on one of its sheets (hostv2's "What went out" door, ?parts=new).
-  const [sheet, setSheet] = useState(() => (openSheet === 'sent' && ev.invitesSentMessage ? 'sent' : null)); // words | copy | sent
+  // openSheet: the shell opened this page on one of its sheets (?parts=new): "What went
+  // out", and every hostv2 invite door (one invite path, owner report 12/2/2026):
+  // the send sheet (only once nothing is missing, as its button), the words, the copy.
+  const [sending, setSending] = useState(() => openSheet === 'send' && !gaps.length);
+  const [sheet, setSheet] = useState(() => (openSheet === 'sent' ? (ev.invitesSentMessage ? 'sent' : null) : openSheet === 'words' || openSheet === 'copy' ? openSheet : null)); // words | copy | sent
   const profile = useMemo(readProfile, []);
   const subject = useMemo(() => { try { return draftInvite(ev, profile, { voice }).subject || 'You’re invited'; } catch { return 'You’re invited'; } }, [ev, profile, voice]);
   // The words: her saved version when it is the voice shown, else this voice written from the facts.

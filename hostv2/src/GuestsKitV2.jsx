@@ -64,7 +64,7 @@ export function useKitBox() {
  * @param {boolean} p.sample     a sample plan
  * @param {object} p.actions     hostv2's own sheets for the kit's steps (kitHost.js), so nothing points elsewhere
  * @param {object} p.status      hostv2's saved line ({ msg, ok, action, onAction }), shown in the page where hostv4 shows its own
- * @param {string} p.openSheet   a sheet the page opens on ('sent': What went out), from a hostv2 door (?parts=new)
+ * @param {string} p.openSheet   a sheet the page opens on, from a hostv2 door (?parts=new): 'sent' (What went out), 'send', 'words', 'copy' (Your invite), 'nudge' (Guests), 'photos' (Updates and questions)
  * @param {object} p.qr          the guest QR over this page ({ dataUrl, onShare, onDone }), ?parts=new
  */
 export default function GuestsKitV2({ event, page, backTo, save, push, onBack, sample, actions, status = null, openSheet = null, qr = null }) {
@@ -82,10 +82,10 @@ export default function GuestsKitV2({ event, page, backTo, save, push, onBack, s
   </>);
   const body = (
     <div className="gk-app pushed" key={page}>
-      {page === 'guests' && <GuestsPage key={event.id} ev={event} save={save} sample={sample} nav={(acts) => navbar(TITLE.guests, acts)} status={line} onInvite={() => push('invite')} onUpdates={() => push('updates')} layout={layout} />}
+      {page === 'guests' && <GuestsPage key={event.id} ev={event} save={save} sample={sample} nav={(acts) => navbar(TITLE.guests, acts)} status={line} onInvite={() => push('invite')} onUpdates={() => push('updates')} layout={layout} openSheet={openSheet} />}
       {page === 'invite' && <InvitePage key={event.id} ev={event} save={save} nav={navbar(TITLE.invite)} status={line} onDesign={() => push('invite-design')} openSheet={openSheet} />}
       {page === 'invite-design' && <InviteDesignPage key={event.id} ev={event} save={save} nav={navbar(TITLE['invite-design'])} status={line} />}
-      {page === 'updates' && <UpdatesPage key={event.id} ev={event} save={save} nav={navbar(TITLE.updates)} status={line} />}
+      {page === 'updates' && <UpdatesPage key={event.id} ev={event} save={save} nav={navbar(TITLE.updates)} status={line} openSheet={openSheet} />}
     </div>
   );
   return (

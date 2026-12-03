@@ -12,6 +12,9 @@
 //   importList   hostv2's list import
 //   sendDetails  hostv2's "send the day's details"
 //   previewSrc   (id) => the guest page's URL for the preview frame
+//   photos       hostv2's door to guest photos
+//   photosPanel  () => hostv2's guest-photo approval panel, shown in a sheet over
+//                Updates and questions (?parts=new; audit F-05, 12/3/2026)
 import { createContext, useContext } from 'react';
 
 export const KitHostContext = createContext(null);

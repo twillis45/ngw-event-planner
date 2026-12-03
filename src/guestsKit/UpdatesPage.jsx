@@ -257,8 +257,12 @@ const dayHasCome = (ev) => {
   return d <= n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
 };
 
-export default function UpdatesPage({ ev, save, nav, status }) {
+export default function UpdatesPage({ ev, save, nav, status, openSheet = null }) {
   const [details, setDetails] = useState(false);
+  // PHOTOS FROM GUESTS, HERE (Guests path audit F-05, 12/3/2026; UX_12 §8a
+  // line 209): when hostv2 hands the kit its photo panel (?parts=new), the
+  // photos open as a sheet over this page, not the old Guest list.
+  const [photosUp, setPhotosUp] = useState(() => openSheet === 'photos');
   const host = useKitHost();
   const photosOn = !!(host && host.photos) && dayHasCome(ev) && !!getLastSyncTime(ev.id);
   const waiting = usePhotosWaiting(ev.id, photosOn);
@@ -287,13 +291,20 @@ export default function UpdatesPage({ ev, save, nav, status }) {
       <div className="grp" data-day-rows>
         <button className="row gk-go" data-send-details onClick={() => setDetails(true)}><span className="nm">Send the day’s details<small>Parking, what to wear, what to bring</small></span>{chev}</button>
         {photosOn && (
-          <button className="row gk-go" data-photos-waiting onClick={host.photos}>
+          <button className="row gk-go" data-photos-waiting onClick={host.photosPanel ? () => setPhotosUp(true) : host.photos}>
             <span className="nm">Photos from guests</span>
             {waiting > 0 && <span className="val warn">{waiting} waiting</span>}{chev}
           </button>
         )}
       </div>
       {details && <DetailsSheet ev={ev} save={save} onDone={() => setDetails(false)} />}
+      {photosUp && host && host.photosPanel && (
+        <Sheet label="Photos from guests" onDone={() => setPhotosUp(false)} data-photos-sheet>
+          <div className="grabber" aria-hidden="true" />
+          <div className="sheethead"><h2>Photos from guests</h2><button className="link" onClick={() => setPhotosUp(false)}>Done</button></div>
+          {host.photosPanel()}
+        </Sheet>
+      )}
     </main>
   );
 }
