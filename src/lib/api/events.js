@@ -242,11 +242,75 @@ export function knownVersion(event) {
 
 export { samePlan };
 
+// ─── A REFUSED WRITE IS NEVER A STORM (production, 12/3/2026) ───────────────
+// Supabase logged 3,475 refusals (42501, row-level security on events) in a
+// burst of about 7 a second. Writes for one plan run one after another (below),
+// so a pile of saves drained at one request per round trip, and a refusal was
+// queued again and retried at every flush. Two guards, checked as each write
+// is about to go, so a pile built up in the meantime cannot get past them:
+//  · REFUSED BY ROW-LEVEL SECURITY: the plan is another account's. Recorded for
+//    the account signed in now, answered "not in this account", held, and never
+//    sent to that account again. Its own account can still save it.
+//  · A FAILED TRY WAITS: one prompt retry, then exponential backoff from
+//    RETRY_BASE_MS, capped at RETRY_CAP_MS, and at most RETRY_LIMIT tries per
+//    plan per session. A try
+//    that lands resets it. The edit is always kept, queued.
+export const RETRY_LIMIT = 5;
+const RETRY_BASE_MS = 2000;
+const RETRY_CAP_MS = 5 * 60 * 1000;
+const REFUSED_KEY = 'ngw-cache-refused';
+function readRefused() {
+  try { return JSON.parse(localStorage.getItem(REFUSED_KEY) || '{}') || {}; } catch { return {}; }
+}
+function refusedHere(id, sid) { const r = readRefused()[id]; return Array.isArray(r) && r.includes(sid); }
+function noteRefused(id, sid) {
+  const all = readRefused();
+  const cur = Array.isArray(all[id]) ? all[id] : [];
+  if (!cur.includes(sid)) { all[id] = [...cur, sid]; try { localStorage.setItem(REFUSED_KEY, JSON.stringify(all)); } catch {} }
+}
+function forgetRefused(id) {
+  const all = readRefused();
+  if (id in all) { delete all[id]; try { localStorage.setItem(REFUSED_KEY, JSON.stringify(all)); } catch {} }
+}
+export function isRowSecurityRefusal(e) {
+  const code = e && (e.code || (e.error && e.error.code));
+  return code === '42501' || /row-level security/i.test(String((e && e.message) || ''));
+}
+const tries = new Map();   // eventId → { n, next } for this session
+class TryLater extends Error { constructor() { super('waiting to retry'); this.tryLater = true; } }
+function mayTry(id, manual) {
+  const t = tries.get(id);
+  if (!t) return true;
+  if (t.n >= RETRY_LIMIT) return false;
+  return manual || Date.now() >= t.next;
+}
+function noteFailedTry(id) {
+  const t = tries.get(id) || { n: 0, next: 0 };
+  t.n += 1;
+  // One prompt retry (a flush when the connection is back), then waits that double.
+  t.next = t.n <= 1 ? 0 : Date.now() + Math.min(RETRY_CAP_MS, RETRY_BASE_MS * 2 ** (t.n - 2));
+  tries.set(id, t);
+}
+/** Tests only: a new session's retry guard. */
+export function __resetRetryGuard() { tries.clear(); }
+const refusedResult = (id) => ({ ok: false, queued: false, reason: 'not-in-account', account: accountOfPlan(id) });
+
 const inFlight = new Map();   // eventId → the write currently running for it
-function writeGuarded(sid, event, base) {
+function writeGuarded(sid, event, base, opts = {}) {
   const id = event && event.id;
   const prev = inFlight.get(id) || Promise.resolve();
-  const run = prev.catch(() => {}).then(() => writeGuardedNow(sid, event, base));
+  const run = prev.catch(() => {}).then(() => {
+    if (refusedHere(id, sid)) return refusedResult(id);
+    if (!mayTry(id, opts.manual)) throw new TryLater();
+    return writeGuardedNow(sid, event, base).then((r) => {
+      if (r && r.ok) { tries.delete(id); forgetRefused(id); }
+      return r;
+    }, (e) => {
+      if (isRowSecurityRefusal(e)) { noteRefused(id, sid); return refusedResult(id); }
+      noteFailedTry(id);
+      throw e;
+    });
+  });
   inFlight.set(id, run);
   run.then(() => { if (inFlight.get(id) === run) inFlight.delete(id); }, () => { if (inFlight.get(id) === run) inFlight.delete(id); });
   return run;
@@ -587,9 +651,9 @@ async function saveEventToCloud(event, base) {
     }
     return res;
   } catch (e) {
-    captureError(e, { where: 'events.saveEvent', id: event.id, onLine: onLine(), pending: getPendingCount() });
+    if (!(e && e.tryLater)) captureError(e, { where: 'events.saveEvent', id: event.id, onLine: onLine(), pending: getPendingCount() });
     enqueueMutation({ type: 'upsert', id: event.id, data: event, base: madeOn, account: sid });
-    return { ok: false, queued: true, reason: 'error', error: (e && e.message) || String(e) };
+    return { ok: false, queued: true, reason: 'error', error: (e && e.message) || String(e), ...(e && e.tryLater ? { waiting: true } : {}) };
   }
 }
 
@@ -657,8 +721,15 @@ export async function flushPendingEvents(opts = {}) {
     if (op.type === 'upsert' && owner && owner !== sid) { remaining.push(op); heldIds.push(op.id); continue; }
     try {
       if (op.type === 'upsert') {
-        const r = await writeGuarded(sid, { ...op.data, id: op.id }, op.base);
-        if (r && r.reason === 'not-in-account') { remaining.push(op); heldIds.push(op.id); continue; }
+        const r = await writeGuarded(sid, { ...op.data, id: op.id }, op.base, { manual: !!onlyId });
+        if (r && r.reason === 'not-in-account') {
+          // Refused here: it is not this account's. Untag it, so the account it
+          // belongs to can still take it (a refused write once came back tagged
+          // to the account signed in, and its own account then held it).
+          remaining.push(op.account === sid ? { ...op, account: undefined } : op);
+          heldIds.push(op.id);
+          continue;
+        }
         if (r && r.reason === 'conflict') {
           // Not retried: the refusal is final until the host sees a newer
           // version. Dropped from the queue, reported by name, and the local

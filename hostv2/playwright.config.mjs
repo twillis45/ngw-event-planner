@@ -9,6 +9,8 @@ import { previewUrl } from './deployBase.mjs';
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Its own viewport, 390 (the RSVP contact line names who sees it, owner 12/3/2026).
+  '**/theContactLineNamesWhoSeesIt.spec.mjs',
   // Its own viewports, 390 and 1440 (small text reads, small targets tap: Stage 9 W7, 12/3/2026).
   '**/smallTextReadsAndSmallTargetsTap.spec.mjs',
   // Its own viewport, 390 (the preview shows what a guest sees, owner 12/3/2026).
@@ -17,6 +19,8 @@ const SELF_PINNED = [
   '**/theGuestsPageKeepsItsOneButton.spec.mjs',
   // Its own viewport, 390 (a shared link has no late guests, R1 12/3/2026).
   '**/aSharedLinkHasNoLateGuests.spec.mjs',
+  // Its own viewport, 390 (a shared-link guest is nudged by text, owner 12/3/2026).
+  '**/aSharedLinkGuestIsNudgedByText.spec.mjs',
   // Its own viewports, 1194x834 and 390 (the kit's invite page fits its pane, Guests path audit 12/3/2026).
   '**/theInvitePageFitsItsPane.spec.mjs',
   // Its own viewport, 390 (a guest's reply is only what she said, Guests path audit 12/3/2026).
@@ -349,6 +353,8 @@ const VIEWPORT_INDEPENDENT = [
   // (which writes landed, and against which version), stored state and toast
   // text — no geometry.
   '**/nothingIsLostToTheAccountRefresh.spec.mjs',
+  // Its own 5244 synctest bundle (a refused write is never a storm, production 12/3/2026).
+  '**/aRefusedWriteIsNeverAStorm.spec.mjs',
   // ── THE PROFILE FOLLOWS THE ACCOUNT (G19, 11/13/2026) ──────────────────
   // Same 5244 harness. Asserts stored state, the account row and settings-row
   // labels; it opens Ask from the desktop rail, so it runs at desktop only.

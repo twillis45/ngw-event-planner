@@ -17,6 +17,24 @@
 - 🔴 **Trap: the recertification ruled stage 4 on the wrong definition.** The spine's stage 4 critique P0/P1s block **stage 6**, not stage 4. Read the gate text, not the audit that summarized it.)
 
 Before that, 2026-11-02 (sixtieth entry:
+## Next up (owner backlog, December 3, 2026)
+
+- **In progress: nudging guests who only got the shared link** (owner 12/3: "Texts now, email later"; branch `guests-link-nudge-text`). The red specs are pushed (`e772d592`). The code waits on the owner's OK of the renders (artifact BnyToSwLmoDMWX9Qqczt6d).
+  - Guests who only got the link, with a phone, are nudged by text from the host's own Messages app.
+  - The app's email to them stays closed until the attorney answers the sender question (`docs/legal/ATTORNEY_PACKET_2026-12.md` Q10).
+- **Approve new guests** (owner 12/3, about 3:05 PM EST). Not built. Renders come first, after the nudge work.
+  - **Today:** anyone holding a forwarded invite link who replies is added straight to the host's list and counted.
+    - `src/lib/guestMerge.js:21`: "On no match, a new guest row is added with the roster's default shape".
+    - The row is built and `added` counted in the no-match branch (`:261`–`:293`; the row's fields at `:280`).
+    - Every count reads that row like any other, through `lib/guestTally`, `attendanceBand` and the food plan.
+  - **The idea:** a per-event choice, for example "Only people I invited" vs "Anyone with the link". The host approves a self-added guest before they count.
+  - **Open design questions:**
+    1. The default setting, for new plans and for existing ones.
+    2. What the guest sees while pending: the invite page after "Send my reply", and the "N have said yes" count.
+    3. Whether a pending guest gets updates and nudges.
+    4. Where pending guests sit on the Guests page, and how approve or decline reads.
+- **RSVP contact line wording:** the owner is choosing a new line. "Only your host sees it" (`hostv2/src/InviteV2.jsx`, "How to reach you — optional") is wrong when there are co-hosts. The coordinator will send the chosen line to build.
+
 ## December 2, 2026 (evening) — Stage 9 re-sit: the board's sitting, and work-order items W3, W4(a), W5 (branch `stage9-wo`, not merged, nothing applied)
 
 - **The sitting (K15).** The board sat on Stage 9 on 12/2 (owner approval of the minutes ~11:15 PM EST). Minutes: workspace repo `twillis45/ngw-event-planner-workspace`, `docs/gate-records/2026-12-02/STAGE_9_MINUTES_2026-12-02.md` (branch `main-2utz0n`, commit `1929462`). As relayed to this session:

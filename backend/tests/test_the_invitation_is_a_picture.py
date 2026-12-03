@@ -127,3 +127,37 @@ def test_only_the_invite_code_reaches_a_card(cards):
 def test_not_a_picture_is_refused(cards):
     r = cards.c.post("/api/events/ev1/invite-card", content=b"<html>hi</html>", headers={"Content-Type": "image/jpeg"})
     assert r.status_code == 415 and cards.store == {}
+
+
+# ── One event, one file (delta review for SEC-4 C5, 12/3/2026) ──────────────
+# card_path used to drop every character outside [A-Za-z0-9_-], so `ev1.` and
+# `ev1` shared invite-cards/ev1.jpg. Event ids are chosen by the browser, and a
+# guest sees the host's id in the invite, so a stranger could create `<id>.` in
+# their own studio, pass the studio check for it, and overwrite the victim's
+# invitation picture, the one her already-sent invite emails show.
+
+@pytest.mark.parametrize("other", ["ev1.", "ev1 ", "ev1/", "ev1%", "e.v1", "ev1​", "ev1" + "x" * 130])
+def test_ids_that_differ_never_share_a_file(other):
+    assert ic.card_path(other) != ic.card_path("ev1")
+
+
+def test_a_plain_id_keeps_its_existing_file():
+    # Cards already stored for ordinary ids stay where they are.
+    assert ic.card_path("ev_1700000000_ab12") == "invite-cards/ev_1700000000_ab12.jpg"
+    assert ic.card_path("ev1") == "invite-cards/ev1.jpg"
+
+
+def test_a_long_id_never_shares_a_truncated_file():
+    a, b = "e" * 120 + "A", "e" * 120 + "B"
+    assert ic.card_path(a) != ic.card_path(b)
+
+
+def test_another_studios_look_alike_id_cannot_replace_the_card(cards):
+    mine = jpeg()
+    cards.c.post("/api/events/ev1/invite-card", content=mine, headers={"Content-Type": "image/jpeg"})
+    before = cards.c.get("/api/public/invite-card/Code123456789012").content
+    # The attacker owns `ev1.` in her own studio, so the studio check passes.
+    other = io.BytesIO(); Image.new("RGB", (1200, 900), (200, 0, 0)).save(other, "JPEG")
+    r = cards.c.post("/api/events/ev1./invite-card", content=other.getvalue(), headers={"Content-Type": "image/jpeg"})
+    assert r.status_code == 200
+    assert cards.c.get("/api/public/invite-card/Code123456789012").content == before

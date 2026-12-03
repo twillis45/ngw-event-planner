@@ -1,6 +1,23 @@
 [
   {
     "date": "2026-12-03",
+    "through": "v2026.12.03.7",
+    "headline": "Your guests see who gets their phone or email",
+    "bullets": [
+      "When a guest leaves a phone or email on your invite page, it now says you will use it to send updates and day-of details, and that only you and anyone hosting with you can see it."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.7",
+    "headline": "Nudge guests who got your shared link",
+    "bullets": [
+      "If you shared your invite link, guests who haven’t replied and have a phone number are now in your nudge. Your messages app opens with the nudge for each one, and you tap send.",
+      "Guests who got your link and have only an email are named in the nudge, with a note to add a phone. Nudges to them by email will come later."
+    ]
+  },
+  {
+    "date": "2026-12-03",
     "through": "v2026.12.03.6",
     "headline": "A plan from your other account says where it lives",
     "bullets": [
@@ -12,7 +29,7 @@
   {
     "date": "2026-12-03",
     "through": "v2026.12.03.6",
-    "headline": "Retry only tries the plan you're looking at",
+    "headline": "Retry only tries the plan you’re looking at",
     "bullets": [
       "Retry now shows only when this plan has a change waiting, and it tells you about this plan alone. Before, it could appear on a plan that was already synced and report another plan's problem.",
       "A plan made while signed in to a different account is never saved into the account you're signed in to now. Its changes wait on this device for its own account."
