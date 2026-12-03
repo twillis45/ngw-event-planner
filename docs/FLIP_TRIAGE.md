@@ -1073,3 +1073,22 @@ Merged without rebasing. fixtures.mjs merged cleanly: their toFoodSheet change s
 After the merge:
 - e2e:build passes; vitest 276/276.
 - Smoke run: 176/176 passed on mobile, tablet and desktop. It covered the six food specs, aFullBarBuysTheLiquor, theHiringPageCountsConflicts, yourWordsStayWithTheirEvent and hostSignalsAreCollectable.
+
+## The rule for triaging the failures (owner, 12/2/2026, about 11 PM EST, via the coordinator)
+
+The old parts, and the old shell at its cutover, stay reachable behind `?parts=old` / `?shell=old` **until the owner says to cut them off**. That is at least a month and no later than 6/2/2027. Today both flags are read per link only: there is no sticky per-device choice to mirror (HostShellV2 ~1563, comment updated to say so).
+
+- **The old path is frozen**, like the CRA donor: no new features. Security, data-loss and data-integrity fixes land on both paths.
+- **Removal is its own release**, and only on the owner's word.
+
+How each failing spec is handled. No coverage is deleted:
+
+| Case | Do |
+|---|---|
+| It tests old-default behavior that still matters while the old path is reachable | **Pin to old:** `?parts=old` (or `?shell=old`), and keep its assertions |
+| It tests behavior the new parts replace | **Move to new:** point it at the new path (door, part page, or the sheet one tap down) and keep its assertions |
+| The new path lost something the spec guards | **(b) product fix**, red-first |
+| It passes without reaching its screen | **Coverage guard:** assert the screen was reached, and watch the guard fail when it is not |
+
+- **"Without the flag … unchanged" specs:** the (a) pins already classified (messagesNeverCountWhatTheyCouldntRead, remindersSayWhereTheirCountComesFrom, theInviteDesignDoorOpensTheKit, whatCouldGoWrongHasItsPage, and the like) are **pin to old**, re-pinned to `?parts=old`. They are the old path's regression guards for as long as it is reachable.
+- **The old-path smoke set** (new; it runs every release): a short spec on `?parts=old` (and `?shell=old`) at phone and iPad widths. It opens each part, checks the part renders, saves one edit, reloads, and checks the edit is still there, so the fallback cannot rot silently. It is added in step 2, alongside the per-spec work.

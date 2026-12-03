@@ -1559,10 +1559,14 @@ export default function HostShellV2() {
   // THE NEW SHELL (owner, 11/29/2026; UX_12 "hostv2's shell and home"): the
   // phone on four tabs (Next step, Your plan, The Day, After), the iPad's
   // sidebar, and the portrait menu.
-  // BOTH ARE THE DEFAULT (owner, 12/1/2026: "go with recommendations"). For one
-  // release ?shell=old and ?parts=old keep the views they replaced, as the
-  // Guests kit kept ?guests=old. ?shell=new and ?parts=new still read as new,
-  // so an old link lands where it always did.
+  // BOTH ARE THE DEFAULT (owner, 12/1/2026: "go with recommendations").
+  // ?shell=old and ?parts=old keep the views they replaced, as the Guests kit
+  // kept ?guests=old, UNTIL THE OWNER SAYS TO CUT THEM OFF (owner, 12/2/2026:
+  // at least a month, no later than 6/2/2027). The old path is frozen: no new
+  // features, but security, data-loss and data-integrity fixes land on both.
+  // Removing it is its own release. ?shell=new and ?parts=new still read as
+  // new, so an old link lands where it always did. There is no sticky
+  // per-device choice: the flag is per link.
   let partsNew = true;
   let shellNew = true;
   try {
