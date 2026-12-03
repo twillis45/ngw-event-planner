@@ -142,6 +142,7 @@ const TASKS = (doneN, n = 4) => Array.from({ length: n }, (_, i) => ({ id: 't' +
 test('the checklist: done steps fold to one green row; all done, the list shrinks to "All N done"', async ({ page }) => {
   await boot(page, seed('e2e-fold-tasks', { timeline: TASKS(2) }));
   await openSectionByName(page, /checklist/i);
+  await openPartMore(page, 'checklist', 'Every step on one page');   // the list is the checklist page's ⋯ since the flip (#417)
   await sheetSettled(page);
   const fold = sheet(page).locator('[data-done-fold]', { hasText: /2 done/ });
   await expect(fold).toBeVisible();
