@@ -79,15 +79,13 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
     expect(d.text).toMatch(/· \d+ days$/);
 
     // 5. The guide line under the question: sans, upright, secondary size, same words.
-    // One plain fact since 12/3/2026 (owner OK, Guests audit F-14): no verdict
-    // frame ("Mostly on course — …") and no call to action ("Worth a look today.").
-    const guide = page.locator('.hero .verdict', { hasText: 'over your budget' });
-    await expect(guide).toBeVisible();
-    const g = await read(guide);
-    expect(g.text).toMatch(/^Spending is \$[\d,]+ over your budget\.$/);
-    expect(g.ff, 'the guide line is not a serif').not.toMatch(SERIF);
-    expect(g.style, 'the guide line is not italic').toBe('normal');
-    expect(g.fs, 'the guide line is secondary size, not a display line').toBeLessThanOrEqual(17);
+    // Since 12/3/2026 (owner OK "Ok all", Guests audit F-14) this board's hero IS
+    // the budget ("Bring the plan inside your budget."), and the line under it no
+    // longer repeats the overspend: one headline. The guide line's type (sans,
+    // upright, secondary size) is measured where it still speaks, in
+    // aLateStepLeadsAsItself.spec.mjs ("our pick" over a late call).
+    await expect(page.locator('.hero h2.ask').first()).toHaveText('Bring the plan inside your budget.');
+    await expect(page.locator('.hero .verdict', { hasText: /spending|Mostly on course|Worth a look/i })).toHaveCount(0);
   });
 
   test(`the board: "Then, in order" over the next steps — ${w}x${h}`, async ({ page }) => {

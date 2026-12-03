@@ -37,7 +37,9 @@ export function heroStatusLine({ heroIsLateStep, heroSpeaksThisOverdue, heroIsBu
   if (over > 0 && !heroIsBudget) slips.push(`spending is ${fmt ? fmt(over) : `$${Math.round(over)}`} over your budget`);
   // Withheld, not empty: a late step must not get the calm "All quiet" line either.
   if (heroIsLateStep) return { text: null };
-  if (heroSpeaksThisOverdue && assurance) return { text: String(assurance), joinedAssurance: true };
+  // The assurance takes the line's place only where there was a line: with
+  // nothing else to say, the card speaks it in its own slot, as before.
+  if (heroSpeaksThisOverdue && assurance) return slips.length ? { text: String(assurance), joinedAssurance: true } : null;
   if (!slips.length) return null;
   return { text: `${cap(slips.slice(0, 2).join(', and '))}.`, joinedAssurance: false };
 }

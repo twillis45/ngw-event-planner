@@ -72,10 +72,19 @@ for (const size of SIZES) {
 
     test('a call the plan runs on says "our pick" and keeps a name’s capitals', async ({ page }, testInfo) => {
       const { major_event: _skip, ...rest } = FC;   // the game is still the plan’s pick
-      await boot(page, base({ date: dateIn(6), foodChoices: rest, timeline: [] }));
+      // Spending over the budget, as on the owner’s phone: the line under the
+      // hero is the assurance alone, not "Spending is past your number, but…".
+      await boot(page, base({ date: dateIn(6), foodChoices: rest, timeline: [], totalBudget: 150 }));
       const hero = page.locator('.hero').first();
       await expect(hero).toContainText('What are we watching?');
-      await expect(page.locator('[data-hero-status]')).toHaveText('The plan uses our pick until you change it. Nothing else changes.');
+      const line = page.locator('[data-hero-status]');
+      await expect(line).toHaveText('The plan uses our pick until you change it. Nothing else changes.');
+      // The guide line's type, measured here since 12/3/2026 (moved from
+      // noSmallCapitalsOnTheBoard): sans, upright, secondary size.
+      const g = await line.evaluate((el) => { const cs = getComputedStyle(el); return { ff: cs.fontFamily, fs: parseFloat(cs.fontSize), style: cs.fontStyle }; });
+      expect(g.ff, 'the guide line is not a serif').not.toMatch(/newsreader|georgia|times|(^|,\s*)serif\s*($|,)/i);
+      expect(g.style, 'the guide line is not italic').toBe('normal');
+      expect(g.fs, 'the guide line is secondary size').toBeLessThanOrEqual(17);
       await expect(hero.getByRole('button', { name: 'Go with Super Bowl' })).toBeVisible();
       const text = await hero.innerText();
       expect(text).not.toMatch(/my pick|past its window|Go with super Bowl/);
