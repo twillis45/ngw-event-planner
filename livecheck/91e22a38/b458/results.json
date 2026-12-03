@@ -1,0 +1,134 @@
+[
+ {
+  "vp": 390,
+  "k": "1a-nudge-kit",
+  "primary": "Nudge the one you can reach",
+  "text": "Text · 1, one at a time Cy Test",
+  "emailRows": 0,
+  "emailBtn": 0,
+  "emailOnly": "Bo Test got your shared link and has only an email. For now, guests who got the link are nudged by text. Add a phone in Guests.",
+  "textOne": "Text Cy Test",
+  "sent": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "vp": 390,
+  "k": "1b-nudge-old-sheet",
+  "button": true,
+  "list": 1,
+  "emailBtn": 0,
+  "emailOnly": "Bo Test got your shared link and has only an email. For now, guests who got the link are nudged by text. Add a phone in Guests.",
+  "textOne": "Text Cy Test",
+  "sent": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "vp": 390,
+  "k": "2a-contact-host",
+  "line": "Optional. Vida will use this to send you updates and day-of details. Only Vida and anyone hosting with them can see it.",
+  "note": "Your reply goes straight to your host’s plan — nothing to install, no account. Only Vida and anyone hosting with them see it; the guest list stays private.",
+  "posts": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "vp": 390,
+  "k": "2b-contact-nohost",
+  "line": "Optional. Your host will use this to send you updates and day-of details. Only your hosts can see it.",
+  "note": "Your reply goes straight to your host’s plan — nothing to install, no account. Only your hosts see it; the guest list stays private.",
+  "posts": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "vp": 390,
+  "k": "5-refused-once-per-plan",
+  "refused42501": {
+   "e2e-test-foreign-a": 1,
+   "e2e-test-foreign-b": 1
+  },
+  "allWrites": [
+   "POST e2e-test-foreign-a 403",
+   "POST e2e-test-foreign-b 403",
+   "POST undefined aborted",
+   "POST undefined aborted",
+   "POST undefined aborted",
+   "POST undefined aborted",
+   "POST undefined aborted"
+  ],
+  "queue": [
+   "e2e-test-foreign-a|",
+   "e2e-test-foreign-b|"
+  ],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "vp": 1194,
+  "k": "1a-nudge-kit",
+  "primary": "Nudge the one you can reach",
+  "text": "Text · 1, one at a time Cy Test",
+  "emailRows": 0,
+  "emailBtn": 0,
+  "emailOnly": "Bo Test got your shared link and has only an email. For now, guests who got the link are nudged by text. Add a phone in Guests.",
+  "textOne": "Text Cy Test",
+  "sent": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "vp": 1194,
+  "k": "1b-nudge-old-sheet",
+  "button": true,
+  "list": 1,
+  "emailBtn": 0,
+  "emailOnly": "Bo Test got your shared link and has only an email. For now, guests who got the link are nudged by text. Add a phone in Guests.",
+  "textOne": "Text Cy Test",
+  "sent": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "vp": 1194,
+  "k": "2a-contact-host",
+  "line": "Optional. Vida will use this to send you updates and day-of details. Only Vida and anyone hosting with them can see it.",
+  "note": "Your reply goes straight to your host’s plan — nothing to install, no account. Only Vida and anyone hosting with them see it; the guest list stays private.",
+  "posts": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "vp": 1194,
+  "k": "2b-contact-nohost",
+  "line": "Optional. Your host will use this to send you updates and day-of details. Only your hosts can see it.",
+  "note": "Your reply goes straight to your host’s plan — nothing to install, no account. Only your hosts see it; the guest list stays private.",
+  "posts": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "vp": 1194,
+  "k": "5-refused-once-per-plan",
+  "refused42501": {
+   "e2e-test-foreign-a": 1,
+   "e2e-test-foreign-b": 1
+  },
+  "allWrites": [
+   "POST e2e-test-foreign-a 403",
+   "POST e2e-test-foreign-b 403",
+   "POST undefined aborted",
+   "POST undefined aborted",
+   "POST undefined aborted",
+   "POST undefined aborted",
+   "POST undefined aborted"
+  ],
+  "queue": [
+   "e2e-test-foreign-a|",
+   "e2e-test-foreign-b|"
+  ],
+  "errs": [],
+  "ok": true
+ }
+]

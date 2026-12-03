@@ -25,6 +25,8 @@ const LINK = { id: 'e2e-test-link-nudge', name: 'E2E_TEST_ Supper', type: 'Dinne
   invitesSentAt: new Date(Date.now() - 5 * 864e5).toISOString(), invitesSentVia: 'link', budget: [], vendors: [], timeline: [],
   guests: [{ id: 'g1', name: 'Ada Test', rsvp: 'Yes', email: 'ada.test@example.com' }, { id: 'g2', name: 'Bo Test', email: 'bo.test@example.com' }, { id: 'g3', name: 'Cy Test', phone: '(410) 555-0100' }] };
 const SIZES = [[390, 844], [1194, 834]];
+// The invite page lookup for the test plan's code, answered here (it does not exist on the real API).
+const LINK_INVITE = { id: LINK.id, name: LINK.name, type: LINK.type, date: LINK.date, rsvpCode: CODE, goingCount: 1 };
 
 async function ctxFor(browser, [w, h]) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: 'dark' });
@@ -86,7 +88,7 @@ const txt = async (l) => (await l.innerText().catch(() => '')).replace(/\s+/g, '
 
     await run('1a-nudge-kit', async () => {
       const ctx = await ctxFor(browser, vp); const p = await ctx.newPage(); const net = { writes: [], aborted: [], apiMocked: [] }; const errs = []; p.on('pageerror', (e) => errs.push(String(e.message).slice(0, 160)));
-      await routeAll(p, net, { events: linkEvents }); await seedSignedIn(p, [{ ...LINK, _cloudUpdatedAt: T_LOADED }]);
+      await routeAll(p, net, { events: linkEvents, invite: LINK_INVITE }); await seedSignedIn(p, [{ ...LINK, _cloudUpdatedAt: T_LOADED }]);
       await p.goto(BASE + '?noanalytics=1&elegant=1', { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {}); await p.waitForTimeout(2500);
       await openSection(p, 'Guests'); const kit = p.locator('[data-guests-kit]');
       const primary = await kit.locator('.action .primary').first().innerText({ timeout: 10000 }).catch(() => null);
@@ -105,7 +107,7 @@ const txt = async (l) => (await l.innerText().catch(() => '')).replace(/\s+/g, '
 
     await run('1b-nudge-old-sheet', async () => {
       const ctx = await ctxFor(browser, vp); const p = await ctx.newPage(); const net = { writes: [], aborted: [], apiMocked: [] }; const errs = []; p.on('pageerror', (e) => errs.push(String(e.message).slice(0, 160)));
-      await routeAll(p, net, { events: linkEvents }); await seedSignedIn(p, [{ ...LINK, _cloudUpdatedAt: T_LOADED }]);
+      await routeAll(p, net, { events: linkEvents, invite: LINK_INVITE }); await seedSignedIn(p, [{ ...LINK, _cloudUpdatedAt: T_LOADED }]);
       await p.goto(BASE + '?noanalytics=1&elegant=1&guests=old', { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {}); await p.waitForTimeout(2500);
       await openSection(p, 'Guests'); await p.waitForTimeout(800);
       const btn = p.getByRole('button', { name: 'Nudge the 1 who hasn’t replied', exact: true }).first(); const has = await btn.isVisible().catch(() => false);

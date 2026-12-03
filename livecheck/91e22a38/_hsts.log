@@ -1,0 +1,9 @@
+== /
+HTTP/2 404 
+strict-transport-security: max-age=2592000
+== /api/health
+HTTP/2 404 
+strict-transport-security: max-age=2592000
+== /api/public/invite/e2etestnone
+HTTP/2 405 
+strict-transport-security: max-age=2592000
