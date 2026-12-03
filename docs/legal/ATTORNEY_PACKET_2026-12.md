@@ -74,6 +74,8 @@ Answer by number, or strike any that do not apply. **Tier 1 blocks the $49 test*
 
 **new — 26.** Several new recipients are not yet listed in privacy §4 (Cloudflare's row was widened in the 12/3 page, T37): calendar services that fetch a host's subscription feed by secret link, Google Fonts, and the server's own Sentry reports (section 3, rows T11, T25 and T26). Does each need a row?
 
+**new — 29. Before public launch: the product name.** We want to use the name **"NGW Event Boss"** for this event-planning software and web app, sold to consumers in the US. The owner reports that another company uses **"Event Boss"**. We have not run a trademark search or filed anything. Can we use "NGW Event Boss" for this product? Should we run a clearance search, or file an application, before any public promotion under that name? This is related to question 20(c): the current name is not trademark-cleared either. **Please answer this one before public launch.**
+
 ## 3. Every claim, checked against the code (12/2/2026, `main` 3185dfe)
 
 Status: **True** = still holds (current file:line given); **Changed** = the product moved, with the replacement text; **Unverifiable** = set outside the code (a dashboard or hosting setting), so the owner must confirm. Line numbers in the drafts' `⟶ ⟵` citations are stale throughout; the current ones are below.
