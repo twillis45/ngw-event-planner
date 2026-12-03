@@ -201,10 +201,12 @@ export function knownVersion(event) {
   return newerStamp(own, carried) ? own : carried;
 }
 
-// What every device recomputes for itself, so two copies differing only here
-// are the same plan: the checklist's count (HostShellV2 saves it on open) and
-// the calendar feed (planCalendar.withCalendarFeed, written on every save).
-const RECOMPUTED = ['checklistCount', 'calendarFeed'];
+// THE ONE LIST of what two copies may differ in and still be the same plan.
+// Nothing else is ignored; key order is not a difference, array order is.
+//   checklistCount  the checklist's count, which each device saves on open (HostShellV2)
+//   calendarFeed    the dated items, rebuilt on every save (planCalendar.withCalendarFeed)
+//   _cloudUpdatedAt, _cohostOf  this device's bookkeeping, never saved as plan data
+const RECOMPUTED = ['checklistCount', 'calendarFeed', '_cloudUpdatedAt', '_cohostOf'];
 const canon = (v) => {
   if (Array.isArray(v)) return v.map(canon);
   if (v && typeof v === 'object') return Object.keys(v).sort().reduce((o, k) => { if (v[k] !== undefined) o[k] = canon(v[k]); return o; }, {});
@@ -213,7 +215,7 @@ const canon = (v) => {
 /** True when two copies of a plan hold the same plan (key order and the recomputed fields aside). */
 export function samePlan(a, b) {
   if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
-  const strip = (x) => { const o = { ...x }; for (const k of RECOMPUTED) delete o[k]; delete o._cloudUpdatedAt; delete o._cohostOf; return o; };
+  const strip = (x) => { const o = { ...x }; for (const k of RECOMPUTED) delete o[k]; return o; };
   try { return JSON.stringify(canon(strip(a))) === JSON.stringify(canon(strip(b))); } catch { return false; }
 }
 
@@ -263,7 +265,10 @@ async function writeGuardedNow(sid, event, base) {
     // that merged the same guest replies, or recounted its checklist, moved the
     // version without changing the plan. Her copy takes the account's version;
     // nothing is written and nothing is asked of her.
-    if (cur && cur.updated_at && samePlan(data, cur.data)) {
+    // An unsent edit still queued for this plan is hers too: until it lands,
+    // the copies are not known to match, and the hold stays.
+    const unsent = getPending().some((m) => m && m.type === 'upsert' && m.id === event.id && m.event && !samePlan(withCalendarFeed(m.event), cur && cur.data));
+    if (cur && cur.updated_at && !unsent && samePlan(data, cur.data)) {
       clearHold(event.id);
       noteStamp(event.id, cur.updated_at);
       rebaseQueued(event.id, cur.updated_at);
@@ -306,6 +311,12 @@ async function readCloudRow(sid, id) {
   if (error) throw error;
   return row || null;
 }
+const KEEP_MINE_TRIES = 3;
+function dropQueued(id) {
+  const q = getPending();
+  const kept = q.filter((m) => !(m && m.type === 'upsert' && m.id === id));
+  if (kept.length !== q.length) setPending(kept);
+}
 function replaceLocal(ev) {
   const local = readLocal();
   writeLocal(local.some((e) => e.id === ev.id) ? local.map((e) => (e.id === ev.id ? ev : e)) : [...local, ev]);
@@ -335,10 +346,25 @@ export async function resolveConflict(localEvent, choice) {
   }
   // Write against EXACTLY the version she was shown — not "the newest this
   // device has on record", which could differ — by holding it for this write.
-  setHold(id, row.updated_at);
-  const res = await writeGuarded(sid, { ...localEvent, _cloudUpdatedAt: row.updated_at });
-  if (!res.ok) return res;                       // moved again: refused, and still held
+  // KEEP MINE HOLDS (owner, 12/3/2026: "Keep mine didn't work"): another device
+  // that only recounted (RECOMPUTED) between the read and the write moved the
+  // version without changing the plan she chose over, so it is read again and
+  // written again, a few times at most. A real change in between still stops.
+  let shown = row;
+  let res = null;
+  for (let attempt = 0; attempt < KEEP_MINE_TRIES; attempt++) {
+    setHold(id, shown.updated_at);
+    res = await writeGuarded(sid, { ...localEvent, _cloudUpdatedAt: shown.updated_at });
+    if (res.ok || res.reason !== 'conflict') break;
+    const again = await readCloudRow(sid, id);
+    if (!again || !samePlan(again.data, shown.data)) break;
+    shown = again;
+  }
+  if (!res.ok) return res;                       // moved again for real: refused, and still held
   clearHold(id);
+  // What was queued before her choice is older than the copy she kept: it must
+  // not be flushed over it.
+  dropQueued(id);
   const hers = { ...localEvent, _cloudUpdatedAt: res.updatedAt };
   replaceLocal(hers);
   return { ok: true, event: hers, replaced: theirs };
