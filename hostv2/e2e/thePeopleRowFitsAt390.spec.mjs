@@ -13,7 +13,7 @@
 // batch 1). Measured here: every visible line of text in the sheet, at rest and
 // with each vendor card open, ends inside the screen and inside every box that
 // clips it.
-import { test, expect, openSectionByName, dateIn } from './fixtures.mjs';
+import { test, expect, openVendorCards, dateIn } from './fixtures.mjs';
 
 const EVENT = {
   id: 'people390-ev', name: 'Maya’s 40th Birthday', type: 'Birthday', createdAt: '2026-11-01',
@@ -78,7 +78,7 @@ for (const theme of ['dark', 'light']) {
     await page.goto('?elegant=1');
     await expect(page.locator('.app')).toBeVisible({ timeout: 20000 });
     await page.waitForTimeout(1200);
-    await openSectionByName(page, 'People you’re hiring', { settle: 1000 });
+    await openVendorCards(page, { settle: 1000 });   // the cards are one tap down from the vendors page (#417)
 
     // PREMISE: the row that clipped is on the sheet.
     const top = page.locator('.sheet-body [data-vtop="v-dj"]');
