@@ -93,7 +93,7 @@ const crossAccount = { email: 'sam.test@example.com', studio: TEST3, seed: {
 
     await run('1-synced-no-retry', async () => {
       const mine = plan('e2e-test-main', 'E2E_TEST_ Supper', { _cloudUpdatedAt: '2026-12-03T14:00:00.000000+00:00' });
-      const b = await boot(browser, vp, { email: 'dana.test@example.com', studio: MAIN, seed: {
+      const b = await boot(browser, vp, { email: 'dana.test@example.com', studio: MAIN, answerWrites: true, seed: {
         'ngw-hostv2-custom-events': [mine], 'ngw-hostv2-last-event': mine.id,
         'ngw-cache-owner': { [mine.id]: { studio: MAIN, email: 'dana.test@example.com' }, 'e2e-test-other': { studio: TEST3, email: 'sam.test@example.com' } },
         'ngw-cache-pending': [{ type: 'upsert', id: 'e2e-test-other', data: { id: 'e2e-test-other', name: 'E2E_TEST_ Other' }, base: null, account: TEST3, ts: 1 }] } });
@@ -102,7 +102,7 @@ const crossAccount = { email: 'sam.test@example.com', studio: TEST3, seed: {
       const retry = await s.getByRole('button', { name: 'Retry now' }).count(); const t = await sheetText(b.p);
       await shot(b.p, dir, '1-synced-no-retry');
       const otherSent = eventWrites(b.net).some((w) => /e2e-test-other/.test(JSON.stringify(w.body || '')));
-      const r = { synced, retry, cantReach: /couldn’t reach your account/.test(t), otherSent, writes: b.net.writes.length, aborted: b.net.aborted.filter((x) => !/sentry/.test(x)), leaked: b.net.leaked, errs: b.errs };
+      const r = { w: b.net.writes.map((x) => x.m + ' ' + x.path + ' ' + JSON.stringify(x.body).slice(0, 80)), synced, retry, cantReach: /couldn’t reach your account/.test(t), otherSent, writes: b.net.writes.length, aborted: b.net.aborted.filter((x) => !/sentry/.test(x)), leaked: b.net.leaked, errs: b.errs };
       await b.ctx.close(); return { ...r, ok: synced && !retry && !r.cantReach && !otherSent && !r.leaked.length && !r.errs.length };
     });
 
@@ -117,14 +117,15 @@ const crossAccount = { email: 'sam.test@example.com', studio: TEST3, seed: {
       const s = b.p.locator('.sheet').last(); const retry = s.getByRole('button', { name: 'Retry now' });
       const shown = await retry.waitFor({ timeout: 15000 }).then(() => true).catch(() => false);
       const before = eventWrites(b.net).length;
-      if (shown) { await retry.click(); await b.p.waitForTimeout(3500); }
+      let toast = null; if (shown) { await retry.click();
+        toast = await b.p.getByText(/This plan synced to your account\.|Still couldn’t reach/).first().innerText({ timeout: 10000 }).catch(() => null); await b.p.waitForTimeout(800); }
       await shot(b.p, dir, '2-retry-after');
       const after = eventWrites(b.net).slice(before);
-      const tried = after.map((w) => { const row = Array.isArray(w.body) ? w.body[0] : w.body; return row && row.id; });
+      const tried = after.map((w) => { const row = Array.isArray(w.body) ? w.body[0] : w.body; return row && (row.id || (row.data && row.data.id)); });
       const body = (await b.p.locator('body').innerText()).replace(/\s+/g, ' ');
-      const said = (body.match(/This plan synced[^.]*\.|Still couldn’t[^.]*\.|Couldn’t reach[^.]*\./) || [null])[0];
+      const said = toast || (body.match(/This plan synced[^.]*\.|Still couldn’t[^.]*\.|Couldn’t reach[^.]*\./) || [null])[0];
       const q = await b.p.evaluate(() => JSON.parse(localStorage.getItem('ngw-cache-pending') || '[]').map((o) => o.id));
-      const r = { shown, tried, said, mentionsOther: /E2E_TEST_ Other|another plan/.test(said || ''), queue: q, leaked: b.net.leaked, errs: b.errs };
+      const r = { w: b.net.writes.map((x) => x.m + ' ' + x.path + ' ' + JSON.stringify(x.body).slice(0, 80)), shown, tried, said, mentionsOther: /E2E_TEST_ Other|another plan/.test(said || ''), queue: q, leaked: b.net.leaked, errs: b.errs };
       await b.ctx.close(); return { ...r, ok: shown && tried.length > 0 && tried.every((id) => id === 'e2e-test-main') && /This plan synced/.test(said || '') && q.includes('e2e-test-other') && !r.mentionsOther && !r.leaked.length && !r.errs.length };
     });
 

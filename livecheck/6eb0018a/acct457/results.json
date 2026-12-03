@@ -1,0 +1,222 @@
+[
+ {
+  "vp": 390,
+  "k": "1-synced-no-retry",
+  "w": [
+   "PATCH /rest/v1/events {\"data\":{\"id\":\"e2e-test-main\",\"name\":\"E2E_TEST_ Supper\",\"type\":\"Watch Party\",\"cr",
+   "POST /rest/v1/studio_settings {\"studio_id\":\"11111111-1111-4111-8111-111111111111\",\"data\":{\"name\":\"E2E Test\"}}",
+   "PATCH /rest/v1/events {\"data\":{\"id\":\"e2e-test-main\",\"name\":\"E2E_TEST_ Supper\",\"type\":\"Watch Party\",\"cr",
+   "POST /rest/v1/studio_settings {\"studio_id\":\"11111111-1111-4111-8111-111111111111\",\"data\":{\"name\":\"E2E Test\",\"a",
+   "POST /rest/v1/studio_settings {\"studio_id\":\"11111111-1111-4111-8111-111111111111\",\"data\":{\"name\":\"E2E Test\",\"a"
+  ],
+  "synced": true,
+  "retry": 0,
+  "cantReach": false,
+  "otherSent": false,
+  "writes": 5,
+  "aborted": [
+   "POST ngw-events-api.onrender.com/api/cohosts/claim",
+   "POST ngw-events-api.onrender.com/api/cohosts/claim"
+  ],
+  "leaked": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "vp": 390,
+  "k": "2-retry-own-only",
+  "w": [
+   "POST /rest/v1/events {\"id\":\"e2e-test-main\",\"studio_id\":\"11111111-1111-4111-8111-111111111111\",\"data\":",
+   "POST /rest/v1/studio_settings {\"studio_id\":\"11111111-1111-4111-8111-111111111111\",\"data\":{\"name\":\"E2E Test\"}}",
+   "PATCH /rest/v1/events {\"data\":{\"id\":\"e2e-test-main\",\"name\":\"E2E_TEST_ Supper\",\"type\":\"Watch Party\",\"cr",
+   "POST /rest/v1/studio_settings {\"studio_id\":\"11111111-1111-4111-8111-111111111111\",\"data\":{\"name\":\"E2E Test\",\"a",
+   "POST /rest/v1/studio_settings {\"studio_id\":\"11111111-1111-4111-8111-111111111111\",\"data\":{\"name\":\"E2E Test\",\"a",
+   "PATCH /rest/v1/events {\"data\":{\"id\":\"e2e-test-main\",\"name\":\"E2E_TEST_ Supper\",\"type\":\"Watch Party\",\"cr"
+  ],
+  "shown": true,
+  "tried": [
+   "e2e-test-main"
+  ],
+  "said": "This plan synced to your account.",
+  "mentionsOther": false,
+  "queue": [
+   "e2e-test-other"
+  ],
+  "leaked": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "vp": 390,
+  "k": "3-another-account",
+  "head": true,
+  "btns": {
+   "sw": "Switch account",
+   "copy": "Save a copy",
+   "rm": "Remove…"
+  },
+  "conflict": 0,
+  "keepUse": false,
+  "retry": 0,
+  "noLonger": false,
+  "namesBoth": true,
+  "events": 0,
+  "leaked": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "vp": 390,
+  "k": "4-save-copy-body",
+  "sent": [
+   {
+    "id": "cust-mx826cn8-m1flzj",
+    "studio": "33333333-3333-4333-8333-333333333333",
+    "name": "E2E_TEST_ Watch Party (copy)",
+    "pass": false,
+    "rsvpCode": "qrNMe7N4cYQjCFkfWkfSK1",
+    "g": [
+     {
+      "n": "Ryan Test"
+     }
+    ]
+   }
+  ],
+  "said": null,
+  "st": {
+   "customs": [
+    "e2e-test-watch|E2E_TEST_ Watch Party",
+    "cust-mx826cn8-m1flzj|E2E_TEST_ Watch Party (copy)"
+   ],
+   "queue": [
+    "e2e-test-watch|11111111-1111-4111-8111-111111111111",
+    "cust-mx826cn8-m1flzj|33333333-3333-4333-8333-333333333333"
+   ]
+  },
+  "leaked": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "vp": 390,
+  "k": "5-remove-asks-first",
+  "confirm": "Remove “E2E_TEST_ Watch Party” from this device? Its account keeps it. Remove Cancel",
+  "beforeCount": 1,
+  "cancelClosed": true,
+  "afterCancel": 1,
+  "events": 0,
+  "leaked": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "vp": 1194,
+  "k": "1-synced-no-retry",
+  "w": [
+   "PATCH /rest/v1/events {\"data\":{\"id\":\"e2e-test-main\",\"name\":\"E2E_TEST_ Supper\",\"type\":\"Watch Party\",\"cr",
+   "POST /rest/v1/studio_settings {\"studio_id\":\"11111111-1111-4111-8111-111111111111\",\"data\":{\"name\":\"E2E Test\"}}",
+   "PATCH /rest/v1/events {\"data\":{\"id\":\"e2e-test-main\",\"name\":\"E2E_TEST_ Supper\",\"type\":\"Watch Party\",\"cr",
+   "POST /rest/v1/studio_settings {\"studio_id\":\"11111111-1111-4111-8111-111111111111\",\"data\":{\"name\":\"E2E Test\",\"a",
+   "POST /rest/v1/studio_settings {\"studio_id\":\"11111111-1111-4111-8111-111111111111\",\"data\":{\"name\":\"E2E Test\",\"a"
+  ],
+  "synced": true,
+  "retry": 0,
+  "cantReach": false,
+  "otherSent": false,
+  "writes": 5,
+  "aborted": [
+   "POST ngw-events-api.onrender.com/api/cohosts/claim",
+   "POST ngw-events-api.onrender.com/api/cohosts/claim"
+  ],
+  "leaked": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "vp": 1194,
+  "k": "2-retry-own-only",
+  "w": [
+   "POST /rest/v1/events {\"id\":\"e2e-test-main\",\"studio_id\":\"11111111-1111-4111-8111-111111111111\",\"data\":",
+   "POST /rest/v1/studio_settings {\"studio_id\":\"11111111-1111-4111-8111-111111111111\",\"data\":{\"name\":\"E2E Test\"}}",
+   "PATCH /rest/v1/events {\"data\":{\"id\":\"e2e-test-main\",\"name\":\"E2E_TEST_ Supper\",\"type\":\"Watch Party\",\"cr",
+   "POST /rest/v1/studio_settings {\"studio_id\":\"11111111-1111-4111-8111-111111111111\",\"data\":{\"name\":\"E2E Test\",\"a",
+   "POST /rest/v1/studio_settings {\"studio_id\":\"11111111-1111-4111-8111-111111111111\",\"data\":{\"name\":\"E2E Test\",\"a",
+   "PATCH /rest/v1/events {\"data\":{\"id\":\"e2e-test-main\",\"name\":\"E2E_TEST_ Supper\",\"type\":\"Watch Party\",\"cr"
+  ],
+  "shown": true,
+  "tried": [
+   "e2e-test-main"
+  ],
+  "said": "This plan synced to your account.",
+  "mentionsOther": false,
+  "queue": [
+   "e2e-test-other"
+  ],
+  "leaked": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "vp": 1194,
+  "k": "3-another-account",
+  "head": true,
+  "btns": {
+   "sw": "Switch account",
+   "copy": "Save a copy",
+   "rm": "Remove…"
+  },
+  "conflict": 0,
+  "keepUse": false,
+  "retry": 0,
+  "noLonger": false,
+  "namesBoth": true,
+  "events": 0,
+  "leaked": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "vp": 1194,
+  "k": "4-save-copy-body",
+  "sent": [
+   {
+    "id": "cust-mx827v74-ckposz",
+    "studio": "33333333-3333-4333-8333-333333333333",
+    "name": "E2E_TEST_ Watch Party (copy)",
+    "pass": false,
+    "rsvpCode": "tFLWEFCE22CwybIXacI2JP",
+    "g": [
+     {
+      "n": "Ryan Test"
+     }
+    ]
+   }
+  ],
+  "said": null,
+  "st": {
+   "customs": [
+    "e2e-test-watch|E2E_TEST_ Watch Party",
+    "cust-mx827v74-ckposz|E2E_TEST_ Watch Party (copy)"
+   ],
+   "queue": [
+    "e2e-test-watch|11111111-1111-4111-8111-111111111111",
+    "cust-mx827v74-ckposz|33333333-3333-4333-8333-333333333333"
+   ]
+  },
+  "leaked": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "vp": 1194,
+  "k": "5-remove-asks-first",
+  "confirm": "Remove “E2E_TEST_ Watch Party” from this device? Its account keeps it. Remove Cancel",
+  "beforeCount": 1,
+  "cancelClosed": true,
+  "afterCancel": 1,
+  "events": 0,
+  "leaked": [],
+  "errs": [],
+  "ok": true
+ }
+]
