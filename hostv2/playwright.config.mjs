@@ -353,6 +353,8 @@ const VIEWPORT_INDEPENDENT = [
   // (which writes landed, and against which version), stored state and toast
   // text — no geometry.
   '**/nothingIsLostToTheAccountRefresh.spec.mjs',
+  // Its own 5244 synctest bundle (a refused write is never a storm, production 12/3/2026).
+  '**/aRefusedWriteIsNeverAStorm.spec.mjs',
   // ── THE PROFILE FOLLOWS THE ACCOUNT (G19, 11/13/2026) ──────────────────
   // Same 5244 harness. Asserts stored state, the account row and settings-row
   // labels; it opens Ask from the desktop rail, so it runs at desktop only.
