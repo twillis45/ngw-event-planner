@@ -5409,6 +5409,12 @@ const foodGroupFor = (p) => (p && p.category === 'food' && DESSERT_RE.test(Strin
 // label. Honest by framing: this is a "double-check this line" prompt (purchases have
 // no allergen data), not a hard claim. Patterns are scoped to avoid the obvious false
 // positives (butternut/coconut/nutmeg are NOT nut flags; "meat" alone isn't).
+// Phrases that name a burger or hot dog without being meat: a veggie burger,
+// and the bun line that names what it holds ("Burger + hot dog buns"). They are
+// cut out of a line's name before the meat words are matched, so "Grilled
+// portobello burgers" is not flagged "not veg" while "Burger patties" is
+// (12/2/2026). Cut, not vetoed: the rest of the name still flags.
+const MEATLESS_PHRASES = /\b(?:portobello|veggie|vegetable|plant-based|black bean|bean|tofu|impossible|beyond|meatless|mushroom)\s+(?:burgers?|patt(?:y|ies)|dogs?|hot ?dogs?)\b|\b(?:burger|hot ?dog|slider)s?(?:\s*(?:\+|and|&|\/)\s*(?:burger|hot ?dog|slider)s?)?\s+buns?\b/gi;
 const DIET_KEYWORDS = {
   'Nut allergy':  { re: /\b(peanut|almond|pecan|walnut|cashew|pistachio|hazelnut|praline|nuts?)\b/i, not: /butternut|coconut|nutmeg|doughnut|donut/i, label: 'nuts' },
   'Nut-free':     { re: /\b(peanut|almond|pecan|walnut|cashew|pistachio|hazelnut|praline|nuts?)\b/i, not: /butternut|coconut|nutmeg|doughnut|donut/i, label: 'nuts' },
@@ -5421,9 +5427,9 @@ const DIET_KEYWORDS = {
   'Soy':          { re: /\b(soy|soya|tofu|edamame|miso|tempeh|tamari|soybean)\b/i, label: 'soy' },
   'Sesame':       { re: /\b(sesame|tahini|hummus)\b/i, label: 'sesame' },
   'Egg':          { re: /\b(eggs?|mayo|mayonnaise|aioli|custard|meringue|quiche|frittata|omelet)\b/i, label: 'egg' },
-  'Vegetarian':   { re: /\b(beef|pork|chicken|ribs?|brisket|sausage|bacon|ham|turkey|fish|shrimp|crab|wings?|hot links?|oxtail|seafood|salmon|half-?smoke|meatball|lamb|charcuterie|salami|prosciutto|pepperoni|cured meat)\b/i, label: 'not veg' },
-  'Vegan':        { re: /\b(beef|pork|chicken|ribs?|brisket|sausage|bacon|ham|turkey|fish|shrimp|crab|wings?|oxtail|seafood|salmon|cheese|butter|cream|milk|eggs?|honey|yogurt|lamb|charcuterie|salami|prosciutto|pepperoni)\b/i, label: 'not vegan' },
-  'Pescatarian':  { re: /\b(beef|pork|chicken|ribs?|brisket|sausage|bacon|ham|turkey|wings?|oxtail|half-?smoke|hot links?|lamb|meatball|charcuterie|salami|prosciutto|pepperoni)\b/i, label: 'not pesc.' },
+  'Vegetarian':   { re: /\b(burgers?|hot ?dogs?|beef|pork|chicken|ribs?|brisket|sausage|bacon|ham|turkey|fish|shrimp|crab|wings?|hot links?|oxtail|seafood|salmon|half-?smoke|meatball|lamb|charcuterie|salami|prosciutto|pepperoni|cured meat)\b/i, strip: MEATLESS_PHRASES, label: 'not veg' },
+  'Vegan':        { re: /\b(burgers?|hot ?dogs?|beef|pork|chicken|ribs?|brisket|sausage|bacon|ham|turkey|fish|shrimp|crab|wings?|oxtail|seafood|salmon|cheese|butter|cream|milk|eggs?|honey|yogurt|lamb|charcuterie|salami|prosciutto|pepperoni)\b/i, strip: MEATLESS_PHRASES, label: 'not vegan' },
+  'Pescatarian':  { re: /\b(burgers?|hot ?dogs?|beef|pork|chicken|ribs?|brisket|sausage|bacon|ham|turkey|wings?|oxtail|half-?smoke|hot links?|lamb|meatball|charcuterie|salami|prosciutto|pepperoni)\b/i, strip: MEATLESS_PHRASES, label: 'not pesc.' },
   'Halal':        { re: /\b(pork|bacon|ham|sausage|hot links?|half-?smoke|wine|beer|liquor|cocktail|spirits?)\b/i, label: 'check halal' },
   'Kosher':       { re: /\b(pork|bacon|ham|shellfish|shrimp|crabs?|lobster|clams?|oysters?)\b/i, label: 'check kosher' },
   'Alcohol-free': { re: /\b(wine|beer|cocktail|spirits?|liquor|champagne|sangria|rum|vodka|whiskey|bourbon|tequila|prosecco|mimosa|cider|seltzer)\b/i, label: 'alcohol' },
@@ -5470,7 +5476,8 @@ export function itemDietaryFlags(name, activeDiets) {
   const out = [];
   for (const diet of activeDiets) {
     const m = DIET_KEYWORDS[diet];
-    if (m && m.re.test(n) && !(m.not && m.not.test(n))) out.push(m.label);
+    const t = m && m.strip ? n.replace(m.strip, ' ') : n;
+    if (m && m.re.test(t) && !(m.not && m.not.test(t))) out.push(m.label);
   }
   return [...new Set(out)];
 }
@@ -6096,7 +6103,11 @@ export function playbookFoodPlan(event, opts = {}) {
   // (matches "crabs", "ribs", "wings") — broader than the sourcing isProteinItem, whose
   // strict word boundaries miss plurals (that's why crabs weren't scaling). Used ONLY for
   // the kid portion-scale, so it can't shift sourcing/pricing behavior.
-  const isAppetiteFood = (name) => /(rib|chicken|brisket|sausage|hot ?link|half-?smoke|pork|beef|turkey|seafood|shrimp|prawn|fish|crab|crawfish|lobster|lamb|oxtail|wing|meatball|steak|burger|salmon|bacon|ham|goat|jerk|drumstick|thigh|fillet|filet|whiting|catfish|porg)/i.test(String(name || ''));
+  // Hot dogs are meat (they never shrank: 12/2/2026), and a bun or bread line is
+  // not, even when it names what it holds ("Burger + hot dog buns"): everyone
+  // eats a bun, the meatless main's burger included.
+  const isAppetiteFood = (name) => !/\b(buns?|bread)\b/i.test(String(name || ''))
+    && /(rib|chicken|brisket|sausage|hot ?link|hot ?dog|half-?smoke|pork|beef|turkey|seafood|shrimp|prawn|fish|crab|crawfish|lobster|lamb|oxtail|wing|meatball|steak|burger|salmon|bacon|ham|goat|jerk|drumstick|thigh|fillet|filet|whiting|catfish|porg)/i.test(String(name || ''));
 
   // CRAB-BUDGET-1: when a real, host-priced crab order exists (event.crabPlan
   // with at least one priced line), the dedicated crab-order card owns crab
