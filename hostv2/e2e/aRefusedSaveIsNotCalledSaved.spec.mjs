@@ -179,7 +179,10 @@ const readState = (page) => page.evaluate(() => {
 });
 
 const CONFLICT_TOAST = /changed somewhere else/i;
-const CONFLICT_ROW   = /Changed somewhere else — your edit is on this device only/;
+// Owner, 12/3/2026 (renders approved "Ok"): the settings title says what happened,
+// and the two choices sit under it, each saying what it does (aConflictSaysWhatEachChoiceDoes).
+const CONFLICT_ROW   = /This plan was changed on another device/;
+const CHOICE = (page) => page.locator('[data-conflict-choice]');
 
 test.describe('a refused save is not called saved — the shell half', () => {
   // ── 1 · THE GUARD IS ON THE WIRE, AND THE HOST IS TOLD ───────────────────
@@ -285,7 +288,7 @@ test.describe('a refused save is not called saved — the shell half', () => {
     await boot(page);
     await makeAnEdit(page);
     await openSettings(page);
-    await conflictRow(page).getByRole('button', { name: 'Keep mine' }).click();
+    await CHOICE(page).getByRole('button', { name: 'Keep this' }).click();
     await expect(page.locator('div.toast')).toContainText(/Your version is now the one in your account/i, { timeout: 5000 });
     const patches = writes.filter((w) => w.method === 'PATCH');
     expect(decodeURIComponent(patches[patches.length - 1].url), 'the choice was not a conditional write against the version she saw')
@@ -300,7 +303,7 @@ test.describe('a refused save is not called saved — the shell half', () => {
     await boot(page);
     await makeAnEdit(page);
     await openSettings(page);
-    await conflictRow(page).getByRole('button', { name: 'Use the newer version' }).click();
+    await CHOICE(page).getByRole('button', { name: 'Use that' }).click();
     await expect(page.locator('div.toast')).toContainText(/newer version from your account/i, { timeout: 5000 });
     expect((await readState(page)).guestMode, 'the account copy was not adopted').toBe(localCopy().guestMode);
     await page.locator('div.toast').getByRole('button', { name: 'Undo' }).click();
@@ -342,7 +345,7 @@ test.describe('a refused save is not called saved — the shell half', () => {
       if (route.request().method() === 'PATCH') await held;
       return route.fallback();
     });
-    await conflictRow(page).getByRole('button', { name: 'Keep mine' }).click();
+    await CHOICE(page).getByRole('button', { name: 'Keep this' }).click();
     const busy = page.locator('[data-busy-line]', { hasText: 'Saving your choice' });
     await expect(busy).toBeVisible();
     release();
@@ -363,17 +366,17 @@ test.describe('a refused save is not called saved — the shell half', () => {
       if (route.request().method() === 'PATCH') { await held; return route.abort('internetdisconnected'); }
       return route.fallback();
     });
-    await conflictRow(page).getByRole('button', { name: 'Keep mine' }).click();
+    await CHOICE(page).getByRole('button', { name: 'Keep this' }).click();
     await expect(page.locator('[data-busy-line]', { hasText: 'Saving your choice' })).toBeVisible();
-    await expect(conflictRow(page).getByRole('button', { name: 'Keep mine' })).toBeDisabled();
-    await expect(conflictRow(page).getByRole('button', { name: 'Use the newer version' })).toBeDisabled();
+    await expect(CHOICE(page).getByRole('button', { name: 'Keep this' })).toBeDisabled();
+    await expect(CHOICE(page).getByRole('button', { name: 'Use that' })).toBeDisabled();
     release();
     const err = page.locator('[data-conflict-err]');
     await expect(err).toHaveText('Couldn’t reach your account — nothing was changed. Try again in a moment.');
     await expect(err).toBeVisible();
     await page.waitForTimeout(4500);   // past a toast's lifetime: it is still there
     await expect(err).toBeVisible();
-    await expect(conflictRow(page).getByRole('button', { name: 'Keep mine' })).toBeEnabled();
+    await expect(CHOICE(page).getByRole('button', { name: 'Keep this' })).toBeEnabled();
   });
 
   // ── 9 · A FAILED RETRY IS SAID UNDER IT (G68 leftover, 11/19/2026) ───────

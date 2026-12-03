@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-03",
+    "through": "v2026.12.03.4",
+    "headline": "Your plan on two devices stays in step",
+    "bullets": [
+      "With your plan open on your phone and your iPad, both saving the same guest replies no longer makes the app say your plan “changed somewhere else”.",
+      "When the plan really was changed on another device, You & settings says so and lets you pick which version to keep. Each choice says what it does before you tap, and both can be undone.",
+      "“Keep mine” now works even while your other device is open, and an older change waiting to save can no longer land on top of the version you chose."
+    ]
+  },
+  {
+    "date": "2026-12-03",
     "through": "v2026.12.03.2",
     "headline": "Phone numbers and emails are checked for you",
     "bullets": [

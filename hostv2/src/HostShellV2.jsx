@@ -21766,7 +21766,9 @@ export default function HostShellV2() {
                     if (!status) return null;
                     const lastSync = status === SYNC_STATUS.SYNCED ? getLastSyncTime(event.id) : null;
                     const pending = getPendingCount();
-                    const showRetry = status === SYNC_STATUS.SYNC_FAILED || pending > 0;
+                    // RETRY CAN'T SETTLE A CONFLICT (owner's iPad, 12/3/2026; renders approved
+                    // "Ok"): only her choice does, so while this plan waits on one there is no Retry.
+                    const showRetry = status !== SYNC_STATUS.CONFLICT && (status === SYNC_STATUS.SYNC_FAILED || pending > 0);
                     const fmtSyncTime = (iso) => {
                       const t = iso ? new Date(iso).getTime() : NaN;
                       if (!Number.isFinite(t)) return '';
@@ -21784,12 +21786,6 @@ export default function HostShellV2() {
                         <div className="shelf-label" style={{ margin: 'var(--sp-4) 0 6px' }}>This event</div>
                         <div className="later-row" style={{ borderTop: 'none', padding: 'var(--sp-1) 2px 6px' }}>
                           <span className="t">{SYNC_STATUS_LABEL[status]}{lastSync ? ' · ' + fmtSyncTime(lastSync) : ''}</span>
-                          {status === SYNC_STATUS.CONFLICT && (
-                            <span style={{ display: 'inline-flex', gap: 'var(--sp-2)', flexWrap: 'wrap' }}>
-                              <button className="mini" disabled={resolvingConflict} onClick={() => resolveSyncConflict('mine')}>Keep mine</button>
-                              <button className="mini" disabled={resolvingConflict} onClick={() => resolveSyncConflict('theirs')}>Use the newer version</button>
-                            </span>
-                          )}
                           {showRetry && (
                             <button className="mini" disabled={syncRetrying} onClick={() => {
                               if (syncRetrying) return;
@@ -21797,6 +21793,9 @@ export default function HostShellV2() {
                               const failed = 'Still couldn’t reach your account — your changes are safe on this device, and we’ll keep trying.';
                               flushSync().then(res => {
                                 if (res && res.flushed > 0) toast((res.flushed === 1 ? 'This change' : res.flushed + ' changes') + ' synced to your account.');
+                                // A retry that met a changed plan is not "couldn't reach": the
+                                // choice below says what happened (owner's iPad, 12/3/2026).
+                                else if (res && (res.failedOps || []).some((o) => o && o.error === 'conflict')) setSyncRetryErr('');
                                 else setSyncRetryErr(failed);
                               }).catch(() => setSyncRetryErr(failed))
                                 .finally(() => setSyncRetrying(false));
@@ -21806,6 +21805,21 @@ export default function HostShellV2() {
                         {/* THE WAIT IS SHOWN (attention audit, 11/18/2026): both of these
                             reach the account and took a second or two with nothing on
                             screen but a disabled button. */}
+                        {/* WHICH VERSION TO KEEP, SAID BEFORE SHE TAPS (owner's iPad, 12/3/2026;
+                            renders approved "Ok"): each choice says what it does to her plan. */}
+                        {status === SYNC_STATUS.CONFLICT && (
+                          <div data-conflict-choice style={{ margin: 'var(--sp-2) 0 0' }}>
+                            <p className="grounding" style={{ margin: '0 0 var(--sp-2)' }}>Pick which version to keep. You can undo it right after.</p>
+                            <div className="later-row" style={{ borderTop: 'none', padding: 'var(--sp-1) 2px' }}>
+                              <span className="t">Keep this version<small style={{ display: 'block' }} className="of">Replaces the other device’s changes with what’s here.</small></span>
+                              <button className="mini" data-keep-mine disabled={resolvingConflict} onClick={() => resolveSyncConflict('mine')}>Keep this</button>
+                            </div>
+                            <div className="later-row" style={{ padding: 'var(--sp-1) 2px' }}>
+                              <span className="t">Use the other device’s version<small style={{ display: 'block' }} className="of">What you changed here is set aside.</small></span>
+                              <button className="mini" data-use-theirs disabled={resolvingConflict} onClick={() => resolveSyncConflict('theirs')}>Use that</button>
+                            </div>
+                          </div>
+                        )}
                         {resolvingConflict && <BusyLine>Saving your choice to your account…</BusyLine>}
                         {status === SYNC_STATUS.CONFLICT && conflictErr && <p className="grounding" role="alert" data-conflict-err style={{ margin: 'var(--sp-2) 0 0', color: 'var(--danger)', fontWeight: 600 }}>{conflictErr}</p>}
                         {syncRetrying && <BusyLine>Syncing this event with your account…</BusyLine>}
