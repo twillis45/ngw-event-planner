@@ -4,8 +4,10 @@
 // section opens its part page, not a dialog, and what a part page opens as a
 // modal is its ⋯ sheet. aria-modal="true" is a promise that the page behind is
 // inert; each ⋯ sheet must take the focus when it opens, keep twelve presses of
-// Tab and Shift+Tab inside, and hand the focus back to ⋯ on Escape. Measured,
-// not looked at. Made-up names only.
+// Tab and Shift+Tab inside, and hand the focus back to ⋯ on Escape. Where the
+// part page sits beside its lead card, that card is inert only while the sheet
+// is open: after Escape it takes the focus again and its own Done closes it.
+// Measured, not looked at. Made-up names only.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
 
 const EV = {
@@ -50,6 +52,11 @@ test('every part page’s ⋯ sheet is a modal that takes the focus, keeps Tab i
     if (!(await kit.count())) continue;
     const more = kit.getByRole('button', { name: 'More', exact: true }).first();
     if (!(await more.count())) continue;
+    // Where a part page opens beside its lead card (desktop, wide, iPad held
+    // sideways), that card (the shell's .sheet, aria-modal="false") goes inert
+    // under the ⋯ sheet; it must come back once the sheet closes.
+    const card = page.locator('.sheet[role="dialog"][aria-modal="false"]').filter({ visible: true });
+    const beside = (await card.count()) > 0;
     await more.focus();
     await page.keyboard.press('Enter');
     const sheet = page.locator(`[data-more="${part}"]`);
@@ -64,6 +71,16 @@ test('every part page’s ⋯ sheet is a modal that takes the focus, keeps Tab i
     await page.keyboard.press('Escape');
     await expect(sheet).toHaveCount(0);
     if (!(await more.evaluate((b) => b === document.activeElement))) findings.push(`[${part}] Escape did not give the focus back to ⋯`);
+    if (beside) {
+      if (await card.evaluate((d) => d.inert)) findings.push(`[${part}] the beside card stayed inert after the sheet closed`);
+      const done = card.getByRole('button', { name: 'Done', exact: true }).first();
+      if (!(await done.evaluate((b) => { b.focus(); return b === document.activeElement; }))) {
+        findings.push(`[${part}] the beside card's Done cannot take the focus after the sheet closed`);
+      } else {
+        await page.keyboard.press('Enter');
+        await expect(card).toHaveCount(0).catch(() => findings.push(`[${part}] the beside card's own Done did not close it`));
+      }
+    }
   }
   expect(checked.length, `only ${checked.join(', ') || 'no part'} had a ⋯ sheet — the sweep proved too little`).toBeGreaterThanOrEqual(3);
   expect(findings).toEqual([]);
