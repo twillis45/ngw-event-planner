@@ -12,7 +12,7 @@
 // all read the one line formatVenueAddress composes. When the lookup finds
 // nothing, or the network is gone, the typed text is saved and the host is told
 // the ZIP was not found; no ZIP or state is ever made up.
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, openPartMore } from './fixtures.mjs';
 
 const CODE = 'venue-whole-code';
 // Made-up address; the owner's shape: a street typed as the venue, her home,
@@ -51,6 +51,8 @@ const seed = async (page, lookup) => {
 
 const typeInVenue = async (page, text) => {
   await openSectionByName(page, 'Venue');
+  // Venue is a part page (#417); its whole sheet is ⋯ "Everything on one page". No-op on ?parts=old.
+  await openPartMore(page, 'venue', 'Everything on one page');
   const box = page.locator('.sheet input[data-venue-field]:visible').first();
   await box.click();
   await box.fill('');
@@ -61,6 +63,8 @@ const saveVenue = (page, box) => box.locator('xpath=../..').getByRole('button', 
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]')[0] || {});
 const spaceVenueLine = async (page) => {
   await openSectionByName(page, 'Space, seats');
+  // Space is a part page (#417); its sheet is ⋯ "Everything on one page". No-op on ?parts=old.
+  await openPartMore(page, 'space', 'Everything on one page');
   const sheet = page.locator('.sheet').last();
   await expect(sheet.getByText(/^The place$/i).first()).toBeVisible();
   return (await sheet.textContent()).replace(/\s+/g, ' ');

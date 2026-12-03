@@ -21,9 +21,9 @@ import { settled } from './fixtures.mjs';
 const SECTION_GAP = 32;   // --sp-7
 const TEXT = 'Thanksgiving dinner for 14 at my house on Thursday 11/26 at 3pm, budget $400';
 
-const created = async (page) => {
+const created = async (page, q = './?elegant=1') => {
   await page.clock.setFixedTime(new Date('2026-11-23T12:00:00'));
-  await page.goto('./?elegant=1');
+  await page.goto(q);
   await page.getByRole('button', { name: 'Start my event' }).first().click();
   await expect(page.getByText(/what are we planning/i)).toBeVisible({ timeout: 20_000 });
   await page.getByPlaceholder(/crab feast/i).first().fill(TEXT);
@@ -38,8 +38,14 @@ const created = async (page) => {
 
 const tallViewport = (vp) => !!vp && vp.height > vp.width && vp.width >= 640 && vp.width < 1280;
 
+// PINNED TO ?shell=old (flip triage (a)): the one-column board with the hero
+// above Where you stand exists only in the old shell. In the new shell (the
+// default since 12/1/2026) Where you stand is on Your plan and the question's
+// pane stands alone: theIpadPortraitShellHasAMenu:64/:76 (Where you stand on
+// Your plan) and :136 (the one pane fills the screen, the question between
+// equal gutters) cover it.
 test('a tall portrait tablet: one section gap from the hero to Where you stand, and Where you stand and the handle on the first screen', async ({ page }, info) => {
-  await created(page);
+  await created(page, './?elegant=1&shell=old');
   const vp = page.viewportSize();
   const tall = await page.locator('.stagewrap[data-tall="1"]').count();
   if (!tallViewport(vp)) {

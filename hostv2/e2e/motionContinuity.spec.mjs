@@ -18,7 +18,7 @@
 //  3. THE LANDING RING CLEARS UNDER REDUCED MOTION. The ring lived in the base
 //     rule and only the animation removed it, so `animation:none` left it
 //     stuck on permanently. Invisible to anyone not running the preference.
-import { test, expect, settled, RAIL_MIN_WIDTH, hasRail } from './fixtures.mjs';
+import { test, expect, settled, RAIL_MIN_WIDTH, hasRail, openPartMore } from './fixtures.mjs';
 
 const boot = async (page, opts = {}) => {
   await page.addInitScript(() => {
@@ -50,6 +50,24 @@ test('a sheet rises from the row that opened it, not from a constant', async ({ 
   // assumption that had just broken nine other specs, reintroduced in the file
   // written to replace it.
   const rowsFor = async () => {
+    // THE NEW SHELL (the default since the #417 flip): its section doors are
+    // the sidebar's section rows beside it, or Your plan's rows on a phone and
+    // the 768 pane. Its places and its plan/find rows open no section.
+    const side = page.locator('[data-shell-side] .srail-row[data-side-section]');
+    // The 768 pane's sidebar slides in behind its menu button (C6).
+    const menu = page.locator('[data-shell-menu]');
+    if (await menu.isVisible().catch(() => false) && (await menu.getAttribute('aria-expanded')) !== 'true') {
+      await menu.click({ timeout: 8000 });
+      await page.locator('[data-shell-side]').first().waitFor({ state: 'visible', timeout: 8000 });
+      await page.waitForTimeout(300);
+    }
+    if (await side.filter({ visible: true }).count()) return side.filter({ visible: true });   // the rows a host can see (C7)
+    const tabs = page.locator('[data-shell-tabs]');
+    if (await tabs.count()) {
+      await tabs.getByRole('button', { name: 'Your plan', exact: true }).click({ timeout: 8000 });
+      await settled(page);
+      return page.locator('[data-your-plan] [data-yp-section]');
+    }
     // Section rows: not the collapse switch, and not the 13" upright's phase
     // rows (owner ruling 8, 11/23/2026), which change the stage, not a sheet.
     const rail = page.locator('.srail-row:not(.srail-min):not(.srail-stage)');
@@ -81,13 +99,15 @@ test('a sheet rises from the row that opened it, not from a constant', async ({ 
 
   const openFrom = async (nth, block) => {
     const rows = await rowsFor();
-    const row = rows.nth(nth);
+    // The far row is the 9th, or the last one a host can see where the list is
+    // shorter (the 768 pane's sidebar): two taps far apart is the claim.
+    const row = rows.nth(Math.min(nth, Math.max(0, (await rows.count()) - 1)));
     // On a rail, place the row deliberately. Centred, every rail row at
     // 1024x768 sat past the origin's 320px cap once the rail carried the four
     // stages (owner, 11/24/2026), so both opens read 320 and "not a constant"
     // could not be told apart. Row 0 at the rail's top and row 8 at its foot
     // give two taps on either side of the cap on any rail height.
-    await row.evaluate((n, b) => { if (n.closest('.srail')) n.scrollIntoView({ block: b }); }, block);
+    await row.evaluate((n, b) => { if (n.closest('.srail, [data-your-plan]')) n.scrollIntoView({ block: b }); }, block);
     await row.scrollIntoViewIfNeeded();
     const box = await row.boundingBox();
     await row.click();
@@ -103,7 +123,11 @@ test('a sheet rises from the row that opened it, not from a constant', async ({ 
     // Pinning the animation to currentTime 0 and reading the computed matrix
     // asks the only question that matters: where does this sheet actually
     // start from. The translateY is the matrix's 6th component.
-    const fromY = await page.locator('.sheet').evaluate((n) => {
+    // The surface the row opened: a sheet, or the part page that replaced it
+    // (#417 flip; part pages rise like the sheets they replace, coordinator
+    // ruling 12/2/2026), measured the same way.
+    const surface = page.locator('.sheet, [data-parts-kit]:not([data-under])').last();
+    const fromY = await surface.evaluate((n) => {
       // EITHER keyframe: the centered-panel breakpoint swaps `sheetrise` for
       // `panelrise`. Naming only the first is how the feature shipped with a
       // hole in it at tablet and landscape.
@@ -129,7 +153,7 @@ test('a sheet rises from the row that opened it, not from a constant', async ({ 
     // Read the top BEFORE closing. It was below the Escape at first, which
     // meant waiting 30 seconds for a locator on a sheet that had just been
     // dismissed — a timeout that looks like a hang, not like a mistake.
-    const top = await page.locator('.sheet').evaluate((n) => n.getBoundingClientRect().top);
+    const top = await surface.evaluate((n) => n.getBoundingClientRect().top);
     await page.keyboard.press('Escape');
     await settled(page);
     return { fromY, tapY: box.y + box.height / 2, top };
@@ -213,6 +237,10 @@ test('a list entrance plays on arrival and not on every redraw', async ({ page }
   // deleted the entrance, when the entrance was fine and the probe was aimed at
   // the wrong sheet. Five of fifteen doors carry a staggered list; this is one.
   await page.locator('.srail-row', { hasText: 'Your checklist' }).first().click();
+  await settled(page);
+  // The checklist is a part page (#417 flip); its staggered list is the old
+  // sheet, one tap down (⋯ "Every step on one page"). No-op on ?parts=old.
+  await openPartMore(page, 'checklist', 'Every step on one page');
   await settled(page);
   const animatedNow = await page.locator('.sheet .frow, .sheet .brow').evaluateAll(
     (ns) => ns.filter((n) => (n.style.animation || '').includes('cardin')).length);

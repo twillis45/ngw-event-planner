@@ -41,7 +41,7 @@ const PAST = {
   vendors: [], budget: [], timeline: [],
 };
 
-const boot = async (page, ev) => {
+const boot = async (page, ev, query = '?elegant=1') => {
   await page.addInitScript((e) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e]));
@@ -49,7 +49,7 @@ const boot = async (page, ev) => {
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, ev);
-  await page.goto('?elegant=1');
+  await page.goto(query);
   await settled(page);
 };
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
@@ -61,7 +61,10 @@ test('her own plan, after its day, opens on After', async ({ page }) => {
 });
 
 test('After has one lit button, the thank-yous, and one door to them', async ({ page }) => {
-  await boot(page, PAST);
+  // The old After stage's order and its one lit door; the path is the default
+  // since the flip (#417), and afterIsAPath ("a past plan opens on After as a
+  // path, with one button: the thank-yous") holds the path to its one button.
+  await boot(page, PAST, '?elegant=1&parts=old');
   await goToStage(page, 'After');
   await expect(page.locator('[data-gift-log]')).toBeVisible();
   expect(await page.evaluate(litOnStage)).toEqual(['Write the thank-yous']);

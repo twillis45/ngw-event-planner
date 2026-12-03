@@ -10,7 +10,7 @@
 // The rule now: scroll when the card or row OPENS, never again while it stays
 // open. Measured, not clicked-and-expected: the scroll container's scrollTop
 // before and after an action inside the open card. Synthetic event.
-import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+import { test, expect, settled, openVendorCards, dateIn } from './fixtures.mjs';
 
 const EVENT = {
   id: 'cust-hold-still', name: 'Harbor Retirement Dinner', type: 'Retirement Party', date: dateIn(40),
@@ -35,7 +35,7 @@ const boot = async (page) => {
   }, EVENT);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'People you’re hiring');
+  await openVendorCards(page);   // the cards are one tap down from the vendors page (#417)
   await settled(page);
   await page.locator('.vcard', { hasText: 'Harbor Rotisserie' }).first().evaluate((c) => c.click());
   // The opening scroll is allowed: wait until it has FINISHED, not a fixed

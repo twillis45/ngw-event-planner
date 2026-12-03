@@ -31,7 +31,15 @@ const measure = ([sel, scopeSel]) => {
     return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
   };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-  const rgba = (s) => { const m = (s.match(/[\d.]+/g) || []).map(Number); return m.length >= 3 ? [m[0], m[1], m[2], m[3] === undefined ? 1 : m[3]] : null; };
+  // rgb() carries its channels as 0-255, color(srgb r g b / a) as 0-1 (a mixed
+  // or relative color computes to it). Read each on its own scale, or a light
+  // gray reads as black (After's money note, 12/3/2026: 1.15 for about 9:1).
+  const rgba = (s) => {
+    const m = (s.match(/[\d.]+/g) || []).map(Number);
+    if (m.length < 3) return null;
+    const k = /^color\(srgb\b/.test(s) ? 255 : 1;
+    return [m[0] * k, m[1] * k, m[2] * k, m[3] === undefined ? 1 : m[3]];
+  };
   const over = (top, under) => top.slice(0, 3).map((v, i) => v * top[3] + under[i] * (1 - top[3]));
   // The opacity a node reaches at its lowest: the smaller of its computed value
   // and every opacity keyframe of the animations running on it.
@@ -166,10 +174,25 @@ for (const theme of ['dark', 'light']) {
 
     test('After: its subtitle at the breath\'s low point, and what carries forward', async ({ page }) => {
       await seed(page, theme, [], 'ev-x-wanda');
-      await page.goto('./?elegant=1');
+      // .mega-sub and "What carries forward" are the old After stage's (#417):
+      // pinned to ?parts=old. The new After page's text is held by "After, new
+      // path: every line on its page", below.
+      await page.goto('./?elegant=1&parts=old');
       await settled(page);
       await menu(page, 'After');
       check(await page.evaluate(measure, ['.mega-sub, section > .empty', null]), 'After');
+    });
+
+    // The new-path counterpart of the pinned test above (#417): After is a path
+    // since the flip (afterIsAPath). Every line of text on its page, at its
+    // lowest opacity, reads at the same floor.
+    test('After, new path: every line on its page', async ({ page }) => {
+      await seed(page, theme, [], 'ev-x-wanda');
+      await page.goto('./?elegant=1');
+      await settled(page);
+      await menu(page, 'After');
+      await expect(page.locator('[data-after-page]')).toBeVisible({ timeout: 15_000 });
+      check(await page.evaluate(measure, ['[data-after-page]', null]), 'After (new path)');
     });
 
     test('the create screen\'s subtitle, and the reveal\'s why lines and footer', async ({ page }) => {

@@ -6,6 +6,8 @@
 // — and this repo has now found three engines in that exact state, which is
 // why the wiring gets a gate and not just a render.
 import { test, expect, settled, dateIn, goToStage } from './fixtures.mjs';
+// The day-of list is `.dayof-card:not([data-day-path])`: the Day path (the default since
+// the flip, #417) is a `.dayof-card` too, and theDayIsAPath reads the list the same way.
 
 const boot = async (page, type) => {
   await page.addInitScript(([t, SEED_DATE]) => {
@@ -46,7 +48,7 @@ const toTheDay = async (page) => {
 
 test('an authored type gets its own day-of list, and a confirmation survives a reload', async ({ page }) => {
   await boot(page, 'Cookout');
-  const card = page.locator('.dayof-card');
+  const card = page.locator('.dayof-card:not([data-day-path])');
   await expect(card).toBeVisible();
   const rows = card.locator('.frow');
   expect(await rows.count()).toBeGreaterThan(4);
@@ -71,8 +73,8 @@ test('an authored type gets its own day-of list, and a confirmation survives a r
   await page.reload();
   await settled(page);
   await toTheDay(page);
-  await page.locator('.dayof-card [data-dayof-done]').click();
-  await expect(page.locator(`.dayof-card [data-dayof-item="${key}"]`)).toHaveClass(/got/);
+  await page.locator('.dayof-card:not([data-day-path]) [data-dayof-done]').click();
+  await expect(page.locator(`.dayof-card:not([data-day-path]) [data-dayof-item="${key}"]`)).toHaveClass(/got/);
 });
 
 // UPDATED (audit 2 lane A P0-6, 11/22/2026). This pinned the old floor: a
@@ -83,7 +85,7 @@ test('an authored type gets its own day-of list, and a confirmation survives a r
 // rows at all still gets the floor, and is still told so.
 test('an unauthored playbook gets its own day-of steps, not the floor', async ({ page }) => {
   await boot(page, 'Board Meeting');
-  const card = page.locator('.dayof-card');
+  const card = page.locator('.dayof-card:not([data-day-path])');
   await expect(card).toBeVisible();
   await expect(card).toContainText(/Take minutes/);
   await expect(card).toContainText('Emergency basics');
@@ -92,7 +94,7 @@ test('an unauthored playbook gets its own day-of steps, not the floor', async ({
 
 test('an event with no playbook rows gets the floor AND is told it is the floor', async ({ page }) => {
   await boot(page, 'Kite Festival');
-  const card = page.locator('.dayof-card');
+  const card = page.locator('.dayof-card:not([data-day-path])');
   await expect(card).toBeVisible();
   await expect(card.locator('.borrowed-note')).toBeVisible();
   await expect(card.locator('.borrowed-note')).toContainText(/no day-of list written/i);
@@ -118,11 +120,11 @@ test('ticking a derived day-of row ticks the checklist step it came from', async
   await page.goto('?elegant=1');
   await settled(page);
   await toTheDay(page);
-  const row = page.locator(`.dayof-card [data-dayof-item="${stepId}"]`);
+  const row = page.locator(`.dayof-card:not([data-day-path]) [data-dayof-item="${stepId}"]`);
   await expect(row).toBeVisible();
   await row.click();
   await settled(page);
-  await page.locator('.dayof-card [data-dayof-done]').click();
+  await page.locator('.dayof-card:not([data-day-path]) [data-dayof-done]').click();
   await expect(row).toHaveClass(/\bgot\b/);
   const done = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].timeline[0].done);
   expect(done).toBe(true);

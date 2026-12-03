@@ -9,7 +9,7 @@
 // The unit twin is src/lib/__tests__/oneAllergyStep.test.js.
 //
 // Set-aside ("not now") lives on the v2 hero, so these boot with ?elegant=0.
-import { test, expect, dateIn, settled } from './fixtures.mjs';
+import { test, expect, dateIn, settled, goToStage } from './fixtures.mjs';
 
 const ev = (days) => ({
   id: 'E2E_one_allergy', name: 'One allergy step', type: 'Thanksgiving Hosting', date: dateIn(days),
@@ -44,12 +44,29 @@ const PILE = 'Set aside for now';
 // What the hero and its queue ask (above the set-aside pile), and what the pile
 // holds. The "Where you stand" ledger is cut off: it names each area's open
 // cue as a status, and a set-aside is not a handled area.
-const split = async (page) => {
-  const t = await page.locator('body').innerText();
+const cut = (t) => {
   const ledger = t.search(/where you stand/i);
   const body = ledger < 0 ? t : t.slice(0, ledger);
   const at = body.indexOf(PILE);
   return at < 0 ? { list: body, pile: '' } : { list: body.slice(0, at), pile: body.slice(at) };
+};
+// THE NEW SHELL (the default since 12/1/2026; flip triage C1): the question is
+// on Next step, and its queue, the set-aside pile and the Where you stand
+// ledger are on Your plan, in the same order as the old board. So the hero is
+// read on Next step, the rest on Your plan, cut the same way, and she is put
+// back on Next step, where "not now" is.
+const split = async (page) => {
+  if (!(await page.locator('[data-shell-tabs], [data-shell-side] [data-shell-place]').count())) {
+    return cut(await page.locator('body').innerText());
+  }
+  await goToStage(page, 'Plan');
+  const hero = await page.locator('.hero').first().innerText();
+  await goToStage(page, 'Your plan');
+  await page.waitForTimeout(600);
+  const plan = cut(await page.locator('body').innerText());
+  await goToStage(page, 'Plan');
+  await page.waitForTimeout(400);
+  return { list: hero + '\n' + plan.list, pile: plan.pile };
 };
 const askText = (page) => page.locator('.hero h2.ask').first().innerText({ timeout: 1000 }).catch(() => '');
 const heroCard = (page) => page.locator('.hero .hero-card').first();

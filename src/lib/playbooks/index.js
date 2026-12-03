@@ -13,6 +13,7 @@ import { guestCountFor, guestCountIsConfirmed } from '../guestCountFor';
 import { plusOneCount } from '../plusOneCount';
 import { isHostName } from '../hostNameFor';
 import { cookDecisionFor, cookTasksFor, cookRisksFor, cookLeverOf } from './cookLever';
+import { aOccasion } from '../occasionWords';
 import { sharedSafetyRisksFor, inWarmMonths } from './sharedSafety';
 import { sharedCommonRisksFor } from './sharedCommon';
 import { cashBarDecisionsFor, cashBarKeeps, aliasedChoices } from './cashBarCover';
@@ -3791,7 +3792,7 @@ export function playbookDayOfChecklist(event) {
   const because = isDefault
     ? `standard ${typeWord} safety basics`
     : (authored && authored.length)
-      ? `the things that actually matter for a ${typeWord}`
+      ? `the things that actually matter for ${aOccasion(event.type || 'event')}`   // "a cookout", never "a the cookout"
       : [ownRows.length ? `the ${typeWord}’s own day-of steps` : null,
         milItems.length ? `the ${mil.label} ceremony checks` : null].filter(Boolean).join(', ')
         + ` and the safety basics every event shares`;

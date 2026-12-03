@@ -13,12 +13,22 @@
 // that skips the panel fails here without anyone having to list it.
 //
 // Dark keeps today's look; the last test holds it to that.
-import { test, expect, openSectionByName, dateIn, goToStage, withGuestsOld } from './fixtures.mjs';
+import { test, expect, openSectionByName, dateIn, goToStage, withGuestsOld, toFoodSheet, openPartMore, openVendorCards, openMoneySheet, sheetSettled } from './fixtures.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c): its Guests case reads the old Guests sheet's
 // sections (?guests=old for one release); the other sections are unchanged by
 // it. The Guests kit's grouped panels on --card: theGuestsKitOpensInHostv2.
 test.use({ guestsOld: true });
+
+// THE NEW SHELL'S PLACES (flip triage C1): where the shell has Next step and
+// Your plan (the phone's tabs, the sidebar), the board's blocks are on Your
+// plan and the question on Next step. A layout without those places (a phone
+// turned sideways) still shows both on its one board; goToStage's walk to
+// Your plan is a no-op there (fixtures).
+const toPlace = async (page, label) => {
+  await goToStage(page, label);
+  await page.waitForTimeout(700);
+};
 
 const EVENT = {
   id: 'panels-ev', name: 'Maya’s 40th Birthday', type: 'Birthday', createdAt: '2026-11-01',
@@ -97,10 +107,28 @@ const onAPanel = (rows, where, { flatPanels = false } = {}) => {
 // The grabber above the head is the sheet's frame, like the head (wave 1).
 const SHEET_BLOCKS = '.sheet-body > :not(.sheet-head):not(.sheet-grabber):not(datalist)';
 
+// THE SHEET BEHIND EACH SECTION (flip triage C2/C3). Under the new default
+// these sections open a part page; the sheets measured here are one tap down,
+// on the page's ⋯ (or toFoodSheet / openVendorCards / openMoneySheet). Each is
+// a no-op past the door on ?parts=old. Guests is pinned to its old sheet above.
+const openSheet = async (page, name, opts) => {
+  if (name === 'Your money') { await openMoneySheet(page, opts); return; }
+  if (name === 'People you’re hiring') { await openSectionByName(page, name, opts); await openVendorCards(page, opts); return; }
+  await openSectionByName(page, name, opts);
+  if (name === 'Food, drinks & supplies') await toFoodSheet(page);
+  else if (name === 'Your checklist') await openPartMore(page, 'checklist', 'Every step on one page');
+  else if (name === 'Space, seats') await openPartMore(page, 'space', 'Everything on one page');
+  else return;
+  await sheetSettled(page);
+  await page.waitForTimeout(opts.settle);
+};
+
 const SHEETS = ['Your money', 'Food, drinks & supplies', 'Your checklist', 'People you’re hiring', 'Space, seats', 'Guests'];
 
 test('light: the board\'s below-fold blocks and the pick sit on white panels', async ({ page }) => {
   await boot(page, 'light');
+  // The board's blocks are on Your plan; Next step shows only the question (flip triage C1).
+  await toPlace(page, 'Your plan');
   // The fold opens on a phone; at the rail widths the blocks are already out.
   const fold = page.locator('.efold');
   if (await fold.isVisible().catch(() => false)) { await fold.click(); await page.waitForTimeout(700); }
@@ -129,6 +157,8 @@ test('light: the board\'s below-fold blocks and the pick sit on white panels', a
     onAPanel(rows, 'board');
   }
   // The pick is on white (its steel edge stays: it is the selected option).
+  // It is on the question, on Next step.
+  await toPlace(page, 'Plan');
   const pick = await page.evaluate(probe, '.decopt.pick');
   expect(pick.length, 'premise: the board shows its pick').toBeGreaterThan(0);
   for (const r of pick) expect(r.bg, `board: ${r.what} is on white`).toBe(r.card);
@@ -137,7 +167,7 @@ test('light: the board\'s below-fold blocks and the pick sit on white panels', a
 test('light: every section of the money, shopping, checklist, People, Space and Guests sheets sits on a panel', async ({ page }) => {
   await boot(page, 'light');
   for (const name of SHEETS) {
-    await openSectionByName(page, name, { settle: 1200 });
+    await openSheet(page, name, { settle: 1200 });
     const ground = await page.evaluate(() => {
       const d = document.createElement('div'); d.style.color = 'var(--bg)'; document.body.appendChild(d);
       const bg = getComputedStyle(d).color; d.remove();
@@ -206,7 +236,7 @@ test('dark sits its sections on the same panels as light, and The Day too', asyn
     const page = await ctx.newPage();
     await boot(page, theme);
     for (const name of PARITY) {
-      await openSectionByName(page, name, { settle: 1200 });
+      await openSheet(page, name, { settle: 1200 });
       counts[`${name} (${theme})`] = await page.evaluate(raised, '.sheet');
     }
     if (await page.locator('.sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
@@ -245,7 +275,7 @@ test('on the day, The Day shows the same panels in both themes', async ({ browse
 
 test('dark: its sheet ground is the canvas and its panels are the raised --card', async ({ page }) => {
   await boot(page, 'dark');
-  await openSectionByName(page, 'Your money', { settle: 1000 });
+  await openSheet(page, 'Your money', { settle: 1000 });
   expect(await page.locator('.sheet .panel').count()).toBeGreaterThan(0);
   const s = await page.evaluate(() => {
     const tok = (n) => { const d = document.createElement('div'); d.style.color = `var(${n})`; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; };

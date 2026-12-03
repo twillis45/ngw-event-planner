@@ -82,7 +82,16 @@ test('Back closes the kit and leaves the board as it was', async ({ page }) => {
   await expect(kit(page)).toBeVisible();
   await kit(page).locator('.backbtn').first().click();
   await expect(kit(page)).toHaveCount(0);
-  await expect(page.locator('h2.ask')).toBeVisible();
+  // "The board as it was" is the place the kit was opened from. In the new shell
+  // (the default since 12/1/2026) openSectionByName reaches Guests through the
+  // Your plan tab, so Back lands on Your plan (flip triage, FLIP_TRIAGE.md); on
+  // ?shell=old it is the board with its question.
+  if (await page.locator('[data-shell-tabs]').count()) {
+    await expect(page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true })).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('[data-your-plan]')).toBeVisible();
+  } else {
+    await expect(page.locator('h2.ask')).toBeVisible();
+  }
 });
 
 test('on an iPad in landscape, three panes: the path and list beside the guest — 1194x834', async ({ page }) => {

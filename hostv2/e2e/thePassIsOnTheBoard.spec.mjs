@@ -14,6 +14,10 @@
 // Model H (owner ruling 11/13/2026): there is no "next event" door any more,
 // so an event stamped under it alone is a free event and gets no pill.
 //
+// The premise reads the event's name where it is on screen: from 768 the new
+// shell's sidebar carries it too, and below 1024 that sidebar is a closed
+// drawer, so the first match in the page is hidden (flip triage).
+//
 // On the passgate bundle (5266, or PW_PASSGATE_PORT), the only one with billing
 // live; every request to its API host is answered below.
 import { test, expect, settled, dateIn, openJumpTo, passRow } from './fixtures.mjs';
@@ -63,7 +67,7 @@ test('a destination event that needs the pass says so in its first screen, and o
 test('an event stamped only as a "next event" (Model D) shows no pill: it is free under Model H', async ({ page }) => {
   await boot(page, ev({ passRequired: true, passReasons: ['additional-event'] }));
   // PREMISE: the board rendered, so the missing pill is not a missing screen.
-  await expect(page.getByText(/Lake House Weekend/i).first()).toBeVisible();
+  await expect(page.getByText(/Lake House Weekend/i).filter({ visible: true }).first()).toBeVisible();
   await expect(page.locator('.pass-status')).toHaveCount(0);
   await openJumpTo(page);
   await expect(passRow(page)).toContainText('$39 · one event');
@@ -73,7 +77,7 @@ test('an event stamped only as a "next event" (Model D) shows no pill: it is fre
 test('a free event shows no pass pill, and Jump to still reaches the pass', async ({ page }) => {
   await boot(page, ev({ passRequired: false, passReasons: [] }));
   // PREMISE: the board rendered.
-  await expect(page.getByText(/Lake House Weekend/i).first()).toBeVisible();
+  await expect(page.getByText(/Lake House Weekend/i).filter({ visible: true }).first()).toBeVisible();
   await expect(page.locator('.pass-status')).toHaveCount(0);
   await openJumpTo(page);
   const row = passRow(page);
@@ -91,7 +95,7 @@ test('Jump to says when this event needs the pass', async ({ page }) => {
 
 test('once bought, the first screen is quiet and Jump to says the event has it', async ({ page }) => {
   await boot(page, ev({ isDestination: true, passRequired: true, passReasons: ['destination'] }), { held: true });
-  await expect(page.getByText(/Lake House Weekend/i).first()).toBeVisible();
+  await expect(page.getByText(/Lake House Weekend/i).filter({ visible: true }).first()).toBeVisible();
   await expect(page.locator('.pass-status-needed')).toHaveCount(0);
   await openJumpTo(page);
   await expect(passRow(page)).toContainText('this event has it');
