@@ -1097,3 +1097,209 @@ How each failing spec is handled. No coverage is deleted:
 
 - **"Without the flag … unchanged" specs:** the (a) pins already classified (messagesNeverCountWhatTheyCouldntRead, remindersSayWhereTheirCountComesFrom, theInviteDesignDoorOpensTheKit, whatCouldGoWrongHasItsPage, and the like) are **pin to old**, re-pinned to `?parts=old`. They are the old path's regression guards for as long as it is reachable.
 - **The old-path smoke set** (new; it runs every release): a short spec on `?parts=old` (and `?shell=old`) at phone and iPad widths. It opens each part, checks the part renders, saves one edit, reloads, and checks the edit is still there, so the fallback cannot rot silently. It is added in step 2, alongside the per-spec work.
+
+## Re-measure on main v2026.12.03.1 (12/3, b04896508, e2e:build, one project per run, --retries=0)
+
+Main (492d83ed) merged into this branch, then the whole suite run one project at a time. Every number
+below is counted from the run logs; nothing is extrapolated.
+
+### By project
+
+| project | baseline failed | now failed | change | now passed | now skipped | time |
+|---|---|---|---|---|---|---|
+| mobile | 238 | 160 | -78 | 1059 | 107 | 30.3m |
+| landscape | 215 | 154 | -61 | 1033 | 139 | 30.3m |
+| tablet | 248 | 174 | -74 | 968 | 184 | 32.2m |
+| tablet-land | 210 | 145 | -65 | 1030 | 151 | 29.3m |
+| tablet-tall | 221 | 149 | -72 | 1048 | 129 | 30.2m |
+| desktop | 293 | 221 | -72 | 2393 | 150 | 1.1h |
+| wide | 204 | 140 | -64 | 1039 | 147 | 29.5m |
+| **total** | **1,629** | **1,143** | **-486** | | | about 4.0h |
+
+### By spec group
+
+| group | baseline specs | baseline failed | now specs | now failed |
+|---|---|---|---|---|
+| food (six specs, sheets session) | 6 | 336 | 0 | 0 |
+| baseline non-food specs, now green | 27 | 323 | 0 | 0 |
+| baseline non-food specs, still failing | 85 | 970 | 85 | 949 |
+| newly failing (not in the baseline) | 0 | 0 | 29 | 194 |
+| **total** | **118** | **1,629** | **114** | **1,143** |
+
+Of the baseline specs still failing: 8 fail fewer tests than before, 76 are unchanged, and 1 fails more
+(everySheetKeepsTheCohesionRules, 32 → 37).
+
+**The newly failing specs come with main.** 29 specs / 194 failures were not in the baseline. 7 of
+them are files main added (afterIsAPath, theDayIsAPath, theDaySettles, aPescatarianGetsAMain,
+makeItYoursHasItsPage, theInviteSheetColorsSitByThePreview, yourPlanIsAColumnAndAPanel). The other 22 are
+older, unchanged-or-edited files; the likely cause is that they now meet main's new Day / After / Make it
+yours paths. Main ships those paths behind
+`?parts=new` (e.g. 7bc1385f2 "…(?parts=new)"), and this branch makes new the default. Two samples were
+read, not all 29: dayOfChecklist fails because `.dayof-card` now matches two elements (the Day path's card
+and the old one); makeItYoursHasItsPage on desktop finds no `[data-parts-kit]`. The remaining 27 are
+unread. Expected class: (a) pin to `?parts=old`, or a door to the new path, per spec. This is a
+classification, not yet a measured result.
+
+### What the remaining failures stop on
+
+The group is the selector or file where each failure stopped first, taken from the logs. That is the
+measured fact. The cause is inferred from the selector.
+
+| group | specs | mobile | landscape | tablet | tablet-land | tablet-tall | desktop | wide | total |
+|---|---|---|---|---|---|---|---|---|---|
+| assertion in spec (value/premise) | 51 | 72 | 75 | 58 | 64 | 66 | 111 | 62 | 508 |
+| C2/C3 sheet or card one tap down (part page) | 31 | 37 | 42 | 36 | 37 | 37 | 50 | 38 | 277 |
+| other locator in spec | 30 | 25 | 15 | 29 | 20 | 22 | 40 | 20 | 171 |
+| C1 board block not on Next step | 9 | 22 | 18 | 22 | 22 | 22 | 18 | 18 | 142 |
+| C6 spec-local .srail-row | 10 | 0 | 0 | 27 | 0 | 0 | 0 | 0 | 27 |
+| stops in fixtures.mjs (helper) | 3 | 4 | 4 | 2 | 2 | 2 | 2 | 2 | 18 |
+
+### The shared-helper fixes that remain
+
+- **C4, C5, C7 (fixtures.mjs): spent.** Only 18 of 1,143 failures (3 specs) stop inside fixtures.mjs
+  (lines 339, 541/543, 758). There is no shared-helper lever left that clears more than single digits.
+- **C1 (goToStage 'Your plan' before reading a board block):** 142 failures in 9 specs stop on a board
+  block (`.dayof-card`, `[data-who-questions]`, `.efold*`, `.then-fold`, `[data-day-alert]`). The fix is
+  spec-local, one call per spec, not a helper. Some of the `.dayof-card` rows overlap with main's Day
+  path (above). Expected clear if the fix holds: up to 142. Not measured.
+- **C6 (spec-local `.srail-row`):** 27 failures in 10 specs, tablet only. Spec-local
+  (`openSectionByName`). Expected clear: up to 27. Not measured.
+- **C2/C3 (one tap down to a part page's sheet or cards):** 277 failures in 31 specs. The helpers exist
+  (openVendorCards, openMoneySheet, the food door), but each spec has to call the right one. Expected
+  clear: most of 277. Not measured.
+- **Asserting inside the spec (508) and other locators (171):** per-spec reading. This is where the (a)
+  pins, the (b) product fixes (accessible names, sized-for line, lodging width, entrance motion, buffet
+  sentence) and the 29 main-path specs sit.
+
+### Earliest green, EST (estimate, not measured)
+
+- One full verification pass of all seven projects takes about 4.0h wall time (measured above). A PR
+  needs at least two: one after the fixes, one after the last merge of main.
+- What is left is spec-local work in 114 specs. No single change clears more than about 140 failures.
+- Rate assumption (not measured): about 20–25 specs a day fixed and checked on the touched specs at all
+  seven projects. That makes 5–6 working days of fixes, plus two full passes.
+- **Earliest green: Thursday 12/10/2026, end of day EST.** Realistic: Friday 12/11 to Monday 12/14 EST.
+- **What moves it earlier:** a ruling that all 29 main-path specs pin to `?parts=old` in one sweep
+  (194 failures, no per-spec reading). Parallel sessions on disjoint spec groups.
+- **What moves it later:** each main merge that ships a `?parts=new`-only path. The 12/3 merge added
+  29 specs / 194 failures in one merge. Owner rulings still open on the (b) rows. Any (b) that
+  turns out to be a real product bug needs red-first work, not a door.
+
+### All seven projects, failures per spec (b04896508)
+
+| spec | mobile | landscape | tablet | tablet-land | tablet-tall | desktop | wide | total | baseline |
+|---|---|---|---|---|---|---|---|---|---|
+| twoAndADoorOnBothScreens | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 49 | 49 |
+| everySheetKeepsTheCohesionRules | 10 | 20 |  |  | 6 | 1 |  | 37 | 32 |
+| anOpenCardHoldsStill | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 35 | 35 |
+| theHostPostsAnUpdate | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 35 | 35 |
+| aVenueAddressIsFoundWhole | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 28 | 28 |
+| handlingTheVenueMyself | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 28 | 28 |
+| oneLitButtonOnTheDay (new) | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 28 |  |
+| oneTapForAShelf | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 28 | 28 |
+| pinnedTotalCountsWhatItPrices | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 28 | 28 |
+| theBudgetDropsTheGroceries | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 28 | 28 |
+| whichRegionalAnswer | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 28 | 28 |
+| nothingReadsDarkOnDarkInLight | 4 | 2 | 4 | 4 | 4 | 4 | 4 | 26 | 26 |
+| aRateIsNotFree | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 21 | 21 |
+| aSettledValueIsGreen | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 21 | 21 |
+| aSheetFillsTheColumnAndTheScreen |  |  |  |  |  | 21 |  | 21 | 21 |
+| dayOfChecklist (new) | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 21 |  |
+| guestChipsSizedToTheEvent | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 21 | 21 |
+| lightSectionsSitOnPanels | 4 | 2 | 3 | 3 | 3 | 3 | 3 | 21 | 21 |
+| ourDateArguesWithItsSource | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 21 | 21 |
+| priceVintageIsDerived | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 21 | 21 |
+| sendTheDetailsFromYourPhone | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 21 | 21 |
+| theClosingWindowLeads | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 21 | 21 |
+| theDayIsAPath (new) | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 21 |  |
+| theListShowsBeforeTheDoorsOpen (new) | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 21 |  |
+| whatSurvivedTheRetirement | 3 | 2 | 5 | 2 | 2 | 2 | 2 | 18 | 20 |
+| boardMatrix | 4 |  | 4 | 4 | 4 |  |  | 16 | 16 |
+| aChosenCatererReplacesTheGroceries | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 14 | 14 |
+| decisionIdentity | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 14 | 14 |
+| finishedChecksFoldAway (new) | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 14 |  |
+| frameCorners |  | 2 | 2 | 2 | 2 | 3 | 3 | 14 | 14 |
+| oneLookForSelected | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 14 | 14 |
+| oneWayOutOfASection | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 14 | 14 |
+| readingAReplySaysSignInFirst | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 14 | 14 |
+| sheetSectionsStandOut | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 14 | 14 |
+| tablesSeatPeople | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 14 | 14 |
+| thePeopleRowFitsAt390 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 14 | 14 |
+| theRunningTotalCoversNoAction | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 14 | 14 |
+| twoGroupsOneLetter | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 14 | 14 |
+| aSecondPartyIsFreeToPlan | 2 | 1 | 2 | 2 | 2 | 2 | 2 | 13 | 19 |
+| motionContinuity | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 11 | 11 |
+| lensCountsMatchRows | 1 | 1 | 3 | 1 | 1 | 1 | 1 | 9 | 9 |
+| operationalFailuresReport | 4 |  | 5 |  |  |  |  | 9 | 10 |
+| theNudgeGoesToTheOnesWhoHaventAnswered | 2 | 1 | 2 | 1 | 1 | 1 | 1 | 9 | 10 |
+| decideTheMenuBeforeTheShop |  |  |  | 2 | 2 | 2 | 2 | 8 | 8 |
+| makeItYoursHasItsPage (new) |  |  |  |  |  | 8 |  | 8 |  |
+| runTwoScreensTellOneStory |  |  |  | 2 | 2 | 2 | 2 | 8 | 8 |
+| aReadClockIsNotHerClock (new) | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 7 |  |
+| aTypedPriceKeepsItsCents | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 7 | 7 |
+| afterIsAPath (new) | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 7 |  |
+| gold01CreationTruth | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 7 | 7 |
+| oneLitButtonOnAfter (new) | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 7 |  |
+| theAlbumRowAddsTheLink (new) | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 7 |  |
+| theBudgetPartReadsTheLocalPrices | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 7 | 7 |
+| theDayBeforeHasTheWeather | 2 | 3 | 2 |  |  |  |  | 7 | 7 |
+| theDaySettles (new) | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 7 |  |
+| theGiftLogLivesOnTheGuestRows (new) | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 7 |  |
+| theInviteWearsItsColors (new) | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 7 |  |
+| theReasonWrapsNotCuts | 2 | 1 | 2 | 1 |  | 1 |  | 7 | 7 |
+| theStayKnowsTheParty | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 7 | 7 |
+| theThenRowsHoldStill | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 7 | 7 |
+| threeLayersOfPrice | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 7 | 7 |
+| wandaHerNight (new) | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 7 |  |
+| checklistFollowsDecisions |  |  | 2 | 1 | 1 | 1 | 1 | 6 | 6 |
+| lodgingWearsTheAppFrame |  | 1 | 1 | 1 | 1 | 1 | 1 | 6 | 6 |
+| anEmptyCountRecordsNothing (new) |  | 1 |  | 1 |  | 2 | 1 | 5 |  |
+| aFailedBriefMakesNoLink |  |  |  |  |  | 4 |  | 4 | 4 |
+| recoverySurface |  |  | 4 |  |  |  |  | 4 | 8 |
+| runThreeScreensSaySo |  |  |  | 1 | 1 | 1 | 1 | 4 | 4 |
+| taskOwnership |  |  | 4 |  |  |  |  | 4 | 4 |
+| theAllInPerHeadMultipliesOut |  |  |  | 1 | 1 | 1 | 1 | 4 | 4 |
+| theChecklistOpensInPlace |  |  |  |  |  | 4 |  | 4 | 4 |
+| theRevealCountsTheWholeList |  |  |  | 1 | 1 | 1 | 1 | 4 | 4 |
+| typingIsSubmitting |  |  |  | 1 | 1 | 1 | 1 | 4 | 4 |
+| aFinishedGroupCollapses | 1 | 1 | 1 |  |  |  |  | 3 | 3 |
+| fiveNightsSurviveCreation |  |  | 3 |  |  |  |  | 3 | 3 |
+| ourPickSaysWhyInPlace | 1 | 1 | 1 |  |  |  |  | 3 | 3 |
+| theInviteSheetColorsSitByThePreview (new) |  |  |  |  |  | 3 |  | 3 |  |
+| thePassIsOnTheBoard |  |  | 3 |  |  |  |  | 3 | 12 |
+| theVendorHintCountsTheGuestList | 1 | 1 | 1 |  |  |  |  | 3 | 3 |
+| typeParity |  |  |  |  |  | 3 |  | 3 | 4 |
+| vendorEmailIntake | 1 | 1 | 1 |  |  |  |  | 3 | 3 |
+| whatsCountedOpensInPlace |  |  |  |  |  | 3 |  | 3 | 3 |
+| aPescatarianGetsAMain (new) |  |  |  |  |  | 2 |  | 2 |  |
+| aPlannedCountOutranksAShortRoster |  |  |  |  |  | 2 |  | 2 | 2 |
+| borrowedPlaybook |  |  | 2 |  |  |  |  | 2 | 2 |
+| gold07RsvpCascade |  |  |  |  |  | 2 |  | 2 | 2 |
+| heroAsksSomething | 1 |  | 1 |  |  |  |  | 2 | 2 |
+| lightThemeContrast |  |  |  |  |  | 2 |  | 2 | 2 |
+| oneAllergyStep |  |  |  |  |  | 2 |  | 2 | 2 |
+| restoreCountsTellTheTruth |  |  | 2 |  |  |  |  | 2 | 4 |
+| sharingTheInviteCreditsIt |  |  |  |  |  | 2 |  | 2 | 2 |
+| statusInkReadsOnScreen (new) | 2 |  |  |  |  |  |  | 2 |  |
+| theBudgetSlotIsNotScolding |  |  |  |  |  | 2 |  | 2 | 2 |
+| theFoodSectionIsFoundByItsOldWord |  |  |  |  |  | 2 |  | 2 | 2 |
+| theHostTurnsOnAHashtag (new) |  |  |  |  |  | 2 |  | 2 |  |
+| theSmallSheetsSayItPlainly (new) |  |  |  |  |  | 2 |  | 2 |  |
+| theTallBoardHasNoEmptyBand |  |  | 1 |  | 1 |  |  | 2 | 2 |
+| theWalkerReachesThePlan |  |  |  |  |  | 2 |  | 2 | 2 |
+| a11yFloor (new) |  |  |  |  |  | 1 |  | 1 |  |
+| aPhoneReachesDateAndTime |  |  |  |  |  | 1 |  | 1 | 1 |
+| everySheetHasAGrabberAndDone (new) |  |  |  |  |  | 1 |  | 1 |  |
+| everyTapIsFortyFourSquare (new) | 1 |  |  |  |  |  |  | 1 |  |
+| ignitionBudget |  |  | 1 |  |  |  |  | 1 | 1 |
+| messagesNeverCountWhatTheyCouldntRead |  |  |  |  |  | 1 |  | 1 | 1 |
+| nothingKnownIsAskedAgain (new) | 1 |  |  |  |  |  |  | 1 |  |
+| nothingPressableIsUnderTheFloor |  |  |  | 1 |  |  |  | 1 | 1 |
+| oneBoardOneCountOfOpenSteps (new) | 1 |  |  |  |  |  |  | 1 |  |
+| oneLitButtonOnTheBoard (new) |  | 1 |  |  |  |  |  | 1 |  |
+| remindersSayWhereTheirCountComesFrom |  |  |  |  |  | 1 |  | 1 | 1 |
+| theCountFitsAt320 |  |  |  |  |  | 1 |  | 1 | 1 |
+| theGuestsKitOpensInHostv2 |  |  |  |  |  | 1 |  | 1 | 1 |
+| theShellHasFourTabs (new) |  |  |  |  |  | 1 |  | 1 |  |
+| upNextGoesWhereTheRowGoes (new) |  |  |  |  |  | 1 |  | 1 |  |
+| yourPlanIsAColumnAndAPanel (new) |  |  |  |  |  | 1 |  | 1 |  |
