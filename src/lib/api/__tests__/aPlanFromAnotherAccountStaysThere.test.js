@@ -213,8 +213,19 @@ test('Remove from this device: the copy and everything this device kept about it
   expect(JSON.parse(localStorage.getItem('ngw-events') || '[]').some((e) => e.id === 'cust-watch')).toBe(false);
   expect(getPendingEventIds()).not.toContain('cust-watch');
   expect(accountOfPlan('cust-watch')).toBeNull();
+  // The account's email stays on this device only, and leaves with the copy.
+  expect(localStorage.getItem('ngw-cache-owner') || '').not.toContain('main@example.com');
   expect(mockCloud.writes).toEqual([]);
   expect(mockCloud.rows['cust-watch'].data).toEqual(WATCH);
+});
+
+test('the account email is never sent anywhere: analytics never reads the owner record', () => {
+  const fs = require('fs');
+  const path = require('path');
+  for (const f of ['../../analytics.js', '../../analyticsReader.js']) {
+    const src = fs.readFileSync(path.join(__dirname, f), 'utf8');
+    expect(src).not.toMatch(/ngw-cache-owner|accountOfPlan/);
+  }
 });
 
 test('the status says not in this account, not a conflict, and clears once its account has it', async () => {

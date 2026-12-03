@@ -302,7 +302,7 @@ export function recordSaveResult(event, result) {
 export async function flushPendingEvents(flushFn = eventsFlushPendingEvents, opts = {}) {
   let res = null;
   try { res = await flushFn(opts); } catch { res = null; }
-  if (!res || typeof res !== 'object') return { flushed: 0, failed: getPendingCount(), flushedIds: [], failedOps: [] };
+  if (!res || typeof res !== 'object') return { flushed: 0, failed: getPendingCount(), flushedIds: [], failedOps: [], heldIds: [] };
   const flushedIds = Array.isArray(res.flushedIds) ? res.flushedIds : [];
   if (flushedIds.length) markEventSynced(flushedIds);
   for (const op of (Array.isArray(res.failedOps) ? res.failedOps : [])) {
@@ -310,11 +310,16 @@ export async function flushPendingEvents(flushFn = eventsFlushPendingEvents, opt
     if (op.error === CONFLICT_MARKER) markEventConflict(op.id);
     else markEventSyncAttemptFailed(op.id, op.error || 'Retry didn’t reach the cloud');
   }
+  // A write held for another account was not tried, so it did not fail: it
+  // waits for its own account (owner's iPad, 12/3/2026).
+  const heldIds = Array.isArray(res.heldIds) ? res.heldIds : [];
+  for (const id of heldIds) markEventSyncAttemptFailed(id, NOT_IN_ACCOUNT_MARKER);
   return {
     flushed: res.flushed || 0,
     failed: res.failed || 0,
     flushedIds,
     failedOps: Array.isArray(res.failedOps) ? res.failedOps : [],
+    heldIds,
   };
 }
 

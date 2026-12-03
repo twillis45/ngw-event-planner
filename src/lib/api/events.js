@@ -87,6 +87,11 @@ export function forgetAccountCache(ids) {
   if (!Array.isArray(local)) return 0;
   const kept = local.filter((e) => e && !gone.has(e.id) && !e._cloudUpdatedAt);
   if (kept.length !== local.length) writeLocal(kept);
+  // The account each plan was saved to (and its email) goes with the copies:
+  // a deleted account leaves no address behind on this device (12/3/2026).
+  const keptIds = new Set(kept.map((e) => e.id));
+  for (const e of local) if (e && !keptIds.has(e.id)) forgetOwner(e.id);
+  for (const id of gone) forgetOwner(id);
   return local.length - kept.length;
 }
 
@@ -712,20 +717,25 @@ export function getPendingCount() { return getPending().length; }
 // Fields that belong to the original plan's guests and sends, never a copy's:
 // its reply link, what went out and when, and each guest's reply and invite.
 const PLAN_ONLY_KEYS = /^(rsvpCode|invitesSent|sendLedger|guestTold|nudge|lastNudge|guestLink|_cloudUpdatedAt|_cohostOf)/;
-const GUEST_ONLY_KEYS = /^(rsvp|invited|nudged|replied|responded|reply|told)/i;
+const GUEST_ONLY_KEYS = /^(rsvp|plusOneRsvp|datePicks|invited|nudged|replied|responded|reply|told)/i;
 /**
  * "Save a copy to this account": a new plan, with a new id, in the account
  * signed in now. The guests come along; their replies and invite records stay
  * with the original, which is not touched.
  */
-export async function copyToAccount(event) {
-  if (!event) return { ok: false, reason: 'nothing' };
+export function planCopy(event) {
+  if (!event) return null;
   const copy = { id: mintEventId() };
   for (const [k, v] of Object.entries(event)) if (k !== 'id' && !PLAN_ONLY_KEYS.test(k)) copy[k] = v;
   if (Array.isArray(event.guests)) {
     copy.guests = event.guests.map((g) => (g && typeof g === 'object'
       ? Object.fromEntries(Object.entries(g).filter(([k]) => !GUEST_ONLY_KEYS.test(k))) : g));
   }
+  return copy;
+}
+export async function copyToAccount(event) {
+  if (!event) return { ok: false, reason: 'nothing' };
+  const copy = planCopy(event);
   const res = await saveEvent(copy);
   return { ...res, ok: !!(res && res.ok), event: res && res.ok && res.updatedAt ? { ...copy, _cloudUpdatedAt: res.updatedAt } : copy };
 }

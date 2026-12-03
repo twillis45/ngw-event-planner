@@ -202,7 +202,8 @@ describe('flushPendingEvents (retry rail)', () => {
 
   test('legacy result shape (no id fields) is tolerated without stamping', async () => {
     const res = await flushPendingEvents(async () => ({ flushed: 0, failed: 0 }));
-    expect(res).toEqual({ flushed: 0, failed: 0, flushedIds: [], failedOps: [] });
+    // heldIds joined 2026-12-03: writes waiting for another account (not failures).
+    expect(res).toEqual({ flushed: 0, failed: 0, flushedIds: [], failedOps: [], heldIds: [] });
     expect(localStorage.getItem(STAMPS_KEY)).toBeNull();
   });
 
