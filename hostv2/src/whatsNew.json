@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-03",
+    "through": "v2026.12.03.8",
+    "headline": "A picked address keeps its ZIP",
+    "bullets": [
+      "When you pick an address from the list in Add the address or the arrival note, the plan now saves its ZIP, town and state, not just the first line you saw.",
+      "A ZIP typed into a city box is saved as the ZIP. If you type a ZIP at the end of an address yourself, yours is kept."
+    ]
+  },
+  {
+    "date": "2026-12-03",
     "through": "v2026.12.03.6",
     "headline": "A plan from your other account says where it lives",
     "bullets": [
