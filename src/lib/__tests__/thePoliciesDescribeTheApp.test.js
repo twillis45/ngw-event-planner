@@ -81,6 +81,10 @@ describe('the terms and privacy pages say what the app does', () => {
     both(privacy, (t) => expect(t).toMatch(/stop records?[\s\S]{0,300}?kept until you delete your account or the event/i));
   });
 
+  test('8b. an account-level stop is kept after account deletion, so the address stays stopped', () => {
+    both(privacy, (t) => expect(t).toMatch(/stop plan reminders or offers[^.]*keep just your email address and that choice, even after you delete your account/i));
+  });
+
   test('9. co-hosts can read and change the event, and the pages say so', () => {
     both(privacy, (t) => {
       expect(t).not.toMatch(/allow only that studio's members to read or change it/i);

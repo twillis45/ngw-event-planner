@@ -17,7 +17,7 @@ We'd like your review of the three policies for No Guesswork Events, our event-p
 The attached packet does three things:
 
 1. **Shows what we corrected.** We checked every claim against our code on December 2 and, on December 3, corrected the terms and privacy pages where they no longer matched the product. The biggest change: every event is now free, not only the first. The packet has a before-and-after table. Please review the corrected pages; the corrections are factual only, and the open legal questions are left to you.
-2. **Asks 26 numbered questions, in priority order.** The first tier covers price, payment and sales tax, plus a $49 price test that is built but switched off. We will not run that test until you've answered tier 1.
+2. **Asks 27 numbered questions, in priority order.** The first tier covers price, payment and sales tax, plus a $49 price test that is built but switched off. We will not run that test until you've answered tier 1.
 3. **Lists what has shipped since November 20 that touches personal data or money:** per-guest reply links, a weekly email to hosts, calendar feeds, and amounts paid.
 
 What we need back: an answer or a redline for each question, and the final text of the three policies marked approved for publication. We'll re-publish with a new effective date once we have them.

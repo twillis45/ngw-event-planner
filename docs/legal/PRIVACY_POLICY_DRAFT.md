@@ -448,7 +448,11 @@ receives. We do not send them more than the row says.
 - **Email stop records:** for each address the app emails about an event with a
   "Stop emails" link, we keep the address, the event, and whether it was
   stopped, so a stop is honored. They are kept until you delete your account or
-  the event. ⟶ `supabase/migrations/031_email_stops.sql`; deletion with the
+  the event. If you've told us to stop plan reminders or offers, we keep just
+  your email address and that choice, even after you delete your account, so we
+  never email you again. ⟶ `backend/app/host_email.py` (`STOP_KEY`: the
+  `account/reminders` and `account/promotions` rows are not removed with the
+  account; owner decision 12/2/2026) ⟵ ⟶ `supabase/migrations/031_email_stops.sql`; deletion with the
   event or account depends on the separate `email_stops` fix shipping first
   (`ATTORNEY_PACKET_2026-12.md`, item H) ⟵
 
