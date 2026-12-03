@@ -24,7 +24,7 @@
 // rendered sheet, so the assertion is: the denominator equals the number of
 // tick-off rows actually on screen. Nothing here hardcodes 14; a playbook may
 // change its list freely and this still holds.
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, toFoodSheet } from './fixtures.mjs';
 
 const boot = async (page, ev) => {
   await page.addInitScript((e) => {
@@ -37,6 +37,7 @@ const boot = async (page, ev) => {
   await page.goto('?elegant=1');
   await settled(page);
   await openSectionByName(page, 'Food, drinks & supplies');
+  await toFoodSheet(page);   // the list is one tap down from the Food page (#417)
   await settled(page);
   await page.locator('.sheet').first().waitFor({ state: 'visible', timeout: 8000 });
   // The section door opens on Plan while a menu question is open (foodSheetKind);
