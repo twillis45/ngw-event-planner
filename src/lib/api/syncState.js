@@ -67,7 +67,7 @@ export const SYNC_STATUS_LABEL = {
   'pending':     'Waiting to sync',
   'synced':      'Synced',
   'sync-failed': 'Couldn’t sync — will retry',
-  'conflict':    'Changed somewhere else — your edit is on this device only',
+  'conflict':    'This plan was changed on another device',
 };
 
 // ─── Storage helpers (corrupt-safe) ──────────────────────────────────────────
