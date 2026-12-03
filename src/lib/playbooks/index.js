@@ -6703,6 +6703,10 @@ export function playbookFoodPlan(event, opts = {}) {
       id: p.id, group: 'Supplies', item: p.item, short: shortItem(p.item),
       qty, unit: shortUnit(p.unit, qty), essential: !!p.essential, where: [...new Set([...(p.where || []), ...extraSupplyStores(p.item)])],
       cat: p.category || 'other', buyAt: p.buyAt || null, perGuest: null, basis: '',
+      // ADDITIVE, read by lib/itemHostVoice only (owner, 12/2/2026, host speak):
+      // the supply's own per-guest rate, so an opened item can say "About 1½ sets
+      // a guest". Nothing that prices or counts reads it.
+      qtyPerGuest: Number(p.qtyPerGuest) > 0 ? Number(p.qtyPerGuest) : null,
       qtyOverridden: qOver != null, baseQty,
       low: Math.round(units * uLow * pf), high: Math.round(units * uHigh * pf),
       units, unitBase: p.unit || '', perUnitLow: Math.round(uLow * pf * 100) / 100, perUnitHigh: Math.round(uHigh * pf * 100) / 100,
