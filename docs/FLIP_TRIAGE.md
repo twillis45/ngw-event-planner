@@ -1078,7 +1078,8 @@ After the merge:
 
 The old parts, and the old shell at its cutover, stay reachable behind `?parts=old` / `?shell=old` **until the owner says to cut them off**. That is at least a month and no later than 6/2/2027. Today both flags are read per link only: there is no sticky per-device choice to mirror (HostShellV2 ~1563, comment updated to say so).
 
-- **The old path is frozen**, like the CRA donor: no new features. Security, data-loss and data-integrity fixes land on both paths.
+- **The old path is frozen as of release v2026.12.03.1** (shipping 12/2 with the diet system, host voice, policy fixes and retention work), like the CRA donor. Everything up to that release reaches both paths. After it, new UI work goes to the new path only; security, data-loss and data-integrity fixes still land on both. The owner may still say "wait".
+- **No sticky per-device choice:** the old path opens by link only (coordinator's recommendation to the owner).
 - **Removal is its own release**, and only on the owner's word.
 
 How each failing spec is handled. No coverage is deleted:

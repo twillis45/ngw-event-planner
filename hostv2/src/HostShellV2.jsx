@@ -1562,8 +1562,9 @@ export default function HostShellV2() {
   // BOTH ARE THE DEFAULT (owner, 12/1/2026: "go with recommendations").
   // ?shell=old and ?parts=old keep the views they replaced, as the Guests kit
   // kept ?guests=old, UNTIL THE OWNER SAYS TO CUT THEM OFF (owner, 12/2/2026:
-  // at least a month, no later than 6/2/2027). The old path is frozen: no new
-  // features, but security, data-loss and data-integrity fixes land on both.
+  // at least a month, no later than 6/2/2027). The old path is frozen as of
+  // v2026.12.03.1: no new features after it, but security, data-loss and
+  // data-integrity fixes land on both.
   // Removing it is its own release. ?shell=new and ?parts=new still read as
   // new, so an old link lands where it always did. There is no sticky
   // per-device choice: the flag is per link.
