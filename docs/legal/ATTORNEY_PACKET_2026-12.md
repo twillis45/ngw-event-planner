@@ -3,6 +3,8 @@
 **For:** `[OWNER: attorney name]` · **From:** No Guesswork Systems LLC · **Sent:** `[OWNER: date sent]`
 **Supersedes for review:** `ATTORNEY_COVER_MEMO.md` (11/11, updated 11/20). The questions below are the same 16 notes in `COUNSEL_QUESTIONS_OPEN.md`, now in priority order, plus new questions raised by what has shipped since 11/20.
 **Checked against:** the app repository's `main` at `3185dfe` (December 2, 2026).
+> **ON HOLD (12/2/2026, owner):** do not send until the retention jobs in section 6a are running and verified, so that the privacy page's retention promises are true when you read them.
+
 **Please review the corrected text.** On December 3, 2026 the owner had the terms and privacy pages corrected to match the product (section 6, before and after). Those corrected pages are the version for your review. The refund policy is unchanged. Every fact below cites the file that makes it true; anything the code cannot show is marked **Unverifiable** or asked as a question. Nothing here is legal advice, and it asks you for yours.
 
 ---
@@ -16,7 +18,7 @@
 |---|---|---|---|
 | A | Terms §4: only your **first** event is free; any later event needs the pass | **Every** event is free. The pass is needed only for briefs to more than one vendor, or a destination or multi-day event. The owner ruled this on 11/13, before the policies went live, and the terms were never updated. | `src/lib/passGate.js:1-18, 93-100` |
 | B | Privacy §4, Terms §8: "you cannot send a free-form prompt" to the AI | The in-app **Ask** feature passes the host's own typed conversation to Anthropic, under a server-written system prompt | `backend/app/routers/ai.py:92, 343-400` |
-| C | Privacy §3: plan reminders "may" be sent; the week-before reminder is not live | A **week-before reminder** and a **Monday "This week" email** are sent by a daily scheduled job | `render.yaml:155-165`; `backend/app/host_reminders.py:118-355` |
+| C | Privacy §3: plan reminders "may" be sent | **The published "may" was accurate after all.** The week-before reminder and the Monday "This week" email are built (`host_reminders.py:118-355`), but the daily `ngw-host-reminders` job in `render.yaml` was never created in Render (owner, 12/2/2026), so neither is sent. The 12/3 page keeps "may" (section 6). | `render.yaml:155-165` |
 | D | Privacy §1: guests get no identity; a reply is tied only to the invitation code | An invitation emailed through the app now carries **a reply link for that one guest**. It shows her name and attaches her reply to her guest-list entry. | `supabase/migrations/036_guest_links.sql`; `backend/app/routers/communication.py:592-602` |
 | E | Privacy §1: guest dietary details never reach vendors unless the host passes them on | Every vendor brief carries **counts per diet** (e.g. "2 gluten-free"), drawn partly from guests' replies. No names are included. | `backend/app/routers/vendor_brief.py:148-195, 235-237` |
 | F | Privacy §8: "Data in transit is encrypted (HTTPS)"; privacy §4 lists Cloudflare only for the sign-in bot check | **Resolved 12/2, about 7 PM EST:** `http://` and the old github.io address now redirect to `https://`, with HSTS (30 days). The fix puts **Cloudflare in front of every request** to the app, so the Cloudflare row in privacy §4 had to widen (row T37; done in the 12/3 page). | Checked live 12/3: `http://events…/hostv2/` answers 301 to `https://`, `server: cloudflare`, `strict-transport-security: max-age=2592000` |
@@ -129,9 +131,9 @@ Status: **True** = still holds (current file:line given); **Changed** = the prod
 | P20 | Brief contents (Terms §7) | **Changed** | `vendor_brief.py:201-238` | Add: host name, day-of contact name and phone, headcount, diet counts. |
 | P21 | No button to switch a brief link off | True | `vendor_brief.py:29` | |
 | P22 | Helper links: fixed fields; analytics yes/no only | True | `helper_link.py:20-22`; `src/lib/flowAnalytics.js:75-76` | |
-| P23 | RSVP purge "run by hand" | **Unverifiable** | migration 009:111-155 schedules it only if pg_cron is installed; no Render job; nothing in `HANDOFF.md` confirms either way | |
-| P24 | Guest-activity purge nightly where the scheduler is on | **Unverifiable** | migration 024:187-201 | |
-| P25 | Photo purge runs nightly | True | `render.yaml:133-139` | |
+| P23 | RSVP purge "run by hand" | **Changed — confirmed not running (owner, 12/2/2026, 8 PM EST)**: pg_cron is not enabled in production (`select from cron.job` returns 42P01), so `purge_old_rsvp_submissions` is not scheduled. Whether it was ever run by hand is unknown. | migration 009:111-155 | Fix in progress (enable pg_cron and schedule the purges). Section 6a. |
+| P24 | Guest-activity purge "nightly where the scheduler is on" | **Changed — confirmed not running** (same finding: no pg_cron). | migration 024:187-201 | Fix in progress. Section 6a. |
+| P25 | Photo purge runs nightly | **Changed — false since publication**: the `ngw-guest-photo-purge` service does not exist in Render (owner, 12/2/2026), although `HANDOFF.md:35` recorded it as reported running on 11/19. | `render.yaml:133-139` (declared, never created) | Corrected in the 12/3 page. Section 6a. |
 | P26 | Retention list complete | **Changed** | migration 036 (no purge; ends with the event), migration 031 (no deletion at all, item H); email card pictures kept 90 days (`backend/app/email_pictures.py:1-23`) | Add the three. |
 | P27 | What account deletion removes | True with one gap (item H); citation moved | `025_guest_photos.sql:166-222`; `account.py:31-42, 92-100, 127`; `HostShellV2.jsx:21698-21770` | Add "your photo"; resolve `email_stops`. |
 | P28 | Sign-in by link or code | True | `HostShellV2.jsx:2716, 2781` | |
@@ -157,14 +159,14 @@ Status: **True** = still holds (current file:line given); **Changed** = the prod
 | T13 | Host-sent emails: "host via No Guesswork," stop link, List-Unsubscribe | True | `communication.py:575-615, 924, 940`; migration 031 | Add: an emailed invite carries the guest's own reply link. |
 | T14 | Reply alerts at most one an hour per event | **Changed** | `host_alerts.py:62-66`; migration 037 | "…at most one an hour (one every 15 minutes on the event day); replies held back arrive in the next alert." |
 | T15 | Guest notices carry a stop link | True | `guest_notices.py:1-15, 47-54`; `guest_messages.py:580-590` | |
-| T16 | Plan reminders "may" be sent; none live | **Changed** (item C) | `render.yaml:155-165`; `host_reminders.py:118-355` | "On Mondays from 18 days before your event we email a short note of late and upcoming steps, and a reminder about a week before. Each has 'Stop plan reminders' and one-click unsubscribe." |
+| T16 | Plan reminders "may" be sent | **True** as published: built but not sent, because the Render job was never created (owner, 12/2/2026) | `render.yaml:155-165`; `host_reminders.py:118-355` | Keep "may" until the job runs and is verified. |
 | T17 | Offers only with the sign-up tick; none sent | True | `host_email.py:54-55`; `prepare_offer` has no caller | |
 | T18 | Postal address in the footer | **Changed** (scope) | `host_reminders.py:113, 380-387` | Only offer emails carry it. |
 | T19 | Device push stores endpoint and keys, "nothing else" | **Changed** | migration 035; `routers/push.py:51-63, 115-118` | Add "and the time zone your device reports." |
 | T20 | Push says who answered and the event name | **Changed** | `host_alerts.py:254-267`; `swTemplate.js:144-145` | Add the yes-count and the event-day 15-minute window. |
 | T21 | Push services named | True | `web_push.py:47-51` | |
-| T22 | Supabase in the US | **Unverifiable** | region is a dashboard setting | |
-| T23 | Render in the US | **Unverifiable** | `render.yaml` sets no region | |
+| T22 | Supabase in the US | **True — confirmed by the owner 12/2/2026:** us-west-2, West US (Oregon) | dashboard setting | |
+| T23 | Render in the US | **True — confirmed by the owner 12/2/2026:** `ngw-events-api` runs in Oregon (US West), the same region as Supabase | dashboard setting | |
 | T24 | Turnstile from `challenges.cloudflare.com` | True | `src/components/SignInCheck.jsx:18`; `HostShellV2.jsx:2716` | |
 | T25 | "GitHub Pages serves the app" | **Changed** | `HANDOFF.md:22, 37-42` | "GitHub Pages, at events.noguessworksystems.com." Also add Google Fonts, loaded on every page (`hostv2/index.html:74-91`). |
 | T26 | Full list of recipients | **Changed** | calendar feed `backend/app/routers/calendar_feed.py:124-145`, `CalendarSheet.jsx:322, 338` | Add calendar services (row below). |
@@ -187,7 +189,7 @@ New row for privacy §4 (calendar feed): **Calendar services (Google, Apple, Mic
 
 | Shipped | When | What it touches | Where |
 |---|---|---|---|
-| Week-before plan reminder (daily job) | 11/20 (#186) | Host email; event name and date to Resend; one analytics event | `host_reminders.py:118-224`; `render.yaml:155-165` |
+| Week-before plan reminder (daily job) | built 11/20 (#186); **never scheduled** (the Render job was not created, owner 12/2) | Would send: host email; event name and date to Resend; one analytics event | `host_reminders.py:118-224` |
 | Email card pictures | 11/20 | A picture of the invite card, stored with us 90 days, served by token | `backend/app/email_pictures.py` |
 | Date poll on the invite | owner-dated 11/21 | Each guest's date picks | migration 034 |
 | Host photo on the invite | owner-dated 11/24 | A photo of the host, metadata stripped, visible to anyone with the invite link | `routers/host_photos.py`; deleted with the account, `account.py:92-100` |
@@ -195,7 +197,7 @@ New row for privacy §4 (calendar feed): **Calendar services (Google, Apple, Mic
 | Guest import with email and phone | 11/29 (What's new) | Guests' contact details on the host's guest list | `communication.py:592-596` |
 | **Per-guest reply links** | 11/29 (#347) | A token per guest; the reply is tied to her entry; the link shows her name | migration 036; `guest_links.py` |
 | **Calendar subscription feed** and 9 AM step alarms | 11/29 (#353, #358) | Step and vendor names to calendar services by secret link | `calendar_feed.py`; `CalendarSheet.jsx` |
-| **Monday "This week" email** | 11/29 (#353) | Up to 8 late or due step names to the host via Resend | `host_reminders.py:228-355` |
+| **Monday "This week" email** | built 11/29 (#353); **never scheduled** (same job) | Would send: up to 8 late or due step names to the host via Resend | `host_reminders.py:228-355` |
 | Deleting a plan from any signed-in device | 11/28 | Event deletion reaches the server from any device | What's new 11/28 |
 | Held reply alerts | 12/1 | Guest name and kind of answer stored until the next alert | migration 037; `host_alerts.py:1-30` |
 | What you paid; one receipt total split across shopping lines; deposits count as spent | 12/2 (#441, #445) | Amounts the host types, saved in the event; no receipt images, nothing emailed | `src/lib/shoppingSpent.js:97-141` |
@@ -209,7 +211,7 @@ These are facts only the owner can supply or settle. None of them is answered he
 
 1. ~~Turn on HTTPS enforcement~~ **Done 12/2, about 7 PM EST** (Cloudflare, Always Use HTTPS, HSTS; checked live 12/3). The privacy §4 Cloudflare row is widened in the 12/3 page (T37).
 2. ~~Confirm the $49 test's settings~~ **Confirmed 12/2 by the owner:** `PASS_PRICE_TEST_CENTS` and `PASS_PRICE_TEST_SHARE` are not set in Render, so the test is off and everyone pays $39. Still pending: regions (item 3), the purges (item 3) and Stripe receipts (item 4).
-3. **Confirm in Supabase** whether pg_cron runs `purge_old_rsvp_submissions` and `purge_old_guest_activity` (P23, P24), and the database region (T22). In Render, confirm the region (T23).
+3. **Regions confirmed 12/2 by the owner:** Supabase us-west-2 (Oregon), Render Oregon (T22, T23). **Purges confirmed NOT running:** pg_cron is not enabled (P23, P24), and the Render photo-purge and reminder jobs were never created (P25, item C). Fixes are being built. **Hold this packet until the purges are scheduled and verified** (section 6a).
 4. **Confirm whether Stripe's receipt emails are on** (M17).
 5. Decide whether `email_stops` should be fixed in code before review, or the policy should disclose it (item H, question 13).
 
@@ -221,7 +223,7 @@ Factual corrections only, in the pages' existing voice. No commitment, warranty,
 |---|---|---|---|
 | A | Terms §4 | "Your **first event of your own** … is free to plan end to end"; the pass is needed for "**any event after your first** one of your own"; "Sample events … never use up the free event." | "Planning is free on every event. Any local, single-day event is free to plan end to end"; the pass list has two reasons (more than one vendor brief; destination or multi-day); "Sample events are for exploring; they are never behind the pass, and the pass is never sold for one." Terms §7: "one vendor-brief loop per event." |
 | B | Privacy §4 (AI row); Terms §8 | "under a prompt our server writes — you cannot send a free-form prompt and neither can anyone else"; Terms: "you cannot send a free-form prompt" | Privacy: "For a question you type into **Ask**: your question, as you wrote it, and the figures from your plan needed to answer it, sent to Anthropic. For a document you choose to have read: the document, sent to OpenAI. … The instructions given to the AI are written by our server." Terms: "Their instructions are written by our server, and they are rate-limited; a question you type into Ask is sent to the AI as you wrote it." |
-| C | Privacy §3 | "We may email you reminders about your own plans, such as a note the week before your event." | "On Mondays from 18 days before your event, we email you a short note of what is late and what is due that week, and we send a reminder about a week before your event." |
+| C | Privacy §3 | "We may email you reminders about your own plans, such as a note the week before your event." | "We may email you a Monday planning note in the weeks before your event, with what is late and what is due that week, and a reminder the week before your event." It stays "may": the job that sends them was never created in Render (owner, 12/2/2026), so a first 12/3 draft saying they were sent was corrected before publication. |
 | D | Privacy §1 (Guests); Terms §6 | "You do not create an account, and we do not set an identity on you." | Privacy: "If the host emailed you the invitation through the app, it carries a link of your own: it shows the name the host saved for you, and your reply is filed under that name on the host's guest list. Anyone you forward that email to holds the same link." Terms §6 says the same to hosts. |
 | E | Privacy §1 (Guests, Vendors), §10; Terms §7 | "Guest names and guest dietary details are not in that list"; sensitive fields "never shared with vendors unless the host chooses"; "never guests' details" | "Guest names and contact details are not in that list; the dietary part is counts per diet (for example, "2 gluten-free"), drawn partly from guests' replies," with the same exception stated in the sensitive-data paragraph, the short version and Terms §7. |
 | G | Privacy §4 (OpenWeather row) | "The venue's latitude and longitude (never its name) and the event date" | "The venue's ZIP code or town (or the venue's name, if no town was entered), to find it on the map; then its latitude and longitude and the event date" |
@@ -230,6 +232,19 @@ Factual corrections only, in the pages' existing voice. No commitment, warranty,
 | T37 | Privacy §4 (Cloudflare row) | "Cloudflare (Turnstile): When you sign in, your browser's visit to Cloudflare's bot check, including your IP address and browser details" — for "Keeping bots from sending sign-in emails" | "Cloudflare: Every request your browser makes to the app, including your IP address and browser details, as with any site your browser loads; and, when you sign in, your browser's visit to Cloudflare's bot check (Turnstile)" — for "Delivering the app and keeping it secure; keeping bots from sending sign-in emails" |
 
 **Not corrected in the pages, deliberately:** item F needed no text change (HTTPS is now enforced), and the Cloudflare row (T37) is corrected above. The other "Changed" rows in section 3 (P2, P7–P9, P15, P20, P26, P30, T4, T7, T8, T11, T14, T18–T20, T25, T26, T29, T31, T32) and the remaining new recipients in question 26 (calendar services, Google Fonts, the server's Sentry reports) are left for your review; they were outside the owner's 12/3 scope. Question 8 now covers this change too: the pages changed with no in-app notice, because none exists in code.
+
+### 6a. Promises that have been untrue since publication (11/20/2026)
+
+Found 12/2/2026 from the owner's checks of production. Each is a retention or sending promise on the live privacy page that nothing in production carried out.
+
+| # | Published promise (privacy §5) | What production did | Status |
+|---|---|---|---|
+| U1 | Guest photos: deleted 90 days after the event, and within a day when the host deletes the event — "A nightly job does this." | The `ngw-guest-photo-purge` job was never created in Render, so no photo has been purged. `HANDOFF.md:35` had recorded it as reported running on 11/19. | Page corrected 12/3 (section 6, privacy §5). Job fix in progress. |
+| U2 | Guest questions, replies and invitation opens: deleted 90 days after the event, by a routine that "runs nightly where the database's scheduler is turned on; until the owner confirms it is running there, it is run by hand." | pg_cron is not enabled (42P01), so the routine never ran on a schedule. Whether it was ever run by hand is **unknown**. | Page text unchanged and pending the fix: enable pg_cron and schedule the purge. |
+| U3 | Guest replies: "we intend to delete replies 90 days after the event's date. The routine … is run by hand today." | Not scheduled (no pg_cron). Whether it was ever run by hand is **unknown**. | Same fix. |
+| U4 | The device codes behind invitation-open counts: "kept only for one day's count and deleted after two days." | Deleted by the same purge (`purge_old_guest_activity`, migration 024), so not deleted. | Same fix. |
+
+The plan reminders are **not** on this list: the published page said "may", which held, because none was sent. Questions for you: does any of U1–U4 need notice to the people affected, beyond correcting the page? Does it change how question 13 (retention) should be answered?
 
 ## 7. What to send back
 

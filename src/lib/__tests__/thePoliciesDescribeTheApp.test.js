@@ -46,11 +46,18 @@ describe('the terms and privacy pages say what the app does', () => {
     });
   });
 
-  test('3. plan reminders are sent today: the Monday note and the week-before reminder', () => {
+  test('3. plan reminders are described as possible, not as running: nothing schedules them in production (owner, 12/2)', () => {
     both(privacy, (t) => {
-      expect(t).not.toMatch(/We may email you reminders/i);
-      expect(t).toMatch(/Mondays/);
-      expect(t).toMatch(/week before your event/i);
+      expect(t).not.toMatch(/we email you a short note/i);
+      expect(t).not.toMatch(/and we send a reminder about a week before/i);
+      expect(t).toMatch(/We may email you a Monday planning note/i);
+    });
+  });
+
+  test('3b. guest photos: no page says a nightly job deletes them, while none runs (owner, 12/2)', () => {
+    both(privacy, (t) => {
+      expect(t).not.toMatch(/A nightly job does this/i);
+      expect(t).not.toMatch(/its photos go within a day/i);
     });
   });
 
