@@ -50,7 +50,9 @@ test('without a card version or a reply address, neither is sent; the host name 
 test('every refusal is said in words', async () => {
   const cases = [
     ['POST /x → 429', { ok: false, capped: true }],
-    ['POST /x → 403', { ok: false, error: 'not saved to your account yet' }],
+    // The owner's renders of 12/3/2026 ("Ok all"): each refusal says what to do.
+    ['POST /x → 403', { ok: false, error: 'their email hasn’t reached your account yet — tap Send again in a moment' }],
+    ['POST /x → 409', { ok: false, error: 'this plan isn’t saved to your account yet — sign in, then send' }],
     ['POST /x → 410', { ok: false, error: 'they asked not to get emails about this event — text them instead' }],
     ['POST /x → 422', { ok: false, error: 'the saved copy of your event is missing the day, time or place — give it a moment to save, then try again' }],
     ['boom', { ok: false, error: 'request failed' }],
@@ -101,7 +103,7 @@ describe('the nudge', () => {
     const cases = [
       ['POST /x → 429', { ok: false, capped: true }],
       ['POST /x → 410', { ok: false, error: 'they asked not to get emails about this event — text them instead' }],
-      ['POST /x → 403', { ok: false, error: 'not saved to your account yet' }],
+      ['POST /x → 403', { ok: false, error: 'their email hasn’t reached your account yet — tap Send again in a moment' }],
       ['Failed to fetch', { ok: false, error: 'no connection' }],
       ['POST /x → 500', { ok: false, error: 'request failed' }],
     ];

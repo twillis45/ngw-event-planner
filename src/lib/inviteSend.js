@@ -47,7 +47,10 @@ export async function emailInviteTo(event, guest, { subject, body, hostName, rep
   } catch (e) {
     const m = String((e && e.message) || '');
     if (/→ 429/.test(m)) return { ok: false, capped: true };
-    if (/→ 403/.test(m)) return { ok: false, error: 'not saved to your account yet' };
+    // 403: this address is not in the account's saved copy yet; 409: the plan
+    // itself is not in the account (communication.py). Said with what to do.
+    if (/→ 403/.test(m)) return { ok: false, error: 'their email hasn’t reached your account yet — tap Send again in a moment' };
+    if (/→ 409/.test(m)) return { ok: false, error: 'this plan isn’t saved to your account yet — sign in, then send' };
     if (/→ 410/.test(m)) return { ok: false, error: 'they asked not to get emails about this event — text them instead' };
     // The server read the SAVED event and found no day, hour or place (backend
     // invite_gaps). The app checked its own copy first, so the saved copy lags.
@@ -101,7 +104,7 @@ export async function emailNudgeTo(event, guest, { subject, body, hostName, repl
     const r = messageEmailResult(null, e);
     if (r.kind === 'capped') return { ok: false, capped: true };
     if (r.kind === 'stopped') return { ok: false, error: 'they asked not to get emails about this event — text them instead' };
-    if (r.kind === 'refused') return { ok: false, error: 'not saved to your account yet' };
+    if (r.kind === 'refused') return { ok: false, error: 'their email hasn’t reached your account yet — tap Send again in a moment' };
     return { ok: false, error: r.kind === 'network' ? 'no connection' : 'request failed' };
   }
 }

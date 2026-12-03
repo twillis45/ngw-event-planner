@@ -39,7 +39,9 @@ export function guestWasInvited(guest, toldMap) {
  * already invited.
  */
 export function inviteRecipients(guests, toldMap) {
-  const out = { email: [], text: [], unreachable: [], alreadyInvited: 0 };
+  // noContact: no email and no phone at all (owner report 12/2/2026: such a
+  // guest fell out of every list, so the sheet could not name them).
+  const out = { email: [], text: [], unreachable: [], noContact: [], alreadyInvited: 0 };
   for (const g of Array.isArray(guests) ? guests : []) {
     if (!g || g.rsvp === 'No') continue;
     if (guestWasInvited(g, toldMap)) { out.alreadyInvited += 1; continue; }
@@ -49,6 +51,7 @@ export function inviteRecipients(guests, toldMap) {
     if (email && !isMalformedEmail(email)) out.email.push({ ...who, email });
     else if (phone.replace(/\D/g, '').length >= 7) out.text.push({ ...who, phone });
     else if (email || phone) out.unreachable.push(who);
+    else out.noContact.push(who);
   }
   return out;
 }

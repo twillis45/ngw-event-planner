@@ -422,6 +422,8 @@ const VIEWPORT_INDEPENDENT = [
   '**/theGuestsBarHasThePageBehindIt.spec.mjs',
   // Its own viewports, 390 and 1194 (the invite's copy sits on top of its paper; no fade over it in the preview frame, owner 12/2/2026).
   '**/theInviteCopySitsOnThePaper.spec.mjs',
+  // Its own viewports, 390 and 1194, on its own 5277 bundle (a send waits for the save, owner report 12/2/2026).
+  '**/aSendWaitsForTheSave.spec.mjs',
 ];
 
 const NON_RESPONSIVE = [...SELF_PINNED, ...VIEWPORT_INDEPENDENT];

@@ -18,6 +18,7 @@ import { inviteRecipients, inviteContacts, sendInviteEmails, smsHref, inviteSubj
 import { guestToldMap } from '@app/lib/guestTold';
 import { withLink, textMessageBody, sentSnapshot } from '@app/lib/inviteMessageDraft';
 import { recordHandoff } from '@app/lib/sendLedger';
+import { readyToSend } from '@app/lib/sendGate';
 import Sheet from './Sheet.jsx';
 
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
@@ -32,6 +33,9 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
   const [queueAt, setQueueAt] = useState(null);
   const [oneOpen, setOneOpen] = useState(false);
   const [oneState, setOneState] = useState({});
+  // Why nothing went out when the plan is not in the account yet (lib/sendGate).
+  const [gateErr, setGateErr] = useState(null);
+  const [copied, setCopied] = useState(false);
 
 
   const full = withLink(draft, link.url);
@@ -44,8 +48,19 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
   };
   const sendOne = (g) => emailInviteTo(ev, g, { subject: email.subject, body: email.body, hostName, replyTo: acct.email });
 
+  // THE SAVE COMES FIRST (owner report, 12/2/2026): the server emails only an
+  // address in its saved copy of the plan, so a guest edited a moment ago is
+  // waited for, and a plan that is not in the account stops the send in words.
+  const gateOpen = async () => {
+    setGateErr(null);
+    const g = await readyToSend(ev, { signedIn: acct.state === 'in' });
+    if (!g.ok) setGateErr(g.message);
+    return g.ok;
+  };
   const run = async () => {
     if (!ready) return;
+    setStep('saving');
+    if (!(await gateOpen())) { setStep('idle'); return; }
     setStep('sending'); setProgress([0, r.email.length]);
     const out = await sendInviteEmails(r.email, sendOne, (n, total) => setProgress([n, total]));
     if (out.sent.length) reached(out.sent, 'email');
@@ -53,6 +68,7 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
   };
   const emailOne = async (g) => {
     setOneState((m) => ({ ...m, [g.id]: 'sending' }));
+    if (!(await gateOpen())) { setOneState((m) => ({ ...m, [g.id]: undefined })); return; }
     let out; try { out = await sendOne(g); } catch { out = { ok: false, error: 'request failed' }; }
     if (out && out.ok) reached([g], 'email');
     setOneState((m) => ({ ...m, [g.id]: out && out.ok ? 'sent' : out && out.capped ? 'This event has sent its email for today.' : 'Didn’t go out — ' + ((out && out.error) || 'not sent') + '.' }));
@@ -65,6 +81,15 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
     onDone();
   };
 
+  // A GUEST WITH NO WAY TO REACH (owner report, 12/2/2026): named, with the two
+  // next steps. Copying the invite is not a send, so nothing is recorded.
+  const copyFor = async () => {
+    try { await navigator.clipboard.writeText(textBody); setCopied(true); } catch { setCopied(false); }
+  };
+  const none = r.noContact || [];
+  const noneLine = none.length === 1
+    ? (none[0].name || 'One guest') + ' has no email or phone yet.'
+    : names(none) + ' have no email or phone yet.';
   const current = queueAt != null ? r.text[queueAt] : null;
   const rows = inviteContacts(ev.guests);
   // THE ONE LIT BUTTON is the step she is on: the emails, else the texts, else the text queue.
@@ -82,9 +107,16 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
     {r.text.length > 0 && <div className="who" data-who="text"><b>Text · {r.text.length}, one at a time</b><span>{names(r.text)}</span></div>}
     {!r.email.length && !r.text.length && <p className="fine">Everyone on your list who can be reached is invited.</p>}
     {r.alreadyInvited > 0 && <p className="fine">{plural(r.alreadyInvited, 'guest is', 'guests are')} already invited.</p>}
+    {none.length > 0 && <div className="who" data-who="none"><b>Can’t reach yet · {none.length}</b><span>{names(none)}</span></div>}
+    {none.length > 0 && (<div data-no-contact>
+      <p className="fine warn">{noneLine} Add an email or phone in Guests, or copy the invite and send it yourself.</p>
+      <button className="link" data-copy-for onClick={copyFor}>{copied ? 'Copied. Paste it into a message to ' + (none.length === 1 ? (none[0].name || 'them') : 'them') + '.' : 'Copy the invite' + (none.length === 1 && none[0].name ? ' for ' + none[0].name : '')}</button>
+    </div>)}
     {r.unreachable.length > 0 && <p className="fine warn">{names(r.unreachable)}: the address doesn’t look right — fix it in Guests.</p>}
     {emailLit && <p className="fine">Each guest gets their own email. Nobody sees anyone else’s address, and replies come to you.</p>}
-    {emailLit && <button className="primary" data-send-email onClick={run}>Send to {r.email.length} by email</button>}
+    {gateErr && <p className="done warnline" role="status" data-send-gate>{gateErr}</p>}
+    {emailLit && <button className="primary" data-send-email onClick={run}>{gateErr ? 'Send again' : 'Send to ' + r.email.length + ' by email'}</button>}
+    {step === 'saving' && <p className="fine" role="status">Saving your latest changes first…</p>}
     {step === 'sending' && <p className="fine" role="status">Sending {progress[0]} of {progress[1]}…</p>}
     {step === 'done' && result && (
       <p className={'done' + (result.failed.length || result.capped || !result.sent.length ? ' warnline' : '')} role="status" data-send-result>
@@ -100,7 +132,7 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
       <button className="link" onClick={() => setQueueAt((i) => i + 1)}>Skip</button>
     </>)}
     {queueAt != null && !current && r.text.length > 0 && <p className="fine" role="status">That’s everyone with only a phone number.</p>}
-    <button className="link" aria-expanded={oneOpen} onClick={() => setOneOpen((o) => !o)}>{oneOpen ? 'Hide the guest list' : 'Send to one guest instead (' + rows.length + ')'}</button>
+    <button className="link" aria-expanded={oneOpen} onClick={() => setOneOpen((o) => !o)}>{oneOpen ? 'Hide the guest list' : 'Send to one guest at a time'}</button>
     {oneOpen && (
       <div className="grp" data-one>
         {rows.map((g) => {
