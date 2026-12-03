@@ -35,6 +35,15 @@ Before that, 2026-11-02 (sixtieth entry:
     4. Where pending guests sit on the Guests page, and how approve or decline reads.
 - **RSVP contact line wording:** the owner is choosing a new line. "Only your host sees it" (`hostv2/src/InviteV2.jsx`, "How to reach you — optional") is wrong when there are co-hosts. The coordinator will send the chosen line to build.
 
+## December 3, 2026 (evening) — pescatarians alone get a fish main (branch `pescatarian-fish-main`, not merged)
+
+- **Ask (owner decision, option B, 12/3/2026 about 5:47 PM EST):** when the only guests the menu doesn't cover are pescatarians, add a fish main sized to them instead of the meatless main. When anyone else needs the meatless main, pescatarians keep joining it (one added dish, never two). A menu with fish or seafood adds nothing.
+- **Rule (shared lib, every shell):** `lib/dietAlternatives.js` `meatlessMainGuests` now returns `fishN`. It is the pescatarian count when pescatarians are the meatless main's only joiners, and they are then taken off it. "Only joiners" also covers a halal or kosher guest at an all-pork menu: they need the meatless main, so pescatarians share it. `fishMainNote` adds "A guest has a fish allergy: serve this apart and keep it off their plate." when one is in the party. Fish- and shellfish-allergic guests are never counted on the fish main.
+- **The line (`diet-fish`, `lib/playbooks/index.js`):** "Fish fillets (catfish or whiting) (for N guests)". It reads every number from the Fish Fry row `p_fish`, never typed: 0.5 lb a guest (researched, webstaurant-protein-2026) and $3–7/lb (cited: fish-retail-2026, catfish-market-2026), times the basket factor like the meatless main. Its `provenance`/`costProvenance` are that row's. The meat lines already drop pescatarians (`guestsWhoSkip`). Store term `catfish fillets` (p_fish's probed term, by id). The line carries `forGuests` (the pescatarian count), and `lib/itemHostVoice` amountHead/amountSum read it before the party size, so the opened item says "½ lb a guest · 1 guest", not the whole party (caught on the e2e screenshot).
+- **Tests:** new `pescatariansGetAFishMain.test.js` (22; red first, 14 failed). Updated to option B: `pescatariansGetAMain`, the diet matrix (`everyRepliedDietHasAPlate`), `anOpenedItemSaysWhoItIsFor`, the store census (now also walks Pescatarian 2), and the e2e `aPescatarianGetsAMain` (now asserts the fish row).
+- **What's New:** a new entry, "Pescatarian guests get a fish main when they’re the only ones", through `v2026.12.03.8` (the owner will correct it).
+- 🔴 `npm run handoff:check` was already red on `main` (the State table claims f192e046, 320 commits back); not stamped here.
+
 ## December 2, 2026 (evening) — Stage 9 re-sit: the board's sitting, and work-order items W3, W4(a), W5 (branch `stage9-wo`, not merged, nothing applied)
 
 - **The sitting (K15).** The board sat on Stage 9 on 12/2 (owner approval of the minutes ~11:15 PM EST). Minutes: workspace repo `twillis45/ngw-event-planner-workspace`, `docs/gate-records/2026-12-02/STAGE_9_MINUTES_2026-12-02.md` (branch `main-2utz0n`, commit `1929462`). As relayed to this session:

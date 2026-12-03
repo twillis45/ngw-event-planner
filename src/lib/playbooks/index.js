@@ -32,7 +32,7 @@ import { marketFor } from '../marketFor';
 // A real price keeps its cents ($42.50, not $43): round to the cent, not the dollar.
 import { roundCurrency } from '../currency';
 import { guestDietCounts, dietCountsFor } from '../dietRows';
-import { guestsWhoSkip, anyProteinRule, meatlessMainGuests, meatlessMainNote, dietAlternatives, isProteinLine } from '../dietAlternatives';
+import { guestsWhoSkip, anyProteinRule, meatlessMainGuests, meatlessMainNote, fishMainNote, dietAlternatives, isProteinLine } from '../dietAlternatives';
 // No cycle: lodgingIntel reads destLodgingOptions, never this module — that
 // split exists precisely so the two can refer to one option list safely.
 import { lodgingKitchen } from '../lodgingIntel';
@@ -5592,6 +5592,15 @@ const VEG_MAIN_PROVENANCE = Object.freeze({
   sufficientWhen: 'A serving count for an organic tray (Amy\'s family size is $16.49 at Kroger) would say whether a higher ceiling belongs here.',
 });
 
+// THE FISH MAIN (owner decision, option B, 12/3/2026). No playbook authors a
+// fish main for pescatarians, so it reads the one researched fish row in the
+// corpus: the Fish Fry's p_fish (0.5 lb a guest, grounded to
+// webstaurant-protein-2026; $3-7/lb cited to fish-retail-2026 and
+// catfish-market-2026, whose band is whiting to catfish). The name says those
+// two fish so the cited band is the band of what is bought.
+const FISH_MAIN_SOURCE = fishFry.purchases.find((p) => p.id === 'p_fish');
+const FISH_MAIN_NAME = 'Fish fillets (catfish or whiting)';
+
 // THE MEATLESS MAIN, BY DECLARATION (owner-approved fix, 11/23/2026). The plan
 // counted vegans apart from vegetarians and then planned one main for both, and
 // many authored mains carry dairy, eggs or butter (a goat cheese tart, a gruyere
@@ -6460,6 +6469,29 @@ export function playbookFoodPlan(event, opts = {}) {
         ...(veganMain ? { vegan: true } : {}),
       });
     }
+  }
+  // THE FISH MAIN (owner decision, option B, 12/3/2026): pescatarians who are
+  // the only guests the meatless main would be for get a fish main instead
+  // (lib/dietAlternatives meatlessMainGuests). Its amount, band and sources are
+  // the Fish Fry playbook's researched fish row, read from that row.
+  const fishN = _joiners.fishN || 0;
+  if (fishN > 0 && !_foodOffPlate) {
+    const src = FISH_MAIN_SOURCE;
+    const fishQty = Math.round(fishN * src.qtyPerGuest * 100) / 100;
+    const [ucl, uch] = src.unitCostRange;
+    const forN = `(for ${fishN} ${fishN === 1 ? 'guest' : 'guests'})`;
+    list.push({
+      id: 'diet-fish', group: 'Food', item: `${FISH_MAIN_NAME} ${forN}`,
+      short: `${FISH_MAIN_NAME} · ${fishN}`, owner: '', qty: fishQty, unit: src.unit, essential: true, where: src.where,
+      qtyOverridden: false, baseQty: fishQty, perGuest: src.qtyPerGuest, forGuests: fishN,
+      low: Math.round(fishQty * ucl * pf), high: Math.round(fishQty * uch * pf), units: fishQty, unitBase: src.unit,
+      perUnitLow: roundCurrency(ucl * pf), perUnitHigh: roundCurrency(uch * pf),
+      provenance: src.provenance, costProvenance: src.costProvenance,
+      skipped: !!skip['diet-fish'], locked: ('diet-fish' in lockedMap) ? Math.max(0, roundCurrency(Number(lockedMap['diet-fish']) || 0)) : null,
+      note: fishMainNote({ fishAllergy: Number(_dietCounts['Fish allergy']) > 0 }),
+      forgotten: false, dietDerived: true,
+      geoBasis: basketBasis,
+    });
   }
   const specialDiets = Object.entries(dietCounts).filter(([, v]) => Number(v) > 0).map(([diet, count]) => ({ diet, count: Number(count) }));
 

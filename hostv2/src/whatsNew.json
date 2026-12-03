@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-03",
+    "through": "v2026.12.03.8",
+    "headline": "Pescatarian guests get a fish main when they’re the only ones",
+    "bullets": [
+      "When your only guests the menu doesn’t cover are pescatarian, your food list now adds fish fillets sized for them, with a price, instead of the meatless main. You no longer buy meat for them.",
+      "If vegetarian or vegan guests also need the meatless main, pescatarians share it, so you add one dish, not two. If your menu already has fish or seafood, nothing is added.",
+      "If a guest has a fish allergy, the fish line says to serve it apart."
+    ]
+  },
+  {
+    "date": "2026-12-03",
     "through": "v2026.12.03.7",
     "headline": "Your guests see who gets their phone or email",
     "bullets": [
