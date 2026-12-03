@@ -54,6 +54,15 @@
 --                      once; its function is a SECURITY DEFINER no browser
 --                      role may run, and no guest activity is left whose
 --                      event row is gone.
+--   email stops        038 (owner approval 12/2; applied by the owner 12/3,
+--                      as reported by the coordinating session: 9 orphan rows
+--                      before, then trigger on, definer and table closed to
+--                      the browser, 0 orphans): an enabled AFTER DELETE trigger
+--                      events_drop_email_stops on public.events removes the
+--                      event's email_stops rows; its function is a SECURITY
+--                      DEFINER no browser role may run; no event stop is left
+--                      whose event row is gone. 'account/...' stops (a host's
+--                      own reminder and offer opt-outs) are excluded on purpose.
 --   event files        022: storage.objects policies for the event-files bucket
 --                      grant nothing to anon/public and all check auth.uid();
 --                      the bucket is private with the app's 10 MB / type limits.
