@@ -502,6 +502,20 @@
    }
   },
   {
+   "id": "money-sized",
+   "part": "money",
+   "home": "row",
+   "where": "The quiet line under the headline figure: the guest count the budget is sized for (coordinator ruling 12/2/2026)",
+   "anchor": {
+    "file": "src/HostShellV2.jsx",
+    "contains": "' · sized for ' + guestPhrase"
+   },
+   "reach": {
+    "file": "src/PartsKitV2.jsx",
+    "contains": "data-money-sized"
+   }
+  },
+  {
    "id": "money-recovery",
    "part": "money",
    "home": "path",
