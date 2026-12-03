@@ -260,15 +260,60 @@ test.describe('G15: an edit made signed out', () => {
     await signIn(page, USER_B);
     expect(cloud.get(ID).data.guestEstimate, "A's account was changed by B's session").toBe(6);
     expect(cloud.get(ID).studio).toBe(USER_A.studio);
-    expect(writes.filter((w) => w.id === ID && w.studio === USER_B.studio && w.method === 'PATCH').length,
-      'premise: the queued edit was attempted under B').toBeGreaterThan(0);
+    // A PLAN FROM ANOTHER ACCOUNT STAYS THERE (owner's iPad, 12/3/2026; lib D in
+    // aPlanFromAnotherAccountStaysThere): the device knows this plan is A's, so
+    // B's session holds the edit instead of trying it against B's studio. The
+    // intent this test always had — B's session never changes A's plan, and the
+    // edit is not lost — is asserted directly; "attempted under B, refused" was
+    // the old mechanism.
+    expect(writes.filter((w) => w.id === ID && w.studio === USER_B.studio),
+      "nothing for A's plan is written into B's studio").toEqual([]);
     expect((await localState(page)).custom.guestEstimate, 'the edit left this device').toBe(7);
+    const held = await page.evaluate((id) => {
+      const q = JSON.parse(localStorage.getItem('ngw-cache-pending') || '[]') || [];
+      const owners = JSON.parse(localStorage.getItem('ngw-cache-owner') || '{}') || {};
+      return q.filter((op) => op && op.id === id).map((op) => op.account || (owners[id] && owners[id].studio) || null);
+    }, ID);
+    expect(held.length, 'the edit waits in the queue').toBeGreaterThan(0);
+    expect(held.every((acct) => acct === USER_A.studio), 'the waiting edit is tagged to A').toBe(true);
 
-    // A signs back in: the edit is still here, and still not written blind.
+    // A signs back in: the edit is still here, and it is never written blind.
+    // Before D, B's refused attempt marked the plan a conflict, so A's return
+    // left the edit stuck. Now B never touched it, and A's return is the same
+    // as the first test above: the edit goes through the conditional write
+    // against the version it was made on (T1), which A's account still holds.
     await signIn(page, USER_A);
     const s = await localState(page);
     expect(s.custom.guestEstimate, 'the edit was lost when its owner came back').toBe(7);
-    expect(cloud.get(ID).data.guestEstimate).toBe(6);
+    await expect.poll(() => cloud.get(ID).data.guestEstimate, { timeout: 10_000 }).toBe(7);
+    expect(cloud.get(ID).studio).toBe(USER_A.studio);
+    const sent = writes.filter((w) => w.id === ID && w.data && w.data.guestEstimate === 7);
+    expect(sent[0].method, 'the held edit must go through the conditional write').toBe('PATCH');
+    expect(sent[0].studio).toBe(USER_A.studio);
+    expect(sent[0].lte).toBe(T1);
+  });
+});
+
+// ─── A PLAN MADE SIGNED OUT COMES WITH YOU (guard for D, 12/3/2026) ─────────
+// Holding a write for its own account must never catch a plan that has no
+// account yet: one made signed out is uploaded to the first account that signs
+// in, edits and all ("Your plan comes with you").
+test.describe('a plan made signed out, never in any account', () => {
+  test('is uploaded to the first account that signs in, with the edit made signed out', async ({ page }) => {
+    const { writes, cloud } = await install(page, { cloud: {}, local: { custom: gameNight(6) }, user: null });
+    await boot(page);
+    await oneMoreGuest(page);
+    expect((await localState(page)).custom.guestEstimate, 'premise: the edit is on this device').toBe(7);
+    expect(cloud.has(ID), 'premise: nothing reached any account signed out').toBe(false);
+
+    await signIn(page, USER_A);
+    await expect.poll(() => (cloud.get(ID) || {}).studio, { timeout: 10_000 }).toBe(USER_A.studio);
+    expect(cloud.get(ID).data.guestEstimate, 'the plan reached the account with its signed-out edit').toBe(7);
+    const s = await localState(page);
+    expect(s.custom.guestEstimate).toBe(7);
+    const left = await page.evaluate((id) => (JSON.parse(localStorage.getItem('ngw-cache-pending') || '[]') || []).filter((op) => op && op.id === id).length, ID);
+    expect(left, 'nothing for it is left waiting').toBe(0);
+    expect(writes.filter((w) => w.id === ID && w.studio && w.studio !== USER_A.studio)).toEqual([]);
   });
 });
 

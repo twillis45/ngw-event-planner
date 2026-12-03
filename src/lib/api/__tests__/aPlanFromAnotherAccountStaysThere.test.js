@@ -190,11 +190,15 @@ test('Save a copy to this account: a new plan here, without the original\'s repl
   const mine = await loadedInMain();
   signIn(TEST3, 'test3@example.com');
   mockCloud.writes = [];
-  const r = await copyToAccount(mine);
+  const r = await copyToAccount({ ...mine, passPurchased: true, passPurchasedAt: '2026-12-01T12:00:00Z' });
   expect(r.ok).toBe(true);
   const copy = r.event;
   expect(copy.id).not.toBe('cust-watch');
-  expect(copy.name).toBe(WATCH.name);
+  // Owner, 12/3/2026: the copy says it is one, and a pass bought in the other
+  // account stays with the original.
+  expect(copy.name).toBe(WATCH.name + ' (copy)');
+  expect(copy.passPurchased).toBeUndefined();
+  expect(copy.passPurchasedAt).toBeUndefined();
   expect(copy.guests[0]).toEqual({ id: 'g1', name: 'Ryan', email: 'ryan@example.com' });
   expect(copy.rsvpCode).toBeUndefined();
   expect(copy.invitesSentAt).toBeUndefined();
