@@ -60,7 +60,15 @@ const CASES = [
   // 11/21/2026: a NAMED place now has its kind asked in the hero ("What kind of
   // place is The Ironwood Room?"), so the venue is cleared too, as in
   // heroAskNeverPlaceholder.test.js, and the authored question is what is left.
-  ['a retirement party a month out', { type: 'Retirement Party', date: isoIn(30), vendors: [], venue: '', venueKind: '' }, /at home, a restaurant, or the workplace/i],
+  //
+  // 12/3/2026 (coordinator ruling, #417 flip triage; owner approved
+  // hero-step-plain 12/3/2026): the hero asks the most pressing STEP, said
+  // plainly, so on the phone this reads "Pick the place in Annapolis." where
+  // the desktop still reads the authored question. Both are real asks of the
+  // same open call. The intent stays (the hero asks something, never a
+  // status): h2.ask is a non-empty ask, a question or an imperative, about
+  // the venue call. It no longer has to be the authored wording.
+  ['a retirement party a month out', { type: 'Retirement Party', date: isoIn(30), vendors: [], venue: '', venueKind: '' }, { venueAsk: true }],
   ['a birthday two weeks out', { type: 'Birthday Party', date: isoIn(14) }, /is there a theme/i],
 ];
 
@@ -88,7 +96,17 @@ for (const [name, patch, expected] of CASES) {
     // PREMISE — the hero rendered at all. Without this the placeholder check
     // below passes on an empty node.
     expect(hero.length).toBeGreaterThan(20);
-    expect(hero).toMatch(expected);
+    if (expected instanceof RegExp) expect(hero).toMatch(expected);
+    else {
+      // A real ask: the hero's question line, a whole sentence that asks
+      // (ends "?") or tells her the step (ends "."), about the venue call,
+      // and never the verdict's status words.
+      const ask = ((await page.locator('.hero h2.ask').first().textContent()) || '').trim();
+      expect(ask.length, 'the hero has a question line').toBeGreaterThan(0);
+      expect(ask, 'a whole sentence that asks or tells the step').toMatch(/^[A-Z].*[?.]$/);
+      expect(ask, 'about the open venue call').toMatch(/\b(place|venue|restaurant|workplace|at home)\b/i);
+      expect(ask, 'an ask, not a status').not.toMatch(/^(your next step|mostly on course|on course|all set|handled|done)\b/i);
+    }
     expect(hero).not.toMatch(/your next step/i);
   });
 }

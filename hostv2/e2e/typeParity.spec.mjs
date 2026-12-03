@@ -51,9 +51,14 @@ const ABBREVIATIONS = ['RSVP', 'RSVPs', 'QR', 'AM', 'PM', 'TBD', 'ID', 'OK', 'US
 const STATIONERY = '.inv2-paper, .inv2-card, .invite-card, .pv-card, [data-invite-paper]';
 
 // role → selector → the token it measures to.
+// A step or risk docked beside its list (#sheet-title[data-title-step]) is a
+// card's title at section size, by owner ruling (styles.css "A checklist step
+// docked beside its list", 12/1/2026). The page's large title is still on
+// screen at rest above it (.gk .lt, 28/800) and is measured as the screen
+// title (coordinator ruling, #417 flip triage, 12/3/2026: case (a)).
 const ROLES = [
-  { role: 'screen title', sel: '#sheet-title, [data-tt-title] .tt-name, .gk .lt', fs: 28, fw: 800 },
-  { role: 'section heading', sel: '.shelf-label:not(.srail-t), .bento-head, .hero .ef-sect, .sect > h2, .cal-group-label', fs: 20, fw: 700 },
+  { role: 'screen title', sel: '#sheet-title:not([data-title-step]), [data-tt-title] .tt-name, .gk .lt', fs: 28, fw: 800 },
+  { role: 'section heading', sel: '#sheet-title[data-title-step], .shelf-label:not(.srail-t), .bento-head, .hero .ef-sect, .sect > h2, .cal-group-label', fs: 20, fw: 700 },
   { role: 'small label', sel: '.t-label, #whats-counted .wc-bar-t, .palette-kind, .now-label, .eyebrow, .counted-caret, .eb-text, [data-tt-head] .tt-r1, .srail-t', fs: 15, fw: 600 },
   { role: 'pill', sel: '.vc-pill, .decopt-badge', fs: 13, fw: 600 },
   { role: 'verdict', sel: '.hero .verdict', fs: 17, fw: 400 },
@@ -106,7 +111,7 @@ const read = (page, where) => page.evaluate(({ where, ABBREVIATIONS, STATIONERY,
   return { bad, off };
 }, { where, ABBREVIATIONS, STATIONERY, ROLES });
 
-const walk = async (page, w) => {
+const walk = async (page, w, sections = SECTIONS) => {
   const bad = []; const off = [];
   const take = async (where) => { const r = await read(page, `${w} ${where}`); bad.push(...r.bad); off.push(...r.off); };
   await take('board');
@@ -117,7 +122,7 @@ const walk = async (page, w) => {
   }
   await goToStage(page, 'Plan');
   await settled(page);
-  for (const name of SECTIONS) {
+  for (const name of sections) {
     // On the phone's Your plan, Date & time is its own part row (data-yp-part),
     // not a section row: walk it the way theShellHasFourTabs does.
     if (name === 'Date & time' && await page.locator('[data-shell-tabs]').count()) {
@@ -155,6 +160,33 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
     expect(off, 'titles, section headings, labels, pills and the verdict measure their tokens').toEqual([]);
   });
 }
+
+// THE OLD SHELL KEEPS ITS TYPE COVERAGE UNTIL CUTOFF (coordinator ruling,
+// #417 flip triage, 12/3/2026). The two tests above walk the new shell (the
+// default). These are the same two on ?shell=old, as they read before
+// 389d92e: the rail's .srail-g rows, and no Date & time row (the old shell
+// opens the date from the board, not the rail).
+const OLD_SECTIONS = SECTIONS.filter((n) => n !== 'Date & time');
+test.describe('the old shell (?shell=old)', () => {
+  test.use({ shellOld: true });
+
+  test('the rail lists exactly the sections this walk opens — 1194x834', async ({ page }) => {
+    await boot(page, 1194, 834);
+    const rail = await page.locator('.srail-g .srail-row:not(.srail-stage)').evaluateAll((els) =>
+      els.map((e) => (e.getAttribute('aria-label') || '').split(' · ')[0]).filter((l) => l && !/^(This event|Search|Icons only)$/.test(l)));
+    expect(rail).toEqual(OLD_SECTIONS);
+  });
+
+  for (const [w, h] of [[390, 844], [1194, 834]]) {
+    test(`one scale, no capitals, no serif: the board, The Day, After and every section — ${w}x${h}`, async ({ page }) => {
+      test.setTimeout(240_000);
+      await boot(page, w, h);
+      const { bad, off } = await walk(page, w, OLD_SECTIONS);
+      expect(bad, 'no capitals, small caps or serif in the shell').toEqual([]);
+      expect(off, 'titles, section headings, labels, pills and the verdict measure their tokens').toEqual([]);
+    });
+  }
+});
 
 // THE HOME QUESTION KEEPS THE DISPLAY SIZE UNDER THE SIGN-IN ROW (live check of
 // 916415ce, 11/30/2026). Signed out at 1194x834, the "Not saved yet" row turned
