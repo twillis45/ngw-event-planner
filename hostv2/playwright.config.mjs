@@ -426,6 +426,8 @@ const VIEWPORT_INDEPENDENT = [
   '**/theInviteHasOnePath.spec.mjs',
   // Its own viewports, 390 and 1194 (guest photos live in Updates and questions, Guests path audit 12/3/2026).
   '**/guestPhotosLiveInUpdates.spec.mjs',
+  // Its own viewports, 390 and 1194 (Messages lives in Updates and questions, Guests path audit F-06, owner 12/3/2026).
+  '**/messagesLiveInUpdates.spec.mjs',
 ];
 
 const NON_RESPONSIVE = [...SELF_PINNED, ...VIEWPORT_INDEPENDENT];

@@ -16186,6 +16186,8 @@ export default function HostShellV2() {
               ...(partsNew ? {
                 photos: () => setSheet({ kind: 'guests-kit', page: 'updates', open: 'photos', from: here }),
                 photosPanel: () => <HostGuestPhotos eventId={event.id} event={event} onPhotos={setGuestPhotoList} />,
+                // Everything that went out, Everyone (audit F-06): the Messages sheet's helpers and their answers.
+                messageExtras: () => ({ helpers: (helperData.responsibilities || []).map(r => ({ id: r.helperId, name: r.helperName })), helperAnswers }),
               } : {
                 photos: over({ kind: 'guests', focus: 'updates' }),
               }),

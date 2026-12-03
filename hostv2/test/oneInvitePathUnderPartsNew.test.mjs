@@ -93,9 +93,6 @@ describe('under parts=new the Guest list\'s focused doors open the kit', () => {
 // PHOTOS HAVE THEIR KIT HOME (Guests path audit F-05, 12/3/2026; UX_12 §8a
 // line 209): guest photos live under the kit's Updates and questions. Under
 // ?parts=new the board's photos row opens Updates with "Photos from guests" up.
-// (Messages, F-06, stays its own sheet for now: it also lists what went to
-// vendors, co-hosts and helpers, which the kit's guests-only "Everything that
-// went out" does not, so folding it in would lose them.)
 describe('under parts=new guest photos open Updates and questions', () => {
   const P = { ...NEW, peopleMode: false };
   it('the board\'s photos row opens Updates with the photos sheet up', () => {
@@ -105,5 +102,23 @@ describe('under parts=new guest photos open Updates and questions', () => {
   });
   it('without parts=new the photos keep the old sheet', () => {
     expect(kitPageForSheet({ kind: 'guests', focus: 'photos' }, { ...OLD, peopleMode: false })).toBeNull();
+  });
+});
+
+// MESSAGES FOLDS INTO UPDATES AND QUESTIONS (Guests path audit F-06; owner,
+// 12/3/2026: "Do the recommended", option a). The kit's "Everything that went
+// out" gains an Everyone view (guests, vendors, co-hosts, helpers: the same
+// timeline the Messages sheet reads). Under ?parts=new, Messages in All
+// sections and search opens Updates and questions with Everyone on; under
+// ?parts=old the Messages sheet stays as it was.
+describe('under parts=new Messages opens Updates and questions, with Everyone on', () => {
+  const P = { ...NEW, peopleMode: false };
+  it('every Messages door lands on Updates, Everyone', () => {
+    const s = { kind: 'messages', entry: 'section_list' };
+    expect(kitPageForSheet(s, P)).toBe('updates');
+    expect(kitSheetForDoor(s)).toBe('everyone');
+  });
+  it('without parts=new the Messages sheet stays', () => {
+    expect(kitPageForSheet({ kind: 'messages' }, { ...OLD, peopleMode: false })).toBeNull();
   });
 });

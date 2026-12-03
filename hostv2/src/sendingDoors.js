@@ -24,6 +24,9 @@ export function kitPageForSheet(sheet, { guestsKitOn, partsNew, peopleMode } = {
   // the count, questions and updates each have a kit page. (The invites block's
   // routes go through inviteDoorFor below.)
   if (partsNew && !sheet.legacy && !peopleMode && sheet.kind === 'guests' && GUESTS_FOCUS_KIT[sheet.focus]) return GUESTS_FOCUS_KIT[sheet.focus];
+  // Messages folds into Updates and questions, its Everyone view (audit F-06;
+  // owner 12/3/2026, option a; UX_12 §8a line 208).
+  if (partsNew && !sheet.legacy && sheet.kind === 'messages') return 'updates';
   if (sheet.kind === 'guests' && !sheet.focus && !peopleMode) return 'guests';
   return null;
 }
@@ -32,7 +35,8 @@ export function kitPageForSheet(sheet, { guestsKitOn, partsNew, peopleMode } = {
 // Every other invite door (inviteDoorFor below) names its sheet as `open`.
 export const kitSheetForDoor = (sheet) => (sheet && sheet.kind === 'invite-sent' ? 'sent'
   : sheet && sheet.kind === 'guests-kit' ? sheet.open || null
-  : sheet && sheet.kind === 'guests' && sheet.focus === 'photos' ? 'photos' : null);
+  : sheet && sheet.kind === 'guests' && sheet.focus === 'photos' ? 'photos'
+  : sheet && sheet.kind === 'messages' ? 'everyone' : null);
 
 // ─── ONE INVITE PATH (owner report, 12/2/2026: "Old invite path showing up
 // under parts=new") ──────────────────────────────────────────────────────────

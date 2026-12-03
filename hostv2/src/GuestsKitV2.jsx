@@ -64,7 +64,7 @@ export function useKitBox() {
  * @param {boolean} p.sample     a sample plan
  * @param {object} p.actions     hostv2's own sheets for the kit's steps (kitHost.js), so nothing points elsewhere
  * @param {object} p.status      hostv2's saved line ({ msg, ok, action, onAction }), shown in the page where hostv4 shows its own
- * @param {string} p.openSheet   a sheet the page opens on, from a hostv2 door (?parts=new): 'sent' (What went out), 'send', 'words', 'copy' (Your invite), 'nudge' (Guests), 'photos' (Updates and questions)
+ * @param {string} p.openSheet   a sheet the page opens on, from a hostv2 door (?parts=new): 'sent' (What went out), 'send', 'words', 'copy' (Your invite), 'nudge' (Guests), 'photos', 'everyone' (Updates and questions)
  * @param {object} p.qr          the guest QR over this page ({ dataUrl, onShare, onDone }), ?parts=new
  */
 export default function GuestsKitV2({ event, page, backTo, save, push, onBack, sample, actions, status = null, openSheet = null, qr = null }) {

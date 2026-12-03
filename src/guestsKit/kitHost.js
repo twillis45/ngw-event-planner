@@ -15,6 +15,8 @@
 //   photos       hostv2's door to guest photos
 //   photosPanel  () => hostv2's guest-photo approval panel, shown in a sheet over
 //                Updates and questions (?parts=new; audit F-05, 12/3/2026)
+//   messageExtras () => { helpers, helperAnswers } for Everything that went out's
+//                Everyone view (?parts=new; audit F-06, 12/3/2026)
 import { createContext, useContext } from 'react';
 
 export const KitHostContext = createContext(null);

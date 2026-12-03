@@ -12,7 +12,7 @@
 //   - Who opened the invite: named only after a guest replied or asked.
 // Each reads its own server route on the account hostv2 signed in, and says
 // when it can't (signed out, not allowed, unavailable).
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { isAnnouncementsApiConfigured } from '@app/lib/api/announcements';
 import { isGuestMessagesApiConfigured, fetchInviteOpens } from '@app/lib/api/guestMessages';
 import { openedLine, openDayLine } from '@app/lib/guestInbox';
@@ -174,20 +174,40 @@ function Opens({ eventId }) {
 // rows, read from the same timeline (lib/messageTimeline): the invite, the
 // nudges and the updates, to whom, how, when and the true status. Read only.
 // Signed out, only what this device sent shows, and it says so.
-function WentOut({ ev }) {
+// EVERYONE, TOO (Guests path audit F-06; owner 12/3/2026, option a): the same
+// timeline the Messages sheet reads, for guests by default and, one tap over,
+// for everyone the plan wrote to (vendors, co-hosts, helpers). hostv2 hands in
+// its helpers and their answers (host.messageExtras); without it, Everyone
+// shows what the server and this device sent.
+function WentOut({ ev, startOn = 'guests' }) {
+  const host = useKitHost();
+  const [group, setGroup] = useState(startOn === 'all' ? 'all' : 'guests');
+  const ref = useRef(null);
+  useEffect(() => { if (startOn === 'all' && ref.current) { try { ref.current.scrollIntoView({ block: 'start' }); } catch { /* the page is still right */ } } }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [server, setServer] = useState({ status: 'loading' });
   useEffect(() => {
     let live = true;
     listSentMessages(ev.id).then((r) => { if (live) setServer(r); });
     return () => { live = false; };
   }, [ev.id]);
-  const { entries, note } = buildMessageTimeline({ event: ev, server });
-  const rows = filterTimeline(entries, 'guests');
+  const extras = (host && host.messageExtras && host.messageExtras()) || {};
+  const { entries, note, empty } = buildMessageTimeline({ event: ev, server, helpers: extras.helpers, helperAnswers: extras.helperAnswers });
+  const rows = filterTimeline(entries, group);
+  // NEVER COUNT WHAT IT COULDN'T READ (the Messages sheet's rule, Wave 2 group D):
+  // "nothing has gone" only when the history answered; an unreachable one is the
+  // note alone.
+  const knownEmpty = empty || entries.length > 0;
   return (
-    <section data-went-out>
+    <section data-went-out ref={ref}>
       <h3 className="sh">Everything that went out</h3>
+      <div className="seg" role="group" aria-label="Who it went to" data-went-group>
+        <button aria-pressed={group === 'guests'} onClick={() => setGroup('guests')}>Guests</button>
+        <button aria-pressed={group === 'all'} onClick={() => setGroup('all')}>Everyone</button>
+      </div>
       {server.status === 'loading' ? <p className="fine" role="status">Loading what the app sent…</p>
-        : !rows.length ? <p className="fine">Nothing has gone to guests yet. The invite, nudges and updates show here: to whom, how and when.</p> : (
+        : !rows.length ? (knownEmpty && <p className="fine" data-went-empty>{group === 'all'
+          ? 'Nothing has gone out yet. The invite, nudges, updates and what you send the people you’re hiring, co-hosts and helpers show here.'
+          : 'Nothing has gone to guests yet. The invite, nudges and updates show here: to whom, how and when.'}</p>) : (
           <div className="grp">
             {rows.map((e) => (
               <div className="row" key={e.key} data-went={e.key}>
@@ -275,7 +295,7 @@ export default function UpdatesPage({ ev, save, nav, status, openSheet = null })
       {host && host.openSignIn
         ? <p className="fine" data-updates-signed-out>Updates and guests’ questions need this plan saved to your account. <button className="link" onClick={host.openSignIn}>Sign in</button></p>
         : <p className="fine" data-updates-signed-out>Updates and guests’ questions need this plan saved to your account. Sign in from the current app first. <a className="link" href="../hostv2/">Open the current app</a></p>}
-      <WentOut ev={ev} />
+      <WentOut ev={ev} startOn={openSheet === 'everyone' ? 'all' : 'guests'} />
     </main>
   );
   return (
@@ -287,7 +307,7 @@ export default function UpdatesPage({ ev, save, nav, status, openSheet = null })
       <h3 className="sh">Questions</h3>
       <Questions eventId={ev.id} />
       <Opens eventId={ev.id} />
-      <WentOut ev={ev} />
+      <WentOut ev={ev} startOn={openSheet === 'everyone' ? 'all' : 'guests'} />
       <div className="grp" data-day-rows>
         <button className="row gk-go" data-send-details onClick={() => setDetails(true)}><span className="nm">Send the day’s details<small>Parking, what to wear, what to bring</small></span>{chev}</button>
         {photosOn && (
