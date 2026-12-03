@@ -86,7 +86,9 @@ test('a row tap opens the item in place: three groups, scrolled to the top', asy
   await expect(open).toBeVisible();
   const heads = await open.locator('[data-fo-sec] h3').evaluateAll((els) => els.map((e) => e.firstChild.textContent.trim()));
   expect(heads).toEqual(['Amount', 'Price', 'Where to buy']);
-  await expect(open.locator('[data-fo-sec="amount"]')).toContainText(/1\.5 lb a guest · 12 guests/);
+  // 12/3/2026: the Amount header now comes from lib/itemHostVoice and writes
+  // the rate as the fold's sum does, "1½" (owner: the line under it was wordy).
+  await expect(open.locator('[data-fo-sec="amount"]')).toContainText(/1½ lb a guest · 12 guests/);
   await expect(open.getByRole('button', { name: 'Mark Turkey bought' }).last()).toBeVisible();
   await expect(open.getByRole('button', { name: /^Low end · \$\d+/ })).toBeVisible();
   await expect(open.getByRole('button', { name: /^High end · \$\d+/ })).toBeVisible();

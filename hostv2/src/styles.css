@@ -3258,7 +3258,10 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .fg-track.done i{background:var(--ok)}
 .fg-items{max-height:0; opacity:0; overflow:hidden;
   transition:max-height .4s var(--ease-standard), opacity .3s var(--ease-standard)}
-.fgroup.open .fg-items{max-height:2000px; opacity:1; margin-top:6px}
+/* No height cap when open (12/2/2026): a 2000px cap clipped the last lines of a
+   long group on a phone (Cookout Food: 2,371px of rows), out of reach. The rows
+   mount only while the group is open, so the cap animated nothing anyway. */
+.fgroup.open .fg-items{max-height:none; opacity:1; margin-top:6px}
 .fgroup.open .fg-chev{transform:rotate(90deg)}
 .fstatus-row{display:flex; gap:var(--sp-2); margin:0 0 var(--sp-3)}
 .fstatus{flex:1; text-align:left; background:var(--card); border:1px solid var(--line-soft);

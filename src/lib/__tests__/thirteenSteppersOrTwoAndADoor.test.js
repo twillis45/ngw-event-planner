@@ -22,21 +22,23 @@ const ev = (dietCounts) => ({ id: 'd', type: 'Birthday', dietCounts });
 
 describe('the dietary rows fold the same way everywhere', () => {
   test('(premise) the vocabulary really is long enough for this to matter', () => {
-    expect(DIET_TAGS.length).toBe(13);
+    // 15 since 12/2/2026: Fish allergy and Sesame allergy count the invite's
+    // Fish and Sesame answers (owner OK). Was 13.
+    expect(DIET_TAGS.length).toBe(15);
   });
 
   test('THE FIX: an untouched event offers two, and a door to the rest', () => {
     const r = dietRowsFor(ev({}));
     expect(r.active).toEqual([]);
     expect(r.quick).toEqual(['Vegetarian', 'Vegan']);
-    expect(r.rest.length).toBe(11);
+    expect(r.rest.length).toBe(13);
     // Every tag is still reachable — this is a fold, not a deletion.
     expect([...r.quick, ...r.rest].sort()).toEqual([...DIET_TAGS].sort());
   });
 
   test('expanded shows everything and leaves nothing behind the door', () => {
     const r = dietRowsFor(ev({}), { expanded: true });
-    expect(r.quick.length).toBe(13);
+    expect(r.quick.length).toBe(15);
     expect(r.rest).toEqual([]);
   });
 

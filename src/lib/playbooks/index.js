@@ -30,7 +30,8 @@ import { answerText, answerList } from '../decisionType';
 import { marketFor } from '../marketFor';
 // A real price keeps its cents ($42.50, not $43): round to the cent, not the dollar.
 import { roundCurrency } from '../currency';
-import { guestDietCounts } from '../dietRows';
+import { guestDietCounts, dietCountsFor } from '../dietRows';
+import { guestsWhoSkip, anyProteinRule, meatlessMainGuests, meatlessMainNote, dietAlternatives, isProteinLine } from '../dietAlternatives';
 // No cycle: lodgingIntel reads destLodgingOptions, never this module — that
 // split exists precisely so the two can refer to one option list safely.
 import { lodgingKitchen } from '../lodgingIntel';
@@ -92,7 +93,7 @@ import { resolveEffectiveItem } from '../effectiveItem'; // FOOD-2A: read-only n
 import { buildCrabPlan } from '../crabPlan';
 import { isVendorBooked, bookedVendorIn, hiredVendors, isReconfirmable } from '../workstreams';
 import { crabsPerPicker, crabsPerBushel } from '../crabServing';
-import { kidCount, vegCount, veganCount, KID_PROTEIN_FACTOR } from '../appetite';
+import { kidCount, veganCount, KID_PROTEIN_FACTOR } from '../appetite';
 import { perHead } from '../perHead';
 import { getCompressionLevel, getStandardLeadProvenance, isGroundedLead } from '../workflowCompression';
 import { effectiveTimingProvenance, isGroundedTiming, timingConflict } from '../knowledge/timingProvenance';
@@ -5409,6 +5410,12 @@ const foodGroupFor = (p) => (p && p.category === 'food' && DESSERT_RE.test(Strin
 // label. Honest by framing: this is a "double-check this line" prompt (purchases have
 // no allergen data), not a hard claim. Patterns are scoped to avoid the obvious false
 // positives (butternut/coconut/nutmeg are NOT nut flags; "meat" alone isn't).
+// Phrases that name a burger or hot dog without being meat: a veggie burger,
+// and the bun line that names what it holds ("Burger + hot dog buns"). They are
+// cut out of a line's name before the meat words are matched, so "Grilled
+// portobello burgers" is not flagged "not veg" while "Burger patties" is
+// (12/2/2026). Cut, not vetoed: the rest of the name still flags.
+const MEATLESS_PHRASES = /\b(?:portobello|veggie|vegetable|plant-based|black bean|bean|tofu|impossible|beyond|meatless|mushroom)\s+(?:burgers?|patt(?:y|ies)|dogs?|hot ?dogs?)\b|\b(?:burger|hot ?dog|slider)s?(?:\s*(?:\+|and|&|\/)\s*(?:burger|hot ?dog|slider)s?)?\s+buns?\b/gi;
 const DIET_KEYWORDS = {
   'Nut allergy':  { re: /\b(peanut|almond|pecan|walnut|cashew|pistachio|hazelnut|praline|nuts?)\b/i, not: /butternut|coconut|nutmeg|doughnut|donut/i, label: 'nuts' },
   'Nut-free':     { re: /\b(peanut|almond|pecan|walnut|cashew|pistachio|hazelnut|praline|nuts?)\b/i, not: /butternut|coconut|nutmeg|doughnut|donut/i, label: 'nuts' },
@@ -5421,9 +5428,9 @@ const DIET_KEYWORDS = {
   'Soy':          { re: /\b(soy|soya|tofu|edamame|miso|tempeh|tamari|soybean)\b/i, label: 'soy' },
   'Sesame':       { re: /\b(sesame|tahini|hummus)\b/i, label: 'sesame' },
   'Egg':          { re: /\b(eggs?|mayo|mayonnaise|aioli|custard|meringue|quiche|frittata|omelet)\b/i, label: 'egg' },
-  'Vegetarian':   { re: /\b(beef|pork|chicken|ribs?|brisket|sausage|bacon|ham|turkey|fish|shrimp|crab|wings?|hot links?|oxtail|seafood|salmon|half-?smoke|meatball|lamb|charcuterie|salami|prosciutto|pepperoni|cured meat)\b/i, label: 'not veg' },
-  'Vegan':        { re: /\b(beef|pork|chicken|ribs?|brisket|sausage|bacon|ham|turkey|fish|shrimp|crab|wings?|oxtail|seafood|salmon|cheese|butter|cream|milk|eggs?|honey|yogurt|lamb|charcuterie|salami|prosciutto|pepperoni)\b/i, label: 'not vegan' },
-  'Pescatarian':  { re: /\b(beef|pork|chicken|ribs?|brisket|sausage|bacon|ham|turkey|wings?|oxtail|half-?smoke|hot links?|lamb|meatball|charcuterie|salami|prosciutto|pepperoni)\b/i, label: 'not pesc.' },
+  'Vegetarian':   { re: /\b(burgers?|hot ?dogs?|beef|pork|chicken|ribs?|brisket|sausage|bacon|ham|turkey|fish|shrimp|crab|wings?|hot links?|oxtail|seafood|salmon|half-?smoke|meatball|lamb|charcuterie|salami|prosciutto|pepperoni|cured meat)\b/i, strip: MEATLESS_PHRASES, label: 'not veg' },
+  'Vegan':        { re: /\b(burgers?|hot ?dogs?|beef|pork|chicken|ribs?|brisket|sausage|bacon|ham|turkey|fish|shrimp|crab|wings?|oxtail|seafood|salmon|cheese|butter|cream|milk|eggs?|honey|yogurt|lamb|charcuterie|salami|prosciutto|pepperoni)\b/i, strip: MEATLESS_PHRASES, label: 'not vegan' },
+  'Pescatarian':  { re: /\b(burgers?|hot ?dogs?|beef|pork|chicken|ribs?|brisket|sausage|bacon|ham|turkey|wings?|oxtail|half-?smoke|hot links?|lamb|meatball|charcuterie|salami|prosciutto|pepperoni)\b/i, strip: MEATLESS_PHRASES, label: 'not pesc.' },
   'Halal':        { re: /\b(pork|bacon|ham|sausage|hot links?|half-?smoke|wine|beer|liquor|cocktail|spirits?)\b/i, label: 'check halal' },
   'Kosher':       { re: /\b(pork|bacon|ham|shellfish|shrimp|crabs?|lobster|clams?|oysters?)\b/i, label: 'check kosher' },
   'Alcohol-free': { re: /\b(wine|beer|cocktail|spirits?|liquor|champagne|sangria|rum|vodka|whiskey|bourbon|tequila|prosecco|mimosa|cider|seltzer)\b/i, label: 'alcohol' },
@@ -5470,7 +5477,8 @@ export function itemDietaryFlags(name, activeDiets) {
   const out = [];
   for (const diet of activeDiets) {
     const m = DIET_KEYWORDS[diet];
-    if (m && m.re.test(n) && !(m.not && m.not.test(n))) out.push(m.label);
+    const t = m && m.strip ? n.replace(m.strip, ' ') : n;
+    if (m && m.re.test(t) && !(m.not && m.not.test(t))) out.push(m.label);
   }
   return [...new Set(out)];
 }
@@ -6055,7 +6063,11 @@ export function playbookFoodPlan(event, opts = {}) {
   // lib/appetite.js was created as "the one reader" and its header claimed both engines
   // used it. The copies were value-identical, so no numeric bug yet, but identical-today
   // is exactly how the crab tables drifted apart. One reader, for real now.
-  const vegN = vegCount(event);
+  // EVERY REPLIED DIET (owner OK, 12/2/2026): the one count, read once, drives the
+  // protein sizing and every alternative below through lib/dietAlternatives.js,
+  // the one rule table. A guest whose reply says Pescatarian, Halal or Shellfish
+  // moves the lines they cannot eat.
+  const _dietCounts = dietCountsFor(event);
 
   // PORTION SKEW — appetite-driven food (the PROTEINS) is over-bought when the crowd skews to
   // kids / light eaters / vegetarians. event.kidsCount (default 0 → today's flat math, byte-
@@ -6076,12 +6088,20 @@ export function playbookFoodPlan(event, opts = {}) {
   // roster mode doesn't re-sum the roster (appetite.kidCount's bandKids parameter exists
   // for exactly this call site).
   const _kids = kidCount(event, _rosterMode ? (sizing.band && sizing.band.kids) : undefined);
-  const proteinGuests = (_kids > 0 || vegN > 0) ? Math.max(1, guests - _kids * (1 - KID_PROTEIN_FACTOR) - vegN) : guests;
+  // Each protein line leaves out the replies whose rule excludes it (vegetarians
+  // every one, pescatarians the meat, a shellfish allergy the shellfish, halal
+  // the pork): lib/dietAlternatives guestsWhoSkip. Never below one.
+  const _dietRule = anyProteinRule(_dietCounts);
+  const proteinGuestsFor = (name) => Math.max(1, guests - _kids * (1 - KID_PROTEIN_FACTOR) - guestsWhoSkip(name, _dietCounts));
   // The appetite-driven mains a kid/light eater eats less of. Plural-tolerant on purpose
   // (matches "crabs", "ribs", "wings") — broader than the sourcing isProteinItem, whose
   // strict word boundaries miss plurals (that's why crabs weren't scaling). Used ONLY for
   // the kid portion-scale, so it can't shift sourcing/pricing behavior.
-  const isAppetiteFood = (name) => /(rib|chicken|brisket|sausage|hot ?link|half-?smoke|pork|beef|turkey|seafood|shrimp|prawn|fish|crab|crawfish|lobster|lamb|oxtail|wing|meatball|steak|burger|salmon|bacon|ham|goat|jerk|drumstick|thigh|fillet|filet|whiting|catfish|porg)/i.test(String(name || ''));
+  // Hot dogs are meat (they never shrank: 12/2/2026), and a bun or bread line is
+  // not, even when it names what it holds ("Burger + hot dog buns"): everyone
+  // eats a bun, the meatless main's burger included.
+  // One definition, in the diet rule table (lib/dietAlternatives isProteinLine).
+  const isAppetiteFood = isProteinLine;
 
   // CRAB-BUDGET-1: when a real, host-priced crab order exists (event.crabPlan
   // with at least one priced line), the dedicated crab-order card owns crab
@@ -6152,14 +6172,14 @@ export function playbookFoodPlan(event, opts = {}) {
       const pForQty = (effPerGuest !== p.qtyPerGuest) ? { ...p, qtyPerGuest: effPerGuest } : p;
       // Proteins size off the appetite-adjusted count (kids at 0.4, vegetarians/vegans at 0
       // — they eat the diet-derived veg main instead); everything else off the full guest
-      // count. _kids === 0 && vegN === 0 ⇒ proteinGuests === guests ⇒ no change.
+      // count. No kids and no replied diet ⇒ every line sizes to guests ⇒ no change.
       // Shellfish sizes to the host's declared PICKERS (see above) — a stronger,
       // host-stated signal than the kids/veg appetite adjustment, and the one the
       // rest of the app already claims to be using. Everything else is unchanged.
       const _itemName = swappedName || p.item;
       const _qtyGuests = (_pickers != null && isShellfish(_itemName))
         ? _pickers
-        : (((_kids > 0 || vegN > 0) && isAppetiteFood(_itemName)) ? proteinGuests : guests);
+        : (((_kids > 0 || _dietRule) && isAppetiteFood(_itemName)) ? proteinGuestsFor(_itemName) : guests);
       // ── The blue-crab line reads through the crab engine, it does not re-derive ──
       // These two disagreed in production, on one screen: the food row said
       // "12.6 dozens · ¾ dozen/guest × 18 guests" (~151 crabs) while the crab plan
@@ -6390,7 +6410,14 @@ export function playbookFoodPlan(event, opts = {}) {
   // re-declaration here; the protein base already nets these guests out.)
   // A caterer cooks for every guest, the vegetarians included (the same gate
   // hostCooksIt reads): no grocery main on top of the catering line.
-  if (vegN > 0 && !_foodOffPlate) {
+  // WHO JOINS THE MEATLESS MAIN (owner OK, 12/2/2026), by the one rule table:
+  // vegetarians and vegans always; pescatarians, halal, kosher, shellfish- and
+  // fish-allergic guests when every main the host is buying (not skipped) is off
+  // their plate. A pescatarian at a fish fry eats the fish; at a cookout, this.
+  const _mains = list.filter((it) => it && it.group === 'Food' && !it.skipped && !it.dietDerived && isAppetiteFood(it.item)).map((it) => it.item);
+  const _joiners = meatlessMainGuests(_mains, _dietCounts);
+  const mainN = _joiners.n;
+  if (mainN > 0 && !_foodOffPlate) {
     const { name: vegDish, vegan: veganMain, check: veganCheck } = plannedVegMain(playbook, event);
     // A PLATE OF TWO DISHES IS TWO LINES (owner, 11/24/2026): "Stuffed peppers +
     // grilled veg platter" searched the store for one thing. The plate splits at
@@ -6401,18 +6428,16 @@ export function playbookFoodPlan(event, opts = {}) {
     // vegan mark.
     const [vegMainDish, vegSideDish] = vegDish.split(/\s+(?:\+|plus)\s+/i).map((s) => s.trim()).filter(Boolean)
       .reduce((acc, s, i) => (i === 0 ? [s] : [acc[0], acc[1] ? `${acc[1]} + ${s}` : s]), []);
-    const forN = `(for ${vegN} ${vegN === 1 ? 'guest' : 'guests'})`;
+    const forN = `(for ${mainN} ${mainN === 1 ? 'guest' : 'guests'})`;
     list.push({
       id: 'diet-veg', group: 'Food', item: `${vegMainDish} ${forN}`,
-      short: `${vegMainDish} · ${vegN}`, owner: '', qty: vegN, unit: 'servings', essential: true, where: ['Grocery'],
-      qtyOverridden: false, baseQty: vegN, perGuest: null,
-      low: Math.round(vegN * VEG_MAIN_PER_SERVING[0] * pf), high: Math.round(vegN * VEG_MAIN_PER_SERVING[1] * pf), units: vegN, unitBase: 'servings',
+      short: `${vegMainDish} · ${mainN}`, owner: '', qty: mainN, unit: 'servings', essential: true, where: ['Grocery'],
+      qtyOverridden: false, baseQty: mainN, perGuest: null,
+      low: Math.round(mainN * VEG_MAIN_PER_SERVING[0] * pf), high: Math.round(mainN * VEG_MAIN_PER_SERVING[1] * pf), units: mainN, unitBase: 'servings',
       perUnitLow: roundCurrency(VEG_MAIN_PER_SERVING[0] * pf), perUnitHigh: roundCurrency(VEG_MAIN_PER_SERVING[1] * pf),
       costProvenance: VEG_MAIN_PROVENANCE,
       skipped: !!skip['diet-veg'], locked: ('diet-veg' in lockedMap) ? Math.max(0, roundCurrency(Number(lockedMap['diet-veg']) || 0)) : null,
-      note: veganMain
-        ? ['So your vegan and vegetarian guests have a real main, not just sides. This one is vegan: no meat, fish, dairy, eggs or honey.', labelCheckSentence(veganCheck)].filter(Boolean).join(' ')
-        : 'So your vegetarian/vegan guests have a real main, not just sides.',
+      note: meatlessMainNote({ groups: _joiners.groups, vegan: veganMain, check: veganMain ? labelCheckSentence(veganCheck) : null }),
       forgotten: false, dietDerived: true,
       ...(veganMain ? { vegan: true } : {}),
       // The regional factor moved this band, so the line says so (audit G #6).
@@ -6422,9 +6447,9 @@ export function playbookFoodPlan(event, opts = {}) {
       const side = vegSideDish.charAt(0).toUpperCase() + vegSideDish.slice(1);
       list.push({
         id: 'diet-veg_side', group: 'Food', item: `${side} ${forN}`,
-        short: `${side} · ${vegN}`, owner: '', qty: vegN, unit: 'servings', essential: true, where: ['Grocery'],
-        qtyOverridden: false, baseQty: vegN, perGuest: null,
-        low: 0, high: 0, units: vegN, unitBase: 'servings', perUnitLow: 0, perUnitHigh: 0,
+        short: `${side} · ${mainN}`, owner: '', qty: mainN, unit: 'servings', essential: true, where: ['Grocery'],
+        qtyOverridden: false, baseQty: mainN, perGuest: null,
+        low: 0, high: 0, units: mainN, unitBase: 'servings', perUnitLow: 0, perUnitHigh: 0,
         skipped: !!skip['diet-veg'], locked: null, forgotten: false, dietDerived: true,
         partOf: 'diet-veg', pricedWith: 'diet-veg',
         note: 'The side for the vegetarian main; its price is in the main\'s line.',
@@ -6674,6 +6699,10 @@ export function playbookFoodPlan(event, opts = {}) {
       id: p.id, group: 'Supplies', item: p.item, short: shortItem(p.item),
       qty, unit: shortUnit(p.unit, qty), essential: !!p.essential, where: [...new Set([...(p.where || []), ...extraSupplyStores(p.item)])],
       cat: p.category || 'other', buyAt: p.buyAt || null, perGuest: null, basis: '',
+      // ADDITIVE, read by lib/itemHostVoice only (owner, 12/2/2026, host speak):
+      // the supply's own per-guest rate, so an opened item can say "About 1½ sets
+      // a guest". Nothing that prices or counts reads it.
+      qtyPerGuest: Number(p.qtyPerGuest) > 0 ? Number(p.qtyPerGuest) : null,
       qtyOverridden: qOver != null, baseQty,
       low: Math.round(units * uLow * pf), high: Math.round(units * uHigh * pf),
       units, unitBase: p.unit || '', perUnitLow: Math.round(uLow * pf * 100) / 100, perUnitHigh: Math.round(uHigh * pf * 100) / 100,
@@ -6749,6 +6778,44 @@ export function playbookFoodPlan(event, opts = {}) {
       const nouns = dish.priceCovers.map((id) => priceNoun((_lineById.get(id) || {}).item)).filter(Boolean);
       const said = nouns.length > 1 ? `${nouns.slice(0, -1).join(', ')} and ${nouns[nouns.length - 1]}` : nouns[0];
       dish.priceNote = `Price covers the ${said} too`;
+    }
+  }
+
+  // THE OTHER REPLIES (owner OK, 12/2/2026), placed after the brought and
+  // priced-with marks are set so it can see them: gluten-free buns, a dessert when
+  // every dessert names the allergen, a drink when every drink is alcohol, and
+  // notes for nuts, halal and kosher. lib/dietAlternatives decides; this only
+  // writes its answer onto the list. Food stand-ins stay off a catered plate.
+  {
+    const _alt = dietAlternatives({ list, counts: _dietCounts, guests, playbook });
+    for (const r of _alt.reduce) {
+      const it = list.find((x) => x.id === r.id);
+      const was = Number(it && it.qty) || 0;
+      if (!it || !(was > r.by)) continue;
+      const k = (was - r.by) / was;
+      it.qty = Math.round((was - r.by) * 100) / 100;
+      it.baseQty = it.qty;
+      if (it.units != null) it.units = it.qty;
+      it.low = Math.round((Number(it.low) || 0) * k);
+      it.high = Math.round((Number(it.high) || 0) * k);
+      it.dietShare = { to: r.to, by: r.by };
+    }
+    for (const a of _alt.add) {
+      const group = a.group || 'Food';
+      if (_foodOffPlate && group !== 'Drinks') continue;
+      list.push({
+        id: a.id, group, item: a.item, short: a.short, owner: '', qty: a.qty, unit: a.unit, essential: true,
+        where: a.where || ['Grocery'], qtyOverridden: false, baseQty: a.qty, perGuest: null,
+        low: a.low, high: a.high, units: a.qty, unitBase: a.unit,
+        perUnitLow: a.perUnitLow != null ? a.perUnitLow : null, perUnitHigh: a.perUnitHigh != null ? a.perUnitHigh : null,
+        skipped: !!skip[a.id], locked: (a.id in lockedMap) ? Math.max(0, roundCurrency(Number(lockedMap[a.id]) || 0)) : null,
+        note: a.note, forgotten: false, dietDerived: true, dietSwap: { tag: a.tag, standsInFor: a.standsInFor },
+        geoBasis: basketBasis,
+      });
+    }
+    for (const n of _alt.notes) {
+      const it = list.find((x) => x.id === n.id);
+      if (it && !(it.dietNotes || []).includes(n.text)) it.dietNotes = [...(it.dietNotes || []), n.text];
     }
   }
 
