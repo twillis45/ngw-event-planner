@@ -2,7 +2,7 @@
   {
     "date": "2026-12-03",
     "through": "v2026.12.03.2",
-    "headline": "Phone numbers and emails are checked as you type them",
+    "headline": "Phone numbers and emails are checked for you",
     "bullets": [
       "Phone numbers read one way everywhere, like (240) 555-0123, however they were typed.",
       "If a number or email isn’t quite right, a short line under the field says what to fix. What you typed is kept.",
