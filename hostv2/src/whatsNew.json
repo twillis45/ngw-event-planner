@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-03",
+    "through": "v2026.12.03.8",
+    "headline": "Your guest list says when you can nudge again",
+    "bullets": [
+      "When everyone who hasn’t replied was nudged in the last 3 days, the Guests page says so, for example “Nudged 4 on Tue. You can nudge again Fri.”",
+      "A guest you nudged by text now shows “text opened on your phone”, since only you know whether you pressed send."
+    ]
+  },
+  {
+    "date": "2026-12-03",
     "through": "v2026.12.03.7",
     "headline": "Your guests see who gets their phone or email",
     "bullets": [

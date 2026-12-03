@@ -7,7 +7,7 @@
 // from #272: a question, then names, the invite, the count after the reply-by
 // date, then nudging whoever hasn't replied.
 import { proposeReplyBy } from './replyBy';
-import { nudgeRecipients, nudgeCount, wasInvited } from './replyNudge';
+import { nudgeRecipients, nudgeCount, wasInvited, nudgeWaitLine } from './replyNudge';
 import { rsvpState } from './rsvp';
 import { guestCountFor } from './guestCountFor';
 import { partPath, partQuestions } from './partPath';
@@ -39,6 +39,8 @@ export const GUESTS_PART = {
           : current === 'replies' && s.toNudge ? { step: 'replies', kind: 'nudge', label: nudgeLabel(s.toNudge) }
             // No one to nudge because no phone or email is on file (owner, 11/26/2026: "Yes add button").
             : current === 'replies' && s.noReach ? { step: 'replies', kind: 'reach', label: 'Add how to reach them' }
+              // Everyone still out was nudged lately: the wait, said, not a button (2a, 12/3/2026).
+              : current === 'replies' && s.nudgeWait ? { step: 'replies', kind: 'wait', label: s.nudgeWait }
               : null),
 };
 
@@ -127,7 +129,7 @@ export function guestPathState(ev, { now = new Date(), waiting = 0 } = {}) {
   const named = guests.length;
   const pad = (n) => String(n).padStart(2, '0');
   const today = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
-  const reach = nudgeRecipients(ev);
+  const reach = nudgeRecipients(ev, now);
   // Sent another way (a shared link, no per-guest record): every guest had it,
   // and the nudge list now reads that too (lib/replyNudge, 12/3/2026), so those
   // who haven't replied and can't be reached come from it (live check, 11/29/2026).
@@ -154,6 +156,7 @@ export function guestPathState(ev, { now = new Date(), waiting = 0 } = {}) {
     // guestMode 'count' and a number, and was read as "Locked".
     locked: ev.guestMode === 'count' && ev.guestCountLocked === true ? Number(ev.guestCount) || 0 : 0,
     toNudge: nudgeCount(reach),
+    nudgeWait: nudgeWaitLine(reach, now),
     noReach: noReachIds.length,
     noReachIds,
     replied: guests.filter((g) => hadIt(g) && answered(g)).length,

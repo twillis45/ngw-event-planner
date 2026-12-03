@@ -28349,7 +28349,7 @@ export default function HostShellV2() {
                             contact fields and helper roles cannot drift apart
                             between the two expressions, and no guest ever has
                             two live copies of their own inputs. */}
-                        {/* "Nudged Nov 21 · emailed — Delivered" / "… · texted by you"
+                        {/* "Nudged Nov 21 · emailed — Delivered" / "… · text opened on your phone"
                             (owner ruling, 11/20/2026; words in lib/replyNudge). */}
                         {g.nudgedAt ? (
                           <p className="of" data-guest-nudged={g.id} style={{ margin: '2px 0 0', paddingLeft: 'calc(32px + var(--sp-2))' }}>
