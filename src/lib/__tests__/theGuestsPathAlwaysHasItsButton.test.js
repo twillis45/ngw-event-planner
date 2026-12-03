@@ -26,19 +26,17 @@ test('replies came in by the link, and those still out have no phone or email: a
 });
 
 // R1 (12/3/2026): after a link share with no per-guest record the whole list
-// had it, so nobody is late and Replies is current. The nudge reaches only
-// guests with a per-guest record (lib/replyNudge), so these two get no button
-// yet, as a stamped link share already did before #454. Whether the nudge
-// should reach link-share guests is open with the coordinator; this pins
-// today's answer so a change to it is deliberate.
-test('replies came in by the link, and those still out can be reached: Replies is current, nobody is late', () => {
+// had it, so nobody is late and Replies is current. The owner's call (12/3,
+// "Texts now, email later"): a shared-link guest with a phone is nudged by
+// text; Bo, with only an email, is not emailed (lib/replyNudge linkEmailOnly).
+test('replies came in by the link, and those still out can be reached: Replies is current, nobody is late, the phone is nudged', () => {
   const ev = plan([
     { id: 'g1', name: 'Ada Pine', rsvp: 'Yes' },
     { id: 'g2', name: 'Bo Reed', rsvp: '', email: 'bo@example.com' },
     { id: 'g3', name: 'Cy Lane', rsvp: '', phone: '555-0101' },
   ]);
   expect(guestPathState(ev, { now }).lateCount).toBe(0);
-  expect(action(ev)).toEqual({ step: 'replies', label: null });
+  expect(action(ev)).toEqual({ step: 'replies', label: 'Nudge the one you can reach' });
 });
 
 test('NEGATIVE CONTROL: nothing sent and no replies: the invite step, as before', () => {
