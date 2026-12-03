@@ -716,7 +716,9 @@ export function getPendingCount() { return getPending().length; }
 // ─── A PLAN FROM ANOTHER ACCOUNT: THE TWO WAYS ON (owner's iPad, 12/3/2026) ───
 // Fields that belong to the original plan's guests and sends, never a copy's:
 // its reply link, what went out and when, and each guest's reply and invite.
-const PLAN_ONLY_KEYS = /^(rsvpCode|invitesSent|sendLedger|guestTold|nudge|lastNudge|guestLink|_cloudUpdatedAt|_cohostOf)/;
+// A pass belongs to the account that bought it (owner, 12/3/2026): passPurchased,
+// passPurchasedAt and the rest stay with the original.
+const PLAN_ONLY_KEYS = /^(rsvpCode|invitesSent|sendLedger|guestTold|nudge|lastNudge|guestLink|_cloudUpdatedAt|_cohostOf|passPurchased)/;
 const GUEST_ONLY_KEYS = /^(rsvp|plusOneRsvp|datePicks|invited|nudged|replied|responded|reply|told)/i;
 /**
  * "Save a copy to this account": a new plan, with a new id, in the account
@@ -731,6 +733,8 @@ export function planCopy(event) {
     copy.guests = event.guests.map((g) => (g && typeof g === 'object'
       ? Object.fromEntries(Object.entries(g).filter(([k]) => !GUEST_ONLY_KEYS.test(k))) : g));
   }
+  // It says it is a copy (owner, 12/3/2026), so two plans never share a name.
+  copy.name = (String(event.name || '').trim() || 'Your plan') + ' (copy)';
   return copy;
 }
 export async function copyToAccount(event) {
