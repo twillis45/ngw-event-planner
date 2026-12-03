@@ -2,7 +2,7 @@
 // A host found "The spread & shopping" confusing; the section is "Food &
 // drinks". A host who learned the old name and types "spread" into Search
 // still lands on it, and so does "menu". Made-up plan.
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, goToStage, partTitle } from './fixtures.mjs';
 
 const EV = { id: 'cust-food-name', name: 'Pie night at ours', type: 'Dinner Party', createdAt: '2026-11-20', date: dateIn(18),
   guestMode: 'count', guestEstimate: 10, guestCountSource: 'host', guests: [], vendors: [], budget: [], timeline: [] };
@@ -17,10 +17,15 @@ test(`Search "${word}" lands on Food, drinks & supplies`, async ({ page }) => {
   }, EV);
   await page.goto('?elegant=1');
   await settled(page);
-  await page.locator('[data-tt-bar]').getByRole('button', { name: 'Search' }).click();
+  // The new shell's phone keeps Search on Your plan (flip triage, door): the
+  // tab, then its search row, as she would.
+  await goToStage(page, 'Your plan');
+  await page.locator('[data-yp-search]').click();
   await page.getByRole('combobox', { name: 'Search places and plans' }).fill(word);
   const row = page.locator('.palette-row', { hasText: 'Food, drinks & supplies' });
   await expect(row).toHaveCount(1);
   await row.click();
-  await expect(page.locator('#sheet-title')).toHaveText('Food, drinks & supplies');
+  // Food is a part page: its title is the page's h1 (partTitle), #sheet-title
+  // under ?parts=old.
+  await expect(partTitle(page)).toHaveText('Food, drinks & supplies');
 });

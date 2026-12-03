@@ -66,6 +66,13 @@ const boot = async (page) => {
   await settled(page);
 };
 
+// THE OPEN SURFACE (flip triage, 12/3/2026): a door now opens a part page (or,
+// one tap down, a sheet over it), and the probes take the LAST match of their
+// root, so this is fixtures' partSurface: the sheet, else the part page that is
+// not under one, else the Guests kit. '.sheet' alone matched nothing on a part
+// page and the probes fell back to document.body.
+const SURFACE = '.sheet, [data-parts-kit]:not([data-under]), [data-guests-kit]';
+
 const sorted = (a) => [...new Set(a)].sort();
 const probe = async (page, root, project) => ({
   9: TOUCH.test(project) ? sorted(await page.evaluate(underFloor, [root, FLOOR, null, false])) : [],
@@ -144,7 +151,7 @@ test.describe('every sheet keeps the cohesion rules', () => {
       await boot(page);
       await openSectionByName(page, door, { settle: 600 });
       await sheetSettled(page);
-      check(await probe(page, '.sheet', info.project.name), door, info.project.name);
+      check(await probe(page, SURFACE, info.project.name), door, info.project.name);
     });
   }
 
@@ -189,7 +196,7 @@ test.describe('nothing tappable is clipped at iPad Safari landscape, 1000x690', 
       await boot(page);
       await openSectionByName(page, door, { settle: 600 });
       await sheetSettled(page);
-      await clipOnly(page, '.sheet', door);
+      await clipOnly(page, SURFACE, door);
     });
   }
   test('an opened vendor, with its status picker', async ({ page }) => {

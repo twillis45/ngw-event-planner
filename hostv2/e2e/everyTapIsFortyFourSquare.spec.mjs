@@ -193,9 +193,32 @@ test.describe('the controls audit 2 measured under 44 (390, touch)', () => {
     // (11/23/2026), the pill's buttons after, and on the new shell (the default
     // since 12/1/2026) its tab bar.
     found.push(...await judge(page, '.stagewrap', '.day-sec > .ev-eyebrow, [data-tt-bar] button, [data-shell-tabs] button'));
+    // After's money rows as button.line are the old After stage's (#417), so
+    // this step is pinned to ?parts=old. The new After page's own controls are
+    // held by "Wanda, new path: After's own controls", below.
+    await page.goto('?elegant=1&parts=old');
+    await settled(page);
     await viaMenu(page, 'After');
     found.push(...await judge(page, '.app', 'button.line'));
     expect(found).toEqual([]);
+  });
+
+  // The new-path counterpart of the pinned After step above (#417): After is a
+  // path since the flip (afterIsAPath), and every control on its page, the
+  // money rows, the steps, the fold and the one bottom button, meets the floor.
+  test('Wanda, new path: After\'s own controls', async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('ngw-hostv2-last-event', 'ev-x-wanda');
+      localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
+      localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+    });
+    await page.goto('?elegant=1');
+    await settled(page);
+    await viaMenu(page, 'After');
+    await expect(page.locator('[data-after-page]')).toBeVisible({ timeout: 15_000 });
+    expect(await judge(page, '[data-after-page]', 'button, a[href], summary, [role="button"], input, select')).toEqual([]);
   });
 
   test('the reveal: "Your original description"', async ({ page }) => {

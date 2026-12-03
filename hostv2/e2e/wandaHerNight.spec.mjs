@@ -132,6 +132,8 @@ test('P1-2: the Venue sheet does not re-ask about a booked hall, and Save is not
 test('P1-9: Make it yours opens on her story and meaning', async ({ page }) => {
   await openWanda(page);
   await openSectionByName(page, 'Make it yours');
+  // "Make it yours" opens its part page since the flip (#417); the sheet is its ⋯.
+  await openPartMore(page, 'meaning', 'All five on one page');
   await settled(page);
   const sheet = partSurface(page);
   await expect(sheet.getByLabel('Their story, in a line or two')).toHaveValue('30 years in the Army, turning 50');

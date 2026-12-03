@@ -357,7 +357,11 @@ const railRow = (page, name) => page.locator('.srail-row:not([data-shell-plan])'
 const openRailRow = async (page, name, timeout) => {
   const rail = railRow(page, name);
   await closeOpenSheets(page);
-  if (!(await rail.filter({ visible: true }).count()) && await page.locator('[data-shell-menu]').isVisible()) {
+  // Decide by the menu's own state, not the rows': a sidebar still sliding shut
+  // counts its rows as visible for a beat, and a click then lands on a row
+  // that goes hidden (p1, tablet, after goToStage). openShellMenu is a no-op
+  // when the menu is already open.
+  if (await page.locator('[data-shell-menu]').isVisible()) {
     await openShellMenu(page, timeout);
   }
   const seen = rail.filter({ visible: true }).first();
@@ -512,6 +516,10 @@ export const goToStage = async (page, label, opts = {}) => {
     await bar.getByRole('button', { name: label, exact: true }).click({ timeout });
     return;
   }
+  // Your plan is the new shell's place. Where there is none (the landscape
+  // phone keeps the old board, p2b), the board's blocks are already on the
+  // board, so there is nowhere to go: a no-op, not a walk into the old menu.
+  if (label === 'Your plan' && !(await page.locator('[data-shell-tabs], [data-shell-side] [data-shell-place]').count())) return;
   // The new shell has no Create stage: Create is "+ New plan" in the plan
   // switcher (theShellHasFourTabs, "Create is '+ New plan'"). #417 flip, 12/3.
   if (label === 'Create' && await page.locator('[data-shell-tabs], [data-shell-side]').count()) {

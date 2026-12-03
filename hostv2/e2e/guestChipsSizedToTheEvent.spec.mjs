@@ -5,7 +5,7 @@
 // to EVERY event type. One tap would have quintupled every food, cake and
 // tableware quantity on the plan. Engine proof:
 // src/lib/__tests__/fiftySeventyFiveOneHundredForTenGuests.test.js.
-import { test, expect, settled } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, openPartMore } from './fixtures.mjs';
 
 const tapText = (page, src) => page.evaluate((s) => {
   const rx = new RegExp(s, 'i');
@@ -37,7 +37,10 @@ const openCalls = async (page, type) => {
   }, type);
   await page.goto('?elegant=1');
   await settled(page);
-  await tapText(page, 'Calls to make');
+  // The calls page keeps every call one tap down (flip triage C3): Calls to
+  // make from its door, then its ⋯ "Every call on one page", as she would.
+  await openSectionByName(page, 'Calls to make');
+  await openPartMore(page, 'calls', 'Every call on one page');
   await page.waitForTimeout(1600);
   await settled(page);
 };

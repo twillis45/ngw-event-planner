@@ -210,7 +210,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero }) {
  * @param {object} p.status    the shell's saved line ({ msg, ok, action, onAction })
  * @param {object} p.actions   the shell's own sheets and closures for each step
  */
-export default function PartsKitV2({ event, page, backTo, onBack, save, status = null, foodPlan, noKitchen, capacity, spend, costRows, calls = null, heroes = null, engine = null, beside = false, under = false, auto = false, dinnerIds = null, risks = null, cardOwnsAction = false, actions }) {
+export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack, save, status = null, foodPlan, noKitchen, capacity, spend, costRows, calls = null, heroes = null, engine = null, beside = false, under = false, auto = false, dinnerIds = null, risks = null, cardOwnsAction = false, actions }) {
   const layout = useLayout();
   const box = useKitBox();
   const [wide1440, setWide1440] = useState(() => { try { return window.matchMedia('(min-width: 1440px)').matches; } catch { return false; } });
@@ -226,6 +226,35 @@ export default function PartsKitV2({ event, page, backTo, onBack, save, status =
   // publishes its right edge, in the frame's own coordinates, so the two meet
   // exactly whatever the sidebar's width.
   const ref = useRef(null);
+  // THE PAGE RISES FROM THE ROW THAT OPENED IT (coordinator ruling 12/2/2026):
+  // the same entrance as the sheet it replaces: `sheetrise`, the same tokens
+  // and origin rule as the shell's sheet effect (HostShellV2, "MEASURED WITH
+  // THE ANIMATION OFF"), with no new curve. Reduced motion is the global kill
+  // (styles.css, prefers-reduced-motion: every animation none), and the
+  // resting state is transform none, opacity 1. A page under a card is not
+  // arriving, so it does not rise.
+  // The frame inset (useKitBox) lands a beat after the page mounts, so within
+  // the arrival the origin is measured again against where the page settles;
+  // a later resize is not an arrival and does not replay it.
+  const arrivalRef = useRef({ page: null, t: 0 });
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || under) return;
+    const now = Date.now();
+    if (arrivalRef.current.page !== page) arrivalRef.current = { page, t: now };
+    else if (now - arrivalRef.current.t > 600) return;
+    const tap = tapRef && tapRef.current;
+    let fromY = 24;
+    el.style.animation = 'none';
+    void el.offsetHeight;
+    if (tap && Date.now() - tap.t < 1200) {
+      const r = el.getBoundingClientRect();
+      fromY = Math.max(0, Math.min(320, Math.round(tap.y - r.top)));
+    }
+    el.style.setProperty('--from-y', fromY + 'px');
+    el.style.setProperty('--sheet-ms', Math.round(Math.max(240, Math.min(520, fromY / 0.7))) + 'ms');
+    el.style.animation = '';
+  }, [page, box]); // eslint-disable-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
     const wrap = document.querySelector('.stagewrap');
     if (!beside || !wrap || !ref.current) return undefined;

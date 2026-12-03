@@ -4,7 +4,7 @@
 // ("$50/head"). The hint read `guestCount || guestEstimate` and skipped the
 // guest list, so a host who had only typed in names got no per-head figure,
 // while every other surface counted those names (guestCountFor).
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openVendorCards } from './fixtures.mjs';
 
 test('a list-only event shows the caterer per head', async ({ page }) => {
   await page.addInitScript((e) => {
@@ -24,7 +24,7 @@ test('a list-only event shows the caterer per head', async ({ page }) => {
   });
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, /hiring/i);
+  await openVendorCards(page);   // the cards are one tap down from the vendors page (#417)
   await settled(page);
   await expect(page.locator('.vc-cat', { hasText: /Catering/ }).first()).toContainText('$50/head');
 });

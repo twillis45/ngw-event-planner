@@ -42,14 +42,14 @@
 // expected, the sweep is measuring less than it claims and says so.
 import { test, expect } from './fixtures.mjs';
 
-const boot = async (page) => {
+const boot = async (page, query = '?elegant=1') => {
   await page.addInitScript(() => {
     localStorage.setItem('ngw-hostv2-last-event', 'test-day-before-vendors');
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     localStorage.setItem('ngw-welcomed', '1');
     localStorage.setItem('ngw-v2-welcomed', '1');
   });
-  await page.goto('?elegant=1');
+  await page.goto(query);
   await page.waitForFunction(() => {
     const s = document.querySelector('.splash');
     if (s && parseFloat(getComputedStyle(s).opacity) > 0.01) return false;
@@ -171,9 +171,9 @@ const sectionRows = async (page) => {
  * while the sweep still reported success on the handful it managed. Twelve
  * sections open this way; four did the other way.
  */
-const openSection = async (page, label) => {
+const openSection = async (page, label, query) => {
   try {
-    await boot(page);
+    await boot(page, query);
     // Same rule as sectionRows: use the door this viewport actually has.
     const railBtn = page.locator('.srail button', { hasText: label }).first();
     if (await page.locator('.srail button').count()) {
@@ -241,12 +241,17 @@ test.describe('the accessibility floor', () => {
     // somewhere the screen reader says does not exist — worse than never having
     // claimed it.
     test.setTimeout(180_000);
-    await boot(page);
+    // Pinned to the old path (#417): its sections open as modal sheets. Since the
+    // flip a section opens its part page, which is not a dialog. The new-path
+    // counterpart is aPartsMoreSheetHoldsTheFocus (every part page's modal ⋯
+    // sheet); the Guests kit's sheets are held by aKitSheetHoldsTheFocus.
+    const OLD = '?elegant=1&parts=old';
+    await boot(page, OLD);
     const rows = await sectionRows(page);
     const findings = [];
     let checked = 0;
     for (const label of rows) {
-      if (!await openSection(page, label)) continue;
+      if (!await openSection(page, label, OLD)) continue;
       const claims = await page.evaluate(() => {
         const s = document.querySelector('.sheet');
         return !!(s && s.getAttribute('aria-modal') === 'true');

@@ -57,6 +57,8 @@ test('You & settings: toggles say On or Off, the hero is "Your setup", and both 
 test('Make it yours: the intro names where her words go, and every placeholder is an example', async ({ browser }) => {
   const { ctx, page } = await boot(browser);
   await open(page, 'Make it yours');
+  // "Make it yours" opens its part page since the flip (#417); the sheet is its ⋯.
+  await openPartMore(page, 'meaning', 'All five on one page');
   const sheet = partSurface(page);
   await expect(sheet).toContainText('Your words go into the day’s schedule, the toast and the note we draft the day before. Nothing here is required.');
   const phs = await sheet.locator('input.field, textarea.field').evaluateAll((els) => els.filter((e) => e.getClientRects().length && e.placeholder).map((e) => e.placeholder));
@@ -203,6 +205,8 @@ test('Reconfirm your vendors: a ready row says "Read it first", and the draft is
 test('#43: a primary with nothing to save is a quiet button at full contrast, never a dimmed lit one', async ({ browser }) => {
   const { ctx, page } = await boot(browser);
   await open(page, 'Make it yours');
+  // "Make it yours" opens its part page since the flip (#417); the sheet is its ⋯.
+  await openPartMore(page, 'meaning', 'All five on one page');
   const save = partSurface(page).getByRole('button', { name: 'Save it' });
   await expect(save).toBeDisabled();
   const m = await save.evaluate((b) => {

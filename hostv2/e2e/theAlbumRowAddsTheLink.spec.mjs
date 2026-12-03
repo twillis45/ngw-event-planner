@@ -56,7 +56,9 @@ test('Halloween: "Add the album link" opens After on the album field, and a publ
   await expect(field).toBeFocused();
   await expect(page.locator('.sheet')).toHaveCount(0);
   await field.fill('https://photos.app.goo.gl/e2eAlbum');
-  await page.getByRole('button', { name: 'Preview what guests see' }).click();
+  // The recap's own button; since the flip (#417) the After path's one button
+  // carries the same name and opens the same preview (afterIsAPath).
+  await page.locator('[data-recap-preview-open]').click();
   await page.getByRole('button', { name: 'Put it on the invite link' }).click();
   await expect.poll(async () => (await stored(page, e.id)).albumUrl).toBe('https://photos.app.goo.gl/e2eAlbum');
   // The step is handled now: back on the checklist it reads done by the plan.

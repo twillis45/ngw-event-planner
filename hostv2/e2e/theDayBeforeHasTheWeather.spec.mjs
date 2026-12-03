@@ -28,8 +28,13 @@ const boot = async (page, sky, mode) => {
   // The day-before plan is part of the board under the question. In the new
   // shell (the default since 12/1/2026) Next step is the question alone and the
   // board lives in Your plan (styles.css, "NEXT STEP: the one question").
-  await goToStage(page, 'Your plan');
-  await settled(page);
+  // A shell with no places (a landscape phone; elegant=0 on a phone, which
+  // wears the Sections header) keeps
+  // the board under the question, so there is no Your plan to walk to.
+  if (await page.locator('[data-shell-tabs], [data-shell-side] [data-shell-place], [data-tt-bar]').count()) {
+    await goToStage(page, 'Your plan');
+    await settled(page);
+  }
 };
 
 const RAIN = { pop: 1, weather: [{ main: 'Rain', description: 'moderate rain', icon: '10d' }], temp: { min: 48, max: 54 } };

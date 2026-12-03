@@ -35,7 +35,9 @@ const EVENT = {
 
 // Every section the rail lists for this plan (read off the 1194 rail; the first
 // test below fails if the rail and this list ever part).
-const SECTIONS = ['Venue', 'Guests & invite', 'Food, drinks & supplies', 'Your money', 'People you’re hiring',
+// Date & time joined the list with the new shell's sidebar (theShellHasFourTabs
+// "Your plan has Date & time, and it opens").
+const SECTIONS = ['Date & time', 'Venue', 'Guests & invite', 'Food, drinks & supplies', 'Your money', 'People you’re hiring',
   'Space, seats & helpers', 'Who sits where', 'Your checklist', 'Calendar', 'Calls to make', 'What could go wrong',
   'Messages', 'Split the costs', 'Make it yours', 'Share with family', 'Co-hosts', 'Ask No Guesswork',
   'The One-Event Pass', 'You & settings', 'Feeling stuck?'];
@@ -116,7 +118,12 @@ const walk = async (page, w) => {
   await goToStage(page, 'Plan');
   await settled(page);
   for (const name of SECTIONS) {
-    await openSectionByName(page, name);
+    // On the phone's Your plan, Date & time is its own part row (data-yp-part),
+    // not a section row: walk it the way theShellHasFourTabs does.
+    if (name === 'Date & time' && await page.locator('[data-shell-tabs]').count()) {
+      await goToStage(page, 'Your plan');
+      await page.locator('[data-your-plan] [data-yp-part="datetime"], [data-your-plan] [data-yp-section="date"]').first().click();
+    } else await openSectionByName(page, name);
     await settled(page);
     // A section opens as a sheet, or as the guests kit's own page (its title is h1.lt).
     await expect(page.locator('#sheet-title, .gk .lt').first(), `${name} opened`).toBeVisible();
@@ -129,8 +136,13 @@ const walk = async (page, w) => {
 
 test('the rail lists exactly the sections this walk opens — 1194x834', async ({ page }) => {
   await boot(page, 1194, 834);
-  const rail = await page.locator('.srail-g .srail-row:not(.srail-stage)').evaluateAll((els) =>
-    els.map((e) => (e.getAttribute('aria-label') || '').split(' · ')[0]).filter((l) => l && !/^(This event|Search|Icons only)$/.test(l)));
+  // The new shell's sidebar (the default since 12/1/2026; flip triage,
+  // 12/3/2026): its rows after the plan switcher, search and the four places
+  // are the sections, Date & time first and Feeling stuck? last.
+  const rail = await page.locator('[data-shell-side] [data-shell-row]:not([data-shell-plan]):not([data-shell-search]):not([data-shell-place])').evaluateAll((els) =>
+    // A row is named by its visible label (aria-labelledby since the merge of
+    // flip-triage-vendors-board), so read that label, not aria-label.
+    els.map((e) => ((e.querySelector('.srail-l') || {}).textContent || e.getAttribute('aria-label') || '').split(' · ')[0].trim()).filter((l) => l && !/^(This event|Search|Icons only)$/.test(l)));
   expect(rail).toEqual(SECTIONS);
 });
 
