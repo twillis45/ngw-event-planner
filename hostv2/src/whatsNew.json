@@ -2,6 +2,15 @@
   {
     "date": "2026-12-03",
     "through": "v2026.12.03.3",
+    "headline": "Keep mine works with the plan open on another device",
+    "bullets": [
+      "With your plan open on your phone and your iPad, Keep mine could be refused again and again. It now goes through, unless the other device really changed something.",
+      "When both devices have the same plan, such as the same guest reply arriving on each, you are no longer asked to choose."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.3",
     "headline": "A late step says what to do, once",
     "bullets": [
       "When a step is late, the top of your plan names it, like “Send the invite.”, and says how late just once: “3 days late”.",
