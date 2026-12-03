@@ -99,6 +99,7 @@ async function pixelPass(p) {
       const resp = await p.goto(sc.url, { waitUntil: 'networkidle', timeout: 45000 }).catch((e) => { r.gotoErr = String(e.message).split('\n')[0].slice(0, 100); return null; }); r.status = resp ? resp.status() : null;
       await p.waitForTimeout(sc.bare ? 600 : 1800);
       if (sc.part) { r.how = await openPart(p, sc.part); await p.waitForTimeout(1400); if (!r.how) r.note = 'part not reached'; }
+      await p.mouse.move(1, 1).catch(() => {}); await p.waitForTimeout(300); // resting state: no hover left over from the tap that opened the part
       if (sc.key === 'invite') r.reached = await p.locator('[data-invite-panel]').count() > 0;
       if (sc.key === 'settings') r.reached = await p.getByText(/settings|Sign in/i).count() > 0;
       r.htmlTheme = await p.evaluate(() => document.documentElement.getAttribute('data-theme') || document.body.getAttribute('data-theme') || null);
