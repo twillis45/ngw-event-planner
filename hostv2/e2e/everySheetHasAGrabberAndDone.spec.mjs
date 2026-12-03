@@ -35,7 +35,11 @@ const MORE = { 'Space': ['space', 'Everything on one page'], 'People you': ['ven
 const openOldSection = async (page, door) => {
   await openSectionByName(page, door, { settle: 600 });
   await openPartMore(page, ...MORE[door]);
-  await page.locator('.sheet[role="dialog"]').first().waitFor({ state: 'visible' });
+  const sheet = page.locator('.sheet[role="dialog"]').first();
+  await sheet.waitFor({ state: 'visible' });
+  // Measure the sheet where it lands, not on its way up: mid-"sheetrise" the
+  // Done box reads 43.999996 (#417 sweep, 1 run in 3 on desktop).
+  await sheet.evaluate((s) => Promise.all(s.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {}))));
 };
 
 for (const vp of [[390, 844], [1194, 834]]) {

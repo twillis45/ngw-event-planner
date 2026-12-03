@@ -363,7 +363,10 @@ const sectionNames = async (page) => {
   // no rendered text; each names itself (aria-label).
   const side = page.locator('[data-yp-part], [data-side-section]');
   if (await side.count()) {
-    return side.evaluateAll((rows) => rows.map((r) => (r.getAttribute('aria-label') || (r.querySelector('.srail-l') || r).innerText.split('\n')[0]).trim()).filter(Boolean));
+    // Since the label-in-name fix (1c6954c64) a row is named through
+    // aria-labelledby, not aria-label: read its label's textContent, which an
+    // off-canvas sidebar still has (innerText there is empty).
+    return side.evaluateAll((rows) => rows.map((r) => (r.getAttribute('aria-label') || (r.querySelector('.srail-l') || r).textContent || '').trim()).filter(Boolean));
   }
   if (await page.locator('.srail-row').count()) {
     return page.locator('.srail-row').evaluateAll((rows) => rows.map((r) => (r.querySelector('.srail-l, .srail-name') || r).innerText.split('\n')[0].trim()).filter(Boolean));
