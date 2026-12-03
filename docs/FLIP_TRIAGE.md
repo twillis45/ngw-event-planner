@@ -1080,6 +1080,10 @@ The old parts, and the old shell at its cutover, stay reachable behind `?parts=o
 
 - **The old path is frozen as of release v2026.12.03.1** (shipping 12/2 with the diet system, host voice, policy fixes and retention work), like the CRA donor. Everything up to that release reaches both paths. After it, new UI work goes to the new path only; security, data-loss and data-integrity fixes still land on both. The owner may still say "wait".
 - **No sticky per-device choice:** the old path opens by link only (coordinator's recommendation to the owner).
+- **Integrity exceptions to the freeze (owner-sanctioned, from send-sheet-clarity @ 0e4f877a, Guests audit 12/3/2026):**
+  - **F-07**, `hostv2/src/InviteToTheList.jsx`: each one-guest row's reason comes from `reachReason`. A mistyped address reads "Check the address…"; no contact reads "No email or phone yet — add how to reach them in Guests." The summary names the `noContact` guests. Integrity: no guest is silently dropped, and no two lines contradict each other.
+  - **F-12**, `hostv2/src/HostShellV2.jsx`, in the old draft sheet's reply-link box (~22118): "Sign in to save this plan" now also requires `isSupabaseConfigured()`, matching the button's condition. Integrity: no promise of an action that isn't offered.
+  - **Reaching both paths through the shared lib, with no old-component diff:** the inviteSend 403/409 words, `inviteContacts.emailBad`, and commApi `detail`.
 - **Removal is its own release**, and only on the owner's word.
 
 How each failing spec is handled. No coverage is deleted:
