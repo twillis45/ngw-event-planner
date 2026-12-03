@@ -99,7 +99,7 @@ Status: **True** = still holds (current file:line given); **Changed** = the prod
 | M14 | A dispute suspends; a won dispute does not restore | True | `stripe_payments.py:680-681, 814-815, 838-845` | |
 | M15 | 14 days, no new brief since purchase | True; checked by hand | `src/lib/refundRule.js:17, 27-28`; `docs/RUNBOOK.md:356-368` | |
 | M16 | Refund line shown before checkout | True; names the device's price | `HostShellV2.jsx:20790` | |
-| M17 | "Your receipt comes from Stripe" | **Unverifiable** | No receipt email is set in code. Stripe's receipt emails are a Dashboard setting; the app tells hosts to use "Your Stripe receipt email" (`HostShellV2.jsx:4776, 4785`) | |
+| M17 | "Your receipt comes from Stripe" (Refund §1; also Refund §2 and §5 ask hosts to use "your Stripe receipt") | **Changed — untrue, confirmed by the owner 12/2/2026 (about 8:30 PM EST).** In Stripe (Settings → Business → Customer emails), receipts for successful payments and for refunds are both OFF. Our backend sends no receipt either: checkout sets no `customer_email`, `receipt_email` or `invoice_creation` (`stripe_payments.py:423-459`), and the payments router imports no email module (`:40-53`). So a paying host gets **no receipt from anyone**. The app also points hosts to "Your Stripe receipt email" (`HostShellV2.jsx:4776, 4785`). | `REFUND_POLICY_DRAFT.md:30, 37, 90` | Owner: turn Stripe receipts on (pre-send item 4), or reword Refund §1, §2 and §5 and the two app messages. |
 | M18 | Refund of the pass if the service shuts down | **Unverifiable** (an owner commitment, no mechanism) | Only a pause-new-sales switch exists, `config.py:78-84` | |
 | M19 | Purchase record kept after deletion, unlinked | True | migration 021:73-74; `account.py:127` | |
 | M20 | Purchase record holds "which event and the Stripe session" | **Changed** (incomplete) | `stripe_payments.py:753-761` | Add: studio id, account id, amount, currency, Stripe payment id, purchase time. |
@@ -212,8 +212,10 @@ These are facts only the owner can supply or settle. None of them is answered he
 1. ~~Turn on HTTPS enforcement~~ **Done 12/2, about 7 PM EST** (Cloudflare, Always Use HTTPS, HSTS; checked live 12/3). The privacy §4 Cloudflare row is widened in the 12/3 page (T37).
 2. ~~Confirm the $49 test's settings~~ **Confirmed 12/2 by the owner:** `PASS_PRICE_TEST_CENTS` and `PASS_PRICE_TEST_SHARE` are not set in Render, so the test is off and everyone pays $39. Still pending: regions (item 3), the purges (item 3) and Stripe receipts (item 4).
 3. **Confirmed 12/2 by the owner:** Supabase us-west-2 (Oregon) and Render Oregon (T22, T23); the Render photo-purge and reminder crons exist and run (P25, item C). **The pg_cron purges were not running; they are live since 12/2** (P23, P24, section 6a). The first scheduled runs are verified on the morning of 12/3 via `cron.job_run_details`; this packet stays on hold until that passes.
-4. **Confirm whether Stripe's receipt emails are on** (M17).
-5. Decide whether `email_stops` should be fixed in code before review, or the policy should disclose it (item H, question 13).
+4. **Stripe receipts are OFF** for payments and refunds (owner, 12/2; M17), so the live refund page's "Your receipt comes from Stripe" is untrue. Before sending: turn on both receipt emails in Stripe (Settings → Business → Customer emails), or have the refund page and the two app messages reworded.
+5. **Stripe's public support email** is set to a personal address, not a noguessworksystems.com one (owner, 12/2). Every policy page names events@noguessworksystems.com as the contact for refunds and privacy, so a receipt, once turned on, would point hosts somewhere else. Set it to events@noguessworksystems.com before turning receipts on.
+6. Stripe's dashboard says "Add a bank account to receive your payouts" (owner, 12/2). Not a policy fact; listed so it is not lost.
+7. Decide whether `email_stops` should be fixed in code before review, or the policy should disclose it (item H, question 13).
 
 ## 6. Corrected on December 3, 2026 — before and after
 
