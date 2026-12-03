@@ -51,9 +51,14 @@ const ABBREVIATIONS = ['RSVP', 'RSVPs', 'QR', 'AM', 'PM', 'TBD', 'ID', 'OK', 'US
 const STATIONERY = '.inv2-paper, .inv2-card, .invite-card, .pv-card, [data-invite-paper]';
 
 // role → selector → the token it measures to.
+// A step or risk docked beside its list (#sheet-title[data-title-step]) is a
+// card's title at section size, by owner ruling (styles.css "A checklist step
+// docked beside its list", 12/1/2026). The page's large title is still on
+// screen at rest above it (.gk .lt, 28/800) and is measured as the screen
+// title (coordinator ruling, #417 flip triage, 12/3/2026: case (a)).
 const ROLES = [
-  { role: 'screen title', sel: '#sheet-title, [data-tt-title] .tt-name, .gk .lt', fs: 28, fw: 800 },
-  { role: 'section heading', sel: '.shelf-label:not(.srail-t), .bento-head, .hero .ef-sect, .sect > h2, .cal-group-label', fs: 20, fw: 700 },
+  { role: 'screen title', sel: '#sheet-title:not([data-title-step]), [data-tt-title] .tt-name, .gk .lt', fs: 28, fw: 800 },
+  { role: 'section heading', sel: '#sheet-title[data-title-step], .shelf-label:not(.srail-t), .bento-head, .hero .ef-sect, .sect > h2, .cal-group-label', fs: 20, fw: 700 },
   { role: 'small label', sel: '.t-label, #whats-counted .wc-bar-t, .palette-kind, .now-label, .eyebrow, .counted-caret, .eb-text, [data-tt-head] .tt-r1, .srail-t', fs: 15, fw: 600 },
   { role: 'pill', sel: '.vc-pill, .decopt-badge', fs: 13, fw: 600 },
   { role: 'verdict', sel: '.hero .verdict', fs: 17, fw: 400 },
