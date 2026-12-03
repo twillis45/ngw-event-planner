@@ -12,7 +12,18 @@
 //     dims, measured here so they cannot come back).
 // Fixed with theme tokens (--seg-track, --seg-on, --card, --carbon-ink,
 // --carbon-muted), so every role is measured in BOTH themes, at every project.
-import { test, expect, openSectionByName, dateIn, goToStage } from './fixtures.mjs';
+import { test, expect, openSectionByName, dateIn, goToStage, openJumpTo as openShellIndex, openMoneySheet, openVendorCards } from './fixtures.mjs';
+
+// THE NEW SHELL'S PLACES (flip triage C1): where the shell has Next step and
+// Your plan (the phone's tabs, the sidebar), the board's blocks are on Your
+// plan and the question on Next step. A layout without those places (a phone
+// turned sideways) still shows both on its one board, so this is a no-op there.
+const hasPlaces = async (page) => (await page.locator('[data-shell-tabs], [data-shell-side] [data-shell-place]').count()) > 0;
+const toPlace = async (page, label) => {
+  if (!(await hasPlaces(page))) return;
+  await goToStage(page, label);
+  await page.waitForTimeout(700);
+};
 
 const EVENT = {
   id: 'quietlight-ev', name: 'Maya’s 40th Birthday', type: 'Birthday', createdAt: '2026-11-01',
@@ -128,7 +139,25 @@ for (const theme of ['dark', 'light']) {
     premise(badge, 'our pick', 'the board');
     assertRows(badge, `board (${theme})`);
 
-    if (await page.locator('[data-tt-bar]').count()) {
+    if (await page.locator('[data-shell-tabs]').count()) {
+      // THE NEW SHELL'S PHONE (the default since 12/1/2026): the phase switch
+      // is its tab bar of four places (Next step, Your plan, The Day, After).
+      // The same floor, on the control that carries the job here (flip triage).
+      const seg = await page.evaluate(measure, ['.shell-tabs', null]);
+      premise(seg, '"Next step"', 'the tabs');
+      premise(seg, '"After"', 'the tabs');
+      assertRows(seg, `the tabs (${theme})`);
+      await goToStage(page, 'The Day');
+    } else if (await page.locator('[data-shell-side] [data-shell-place]').count()) {
+      // THE NEW SHELL'S SIDEBAR (from 768): the same four places lead it,
+      // opened first where it slides in.
+      await openShellIndex(page);
+      const seg = await page.evaluate(measure, ['[data-shell-side] .srail-g:has([data-shell-place])', null]);
+      premise(seg, '"Next step"', 'the sidebar');
+      premise(seg, '"After"', 'the sidebar');
+      assertRows(seg, `the sidebar (${theme})`);
+      await goToStage(page, 'The Day');
+    } else if (await page.locator('[data-tt-bar]').count()) {
       // A tall iPad's phase switch is its docked bar (11/22/2026): the same
       // floor, on the control that carries the job here.
       const seg = await page.evaluate(measure, ['.tt-seg', null]);
@@ -179,6 +208,8 @@ for (const theme of ['dark', 'light']) {
   // glow. Every text node there, not just a role list, is held to the floor.
   test(`every line on the board's below-fold blocks and on two whole sheets meets the floor (${theme})`, async ({ page }) => {
     await boot(page, theme);
+    // The board's blocks are on Your plan; Next step shows only the question (flip triage C1).
+    await toPlace(page, 'Your plan');
     const fold = page.locator('.efold');
     if (await fold.isVisible().catch(() => false)) { await fold.click(); await page.waitForTimeout(700); }
     // Each block is measured scrolled to the middle of the screen, at rest: a
@@ -195,7 +226,9 @@ for (const theme of ['dark', 'light']) {
     for (const want of ['THEN, IN ORDER', 'WORTH HAVING', 'Who’s confirmed']) premise(board.map((r) => ({ what: r.what.toUpperCase() })), want.toUpperCase(), 'the board');
     assertRows(board, `board below the fold (${theme})`);
     for (const name of ['Your money', 'People you’re hiring']) {
-      await openSectionByName(page, name, { settle: 1000 });
+      // Each is a part page; its whole sheet is one tap down (flip triage C3).
+      if (name === 'Your money') await openMoneySheet(page, { settle: 1000 });
+      else { await openSectionByName(page, name, { settle: 1000 }); await openVendorCards(page, { settle: 1000 }); }
       const rows = await page.evaluate(measure, ['.sheet-body', '.sheet']);
       expect(rows.length, `premise: ${name} has text`).toBeGreaterThan(20);
       assertRows(rows, `${name}, whole sheet (${theme})`);
