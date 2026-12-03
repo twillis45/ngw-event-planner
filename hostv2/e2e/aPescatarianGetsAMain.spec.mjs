@@ -85,6 +85,19 @@ for (const size of SIZES) {
       const main = meatlessMain(sheet).first();
       await main.scrollIntoViewIfNeeded();
       await expect(main).toBeVisible();
+      // Reachable, not just in the DOM: toBeVisible does not see an ancestor's
+      // clip, and the open group capped its height at 2000px, so on a phone the
+      // last lines of a long list sat below the cut (measured 12/2/2026).
+      const clipped = await main.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        for (let e = el.parentElement; e; e = e.parentElement) {
+          if (getComputedStyle(e).overflowY === 'visible') continue;
+          const b = e.getBoundingClientRect();
+          if (e.scrollHeight <= e.clientHeight + 1 && r.bottom > b.bottom + 1) return String(e.className);
+        }
+        return null;
+      });
+      expect(clipped, 'the line is cut off by its group').toBeNull();
       // The row wears the line's short form: the dish and how many it is for.
       await expect(main).toHaveAttribute('aria-label', 'Open Grilled portobello burgers · 1');
       // They are not bought ribs: the amount drops.
