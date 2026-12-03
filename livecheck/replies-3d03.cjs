@@ -28,7 +28,7 @@ const PLANS = {
       out.repliesOk = out.path.some((t) => want.test(t));
       if (k === 'linkNone') { await p.locator('.gk button').filter({ hasText: /^⋯$/ }).first().click(); await p.waitForTimeout(600); await p.locator('button').filter({ hasText: /^Share the link$/ }).first().click(); await p.waitForTimeout(1500);
         out.share = await p.evaluate(() => { const d = [...document.querySelectorAll('[role=dialog], .gk-sheet')].filter((e) => e.getBoundingClientRect().width > 0).pop(); return d ? { text: d.innerText.replace(/\s+/g, ' ').slice(0, 400), buttons: [...d.querySelectorAll('button')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.innerText.trim()) } : null; });
-        out.shareOk = !!out.share && /Sign in and it saves/.test(out.share.text) && !/current app/.test(out.share.text) && out.share.buttons.includes('Sign in'); }
+        out.shareOk = !!out.share && /Sign in to send it\.|Sign in and it saves/.test(out.share.text) && !/current app/.test(out.share.text) && out.share.buttons.includes('Sign in'); }
     } catch (e) { out.error = String(e.message).split('\n')[0].slice(0, 160); }
     out.errs = errs; out.blocked = [...new Set(blocked)]; out.sideways = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth).catch(() => null);
     out.ok = !out.error && out.repliesOk && (k !== 'linkNone' || out.shareOk) && !errs.length && out.sideways <= 0;
