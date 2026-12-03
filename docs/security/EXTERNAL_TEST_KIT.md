@@ -3,7 +3,29 @@
 **For:** a freelance tester or an invite-only bug bounty program, before paid promotion.
 **Prepared:** 12/2/2026, from the repo at `main` 3185dfe. Owner to fill in the bracketed items before sending.
 
-SEC-4, as the owner proposes to amend it: *"the 11/17 self-test with no open High or Critical, plus one independent check (a freelance tester or an invite-only bug bounty) before paid promotion."* The independent check closes SEC-4 when its report shows **no open High or Critical finding**.
+SEC-4 as amended (E2, the 11/19/2026 SEC-4 amendment minutes, exact wording):
+
+> **SEC-4.** Both parts are required.
+>
+> **(1)** The security self-test of 11/17/2026 (`docs/audits/2026-11-17_SECURITY_SELF_TEST.md`) is restated on the commit given to the independent tester, covering every route and migration on that commit, with no open High or Critical finding.
+>
+> **(2)** One independent check is completed with a written report and no open High or Critical finding. The tester must not have written the code.
+> - **Form:** a freelance tester engaged for 2–3 working days, or an invite-only bug bounty.
+> - **Scope:** the scope recorded in the 11/19/2026 SEC-4 minutes.
+> - **Booked** by 11/20/2026, with a start date no later than 12/18/2026.
+> - **Completed** before paid promotion starts, and in any case by 12/31/2026.
+> - **A bounty counts as completed** only when its fixed window has closed, at least one invited researcher has actually tested, and every report received has been triaged.
+>
+> **If the booking is missed on 11/20, or no report is in hand by 12/31, selling stops** (`PASS_SALES_PAUSED`).
+
+**Dates now in force (Stage 9 re-sit, 12/2/2026, D3 and W6).** The 11/20 booking was missed. The board set one final date with no further extension:
+
+- **Booked** (confirmation recorded) by **11:59 PM EST 12/9/2026**.
+- **Start** no later than **12/18/2026**.
+- **Report** by **11:59 PM EST 12/31/2026**.
+- **Backstop:**
+  - If there is no booking confirmation by 12/9, `PASS_SALES_PAUSED=1` is set at **9:00 AM EST 12/10/2026**. It stays on until a confirmation is recorded.
+  - If there is no report by 12/31, it is set at **9:00 AM EST 1/1/2027**.
 
 ---
 
