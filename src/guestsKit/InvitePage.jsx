@@ -114,9 +114,9 @@ export default function InvitePage({ ev, save, nav, status, onDesign, openSheet 
           {voices.map((v) => <button key={v} aria-pressed={voice === v} onClick={() => setVoice(v)}>{VOICE[v] || v}</button>)}
         </div>
         <div className="msg" data-message>{body}</div>
-        <p className="fine">The reply link goes in when it’s sent.{' '}
+        <p className="fine saveline">The reply link goes in when it’s sent.
           {isSaved ? <span className="okline" data-draft-saved>Saved.</span>
-            : <button className="link" onClick={() => save(saveDraftEdit({ body, voice, edited: false, line: String(ev.deckLine || '').trim(), now: new Date().toISOString() }))}>Save this version</button>}
+            : <button className="link gk-save" onClick={() => save(saveDraftEdit({ body, voice, edited: false, line: String(ev.deckLine || '').trim(), now: new Date().toISOString() }))}>Save this version</button>}
         </p>
         <div className="grp" data-invite-words>
           <button className="row gk-go" data-edit-words onClick={() => setSheet('words')}><span className="nm">Edit the words</span>{chev}</button>

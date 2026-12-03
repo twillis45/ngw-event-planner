@@ -22,6 +22,7 @@
 // cannot place is kept: the street it read, and the rest as `cityHeard`.
 import { parseVenueLocation } from './cityText';
 import { readPlace } from './readPlace';
+import { zip5 } from './placeZip';
 
 function typedFields(typed) {
   const place = readPlace(typed);
@@ -67,7 +68,7 @@ export function bareTownFields(text) {
   if (!t) return null;
   const loc = parseVenueLocation(t);
   if (!loc) return null;
-  if (loc.zip) return /^\d{5}(-\d{4})?$/.test(t) ? { venueCity: loc.zip, venueZip: loc.zip } : null;
+  if (loc.zip) return zip5(t) ? { venueCity: loc.zip, venueZip: loc.zip } : null;
   if (!loc.city || !loc.state) return null;
   // The whole text is the town and nothing else ("Elm Court Hall, Springfield,
   // VA" names a place in it).
@@ -80,4 +81,18 @@ export function bareTownFields(text) {
 export function bareTownNote(f) {
   const where = f && (f.venueState ? `${f.venueCity}, ${f.venueState}` : (f.venueZip || f.venueCity));
   return `${where} noted. Add the place’s name when you have it.`;
+}
+
+// ─── WHAT A CITY CHIP SAVES (owner, 12/3/2026) ──────────────────────────────
+// The town chips (HostShellV2 saveCity) take "City, ST" or a ZIP through the
+// strict gate. A ZIP was kept in venueCity only, so `venueZip` stayed empty for
+// every reader of the field. It is now saved in both, as the venue box and the
+// town chip at creation already do. A town she names instead is a new place:
+// the old ZIP belonged to the old one and is cleared, never kept or guessed.
+// null when the text is not a town (the chip asks for the state or ZIP).
+export function townChipFields(text) {
+  const loc = parseVenueLocation(String(text || '').trim());
+  if (!loc) return null;
+  if (loc.zip) return { venueCity: loc.zip, venueZip: loc.zip };
+  return { venueCity: loc.city, venueState: loc.state, venueZip: '' };
 }

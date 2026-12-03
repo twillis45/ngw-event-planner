@@ -1,6 +1,34 @@
 [
   {
     "date": "2026-12-03",
+    "through": "v2026.12.03.8",
+    "headline": "A picked address keeps its ZIP",
+    "bullets": [
+      "When you pick an address from the list in Add the address or the arrival note, the plan now saves its ZIP, town and state, not just the first line you saw.",
+      "A ZIP typed into a city box is saved as the ZIP. If you type a ZIP at the end of an address yourself, yours is kept."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.8",
+    "headline": "Your invite’s message stands apart from its tone choices",
+    "bullets": [
+      "On Your invite, the message your guests get now sits on its own raised card, set apart from the tone choices above it.",
+      "As written, Tighter, Warmer, Playful and Formal now fit on one row.",
+      "Save this version is now a button of its own, set apart from the note about the reply link."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.8",
+    "headline": "Your guest list says when you can nudge again",
+    "bullets": [
+      "When everyone who hasn’t replied was nudged in the last 3 days, the Guests page says so, for example “Nudged 4 on Tue. You can nudge again Fri.”",
+      "A guest you nudged by text now shows “text opened on your phone”, since only you know whether you pressed send."
+    ]
+  },
+  {
+    "date": "2026-12-03",
     "through": "v2026.12.03.7",
     "headline": "Your guests see who gets their phone or email",
     "bullets": [

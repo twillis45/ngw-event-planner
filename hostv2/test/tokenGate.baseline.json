@@ -1,6 +1,6 @@
 {
   "totals": {
-    "color": 266,
+    "color": 265,
     "inline": 809
   },
   "files": {
@@ -110,7 +110,7 @@
       "inline": 7
     },
     "styles.css": {
-      "color": 116
+      "color": 115
     }
   }
 }

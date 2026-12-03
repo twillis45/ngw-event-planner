@@ -595,7 +595,9 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
       setTimeout(() => { const f = document.querySelector('input[aria-label="Phone"]'); if (f) f.focus(); }, 0);
     },
   };
-  const action = path.action && { label: path.action.label, go: GO[path.action.kind] };
+  // The wait is a line, not a button (2a): at the bottom on a phone, under the headline on a tablet.
+  const waitLine = path.action && path.action.kind === 'wait' ? path.action.label : null;
+  const action = path.action && !waitLine && { label: path.action.label, go: GO[path.action.kind] };
   // A step you can tap: where it leads. Later steps with nowhere to go yet are plain rows.
   const TAP = {
     answers: !qs.length ? () => setAnswers(true) : null,
@@ -625,7 +627,8 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   );
 
   // The page owns its screen and its bottom button (one primary, same place).
-  const actionEl = action && <div className="action">{action.href
+  const actionEl = waitLine ? (tablet ? null : <div className="action"><p className="fine" data-nudge-wait>{waitLine}</p></div>)
+    : action && <div className="action">{action.href
       ? <a className="primary" href={action.href}>{action.label}</a>
       : <button className="primary" onClick={action.go}>{action.label}</button>}</div>;
   // A HEADCOUNT HOST ISN'T CHASED FOR REPLIES (owner, 11/29/2026, "All
@@ -666,6 +669,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
         <p className="gk-head-fig">{head.figure}</p>
         {head.sub && <p className="gk-head-sub">{head.sub}</p>}
       </div>}
+      {waitLine && tablet && <p className="fine" data-nudge-wait>{waitLine}</p>}
       {!trackReplies && named > 0 && !qs.length && <p className="sub" data-on-list>{'Planning around ' + planned + ' · ' + named + ' on the list'}{sample ? ' · Sample' : ''}</p>}
       {planned && !(byName && named > 0 && !qs.length) && <p className="sub">{locked ? 'Locked at ' + locked : 'Planning for ' + planned}{byName && !qs.length ? ' · ' + named + ' named · ' + coming + ' coming' : ''}{sample ? ' · Sample' : ''}</p>}
       {status}

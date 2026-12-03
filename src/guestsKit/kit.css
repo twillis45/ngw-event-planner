@@ -38,8 +38,8 @@
 .gk .row.choice[aria-checked="true"] { background: var(--gk-tint, rgba(241, 237, 230, .07)); }
 .gk .row.choice:active { opacity: .7; }
 .gk .radio { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--ink-3); position: relative; }
-.gk [aria-checked="true"] > .radio { border-color: var(--accent); }
-.gk [aria-checked="true"] > .radio::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--accent); }
+.gk [aria-checked="true"] > .radio, .gk [data-picked] > .radio { border-color: var(--accent); }
+.gk [aria-checked="true"] > .radio::after, .gk [data-picked] > .radio::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--accent); }
 .gk .link { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; font-weight: 500; cursor: pointer; min-height: 44px; min-width: 44px; text-align: center; }
 /* A link inside a sentence is still a 44px target (live check, 11/26/2026:
    Undo measured 38×21); the negative margin keeps the sentence's lines even. */
@@ -134,11 +134,23 @@
 .gk .hol { color: var(--warn); }
 .gk h3.sh { font-size: 1rem; margin: 22px 2px 8px; }
 /* The invite page. */
-.gk .msg { background: var(--raised); border-radius: 12px; padding: 14px; white-space: pre-wrap; font-size: 1rem; line-height: 1.45; color: var(--ink); margin-top: 10px; overflow-wrap: anywhere; }
-/* Five voices on two even rows, 3 + 2 (Guests audit F-22, owner OK 12/3/2026):
-   the scrolling row cut "Formal" off at 390. */
-.gk .seg.voices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-.gk .seg.voices button { min-width: 0; padding: 0 8px; }
+/* The message is its own surface (owner report 12/3/2026, "Section blends a
+   bit"; option A without its label, owner OK 12/3/2026): it sat on the picker's
+   own --raised, 10px under it, so the two read as one block. Now it is lifted a
+   shade off the picker, with an edge and a soft drop, 18px below it. A shell
+   sets --gk-paper* and --gk-voices-tray for its light theme (guestsKitSkin.css). */
+.gk .msg { background: var(--gk-paper, color-mix(in srgb, var(--raised) 90%, var(--ink))); border: 1px solid var(--gk-paper-edge, color-mix(in srgb, var(--ink) 14%, transparent)); box-shadow: var(--gk-paper-lift, 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent), 0 10px 24px -14px rgba(0, 0, 0, .55)); border-radius: 12px; padding: 16px 18px 18px; white-space: pre-wrap; font-size: 1rem; line-height: 1.45; color: var(--ink); margin-top: 18px; overflow-wrap: anywhere; }
+/* Five voices in one row (owner 12/3/2026: 3 + 2 left Playful and Formal alone
+   on the iPad). Each choice is as wide as its word, so all five fit at 390
+   with 14px labels; a narrower screen wraps rather than clips (Guests audit
+   F-22: a scrolling row cut "Formal" off). */
+.gk .seg.voices { display: flex; flex-wrap: wrap; gap: 4px; background: var(--gk-voices-tray, var(--raised)); }
+.gk .seg.voices button { flex: 1 1 auto; min-width: 0; padding: 0 6px; white-space: nowrap; }
+@media (max-width: 599px) { .gk .seg.voices button { font-size: .875rem; } }
+/* "Save this version" is a button set apart from its sentence, not a word
+   run on after it (owner 12/3/2026). */
+.gk .saveline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 10px; }
+.gk .saveline .gk-save { margin: 0; padding: 0 16px; min-height: 44px; border: 1px solid var(--hair); border-radius: 22px; font-weight: 600; text-decoration: none; }
 .gk .rule .lbl { margin-top: 14px; }
 .gk .val.warnv { color: var(--warn); }
 .gk .okline { color: var(--ok); }

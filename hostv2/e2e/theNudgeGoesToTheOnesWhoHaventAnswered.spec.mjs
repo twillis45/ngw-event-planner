@@ -165,7 +165,7 @@ test('the batch emails the unanswered, skips the recently nudged, and texts go i
   await sheetSettled(page);
   await expect(page.locator('[data-guest-nudged="g1"]')).toHaveText(/^Nudged [A-Z][a-z]{2} \d{1,2} · emailed — Delivered$/, { timeout: 10_000 });
   const jordan = page.locator('[data-guest-nudged="g2"]');
-  await expect(jordan).toHaveText(/^Nudged [A-Z][a-z]{2} \d{1,2} · texted by you$/);
+  await expect(jordan).toHaveText(/^Nudged [A-Z][a-z]{2} \d{1,2} · text opened on your phone$/);
   await expect(jordan).not.toContainText(/sent/i);
   await expect(page.locator('[data-guest-nudged="g6"]')).toHaveCount(0);
 });
