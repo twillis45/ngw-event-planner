@@ -114,7 +114,7 @@ curl -s https://ngw-events-api.onrender.com/health
 # → {"ok":true,"service":"ngw-events-api","commit":"<sha>","started_at":"<utc>"}   "unknown" = Render set no commit
 
 # Front end: the commit hostv2 was built from (RELEASE_SHA in pages-from-source.yml)
-curl -s https://twillis45.github.io/ngw-event-planner/hostv2/ | grep -o '<meta name="ngw-build"[^>]*>'
+curl -s https://events.noguessworksystems.com/hostv2/ | grep -o '<meta name="ngw-build"[^>]*>'
 # → <meta name="ngw-build" content="<sha> <built-at, UTC>" />
 ```
 In a browser, `window.__BUILD__` in the console gives the same value, and You &
@@ -130,7 +130,7 @@ events.
 ```
 git push origin <good-sha>:refs/heads/rollback-$(date +%Y%m%d)
 gh workflow run "Deploy Pages (from source)" --ref rollback-$(date +%Y%m%d) -f release_profile=live
-# then: curl -s https://twillis45.github.io/ngw-event-planner/RELEASE_SHA.txt  → must name <good-sha> and release_profile=live
+# then: curl -s https://events.noguessworksystems.com/RELEASE_SHA.txt  → must name <good-sha> and release_profile=live
 ```
 The next merge to `main` deploys `main` again, so fix forward or revert on
 `main` (`git revert <sha>`) before merging anything else.
@@ -224,6 +224,43 @@ Re-run query a: it must end at 021. The CLI's own route to the same rows is
 `supabase migration repair --status applied 017 018 019 020 021` against the
 linked project. `runbookRecordsHandAppliedMigrations.test.js` ties every row
 above to a file in `supabase/migrations`.
+
+**Record 038 and 039** (Stage 9 W5, 12/2/2026; once, SQL editor on
+production). The owner applied 038 (email stops go with their event) and 039
+(date-safe RSVP purge) by hand on 12/2, so the migration record may not list
+them, and the Supabase integration decides what to apply by that record. Board
+rule D5 (12/2): no migration reaches production unless it is merged to `main`
+first, so run this only once both files are on `main`. Read first:
+```sql
+-- a. The latest recorded versions. If 038 and 039 are both listed, stop: nothing to do.
+select version, name from supabase_migrations.schema_migrations
+order by version desc
+limit 5;
+```
+Then record. Safe to run twice (`on conflict` skips a version already there).
+It records nothing, and raises, unless both are really in this database:
+038's trigger exists and 039's purge has the date guard.
+```sql
+begin;
+do $$ begin
+  if not exists (select 1 from pg_trigger where tgname = 'events_drop_email_stops'
+                   and tgrelid = to_regclass('public.events'))
+     or position('0[1-9]|1[0-2]' in coalesce((select prosrc from pg_proc
+          where oid = to_regprocedure('public.purge_old_rsvp_submissions(integer)')), '')) = 0
+  then raise exception '038 and 039 are not both applied here; nothing recorded';
+  end if;
+end $$;
+insert into supabase_migrations.schema_migrations (version, name) values
+  ('038', 'email_stops_go_with_event'),
+  ('039', 'rsvp_purge_date_safe')
+on conflict (version) do nothing;
+commit;
+```
+Re-run query a: the top two rows must be `039 rsvp_purge_date_safe` and
+`038 email_stops_go_with_event`. If query a shows a gap below 038 (for example
+the record ends at 029), stop and ask: those versions need the same check
+before they are recorded. `runbookRecords038And039.test.js` ties both rows to
+their files.
 
 **Take the whole site down** (last resort): Settings → Pages → unpublish, or
 `gh repo edit twillis45/ngw-event-planner --visibility private`. The API keeps

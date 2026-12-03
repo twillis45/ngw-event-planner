@@ -64,6 +64,15 @@ describe('read-only', () => {
 });
 
 describe('coverage', () => {
+  // Stage 9 W4(a), 12/2/2026: every migration from 032 on has at least one
+  // row of its own, so a migration cannot reach production unattested.
+  test('every migration from 032 on has its own attestation row', () => {
+    const versions = fs.readdirSync(path.join(ROOT, 'supabase/migrations'))
+      .map((f) => (f.match(/^(\d{3})_.*\.sql$/) || [])[1]).filter((v) => v && Number(v) >= 32).sort();
+    expect(versions.length).toBeGreaterThanOrEqual(8);
+    expect(versions.filter((v) => !new RegExp(`\\('${v}',\\s*'`).test(sql))).toEqual([]);
+  });
+
   test('the table scan found tables (a regex that matches nothing passes vacuously)', () => {
     expect(knownTables.length).toBeGreaterThan(30);
   });
