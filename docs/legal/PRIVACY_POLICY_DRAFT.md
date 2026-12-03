@@ -332,13 +332,15 @@ Every email below goes through **Resend** (section 4).
   `WINDOW_SECONDS`, `hostAlerts: false`) ⟵
 - **Emails to a guest who asked for them** (section 1): the host's answers and
   the host's updates, each with a stop link. ⟶ `backend/app/guest_notices.py` ⟵
-- **Plan reminders to a host.** We may email you a Monday planning note in the
-  weeks before your event, with what is late and what is due that week, and a
-  reminder the week before your event. Each one has a link to stop plan
-  reminders. ⟶ `backend/app/host_reminders.py` (`compose_week_before`; the
-  Monday note, `WEEK_AHEAD_DAYS = 18`). "May": the daily `ngw-host-reminders`
-  job in `render.yaml` was never created in Render (owner, 12/2/2026), so none
-  is sent today; reword once the job runs and is verified. ⟵
+- **Plan reminders to a host.** When your event has a date and a guest count,
+  we email you a short note on Mondays from 18 days before it, with what is
+  late and what is due that week (no note in a week with nothing due), and a
+  reminder a week before your event. Each one has a link to stop plan
+  reminders. ⟶ `backend/app/host_reminders.py` (`compose_week_before`,
+  `DAYS_BEFORE = 7`, a real plan only; the Monday note, `WEEK_AHEAD_DAYS = 18`,
+  "A week with nothing in it sends nothing"); the daily `ngw-host-reminders`
+  cron in Render's "ngw-events-backend" Blueprint, last run Successful (owner's
+  screenshot, 12/2/2026) ⟵
 - **Offers and news**, only if you ticked "Email me offers and news from No
   Guesswork" when you created your account. Each one has its own stop link.
   Stopping offers does not stop plan reminders, and stopping plan reminders
@@ -416,15 +418,15 @@ receives. We do not send them more than the row says.
 - **Your plans and account:** until you delete them or ask us to (section 6).
   Deleting an event in the app deletes its database row. ⟶ `deleteEvent`,
   `src/lib/api/events.js` ⟵
-- **Guest replies:** we intend to delete replies 90 days after the event's
-  date. The routine that does this exists and is run by hand today; it is not
-  yet automatic, and this sentence will change when it is.
-  ⟶ `purge_old_rsvp_submissions`, `009:101-130`; not scheduled as of 2026-11-02 ⟵
+- **Guest replies:** deleted 90 days after the event's date (or, where the
+  event has no usable date, 90 days after the reply). A nightly job does this.
+  ⟶ `purge_old_rsvp_submissions` (`009`, made date-safe by `039`); pg_cron job
+  `purge-rsvps`, `0 4 * * *` UTC, live since 12/2/2026 (owner) ⟵
 - **Guest questions, replies, and invitation opens:** deleted 90 days after
-  the event's date (or, without a date, 90 days after the last activity). The
-  routine runs nightly where the database's scheduler is turned on; until the
-  owner confirms it is running there, it is run by hand. The scrambled device
-  codes are kept only for one day's count and deleted after two days.
+  the event's date (or, without a date, 90 days after the last activity). A
+  nightly job does this. The scrambled device codes are kept only for one
+  day's count and deleted after two days. ⟶ pg_cron job
+  `purge-guest-activity`, `15 4 * * *` UTC, live since 12/2/2026 (owner) ⟵
   **When the host deletes the event, its guest questions, the email
   addresses guests gave for answers, and its invitation opens are deleted
   with it, at once.**
@@ -432,15 +434,14 @@ receives. We do not send them more than the row says.
   11/16/2026, 0 FAIL / 206 PASS. `purge_old_guest_activity`, `024_guest_messages.sql`;
   `events_drop_guest_activity`, `028_event_delete_drops_guest_activity.sql` ⟵
 - **Guest photos:** we intend to delete photos, and the record of who shared
-  them, 90 days after the event's last day, and to delete an event's photos
-  when the host deletes the event. They can't be opened from the moment the
-  event is gone. The job that deletes them is not running yet, so until it is,
-  photos and their records stay on our server past those times. Posts someone
-  made on Instagram or Facebook are not ours to delete (section 1).
+  them, 90 days after the event's last day, and **when the host deletes the
+  event, its photos go within a day** (they can't be opened from the moment
+  the event is gone). A nightly job does this. Posts someone made on Instagram
+  or Facebook are not ours to delete (section 1).
   ⟶ `backend/scripts/purge_guest_photos.py`; `guest_photos_due_for_purge`,
-  `025`. The `ngw-guest-photo-purge` cron in `render.yaml` does not exist in
-  Render (owner, 12/2/2026), although `HANDOFF.md:35` recorded it as reported
-  running on 11/19; reword once it runs and is verified. ⟵
+  `025`; the `ngw-guest-photo-purge` cron service in `render.yaml`, created in
+  Render with a successful test run (`HANDOFF.md:346`) and reported running by
+  the owner 11/19/2026 (`HANDOFF.md:35`) ⟵
 - **Pass purchases:** kept as a record of what you bought; required for
   refunds and disputes. The receipt survives account deletion, with the link
   to your account removed (section 6). ⟶ `021_account_deletion.sql:71-75` ⟵

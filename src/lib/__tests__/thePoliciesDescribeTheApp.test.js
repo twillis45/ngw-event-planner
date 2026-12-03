@@ -46,18 +46,21 @@ describe('the terms and privacy pages say what the app does', () => {
     });
   });
 
-  test('3. plan reminders are described as possible, not as running: nothing schedules them in production (owner, 12/2)', () => {
+  test('3. plan reminders are sent today, as the code sends them: the Monday note and the week-before reminder', () => {
+    // The Render crons exist and run (owner's screenshot, 12/2/2026, 8:14 PM EST).
     both(privacy, (t) => {
-      expect(t).not.toMatch(/we email you a short note/i);
-      expect(t).not.toMatch(/and we send a reminder about a week before/i);
-      expect(t).toMatch(/We may email you a Monday planning note/i);
+      expect(t).not.toMatch(/We may email you/i);
+      expect(t).toMatch(/on Mondays from 18 days before/i);
+      expect(t).toMatch(/a reminder a week before your event/i);
     });
   });
 
-  test('3b. guest photos: no page says a nightly job deletes them, while none runs (owner, 12/2)', () => {
+  test('3c. replies and guest activity are deleted by a nightly job, not "by hand" (pg_cron live 12/2/2026)', () => {
     both(privacy, (t) => {
-      expect(t).not.toMatch(/A nightly job does this/i);
-      expect(t).not.toMatch(/its photos go within a day/i);
+      expect(t).not.toMatch(/run by hand/i);
+      expect(t).not.toMatch(/until the owner confirms it is running there/i);
+      expect(t).toMatch(/Guest replies[:*\s]*deleted 90 days after the event's date[^.]*\. A nightly job does this/i);
+      expect(t).toMatch(/Guest questions, replies, and invitation opens[:*\s]*deleted 90 days after[^.]*\.[^.]*nightly/i);
     });
   });
 
