@@ -9,7 +9,7 @@
 //
 // So the real gate is here, and it asserts the arithmetic a HOST would do:
 // take the two numbers off the screen and multiply.
-import { test, expect } from './fixtures.mjs';
+import { test, expect, toFoodSheet } from './fixtures.mjs';
 
 const SEED = "Mom's 80th birthday in Santa Fe New Mexico on June 14 2027, "
   + 'about 30 people flying in for 3 nights, dinner at an adobe courtyard';
@@ -32,6 +32,9 @@ test('WHAT THE HOST MULTIPLIES COMES OUT RIGHT', async ({ page }) => {
   });
   expect(opened, 'the host can reach the food/shopping surface').toBe(true);
   await page.waitForTimeout(1500);
+  // Where that tap opened the Food part page, the line is on its sheet, the
+  // page's ⋯ "Everything on one page" (flip triage C2). A no-op otherwise.
+  if (await page.locator('[data-parts-kit="food"]:not([data-under])').count()) await toFoodSheet(page);
 
   const txt = await page.evaluate(() => document.body.innerText || '');
   // The line that invites the multiplication, read exactly as it is written.
