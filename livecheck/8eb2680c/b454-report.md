@@ -10,6 +10,6 @@ Live on hostv2 (stamp 11:34:49Z) and hostv4 (11:35:05Z); seen 6:37 AM EST. Run 6
 | 4 | RSVP page | PASS. Footer #585862; worst pixel 4.82:1 (390) / 5.66:1 (1440), both themes. No meal preselected. Opt-in row 350×44, box 24×24. |
 | 5 | Invite preview | PASS. "3 have said yes", no names, 0 faces (page and kit preview). |
 | 6 | Food at 1366×1024 | PASS. "Your choices" in view (top 393 within 21–877), scrollTop 0. |
-| 7 | What's New | see diff-full.md |
+| 7 | What's New | PASS. "Version 2026.12.03.3 (8eb2680)" at 390 and 1194; first five entries all 6:34 AM EST: Keep mine works with the plan open on another device; A late step says what to do, once; Potluck asks show only for a potluck; Your guest counts say the same thing everywhere; Sending the invite saves your changes first. 71 entries (was 66). The log's BAD flag is the standing header flag seen on earlier builds. Checked 6:41 AM EST. |
 
 Before (9dc8c257): footer 3.51:1, Standard preselected, opt-in 34px/13px box, preview names + 3 faces, Who's confirmed "1 yes, 1 maybe", nudge "Nudge the 3 who haven't replied".
