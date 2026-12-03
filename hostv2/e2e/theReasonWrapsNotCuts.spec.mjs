@@ -51,9 +51,8 @@ const boot = async (page) => {
 // THE NEW SHELL (the default since 12/1/2026; flip triage C1): "Then, in
 // order" is on Your plan, a tab on a phone and a sidebar place from 768. Where
 // the geometry has neither (a phone turned on its side), the board still holds
-// it, so the walk is a no-op there.
+// it, so goToStage's walk is a no-op there (fixtures).
 const toYourPlan = async (page) => {
-  if (!(await page.locator('[data-shell-tabs], [data-shell-side] [data-shell-place]').count())) return;
   await goToStage(page, 'Your plan');
   await page.waitForTimeout(700);
 };

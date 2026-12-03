@@ -23,10 +23,9 @@ test.use({ guestsOld: true });
 // THE NEW SHELL'S PLACES (flip triage C1): where the shell has Next step and
 // Your plan (the phone's tabs, the sidebar), the board's blocks are on Your
 // plan and the question on Next step. A layout without those places (a phone
-// turned sideways) still shows both on its one board, so this is a no-op there.
-const hasPlaces = async (page) => (await page.locator('[data-shell-tabs], [data-shell-side] [data-shell-place]').count()) > 0;
+// turned sideways) still shows both on its one board; goToStage's walk to
+// Your plan is a no-op there (fixtures).
 const toPlace = async (page, label) => {
-  if (!(await hasPlaces(page))) return;
   await goToStage(page, label);
   await page.waitForTimeout(700);
 };
