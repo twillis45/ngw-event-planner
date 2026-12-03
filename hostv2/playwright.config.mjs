@@ -13,6 +13,8 @@ const SELF_PINNED = [
   '**/smallTextReadsAndSmallTargetsTap.spec.mjs',
   // Its own viewport, 390 (the preview shows what a guest sees, owner 12/3/2026).
   '**/thePreviewShowsWhatAGuestSees.spec.mjs',
+  // Its own viewport, 390 (the Guests page keeps its one button, 12/3/2026).
+  '**/theGuestsPageKeepsItsOneButton.spec.mjs',
   // Its own viewports, 1194x834 and 390 (the kit's invite page fits its pane, Guests path audit 12/3/2026).
   '**/theInvitePageFitsItsPane.spec.mjs',
   // Its own viewport, 390 (a guest's reply is only what she said, Guests path audit 12/3/2026).
