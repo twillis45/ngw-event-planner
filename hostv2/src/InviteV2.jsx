@@ -61,7 +61,7 @@ import GuestPhotosV2 from './GuestPhotosV2.jsx';
 import { isGuestMessagesApiConfigured, recordInviteOpened, inviteDeviceId } from '@app/lib/api/guestMessages';
 import { isGuestPhotosApiConfigured } from '@app/lib/api/guestPhotos';
 import { MEALS, ALLERGENS, DIET_RULES } from '@app/lib/dietOptions';
-import { rsvpContactLine } from '@app/lib/rsvpContactLine';
+import { rsvpContactLine, rsvpReplyNote } from '@app/lib/rsvpContactLine';
 
 // Identity crest — the SAME registry the app's glyph system reads (real PD
 // artwork; artwork doctrine), and the HOST'S call whether it appears:
@@ -954,7 +954,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
         <>Just a preview — replies here stay on this phone. To answer, use the invite link you were sent, or {contactHref
           ? <a className="slink" href={contactHref}>{'message ' + (hostFirst || 'your host')}</a>
           : 'message ' + (hostFirst || 'your host')}.</>
-      ) : 'Your reply goes straight to your host’s plan — nothing to install, no account. Only your host sees it; the guest list stays private.'}</p>
+      ) : rsvpReplyNote(hostFirst)}</p>
       {shareError && <p className="grounding" role="alert">{shareError}</p>}
       {!somber && !(submitted && rsvp === 'Yes' && !queued) && (
         <div className="actions-row inv2-forward">
