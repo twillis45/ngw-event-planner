@@ -38,8 +38,8 @@
 .gk .row.choice[aria-checked="true"] { background: var(--gk-tint, rgba(241, 237, 230, .07)); }
 .gk .row.choice:active { opacity: .7; }
 .gk .radio { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--ink-3); position: relative; }
-.gk [aria-checked="true"] > .radio { border-color: var(--accent); }
-.gk [aria-checked="true"] > .radio::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--accent); }
+.gk [aria-checked="true"] > .radio, .gk [data-picked] > .radio { border-color: var(--accent); }
+.gk [aria-checked="true"] > .radio::after, .gk [data-picked] > .radio::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--accent); }
 .gk .link { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; font-weight: 500; cursor: pointer; min-height: 44px; min-width: 44px; text-align: center; }
 /* A link inside a sentence is still a 44px target (live check, 11/26/2026:
    Undo measured 38×21); the negative margin keeps the sentence's lines even. */
