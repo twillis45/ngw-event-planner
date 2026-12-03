@@ -109,7 +109,9 @@ test.describe('frame corners on touch', () => {
       await openPartMore(page, 'venue', 'Everything on one page');
       await sheetSettled(page);
       expect(await radius(page, '.sheet'), 'sheet').toBe('0px');
-      await page.getByRole('button', { name: /^Guests & invite$/ }).first().click();
+      // A sidebar row is named by what it shows, its label then its state
+      // ("Guests & invite, Done"; WCAG 2.5.3, 1c6954c64), so match the label.
+      await page.getByRole('button', { name: /^Guests & invite\b/ }).first().click();
       await page.locator('[data-guests-kit]').waitFor();
       expect(await radius(page, '.gk.gk-v2'), 'Guests kit').toBe('0px');
     });
