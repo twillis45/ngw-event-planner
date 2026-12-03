@@ -9,7 +9,7 @@
 ## 1. Where things stand
 
 - **Three policies have been live since November 20, 2026, published before your review by the owner's choice.** Production had been taking payments since 11/7 with no policies. They are at `https://events.noguessworksystems.com/hostv2/legal/privacy.html`, `terms.html` and `refunds.html`. On 12/2 each returned 200 and matched the repository's copy byte for byte (`hostv2/public/legal/*.html`).
-- **The published text is now wrong in places that matter.** Section 3 lists every claim checked. The ones that change what a customer is promised:
+- **The published text is now wrong in places that matter.** Section 3 lists every claim checked. The ones that change what a customer is promised (item F was fixed after the first check and is kept for the record):
 
 | # | Published text says | The product does | Where |
 |---|---|---|---|
@@ -18,7 +18,7 @@
 | C | Privacy §3: plan reminders "may" be sent; the week-before reminder is not live | A **week-before reminder** and a **Monday "This week" email** are sent by a daily scheduled job | `render.yaml:155-165`; `backend/app/host_reminders.py:118-355` |
 | D | Privacy §1: guests get no identity; a reply is tied only to the invitation code | An invitation emailed through the app now carries **a reply link for that one guest**. It shows her name and attaches her reply to her guest-list entry. | `supabase/migrations/036_guest_links.sql`; `backend/app/routers/communication.py:592-602` |
 | E | Privacy §1: guest dietary details never reach vendors unless the host passes them on | Every vendor brief carries **counts per diet** (e.g. "2 gluten-free"), drawn partly from guests' replies. No names are included. | `backend/app/routers/vendor_brief.py:148-195, 235-237` |
-| F | Privacy §8: "Data in transit is encrypted (HTTPS)" | On the new domain, plain `http://` also serves the app, and the old address redirects to `http://`. GitHub Pages' "Enforce HTTPS" is off. | `HANDOFF.md:37-42` (measured 12/2) |
+| F | Privacy §8: "Data in transit is encrypted (HTTPS)"; privacy §4 lists Cloudflare only for the sign-in bot check | **Resolved 12/2, about 7 PM EST:** `http://` and the old github.io address now redirect to `https://`, with HSTS (30 days). The fix puts **Cloudflare in front of every request** to the app, so the Cloudflare row in privacy §4 must widen (row T37). | Checked live 12/3: `http://events…/hostv2/` answers 301 to `https://`, `server: cloudflare`, `strict-transport-security: max-age=2592000` |
 | G | Privacy §4: OpenWeather gets coordinates, "never" the venue's name | The forecast lookup sends a ZIP, "City, ST", or the venue's name when no town is given | `backend/app/routers/weather.py:93-121` |
 | H | Privacy §6 / Terms §12: account deletion removes the account's events and what hangs off them | One table, `email_stops`, keeps every emailed address with its event id and **has no deletion path**: not on event deletion, not on account deletion, not on a schedule | `supabase/migrations/031_email_stops.sql:15-24`; `backend/app/host_email.py:56-63` |
 | I | Privacy §2 / Terms §3: only a studio's members can read or change a plan | **Co-hosts** a host invites to one event can read and change the whole event record (budget and cost-split included), though not delete it | `supabase/migrations/026_event_cohosts.sql:63-71` |
@@ -66,7 +66,7 @@ Answer by number, or strike any that do not apply. **Tier 1 blocks the $49 test*
 24. **Terms §1, incorporation.** Should the privacy and refund policies be incorporated by reference, and which controls on conflict?
 25. **Terms §15, boilerplate.** Please confirm each clause for Maryland.
 
-**new — 26.** Several new recipients are not yet listed in privacy §4: calendar services that fetch a host's subscription feed by secret link, Google Fonts, and the server's own Sentry reports (section 3, rows T11, T25 and T26). Does each need a row?
+**new — 26.** Several new recipients are not yet listed in privacy §4, or are listed too narrowly: Cloudflare, which now carries every request to the app (T37); calendar services that fetch a host's subscription feed by secret link, Google Fonts, and the server's own Sentry reports (section 3, rows T11, T25, T26 and T37). Does each need a row?
 
 ## 3. Every claim, checked against the code (12/2/2026, `main` 3185dfe)
 
@@ -163,7 +163,7 @@ Status: **True** = still holds (current file:line given); **Changed** = the prod
 | T24 | Turnstile from `challenges.cloudflare.com` | True | `src/components/SignInCheck.jsx:18`; `HostShellV2.jsx:2716` | |
 | T25 | "GitHub Pages serves the app" | **Changed** | `HANDOFF.md:22, 37-42` | "GitHub Pages, at events.noguessworksystems.com." Also add Google Fonts, loaded on every page (`hostv2/index.html:74-91`). |
 | T26 | Full list of recipients | **Changed** | calendar feed `backend/app/routers/calendar_feed.py:124-145`, `CalendarSheet.jsx:322, 338` | Add calendar services (row below). |
-| T27 | HTTPS in transit | **Changed** (item F) | `HANDOFF.md:37-42` | Turn on Enforce HTTPS before re-publishing; the sentence then holds. |
+| T27 | HTTPS in transit | **True since 12/2, about 7 PM EST** (item F) | Checked live 12/3: http 301 to https; HSTS 30 days; `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `X-Content-Type-Options: nosniff`. Reported by the merge-queue session, not visible in code: TLS 1.2 minimum, SSL Full (strict) | |
 | T28 | Stripe metadata | True | `stripe_payments.py:450-458` | |
 | T29 | Resend row and retention | **Changed** (scope) | `host_reminders.py`; `email_pictures.py:1-23` | Add reminders; email card images stored with us 90 days. |
 | T30 | OpenWeather never gets the venue's name | **Changed** (item G) | `weather.py:93-121`; also called from the guest page, `InviteV2.jsx:430-433` | "The venue's ZIP or town (or its name if no town is entered), then its coordinates and the date." |
@@ -173,6 +173,8 @@ Status: **True** = still holds (current file:line given); **Changed** = the prod
 | T34 | Instacart, DocuSign, lodging previews, BLS/openFDA/Crossref | True | `instacart.py:59-64`; `docusign.py`; `lodging.py:276, 588` | |
 | T35 | Third-party keys never in the app | **Unverifiable** | `REACT_APP_OPENWEATHER_KEY` and `REACT_APP_GOOGLE_MAPS_KEY` are compiled in if those repository variables are set (`.github/workflows/pages-from-source.yml:162-163`) | |
 | T36 | In-app notice before a policy change | **Unverifiable** | no notice code found (searched for a policy version or notice) | |
+| T37 | Cloudflare sees only the sign-in bot check (privacy §4) | **Changed** (12/2) | Every page and asset request now passes through Cloudflare's proxy (`server: cloudflare`, `cf-ray` headers, checked live 12/3) | Widen the row: "Cloudflare: every request your browser makes to the app, including your IP address and browser details, because it delivers and secures the site; and the sign-in bot check (Turnstile)." |
+| T38 | Security safeguards (privacy §8) | **Unverifiable in code**; reported 12/2 by the merge-queue session | Supabase leaked-password protection on (a dashboard setting); migration 029 applied in production (`supabase/migrations/029_*.sql`: a deleted event's id can never be reused, so its old replies, links and files cannot be reclaimed) | None needed; §8 already avoids claims it cannot back. |
 
 New row for privacy §4 (calendar feed): **Calendar services (Google, Apple, Microsoft, or whatever app the host subscribes with).** They receive step names, vendor names ("Deposit due · <vendor>", no amounts), the host's own dated items, the event name and alarm times, fetched about every six hours by a secret address (24+ characters) that "Turn it off" clears. `calendar_feed.py:16-17, 124-145`; `src/lib/planCalendar.js:197-206, 426-437`. The feed's own header says it never carries money; vendor names in "Deposit due" rows are not amounts, but the header should be reread.
 
@@ -192,7 +194,7 @@ New row for privacy §4 (calendar feed): **Calendar services (Google, Apple, Mic
 | Deleting a plan from any signed-in device | 11/28 | Event deletion reaches the server from any device | What's new 11/28 |
 | Held reply alerts | 12/1 | Guest name and kind of answer stored until the next alert | migration 037; `host_alerts.py:1-30` |
 | What you paid; one receipt total split across shopping lines; deposits count as spent | 12/2 (#441, #445) | Amounts the host types, saved in the event; no receipt images, nothing emailed | `src/lib/shoppingSpent.js:97-141` |
-| Domain move to events.noguessworksystems.com | 12/2 | Where the app and policies are served; HTTPS not yet enforced (item F) | `HANDOFF.md:37-42`; `backend/app/config.py:44` |
+| Domain move to events.noguessworksystems.com | 12/2 | Where the app and policies are served; HTTPS enforced through Cloudflare since about 7 PM EST that day (item F, T37) | `HANDOFF.md:37-42`; `backend/app/config.py:44` |
 
 Earlier and still undisclosed: **Split the costs** (11/16). It stores names the host adds, one tap adds guests who said yes, and records who paid what (`hostv2/src/CostSplitSheet.jsx`; `src/lib/costSplit.js:12-13`). Not shipped: offer emails, receipt emails from us, reminder pushes. "Written for you" drafts are built in the browser with no AI and no network call (`src/lib/doItForMe.js`).
 
@@ -200,7 +202,7 @@ Earlier and still undisclosed: **Split the costs** (11/16). It stores names the 
 
 These are facts only the owner can supply or settle. None of them is answered here.
 
-1. **Turn on Enforce HTTPS** in GitHub Pages for events.noguessworksystems.com. Until it is on, privacy §8's first sentence is not true (item F).
+1. ~~Turn on HTTPS enforcement~~ **Done 12/2, about 7 PM EST** (Cloudflare, Always Use HTTPS, HSTS; checked live 12/3). Remaining: privacy §4's Cloudflare row must widen before re-publication (T37).
 2. **Confirm the $49 test's settings** in Render (`PASS_PRICE_TEST_CENTS`, `PASS_PRICE_TEST_SHARE`): empty means everyone pays $39.
 3. **Confirm in Supabase** whether pg_cron runs `purge_old_rsvp_submissions` and `purge_old_guest_activity` (P23, P24), and the database region (T22). In Render, confirm the region (T23).
 4. **Confirm whether Stripe's receipt emails are on** (M17).
