@@ -1,0 +1,118 @@
+390x844-dark ok   open-guests 
+390x844-dark ok   answer-undo 
+390x844-dark FAIL path-to-invite answers line :: null
+390x844-dark FAIL invite-design locator.click: Timeout 8000ms exceeded.
+390x844-dark FAIL back-in-page no back control "Your invite" :: []
+390x844-dark FAIL back-browser locator.click: Timeout 8000ms exceeded.
+390x844-dark ok   row-swipe 
+390x844-dark ok   no-flag-default 
+390x844-dark ok   guests-old-flag 
+390x844-light ok   open-guests 
+390x844-light ok   answer-undo 
+390x844-light FAIL path-to-invite answers line :: null
+390x844-light FAIL invite-design locator.click: Timeout 8000ms exceeded.
+390x844-light FAIL back-in-page no back control "Your invite" :: []
+390x844-light FAIL back-browser locator.click: Timeout 8000ms exceeded.
+390x844-light ok   row-swipe 
+390x844-light ok   no-flag-default 
+390x844-light ok   guests-old-flag 
+834x1194-dark ok   open-guests 
+834x1194-dark ok   answer-undo 
+834x1194-dark FAIL path-to-invite answers line :: null
+834x1194-dark FAIL invite-design locator.click: Timeout 8000ms exceeded.
+834x1194-dark FAIL back-in-page no back control "Your invite" :: []
+834x1194-dark FAIL back-browser locator.click: Timeout 8000ms exceeded.
+834x1194-dark ok   row-swipe 
+834x1194-dark ok   no-flag-default 
+834x1194-dark ok   guests-old-flag 
+1024x1366-dark ok   open-guests 
+1024x1366-dark ok   answer-undo 
+1024x1366-dark ok   path-to-invite 
+1024x1366-dark FAIL invite-design locator.click: Timeout 8000ms exceeded.
+1024x1366-dark FAIL back-in-page no back control "Your invite" :: []
+1024x1366-dark FAIL back-browser locator.click: Timeout 8000ms exceeded.
+1024x1366-dark ok   row-swipe 
+1024x1366-dark ok   no-flag-default 
+1024x1366-dark ok   guests-old-flag 
+1194x834-dark ok   open-guests 
+1194x834-dark ok   answer-undo 
+1194x834-dark ok   path-to-invite 
+1194x834-dark FAIL invite-design locator.click: Timeout 8000ms exceeded.
+1194x834-dark FAIL back-in-page no back control "Your invite" :: []
+1194x834-dark FAIL back-browser locator.click: Timeout 8000ms exceeded.
+1194x834-dark ok   row-swipe 
+1194x834-dark ok   no-flag-default 
+1194x834-dark ok   guests-old-flag 
+1440x900-dark ok   open-guests 
+1440x900-dark ok   answer-undo 
+1440x900-dark ok   path-to-invite 
+1440x900-dark FAIL invite-design locator.click: Timeout 8000ms exceeded.
+1440x900-dark FAIL back-in-page no back control "Your invite" :: []
+1440x900-dark FAIL back-browser locator.click: Timeout 8000ms exceeded.
+1440x900-dark ok   no-flag-default 
+1440x900-dark ok   guests-old-flag 
+
+390x844-dark pageErrors:0 blocked:https://o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/
+  ok  open-guests
+  ok  answer-undo
+  FAIL path-to-invite — answers line :: null
+  FAIL invite-design — locator.click: Timeout 8000ms exceeded.
+  FAIL back-in-page — no back control "Your invite" :: []
+  FAIL back-browser — locator.click: Timeout 8000ms exceeded.
+  ok  row-swipe
+  ok  no-flag-default
+  ok  guests-old-flag
+
+390x844-light pageErrors:0 blocked:https://o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/
+  ok  open-guests
+  ok  answer-undo
+  FAIL path-to-invite — answers line :: null
+  FAIL invite-design — locator.click: Timeout 8000ms exceeded.
+  FAIL back-in-page — no back control "Your invite" :: []
+  FAIL back-browser — locator.click: Timeout 8000ms exceeded.
+  ok  row-swipe
+  ok  no-flag-default
+  ok  guests-old-flag
+
+834x1194-dark pageErrors:0 blocked:https://o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/
+  ok  open-guests
+  ok  answer-undo
+  FAIL path-to-invite — answers line :: null
+  FAIL invite-design — locator.click: Timeout 8000ms exceeded.
+  FAIL back-in-page — no back control "Your invite" :: []
+  FAIL back-browser — locator.click: Timeout 8000ms exceeded.
+  ok  row-swipe
+  ok  no-flag-default
+  ok  guests-old-flag
+
+1024x1366-dark pageErrors:0 blocked:https://o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/
+  ok  open-guests
+  ok  answer-undo
+  ok  path-to-invite
+  FAIL invite-design — locator.click: Timeout 8000ms exceeded.
+  FAIL back-in-page — no back control "Your invite" :: []
+  FAIL back-browser — locator.click: Timeout 8000ms exceeded.
+  ok  row-swipe
+  ok  no-flag-default
+  ok  guests-old-flag
+
+1194x834-dark pageErrors:0 blocked:https://o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/
+  ok  open-guests
+  ok  answer-undo
+  ok  path-to-invite
+  FAIL invite-design — locator.click: Timeout 8000ms exceeded.
+  FAIL back-in-page — no back control "Your invite" :: []
+  FAIL back-browser — locator.click: Timeout 8000ms exceeded.
+  ok  row-swipe
+  ok  no-flag-default
+  ok  guests-old-flag
+
+1440x900-dark pageErrors:0 blocked:https://o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/
+  ok  open-guests
+  ok  answer-undo
+  ok  path-to-invite
+  FAIL invite-design — locator.click: Timeout 8000ms exceeded.
+  FAIL back-in-page — no back control "Your invite" :: []
+  FAIL back-browser — locator.click: Timeout 8000ms exceeded.
+  ok  no-flag-default
+  ok  guests-old-flag
