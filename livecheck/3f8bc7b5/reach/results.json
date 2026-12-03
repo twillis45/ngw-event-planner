@@ -1,0 +1,87 @@
+[
+ {
+  "vp": "390x844",
+  "blocked": [],
+  "errs": [],
+  "button": "Add how to reach them",
+  "focus": {
+   "tag": "INPUT",
+   "type": "tel",
+   "label": "Phone"
+  },
+  "sheetText": "Gus Bay Done Reply Coming Maybe Can’t make it No reply Meal Meal not answered Standard Vegetarian Vegan Pescatarian Glut",
+  "firstUnreachable": "Gus Bay",
+  "planUnchanged": true,
+  "sideways": 0,
+  "buttonWithOneReachable": "Nudge the one you can reach",
+  "ok": true
+ },
+ {
+  "vp": "834x1194",
+  "blocked": [],
+  "errs": [],
+  "button": "Add how to reach them",
+  "focus": {
+   "tag": "INPUT",
+   "type": "tel",
+   "label": "Phone"
+  },
+  "sheetText": "Your plan Guests ＋ ⋯ 4 of 12 coming 2 maybe · 3 haven’t replied · replies by Dec 25. 2 maybe · 1 can’t make it Your gues",
+  "firstUnreachable": null,
+  "planUnchanged": true,
+  "sideways": 0,
+  "buttonWithOneReachable": "Nudge the one you can reach",
+  "ok": true
+ },
+ {
+  "vp": "1024x1366",
+  "blocked": [],
+  "errs": [],
+  "button": "Add how to reach them",
+  "focus": {
+   "tag": "INPUT",
+   "type": "tel",
+   "label": "Phone"
+  },
+  "sheetText": "Your plan Guests ＋ ⋯ 4 of 12 coming 2 maybe · 3 haven’t replied · replies by Dec 25. 2 maybe · 1 can’t make it Your gues",
+  "firstUnreachable": null,
+  "planUnchanged": true,
+  "sideways": 0,
+  "buttonWithOneReachable": "Nudge the one you can reach",
+  "ok": true
+ },
+ {
+  "vp": "1194x834",
+  "blocked": [],
+  "errs": [],
+  "button": "Add how to reach them",
+  "focus": {
+   "tag": "INPUT",
+   "type": "tel",
+   "label": "Phone"
+  },
+  "sheetText": "Your plan Guests ＋ ⋯ 4 of 12 coming 2 maybe · 3 haven’t replied · replies by Dec 25. 2 maybe · 1 can’t make it Your gues",
+  "firstUnreachable": null,
+  "planUnchanged": true,
+  "sideways": 0,
+  "buttonWithOneReachable": "Nudge the one you can reach",
+  "ok": true
+ },
+ {
+  "vp": "1440x900",
+  "blocked": [],
+  "errs": [],
+  "button": "Add how to reach them",
+  "focus": {
+   "tag": "INPUT",
+   "type": "tel",
+   "label": "Phone"
+  },
+  "sheetText": "Your plan Guests ＋ ⋯ 4 of 12 coming 2 maybe · 3 haven’t replied · replies by Dec 25. 2 maybe · 1 can’t make it Your gues",
+  "firstUnreachable": null,
+  "planUnchanged": true,
+  "sideways": 0,
+  "buttonWithOneReachable": "Nudge the one you can reach",
+  "ok": true
+ }
+]

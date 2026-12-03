@@ -1,0 +1,224 @@
+[
+ {
+  "vp": "390x844",
+  "shell": "hostv2",
+  "section": "/Guests/i",
+  "questions": [
+   {
+    "q": "About how many are coming?",
+    "controls": 5,
+    "fields": 1,
+    "screens": 1,
+    "undo": false
+   },
+   {
+    "q": "Do you want to track who’s coming by name?",
+    "controls": 4,
+    "fields": 0,
+    "screens": 1,
+    "undo": true
+   },
+   {
+    "q": "Can guests bring someone?",
+    "controls": 4,
+    "fields": 0,
+    "screens": 1,
+    "undo": true
+   },
+   {
+    "q": "Are kids welcome?",
+    "controls": 4,
+    "fields": 0,
+    "screens": 1,
+    "undo": true
+   },
+   {
+    "q": "When should replies be in by?",
+    "controls": 5,
+    "fields": 1,
+    "screens": 1,
+    "undo": true
+   }
+  ],
+  "path": {
+   "questionsShown": [],
+   "q": null,
+   "controls": 8,
+   "fields": 0,
+   "screens": 1,
+   "steps": [
+    {
+     "k": "answers",
+     "s": "done"
+    },
+    {
+     "k": "names",
+     "s": "done"
+    },
+    {
+     "k": "invite",
+     "s": "now"
+    },
+    {
+     "k": "replies",
+     "s": "later"
+    },
+    {
+     "k": "count",
+     "s": "later"
+    },
+    {
+     "k": "updates",
+     "s": null
+    }
+   ],
+   "buttons": [
+    "Back to Your plan",
+    "More",
+    "Undo",
+    "✓ Your answers about 20 · by h",
+    "Your invite Not sent yet",
+    "Updates and questions",
+    "Switch to a list of names",
+    "Open your invite"
+   ]
+  },
+  "first": {
+   "questionsShown": [
+    "About how many are coming?"
+   ],
+   "q": "About how many are coming?",
+   "controls": 5,
+   "fields": 1,
+   "screens": 1,
+   "steps": [],
+   "buttons": [
+    "Back to Your plan",
+    "Fewer guests",
+    "More guests",
+    "Plan for 20"
+   ]
+  },
+  "verdict": {
+   "oneQuestionAtATime": true,
+   "movesToNext": true,
+   "hasPath": true,
+   "oneCurrentStep": true,
+   "condensed": true,
+   "firstScreenControls": 5,
+   "firstScreenFields": 1,
+   "firstScreenScreens": 1
+  }
+ },
+ {
+  "vp": "1194x834",
+  "shell": "hostv2",
+  "section": "/Guests/i",
+  "questions": [
+   {
+    "q": "About how many are coming?",
+    "controls": 5,
+    "fields": 1,
+    "screens": 1,
+    "undo": false
+   },
+   {
+    "q": "Do you want to track who’s coming by name?",
+    "controls": 4,
+    "fields": 0,
+    "screens": 1,
+    "undo": true
+   },
+   {
+    "q": "Can guests bring someone?",
+    "controls": 4,
+    "fields": 0,
+    "screens": 1,
+    "undo": true
+   },
+   {
+    "q": "Are kids welcome?",
+    "controls": 4,
+    "fields": 0,
+    "screens": 1,
+    "undo": true
+   },
+   {
+    "q": "When should replies be in by?",
+    "controls": 5,
+    "fields": 1,
+    "screens": 1,
+    "undo": true
+   }
+  ],
+  "path": {
+   "questionsShown": [],
+   "q": null,
+   "controls": 8,
+   "fields": 0,
+   "screens": 1,
+   "steps": [
+    {
+     "k": "answers",
+     "s": "done"
+    },
+    {
+     "k": "names",
+     "s": "done"
+    },
+    {
+     "k": "invite",
+     "s": "now"
+    },
+    {
+     "k": "replies",
+     "s": "later"
+    },
+    {
+     "k": "count",
+     "s": "later"
+    },
+    {
+     "k": "updates",
+     "s": null
+    }
+   ],
+   "buttons": [
+    "Back to Your plan",
+    "More",
+    "Undo",
+    "✓ Your answers about 20 · by h",
+    "Your invite Not sent yet",
+    "Updates and questions",
+    "Switch to a list of names",
+    "Open your invite"
+   ]
+  },
+  "first": {
+   "questionsShown": [
+    "About how many are coming?"
+   ],
+   "q": "About how many are coming?",
+   "controls": 5,
+   "fields": 1,
+   "screens": 1,
+   "steps": [],
+   "buttons": [
+    "Back to Your plan",
+    "Fewer guests",
+    "More guests",
+    "Plan for 20"
+   ]
+  },
+  "verdict": {
+   "oneQuestionAtATime": true,
+   "movesToNext": true,
+   "hasPath": true,
+   "oneCurrentStep": true,
+   "condensed": true,
+   "firstScreenControls": 5,
+   "firstScreenFields": 1,
+   "firstScreenScreens": 1
+  }
+ }
+]
