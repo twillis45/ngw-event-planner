@@ -1303,3 +1303,62 @@ measured fact. The cause is inferred from the selector.
 | theShellHasFourTabs (new) |  |  |  |  |  | 1 |  | 1 |  |
 | upNextGoesWhereTheRowGoes (new) |  |  |  |  |  | 1 |  | 1 |  |
 | yourPlanIsAColumnAndAPanel (new) |  |  |  |  |  | 1 |  | 1 |  |
+
+## Full re-measure on the merged helpers (12/3, cadf5b0e3, e2e:build, one project per run, --retries=0)
+
+Measured after merging p1 (094a459d5), p2b (4edb6d3) and p3 (42c0be280) with my own fixes. The helpers
+were parallel sessions on disjoint spec groups (coordinator-approved, owner OK).
+
+| project | baseline (12/2) | 12/3 | cadf5b0e3 |
+|---|---|---|---|
+| mobile | 238 | 160 | 13 |
+| landscape | 215 | 154 | 23 |
+| tablet | 248 | 174 | 7 |
+| tablet-land | 210 | 145 | 4 |
+| tablet-tall | 221 | 149 | 10 |
+| desktop | 293 | 221 | 12 |
+| wide | 204 | 140 | 6 |
+| **total** | **1,629** | **1,143** | **75** |
+
+Every one of the 75 is accounted for:
+- 49 were fixed on head before this run ended, but merged after it started:
+  - everySheetKeepsTheCohesionRules (p3): 37;
+  - aPartsMoreSheetHoldsTheFocus, the beside-card trap: 4;
+  - heroAsksSomething (p3): 2;
+  - theChecklistOpensInPlace (p2b): 2;
+  - typeParity, the docked title (p3): 1;
+  - aReadClockIsNotHerClock, the owner's GO 12/3: 7.
+  Some of these overlap across projects; the per-spec counts are in r4.
+- 18 were label-in-name fallout from 1c6954c64. Specs read a sidebar row by an exact name or by aria-label;
+  rows are now named through aria-labelledby (label, then state). Affected: frameCorners ×13 and
+  theNumbersAgree ×3 (namesfix 73c301c90), plus rosterDetailPanel and frameCorners:70 (954aaca5a).
+  Assertions are unchanged.
+- 3 were not reproduced on head. All three passed when re-run on 3171502c1:
+  - theAnalyticsNoticeStandsOut, mobile (ECONNRESET in its route proxy);
+  - gold07RsvpCascade:231, desktop;
+  - theShellOpensWithoutSignal:94, desktop (service-worker controller wait).
+
+### Product fixes this session (each red first; the commit bodies carry the counts)
+
+| commit | fix |
+|---|---|
+| 987c7d402 | flipReorder: a hidden list records no positions; a row travels only when what is above it changed |
+| 48af96e40 | After keeps the typed gift amount: kitUi's Head/Card are module-level (data loss) |
+| 1c6954c64 | WCAG 2.5.3: sidebar rows are named by what they show, through aria-labelledby |
+| df1ea22e2 | Money's "sized for N guests" line; partFeatureMap money-sized |
+| 8c5e3481b | Lodging reserves the new shell's 260 sidebar at 1920 |
+| 140d0b0ad | Who sits where carries the buffet sentence; partFeatureMap seating-buffet |
+| ad2a25218 | Part pages rise from the row that opened them, with the sheets' keyframe and tokens |
+| d6f903a25 | People's disclosures keep keyboard focus (W8) |
+| 180df1d26 | The late-work chevron reads in dark (--warn) |
+| 6a7b9a305 | "a cookout", not "a the cookout" (aOccasion) |
+| 4ef6e37ae | The Day says what it read of a bare hour (the owner approved the renders) |
+| 39d1c6d73 | A part page's ⋯ sheet holds focus over the beside card (diagnosed by p1) |
+| p3: 1c654f148, dbddfd9e7, 42c0be280, e55dae9 | sidebar progress type; the budget question at 52px; the ☰ hit area; part-page cohesion |
+
+Logged, not fixed:
+- rowEnter reads Date.now(), so a frozen test clock keeps its entrance gate open. The spec waits for the
+  animation instead (p2b).
+- sheetSettled could await cardin generally.
+
+The final re-measure on 3171502c1 (all merges) is running now. Its numbers go below when it ends.
