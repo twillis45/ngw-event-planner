@@ -2230,7 +2230,7 @@
    "where": "How guests reach you, checked",
    "anchor": {
     "file": "src/InviteDesignSheet.jsx",
-    "contains": "aria-label=\"How guests reach you\""
+    "contains": "kind=\"contact\" id=\"ivd-contact\" label=\"How guests reach you\""
    },
    "reach": {
     "file": "../src/guestsKit/InviteDesignPage.jsx",
