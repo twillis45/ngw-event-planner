@@ -6962,9 +6962,13 @@ export default function HostShellV2() {
     // Your choices sits under the estimate at the top; Bringing and the list
     // scroll to their heads.
     if (foodTab && sheet.focus == null && el) {
-      const sec = sheet.kind === 'bringing' ? 'bringing' : sheet.kind === 'food' ? 'list' : null;
-      const target = sec && el.querySelector('[data-food-section="' + sec + '"]');
-      if (target) el.scrollTop = Math.max(0, Math.round(target.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - 8));
+      // Your choices stays under the estimate while it fits; on a short screen
+      // (iPad landscape, 388px of sheet once the estimate's button grew to a
+      // 44px target, W7 12/3/2026) it scrolls to its head like the others.
+      const sec = sheet.kind === 'bringing' ? 'bringing' : sheet.kind === 'food' ? 'list' : 'choices';
+      const target = el.querySelector('[data-food-section="' + sec + '"]');
+      const off = target ? target.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop : 0;
+      if (target && (sec !== 'choices' || off > el.clientHeight - 60)) el.scrollTop = Math.max(0, Math.round(off - 8));
     }
   }, [sheet && sheet.kind]);   // eslint-disable-line react-hooks/exhaustive-deps
 
