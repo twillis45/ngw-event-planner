@@ -8,7 +8,7 @@ import { sizingRange, attendanceBand } from './playbooks';
 import { wasInvited } from './replyNudge';
 import { inviteRecipients, greetingName } from './inviteBatch';
 import { guestToldMap } from './guestTold';
-import { invitesOut } from './taskEngine';
+import { invitesOut } from './invitesOut';
 import { bedroomsNeeded } from './lodgingIntel';
 
 /** The find box shows from this many names (owner, 11/28/2026: from 8, was 21). */
@@ -107,8 +107,7 @@ export function lateInvite(event) {
   const r = inviteRecipients(event.guests, guestToldMap(event));
   const all = [...r.email, ...r.text];
   if (!all.length) return null;
-  const out = !!invitesOut(event) || (Array.isArray(event.guests) ? event.guests : []).some((g) => g && wasInvited(event, g));
-  if (!out) return null;
+  if (!invitesOut(event)) return null;
   const names = all.map((x) => x.name || 'A guest');
   const who = names.length === 1 ? names[0] + ' was'
     : (names.length === 2 ? names.join(' and ') : names.slice(0, 2).join(', ') + ' and ' + (names.length - 2) + ' more') + ' were';

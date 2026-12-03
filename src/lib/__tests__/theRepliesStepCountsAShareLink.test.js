@@ -36,6 +36,9 @@ test('emailed to two of three: the two count, and a reply from the third counts 
   expect(repliesLine(two)).toBe('1 of 2');
 });
 
+// Not sent: no stamp, no per-guest record and no reply. A reply proves the
+// invite reached her (lib/invitesOut, the one reader since F-10, 12/3/2026), so
+// the control's plan has none.
 test('NEGATIVE CONTROL: not sent yet still reads "After the invite"', () => {
-  expect(repliesLine({ ...EV, invitesSentAt: undefined })).toBe('After the invite');
+  expect(repliesLine({ ...EV, invitesSentAt: undefined, guests: guests.map((g) => ({ ...g, rsvp: undefined })) })).toBe('After the invite');
 });

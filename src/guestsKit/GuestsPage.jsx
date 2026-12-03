@@ -19,6 +19,7 @@ import { detectCoupleNames } from '@app/lib/guestSplit';
 import { guestCountFor } from '@app/lib/guestCountFor';
 import { confirmedRsvpCovers } from '@app/lib/confirmedCovers';
 import { rsvpState } from '@app/lib/rsvp';
+import { guestTally } from '@app/lib/guestTally';
 import { guestRowTags, findGuests, households, partyTotals, FIND_FROM, turnoutLine, notToldYet, couplesHint } from '@app/lib/guestRows';
 import { proposeReplyBy } from '@app/lib/replyBy';
 import { ALLERGENS, DIET_RULES } from '@app/lib/dietOptions';
@@ -403,7 +404,7 @@ export function GuestDetail({ ev, g, i, save, onDone, keys, onNudge }) {
         )}
         <h3 className="lbl">Reply</h3>
         <div className="seg" role="group" aria-label="Reply">
-          {['yes', 'maybe', 'no', 'pending'].map((k) => <button key={k} aria-pressed={r === k} onClick={() => save(rsvpEdit(ev, i, RSVP_VALUE[k]))}>{k === 'pending' ? 'No reply' : k === 'no' ? 'No' : REPLY[k]}</button>)}
+          {['yes', 'maybe', 'no', 'pending'].map((k) => <button key={k} aria-pressed={r === k} onClick={() => save(rsvpEdit(ev, i, RSVP_VALUE[k]))}>{k === 'pending' ? 'No reply' : REPLY[k]}</button>)}
         </div>
         <h3 className="lbl">Meal</h3>
         <MealPick label={'Meal for ' + name} value={g.meal} onPick={(m) => save(mealEdit(ev, i, 'meal', m, name))} />
@@ -443,7 +444,7 @@ export function GuestDetail({ ev, g, i, save, onDone, keys, onNudge }) {
           <button className="row gk-go" data-told aria-pressed={told} onClick={() => save(toldEdit(ev, g.id, name, 'other', new Date().toISOString()))}>
             <span className="nm">I told {first} myself<small>A note for you. Nothing is sent.</small></span>{told ? <span className="check" aria-label="Done">✓</span> : null}
           </button>
-          <button className="row danger" onClick={() => { onDone(); save(removeGuestEdit(ev, i)); }}>Remove from the list</button>
+          <button className="row danger" onClick={() => { onDone(); save(removeGuestEdit(ev, i)); }}>Remove {name || 'this guest'}</button>
         </div>
         {keys && <p className="keys" data-keys><span><kbd>↑</kbd> <kbd>↓</kbd> next name</span><span><kbd>/</kbd> find</span><span><kbd>N</kbd> add a name</span><span><kbd>Y</kbd> <kbd>M</kbd> <kbd>X</kbd> reply</span></p>}
   </>);
@@ -527,8 +528,13 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
     setCouple(null); if (ed) save(ed);
   };
   const indexOf = (g) => guests.findIndex((x) => x === g || (x.id && x.id === g.id));
-  const counts = { yes: 0, maybe: 0, pending: 0, no: 0 };
-  for (const g of guests) counts[rsvpState(g)] = (counts[rsvpState(g)] || 0) + 1;
+  // Which groups have anyone (rows), and what each says (lib/guestTally, F-09,
+  // 12/3/2026): Coming and Maybe count people, as the headline does; No reply
+  // and Can't make it count invitations.
+  const rows = { yes: 0, maybe: 0, pending: 0, no: 0 };
+  for (const g of guests) rows[rsvpState(g)] = (rows[rsvpState(g)] || 0) + 1;
+  const tally = guestTally(ev);
+  const counts = { yes: tally.coming, maybe: tally.maybe, pending: tally.notReplied, no: tally.cantMakeIt };
   const finding = named >= FIND_FROM && find.trim();
   const turnout = ev.invitesSentAt ? turnoutLine(ev) : null;
   const [whyTurnout, setWhyTurnout] = useState(false);
@@ -703,7 +709,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
           <div className="grp" data-names>{guests.map(row)}</div>
         ) : (
           <div className="grp" data-groups>
-            {GROUPS.filter(([k]) => counts[k] > 0).map(([k, l]) => (
+            {GROUPS.filter(([k]) => rows[k] > 0).map(([k, l]) => (
               <Fragment key={k}>
                 <button className="row gk-go" data-group={k} aria-expanded={openGroup === k} onClick={() => setGroup(openGroup === k ? null : k)}>
                   <span className={'gk-dot ' + k} aria-hidden="true" /><span className="nm">{l}</span><span className="val">{counts[k]}</span>{openGroup === k ? chevDown : chev}

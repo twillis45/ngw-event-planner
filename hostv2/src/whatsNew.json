@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-03",
+    "through": "v2026.12.03.3",
+    "headline": "Your guest counts say the same thing everywhere",
+    "bullets": [
+      "Your plan, your guest list and Who’s confirmed now count guests the same way: people coming (a plus-one counts), maybe, and invitations that haven’t had a reply. The nudge button says how many it can reach.",
+      "On your invite page, no meal is picked for a guest. If they skip it, your list shows no meal instead of Standard. After a yes, the page counts them in, and it says Just you instead of 1 of you.",
+      "Easier to read and tap: a darker footer on the invite page, larger targets for What’s in the estimate and the offers checkbox, and the five voices on two rows on a phone."
+    ]
+  },
+  {
+    "date": "2026-12-03",
     "through": "v2026.12.03.1",
     "headline": "Every guest’s reply shapes your food list",
     "bullets": [

@@ -9,7 +9,15 @@
 //   haven't replied  invitations still unanswered, "6 haven't replied"
 //   to nudge     the ones of those she can reach, "the 3 you can reach"
 // Each pairing of surfaces is checked against the hand count (AUDIT_TRUTH).
-import { auditPlan, auditPlanAllInvited, AUDIT_TRUTH as T } from './fixtures/guestsAuditSeed';
+// The audit's plan (fixtures/guestsAuditSeed.json, which the hostv2 e2e specs
+// read too): 12 made-up guests reproducing the audit's counts. `plan` has
+// invite records on some guests but no invitesSentAt; `allInvited` has it out
+// to everyone. `truth` is the hand count every surface must agree on.
+import SEED from './fixtures/guestsAuditSeed.json';
+const copy = (x) => JSON.parse(JSON.stringify(x));
+const auditPlan = (over = {}) => ({ ...copy(SEED.plan), ...over });
+const auditPlanAllInvited = () => copy(SEED.allInvited);
+const T = SEED.truth;
 import { attendanceBand } from '../playbooks';
 import { guestsHeadline } from '../sectionHeadlines';
 import { guestPathState, guestPath } from '../guestPath';

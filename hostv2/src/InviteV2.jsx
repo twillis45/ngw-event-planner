@@ -261,7 +261,9 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
   const [rsvp, setRsvp] = useState(() => {
     try { const v = new URLSearchParams(window.location.search).get('reply'); return ['Yes', 'No', 'Maybe'].includes(v) ? v : ''; } catch { return ''; }
   });
-  const [meal, setMeal] = useState('Standard');
+  // Nothing is picked until she picks (Guests audit F-18, owner OK 12/3/2026):
+  // an untouched meal is sent as '—', no answer, not an invented "Standard".
+  const [meal, setMeal] = useState('');
   const [allergensSel, setAllergensSel] = useState([]);
   const [rulesSel, setRulesSel] = useState([]);
   const [accessSel, setAccessSel] = useState([]);
@@ -269,7 +271,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
   const [needsOpen, setNeedsOpen] = useState(false); // progressive disclosure
   const [hasPlusOne, setHasPlusOne] = useState(false);
   const [plusOne, setPlusOne] = useState('');
-  const [plusOneMeal, setPlusOneMeal] = useState('Standard');
+  const [plusOneMeal, setPlusOneMeal] = useState('');
   const [plusOneNeeds, setPlusOneNeeds] = useState('');
   const [kids, setKids] = useState(0);
   // null = not asked/not answered; true/false = the guest told us. Never defaulted —
@@ -342,25 +344,27 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
   const [deleting, setDeleting] = useState(false);
   const [deleteNote, setDeleteNote] = useState('');   // '' | 'done' | 'failed'
   const restoredRef = useRef('');
+  // Her own yes, already in the server's goingCount when it was restored here (F-19).
+  const restoredYesRef = useRef(false);
   const fillFromReply = (r) => {
     const list = (v) => (Array.isArray(v) ? v.filter(Boolean) : []);
     const al = list(r.allergens), di = list(r.diets), ac = list(r.access);
     const structured = new Set([...al, ...di, ...ac]);
     const other = String(r.needs || '').split(',').map((x) => x.trim()).filter((x) => x && !structured.has(x)).join(', ');
     setGuestName(r.guest_name || ''); setRsvp(r.rsvp || '');
-    setMeal(MEALS.includes(r.meal) ? r.meal : 'Standard');
+    setMeal(MEALS.includes(r.meal) ? r.meal : '');
     setAllergensSel(al); setRulesSel(di); setAccessSel(ac); setNeedsOther(other);
     setNeedsOpen(!!(al.length || di.length || ac.length || other));
     setHasPlusOne(!!r.plus_one); setPlusOne(r.plus_one || '');
-    setPlusOneMeal(MEALS.includes(r.plus_one_meal) ? r.plus_one_meal : 'Standard'); setPlusOneNeeds(r.plus_one_needs || '');
+    setPlusOneMeal(MEALS.includes(r.plus_one_meal) ? r.plus_one_meal : ''); setPlusOneNeeds(r.plus_one_needs || '');
     setKids(Number(r.kids) || 0);
     setPicksCrabs(typeof r.picks_crabs === 'boolean' ? r.picks_crabs : null);
     setLodgingPick(r.lodging_pick || ''); setDatePicks(Array.isArray(r.date_picks) ? r.date_picks.map(String) : []); setNote(r.note || ''); setMailingAddress(r.mailing_address || '');
     setContactPhone(r.phone || ''); setContactEmail(r.email || '');
   };
   const clearReplyForm = () => {
-    setGuestName(''); setRsvp(''); setMeal('Standard'); setAllergensSel([]); setRulesSel([]); setAccessSel([]);
-    setNeedsOther(''); setNeedsOpen(false); setHasPlusOne(false); setPlusOne(''); setPlusOneMeal('Standard');
+    setGuestName(''); setRsvp(''); setMeal(''); setAllergensSel([]); setRulesSel([]); setAccessSel([]);
+    setNeedsOther(''); setNeedsOpen(false); setHasPlusOne(false); setPlusOne(''); setPlusOneMeal('');
     setPlusOneNeeds(''); setKids(0); setPicksCrabs(null); setLodgingPick(''); setDatePicks([]); setNote(''); setMailingAddress('');
     setContactPhone(''); setContactEmail('');
   };
@@ -376,6 +380,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
     fetchMyRsvp(code, idk).then((r) => {
       if (!live || !r || !r.rsvp) return;
       fillFromReply(r);
+      restoredYesRef.current = r.rsvp === 'Yes';
       setQueued(false); setSubmitted(true);
     });
     return () => { live = false; };
@@ -586,6 +591,22 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
   const allowPlusOne = event.plusOnePolicy !== 'no_plus_ones';
   const allowKids = event.kidsPolicy !== 'adults_only';
 
+  // Her reply, as sent: a yes that reached the host (or sits in the outbox).
+  const herYes = submitted && rsvp === 'Yes';
+  // The server's count of yeses with hers in it once: a restored yes is in it
+  // already; a fresh one is not; a restored yes she changed comes out.
+  const goingBase = Number.isFinite(Number(event.goingCount)) ? Number(event.goingCount) : null;
+  const yesWithHer = goingBase == null ? null
+    : Math.max(0, goingBase + (herYes && !restoredYesRef.current ? 1 : 0) - (!herYes && submitted && restoredYesRef.current ? 1 : 0));
+  // Who's coming with her, in words: "Just you", "You and Pat", "You, Pat and 2 kids".
+  const partyWords = (() => {
+    const po = hasPlusOne && plusOne.trim() ? plusOne.trim().split(/\s+/)[0] : '';
+    const k = Number(kids) || 0;
+    const kidsW = k ? k + (k === 1 ? ' kid' : ' kids') : '';
+    if (po && kidsW) return 'You, ' + po + ' and ' + kidsW;
+    if (po || kidsW) return 'You and ' + (po || kidsW);
+    return 'Just you';
+  })();
   // Social proof from the REAL roster only — never a fabricated number.
   const social = (() => {
     if (somber) return null;
@@ -594,11 +615,14 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
     // goingCount — so show the tally, not names. A null count (older server /
     // not sent) still stays silent rather than fabricate a number.
     if (event.rosterUnknown) {
-      const n = event.goingCount;
-      if (n == null) return null;
+      if (event.goingCount == null) return null;
+      // Her own yes counts once she has sent it (Guests audit F-19, owner OK
+      // 12/3/2026): the header said "3 have said yes" over "You + 3 others".
+      const n = yesWithHer;
       if (n <= 0) return null;   // owner, 11/11/2026: no "Be the first to say yes"
       // A count of REPLIES, not people (audit 2 E P2-1, 11/22/2026): one yes
       // can bring a plus-one, and "7 going" sat beside the host's 17 people.
+      if (herYes) return n === 1 ? null : `${n} have said yes, you included`;
       return n === 1 ? '1 has said yes' : `${n} have said yes`;
     }
     const yes = (event.guests || []).filter(g => g && g.rsvp === 'Yes');
@@ -653,7 +677,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
   // fabricated number. Phrased "You + N others" so the base (which predates this
   // fresh reply) reads as the crowd the guest is joining.
   const goingTally = event.rosterUnknown
-    ? (Number.isFinite(Number(event.goingCount)) ? Number(event.goingCount) : null)
+    ? (yesWithHer == null ? null : herYes ? yesWithHer - 1 : yesWithHer)
     : (event.guests || []).filter(g => g && g.rsvp === 'Yes').length;
   const goingJoinLine = (goingTally != null && goingTally > 0)
     ? (goingTally === 1 ? 'You + 1 other going' : `You + ${goingTally} others going`)
@@ -711,11 +735,11 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
     const parts = fullName.split(/\s+/);
     const payload = {
       name: fullName, firstName: parts[0], lastName: parts.slice(1).join(' '),
-      rsvp, meal: rsvp === 'Yes' ? meal : '—', needs: needsJoined,
+      rsvp, meal: rsvp === 'Yes' && meal ? meal : '—', needs: needsJoined,
       // Structured, so the app consumes clean data instead of regex-on-a-string:
       // allergens → food item flags, diets → food sizing + flags, access → seating.
       allergens: allergensSel, diets: rulesSel, access: accessSel,
-      plusOne: hasPlusOne ? plusOne.trim() : '', plusOneMeal: hasPlusOne ? plusOneMeal : '—',
+      plusOne: hasPlusOne ? plusOne.trim() : '', plusOneMeal: hasPlusOne && plusOneMeal ? plusOneMeal : '—',
       plusOneNeeds: hasPlusOne ? plusOneNeeds.trim() : '',
       kids: rsvp === 'Yes' ? kids : 0,
       // Only send it when they actually answered AND they're coming — an absent answer
@@ -1592,9 +1616,9 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
                       {goingJoinLine || ('See you there, ' + (first || 'friend') + '.')}
                     </p>
                     <p className="grounding" style={{ margin: '4px 0 0' }}>
-                      {1 + (hasPlusOne && plusOne.trim() ? 1 : 0) + (kids || 0)} of you
+                      {partyWords}
                       {needsJoined ? ' · needs noted: ' + needsJoined : ''}
-                      {meal !== 'Standard' ? ' · ' + meal.toLowerCase() : ''}
+                      {meal && meal !== 'Standard' ? ' · ' + meal.toLowerCase() : ''}
                     </p>
                     {/* "Bring a friend" shares the invite with "come too!" (real-delivery
                         check, 11/28/2026). Owner, 11/29: only when +1s are allowed or
@@ -1623,9 +1647,9 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
                     </h3>
                     {rsvp === 'Yes' && (
                       <p className="grounding" style={{ margin: '8px 0 0' }}>
-                        {1 + (hasPlusOne && plusOne.trim() ? 1 : 0) + (kids || 0)} of you
+                        {partyWords}
                         {needsJoined ? ' · needs noted: ' + needsJoined : ''}
-                        {meal !== 'Standard' ? ' · ' + meal.toLowerCase() : ''}
+                        {meal && meal !== 'Standard' ? ' · ' + meal.toLowerCase() : ''}
                       </p>
                     )}
                   </>

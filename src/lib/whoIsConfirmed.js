@@ -18,6 +18,7 @@
 import { deriveHelperResponsibilities } from './helperResponsibility';
 import { isVendorConfirmed, isVendorBooked, hiredVendors } from './workstreams';
 import { vendorDisplayName } from './vendorDisplayName';
+import { guestTally } from './guestTally';
 
 const clean = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
 // Display name, not the stored one: "Still waiting: Beltway Sound Collective"
@@ -86,12 +87,16 @@ function classifyWhoIsConfirmed(event, confirmationByVendor, helperAnswerByKey) 
   let guests = null;
   const roster = (Array.isArray(ev.guests) ? ev.guests : []).filter(Boolean);
   if (roster.length) {
+    const tally = guestTally(ev);
     const said = (g, w) => clean(g.rsvp).toLowerCase() === w;
     guests = {
       invited: roster.length,
       yes: roster.filter((g) => said(g, 'yes')).length,
       maybe: roster.filter((g) => said(g, 'maybe')).length,
       no: roster.filter((g) => said(g, 'no')).length,
+      // People, as every guest surface counts them (lib/guestTally, F-09, 12/3/2026).
+      coming: tally.coming,
+      maybePeople: tally.maybe,
     };
   }
 
@@ -112,13 +117,13 @@ export function summarizeWhoIsConfirmed(event, confirmationByVendor, helperAnswe
   return { vendors, helpers, guests: c.guests };
 }
 
-/** The words, one part per source: "Vendors 2 of 3 confirmed", "Helpers 5 of 7", "Guests 12 yes, 2 maybe". */
+/** The words, one part per source: "Vendors 2 of 3 confirmed", "Helpers 5 of 7", "Guests 12 coming, 2 maybe". */
 export function whoIsConfirmedLines(summary) {
   const s = summary || {};
   const parts = [];
   if (s.vendors) parts.push({ key: 'vendors', text: `Vendors ${s.vendors.confirmed} of ${s.vendors.total} confirmed` + (s.vendors.booked > s.vendors.confirmed ? ` · ${s.vendors.booked} booked` : '') });
   if (s.helpers) parts.push({ key: 'helpers', text: `Helpers ${s.helpers.confirmed} of ${s.helpers.total}` });
-  if (s.guests) parts.push({ key: 'guests', text: `Guests ${s.guests.yes} yes${s.guests.maybe ? `, ${s.guests.maybe} maybe` : ''}` });
+  if (s.guests) parts.push({ key: 'guests', text: `Guests ${s.guests.coming} coming${s.guests.maybePeople ? `, ${s.guests.maybePeople} maybe` : ''}` });
 
   const waitingNames = [
     ...((s.vendors && s.vendors.waiting) || []),

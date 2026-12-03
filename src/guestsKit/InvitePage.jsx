@@ -77,6 +77,10 @@ export default function InvitePage({ ev, save, nav, status, onDesign, openSheet 
       {nav}
       <section data-invite>
         {status}
+        {/* Under the title, not in the bar (Guests audit F-20, owner OK 12/3/2026):
+            a tablet pins .action into the pane's top bar, and the sentence ran
+            across it beside the title. The bar keeps the button alone. */}
+        {!gaps.length && late && <p className="fine" data-late-guests>{late.line}</p>}
         {gaps.length > 0 && (<>
           <h3 className="sh">Before it can go out</h3>
           <div className="grp" data-invite-check>
@@ -136,7 +140,6 @@ export default function InvitePage({ ev, save, nav, status, onDesign, openSheet 
           : <button className="primary" onClick={(gaps.includes('date') || gaps.includes('time')) ? host.date : host.venue}>{(gaps.includes('date') || gaps.includes('time')) ? 'Set the day and time' : 'Set where it is'}</button>)
         : <a className="primary" href="../hostv2/">Add what’s missing in the current app</a>)
       : (<>
-        {late && <p className="fine" data-late-guests>{late.line}</p>}
         <button className="primary" data-open-send onClick={() => setSending(true)}>{late ? late.label : ev.invitesSentAt ? 'Send it again' : 'Send the invite'}</button>
       </>)}</div>
     {sheet === 'words' && <WordsSheet ev={ev} body={body} voice={voice} save={save} onDone={() => setSheet(null)} />}

@@ -207,7 +207,7 @@ test.describe('GOLD-07 — a guest replies and the whole plan moves', () => {
     const before = await readHost(browser, null);
 
     expect(before.board, 'the board counts the replies it is still owed')
-      .toMatch(/0 confirmed · 6 replies still out/i);
+      .toMatch(/0 coming · 6 haven’t replied/i);
 
     // Food and money size to a RANGE, not a number — the honest shape for a
     // roster nobody has answered.
@@ -280,7 +280,7 @@ test.describe('GOLD-07 — a guest replies and the whole plan moves', () => {
 
     // And she is told what the host will see, in her own confirmation.
     const confirmed = await bodyText(guest);
-    expect(confirmed).toMatch(/3 of you/);          // herself + 2 kids
+    expect(confirmed).toMatch(/You and 2 kids/);     // herself + 2 kids (F-19, 12/3/2026)
     expect(confirmed).toMatch(/needs noted: Peanut/i);
     await guestCtx.close();
 
@@ -314,7 +314,10 @@ test.describe('GOLD-07 — a guest replies and the whole plan moves', () => {
 
     // BOUNDARY 3 — the roster. The snake_case mapping is the only thing
     // standing between the wire and this row.
-    expect(after.guests).toMatch(/Denise Harrell 2 kids Std Peanut Yes/);
+    // She never chose a meal, so none is shown (F-18, 12/3/2026: an untouched
+    // meal is sent as no answer, not "Standard").
+    expect(after.guests).toMatch(/Denise Harrell 2 kids Peanut Yes/);
+    expect(sent.meal).toBe('—');
     expect(after.guests).toMatch(/Alma Pierce No/);
     // The structured array specifically — the field class whose loss the code
     // records as "a remote guest's ALLERGY answer never reached the host's
@@ -350,8 +353,9 @@ test.describe('GOLD-07 — a guest replies and the whole plan moves', () => {
     expect(after.seating).toMatch(/Seated so far 0 of 5/);
     expect(after.seating).toMatch(/Kids 2/);
     expect(after.seating).toMatch(/Veg 1/);
+    // Her own answers and no meal she didn't choose (F-18, 12/3/2026).
     expect(after.seating, "and the chip carries the guest's own answers")
-      .toMatch(/Denise Harrell Std · \+2 kids/);
+      .toMatch(/Denise Harrell \+2 kids Ray Harrell Std/);
 
     // BOUNDARY 8 — Money. Food is priced across seven now, and the total
     // expected cost rises without inventing a commitment. Compared against the same run's baseline rather

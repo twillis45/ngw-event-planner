@@ -952,7 +952,7 @@ describe('safe-headcount band — attendanceBand()', () => {
     expect(b.planning).toBe(6);     // size to the ceiling — won't run short
     expect(b.declined).toBe(1);
     expect(attendanceBandLabel(b)).toBe('3–6');
-    expect(b.because).toMatch(/3 confirmed/);
+    expect(b.because).toMatch(/3 coming/);
   });
   test('a fully-replied roster collapses to ONE number (no fabricated spread)', () => {
     const ev = { guests: [{ rsvp: 'Yes' }, { rsvp: 'Yes' }, { rsvp: 'No' }] };

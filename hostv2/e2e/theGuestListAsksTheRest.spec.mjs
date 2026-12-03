@@ -59,7 +59,7 @@ test('the list: turnout with its reason, Same person?, who hasn’t had the invi
   const t = kit.locator('[data-turnout]');
   await expect(t).toContainText(/^Likely \d+–\d+ on the day\./);
   await t.getByRole('button', { name: 'How we got this' }).click();
-  await expect(kit.locator('[data-turnout-why]')).toContainText(/confirmed · \d+ repl(y|ies) still out/);
+  await expect(kit.locator('[data-turnout-why]')).toContainText(/\d+ coming · (\d+ maybe · )?\d+ ha(s|ve)n’t replied/);
   await expect(kit.locator('[data-untold]')).toHaveText('2 you can reach haven’t had the invite yet.');
   await expect(kit.locator('[data-same="x"]')).toContainText('“Dev O.” replied. Is that Dev Okafor?');
   await kit.locator('[data-same="x"] [data-same-yes]').click();

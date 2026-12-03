@@ -11,6 +11,7 @@
 import { rsvpState, rsvpIsSettled, notRepliedYet } from '../rsvp';
 import { guestCountFor, guestCountIsConfirmed } from '../guestCountFor';
 import { plusOneCount } from '../plusOneCount';
+import { guestTally, tallyLine } from '../guestTally';
 import { isHostName } from '../hostNameFor';
 import { cookDecisionFor, cookTasksFor, cookRisksFor, cookLeverOf } from './cookLever';
 import { sharedSafetyRisksFor, inWarmMonths } from './sharedSafety';
@@ -697,11 +698,10 @@ export function attendanceBand(event) {
     const kids = kidsConfirmed + kidsOut; // total kids among everyone who hasn't said no
     const low = confirmed + kidsConfirmed; // only a CONFIRMED row's kids are locked in
     const high = confirmed + maybe + pending + kids; // everyone who hasn't said no, plus the kids they bring
-    const out = maybe + pending;
     const band = high > low; // a real range only when replies are still outstanding
-    const because = band
-      ? `${confirmed} confirmed · ${out} ${out === 1 ? 'reply' : 'replies'} still out`
-      : `${confirmed} confirmed`;
+    // One count, one vocabulary (lib/guestTally, Guests audit F-09, 12/3/2026):
+    // people coming, people maybe, invitations not yet replied.
+    const because = tallyLine(guestTally(event));
     return {
       applicable: high > 0,
       basis: 'rsvp', band,
