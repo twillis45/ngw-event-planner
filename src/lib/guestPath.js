@@ -10,8 +10,6 @@ import { proposeReplyBy } from './replyBy';
 import { nudgeRecipients, nudgeCount, wasInvited } from './replyNudge';
 import { rsvpState } from './rsvp';
 import { guestCountFor } from './guestCountFor';
-import { isMalformedEmail } from './contactFormat';
-import { showsReplyTracking } from './guestMode';
 import { partPath, partQuestions } from './partPath';
 import { invitesOut, lateRecipients } from './invitesOut';
 import { nudgeLabel } from './guestTally';
@@ -131,14 +129,13 @@ export function guestPathState(ev, { now = new Date(), waiting = 0 } = {}) {
   const today = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
   const reach = nudgeRecipients(ev);
   // Sent another way (a shared link, no per-guest record): every guest had it,
-  // so those who haven't replied and can't be reached are counted here too, or
-  // Replies would offer no next step (live check, 11/29/2026). With records,
-  // the nudge list already decides.
-  const reachable = (g) => { const e = String(g.email || '').trim(); return (e && !isMalformedEmail(e)) || String(g.phone || '').replace(/\D/g, '').length >= 7; };
+  // and the nudge list now reads that too (lib/replyNudge, 12/3/2026), so those
+  // who haven't replied and can't be reached come from it (live check, 11/29/2026).
   // The ids, not just the count: "Add how to reach them" opens the first of
   // these, so the button and the guest it opens read one list (11/29/2026).
-  const noReachIds = anyRecord || !showsReplyTracking(ev) ? reach.unreachable.map((g) => g.id)
-    : guests.filter((g) => g && g.id != null && hadIt(g) && !answered(g) && !reachable(g)).map((g) => g.id);
+  // A shared-link guest with only an email can't be nudged yet (texts only,
+  // owner 12/3/2026), so she is one to add a phone for, beside the unreachable.
+  const noReachIds = [...reach.unreachable, ...(reach.linkEmailOnly || [])].map((g) => g.id);
   return {
     qs: guestQuestions(ev),
     // Names stay on the page once there are any, even after the count is locked

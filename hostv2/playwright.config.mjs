@@ -17,6 +17,8 @@ const SELF_PINNED = [
   '**/theGuestsPageKeepsItsOneButton.spec.mjs',
   // Its own viewport, 390 (a shared link has no late guests, R1 12/3/2026).
   '**/aSharedLinkHasNoLateGuests.spec.mjs',
+  // Its own viewport, 390 (a shared-link guest is nudged by text, owner 12/3/2026).
+  '**/aSharedLinkGuestIsNudgedByText.spec.mjs',
   // Its own viewports, 1194x834 and 390 (the kit's invite page fits its pane, Guests path audit 12/3/2026).
   '**/theInvitePageFitsItsPane.spec.mjs',
   // Its own viewport, 390 (a guest's reply is only what she said, Guests path audit 12/3/2026).
