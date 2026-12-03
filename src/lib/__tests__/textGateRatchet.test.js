@@ -481,7 +481,12 @@ const ROOT = path.join(__dirname, '..', '..', '..');
 // the published policy pages in hostv2/public/legal/ (static HTML built from
 // docs/legal/*_DRAFT.md, no app code) for the facts the owner had corrected.
 // The pages ARE the content; there is no behavior to run.
-const MAX_HOSTV2_TEXT_GATES = 75;
+// 75 → 76 (12/3/2026, security contact): aSecurityProblemHasAPlaceToGo.test.js
+// reads hostv2/public/legal/security.html, a static page built from
+// docs/legal/SECURITY_POLICY_DRAFT.md with no app code in it. The page IS the
+// content. (policy-facts takes the same step for thePoliciesDescribeTheApp;
+// whichever merges second makes it 76.)
+const MAX_HOSTV2_TEXT_GATES = 76;
 
 const walk = (d, out = []) => {
   if (!fs.existsSync(d)) return out;

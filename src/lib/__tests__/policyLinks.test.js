@@ -3,15 +3,16 @@
 import { publishedPolicies } from '../policyLinks';
 import { BRAND } from '../brand';
 
-test('the three published policies link, from brand.js (published 11/20/2026)', () => {
+test('the published policies link, from brand.js (11/20/2026; the security page 12/3/2026)', () => {
   // brand.js names the in-app pages publish-policies.mjs writes; they resolve
   // against the address the app runs at, so one build links right at both hosts.
-  expect(BRAND.policies).toEqual({ privacy: 'legal/privacy.html', terms: 'legal/terms.html', refunds: 'legal/refunds.html' });
+  expect(BRAND.policies).toEqual({ privacy: 'legal/privacy.html', terms: 'legal/terms.html', refunds: 'legal/refunds.html', security: 'legal/security.html' });
   for (const app of ['https://twillis45.github.io/ngw-event-planner/hostv2/', 'https://events.noguessworksystems.com/hostv2/']) {
     expect(publishedPolicies(BRAND.policies, app).map((p) => [p.label, p.url])).toEqual([
       ['Privacy', app + 'legal/privacy.html'],
       ['Terms', app + 'legal/terms.html'],
       ['Refunds', app + 'legal/refunds.html'],
+      ['Security', app + 'legal/security.html'],
     ]);
   }
   // A page URL (…/hostv2/index.html) resolves to the same directory.
