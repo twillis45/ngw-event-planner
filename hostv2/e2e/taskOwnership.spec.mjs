@@ -24,7 +24,7 @@ const boot = async (page) => {
   await page.goto('?elegant=1');
   await settled(page);
   const rail = page.locator('.srail-row', { hasText: 'Your checklist' });
-  if (await rail.count()) { await rail.first().click(); } else {
+  if (await rail.count()) { await openSectionByName(page, 'Your checklist'); } else {
     await openSectionByName(page, 'Your checklist');
   }
   await settled(page);
@@ -138,7 +138,7 @@ test('with nobody to assign to, the control does not render at all', async ({ pa
   await page.goto('?elegant=1');
   await settled(page);
   const rail = page.locator('.srail-row', { hasText: 'Your checklist' });
-  if (await rail.count()) await rail.first().click();
+  if (await rail.count()) await openSectionByName(page, 'Your checklist');
   await settled(page);
   const draft = page.getByRole('button', { name: /Draft my checklist/i });
   if (await draft.count()) { await draft.click(); await settled(page); }
