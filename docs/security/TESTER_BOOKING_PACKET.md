@@ -28,7 +28,7 @@ Items in [brackets] are for the owner to fill in. This packet names no vendor an
 > - file uploads;
 > - SSRF.
 >
-> **We provide:** a written scope, rules of engagement, a full API route inventory, and test accounts on a demo studio.
+> **We provide:** a written scope, rules of engagement, a full API route inventory, and a test-mode copy of the product (its own database, made-up data, Stripe test mode) with a demo studio to attack.
 >
 > **We need from you:**
 > - **A sample report** from a past web-app engagement. It can be redacted.
@@ -105,7 +105,7 @@ The minimum scope is E3 in the SEC-4 minutes of 11/19/2026. The complete list of
 
 - **Demo studio only.** Work only in the studio and events your own test accounts create. Name test accounts with the prefix `E2E_` (for example `E2E_tester1`), on email addresses you control. Do not modify or delete anything you did not create.
 - **No live guest data.** If you reach anything that looks like a real host's or guest's data, stop. Record only the route and the row count, not the content, and report it at once.
-- **Stripe test mode only,** with Stripe's test cards. Never a live card. [Owner: how test mode is provided; see §6.]
+- **Test against the test-mode copy, not production** (§4). It has its own database with made-up data only, Stripe test keys, and email turned off. Use Stripe's test cards there; never a live card. Read-only checks of production's public surface (headers, CORS, TLS, the anon key's reach) are allowed; writes, sign-ups and payments on production are not.
 - **No real sends.** Never cause an email, text or push to an address or number you do not own. That includes guest questions, co-host invites, helper and vendor-brief emails.
 - **No denial of service and no social engineering.** Keep automated scanning to [owner: a rate, for example a few requests per second], and pause if errors climb. Volume tests of the send caps (§2) are allowed, against your own accounts and addresses.
 - **Stop rule.** Stop and report within the hour if you do any of these:
@@ -121,11 +121,15 @@ The minimum scope is E3 in the SEC-4 minutes of 11/19/2026. The complete list of
 
 ## 4. The commit under test
 
-The tester tests the production deployment of one named commit.
+The tester tests a **test-mode copy** of one named commit: the same code as production, deployed separately (`docs/security/TEST_ENVIRONMENT_SETUP.md`).
 
 | | |
 |---|---|
 | Commit (SHA) on `main` | [engineering: the SHA, recorded in the self-test addendum `docs/audits/2026-12-03_SECURITY_SELF_TEST_ADDENDUM.md`] |
+| Test front end | [owner: `https://…`] (host apps at `/hostv2/` and `/hostv4/`) |
+| Test API | [owner: `https://…`] |
+| Test Supabase project (for the anon-key and RLS tests) | [owner: `https://<ref>.supabase.co`]; its anon key is in the test front end's files, as in production |
+| Targets you don't own | [owner: the demo studio's invite, vendor-brief and helper codes, printed by the seed script] |
 | Route inventory | `docs/security/ROUTE_INVENTORY.md` at that commit |
 | Self-test restated on that commit | the addendum above: no open High or Critical |
 
@@ -149,11 +153,9 @@ If anything merges to `main` after the test starts, the tester is told. Engineer
 
 ## 6. For the owner, not the tester
 
-- **Stripe test mode:** decide how the tester reaches it. Production uses live keys. The options:
-  - a test-mode copy of the API for the payment tests;
-  - letting the tester stop at checkout creation and test the webhook with forged, unsigned or replayed payloads only. Those are refused without a valid signature.
-
-  Record the choice in §3.
+- **The test-mode copy (chosen 12/3/2026):** a separate Supabase project, API service and front end, with Stripe test keys, email off and made-up data. Set it up with `docs/security/TEST_ENVIRONMENT_SETUP.md` (about an hour), run its §6 checks, then fill in the URLs in §4 above.
+  - **The AI cap:** choose whether the AI daily cap is tested (a separate Anthropic key with a spend limit) or recorded as untested. See the setup doc's §3.
+  - **Afterwards:** pause, delete, or keep the copy for load testing.
 - **Booking record (W6):** when booked, record the confirmation and the start date in HANDOFF. If it isn't booked by 11:59 PM EST 12/9/2026, `PASS_SALES_PAUSED=1` is set at 9:00 AM EST 12/10/2026 (Stage 9, D3).
 - **Report deadline:** if there is no report by 11:59 PM EST 12/31/2026, `PASS_SALES_PAUSED=1` is set at 9:00 AM EST 1/1/2027.
 - **No claims until the report is in:** nothing says the product is independently tested until the report is in hand (SEC-4 C7, Stage 9 K7).
