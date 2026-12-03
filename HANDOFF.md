@@ -23,7 +23,7 @@ Before that, 2026-11-02 (sixtieth entry:
 - **Bug fixed first (039):** 009's `purge_old_rsvp_submissions` cast the event date with `::timestamptz`. One event dated "Saturday" or "2026-02-30" made the whole purge throw, so every scheduled run would have deleted nothing. 039 applies 024's date guard: a date is used only if it starts YYYY-MM-DD, and it is built by arithmetic; otherwise the purge falls back to `submitted_at`. 019's revokes and grant are restated.
 - **Owner SQL, in run order:** apply `039`, then the files in `docs/retention/`: `1_preview_counts.sql` (read-only), `2_schedule.sql` (refuses to run without pg_cron or 039; safe to re-run), `3_catch_up.sql` (deletes what 1 counted), `4_verify.sql` (read-only).
 - **Tests:** `backend/tests/test_purge_schedule.py`. The static guard runs in CI: every `purge_*` function in the migrations must have a job in `2_schedule.sql`, and every `*_due_for_purge` lister must have a Render cron. The real-PostgreSQL fixture (`NGW_PURGE_TEST_DATABASE_URL`) checks bad dates, that the preview counts equal what the purges delete, and runs the schedule SQL twice against a stand-in cron schema. Red: under 009 alone the purge throws on "Saturday"; without `2_schedule.sql`, or with one job removed, the guard fails. `everyPublicTableHasRls` exempts `docs/retention/` and asserts those files create no table.
-- **Still unverified:** whether the Render photo-purge service exists and runs. Check its last run in Render.
+- **Render crons:** `ngw-guest-photo-purge` and `ngw-host-reminders` exist in Blueprint `ngw-events-backend`; last runs Successful (owner screenshot, 12/2 8:14 PM EST).
 
 ## December 2, 2026 (day) — releases .5 to .12, the move to events.noguessworksystems.com, and what's waiting on the owner
 
