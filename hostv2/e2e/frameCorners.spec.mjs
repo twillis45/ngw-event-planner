@@ -67,7 +67,8 @@ test.describe('frame corners at desktop', () => {
     });
     await page.goto('?elegant=1');
     await settled(page);
-    await page.getByRole('button', { name: /^Guests & invite$/ }).first().click();
+    // Named label then state ("Guests & invite, Done"; WCAG 2.5.3, 1c6954c64).
+    await page.getByRole('button', { name: /^Guests & invite\b/ }).first().click();
     await page.locator('[data-guests-kit]').waitFor();
     const frame = await radius(page, '.stagewrap');
     expect(await radius(page, '.gk.gk-v2'), 'kit corner').toBe(frame);
