@@ -39,7 +39,9 @@ export function guestWasInvited(guest, toldMap) {
  * already invited.
  */
 export function inviteRecipients(guests, toldMap) {
-  const out = { email: [], text: [], unreachable: [], alreadyInvited: 0 };
+  // noContact: no email and no phone at all (owner report 12/2/2026: such a
+  // guest fell out of every list, so the sheet could not name them).
+  const out = { email: [], text: [], unreachable: [], noContact: [], alreadyInvited: 0 };
   for (const g of Array.isArray(guests) ? guests : []) {
     if (!g || g.rsvp === 'No') continue;
     if (guestWasInvited(g, toldMap)) { out.alreadyInvited += 1; continue; }
@@ -49,6 +51,7 @@ export function inviteRecipients(guests, toldMap) {
     if (email && !isMalformedEmail(email)) out.email.push({ ...who, email });
     else if (phone.replace(/\D/g, '').length >= 7) out.text.push({ ...who, phone });
     else if (email || phone) out.unreachable.push(who);
+    else out.noContact.push(who);
   }
   return out;
 }
@@ -71,6 +74,24 @@ export async function sendInviteEmails(list, send, onProgress) {
     if (onProgress) onProgress(i + 1, items.length);
   }
   return out;
+}
+
+/**
+ * A second try ("Try again for N", audit F-11) sent to the guests that failed
+ * and could pass: what it sent joins the first run's, the guests it tried
+ * leave the failed list (back in only if they failed again), and the ones it
+ * didn't try (a refusal a retry can't fix) stay.
+ */
+export function mergeRun(prev, again) {
+  const p = prev || { sent: [], failed: [], notTried: [], capped: false };
+  const a = again || { sent: [], failed: [], notTried: [], capped: false };
+  const tried = new Set([...a.sent, ...a.failed, ...a.notTried].map((g) => g && g.id));
+  return {
+    sent: [...p.sent, ...a.sent],
+    failed: [...p.failed.filter((g) => !tried.has(g && g.id)), ...a.failed],
+    notTried: a.notTried,
+    capped: a.capped,
+  };
 }
 
 /** Write the invite onto each guest it reached. Same array back when none did. */
@@ -101,10 +122,26 @@ export function inviteContacts(guests) {
       return {
         id: g.id, name: String(g.name || '').trim(),
         email: email && !isMalformedEmail(email) ? email : '',
+        // A mistyped address is kept as mistyped, not as missing (audit F-07):
+        // "Check the address", never "No email or phone yet".
+        emailBad: !!email && isMalformedEmail(email),
         phone: phone.replace(/\D/g, '').length >= 7 ? phone : '',
         invitedVia: g.invitedVia || '',
       };
     });
+}
+
+/**
+ * EACH GUEST GETS ONE REASON (Guests path audit 12/3/2026, F-07 / F-08): why a
+ * one-guest row (inviteContacts) has no way to send from here, or null when it
+ * has one. Both send sheets say the same thing about the same guest.
+ */
+export function reachReason(row, { canEmail } = {}) {
+  if (!row) return null;
+  if (row.phone || (row.email && canEmail)) return null;
+  if (row.email) return 'Sign in to email them from here.';
+  if (row.emailBad) return 'Check the address — fix it in Guests.';
+  return 'No email or phone yet — add how to reach them in Guests.';
 }
 
 /**

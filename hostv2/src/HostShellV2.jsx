@@ -135,7 +135,7 @@ import { formatPhoneUS, phoneForStore, phoneHref, isMalformedEmail, emailProblem
 import ContactInput from './ContactInput.jsx';
 import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
-import PartsKitV2 from './PartsKitV2.jsx';
+import PartsKitV2, { PART_TITLE } from './PartsKitV2.jsx';
 import { engineStepFor, goWithLabel } from '@app/lib/partPaths';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement } from '@app/lib/eventIdentity';
@@ -253,7 +253,7 @@ import { publicHostPhotoUrl } from '@app/lib/api/hostPhoto';
 import InviteDesignSheet from './InviteDesignSheet.jsx';
 import { inviteStyleLabel } from '@app/lib/inviteTone';
 import HostPhotoRow from './HostPhotoRow.jsx';
-import { kitPageForSheet, kitSheetForDoor } from './sendingDoors.js';
+import { kitPageForSheet, kitSheetForDoor, inviteDoorFor } from './sendingDoors.js';
 import NudgeTheList from './NudgeTheList';
 import { takeEventLink, isOwnEvent } from '@app/lib/eventLink';
 import { trackHelperEmail, takeReminderTag, trackPlanDrafted, trackKeepPrompt, trackSignInCodeRequested } from '@app/lib/flowAnalytics';
@@ -6094,7 +6094,10 @@ export default function HostShellV2() {
   // R2-16: '' doubled as both, so Backspace snapped back to the old count and
   // typing appended: 10 → "105", "1015").
   const [guestDraft, setGuestDraft] = useState(null);
-  const [sheet, setSheet] = useState(() => (OPEN_ON_LOAD ? { kind: OPEN_ON_LOAD } : null));   // deep-link landing: {kind, focus}
+  // `?open=invite` under ?parts=new lands on the kit's "Your invite", its name
+  // (audit F-24, 12/3/2026); "Design this page" is one tap down from it.
+  const [sheet, setSheet] = useState(() => (OPEN_ON_LOAD === 'invite-design' && partsNew && guestsKitOn ? { kind: 'guests-kit', page: 'invite' }
+    : OPEN_ON_LOAD ? { kind: OPEN_ON_LOAD } : null));   // deep-link landing: {kind, focus}
   // (Here, after `sheet`: an effect reading state declared later crashes the shell at boot.)
   // THE DECIDED LINE CLEARS ON HER NEXT ACTION (owner, render 2, 11/24/2026):
   // any tap or key outside the line itself. Tab and Shift only move focus (to
@@ -6311,6 +6314,9 @@ export default function HostShellV2() {
     if (!c) return;
     if (c.id === 'datetime' || c.id === 'date') { setSheet({ kind: 'date' }); return; }
     if (c.id === 'location') { setSheet({ kind: 'venue' }); return; }
+    // Under ?parts=new the thank-yous open the thank-you run, not the old
+    // Guest list their route names (one invite path, 12/3/2026).
+    if (c.id === 'thankyous' && partsNew && guestsKitOn) { setSheet({ kind: 'thanks' }); return; }
     if (c.route && routeSheet(c.route)) return;
     if (sectionForPart(c.id)) { goToSection(sectionForPart(c.id)); return; }
     if (c.cueLabel) toast(c.cueLabel);
@@ -7773,6 +7779,9 @@ export default function HostShellV2() {
     // dispatcher underneath all of them, which is why "Open where everyone
     // stays" kept opening the old sheet through every rebuild.
     if (r.kind === 'lodging') { goToLodgingCockpit(r.focus); return true; }
+    // ONE INVITE PATH (owner report, 12/2/2026): under ?parts=new the
+    // checklist, alerts and the hero's invite and nudge routes land on the kit.
+    { const door = inviteDoorFor({ route: r, focusField: route && route.focusField }, { guestsKitOn, partsNew }); if (door) { setSheet((s) => ({ ...door, from: s && s.kind !== 'guests-kit' ? s : (s && s.from) || null })); return true; } }
     if (r.kind === 'guests' && r.focus === 'nudge') { openNudge(); return true; }
     // A drafted note (owner pick, 11/21/2026): the trip details open the draft
     // sheet with its handoffs, and "Post to everyone's invite" where it can.
@@ -8028,6 +8037,16 @@ export default function HostShellV2() {
   const INVITE_EDIT_TITLE = 'Your invite';
   const openInviteDraft = async (title, build, opts) => {
     const isInvite = build === draftInvite;
+    // ONE INVITE PATH (owner report, 12/2/2026): under ?parts=new the invite,
+    // its words, its copy and the nudge open the Guests kit's own page and
+    // sheet, never the old draft sheet (sendingDoors.inviteDoorFor). A plan
+    // still missing its day, hour or place opens Your invite, which asks first.
+    const door = inviteDoorFor({ draft: isInvite ? 'invite' : build === draftRsvpChase ? 'nudge' : null, mode: opts && opts.mode, sendsInvite: !!(opts && opts.sendsInvite) }, { guestsKitOn, partsNew });
+    if (door) {
+      const gapsFirst = isInvite && door.open !== 'words' && inviteGaps(event).length > 0;
+      setSheet((s) => ({ ...door, open: gapsFirst ? null : door.open, from: s && s.kind !== 'guests-kit' ? s : (s && s.from) || null }));
+      return;
+    }
     // ONE SEND SHEET (owner, 11/24/2026: render s2-4): an invite with a guest
     // list to send to opens as the confirm step, whichever door it came from.
     let o = { ...(opts || {}) };
@@ -16134,7 +16153,7 @@ export default function HostShellV2() {
           (the kit's own, Escape, the phone's) walks back through closeSheet. ── */}
       {guestsKitPage && (
         <GuestsKitV2 event={event} page={guestsKitPage} sample={!eventIsTheHostsOwn}
-          backTo={(() => { const f = sheet.from; return f ? (f.kind === 'guests-kit' ? GUESTS_KIT_TITLE[f.page] : f.kind === 'guests' ? GUESTS_KIT_TITLE.guests : f.kind === 'sections' ? 'All sections' : 'Back') : 'Your plan'; })()}
+          backTo={(() => { const f = sheet.from; return f ? (f.kind === 'guests-kit' ? GUESTS_KIT_TITLE[f.page] : f.kind === 'guests' ? GUESTS_KIT_TITLE.guests : f.kind === 'sections' ? 'All sections' : PART_TITLE[f.kind === 'parts-kit' ? f.page : PART_OF_KIND[f.kind]] || 'Back') : 'Your plan'; })()}
           onBack={closeSheet}
           status={toastMsg ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction } : null}
           push={(pg) => setSheet((s) => ({ kind: 'guests-kit', page: pg, from: s && s.kind === 'guests' ? { kind: 'guests-kit', page: 'guests', from: s.from } : s }))}
@@ -16164,7 +16183,17 @@ export default function HostShellV2() {
               // Who sits where keeps its own page (UX_12 §8a); guest photos sit
               // with the old sheet's updates until G2c-2b-5 brings them in.
               seating: over({ kind: 'seating' }),
-              photos: over({ kind: 'guests', focus: 'updates' }),
+              // Guest photos (audit F-05, UX_12 §8a line 209): under ?parts=new they
+              // live on the kit's Updates and questions, a sheet over that page
+              // holding the same approval panel; without the flag, the old sheet.
+              ...(partsNew ? {
+                photos: () => setSheet({ kind: 'guests-kit', page: 'updates', open: 'photos', from: here }),
+                photosPanel: () => <HostGuestPhotos eventId={event.id} event={event} onPhotos={setGuestPhotoList} />,
+                // Everything that went out, Everyone (audit F-06): the Messages sheet's helpers and their answers.
+                messageExtras: () => ({ helpers: (helperData.responsibilities || []).map(r => ({ id: r.helperId, name: r.helperName })), helperAnswers }),
+              } : {
+                photos: over({ kind: 'guests', focus: 'updates' }),
+              }),
               sendDetails: over({ kind: 'guests', focus: 'invites' }),
               previewSrc: (id) => './?invite-preview=' + encodeURIComponent(id),
             };
@@ -22119,7 +22148,9 @@ export default function HostShellV2() {
               const linkBox = noLink ? (
                 <div className="si-warn" role="alert" data-link-not-ready>
                   <p><b>Your reply link isn’t ready.</b>{' '}
-                    {sheet.linkReason === 'unpublished' && !session
+                    {/* FREEZE EXCEPTION (integrity, audit F-12, 12/3/2026): the words promise
+                        sign-in only when the Sign in button is there to keep it. */}
+                    {sheet.linkReason === 'unpublished' && !session && isSupabaseConfigured()
                       ? 'Sign in to save this plan, then try again.'
                       : 'Check your connection and try again.'} Nothing can go out without it.</p>
                   {sheet.linkReason === 'unpublished' && !session && isSupabaseConfigured()

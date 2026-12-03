@@ -462,7 +462,7 @@ function GuestSheet({ ev, g, i, save, onDone, onNudge }) {
   );
 }
 
-export default function GuestsPage({ ev, save, sample, nav, status, onInvite, onUpdates, layout = 'phone' }) {
+export default function GuestsPage({ ev, save, sample, nav, status, onInvite, onUpdates, layout = 'phone', openSheet = null }) {
   const host = useKitHost();
   const qs = guestQuestions(ev);
   const [count, setCount] = useState(() => Number(ev.guestEstimate) || Number(guestCountFor(ev).count) || 20);
@@ -471,7 +471,8 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const [find, setFind] = useState('');
   const [open, setOpen] = useState(null);
   const [answers, setAnswers] = useState(false);
-  const [sheet, setSheet] = useState(null); // 'nudge' | 'lock' | 'add' | 'more' | 'import'
+  // openSheet 'nudge': hostv2's nudge door under ?parts=new (one invite path, 12/2/2026).
+  const [sheet, setSheet] = useState(() => (openSheet === 'nudge' ? 'nudge' : null)); // 'nudge' | 'lock' | 'add' | 'more' | 'import'
   const [nudgeOnly, setNudgeOnly] = useState(null); // a guest id: the guest sheet's "Nudge Ava"
   const nudgeOne = (id) => { if (layout === 'phone') setOpen(null); setNudgeOnly(id); };
   // The one open group. undefined: not yet chosen (on an iPad split, the

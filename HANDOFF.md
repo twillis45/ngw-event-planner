@@ -55,6 +55,22 @@ Before that, 2026-11-02 (sixtieth entry:
   - a guarded, re-runnable insert of `038 email_stops_go_with_event` and `039 rsvp_purge_date_safe` that refuses unless 038's trigger and 039's guard are present.
   - Per D5, run it only once both files are on `main`. Guard: `runbookRecords038And039.test.js`.
 
+## December 3, 2026 — one invite path under ?parts=new (branch `invite-one-path`, not merged)
+
+- **Ask (owner reports 12/2 11:45 PM and 12/3 12:01 AM EST; Guests path audit 12/3, F-03/F-04/F-05/F-06/F-24):** under `?parts=new` the old invite path still opened: the board hero's "Open the invite" on a late step, then choosing guests, showed InviteToTheList.
+- **Fix:** every door into the invite opens the Guests kit under `?parts=new`, keyed off the shell's own `partsNew`:
+  - `sendingDoors.inviteDoorFor`: the invite draft (confirm, hero, copy, words), the `guests-invites` route (checklist, hero), and the nudge. `guests-invites-<id>` notes open Updates and questions; the thank-yous part opens the thank-you run.
+  - `kitPageForSheet`: the Guest list's focused doors (count, questions, updates, photos) and Messages.
+  - Guest photos open as a sheet over Updates and questions, holding the unchanged HostGuestPhotos panel.
+  - "Everything that went out" has an Everyone view (guests, vendors, co-hosts, helpers), with Guests as the default. Under `?parts=new`, Messages opens it with Everyone on.
+  - `?open=invite` lands on Your invite.
+- **Old path:** the old components are untouched; `?parts=old` keeps every old door. The e2e specs name `?parts=old` explicitly, so they hold across #417's flip.
+- **Tests:**
+  - `hostv2/test/oneInvitePathUnderPartsNew.test.mjs`;
+  - e2e `theInviteHasOnePath` (the owner's phone path first), `guestPhotosLiveInUpdates` and `messagesLiveInUpdates`, each door both ways at 390 and 1194.
+- **Parked by the owner (12/3):** People mode (`?people=1`) still opens the old People sheet. The kit has no People view.
+- **Pre-existing, not fixed here:** on The Day at 1194, kit sheets over Updates and questions sit at x=125 under the sidebar. "Send the day's details" does the same on main.
+
 ## December 3, 2026 — an event's email stops go with the event (branch `email-stops-retention`, not merged; 038 applied in production 12/3)
 
 - **Ask (owner-approved 12/2):** attorney packet 2026-12, mismatch #8: `email_stops` (031) kept every emailed address with its event id, and nothing deleted it, not even account deletion.

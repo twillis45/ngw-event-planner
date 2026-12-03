@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-03",
+    "through": "v2026.12.03.3",
+    "headline": "Sending the invite saves your changes first",
+    "bullets": [
+      "When you add or change a guest’s email and tap Send right away, the invite now waits a moment for your change to save, then goes out. Before, it could say “not saved to your account yet” and send nothing.",
+      "If your changes can’t save, nothing is sent, and the sheet says why and what to do.",
+      "A guest with no email or phone is now named under “Can’t reach yet”, with “Copy the invite” so you can send it yourself."
+    ]
+  },
+  {
+    "date": "2026-12-03",
     "through": "v2026.12.03.2",
     "headline": "Phone numbers and emails are checked for you",
     "bullets": [
