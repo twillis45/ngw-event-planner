@@ -15,7 +15,7 @@
 // sheet a host opens is the thing that changed. The negative control below is
 // the half that matters: an assertion that "$0/lb" is absent proves nothing
 // unless the rates are demonstrably on the screen.
-import { test, expect, settled, sheetSettled } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, toFoodSheet } from './fixtures.mjs';
 
 const tapText = (page, src) => page.evaluate((s) => {
   const rx = new RegExp(s, 'i');
@@ -59,8 +59,11 @@ const openList = async (page) => {
   });
   await page.goto('?elegant=1');
   await settled(page);
-  await tapText(page, "what you.?re serving|\\? · \\d+ open");
-  await sheetSettled(page);
+  // The food page keeps the list one tap down (flip triage C2): Food from its
+  // door, then its ⋯ "Everything on one page", as she would. (Its path has no
+  // shopping-list step while the page asks its question.)
+  await openSectionByName(page, /Food, drinks & supplies/);
+  await toFoodSheet(page);
   // The menu door opens the spread on Plan while the menu is open (owner's
   // iPad, 11/21/2026); the list is on Shop.
   await tapText(page, '^Shop$');
