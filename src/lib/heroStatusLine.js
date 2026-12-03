@@ -1,0 +1,43 @@
+// ─── THE LINE UNDER THE HERO (owner OK "Ok all", 12/3/2026) ──────────────────
+//
+// Guests audit F-14 (renders: artifact FmmT5RHB5jkhUPdRrKqKi5). The board put a
+// second headline under the hero: "Mostly on course — time got tight, and
+// spending is past your number. Worth a look today." A verdict, a list of
+// slips and a vague call to action, under a hero that already asks one thing.
+// One headline (UX_12), host words (UX_06):
+//   - under a late step, nothing: the step already says it is late, and the
+//     overspend shows in Where you stand;
+//   - under a call the plan is running on our pick, that sentence alone;
+//   - otherwise one plain fact, no verdict, no call to action.
+// The shell (HostShellV2's status block) renders what this returns.
+//
+// PURE. Returns null when there is nothing to say (the shell falls through to
+// its calm and on-track lines), { text: null } when the line is withheld, or
+// { text, joinedAssurance } when it speaks.
+
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/**
+ * @param heroIsLateStep        the hero is a late checklist step
+ * @param heroSpeaksThisOverdue the hero is a late call the board is asking
+ * @param assurance             that call's "the plan uses our pick" sentence
+ * @param overdueDecisions      how many calls are late
+ * @param compressed            the plan has less runway than usual
+ * @param overBy                dollars the expected spend is over the budget
+ * @param heroIsBudget          the hero is the budget itself: it already says so
+ * @param solemn                a solemn event: no count of late decisions
+ * @param fmt                   money formatter
+ */
+export function heroStatusLine({ heroIsLateStep, heroSpeaksThisOverdue, heroIsBudget, assurance, overdueDecisions, compressed, overBy, solemn, fmt } = {}) {
+  const slips = [];
+  const od = Number(overdueDecisions) || 0;
+  if (od > 0 && !heroSpeaksThisOverdue && !solemn) slips.push(od === 1 ? 'one decision is late' : 'a few decisions are late');
+  if (compressed) slips.push('the date is close');
+  const over = Number(overBy) || 0;
+  if (over > 0 && !heroIsBudget) slips.push(`spending is ${fmt ? fmt(over) : `$${Math.round(over)}`} over your budget`);
+  // Withheld, not empty: a late step must not get the calm "All quiet" line either.
+  if (heroIsLateStep) return { text: null };
+  if (heroSpeaksThisOverdue && assurance) return { text: String(assurance), joinedAssurance: true };
+  if (!slips.length) return null;
+  return { text: `${cap(slips.slice(0, 2).join(', and '))}.`, joinedAssurance: false };
+}

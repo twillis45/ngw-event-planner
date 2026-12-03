@@ -259,11 +259,11 @@ test.describe('checklist buttons are justified', () => {
     await openAllPhases(page);
     const handled = page.locator('.frow', { hasText: 'Set the date' });
     await expect(handled.getByText('your plan did this · confirm')).toBeVisible();
-    await expect(handled).not.toContainText(/Do now|due now|past its window/);
+    await expect(handled).not.toContainText(/Do now|due now|past its window|\blate\b/);   // "late" since 12/3/2026
     await expect(page.locator('.row-assign').filter({ has: page.locator('[aria-label*="Set the date"]') })).toHaveCount(0);
     // control: the open row keeps both, so the absence above is the fix
     const open = await revealChecklistStep(page, 'Bring folding chairs');
-    await expect(open).toContainText(/Do now|due now|past its window/);
+    await expect(open).toContainText(/Do now|due now|\blate\b/);
     await expect(page.getByRole('button', { name: 'Assign Bring folding chairs to someone' })).toBeVisible();
   });
 

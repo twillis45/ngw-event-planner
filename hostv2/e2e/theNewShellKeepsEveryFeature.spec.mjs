@@ -78,7 +78,7 @@ test('Next step: the one question, one primary button above the bar, saying what
   expect(covered).toEqual([]);
   // Our pick, the due tag and Other ways stay with the question.
   await expect(page.locator('.hero .decopt.pick')).toContainText(/our pick/i);
-  await expect(page.locator('.hero')).toContainText(/past its window/i);
+  await expect(page.locator('.hero')).toContainText(/\blate\b/i);
   // The other answers: rows already where they fit (11/30/2026), else one tap down.
   const before = await page.locator('.hero .decopt').count();
   if (await page.locator('.hero .decopt-disc').count()) {

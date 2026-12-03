@@ -73,7 +73,7 @@ test('copy the invite, say it was sent, and the invite task is credited — with
   await openSection('Your checklist');
   let t = await sheetText();
   expect(t).toContain('Send the invite');
-  expect(t).not.toMatch(/past its window/);
+  expect(t).not.toMatch(/past its window|\b\d+ days? late\b/);
   expect(t).toMatch(/due now/);
   await page.keyboard.press('Escape'); await page.waitForTimeout(400);
 

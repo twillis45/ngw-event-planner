@@ -79,10 +79,12 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
     expect(d.text).toMatch(/· \d+ days$/);
 
     // 5. The guide line under the question: sans, upright, secondary size, same words.
-    const guide = page.locator('.hero .verdict', { hasText: 'Mostly on course' });
+    // One plain fact since 12/3/2026 (owner OK, Guests audit F-14): no verdict
+    // frame ("Mostly on course — …") and no call to action ("Worth a look today.").
+    const guide = page.locator('.hero .verdict', { hasText: 'over your budget' });
     await expect(guide).toBeVisible();
     const g = await read(guide);
-    expect(g.text).toBe('Mostly on course — spending is past your number. Worth a look today.');
+    expect(g.text).toMatch(/^Spending is \$[\d,]+ over your budget\.$/);
     expect(g.ff, 'the guide line is not a serif').not.toMatch(SERIF);
     expect(g.style, 'the guide line is not italic').toBe('normal');
     expect(g.fs, 'the guide line is secondary size, not a display line').toBeLessThanOrEqual(17);

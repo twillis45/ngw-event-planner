@@ -1,6 +1,25 @@
 [
   {
     "date": "2026-12-03",
+    "through": "v2026.12.03.2",
+    "headline": "A late step says what to do, once",
+    "bullets": [
+      "When a step is late, the top of your plan names it, like “Send the invite.”, and says how late just once: “3 days late”.",
+      "There’s no second headline under it. Anything else that slipped, like spending over your budget, shows in Where you stand.",
+      "“Past its window” now reads “late”, and a pick the plan is using says “our pick”."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.2",
+    "headline": "Potluck asks show only for a potluck",
+    "bullets": [
+      "Sending the invite and asking who’s bringing the drinks are now two steps, and the asking shows only when guests are bringing something.",
+      "Picks with a name keep their capitals: “Go with Super Bowl”."
+    ]
+  },
+  {
+    "date": "2026-12-03",
     "through": "v2026.12.03.1",
     "headline": "Every guest’s reply shapes your food list",
     "bullets": [

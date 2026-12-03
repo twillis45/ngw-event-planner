@@ -55,22 +55,24 @@ describe('an option-row hero always names the act', () => {
   test('the assurance that replaces it NAMES THE ACT', () => {
     // Not merely reassuring: it must tell the host what tapping does. This is
     // the half the lead line used to carry alone.
-    const m = /: 'The plan’s been running on my pick\.([^']*)'/.exec(PLAYBOOKS);
+    // Wording since 12/3/2026 (owner OK, Guests audit F-16): "our pick", no first person.
+    const m = /: 'The plan uses our pick ([^']*)'/.exec(PLAYBOOKS);
     expect(m).not.toBeNull();
-    expect(m[1]).toMatch(/Change it/);
+    expect(m[1]).toMatch(/you change it/);
   });
 
   test('and BOUNDS the consequence — the containment promise', () => {
     // The bereaved-host seat called this the most considerate thing on the
     // card: the fear is that touching one thing detonates six others.
-    const m = /: 'The plan’s been running on my pick\.([^']*)'/.exec(PLAYBOOKS);
-    expect(m[1]).toMatch(/nothing else moves/);
+    const m = /: 'The plan uses our pick ([^']*)'/.exec(PLAYBOOKS);
+    expect(m[1]).toMatch(/Nothing else changes/);
   });
 
   test('it attributes the pick to the PRODUCT, never to the host', () => {
     // A prior board's ruling, and the one that caught a later board's copy:
     // an unanswered decision must never read as though the host answered it.
-    expect(PLAYBOOKS).toMatch(/running on my pick/);
+    expect(PLAYBOOKS).toMatch(/uses our pick/);
+    expect(PLAYBOOKS).not.toMatch(/running on my pick/);
     // "you chose" / "you picked" must not appear in an assurance.
     const assurances = [...PLAYBOOKS.matchAll(/assurance\s*=\s*[\s\S]{0,400}?;/g)].map((x) => x[0]);
     expect(assurances.length).toBeGreaterThan(0);
