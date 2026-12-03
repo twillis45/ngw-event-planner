@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-03",
+    "through": "v2026.12.03.6",
+    "headline": "Retry only tries the plan you're looking at",
+    "bullets": [
+      "Retry now shows only when this plan has a change waiting, and it tells you about this plan alone. Before, it could appear on a plan that was already synced and report another plan's problem.",
+      "A plan made while signed in to a different account is never saved into the account you're signed in to now. Its changes wait on this device for its own account."
+    ]
+  },
+  {
+    "date": "2026-12-03",
     "through": "v2026.12.03.5",
     "headline": "A shared invite link counts as sent",
     "bullets": [
