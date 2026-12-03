@@ -1320,19 +1320,18 @@ were parallel sessions on disjoint spec groups (coordinator-approved, owner OK).
 | wide | 204 | 140 | 6 |
 | **total** | **1,629** | **1,143** | **75** |
 
-Every one of the 75 is accounted for:
-- 49 were fixed on head before this run ended, but merged after it started:
+Every one of the 75 is accounted for. These are exact per-spec counts from the r4 logs:
+- 53 were fixed on head before this run ended, but merged after it started:
   - everySheetKeepsTheCohesionRules (p3): 37;
-  - aPartsMoreSheetHoldsTheFocus, the beside-card trap: 4;
+  - aReadClockIsNotHerClock (the owner's GO 12/3): 7;
+  - aPartsMoreSheetHoldsTheFocus (the beside-card trap): 4;
   - heroAsksSomething (p3): 2;
   - theChecklistOpensInPlace (p2b): 2;
-  - typeParity, the docked title (p3): 1;
-  - aReadClockIsNotHerClock, the owner's GO 12/3: 7.
-  Some of these overlap across projects; the per-spec counts are in r4.
-- 18 were label-in-name fallout from 1c6954c64. Specs read a sidebar row by an exact name or by aria-label;
-  rows are now named through aria-labelledby (label, then state). Affected: frameCorners ×13 and
-  theNumbersAgree ×3 (namesfix 73c301c90), plus rosterDetailPanel and frameCorners:70 (954aaca5a).
-  Assertions are unchanged.
+  - typeParity, the docked title (p3): 1.
+- 19 were label-in-name fallout from 1c6954c64. Specs read a sidebar row by an exact name or by aria-label;
+  rows are now named through aria-labelledby (label, then state). Affected: frameCorners 14 and
+  theNumbersAgree 3 (namesfix 73c301c90), plus rosterDetailPanel 2 (954aaca5a, which also covers
+  frameCorners:70). Assertions are unchanged.
 - 3 were not reproduced on head. All three passed when re-run on 3171502c1:
   - theAnalyticsNoticeStandsOut, mobile (ECONNRESET in its route proxy);
   - gold07RsvpCascade:231, desktop;
