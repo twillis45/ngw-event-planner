@@ -131,3 +131,18 @@ viewport 1440x900
   [1194x834] PASS section: You & settings
   [1440x900] PASS section: You & settings
   [1194x834] PASS the-day
+  [1440x900] PASS the-day
+  [1194x834] PASS after
+  [1440x900] PASS after
+  [1194x834] PASS name-straight-seeded
+  [1440x900] PASS name-straight-seeded
+  [1194x834] PASS name-straight-created
+  [1440x900] PASS name-straight-created
+  [1194x834] PASS name-curly-seeded
+  [1440x900] PASS name-curly-seeded
+  [1194x834] PASS name-curly-created
+  [1440x900] PASS name-curly-created
+  [1194x834] PASS guest-invite
+  [1440x900] PASS guest-invite
+
+492d83e: 0 failing steps; weather ok; 202s → livecheck/492d83e
