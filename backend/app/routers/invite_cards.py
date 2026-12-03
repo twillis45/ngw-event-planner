@@ -45,9 +45,21 @@ CACHE_SECONDS = 600
 _versions: dict = {}          # event_id -> (version or None, checked_at)
 
 
+_PLAIN_ID = __import__("re").compile(r"[A-Za-z0-9_-]{1,120}")
+
+
 def card_path(event_id: str) -> str:
-    safe = "".join(ch for ch in str(event_id) if ch.isalnum() or ch in "-_")[:120]
-    return f"invite-cards/{safe}.jpg"
+    """One event, one file. An ordinary id is its own file name, as before, so
+    cards already stored stay put. Any other id (a character outside
+    [A-Za-z0-9_-], or longer than 120) is stored under a hash of the EXACT id,
+    in a folder a plain id can never name. Stripping characters used to map
+    `ev1.` and `ev1` to the same file, so a stranger could create `<id>.` in her
+    own studio and overwrite another host's invitation picture (delta review,
+    SEC-4 C5, 12/3/2026; test_the_invitation_is_a_picture.py)."""
+    event_id = str(event_id)
+    if _PLAIN_ID.fullmatch(event_id):
+        return f"invite-cards/{event_id}.jpg"
+    return f"invite-cards/by-hash/{hashlib.sha256(event_id.encode('utf-8')).hexdigest()}.jpg"
 
 
 def card_version(data: bytes) -> str:
