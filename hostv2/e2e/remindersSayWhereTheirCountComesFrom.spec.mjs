@@ -21,7 +21,8 @@ const boot = async (page, [w, h], ev, flag = true) => {
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, ev);
-  await page.goto(flag ? '?elegant=1&parts=new' : '?elegant=1');
+  // The flip makes new the default (#417), so "without the flag" names the old path.
+  await page.goto(flag ? '?elegant=1&parts=new' : '?elegant=1&parts=old');
   await settled(page);
   await goToStage(page, 'The Day');
   await page.locator('[data-open-remind]').click();

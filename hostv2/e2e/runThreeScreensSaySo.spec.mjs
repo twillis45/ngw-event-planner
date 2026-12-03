@@ -1,6 +1,6 @@
 // Run 3 (11/6/2026, R3-3): a last day set before the first day was refused
 // without a word. Rail viewports, as theCouplesSheSaidReachTheList explains.
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, openPartMore, sheetSettled } from './fixtures.mjs';
 
 const RAIL = /tablet-land|tablet-tall|desktop|wide/;
 
@@ -15,8 +15,22 @@ test('R3-3: a last day before the first day is refused, and says why', async ({ 
   await page.goto('./');
   await settled(page);
   await openSectionByName(page, 'Space, seats', { settle: 0 });
+  // Space is a part page (the default since 12/1/2026); its dates line and the
+  // link to Date & time are on the sheet one tap down, ⋯ "Everything on one page".
+  await page.locator('[data-parts-kit="space"], .sheet').first().waitFor({ state: 'attached' });
+  if (await page.locator('[data-parts-kit="space"]').count()) {
+    await openPartMore(page, 'space', 'Everything on one page');
+    await sheetSettled(page);
+  }
   // The range is set in Date & time now (owner, 11/21/2026); Space links to it.
   await page.getByRole('button', { name: 'Change the dates in Date & time' }).click();
+  // Date & time is a part page; while it asks its own question (the start time)
+  // the From / To editor is on its sheet, ⋯ "Everything on one page".
+  await settled(page);
+  if (!(await page.locator('[data-date-range]').count())) {
+    await openPartMore(page, 'date', 'Everything on one page');
+    await sheetSettled(page);
+  }
   await page.locator('[data-date-range]').getByLabel('Last day').fill('2027-07-01');
   await page.getByRole('button', { name: /^Move everything to th(is date|ese dates)$/ }).click();
   await expect.poll(() => page.evaluate(() => window.__t.join(' | '))).toMatch(/The last day has to come after the first day \(Jul 10(, 2027)?\)/);

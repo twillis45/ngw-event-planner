@@ -27,7 +27,8 @@ const createAndOpen = async (page, line) => {
 test('with a budget given, three days out the board leads with the menu, not the shop', async ({ page }) => {
   const saved = await createAndOpen(page, `Friendsgiving on ${md(dateIn(3))} at 4 pm at Vida's for 15, budget $200`);
   expect(Number(saved.totalBudget)).toBe(200);             // premise: the budget was heard
-  const top = page.locator('h2').first();
+  // The board's question (h2.ask): in the new shell the first h2 is the pane's title.
+  const top = page.locator('h2.ask').first();
   await expect(top).not.toHaveText(/Get the food/i);
   // The food call leads. Since #233 (audit A P2-1) a food ask with no ruled
   // record line is headlined by its own question, so Friendsgiving's reads
@@ -39,7 +40,7 @@ test('with a budget given, three days out the board leads with the menu, not the
 
 test('with no budget, the owner\'s exact line leads with the budget, still not the shop', async ({ page }) => {
   await createAndOpen(page, `Friendsgiving on ${md(dateIn(3))} at 4 pm at Vida's for 15`);
-  const top = page.locator('h2').first();
+  const top = page.locator('h2.ask').first();
   await expect(top).not.toHaveText(/Get the food/i);
   // The budget question since 11/26/2026 ("As rendered is fine").
   await expect(top).toHaveText(/How much do you want to spend\?/);

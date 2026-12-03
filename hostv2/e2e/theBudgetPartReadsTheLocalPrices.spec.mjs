@@ -10,7 +10,7 @@
 // Built here the way a host gets there: the shelves checked off in the
 // sheet, the region's factor from the price service (mocked), and a budget
 // set between the national and the local total.
-import { test, expect, dateIn, settled } from './fixtures.mjs';
+import { test, expect, dateIn, settled, openSectionByName, toFoodSheet, goToStage } from './fixtures.mjs';
 
 const EV = {
   id: 'E2E_local_prices', name: 'Maya’s 40th', type: 'Birthday', date: dateIn(30),
@@ -38,6 +38,8 @@ const boot = async (page, ev) => {
   }, ev);
   await page.goto('?elegant=1');
   await settled(page);
+  // The Budget tile is a board block: on Your plan in the new shell, not Next step (C1).
+  await goToStage(page, 'Your plan');
 };
 // The board's own Budget tile: "$N spoken for · $M spent" once a budget is set.
 // Bought groceries are read from "spent" (12/2/2026, owner: what's bought counts
@@ -55,8 +57,9 @@ test('a host inside her number at local prices is not told she is over', async (
   const a = await browser.newPage();
   await mockPrices(a, 1);
   await boot(a, { ...EV, totalBudget: 999999 });
-  await a.locator('.srail-row', { hasText: 'Food, drinks & supplies' }).first().click();
-  const sheet = a.locator('.sheet').last();
+  // Food is a part page; its list is the sheet one tap down (C2).
+  await openSectionByName(a, 'Food, drinks & supplies');
+  const sheet = await toFoodSheet(a);
   // One food page (owner, 11/24/2026): no Shop tab, and the list is always open.
   for (let k = 0; k < 8; k++) {
     const all = sheet.getByRole('button', { name: /^Check off all/ });
@@ -66,6 +69,7 @@ test('a host inside her number at local prices is not told she is over', async (
     await shut.first().click();
   }
   await a.keyboard.press('Escape');
+  await goToStage(a, 'Your plan');
   const national = await spokenFor(a);
   const foodGot = await a.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].foodGot);
   await a.close();

@@ -25,7 +25,11 @@ const seed = async (page) => {
     localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.setItem('ngw-welcomed', '1');
   }, EV);
-  await page.goto('./');
+  // The header's date line ([data-tt-head]) is the old shell's phone header, and
+  // it opens the old Date & time sheet; the new views reach Date & time from Your
+  // plan (theShellHasFourTabs "Your plan has Date & time, and it opens";
+  // theNewShellKeepsEveryFeature :157).
+  await page.goto('./?shell=old&parts=old');
 };
 
 test('at 390 the header date opens Date & time, where the suggested hour says why', async ({ page }) => {
