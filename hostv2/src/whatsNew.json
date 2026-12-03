@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-03",
+    "through": "v2026.12.03.5",
+    "headline": "A shared invite link counts as sent",
+    "bullets": [
+      "If you shared your invite by link, your guest list now marks the invite done and moves on to replies. Since this morning it could keep asking you to open your invite, even after guests had said yes."
+    ]
+  },
+  {
+    "date": "2026-12-03",
     "through": "v2026.12.03.4",
     "headline": "A changed plan tells you what’s different",
     "bullets": [

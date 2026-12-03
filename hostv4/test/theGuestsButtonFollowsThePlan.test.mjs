@@ -22,7 +22,9 @@ const button = (ev) => {
 
 describe('the Guests button follows the plan', () => {
   it('reviews the invite until it is out', () => {
-    expect(button({ ...answered, rsvpDeadline: day(10), guests: guests.map(({ invitedAt, ...g }) => g) })).toBe('Open your invite');
+    // Not out: no stamp, no delivery record and no reply (a reply proves it went
+    // out, lib/invitesOut), so the fixture drops the replies too (12/3/2026).
+    expect(button({ ...answered, rsvpDeadline: day(10), guests: guests.map(({ invitedAt, rsvp, ...g }) => g) })).toBe('Open your invite');
   });
   it('nudges whoever has not replied, before the reply-by date', () => {
     expect(button({ ...answered, rsvpDeadline: day(10), invitesSentAt: day(-10), guests })).toBe('Nudge the 2 you can reach');

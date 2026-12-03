@@ -13,9 +13,7 @@ import { guestCountFor } from './guestCountFor';
 import { isMalformedEmail } from './contactFormat';
 import { showsReplyTracking } from './guestMode';
 import { partPath, partQuestions } from './partPath';
-import { invitesOut } from './invitesOut';
-import { inviteRecipients } from './inviteBatch';
-import { guestToldMap } from './guestTold';
+import { invitesOut, lateRecipients } from './invitesOut';
 import { nudgeLabel } from './guestTally';
 
 const day = (iso) => { try { return new Date(String(iso).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch { return ''; } };
@@ -151,7 +149,7 @@ export function guestPathState(ev, { now = new Date(), waiting = 0 } = {}) {
     sent: invitesOut(ev),
     // Reachable guests added after the invite went out, never invited: the
     // invite page's "Invite N new guests" (lib/guestRows lateInvite).
-    lateCount: (() => { if (!invitesOut(ev)) return 0; const r = inviteRecipients(guests, guestToldMap(ev)); return r.email.length + r.text.length; })(),
+    lateCount: (() => { const r = lateRecipients(ev); return r ? r.email.length + r.text.length : 0; })(),
     sentLabel: inviteSentLabel(ev),
     replyByPassed: !!ev.rsvpDeadline && String(ev.rsvpDeadline).slice(0, 10) < today,
     // Locked only when she locked it (guestCountLocked, the field the engine's
