@@ -38,6 +38,36 @@ describe('typedPlaceEdit', () => {
   });
 });
 
+// A TYPED ADDRESS KEEPS ITS ZIP (owner rule 12/3/2026, "every place input pulls
+// its zip"; coordinator, 12/4/2026). The whole line stays the place's name; a
+// trailing ZIP is read by lib/placeZip, the one ZIP reader, only when a US state
+// typed in capitals comes right before it ("MD 21401"), so a name ending in five
+// digits ("Lot 12345") or holding stray ones ("Studio 54") keeps no ZIP. The town
+// is the comma part just before the state, when it reads as a town.
+describe('typedPlaceEdit: a typed address keeps its ZIP', () => {
+  test('a place, its street, its town, "MD 21401": the name is the whole line, the ZIP, town and state are kept', () => {
+    const t = 'The Barn, 100 Example Lane, Annapolis, MD 21401';
+    expect(typedPlaceEdit({}, t).patch).toEqual({
+      venue: t, venueKind: '', venueConfirmed: false, venueCity: 'Annapolis', venueState: 'MD', venueZip: '21401',
+    });
+  });
+  test('ZIP+4 is read as its five, with no comma before the state', () => {
+    const r = typedPlaceEdit({}, '100 Example Lane, Annapolis MD 21401-1234');
+    expect(r.patch).toMatchObject({ venue: '100 Example Lane, Annapolis MD 21401-1234', venueCity: 'Annapolis', venueState: 'MD', venueZip: '21401' });
+  });
+  test('stray digits in a name are no ZIP', () => {
+    expect(typedPlaceEdit({}, 'Studio 54').patch).toEqual({ venue: 'Studio 54', venueKind: '', venueConfirmed: false });
+  });
+  test('five digits with no state before them are a number, not a ZIP', () => {
+    expect(typedPlaceEdit({}, 'Lot 12345').patch).toEqual({ venue: 'Lot 12345', venueKind: '', venueConfirmed: false });
+    expect(typedPlaceEdit({}, 'Hangar Annapolis 21401').patch).not.toHaveProperty('venueZip');
+  });
+  test('a new address replaces the old place’s ZIP, never keeps it', () => {
+    const ev = { venue: 'Old Hall', venueZip: '22150', venueCity: 'Springfield', venueState: 'VA', venueAddress: '1 Old Rd' };
+    expect(typedPlaceEdit(ev, 'The Barn, Annapolis, MD 21401').patch).toMatchObject({ venueZip: '21401', venueCity: 'Annapolis', venueState: 'MD', venueAddress: '' });
+  });
+});
+
 // THE SWEEP: the kit's in-row fix calls typedPlaceEdit and keeps no copy of the
 // rule (the home reader, the bare-town check, the name write). The shell's side
 // is proved by behavior, not by reading its source (coordinator, 12/4/2026):

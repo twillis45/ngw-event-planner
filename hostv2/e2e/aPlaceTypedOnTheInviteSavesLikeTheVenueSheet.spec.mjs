@@ -3,7 +3,8 @@
 // Your invite's in-row place fix (owner-approved invite renders, frame 2) and
 // hostv2's Venue sheet both save a typed place, picked from no lookup, through
 // lib/typedPlaceEdit. This proves it by behavior: the same words typed in each
-// leave the same venue fields on the plan, for a place's name and for a ZIP.
+// leave the same venue fields on the plan, for a place's name, a ZIP, and an
+// address with its ZIP.
 // The lookup is mocked empty, so nothing is picked and no geocoder is called;
 // every non-GET request is aborted. Made-up place, nothing is sent.
 import fs from 'node:fs';
@@ -54,6 +55,9 @@ const onTheVenueSheet = async (page, typed) => {
 for (const [what, typed, expectOn] of [
   ['a place’s name', 'The Barn at Elm Farm', { venue: 'The Barn at Elm Farm' }],
   ['a ZIP', '21401', { venueZip: '21401' }],
+  // A typed address keeps its ZIP, town and state (owner 12/3/2026; coordinator 12/4/2026).
+  ['an address with its ZIP', 'The Barn, 100 Example Lane, Annapolis, MD 21401',
+    { venue: 'The Barn, 100 Example Lane, Annapolis, MD 21401', venueCity: 'Annapolis', venueState: 'MD', venueZip: '21401' }],
 ]) {
   test(`${what} typed on Your invite saves the same venue fields as the Venue sheet`, async ({ browser }) => {
     test.setTimeout(90_000);
