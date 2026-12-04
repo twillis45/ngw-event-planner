@@ -12509,8 +12509,9 @@ export default function HostShellV2() {
           {/* ── ONE SEARCH BUTTON ON EVERY PHONE TAB (owner-approved renders,
               12/4/2026, artifact B8Wv6YL7m79o8oyuFp7cMj) ──────────────────────
               A 44×44 round button at the top right of Next step, Your plan, The
-              Day and After, in the same place on each, scrolling away with the
-              title. The kit's round-button look (card fill, ink glyph, the
+              Day and After, in the same place on each, in its own row above
+              the title (ruling A, 12/4/2026: nothing sits under it, and the
+              title keeps the full width), scrolling away with the title. The kit's round-button look (card fill, ink glyph, the
               search icon); never lit. It opens the one Search sheet, as ⌘K and
               the iPad's sidebar row do. It replaced the "Search your plan" field
               on Your plan: one door per screen (UX_11 rule 8). */}

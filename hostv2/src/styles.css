@@ -10450,26 +10450,19 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
    the scrolling view's edge on the phone ("backbtn … in view"). */
 [data-parts-kit] .view > .navbar{ margin-left:0; margin-right:0; }
 
-/* ── ONE SEARCH BUTTON ON EVERY PHONE TAB (owner-approved renders, 12/4/2026) ──
+/* ── ONE SEARCH BUTTON ON EVERY PHONE TAB (owner-approved renders, 12/4/2026;
+   its own row, ruling A, 12/4/2026) ──
    The new shell's phone: a 44×44 round button 20px from the top and right of
-   Next step, Your plan, The Day and After. It is in the page, so it scrolls
-   away with the title. The kit's round-button look (.gk .pageacts .ic): card
-   fill, ink glyph; never lit. The titles beside it stop short of it. */
-/* A zero-height slot at the top of the page holds it, so nothing else in the
-   page changes what it is positioned against (the plan's intro overlay). */
-.phone-search-slot{ position:relative; height:0; }
-.phone-search{ position:absolute; top:calc(20px - var(--sp-4)); right:0; z-index:2; display:grid; place-items:center; width:44px; height:44px; margin:0; padding:0;
+   Next step, Your plan, The Day and After, in its own row above the title (the
+   large-title pattern UX_12 adapts: trailing buttons sit in the bar row above
+   the large title). It is in the page's flow, so it scrolls away with the
+   title, nothing sits under it (the sign-in row, the privacy row, a long
+   name), and the title keeps the page's full width. The kit's round-button
+   look (.gk .pageacts .ic): card fill, ink glyph; never lit. */
+.phone-search-slot{ display:flex; justify-content:flex-end; margin:calc(20px - var(--sp-4)) 0 var(--sp-2); }
+.phone-search{ display:grid; place-items:center; flex:none; width:44px; height:44px; margin:0; padding:0;
   border:0; border-radius:22px; background:var(--card); color:var(--ink); cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .phone-search .srail-i{ width:22px; height:22px; }
 .phone-search:focus-visible{ outline:2px solid var(--steel-soft, currentColor); outline-offset:2px; }
-/* The title row is display:contents on the phone, so its pieces stop short
-   themselves: the title, and the rename field with its Done. With "Name it"
-   the row is a real row, and the row stops short. */
-.app.has-phone-search .tt-title-row:not(.has-nameit) > .tt-title,
-.app.has-phone-search .tt-title-row.tt-renaming > *{ max-width:calc(100% - 56px); box-sizing:border-box; }
-.app.has-phone-search .tt-title-row.has-nameit{ padding-right:56px; box-sizing:border-box; flex-wrap:nowrap; }
-.app.has-phone-search .tt-title-row.has-nameit > .tt-title{ min-width:0; flex:0 1 auto; }
-.app.has-phone-search .tt-title-row.has-nameit > .tt-nameit{ flex:none; }
-.app.has-phone-search .yp-head{ padding-right:56px; }
-.day-head{ display:flex; align-items:center; min-height:64px; padding-right:56px; margin:0; }
+.day-head{ display:flex; align-items:center; margin:0; }
 .day-title{ margin:0; font-size:32px; font-weight:800; letter-spacing:-.02em; line-height:1.1; color:var(--ink); }

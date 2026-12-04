@@ -11,6 +11,7 @@
 // plan name never runs under the button. The iPad keeps its sidebar row.
 // Signed out, made-up names.
 import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { previewUrl } from '../deployBase.mjs';
 
 const EV = {
   id: 'phone-search', name: 'Supper at ours with the whole extended family and friends', type: 'Dinner Party', createdAt: '2026-11-20',
@@ -92,7 +93,7 @@ test.describe('the phone at 390', () => {
     await expect(page.getByRole('button', { name: 'Search', exact: true }).filter({ visible: true })).toHaveCount(1);
   });
 
-  test('The Day has a top row with its large title beside the button', async ({ page }) => {
+  test('The Day has a large title, below the button', async ({ page }) => {
     await boot(page, [390, 844]);
     await tab(page, 'day');
     const h = page.locator('[data-day-head] h2');
@@ -101,19 +102,36 @@ test.describe('the phone at 390', () => {
     expect(fs).toBeGreaterThanOrEqual(28);
     const hb = await h.boundingBox();
     const bb = await btn(page).boundingBox();
-    expect(hb.x + hb.width).toBeLessThanOrEqual(bb.x);
-    // The first card sits below the row, not under the button.
+    expect(hb.y).toBeGreaterThanOrEqual(bb.y + bb.height);
+    // The first card sits below the title, not under the button.
     const card = await page.locator('.day-sec .card').first().boundingBox();
-    expect(card.y).toBeGreaterThanOrEqual(bb.y + bb.height);
+    expect(card.y).toBeGreaterThanOrEqual(hb.y + hb.height);
   });
 
-  test('a long plan name never runs under the button', async ({ page }) => {
+  // ITS OWN ROW (owner/coordinator ruling A, 12/4/2026; the large-title
+  // pattern UX_12 adapts: trailing buttons sit in the bar row above the large
+  // title). The title keeps the page's full width below it.
+  test('the button sits in its own row, entirely above the title, on all four tabs', async ({ page }) => {
+    await boot(page, [390, 844]);
+    for (const id of TABS) {
+      await tab(page, id);
+      const title = page.locator('[data-tt-title]:visible, [data-yp-head]:visible, [data-day-head]:visible').first();
+      await expect(title, id).toBeVisible();
+      const t = await title.boundingBox();
+      const bb = await btn(page).boundingBox();
+      expect(bb.y + bb.height, id + ': the button ends above the title').toBeLessThanOrEqual(t.y + 0.5);
+    }
+  });
+
+  test('a long plan name never runs under the button: it starts below it, at the page\'s full width', async ({ page }) => {
     await boot(page, [390, 844]);
     for (const id of ['next', 'after']) {
       await tab(page, id);
       const t = await page.locator('[data-tt-title]').first().boundingBox();
       const bb = await btn(page).boundingBox();
-      expect(t.x + t.width, id).toBeLessThanOrEqual(bb.x);
+      expect(t.y, id).toBeGreaterThanOrEqual(bb.y + bb.height);
+      // Full width: the title is no longer cut short for the button (it was 294 of 350).
+      expect(Math.round(t.width), id).toBeGreaterThan(300);
     }
   });
 });
@@ -190,5 +208,108 @@ for (const w of [360, 390, 430]) {
       await tab(page, id);
       await clear(page, `${w} ${id} long name`);
     }
+  });
+}
+
+// ─── NOTHING AT ALL SITS UNDER THE BUTTON, NOTICES INCLUDED ─────────────────
+// The button first floated over the page's top, so whatever rendered there sat
+// under it: the sign-in row's ✕ (theSignInIsOneRow), the privacy row
+// (theNewShellsNoticesSitInThePage) and a long name's first lines
+// (mastheadFitsThePhone). This checks every element on the page, not only
+// controls, with each of those notices showing.
+const underButton = (page) => page.evaluate(() => {
+  const b = document.querySelector('[data-phone-search]');
+  const r = b.getBoundingClientRect();
+  const out = [];
+  for (const el of document.querySelectorAll('#app *')) {
+    if (el === b || b.contains(el) || el.contains(b)) continue;
+    const cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden' || cs.display === 'none' || cs.display === 'contents') continue;
+    const q = el.getBoundingClientRect();
+    if (!q.width || !q.height) continue;
+    if (q.x < r.x + r.width && q.x + q.width > r.x && q.y < r.y + r.height && q.y + q.height > r.y) {
+      out.push((el.getAttribute('data-keep-ask') !== null ? '[keep-ask] ' : el.getAttribute('data-privacy-row') !== null ? '[privacy-row] ' : '')
+        + el.tagName.toLowerCase() + '.' + String(el.className).split(' ')[0] + ' "' + (el.innerText || el.getAttribute('aria-label') || '').trim().slice(0, 30) + '"');
+    }
+  }
+  const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+  return { out, hitIsButton: !!hit && (hit === b || b.contains(hit)), hit: hit && hit.outerHTML.slice(0, 80) };
+});
+
+test('at 390: no element on any tab sits under the Search button', async ({ page }) => {
+  await boot(page, [390, 844]);
+  for (const id of TABS) {
+    await tab(page, id);
+    const u = await underButton(page);
+    expect(u.out, id).toEqual([]);
+    expect(u.hitIsButton, id).toBe(true);
+  }
+});
+
+test('at 390: the privacy row sits below the Search button, never under it', async ({ page, baseURL }) => {
+  // Analytics (and its note) runs only on a real hostname: the made-up ngw.test
+  // is routed to the local preview, and PostHog is blocked (as
+  // theNewShellsNoticesSitInThePage does).
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route(/^http:\/\/ngw\.test(:\d+)?\//, async (r) => r.fulfill({ response: await r.fetch({ url: r.request().url().replace('ngw.test', '127.0.0.1') }) }));
+  await page.route(/posthog\.com/, (r) => r.fulfill({ status: 200, body: '{}' }));
+  await page.addInitScript((e) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, EV);
+  await page.goto(baseURL.replace('127.0.0.1', 'ngw.test') + '?elegant=1&shell=new');
+  await settled(page);
+  const row = page.locator('[data-privacy-row]');
+  await expect(row).toBeVisible({ timeout: 8000 });
+  const u = await underButton(page);
+  expect(u.out).toEqual([]);
+  expect(u.hitIsButton).toBe(true);
+  expect((await row.boundingBox()).y).toBeGreaterThanOrEqual((await btn(page).boundingBox()).y + 44);
+});
+
+test('at 390: the sign-in row and its ✕ sit below the Search button, never under it', async ({ page }) => {
+  // The synctest harness (a fake Supabase project, signed out; every request
+  // answered here), with a plan that never reached an account, as
+  // theSignInIsOneRow does.
+  const BASE = previewUrl(Number(process.env.PW_SYNCTEST_PORT || 5244));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route('https://synctest.supabase.co/**', (route) => route.fulfill({ status: 200, contentType: 'application/json',
+    body: route.request().url().includes('/auth/v1/') ? '{}' : '[]' }));
+  await page.addInitScript((e) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, { ...EV, id: 'cust-phone-search-ask', rsvpCode: 'phone-search-ask-code', createdAt: '2026-10-01T10:00:00.000Z' });
+  await page.goto(BASE + '?elegant=1');
+  const ask = page.locator('[data-keep-ask]');
+  await expect(ask).toBeVisible({ timeout: 20000 });
+  // The quick intro covers the whole screen for a moment on this bundle; wait it out.
+  await expect(page.locator('.splash')).toHaveCount(0, { timeout: 15000 });
+  await page.waitForTimeout(300);
+  const u = await underButton(page);
+  expect(u.out).toEqual([]);
+  expect(u.hitIsButton, u.hit).toBe(true);
+  // Its ✕ is the ✕ where she taps it.
+  const x = ask.getByRole('button', { name: 'Dismiss' });
+  const xb = await x.boundingBox();
+  expect(await page.evaluate(([cx, cy]) => !!document.elementFromPoint(cx, cy).closest('[data-keep-ask] button[aria-label="Dismiss"]'), [xb.x + xb.width / 2, xb.y + xb.height / 2])).toBe(true);
+});
+
+// ─── OFF THE PHONE, NOTHING OF IT ───────────────────────────────────────────
+// The button and its row exist only on the new shell's phone (shellNew &&
+// phonePill). At the iPad and desktop widths there is no button, no
+// has-phone-search on #app, and no room held for one in the title row.
+for (const [w, h] of [[768, 1024], [1024, 768], [1024, 1366], [1440, 900], [1920, 1080]]) {
+  test(`at ${w}×${h}: no phone Search button and no room held for it`, async ({ page }) => {
+    await boot(page, [w, h]);
+    await expect(btn(page)).toHaveCount(0);
+    await expect(page.locator('.phone-search-slot')).toHaveCount(0);
+    expect(await page.evaluate(() => document.getElementById('app').classList.contains('has-phone-search'))).toBe(false);
+    const held = await page.evaluate(() => [...document.querySelectorAll('.tt-title-row, .tt-title-row > .tt-title, .yp-head')]
+      .map((el) => { const cs = getComputedStyle(el); return { pr: cs.paddingRight, mw: cs.maxWidth }; })
+      .filter((x) => x.pr === '56px' || /56px/.test(x.mw)));
+    expect(held).toEqual([]);
   });
 }

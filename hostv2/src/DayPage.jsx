@@ -39,8 +39,8 @@ export default function DayPage(props) {
   } = props;
   // THE DAY'S TOP ROW (owner-approved renders 12/4/2026; UX_12 §4): on the
   // phone's new shell The Day opens with its large title, like every section,
-  // and the row holds the round Search button at its right (HostShellV2,
-  // data-phone-search), in the same place as on the other three tabs.
+  // below the round Search button's own row (HostShellV2, data-phone-search),
+  // as on the other three tabs.
   const dayHead = shellTabs ? <div className="day-head" data-day-head><h2 className="day-title">The Day</h2></div> : null;
   // The live day's path folds to one row; it opens in place (?parts=new).
   const [pathOpen, setPathOpen] = useState(false);
