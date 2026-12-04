@@ -5,3 +5,8 @@ ok   5 See them all @390 {"dialog":true,"columns":3,"tiles":12,"current":"Sage &
 ok   6 Layout + Colors menus @390 {"layoutBefore":"Layout: Classic ⌄","items":["Classic ✓","At a glance"],"layoutAfter":"Layout: At a glance ⌄","savedLayout":"glance","cardLayout":"glance","colors":"Colors: As designed ⌄","menusUnderCard":true}
 ok   1 opens on her look @1194 {"deck":1,"card":1,"name":"Match my event","inUse":"Match my event is on your invite. Anyone who has your link sees a change the next time they open it.","lit":0,"previousDisabled":true}
 ok   2 › tries on, Use saves @1194 {"name":"Cloud & Clay","cardPal":true,"savedBeforeUse":"auto","lit":["Use Cloud & Clay"],"litH":44,"savedAfterUse":"cloud-clay","done":"Your invite page is saved — your link shows it now. Undo","inUse":"Cloud & Clay is on your invite. Anyone who has your link sees a change the next time they open it."}
+ok   4 keyboard → ← Enter @1194 {"afterRightRight":"Forest & Oxblood","afterLeft":"Cloud & Clay","savedBeforeEnter":"auto","savedAfterEnter":"cloud-clay"}
+ok   5 See them all @1194 {"dialog":true,"columns":3,"tiles":12,"current":"Sage & Mauve, on your invite","litInSheet":0,"closedOnTap":true,"deckNow":"Teal & Burnt Orange","lit":"Use Teal & Burnt Orange","saved":"sage-mauve"}
+ok   6 Layout + Colors menus @1194 {"layoutBefore":"Layout: Classic ⌄","items":["Classic ✓","At a glance"],"layoutAfter":"Layout: At a glance ⌄","savedLayout":"glance","cardLayout":"glance","colors":"Colors: As designed ⌄","menusUnderCard":true}
+ok   E errors + sends {"errs":[],"sends":0}
+PASS
