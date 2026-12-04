@@ -11,7 +11,7 @@
 // API base. Every request is answered here. Everything is synthetic.
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
-import { settled, sheetSettled, openSectionByName, checklistStepAction } from './fixtures.mjs';
+import { settled, sheetSettled, openSectionByName, checklistStepAction, partSurface, openAllPhases, checklistRow } from './fixtures.mjs';
 import { tripEvent, litButtons } from './tripDetailsFixture.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_RSVPSYNC_PORT || 5277));
@@ -69,7 +69,7 @@ const boot = async (page, { ev = tripEvent(ID), emailGuests = 2, today = 0, post
   await sheetSettled(page);
   await (await checklistStepAction(page, 'Draft the trip details')).click();
   await sheetSettled(page);
-  return { sheet: page.locator('.sheet').last(), posts };
+  return { sheet: partSurface(page), posts };
 };
 
 test('signed in with travelers listed, it posts the reviewed words, asking first before an email', async ({ page }) => {
@@ -97,7 +97,10 @@ test('signed in with travelers listed, it posts the reviewed words, asking first
   await page.waitForTimeout(300);
   await openSectionByName(page, 'Your checklist');
   await sheetSettled(page);
-  const row = page.locator('.sheet').last().locator('.frow').filter({ hasText: 'Send everyone the trip details' });
+  // The row is on the whole list (the checklist is a part page; ⋯ > "Every
+  // step on one page"), every phase open.
+  await openAllPhases(page);
+  const row = checklistRow(page, 'Send everyone the trip details');
   await expect(row).toContainText('your plan did this');
 });
 

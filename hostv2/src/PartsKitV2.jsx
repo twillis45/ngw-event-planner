@@ -23,6 +23,7 @@ import { formatCurrency } from '@app/lib/currency';
 import { confirmVenue } from '@app/lib/venueFor';
 import { unparkVenuePatch } from '@app/lib/venuePark';
 import { sponsorsOf, SPONSOR_TYPES } from '@app/lib/sponsors';
+import { sizingRange } from '@app/lib/playbooks';
 import VendorsPartPage, { VENDORS_TITLE } from './VendorsPartPage.jsx';
 import CallsPartPage, { CALLS_TITLE } from './CallsPartPage.jsx';
 import DatePartPage, { DATE_TITLE } from './DatePartPage.jsx';
@@ -127,7 +128,10 @@ function VenuePage({ event, save, engine, a, common }) {
     <EngineBlock engine={engine} />
     {s.place.items.length > 0 && vf.display && <><h2 className="psh">The space</h2>
       <PartRows data="space" rows={s.place.items.map((x) => ({ key: 'space-' + x, label: x, val: 'To check', go: a.space }))} /></>}
-    {a.stay && <PartRows data="stay" rows={[{ key: 'stay', label: 'Where everyone stays', val: a.stayName || 'Not picked yet', go: a.stay }]} />}
+    {/* G63 (owner ruling 11/19/2026): the row says what its tap opens. Locked,
+        it opens the Pass sheet and says so; open, it names the search. */}
+    {a.stay && <PartRows data="stay" rows={[{ key: 'stay', label: a.stayLocked ? 'Where everyone stays — with the Pass' : 'Where everyone stays',
+      sub: a.stayLocked ? undefined : a.stayDoor || undefined, val: a.stayName || 'Not picked yet', go: a.stay }]} />}
   </>);
   return (
     <PartPage {...common} part="venue" sub="Invites, maps, weather and the rain note all read from it." question={q} questionEl={questionEl}
@@ -158,7 +162,13 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero }) {
   // The bar: spent, booked but not paid, and the room left (the sheet's money bar).
   const scale = Math.max(s.budget, s.committed, s.spent, 1);
   const bar = [['spent', s.spent], ['booked', booked], ['room', Math.max(0, s.budget - Math.max(s.committed, s.spent))]].filter(([, n]) => n > 0);
+  // THE GUEST COUNT IT IS SIZED FOR (coordinator ruling 12/2/2026): the old
+  // sheet's "· sized for N guests", as a quiet line under the headline figure.
+  // The same reader and the same rule (lib sizingRange: a band, or a planned
+  // count that outranks a short roster), so Money never states a second size.
+  const sized = (() => { try { const r = sizingRange(event); return r && (r.spread || r.plannedOverRoster) ? r.label : null; } catch { return null; } })();
   const lead = !q && (<>
+    {s.isSet && sized && <p className="fine" data-money-sized>This budget is sized for {sized} guests.</p>}
     {s.isSet && bar.length > 0 && <div className="hbar partbar" data-money-bar role="img" aria-label={usd(s.spent) + ' spent, ' + usd(booked) + ' booked, of ' + usd(s.budget)}>
       {bar.map(([k, n]) => <i key={k} className={k} style={{ flex: n / scale }} />)}
     </div>}
@@ -200,7 +210,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero }) {
  * @param {object} p.status    the shell's saved line ({ msg, ok, action, onAction })
  * @param {object} p.actions   the shell's own sheets and closures for each step
  */
-export default function PartsKitV2({ event, page, backTo, onBack, save, status = null, foodPlan, noKitchen, capacity, spend, costRows, calls = null, heroes = null, engine = null, beside = false, under = false, auto = false, dinnerIds = null, risks = null, cardOwnsAction = false, actions }) {
+export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack, save, status = null, foodPlan, noKitchen, capacity, spend, costRows, calls = null, heroes = null, engine = null, beside = false, under = false, auto = false, dinnerIds = null, risks = null, cardOwnsAction = false, actions }) {
   const layout = useLayout();
   const box = useKitBox();
   const [wide1440, setWide1440] = useState(() => { try { return window.matchMedia('(min-width: 1440px)').matches; } catch { return false; } });
@@ -216,6 +226,39 @@ export default function PartsKitV2({ event, page, backTo, onBack, save, status =
   // publishes its right edge, in the frame's own coordinates, so the two meet
   // exactly whatever the sidebar's width.
   const ref = useRef(null);
+  // THE PAGE RISES FROM THE ROW THAT OPENED IT (coordinator ruling 12/2/2026):
+  // the same entrance as the sheet it replaces: `sheetrise`, the same tokens
+  // and origin rule as the shell's sheet effect (HostShellV2, "MEASURED WITH
+  // THE ANIMATION OFF"), with no new curve. Reduced motion is the global kill
+  // (styles.css, prefers-reduced-motion: every animation none), and the
+  // resting state is transform none, opacity 1. A page under a card is not
+  // arriving, so it does not rise.
+  // The frame inset (useKitBox) lands a beat after the page mounts, so within
+  // the arrival the origin is measured again against where the page settles;
+  // a later resize is not an arrival and does not replay it.
+  const arrivalRef = useRef({ page: null, t: 0 });
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    // A page under a card is not arriving: it is marked risen, so the card
+    // closing does not play the entrance either.
+    if (under) { el.setAttribute('data-risen', ''); return; }
+    const now = Date.now();
+    if (arrivalRef.current.page !== page) arrivalRef.current = { page, t: now };
+    else if (el.hasAttribute('data-risen') || now - arrivalRef.current.t > 600) return;
+    el.removeAttribute('data-risen');
+    const tap = tapRef && tapRef.current;
+    let fromY = 24;
+    el.style.animation = 'none';
+    void el.offsetHeight;
+    if (tap && Date.now() - tap.t < 1200) {
+      const r = el.getBoundingClientRect();
+      fromY = Math.max(0, Math.min(320, Math.round(tap.y - r.top)));
+    }
+    el.style.setProperty('--from-y', fromY + 'px');
+    el.style.setProperty('--sheet-ms', Math.round(Math.max(240, Math.min(520, fromY / 0.7))) + 'ms');
+    el.style.animation = '';
+  }, [page, box, under]); // eslint-disable-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
     const wrap = document.querySelector('.stagewrap');
     if (!beside || !wrap || !ref.current) return undefined;
@@ -229,6 +272,7 @@ export default function PartsKitV2({ event, page, backTo, onBack, save, status =
     window.addEventListener('resize', put);
     return () => { if (ro) ro.disconnect(); window.removeEventListener('resize', put); wrap.style.removeProperty('--parts-beside-x'); };
   }, [beside]);
+  const risen = (e) => { if (e.target === e.currentTarget && e.animationName === 'sheetrise') e.currentTarget.setAttribute('data-risen', ''); };
   const a = actions || {};
   const line = status ? (
     <p className={status.ok ? 'done' : 'fine'} role="status" aria-live="polite" data-done>
@@ -262,6 +306,10 @@ export default function PartsKitV2({ event, page, backTo, onBack, save, status =
   );
   return (
     <div ref={ref} className="gk gk-v2 gk-part" data-parts-kit={page} data-beside={beside ? '' : undefined}
+      // THE RISE PLAYS ONCE PER ARRIVAL (final re-measure, 12/3/2026): when it
+      // ends, or a card opens over it, the page is risen, and a card closing
+      // over it later is not an arrival (eachPartHasItsPage, holds still).
+      onAnimationEnd={risen}
       // Under a card opened over it: there, but out of reach until the card closes.
       data-under={under ? '' : undefined} inert={under ? true : undefined} aria-hidden={under ? 'true' : undefined}
       role="dialog" aria-modal={beside || under ? 'false' : 'true'} aria-label={PART_TITLE[page]}

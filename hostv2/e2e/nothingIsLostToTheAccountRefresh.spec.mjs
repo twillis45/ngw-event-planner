@@ -28,7 +28,7 @@
 // RUN: cd hostv2 && npm run e2e:build
 //      npx playwright test e2e/nothingIsLostToTheAccountRefresh.spec.mjs --retries=0
 import { test, expect } from '@playwright/test';
-import { withGuestsOld } from './fixtures.mjs';
+import { withGuestsOld, partSurface, partTitle, openSectionByName } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_SYNCTEST_PORT || 5244));
@@ -170,9 +170,13 @@ const signIn = async (page, user) => {
   await reload(page);
 };
 
+// The old board's Guests tile ("planned around"), or, on the new shell where
+// Next step has no tile, the Guests door: the same old Guests sheet either way.
 const openGuests = async (page) => {
-  await page.locator('button', { hasText: 'planned around' }).first().click();
-  await expect(page.locator('#sheet-title')).toBeVisible();
+  const tile = page.locator('button', { hasText: 'planned around' }).filter({ visible: true });
+  if (await tile.count()) await tile.first().click();
+  else await openSectionByName(page, 'Guests', { settle: 0 });
+  await expect(partTitle(page)).toBeVisible();
 };
 const closeSheet = (page) => page.getByRole('button', { name: /^(Done|Back)$/ }).first().click();
 const shownGuests = async (page) => {
@@ -207,7 +211,7 @@ const openSettings = async (page) => {
   if (await rail.count()) await rail.first().click();
   else {
     await page.locator('.ev-eyebrow').first().click();
-    await page.locator('.sheet').last().getByText('You & settings', { exact: false }).first().click();
+    await partSurface(page).getByText('You & settings', { exact: false }).first().click();
   }
   await expect(page.getByRole('button', { name: 'Restore from a file', exact: true })).toBeVisible();
 };

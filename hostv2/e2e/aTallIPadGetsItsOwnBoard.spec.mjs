@@ -7,6 +7,10 @@
 // layout, rail included. Measured on the Wanda sample at 11" and 13", both
 // themes. Reverses the 7/22 648px cap and the 8/17 "question fills the
 // screen" for portrait tablets only.
+// ?shell=old&parts=old: this is the old board's tall-iPad layout (ribbon, docked
+// bar, fold). The new shell replaces it on an iPad with a sidebar or a menu:
+// theIpadShellHasASidebar "fill the screen between them" / "centered in the
+// pane", and theIpadPortraitShellHasAMenu "equal gutters".
 import { test, expect } from '@playwright/test';
 import { settled, sheetSettled, dateIn } from './fixtures.mjs';
 
@@ -18,7 +22,7 @@ const SIZES = [
   ['13"', { width: 1024, height: 1366 }, 48],
 ];
 
-const boot = async (browser, vp, theme) => {
+const boot = async (browser, vp, theme, q = '?shell=old&parts=old') => {
   const ctx = await browser.newContext({ viewport: vp, hasTouch: true, isMobile: true });
   const page = await ctx.newPage();
   await page.addInitScript((th) => {
@@ -28,7 +32,7 @@ const boot = async (browser, vp, theme) => {
     localStorage.setItem('ngw-hostv2-last-event', 'ev-x-wanda');
     localStorage.setItem('ngw-theme', th);
   }, theme);
-  await page.goto('./');
+  await page.goto('./' + q);
   await expect(page.locator('[data-tt-head]')).toBeVisible({ timeout: 20_000 });
   await settled(page); await page.waitForTimeout(900);
   return { ctx, page };
@@ -55,7 +59,7 @@ for (const theme of ['dark', 'light']) {
       });
 
       test('the ribbon is the plan parts: seven, the board’s handled set, one NOW on the hero’s part', async ({ browser }) => {
-        const { ctx, page } = await boot(browser, vp, theme);
+        const { ctx, page } = await boot(browser, vp, theme, '');   // passes on the new views: stays unpinned
         const parts = page.locator('[data-tt-ribbon] [data-part]');
         await expect(parts).toHaveCount(7);
         const m = await page.evaluate(() => {
@@ -207,7 +211,7 @@ for (const theme of ['dark', 'light']) {
       });
 
       test('Who’s confirmed: the row groups count what the chips count', async ({ browser }) => {
-        const { ctx, page } = await boot(browser, vp, theme);
+        const { ctx, page } = await boot(browser, vp, theme, '');   // passes on the new views: stays unpinned
         const m = await page.evaluate(() => {
           const sec = document.querySelector('[data-who-confirmed]');
           const chip = (k) => (sec.querySelector(`[data-who-part="${k}"]`) || {}).innerText || '';

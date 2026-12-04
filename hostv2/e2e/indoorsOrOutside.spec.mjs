@@ -2,7 +2,7 @@
 // Owner, 11/18/2026: "App needs an indoor and outdoor". hostv2 never asked, so
 // the rain backup was guessed from the venue name. The host's answer now sets
 // it: "Indoors" takes the rain backup off, "Outside" puts it on.
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, openPartMore, partSurface } from './fixtures.mjs';
 
 const openSpace = async (page) => {
   await page.addInitScript((e) => {
@@ -21,7 +21,10 @@ const openSpace = async (page) => {
   await page.goto('?elegant=1');
   await settled(page);
   await openSectionByName(page, 'Space, seats');
-  return page.locator('.sheet').last();
+  // Space is a part page (the default since 12/1/2026); the indoor/outdoor
+  // answer and the place checks are on its sheet, ⋯ "Indoors or outside".
+  await openPartMore(page, 'space', 'Indoors or outside');
+  return partSurface(page);
 };
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].indoorOutdoor || null);
 
@@ -63,6 +66,7 @@ test('a park venue: the app proposes "outside" with its reason, and one tap take
   await page.goto('?elegant=1');
   await settled(page);
   await openSectionByName(page, 'Space, seats');
+  await openPartMore(page, 'space', 'Indoors or outside');
   const offer = page.locator('[data-outdoors-guess]');
   await expect(offer).toContainText('Druid Hill Park pavilion');
   expect(await saved(page)).toBe(null);                               // proposing stores nothing

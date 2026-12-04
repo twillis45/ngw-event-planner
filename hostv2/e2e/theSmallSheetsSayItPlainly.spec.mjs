@@ -15,9 +15,9 @@
 //            name; each stay is a row that opens in place to edit; names in ink.
 //   #52      Make it yours: the intro names where her words go.
 import { test, expect } from '@playwright/test';
-import { settled, openSectionByName, sheetSettled } from './fixtures.mjs';
+import { settled, openSectionByName, sheetSettled, partSurface, partTitle, openPartMore } from './fixtures.mjs';
 
-const boot = async (browser, [w, h, touch] = [390, 844, true], custom = null) => {
+const boot = async (browser, [w, h, touch] = [390, 844, true], custom = null, query = '') => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch });
   const page = await ctx.newPage();
   await page.route('https://e2e-mock.invalid/**', (r) => r.fulfill({ status: 200, json: { ok: true } }));
@@ -28,7 +28,7 @@ const boot = async (browser, [w, h, touch] = [390, 844, true], custom = null) =>
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.setItem('ngw-theme', 'light');
   }, custom);
-  await page.goto('./?elegant=1&noanalytics=1&theme=light');
+  await page.goto('./?elegant=1&noanalytics=1&theme=light' + query);
   await settled(page);
   await page.waitForTimeout(600);
   return { ctx, page };
@@ -38,7 +38,7 @@ const open = async (page, name) => { await openSectionByName(page, name); await 
 test('You & settings: toggles say On or Off, the hero is "Your setup", and both fields are labeled with examples', async ({ browser }) => {
   const { ctx, page } = await boot(browser);
   await open(page, 'You & settings');
-  const sheet = page.locator('.sheet').last();
+  const sheet = partSurface(page);
   await expect(sheet).toContainText('Your setup');
   await expect(sheet).toContainText('How you host, your area and your data. Nothing is guessed about you.');
   await expect(sheet).not.toContainText('Nothing remembered yet');
@@ -57,7 +57,9 @@ test('You & settings: toggles say On or Off, the hero is "Your setup", and both 
 test('Make it yours: the intro names where her words go, and every placeholder is an example', async ({ browser }) => {
   const { ctx, page } = await boot(browser);
   await open(page, 'Make it yours');
-  const sheet = page.locator('.sheet').last();
+  // "Make it yours" opens its part page since the flip (#417); the sheet is its ⋯.
+  await openPartMore(page, 'meaning', 'All five on one page');
+  const sheet = partSurface(page);
   await expect(sheet).toContainText('Your words go into the day’s schedule, the toast and the note we draft the day before. Nothing here is required.');
   const phs = await sheet.locator('input.field, textarea.field').evaluateAll((els) => els.filter((e) => e.getClientRects().length && e.placeholder).map((e) => e.placeholder));
   expect(phs.length).toBeGreaterThan(4);
@@ -69,16 +71,21 @@ test('Venue and Ask No Guesswork: their one field each is labeled, with an examp
   const own = { id: 'g-own-venue', name: 'Rosa’s 40th', type: 'Birthday', date: '2027-04-17', guests: [], vendors: [], budget: [], timeline: [] };
   const { ctx, page } = await boot(browser, [390, 844, true], own);
   await open(page, 'Venue');
-  await expect(page.locator('.sheet').last().getByLabel('The place’s name or street address')).toHaveAttribute('placeholder', 'For example: Elm Court Hall, or 42 Elm Ct');
+  await expect(partSurface(page).getByLabel('The place’s name or street address')).toHaveAttribute('placeholder', 'For example: Elm Court Hall, or 42 Elm Ct');
   await open(page, 'Ask No Guesswork');
-  await expect(page.locator('.sheet').last().getByLabel('Your question')).toHaveAttribute('placeholder', 'For example: will $2,000 cover it?');
+  await expect(partSurface(page).getByLabel('Your question')).toHaveAttribute('placeholder', 'For example: will $2,000 cover it?');
   await ctx.close();
 });
 
-test('Messages: an empty history says "Nothing yet" and what will be listed; a load failure is its own row', async ({ browser }) => {
-  const { ctx, page } = await boot(browser);
+// ?parts=old (#417 flip, 12/4/2026): Messages opens Updates and questions in the
+// Guests kit on the default path (F-06), whose "Everything that went out" says
+// the same truths: messagesNeverCountWhatTheyCouldntRead ("a history that
+// answered empty still says nothing has gone out", "an unreachable history is
+// the note alone — never \"Nothing yet\"").
+test('?parts=old · Messages: an empty history says "Nothing yet" and what will be listed; a load failure is its own row', async ({ browser }) => {
+  const { ctx, page } = await boot(browser, undefined, null, '&parts=old');
   await open(page, 'Messages');
-  const sheet = page.locator('.sheet').last();
+  const sheet = partSurface(page);
   await expect(sheet.locator('[data-messages-empty]')).toContainText('Sent from this plan');
   await expect(sheet.locator('[data-messages-empty]')).toContainText('Nothing yet');
   await expect(sheet.locator('[data-messages-empty]')).toContainText('When you send the invite, a nudge or an update, it’s listed here: what went out, to whom, and when.');
@@ -95,7 +102,10 @@ test('Messages: an empty history says "Nothing yet" and what will be listed; a l
 test('What could go wrong: grouped by its tags, the quiet groups folded with their counts, the constructive act first', async ({ browser }) => {
   const { ctx, page } = await boot(browser);
   await open(page, 'What could go wrong');
-  const sheet = page.locator('.sheet').last();
+  // A part page (the default since 12/1/2026); the whole sheet is its ⋯.
+  await openPartMore(page, 'risks', 'Every risk on one page');
+  await sheetSettled(page);
+  const sheet = partSurface(page);
   const groups = sheet.locator('[data-risk-group]');
   const names = await groups.evaluateAll((gs) => gs.map((g) => g.getAttribute('data-risk-group')));
   // In the tags' own order; the two quiet ones are present on Wanda.
@@ -144,8 +154,8 @@ test('What could go wrong: grouped by its tags, the quiet groups folded with the
 test('Travel & where everyone stays: one name with its door, the address said once, and each stay edits in place', async ({ browser }) => {
   const { ctx, page } = await boot(browser);
   await open(page, 'Travel & where everyone stays');
-  await expect(page.locator('#sheet-title')).toHaveText('Travel & where everyone stays');
-  const sheet = page.locator('.sheet').last();
+  await expect(partTitle(page)).toHaveText('Travel & where everyone stays');
+  const sheet = partSurface(page);
   const stays = sheet.locator('[data-lodging-stay]');
   await expect(stays).toHaveCount(2);
   // The address once (the hero), never repeated over the rows.
@@ -181,22 +191,28 @@ test('Reconfirm your vendors: a ready row says "Read it first", and the draft is
     lodging: { hotelName: 'The Gulch House', from: 'typed off the confirmation' },
     vendors: [{ id: 'v1', name: 'Husk dinner', category: 'Restaurant', status: 'Booked', phone: '615-555-0142' }], timeline: [] };
   const { ctx, page } = await boot(browser, [390, 844, true], trip);
+  // The board is the phone's Your plan tab in the new shell (the default since
+  // 12/1/2026); Next step shows the question alone.
+  const tabs = page.locator('[data-shell-tabs]');
+  if (await tabs.count()) await tabs.getByRole('button', { name: 'Your plan', exact: true }).click();
   await page.locator('.sweepcard').getByRole('button', { name: 'Draft a reconfirm for each' }).click();
   await sheetSettled(page);
-  const sheet = page.locator('.sheet').last();
+  const sheet = partSurface(page);
   const row = sheet.locator('.sweep-row', { hasText: 'Husk dinner' });
   await expect(row.locator('.sweep-state')).toHaveText('draft ready', { timeout: 10_000 });
   await expect(row.locator('.actions-row').first().locator('a, button')).toHaveText(['Read it first']);
   await row.getByRole('button', { name: 'Read it first' }).click();
   await sheetSettled(page);
-  await expect(page.locator('.sheet').last().getByRole('button', { name: 'Mark it sent — I sent it myself' })).toBeVisible();
+  await expect(partSurface(page).getByRole('button', { name: 'Mark it sent — I sent it myself' })).toBeVisible();
   await ctx.close();
 });
 
 test('#43: a primary with nothing to save is a quiet button at full contrast, never a dimmed lit one', async ({ browser }) => {
   const { ctx, page } = await boot(browser);
   await open(page, 'Make it yours');
-  const save = page.locator('.sheet').last().getByRole('button', { name: 'Save it' });
+  // "Make it yours" opens its part page since the flip (#417); the sheet is its ⋯.
+  await openPartMore(page, 'meaning', 'All five on one page');
+  const save = partSurface(page).getByRole('button', { name: 'Save it' });
   await expect(save).toBeDisabled();
   const m = await save.evaluate((b) => {
     const probe = document.createElement('div'); probe.style.backgroundImage = 'var(--cta-grad)'; document.body.appendChild(probe);

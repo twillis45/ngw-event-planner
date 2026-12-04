@@ -4,7 +4,7 @@
 // draft its own greeting and closing for its reader, Tighter takes out only
 // pleasantries, and the facts are kept word for word (lib/draftVoice). This
 // drives the real "Draft note" on a vendor and reads what the host would send.
-import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, dateIn, partSurface, openVendorCards } from './fixtures.mjs';
 
 const EV = { id: 'cust-voices', name: 'My Friendsgiving', type: 'Friendsgiving', date: dateIn(10),
   guestEstimate: 12, guestMode: 'count', guestCountSource: 'host', budget: [], guests: [], timeline: [],
@@ -20,12 +20,12 @@ test('a note to a vendor reads differently in every voice, and keeps every fact'
   }, EV);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'People you’re hiring');
+  await openVendorCards(page);   // the cards, one tap down from the part page
   await settled(page);
   const card = page.locator('.vcard', { hasText: 'Harvest Table Catering' }).first();
   await card.evaluate((c) => c.click());
   await card.getByRole('button', { name: 'Draft a note instead', exact: true }).click();
-  const draft = page.locator('.sheet').last();
+  const draft = partSurface(page);
   const box = draft.getByLabel('Edit the draft');
   const asWritten = await box.inputValue();
   const date = asWritten.match(/(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), [A-Z][a-z]+ \d{1,2}/)[0];

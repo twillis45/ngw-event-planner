@@ -11,7 +11,7 @@
 // only the frozen CRA shell ever set it. Engine proof:
 // src/lib/__tests__/notThroughYouImHandlingTheVenue.test.js. This drives the
 // round trip, because the whole point is a control a host can reach.
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, goToStage } from './fixtures.mjs';
 
 const tapText = (page, src) => page.evaluate((s) => {
   const rx = new RegExp(s, 'i');
@@ -74,13 +74,21 @@ test('PARKING IS NOT ANSWERING — the plan still shows the venue unknown', asyn
   // The dangerous version of this feature is one that quietly marks the venue
   // handled. The parts meter must be unmoved, and the card must say so.
   await openBoard(page);
-  const before = (await bodyText(page)).match(/(\d+) of (\d+) plan parts handled/i);
+  // The meter says "N of M parts of your plan handled" since the flip (#417).
+  // It must be found first, or the comparison below holds for two nulls.
+  const before = (await bodyText(page)).match(/(\d+) of (\d+) parts of your plan handled/i);
+  expect(before, 'the plan meter is not on the board').not.toBeNull();
   await tapText(page, 'I.ll sort this');
   await page.waitForTimeout(1600);
   await settled(page);
+  // The venue card and the plan meter are on Your plan since the flip (#417);
+  // Next step holds the one question (C1).
+  await goToStage(page, 'Your plan');
+  await settled(page);
   const t = await bodyText(page);
-  const after = t.match(/(\d+) of (\d+) plan parts handled/i);
-  expect(after && after[0]).toBe(before && before[0]);
+  const after = t.match(/(\d+) of (\d+) parts of your plan handled/i);
+  expect(after, 'the plan meter is not on Your plan').not.toBeNull();
+  expect(after[0]).toBe(before[0]);
   expect(t).toMatch(/we don.t know the place yet/i);
 });
 
@@ -88,6 +96,10 @@ test('it is reversible, and the parked state says so while it lasts', async ({ p
   await openBoard(page);
   await tapText(page, 'I.ll sort this');
   await page.waitForTimeout(1600);
+  await settled(page);
+  // The venue card and the plan meter are on Your plan since the flip (#417);
+  // Next step holds the one question (C1).
+  await goToStage(page, 'Your plan');
   await settled(page);
   expect(await bodyText(page)).toMatch(/Parked — you.re sorting the venue yourself/i);
   // Owner, 11/16/2026: once parked, the card stops asking and points at nothing
@@ -102,6 +114,8 @@ test('it is reversible, and the parked state says so while it lasts', async ({ p
   await tapText(page, 'Put it back on my list');
   await page.waitForTimeout(1600);
   await settled(page);
+  await goToStage(page, 'Next step');   // the question it leads with again (C1)
+  await settled(page);
   const t = await bodyText(page);
   expect(t).toMatch(/Pick the place in Santa Fe/i);
   expect(t).not.toMatch(/help (me|you) find/i);
@@ -113,6 +127,10 @@ test('naming the venue after parking it ends the parking', async ({ page }) => {
   await openBoard(page);
   await tapText(page, 'I.ll sort this');
   await page.waitForTimeout(1200);
+  // The venue card and the plan meter are on Your plan since the flip (#417);
+  // Next step holds the one question (C1).
+  await goToStage(page, 'Your plan');
+  await settled(page);
   const box = page.locator('article input[data-venue-field]:visible').first();
   await box.click(); await page.keyboard.type('House of Blues Anaheim', { delay: 5 });
   await box.locator('xpath=../..').getByRole('button', { name: 'Save' }).click();
@@ -134,6 +152,10 @@ test('past the stay window, an open venue still leads — the stay comes after',
   await openBoard(page, 209);
   const h2 = (await page.locator('h2:visible').first().innerText()).trim();
   expect(h2).toMatch(/Pick the place in Santa Fe/i);
+  // "Then, in order" is on Your plan since the flip (#417); Next step holds the
+  // one question (C1).
+  await goToStage(page, 'Your plan');
+  await settled(page);
   const t = await bodyText(page);
   expect(t).toMatch(/How are guests staying[^]*?\blate\b/i);
   expect(t).toMatch(/How many guests are traveling in[^]*?\blate\b/i);

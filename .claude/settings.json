@@ -24,5 +24,6 @@
   },
   "worktree": {
     "bgIsolation": "none"
-  }
+  },
+  "autoCompactWindow": 400000
 }

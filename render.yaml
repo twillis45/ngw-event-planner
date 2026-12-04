@@ -119,7 +119,7 @@ services:
       # - key: ALLOWED_ORIGIN_REGEX
       #   value: https?://(localhost|192\.168(?:\.\d{1,3}){2})(?::\d+)?
       - key: APP_BASE_URL
-        value: https://twillis45.github.io/ngw-event-planner
+        value: https://events.noguessworksystems.com
 
   # ── Guest photo retention, nightly (owner ruling 11/16/2026) ──────────────
   # SQL cannot delete a Storage file, so this is the server's job: photos 90
@@ -185,4 +185,4 @@ services:
       - key: PYTHON_VERSION
         value: 3.12.7
       - key: APP_BASE_URL
-        value: https://twillis45.github.io/ngw-event-planner
+        value: https://events.noguessworksystems.com

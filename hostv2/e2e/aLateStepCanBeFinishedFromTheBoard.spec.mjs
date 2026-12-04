@@ -55,7 +55,9 @@ test('(premise) the late invite step is the board\'s card', async ({ page }) => 
 
 test('THE FIX: its button goes where the invite is sent, not to an empty "Calls to make"', async ({ page }) => {
   const card = await openBoard(page);
-  const cta = card.locator('.cta');
+  // The card's button: in the card, or the new shell's action slot, where the
+  // default shell (12/1/2026) draws the hero's one lit button.
+  const cta = (await card.locator('.cta').count()) ? card.locator('.cta') : page.locator('[data-shell-cta] .cta');
   await expect(cta).not.toHaveText(/^Decide$/i);
   await cta.click();
   await expect(page.getByText(/I already sent it/i).first()).toBeVisible();

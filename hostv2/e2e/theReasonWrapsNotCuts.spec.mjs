@@ -10,7 +10,7 @@
 // Measured at every project size, and again after the device turns: every
 // reason's text fits its box (scrollWidth <= clientWidth) and no reason is
 // set to ellipsis.
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, goToStage } from './fixtures.mjs';
 
 // Vendors at three stages, guests with no seats, and a near date — the seed
 // that produced the four truncated reasons in the audit.
@@ -48,6 +48,15 @@ const boot = async (page) => {
   await settled(page);
 };
 
+// THE NEW SHELL (the default since 12/1/2026; flip triage C1): "Then, in
+// order" is on Your plan, a tab on a phone and a sidebar place from 768. Where
+// the geometry has neither (a phone turned on its side), the board still holds
+// it, so goToStage's walk is a no-op there (fixtures).
+const toYourPlan = async (page) => {
+  await goToStage(page, 'Your plan');
+  await page.waitForTimeout(700);
+};
+
 const reasons = (page) => page.locator('.ef-row .ef-why').evaluateAll((els) => els
   .filter((e) => e.getClientRects().length > 0)
   .map((e) => {
@@ -56,6 +65,7 @@ const reasons = (page) => page.locator('.ef-row .ef-why').evaluateAll((els) => e
   }));
 
 const expectWhole = async (page, where) => {
+  await toYourPlan(page);
   const rows = await reasons(page);
   // PREMISE: the seed puts reasons on the board, so "none are cut" is a claim.
   expect(rows.length, `no "Then, in order" reasons rendered ${where}`).toBeGreaterThan(0);

@@ -6,7 +6,7 @@
 // roster's "rooming with" is derived from the plan, and once everyone is in a
 // room the row checks off.
 // Jest twin: src/lib/__tests__/oneRoomPlanSaysWhoSleepsWhere.test.js.
-import { test, expect, settled, sheetSettled, dateIn, openSectionByName, checklistStepAction, openAllPhases } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, dateIn, openSectionByName, checklistStepAction, openAllPhases, partSurface } from './fixtures.mjs';
 
 const STEP = 'Settle who sleeps where: draw lots for the best rooms, and keep the early risers apart from the night owls';
 const NAMES = ['Ana Ruiz', 'Bree Cole', 'Cam Ito', 'Dee Park'];
@@ -88,5 +88,5 @@ test('everyone in a room checks the row off', async ({ page }) => {
   await openSectionByName(page, 'Your checklist');
   await sheetSettled(page);
   await openAllPhases(page);   // a step the plan handled sits in its phase (cohesion batch D)
-  await expect(page.locator('.sheet').last().locator('.frow').filter({ hasText: 'Settle who sleeps where' })).toHaveClass(/\bgot\b/);
+  await expect(partSurface(page).locator('.frow').filter({ hasText: 'Settle who sleeps where' })).toHaveClass(/\bgot\b/);
 });

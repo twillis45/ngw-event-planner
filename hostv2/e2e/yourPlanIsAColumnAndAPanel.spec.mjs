@@ -19,7 +19,8 @@ const boot = async (page, { w, h, shell = true, id = 'test-day-before-vendors' }
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, id);
-  await page.goto(shell ? '?elegant=1&shell=new' : '?elegant=1');
+  // The flip makes new the default (#417), so "default shell" names the old path.
+  await page.goto(shell ? '?elegant=1&shell=new' : '?elegant=1&shell=old');
   await settled(page);
   if (shell) {
     await page.getByRole('button', { name: 'Your plan', exact: true }).first().click();

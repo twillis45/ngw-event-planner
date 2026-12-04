@@ -12,7 +12,7 @@
 // Co. the details", and the page the vendor opens said "VENDOR BRIEF",
 // "Copy the brief" and "Print the brief". The page now says what the button
 // says: the details.
-import { test, expect, settled, sheetSettled, openSectionByName, dateIn } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, dateIn, openVendorCards } from './fixtures.mjs';
 
 const ENGINE = /\bbrief\b|baseline|\bCSV\b|not tracked|activates|channels|\bROI\b|checks passing|needs decision|not fully clear/i;
 
@@ -33,14 +33,18 @@ const engineLines = (text) => text.split('\n').map((l) => l.trim()).filter((l) =
 test('the vendor sheet, and every vendor opened, has no engine words', async ({ page }) => {
   test.setTimeout(90_000);
   await boot(page);
-  await openSectionByName(page, 'People you’re hiring', { settle: 600 });
+  await openVendorCards(page, { settle: 600 });
   await sheetSettled(page);
   const found = engineLines(await page.locator('.sheet').innerText());
   const cards = page.locator('.sheet .vcard');
   const n = await cards.count();
   expect(n, 'premise: Wanda has vendors').toBeGreaterThan(3);
+  // By id, not by place: from 1194 an opened card takes its own column and the
+  // list beside it is the part page, so the sheet holds that one card until it
+  // closes (the part page is the default, 12/1/2026).
+  const ids = await cards.evaluateAll((els) => els.map((el) => el.getAttribute('data-vid')));
   for (let i = 0; i < n; i++) {
-    const card = cards.nth(i);
+    const card = page.locator(`.sheet .vcard[data-vid="${ids[i]}"]`);
     await card.locator('.vc-head').click();
     await expect(card).toHaveClass(/\bopen\b/);
     found.push(...engineLines(await card.innerText()).map((l) => `card ${i + 1}: ${l}`));
@@ -52,12 +56,14 @@ test('the vendor sheet, and every vendor opened, has no engine words', async ({ 
 test('an opened vendor says each thing once', async ({ page }) => {
   test.setTimeout(90_000);
   await boot(page);
-  await openSectionByName(page, 'People you’re hiring', { settle: 600 });
+  await openVendorCards(page, { settle: 600 });
   await sheetSettled(page);
   const cards = page.locator('.sheet .vcard');
   const repeats = [];
-  for (let i = 0; i < await cards.count(); i++) {
-    const card = cards.nth(i);
+  // By id, not by place (see the test above).
+  const ids = await cards.evaluateAll((els) => els.map((el) => el.getAttribute('data-vid')));
+  for (let i = 0; i < ids.length; i++) {
+    const card = page.locator(`.sheet .vcard[data-vid="${ids[i]}"]`);
     await card.locator('.vc-head').click();
     await expect(card).toHaveClass(/\bopen\b/);
     // Every sentence (a run of words ending in a period) on the card, counted.

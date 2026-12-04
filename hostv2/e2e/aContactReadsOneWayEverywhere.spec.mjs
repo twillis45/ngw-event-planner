@@ -7,7 +7,7 @@
 // lowercased); if it isn't right, what she typed stays and one plain line
 // under the field says what to fix. One field of each kind, host- and
 // guest-facing, at 390 and 1194. Sample numbers (555-01XX) and @example.com.
-import { test, expect, settled, sheetSettled, openSectionByName, dateIn } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, openVendorCards, dateIn } from './fixtures.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const PLAN = {
@@ -70,9 +70,12 @@ for (const vp of [[1194, 834], [390, 844]]) {
       expect([g.phone, g.email]).toEqual(['240 555 01', 'ana@example']);
     });
 
-    test('“How guests reach you” on the invite (host, phone or email)', async ({ page }) => {
+    // THE OLD INVITE PAGE SHEET (?parts=old; #417 flip, 12/4/2026): the sheet
+    // this test was written against (InviteDesignSheet). The default path's
+    // field is the Guests kit's Design this page: the test below.
+    test('?parts=old: “How guests reach you” on the invite (host, phone or email)', async ({ page }) => {
       await seed(page, vp);
-      await page.goto('?open=invite');   // Your invite (InviteDesignSheet), as theHostChoosesTheInvite opens it
+      await page.goto('?open=invite&parts=old');   // the old Invite page sheet
       await settled(page);
       const f = page.getByRole('textbox', { name: 'How guests reach you' });
       await typeAndLeave(f, '2405550123');
@@ -86,11 +89,35 @@ for (const vp of [[1194, 834], [390, 844]]) {
       await expect(problemFor(f)).toHaveCount(0);
     });
 
+    // THE SAME FIELD ON THE DEFAULT PATH (#417 flip, 12/4/2026): Your invite →
+    // Design this page in the Guests kit. It had a plain input that saved what
+    // was typed; it now reads lib/contactFormat like every other contact field.
+    test('“How guests reach you” on Design this page (the default path)', async ({ page }) => {
+      await seed(page, vp);
+      await page.goto('?open=invite');   // Your invite, in the Guests kit
+      await settled(page);
+      await page.locator('[data-guests-kit="invite"]').getByRole('button', { name: /Design this page/ }).first().click();
+      await expect(page.locator('[data-view="invite-design"]')).toBeVisible();
+      const f = page.getByRole('textbox', { name: 'How guests reach you' });
+      await typeAndLeave(f, '2405550123');
+      await expect(f).toHaveValue('(240) 555-0123');
+      await expect(problemFor(f)).toHaveCount(0);
+      await typeAndLeave(f, 'rosa@example');
+      await expect(f).toHaveValue('rosa@example');
+      await expect(problemFor(f)).toHaveText(NO_ENDING);
+      await typeAndLeave(f, ' Rosa@Example.com ');
+      await expect(f).toHaveValue('Rosa@example.com');
+      await expect(problemFor(f)).toHaveCount(0);
+      // Saved in its tidied form.
+      expect((await stored(page)).hostContact).toBe('Rosa@example.com');
+    });
+
     test('a vendor’s phone and email (host, Reach them)', async ({ page }) => {
       await seed(page, vp);
       await page.goto('?elegant=1');
       await settled(page);
-      await openSectionByName(page, 'People you’re hiring', { settle: 600 });
+      // The card list is one tap down from the part page (#417 flip).
+      await openVendorCards(page, { settle: 600 });
       await sheetSettled(page);
       await page.locator('.sheet .vcard').first().click();
       const reach = page.locator('.vd-group[data-vgroup="reach"]');

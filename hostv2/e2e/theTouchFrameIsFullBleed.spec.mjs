@@ -23,7 +23,10 @@ const TOUCH = [[1024, 768], [1180, 820], [1024, 1366], [1279, 800], [1366, 1024]
 const MOUSE = [[1280, 800], [1440, 900]];
 const INSET = { x: 24, top: 20, bottom: 40 };   // the desktop card's margins
 
-const open = async (browser, w, h, hasTouch) => {
+// The rows that measure the 200px rail run on the old shell, which keeps it
+// (?shell=old, the flip, 12/1/2026). The new shell's rows below measure the
+// same frame and corners with its own inner layout: the sidebar and the pane.
+const open = async (browser, w, h, hasTouch, q = '?elegant=1&shell=old') => {
   const ctx = await browser.newContext({
     baseURL: test.info().project.use.baseURL, viewport: { width: w, height: h }, hasTouch,
   });
@@ -35,7 +38,7 @@ const open = async (browser, w, h, hasTouch) => {
     localStorage.setItem('ngw-welcomed', '1');
     localStorage.setItem('ngw-v2-welcomed', '1');
   });
-  await page.goto('./?elegant=1');
+  await page.goto('./' + q);
   await settled(page);
   return { ctx, page };
 };
@@ -50,6 +53,9 @@ const measure = (page) => page.evaluate(() => {
     frame: B(sw),
     radii: [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius],
     srail: document.querySelector('.srail') ? B(document.querySelector('.srail')) : null, board: B(sw.querySelector(':scope > .app')),
+    border: { l: Math.round(parseFloat(cs.borderLeftWidth)), r: Math.round(parseFloat(cs.borderRightWidth)) },
+    side: document.querySelector('[data-shell-side]') ? B(document.querySelector('[data-shell-side]')) : null,
+    pane: document.querySelector('[data-shell-pane="detail"]') ? B(document.querySelector('[data-shell-pane="detail"]')) : null,
     tall: sw.dataset.tall === '1', bar: document.querySelector('[data-tt-bar]') ? B(document.querySelector('[data-tt-bar]')) : null,
   };
 });
@@ -118,6 +124,53 @@ test.describe('mouse: the desktop card is unchanged', () => {
       expect(m.vh - (m.frame.y + m.frame.h), 'bottom inset').toBe(INSET.bottom);
       expect(m.radii).toEqual(['20px', '20px', '20px', '20px']);
       innerLayoutHolds(m);
+      await ctx.close();
+    });
+  }
+});
+
+// ── The new shell (the default since 12/1/2026): the same frame ─────────────
+// Ruling 28 is about the frame, and the new shell wears the same .stagewrap: on
+// touch it is the screen with square corners, with a mouse from 1280 the inset
+// card with 20px corners. Inside it the sidebar replaces the 200px rail: the
+// sidebar starts at the frame's inner left edge (inside its hairline border) and
+// the question's pane runs from the sidebar's right edge to the frame's inner
+// right edge.
+const newInnerLayoutHolds = (m) => {
+  expect(m.side, 'the sidebar is up').not.toBeNull();
+  expect(m.pane, 'the question\'s pane is up').not.toBeNull();
+  expect(m.side.x, 'the sidebar starts at the frame\'s inner left edge').toBe(m.frame.x + m.border.l);
+  expect(m.pane.x, `the pane starts where the sidebar ends (${JSON.stringify(m.pane)})`).toBe(m.side.x + m.side.w);
+  expect(m.pane.x + m.pane.w, 'the pane runs to the frame\'s inner right edge').toBe(m.frame.x + m.frame.w - m.border.r);
+  expect(m.pane.w, 'pane width').toBeGreaterThan(400);
+};
+
+test.describe('new shell, touch: the frame is full-bleed with square corners', () => {
+  for (const [w, h] of TOUCH) {
+    test(`${w}x${h} with touch`, async ({ browser }) => {
+      const { ctx, page } = await open(browser, w, h, true, '?elegant=1');
+      const m = await measure(page);
+      expect(m.coarse, 'the context reports a coarse pointer').toBe(true);
+      expect(m.frame, 'frame at 0,0, the size of the screen').toEqual({ x: 0, y: 0, w: m.vw, h: m.vh });
+      expect(m.radii, 'all four corners square').toEqual(['0px', '0px', '0px', '0px']);
+      newInnerLayoutHolds(m);
+      await ctx.close();
+    });
+  }
+});
+
+test.describe('new shell, mouse: the desktop card is unchanged', () => {
+  for (const [w, h] of MOUSE) {
+    test(`${w}x${h} without touch`, async ({ browser }) => {
+      const { ctx, page } = await open(browser, w, h, false, '?elegant=1');
+      const m = await measure(page);
+      expect(m.coarse).toBe(false);
+      expect(m.frame.x, 'left inset').toBe(INSET.x);
+      expect(m.vw - (m.frame.x + m.frame.w), 'right inset').toBe(INSET.x);
+      expect(m.frame.y, 'top inset').toBe(INSET.top);
+      expect(m.vh - (m.frame.y + m.frame.h), 'bottom inset').toBe(INSET.bottom);
+      expect(m.radii).toEqual(['20px', '20px', '20px', '20px']);
+      newInnerLayoutHolds(m);
       await ctx.close();
     });
   }

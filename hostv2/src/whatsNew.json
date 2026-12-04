@@ -9,6 +9,16 @@
     ]
   },
   {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.1",
+    "headline": "Each part of your plan has its own page",
+    "bullets": [
+      "When you tap a part of your plan, its page rises from the row you tapped, so you can see where you came from.",
+      "Everything that was on a part’s old screen is still there: tap ⋯ at the top of its page.",
+      "On an iPad, a screen reader now hears each part in the side list with where it stands, like “Venue, Done.”"
+    ]
+  },
+  {
     "date": "2026-12-03",
     "through": "v2026.12.03.9",
     "headline": "Your guests see who reads their questions",
@@ -401,6 +411,15 @@
     "bullets": [
       "When dinner starts after people arrive, the note you send reads \"2:00 PM, dinner at 3:00 PM\", exactly like your guests' page.",
       "After the party, tapping Record it with no number no longer records zero people. It asks you to add a count."
+    ]
+  },
+  {
+    "date": "2026-12-01",
+    "headline": "Your plan has a new home",
+    "bullets": [
+      "On a phone, four tabs along the bottom take you to Next step, Your plan, The Day and After. On an iPad, the same places are in a list down the side.",
+      "Your plan lists every part of your event, with what still needs you. Food, your venue, your money and the other parts now open as their own pages, one question at a time.",
+      "Nothing was taken away: everything you could do before is still there."
     ]
   },
   {

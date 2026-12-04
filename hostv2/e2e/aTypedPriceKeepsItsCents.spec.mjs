@@ -2,7 +2,7 @@
 // Round 2 fixed the food plan READING a stored $42.50 as $43. Reading the
 // shopping list's price box before a live check showed the WRITE rounded too:
 // "tune" → type 42.50 → saved Math.round(42.5) = 43. This drives the box.
-import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, dateIn, toFoodSheet } from './fixtures.mjs';
 
 const EV = { id: 'cust-cents', name: 'My Friendsgiving', type: 'Friendsgiving', date: dateIn(6),
   guestEstimate: 12, guestMode: 'count', guestCountSource: 'host', budget: [], vendors: [], guests: [], timeline: [] };
@@ -17,6 +17,7 @@ test('typing $42.50 for the turkey saves and shows $42.50', async ({ page }) => 
   await page.goto('?elegant=1');
   await settled(page);
   await openSectionByName(page, 'Food, drinks & supplies');
+  await toFoodSheet(page);   // the list is one tap down from the Food page (#417)
   await settled(page);
   const sheet = page.locator('.sheet').last();
   // One food page (owner, 11/24/2026): no Plan/Shop tabs, and the list is always open.

@@ -16,7 +16,7 @@
 // mock deliberately returns fields the whitelist never sends — money, private
 // notes, another vendor — so "the page renders only the whitelist" is checked
 // against a server that misbehaves, not one that is polite.
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openVendorCards } from './fixtures.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const CODE = 'abcdefghij1234567890xy';
@@ -231,7 +231,10 @@ test('the host names a day-of contact in the share panel, and it is saved on the
   await page.route(`${API}/api/events/*/vendor-brief-links`, (route) => route.fulfill({ status: 200, json: { ok: true, code: CODE } }));
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'People you’re hiring');
+  // The card list, one tap down from the part page (the default since
+  // 12/1/2026): from 1194 the page opens its lead vendor beside it already,
+  // and a tap on that card's face would fold it shut.
+  await openVendorCards(page);
   await settled(page);
   await page.locator('.vcard', { hasText: 'Capital Rotisserie' }).first().evaluate((c) => c.click());
   // 11/15/2026: the button's words changed to "Send {name} the details" (owner + host
@@ -268,7 +271,10 @@ test('a vendor brief for an event with no address is not shared, and the host is
   await page.route(`${API}/api/events/*/vendor-brief-links`, (route) => { mints += 1; return route.fulfill({ status: 200, json: { ok: true, code: CODE } }); });
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'People you’re hiring');
+  // The card list, one tap down from the part page (the default since
+  // 12/1/2026): from 1194 the page opens its lead vendor beside it already,
+  // and a tap on that card's face would fold it shut.
+  await openVendorCards(page);
   await settled(page);
   await page.locator('.vcard', { hasText: 'Capital Rotisserie' }).first().evaluate((c) => c.click());
   await page.getByRole('button', { name: 'Send Capital Rotisserie the details', exact: true }).click();

@@ -11,7 +11,7 @@
 // aria-label alone does not count. Walked over every section door the rail
 // lists at 1440, and the phone's sheets at 390.
 import { test, expect } from '@playwright/test';
-import { settled, openSectionByName, sheetSettled } from './fixtures.mjs';
+import { settled, openSectionByName, sheetSettled, closeKitLayer, openVendorCards } from './fixtures.mjs';
 
 const boot = async (browser, [w, h, touch]) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch });
@@ -34,7 +34,10 @@ const boot = async (browser, [w, h, touch]) => {
 const unlabeled = () => {
   const vis = (e) => !!e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && parseFloat(getComputedStyle(e).opacity) > 0.01;
   const SKIP = new Set(['hidden', 'checkbox', 'radio', 'file', 'range', 'submit', 'button', 'color']);
-  return [...document.querySelectorAll('.sheet input, .sheet textarea, .sheet select')]
+  // Every surface a section opens: a sheet, a part page (the default since
+  // 12/1/2026) or the Guests kit.
+  const S = ['.sheet', '[data-parts-kit]', '[data-guests-kit]'];
+  return [...document.querySelectorAll(S.map((r) => `${r} input, ${r} textarea, ${r} select`).join(', '))]
     .filter((e) => vis(e) && !SKIP.has(e.type))
     .filter((e) => !(e.labels ? [...e.labels] : []).some((l) => vis(l) && (l.innerText || '').replace(e.value || '', '').trim()))
     .map((e) => `${e.tagName.toLowerCase()} "${e.getAttribute('aria-label') || e.placeholder || e.name || '?'}"`);
@@ -43,20 +46,28 @@ const unlabeled = () => {
 test('1440: every field on every section sheet has a visible label', async ({ browser }) => {
   test.setTimeout(180_000);
   const { ctx, page } = await boot(browser, [1440, 900, false]);
-  const doors = await page.evaluate(() => [...document.querySelectorAll('.srail .srail-row:not(.srail-min):not([data-rail-stage])')]
-    .map((e) => (e.getAttribute('aria-label') || e.innerText || '').trim()).filter(Boolean));
+  // The new shell's sidebar (the default since 12/1/2026) also lists its own
+  // chrome as rows (the plan switcher, Search, the four places); its sections
+  // are the rows that open one. The old rail's rows otherwise.
+  const doors = await page.evaluate(() => {
+    const side = [...document.querySelectorAll('[data-yp-part], [data-side-section]')];
+    const rows = side.length ? side : [...document.querySelectorAll('.srail .srail-row:not(.srail-min):not([data-rail-stage])')];
+    return rows.map((e) => (e.getAttribute('aria-label') || e.innerText || '').trim()).filter(Boolean);
+  });
   expect(doors.length, 'the rail lists the sections').toBeGreaterThan(12);
   const bad = {};
   const noSheet = [];
   let fields = 0;
   for (const d of doors) {
     if (await page.locator('.sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
+    await closeKitLayer(page);
     const row = page.locator('.srail .srail-row', { hasText: d.split('\n')[0] }).first();
     if (!(await row.count())) continue;
     if (!(await row.click({ timeout: 3000 }).then(() => true, () => false))) { noSheet.push(d + ' (not clickable)'); continue; }
     await page.waitForTimeout(700);
-    if (!(await page.locator('.sheet').count())) { noSheet.push(d); await page.keyboard.press('Escape'); continue; }
-    fields += await page.evaluate(() => document.querySelectorAll('.sheet input:not([type=hidden]):not([type=checkbox]):not([type=radio]), .sheet textarea').length);
+    if (!(await page.locator('.sheet, [data-parts-kit], [data-guests-kit]').count())) { noSheet.push(d); await page.keyboard.press('Escape'); continue; }
+    fields += await page.evaluate(() => ['.sheet', '[data-parts-kit]', '[data-guests-kit]']
+      .reduce((n, r) => n + document.querySelectorAll(`${r} input:not([type=hidden]):not([type=checkbox]):not([type=radio]), ${r} textarea`).length, 0));
     const miss = await page.evaluate(unlabeled);
     if (miss.length) bad[d] = [...new Set(miss)];
   }
@@ -76,7 +87,8 @@ for (const name of ['You & settings', 'Make it yours', 'Venue', 'Ask No Guesswor
     await openSectionByName(page, name);
     await sheetSettled(page);
     // The vendor card's fields show once a card is open.
-    if (name === 'People you’re hiring') { await page.locator('.sheet .vcard').first().click(); await page.waitForTimeout(600); }
+    // The cards are one tap down from the part page (fixtures openVendorCards).
+    if (name === 'People you’re hiring') { await openVendorCards(page); await page.locator('.sheet .vcard').first().click(); await page.waitForTimeout(600); }
     expect(await page.evaluate(unlabeled)).toEqual([]);
     await ctx.close();
   });

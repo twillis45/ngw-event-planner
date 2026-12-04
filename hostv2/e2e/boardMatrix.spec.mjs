@@ -14,7 +14,7 @@
 //      clears them.
 //   4. FOLD PEEK (W9 class): on future-event ask screens the see-all pull
 //      handle intersects the first viewport.
-import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, openPartMore, dateIn } from './fixtures.mjs';
 
 const COI_PATCH = {
   vendors: [
@@ -117,7 +117,7 @@ const stageWeather = async (page) => {
   } }));
 };
 
-const boot = async (page, state) => {
+const boot = async (page, state, query = '?elegant=1') => {
   if (state.weather) await stageWeather(page);
   await page.addInitScript(([id, patch]) => {
     localStorage.setItem('ngw-hostv2-last-event', id);
@@ -128,7 +128,7 @@ const boot = async (page, state) => {
     localStorage.setItem('ngw-welcomed', '1');
     localStorage.setItem('ngw-v2-welcomed', '1');
   }, [state.id, state.patch || null]);
-  await page.goto('?elegant=1');
+  await page.goto(query);
   await settled(page);
 };
 
@@ -244,7 +244,10 @@ for (const state of STATES) {
         // hero's primary action is the queue's next step, and a page-wide match
         // would start clicking navigation.
         const control = page.locator(
-          '.decopt:visible:not(:has-text("chosen")), .cta.stay:visible, .hero-card .cta:visible',
+          // On the new shell (the default since 12/1/2026) the hero draws its
+          // one button into the shell's action slot, [data-shell-cta], beside
+          // the question: the same act (oneLitButtonOnTheBoard).
+          '.decopt:visible:not(:has-text("chosen")), .cta.stay:visible, .hero-card .cta:visible, [data-shell-cta] .cta:visible',
         ).first();
         if (await control.count() === 0) break;
         const inOverlay = await control.evaluate(el => !!el.closest('.sheet, .wxpill')).catch(() => true);
@@ -315,40 +318,49 @@ for (const state of STATES) {
       }
     });
 
-    test('an option-row hero NAMES THE ACT — measured on the card, not the source', async ({ page }) => {
-      // The rendered half of heroNamesTheAct.test.js, and the half that matters.
-      // That unit test asserted the SOURCE carried a gate, passed, and shipped a
-      // card that named the act nowhere — Wanda renders "our pick" with no
-      // assurance sentence, so gating the lead on `proposedOpt` removed the only
-      // line telling a host what tapping does.
-      //
-      // A check that reads the code cannot see what the code renders. This one
-      // opens the page and looks.
-      behaviourOnly(test.info());
-      await boot(page, state);
-      const r = await page.evaluate(() => {
-        const vis = (e) => e && e.offsetParent !== null;
-        const rows = [...document.querySelectorAll('.decopt')].filter(vis);
-        if (!rows.length) return { rows: 0 };
-        const hero = document.querySelector('.hero-card');
-        return {
-          rows: rows.length,
-          // A SETTLED card is exempt, and scoping it out is the point: the
-          // Grandmother finding was about UNSETTLED rows with nothing saying
-          // they were answers. Once a row carries "chosen", the card has said
-          // which one is in force and the rows are self-evidently the choices.
-          // The first cut flagged the settled COI card and would have been
-          // "fixed" by adding a line that card does not need.
-          settled: rows.some((r) => /chosen/i.test(r.textContent || '')),
-          lead: [...document.querySelectorAll('.decopts-lead')].filter(vis).length,
-          assurance: /uses our pick/i.test(hero?.innerText || ''),   // "our pick" since 12/3/2026
-          heroHead: (hero?.innerText || '').replace(/\s+/g, ' ').slice(0, 90),
-        };
+    // THE OLD HERO'S LEAD LINE, ONE RELEASE MORE (owner, 12/1/2026). On the new
+    // shell the lead under the rows is detail, one tap down (UX_12 §1.4,
+    // styles.css .decopts-lead): the pick row says "our pick" and the lit button
+    // says the act. Pinned to ?shell=old. New-shell equivalents:
+    // theNewShellKeepsEveryFeature :64 ("Go with …") and :80 (our pick), and
+    // aQuestionShowsItsAnswers :25.
+    test.describe('the old hero (?shell=old)', () => {
+      test.use({ shellOld: true });
+      test('an option-row hero NAMES THE ACT — measured on the card, not the source', async ({ page }) => {
+        // The rendered half of heroNamesTheAct.test.js, and the half that matters.
+        // That unit test asserted the SOURCE carried a gate, passed, and shipped a
+        // card that named the act nowhere — Wanda renders "our pick" with no
+        // assurance sentence, so gating the lead on `proposedOpt` removed the only
+        // line telling a host what tapping does.
+        //
+        // A check that reads the code cannot see what the code renders. This one
+        // opens the page and looks.
+        behaviourOnly(test.info());
+        await boot(page, state);
+        const r = await page.evaluate(() => {
+          const vis = (e) => e && e.offsetParent !== null;
+          const rows = [...document.querySelectorAll('.decopt')].filter(vis);
+          if (!rows.length) return { rows: 0 };
+          const hero = document.querySelector('.hero-card');
+          return {
+            rows: rows.length,
+            // A SETTLED card is exempt, and scoping it out is the point: the
+            // Grandmother finding was about UNSETTLED rows with nothing saying
+            // they were answers. Once a row carries "chosen", the card has said
+            // which one is in force and the rows are self-evidently the choices.
+            // The first cut flagged the settled COI card and would have been
+            // "fixed" by adding a line that card does not need.
+            settled: rows.some((r) => /chosen/i.test(r.textContent || '')),
+            lead: [...document.querySelectorAll('.decopts-lead')].filter(vis).length,
+            assurance: /uses our pick/i.test(hero?.innerText || ''),   // "our pick" since 12/3/2026
+            heroHead: (hero?.innerText || '').replace(/\s+/g, ' ').slice(0, 90),
+          };
+        });
+        if (!r.rows || r.settled) return;          // no rows, or already settled
+        expect(r.lead > 0 || r.assurance,
+          `option rows render with neither a lead line nor an assurance — nothing tells the host `
+          + `what tapping does. hero: "${r.heroHead}"`).toBe(true);
       });
-      if (!r.rows || r.settled) return;          // no rows, or already settled
-      expect(r.lead > 0 || r.assurance,
-        `option rows render with neither a lead line nor an assurance — nothing tells the host `
-        + `what tapping does. hero: "${r.heroHead}"`).toBe(true);
     });
 
     test('pinned geometry + scroll-end reachability', async ({ page }) => {
@@ -458,6 +470,9 @@ for (const state of STATES) {
         await boot(page, state);
         // Deterministic nav through whichever section door this viewport has.
         await openSectionByName(page, 'Calls to make', { timeout: 5000 });
+        // Calls to make is a part page (the default since 12/1/2026); every
+        // call's own editor is on ⋯ "Every call on one page". No-op on ?parts=old.
+        await openPartMore(page, 'calls', 'Every call on one page', { timeout: 5000 });
         await expect(page.locator('#sheet-title')).toHaveText('Calls to make', { timeout: 5000 });
         const sheet = page.locator('.sheet').last();
         const read = () => sheet.innerText({ timeout: 1000 }).catch(() => '');
@@ -496,6 +511,9 @@ for (const state of STATES) {
         behaviourOnly(test.info());
         await boot(page, state);
         await openSectionByName(page, 'Your checklist', { timeout: 5000 });
+        // The checklist is a part page; each step's own action is on ⋯ "Every
+        // step on one page". No-op on ?parts=old.
+        await openPartMore(page, 'checklist', 'Every step on one page', { timeout: 5000 });
         await expect(page.locator('#sheet-title')).toHaveText('Your checklist', { timeout: 5000 });
         // First task-row action CTA (checklistActionFor renders it) — tapping it
         // must move the host somewhere real: the sheet title changes to the
@@ -527,7 +545,9 @@ for (const state of STATES) {
       });
 
       test('fold peek — the pull handle is in the first viewport', async ({ page }) => {
-        await boot(page, state);
+        // The pull handle is the old shell's fold (#417 flip). The new shell has no
+        // fold; its equivalent is theShellHasFourTabs (Next step / Your plan).
+        await boot(page, state, '?elegant=1&shell=old');
         const grab = page.locator('.efold-grab');
         // ── THE FOLD MODEL IS A PHONE MODEL (host ruling 2026-08-07) ────────
         // "progress yes, fold no." A pull handle means "there is more below the

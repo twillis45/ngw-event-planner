@@ -43,7 +43,9 @@ test('a month, no day, and five nights — the reveal still knows it is five nig
 
   await page.getByText(/Put my plan together/i).first().click();
 
-  const card = page.getByText(/Where Everyone Stays/i).first();
+  // Visible only (flip triage C7): at 768 the closed sidebar's hidden row label
+  // "Travel & where everyone stays" matches first.
+  const card = page.getByText(/Where Everyone Stays/i).filter({ visible: true }).first();
   await card.waitFor({ state: 'visible', timeout: 30000 });
   await expect(page.getByText(/Not picked yet · 5 nights to cover\./).first())
     .toBeVisible({ timeout: 20000 });
@@ -61,7 +63,7 @@ test('and it never invents one — a seed with no duration says nothing about ni
     .fill('50th birthday nov 2027 8 couples Disneyland airbnb accomodations');
   await page.getByText(/Put my plan together/i).first().click();
 
-  await page.getByText(/Where Everyone Stays/i).first().waitFor({ state: 'visible', timeout: 30000 });
+  await page.getByText(/Where Everyone Stays/i).filter({ visible: true }).first().waitFor({ state: 'visible', timeout: 30000 });
   await expect(page.getByText(/Not picked yet\./).first()).toBeVisible({ timeout: 20000 });
   await expect(page.getByText(/nights to cover/)).toHaveCount(0);
 });
@@ -84,7 +86,7 @@ test('the PAIRING survives creation too — "8 couples" is a fact, not just a mu
   await page.getByText(/Start my event/i).first().click();
   await page.getByPlaceholder(/crab feast/i).first().fill(SEED);
   await page.getByText(/Put my plan together/i).first().click();
-  await page.getByText(/Where Everyone Stays/i).first().waitFor({ state: 'visible', timeout: 30000 });
+  await page.getByText(/Where Everyone Stays/i).filter({ visible: true }).first().waitFor({ state: 'visible', timeout: 30000 });
 
   // Read what was actually WRITTEN, not what the screen renders — the whole
   // defect was a field that never reached storage.

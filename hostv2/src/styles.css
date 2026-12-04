@@ -2020,6 +2020,11 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
    whole animation, which is safe: the resting state IS `transform:none;
    opacity:1`, so there is nothing to restore. */
 @keyframes sheetrise{from{transform:translateY(var(--from-y,24px)); opacity:.4} to{transform:none; opacity:1}}
+/* A part page rises like the sheet it replaces (coordinator ruling 12/2/2026):
+   the same keyframe, duration and curve, from the row that opened it
+   (PartsKitV2 writes --from-y and --sheet-ms). Under a card it holds still,
+   and once risen (data-risen) a card closing over it does not replay it. */
+.gk-part:not([data-under]):not([data-risen]){ animation:sheetrise var(--sheet-ms, var(--ms-sheet)) var(--ease-standard) both; }
 /* Quick-switcher / command palette (build-map #9) — jump across events and
    destinations from one search box (Cmd/Ctrl-K or the header button). */
 .palette-scrim{ position:fixed; inset:0; z-index:130; background:var(--scrim-deep);
@@ -3438,11 +3443,14 @@ button:disabled, .cta:disabled{ pointer-events:none; }
    green gone"). Tracking stays at the −0.02em floor (UX_12, condition 2).
    BigValue sets its scale inline (the parity kit), so the figure's override
    needs !important; it is keyed on this block's own hook and nowhere else. */
-.stagewrap[data-bp="mobile"] .hero.elegant:has([data-budget-plan]) .ask{ font-size:28px; font-weight:800; letter-spacing:-.02em; line-height:1.12; text-wrap:wrap; margin-bottom:0; }
+/* The budget ask is known by its figure too: on the new shell (the default since
+   12/1/2026) its button is drawn into the shell's slot, outside the hero, and a
+   :has() on the button alone stopped matching (theBudgetQuestionWearsT2). */
+.stagewrap[data-bp="mobile"] .hero.elegant:has([data-budget-plan], [data-budget-fig]) .ask{ font-size:28px; font-weight:800; letter-spacing:-.02em; line-height:1.12; text-wrap:wrap; margin-bottom:0; }
 /* With the card's title gone, its spacing goes too: the figure sits under the
    question as the mockup draws it, not 60px down where the title used to be. */
-.hero.elegant .hero-card:has([data-budget-plan]){ margin-top:0; }
-.hero.elegant .hero-card:has([data-budget-plan]) > .card-head > .card-top:empty{ display:none; }
+.hero.elegant .hero-card:has([data-budget-plan], [data-budget-fig]){ margin-top:0; }
+.hero.elegant .hero-card:has([data-budget-plan], [data-budget-fig]) > .card-head > .card-top:empty{ display:none; }
 [data-budget-fig]{ font-size:52px !important; font-weight:800 !important; letter-spacing:-.02em !important; }
 .hero [data-budget-per]{ font-size:17px; font-weight:600; }
 .optlist[aria-label="Budget"]{ background:var(--card); border-radius:var(--r-lg); padding:0 var(--sp-1); }
@@ -7334,6 +7342,13 @@ button.vc-pill::after{
    and keeps the 16px the bar used to hold above itself as a margin. */
 .sheet-body{ display:flex; flex-direction:column; flex:1 1 auto; min-height:0; }
 .sheet:has(> .sheet-foot) > .sheet-body{ padding-bottom:var(--sp-4); }
+/* A NOTICE RAISED IN A SHEET SITS IN THE SHEET (flip triage, 12/2/2026; UX_12
+   §1.3). On the new shell a notice is in the page's flow, which an open sheet
+   covers, so while a sheet is open it is drawn in the sheet's own line: after
+   the scroller, before the footer, in flow, never over a control. */
+.sheet-line{ flex-shrink:0; padding:0 max(var(--sp-5), var(--safe-r)) 0 max(var(--sp-5), var(--safe-l)); }
+.sheet-line:empty{ display:none; }
+.sheet-line .toast{ position:static; left:auto; bottom:auto; transform:none; width:auto; max-width:none; margin:var(--sp-2) 0; box-shadow:none; animation:none; }
 .sheet-foot{ flex-shrink:0;
   padding:12px max(var(--sp-5), var(--safe-r)) calc(12px + env(safe-area-inset-bottom, 0px)) max(var(--sp-5), var(--safe-l));
   background:var(--bg); border-top:1px solid var(--line); }
@@ -8451,6 +8466,10 @@ button.vc-pill::after{
     border-radius:var(--r-xl);
     overflow:clip;
   }
+  /* The new shell's sidebar is 260 wide (#417 flip, 12/3/2026): lodging, a page
+     of its own with no sidebar, reserves the same room so its frame matches a
+     section's at 1920 (lodgingWearsTheAppFrame). ?shell=old keeps the 200 rail. */
+  .stagewrap--responsive-lodging[data-frame-shell="side"]{ --rail-w:var(--rail-w-side); }
   .stagewrap--responsive-lodging > .app{
     border-radius:0; box-shadow:none; height:100%; min-height:0;
   }
@@ -9386,6 +9405,11 @@ button.tt-row{ cursor:pointer; }
 /* THE DESKTOP'S TITLE (owner, 11/24/2026): the ☰ leads the date line, a
    full tap square with no words of its own (the rows below say them). */
 .tt-menu{ min-width:var(--tap-min,46px); min-height:var(--tap-min,46px); padding:0; justify-content:flex-start; }
+/* The title line under it overlapped the ☰'s last pixel row on the new shell
+   at 1024x768 (.tt-name took y=102 of a 57-103 square: hit 45 of 46,
+   nothingPressableIsUnderTheFloor). The menu sits above it, so its whole
+   square takes the tap and nothing moves (#417 flip, 12/3/2026). */
+.stagewrap[data-shell] .tt-menu{ z-index:1; }
 /* THE DESKTOP RENAME HINT (owner, 11/24/2026): with a mouse, hovering the
    title shows a pencil and "Double-click to rename" on the title's own line,
    just after the pencil (owner, 11/24/2026: under the title it sat over the
@@ -9986,7 +10010,8 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
    page. Each pane's one action sits at the right of its own bar, at the top.
    Every rule is scoped to [data-shell="side"] or [data-shell="pane"]; without
    the switch, and on the phone, none of it matches. */
-.stagewrap[data-shell="side"]:not([data-railmin="1"]){ --rail-w:260px; }
+:root{ --rail-w-side:260px; }
+.stagewrap[data-shell="side"]:not([data-railmin="1"]){ --rail-w:var(--rail-w-side); }
 .stagewrap[data-shell="side"]{ --shell-list-w:400px; }
 /* The sidebar's labels are sentence case, like every heading here (UX_12 §9). */
 .stagewrap[data-shell] .srail .srail-t{ text-transform:none; letter-spacing:normal; font-size:var(--t-meta); font-weight:650; color:var(--muted); }
@@ -10060,6 +10085,11 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
    soft tier for buttons outside the hero does not reach it. */
 .stagewrap[data-shell] .board > .shell-panebar .shell-cta .cta:not(.ghost),
 .stagewrap[data-shell="pane"] > .shell-panebar .shell-cta .cta:not(.ghost){ background:var(--cta-grad); color:var(--on-steel); box-shadow:var(--cta-lift); }
+/* ?elegant=0 IN DARK on the new shell (ruling 31; owner via coordinator,
+   12/2/2026): the slot carries the plain hero's ask, so it wears that hero's
+   dark soft tier, at every shell. Light keeps it lit, the one. */
+:root[data-theme="dark"] .stagewrap[data-plain][data-shell] .shell-cta .cta:not(.ghost){ background:var(--steel-tint); color:var(--ink); box-shadow:inset 0 1px 0 var(--sheen); }
+:root[data-theme="dark"] .stagewrap[data-plain][data-shell] .shell-cta .cta:hover{ filter:none; }
 /* The panes reach the foot of the window, less the keys' line under them. */
 .stagewrap[data-shell="side"] .board[data-shell-view="next"]{ min-height:calc(100cqh - 64px); }
 
@@ -10145,8 +10175,10 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .shelf-label:not(.srail-t), .bento-head, .hero .ef-sect, .sect > h2, .cal-group-label, .gk.gk-v2 h3.sh, .gk.gk-v2 .sh h3{
   font-size:var(--t-section) !important; font-weight:700 !important; letter-spacing:-.01em !important; text-transform:none !important; color:var(--ink);
 }
-/* Small label — 15 / 600, no tracking, sentence case, muted. */
-.t-label, #whats-counted .wc-bar-t, .palette-kind, .now-label, .eyebrow, .counted-caret, .eb-text, [data-tt-head] .tt-r1, .shelf-label.srail-t{
+/* Small label — 15 / 600, no tracking, sentence case, muted. The sidebar's
+   progress line (.srail-prog, "Your plan · 4 of 5 handled") is a .srail-t
+   label that is a button, so it wears the same type (#417 flip, 12/3/2026). */
+.t-label, #whats-counted .wc-bar-t, .palette-kind, .now-label, .eyebrow, .counted-caret, .eb-text, [data-tt-head] .tt-r1, .shelf-label.srail-t, .srail-t.srail-prog{
   font-size:var(--t-label) !important; font-weight:600 !important; letter-spacing:0 !important; text-transform:none !important;
 }
 .t-label, .palette-kind, .now-label, .eyebrow, .eb-text, [data-tt-head] .tt-r1, .shelf-label.srail-t{ color:var(--muted); }
@@ -10169,8 +10201,11 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 @media (max-height:860px){
   /* Not the budget question (live check of 916415ce, 11/30/2026): it is a
      scrolling page, not a one-screen ask, and the shrink read 42 at 1194x834
-     where the scale says 52 (typeParity, under the sign-in row). */
-  .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .board:has(> .keep-ask) .hero.elegant:not(:has([data-budget-plan])){ --t-display:clamp(36px,5vh,48px); }
+     where the scale says 52 (typeParity, under the sign-in row). On the new
+     shell its "Plan with" button moves out of the hero to the shell's action
+     bar (toShellCta), so the hero is known by its figure too (#417 flip,
+     12/3/2026). */
+  .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .board:has(> .keep-ask) .hero.elegant:not(:has([data-budget-plan], [data-budget-fig])){ --t-display:clamp(36px,5vh,48px); }
 }
 /* A landscape phone (430 tall): the question takes the role's 36px floor, not
    6vw (52 at 860 wide), so the hero's own action keeps its place at the first
@@ -10197,6 +10232,14 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > .then-fold,
 .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane-run,
 .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane-empty{ grid-column:1 !important; grid-row:5 !important; max-width:680px; box-sizing:border-box; padding:0 40px var(--sp-7); }
+/* Held upright (the 13" iPad, owner via coordinator 12/2/2026): the question and
+   what comes next under it sit centered in the pane, equal gutters both sides. */
+@media (orientation: portrait){
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > .escreen,
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > .then-fold,
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane-run,
+  .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane-empty{ width:100%; margin-inline:auto; }
+}
 
 /* THE QUESTION AND A QUIET PANEL BESIDE IT (owner, 12/1/2026: "How can we achieve
    the same and improve the layout?", option B). From 1280 wide, what comes next
@@ -10275,7 +10318,10 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .ws-late{ grid-template-columns:1fr auto; align-items:center; gap:var(--sp-2); width:100%; margin:var(--sp-3) 0 0; padding:var(--sp-3);
   background:var(--warn-tint); border:0; border-radius:var(--r-md); color:var(--ink); font:inherit; font-size:var(--t-body-s); line-height:1.35; text-align:left; cursor:pointer; }
 .ws-late-t small{ display:block; margin:0 0 2px; font-size:var(--t-meta); font-weight:600; color:var(--warn); }
-.ws-late .chev{ color:var(--muted); }
+/* The chevron sits on the warn tint: --muted read 4.3:1 there in dark (floor
+   4.5; nothingReadsDarkOnDarkInLight:209). --warn is the card's own label ink,
+   AA-clean on --warn-tint in both themes (:3524). #417 flip, 12/3/2026. */
+.ws-late .chev{ color:var(--warn); }
 /* ── THREE COLUMNS: SIDEBAR · LIST · OPEN CARD (owner, 11/30/2026) ──────────
    From 1024 with the sidebar up, a card that People you're hiring or Calls to
    make opens one tap down docks beside the page (HostShellV2 partsBeside). The
@@ -10307,8 +10353,14 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
    (its short face column left a dead band). */
 .stagewrap[data-parts-beside] .vcard.open{ display:block; }
 .stagewrap[data-parts-beside] .vcard.open > .vc-more{ padding-left:0; border-left:0; }
-/* The list column is narrow: its button leaves room for the back link. */
-.gk.gk-v2[data-beside] .tablet .action{ max-width:calc(100% - 192px); }
+/* The list column is a phone's width (360-440px), so its button is the
+   phone's: full width at the foot of the column, in flow. In the bar it had
+   168px beside the back link, and a decision's label ("Go with one or two
+   needs — label dishes and plan a safe plate") wrapped to five lines and hung
+   over the title row, covering the page's ⋯ (flip triage, 12/2/2026,
+   aLongActionLeavesTheMore). */
+.gk.gk-v2[data-beside] .tablet .action{ position:static; max-width:none; padding:12px 24px; }
+.gk.gk-v2[data-beside] .tablet .action .primary{ width:100%; min-height:52px; }
 
 /* ── CREATE, ON THE WAVE 1 FRAME (owner, 12/1/2026: approved from renders) ────
    CreatePage.jsx. The question wears the display size (h1.mega above), the
@@ -10426,3 +10478,18 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 /* The step chips: done is a green ✓ in muted text; open is outlined and bold. */
 .part-chips .chip[data-chip-state="open"]{ border-color:var(--ink-soft); }
 .part-chips .chip[data-chip-state="done"]::before{ content:"✓"; color:var(--ok); font-weight:700; }
+/* NOTHING TAPPABLE WITHIN 12px OF A CLIP, ON A PART PAGE (UX_11 cohesion
+   rules, owner-ratified; coordinator ruling, #417 flip triage, 12/3/2026).
+   The kit's grouped list (.gk .grp) clips with overflow:hidden to round its
+   rows' pressed backgrounds, which put every full-width row at 0px from a
+   clipping edge (everySheetKeepsTheCohesionRules, "row … in grp"). On a part
+   page the group no longer clips; its first and last rows carry its corners
+   instead, so a pressed row still reads rounded. The guests kit's own lists
+   keep their clip (their swipe rows need it). */
+[data-parts-kit] .partpage .grp{ overflow:visible; }
+[data-parts-kit] .partpage .grp > :first-child{ border-top-left-radius:inherit; border-top-right-radius:inherit; }
+[data-parts-kit] .partpage .grp > :last-child{ border-bottom-left-radius:inherit; border-bottom-right-radius:inherit; }
+/* And the part page's back button keeps the view's 16px gutter: the kit pulls
+   the navbar 6px into it (margin 0 -6px), which left "‹ Your plan" 10px from
+   the scrolling view's edge on the phone ("backbtn … in view"). */
+[data-parts-kit] .view > .navbar{ margin-left:0; margin-right:0; }

@@ -15,7 +15,7 @@
 // ungrounded, and writing it into `money.planned` would be a lie with
 // downstream consequences — every engine sizes off the committed budget. The
 // slot shows the estimate AS a proposal, marked, and the invitation stays.
-import { test, expect } from './fixtures.mjs';
+import { test, expect, goToStage } from './fixtures.mjs';
 
 const SEED = "Mom's 80th birthday in Santa Fe New Mexico on June 14 2027, "
   + 'about 30 people flying in for 3 nights, dinner at an adobe courtyard, '
@@ -31,6 +31,14 @@ const toPlan = async (page) => {
   await expect(page.getByText(/How much do you want to spend\?/i)).toBeVisible({ timeout: 20000 });
 };
 
+// THE NEW SHELL (the default since 12/1/2026; flip triage C1): the budget ask
+// stays on Next step, and the WHERE YOU STAND strip with its BUDGET slot is on
+// Your plan. On Next step the first BUDGET leaf is the shell pane's own label.
+const toYourPlan = async (page) => {
+  await goToStage(page, 'Your plan');
+  await page.waitForTimeout(800);
+};
+
 test('THE SLOT PROPOSES instead of scolding, when the app already has a number', async ({ page }) => {
   await toPlan(page);
   const txt = await page.evaluate(() => document.body.innerText || '');
@@ -40,8 +48,10 @@ test('THE SLOT PROPOSES instead of scolding, when the app already has a number',
   expect(txt).toMatch(/How much do you want to spend\?/i);
   expect(txt).toMatch(/\$[\d,]+/);
 
-  // The reprimand is gone…
+  // The reprimand is gone… on Next step and on Your plan, where the strip is.
   expect(txt).not.toMatch(/you haven.t set one yet/i);
+  await toYourPlan(page);
+  expect(await page.evaluate(() => document.body.innerText || '')).not.toMatch(/you haven.t set one yet/i);
 
   // ── AND THE POSITIVE ASSERTION IS SCOPED TO THE SLOT ──────────────────
   // As first written this read `expect(txt).toMatch(/suggested|proposed|
@@ -97,6 +107,7 @@ test('AND IT STILL ASKS when there is genuinely nothing to propose', async ({ pa
   await page.goto('./?elegant=1');
   await expect(page.locator('.app, .sheet').first()).toBeVisible({ timeout: 20000 });
   await page.waitForTimeout(1500);
+  await toYourPlan(page);
   const txt = await page.evaluate(() => document.body.innerText || '');
   expect(txt).toMatch(/tap to lock a number in/i);
 });
@@ -109,6 +120,7 @@ test('AND IT STILL ASKS when there is genuinely nothing to propose', async ({ pa
 // for a figure that is not yet a fact.
 test('A PROPOSAL LOOKS LIKE ONE: the suggested figure is not in committed ink', async ({ page }) => {
   await toPlan(page);
+  await toYourPlan(page);
   const read = await page.evaluate(() => {
     const strip = [...document.querySelectorAll('*')]
       .find((el) => /WHERE YOU STAND/i.test(el.textContent || '') && el.querySelector('.t-num'));

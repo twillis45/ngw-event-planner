@@ -5,7 +5,7 @@
 // only"), the card says the budget moves (never "nothing else changes"), and
 // Your money's "Bar / Beverage" line follows the answer.
 // Jest twin: src/lib/__tests__/aCashBarAsksWhatTheHostStillCovers.test.js.
-import { test, expect, settled, sheetSettled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, dateIn, openSectionByName, openPartMore, openMoneySheet, partSurface } from './fixtures.mjs';
 
 const seed = (id, foodChoices) => ({
   id, name: 'Sam & Jo’s engagement', type: 'Engagement Party', date: dateIn(45), startTime: '18:00', startTimeSource: 'host',
@@ -26,9 +26,10 @@ const boot = async (page, e) => {
   await settled(page);
 };
 const barLine = async (page) => {
-  await openSectionByName(page, 'Your money');
-  await sheetSettled(page);
-  const row = page.locator('.sheet').last().getByRole('button', { name: 'Open Bar / Beverage' });
+  // The money sheet's lines are one tap down from its part page (the default
+  // since 12/1/2026): ⋯ "Everything on one page" (fixtures openMoneySheet).
+  await openMoneySheet(page);
+  const row = partSurface(page).getByRole('button', { name: 'Open Bar / Beverage' });
   if (!(await row.count())) return null;
   return (await row.innerText()).replace(/\s+/g, ' ');
 };
@@ -36,8 +37,11 @@ const barLine = async (page) => {
 test('after a cash-bar pick the follow-up asks, and says the budget moves', async ({ page }) => {
   await boot(page, seed('e2e-cashbar', { bar: 'Cash/limited bar' }));
   await openSectionByName(page, 'Calls to make');
+  // Every call's own card is on ⋯ "Every call on one page", one tap down from
+  // the part page (the default since 12/1/2026). No-op on ?parts=old.
+  await openPartMore(page, 'calls', 'Every call on one page');
   await sheetSettled(page);
-  const sheet = page.locator('.sheet').last();
+  const sheet = partSurface(page);
   const card = sheet.getByText('What you still cover at a cash bar').first();
   await expect(card).toBeVisible();
   await card.click();
@@ -76,8 +80,11 @@ test('the drinks line follows the answer: the first set by default, nothing when
 test('the Gala: two drink tickets ask what the host still covers, and no option names ice', async ({ page }) => {
   await boot(page, { ...seed('e2e-cashbar-gala', { bar: 'Two drink tickets, then cash' }), name: 'Spring benefit', type: 'Fundraiser / Gala', guestEstimate: 120 });
   await openSectionByName(page, 'Calls to make');
+  // Every call's own card is on ⋯ "Every call on one page", one tap down from
+  // the part page (the default since 12/1/2026). No-op on ?parts=old.
+  await openPartMore(page, 'calls', 'Every call on one page');
   await sheetSettled(page);
-  const sheet = page.locator('.sheet').last();
+  const sheet = partSurface(page);
   const card = sheet.getByText('What you still cover at a cash bar').first();
   await expect(card).toBeVisible();
   await card.click();

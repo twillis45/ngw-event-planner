@@ -1,4 +1,4 @@
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openVendorCards } from './fixtures.mjs';
 
 const base = (over = {}) => ({ id: 'c5-event', type: 'Birthday', name: 'Core journeys', date: dateIn(80), guestMode: 'count', guestCount: 40, guestCountSource: 'host', totalBudget: 5000, venue: 'Community Hall', venueKind: 'venue', venueCity: 'Baltimore', venueState: 'MD', startTime: '17:00', startTimeSource: 'derived', startTimeBasis: 'rule-of-thumb', guests: [], vendors: [], budget: [], timeline: [], ...over });
 const boot = async (page, ev) => {
@@ -16,7 +16,7 @@ const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw
 
 test('a vendor can be removed from this event and restored with the existing Undo', async ({ page }, testInfo) => {
   await boot(page, base({ vendors: [{ id: 'v-c5', category: 'DJ', name: 'DJ Sample', status: 'Considering' }] }));
-  await openSectionByName(page, 'People you’re hiring');
+  await openVendorCards(page);
   await page.locator('.vcard[data-vid="v-c5"] .vc-head').click();
   const remove = page.getByRole('button', { name: 'Remove DJ Sample from this event', exact: true });
   await expect(remove).toBeVisible();

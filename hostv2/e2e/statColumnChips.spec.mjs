@@ -116,59 +116,67 @@ const readColumn = (page) =>
 const PARTS = ['Date & time', 'Where it happens', 'Venue address', 'Guests', 'Food', 'Where everyone stays', 'Budget'];
 
 test.describe('the stat column carries the named set', () => {
-  test('1440x900 — the named plan-part set, one header, one fraction', async ({ page }) => {
-    await boot(page);
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('./');
-    await settled(page);
-    const m = await readColumn(page);
+  // THE OLD DESKTOP BOARD'S STAT COLUMN, ONE RELEASE MORE (owner, 12/1/2026):
+  // ruling 26's board, the stat column beside the question with the rail up, is
+  // the old shell's (as theStatColumnStandsBesideTheQuestion); pinned to
+  // ?shell=old. New shell: theIpadShellHasASidebar "Next step is the sidebar and
+  // the question", nextStepIsTheQuestionAndAPanel, aShortLandscapeFitsEveryAsk.
+  test.describe('the old shell (?shell=old)', () => {
+    test.use({ shellOld: true });
+    test('1440x900 — the named plan-part set, one header, one fraction', async ({ page }) => {
+      await boot(page);
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto('./');
+      await settled(page);
+      const m = await readColumn(page);
 
-    // The three attributes the exception is keyed to. If any one drifts the
-    // rule stops matching, and this is the assertion that says WHICH.
-    expect(m.bp, 'the desktop regime').toBe('desktop');
-    expect(m.rail, 'the rail is up — the composition the exception is scoped to').toBe('1');
-    expect(m.responsiveCommand, 'the responsive command canvas class').toBe(true);
+      // The three attributes the exception is keyed to. If any one drifts the
+      // rule stops matching, and this is the assertion that says WHICH.
+      expect(m.bp, 'the desktop regime').toBe('desktop');
+      expect(m.rail, 'the rail is up — the composition the exception is scoped to').toBe('1');
+      expect(m.responsiveCommand, 'the responsive command canvas class').toBe(true);
 
-    // ── The block is open.
-    expect(m.tileDisplay, 'the richest block on the surface is not suppressed here').not.toBe('none');
-    expect(m.tileBox.w, 'the stat column tile has real width').toBeGreaterThan(200);
-    expect(m.tileBox.h, 'and real height — a collapsed tile is a hidden tile').toBeGreaterThan(120);
+      // ── The block is open.
+      expect(m.tileDisplay, 'the richest block on the surface is not suppressed here').not.toBe('none');
+      expect(m.tileBox.w, 'the stat column tile has real width').toBeGreaterThan(200);
+      expect(m.tileBox.h, 'and real height — a collapsed tile is a hidden tile').toBeGreaterThan(120);
 
-    // ── The named set, which is what earns the column under UX_04 Zone 1.
-    expect(m.chipCount, `visible plan-part chips (${m.chipNames.join(', ')})`).toBe(PARTS.length);
-    expect(m.chipNames.slice().sort()).toEqual(PARTS.slice().sort());
-    // Every chip must say it routes. "Open it." is the act; a bare part name is
-    // the state UX_06 and the CTA doctrine both forbid.
-    for (const aria of m.chipAria) {
-      expect(aria, 'each chip names its act, not just its part').toMatch(/Open it/i);
-      expect(aria, 'each chip states handled-or-open — the dot must be readable too')
-        .toMatch(/handled|still open/i);
-    }
+      // ── The named set, which is what earns the column under UX_04 Zone 1.
+      expect(m.chipCount, `visible plan-part chips (${m.chipNames.join(', ')})`).toBe(PARTS.length);
+      expect(m.chipNames.slice().sort()).toEqual(PARTS.slice().sort());
+      // Every chip must say it routes. "Open it." is the act; a bare part name is
+      // the state UX_06 and the CTA doctrine both forbid.
+      for (const aria of m.chipAria) {
+        expect(aria, 'each chip names its act, not just its part').toMatch(/Open it/i);
+        expect(aria, 'each chip states handled-or-open — the dot must be readable too')
+          .toMatch(/handled|still open/i);
+      }
 
-    // ── ONE HEADER. `.bento-head` exists in the DOM for the phone, where
-    // `.tile-a` is hidden and the section would otherwise have no heading at
-    // all. Here `.tile-a` brings its own, and rendering both is the double
-    // header (anti-pattern 5).
-    expect(m.headDisplay, '.bento-head defers to the tile’s own heading here').toBe('none');
+      // ── ONE HEADER. `.bento-head` exists in the DOM for the phone, where
+      // `.tile-a` is hidden and the section would otherwise have no heading at
+      // all. Here `.tile-a` brings its own, and rendering both is the double
+      // header (anti-pattern 5).
+      expect(m.headDisplay, '.bento-head defers to the tile’s own heading here').toBe('none');
 
-    // ── ...AND IT GOES FIRST. In the DOM the lifecycle sentence precedes
-    // `.t-label`; a lone `order:-1` puts the heading back on top. Measured, so
-    // it fails if that declaration is dropped in a refactor of the flex column.
-    expect(m.labelY, 'the heading sits above the paragraph it introduces')
-      .toBeLessThan(m.metaY);
+      // ── ...AND IT GOES FIRST. In the DOM the lifecycle sentence precedes
+      // `.t-label`; a lone `order:-1` puts the heading back on top. Measured, so
+      // it fails if that declaration is dropped in a refactor of the flex column.
+      expect(m.labelY, 'the heading sits above the paragraph it introduces')
+        .toBeLessThan(m.metaY);
 
-    // ── ONE FRACTION. The progress rule in the command header already says
-    // "3 of 6"; the tile's own big numeral would state the same fact twice in
-    // one viewport, which the Zone 1 clause forbids outright.
-    expect(m.numDisplay, 'the tile’s duplicate fraction stays down').toBe('none');
-    expect(m.subDisplay, 'and its caption with it').toBe('none');
+      // ── ONE FRACTION. The progress rule in the command header already says
+      // "3 of 6"; the tile's own big numeral would state the same fact twice in
+      // one viewport, which the Zone 1 clause forbids outright.
+      expect(m.numDisplay, 'the tile’s duplicate fraction stays down').toBe('none');
+      expect(m.subDisplay, 'and its caption with it').toBe('none');
+    });
+
+    // THE OTHER HALF OF THE PROMISE. `styles.css:909` is deliberately left alone
+    // for the phone — there the bento is a 2x2 grid and `.tile-a` is a card, so
+    // un-hiding it globally would put a boxed card on top of two bare hairline
+    // rows. A rule that dropped the `[data-bp="desktop"]` scope would look like a
+    // pass on the case above and quietly break this one.
   });
-
-  // THE OTHER HALF OF THE PROMISE. `styles.css:909` is deliberately left alone
-  // for the phone — there the bento is a 2x2 grid and `.tile-a` is a card, so
-  // un-hiding it globally would put a boxed card on top of two bare hairline
-  // rows. A rule that dropped the `[data-bp="desktop"]` scope would look like a
-  // pass on the case above and quietly break this one.
   test('430x860 — the phone exception is untouched', async ({ page }) => {
     await boot(page);
     await page.setViewportSize({ width: 430, height: 860 });

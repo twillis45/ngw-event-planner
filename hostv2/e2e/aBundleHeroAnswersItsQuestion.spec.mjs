@@ -33,9 +33,11 @@ for (const [w, h] of [[390, 844], [1194, 834], [1440, 900], [1920, 1080]]) {
     expect((await pick.locator('.decopt-why').textContent()).trim().length).toBeGreaterThan(10);
     // The lit button names that answer; the bundle's own CTA is not lit beside it.
     const name = (await pick.locator('.decopt-name').innerText()).trim();
-    const go = card.locator('[data-pick-go]');
+    // The lit button: in the hero card, or in the new shell's action slot
+    // ([data-shell-cta]), where the default shell (12/1/2026) draws it.
+    const go = page.locator('.hero-card [data-pick-go], [data-shell-cta] [data-pick-go]').first();
     await expect(go).toHaveText(goWith(name));
-    await expect(card.getByRole('button', { name: /^Resolve \d+ decisions/ })).toHaveCount(0);
+    await expect(page.locator('.hero-card, [data-shell-cta]').getByRole('button', { name: /^Resolve \d+ decisions/ })).toHaveCount(0);
     // …and it answers the question asked: tapping it moves the hero on.
     const before = (await ask.innerText()).trim();
     await go.click();

@@ -7,7 +7,7 @@
 // with a quiet "Show the list" link. One shared component does it for the
 // shopping groups, the Bringing list, the checklist and the decided calls.
 // Reopening holds for the browser session only, and writes nothing to the plan.
-import { test, expect, settled, dateIn, openSectionByName, sheetSettled, openAllPhases } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, openPartMore, sheetSettled, openAllPhases, partSurface } from './fixtures.mjs';
 
 const ALL_SET = {
   hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts',
@@ -41,10 +41,17 @@ const boot = async (page, ev) => {
   await page.goto('?elegant=1');
   await settled(page);
 };
-const sheet = (page) => page.locator('.sheet').last();
+const sheet = (page) => partSurface(page);
 // The shopping list, on whichever layout this build has (tabs, or one page).
-const openShopList = async (page) => {
+// Food and Calls to make are part pages (the default since 12/1/2026); their
+// lists, and the folds this spec is about, are on their sheets one tap down,
+// the page's ⋯. No-ops on ?parts=old.
+const toFoodSheet = async (page) => {
   await openSectionByName(page, /Food, drinks & supplies/);
+  await openPartMore(page, 'food', 'Everything on one page');
+};
+const openShopList = async (page) => {
+  await toFoodSheet(page);
   await sheetSettled(page);
   const shop = sheet(page).locator('.fmodes [role="tab"]', { hasText: 'Shop' });
   if (await shop.count()) { await shop.click(); await page.waitForTimeout(300); }
@@ -118,7 +125,7 @@ test('every group bought: the whole list shrinks to "All N bought" with a quiet 
 
 test('the Bringing list: everyone named shrinks it to one green row', async ({ page }) => {
   await boot(page, seed('e2e-fold-bring', { foodOwner: NAMED }));
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await toFoodSheet(page);
   await sheetSettled(page);
   const tab = sheet(page).locator('.fmodes [role="tab"]', { hasText: 'Bringing' });
   if (await tab.count()) { await tab.click(); await page.waitForTimeout(300); }
@@ -135,6 +142,7 @@ const TASKS = (doneN, n = 4) => Array.from({ length: n }, (_, i) => ({ id: 't' +
 test('the checklist: done steps fold to one green row; all done, the list shrinks to "All N done"', async ({ page }) => {
   await boot(page, seed('e2e-fold-tasks', { timeline: TASKS(2) }));
   await openSectionByName(page, /checklist/i);
+  await openPartMore(page, 'checklist', 'Every step on one page');   // the list is the checklist page's ⋯ since the flip (#417)
   await sheetSettled(page);
   const fold = sheet(page).locator('[data-done-fold]', { hasText: /2 done/ });
   await expect(fold).toBeVisible();
@@ -162,6 +170,7 @@ test('the checklist: done steps fold to one green row; all done, the list shrink
 test('Calls to make: the decided calls fold to one green row, and reopen to change one', async ({ page }) => {
   await boot(page, seed('e2e-fold-calls', {}));
   await openSectionByName(page, /Calls to make/i);
+  await openPartMore(page, 'calls', 'Every call on one page');
   await sheetSettled(page);
   const fold = sheet(page).locator('[data-done-fold]', { hasText: /Settled · all \d+ decided/ });
   await expect(fold).toBeVisible();

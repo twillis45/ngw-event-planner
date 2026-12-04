@@ -7,7 +7,7 @@
 // names" per range; "Use these dates" sets the dates and checks the row off.
 // Signed out, the sheet says the poll needs the account and counts nothing new.
 // Jest twin: src/lib/__tests__/theDatePollAsksOnTheInvite.test.js.
-import { test, expect, settled, sheetSettled, openSectionByName, checklistStepAction } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, checklistStepAction, partSurface, openPartMore } from './fixtures.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const STEP = 'Offer two or three date ranges and give everyone three days to answer';
@@ -52,7 +52,7 @@ test('the row opens Dates to offer: each range says who can make it, and "Use th
   await expect(btn).toHaveCount(1);
   await btn.click();
   await sheetSettled(page);
-  const poll = page.locator('.sheet').last().locator('[data-date-poll]');
+  const poll = partSurface(page).locator('[data-date-poll]');
   await expect(poll).toBeVisible();
   await expect(poll.locator('[data-date-option]')).toHaveCount(3);
   // Signed out (this build has no account): said plainly.
@@ -68,8 +68,10 @@ test('the row opens Dates to offer: each range says who can make it, and "Use th
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);
   await openSectionByName(page, 'Your checklist');
+  // A part page (the default since 12/1/2026); the whole sheet is its ⋯.
+  await openPartMore(page, 'checklist', 'Every step on one page');
   await sheetSettled(page);
-  const row = page.locator('.sheet').last().locator('.frow').filter({ hasText: 'Offer two or three date ranges' });
+  const row = partSurface(page).locator('.frow').filter({ hasText: 'Offer two or three date ranges' });
   await expect(row).toHaveClass(/\bgot\b/);
 });
 
@@ -79,7 +81,7 @@ test('a host can add a range and take the poll off the invite', async ({ page })
   await sheetSettled(page);
   await (await checklistStepAction(page, 'Ask on the invite')).click();
   await sheetSettled(page);
-  const poll = page.locator('.sheet').last().locator('[data-date-poll]');
+  const poll = partSurface(page).locator('[data-date-poll]');
   await poll.getByRole('button', { name: 'Add another range' }).click();
   await poll.getByLabel('Range B starts').fill('2027-03-13');
   await poll.getByLabel('Range B ends').fill('2027-03-16');

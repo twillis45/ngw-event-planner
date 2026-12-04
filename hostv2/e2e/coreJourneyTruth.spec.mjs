@@ -1,4 +1,4 @@
-import { test, expect, settled, dateIn, openSectionByName, openWhatsCounted } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, openWhatsCounted, goToStage, openPartMore } from './fixtures.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
 // sheet. The shared kit is now the default Guests door (its own specs cover the
@@ -30,9 +30,22 @@ const throughPane = async (page, target) => {
   if (await cta.isVisible()) await cta.click();
 };
 
+// "Then, in order", the row she sees. On the new shell (the default since
+// 12/1/2026) it is the list pane beside Next step's question where the sidebar
+// is up, and on Your plan on a phone or an upright iPad (Next step shows the
+// question alone): step there when no row is on this screen.
+const thenRow = async (page, rx) => {
+  const row = () => page.locator('.then-fold .ef-row:visible').filter({ hasText: rx }).first();
+  if (!(await row().count()) && (await page.locator('[data-shell-tabs], [data-shell-place]').count())) {
+    await goToStage(page, 'Your plan');
+    await settled(page);
+  }
+  return row();
+};
+
 test('a Then start-time row opens a real time editor', async ({ page }, testInfo) => {
   await boot(page, base());
-  const row = page.locator('.then-fold .ef-row').filter({ hasText: /start time/i }).first();
+  const row = await thenRow(page, /start time/i);
   await expect(row).toBeVisible();
   await row.click();
   await throughPane(page, page.getByRole('dialog', { name: 'Date & time' }));
@@ -43,7 +56,7 @@ test('a Then start-time row opens a real time editor', async ({ page }, testInfo
 
 test('a Then accessibility question focuses its own answer and persists the answer', async ({ page }, testInfo) => {
   await boot(page, base({ accessNeeds: [{ kind: 'step-free', phrase: 'she uses a walker', source: 'host-said' }] }));
-  const row = page.locator('.then-fold .ef-row').filter({ hasText: /step-free/i }).first();
+  const row = await thenRow(page, /step-free/i);
   await expect(row).toBeVisible();
   await row.click();
   const answer = page.locator('#place-question-venue-step-free');
@@ -67,6 +80,9 @@ test('one Yes produces one confirmed, while the planning headcount remains 40', 
 test('the phone directory can change an already-set venue using the existing editor', async ({ page }) => {
   await boot(page, base());
   await openSectionByName(page, 'Venue');
+  // Venue is a part page (the default since 12/1/2026); the existing editor is
+  // its ⋯ "Change the place" (no-op on ?parts=old).
+  await openPartMore(page, 'venue', 'Change the place');
   const sheet = page.getByRole('dialog', { name: 'Venue', exact: true });
   await sheet.locator('input[data-venue-field]').fill('New Community Center');
   await sheet.getByRole('button', { name: 'Save', exact: true }).first().click();
@@ -82,7 +98,10 @@ test('the horizon does not tell a destination host to wait past a real lodging d
   // On a phone the progress is one line since owner ruling 3 (11/23/2026); the
   // dated-work line sits behind its door, What's counted.
   if (await page.locator('[data-pp-prog]').count()) await openWhatsCounted(page);
-  await expect(page.getByText(new RegExp('next dated work: ' + label, 'i')).first()).toBeVisible();
+  // On the new shell beside the sidebar (the default since 12/1/2026) the line
+  // she reads is the list pane's progress line; the board's own copy above the
+  // question is hidden there. The one on screen must say it.
+  await expect(page.getByText(new RegExp('next dated work: ' + label, 'i')).filter({ visible: true }).first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath('plan-horizon.png'), fullPage: true });
 });

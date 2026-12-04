@@ -10,7 +10,7 @@
 //
 // The lookup (OpenStreetMap Nominatim) is mocked, as other specs mock it; no
 // live geocoder is called. Made-up address.
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, openPartMore } from './fixtures.mjs';
 
 const HIT = {
   lat: '38.9700', lon: '-76.4900', name: '', category: 'place', type: 'house',
@@ -25,7 +25,7 @@ const BASE = {
   guestMode: 'count', guestEstimate: 8, guestCountSource: 'host', budget: [], vendors: [], guests: [],
 };
 
-const seed = async (page, event) => {
+const seed = async (page, event, query = '') => {
   await page.addInitScript((e) => {
     if (sessionStorage.getItem('seeded')) return;
     sessionStorage.setItem('seeded', '1');
@@ -37,15 +37,20 @@ const seed = async (page, event) => {
   }, event);
   await page.route('https://e2e-mock.invalid/**', (route) => route.fulfill({ status: 404, json: { detail: 'not found' } }));
   await page.route('https://nominatim.openstreetmap.org/**', (route) => route.fulfill({ status: 200, json: [HIT] }));
-  await page.goto('?elegant=1');
+  await page.goto('?elegant=1' + query);
   await settled(page);
 };
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]')[0] || {});
 
-test('"Add the address" under the place\'s name saves the ZIP the lookup found', async ({ page }) => {
+// ?shell=old: the "Add the address" row under the place's name is the old
+// shell's board; the default shell has no such row. Its counterpart on the
+// default path is aVenueAddressIsFoundWhole's "a picked address shows street,
+// city, ST and ZIP": Venue, then ⋯ "Everything on one page", the same lookup,
+// venueZip 21401 saved.
+test('?shell=old: "Add the address" under the place\'s name saves the ZIP the lookup found', async ({ page }) => {
   test.setTimeout(90000);
   // A named place that reads like a house, with no street yet: the row asks for it.
-  await seed(page, { ...BASE, id: 'e2e-zip-add-address', venue: 'Lake House', venueKind: 'venue', venueCity: 'Annapolis', venueState: 'MD' });
+  await seed(page, { ...BASE, id: 'e2e-zip-add-address', venue: 'Lake House', venueKind: 'venue', venueCity: 'Annapolis', venueState: 'MD' }, '&shell=old');
   const ask = page.getByText(/add the address for lake house/i).first();
   await expect(ask).toBeVisible();
   await ask.locator('xpath=..').getByRole('button', { name: 'Add it' }).click();
@@ -73,6 +78,9 @@ test('a ZIP typed in the Venue sheet\'s city chip is saved as the ZIP', async ({
   // At home with no town yet: the Venue sheet asks for the city, state or ZIP.
   await seed(page, { ...BASE, id: 'e2e-zip-city-chip', venue: 'Home', venueKind: 'home', venueConfirmed: true });
   await openSectionByName(page, 'Venue');
+  // The default path (#417): the Venue page's ⋯ "Everything on one page" is the
+  // Venue sheet. A no-op on ?parts=old, where the sheet is the door.
+  await openPartMore(page, 'venue', 'Everything on one page');
   const chip = page.locator('.sheet').last().getByRole('textbox', { name: 'City, state or ZIP' });
   await chip.click();
   await page.keyboard.type('21401', { delay: 5 });

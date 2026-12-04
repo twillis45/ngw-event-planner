@@ -10,7 +10,7 @@
 // (playbooks.stepCallsAnswered via taskEngine), so no tier leads with it. Where
 // the call is still shown, opened to change it, it says "Chosen already".
 // Jest twin: src/lib/__tests__/aChosenCallIsNotACatchUp.test.js.
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, partSurface, openPartMore } from './fixtures.mjs';
 
 const ID = 'e2e-chosen-call';
 const PICK = 'Host cooks the whole meal';
@@ -52,7 +52,9 @@ test('the hero does not ask a call the host already made', async ({ page }) => {
 test('opened to change it, the call says it is chosen already', async ({ page }) => {
   await boot(page);
   await openSectionByName(page, 'Calls to make');
-  const sheet = page.locator('.sheet').last();
+  // Every call is on ⋯ "Every call on one page", one tap down from the part page.
+  await openPartMore(page, 'calls', 'Every call on one page');
+  const sheet = partSurface(page);
   // The decided calls are one green row until reopened (DoneFold, owner 11/24/2026).
   await sheet.locator('[data-done-fold]', { hasText: /Settled · all \d+ decided/ }).click();
   const card = sheet.locator('button.settled-card').filter({ hasText: PICK }).first();

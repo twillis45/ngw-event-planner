@@ -11,6 +11,8 @@ import { previewUrl } from './deployBase.mjs';
 const SELF_PINNED = [
   // Its own viewports, 390 and 1194x834, both shells (the over-budget panel sits where you stand, owner 12/4/2026).
   '**/theOverBudgetPanelSitsWhereYouStand.spec.mjs',
+  // Its own viewports, 390 and 1194 (the new shell and part pages are the default, 12/1/2026).
+  '**/theNewShellIsTheDefault.spec.mjs',
   // Its own viewports, 390, 834, 1194 and 1440 (the RSVP footer flows below the page, live check 12/3/2026).
   '**/theRsvpFooterFlowsBelow.spec.mjs',
   // Its own viewport, 390 (the RSVP contact line names who sees it, owner 12/3/2026).
@@ -61,6 +63,10 @@ const SELF_PINNED = [
   '**/theGuestQrIsAKitSheet.spec.mjs',
   '**/messagesNeverCountWhatTheyCouldntRead.spec.mjs',
   '**/remindersSayWhereTheirCountComesFrom.spec.mjs',
+  // Pins 390x844 (the demo bar clears the phone's tabs, flip triage 12/2/2026).
+  '**/theDemoBarClearsTheTabs.spec.mjs',
+  // Its own viewports, 390x844 and 1194x834 (a notice raised in a sheet sits in the sheet, flip triage 12/2/2026).
+  '**/aNoticeRaisedInASheetSitsInTheSheet.spec.mjs',
   // Its own viewports, 1194, 1440 and 1920 (Next step is the question and a panel, owner 12/1/2026).
   '**/nextStepIsTheQuestionAndAPanel.spec.mjs',
   '**/yourPlanIsAColumnAndAPanel.spec.mjs',
@@ -243,6 +249,8 @@ const SELF_PINNED = [
   '**/everySheetHasAGrabberAndDone.spec.mjs',
   // Its own viewports, 390 and 1194 (a page for each plan part, 11/29/2026).
   '**/eachPartHasItsPage.spec.mjs', '**/aContactReadsOneWayEverywhere.spec.mjs',
+  // Its own viewports, 390 and 1194 (the old-path smoke spec, owner 12/3/2026).
+  '**/theOldPathStillWorks.spec.mjs',
   '**/aTagTellsLinesApart.spec.mjs',
   '**/anOpenedItemSpeaksPlainly.spec.mjs',
   '**/whatsSpentHasOneSource.spec.mjs',
@@ -478,6 +486,9 @@ const NON_RESPONSIVE = [...SELF_PINNED, ...VIEWPORT_INDEPENDENT];
 
 export default defineConfig({
   testDir: './e2e',
+  // Stops the run, named, when the served bundle was not built with
+  // `npm run e2e:build` (e2e/e2eBuildGuard.mjs says why).
+  globalSetup: './e2e/e2eBuildGuard.mjs',
   timeout: 30_000,
   // ── THE GATE WAS A COIN FLIP (2026-08-06, board, production seat) ─────────
   // Two full runs at the same SHA on the same machine produced DISJOINT failure

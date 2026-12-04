@@ -13,7 +13,7 @@
 // Each is read as the host sees it: the rendered words in sentence case, no
 // uppercase transform and no small-caps variant, and the guide line in the
 // sans. Made-up plan; no real names.
-import { test, expect, settled, dateIn, openSectionByName, openWhatsCounted } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, openWhatsCounted, partSurface, goToStage, openPartMore } from './fixtures.mjs';
 
 const ALL_SET = {
   hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts',
@@ -90,6 +90,9 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
 
   test(`the board: "Then, in order" over the next steps — ${w}x${h}`, async ({ page }) => {
     await boot(page, w, h, THEN_EVENT);
+    // On the new shell (the default since 12/1/2026) Next step is the one
+    // question; the board's "Then, in order" lives in Your plan.
+    if (await page.locator('[data-shell-tabs], [data-shell-side], [data-shell-menu]').count()) await goToStage(page, 'Your plan');
     // 3. "Then, in order" over the next steps.
     await expect(page.locator('.then-fold .ef-row').first()).toBeVisible();
     const then = page.locator('.then-fold .ef-sect');
@@ -118,7 +121,10 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
     await boot(page, w, h);
     await openSectionByName(page, /Food, drinks/i);
     await settled(page);
-    const sheet = page.locator('.sheet').last();
+    // A part page (the default since 12/1/2026); the whole sheet is its ⋯.
+    await openPartMore(page, 'food', 'Everything on one page');
+    await settled(page);
+    const sheet = partSurface(page);
     const choices = sheet.locator('[data-food-section="choices"] .shelf-label').first();
     await expect(choices).toBeVisible();
     const c = await read(choices);

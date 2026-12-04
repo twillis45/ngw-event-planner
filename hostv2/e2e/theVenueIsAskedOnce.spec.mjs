@@ -11,7 +11,7 @@
 //   2. Saved in ANY one place, every other place stops asking and shows it.
 //   3. Until then, the shared venue control carries the help the app can
 //      actually give: a Google Maps search of the town, and the inquiry.
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, goToStage, partSurface, closeKitLayer } from './fixtures.mjs';
 
 const SAID = "Jordan's 50th birthday party in Anaheim, CA on Saturday June 12, 2027 for 60 guests";
 const SAID_WITH_VENUE = "Jordan's 50th birthday party at House of Blues Anaheim in Anaheim, CA on Saturday June 12, 2027 for 60 guests";
@@ -25,6 +25,14 @@ const create = async (page, sentence) => {
   await page.getByRole('button', { name: /^Put my plan together$/ }).click({ timeout: 20000 });
   await page.getByRole('button', { name: /^Open your plan$/ }).click({ timeout: 30000 });
   await settled(page);
+};
+// The board: on the new shell (the default since 12/1/2026) Next step is the
+// one question and the board, the venue card on it, lives in Your plan.
+const toBoard = async (page) => {
+  if (await page.locator('[data-shell-tabs], [data-shell-side], [data-shell-menu]').count()) {
+    await goToStage(page, 'Your plan');
+    await page.waitForTimeout(400);
+  }
 };
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]')[0] || {});
 // Everything visible that still ASKS for the venue.
@@ -45,13 +53,18 @@ test('a venue named when the event was created is never asked for again', async 
   const e = await stored(page);
   expect([e.venue, e.venueKind, e.venueCity, e.venueState]).toEqual(['House of Blues Anaheim', 'venue', 'Anaheim', 'CA']);
   expect(await asks(page)).toEqual([]);
+  await toBoard(page);
+  expect(await asks(page)).toEqual([]);
   await page.goto('./'); await settled(page);
+  expect(await asks(page)).toEqual([]);
+  await toBoard(page);
   expect(await asks(page)).toEqual([]);
 });
 
 test('help me find one: a search of Anaheim, and an inquiry written from what she said', async ({ page }) => {
   test.setTimeout(90000);
   await create(page, SAID);
+  await toBoard(page);
   const help = page.locator('[data-venue-help]:visible').first();
   await expect(help).toBeVisible();
   const link = help.locator('[data-venue-search]');
@@ -67,42 +80,57 @@ test('help me find one: a search of Anaheim, and an inquiry written from what sh
   expect(await help.getByRole('button', { name: 'I’ll sort this' }).count()).toBe(1);
   expect(tops[0]).toBe(tops[1]);
   await help.locator('[data-venue-inquiry]').click();
-  const draft = page.locator('.sheet').last();
+  const draft = partSurface(page);
   await expect(draft).toContainText('venue inquiry');
   await expect(draft).toContainText('for about 60 guests in Anaheim, CA');
   await expect(draft).not.toContainText('help me find');
 });
 
-test('saved in one place, every place shows it and none asks again', async ({ page }) => {
-  test.setTimeout(90000);
-  await create(page, SAID);
-  expect((await asks(page)).length).toBeGreaterThan(0);          // (premise) it does ask
-  // Save it in the Venue SHEET…
-  // The Venue sheet, from the section list (the board's duplicate "Name the
-  // venue" row is gone — one place to answer it on the board itself).
-  await openSectionByName(page, 'Venue');
-  const box = page.locator('.sheet input[data-venue-field]:visible').first();
-  await box.click(); await page.keyboard.type('House of Blues Anaheim', { delay: 5 });
-  await box.locator('xpath=../..').getByRole('button', { name: 'Save' }).click();
-  await page.waitForTimeout(800);
-  const e = await stored(page);
-  expect([e.venue, e.venueKind || 'venue']).toEqual(['House of Blues Anaheim', 'venue']);
-  // …and the sheet itself now reads it back from the same field.
-  await expect(page.locator('.sheet').last()).toContainText('Currently: House of Blues Anaheim');
-  // The help is for finding a place; once there is one, it is gone (50-host run).
-  await expect(page.locator('.sheet').last().locator('[data-venue-help]')).toHaveCount(0);
-  await page.keyboard.press('Escape');
-  // Closing a sheet pops the history entry it pushed (history.back(), so a
-  // phone's Back gesture closes it). A goto sent before that back lands is
-  // cancelled by it (net::ERR_ABORTED, tablet-tall, 11/25/2026): wait for the
-  // sheet to close and its entry to be gone first.
-  await expect(page.locator('.sheet')).toHaveCount(0);
-  await page.waitForFunction(() => !(history.state && history.state.ngwOverlay));
-  await page.goto('./?elegant=1'); await settled(page);
-  expect(await asks(page)).toEqual([]);                           // the board card is gone
-  await page.goto('./'); await settled(page);
-  expect(await asks(page)).toEqual([]);                           // the standard view's hero too
-  expect(await page.locator('[data-venue-help]:visible').count()).toBe(0);
+// THE OLD VENUE SHEET'S READ-BACK, ONE RELEASE MORE (owner, 12/1/2026):
+// "Currently: …" is the Venue sheet's; the Venue part page (the default) asks
+// its next question after a save and shows the saved name as its headline.
+// Pinned to ?parts=old; the board checks still run on the new shell. New view:
+// eachPartHasItsPage, the Venue page's headline is the venue's name (:239), and
+// it opens on "Where is it?" (:247).
+test.describe('the old Venue sheet (?parts=old)', () => {
+  test.use({ partsOld: true });
+  test('saved in one place, every place shows it and none asks again', async ({ page }) => {
+    test.setTimeout(90000);
+    await create(page, SAID);
+    await toBoard(page);
+    expect((await asks(page)).length).toBeGreaterThan(0);          // (premise) it does ask
+    // Save it in the Venue SHEET…
+    // The Venue sheet, from the section list (the board's duplicate "Name the
+    // venue" row is gone — one place to answer it on the board itself).
+    // Venue is a part page (the default since 12/1/2026); its field is its own.
+    await openSectionByName(page, 'Venue');
+    const box = partSurface(page).locator('input[data-venue-field]:visible').first();
+    await box.click(); await page.keyboard.type('House of Blues Anaheim', { delay: 5 });
+    await box.locator('xpath=../..').getByRole('button', { name: 'Save' }).click();
+    await page.waitForTimeout(800);
+    const e = await stored(page);
+    expect([e.venue, e.venueKind || 'venue']).toEqual(['House of Blues Anaheim', 'venue']);
+    // …and the sheet itself now reads it back from the same field.
+    await expect(partSurface(page)).toContainText('Currently: House of Blues Anaheim');
+    // The help is for finding a place; once there is one, it is gone (50-host run).
+    await expect(partSurface(page).locator('[data-venue-help]')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await closeKitLayer(page);
+    // Closing a sheet pops the history entry it pushed (history.back(), so a
+    // phone's Back gesture closes it). A goto sent before that back lands is
+    // cancelled by it (net::ERR_ABORTED, tablet-tall, 11/25/2026): wait for the
+    // sheet to close and its entry to be gone first.
+    await expect(page.locator('.sheet')).toHaveCount(0);
+    await page.waitForFunction(() => !(history.state && history.state.ngwOverlay));
+    await page.goto('./?elegant=1'); await settled(page);
+    await toBoard(page);
+    expect(await asks(page)).toEqual([]);                           // the board card is gone
+    await page.goto('./'); await settled(page);
+    expect(await asks(page)).toEqual([]);                           // the standard view's hero too
+    await toBoard(page);
+    expect(await asks(page)).toEqual([]);
+    expect(await page.locator('[data-venue-help]:visible').count()).toBe(0);
+  });
 });
 
 // ── Calls 1 and 2 and the duplicate row (owner-approved 11/16/2026) ──────────
@@ -110,6 +138,7 @@ test('"in Anaheim" with no state: the board proposes Anaheim, CA for one tap, an
   test.setTimeout(90000);
   await create(page, "Jordan's 50th birthday party in Anaheim on Saturday June 12, 2027 for 60 guests");
   expect((await stored(page)).venueCity || '').toBe('');
+  await toBoard(page);
   const ask = page.locator('[data-town-propose]:visible').first();
   await expect(ask).toContainText('Town: Anaheim, CA?');
   await ask.getByRole('button', { name: 'That’s it' }).click();
@@ -123,6 +152,7 @@ test('"in Anaheim" with no state: the board proposes Anaheim, CA for one tap, an
 test('the board asks for the venue in one place, not a row and a card', async ({ page }) => {
   test.setTimeout(90000);
   await create(page, SAID);
+  await toBoard(page);
   const rows = await page.locator('.then-fold button').allInnerTexts();
   expect(rows.filter((t) => /name the venue|add the location|pick the place/i.test(t))).toEqual([]);
   await expect(page.locator('article input[data-venue-field]:visible')).toHaveCount(1);

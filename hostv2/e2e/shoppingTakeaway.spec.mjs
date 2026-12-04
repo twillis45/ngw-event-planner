@@ -14,7 +14,7 @@
 // `!(foodSect.diet || … || foodSect.list)`, so it vanished the moment the host
 // opened the list itself. The one person who could not reach it was the one
 // looking at their shopping list.
-import { test, expect, openSectionByName } from './fixtures.mjs';
+import { test, expect, openSectionByName, partSurface, partTitle, toFoodSheet } from './fixtures.mjs';
 
 const boot = async (page) => {
   await page.addInitScript(() => {
@@ -41,9 +41,11 @@ const tapShop = async (page) => {
 /** Open the food sheet, then drill into the list itself. */
 const openTheList = async (page) => {
   await openSectionByName(page, 'Food, drinks & supplies');
-  await expect(page.locator('#sheet-title')).toBeVisible({ timeout: 8000 });
+  // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
+  await toFoodSheet(page);
+  await expect(partTitle(page)).toBeVisible({ timeout: 8000 });
   await tapShop(page);
-  const listRow = page.locator('.sheet').last().getByText(/^The list|Still to get|shopping list/i).first();
+  const listRow = partSurface(page).getByText(/^The list|Still to get|shopping list/i).first();
   if (await listRow.count()) await listRow.click({ timeout: 8000 }).catch(() => {});
 };
 
@@ -54,8 +56,10 @@ test.describe('taking the shopping list out of the app', () => {
     // very different problems that look identical from a red assertion.
     await boot(page);
     await openSectionByName(page, 'Food, drinks & supplies');
+    // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
+    await toFoodSheet(page);
     await tapShop(page);
-    await expect(page.locator('.sheet').last().getByText('Copy the shopping list').first()).toBeVisible({ timeout: 8000 });
+    await expect(partSurface(page).getByText('Copy the shopping list').first()).toBeVisible({ timeout: 8000 });
   });
 
   test('the way out is reachable FROM INSIDE the list', async ({ page }) => {
@@ -64,12 +68,12 @@ test.describe('taking the shopping list out of the app', () => {
     // export from here has no way to carry the list into a shop.
     await boot(page);
     await openTheList(page);
-    const copy = page.locator('.sheet').last().getByText('Copy the shopping list').first();
+    const copy = partSurface(page).getByText('Copy the shopping list').first();
     await expect(copy).toBeVisible({ timeout: 8000 });
     await copy.click({ timeout: 8000 });
     // It opens a real draft with real content — not a dead button.
-    await expect(page.locator('#sheet-title')).toHaveText(/shopping list/i, { timeout: 8000 });
-    const body = await page.locator('.sheet').last().innerText();
+    await expect(partTitle(page)).toHaveText(/shopping list/i, { timeout: 8000 });
+    const body = await partSurface(page).innerText();
     expect(body.length).toBeGreaterThan(60);
   });
 
@@ -80,8 +84,8 @@ test.describe('taking the shopping list out of the app', () => {
     // checks the construction actually held.
     await boot(page);
     await openTheList(page);
-    await page.locator('.sheet').last().getByText('Copy the shopping list').first().click({ timeout: 8000 });
-    const draft = await page.locator('.sheet').last().innerText();
+    await partSurface(page).getByText('Copy the shopping list').first().click({ timeout: 8000 });
+    const draft = await partSurface(page).innerText();
     // The event's own name anchors the draft to this event, not a generic list.
     expect(draft).toMatch(/\w{3,}/);
     expect(draft).not.toMatch(/undefined|NaN|\[object Object\]/);

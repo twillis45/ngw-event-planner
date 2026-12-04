@@ -31,7 +31,18 @@
 // The plan is the owner's own sentence, typed into creation, with the page
 // clock pinned to Monday 11/23/2026 (Thursday 11/26 is three days out).
 import { test, expect } from '@playwright/test';
-import { settled, sheetSettled } from './fixtures.mjs';
+import { settled, sheetSettled, partTitle, withShellOld } from './fixtures.mjs';
+
+// THE OLD SHELL'S NAVIGATION, ONE RELEASE MORE (owner, 12/1/2026). Every ruling
+// here (the phone pill, its hide-on-scroll, the 768 bar, the 13" rail and its
+// Your event group, the ☰ items' places) is the old shell's, which stays
+// reachable with ?shell=old; this spec makes its own contexts, so every address
+// says so. New-shell equivalents: theShellHasFourTabs (the phone's four places,
+// Your plan's search and sections, :32, :47, :64), theNewShellKeepsEveryFeature
+// (your plans :104, every section :141, search :184, each tab 44px :34),
+// theIpadShellHasASidebar and
+// theIpadPortraitShellHasAMenu (the iPad and desktop sidebar), and
+// theShellHasFourTabs "without any switch" (the default is the new shell).
 import { previewUrl } from '../deployBase.mjs';
 
 // The sign-in row only exists where sign-in does: the synctest bundle (a fake
@@ -55,7 +66,7 @@ const created = async (browser, vp, { signIn } = {}) => {
     await page.route(`${PROJECT}/**`, (route) => route.fulfill({ status: 200, contentType: 'application/json',
       body: route.request().url().includes('/auth/v1/') ? '{}' : '[]' }));
   }
-  await page.goto((signIn !== undefined ? SIGNIN_BASE : './') + '?elegant=1');
+  await page.goto(withShellOld((signIn !== undefined ? SIGNIN_BASE : './') + '?elegant=1'));
   await page.getByRole('button', { name: 'Start my event' }).first().click();
   await expect(page.getByText(/what are we planning/i)).toBeVisible({ timeout: 20_000 });
   await page.getByPlaceholder(/crab feast/i).first().fill(TEXT);
@@ -84,7 +95,7 @@ const seeded = async (browser, vp, ev) => {
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, ev);
-  await page.goto('./?elegant=1');
+  await page.goto(withShellOld('./?elegant=1'));
   await settled(page);
   await expect(page.locator('[data-tt-head]')).toBeVisible({ timeout: 20_000 });
   await page.waitForTimeout(500);
@@ -101,7 +112,7 @@ const wanda = async (browser, vp) => {
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.setItem('ngw-hostv2-last-event', 'ev-x-wanda');
   });
-  await page.goto('./?elegant=1');
+  await page.goto(withShellOld('./?elegant=1'));
   await expect(page.locator('[data-tt-head]')).toBeVisible({ timeout: 20_000 });
   await settled(page); await page.waitForTimeout(700);
   return { ctx, page };
@@ -161,7 +172,7 @@ test.describe('phone 390x844', () => {
     expect(ask.top).toBeGreaterThan(r1.bottom);
     await page.locator('[data-tt-title]').click();
     await sheetSettled(page);
-    await expect(page.locator('#sheet-title')).toHaveText('Your plans');
+    await expect(partTitle(page)).toHaveText('Your plans');
     await ctx.close();
   });
 
@@ -336,7 +347,7 @@ test.describe('phone 390x844', () => {
     const bar = page.locator('[data-tt-bar]');
     await bar.getByRole('button', { name: 'All sections', exact: true }).click();
     await sheetSettled(page);
-    await expect(page.locator('#sheet-title')).toHaveText('All sections');
+    await expect(partTitle(page)).toHaveText('All sections');
     const doors = await page.evaluate(() => [...document.querySelectorAll('.sheet [data-door]')].map((e) => e.getAttribute('data-door')));
     for (const k of ['venue', 'guests', 'food', 'budget', 'tasks', 'decisions', 'ask', 'help', 'settings']) expect(doors.filter((d) => d === k), `door ${k} once`).toHaveLength(1);
     expect(new Set(doors).size).toBe(doors.length);
@@ -345,7 +356,7 @@ test.describe('phone 390x844', () => {
     for (const t of tiles) { expect(t.h).toBeGreaterThanOrEqual(44); expect(t.right).toBeLessThanOrEqual(PHONE.width); }
     await page.locator('.sheet [data-door="help"]').click();
     await sheetSettled(page);
-    await expect(page.locator('#sheet-title')).toHaveText('Feeling stuck?');
+    await expect(partTitle(page)).toHaveText('Feeling stuck?');
     await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     await bar.getByRole('button', { name: 'Search', exact: true }).click();
     await expect(page.locator('.palette input, [role="combobox"]').first()).toBeVisible();

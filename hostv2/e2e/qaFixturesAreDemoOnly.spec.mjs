@@ -40,8 +40,15 @@ const searchFor = async (page, q) => {
   // by its own button (⌘K is the same toggle).
   await expect(page.locator(HEAD).first()).toBeVisible({ timeout: 20000 });
   if (await page.locator('.sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
-  // Search is the pill's on a phone (owner ruling 4), the menu's row elsewhere.
-  if (await page.locator('[data-tt-bar]').count()) await page.locator('[data-tt-bar]').getByRole('button', { name: 'Search', exact: true }).click();
+  // The new shell (the default since 12/1/2026): on a phone, Search is the
+  // Your plan tab's "Search your plan"; beside the sidebar, its Search row.
+  // On the old shell, the pill's on a phone (owner ruling 4), the menu's row elsewhere.
+  const tabs = page.locator('[data-shell-tabs]');
+  if (await tabs.count()) {
+    await tabs.getByRole('button', { name: 'Your plan', exact: true }).click();
+    await page.locator('[data-yp-search]').click();
+  } else if (await page.locator('[data-shell-search]').count()) await page.locator('[data-shell-search]').first().click();
+  else if (await page.locator('[data-tt-bar]').count()) await page.locator('[data-tt-bar]').getByRole('button', { name: 'Search', exact: true }).click();
   else {
     await page.locator('.ev-eyebrow').first().click();
     await page.locator('.navrow', { hasText: /^Search/ }).first().click();

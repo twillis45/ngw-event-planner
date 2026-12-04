@@ -26,7 +26,7 @@ const boot = async (page, type) => {
 
 const openChecklist = async (page) => {
   const rail = page.locator('.srail-row', { hasText: 'Your checklist' });
-  if (await rail.count()) { await rail.first().click(); } else {
+  if (await rail.count()) { await openSectionByName(page, 'Your checklist'); } else {
     await openSectionByName(page, 'Your checklist');
   }
   await settled(page);

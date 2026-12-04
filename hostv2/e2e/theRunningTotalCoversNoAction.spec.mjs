@@ -23,7 +23,7 @@
 // and the same measure fails there (watched failing 11/21/2026 at 860x430 and
 // 1024x768). The `--ftotal-h` scroll padding this file used to name is gone
 // with the overlap it compensated for.
-import { test, expect, openSectionByName, dateIn } from './fixtures.mjs';
+import { test, expect, openSectionByName, dateIn, toFoodSheet } from './fixtures.mjs';
 
 const EVENT = {
   id: 'ftotal-ev', name: 'Maya’s 40th Birthday', type: 'Birthday', createdAt: '2026-11-01',
@@ -105,6 +105,9 @@ const walkTabs = async (page, where) => {
 test('the spread’s running total stays on screen and never keeps an action under it', async ({ page }) => {
   await boot(page);
   await openSectionByName(page, 'Food, drinks & supplies', { settle: 900 });
+  // Food is a part page; the spread with its running total is one tap down (flip triage C2).
+  await toFoodSheet(page);
+  await page.waitForTimeout(900);
   await walkTabs(page, 'as opened');
 });
 
@@ -112,6 +115,9 @@ test('turning the phone: the total and the actions still clear each other', asyn
   const vp = page.viewportSize();
   await boot(page);
   await openSectionByName(page, 'Food, drinks & supplies', { settle: 900 });
+  // Food is a part page; the spread with its running total is one tap down (flip triage C2).
+  await toFoodSheet(page);
+  await page.waitForTimeout(900);
   // Portrait -> landscape (or the reverse, if this project starts landscape).
   await page.setViewportSize({ width: vp.height, height: vp.width });
   await page.waitForTimeout(500);

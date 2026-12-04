@@ -19,7 +19,7 @@ import { openedLine, openDayLine } from '@app/lib/guestInbox';
 import { draftGuestBrief } from '@app/lib/doItForMe';
 import { getLastSyncTime } from '@app/lib/api/syncState';
 import {
-  useGuestUpdates, useGuestQuestions, updatesRoom, updatesReachLine, updatesLimitLine, updatesFailedLine,
+  useGuestUpdates, useGuestQuestions, questionBusyLine, updatesRoom, updatesReachLine, updatesLimitLine, updatesFailedLine,
   postingLine, postAndEmailLabel, firstName, inboxWhy, replyHintLine, UPDATE_PLACEHOLDER, replyPlaceholder,
   updateFromPlan, textItHref, usePhotosWaiting,
 } from '@app/lib/guestUpdatesKit';
@@ -118,6 +118,9 @@ function ThreadSheet({ q, onDone }) {
         <p className="fine" data-reply-email>{replyHintLine(t)}</p>
         <button className="primary" data-reply-send disabled={!!q.busy || !q.draft.trim()} onClick={q.reply}>{q.busy === 'reply' ? 'Sending…' : 'Send your reply'}</button>
       </>)}
+      {/* The wait is said in the thread, by what it is doing (G68, 11/19/2026),
+          as on the old Guest list: theHostAnswersGuestQuestions' default path. */}
+      {q.busy && <p className="fine" role="status" data-busy-line>{questionBusyLine(q.busy, t.guest_name)}</p>}
       {q.err && <p className="fine warn" role="alert">{q.err}</p>}
       {q.line && <p className="done" role="status" data-reply-status>{q.line}</p>}
       <button className="link" data-block disabled={!!q.busy} onClick={() => q.block(!t.blocked)}>{t.blocked ? 'Unblock ' + f : 'Block ' + f + '’s questions'}</button>
@@ -162,8 +165,8 @@ function Opens({ eventId }) {
     <section data-invite-opens>
       <h3 className="sh">Who opened the invite</h3>
       {!named.length && !days.length ? <p className="fine">No one has opened the invite link yet.</p> : (<>
-        {named.length > 0 && <div className="grp">{named.map((l, i) => <div className="row" key={i}>{l}</div>)}</div>}
-        {days.length > 0 && <><p className="fine">Everyone, by day (not named):</p><div className="grp">{days.map((l, i) => <div className="row" key={i}>{l}</div>)}</div></>}
+        {named.length > 0 && <div className="grp">{named.map((l, i) => <div className="row" key={i} data-opened-guest>{l}</div>)}</div>}
+        {days.length > 0 && <><p className="fine">Everyone, by day (not named):</p><div className="grp">{days.map((l, i) => <div className="row" key={i} data-opened-day>{l}</div>)}</div></>}
         <p className="fine">A name shows only after that guest replied or asked a question. Opening isn’t reading.</p>
       </>)}
     </section>
@@ -197,6 +200,15 @@ function WentOut({ ev, startOn = 'guests' }) {
   // "nothing has gone" only when the history answered; an unreachable one is the
   // note alone.
   const knownEmpty = empty || entries.length > 0;
+  // messages_view_opened, once per opening, after the history answers, so the
+  // counts are what was shown (the Messages sheet's rule). The host hands in
+  // the counter only when Messages was the door.
+  const counted = useRef(false);
+  useEffect(() => {
+    if (counted.current || server.status === 'loading' || !host || typeof host.messagesViewed !== 'function') return;
+    counted.current = true;
+    host.messagesViewed(entries);
+  }, [server.status]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <section data-went-out ref={ref}>
       <h3 className="sh">Everything that went out</h3>
@@ -211,7 +223,14 @@ function WentOut({ ev, startOn = 'guests' }) {
           <div className="grp">
             {rows.map((e) => (
               <div className="row" key={e.key} data-went={e.key}>
-                <span className="nm">{e.who || e.what}<small>{[e.who ? e.what : null, e.how, e.when].filter(Boolean).join(' · ')}</small></span>
+                {/* Each entry's detail too (the helper's answer, a co-host's
+                    "Joined …" and "Invite email: …"), as the Messages sheet drew
+                    it: Messages opens this list on the default path (flip
+                    triage, 12/4/2026; theMessagesViewTellsTheTruth). */}
+                <span className="nm">{e.who || e.what}<small>{[e.who ? e.what : null, e.how, e.when].filter(Boolean).join(' · ')}</small>
+                  {(e.detail || []).map((d) => (
+                    <small key={d} data-went-detail>{e.detailTone ? <b className={e.detailTone === 'ok' ? 'ok' : 'warn'}>{d}</b> : d}</small>
+                  ))}</span>
                 <span className={'val' + (e.tone === 'ok' ? ' ok' : '')}>{e.status}</span>
               </div>
             ))}
