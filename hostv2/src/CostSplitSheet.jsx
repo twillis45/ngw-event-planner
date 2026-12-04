@@ -8,8 +8,9 @@ import { useState } from 'react';
 import { readSplit, settle, transferLine, splitSummary, formatCents, splitDishes, dishFor } from '@app/lib/costSplit';
 import { splitHeadline } from '@app/lib/sectionHeadlines';
 import { Eyebrow, BigValue, GuideLine } from './parity/askKit';
+import { randomId } from '@app/lib/eventIds';
 
-const newId = (p) => p + Math.random().toString(36).slice(2, 9);
+const newId = (p) => p + randomId(7);
 
 // `plan` is the shell's playbookFoodPlan: a receipt for a dish a guest brings
 // is listed but not split (lib/costSplit, the reader Shop uses).
