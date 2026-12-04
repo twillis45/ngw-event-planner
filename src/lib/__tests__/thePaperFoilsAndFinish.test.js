@@ -100,17 +100,54 @@ describe('labels follow the foil: the renders’ inks, each measured on its pape
       expect(contrastRatio(c.field, c.paper)).toBeGreaterThanOrEqual(3);
       // The title is one ink (owner 12/2): the label ink, 4.5:1.
       expect(c.foilInk).toBe(s.label);
-      expect(c.foilGradient).toBe(null);
     });
   }
-  it('the gold looks are unchanged', () => {
+  it('the gold looks keep their inks (only the field edge changes, below)', () => {
     for (const p of PAPERS) {
       const gold = invitePaletteFor(ev(p)), deb = invitePaletteFor(ev(`${p}:debossed`));
       expect(gold.hue).toBe(gold.foilInk);
-      expect(gold.outline).toBeUndefined();
+      expect(gold.accent).toBe(gold.foilInk);
+      expect(gold.outline).toBe(gold.foilInk);
       expect({ ...deb, press: 'embossed' }).toEqual(gold);
     }
   });
+});
+
+// WCAG 1.4.11 (coordinator ruling, 12/4/2026): a form field's edge and an
+// outlined button under 3:1 is a failure on a page guests use. One source,
+// paperPalette, sets both for every paper under every foil (and foil off);
+// this sweep failed first on gold, whose field edge was a translucent
+// rgba(196,178,148,.6) at 1.43–1.83:1 in the renders.
+describe('every paper, every foil: the field edge and the outlines clear 3:1', () => {
+  for (const p of PAPERS) {
+    for (const f of ['', ':silver', ':rose', ':flat']) {
+      it(`${p}${f}`, () => {
+        const c = invitePaletteFor(ev(`${p}${f}`));
+        expect(contrastRatio(c.field, c.paper)).toBeGreaterThanOrEqual(3);
+        expect(contrastRatio(c.outline, c.paper)).toBeGreaterThanOrEqual(3);
+      });
+    }
+  }
+});
+
+// Silver and Rose gold rules wear a gradient derived from the paper's gold
+// (coordinator, 12/4/2026: "derive the stops, gate every stop"): the same six
+// positions, each stop at its gold stop's lightness moved by the metal's
+// measured mean, in the metal's hue. Taupe has no gold gradient, so its stops
+// come from the other suede's. Every stop is gated against its paper: 3.3 on
+// suede, 3.0 on Ivory (large text), as the renders gate foil.
+describe('the derived metal gradients: every stop clears its paper’s gate', () => {
+  for (const p of PAPERS) {
+    for (const m of ['silver', 'rose']) {
+      it(`${p}:${m}`, () => {
+        const c = invitePaletteFor(ev(`${p}:${m}`));
+        const stops = (c.foilGradient.match(/#[0-9A-F]{6} \d+%/g) || []).map((x) => x.split(' '));
+        expect(stops.map((x) => x[1])).toEqual(['0%', '22%', '40%', '55%', '78%', '100%']);
+        const gate = p === 'ivory-paper' ? 3.0 : 3.3;
+        for (const [hex] of stops) expect(contrastRatio(hex, c.paper)).toBeGreaterThanOrEqual(gate);
+      });
+    }
+  }
 });
 
 describe('every paper offers every foil (all nine pairings pass in the renders)', () => {

@@ -84,6 +84,28 @@ for (const [style, label, yes, onYes, outline, field] of SPEC) {
   });
 }
 
+// WCAG 1.4.11 (coordinator, 12/4/2026): every paper's field edge clears 3:1,
+// gold included (it was a translucent cream at 1.43–1.83:1). Measured here.
+for (const p of ['plum-suede', 'taupe-suede', 'ivory-paper', 'ivory-paper:flat']) {
+  test(`${p}: the field edge and the outlined buttons clear 3:1 on the paper`, async ({ page }) => {
+    await open(page, p);
+    const l = await look(page);
+    expect(l.r.outline).toBeGreaterThanOrEqual(3);
+    await page.locator('.inv2-replies .inv2-yes').click();
+    const f = page.locator('.inv2 input.field:visible').first();
+    await expect(f).toBeVisible({ timeout: 10_000 });
+    const r = await f.evaluate((el) => {
+      const rgb = (s) => (s.match(/[\d.]+/g) || []).map(Number);
+      const lum = (c) => c.slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+      const b = getComputedStyle(el).borderTopColor, paper = getComputedStyle(el.closest('.inv2-sheet')).backgroundColor;
+      const a = rgb(b)[3] ?? 1, x = lum(rgb(b)), y = lum(rgb(paper));
+      return { alpha: a, ratio: (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) };
+    });
+    expect(r.alpha, 'a solid edge, not a translucent one').toBe(1);
+    expect(r.ratio).toBeGreaterThanOrEqual(3);
+  });
+}
+
 test('the gold looks are unchanged: Plum gold’s Yes is the gold ink on the paper', async ({ page }) => {
   await open(page, 'plum-suede');
   const l = await look(page);

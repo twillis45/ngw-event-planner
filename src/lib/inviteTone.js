@@ -113,22 +113,33 @@ const PAPER_BY_KEY = Object.fromEntries(INVITE_PAPERS.map((p) => [p.key, p]));
 // inks verbatim, because LABELS FOLLOW THE FOIL (owner, 12/4/2026): the
 // labels, link and focus ring (label), the Yes button's fill and words, the
 // outlined buttons and the field borders. Their title and rules are the label
-// ink, one flat ink (the owner's 12/2 rule; the renders give no CSS gradient
-// for these metals, so none is invented). All nine pairings pass, so every
-// paper offers every foil; thePaperFoilsAndFinish.test.js measures each.
+// ink, one flat ink (the owner's 12/2 rule). The rules wear a gradient the
+// renders describe but do not give as CSS ("the same six stop positions, each
+// tint moved to its metal"), derived and gated per the coordinator (12/4/2026):
+// each stop is its gold stop's lightness shifted by the metal's measured mean,
+// in the metal's hue (Taupe borrows Plum's suede stops; it has no gold
+// gradient), and every stop clears its paper's foil gate (3.3 suede, 3.0
+// Ivory; lowest 4.09 and 3.97). All nine pairings pass, so every paper offers
+// every foil; thePaperFoilsAndFinish.test.js measures each.
 const METALS = {
   'plum-suede': {
     gold: 'Gold',
-    silver: { name: 'Silver', label: '#D0D5DD', yes: '#EDEFF2', onYes: '#26292E', outline: '#99A5B5', field: '#8B98AB' },
-    rose: { name: 'Rose gold', label: '#ECCEC7', yes: '#F8ECEA', onYes: '#3D221C', outline: '#D69383', field: '#CF8370' } },
+    silver: { name: 'Silver', label: '#D0D5DD', yes: '#EDEFF2', onYes: '#26292E', outline: '#99A5B5', field: '#8B98AB',
+      gradient: 'linear-gradient(115deg,#B4BCC4 0%,#E2E5E8 22%,#FCFCFD 40%,#C7CDD3 55%,#B8BFC7 78%,#EBEDF0 100%)' },
+    rose: { name: 'Rose gold', label: '#ECCEC7', yes: '#F8ECEA', onYes: '#3D221C', outline: '#D69383', field: '#CF8370',
+      gradient: 'linear-gradient(115deg,#D7957C 0%,#EBC8BB 22%,#F5E5DF 40%,#DFAA96 55%,#D99982 78%,#EED2C8 100%)' } },
   'taupe-suede': {
     gold: 'Champagne',
-    silver: { name: 'Silver', label: '#D3D8DF', yes: '#EFF1F4', onYes: '#2E3238', outline: '#9EA9B8', field: '#96A2B3' },
-    rose: { name: 'Rose gold', label: '#EDD1CA', yes: '#F9EEEC', onYes: '#4A2921', outline: '#D89889', field: '#D59180' } },
+    silver: { name: 'Silver', label: '#D3D8DF', yes: '#EFF1F4', onYes: '#2E3238', outline: '#9EA9B8', field: '#96A2B3',
+      gradient: 'linear-gradient(115deg,#B8C0C7 0%,#E6E9EC 22%,#FFFFFF 40%,#CBD1D6 55%,#BCC3CA 78%,#EFF1F3 100%)' },
+    rose: { name: 'Rose gold', label: '#EDD1CA', yes: '#F9EEEC', onYes: '#4A2921', outline: '#D89889', field: '#D59180',
+      gradient: 'linear-gradient(115deg,#DB9881 0%,#EDCCC1 22%,#F7E9E4 40%,#E3AE9B 55%,#DD9D86 78%,#F1D6CD 100%)' } },
   'ivory-paper': {
     gold: 'Antique gold',
-    silver: { name: 'Pewter', label: '#505761', yes: '#2D3137', onYes: '#F7F7F9', outline: '#778190', field: '#778190' },
-    rose: { name: 'Rose gold', label: '#804739', yes: '#482821', onYes: '#FCF6F5', outline: '#B56D5B', field: '#B56D5B' } },
+    silver: { name: 'Pewter', label: '#505761', yes: '#2D3137', onYes: '#F7F7F9', outline: '#778190', field: '#778190',
+      gradient: 'linear-gradient(115deg,#636870 0%,#6F747D 22%,#727780 40%,#6A7078 55%,#5C6168 78%,#6A7078 100%)' },
+    rose: { name: 'Rose gold', label: '#804739', yes: '#482821', onYes: '#FCF6F5', outline: '#B56D5B', field: '#B56D5B',
+      gradient: 'linear-gradient(115deg,#915A58 0%,#A06561 22%,#A26865 40%,#9A605D 55%,#875552 78%,#9A605D 100%)' } },
 };
 /** The foils a paper offers, in menu order: [{metal, name}]. */
 export const paperFoils = (key) => {
@@ -335,6 +346,14 @@ export const TODAY_CREAM = { paper: '#f9f4ea', ink: '#241f18', sub: '#62626d', h
 
 /** A paper as the page reads a palette: flat paper, its words, the foil ink as
  *  the accent (labels, links, rules, the Yes fill with the paper's color on it). */
+// A quiet edge (a field's border): the ink eased toward the paper while it
+// still clears `gate` against it. One source for every paper's field edge.
+const edgeOn = (ink, paper, gate = 3.5) => {
+  let t = 0;
+  while (t < 0.9 && contrastRatio(mixHex(ink, paper, t + 0.02), paper) >= gate) t += 0.02;
+  return mixHex(ink, paper, t).toUpperCase();
+};
+
 export function paperPalette(key, foil = true, metal = 'gold', press = 'embossed') {
   const p = PAPER_BY_KEY[key];
   if (!p) return null;
@@ -343,10 +362,13 @@ export function paperPalette(key, foil = true, metal = 'gold', press = 'embossed
   const m = foil && (metal === 'silver' || metal === 'rose') ? METALS[key][metal] : null;
   if (m) {
     return { ...base, metal, hue: m.label, accent: m.yes, onAccent: m.onYes, line: m.label, outline: m.outline, field: m.field,
-      foilInk: m.label, foilGradient: null };
+      foilInk: m.label, foilGradient: m.gradient };
   }
-  return { ...base, metal: 'gold', hue: p.foil, accent: p.foil, onAccent: p.paper, line: p.foil, foilInk: p.foil,
-    foilGradient: p.foilGradient };
+  // Gold (and foil off): the outlines are the foil ink, as before; the field
+  // edge, a translucent cream at 1.43–1.83:1 until 12/4/2026 (WCAG 1.4.11),
+  // is the foil ink eased toward the paper, held at 3.5:1 or better.
+  return { ...base, metal: 'gold', hue: p.foil, accent: p.foil, onAccent: p.paper, line: p.foil, outline: p.foil,
+    field: edgeOn(p.foil, p.paper), foilInk: p.foil, foilGradient: p.foilGradient };
 }
 
 /** The palette an event's invite wears, or null for today's tone classes. */

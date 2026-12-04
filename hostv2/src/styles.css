@@ -10519,9 +10519,10 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .inv2 .inv2-sheet[data-metal="silver"] .inv2-replies:not(.chosen) .inv2-yes, .inv2 .inv2-sheet[data-metal="silver"] .cta,
 .inv2 .inv2-sheet[data-metal="rose"] .inv2-replies:not(.chosen) .inv2-yes, .inv2 .inv2-sheet[data-metal="rose"] .cta{
   background:var(--yes); border-color:var(--yes); }
-.inv2 .inv2-sheet[data-metal="silver"] .inv2-replies .chip:not(.inv2-yes),
-.inv2 .inv2-sheet[data-metal="rose"] .inv2-replies .chip:not(.inv2-yes){ border-color:var(--outline); }
-.inv2 .inv2-sheet[data-metal="silver"] .field, .inv2 .inv2-sheet[data-metal="rose"] .field{ border-color:var(--field); }
+/* Every paper, gold included (WCAG 1.4.11, coordinator 12/4/2026): the
+   outlined buttons and the field edge clear 3:1, from paperPalette (one source). */
+.inv2 .inv2-sheet[data-paper] .inv2-replies .chip:not(.inv2-yes){ border-color:var(--outline); }
+.inv2 .inv2-sheet[data-paper] .field{ border-color:var(--field); }
 .inv2 .inv2-sheet[data-metal="silver"] :focus-visible, .inv2 .inv2-sheet[data-metal="rose"] :focus-visible,
 .inv2 .inv2-sheet[data-metal="silver"] .field:focus, .inv2 .inv2-sheet[data-metal="rose"] .field:focus{ outline-color:var(--hue); }
 @media (forced-colors:active){

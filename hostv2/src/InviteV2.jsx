@@ -988,7 +988,8 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
               ...(colors && colors.finish && colors.foil && colors.foilGradient ? { '--foil': colors.foilGradient } : {}),
               // A metal's text parts that read --hue-deep (labels, links) take
               // the label ink; the Yes button's own fill moves to --yes.
-              ...(colors && colors.outline ? { '--outline': colors.outline, '--field': colors.field, '--hue-deep': colors.hue, '--yes': colors.accent } : {}), ...(holdTop != null && rsvp && !submitted && !twoColumn ? { paddingTop: holdTop, justifyContent: 'flex-start' } : {}) }}>
+              ...(colors && colors.outline ? { '--outline': colors.outline, '--field': colors.field } : {}),
+              ...(colors && colors.finish && colors.metal !== 'gold' ? { '--hue-deep': colors.hue, '--yes': colors.accent } : {}), ...(holdTop != null && rsvp && !submitted && !twoColumn ? { paddingTop: holdTop, justifyContent: 'flex-start' } : {}) }}>
             {/* The invitation itself. On a phone this wrapper has no box
                 (display:contents) and the column reads exactly as before; at 1024
                 and up it is the left column, beside the reply. */}
