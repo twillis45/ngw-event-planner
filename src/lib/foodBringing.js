@@ -14,7 +14,7 @@
 // THE RECORD is `event.foodOwner[dishId]` (see foodOwnerMap in ./playbooks):
 // a name, `false` ("I'll make it myself"), or absent (the playbook default).
 // `foodSkip` stays its own fact: the dish is not being served.
-import { playbookFoodPlan, openFoodChoices, hostBuysLine, foodOwnerMap, isNamedBringer } from './playbooks';
+import { playbookFoodPlan, foodOwnerMap, isNamedBringer } from './playbooks';
 
 /** The dishes someone else is carrying and that are being served. A part of a
  *  dish (`partOf`: the mash's butter) goes with its dish and is not asked for
