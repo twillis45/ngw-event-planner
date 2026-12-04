@@ -54,8 +54,10 @@ const STATES = [
   //
   // Third fixture-drift finding in a row, same shape each time: a state's
   // LABEL claims something its data no longer is. See the guard below.
+  // noChecklist: the seed has no checklist drafted, so the checklist page's
+  // next-step CTA is "Draft my checklist from the playbook" (measured 12/4/2026).
   { id: 'ev-x-repast',             label: 'Repast T-3 (solemn)',               weather: false, future: true,
-    patch: { date: dateIn(3) } },
+    patch: { date: dateIn(3) }, noChecklist: true },
   // noSettle: a state that legitimately has nothing to settle in place, so a
   // zero-step walk is the correct outcome rather than a missing one. A PAST
   // event has no decisions left to make. Every other state must produce at
@@ -511,6 +513,13 @@ for (const state of STATES) {
         behaviourOnly(test.info());
         await boot(page, state);
         await openSectionByName(page, 'Your checklist', { timeout: 5000 });
+        // A state with no checklist yet: the page's own next-step CTA drafts it,
+        // and its rows are what this test is about (12/4/2026; this skipped
+        // "no task CTA" on the repast, which had simply never been drafted).
+        if (state.noChecklist) {
+          await page.locator('[data-parts-kit]').getByRole('button', { name: /^Draft my checklist/ }).click({ timeout: 5000 });
+          await settled(page);
+        }
         // The checklist is a part page; each step's own action is on ⋯ "Every
         // step on one page". No-op on ?parts=old.
         await openPartMore(page, 'checklist', 'Every step on one page', { timeout: 5000 });
@@ -522,7 +531,7 @@ for (const state of STATES) {
         // fall-through dead-end class.
         const sheet = page.locator('.sheet').last();
         const cta = sheet.locator('.mini.rowlink:visible').first();
-        if (await cta.count() === 0) { test.skip(true, 'no task CTA on this state'); return; }
+        await expect(cta, 'a drafted checklist has a task action to tap').toBeVisible({ timeout: 5000 });
         const focusSig = () => page.evaluate(() => {
           const f = document.querySelector('.rowfocus');
           return f ? (f.innerText || '').slice(0, 60) : '';
@@ -547,6 +556,8 @@ for (const state of STATES) {
       test('fold peek — the pull handle is in the first viewport', async ({ page }) => {
         // The pull handle is the old shell's fold (#417 flip). The new shell has no
         // fold; its equivalent is theShellHasFourTabs (Next step / Your plan).
+        // (Rechecked 12/4/2026: the new shell keeps an .efold node, but it never
+        // renders visible on any project; the tabs are its fold.)
         await boot(page, state, '?elegant=1&shell=old');
         const grab = page.locator('.efold-grab');
         // ── THE FOLD MODEL IS A PHONE MODEL (host ruling 2026-08-07) ────────
@@ -562,6 +573,17 @@ for (const state of STATES) {
         // everywhere the moment that class stopped existing.
         const isDesktopCanvas = await page
           .locator('.stagewrap--responsive-command[data-bp="desktop"]').count() > 0;
+        // ── THE DAY ITSELF HAS NO FOLD (12/4/2026; this skipped "no fold on this
+        // state" on five projects). The handle renders for an ask, or a calm
+        // board with days still to go (HostShellV2 .efold); on the day the board
+        // is the run of show, with nothing "below" to pull up. Decided by the
+        // state's data, not by reading the page, and asserted, not skipped.
+        if (state.stateKey === 'day-of') {
+          const visibleGrabs = await grab.evaluateAll(
+            (els) => els.filter((el) => el.getBoundingClientRect().height > 0).length);
+          expect(visibleGrabs, 'the day itself has no fold, so it must show no fold handle').toBe(0);
+          return;
+        }
         if (isDesktopCanvas) {
           // The handle must be ABSENT here. Asserting the absence is what stops
           // it creeping back — it has done so twice already, once by escaping a
@@ -573,7 +595,6 @@ for (const state of STATES) {
         }
         // Phone / tablet / tablet-land: the fold model applies and the peek
         // guarantee holds — the handle must exist and sit in the first viewport.
-        if (await grab.count() === 0) { test.skip(true, 'no fold on this state (calm/day-of)'); return; }
         await expect(grab.first(), 'the fold model applies here, so the handle must render').toBeVisible({ timeout: 5000 });
         // ── TWO CLAIMS, SPLIT AT THE RESERVATION (owner, 11/21/2026: "Fix the
         // test only") ─────────────────────────────────────────────────────
