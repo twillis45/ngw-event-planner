@@ -1,12 +1,22 @@
 [
   {
     "date": "2026-12-04",
-    "through": "v2026.12.04.12",
+    "through": "v2026.12.04.15",
     "headline": "A phone on its side gets the new layout too",
     "bullets": [
       "Turn your phone sideways and the list down the side shows your places and each part of your plan, with the page beside it, the way an iPad does. It used to open the old screen.",
       "Turn it back and you’re on the same page. In Guests, a number you were typing and hadn’t saved stays put when you turn the phone; it used to reset.",
       "On a phone with a notch, the list and the page keep clear of it, whichever way you turn."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.12",
+    "headline": "When your plan runs over budget, you see by how much and where",
+    "bullets": [
+      "When the plan is expected to cost more than your budget, your next step now says both numbers: what the plan is expected to cost and what your budget is.",
+      "A panel shows how far over you are, what you’ve bought so far against your budget line, and what each part of the plan is expected to cost. Tap a part to open it, or tap “Trim the shopping list” or “Change the budget”.",
+      "In Where you stand, finished steps show a green check, and the steps that still need you are outlined and named."
     ]
   },
   {
