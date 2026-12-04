@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-04",
+    "headline": "Turning your iPad keeps the open page still",
+    "bullets": [
+      "Turning an iPad with a page open no longer slides that page in again from the bottom. Your running total stays on screen as the screen turns."
+    ]
+  },
+  {
+    "date": "2026-12-04",
     "headline": "Trim the shopping list to fit your budget",
     "bullets": [
       "When your expected total runs over your budget, you can open the shopping list in trim mode. A line at the top says how far over you are, using the same figures as Your money, and updates as you go.",
