@@ -1,11 +1,32 @@
 [
   {
     "date": "2026-12-04",
+    "through": "v2026.12.04.9",
     "headline": "The side list says where each part really stands",
     "bullets": [
       "Each part in the side list now shows the same status as its own page, and says Done only when every step there is done. People you’re hiring, Space and Who sits where now show one too.",
       "Things to bring have their whole names, like “Rent folding chairs,” and Food says how many guests haven’t picked a meal.",
       "On an iPad, the One-Event Pass sheet now meets the side list, with no dark strip at its edge."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.8",
+    "headline": "A guest who replies from their invite stays one guest",
+    "bullets": [
+      "When a guest replies through the invite you emailed them, the reply now lands on their own line, even if they type a different name, email or phone.",
+      "Their line shows what they gave, such as Replied as “Maggie A.”. Your own details stay until you choose “Use these details” or “Keep yours”.",
+      "Reminder emails now carry each guest’s own reply link too, and a reply with an exact email or phone already on your list goes to that guest."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.7",
+    "headline": "Your invite opens on the page guests see",
+    "bullets": [
+      "Your invite now starts with the page guests open. Tap it to change how it looks.",
+      "Message, Rules and Design are one row each, and each opens its own page. Plus-ones, kids, gifts and the reply-by date are on Rules.",
+      "Anything missing is fixed right in its row, and a suggested start time is confirmed with one tap on “That’s right”."
     ]
   },
   {

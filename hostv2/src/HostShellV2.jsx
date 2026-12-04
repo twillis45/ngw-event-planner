@@ -309,7 +309,7 @@ import { storeSearchTerm } from '@app/lib/knowledge/storeUnitMap';
 // threw after the "1 of N" notice and before the tab opened (owner, 11/18/2026).
 const icSearchTerm = (line) => storeSearchTerm(line);
 import { parseSmartEventText, HOST_TYPES } from '@app/lib/smartParseEvent';
-import { townFieldsToPersist, bareTownFields, bareTownNote, townChipFields } from '@app/lib/townFieldsToPersist';
+import { townChipFields } from '@app/lib/townFieldsToPersist';
 import { readPlace } from '@app/lib/readPlace';
 import { createSetDown, undoThatBringsBack, settleCountRow, carrySettled } from './setDown.js';
 import { shouldShowWelcome, isRealHostEvent, LS_WELCOMED } from '@app/lib/welcomeGate';
@@ -383,7 +383,7 @@ import { helperJobMessage, helperLinkPatch, helperHandoffPatch, helperMintWhy } 
 import { appEmailWords, messageEmailResult } from '@app/lib/appEmail';
 import PolicyLinks from './PolicyLinks.jsx';
 import { VersionAndWhatsNew } from './WhatsNew.jsx';
-import { mergeGuestReplies, confirmSameGuest, keepSeparateGuest, sameGuestAskLine, renamedGuestPatch } from '@app/lib/guestMerge';
+import { mergeGuestReplies, replyFromServerRow, confirmSameGuest, keepSeparateGuest, sameGuestAskLine, renamedGuestPatch } from '@app/lib/guestMerge';
 import { importPreview, importApplyEdit, importUndoEdit, importPlatformLabel } from '@app/lib/guestImport';
 import { MAX_DATE_OPTIONS, dateOptionsOf, datePollTally, dateOptionPatch, nextDateOptionId } from '@app/lib/datePoll';
 
@@ -397,6 +397,7 @@ import { aOccasion } from '@app/lib/occasionWords';
 import { stepToggleEdit } from '@app/lib/stepToggle';
 import { voiceDraft, voicesFor, draftAudience } from '@app/lib/draftVoice';
 import { worryLabel } from '@app/lib/worryLabel';
+import { typedPlaceEdit, typedAddressFields, isRealPlace, PLACE_PROBLEM } from '@app/lib/typedPlaceEdit';
 import { venueFor, setVenue, confirmVenue, formatVenueAddress, venueGeoQuery, addressPickFields } from '@app/lib/venueFor';
 import { venueHeadline, familyHeadline, helpHeadline, vendorsEmptyHeadline, seatingEmptyHeadline, tasksEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { moneyDatesFor, settleUpDraft } from '@app/lib/moneyDates';
@@ -1860,11 +1861,7 @@ export default function HostShellV2() {
   const [venueErr, setVenueErr] = useState(null);
   // Venue validation: a real place has letters and substance — not "", "1",
   // or stray digits. Same gate the address row uses.
-  const validPlace = (v) => {
-    const t = String(v || '').trim();
-    if (/^\d{5}(-\d{4})?$/.test(t)) return true; // a ZIP is a real place
-    return t.length >= 3 && /[a-zA-Z]/.test(t) && !/^\d+$/.test(t);
-  };
+  const validPlace = isRealPlace; // lib/typedPlaceEdit: one gate for a real place
   const [cityDraft, setCityDraft] = useState('');
   const [addrSugs, setAddrSugs] = useState([]);
   const [pendingCity, setPendingCity] = useState('');
@@ -1900,37 +1897,25 @@ export default function HostShellV2() {
     setAddrSugs([]);
   };
   const saveVenue = () => {
-    if (!validPlace(venueDraft)) { setVenueErr('Give guests a real place — a name or an address, not just a number.'); return; }
-    const v = venueDraft.trim();
-    // pendingCity comes from the address-autocomplete pick (already "City, ST"
-    // when Nominatim returned a state) — setVenue (the constitution's ONE write
-    // path) owns kind inference + the strict city gate for it.
-    // Naming the place ends "I'll sort this" (50-host run, 11/16/2026): a host
-    // who parked the venue and later typed it kept the parked flag in her data.
     // A PICKED ADDRESS IS STORED WHOLE (owner report, iPad, 11/21/2026): its
-    // street, town, state, ZIP and coordinates. A street saved as typed is
-    // saved, and the host is told plainly the ZIP was not found; none is made up.
-    // AT HOME, THE ONE ADDRESS ASK READS WHAT SHE TYPED WITH THE SENTENCE'S
-    // READER (lib/readPlace through townFieldsToPersist, owner 11/24/2026): a
-    // full address, a city or a ZIP each lands where the sentence puts it. The
-    // place stays her home. Text it cannot read at all goes the old way.
-    const homeFields = (!pendingPick && venueFor(event).isHome && venueFor(event).needsCityForWeather) ? townFieldsToPersist(v) : null;
-    const homeRead = homeFields && (homeFields.venueAddress || homeFields.venueCity || homeFields.venueZip) ? homeFields : null;
-    // A BARE CITY IS A TOWN, NOT A PLACE (cohesion G4, owner 11/24/2026):
-    // "Springfield, VA" typed here was saved as the place's NAME, and guests
-    // read a city as a place to go. Only a town (or a ZIP) is saved as the
-    // town; the name stays empty and is asked for later.
-    const townOnly = (!pendingPick && !homeRead) ? bareTownFields(v) : null;
-    const patch = pendingPick ? setVenue(event, { resolved: pendingPick, typed: v })
-      : homeRead ? homeRead
-      : townOnly ? townOnly
-      : setVenue(event, { name: v, locationText: pendingCity });
-    const after = venueFor({ ...event, ...patch });
-    const msg = pendingPick
-      ? (after.zip ? `Address on the plan: ${after.fullAddress}.` : `Address on the plan: ${after.fullAddress}. The lookup had no ZIP for it.`)
-      : townOnly ? bareTownNote(townOnly)
-      : (after.address && !after.zip ? 'Saved as typed — we couldn’t find the ZIP.' : 'Venue on the plan — invites, maps, and the rain note now carry it.');
-    patchEvent({ ...patch, ...(venueParked(event) ? unparkVenuePatch(event) : {}) }, msg);
+    // street, town, state, ZIP and coordinates, with a ZIP she typed after
+    // picking winning. A place typed without a pick saves through
+    // lib/typedPlaceEdit, the one rule the guests kit's Your invite uses too
+    // (renders frame 2, 12/4/2026): her home's address read by the sentence's
+    // reader, a bare town kept as a town, anything else the place's name, and
+    // "I'll sort this" ended.
+    if (!pendingPick) {
+      const ed = typedPlaceEdit(event, venueDraft, { city: pendingCity });
+      if (ed.error) { setVenueErr(ed.error); return; }
+      patchEvent(ed.patch, ed.msg);
+    } else {
+      if (!validPlace(venueDraft)) { setVenueErr(PLACE_PROBLEM); return; }
+      const v = venueDraft.trim();
+      const patch = setVenue(event, { resolved: pendingPick, typed: v });
+      const after = venueFor({ ...event, ...patch });
+      const msg = after.zip ? `Address on the plan: ${after.fullAddress}.` : `Address on the plan: ${after.fullAddress}. The lookup had no ZIP for it.`;
+      patchEvent({ ...patch, ...(venueParked(event) ? unparkVenuePatch(event) : {}) }, msg);
+    }
     setVenueErr(null); setVenueDraft(''); setPendingCity(''); setPendingPick(null); setAddrSugs([]);
   };
   // ── ONE VENUE CAPTURE, FOUR DOORS (board wave 2, 2026-08-07) ───────────────
@@ -10248,29 +10233,10 @@ export default function HostShellV2() {
         }
         const rows = read.rows;
         if (!rows.length) return;
-        // Server snake_case → the merge's field names (production's normalize).
-        const subs = rows.map(r => ({
-          name: r.guest_name, rsvp: r.rsvp, meal: r.meal, needs: r.needs,
-          plusOne: r.plus_one, plusOneMeal: r.plus_one_meal, plusOneNeeds: r.plus_one_needs,
-          kids: r.kids, note: r.note, idempotencyKey: r.idempotency_key,
-          // A reply the guest deleted from her invite (11/11/2026): the merge
-          // takes the copy it made off this list.
-          withdrawn: r.withdrawn === true,
-          // Structured details (2026-07-27 fix): before migration 015 the server
-          // dropped these, so a remote guest's allergy answer never landed here.
-          allergens: r.allergens, diets: r.diets, access: r.access,
-          picksCrabs: typeof r.picks_crabs === 'boolean' ? r.picks_crabs : undefined,
-          // The rental pick rides the same rail (migration 016) — an opinion for
-          // the host's shortlist, never a booking.
-          lodgingPick: r.lodging_pick || undefined,
-          // The date poll's ticks (migration 034) ride the same rail.
-          datePicks: Array.isArray(r.date_picks) ? r.date_picks : undefined,
-          phone: r.phone, email: r.email, mailingAddress: r.mailing_address,
-          // Each reply's own time, so the merge applies a changed answer last.
-          at: r.updated_at || r.submitted_at,
-          // Her own link's row (migration 036): the merge answers that row by id.
-          guestId: r.guest_id || undefined,
-        }));
+        // Server snake_case → the merge's field names, through the ONE mapping
+        // (lib/guestMerge replyFromServerRow): her own link's guest_id rides
+        // along, so her reply answers her row whatever she typed.
+        const subs = rows.map(replyFromServerRow);
         const { guests: gs, merged, added, yesCount, withdrawn } = mergeGuestReplies(event.guests || [], subs);
         if (!dead) announceReplies(gs, merged + added, yesCount, withdrawn);
       } catch { /* offline or unauthorized — the local queue path still works */ }
@@ -16012,8 +15978,10 @@ export default function HostShellV2() {
                       // maps/geo through venueFor; the name stays the name.
                       // A picked address keeps the ZIP, town and state the lookup
                       // returned (addressPickFields → placeZip, 12/3/2026); a line
-                      // typed by hand is saved as typed.
-                      patchEvent(addressPickFields(event, addressPick, addressDraft) || { venueAddress: addressDraft.trim() }, 'Address on the plan — invites and the rain note now carry it.'); setAddressOpen(false); setAddressDraft(''); setAddressPick(null);
+                      // typed by hand is saved as typed and keeps the ZIP, state
+                      // and town at its end (lib/typedPlaceEdit typedAddressFields,
+                      // the one reader, 12/4/2026).
+                      patchEvent(addressPickFields(event, addressPick, addressDraft) || typedAddressFields(addressDraft), 'Address on the plan — invites and the rain note now carry it.'); setAddressOpen(false); setAddressDraft(''); setAddressPick(null);
                     }}>
                     Save
                   </button>
@@ -17562,9 +17530,20 @@ export default function HostShellV2() {
                           // shared AddressField autocomplete like the venue field;
                           // parking/load-in/contact/rules are free-text notes.
                           // The arrival row's picked address keeps its ZIP, town and
-                          // state (addressPickFields → placeZip, 12/3/2026).
-                          const picked = noteField === 'venueAddress' ? addressPickFields(event, placeNotePick, placeNoteDraft) : null;
-                          const save = () => { patchEvent(picked || { [noteField]: placeNoteDraft.trim() }, s.label + ' saved.'); setPlaceNoteOpen(null); setPlaceNotePick(null); };
+                          // state (addressPickFields → placeZip, 12/3/2026). A line
+                          // typed with no pick keeps the ZIP, state and town at its
+                          // end (typedAddressFields), and the Venue row's typed name
+                          // is saved by typedPlaceEdit, the one rule for a typed
+                          // place (12/4/2026): never a raw write without its ZIP.
+                          const picked = noteField === 'venueAddress' ? (addressPickFields(event, placeNotePick, placeNoteDraft) || typedAddressFields(placeNoteDraft)) : null;
+                          const save = () => {
+                            if (noteField === 'venue') {
+                              const ed = typedPlaceEdit(event, placeNoteDraft);
+                              if (ed.error) { toast(ed.error); return; }
+                              patchEvent(ed.patch, ed.msg);
+                            } else patchEvent(picked || { [noteField]: placeNoteDraft.trim() }, s.label + ' saved.');
+                            setPlaceNoteOpen(null); setPlaceNotePick(null);
+                          };
                           return (
                             <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
                               {noteField === 'venueAddress' ? (

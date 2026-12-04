@@ -9,6 +9,7 @@
 //   - Layout: Classic or At a glance;
 //   - Your message: the line under the event's name (Start over);
 //   - Who it's from: Hosted by, how guests reach you (a phone or an email).
+// The reply-by date moved to Rules (lib/inviteRules, renders frame 7a, 12/4/2026).
 // Each change saves as it's made, and the preview reloads with it. The photo's
 // upload needs hostv2's sign-in, so it stays there for now and says so.
 import { useMemo, useState } from 'react';
@@ -16,7 +17,6 @@ import { suggestedInviteLine, INVITE_MESSAGE_MAX } from '@app/lib/inviteDeck';
 import { hostNameFor } from '@app/lib/hostNameFor';
 import { contactForStore, contactProblem, formatPhoneUS } from '@app/lib/contactFormat';
 import { inviteDesignEdit, storedInviteMessage, INVITE_LAYOUTS } from '@app/lib/inviteDesign';
-import { replyByEdit, clearReplyByEdit, replyByProblem } from '@app/lib/guestEdits';
 import { INVITE_PALETTES, parseInviteStyle, formatInviteStyle, arrangementsFor, autoInvitePalette, monthPalette, paletteByKey } from '@app/lib/inviteTone';
 import InvitePreview from './InvitePreview.jsx';
 import { readProfile } from './sendKit.jsx';
@@ -64,14 +64,6 @@ export default function InviteDesignPage({ ev, save, nav, status }) {
   const first = String(host || '').trim().split(/\s+/)[0] || 'you';
   // Signed only when the words are hers (lib/inviteDesign: our suggestion saved unchanged is stored empty).
   const hers = !!storedInviteMessage(ev, message);
-  const [replyProblem, setReplyProblem] = useState('');
-  const replyBy = String(ev.rsvpDeadline || '').trim().slice(0, 10);
-  const pickReplyBy = (iso) => {
-    if (!iso) return;
-    const why = replyByProblem(ev, iso);
-    setReplyProblem(why || '');
-    if (!why) save(replyByEdit(iso));
-  };
   const crestOff = ev.inviteCrest === 'off';
 
   return (
@@ -147,15 +139,6 @@ export default function InviteDesignPage({ ev, save, nav, status }) {
             : kitHost && kitHost.photo
             ? <p className="fine"><button className="link" data-add-photo onClick={kitHost.photo}>Add a photo</button></p>
             : <p className="fine">Your photo is added in the current app for now. <a className="link" href="../hostv2/">Open the current app</a></p>}
-
-          <h3 className="sh">Replies by</h3>
-          <div className="addrow" data-reply-by>
-            <input className="gk-field" type="date" aria-label="Replies by" value={replyBy} max={String(ev.date || '').slice(0, 10) || undefined}
-              onChange={(e) => pickReplyBy(e.target.value)} />
-            {replyBy && <button className="link" data-reply-by-clear onClick={() => { setReplyProblem(''); save(clearReplyByEdit()); }}>Take it off</button>}
-          </div>
-          {replyProblem ? <p className="fine warn" data-reply-by-problem>{replyProblem}</p>
-            : <p className="fine">{replyBy ? 'Your invite asks for replies by then, and the nudges read it.' : 'No reply-by date shows on your invite until you set one.'}</p>}
 
           {kitHost && kitHost.hasArtwork && (<>
             <h3 className="sh">Artwork</h3>
