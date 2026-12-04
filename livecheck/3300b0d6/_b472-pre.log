@@ -1,1 +1,13 @@
 BAD  1 opens on her look @390 {"deck":0,"card":0,"name":null,"inUse":null,"lit":0,"previousDisabled":null}
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.waitForTimeout: Target page, context or browser has been closed
+    at palOf (/home/user/ngw-event-planner/livecheck/b472.cjs:55:161)
+    at async palIs (/home/user/ngw-event-planner/livecheck/b472.cjs:56:72)
+    at async /home/user/ngw-event-planner/livecheck/b472.cjs:71:74 {
+  log: []
+}
+
+Node.js v22.23.5

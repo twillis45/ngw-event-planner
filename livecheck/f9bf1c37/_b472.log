@@ -1,0 +1,3 @@
+ok   1 opens on her look @390 {"deck":1,"card":1,"name":"Match my event","inUse":"Match my event is on your invite. Anyone who has your link sees a change the next time they open it.","lit":0,"previousDisabled":true}
+ok   2 › tries on, Use saves @390 {"name":"Cloud & Clay","cardPal":true,"savedBeforeUse":"auto","lit":["Use Cloud & Clay"],"litH":52,"savedAfterUse":"cloud-clay","done":"Your invite page is saved — your link shows it now. Undo","inUse":"Cloud & Clay is on your invite. Anyone who has your link sees a change the next time they open it."}
+ok   3 swipe @390 {"afterLeft":"Cloud & Clay","afterShort":"Cloud & Clay","afterRight":"Match my event","saved":"auto","sideways":false,"err":null}
