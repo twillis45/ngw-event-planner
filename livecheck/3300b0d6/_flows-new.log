@@ -17,3 +17,5 @@ ok   the-day@390 heads 0 ctrls 18 kit null gk null sheet null dialogs [] side fa
 ok   the-day@1194 heads 0 ctrls 47 kit null gk null sheet null dialogs [] side false errs 0
 ok   the-day@1440 heads 1 ctrls 51 kit null gk null sheet null dialogs [] side false errs 0
 ok   after@390 heads 1 ctrls 15 kit null gk null sheet null dialogs [] side false errs 0
+ok   after@1194 heads 1 ctrls 40 kit null gk null sheet null dialogs [] side false errs 0
+ok   after@1440 heads 1 ctrls 41 kit null gk null sheet null dialogs [] side false errs 0
