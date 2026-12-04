@@ -106,6 +106,15 @@ test('the rules have one home: the Rules page, one row each, the reply-by date i
   const reply = page.getByRole('dialog', { name: 'Replies by' });
   await reply.getByLabel('Replies by').fill(dateIn(6));
   await expect.poll(async () => (await saved(page)).rsvpDeadline).toBe(dateIn(6));
+  // Moved from theInviteDesignDoorOpensTheKit: Take it off clears it, and a date
+  // after the party is refused and says why.
+  await reply.locator('[data-reply-by-clear]').click();
+  await expect.poll(async () => (await saved(page)).rsvpDeadline).toBe(null);
+  await reply.getByLabel('Replies by').fill(dateIn(25));
+  await expect(reply.locator('[data-reply-by-problem]')).toHaveText('Replies need to be in before the party. Pick an earlier date.');
+  expect((await saved(page)).rsvpDeadline).toBe(null);
+  await reply.getByLabel('Replies by').fill(dateIn(6));
+  await expect.poll(async () => (await saved(page)).rsvpDeadline).toBe(dateIn(6));
   await reply.getByRole('button', { name: 'Done' }).click();
   await expect(page.locator('[data-rule="reply"] .val')).toHaveText(LONG(dateIn(6)));
   // Back on Your invite, the row sums the new answers up.
@@ -181,7 +190,7 @@ test('a missing place is typed in its row and saved through the one typed-place 
 test('Copy with a fact missing says what is missing, and its one lit button goes back to fix it', async ({ page }) => {
   const noPlace = { ...READY, venueKind: '', venueAddress: '', venueCity: '', venue: '' };
   await open(page, noPlace);
-  await kit(page).locator('[data-copy-invite]').click();
+  await kit(page).locator('[data-copy-invite] .link').click();
   const sheet = page.getByRole('dialog', { name: 'Copy the invite' });
   await expect(sheet.locator('[data-invite-check] [data-gap="place"]')).toContainText('Missing');
   const go = sheet.locator('.primary:visible:not([disabled])');
