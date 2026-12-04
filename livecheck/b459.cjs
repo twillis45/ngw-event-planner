@@ -22,7 +22,7 @@ let bad = 0; const rows = [];
 const log = (k, r) => { r = { k, ...r }; if (!r.ok) bad++; rows.push(r); console.log((r.ok ? 'ok   ' : 'BAD  ') + JSON.stringify(r)); };
 const dateIn = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 
-async function page(browser, [w, h], { theme, seed, clock, analytics, extra } = {}) {
+async function page(browser, [w, h], { theme, seed, clock, analytics, extra, fresh } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme || 'dark', bypassCSP: true });
   const p = await ctx.newPage(); const net = { aborted: [] }; const errs = [];
   p.on('pageerror', (e) => errs.push(String(e.message).slice(0, 160)));
@@ -32,32 +32,34 @@ async function page(browser, [w, h], { theme, seed, clock, analytics, extra } = 
     if (extra) { const x = extra(q, u); if (x) return r.fulfill(x); }
     if (q.method() !== 'GET') { net.aborted.push(q.method() + ' ' + u.host + u.pathname); return r.abort(); }
     return r.continue(); });
-  await p.addInitScript(([e, th, an]) => {
+  await p.addInitScript(([e, th, an, fr]) => {
     window.addEventListener('click', (x) => { const a = x.target && x.target.closest && x.target.closest('a[href^="sms:"], a[href^="mailto:"], a[href^="tel:"]'); if (a) x.preventDefault(); }, true);
     navigator.share = async () => {}; try { navigator.clipboard.writeText = async () => {}; } catch {} window.open = () => null;
-    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+    if (fr || sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
     if (e) { localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id); }
     if (!an) localStorage.setItem('ngw-analytics-notice-seen', '1');
     if (th) localStorage.setItem('ngw-theme', th);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
-  }, [seed || null, theme || null, !!analytics]);
+  }, [seed || null, theme || null, !!analytics, !!fresh]);
   return { ctx, p, net, errs };
 }
 const settle = async (p) => { await p.waitForFunction(() => { const s = document.querySelector('.splash'); if (!s) return true; const c = getComputedStyle(s); return c.display === 'none' || c.visibility === 'hidden' || parseFloat(c.opacity) <= 0.01; }, null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(800); };
 const openSection = async (p, name) => {
-  await p.locator('.srail-row, [data-tt-bar], .ev-eyebrow').first().waitFor({ state: 'attached', timeout: 20000 });
+  await p.locator('.srail-row, [data-tt-bar], .ev-eyebrow, [data-shell-row], [data-shell-tabs]').first().waitFor({ state: 'attached', timeout: 20000 });
   if (await p.locator('.sheet').count()) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
-  if (await p.locator('.srail-row').count()) await p.locator('.srail-row', { hasText: name }).first().click({ timeout: 8000 });
-  else if (await p.locator('[data-tt-bar]').count()) { await p.evaluate(() => { const a = document.querySelector('.app'); if (a) a.scrollTop = Math.max(0, a.scrollTop - 80); }); await p.waitForTimeout(400);
-    await p.locator('[data-tt-bar]').getByRole('button', { name: 'All sections' }).click({ timeout: 8000 });
-    await p.locator('.sheet').last().locator('[data-door]', { hasText: name }).first().click({ timeout: 8000 }); }
-  else { await p.locator('.ev-eyebrow').first().click({ timeout: 8000 }); await p.locator('.sheet').last().getByText('Jump to a section').first().click({ timeout: 8000 });
-    await p.locator('.sheet').last().getByText(name, { exact: false }).first().click({ timeout: 8000 }); }
-  await p.waitForTimeout(900);
+  const re = new RegExp('^\\s*' + name.replace(/[?]/g, '\\?'), 'i'); const t = 8000;
+  for (const sel of ['[data-shell-row]:visible', '.srail-row:visible']) { const l = p.locator(sel).filter({ hasText: re }); if (await l.count()) { await l.first().click({ timeout: t }); await p.waitForTimeout(900); return; } }
+  const tab = p.locator('[data-shell-tabs] [role=tab], [data-shell-tabs] button').filter({ hasText: /Your plan/ });
+  if (await tab.count()) { await tab.first().click({ timeout: t }); await p.waitForTimeout(500); const x = p.locator('[data-yp-section]:visible, [data-yp-part]:visible').filter({ hasText: re }); if (await x.count()) { await x.first().click({ timeout: t }); await p.waitForTimeout(900); return; } }
+  if (await p.locator('[data-tt-bar]').count()) { await p.evaluate(() => { const a = document.querySelector('.app'); if (a) a.scrollTop = Math.max(0, a.scrollTop - 80); }); await p.waitForTimeout(400);
+    await p.locator('[data-tt-bar]').getByRole('button', { name: 'All sections' }).click({ timeout: t }); await p.waitForTimeout(400);
+    await p.locator('.sheet').last().locator('.sl-row, [data-door]').filter({ hasText: re }).first().click({ timeout: t }); await p.waitForTimeout(900); return; }
+  await p.locator('.ev-eyebrow').first().click({ timeout: t }); await p.locator('.sheet').last().getByText('Jump to a section').first().click({ timeout: t }); await p.waitForTimeout(400);
+  await p.locator('.sheet').last().locator('.sl-row, [data-door]').filter({ hasText: re }).first().click({ timeout: t }); await p.waitForTimeout(900);
 };
 const shotTo = (p, f) => p.screenshot({ path: f, type: 'jpeg', quality: 70 });
 const sample = async (p, theme, query = '') => { await p.goto(BASE + `?theme=${theme}${query}`, { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {});
-  await p.getByRole('button', { name: /explore a sample/i }).first().click({ timeout: 15000 }); await settle(p); };
+  await p.getByRole('button', { name: /explore a sample/i }).first().click({ timeout: 15000 }); await settle(p); await p.waitForTimeout(800); };
 const axe = async (p) => { await p.evaluate(AXE); return p.evaluate(async () => { const r = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } });
   return r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').flatMap((v) => v.nodes.map((n) => `${v.impact} ${v.id}: ${n.target.join(' ')}`)); }); };
 const png = async (p, clip) => PNG.sync.read(await p.screenshot({ clip, animations: 'disabled' }));
@@ -81,7 +83,7 @@ const CLOCK = '2026-12-03T17:00:00Z';
 
 (async () => {
   const browser = await chromium.launch();
-  const run = async (k, fn) => { let r; try { r = await fn(); } catch (e) { r = { ok: false, err: String(e.message).split('\n')[0].slice(0, 220) }; } log(k, r); };
+  const run = async (k, fn) => { if (process.env.ONLY && !new RegExp(process.env.ONLY).test(k)) return; let r; try { r = await fn(); } catch (e) { r = { ok: false, err: String(e.message).split('\n')[0].slice(0, 220) }; } log(k, r); };
   const dir = (s) => { const d = `${OUT}/${s}`; fs.mkdirSync(d, { recursive: true }); return d; };
 
   // ── 1 ──
@@ -98,8 +100,8 @@ const CLOCK = '2026-12-03T17:00:00Z';
     await run(`1-guest-row-${vp[0]}`, async () => { const { ctx, p, errs } = await page(browser, vp, { seed: ROW, clock: CLOCK });
       await p.goto(BASE + '?noanalytics=1&elegant=1&parts=new', { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {}); await settle(p); await openSection(p, 'Guests');
       const kit = p.locator('[data-guests-kit]'); await kit.locator('[data-group="pending"]').click({ timeout: 10000 }); await kit.locator('[data-guest="g2"]').click({ timeout: 8000 });
-      const sh = kit.locator('.gk-sheet[aria-label="Fay Test"]'); const row = (await sh.locator('[data-nudge-one]').innerText({ timeout: 8000 }).catch(() => '')).replace(/\s+/g, ' ');
-      await sh.locator('[data-nudge-one]').scrollIntoViewIfNeeded().catch(() => {}); await shotTo(p, `${dir(vp[0])}/1-guest-row.jpg`); await ctx.close();
+      const one = p.locator('[data-nudge-one]:visible').first(); const row = (await one.innerText({ timeout: 8000 }).catch(() => '')).replace(/\s+/g, ' ');
+      await one.scrollIntoViewIfNeeded().catch(() => {}); await shotTo(p, `${dir(vp[0])}/1-guest-row.jpg`); await ctx.close();
       return { row, errs, ok: /Nudged Nov 25 · text opened on your phone/.test(row) && !/texted by you/.test(row) && !errs.length }; });
   }
 
@@ -117,7 +119,7 @@ const CLOCK = '2026-12-03T17:00:00Z';
       await ctx.close(); return { up, title, dims, worstPixelDiff: worst, errs, ok: up && dims === 0 && worst !== null && worst < 24 && !errs.length }; });
   }
   for (const [label, vp, q] of [['default', [390, 844], ''], ['default', [1440, 900], ''], ['newshell', [1440, 900], '&parts=new&shell=new']]) for (const how of ['Escape', 'Done']) {
-    await run(`2b-search-focus-${label}-${vp[0]}-${how}`, async () => { const { ctx, p, errs } = await page(browser, vp, { theme: 'light' }); await sample(p, 'light', '&noanalytics=1' + q);
+    await run(`2b-search-focus-${label}-${vp[0]}-${how}`, async () => { const { ctx, p, errs } = await page(browser, vp, { theme: 'light', fresh: true }); await sample(p, 'light', '&noanalytics=1' + q);
       const opener = p.getByRole('button', { name: /^(Search|Search your plan|Find anything in your plan)$/ }).filter({ visible: true }).first();
       await opener.focus(); const mark = await opener.evaluate((e) => { e.dataset.w7Opener = '1'; return e.getAttribute('aria-label') || e.textContent.trim(); });
       await p.keyboard.press('Enter'); const dlg = p.getByRole('dialog', { name: 'Search' }); await dlg.waitFor({ timeout: 8000 });
@@ -128,7 +130,7 @@ const CLOCK = '2026-12-03T17:00:00Z';
       await p.keyboard.press('Tab'); const afterTab = await p.evaluate(() => document.activeElement && document.activeElement.tagName.toLowerCase()); await ctx.close();
       return { opener: mark, inputFocused, closed, focus: at, afterTab, errs, ok: inputFocused && closed && at === 'opener' && afterTab !== 'body' && !errs.length }; });
   }
-  await run('2c-booking-pills-390', async () => { const { ctx, p, errs } = await page(browser, [390, 844], { theme: 'light' }); await sample(p, 'light', '&noanalytics=1');
+  await run('2c-booking-pills-390', async () => { const { ctx, p, errs } = await page(browser, [390, 844], { theme: 'light', fresh: true }); await sample(p, 'light', '&noanalytics=1');
     await openSection(p, 'People you’re hiring'); const pills = p.locator('button.vc-pill[data-vaction="booking"]'); await pills.first().waitFor({ timeout: 10000 }); const n = await pills.count(); const tall = [];
     for (let i = 0; i < n; i++) { const pill = pills.nth(i); await pill.scrollIntoViewIfNeeded(); tall.push(await pill.evaluate((el) => { const r = el.getBoundingClientRect(); const x = r.left + r.width / 2;
       const hits = (y) => { const t = document.elementFromPoint(x, y); return t === el || el.contains(t); }; let up = 0; while (up < 40 && hits(r.top + r.height / 2 - up - 1)) up++; let dn = 0; while (dn < 40 && hits(r.top + r.height / 2 + dn + 1)) dn++;
@@ -136,7 +138,7 @@ const CLOCK = '2026-12-03T17:00:00Z';
     await pills.first().scrollIntoViewIfNeeded(); await shotTo(p, `${dir(390)}/2c-booking-pills.jpg`); await ctx.close();
     return { n, tall, errs, ok: n > 0 && tall.every((t) => t.tall >= 44) && !errs.length }; });
   for (const vp of [[390, 844], [1440, 900]]) {
-    await run(`2d-show-less-dark-${vp[0]}`, async () => { const { ctx, p, errs } = await page(browser, vp, { theme: 'dark' }); await sample(p, 'dark', '&noanalytics=1');
+    await run(`2d-show-less-dark-${vp[0]}`, async () => { const { ctx, p, errs } = await page(browser, vp, { theme: 'dark', fresh: true }); await sample(p, 'dark', '&noanalytics=1');
       await p.goto(BASE + '?noanalytics=1&theme=dark&open=invite', { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {}); await settle(p);
       const btn = p.locator('.ivd-full'); await btn.waitFor({ timeout: 15000 }); await btn.click(); await p.waitForTimeout(300); const label = await btn.innerText();
       const hovered = await paintedRatio(p, btn); await shotTo(p, `${dir(vp[0])}/2d-show-less-hovered.jpg`);
@@ -144,17 +146,17 @@ const CLOCK = '2026-12-03T17:00:00Z';
       return { label, hovered, rest, errs, ok: label === 'Show less' && hovered.ratio >= 4.5 && rest.ratio >= 4.5 && hovered.glyphs > 8 && !errs.length }; });
   }
   for (const theme of ['light', 'dark']) for (const vp of [[390, 844], [1440, 900]]) {
-    await run(`2e-axe-calls-newshell-${theme}-${vp[0]}`, async () => { const { ctx, p, errs } = await page(browser, vp, { theme }); await sample(p, theme, '&noanalytics=1&parts=new&shell=new');
+    await run(`2e-axe-calls-newshell-${theme}-${vp[0]}`, async () => { const { ctx, p, errs } = await page(browser, vp, { theme, fresh: true }); await sample(p, theme, '&noanalytics=1&parts=new&shell=new');
       await openSection(p, 'Calls to make'); await p.locator('[data-engine-pick] .row.choice.pick').first().waitFor({ timeout: 15000 }).catch(() => {}); await p.waitForTimeout(800);
       const v = await axe(p); await shotTo(p, `${dir(vp[0])}/2e-calls-${theme}.jpg`); await ctx.close(); return { violations: v, errs, ok: !v.length && !errs.length }; });
-    await run(`2e-axe-board-newshell-${theme}-${vp[0]}`, async () => { const { ctx, p, errs } = await page(browser, vp, { theme }); await sample(p, theme, '&noanalytics=1&parts=new&shell=new');
+    await run(`2e-axe-board-newshell-${theme}-${vp[0]}`, async () => { const { ctx, p, errs } = await page(browser, vp, { theme, fresh: true }); await sample(p, theme, '&noanalytics=1&parts=new&shell=new');
       await p.waitForTimeout(1200); const v = await axe(p); await shotTo(p, `${dir(vp[0])}/2e-board-newshell-${theme}.jpg`); await ctx.close(); return { violations: v, errs, ok: !v.length && !errs.length }; });
   }
-  await run('2e-axe-board-default-light-390', async () => { const { ctx, p, errs } = await page(browser, [390, 844], { theme: 'light' }); await sample(p, 'light', '&noanalytics=1');
+  await run('2e-axe-board-default-light-390', async () => { const { ctx, p, errs } = await page(browser, [390, 844], { theme: 'light', fresh: true }); await sample(p, 'light', '&noanalytics=1');
     await p.reload({ waitUntil: 'networkidle' }).catch(() => {}); await settle(p); await p.waitForTimeout(1200); const v = await axe(p); await shotTo(p, `${dir(390)}/2e-board-default-light.jpg`); await ctx.close();
     return { violations: v, errs, ok: !v.length && !errs.length }; });
-  for (const vp of [[390, 844], [1440, 900]]) await run(`2e-axe-guests-kit-light-${vp[0]}`, async () => { const { ctx, p, errs } = await page(browser, vp, { theme: 'light' }); await sample(p, 'light', '&noanalytics=1');
-    await openSection(p, 'Guests'); await p.waitForTimeout(1500); const v = await axe(p); await ctx.close(); return { violations: v, errs, ok: !v.length && !errs.length }; });
+  for (const vp of [[390, 844], [1440, 900]]) await run(`2e-axe-guests-kit-light-${vp[0]}`, async () => { const { ctx, p, errs } = await page(browser, vp, { theme: 'light', fresh: true }); await sample(p, 'light', '&noanalytics=1');
+    await openSection(p, 'Guests & invite'); await p.waitForTimeout(1500); const v = await axe(p); await ctx.close(); return { violations: v, errs, ok: !v.length && !errs.length }; });
 
   // ── 3 invite preview ──
   const FLOOR = { dark: 1.3, light: 1.18 };
