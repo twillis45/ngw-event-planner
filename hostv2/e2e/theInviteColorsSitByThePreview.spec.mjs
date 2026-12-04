@@ -13,6 +13,9 @@
 // colors within 120px under the preview or beside it (within 64px). From 1024,
 // the preview stays on screen when the page is scrolled to its end. Made-up
 // plan, read from this browser only; nothing is sent.
+// MOVED (owner-approved invite renders, frame r2-1, 12/4/2026): the colors are
+// the Looks deck, the preview its card. What steps the colors is the deck's
+// ‹ dots › row under the card; the same floors hold for it.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
 
 const EV = {
@@ -43,11 +46,11 @@ const openDesign = async (page, q, [w, h]) => {
   await page.waitForTimeout(800);
 };
 
-// Where the preview and the Colors group are, in the viewport.
+// Where the preview (the deck's card) and the deck's ‹ dots › row are, in the viewport.
 const where = (page) => page.evaluate((sel) => {
   const v = document.querySelector(sel);
   const p = v.querySelector('[data-preview-frame]').getBoundingClientRect();
-  const s = v.querySelector('[role="group"][aria-label="Colors"]').getBoundingClientRect();
+  const s = v.querySelector('[data-looks-deck] .lk-nav').getBoundingClientRect();
   const shown = (r) => Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) / r.height;
   const beside = s.top < p.bottom && s.bottom > p.top;
   return {

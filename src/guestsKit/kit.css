@@ -289,12 +289,37 @@
 .gk .tablet.split .dz-ctl > .sh:first-child { margin-top: 0; }
 .gk .tablet.split .dz-pv { order: 2; flex: 1 1 0; min-width: 0; position: sticky; top: 0; }
 .gk .tablet.split .dz-pv .pvframe[data-full="0"] { height: min(560px, calc(100vh - 220px)); }
-/* DESIGN THIS PAGE (owner, 11/26/2026): palettes as swatch buttons. */
-.gk .swatches { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
-.gk .swb { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px 6px 8px; border: 1px solid var(--hair); border-radius: 12px; background: var(--raised, #1c1c1e); color: var(--ink); font: inherit; font-size: .9375rem; cursor: pointer; }
-.gk .swb[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.gk .swb .sw { width: 40px; height: 29px; flex: none; }
-.gk .swauto { width: 29px; text-align: center; color: var(--accent); }
+/* THE LOOKS DECK (owner-approved invite renders, frames r2-1, r2-3, R8,
+   12/4/2026; LooksDeck.jsx). The card is 85% of the column, its neighbors
+   peeking at both edges in their own paper. A swipe drags the row; ‹ › and the
+   keys step it. Every control is 44px. */
+.gk .lk-stage { overflow: hidden; touch-action: pan-y; margin: 4px -4px 0; padding: 0 4px; }
+.gk .lk-row { display: flex; justify-content: center; gap: 10px; transition: transform .25s cubic-bezier(0.22, 1, 0.36, 1); }
+.gk .lk-card, .gk .lk-peek { flex: 0 0 85%; min-width: 0; }
+.gk .lk-card { position: relative; }
+.gk .lk-card .pvframe { margin: 0; }
+.gk .lk-grip { position: absolute; inset: 0; border-radius: 16px; cursor: grab; }
+.gk .lk-peek { border-radius: 16px; border: 1px solid transparent; opacity: .85; }
+.gk .lk-name { text-align: center; font-size: 1.0625rem; font-weight: 600; color: var(--ink); margin: 12px 0 0; }
+.gk .lk-nav { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.gk .lk-arrow { flex: none; min-width: 44px; min-height: 44px; border: 0; background: none; color: var(--accent); font: 400 1.75rem/1 var(--sans); cursor: pointer; border-radius: 10px; }
+.gk .lk-arrow:disabled { color: var(--ink-3); opacity: .5; cursor: default; }
+.gk .lk-dots { display: inline-flex; gap: 7px; align-items: center; }
+.gk .lk-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); opacity: .45; }
+.gk .lk-dot.on { background: var(--ink); opacity: 1; }
+.gk .lk-menus { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; margin: 2px 0 10px; }
+.gk .lk-menuwrap { position: relative; }
+.gk .lk-menubtn { min-height: 44px; padding: 0 14px; border: 1px solid var(--hair); border-radius: 12px; background: var(--raised, #1c1c1e); color: var(--ink); font: 500 .9375rem var(--sans); cursor: pointer; }
+.gk .lk-menu { position: absolute; left: 0; top: calc(100% + 4px); z-index: 20; min-width: 180px; display: flex; flex-direction: column; padding: 4px; border-radius: 12px; background: var(--raised-2, #2c2c2e); border: 1px solid var(--hair); box-shadow: 0 12px 28px -12px rgba(0, 0, 0, .55); }
+.gk .lk-menu button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: 500 .9375rem var(--sans); text-align: left; cursor: pointer; }
+.gk .lk-menu button:focus-visible, .gk .lk-menu button:hover { background: var(--raised, #1c1c1e); }
+.gk .lk-inuse { text-align: center; }
+.gk .lk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0 4px; }
+.gk .lk-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 44px; padding: 8px 4px; border: 1px solid var(--hair); border-radius: 12px; background: var(--raised); color: var(--ink); font: 500 .8125rem/1.25 var(--sans); cursor: pointer; text-align: center; }
+.gk .lk-tile[aria-current="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.gk .lk-sw { width: 100%; max-width: 72px; height: auto; }
+.gk .lk-check { position: absolute; top: 4px; right: 8px; color: var(--accent); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .gk .lk-row { transition: none; } }
 .gk .sh span[data-message-count] { color: var(--ink-3); font-weight: 400; font-size: .875rem; }
 /* THE DAY (owner, 11/26/2026: "Start building the day-of screens"). */
 .gk .nowcard { background: var(--raised); border-radius: 12px; padding: 16px; }
@@ -465,3 +490,5 @@
 .gk .gk-alt { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--hair-2, var(--hair)); border-radius: 14px; background: none; color: var(--ink); font: inherit; font-size: 1rem; font-weight: 600; cursor: pointer; }
 .gk .gk-alt:disabled, .gk .gk-fix .primary:disabled { opacity: .45; cursor: default; }
 [data-view="invite-rules"] .row.gk-go .val, [data-view="invite"] [data-invite-rows] .nm { min-width: 0; }
+.gk .lk-menu button { display: flex; align-items: center; gap: 10px; }
+.gk .lk-roles { width: 34px; height: 22px; flex: none; }

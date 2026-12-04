@@ -38,9 +38,13 @@ describe('the design page', () => {
     mount(InviteDesignPage);
     expect(q('iframe[data-invite-preview]').getAttribute('src')).toBe('../hostv2/?invite-preview=cust-d1');
   });
+  // MOVED (owner-approved invite renders, frame r2-1, 12/4/2026): Layout is a
+  // menu under the Looks deck's card; a pick still saves as tapped.
   it('layout saves as tapped', () => {
     mount(InviteDesignPage);
-    act(() => btn('At a glance').click());
+    act(() => q('[data-layout-menu]').click());
+    const item = [...host.querySelectorAll('[role="menuitemradio"]')].find((b) => b.textContent.trim().endsWith('At a glance'));
+    act(() => item.click());
     expect(saved[0].patch).toEqual({ inviteLayout: 'glance' });
   });
   it('the message saves on leaving; the suggestion stays stored empty; Start over', () => {
@@ -61,14 +65,21 @@ describe('the design page', () => {
     type(c, 'pat@example.com'); leave(c);
     expect(saved[0].patch).toEqual({ hostContact: 'pat@example.com' });
   });
-  it('colors: Match my event and the palettes, saved as tapped', () => {
+  // MOVED (renders r2-1, 12/4/2026): the colors are the Looks deck. A look is
+  // tried on with the card and saved by its one "Use" button.
+  it('colors: Match my event and the palettes, tried on, then saved by Use', () => {
     mount(InviteDesignPage);
-    const pals = [...host.querySelectorAll('[data-palette]')];
-    expect(pals.length).toBeGreaterThan(3);
-    act(() => pals[0].click());
-    expect(saved[0].patch.inviteStyle).toMatch(/\S/);
-    act(() => btn('Match my event').click());
-    expect(saved[1].patch).toEqual({ inviteStyle: 'auto' });
+    const next = () => act(() => host.querySelector('[aria-label="Next look"]').click());
+    const use = () => act(() => q('[data-use-look]').click());
+    expect(q('[data-looks-deck]').querySelectorAll('.lk-dot').length).toBeGreaterThan(3);
+    next(); // an older plan's own first card, then "Match my event"
+    expect(q('[data-look-name]').textContent).toBe('Match my event');
+    expect(saved).toEqual([]);
+    use();
+    expect(saved[0].patch).toEqual({ inviteStyle: 'auto' });
+    next();
+    use();
+    expect(saved[1].patch.inviteStyle).toMatch(/^[a-z]+-[a-z]+$/);
   });
   it('the photo says where it is, never a dead end', () => {
     mount(InviteDesignPage);

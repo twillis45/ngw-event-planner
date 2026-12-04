@@ -246,7 +246,7 @@ function WentOut({ ev, startOn = 'guests' }) {
 // "Send the details") with the checked reply link. Same rules as the update: a
 // blank keeps Copy and Text it off; each hand-off is recorded for her guests.
 function DetailsSheet({ ev, save, onDone }) {
-  const { acct, link, ready, check } = useSendReady(ev);
+  const { acct, link, ready, check, recheck } = useSendReady(ev);
   // Until the reply link is checked the draft holds its place (as the old sheet
   // did) and every hand-off waits; the words can still be read and edited.
   const written = (() => { try { return draftGuestBrief(ev, readProfile(), { rsvpUrl: link.url || LINK_PLACEHOLDER }).body || ''; } catch { return ''; } })();
@@ -269,7 +269,7 @@ function DetailsSheet({ ev, save, onDone }) {
       <div className="grabber" aria-hidden="true" />
       <div className="sheethead"><h2>Send the day’s details</h2><button className="link" onClick={onDone}>Done</button></div>
       <div className="sendbody">
-        {!ready && <NotReady acct={acct} link={link} check={check} />}
+        {!ready && <NotReady acct={acct} link={link} check={check} recheck={recheck} />}
         <>
           <textarea className="gk-field" data-details rows={10} aria-label="The day’s details" value={body} onChange={(e) => { setText(e.target.value); setDone(''); }} />
           <p className="fine">Written from your plan. Edit it before it goes.</p>
