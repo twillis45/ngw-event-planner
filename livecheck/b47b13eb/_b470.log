@@ -1,0 +1,18 @@
+ok   A+B one row, Replied as @390 {"ask":"Margaret Test Replied as “Maggie A.” · (555) 010-0142 Use these details Keep yours","buttons":["Use these details","Keep yours"],"maggieRows":0,"saved":["Margaret Test","Blake Test"]}
+ok   C phone kept with no tap @390 {"phone":"(555) 010-0111","rsvp":"Yes","name":"Margaret Test"}
+ok   no sends @390 none {"sends":0,"aborted":8}
+ok   C Keep yours @390 {"name":"Margaret Test","phone":"(555) 010-0111","askLeft":0,"rows":2}
+ok   no sends @390 keep {"sends":0,"aborted":8}
+ok   C Use these details @390 {"name":"Maggie A.","phone":"(555) 010-0142","askLeft":0,"rows":2}
+ok   no sends @390 use {"sends":0,"aborted":8}
+ok   D guest link carries her token @390 {"prefilled":"Margaret Test","posts":1,"body":{"name":"Maggie A.","rsvp":"Yes","phone":"(555) 010-0142","hasToken":true}}
+ok   A+B one row, Replied as @1194 {"ask":"Margaret Test Replied as “Maggie A.” · (555) 010-0142 Use these details Keep yours","buttons":["Use these details","Keep yours"],"maggieRows":0,"saved":["Margaret Test","Blake Test"]}
+ok   C phone kept with no tap @1194 {"phone":"(555) 010-0111","rsvp":"Yes","name":"Margaret Test"}
+ok   no sends @1194 none {"sends":0,"aborted":8}
+ok   C Keep yours @1194 {"name":"Margaret Test","phone":"(555) 010-0111","askLeft":0,"rows":2}
+ok   no sends @1194 keep {"sends":0,"aborted":8}
+ok   C Use these details @1194 {"name":"Maggie A.","phone":"(555) 010-0142","askLeft":0,"rows":2}
+ok   no sends @1194 use {"sends":0,"aborted":8}
+ok   D guest link carries her token @1194 {"prefilled":"Margaret Test","posts":1,"body":{"name":"Maggie A.","rsvp":"Yes","phone":"(555) 010-0142","hasToken":true}}
+ok   E console/page errors {"errs":[]}
+PASS

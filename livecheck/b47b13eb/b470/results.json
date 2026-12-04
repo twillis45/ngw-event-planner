@@ -1,0 +1,141 @@
+[
+ {
+  "k": "A+B one row, Replied as @390",
+  "ok": true,
+  "ask": "Margaret Test Replied as “Maggie A.” · (555) 010-0142 Use these details Keep yours",
+  "buttons": [
+   "Use these details",
+   "Keep yours"
+  ],
+  "maggieRows": 0,
+  "saved": [
+   "Margaret Test",
+   "Blake Test"
+  ]
+ },
+ {
+  "k": "C phone kept with no tap @390",
+  "ok": true,
+  "phone": "(555) 010-0111",
+  "rsvp": "Yes",
+  "name": "Margaret Test"
+ },
+ {
+  "k": "no sends @390 none",
+  "ok": true,
+  "sends": 0,
+  "aborted": 8
+ },
+ {
+  "k": "C Keep yours @390",
+  "ok": true,
+  "name": "Margaret Test",
+  "phone": "(555) 010-0111",
+  "askLeft": 0,
+  "rows": 2
+ },
+ {
+  "k": "no sends @390 keep",
+  "ok": true,
+  "sends": 0,
+  "aborted": 8
+ },
+ {
+  "k": "C Use these details @390",
+  "ok": true,
+  "name": "Maggie A.",
+  "phone": "(555) 010-0142",
+  "askLeft": 0,
+  "rows": 2
+ },
+ {
+  "k": "no sends @390 use",
+  "ok": true,
+  "sends": 0,
+  "aborted": 8
+ },
+ {
+  "k": "D guest link carries her token @390",
+  "ok": true,
+  "prefilled": "Margaret Test",
+  "posts": 1,
+  "body": {
+   "name": "Maggie A.",
+   "rsvp": "Yes",
+   "phone": "(555) 010-0142",
+   "hasToken": true
+  }
+ },
+ {
+  "k": "A+B one row, Replied as @1194",
+  "ok": true,
+  "ask": "Margaret Test Replied as “Maggie A.” · (555) 010-0142 Use these details Keep yours",
+  "buttons": [
+   "Use these details",
+   "Keep yours"
+  ],
+  "maggieRows": 0,
+  "saved": [
+   "Margaret Test",
+   "Blake Test"
+  ]
+ },
+ {
+  "k": "C phone kept with no tap @1194",
+  "ok": true,
+  "phone": "(555) 010-0111",
+  "rsvp": "Yes",
+  "name": "Margaret Test"
+ },
+ {
+  "k": "no sends @1194 none",
+  "ok": true,
+  "sends": 0,
+  "aborted": 8
+ },
+ {
+  "k": "C Keep yours @1194",
+  "ok": true,
+  "name": "Margaret Test",
+  "phone": "(555) 010-0111",
+  "askLeft": 0,
+  "rows": 2
+ },
+ {
+  "k": "no sends @1194 keep",
+  "ok": true,
+  "sends": 0,
+  "aborted": 8
+ },
+ {
+  "k": "C Use these details @1194",
+  "ok": true,
+  "name": "Maggie A.",
+  "phone": "(555) 010-0142",
+  "askLeft": 0,
+  "rows": 2
+ },
+ {
+  "k": "no sends @1194 use",
+  "ok": true,
+  "sends": 0,
+  "aborted": 8
+ },
+ {
+  "k": "D guest link carries her token @1194",
+  "ok": true,
+  "prefilled": "Margaret Test",
+  "posts": 1,
+  "body": {
+   "name": "Maggie A.",
+   "rsvp": "Yes",
+   "phone": "(555) 010-0142",
+   "hasToken": true
+  }
+ },
+ {
+  "k": "E console/page errors",
+  "ok": true,
+  "errs": []
+ }
+]
