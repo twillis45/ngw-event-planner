@@ -1,72 +1,36 @@
 [
   {
     "date": "2026-12-04",
-    "headline": "Turning your iPad keeps the open page still",
+    "headline": "Your shopping list, ready for the store",
     "bullets": [
-      "Turning an iPad with a page open no longer slides that page in again from the bottom. Your running total stays on screen as the screen turns."
+      "One receipt total for a trip now takes off any price you already typed, and any item you added with its own price, before sharing the rest across items still at an estimate. A receipt total smaller than what you already entered is turned away with a short note.",
+      "When a store’s package size works out in your list’s own amounts, like wings in 3-lb packs, the list uses that store’s total, shows the math, and counts it. Where it can’t, like chips counted in servings, the estimate counts and the shelf price sits under it.",
+      "The bar at the bottom shows what you’ve paid and what is still an estimate. Items priced together, like chips and dips, each get their share.",
+      "Share sits beside “The list” and opens one sheet: Copy, Mail, Messages, Print, and a search on Instacart. One line says which prices the list uses, with Change beside it, and “All stores” opens a short menu of where you’re shopping.",
+      "Notes like “Essential” or a diet warning sit beside the amount as plain words. Only a real warning, like a dish a guest can’t eat, is in amber.",
+      "On a phone, swipe an item right to mark it bought, with Undo, or left to skip it (or remove an item you added). “Done at” a store marks the rest bought, folds that store to one line, and offers the next store with items left.",
+      "On an iPad turned sideways, an item opens in its own pane beside the list, with its one action at the top. With a store picked, “Buy it at” names that store. Skip is gray; Remove, for an item you added, is red.",
+      "When your expected total runs over your budget, trim mode shows how far over you are, lists the biggest costs first, and says what each skip took off, with Undo. The line turns green once you’re inside your budget.",
+      "Turning an iPad with a page open no longer slides that page in again from the bottom, so your running total stays on screen."
     ]
   },
   {
     "date": "2026-12-04",
-    "headline": "Trim the shopping list to fit your budget",
+    "through": "v2026.12.04.2",
+    "headline": "Your own invite words stay yours",
     "bullets": [
-      "When your expected total runs over your budget, you can open the shopping list in trim mode. A line at the top says how far over you are, using the same figures as Your money, and updates as you go.",
-      "The list shows the biggest costs first, with essentials after the rest. Skipping an item says how much it took off, with Undo.",
-      "Once you’re inside your budget the line turns green, with a way back to your plan."
-    ]
-  },
-  {
-    "date": "2026-12-04",
-    "headline": "An item opens beside your list on an iPad",
-    "bullets": [
-      "On an iPad turned sideways, tapping an item on your shopping list opens it in its own pane beside the list, with its one action at the top.",
-      "With a store picked, “Buy it at” shows that store’s name instead of “Grocery.”",
-      "Skip is in amber and Remove, for an item you added, is in red, so the two read differently."
-    ]
-  },
-  {
-    "date": "2026-12-04",
-    "headline": "Check things off at the store with a swipe",
-    "bullets": [
-      "On a phone, swipe an item right to mark it bought, with Undo. Swipe left to skip it, or to remove an item you added yourself.",
-      "At the bottom of a store run, “Done at” the store marks the rest bought. The run then folds to one line, and the list offers the next store with items left.",
-      "Bought items keep their Paid box, so you can add what you paid now or later."
-    ]
-  },
-  {
-    "date": "2026-12-04",
-    "headline": "A calmer top to your shopping list",
-    "bullets": [
-      "Share sits beside “The list” and opens one sheet: Copy, Mail, Messages, Print, and a search on Instacart.",
-      "One line says which prices the list uses, with Change beside it. Below it, “All stores” opens a short menu of where you’re shopping, with how many items each has.",
-      "Notes like “Essential” or a diet warning now sit beside the amount as plain words. Only a real warning, like a dish a guest can’t eat, is in amber."
-    ]
-  },
-  {
-    "date": "2026-12-04",
-    "headline": "Your store’s price counts where it adds up",
-    "bullets": [
-      "When you check prices at a store and its package size works out in your list’s own amounts, like wings in 3-lb packs, the list now uses that store’s total, shows the math, and counts it in your total.",
-      "Where it can’t be worked out, like chips counted in servings, the estimate still counts and the store’s shelf price sits under it.",
-      "The bar at the bottom of your list now shows what you’ve paid and what is still an estimate. Items priced together, like chips and dips, each get their share."
-    ]
-  },
-  {
-    "date": "2026-12-04",
-    "headline": "A receipt total counts what you already entered once",
-    "bullets": [
-      "When you enter one receipt total for a shopping trip, any price you already typed on the list, and any item you added with its own price, now comes off first. Only the rest is shared across the items still at an estimate.",
-      "Before, the whole receipt was shared across those items, so a price you had typed was counted twice.",
-      "A receipt total smaller than what you already entered is turned away with a short note, and nothing changes."
+      "Once you’ve edited your invite’s words, tapping a tone like Tighter now asks before replacing them. “Keep my words” leaves them as they are.",
+      "Whatever message you see is the one that goes out, by email or text.",
+      "Until the day, the time and the place are set, “Copy the invite” and “Edit the words” show what’s still missing, the same as Send."
     ]
   },
   {
     "date": "2026-12-04",
     "through": "v2026.12.04.1",
-    "headline": "Each part of your plan has its own page",
+    "headline": "A new layout, and each part of your plan has its own page",
     "bullets": [
-      "When you tap a part of your plan, its page rises from the row you tapped, so you can see where you came from.",
-      "Everything that was on a part’s old screen is still there: tap ⋯ at the top of its page.",
+      "The new layout is now everyone’s. On a phone, four tabs along the bottom take you to Next step, Your plan, The Day and After. On an iPad, a list down the side holds those places and each part of your plan.",
+      "Guests, Food, your venue, your money and the other main parts now open as their own pages. Each rises from the row you tapped, and everything from its old screen is under ⋯ at the top. Tools like Calendar, Split the costs and Co-hosts still open as a sheet.",
       "On an iPad, a screen reader now hears each part in the side list with where it stands, like “Venue, Done.”"
     ]
   },
@@ -140,18 +104,9 @@
     "through": "v2026.12.03.6",
     "headline": "A plan from your other account says where it lives",
     "bullets": [
-      "A plan made while you were signed in to another account is no longer called changed or missing. You & settings says which account it’s saved to, and your changes here wait on this device until you sign in there.",
+      "A plan made while you were signed in to another account is no longer called changed or missing, and it’s never saved into the account you’re in now. You & settings says which account it’s saved to, and your changes here wait on this device until you sign in there.",
       "From there you can switch to that account, save a copy to the account you’re in (named “(copy)”, without the original’s replies, invite records or pass), or remove it from this device. Its own account always keeps it.",
-      "Retry now shows only for a plan with its own unsent change, and says only how that plan went."
-    ]
-  },
-  {
-    "date": "2026-12-03",
-    "through": "v2026.12.03.6",
-    "headline": "Retry only tries the plan you’re looking at",
-    "bullets": [
-      "Retry now shows only when this plan has a change waiting, and it tells you about this plan alone. Before, it could appear on a plan that was already synced and report another plan's problem.",
-      "A plan made while signed in to a different account is never saved into the account you're signed in to now. Its changes wait on this device for its own account."
+      "Retry now shows only when this plan has a change waiting, and it tells you about this plan alone. Before, it could appear on a plan that was already synced and report another plan’s problem."
     ]
   },
   {
@@ -329,7 +284,7 @@
     "headline": "Common problems read the same in every plan",
     "bullets": [
       "The final headcount, running out of ice or drinks, weather, a vendor who cancels, setup running late and cleanup now read the same way in every kind of event, each with one short fix and a page to open.",
-      "Each shows only when it applies: weather only when part of your event is outside, a vendor cancelling only once you’ve booked one."
+      "Each shows only when it applies: weather only when part of your event is outside, a vendor canceling only once you’ve booked one."
     ]
   },
   {
@@ -463,15 +418,6 @@
     "bullets": [
       "When dinner starts after people arrive, the note you send reads \"2:00 PM, dinner at 3:00 PM\", exactly like your guests' page.",
       "After the party, tapping Record it with no number no longer records zero people. It asks you to add a count."
-    ]
-  },
-  {
-    "date": "2026-12-01",
-    "headline": "Your plan has a new home",
-    "bullets": [
-      "On a phone, four tabs along the bottom take you to Next step, Your plan, The Day and After. On an iPad, the same places are in a list down the side.",
-      "Your plan lists every part of your event, with what still needs you. Food, your venue, your money and the other parts now open as their own pages, one question at a time.",
-      "Nothing was taken away: everything you could do before is still there."
     ]
   },
   {

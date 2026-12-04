@@ -15,6 +15,13 @@
 // day, the time and the place are set, the one button opens the current app
 // to add them: those editors carry rules (a suggested hour is never told to
 // guests until the host confirms it) that v4 does not copy.
+// HER WORDS STAY HERS (invite audit bug 1, owner-approved 12/4/2026): once she
+// has saved her own edit, the message reads as "Your own words" and no voice is
+// lit. A voice tap asks "Replace your edits?": "Keep my words" (lit, the
+// default) or "Replace". It had shown the saved words only while their voice
+// was picked, so another voice dropped them silently and the send used that
+// voice. The send always uses what she sees. "Save this version" stays: it
+// still keeps a voice's words before any edit.
 import { useMemo, useState } from 'react';
 import { inviteGaps } from '@app/lib/inviteGaps';
 import { draftInvite, inviteVoicesFor } from '@app/lib/doItForMe';
@@ -23,7 +30,8 @@ import { plusOneEdit, kidsEdit, addressesEdit, giftEdit, giftDetailEdit, giftCho
 import { lateInvite } from '@app/lib/guestRows';
 import { isPlaceholderName } from '@app/lib/outwardReady';
 import { unnamedStays, stayNameIsOwn } from '@app/lib/stayNames';
-import { WordsSheet, CopySheet, SentSheet } from './InviteSheets.jsx';
+import { WordsSheet, CopySheet, SentSheet, GapRows } from './InviteSheets.jsx';
+import Sheet from './Sheet.jsx';
 import SendSheet from './SendSheet.jsx';
 import InvitePreview from './InvitePreview.jsx';
 import { readProfile } from './sendKit.jsx';
@@ -31,7 +39,6 @@ import { useKitHost } from './kitHost.js';
 
 const chev = <svg className="gk-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const VOICE = { 'as-written': 'As written', tighter: 'Tighter', warmer: 'Warmer', playful: 'Playful', formal: 'Formal' };
-const GAP = { date: 'The day', time: 'The time guests arrive', place: 'Where it is', name: 'The event’s name', address: 'The street address', stays: 'A name for each rental' };
 
 
 function Seg({ label, value, options, pick }) {
@@ -83,12 +90,21 @@ export default function InvitePage({ ev, save, nav, status, onDesign, openSheet 
   const [sheet, setSheet] = useState(() => (openSheet === 'sent' ? (ev.invitesSentMessage ? 'sent' : null) : openSheet === 'words' || openSheet === 'copy' ? openSheet : null)); // words | copy | sent
   const profile = useMemo(readProfile, []);
   const subject = useMemo(() => { try { return draftInvite(ev, profile, { voice }).subject || 'You’re invited'; } catch { return 'You’re invited'; } }, [ev, profile, voice]);
-  // The words: her saved version when it is the voice shown, else this voice written from the facts.
+  // Her own edit, while it stands, is the message whatever voice was last picked.
+  const ownWords = !!(saved && saved.edited);
+  // A voice tapped over her own words waits on "Replace your edits?"; null: not asking.
+  const [asking, setAsking] = useState(null);
+  const pickVoice = (v) => { if (ownWords) setAsking(v); else setVoice(v); };
+  const replaceWith = (v) => {
+    setAsking(null); setVoice(v);
+    save({ patch: { inviteMessageDraft: null }, msg: 'Your edits were replaced with the ' + (VOICE[v] || v) + ' version. Nothing was sent.' });
+  };
+  // The words: her own edit; else her saved version when it is the voice shown; else this voice written from the facts.
   const body = useMemo(() => {
-    if (saved && saved.voice === voice) return saved.body;
+    if (saved && (saved.edited || saved.voice === voice)) return saved.body;
     try { return draftInvite(ev, profile, { rsvpUrl: LINK_PLACEHOLDER, voice }).body || ''; } catch { return ''; }
   }, [ev, voice, saved, profile]);
-  const isSaved = !!saved && saved.voice === voice && saved.body === body;
+  const isSaved = !!saved && (saved.edited || saved.voice === voice) && saved.body === body;
   const gift = (ev.giftWish && ev.giftWish.mode) || null;
   const wentOut = sentSummary(ev);
 
@@ -103,14 +119,7 @@ export default function InvitePage({ ev, save, nav, status, onDesign, openSheet 
         {!gaps.length && late && <p className="fine" data-late-guests>{late.line}</p>}
         {gaps.length > 0 && (<>
           <h3 className="sh">Before it can go out</h3>
-          <div className="grp" data-invite-check>
-            {['date', 'time', 'place', 'name', 'address', 'stays'].filter((k) => GAP[k] && (gaps.includes(k) || ['date', 'time', 'place'].includes(k))).map((k) => (
-              <div className="row" key={k} data-gap={k} data-ok={gaps.includes(k) ? '0' : '1'}>
-                <span>{GAP[k]}</span>
-                <span className={'val' + (gaps.includes(k) ? ' warnv' : ' ok')}>{gaps.includes(k) ? (k === 'time' && String(ev.startTime || '').trim() ? 'Not confirmed' : k === 'stays' ? (unnamed.length === 1 ? '1 to name' : unnamed.length + ' to name') : 'Missing') : 'Set'}</span>
-              </div>
-            ))}
-          </div>
+          <div className="grp" data-invite-check><GapRows ev={ev} gaps={gaps} unnamed={unnamed} /></div>
           {gaps.includes('name') && (
             <div className="addrow" data-name-it>
               <input className="gk-field" id="eventname" aria-label="The event’s name" placeholder="Name it, like “Thanksgiving at ours”" value={name}
@@ -142,8 +151,9 @@ export default function InvitePage({ ev, save, nav, status, onDesign, openSheet 
 
         <h3 className="sh">The message they get</h3>
         <div className="seg voices" role="group" aria-label="How it sounds">
-          {voices.map((v) => <button key={v} aria-pressed={voice === v} onClick={() => setVoice(v)}>{VOICE[v] || v}</button>)}
+          {voices.map((v) => <button key={v} aria-pressed={!ownWords && voice === v} onClick={() => pickVoice(v)}>{VOICE[v] || v}</button>)}
         </div>
+        {ownWords && <p className="fine" data-own-words>Your own words</p>}
         <div className="msg" data-message>{body}</div>
         <p className="fine saveline">The reply link goes in when it’s sent.
           {isSaved ? <span className="okline" data-draft-saved>Saved.</span>
@@ -182,9 +192,20 @@ export default function InvitePage({ ev, save, nav, status, onDesign, openSheet 
       : (<>
         <button className="primary" data-open-send onClick={() => setSending(late ? late.label : 'Send the invite')}>{late ? late.label : ev.invitesSentAt ? 'Send it again' : 'Send the invite'}</button>
       </>)}</div>
-    {sheet === 'words' && <WordsSheet ev={ev} body={body} voice={voice} save={save} onDone={() => setSheet(null)} />}
-    {sheet === 'copy' && <CopySheet ev={ev} body={body} onDone={() => setSheet(null)} />}
+    {sheet === 'words' && <WordsSheet ev={ev} body={body} voice={voice} save={save} gaps={gaps} unnamed={unnamed} onDone={() => setSheet(null)} />}
+    {sheet === 'copy' && <CopySheet ev={ev} body={body} gaps={gaps} unnamed={unnamed} onDone={() => setSheet(null)} />}
+    {asking && (
+      <Sheet label="Replace your edits?" onDone={() => setAsking(null)}>
+        <div className="grabber" aria-hidden="true" />
+        <div className="sheethead"><h2>Replace your edits?</h2></div>
+        <div className="sendbody" data-replace-edits>
+          <p className="fine">The {VOICE[asking] || asking} version is written from your plan. Your own words would be gone.</p>
+          <button className="primary" data-keep-words onClick={() => setAsking(null)}>Keep my words</button>
+          <button className="link" data-replace-words onClick={() => replaceWith(asking)}>Replace</button>
+        </div>
+      </Sheet>
+    )}
     {sheet === 'sent' && <SentSheet ev={ev} onDone={() => setSheet(null)} />}
-    {sending && <SendSheet ev={ev} draft={body} subject={subject} voice={voice} hostName={(profile && profile.name) || ''} save={save} onDone={() => setSending(null)} title={sending} />}
+    {sending && <SendSheet ev={ev} draft={body} subject={subject} voice={ownWords ? 'own' : voice} hostName={(profile && profile.name) || ''} save={save} onDone={() => setSending(null)} title={sending} />}
   </>);
 }
