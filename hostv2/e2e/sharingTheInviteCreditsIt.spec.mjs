@@ -14,7 +14,14 @@
 // with an RSVP API configured, which the share path needs to offer a link.
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
-import { dateIn, openAllPhases } from './fixtures.mjs';
+import { dateIn, openAllPhases, openSectionByName } from './fixtures.mjs';
+
+// THE OLD GUEST LIST, ONE RELEASE MORE (#417 flip, 12/4/2026): the three tests
+// below drive the old Guest list sheet ("Share the link", "Invite text", "I
+// already sent it"), which opens with ?parts=old. With the part pages on (the
+// default) the Guests door opens the Guests kit (F-04), where the invite is sent
+// from Your invite's Send sheet; its "I already sent it another way" crediting
+// "Send the invite" is the test at the foot ("the default path: …").
 
 const BASE = previewUrl(5255);
 const API = 'https://gold07-mock.invalid';
@@ -37,7 +44,7 @@ const hostEvent = () => ({
 // at newPage (WebKit full run, 11/17/2026) and allows writes from a tap anyway.
 test.use({ permissions: async ({ browserName }, use) => use(browserName === 'chromium' ? ['clipboard-read', 'clipboard-write'] : []) });
 
-test('copy the invite, say it was sent, and the invite task is credited — with no blame on day 0', async ({ page }) => {
+test('?parts=old: copy the invite, say it was sent, and the invite task is credited — with no blame on day 0', async ({ page }) => {
   await page.route(`${API}/**`, (r) => r.fulfill({ status: 200, json: [] }));
   await page.route(`${API}/api/public/invite/${CODE}`, (r) => r.fulfill({
     status: 200, json: { ok: true, event: { id: EVENT_ID, name: 'Game night', type: 'Game Night', date: dateIn(2), rsvpCode: CODE, goingCount: 0 } },
@@ -53,7 +60,7 @@ test('copy the invite, say it was sent, and the invite task is credited — with
     localStorage.setItem('ngw-welcomed', '1');
     localStorage.setItem('ngw-v2-welcomed', '1');
   }, hostEvent());
-  await page.goto(`${BASE}?elegant=1`);
+  await page.goto(`${BASE}?elegant=1&parts=old`);
   await page.waitForFunction(() => (document.querySelector('.app')?.innerText || '').trim().length > 120, null, { timeout: 20_000 });
 
   const tap = (re) => page.evaluate((s) => {
@@ -105,7 +112,7 @@ test('copy the invite, say it was sent, and the invite task is credited — with
 // invite") offers Share, Text it, WhatsApp and "Mark it sent — I sent it myself",
 // and every one wrote only the send ledger — while "Send the invite" is credited
 // by invitesSentAt alone (taskEngine). Sent, marked, and still asked for.
-test('the invite written and sent from its draft credits "Send the invite"', async ({ page }) => {
+test('?parts=old: the invite written and sent from its draft credits "Send the invite"', async ({ page }) => {
   await page.route(`${API}/**`, (r) => r.fulfill({ status: 200, json: [] }));
   await page.route(`${API}/api/public/invite/${CODE}`, (r) => r.fulfill({
     status: 200, json: { ok: true, event: { id: EVENT_ID, name: 'Game night', type: 'Game Night', date: dateIn(2), rsvpCode: CODE, goingCount: 0 } },
@@ -122,7 +129,7 @@ test('the invite written and sent from its draft credits "Send the invite"', asy
   // A complete invite (day, host-set hour, place): the invite check (inviteGaps,
   // 11/19/2026) stands aside, and the draft itself is what this test opens.
   }, { ...hostEvent(), startTime: '19:00', startTimeSource: 'host', venue: 'Ana’s place' });
-  await page.goto(`${BASE}?elegant=1`);
+  await page.goto(`${BASE}?elegant=1&parts=old`);
   await page.waitForFunction(() => (document.querySelector('.app')?.innerText || '').trim().length > 120, null, { timeout: 20_000 });
   const tap = (re) => page.evaluate((s) => {
     const el = [...document.querySelectorAll('button,[role="button"],a')].filter((x) => new RegExp(s).test((x.innerText || x.textContent || '').trim())).pop();
@@ -144,7 +151,7 @@ test('the invite written and sent from its draft credits "Send the invite"', asy
 
 // A host who sent the invite ANOTHER way (her own text, in person) says so where
 // "Open the invite" lands, once, and the board moves on (owner, live, 11/18/2026).
-test('"I already sent it" credits the invite, survives a reload, and then goes away', async ({ page }) => {
+test('?parts=old: "I already sent it" credits the invite, survives a reload, and then goes away', async ({ page }) => {
   await page.route(`${API}/**`, (r) => r.fulfill({ status: 200, json: [] }));
   await page.addInitScript((e) => {
     if (sessionStorage.getItem('seeded')) return;
@@ -155,7 +162,7 @@ test('"I already sent it" credits the invite, survives a reload, and then goes a
     localStorage.setItem('ngw-welcomed', '1');
     localStorage.setItem('ngw-v2-welcomed', '1');
   }, hostEvent());
-  await page.goto(`${BASE}?elegant=1`);
+  await page.goto(`${BASE}?elegant=1&parts=old`);
   await page.waitForFunction(() => (document.querySelector('.app')?.innerText || '').trim().length > 120, null, { timeout: 20_000 });
   const tap = (re) => page.evaluate((s) => {
     const el = [...document.querySelectorAll('button,[role="button"],a')].filter((x) => new RegExp(s).test((x.innerText || x.textContent || '').trim())).pop();
@@ -182,6 +189,44 @@ test('"I already sent it" credits the invite, survives a reload, and then goes a
   await openSection('Your checklist');
   await openAllPhases(page);   // the whole list, as above (flip triage C3)
   const t = await page.evaluate(() => (document.querySelector('.sheet:last-of-type')?.innerText || document.body.innerText || '').replace(/\s+/g, ' '));
+  const row = t.slice(t.indexOf('Send the invite'), t.indexOf('Send the invite') + 220);
+  expect(row).toMatch(/your plan did this/);
+});
+
+// The default path: Guests (the kit) → Your invite → Send. Signed out, "I
+// already sent it another way" records the invite as sent (owner, 11/29/2026),
+// the checklist credits "Send the invite", and the credit survives a reload.
+test('the default path: "I already sent it another way" in the kit credits "Send the invite", across a reload', async ({ page }) => {
+  await page.route(`${API}/**`, (r) => r.fulfill({ status: 200, json: [] }));
+  await page.addInitScript((e) => {
+    if (sessionStorage.getItem('seeded')) return;
+    sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e]));
+    localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
+    localStorage.setItem('ngw-welcomed', '1');
+    localStorage.setItem('ngw-v2-welcomed', '1');
+  // The kit's setup answers (plus-ones, kids, reply-by, her name and how guests
+  // reach her) are given, so Guests opens on its steps, as for theInviteHasOnePath.
+  }, { ...hostEvent(), startTime: '19:00', startTimeSource: 'host', venue: 'Ana’s place',
+    plusOnePolicy: 'plus_one_ok', kidsPolicy: 'kids_welcome', rsvpDeadline: dateIn(1), hostName: 'Ana Ruiz', hostContact: '(555) 010-2299' });
+  await page.goto(`${BASE}?elegant=1`);
+  await page.waitForFunction(() => (document.querySelector('.app')?.innerText || '').trim().length > 120, null, { timeout: 20_000 });
+  const stored = () => page.evaluate((id) => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events')).find((e) => e.id === id), EVENT_ID);
+  await openSectionByName(page, 'Guests', { settle: 700 });
+  await page.locator('[data-guests-kit] [data-step="invite"]').click();
+  await page.locator('[data-guests-kit="invite"] [data-open-send]').click();
+  const dialog = page.getByRole('dialog', { name: 'Send the invite' });
+  await expect(dialog).toBeVisible();
+  expect((await stored()).invitesSentAt || null, '(premise) not credited yet').toBe(null);
+  await dialog.locator('[data-another-way]').click();
+  await expect.poll(async () => typeof (await stored()).invitesSentAt, 'saying it went out credits the invite').toBe('string');
+  await page.reload();
+  await page.waitForFunction(() => (document.querySelector('.app')?.innerText || '').trim().length > 120, null, { timeout: 20_000 });
+  await openSectionByName(page, 'Your checklist', { settle: 700 });
+  await openAllPhases(page);
+  const t = await page.evaluate(() => (document.querySelector('.sheet:last-of-type')?.innerText || document.body.innerText || '').replace(/\s+/g, ' '));
+  expect(t).toContain('Send the invite');
   const row = t.slice(t.indexOf('Send the invite'), t.indexOf('Send the invite') + 220);
   expect(row).toMatch(/your plan did this/);
 });

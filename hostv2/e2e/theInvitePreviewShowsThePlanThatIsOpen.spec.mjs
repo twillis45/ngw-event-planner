@@ -10,7 +10,7 @@
 //
 // The open plan here is not in the saved list: Wanda's plan, which the app
 // carries in its own pool. Made-up plan and names.
-import { test, expect, partTitle } from './fixtures.mjs';
+import { test, expect, partTitle, openInviteDesign } from './fixtures.mjs';
 
 const NOT_SAVED = /isn’t saved in this browser/;
 const seed = async (page, last) => {
@@ -28,7 +28,7 @@ const seed = async (page, last) => {
 test('a plan open in the app, but not in this browser’s saved list, previews as the guest’s page', async ({ page }) => {
   await seed(page, 'ev-x-wanda');
   await page.goto('?open=invite');
-  await expect(partTitle(page)).toHaveText('Design this page', { timeout: 10_000 });
+  await openInviteDesign(page);   // Your invite → Design this page (F-24)
   // Premise: the open plan is not in the saved list the frame used to read.
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]')
     .some((e) => e && e.id === 'ev-x-wanda'))).toBe(false);

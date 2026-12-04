@@ -17,7 +17,21 @@
 //      button, 4.16:1.
 // axe-core 4.10.2 is the audit's version, injected as the audit's runner did
 // (bypassCSP). Made-up and built-in sample plans only; nothing is sent.
-import { test, expect, settled, sheetSettled, openSectionByName } from './fixtures.mjs';
+// THE AUDIT'S "DEFAULT SHELL" WAS THE OLD SHELL (#417 flip, 12/4/2026). It was
+// measured on main, where the old shell is the default. With the new shell the
+// default, the findings that live in the old shell's structure are pinned
+// ?shell=old, each with its counterpart on the new shell named beside it:
+//   2. the tiles: the new shell draws no tiles on the board; its own board is
+//      measured at 390 in "2. new shell (the default) …" below.
+//   3. Search at 390: the new shell's phone board has no Search button to
+//      return to; the new shell's opener is measured at 1440 ("3. new shell").
+//   5. the privacy notice: the new shell puts it in the page, not in a toast
+//      (theNewShellsNoticesSitInThePage, "without any switch the note sits in
+//      the page, not in a toast", which also counts no [data-toast-dim]).
+//   6. "Show less": ?open=invite opens Your invite in the Guests kit (audit
+//      F-24); the old sheet's button is pinned ?parts=old, and the kit's own
+//      on Design this page is measured the same way ("6. default …").
+import { test, expect, settled, sheetSettled, openSectionByName, openVendorCards } from './fixtures.mjs';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { PNG } from 'pngjs';
@@ -72,12 +86,18 @@ const tilesStayBelowTheFold = async (page) => {
   const top = await page.locator('.tile-b').first().evaluate((t) => t.getBoundingClientRect().top);
   expect(top, 'the tiles must start below the fold for this to measure the fade').toBeGreaterThan(await page.evaluate(() => innerHeight));
 };
-test('2. default shell, light at 390: the board has no serious or critical (tiles below the fold)', async ({ page }) => {
-  await sample(page, PHONE, 'light');
+test('2. ?shell=old, light at 390: the board has no serious or critical (tiles below the fold)', async ({ page }) => {
+  await sample(page, PHONE, 'light', '&shell=old');
   await page.reload();
   await settled(page);
   await page.waitForTimeout(1200);
   await tilesStayBelowTheFold(page);
+  expect(await seriousOrCritical(page)).toEqual([]);
+});
+test('2. new shell (the default), light at 390: the board has no serious or critical', async ({ page }) => {
+  await sample(page, PHONE, 'light');
+  await expect(page.locator('[data-shell]').first()).toBeVisible();
+  await page.waitForTimeout(1200);
   expect(await seriousOrCritical(page)).toEqual([]);
 });
 for (const vp of [PHONE, DESK]) {
@@ -92,7 +112,7 @@ for (const vp of [PHONE, DESK]) {
 
 // ── 3. Closing Search gives focus back to what opened it ─────────────────────
 const searchOpener = (page) => page.getByRole('button', { name: /^(Search|Search your plan|Find anything in your plan)$/ }).filter({ visible: true }).first();
-for (const [label, vp, query] of [['default', PHONE, ''], ['default', DESK, ''], ['new shell', DESK, '&parts=new&shell=new']]) {
+for (const [label, vp, query] of [['?shell=old', PHONE, '&shell=old'], ['default', DESK, ''], ['new shell', DESK, '&parts=new&shell=new']]) {
   for (const how of ['Escape', 'Done']) {
     test(`3. ${label} at ${vp[0]}: closing Search with ${how} returns focus to its opener`, async ({ page }) => {
       await sample(page, vp, 'light', query);
@@ -119,7 +139,8 @@ for (const [label, vp, query] of [['default', PHONE, ''], ['default', DESK, ''],
 // ── 4. The booking-status pill is a 44-tall target at 390 ────────────────────
 test('4. default shell at 390, People you’re hiring: each booking-status pill hit-tests 44 tall', async ({ page }) => {
   await sample(page, PHONE, 'light');
-  await openSectionByName(page, 'People you’re hiring');
+  // The cards are one tap down from the part page (openVendorCards).
+  await openVendorCards(page);
   await sheetSettled(page);
   const pills = page.locator('button.vc-pill[data-vaction="booking"]');
   await expect(pills.first()).toBeVisible();
@@ -150,7 +171,7 @@ const mapHost = (page) => page.route(/^http:\/\/ngw\.test(:\d+)?\//,
 const shot = async (page, clip) => PNG.sync.read(await page.screenshot({ clip, animations: 'disabled' }));
 for (const theme of ['light', 'dark']) {
   for (const vp of [PHONE, DESK]) {
-    test(`5. default shell, ${theme} at ${vp[0]}: the board is painted the same with the privacy notice up`, async ({ page, baseURL }) => {
+    test(`5. ?shell=old, ${theme} at ${vp[0]}: the board is painted the same with the privacy notice up`, async ({ page, baseURL }) => {
       await page.setViewportSize({ width: vp[0], height: vp[1] });
       await page.emulateMedia({ colorScheme: theme });
       await page.route(/posthog\.com/, (r) => r.fulfill({ status: 200, body: '{}' }));
@@ -159,7 +180,7 @@ for (const theme of ['light', 'dark']) {
         localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
       });
       await mapHost(page);
-      await page.goto(baseURL.replace('127.0.0.1', 'ngw.test') + `?elegant=1&theme=${theme}`);
+      await page.goto(baseURL.replace('127.0.0.1', 'ngw.test') + `?elegant=1&shell=old&theme=${theme}`);
       await settled(page);
       const notice = page.locator('.toast', { hasText: 'We count which parts of the app' });
       await expect(notice).toBeVisible({ timeout: 8000 });
@@ -211,9 +232,9 @@ const paintedRatio = async (page, loc) => {
   return { ratio: +rs[Math.floor(rs.length * 0.95)].toFixed(2), glyphs: rs.length };
 };
 for (const vp of [PHONE, DESK]) {
-  test(`6. default shell, dark at ${vp[0]}: "Show less" in the invite preview reads at 4.5:1, hovered and at rest`, async ({ page }) => {
-    await sample(page, vp, 'dark');
-    await page.goto('./?theme=dark&open=invite');
+  test(`6. ?parts=old, dark at ${vp[0]}: "Show less" in the invite preview reads at 4.5:1, hovered and at rest`, async ({ page }) => {
+    await sample(page, vp, 'dark', '&parts=old');
+    await page.goto('./?theme=dark&parts=old&open=invite');
     await settled(page);
     const btn = page.locator('.ivd-full');
     await expect(btn).toBeVisible({ timeout: 15_000 });
@@ -227,5 +248,31 @@ for (const vp of [PHONE, DESK]) {
     await btn.blur();
     await page.waitForTimeout(300);
     expect((await paintedRatio(page, btn)).ratio, 'at rest').toBeGreaterThanOrEqual(4.5);
+  });
+}
+// The same button on the default path: Your invite → Design this page in the
+// Guests kit (audit F-24), whose framed preview has its own "See the full
+// invite" / "Show less" (src/guestsKit/InvitePreview.jsx).
+for (const vp of [PHONE, DESK]) {
+  test(`6. default (Design this page), dark at ${vp[0]}: "Show less" in the invite preview reads at 4.5:1, hovered and at rest`, async ({ page }) => {
+    await sample(page, vp, 'dark');
+    await page.goto('./?theme=dark&open=invite');
+    await settled(page);
+    await page.locator('[data-guests-kit="invite"]').getByRole('button', { name: /Design this page/ }).first().click();
+    await expect(page.locator('[data-view="invite-design"]')).toBeVisible({ timeout: 15_000 });
+    const btn = page.locator('[data-view="invite-design"]').getByRole('button', { name: 'See the full invite' });
+    await expect(btn).toBeVisible();
+    await btn.click();
+    const less = page.locator('[data-view="invite-design"]').getByRole('button', { name: 'Show less' });
+    await expect(less).toBeVisible();
+    await less.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    const hovered = await paintedRatio(page, less);
+    expect(hovered.glyphs).toBeGreaterThan(8);
+    expect(hovered.ratio, 'hovered (where a tap leaves it)').toBeGreaterThanOrEqual(4.5);
+    await page.mouse.move(0, 0);
+    await less.blur();
+    await page.waitForTimeout(300);
+    expect((await paintedRatio(page, less)).ratio, 'at rest').toBeGreaterThanOrEqual(4.5);
   });
 }

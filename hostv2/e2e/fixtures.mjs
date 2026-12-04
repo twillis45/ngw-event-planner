@@ -282,6 +282,15 @@ export const partSurface = (page) =>
 export const partTitle = (page) =>
   page.locator('.sheet #sheet-title, [data-parts-kit]:not([data-under]) h1.lt, [data-guests-kit] h1.lt').last();
 
+// DESIGN THIS PAGE IS ONE TAP DOWN FROM YOUR INVITE (audit F-24, 12/3/2026):
+// `?open=invite` on the default path lands on the Guests kit's Your invite, by
+// its name; its "Design this page" row opens the design page, as she would.
+export const openInviteDesign = async (page, timeout = 10_000) => {
+  await expect(partTitle(page)).toHaveText('Your invite', { timeout });
+  await page.locator('[data-guests-kit="invite"] [data-open-design]').click({ timeout });
+  await expect(partTitle(page)).toHaveText('Design this page', { timeout });
+};
+
 // A STEP ON AN OPEN PART PAGE'S PATH (flip triage, 12/2/2026). Below 1440 the
 // path is folded to one "Start to finish" row; a spec that taps a step unfolds
 // it first, as she would. From 1440 (or on the checklist) it stands open.

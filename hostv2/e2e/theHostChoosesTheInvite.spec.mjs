@@ -17,7 +17,7 @@
 //      harness, every request answered here), and on the guest's invite.
 // Every name, address and number below is made up. Nothing is sent: every
 // request to the API or the auth project is answered by this file.
-import { test, expect, partTitle, withPartsOld } from './fixtures.mjs';
+import { test, expect, partTitle, withPartsOld, openInviteDesign } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
 import { dateIn, settled, sheetSettled } from './fixtures.mjs';
 
@@ -358,7 +358,7 @@ test.describe('the kit’s Design this page (the default)', () => {
   const openDesign = async (page, over) => {
     await seed(page, EVENT(over));
     await page.goto('?open=invite');
-    await expect(partTitle(page)).toHaveText('Design this page', { timeout: 10_000 });
+    await openInviteDesign(page);   // Your invite → Design this page (F-24)
     await expect(page.locator('[data-view="invite-design"]')).toBeVisible();
   };
   const framed = (page) => page.frameLocator('[data-invite-preview]');

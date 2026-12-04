@@ -17,7 +17,7 @@
 import { test, expect } from '@playwright/test';
 import { settled, openSectionByName, sheetSettled, partSurface, partTitle, openPartMore } from './fixtures.mjs';
 
-const boot = async (browser, [w, h, touch] = [390, 844, true], custom = null) => {
+const boot = async (browser, [w, h, touch] = [390, 844, true], custom = null, query = '') => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch });
   const page = await ctx.newPage();
   await page.route('https://e2e-mock.invalid/**', (r) => r.fulfill({ status: 200, json: { ok: true } }));
@@ -28,7 +28,7 @@ const boot = async (browser, [w, h, touch] = [390, 844, true], custom = null) =>
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.setItem('ngw-theme', 'light');
   }, custom);
-  await page.goto('./?elegant=1&noanalytics=1&theme=light');
+  await page.goto('./?elegant=1&noanalytics=1&theme=light' + query);
   await settled(page);
   await page.waitForTimeout(600);
   return { ctx, page };
@@ -77,8 +77,13 @@ test('Venue and Ask No Guesswork: their one field each is labeled, with an examp
   await ctx.close();
 });
 
-test('Messages: an empty history says "Nothing yet" and what will be listed; a load failure is its own row', async ({ browser }) => {
-  const { ctx, page } = await boot(browser);
+// ?parts=old (#417 flip, 12/4/2026): Messages opens Updates and questions in the
+// Guests kit on the default path (F-06), whose "Everything that went out" says
+// the same truths: messagesNeverCountWhatTheyCouldntRead ("a history that
+// answered empty still says nothing has gone out", "an unreachable history is
+// the note alone — never \"Nothing yet\"").
+test('?parts=old · Messages: an empty history says "Nothing yet" and what will be listed; a load failure is its own row', async ({ browser }) => {
+  const { ctx, page } = await boot(browser, undefined, null, '&parts=old');
   await open(page, 'Messages');
   const sheet = partSurface(page);
   await expect(sheet.locator('[data-messages-empty]')).toContainText('Sent from this plan');

@@ -91,7 +91,10 @@ test('a missing place and an unconfirmed time are asked for before the invite is
   expect(t).toContain('Vida’s place');
 });
 
-test('a complete invite skips the check', async ({ page }) => {
+// ?parts=old (#417 flip, 12/4/2026): this drives the old Guest list's "Invite
+// your guest list". On the default path the same is "on the kit’s Your invite,
+// a complete invite asks nothing and offers the send" below.
+test('?parts=old · a complete invite skips the check', async ({ page }) => {
   const ready = { ...EVENT, id: 'e2e-invite-ready', startTimeSource: 'host', venue: 'Vida’s place' };
   await page.route(`${API}/**`, (r) => r.fulfill({ status: 200, json: [] }));
   await page.route(`${API}/api/public/invite/${CODE}`, (r) => r.fulfill({
@@ -105,7 +108,7 @@ test('a complete invite skips the check', async ({ page }) => {
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, ready);
-  await page.goto(`${BASE}?elegant=1`);
+  await page.goto(`${BASE}?elegant=1&parts=old`);
   await page.waitForFunction(() => (document.querySelector('.app')?.innerText || '').trim().length > 120, null, { timeout: 20_000 });
   const tap = (re) => page.evaluate((s) => {
     const el = [...document.querySelectorAll('button,[role="button"],a')].filter((x) => new RegExp(s).test((x.innerText || '').trim())).pop();

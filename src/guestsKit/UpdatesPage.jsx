@@ -220,7 +220,14 @@ function WentOut({ ev, startOn = 'guests' }) {
           <div className="grp">
             {rows.map((e) => (
               <div className="row" key={e.key} data-went={e.key}>
-                <span className="nm">{e.who || e.what}<small>{[e.who ? e.what : null, e.how, e.when].filter(Boolean).join(' · ')}</small></span>
+                {/* Each entry's detail too (the helper's answer, a co-host's
+                    "Joined …" and "Invite email: …"), as the Messages sheet drew
+                    it: Messages opens this list on the default path (flip
+                    triage, 12/4/2026; theMessagesViewTellsTheTruth). */}
+                <span className="nm">{e.who || e.what}<small>{[e.who ? e.what : null, e.how, e.when].filter(Boolean).join(' · ')}</small>
+                  {(e.detail || []).map((d) => (
+                    <small key={d} data-went-detail>{e.detailTone ? <b className={e.detailTone === 'ok' ? 'ok' : 'warn'}>{d}</b> : d}</small>
+                  ))}</span>
                 <span className={'val' + (e.tone === 'ok' ? ' ok' : '')}>{e.status}</span>
               </div>
             ))}
