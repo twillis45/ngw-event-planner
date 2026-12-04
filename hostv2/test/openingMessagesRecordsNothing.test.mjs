@@ -10,7 +10,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(__dirname, '../..');
-const DIRS = ['src/guestsKit', 'hostv2/src', 'hostv4/src'];
+// hostv2 is the only shell (owner, 12/4/2026: hostv4 is retired).
+const DIRS = ['src/guestsKit', 'hostv2/src'];
 // A file that records invites: it calls invitesReachedEdit, or it is an
 // Invite* part that takes the shell's onReached to do it. The nudge queues
 // (NudgeSheet, NudgeTheList) record a nudge, not an invite, and are outside
