@@ -25,7 +25,7 @@ from ..emailer import send_approval_email, send_thread_email, is_email_configure
 from ..email_frame import frame, hue_for, paragraphs_html
 from ..outward import host_name_for, real_host_name
 from ..invite_email import compose_invite_email, invite_gaps
-from ..guest_links import guest_in, link_token
+from ..guest_links import guest_in, her_link_in, link_token
 from .invite_cards import card_url, stored_card_version
 from .rsvp import _assert_event_studio_read
 from .. import host_email
@@ -576,6 +576,18 @@ async def create_message(
         if stop_token:
             stop = email_stop_url(stop_token)
             stop_headers = {"List-Unsubscribe": f"<{stop}>", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"}
+        # HER OWN REPLY LINK (owner, 11/29/2026; every email to her, 12/4/2026):
+        # only for a guest on the SAVED event, and only to the address saved on
+        # her row. The invite puts it in its button; any other email (the
+        # nudge) gets it in place of the shared link in the host's words, so a
+        # reply from either lands on her row whatever she types.
+        link = None
+        g = guest_in(event_data, payload.guest_id)
+        if g and str(g.get("email") or "").strip().lower() == str(payload.recipient_email or "").strip().lower():
+            async with (await get_pool()).acquire() as lconn:
+                link = await link_token(lconn, event_id, event_data, payload.guest_id)
+        if link and not payload.invite:
+            body_text = her_link_in(body_text, (event_data or {}).get("rsvpCode"), link)
         html, body_plain = compose_message_email(
             event_data, body_text, payload.recipient_name, sender,
             email_stop_url(stop_token) if stop_token else None)
@@ -589,13 +601,6 @@ async def create_message(
             want = str(payload.invite_card_version or "").strip()
             v = await stored_card_version(event_id) if (code and want) else None
             v = v if v and v == want else None   # never a stale picture
-            # HER OWN REPLY LINK (owner, 11/29/2026): only for a guest on the
-            # SAVED event, and only to the address saved on her row.
-            g = guest_in(event_data, payload.guest_id)
-            link = None
-            if g and str(g.get("email") or "").strip().lower() == str(payload.recipient_email or "").strip().lower():
-                async with (await get_pool()).acquire() as lconn:
-                    link = await link_token(lconn, event_id, event_data, payload.guest_id)
             html, body_plain = compose_invite_email(
                 event_data, body_text, payload.recipient_name, sender,
                 email_stop_url(stop_token) if stop_token else None,
