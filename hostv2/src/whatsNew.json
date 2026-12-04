@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.1",
+    "headline": "Each part of your plan has its own page",
+    "bullets": [
+      "When you tap a part of your plan, its page rises from the row you tapped, so you can see where you came from.",
+      "Everything that was on a part’s old screen is still there: tap ⋯ at the top of its page.",
+      "On an iPad, a screen reader now hears each part in the side list with where it stands, like “Venue, Done.”"
+    ]
+  },
+  {
     "date": "2026-12-03",
     "through": "v2026.12.03.9",
     "headline": "Your guests see who reads their questions",
