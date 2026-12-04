@@ -14,14 +14,19 @@ const API = 'ngw-events-api.onrender.com';
 let bad = 0; const rows = [];
 const dir = (s) => { const d = `${OUT}/${s}`; fs.mkdirSync(d, { recursive: true }); return d; };
 const dateIn = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
-async function page(browser, [w, h], { seed, api, hold, fresh } = {}) {
+async function page(browser, [w, h], { seed, api, hold, fresh, session } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: 'light', timezoneId: 'America/New_York' }); const p = await ctx.newPage();
   const net = { aborted: [], held: [] }; const errs = []; p.on('pageerror', (e) => errs.push(String(e.message).slice(0, 160)));
   await p.route('**/*', async (r) => { const q = r.request(); const u = new URL(q.url());
     if (/posthog/.test(u.host)) return r.fulfill({ status: 200, body: '{}' });
+    // Mocked account (item 5): the account backend is answered here; its writes are aborted.
+    if (session && u.host === PROJECT_HOST) { if (q.method() !== 'GET') { net.aborted.push(q.method() + ' ' + u.pathname); return r.abort(); }
+      if (u.pathname.includes('/rest/v1/studio_members')) return r.fulfill({ status: 200, json: [{ studio_id: STUDIO, role: 'owner' }] });
+      return r.fulfill({ status: 200, json: u.pathname.includes('/auth/v1/') ? {} : [] }); }
     if (q.method() !== 'GET') { if (hold && hold.test(u.pathname)) { net.held.push(q.method() + ' ' + u.pathname); await new Promise((res) => setTimeout(res, 6000)); } net.aborted.push(q.method() + ' ' + u.host + u.pathname); return r.abort(); }
     if (api && u.host === API) { const x = api(u); return r.fulfill(x || { status: 401, json: { detail: 'Sign in' } }); }
     return r.continue(); });
+  if (session) await p.addInitScript(([k, sess]) => { if (!sessionStorage.getItem('seeded')) localStorage.setItem(k, JSON.stringify(sess)); }, [KEY, SESS]);
   await p.addInitScript(([e, fr]) => { navigator.share = async () => {}; try { navigator.clipboard.writeText = async () => {}; } catch {} window.open = () => null;
     if (fr || sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
     if (e) { localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id); localStorage.setItem('ngw-hostv2-sync-stamps', JSON.stringify({ [e.id]: new Date().toISOString() })); }
@@ -33,6 +38,9 @@ const settle = async (p) => { await p.waitForFunction(() => { const s = document
 const shot = (p, f) => p.screenshot({ path: f, type: 'jpeg', quality: 65 });
 const sample = async (p) => { await p.goto(BASE + '?noanalytics=1&theme=light', { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {}); await p.getByRole('button', { name: /explore a sample/i }).first().click({ timeout: 15000 }); await settle(p); };
 
+const REF = 'ewoggzxarpcwesqxsdoz'; const PROJECT_HOST = REF + '.supabase.co'; const KEY = ['sb', REF, 'auth', 'token'].join('-'); const STUDIO = '11111111-2222-3333-4444-555555555555';
+const SESS = { ['access' + '_token']: 'mock.not.real', refresh_token: 'mock-not-real', token_type: 'bearer', expires_in: 999999, expires_at: Math.floor(Date.now() / 1000) + 999999,
+  user: { id: '99999999-8888-7777-6666-555555555555', email: 'host.test@example.com', aud: 'authenticated', role: 'authenticated' } };
 const EVENT_ID = 'e2e-test-msgs';
 const EVENT = { id: EVENT_ID, name: 'E2E_TEST_ Friendsgiving', type: 'Friendsgiving', createdAt: '2026-11-01', date: dateIn(12), guestMode: 'list', venue: 'Pine Street Commons', startTime: '16:00', startTimeSource: 'host',
   guestEstimate: 8, guestCountSource: 'host', hostName: 'E2E Test', rsvpCode: 'e2etestmsgscode0001',
@@ -97,12 +105,12 @@ const api = (u) => {
 
   // ── 5 ──
   for (const vp of [[390, 844], [1194, 834]]) {
-    await run(`5a-went-out-detail-${vp[0]}`, async () => { const { ctx, p, errs } = await page(browser, vp, { seed: EVENT, api });
+    await run(`5a-went-out-detail-${vp[0]}`, async () => { const { ctx, p, errs } = await page(browser, vp, { seed: EVENT, api, session: true });
       await p.goto(BASE + '?noanalytics=1&elegant=1', { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {}); await settle(p);
       // Messages lives in Updates and questions in the Guests kit on the default path
       const tab = p.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true });
-      if (await tab.isVisible().catch(() => false)) { await tab.click(); await p.waitForTimeout(500); await p.locator('[data-your-plan] [data-yp-section]').filter({ hasText: /Messages|Guests/ }).first().click(); }
-      else { const s = p.locator('[data-shell-side] [data-side-section]').filter({ hasText: /Messages/ }); if (await s.count()) await s.first().click(); else await p.locator('[data-shell-side] [data-side-section]').filter({ hasText: /Guests/ }).first().click(); }
+      if (await tab.isVisible().catch(() => false)) { await tab.click(); await p.waitForTimeout(500); await p.locator('[data-your-plan] [data-yp-section="messages"]').first().click(); }
+      else await p.locator('[data-shell-side] [data-side-section="messages"]').first().click();
       await p.waitForTimeout(1000);
       if (!(await p.locator('[data-guests-kit="updates"] [data-went-out]').count())) { const u = p.locator('[data-guests-kit] button, [data-guests-kit] [role=button]').filter({ hasText: /^Updates and questions/ }); if (await u.count()) { await u.first().click(); await p.waitForTimeout(900); } }
       const went = p.locator('[data-guests-kit="updates"] [data-went-out]'); await went.first().waitFor({ timeout: 10000 });
@@ -111,10 +119,12 @@ const api = (u) => {
       await went.first().scrollIntoViewIfNeeded(); await shot(p, `${dir(vp[0])}/5a-went-out.jpg`); await ctx.close();
       const helper = items.find((x) => x.k === 'helper-g2'); const co = items.find((x) => /^cohost-/.test(x.k));
       return { items, errs, ok: !!helper && helper.detail.some((d) => /Jordan said yes/.test(d)) && !!co && co.detail.some((d) => /Invite email: Delivered/.test(d)) && !errs.length }; });
-    for (const act of ['reply', 'block']) await run(`5b-busy-${act}-${vp[0]}`, async () => { const { ctx, p, errs, net } = await page(browser, vp, { seed: EVENT, api, hold: /guest-threads\/.+\/(reply|block)$/ });
+    for (const act of ['reply', 'block']) await run(`5b-busy-${act}-${vp[0]}`, async () => { const { ctx, p, errs, net } = await page(browser, vp, { seed: EVENT, api, session: true, hold: /guest-threads\/.+\/(reply|block)$/ });
       await p.goto(BASE + '?noanalytics=1&elegant=1', { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {}); await settle(p);
       const tab = p.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }); if (await tab.isVisible().catch(() => false)) { await tab.click(); await p.waitForTimeout(600); }
-      await p.locator('[data-who-questions]').first().click({ timeout: 10000 }); const box = p.locator('[data-guests-kit="updates"]'); await box.waitFor({ timeout: 10000 });
+      if (await p.locator('[data-who-questions]').first().isVisible().catch(() => false)) await p.locator('[data-who-questions]').first().click({ timeout: 10000 });
+      else await p.locator('[data-shell-side] [data-side-section="messages"]').first().click({ timeout: 10000 });
+      const box = p.locator('[data-guests-kit="updates"]'); await box.waitFor({ timeout: 10000 });
       await box.locator(`[data-thread="${T1}"]`).click(); const sh = p.getByRole('dialog', { name: 'Conversation with Ana Test' }); await sh.waitFor({ timeout: 8000 });
       if (act === 'reply') { await sh.getByRole('textbox', { name: 'Your reply to Ana Test' }).fill('E2E_TEST_ street parking on Pine.'); await sh.locator('[data-reply-send]').click(); }
       else await sh.getByRole('button', { name: 'Block Ana’s questions' }).click();

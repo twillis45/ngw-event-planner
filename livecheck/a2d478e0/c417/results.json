@@ -1,0 +1,303 @@
+[
+ {
+  "k": "3-phone-tabs-and-parts",
+  "tabs": [
+   "Next step",
+   "Your plan",
+   "The Day",
+   "After"
+  ],
+  "ttBar": 0,
+  "n": 20,
+  "parts": [
+   {
+    "key": "venue",
+    "kit": "venue",
+    "sheet": null,
+    "planGone": false,
+    "back": "in-page",
+    "returned": true
+   },
+   {
+    "key": "guests",
+    "kit": null,
+    "sheet": null,
+    "planGone": false,
+    "back": "browser",
+    "returned": true
+   },
+   {
+    "key": "food",
+    "kit": "food",
+    "sheet": null,
+    "planGone": false,
+    "back": "in-page",
+    "returned": true
+   },
+   {
+    "key": "budget",
+    "kit": "money",
+    "sheet": null,
+    "planGone": false,
+    "back": "browser",
+    "returned": true
+   },
+   {
+    "key": "vendors",
+    "kit": "vendors",
+    "sheet": null,
+    "planGone": false,
+    "back": "in-page",
+    "returned": true
+   },
+   {
+    "key": "space",
+    "kit": "space",
+    "sheet": null,
+    "planGone": false,
+    "back": "browser",
+    "returned": true
+   },
+   {
+    "key": "seating",
+    "kit": "seating",
+    "sheet": null,
+    "planGone": false,
+    "back": "in-page",
+    "returned": true
+   },
+   {
+    "key": "tasks",
+    "kit": "checklist",
+    "sheet": null,
+    "planGone": false,
+    "back": "browser",
+    "returned": true
+   },
+   {
+    "key": "calendar",
+    "kit": null,
+    "sheet": "Calendar",
+    "planGone": false,
+    "back": "in-page",
+    "returned": true
+   },
+   {
+    "key": "decisions",
+    "kit": "calls",
+    "sheet": null,
+    "planGone": false,
+    "back": "browser",
+    "returned": true
+   },
+   {
+    "key": "risks",
+    "kit": "risks",
+    "sheet": null,
+    "planGone": false,
+    "back": "in-page",
+    "returned": true
+   },
+   {
+    "key": "messages",
+    "kit": null,
+    "sheet": null,
+    "planGone": false,
+    "back": "browser",
+    "returned": true
+   },
+   {
+    "key": "split",
+    "kit": null,
+    "sheet": "Split the costs",
+    "planGone": false,
+    "back": "in-page",
+    "returned": true
+   },
+   {
+    "key": "meaning",
+    "kit": "meaning",
+    "sheet": null,
+    "planGone": false,
+    "back": "browser",
+    "returned": true
+   },
+   {
+    "key": "family",
+    "kit": null,
+    "sheet": "Share with family",
+    "planGone": false,
+    "back": "in-page",
+    "returned": true
+   },
+   {
+    "key": "cohosts",
+    "kit": null,
+    "sheet": "Co-hosts",
+    "planGone": false,
+    "back": "browser",
+    "returned": true
+   },
+   {
+    "key": "ask",
+    "kit": null,
+    "sheet": "Ask No Guesswork",
+    "planGone": false,
+    "back": "in-page",
+    "returned": true
+   },
+   {
+    "key": "help",
+    "kit": null,
+    "sheet": "Feeling stuck?",
+    "planGone": false,
+    "back": "browser",
+    "returned": true
+   },
+   {
+    "key": "settings",
+    "kit": null,
+    "sheet": "You & settings",
+    "planGone": false,
+    "back": "in-page",
+    "returned": true
+   },
+   {
+    "key": "pass",
+    "kit": null,
+    "sheet": "The One-Event Pass",
+    "planGone": false,
+    "back": "browser",
+    "returned": true
+   }
+  ],
+  "side": false,
+  "errs": [],
+  "ok": false
+ },
+ {
+  "k": "4-layout-1194",
+  "side": true,
+  "tabs": false,
+  "menu": true,
+  "columns": [
+   "data-shell-pane:261-1193",
+   "data-shell-side:1-261",
+   "data-shell-view:261-1193",
+   "data-shell:0-1194"
+  ],
+  "columnsAfterOpen": [
+   "data-parts-kit:261-1193",
+   "data-shell-pane:261-1193",
+   "data-shell-side:1-261",
+   "data-shell-view:261-1193",
+   "data-shell:0-1194"
+  ],
+  "errs": [],
+  "ok": true,
+  "judge": "by screenshot"
+ },
+ {
+  "k": "4-layout-820",
+  "side": false,
+  "tabs": false,
+  "menu": true,
+  "columns": [
+   "data-shell:0-820",
+   "data-shellmenu:0-820"
+  ],
+  "columnsAfterOpen": [
+   "data-shell:0-820",
+   "data-shellmenu:0-820"
+  ],
+  "errs": [],
+  "ok": true,
+  "judge": "by screenshot"
+ },
+ {
+  "k": "4-layout-1440",
+  "side": true,
+  "tabs": false,
+  "menu": true,
+  "columns": [
+   "data-shell-pane:285-1415",
+   "data-shell-side:25-285",
+   "data-shell-view:285-1415",
+   "data-shell:24-1416"
+  ],
+  "columnsAfterOpen": [
+   "data-parts-kit:285-1415",
+   "data-shell-side:25-285",
+   "data-shell:24-1416"
+  ],
+  "errs": [],
+  "ok": true,
+  "judge": "by screenshot"
+ },
+ {
+  "k": "5a-went-out-detail-390",
+  "ok": false,
+  "err": "locator.waitFor: Timeout 10000ms exceeded."
+ },
+ {
+  "k": "5b-busy-reply-390",
+  "ok": false,
+  "err": "locator.click: Timeout 10000ms exceeded."
+ },
+ {
+  "k": "5b-busy-block-390",
+  "ok": false,
+  "err": "locator.click: Timeout 10000ms exceeded."
+ },
+ {
+  "k": "5a-went-out-detail-1194",
+  "items": [
+   {
+    "k": "ledger-You’re invited",
+    "val": "Handed off by text",
+    "detail": []
+   },
+   {
+    "k": "helper-g2",
+    "val": "Handed off by text",
+    "detail": [
+     "Jordan said yes · Nov 20, 8:30 AM"
+    ]
+   }
+  ],
+  "errs": [],
+  "ok": false
+ },
+ {
+  "k": "5b-busy-reply-1194",
+  "ok": false,
+  "err": "locator.click: Timeout 10000ms exceeded."
+ },
+ {
+  "k": "5b-busy-block-1194",
+  "ok": false,
+  "err": "locator.click: Timeout 10000ms exceeded."
+ },
+ {
+  "k": "7-offline-reload-390",
+  "serviceWorkers": 1,
+  "shellBefore": 1,
+  "shellAfterOfflineReload": 1,
+  "reloadErr": null,
+  "bodyStart": "No signal — showing your saved plan. Up to date as of a moment ago. Sample Saturday, January 16 · 43 days Margaret Adeyemi's Retirement Celebration ▾ 4 of 7 han",
+  "errs": [],
+  "ok": true,
+  "note": "known watch item; report only"
+ },
+ {
+  "k": "7-offline-reload-1194",
+  "serviceWorkers": 1,
+  "shellBefore": 29,
+  "shellAfterOfflineReload": 29,
+  "reloadErr": null,
+  "bodyStart": "Icons only Margaret Adeyemi's Retirement Celebration ▾ Saturday, January 16 · 43 days , your plans , Search ⌘K Next step Your plan The Day After Your plan · 4 o",
+  "errs": [],
+  "ok": true,
+  "note": "known watch item; report only"
+ }
+]

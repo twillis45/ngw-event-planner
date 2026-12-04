@@ -1,0 +1,118 @@
+[
+ {
+  "k": "5a-went-out-detail-390",
+  "items": [
+   {
+    "k": "email-m2",
+    "val": "Delivered",
+    "detail": []
+   },
+   {
+    "k": "ledger-You’re invited",
+    "val": "Handed off by text",
+    "detail": []
+   },
+   {
+    "k": "helper-g2",
+    "val": "Handed off by text",
+    "detail": [
+     "Jordan said yes · Nov 20, 8:30 AM"
+    ]
+   },
+   {
+    "k": "cohost-cohost.test@example.com",
+    "val": "Joined",
+    "detail": [
+     "Joined Nov 20, 7:45 AM",
+     "Invite email: Delivered"
+    ]
+   }
+  ],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "5b-busy-reply-390",
+  "busy": "Sending your reply to Ana…",
+  "busyGoneAfter": true,
+  "afterAbort": "Your reply didn’t send. Check your connection and try again.",
+  "held": [
+   "POST /api/events/e2e-test-msgs/guest-threads/11111111-1111-4111-8111-111111111111/reply"
+  ],
+  "sentAnywhere": [
+   "POST ngw-events-api.onrender.com/api/cohosts/claim",
+   "POST ngw-events-api.onrender.com/api/cohosts/claim",
+   "POST /rest/v1/events",
+   "POST /rest/v1/events",
+   "POST /rest/v1/studio_settings",
+   "POST /rest/v1/studio_settings",
+   "POST /rest/v1/studio_settings",
+   "POST ngw-events-api.onrender.com/api/events/e2e-test-msgs/guest-threads/11111111-1111-4111-8111-111111111111/reply"
+  ],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "5b-busy-block-390",
+  "busy": "Blocking Ana’s questions…",
+  "busyGoneAfter": true,
+  "afterAbort": "That didn’t save. Try again.",
+  "held": [
+   "POST /api/events/e2e-test-msgs/guest-threads/11111111-1111-4111-8111-111111111111/block"
+  ],
+  "sentAnywhere": [
+   "POST ngw-events-api.onrender.com/api/cohosts/claim",
+   "POST ngw-events-api.onrender.com/api/cohosts/claim",
+   "POST /rest/v1/events",
+   "POST /rest/v1/events",
+   "POST /rest/v1/studio_settings",
+   "POST /rest/v1/studio_settings",
+   "POST /rest/v1/studio_settings",
+   "POST ngw-events-api.onrender.com/api/events/e2e-test-msgs/guest-threads/11111111-1111-4111-8111-111111111111/block"
+  ],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "5a-went-out-detail-1194",
+  "items": [
+   {
+    "k": "email-m2",
+    "val": "Delivered",
+    "detail": []
+   },
+   {
+    "k": "ledger-You’re invited",
+    "val": "Handed off by text",
+    "detail": []
+   },
+   {
+    "k": "helper-g2",
+    "val": "Handed off by text",
+    "detail": [
+     "Jordan said yes · Nov 20, 8:30 AM"
+    ]
+   },
+   {
+    "k": "cohost-cohost.test@example.com",
+    "val": "Joined",
+    "detail": [
+     "Joined Nov 20, 7:45 AM",
+     "Invite email: Delivered"
+    ]
+   }
+  ],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "5b-busy-reply-1194",
+  "ok": false,
+  "err": "locator.click: Timeout 10000ms exceeded."
+ },
+ {
+  "k": "5b-busy-block-1194",
+  "ok": false,
+  "err": "locator.click: Timeout 10000ms exceeded."
+ }
+]

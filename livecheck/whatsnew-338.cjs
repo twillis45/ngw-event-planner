@@ -12,7 +12,10 @@ const WANT_HEAD = process.env.WANT_HEAD || 'A new Guests screen';
     const p = await c.newPage(); p.setDefaultTimeout(8000);
     try { await p.goto(U); await p.evaluate(() => { localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); });
       await p.goto(U, { waitUntil: 'networkidle' }).catch(() => {}); await p.waitForTimeout(2000);
-      if (await p.locator('.srail-row').count()) await p.locator('.srail-row', { hasText: 'You & settings' }).first().click();
+      // #417 (a2d478e0): the new shell is the default. Phone: the Your plan tab, then its settings row; tablet and up: the sidebar.
+      if (await p.locator('[data-shell-tabs]').isVisible().catch(() => false)) { await p.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }).click(); await p.locator('[data-your-plan] [data-yp-section="settings"]').first().click(); }
+      else if (await p.locator('[data-shell-side] [data-side-section="settings"]').isVisible().catch(() => false)) await p.locator('[data-shell-side] [data-side-section="settings"]').first().click();
+      else if (await p.locator('.srail-row').count()) await p.locator('.srail-row', { hasText: 'You & settings' }).first().click();
       else if (await p.locator('[data-tt-bar]').count()) { await p.evaluate(() => { const a = document.querySelector('.app'); if (a) a.scrollTop = 0; }); await p.waitForTimeout(500);
         await p.locator('[data-tt-bar]').getByRole('button', { name: 'All sections' }).click(); await p.locator('.sheet').last().locator('[data-door]', { hasText: 'You & settings' }).first().click(); }
       else { await p.locator('.ev-eyebrow').first().click(); await p.locator('.navrow', { hasText: 'You & settings' }).first().click(); } await p.waitForTimeout(1200);
