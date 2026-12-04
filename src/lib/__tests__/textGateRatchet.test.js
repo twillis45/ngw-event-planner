@@ -486,7 +486,12 @@ const ROOT = path.join(__dirname, '..', '..', '..');
 // docs/legal/SECURITY_POLICY_DRAFT.md with no app code in it. The page IS the
 // content. (policy-facts takes the same step for thePoliciesDescribeTheApp;
 // whichever merges second makes it 76.)
-const MAX_HOSTV2_TEXT_GATES = 76;
+// 76 → 77 (12/4/2026, owner's iPad: signed in, told to sign in):
+// aSignedInHostIsToldTheRealCause.test.js sweeps every supabase sign-out call
+// in both apps for scope: 'local'. The claim is about EVERY call site,
+// including ones no e2e reaches (the account-deleted path), so the source is
+// the evidence. Its behavior halves (the send gate, authedFetch) run in jest.
+const MAX_HOSTV2_TEXT_GATES = 77;
 
 const walk = (d, out = []) => {
   if (!fs.existsSync(d)) return out;

@@ -26,11 +26,13 @@ describe('the invite shows what guests see', () => {
     expect(frame().getAttribute('src')).toBe('../hostv2/?invite-preview=' + encodeURIComponent('cust-abc 1'));
     expect(frame().getAttribute('title')).toBe('The page guests open');
   });
-  it('sits after the message and before the rules', () => {
+  // Owner-approved invite renders, frame 1 (12/4/2026): the page guests open
+  // comes first, then Message, Rules and Design as one row each.
+  it('comes first, before the Message and Rules rows', () => {
     mount(ev);
-    const heads = [...host.querySelectorAll('h3.sh')].map((h) => h.textContent);
-    expect(heads.indexOf('The page they open')).toBe(heads.indexOf('The message they get') + 1);
-    expect(heads.indexOf('Rules')).toBeGreaterThan(heads.indexOf('The page they open'));
+    const order = [...host.querySelectorAll('[data-preview-frame], [data-invite-row]')]
+      .map((el) => (el.hasAttribute('data-preview-frame') ? 'preview' : el.getAttribute('data-invite-row')));
+    expect(order.slice(0, 3)).toEqual(['preview', 'message', 'rules']);
   });
   it('"See the full invite" opens it full height in place, and back', () => {
     mount(ev);

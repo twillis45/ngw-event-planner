@@ -10,11 +10,32 @@
   },
   {
     "date": "2026-12-04",
+    "through": "v2026.12.04.7",
     "headline": "Your invite opens on the page guests see",
     "bullets": [
       "Your invite now starts with the page guests open. Tap it to change how it looks.",
       "Message, Rules and Design are one row each, and each opens its own page. Plus-ones, kids, gifts and the reply-by date are on Rules.",
       "Anything missing is fixed right in its row, and a suggested start time is confirmed with one tap on “That’s right”."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.6",
+    "headline": "Send names the real reason, and you stay signed in",
+    "bullets": [
+      "When a send can’t go out, the sheet now names why: you’re offline, a change is still saving, your sign-in ran out, or the plan is saved to another account. It mentions your connection only when you’re offline.",
+      "Invites, nudges, updates to guests, a vendor’s details and a helper’s job all check the same way before anything is sent.",
+      "Signed in, Messages no longer tells you to sign in when your sign-in just needs renewing; it renews it and loads. Signing out on one device no longer signs you out on the others."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.5",
+    "headline": "A tidier iPad screen",
+    "bullets": [
+      "On an iPad held sideways, the bar at the top of Next step now says Next step. It used to name a part of your plan that wasn’t the one on screen.",
+      "On an iPad held sideways, the extra menu button beside the list of places is gone from every page, The Day included. Held upright, the menu button stays.",
+      "In the light look, “Then, in order” now has the same room above it as the other cards. In the dark look, so does “Who’s confirmed” on Your plan."
     ]
   },
   {
@@ -30,10 +51,10 @@
   {
     "date": "2026-12-04",
     "through": "v2026.12.04.1",
-    "headline": "Each part of your plan has its own page",
+    "headline": "A new layout, and each part of your plan has its own page",
     "bullets": [
-      "When you tap a part of your plan, its page rises from the row you tapped, so you can see where you came from.",
-      "Everything that was on a part’s old screen is still there: tap ⋯ at the top of its page.",
+      "The new layout is now everyone’s. On a phone, four tabs along the bottom take you to Next step, Your plan, The Day and After. On an iPad, a list down the side holds those places and each part of your plan.",
+      "Guests, Food, your venue, your money and the other main parts now open as their own pages. Each rises from the row you tapped, and everything from its old screen is under ⋯ at the top. Tools like Calendar, Split the costs and Co-hosts still open as a sheet.",
       "On an iPad, a screen reader now hears each part in the side list with where it stands, like “Venue, Done.”"
     ]
   },
@@ -107,18 +128,9 @@
     "through": "v2026.12.03.6",
     "headline": "A plan from your other account says where it lives",
     "bullets": [
-      "A plan made while you were signed in to another account is no longer called changed or missing. You & settings says which account it’s saved to, and your changes here wait on this device until you sign in there.",
+      "A plan made while you were signed in to another account is no longer called changed or missing, and it’s never saved into the account you’re in now. You & settings says which account it’s saved to, and your changes here wait on this device until you sign in there.",
       "From there you can switch to that account, save a copy to the account you’re in (named “(copy)”, without the original’s replies, invite records or pass), or remove it from this device. Its own account always keeps it.",
-      "Retry now shows only for a plan with its own unsent change, and says only how that plan went."
-    ]
-  },
-  {
-    "date": "2026-12-03",
-    "through": "v2026.12.03.6",
-    "headline": "Retry only tries the plan you’re looking at",
-    "bullets": [
-      "Retry now shows only when this plan has a change waiting, and it tells you about this plan alone. Before, it could appear on a plan that was already synced and report another plan's problem.",
-      "A plan made while signed in to a different account is never saved into the account you're signed in to now. Its changes wait on this device for its own account."
+      "Retry now shows only when this plan has a change waiting, and it tells you about this plan alone. Before, it could appear on a plan that was already synced and report another plan’s problem."
     ]
   },
   {
@@ -181,7 +193,7 @@
     "headline": "Sending the invite saves your changes first",
     "bullets": [
       "When you add or change a guest’s email and tap Send right away, the invite now waits a moment for your change to save, then goes out. Before, it could say “not saved to your account yet” and send nothing.",
-      "If your changes can’t save, nothing is sent, and the sheet says why and what to do.",
+      "If your changes can’t save, nothing is sent, and the sheet says so.",
       "A guest with no email or phone is now named under “Can’t reach yet”, with “Copy the invite” so you can send it yourself."
     ]
   },
@@ -296,7 +308,7 @@
     "headline": "Common problems read the same in every plan",
     "bullets": [
       "The final headcount, running out of ice or drinks, weather, a vendor who cancels, setup running late and cleanup now read the same way in every kind of event, each with one short fix and a page to open.",
-      "Each shows only when it applies: weather only when part of your event is outside, a vendor cancelling only once you’ve booked one."
+      "Each shows only when it applies: weather only when part of your event is outside, a vendor canceling only once you’ve booked one."
     ]
   },
   {
@@ -430,15 +442,6 @@
     "bullets": [
       "When dinner starts after people arrive, the note you send reads \"2:00 PM, dinner at 3:00 PM\", exactly like your guests' page.",
       "After the party, tapping Record it with no number no longer records zero people. It asks you to add a count."
-    ]
-  },
-  {
-    "date": "2026-12-01",
-    "headline": "Your plan has a new home",
-    "bullets": [
-      "On a phone, four tabs along the bottom take you to Next step, Your plan, The Day and After. On an iPad, the same places are in a list down the side.",
-      "Your plan lists every part of your event, with what still needs you. Food, your venue, your money and the other parts now open as their own pages, one question at a time.",
-      "Nothing was taken away: everything you could do before is still there."
     ]
   },
   {
