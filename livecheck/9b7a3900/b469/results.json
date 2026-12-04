@@ -1,0 +1,126 @@
+[
+ {
+  "k": "1 preview-first @390",
+  "ok": true,
+  "title": "Your invite",
+  "frame": {
+   "y": 102,
+   "absY": 102,
+   "h": 240
+  },
+  "rowKeys": [
+   "message",
+   "rules",
+   "design"
+  ],
+  "rowText": [
+   "Message As written",
+   "Rules Plus-ones yes · Kids yes · Replies by Dec 12",
+   "Design Match my event"
+  ]
+ },
+ {
+  "k": "2 row message @390",
+  "ok": true,
+  "title": "Message",
+  "kit": "invite-message",
+  "sheets": 0,
+  "backTo": "Your invite"
+ },
+ {
+  "k": "2 row rules @390",
+  "ok": true,
+  "title": "Rules",
+  "kit": "invite-rules",
+  "sheets": 0,
+  "backTo": "Your invite"
+ },
+ {
+  "k": "2 row design @390",
+  "ok": true,
+  "title": "Design this page",
+  "kit": "invite-design",
+  "sheets": 0,
+  "backTo": "Your invite"
+ },
+ {
+  "k": "1 preview-first @1440",
+  "ok": true,
+  "title": "Your invite",
+  "frame": {
+   "y": 96,
+   "absY": 117,
+   "h": 240
+  },
+  "rowKeys": [
+   "message",
+   "rules",
+   "design"
+  ],
+  "rowText": [
+   "Message As written",
+   "Rules Plus-ones yes · Kids yes · Replies by Dec 12",
+   "Design Match my event"
+  ]
+ },
+ {
+  "k": "2 row message @1440",
+  "ok": true,
+  "title": "Message",
+  "kit": "invite-message",
+  "sheets": 0,
+  "backTo": "Your invite"
+ },
+ {
+  "k": "2 row rules @1440",
+  "ok": true,
+  "title": "Rules",
+  "kit": "invite-rules",
+  "sheets": 0,
+  "backTo": "Your invite"
+ },
+ {
+  "k": "2 row design @1440",
+  "ok": true,
+  "title": "Design this page",
+  "kit": "invite-design",
+  "sheets": 0,
+  "backTo": "Your invite"
+ },
+ {
+  "k": "3 missing time → That’s right",
+  "ok": true,
+  "gap": "The time guests arrive Not confirmed We suggested 6:00 PM. Guests won’t see an hour until you say it’s right. That’s right Change",
+  "suggested": "We suggested 6:00 PM. Guests won’t see an hour until you say it’s right.",
+  "sendOff": true,
+  "why": "1 thing above before it can go out.",
+  "lit": [
+   "That’s right"
+  ],
+  "afterTap": {
+   "startTimeSource": "host",
+   "startTime": "18:00"
+  },
+  "done": "Time confirmed: 6:00 PM. Undo"
+ },
+ {
+  "k": "4 Austin TX 78701 → ZIP+state",
+  "ok": true,
+  "how": "label",
+  "venue": {
+   "venueKind": "",
+   "venueAddress": "",
+   "venueCity": "Austin",
+   "venueState": "TX",
+   "venueZip": "78701",
+   "venueStreet": "",
+   "venue": "Austin TX 78701",
+   "venueConfirmed": false
+  }
+ },
+ {
+  "k": "5 console/page errors",
+  "ok": true,
+  "errs": []
+ }
+]

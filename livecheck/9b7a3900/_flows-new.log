@@ -1,1 +1,6 @@
 ok   create@390 heads 1 ctrls 7 kit null gk null sheet null dialogs [] side false errs 0
+ok   create@1194 heads 1 ctrls 32 kit null gk null sheet null dialogs [] side false errs 0
+ok   create@1440 heads 1 ctrls 32 kit null gk null sheet null dialogs [] side false errs 0
+ok   guests@390 heads 5 ctrls 33 kit null gk guests sheet null dialogs ["Guests"] side false errs 0
+ok   guests@1194 heads 4 ctrls 55 kit null gk guests sheet null dialogs ["Guests"] side false errs 0
+ok   guests@1440 heads 4 ctrls 56 kit null gk guests sheet null dialogs ["Guests"] side false errs 0
