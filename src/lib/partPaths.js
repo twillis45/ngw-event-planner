@@ -11,7 +11,7 @@ import { decisionIdentityFor } from './selectedAction';
 import { actionRoute } from './taskRoute';
 import { resolveRoute } from './routeResolver';
 import { bringingTally } from './foodBringing';
-import { dietCountsFor, mealTally } from './dietRows';
+import { dietCountsFor, mealTally, mealsOpenLine } from './dietRows';
 import { venueFor } from './venueFor';
 import { venueParked } from './venuePark';
 import { derivePlaceIntelligence } from './placeIntelligence';
@@ -60,7 +60,7 @@ export const FOOD_PART = {
     // said there, and the step stays open while any are.
     { k: 'diet', label: 'Dietary needs', done: (s) => (s.dietNoted || !!s.dietPicked) && !s.mealsOpen,
       value: (s) => [s.dietPicked || s.dietLine || (s.dietNoted ? 'Noted' : 'Not noted yet'),
-        s.mealsOpen ? s.mealsOpen + plural(s.mealsOpen, ' meal', ' meals') + ' unanswered' : null].filter(Boolean).join(' · ') },
+        mealsOpenLine(s.mealsOpen) || null].filter(Boolean).join(' · ') },
     { k: 'bring', label: 'Who brings what', when: (s) => s.bring.total > 0, done: (s) => s.bring.named >= s.bring.total,
       value: (s) => s.bring.named + ' of ' + s.bring.total + ' named' },
     { k: 'list', label: 'The shopping list', when: (s) => !s.noKitchen, done: (s) => s.lines > 0,

@@ -1,0 +1,215 @@
+// ─── THE IPAD REVIEW TELLS THE TRUTH (owner's iPad review, 12/4/2026) ────────
+//
+// The owner read the live app on an iPad in landscape (sidebar plus one pane,
+// dark) and found six places where it said something untrue or said it twice:
+//
+// 1. The sidebar said Venue "Done" while Venue's own Start to finish said
+//    "3 of 4 done". The sidebar read the plan ledger, whose venue parts are the
+//    place and its address; the page also asks whether the space works and
+//    whether it is booked. The sidebar was wrong. Now every row with a page
+//    reads that page's own path (partPathFor), and "Your plan · N of M handled"
+//    counts the rows that show a status.
+// 2. People you're hiring, Space, seats & helpers and Who sits where showed no
+//    status at all. The rule now: a row has a status exactly when its page has a
+//    Start to finish (or it is a plan part with no page yet); a tool or a place
+//    (Calendar, Messages, Co-hosts, the pass, settings) has none.
+// 3. Space's supplies read "Rent folding", "Have these second screen" and
+//    "Still to get: coolers, folding and folding table." (the name builder cut
+//    "Folding / extra chairs" at its slash).
+// 4. Space read "What to bring / 3 still to get / Still to get: … / What to
+//    bring", and People you're hiring "Who you've hired / No one hired yet / No
+//    vendors on this event yet." The eyebrow and the repeated sentence are gone.
+// 5. The One-Event Pass sheet at 1194 had a dark block at its top-left edge,
+//    next to the sidebar: the sheet and its scrim started 20px into the pane
+//    (the old rail's grid gap, which the new sidebar does not have), and the
+//    pane's sticky bar showed through the strip.
+// 6. Food's Dietary needs read "3 meals unanswered": three guests who haven't
+//    picked a meal. A person is never "unanswered".
+//
+// One made-up plan: a watch party for 13 guests, two days out.
+import { PNG } from 'pngjs';
+import { test, expect, settled, dateIn, openSectionByName, openJumpTo, passRow } from './fixtures.mjs';
+
+const g = (i, extra) => ({ id: 'wg' + i, name: 'Guest ' + (i + 1), email: 'wg' + i + '@example.com', rsvp: 'Yes', ...extra });
+const WATCH = {
+  id: 'ipad-watch', name: 'Finals watch party', type: 'Watch Party', date: dateIn(2), startTime: '19:00', createdAt: dateIn(-10),
+  guestMode: 'list', guestCountSource: 'host', vendors: [], budget: [], timeline: [],
+  // The place and its address are set (the ledger's two venue parts); the page
+  // still has the space and the booking open.
+  venue: 'Riverside Hall', venueCity: 'Annapolis', venueState: 'MD', venueKind: 'venue', venueConfirmed: true,
+  capacityOwned: { 'second screen': true },
+  // One pescatarian, nine standard, three who haven't picked.
+  guests: [g(0, { meal: 'Pescatarian', diets: ['Pescatarian'] }), ...Array.from({ length: 12 }, (_, i) => g(i + 1, i < 9 ? { meal: 'Standard' } : {}))],
+};
+
+const boot = async (page) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.addInitScript((e) => {
+    if (sessionStorage.getItem('seeded')) return;
+    sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e]));
+    localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
+    localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, WATCH);
+  await page.goto('?elegant=1');
+  await settled(page);
+};
+
+// Each row with a part page, and the page it opens.
+const PAGES = [
+  { k: 'venue', name: 'Venue', part: 'venue' },
+  { k: 'food', name: 'Food, drinks & supplies', part: 'food' },
+  { k: 'budget', name: 'Your money', part: 'money' },
+  { k: 'vendors', name: 'People you’re hiring', part: 'vendors' },
+  { k: 'space', name: 'Space, seats & helpers', part: 'space' },
+  { k: 'seating', name: 'Who sits where', part: 'seating' },
+];
+// Rows that are tools or places: no status.
+const TOOLS = ['calendar', 'messages', 'cohosts', 'family', 'pass'];
+
+// The index: the sidebar where the shell has one, else the phone's Your plan.
+const hasSidebar = async (page) => (await page.locator('[data-side-section]').count()) > 0;
+const toIndex = async (page) => {
+  if (await page.locator('.sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
+  if (await page.locator('[data-parts-kit]').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
+  if (await hasSidebar(page)) return;
+  await page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }).click();
+  await page.locator('[data-your-plan]').waitFor();
+};
+const rowSel = async (page, k) => ((await hasSidebar(page)) ? `[data-side-section="${k}"]` : `[data-your-plan] [data-yp-section="${k}"]`);
+const statusOf = async (page, k) => {
+  const st = page.locator((await rowSel(page, k)) + ' [data-yp-state]');
+  return (await st.count()) ? st.first().getAttribute('data-yp-state') : null;
+};
+const allStatuses = async (page) => {
+  const sel = (await hasSidebar(page)) ? '[data-shell-row]' : '[data-your-plan] .yp-row';
+  return page.locator(sel).evaluateAll((els) => els.map((el) => { const t = el.querySelector('[data-yp-state]'); return t ? t.getAttribute('data-yp-state') : null; }));
+};
+const handledLine = async (page) => {
+  const el = page.locator((await hasSidebar(page)) ? '[data-side-prog]' : '[data-yp-prog]');
+  return (await el.first().textContent()) || '';
+};
+// Start to finish's own count, as the page prints it.
+const startToFinish = async (kit) => {
+  const fold = kit.locator('[data-path-fold] .val');
+  if (await fold.count()) {
+    const m = /(\d+) of (\d+) done/.exec((await fold.first().textContent()) || '');
+    return { done: Number(m[1]), total: Number(m[2]) };
+  }
+  const steps = kit.locator('[data-path]').first().locator('[data-step]');
+  const states = await steps.evaluateAll((els) => els.map((el) => el.getAttribute('data-state')));
+  return { done: states.filter((s) => s === 'done').length, total: states.length };
+};
+const openPage = async (page, name, part) => {
+  await openSectionByName(page, name);
+  const kit = page.locator(`[data-parts-kit="${part}"]`).first();
+  await kit.waitFor();
+  return kit;
+};
+
+test.describe('the iPad review tells the truth', () => {
+  test.beforeEach(async ({ page }) => { test.setTimeout(150000); await boot(page); });
+
+  test('1. every part row’s status is its page’s Start to finish: Done only at N of N', async ({ page }) => {
+    for (const { k, name, part } of PAGES) {
+      const kit = await openPage(page, name, part);
+      // A page that leads with its question shows that instead of its path:
+      // it is asking, so it is not Done.
+      const asking = (await kit.locator('[data-question]').count()) > 0;
+      const { done, total } = asking ? { done: 0, total: 1 } : await startToFinish(kit);
+      expect(total, `${name}: the page has a Start to finish`).toBeGreaterThan(0);
+      await toIndex(page);
+      const st = await statusOf(page, k);
+      expect(st, `${name}: a part page's row has a status`).not.toBeNull();
+      expect(st === 'done', `${name}: the row says ${st} while its page says ${asking ? 'a question' : done + ' of ' + total + ' done'}`).toBe(done === total);
+    }
+  });
+
+  test('1. Venue is not Done while its page has steps open', async ({ page }) => {
+    const kit = await openPage(page, 'Venue', 'venue');
+    const { done, total } = await startToFinish(kit);
+    // PREMISE: the fixture's venue has the place and address, not the booking.
+    expect(done).toBeLessThan(total);
+    await toIndex(page);
+    expect(await statusOf(page, 'venue')).not.toBe('done');
+  });
+
+  test('1. "Your plan · N of M handled" counts the rows that show a status', async ({ page }) => {
+    await toIndex(page);
+    const states = (await allStatuses(page)).filter(Boolean);
+    const done = states.filter((s) => s === 'done').length;
+    // PREMISE: there are statuses to count.
+    expect(states.length).toBeGreaterThan(4);
+    const want = done === states.length ? `All ${states.length} handled` : `${done} of ${states.length} handled`;
+    expect(await handledLine(page)).toContain(want);
+  });
+
+  test('2. hiring, space and seating carry a status; tools and places carry none', async ({ page }) => {
+    await toIndex(page);
+    for (const k of ['vendors', 'space', 'seating']) expect(await statusOf(page, k), k).not.toBeNull();
+    for (const k of TOOLS) {
+      if (!(await page.locator(await rowSel(page, k)).count())) continue;
+      expect(await statusOf(page, k), k).toBeNull();
+    }
+  });
+
+  test('3 and 4. Space names whole things and says What to bring once', async ({ page }) => {
+    const kit = await openPage(page, 'Space, seats & helpers', 'space');
+    const rows = await kit.locator('[data-part-rows="bring"] .nm').evaluateAll((els) => els.map((el) => (el.firstChild && el.firstChild.textContent) || ''));
+    // PREMISE: the watch party's list is on the page.
+    expect(rows.length).toBeGreaterThan(2);
+    expect(rows).toEqual(expect.arrayContaining(['Rent folding chairs', 'Have the second screen']));
+    for (const r of rows) expect(r, 'a supply name ends on a describing word').not.toMatch(/\b(folding|cocktail|second|extra)$/i);
+    for (const r of rows) expect(r).not.toMatch(/^Have these /);
+    await expect(kit.locator('[data-part-hero] .fig')).toHaveText(/^\d+ still to get$|^All covered$/);
+    await expect(kit.locator('[data-part-hero] .lbl')).toHaveCount(0);
+    await expect(kit.locator('[data-part-guide]')).toHaveCount(0);
+    await expect(kit.getByText(/Still to get:/)).toHaveCount(0);
+    await expect(kit.locator('h2.psh', { hasText: 'What to bring' })).toHaveCount(1);
+  });
+
+  test('4. People you’re hiring says "No one hired yet" once', async ({ page }) => {
+    const kit = await openPage(page, 'People you’re hiring', 'vendors');
+    await expect(kit.locator('[data-part-hero] .fig')).toHaveText('No one hired yet');
+    await expect(kit.locator('[data-part-hero] .lbl')).toHaveCount(0);
+    await expect(kit.locator('[data-part-guide]')).toHaveCount(0);
+    await expect(kit.getByText('No vendors on this event yet.')).toHaveCount(0);
+  });
+
+  test('6. Food says how many guests haven’t picked a meal, never "unanswered"', async ({ page }) => {
+    const kit = await openPage(page, 'Food, drinks & supplies', 'food');
+    const fold = kit.locator('[data-path-fold] button');
+    if (await fold.count() && (await fold.first().getAttribute('aria-expanded')) === 'false') await fold.first().click();
+    const diet = kit.locator('[data-step="diet"]').first();
+    await expect(diet).toContainText('3 guests haven’t picked a meal');
+    await expect(kit).not.toContainText(/unanswered/i);
+  });
+
+  test('5. the One-Event Pass sheet meets the sidebar: no strip of the pane shows at its edge', async ({ page }) => {
+    // Only where the sidebar sits beside an open sheet.
+    test.skip(!(await page.locator('.stagewrap[data-shell="side"]').count()), 'no sidebar beside the sheet at this size');
+    await openJumpTo(page);
+    await passRow(page).first().click();
+    await expect(page.locator('#sheet-title')).toHaveText('The One-Event Pass');
+    await page.waitForTimeout(600);
+    const m = await page.evaluate(() => {
+      const side = document.querySelector('.stagewrap > .srail').getBoundingClientRect();
+      const sheet = document.querySelector('.sheet[role="dialog"]').getBoundingClientRect();
+      return { sideRight: side.right, sheetLeft: sheet.left };
+    });
+    // The sheet starts where the sidebar ends.
+    expect(Math.abs(m.sheetLeft - m.sideRight), `sheet at ${m.sheetLeft}, sidebar ends at ${m.sideRight}`).toBeLessThanOrEqual(1);
+    // And the pixels next to the sidebar are the sheet's surface: each spot just
+    // right of the sidebar matches the sheet's own padding at the same height.
+    const x0 = Math.ceil(m.sideRight) + 3;
+    const ref = Math.round(m.sheetLeft) + 8;
+    const shot = PNG.sync.read(await page.screenshot({ clip: { x: 0, y: 0, width: ref + 4, height: 120 } }));
+    const px = (x, y) => { const i = (shot.width * y + x) * 4; return [shot.data[i], shot.data[i + 1], shot.data[i + 2]]; };
+    for (const y of [20, 40, 60]) {
+      const a = px(x0, y), b = px(ref, y);
+      const diff = Math.max(...a.map((v, i) => Math.abs(v - b[i])));
+      expect(diff, `at y ${y}: ${a} beside the sidebar, ${b} on the sheet`).toBeLessThanOrEqual(3);
+    }
+  });
+});

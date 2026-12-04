@@ -137,6 +137,7 @@ import ContactInput from './ContactInput.jsx';
 import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
 import PartsKitV2, { PART_TITLE } from './PartsKitV2.jsx';
+import { partPathFor, pathStatus, statusTally, pageAsks } from './partPathFor.js';
 import { engineStepFor, goWithLabel, foodDoorKind } from '@app/lib/partPaths';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement } from '@app/lib/eventIdentity';
@@ -234,7 +235,7 @@ import { expectedFromPlanned } from '@app/lib/attendanceModel';
 import { estimateTotalRange, notIncludedFor } from '@app/lib/budgetEstimator';
 import { venueParked, parkVenuePatch, unparkVenuePatch } from '@app/lib/venuePark';
 import { venueLeadsStay } from '@app/lib/venueLeadsStay'; // owner ruling 11/20/2026: the venue leads the stay
-import { dietRowsFor, anyDietFlagged, dietCountsFor, guestDietCounts, mealTally } from '@app/lib/dietRows';
+import { dietRowsFor, anyDietFlagged, dietCountsFor, guestDietCounts, mealTally, mealsOpenLine } from '@app/lib/dietRows';
 import { rosBasisNote } from '@app/lib/rosBasis';
 import { parseStartMinutes } from '@app/lib/eventWhen';
 import { BRAND } from '@app/lib/brand';
@@ -6346,6 +6347,59 @@ export default function HostShellV2() {
   const shellLooseParts = () => ((shellRibbon && shellRibbon.parts) || []).filter((p) => !shellSectionOf(p.id));
   const shellPartState = (ps) => (!ps.length ? null : ps.some((p) => p.now) ? 'now' : ps.some((p) => !p.handled) ? 'open' : 'done');
   const SHELL_STATE = { now: 'Needs you', open: 'Open', done: 'Done' };
+  // ONE STATUS RULE (owner's iPad review, 12/4/2026: the sidebar said Venue
+  // "Done" over the page's "3 of 4 done"). A row whose section has a part page
+  // takes its status from that page's own Start to finish (partPathFor, the
+  // builder the page reads, given the same inputs): Done when every step is
+  // done, Needs you when not and the board's question is about it, else Open.
+  // A plan part with no page (If it rains, Where everyone stays, the crab
+  // order, the dinner) keeps its ledger state, one step. A tool or a place
+  // (Calendar, Messages, Co-hosts, the pass, settings) has no status.
+  // "Your plan · N of M handled" counts the rows that show a status.
+  const SECTION_PAGE = { venue: 'venue', guests: 'guests', food: 'food', budget: 'money', vendors: 'vendors', space: 'space',
+    seating: 'seating', tasks: 'checklist', decisions: 'calls', risks: 'risks', meaning: 'meaning' };
+  const partDinnerIds = () => new Set(groupDinnerSteps(event.timeline, dinnerStepIds).filter(x => x.inGroup && x.t).map(x => x.t.id));
+  // The engine's lead step for a part, as the part page is given it (engineFor):
+  // the first action on the board's queue that lands on one of its steps.
+  const partEngineLead = (part) => {
+    for (const a of (queue || [])) {
+      let step = null;
+      try { step = engineStepFor(part, a, event, foodPlan); } catch { step = null; }
+      if (step) return { lead: { step, label: '' } };
+    }
+    return null;
+  };
+  let shellPathsMemo = null;
+  const shellPagePath = (page) => {
+    if (!shellPathsMemo) shellPathsMemo = {};
+    if (!(page in shellPathsMemo)) {
+      shellPathsMemo[page] = (() => {
+        try {
+          const r = partPathFor(page, {
+            event, engine: partEngineLead(page), foodPlan, noKitchen, capacity, spend,
+            a: { helpers, seatingPlan: seating, proposal: (() => { try { return proposeStartTime(event, wx); } catch { return null; } })(),
+              guestCount: (() => { try { return guestCountFor(event).count; } catch { return null; } })(),
+              serviceStyle: (() => { try { return serviceStyle(event); } catch { return null; } })() },
+            calls: { board: decisionBoard },
+            risks: { rows: riskRows.map(x => ({ ...x, mitigation: x.r.mitigation, route: riskRouteFor(x.r) })) },
+            dinnerIds: partDinnerIds(),
+          });
+          return r ? { path: r.path, asking: pageAsks(page, r) } : null;
+        } catch { return null; }
+      })();
+    }
+    return shellPathsMemo[page];
+  };
+  const pageStatus = (page, needsYou) => { const r = shellPagePath(page); return r ? pathStatus(r.path, needsYou, r.asking) : null; };
+  const shellRowState = (k) => (SECTION_PAGE[k]
+    ? pageStatus(SECTION_PAGE[k], shellPartsOf(k).some((p) => p.now))
+    : shellPartState(shellPartsOf(k)));
+  const shellLooseState = (p) => (p.id === 'datetime' || p.id === 'date' ? pageStatus('date', !!p.now) : shellPartState([p]));
+  const shellHandled = () => {
+    const rows = sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() }).flatMap((g) => g.rows);
+    return statusTally([...shellLooseParts().map(shellLooseState), ...rows.map((r) => shellRowState(r.k))]);
+  };
+  const shellHandledLine = () => { const t = shellHandled(); return t.total && t.done === t.total ? `All ${t.total} handled` : `${t.done} of ${t.total} handled`; };
   // LABEL IN NAME (WCAG 2.5.3; #417 flip, 12/3/2026): a sidebar row is named by
   // what it shows, its label and then its state ("Venue, Done"), through
   // aria-labelledby, so a collapsed rail (label display:none) still names it.
@@ -12374,15 +12428,15 @@ export default function HostShellV2() {
               {shellOn && gi === 0 && shellRibbon && !dayHero && !isPast ? (
                 <button type="button" className="srail-t srail-prog" data-side-prog aria-expanded={handledOpen} aria-controls="whats-counted"
                   onClick={() => { setShellMenu(false); if (shellView !== 'next' && shellView !== 'plan') goShellTab('next'); setHandledOpen((o) => !o); }}>
-                  {'Your plan · ' + (shellRibbon.allHandled ? `All ${shellRibbon.total} handled` : `${shellRibbon.done} of ${shellRibbon.total} handled`)}
+                  {'Your plan · ' + shellHandledLine()}
                 </button>
               ) : <div className="shelf-label srail-t">{g.title}</div>}
               {shellOn && gi === 0 && shellLooseParts().map((p) => (
                 <button key={'part-' + p.id} type="button" className="srail-row" data-yp-part={p.id} data-shell-row
-                  aria-labelledby={'side-l-part-' + p.id + (shellPartState([p]) ? ' side-comma side-st-part-' + p.id : '')} title={areaLabelFor(p.id)} onClick={() => { setShellMenu(false); openPart(p); }}>
+                  aria-labelledby={'side-l-part-' + p.id + (shellLooseState(p) ? ' side-comma side-st-part-' + p.id : '')} title={areaLabelFor(p.id)} onClick={() => { setShellMenu(false); openPart(p); }}>
                   {sectionIcon(p.id === 'datetime' || p.id === 'date' ? 'calendar' : 'tasks')}
                   <span className="srail-l" id={'side-l-part-' + p.id}>{areaLabelFor(p.id)}</span>
-                  {shellStateTag(shellPartState([p]), 'side-st-part-' + p.id)}
+                  {shellStateTag(shellLooseState(p), 'side-st-part-' + p.id)}
                 </button>
               ))}
               {g.rows.map((r) => {
@@ -12396,7 +12450,7 @@ export default function HostShellV2() {
                        that span is display:none and leaves the a11y tree with it,
                        so a row named only by its text would go nameless exactly
                        when its icon is all the user has. */
-                    aria-labelledby={shellOn ? 'side-l-' + r.k + (shellPartState(shellPartsOf(r.k)) ? ' side-comma side-st-' + r.k : '') : undefined}
+                    aria-labelledby={shellOn ? 'side-l-' + r.k + (shellRowState(r.k) ? ' side-comma side-st-' + r.k : '') : undefined}
                     aria-label={shellOn ? undefined : (r.k === 'pass' ? r.label + ' · ' + passNote() : r.label)} title={r.label}
                     onClick={() => { setShellMenu(false); goToSection(r.k); }}>
                     {sectionIcon(r.k)}
@@ -12408,7 +12462,7 @@ export default function HostShellV2() {
                           its pass row says it on every rail. */}
                       {r.k === 'pass' && <span className="srail-note" data-pass-note>{' · ' + passNote()}</span>}
                     </span>
-                    {shellOn && shellStateTag(shellPartState(shellPartsOf(r.k)), 'side-st-' + r.k)}
+                    {shellOn && shellStateTag(shellRowState(r.k), 'side-st-' + r.k)}
                   </button>
                 );
               })}
@@ -12808,9 +12862,7 @@ export default function HostShellV2() {
                   so a row's state is the part's, never a guess. */}
               {shellOn && planView === 'plan' && (() => {
                 const groups = sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() });
-                const partsOf = shellPartsOf;
                 const loose = shellLooseParts();
-                const stateOf = shellPartState;
                 const st = shellStateTag;
                 const when = event.date ? (() => { try { return new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' }); } catch { return ''; } })() : '';
                 const showProg = !!shellRibbon && !dayHero && !isPast;
@@ -12825,7 +12877,7 @@ export default function HostShellV2() {
                       {showProg && (
                         <button type="button" className="yp-prog" data-yp-prog aria-expanded={handledOpen} aria-controls="whats-counted"
                           onClick={() => setHandledOpen((o) => !o)}>
-                          {shellRibbon.allHandled ? `All ${shellRibbon.total} handled` : `${shellRibbon.done} of ${shellRibbon.total} handled`}
+                          {shellHandledLine()}
                           <span className="pp-dot" aria-hidden="true"> · </span>
                           <span className="pp-wc">{handledOpen ? 'What’s counted ▴' : 'What’s counted ▾'}</span>
                         </button>
@@ -12845,12 +12897,12 @@ export default function HostShellV2() {
                               <button key={'part-' + p.id} type="button" className="yp-row" data-yp-part={p.id} onClick={() => openPart(p)}>
                                 {sectionIcon(p.id === 'datetime' || p.id === 'date' ? 'calendar' : 'tasks')}
                                 <span className="yp-name">{areaLabelFor(p.id)}</span>
-                                {st(stateOf([p]))}
+                                {st(shellLooseState(p))}
                                 <span className="chev" aria-hidden="true">›</span>
                               </button>
                             ))}
                             {rows.map((r) => {
-                              const s0 = stateOf(partsOf(r.k));
+                              const s0 = shellRowState(r.k);
                               return (
                                 <button key={r.k} type="button" className="yp-row" data-yp-section={r.k} onClick={() => goToSection(r.k)}>
                                   {sectionIcon(r.k)}
@@ -16383,7 +16435,7 @@ export default function HostShellV2() {
             costRows={hostRows.map(r => ({ ...r, go: r.kind === 'budget' ? pay(r.budgetRowIds[0]) : r.kind === 'vendors' ? legacy('vendors', { focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : r.kind === 'space' ? over({ kind: 'space' }) : legacy('budget') }))}
             calls={{ board: decisionBoard, ordered: callsOrdered, ndFor: playbookDecisionND }}
             risks={{ rows: riskRows.map(x => ({ ...x, mitigation: x.r.mitigation, route: riskRouteFor(x.r) })) }}
-            dinnerIds={new Set(groupDinnerSteps(event.timeline, dinnerStepIds).filter(x => x.inGroup && x.t).map(x => x.t.id))}
+            dinnerIds={partDinnerIds()}
             // THE STRONG HERO HEADLINE (owner, 11/29/2026; UX_12 §4): each part
             // page opens with the figure its sheet's hero shows, from the SAME
             // expressions (no second formula): Food's all-in range (or "Eaten
@@ -23558,7 +23610,7 @@ export default function HostShellV2() {
                               <span className="fstat-l">Dietary needs</span>
                               <RowValue status={rowStatus({ settled: dietSet })} chev>
                                 {anyDiet ? 'noted · ' + dietRowsFor(event).flaggedCount + ' flagged' : dietaryNoted(event) ? 'noted' : 'none yet'}
-                                {mealsOpen > 0 ? ' · ' + mealsOpen + ' meal' + (mealsOpen === 1 ? '' : 's') + ' unanswered' : ''}
+                                {mealsOpen > 0 ? ' · ' + mealsOpenLine(mealsOpen) : ''}
                               </RowValue>
                             </button>
                             {hasSourcing && (
