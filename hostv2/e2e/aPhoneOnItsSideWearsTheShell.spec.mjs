@@ -27,7 +27,7 @@
 // wherever the iPad has one. (Whether those statuses match their pages is
 // theIPadReviewTellsTheTruth's rule; holding the two equal carries it here.)
 // Made-up plans; no real names or numbers.
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, turnTo, layoutSettled } from './fixtures.mjs';
 
 // A phone, not a short desktop window: touch, and a coarse pointer, as the
 // mobile project is (playwright.config.mjs). Its targets are sized for a finger.
@@ -183,7 +183,7 @@ for (const [w, h] of SIDEWAYS) {
       expect(await underTheNotch(page, L, R), 'on Next step, nothing sits under the notch').toEqual([]);
       await side(page).locator('[data-side-section="guests"]').click();
       await expect(page.getByRole('textbox', { name: 'Number of guests' }).or(page.getByRole('spinbutton', { name: 'Number of guests' }))).toBeVisible();
-      await page.waitForTimeout(400);
+      await layoutSettled(page);
       expect(await underTheNotch(page, L, R), 'with Guests open, nothing sits under the notch').toEqual([]);
     });
   }
@@ -199,7 +199,7 @@ for (const [w, h] of SIDEWAYS) {
     expect(ipad.filter((r) => !r.endsWith(': -')).length).toBeGreaterThan(4);
     expect(ipadPass).toBe(1);
 
-    await page.setViewportSize({ width: w, height: h });
+    await turnTo(page, { width: w, height: h });
     await expect(page.locator('.stagewrap')).toHaveAttribute('data-shell', 'side');
     await expect(side(page)).toHaveCSS('width', '220px');
     expect(await sideStatuses(page), 'the sideways side list is the iPad sidebar, row for row').toEqual(ipad);
@@ -229,13 +229,13 @@ test('turning the phone mid-task keeps the shell in step and loses nothing', asy
   // Typed, not yet saved: the thing a re-layout would drop.
   await count.fill('23');
 
-  await page.setViewportSize({ width: 667, height: 375 });
+  await turnTo(page, { width: 667, height: 375 });
   await expect(page.locator('.stagewrap'), 'on its side: the side list').toHaveAttribute('data-shell', 'side');
   await expect(side(page)).toBeVisible();
   await expect(count, 'the part she had open is still open').toBeVisible();
   await expect(count, 'what she typed survives the turn').toHaveValue('23');
 
-  await page.setViewportSize({ width: 375, height: 667 });
+  await turnTo(page, { width: 375, height: 667 });
   await expect(page.locator('.stagewrap'), 'upright again: the tabs').toHaveAttribute('data-shell', 'new');
   await expect(count).toBeVisible();
   await expect(count, 'and survives the turn back').toHaveValue('23');
