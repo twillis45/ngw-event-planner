@@ -78,6 +78,7 @@ export const test = base.extend({
   shellOld: [false, { option: true }],
   partsOld: [false, { option: true }],
   page: async ({ page, guestsOld, shellOld, partsOld }, use) => {
+    hear(page);
     if (guestsOld || shellOld || partsOld) {
       const go = page.goto.bind(page);
       page.goto = (url, opts) => {
@@ -236,18 +237,57 @@ export const hasRail = (viewport) => !!viewport && viewport.width >= RAIL_MIN_WI
 //
 // Typically settles in ~300ms against a fixed 1900ms, and it is DETERMINISTIC:
 // a slow machine waits longer instead of failing, a fast one stops waiting.
-export const settled = (page) => { const t=Date.now(); return settledOnce(page).then((r)=>{ if (process.env.SETTLED_DEBUG) console.log('SETTLED-MS', Date.now()-t); return r; }).catch(async (e) => {
+//
+// AND WHEN IT DOES NOT START, IT SAYS WHY (12/4/2026). Two screens have no
+// `.app` under them: the crash screen (ErrorBoundary.jsx) and the load
+// failure (main.jsx, a code chunk that never arrived). Both carry
+// data-app-failed. On either, settled() stops at once and names the screen,
+// with the page errors and failed requests the page fixture heard; a plain
+// timeout reports what was on screen. Before this, both waited out 20s and
+// said "Timeout 20000ms exceeded" — which is all fiftyHostsHeroClears host 40
+// left behind in matrix 6 (settledSaysWhyTheAppDidNotStart.spec.mjs).
+const heard = new WeakMap();
+const hear = (page) => {
+  const log = [];
+  const add = (line) => { log.push(line); if (log.length > 12) log.shift(); };
+  page.on('pageerror', (e) => add('pageerror: ' + String((e && e.message) || e).slice(0, 200)));
+  page.on('console', (m) => { if (m.type() === 'error') add('console.error: ' + m.text().slice(0, 200)); });
+  page.on('requestfailed', (r) => add('requestfailed: ' + r.url() + ' ' + ((r.failure() && r.failure().errorText) || '')));
+  heard.set(page, log);
+};
+const whatItSaw = async (page) => {
   const seen = await page.evaluate(() => {
-    const sp = document.querySelector('.splash'); const app = document.querySelector('.app');
-    return { url: location.href, ready: document.readyState, splash: sp ? sp.className + ' op=' + getComputedStyle(sp).opacity : null,
-      appText: app ? (app.innerText || '').trim().length : null, bodyText: (document.body.innerText || '').trim().slice(0, 300),
-      sw: !!(navigator.serviceWorker && navigator.serviceWorker.controller) };
-  }).catch((x) => ({ evalFailed: String(x).slice(0, 200) }));
-  e.message += '\nSETTLED-PROBE ' + JSON.stringify(seen);
-  throw e;
-}); };
+    const sp = document.querySelector('.splash');
+    const app = document.querySelector('.app');
+    return {
+      url: location.href,
+      ready: document.readyState,
+      splash: sp ? sp.className + ' opacity=' + getComputedStyle(sp).opacity : null,
+      appText: app ? (app.innerText || '').trim().length : null,
+      page: (document.body.innerText || '').trim().slice(0, 300),
+      worker: !!(navigator.serviceWorker && navigator.serviceWorker.controller),
+    };
+  }).catch((x) => ({ evaluateFailed: String(x).slice(0, 200) }));
+  const log = heard.get(page) || ['(this page was not made by the fixture; nothing heard)'];
+  return 'settled() saw: ' + JSON.stringify(seen) + '\nit heard:\n  ' + (log.length ? log.join('\n  ') : '(nothing)');
+};
+export const settled = async (page) => {
+  let got;
+  try {
+    got = await settledOnce(page);
+  } catch (e) {
+    e.message += '\n' + await whatItSaw(page);
+    throw e;
+  }
+  const v = await got.jsonValue();
+  if (v === true) return;
+  const screen = v.kind === 'load' ? 'load-failure screen (main.jsx)' : 'crash screen (ErrorBoundary.jsx)';
+  throw new Error(`settled(): the app did not start; it shows its ${screen}: "${v.text}"\n${await whatItSaw(page)}`);
+};
 const settledOnce = (page) =>
   page.waitForFunction(() => {
+    const failed = document.querySelector('[data-app-failed]');
+    if (failed) return { kind: failed.getAttribute('data-app-failed'), text: (failed.innerText || '').trim().slice(0, 200) };
     const sp = document.querySelector('.splash');
     if (sp) {
       // A leaving splash is transparent but still swallows taps until it
