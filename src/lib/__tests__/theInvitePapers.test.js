@@ -27,13 +27,12 @@ describe('the three papers, as the spec gives them', () => {
     expect(paperFlat('taupe-suede')).toEqual({ paper: '#4D423A', ink: '#F6F0E9', foil: '#EBD6A6' });
     expect(paperFlat('ivory-paper')).toEqual({ paper: '#F7F1E4', ink: '#241F18', foil: '#6E5212' });
   });
-  it('Plum and Ivory have the spec’s foil gradients (Ivory’s title in Antique gold d3); Taupe has none yet', () => {
+  it('Plum and Ivory have the spec’s foil gradients for the rules; Taupe has none yet; no title gradient', () => {
     expect(paperByKey('plum-suede').foilGradient).toMatch(/^linear-gradient\(115deg,#C8A05A 0%,/);
-    expect(paperByKey('plum-suede').titleGradient).toBe(paperByKey('plum-suede').foilGradient);
     expect(paperByKey('ivory-paper').foilGradient).toMatch(/^linear-gradient\(115deg,#846310 0%,/);
-    expect(paperByKey('ivory-paper').titleGradient).toMatch(/^linear-gradient\(115deg,#AF890D 0%,/);
     expect(paperByKey('taupe-suede').foilGradient).toBe(null);
-    expect(paperByKey('taupe-suede').titleGradient).toBe(null);
+    // The title is one ink (owner 12/2, coordinator 12/4/2026): no title gradient.
+    INVITE_PAPERS.forEach((p) => expect(p.titleGradient).toBeUndefined());
   });
   it('no paper key is also a palette key', () => {
     const pal = new Set(INVITE_PALETTES.map((p) => p.key));

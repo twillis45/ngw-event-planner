@@ -85,9 +85,13 @@ export const paletteByKey = (key) => PALETTE_BY_KEY[key] || null;
 // '<key>' (foil on, the default) or '<key>:flat' (foil off). Values verbatim
 // from the foil spec (motion/m2.html .st-m, m2-ivory.html .st-ivory):
 //   paper, ink (the words), sub (the quieter words), foil (the foil's ONE flat
-//   ink: the spec's label gold, used wherever foil cannot be drawn: foil off,
-//   the email's picture, print, forced colors), the foil gradient for the
-//   rules and masthead, and the title's (Ivory's title is Antique gold d3).
+//   ink: the spec's label gold; the TITLE always wears it, and so does every
+//   foil part wherever foil cannot be drawn: foil off, the email's picture,
+//   print, forced colors), and the foil gradient for the rules and ornaments.
+// THE TITLE IS ONE INK (coordinator ruling, 12/4/2026: the owner's 12/2 rule
+// "the title is one ink from its left to its right" wins on papers): the
+// spec's title gradients (Ivory's Antique gold d3 measured 2.55–3.26:1 on its
+// paper, under 4.5) are not used; the name is the flat foil ink.
 // TAUPE (coordinator, 12/4/2026): the spec carries no CSS for it. Paper, words
 // and foil ink are sampled from its render; it has no gradient ("don't invent
 // one"), so its foil is the flat ink, foil on or off. No quieter-words color
@@ -98,9 +102,8 @@ export const INVITE_PAPERS = [
   { key: 'taupe-suede', name: 'Taupe suede', finish: 'suede', paper: '#4D423A', ink: '#F6F0E9', sub: '#F6F0E9', foil: '#EBD6A6',
     foilGradient: null },
   { key: 'ivory-paper', name: 'Ivory paper', finish: 'paper', paper: '#F7F1E4', ink: '#241F18', sub: '#5D5A62', foil: '#6E5212',
-    foilGradient: 'linear-gradient(115deg,#846310 0%,#9A7413 22%,#9F7714 40%,#916D12 55%,#76590F 78%,#97740C 100%)',
-    titleGradient: 'linear-gradient(115deg,#AF890D 0%,#BC930E 22%,#B7900E 40%,#B68E0E 55%,#A4810C 78%,#BC930E 100%)' },
-].map((p) => ({ ...p, titleGradient: p.titleGradient || p.foilGradient }));
+    foilGradient: 'linear-gradient(115deg,#846310 0%,#9A7413 22%,#9F7714 40%,#916D12 55%,#76590F 78%,#97740C 100%)' },
+];
 const PAPER_BY_KEY = Object.fromEntries(INVITE_PAPERS.map((p) => [p.key, p]));
 export const paperByKey = (key) => PAPER_BY_KEY[key] || null;
 /** A paper, flat: its color, its words, and its foil as one ink. */
@@ -294,7 +297,7 @@ export function paperPalette(key, foil = true) {
   if (!p) return null;
   return { key, name: p.name, index: 0, paper: p.paper, ink: p.ink, sub: p.sub, hue: p.foil, accent: p.foil, onAccent: p.paper,
     line: p.foil, dark: isDarkHex(p.paper), finish: p.finish, foil: !!foil, foilInk: p.foil,
-    foilGradient: p.foilGradient, titleGradient: p.titleGradient };
+    foilGradient: p.foilGradient };
 }
 
 /** The palette an event's invite wears, or null for today's tone classes. */

@@ -1,10 +1,11 @@
 // ─── A PAPER CARD WEARS ITS FOIL, AND PRINTS FLAT (owner-approved invite
 // renders r2b and the foil spec, round 3; coordinator 12/4/2026) ─────────────
 // On the guest's own page (?rsvp=), in a real browser:
-//   - Plum suede and Ivory paper, foil on: the name is the spec's foil
-//     gradient clipped to the letters; the masthead rule and the rule under the
-//     message are foil; the paper is its own flat color with its suede or paper
-//     texture under the copy;
+//   - Plum suede and Ivory paper, foil on: the masthead rule and the rule
+//     under the message wear the spec's foil gradient; the name is the foil's
+//     one flat ink (owner 12/2: the title is one ink from its left to its
+//     right; coordinator 12/4/2026); the paper is its own flat color with its
+//     suede or paper texture under the copy;
 //   - foil off (':flat'), and Taupe (no gradient yet): the name is the foil's
 //     one flat ink;
 //   - the labels are in sentence case ("An invitation", "When"): no capitals;
@@ -65,7 +66,7 @@ const PAPERS = [
 ];
 
 for (const [key, paper, , foil, gradient] of PAPERS) {
-  test(`${key}, foil on: ${gradient ? 'the name and rules are foil' : 'no gradient yet, the foil is its flat ink'}; sentence case`, async ({ page }) => {
+  test(`${key}, foil on: ${gradient ? 'the rules are foil, the name one flat foil ink' : 'no gradient yet, the foil is its flat ink'}; sentence case`, async ({ page }) => {
     await open(page, key);
     const l = await look(page);
     expect(l.paperKey).toBe(key);
@@ -73,13 +74,15 @@ for (const [key, paper, , foil, gradient] of PAPERS) {
     expect(l.before, 'the finish’s texture sits under the copy').toMatch(/^url\(/);
     if (gradient) {
       expect(l.foil).toBe('on');
-      expect(l.nameImage).toMatch(/linear-gradient/);
-      expect(l.nameClip).toBe('text');
       expect(l.ruleImage).toMatch(/linear-gradient/);
-    } else {
-      expect(l.nameImage).toBe('none');
-      expect(l.nameFill).toBe(hex(foil));
     }
+    // MIGRATED (coordinator 12/4/2026: the owner's 12/2 rule wins): the name
+    // was the foil gradient clipped to the letters; it is now one flat foil
+    // ink on every paper, foil on or off.
+    expect(l.nameImage).toBe('none');
+    expect(l.nameClip).not.toBe('text');
+    expect(l.nameFill).toBe(hex(foil));
+    expect(l.ratios.name).toBeGreaterThanOrEqual(4.5);
     // No letterpress on a paper: a white shadow under clipped foil paints the
     // letters white (seen on Ivory, 12/4/2026).
     expect(l.nameShadow).toBe('none');

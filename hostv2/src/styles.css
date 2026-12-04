@@ -10470,16 +10470,17 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
    A paper (lib/inviteTone INVITE_PAPERS) is a palette with a finish: the sheet
    carries data-paper, data-finish (suede | paper) and data-foil (on | off), and
    the palette's seven variables, the foil's one ink as --hue/--hue-deep. Foil
-   on adds --foil (rules, the masthead's rule) and --foil-title (the name), the
-   spec's gradients verbatim. Taupe has no gradient yet, so it is foil off.
+   on adds --foil (rules, the masthead's rule and diamond), the spec's gradient
+   verbatim; the name is always the foil's one flat ink (owner 12/2, "one ink
+   from its left to its right"). Taupe has no gradient yet, so it is foil off.
      · the paper is its own flat color; its texture (the spec's suede or paper
        fiber, SVG turbulence) sits under the copy, as the stock's grain does;
      · its labels are in sentence case (coordinator: "When", "Where", no
        capitals), at a reading letter-spacing;
-     · no letterpress: the words are one ink; the foil name is embossed with the
-       spec's drop-shadows instead;
-     · foil off, forced colors, a browser without text clipping, and PRINT get
-       the foil's one flat ink (the honest flat version).
+     · no letterpress: the words are one ink; with foil on the name is embossed
+       with the spec's drop-shadows instead;
+     · foil off, forced colors and PRINT draw the rules in the foil's one flat
+       ink too (the honest flat version).
    Guarded by e2e/aPaperCardWearsItsFoil.spec.mjs. */
 .inv2 .inv2-sheet[data-paper]{ background:var(--stock-paper); }
 .inv2 .inv2-sheet[data-paper]::after{ background:none; }
@@ -10497,16 +10498,14 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .inv2 .inv2-sheet[data-paper] .inv2-mast .mr{ opacity:1; }
 .inv2 .inv2-sheet[data-foil="on"] .inv2-rule, .inv2 .inv2-sheet[data-foil="on"] .inv2-mast .mr,
 .inv2 .inv2-sheet[data-foil="on"] .inv2-mast .mr::after{ background-image:var(--foil); }
-@supports (-webkit-background-clip:text) or (background-clip:text){
-  .inv2 .inv2-sheet[data-foil="on"][data-pal] .inv2-name{ background-image:var(--foil-title);
-    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
-  .inv2 .inv2-sheet[data-foil="on"][data-finish="suede"] .inv2-name{
-    filter:drop-shadow(-0.6px -0.6px 0 rgba(24,8,18,.6)) drop-shadow(0.7px 0.8px 0 rgba(255,232,196,.30)) drop-shadow(0 0 3px rgba(16,4,12,.55)); }
-  .inv2 .inv2-sheet[data-foil="on"][data-finish="paper"] .inv2-name{
-    filter:drop-shadow(-0.5px -0.5px 0 rgba(90,64,24,.35)) drop-shadow(0.7px 0.8px 0 rgba(255,255,255,.9)) drop-shadow(0 0 2.5px rgba(120,92,48,.28)); }
-}
+/* Foil on: the name stays the foil's one flat ink (owner 12/2: one ink from
+   left to right; coordinator 12/4/2026), embossed with the spec's drop-shadows. */
+.inv2 .inv2-sheet[data-foil="on"][data-finish="suede"] .inv2-name{
+  filter:drop-shadow(-0.6px -0.6px 0 rgba(24,8,18,.6)) drop-shadow(0.7px 0.8px 0 rgba(255,232,196,.30)) drop-shadow(0 0 3px rgba(16,4,12,.55)); }
+.inv2 .inv2-sheet[data-foil="on"][data-finish="paper"] .inv2-name{
+  filter:drop-shadow(-0.5px -0.5px 0 rgba(90,64,24,.35)) drop-shadow(0.7px 0.8px 0 rgba(255,255,255,.9)) drop-shadow(0 0 2.5px rgba(120,92,48,.28)); }
 @media (forced-colors:active){
-  .inv2 .inv2-sheet[data-paper] .inv2-name{ background-image:none !important; -webkit-text-fill-color:currentColor; filter:none; }
+  .inv2 .inv2-sheet[data-paper] .inv2-name{ filter:none; }
   .inv2 .inv2-sheet[data-paper] .inv2-rule, .inv2 .inv2-sheet[data-paper] .inv2-mast .mr{ background-image:none; }
 }
 /* PRINT, the honest flat version. The app's print rule hides `body *` and
@@ -10519,7 +10518,7 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
   .inv2 .inv2-sheet[data-paper]{ background:var(--stock-paper) !important; box-shadow:none !important;
     -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   .inv2 .inv2-sheet[data-paper]::before, .inv2 .inv2-sheet[data-paper]::after{ display:none; }
-  .inv2 .inv2-sheet[data-paper] .inv2-name{ background-image:none !important; -webkit-text-fill-color:var(--hue); color:var(--hue); filter:none; }
+  .inv2 .inv2-sheet[data-paper] .inv2-name{ filter:none; }
   .inv2 .inv2-sheet[data-paper] .inv2-rule, .inv2 .inv2-sheet[data-paper] .inv2-mast .mr,
   .inv2 .inv2-sheet[data-paper] .inv2-mast .mr::after{ background-image:none !important; background-color:var(--hue); }
 }
