@@ -10,11 +10,11 @@
 // {proposal}" / "that's right" and "We set this one, not you", and the poll.
 // test/partFeatureMap.json maps each of them.
 import PartPage, { EngineBlock } from '@app/guestsKit/PartPage.jsx';
-import { partPath } from '@app/lib/partPath';
-import { DATE_PART, datePathState } from '@app/lib/partPathsB';
+import { DATE_PART } from '@app/lib/partPathsB';
 import { startTimeFieldWords } from '@app/lib/eventWhen';
 import { daysUntil } from '@app/lib/dates';
-import { led, engineGo } from './partsEngine.js';
+import { engineGo } from './partsEngine.js';
+import { partPathFor } from './partPathFor.js';
 
 export const DATE_TITLE = 'Date & time';
 
@@ -27,8 +27,8 @@ const countdown = (date) => {
 const longDate = (iso) => { try { return new Date(String(iso).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); } catch { return String(iso || ''); } };
 
 export default function DatePartPage({ event, engine, a, common }) {
-  const s = datePathState(event, { proposal: a.proposal || null });
-  const path = partPath(DATE_PART, s, led(engine));
+  // The page's path, from the one builder the sidebar's status reads (partPathFor).
+  const { s, path } = partPathFor('date', { event, engine, a });
   const q = s.qs[0] || null;
   // The page's own field, focused and in view: the button and the step say
   // "Set the day", and the field they mean is right here.

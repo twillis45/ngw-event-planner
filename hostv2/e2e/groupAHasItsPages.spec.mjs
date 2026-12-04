@@ -148,12 +148,12 @@ for (const vp of [[390, 844], [834, 1194], [1024, 768], [1180, 820], [1194, 834]
     await boot(page, vp, PLANS.none);
     const kit = await open(page, VENDORS, 'vendors');
     await expect(kit.locator('[data-step]')).toHaveCount(1);
-    // Every state has its one sentence under the headline (live check of
-    // #379, 11/30/2026): no one yet reads the old sheet's own empty line.
-    await expect(kit.locator('[data-part-guide]')).toHaveText('No vendors on this event yet.');
-    // The sheet's own headline, from one source (lib/sectionHeadlines vendorsEmptyHeadline).
-    await expect(kit.locator('[data-part-hero] .lbl')).toHaveText('Who you’ve hired');
+    // No one yet: the figure alone (owner's iPad review, 12/4/2026, superseding
+    // #379's empty-state sentence): no "Who you’ve hired" eyebrow over it and no
+    // "No vendors on this event yet." under it, which said the same thing twice more.
     await expect(kit.locator('[data-part-hero] .fig')).toHaveText('No one hired yet');
+    await expect(kit.locator('[data-part-hero] .lbl')).toHaveCount(0);
+    await expect(kit.locator('[data-part-guide]')).toHaveCount(0);
     await litIsTheButton(kit, 'who', 'Add who you’re hiring');
     await kit.locator('[data-part-action]').click();
     await oldSheetThenBack(page, 'vendors', VENDORS);

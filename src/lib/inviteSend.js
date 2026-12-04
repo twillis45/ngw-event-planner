@@ -13,6 +13,7 @@ import { publicAppUrl } from './publicAppUrl';
 import { markInvited } from './inviteBatch';
 import { markNudged } from './replyNudge';
 import { messageEmailResult } from './appEmail';
+import { isSendGated, GATE_RETRYABLE } from './sendGated';
 
 // ─── EACH REFUSAL SAYS WHAT TO DO (Guests path audit 12/3/2026, F-11) ───────
 // A 403 is one of two refusals (backend communication.py): the guest's address
@@ -35,7 +36,7 @@ const refused403 = (e) => {
 const RETRY = new Set([SEND_WORDS.address, SEND_WORDS.unknown, 'no connection', 'request failed',
   'the saved copy of your event is missing the day, time or place — give it a moment to save, then try again']);
 /** True when sending to this failed guest again can work ("Try again"). */
-export const isRetryable = (f) => !!f && RETRY.has(String(f.error || ''));
+export const isRetryable = (f) => !!f && (f.gated ? GATE_RETRYABLE.has(f.gated) : RETRY.has(String(f.error || '')));
 
 /** The public reply page for this plan. */
 export const replyLinkUrl = (event) => publicAppUrl() + '?rsvp=' + encodeURIComponent((event && (event.rsvpCode || event.id)) || '');
@@ -68,6 +69,7 @@ export async function emailInviteTo(event, guest, { subject, body, hostName, rep
     const d = res && res.metadata && res.metadata.delivery;
     return d && d.status === 'accepted' ? { ok: true } : { ok: false, error: (d && d.error) || 'no delivery confirmation' };
   } catch (e) {
+    if (isSendGated(e)) return { ok: false, gated: e.gate.kind, error: e.message };
     const m = String((e && e.message) || '');
     if (/→ 429/.test(m)) return { ok: false, capped: true };
     // 403 says which refusal it is (refused403); 409: the plan itself is not in
@@ -119,11 +121,15 @@ export async function emailNudgeTo(event, guest, { subject, body, hostName, repl
       message_type: 'standard', author_role: 'planner',
       author_name: hostName || 'Your host',
       body, deliver_email: true, recipient_email: guest.email, recipient_name: guest.name || undefined, subject,
+      // Her row (owner bug 12/4/2026): the nudge's reply link becomes her own,
+      // as the invite's is, so a reply from the nudge lands on her row too.
+      ...(guest.id ? { guest_id: String(guest.id) } : {}),
       ...(String(replyTo || '').trim() ? { reply_to: String(replyTo).trim() } : {}),
     });
     const r = messageEmailResult(res, null);
     return r.ok ? { ok: true } : { ok: false, error: 'the email service didn’t take it' };
   } catch (e) {
+    if (isSendGated(e)) return { ok: false, gated: e.gate.kind, error: e.message };
     const r = messageEmailResult(null, e);
     if (r.kind === 'capped') return { ok: false, capped: true };
     if (r.kind === 'stopped') return { ok: false, error: 'they asked not to get emails about this event — text them instead' };

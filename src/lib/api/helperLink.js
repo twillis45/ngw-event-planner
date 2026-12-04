@@ -18,7 +18,8 @@
 // The ONE planner identity (lib/apiAuth): the signed-in Supabase session. No
 // dev-token fallback of its own — authHeadersDoesNotGrowAgain.test.js holds the
 // line at nine copies, and this is not a tenth.
-import { authHeaders } from '../apiAuth';
+import { authHeaders, authedFetch } from '../apiAuth';
+import { gateSend, isSendGated } from '../sendGated';
 import { appEmailWords } from '../appEmail';
 
 const BASE = process.env.REACT_APP_API_BASE_URL;
@@ -38,7 +39,7 @@ export async function mintHelperLinkResult(eventId, helperName) {
   for (let attempt = 0; ; attempt++) {
     let res;
     try {
-      res = await fetch(`${BASE}/api/events/${encodeURIComponent(eventId)}/helper-links`, {
+      res = await authedFetch(`${BASE}/api/events/${encodeURIComponent(eventId)}/helper-links`, {
         method:  'POST',
         headers: await authHeaders(),
         body:    JSON.stringify({ helper_name: helperName }),
@@ -78,9 +79,14 @@ export async function mintHelperLinkResult(eventId, helperName) {
 const EMAIL_KINDS = { 401: 'signed-out', 403: 'refused', 404: 'not-found', 409: 'unsaved', 410: 'stopped', 422: 'no-email', 429: 'capped' };
 export async function emailHelperJob(eventId, helperName) {
   if (!BASE || !eventId || !helperName) return { ok: false, kind: 'not-configured', status: null };
+  // The server reads the helper's address from the saved plan: the send gate first.
+  try { await gateSend(eventId); } catch (e) {
+    if (isSendGated(e)) return { ok: false, kind: 'gated', reason: e.message, status: null };
+    throw e;
+  }
   let res;
   try {
-    res = await fetch(`${BASE}/api/events/${encodeURIComponent(eventId)}/helper-links/email`, {
+    res = await authedFetch(`${BASE}/api/events/${encodeURIComponent(eventId)}/helper-links/email`, {
       method:  'POST',
       headers: await authHeaders(),
       body:    JSON.stringify({ helper_name: helperName }),
@@ -140,7 +146,7 @@ export async function submitHelperAnswer(code, payload) {
 export async function fetchHelperConfirmations(eventId) {
   if (!BASE || !eventId) return [];
   try {
-    const res = await fetch(`${BASE}/api/events/${encodeURIComponent(eventId)}/helper-confirmations`, {
+    const res = await authedFetch(`${BASE}/api/events/${encodeURIComponent(eventId)}/helper-confirmations`, {
       headers: await authHeaders(),
     });
     if (!res.ok) return [];

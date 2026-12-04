@@ -142,6 +142,7 @@ import ContactInput from './ContactInput.jsx';
 import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
 import PartsKitV2, { PART_TITLE } from './PartsKitV2.jsx';
+import { partPathFor, pathStatus, statusTally, pageAsks } from './partPathFor.js';
 import { engineStepFor, goWithLabel, foodDoorKind } from '@app/lib/partPaths';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement } from '@app/lib/eventIdentity';
@@ -239,7 +240,7 @@ import { expectedFromPlanned } from '@app/lib/attendanceModel';
 import { estimateTotalRange, notIncludedFor } from '@app/lib/budgetEstimator';
 import { venueParked, parkVenuePatch, unparkVenuePatch } from '@app/lib/venuePark';
 import { venueLeadsStay } from '@app/lib/venueLeadsStay'; // owner ruling 11/20/2026: the venue leads the stay
-import { dietRowsFor, anyDietFlagged, dietCountsFor, guestDietCounts, mealTally } from '@app/lib/dietRows';
+import { dietRowsFor, anyDietFlagged, dietCountsFor, guestDietCounts, mealTally, mealsOpenLine } from '@app/lib/dietRows';
 import { rosBasisNote } from '@app/lib/rosBasis';
 import { parseStartMinutes } from '@app/lib/eventWhen';
 import { BRAND } from '@app/lib/brand';
@@ -308,7 +309,7 @@ import { storeSearchTerm } from '@app/lib/knowledge/storeUnitMap';
 // threw after the "1 of N" notice and before the tab opened (owner, 11/18/2026).
 const icSearchTerm = (line) => storeSearchTerm(line);
 import { parseSmartEventText, HOST_TYPES } from '@app/lib/smartParseEvent';
-import { townFieldsToPersist, bareTownFields, bareTownNote, townChipFields } from '@app/lib/townFieldsToPersist';
+import { townChipFields } from '@app/lib/townFieldsToPersist';
 import { readPlace } from '@app/lib/readPlace';
 import { createSetDown, undoThatBringsBack, settleCountRow, carrySettled } from './setDown.js';
 import { shouldShowWelcome, isRealHostEvent, LS_WELCOMED } from '@app/lib/welcomeGate';
@@ -377,12 +378,13 @@ import { buildVendorBriefPayload } from '@app/lib/vendorBrief';
 import { buildVendorDetailsMessage, vendorGreetingName, detailsSmsHref, detailsMailtoHref, draftSmsHref } from '@app/lib/vendorDetailsMessage';
 import { summarizeWhoIsConfirmed, whoIsConfirmedLines, whoIsConfirmedGroups } from '@app/lib/whoIsConfirmed';
 import { mintVendorBriefLinkResult, mintStatusClass, isVendorBriefApiConfigured, fetchVendorConfirmations } from '@app/lib/api/vendorBrief';
+import { isSendGated } from '@app/lib/sendGated';
 import { mintHelperLinkResult, isHelperLinkApiConfigured, fetchHelperConfirmations, emailHelperJob, helperEmailWords } from '@app/lib/api/helperLink';
 import { helperJobMessage, helperLinkPatch, helperHandoffPatch, helperMintWhy } from '@app/lib/helperJob';
 import { appEmailWords, messageEmailResult } from '@app/lib/appEmail';
 import PolicyLinks from './PolicyLinks.jsx';
 import { VersionAndWhatsNew } from './WhatsNew.jsx';
-import { mergeGuestReplies, confirmSameGuest, keepSeparateGuest, sameGuestAskLine, renamedGuestPatch } from '@app/lib/guestMerge';
+import { mergeGuestReplies, replyFromServerRow, confirmSameGuest, keepSeparateGuest, sameGuestAskLine, renamedGuestPatch } from '@app/lib/guestMerge';
 import { importPreview, importApplyEdit, importUndoEdit, importPlatformLabel } from '@app/lib/guestImport';
 import { MAX_DATE_OPTIONS, dateOptionsOf, datePollTally, dateOptionPatch, nextDateOptionId } from '@app/lib/datePoll';
 
@@ -396,6 +398,7 @@ import { aOccasion } from '@app/lib/occasionWords';
 import { stepToggleEdit } from '@app/lib/stepToggle';
 import { voiceDraft, voicesFor, draftAudience } from '@app/lib/draftVoice';
 import { worryLabel } from '@app/lib/worryLabel';
+import { typedPlaceEdit, typedAddressFields, isRealPlace, PLACE_PROBLEM } from '@app/lib/typedPlaceEdit';
 import { venueFor, setVenue, confirmVenue, formatVenueAddress, venueGeoQuery, addressPickFields } from '@app/lib/venueFor';
 import { venueHeadline, familyHeadline, helpHeadline, vendorsEmptyHeadline, seatingEmptyHeadline, tasksEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { moneyDatesFor, settleUpDraft } from '@app/lib/moneyDates';
@@ -1410,7 +1413,7 @@ export default function HostShellV2() {
   // "Sign out" and the welcome's call this, so there is one path and one set of
   // words after it.
   const signOutHere = async () => {
-    try { await signOutThisDevice(() => supabase.auth.signOut()); toast('Signed out. Changes you make here are kept and saved to your account when you sign in.'); } catch { toast('Couldn’t sign out.'); }
+    try { await signOutThisDevice(() => supabase.auth.signOut({ scope: 'local' })); toast('Signed out. Changes you make here are kept and saved to your account when you sign in.'); } catch { toast('Couldn’t sign out.'); }
   };
   // A SIGNED-IN WELCOME HAS AN ACCOUNT (bug 4): a host signed in with no plans
   // opens on the welcome, which has no appbar, so she had no way to her account.
@@ -1859,11 +1862,7 @@ export default function HostShellV2() {
   const [venueErr, setVenueErr] = useState(null);
   // Venue validation: a real place has letters and substance — not "", "1",
   // or stray digits. Same gate the address row uses.
-  const validPlace = (v) => {
-    const t = String(v || '').trim();
-    if (/^\d{5}(-\d{4})?$/.test(t)) return true; // a ZIP is a real place
-    return t.length >= 3 && /[a-zA-Z]/.test(t) && !/^\d+$/.test(t);
-  };
+  const validPlace = isRealPlace; // lib/typedPlaceEdit: one gate for a real place
   const [cityDraft, setCityDraft] = useState('');
   const [addrSugs, setAddrSugs] = useState([]);
   const [pendingCity, setPendingCity] = useState('');
@@ -1899,37 +1898,25 @@ export default function HostShellV2() {
     setAddrSugs([]);
   };
   const saveVenue = () => {
-    if (!validPlace(venueDraft)) { setVenueErr('Give guests a real place — a name or an address, not just a number.'); return; }
-    const v = venueDraft.trim();
-    // pendingCity comes from the address-autocomplete pick (already "City, ST"
-    // when Nominatim returned a state) — setVenue (the constitution's ONE write
-    // path) owns kind inference + the strict city gate for it.
-    // Naming the place ends "I'll sort this" (50-host run, 11/16/2026): a host
-    // who parked the venue and later typed it kept the parked flag in her data.
     // A PICKED ADDRESS IS STORED WHOLE (owner report, iPad, 11/21/2026): its
-    // street, town, state, ZIP and coordinates. A street saved as typed is
-    // saved, and the host is told plainly the ZIP was not found; none is made up.
-    // AT HOME, THE ONE ADDRESS ASK READS WHAT SHE TYPED WITH THE SENTENCE'S
-    // READER (lib/readPlace through townFieldsToPersist, owner 11/24/2026): a
-    // full address, a city or a ZIP each lands where the sentence puts it. The
-    // place stays her home. Text it cannot read at all goes the old way.
-    const homeFields = (!pendingPick && venueFor(event).isHome && venueFor(event).needsCityForWeather) ? townFieldsToPersist(v) : null;
-    const homeRead = homeFields && (homeFields.venueAddress || homeFields.venueCity || homeFields.venueZip) ? homeFields : null;
-    // A BARE CITY IS A TOWN, NOT A PLACE (cohesion G4, owner 11/24/2026):
-    // "Springfield, VA" typed here was saved as the place's NAME, and guests
-    // read a city as a place to go. Only a town (or a ZIP) is saved as the
-    // town; the name stays empty and is asked for later.
-    const townOnly = (!pendingPick && !homeRead) ? bareTownFields(v) : null;
-    const patch = pendingPick ? setVenue(event, { resolved: pendingPick, typed: v })
-      : homeRead ? homeRead
-      : townOnly ? townOnly
-      : setVenue(event, { name: v, locationText: pendingCity });
-    const after = venueFor({ ...event, ...patch });
-    const msg = pendingPick
-      ? (after.zip ? `Address on the plan: ${after.fullAddress}.` : `Address on the plan: ${after.fullAddress}. The lookup had no ZIP for it.`)
-      : townOnly ? bareTownNote(townOnly)
-      : (after.address && !after.zip ? 'Saved as typed — we couldn’t find the ZIP.' : 'Venue on the plan — invites, maps, and the rain note now carry it.');
-    patchEvent({ ...patch, ...(venueParked(event) ? unparkVenuePatch(event) : {}) }, msg);
+    // street, town, state, ZIP and coordinates, with a ZIP she typed after
+    // picking winning. A place typed without a pick saves through
+    // lib/typedPlaceEdit, the one rule the guests kit's Your invite uses too
+    // (renders frame 2, 12/4/2026): her home's address read by the sentence's
+    // reader, a bare town kept as a town, anything else the place's name, and
+    // "I'll sort this" ended.
+    if (!pendingPick) {
+      const ed = typedPlaceEdit(event, venueDraft, { city: pendingCity });
+      if (ed.error) { setVenueErr(ed.error); return; }
+      patchEvent(ed.patch, ed.msg);
+    } else {
+      if (!validPlace(venueDraft)) { setVenueErr(PLACE_PROBLEM); return; }
+      const v = venueDraft.trim();
+      const patch = setVenue(event, { resolved: pendingPick, typed: v });
+      const after = venueFor({ ...event, ...patch });
+      const msg = after.zip ? `Address on the plan: ${after.fullAddress}.` : `Address on the plan: ${after.fullAddress}. The lookup had no ZIP for it.`;
+      patchEvent({ ...patch, ...(venueParked(event) ? unparkVenuePatch(event) : {}) }, msg);
+    }
     setVenueErr(null); setVenueDraft(''); setPendingCity(''); setPendingPick(null); setAddrSugs([]);
   };
   // ── ONE VENUE CAPTURE, FOUR DOORS (board wave 2, 2026-08-07) ───────────────
@@ -6372,6 +6359,59 @@ export default function HostShellV2() {
   const shellLooseParts = () => ((shellRibbon && shellRibbon.parts) || []).filter((p) => !shellSectionOf(p.id));
   const shellPartState = (ps) => (!ps.length ? null : ps.some((p) => p.now) ? 'now' : ps.some((p) => !p.handled) ? 'open' : 'done');
   const SHELL_STATE = { now: 'Needs you', open: 'Open', done: 'Done' };
+  // ONE STATUS RULE (owner's iPad review, 12/4/2026: the sidebar said Venue
+  // "Done" over the page's "3 of 4 done"). A row whose section has a part page
+  // takes its status from that page's own Start to finish (partPathFor, the
+  // builder the page reads, given the same inputs): Done when every step is
+  // done, Needs you when not and the board's question is about it, else Open.
+  // A plan part with no page (If it rains, Where everyone stays, the crab
+  // order, the dinner) keeps its ledger state, one step. A tool or a place
+  // (Calendar, Messages, Co-hosts, the pass, settings) has no status.
+  // "Your plan · N of M handled" counts the rows that show a status.
+  const SECTION_PAGE = { venue: 'venue', guests: 'guests', food: 'food', budget: 'money', vendors: 'vendors', space: 'space',
+    seating: 'seating', tasks: 'checklist', decisions: 'calls', risks: 'risks', meaning: 'meaning' };
+  const partDinnerIds = () => new Set(groupDinnerSteps(event.timeline, dinnerStepIds).filter(x => x.inGroup && x.t).map(x => x.t.id));
+  // The engine's lead step for a part, as the part page is given it (engineFor):
+  // the first action on the board's queue that lands on one of its steps.
+  const partEngineLead = (part) => {
+    for (const a of (queue || [])) {
+      let step = null;
+      try { step = engineStepFor(part, a, event, foodPlan); } catch { step = null; }
+      if (step) return { lead: { step, label: '' } };
+    }
+    return null;
+  };
+  let shellPathsMemo = null;
+  const shellPagePath = (page) => {
+    if (!shellPathsMemo) shellPathsMemo = {};
+    if (!(page in shellPathsMemo)) {
+      shellPathsMemo[page] = (() => {
+        try {
+          const r = partPathFor(page, {
+            event, engine: partEngineLead(page), foodPlan, noKitchen, capacity, spend,
+            a: { helpers, seatingPlan: seating, proposal: (() => { try { return proposeStartTime(event, wx); } catch { return null; } })(),
+              guestCount: (() => { try { return guestCountFor(event).count; } catch { return null; } })(),
+              serviceStyle: (() => { try { return serviceStyle(event); } catch { return null; } })() },
+            calls: { board: decisionBoard },
+            risks: { rows: riskRows.map(x => ({ ...x, mitigation: x.r.mitigation, route: riskRouteFor(x.r) })) },
+            dinnerIds: partDinnerIds(),
+          });
+          return r ? { path: r.path, asking: pageAsks(page, r) } : null;
+        } catch { return null; }
+      })();
+    }
+    return shellPathsMemo[page];
+  };
+  const pageStatus = (page, needsYou) => { const r = shellPagePath(page); return r ? pathStatus(r.path, needsYou, r.asking) : null; };
+  const shellRowState = (k) => (SECTION_PAGE[k]
+    ? pageStatus(SECTION_PAGE[k], shellPartsOf(k).some((p) => p.now))
+    : shellPartState(shellPartsOf(k)));
+  const shellLooseState = (p) => (p.id === 'datetime' || p.id === 'date' ? pageStatus('date', !!p.now) : shellPartState([p]));
+  const shellHandled = () => {
+    const rows = sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() }).flatMap((g) => g.rows);
+    return statusTally([...shellLooseParts().map(shellLooseState), ...rows.map((r) => shellRowState(r.k))]);
+  };
+  const shellHandledLine = () => { const t = shellHandled(); return t.total && t.done === t.total ? `All ${t.total} handled` : `${t.done} of ${t.total} handled`; };
   // LABEL IN NAME (WCAG 2.5.3; #417 flip, 12/3/2026): a sidebar row is named by
   // what it shows, its label and then its state ("Venue, Done"), through
   // aria-labelledby, so a collapsed rail (label display:none) still names it.
@@ -10286,29 +10326,10 @@ export default function HostShellV2() {
         }
         const rows = read.rows;
         if (!rows.length) return;
-        // Server snake_case → the merge's field names (production's normalize).
-        const subs = rows.map(r => ({
-          name: r.guest_name, rsvp: r.rsvp, meal: r.meal, needs: r.needs,
-          plusOne: r.plus_one, plusOneMeal: r.plus_one_meal, plusOneNeeds: r.plus_one_needs,
-          kids: r.kids, note: r.note, idempotencyKey: r.idempotency_key,
-          // A reply the guest deleted from her invite (11/11/2026): the merge
-          // takes the copy it made off this list.
-          withdrawn: r.withdrawn === true,
-          // Structured details (2026-07-27 fix): before migration 015 the server
-          // dropped these, so a remote guest's allergy answer never landed here.
-          allergens: r.allergens, diets: r.diets, access: r.access,
-          picksCrabs: typeof r.picks_crabs === 'boolean' ? r.picks_crabs : undefined,
-          // The rental pick rides the same rail (migration 016) — an opinion for
-          // the host's shortlist, never a booking.
-          lodgingPick: r.lodging_pick || undefined,
-          // The date poll's ticks (migration 034) ride the same rail.
-          datePicks: Array.isArray(r.date_picks) ? r.date_picks : undefined,
-          phone: r.phone, email: r.email, mailingAddress: r.mailing_address,
-          // Each reply's own time, so the merge applies a changed answer last.
-          at: r.updated_at || r.submitted_at,
-          // Her own link's row (migration 036): the merge answers that row by id.
-          guestId: r.guest_id || undefined,
-        }));
+        // Server snake_case → the merge's field names, through the ONE mapping
+        // (lib/guestMerge replyFromServerRow): her own link's guest_id rides
+        // along, so her reply answers her row whatever she typed.
+        const subs = rows.map(replyFromServerRow);
         const { guests: gs, merged, added, yesCount, withdrawn } = mergeGuestReplies(event.guests || [], subs);
         if (!dead) announceReplies(gs, merged + added, yesCount, withdrawn);
       } catch { /* offline or unauthorized — the local queue path still works */ }
@@ -12505,15 +12526,15 @@ export default function HostShellV2() {
               {shellOn && gi === 0 && shellRibbon && !dayHero && !isPast ? (
                 <button type="button" className="srail-t srail-prog" data-side-prog aria-expanded={handledOpen} aria-controls="whats-counted"
                   onClick={() => { setShellMenu(false); if (shellView !== 'next' && shellView !== 'plan') goShellTab('next'); setHandledOpen((o) => !o); }}>
-                  {'Your plan · ' + (shellRibbon.allHandled ? `All ${shellRibbon.total} handled` : `${shellRibbon.done} of ${shellRibbon.total} handled`)}
+                  {'Your plan · ' + shellHandledLine()}
                 </button>
               ) : <div className="shelf-label srail-t">{g.title}</div>}
               {shellOn && gi === 0 && shellLooseParts().map((p) => (
                 <button key={'part-' + p.id} type="button" className="srail-row" data-yp-part={p.id} data-shell-row
-                  aria-labelledby={'side-l-part-' + p.id + (shellPartState([p]) ? ' side-comma side-st-part-' + p.id : '')} title={areaLabelFor(p.id)} onClick={() => { setShellMenu(false); openPart(p); }}>
+                  aria-labelledby={'side-l-part-' + p.id + (shellLooseState(p) ? ' side-comma side-st-part-' + p.id : '')} title={areaLabelFor(p.id)} onClick={() => { setShellMenu(false); openPart(p); }}>
                   {sectionIcon(p.id === 'datetime' || p.id === 'date' ? 'calendar' : 'tasks')}
                   <span className="srail-l" id={'side-l-part-' + p.id}>{areaLabelFor(p.id)}</span>
-                  {shellStateTag(shellPartState([p]), 'side-st-part-' + p.id)}
+                  {shellStateTag(shellLooseState(p), 'side-st-part-' + p.id)}
                 </button>
               ))}
               {g.rows.map((r) => {
@@ -12527,7 +12548,7 @@ export default function HostShellV2() {
                        that span is display:none and leaves the a11y tree with it,
                        so a row named only by its text would go nameless exactly
                        when its icon is all the user has. */
-                    aria-labelledby={shellOn ? 'side-l-' + r.k + (shellPartState(shellPartsOf(r.k)) ? ' side-comma side-st-' + r.k : '') : undefined}
+                    aria-labelledby={shellOn ? 'side-l-' + r.k + (shellRowState(r.k) ? ' side-comma side-st-' + r.k : '') : undefined}
                     aria-label={shellOn ? undefined : (r.k === 'pass' ? r.label + ' · ' + passNote() : r.label)} title={r.label}
                     onClick={() => { setShellMenu(false); goToSection(r.k); }}>
                     {sectionIcon(r.k)}
@@ -12539,7 +12560,7 @@ export default function HostShellV2() {
                           its pass row says it on every rail. */}
                       {r.k === 'pass' && <span className="srail-note" data-pass-note>{' · ' + passNote()}</span>}
                     </span>
-                    {shellOn && shellStateTag(shellPartState(shellPartsOf(r.k)), 'side-st-' + r.k)}
+                    {shellOn && shellStateTag(shellRowState(r.k), 'side-st-' + r.k)}
                   </button>
                 );
               })}
@@ -12941,9 +12962,7 @@ export default function HostShellV2() {
                   so a row's state is the part's, never a guess. */}
               {shellOn && planView === 'plan' && (() => {
                 const groups = sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() });
-                const partsOf = shellPartsOf;
                 const loose = shellLooseParts();
-                const stateOf = shellPartState;
                 const st = shellStateTag;
                 const when = event.date ? (() => { try { return new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' }); } catch { return ''; } })() : '';
                 const showProg = !!shellRibbon && !dayHero && !isPast;
@@ -12958,7 +12977,7 @@ export default function HostShellV2() {
                       {showProg && (
                         <button type="button" className="yp-prog" data-yp-prog aria-expanded={handledOpen} aria-controls="whats-counted"
                           onClick={() => setHandledOpen((o) => !o)}>
-                          {shellRibbon.allHandled ? `All ${shellRibbon.total} handled` : `${shellRibbon.done} of ${shellRibbon.total} handled`}
+                          {shellHandledLine()}
                           <span className="pp-dot" aria-hidden="true"> · </span>
                           <span className="pp-wc">{handledOpen ? 'What’s counted ▴' : 'What’s counted ▾'}</span>
                         </button>
@@ -12978,12 +12997,12 @@ export default function HostShellV2() {
                               <button key={'part-' + p.id} type="button" className="yp-row" data-yp-part={p.id} onClick={() => openPart(p)}>
                                 {sectionIcon(p.id === 'datetime' || p.id === 'date' ? 'calendar' : 'tasks')}
                                 <span className="yp-name">{areaLabelFor(p.id)}</span>
-                                {st(stateOf([p]))}
+                                {st(shellLooseState(p))}
                                 <span className="chev" aria-hidden="true">›</span>
                               </button>
                             ))}
                             {rows.map((r) => {
-                              const s0 = stateOf(partsOf(r.k));
+                              const s0 = shellRowState(r.k);
                               return (
                                 <button key={r.k} type="button" className="yp-row" data-yp-section={r.k} onClick={() => goToSection(r.k)}>
                                   {sectionIcon(r.k)}
@@ -16093,8 +16112,10 @@ export default function HostShellV2() {
                       // maps/geo through venueFor; the name stays the name.
                       // A picked address keeps the ZIP, town and state the lookup
                       // returned (addressPickFields → placeZip, 12/3/2026); a line
-                      // typed by hand is saved as typed.
-                      patchEvent(addressPickFields(event, addressPick, addressDraft) || { venueAddress: addressDraft.trim() }, 'Address on the plan — invites and the rain note now carry it.'); setAddressOpen(false); setAddressDraft(''); setAddressPick(null);
+                      // typed by hand is saved as typed and keeps the ZIP, state
+                      // and town at its end (lib/typedPlaceEdit typedAddressFields,
+                      // the one reader, 12/4/2026).
+                      patchEvent(addressPickFields(event, addressPick, addressDraft) || typedAddressFields(addressDraft), 'Address on the plan — invites and the rain note now carry it.'); setAddressOpen(false); setAddressDraft(''); setAddressPick(null);
                     }}>
                     Save
                   </button>
@@ -16541,7 +16562,7 @@ export default function HostShellV2() {
             costRows={hostRows.map(r => ({ ...r, go: r.kind === 'budget' ? pay(r.budgetRowIds[0]) : r.kind === 'vendors' ? legacy('vendors', { focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : r.kind === 'space' ? over({ kind: 'space' }) : legacy('budget') }))}
             calls={{ board: decisionBoard, ordered: callsOrdered, ndFor: playbookDecisionND }}
             risks={{ rows: riskRows.map(x => ({ ...x, mitigation: x.r.mitigation, route: riskRouteFor(x.r) })) }}
-            dinnerIds={new Set(groupDinnerSteps(event.timeline, dinnerStepIds).filter(x => x.inGroup && x.t).map(x => x.t.id))}
+            dinnerIds={partDinnerIds()}
             // THE STRONG HERO HEADLINE (owner, 11/29/2026; UX_12 §4): each part
             // page opens with the figure its sheet's hero shows, from the SAME
             // expressions (no second formula): Food's all-in range (or "Eaten
@@ -17643,9 +17664,20 @@ export default function HostShellV2() {
                           // shared AddressField autocomplete like the venue field;
                           // parking/load-in/contact/rules are free-text notes.
                           // The arrival row's picked address keeps its ZIP, town and
-                          // state (addressPickFields → placeZip, 12/3/2026).
-                          const picked = noteField === 'venueAddress' ? addressPickFields(event, placeNotePick, placeNoteDraft) : null;
-                          const save = () => { patchEvent(picked || { [noteField]: placeNoteDraft.trim() }, s.label + ' saved.'); setPlaceNoteOpen(null); setPlaceNotePick(null); };
+                          // state (addressPickFields → placeZip, 12/3/2026). A line
+                          // typed with no pick keeps the ZIP, state and town at its
+                          // end (typedAddressFields), and the Venue row's typed name
+                          // is saved by typedPlaceEdit, the one rule for a typed
+                          // place (12/4/2026): never a raw write without its ZIP.
+                          const picked = noteField === 'venueAddress' ? (addressPickFields(event, placeNotePick, placeNoteDraft) || typedAddressFields(placeNoteDraft)) : null;
+                          const save = () => {
+                            if (noteField === 'venue') {
+                              const ed = typedPlaceEdit(event, placeNoteDraft);
+                              if (ed.error) { toast(ed.error); return; }
+                              patchEvent(ed.patch, ed.msg);
+                            } else patchEvent(picked || { [noteField]: placeNoteDraft.trim() }, s.label + ' saved.');
+                            setPlaceNoteOpen(null); setPlaceNotePick(null);
+                          };
                           return (
                             <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
                               {noteField === 'venueAddress' ? (
@@ -22003,7 +22035,7 @@ export default function HostShellV2() {
                           setAcctDelete({ ...acctDelete, busy: true, error: '' });
                           const res = await deleteAccount(acctDelete.text);
                           if (!res.ok) { setAcctDelete({ ...acctDelete, busy: false, error: res.message }); return; }
-                          try { await supabase.auth.signOut(); } catch { /* the account is already gone */ }
+                          try { await supabase.auth.signOut({ scope: 'local' }); } catch { /* the account is already gone */ }
                           setAcctDelete(null);
                           // THE ACCOUNT'S EVENTS LEAVE WITH IT (live smoke test, 11/7/2026).
                           // The device kept every copy, so signing in again uploaded the
@@ -22365,7 +22397,7 @@ export default function HostShellV2() {
                 setSendingEmail(true);
                 const nowIso = new Date().toISOString();
                 patchEvent({ sendLedger: recordEmailSend(event.sendLedger, sheet.title, 'sending', { at: nowIso, to: emailTarget.to }) }, null, { noUndo: true });
-                let ok = false; let err = null;
+                let ok = false; let err = null; let gated = false;
                 try {
                   // The backend persists the message, then attempts Resend and
                   // patches metadata.delivery with the REAL answer. We read
@@ -22400,11 +22432,11 @@ export default function HostShellV2() {
                   const d = res && res.metadata && res.metadata.delivery;
                   ok = !!(d && d.status === 'accepted');
                   if (!ok) err = (d && d.error) || 'no delivery confirmation';
-                } catch (e) { ok = false; err = (e && e.message) || 'request failed'; }
+                } catch (e) { ok = false; err = (e && e.message) || 'request failed'; gated = isSendGated(e); }
                 patchEvent({
                   sendLedger: recordEmailSend(event.sendLedger, sheet.title, ok ? 'accepted' : 'failed',
                     { at: new Date().toISOString(), to: emailTarget.to, ...(ok ? {} : { error: err }) }),
-                }, ok ? null : 'The email didn’t go out — nothing was sent. Your other ways still work.', { noUndo: true });
+                }, ok ? null : gated ? err : 'The email didn’t go out — nothing was sent. Your other ways still work.', { noUndo: true });
                 if (ok) { logVendorContact(sheet.vendorId); }
                 setSendingEmail(false);
               };
@@ -23716,7 +23748,7 @@ export default function HostShellV2() {
                               <span className="fstat-l">Dietary needs</span>
                               <RowValue status={rowStatus({ settled: dietSet })} chev>
                                 {anyDiet ? 'noted · ' + dietRowsFor(event).flaggedCount + ' flagged' : dietaryNoted(event) ? 'noted' : 'none yet'}
-                                {mealsOpen > 0 ? ' · ' + mealsOpen + ' meal' + (mealsOpen === 1 ? '' : 's') + ' unanswered' : ''}
+                                {mealsOpen > 0 ? ' · ' + mealsOpenLine(mealsOpen) : ''}
                               </RowValue>
                             </button>
                             {hasSourcing && (

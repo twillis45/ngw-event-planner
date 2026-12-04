@@ -625,7 +625,10 @@ async def public_rsvp(rsvp_code: str, payload: RsvpSubmit, request: Request, bac
             await conn.execute(
                 "update public.rsvp_submissions set guest_id = $3 where rsvp_code = $1 and idempotency_key = $2",
                 rsvp_code, idk, linked["id"])
-    background.add_task(alert_host, event_id, "rsvp", _clip(payload.name, MAX_NAME), payload.rsvp)
+    # Her link named her row: the host's alert names her as the host has her,
+    # not by what she typed (owner bug 12/4/2026).
+    who = (linked or {}).get("name") or _clip(payload.name, MAX_NAME)
+    background.add_task(alert_host, event_id, "rsvp", who, payload.rsvp)
     out = {"ok": True, "submitted_at": row["submitted_at"].isoformat()}
     if rules["dropped"]:
         out["dropped"] = rules["dropped"]

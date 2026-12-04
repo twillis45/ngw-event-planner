@@ -468,14 +468,14 @@ describe('55H-B3A playbookCapacity (requirements, never deficits)', () => {
     expect(seating.costLow).toBe(sumLow);
   });
 
-  test('capacityOwned collapses a line to $0 and flips its verb to "Have these"', () => {
+  test('capacityOwned collapses a line to $0 and flips its verb to "Have the" (a whole noun follows: "Have the chairs", never "Have these second screen")', () => {
     const base = playbookCapacity({ id: 'e', type: 'Dinner Party', guestCount: 12 });
     const owned = playbookCapacity({ id: 'e', type: 'Dinner Party', guestCount: 12, capacityOwned: { chairs: true } });
     const oChair = owned.items.find(i => i.short === 'chairs');
     expect(oChair.owned).toBe(true);
     expect(oChair.costLow).toBe(0);
     expect(oChair.costHigh).toBe(0);
-    expect(oChair.verb).toBe('Have these');
+    expect(oChair.verb).toBe('Have the');
     // owning a line lowers the planned total
     expect(owned.costLow).toBeLessThan(base.costLow);
   });

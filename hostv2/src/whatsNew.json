@@ -1,11 +1,72 @@
 [
   {
     "date": "2026-12-04",
+    "through": "v2026.12.04.12",
     "headline": "When your plan runs over budget, you see by how much and where",
     "bullets": [
       "When the plan is expected to cost more than your budget, your next step now says both numbers: what the plan is expected to cost and what your budget is.",
       "A panel shows how far over you are, what you’ve bought so far against your budget line, and what each part of the plan is expected to cost. Tap a part to open it, or tap “Trim the shopping list” or “Change the budget”.",
       "In Where you stand, finished steps show a green check, and the steps that still need you are outlined and named."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.11",
+    "headline": "Try a look on your invite before you use it",
+    "bullets": [
+      "Design now shows your invite card itself. Swipe it, or tap ‹ and ›, to try each look on. Nothing changes until you tap “Use”.",
+      "“See them all” shows every look at once. On an iPad keyboard, ← and → step through them and Enter uses the one shown.",
+      "Layout and Colors are menus under the card. Layout is Classic or At a glance; Colors swaps a palette’s paper, words and accent."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.10",
+    "headline": "When the server is down, the app now says so",
+    "bullets": [
+      "If the app can’t reach your account, Updates, guests’ questions and what the app sent now say “check your connection” within seconds. Before, they could stay on “Loading…”.",
+      "Send no longer sits on “Checking your account…”. It says it couldn’t reach your account, and Try again asks once more. Nothing goes out until it answers.",
+      "You stay signed in while this happens."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.9",
+    "headline": "The side list says where each part really stands",
+    "bullets": [
+      "Each part in the side list now shows the same status as its own page, and says Done only when every step there is done. People you’re hiring, Space and Who sits where now show one too.",
+      "Things to bring have their whole names, like “Rent folding chairs,” and Food says how many guests haven’t picked a meal.",
+      "On an iPad, the One-Event Pass sheet now meets the side list, with no dark strip at its edge."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.8",
+    "headline": "A guest who replies from their invite stays one guest",
+    "bullets": [
+      "When a guest replies through the invite you emailed them, the reply now lands on their own line, even if they type a different name, email or phone.",
+      "Their line shows what they gave, such as Replied as “Maggie A.”. Your own details stay until you choose “Use these details” or “Keep yours”.",
+      "Reminder emails now carry each guest’s own reply link too, and a reply with an exact email or phone already on your list goes to that guest."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.7",
+    "headline": "Your invite opens on the page guests see",
+    "bullets": [
+      "Your invite now starts with the page guests open. Tap it to change how it looks.",
+      "Message, Rules and Design are one row each, and each opens its own page. Plus-ones, kids, gifts and the reply-by date are on Rules.",
+      "Anything missing is fixed right in its row, and a suggested start time is confirmed with one tap on “That’s right”."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.6",
+    "headline": "Send names the real reason, and you stay signed in",
+    "bullets": [
+      "When a send can’t go out, the sheet now names why: you’re offline, a change is still saving, your sign-in ran out, or the plan is saved to another account. It mentions your connection only when you’re offline.",
+      "Invites, nudges, updates to guests, a vendor’s details and a helper’s job all check the same way before anything is sent.",
+      "Signed in, Messages no longer tells you to sign in when your sign-in just needs renewing; it renews it and loads. Signing out on one device no longer signs you out on the others."
     ]
   },
   {
@@ -173,7 +234,7 @@
     "headline": "Sending the invite saves your changes first",
     "bullets": [
       "When you add or change a guest’s email and tap Send right away, the invite now waits a moment for your change to save, then goes out. Before, it could say “not saved to your account yet” and send nothing.",
-      "If your changes can’t save, nothing is sent, and the sheet says why and what to do.",
+      "If your changes can’t save, nothing is sent, and the sheet says so.",
       "A guest with no email or phone is now named under “Can’t reach yet”, with “Copy the invite” so you can send it yourself."
     ]
   },

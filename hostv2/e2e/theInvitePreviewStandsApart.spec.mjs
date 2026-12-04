@@ -12,6 +12,11 @@
 // this version" is a 44px outlined button set apart from the sentence. The
 // floors are option A's measured numbers: message vs picker 1.32:1 in dark,
 // 1.185:1 in light (WCAG relative luminance, composited from the page down).
+// MOVED (owner-approved invite renders, frame 4a, 12/4/2026): the words and
+// their picker have their own page, Message, pushed from Your invite's Message
+// row, and "Save this version" is gone: a voice picked is saved when she picks
+// it. The surface, edge, gap and one-row floors are unchanged; the Save button
+// checks become "a pick is saved with nothing more to tap".
 // Read from this browser only; nothing is sent.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 import fs from 'node:fs';
@@ -32,7 +37,8 @@ const openInvite = async (page, [w, h], theme) => {
   await settled(page);
   await openSectionByName(page, 'Guests', { settle: 700 });
   await page.locator('[data-guests-kit]').getByText('Your invite', { exact: true }).first().click();
-  await expect(page.locator('[data-guests-kit] [data-message]')).toBeVisible({ timeout: 10_000 });
+  await page.locator('[data-guests-kit="invite"] [data-invite-row="message"]').click();
+  await expect(page.locator('[data-guests-kit="invite-message"] [data-message]')).toBeVisible({ timeout: 10_000 });
   await page.locator('[data-guests-kit] [data-message]').scrollIntoViewIfNeeded();
   await page.waitForTimeout(400);
 };
@@ -85,7 +91,7 @@ const measure = (page) => page.evaluate(() => {
 
 for (const theme of ['dark', 'light']) {
   for (const [w, h] of [[1194, 834], [834, 1194]]) {
-    test(`${theme} at ${w}x${h}: the message is its own surface, the picker is one row, Save is a button`, async ({ page }) => {
+    test(`${theme} at ${w}x${h}: the message is its own surface, the picker is one row, a pick is saved`, async ({ page }) => {
       await openInvite(page, [w, h], theme);
       const r = await measure(page);
       const why = JSON.stringify(r);
@@ -95,10 +101,10 @@ for (const theme of ['dark', 'light']) {
       expect(r.labels).toEqual(['As written', 'Tighter', 'Warmer', 'Playful', 'Formal']);
       expect(r.rows, `the picker is one row ${why}`).toBe(1);
       expect(r.clipped, 'clipped').toEqual([]);
-      expect(r.save, 'Save this version is there').not.toBeNull();
-      expect(r.save.h, `Save is a 44px target ${why}`).toBeGreaterThanOrEqual(44);
-      expect(r.save.edge, `Save has an outline ${why}`).toBeGreaterThanOrEqual(1);
-      if (r.save.sameLine) expect(r.save.gapX, `Save sits apart from the sentence ${why}`).toBeGreaterThanOrEqual(16);
+      expect(r.save, 'no Save this version: a pick is saved when made').toBeNull();
+      await page.locator('[data-guests-kit] .seg.voices').getByRole('button', { name: 'Warmer' }).click();
+      await expect.poll(() => page.evaluate(() => (JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].inviteMessageDraft || {}).voice)).toBe('warmer');
+      await expect(page.locator('[data-guests-kit] [data-done]')).toContainText('Warmer it is. Nothing was sent.');
     });
   }
 }
@@ -109,5 +115,5 @@ test('dark at 390: the picker fits one row and the message still stands apart', 
   expect(r.clipped, 'clipped').toEqual([]);
   expect(r.rows, JSON.stringify(r)).toBe(1);
   expect(r.messageVsPicker).toBeGreaterThanOrEqual(FLOOR.dark);
-  expect(r.save.h).toBeGreaterThanOrEqual(44);
+  expect(r.save).toBeNull();
 });
