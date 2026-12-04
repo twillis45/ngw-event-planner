@@ -5,7 +5,8 @@
 // path; its test could only skip. The promise is decided here, in
 // lib/storePrices: with no API base, the store layer says it is not
 // configured, and neither lookup touches the network, so the shell (which
-// gates every store offer on isStorePricesConfigured) shows none.
+// gates every store offer on isStorePricesConfigured) shows none. The shell's
+// side is proven in e2e: the store-price specs assert the store layer is offered.
 const load = (base) => {
   let mod;
   const prev = process.env.REACT_APP_API_BASE_URL;
@@ -38,16 +39,5 @@ describe('with no API base', () => {
 describe('with an API base (what e2e:build bakes)', () => {
   test('the store layer is configured', () => {
     expect(load('https://e2e-mock.invalid').isStorePricesConfigured()).toBe(true);
-  });
-});
-
-// The shell gates every store offer on this one function, so the unit above
-// is the whole promise. Pinned here so the gate cannot quietly move.
-describe('the shell asks before it offers', () => {
-  const fs = require('fs');
-  const path = require('path');
-  const shell = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'hostv2', 'src', 'HostShellV2.jsx'), 'utf8');
-  test('the store-price offer renders only behind isStorePricesConfigured()', () => {
-    expect(shell).toMatch(/isStorePricesConfigured\(\)\s*&&/);
   });
 });
