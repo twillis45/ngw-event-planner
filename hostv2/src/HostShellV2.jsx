@@ -303,7 +303,7 @@ import { storeSearchTerm } from '@app/lib/knowledge/storeUnitMap';
 // threw after the "1 of N" notice and before the tab opened (owner, 11/18/2026).
 const icSearchTerm = (line) => storeSearchTerm(line);
 import { parseSmartEventText, HOST_TYPES } from '@app/lib/smartParseEvent';
-import { townFieldsToPersist, bareTownFields, bareTownNote, townChipFields } from '@app/lib/townFieldsToPersist';
+import { townChipFields } from '@app/lib/townFieldsToPersist';
 import { readPlace } from '@app/lib/readPlace';
 import { createSetDown, undoThatBringsBack, settleCountRow, carrySettled } from './setDown.js';
 import { shouldShowWelcome, isRealHostEvent, LS_WELCOMED } from '@app/lib/welcomeGate';
@@ -390,6 +390,7 @@ import { aOccasion } from '@app/lib/occasionWords';
 import { stepToggleEdit } from '@app/lib/stepToggle';
 import { voiceDraft, voicesFor, draftAudience } from '@app/lib/draftVoice';
 import { worryLabel } from '@app/lib/worryLabel';
+import { typedPlaceEdit, isRealPlace, PLACE_PROBLEM } from '@app/lib/typedPlaceEdit';
 import { venueFor, setVenue, confirmVenue, formatVenueAddress, venueGeoQuery, addressPickFields } from '@app/lib/venueFor';
 import { venueHeadline, familyHeadline, helpHeadline, vendorsEmptyHeadline, seatingEmptyHeadline, tasksEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { moneyDatesFor, settleUpDraft } from '@app/lib/moneyDates';
@@ -1843,11 +1844,7 @@ export default function HostShellV2() {
   const [venueErr, setVenueErr] = useState(null);
   // Venue validation: a real place has letters and substance — not "", "1",
   // or stray digits. Same gate the address row uses.
-  const validPlace = (v) => {
-    const t = String(v || '').trim();
-    if (/^\d{5}(-\d{4})?$/.test(t)) return true; // a ZIP is a real place
-    return t.length >= 3 && /[a-zA-Z]/.test(t) && !/^\d+$/.test(t);
-  };
+  const validPlace = isRealPlace; // lib/typedPlaceEdit: one gate for a real place
   const [cityDraft, setCityDraft] = useState('');
   const [addrSugs, setAddrSugs] = useState([]);
   const [pendingCity, setPendingCity] = useState('');
@@ -1883,37 +1880,25 @@ export default function HostShellV2() {
     setAddrSugs([]);
   };
   const saveVenue = () => {
-    if (!validPlace(venueDraft)) { setVenueErr('Give guests a real place — a name or an address, not just a number.'); return; }
-    const v = venueDraft.trim();
-    // pendingCity comes from the address-autocomplete pick (already "City, ST"
-    // when Nominatim returned a state) — setVenue (the constitution's ONE write
-    // path) owns kind inference + the strict city gate for it.
-    // Naming the place ends "I'll sort this" (50-host run, 11/16/2026): a host
-    // who parked the venue and later typed it kept the parked flag in her data.
     // A PICKED ADDRESS IS STORED WHOLE (owner report, iPad, 11/21/2026): its
-    // street, town, state, ZIP and coordinates. A street saved as typed is
-    // saved, and the host is told plainly the ZIP was not found; none is made up.
-    // AT HOME, THE ONE ADDRESS ASK READS WHAT SHE TYPED WITH THE SENTENCE'S
-    // READER (lib/readPlace through townFieldsToPersist, owner 11/24/2026): a
-    // full address, a city or a ZIP each lands where the sentence puts it. The
-    // place stays her home. Text it cannot read at all goes the old way.
-    const homeFields = (!pendingPick && venueFor(event).isHome && venueFor(event).needsCityForWeather) ? townFieldsToPersist(v) : null;
-    const homeRead = homeFields && (homeFields.venueAddress || homeFields.venueCity || homeFields.venueZip) ? homeFields : null;
-    // A BARE CITY IS A TOWN, NOT A PLACE (cohesion G4, owner 11/24/2026):
-    // "Springfield, VA" typed here was saved as the place's NAME, and guests
-    // read a city as a place to go. Only a town (or a ZIP) is saved as the
-    // town; the name stays empty and is asked for later.
-    const townOnly = (!pendingPick && !homeRead) ? bareTownFields(v) : null;
-    const patch = pendingPick ? setVenue(event, { resolved: pendingPick, typed: v })
-      : homeRead ? homeRead
-      : townOnly ? townOnly
-      : setVenue(event, { name: v, locationText: pendingCity });
-    const after = venueFor({ ...event, ...patch });
-    const msg = pendingPick
-      ? (after.zip ? `Address on the plan: ${after.fullAddress}.` : `Address on the plan: ${after.fullAddress}. The lookup had no ZIP for it.`)
-      : townOnly ? bareTownNote(townOnly)
-      : (after.address && !after.zip ? 'Saved as typed — we couldn’t find the ZIP.' : 'Venue on the plan — invites, maps, and the rain note now carry it.');
-    patchEvent({ ...patch, ...(venueParked(event) ? unparkVenuePatch(event) : {}) }, msg);
+    // street, town, state, ZIP and coordinates, with a ZIP she typed after
+    // picking winning. A place typed without a pick saves through
+    // lib/typedPlaceEdit, the one rule the guests kit's Your invite uses too
+    // (renders frame 2, 12/4/2026): her home's address read by the sentence's
+    // reader, a bare town kept as a town, anything else the place's name, and
+    // "I'll sort this" ended.
+    if (!pendingPick) {
+      const ed = typedPlaceEdit(event, venueDraft, { city: pendingCity });
+      if (ed.error) { setVenueErr(ed.error); return; }
+      patchEvent(ed.patch, ed.msg);
+    } else {
+      if (!validPlace(venueDraft)) { setVenueErr(PLACE_PROBLEM); return; }
+      const v = venueDraft.trim();
+      const patch = setVenue(event, { resolved: pendingPick, typed: v });
+      const after = venueFor({ ...event, ...patch });
+      const msg = after.zip ? `Address on the plan: ${after.fullAddress}.` : `Address on the plan: ${after.fullAddress}. The lookup had no ZIP for it.`;
+      patchEvent({ ...patch, ...(venueParked(event) ? unparkVenuePatch(event) : {}) }, msg);
+    }
     setVenueErr(null); setVenueDraft(''); setPendingCity(''); setPendingPick(null); setAddrSugs([]);
   };
   // ── ONE VENUE CAPTURE, FOUR DOORS (board wave 2, 2026-08-07) ───────────────

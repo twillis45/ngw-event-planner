@@ -28,14 +28,20 @@ const when = (iso) => {
 export const GAP = { date: 'The day', time: 'The time guests arrive', place: 'Where it is', name: 'The event’s name', address: 'The street address', stays: 'A name for each rental' };
 
 /** The rows of "Before it can go out" (inside its .grp data-invite-check): the day, time and place always; the rest when missing. */
-export function GapRows({ ev, gaps, unnamed = [] }) {
+// fix (Your invite, renders frame 2, 12/4/2026): (key) => the row's own fix, drawn
+// under its answer, so a missing fact is set where it is named.
+export function GapRows({ ev, gaps, unnamed = [], fix = null }) {
   return (<>
-      {['date', 'time', 'place', 'name', 'address', 'stays'].filter((k) => gaps.includes(k) || ['date', 'time', 'place'].includes(k)).map((k) => (
-        <div className="row" key={k} data-gap={k} data-ok={gaps.includes(k) ? '0' : '1'}>
-          <span>{GAP[k]}</span>
-          <span className={'val' + (gaps.includes(k) ? ' warnv' : ' ok')}>{gaps.includes(k) ? (k === 'time' && String(ev.startTime || '').trim() ? 'Not confirmed' : k === 'stays' ? (unnamed.length === 1 ? '1 to name' : unnamed.length + ' to name') : 'Missing') : 'Set'}</span>
-        </div>
-      ))}
+      {['date', 'time', 'place', 'name', 'address', 'stays'].filter((k) => gaps.includes(k) || ['date', 'time', 'place'].includes(k)).map((k) => {
+        const own = fix && gaps.includes(k) ? fix(k) : null;
+        return (
+          <div className={'row' + (own ? ' gk-gaprow' : '')} key={k} data-gap={k} data-ok={gaps.includes(k) ? '0' : '1'}>
+            <span>{GAP[k]}</span>
+            <span className={'val' + (gaps.includes(k) ? ' warnv' : ' ok')}>{gaps.includes(k) ? (k === 'time' && String(ev.startTime || '').trim() ? 'Not confirmed' : k === 'stays' ? (unnamed.length === 1 ? '1 to name' : unnamed.length + ' to name') : 'Missing') : 'Set'}</span>
+            {own && <div className="gk-fix">{own}</div>}
+          </div>
+        );
+      })}
   </>);
 }
 

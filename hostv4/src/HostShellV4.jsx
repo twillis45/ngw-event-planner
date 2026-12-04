@@ -11,9 +11,11 @@ import Sidebar from './Sidebar.jsx';
 import { useLayout } from '@app/guestsKit/layout.js';
 import InvitePage from '@app/guestsKit/InvitePage.jsx';
 import InviteDesignPage from '@app/guestsKit/InviteDesignPage.jsx';
+import InviteMessagePage from '@app/guestsKit/InviteMessagePage.jsx';
+import InviteRulesPage from '@app/guestsKit/InviteRulesPage.jsx';
 
 // Pushed pages, by id: their title and the name of the link back to them.
-const PAGE_TITLE = { guests: 'Guests', updates: 'Updates and questions', invite: 'Your invite', 'invite-design': 'Design this page', run: 'Today’s run', crew: 'Your day crew' };
+const PAGE_TITLE = { guests: 'Guests', updates: 'Updates and questions', invite: 'Your invite', 'invite-design': 'Design this page', 'invite-message': 'Message', 'invite-rules': 'Rules', run: 'Today’s run', crew: 'Your day crew' };
 import UpdatesPage from '@app/guestsKit/UpdatesPage.jsx';
 import DayPage, { RunPage, CounterMode, CrewPage } from './DayPage.jsx';
 import { readCustomEvents, patchSavedEvent } from '@app/lib/customEventStore';
@@ -223,8 +225,10 @@ export default function HostShellV4() {
       <div className="gk-app pushed" key={page}>
         {page === 'guests' && <GuestsPage key={ev.id} ev={ev} save={saveEdit} sample={sample} nav={(acts) => navbar(PAGE_TITLE.guests, acts)} status={status} onInvite={() => push('invite')} onUpdates={() => push('updates')} layout={layout} />}
         {page === 'updates' && <UpdatesPage key={ev.id} ev={ev} save={saveEdit} nav={navbar(PAGE_TITLE.updates)} status={status} />}
-        {page === 'invite' && <InvitePage key={ev.id} ev={ev} save={saveEdit} nav={navbar(PAGE_TITLE.invite)} status={status} onDesign={() => push('invite-design')} />}
+        {page === 'invite' && <InvitePage key={ev.id} ev={ev} save={saveEdit} nav={navbar(PAGE_TITLE.invite)} status={status} onDesign={() => push('invite-design')} onMessage={() => push('invite-message')} onRules={() => push('invite-rules')} />}
         {page === 'invite-design' && <InviteDesignPage key={ev.id} ev={ev} save={saveEdit} nav={navbar(PAGE_TITLE['invite-design'])} status={status} />}
+        {page === 'invite-message' && <InviteMessagePage key={ev.id} ev={ev} save={saveEdit} nav={navbar(PAGE_TITLE['invite-message'])} status={status} />}
+        {page === 'invite-rules' && <InviteRulesPage key={ev.id} ev={ev} save={saveEdit} nav={navbar(PAGE_TITLE['invite-rules'])} status={status} />}
         {page === 'run' && <RunPage key={ev.id} ev={ev} save={saveEdit} nav={navbar(PAGE_TITLE.run)} status={status} />}
         {page === 'crew' && <CrewPage key={ev.id} ev={ev} save={saveEdit} nav={navbar(PAGE_TITLE.crew)} status={status} />}
         {tabbar}
