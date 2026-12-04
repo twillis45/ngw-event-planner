@@ -5,3 +5,5 @@ ok   390   malformed token            {"hello":null,"filled":"","sentName":"Sam 
 ok   390   unknown token (pre-036)    {"hello":null,"filled":"","sentName":"Sam Ortiz","askedG":"g:E2eTestN"}
 ok   390   friend forward             {"hello":"Hi Rosa","fs":16,"filled":"Rosa Lane","sentName":"Rosa Lane","token":"tok:E2eTestR","askedG":"g:E2eTestR","friendOk":true}
 ok   1194  own link                   {"hello":"Hi Rosa","fs":16,"filled":"Rosa Lane","sentName":"Rosa Lane","token":"tok:E2eTestR","askedG":"g:E2eTestR"}
+ok   1194  own link, typo typed       {"hello":"Hi Rosa","fs":16,"filled":"Rosa Lane","sentName":"Rosa Lnae","token":"tok:E2eTestR","askedG":"g:E2eTestR"}
+ok   1194  shared link                {"hello":null,"filled":"","sentName":"Sam Ortiz","askedG":null}
