@@ -19,6 +19,7 @@ import { detectCoupleNames } from '@app/lib/guestSplit';
 import { guestCountFor } from '@app/lib/guestCountFor';
 import { confirmedRsvpCovers } from '@app/lib/confirmedCovers';
 import { rsvpState } from '@app/lib/rsvp';
+import { guestTally } from '@app/lib/guestTally';
 import { guestRowTags, findGuests, households, partyTotals, FIND_FROM, turnoutLine, notToldYet, couplesHint } from '@app/lib/guestRows';
 import { proposeReplyBy } from '@app/lib/replyBy';
 import { ALLERGENS, DIET_RULES } from '@app/lib/dietOptions';
@@ -403,7 +404,7 @@ export function GuestDetail({ ev, g, i, save, onDone, keys, onNudge }) {
         )}
         <h3 className="lbl">Reply</h3>
         <div className="seg" role="group" aria-label="Reply">
-          {['yes', 'maybe', 'no', 'pending'].map((k) => <button key={k} aria-pressed={r === k} onClick={() => save(rsvpEdit(ev, i, RSVP_VALUE[k]))}>{k === 'pending' ? 'No reply' : k === 'no' ? 'No' : REPLY[k]}</button>)}
+          {['yes', 'maybe', 'no', 'pending'].map((k) => <button key={k} aria-pressed={r === k} onClick={() => save(rsvpEdit(ev, i, RSVP_VALUE[k]))}>{k === 'pending' ? 'No reply' : REPLY[k]}</button>)}
         </div>
         <h3 className="lbl">Meal</h3>
         <MealPick label={'Meal for ' + name} value={g.meal} onPick={(m) => save(mealEdit(ev, i, 'meal', m, name))} />
@@ -443,7 +444,7 @@ export function GuestDetail({ ev, g, i, save, onDone, keys, onNudge }) {
           <button className="row gk-go" data-told aria-pressed={told} onClick={() => save(toldEdit(ev, g.id, name, 'other', new Date().toISOString()))}>
             <span className="nm">I told {first} myself<small>A note for you. Nothing is sent.</small></span>{told ? <span className="check" aria-label="Done">✓</span> : null}
           </button>
-          <button className="row danger" onClick={() => { onDone(); save(removeGuestEdit(ev, i)); }}>Remove from the list</button>
+          <button className="row danger" onClick={() => { onDone(); save(removeGuestEdit(ev, i)); }}>Remove {name || 'this guest'}</button>
         </div>
         {keys && <p className="keys" data-keys><span><kbd>↑</kbd> <kbd>↓</kbd> next name</span><span><kbd>/</kbd> find</span><span><kbd>N</kbd> add a name</span><span><kbd>Y</kbd> <kbd>M</kbd> <kbd>X</kbd> reply</span></p>}
   </>);
@@ -462,7 +463,7 @@ function GuestSheet({ ev, g, i, save, onDone, onNudge }) {
   );
 }
 
-export default function GuestsPage({ ev, save, sample, nav, status, onInvite, onUpdates, layout = 'phone' }) {
+export default function GuestsPage({ ev, save, sample, nav, status, onInvite, onUpdates, layout = 'phone', openSheet = null }) {
   const host = useKitHost();
   const qs = guestQuestions(ev);
   const [count, setCount] = useState(() => Number(ev.guestEstimate) || Number(guestCountFor(ev).count) || 20);
@@ -471,7 +472,8 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const [find, setFind] = useState('');
   const [open, setOpen] = useState(null);
   const [answers, setAnswers] = useState(false);
-  const [sheet, setSheet] = useState(null); // 'nudge' | 'lock' | 'add' | 'more' | 'import'
+  // openSheet 'nudge': hostv2's nudge door under ?parts=new (one invite path, 12/2/2026).
+  const [sheet, setSheet] = useState(() => (openSheet === 'nudge' ? 'nudge' : null)); // 'nudge' | 'lock' | 'add' | 'more' | 'import'
   const [nudgeOnly, setNudgeOnly] = useState(null); // a guest id: the guest sheet's "Nudge Ava"
   const nudgeOne = (id) => { if (layout === 'phone') setOpen(null); setNudgeOnly(id); };
   // The one open group. undefined: not yet chosen (on an iPad split, the
@@ -527,8 +529,13 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
     setCouple(null); if (ed) save(ed);
   };
   const indexOf = (g) => guests.findIndex((x) => x === g || (x.id && x.id === g.id));
-  const counts = { yes: 0, maybe: 0, pending: 0, no: 0 };
-  for (const g of guests) counts[rsvpState(g)] = (counts[rsvpState(g)] || 0) + 1;
+  // Which groups have anyone (rows), and what each says (lib/guestTally, F-09,
+  // 12/3/2026): Coming and Maybe count people, as the headline does; No reply
+  // and Can't make it count invitations.
+  const rows = { yes: 0, maybe: 0, pending: 0, no: 0 };
+  for (const g of guests) rows[rsvpState(g)] = (rows[rsvpState(g)] || 0) + 1;
+  const tally = guestTally(ev);
+  const counts = { yes: tally.coming, maybe: tally.maybe, pending: tally.notReplied, no: tally.cantMakeIt };
   const finding = named >= FIND_FROM && find.trim();
   const turnout = ev.invitesSentAt ? turnoutLine(ev) : null;
   const [whyTurnout, setWhyTurnout] = useState(false);
@@ -588,7 +595,9 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
       setTimeout(() => { const f = document.querySelector('input[aria-label="Phone"]'); if (f) f.focus(); }, 0);
     },
   };
-  const action = path.action && { label: path.action.label, go: GO[path.action.kind] };
+  // The wait is a line, not a button (2a): at the bottom on a phone, under the headline on a tablet.
+  const waitLine = path.action && path.action.kind === 'wait' ? path.action.label : null;
+  const action = path.action && !waitLine && { label: path.action.label, go: GO[path.action.kind] };
   // A step you can tap: where it leads. Later steps with nowhere to go yet are plain rows.
   const TAP = {
     answers: !qs.length ? () => setAnswers(true) : null,
@@ -618,7 +627,8 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   );
 
   // The page owns its screen and its bottom button (one primary, same place).
-  const actionEl = action && <div className="action">{action.href
+  const actionEl = waitLine ? (tablet ? null : <div className="action"><p className="fine" data-nudge-wait>{waitLine}</p></div>)
+    : action && <div className="action">{action.href
       ? <a className="primary" href={action.href}>{action.label}</a>
       : <button className="primary" onClick={action.go}>{action.label}</button>}</div>;
   // A HEADCOUNT HOST ISN'T CHASED FOR REPLIES (owner, 11/29/2026, "All
@@ -659,6 +669,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
         <p className="gk-head-fig">{head.figure}</p>
         {head.sub && <p className="gk-head-sub">{head.sub}</p>}
       </div>}
+      {waitLine && tablet && <p className="fine" data-nudge-wait>{waitLine}</p>}
       {!trackReplies && named > 0 && !qs.length && <p className="sub" data-on-list>{'Planning around ' + planned + ' · ' + named + ' on the list'}{sample ? ' · Sample' : ''}</p>}
       {planned && !(byName && named > 0 && !qs.length) && <p className="sub">{locked ? 'Locked at ' + locked : 'Planning for ' + planned}{byName && !qs.length ? ' · ' + named + ' named · ' + coming + ' coming' : ''}{sample ? ' · Sample' : ''}</p>}
       {status}
@@ -703,7 +714,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
           <div className="grp" data-names>{guests.map(row)}</div>
         ) : (
           <div className="grp" data-groups>
-            {GROUPS.filter(([k]) => counts[k] > 0).map(([k, l]) => (
+            {GROUPS.filter(([k]) => rows[k] > 0).map(([k, l]) => (
               <Fragment key={k}>
                 <button className="row gk-go" data-group={k} aria-expanded={openGroup === k} onClick={() => setGroup(openGroup === k ? null : k)}>
                   <span className={'gk-dot ' + k} aria-hidden="true" /><span className="nm">{l}</span><span className="val">{counts[k]}</span>{openGroup === k ? chevDown : chev}

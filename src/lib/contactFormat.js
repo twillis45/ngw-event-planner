@@ -5,77 +5,152 @@
 // "(123) 456-7890" and each stored differently, so the same number read three
 // ways across the vendor card, the day-of contact line, and the brief.
 //
-// This module is the single source: format a phone AS the host types (US 10- or
-// 11-digit) so the field and every later reference show one shape —
-// "(123) 456-7890" — and validate emails with one honest predicate. Non-US /
-// unparseable input degrades gracefully to the raw digits rather than mangling.
+// This module is the single source for every phone and email a host or guest
+// types (owner, 11/26/2026; again 12/2/2026: "Format verification
+// everywhere."). PURE.
+//
+// PHONES
+//   - A US number is accepted however it is typed (spaces, dashes, dots,
+//     parens, a leading 1 or +1), checked (10 digits; an area code can't
+//     start with 0 or 1), and saved and shown as
+//     "(240) 555-0123". That shape is what every phone field already saved
+//     (the backend keeps a phone as the text it is given, clipped, and sends
+//     nothing by SMS), so a saved number needs no migration. tel:/sms: links
+//     dial the E.164 form, "+12405550123".
+//   - A number that starts with + and a country code other than 1 is kept as
+//     typed (spaces tidied), never reshaped into a US pattern: 8 to 15 digits,
+//     the E.164 range. Guests and vendors abroad are real; mangling their
+//     number is worse than not formatting it.
+//   - Anything invalid is kept exactly as typed, with one plain line saying
+//     what's wrong. Nothing is ever dropped or blocked.
+// EMAILS
+//   - Saved trimmed, with the part after the @ lowercased (domains are not
+//     case-sensitive; the name part can be, so it is left alone). Checked with
+//     a sane pattern that catches the obvious typos, not an RFC parser.
 
-// Digits only — the canonical stored/compared form.
+const str = (v) => String(v == null ? '' : v);
+
+// Digits only — the compared form.
 export function normalizePhone(v) {
-  return String(v == null ? '' : v).replace(/\D/g, '');
+  return str(v).replace(/\D/g, '');
 }
 
-// Format for display AND storage: "(123) 456-7890", or "1 (123) 456-7890" for a
-// leading US country code. Partial input formats progressively as you type
-// ("123" → "123", "1234" → "(123) 4"). More than 10 significant digits keeps the
-// extra on the line rather than dropping it (honest, if unusual). Empty → "".
+const TYPED_PHONE = /^[\d\s().+-]*$/;
+
+/**
+ * What a typed phone is: { kind: 'empty' | 'us' | 'intl' | 'bad', digits, e164, problem }.
+ */
+export function parsePhone(v) {
+  const s = str(v).trim();
+  if (!s) return { kind: 'empty', digits: '', e164: null, problem: null };
+  if (!TYPED_PHONE.test(s)) return { kind: 'bad', digits: normalizePhone(s), e164: null, problem: 'Use numbers only.' };
+  const digits = normalizePhone(s);
+  const plus = s.startsWith('+');
+  if (plus && digits[0] !== '1') {
+    if (digits.length < 8) return { kind: 'bad', digits, e164: null, problem: 'That number looks short for a number outside the US.' };
+    if (digits.length > 15) return { kind: 'bad', digits, e164: null, problem: 'That number has too many digits.' };
+    return { kind: 'intl', digits, e164: '+' + digits, problem: null };
+  }
+  const ten = digits.length === 11 && digits[0] === '1' ? digits.slice(1) : digits;
+  if (ten.length < 10) return { kind: 'bad', digits, e164: null, problem: 'That number looks short; it needs 10 digits.' };
+  if (ten.length > 10) return { kind: 'bad', digits, e164: null, problem: 'That number has too many digits. For a number outside the US, start with + and the country code.' };
+  if (!/^[2-9]/.test(ten)) return { kind: 'bad', digits, e164: null, problem: 'A US area code can’t start with 0 or 1.' };
+  return { kind: 'us', digits: ten, e164: '+1' + ten, problem: null };
+}
+
+const tidy = (s) => str(s).trim().replace(/\s+/g, ' ');
+
+/**
+ * How a phone reads anywhere it is shown: "(240) 555-0123" for a US number,
+ * a number outside the US as typed (spaces tidied), and anything else exactly
+ * as it was typed. Empty → "".
+ */
 export function formatPhoneUS(v) {
-  let d = normalizePhone(v);
-  if (!d) return '';
-  let cc = '';
-  if (d.length === 11 && d[0] === '1') { cc = '1 '; d = d.slice(1); }
-  else if (d.length > 11 && d[0] === '1') { cc = '1 '; d = d.slice(1); }
-  if (d.length <= 3) return cc + d;
-  if (d.length <= 6) return `${cc}(${d.slice(0, 3)}) ${d.slice(3)}`;
-  if (d.length <= 10) return `${cc}(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6, 10)}`;
-  return `${cc}(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6, 10)} ${d.slice(10)}`.trim();
+  const p = parsePhone(v);
+  if (p.kind === 'us') return `(${p.digits.slice(0, 3)}) ${p.digits.slice(3, 6)}-${p.digits.slice(6)}`;
+  if (p.kind === 'intl') return tidy(v);
+  return p.kind === 'empty' ? '' : str(v).trim();
 }
 
-// A phone is "complete enough" at 10 digits (US) or 11 with a leading 1. Blank is
-// valid (optional field) — callers decide whether a field is required.
+/** What a phone field saves: the shown form when valid, else what was typed. */
+export function phoneForStore(v) {
+  return formatPhoneUS(v);
+}
+
+/** A tel: or sms: link for a valid number, else null. */
+export function phoneHref(v, scheme = 'tel') {
+  const p = parsePhone(v);
+  return p.e164 ? `${scheme === 'sms' ? 'sms' : 'tel'}:${p.e164}` : null;
+}
+
+// Blank is valid (optional field) — callers decide whether a field is required.
 export function isValidPhone(v) {
-  const d = normalizePhone(v);
-  if (d.length === 0) return true;
-  return d.length === 10 || (d.length === 11 && d[0] === '1');
+  const k = parsePhone(v).kind;
+  return k === 'empty' || k === 'us' || k === 'intl';
 }
 
-// A phone that has SOME digits but isn't a complete US number — used to show an
-// inline hint without nagging an empty field.
+// Some digits, but not a usable number — for a hint that never nags an empty field.
 export function isIncompletePhone(v) {
-  const d = normalizePhone(v);
-  return d.length > 0 && !isValidPhone(v);
+  return parsePhone(v).kind === 'bad';
 }
 
-const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+/** ONE PLAIN LINE about what's wrong with a phone, or null. */
+export function phoneProblem(v) {
+  return parsePhone(v).problem;
+}
+
+// ── Emails ───────────────────────────────────────────────────────────────────
+const EMAIL_RE = /^[^@\s]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/i;
+
+/** ONE PLAIN LINE about what's wrong with an email, or null. */
+export function emailProblem(v) {
+  const s = str(v).trim();
+  if (!s) return null;
+  if (/\s/.test(s)) return 'Emails can’t have spaces.';
+  const at = (s.match(/@/g) || []).length;
+  if (at === 0) return 'That email is missing the @.';
+  if (at > 1) return 'That email has more than one @.';
+  const [name, domain] = s.split('@');
+  if (!name) return 'That email needs a name before the @.';
+  if (/^[a-z0-9-]+(\.[a-z0-9-]{0,1})?$/i.test(domain)) return 'That email needs an ending, like .com.';
+  if (!EMAIL_RE.test(s)) return 'That doesn’t look like a full email, like name@example.com.';
+  return null;
+}
 
 // Blank is valid (optional); a non-empty value must look like an email.
 export function isValidEmail(v) {
-  const s = String(v == null ? '' : v).trim();
-  return s === '' || EMAIL_RE.test(s);
+  return emailProblem(v) == null;
 }
 
-// Non-empty AND malformed — for the inline "that doesn't look like an email" hint.
+// Non-empty AND malformed.
 export function isMalformedEmail(v) {
-  const s = String(v == null ? '' : v).trim();
-  return s !== '' && !EMAIL_RE.test(s);
+  return emailProblem(v) != null;
 }
 
-// Saved form of an email: the spaces around it trimmed.
+/** Saved form of an email: trimmed, the part after the @ in lowercase. */
 export function cleanEmail(v) {
-  return String(v == null ? '' : v).trim();
+  const s = str(v).trim();
+  const i = s.lastIndexOf('@');
+  return i > 0 && s.indexOf('@') === i ? s.slice(0, i + 1) + s.slice(i + 1).toLowerCase() : s;
 }
 
-// ONE PLAIN LINE about what's wrong, or null (owner, 11/26/2026: "add
-// verification for those values"). Both shells show these under the field.
-export function phoneProblem(v) {
-  if (isValidPhone(v)) return null;
-  const d = normalizePhone(v);
-  const sig = d[0] === '1' ? d.length - 1 : d.length;
-  return sig < 10 ? 'Needs 10 digits.' : 'Too many digits.';
+// ── A phone OR an email (the invite's "How guests reach you") ────────────────
+const CONTACT_PROBLEM = 'Add a phone number or an email address, or leave it empty.';
+const contactKind = (s) => (s.includes('@') ? 'email' : TYPED_PHONE.test(s) ? 'phone' : 'other');
+
+/** What a phone-or-email field saves: whichever it is, in its saved form. */
+export function contactForStore(v) {
+  const s = str(v).trim();
+  const k = contactKind(s);
+  return k === 'email' ? cleanEmail(s) : k === 'phone' ? phoneForStore(s) : s;
 }
 
-export function emailProblem(v) {
-  return isMalformedEmail(v) ? 'Needs a full email, like name@example.com.' : null;
+/** ONE PLAIN LINE about what's wrong with a phone-or-email, or null. */
+export function contactProblem(v) {
+  const s = str(v).trim();
+  if (!s) return null;
+  const k = contactKind(s);
+  return k === 'email' ? emailProblem(s) : k === 'phone' ? phoneProblem(s) : CONTACT_PROBLEM;
 }
 
-export default { normalizePhone, formatPhoneUS, isValidPhone, isIncompletePhone, isValidEmail, isMalformedEmail, cleanEmail, phoneProblem, emailProblem };
+export default { contactForStore, contactProblem, normalizePhone, parsePhone, formatPhoneUS, phoneForStore, phoneHref, isValidPhone, isIncompletePhone, phoneProblem, isValidEmail, isMalformedEmail, cleanEmail, emailProblem };

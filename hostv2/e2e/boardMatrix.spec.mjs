@@ -352,7 +352,7 @@ for (const state of STATES) {
             // "fixed" by adding a line that card does not need.
             settled: rows.some((r) => /chosen/i.test(r.textContent || '')),
             lead: [...document.querySelectorAll('.decopts-lead')].filter(vis).length,
-            assurance: /running on my pick/i.test(hero?.innerText || ''),
+            assurance: /uses our pick/i.test(hero?.innerText || ''),   // "our pick" since 12/3/2026
             heroHead: (hero?.innerText || '').replace(/\s+/g, ' ').slice(0, 90),
           };
         });

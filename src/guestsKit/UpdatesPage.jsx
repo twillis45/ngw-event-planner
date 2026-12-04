@@ -12,7 +12,7 @@
 //   - Who opened the invite: named only after a guest replied or asked.
 // Each reads its own server route on the account hostv2 signed in, and says
 // when it can't (signed out, not allowed, unavailable).
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { isAnnouncementsApiConfigured } from '@app/lib/api/announcements';
 import { isGuestMessagesApiConfigured, fetchInviteOpens } from '@app/lib/api/guestMessages';
 import { openedLine, openDayLine } from '@app/lib/guestInbox';
@@ -174,20 +174,40 @@ function Opens({ eventId }) {
 // rows, read from the same timeline (lib/messageTimeline): the invite, the
 // nudges and the updates, to whom, how, when and the true status. Read only.
 // Signed out, only what this device sent shows, and it says so.
-function WentOut({ ev }) {
+// EVERYONE, TOO (Guests path audit F-06; owner 12/3/2026, option a): the same
+// timeline the Messages sheet reads, for guests by default and, one tap over,
+// for everyone the plan wrote to (vendors, co-hosts, helpers). hostv2 hands in
+// its helpers and their answers (host.messageExtras); without it, Everyone
+// shows what the server and this device sent.
+function WentOut({ ev, startOn = 'guests' }) {
+  const host = useKitHost();
+  const [group, setGroup] = useState(startOn === 'all' ? 'all' : 'guests');
+  const ref = useRef(null);
+  useEffect(() => { if (startOn === 'all' && ref.current) { try { ref.current.scrollIntoView({ block: 'start' }); } catch { /* the page is still right */ } } }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [server, setServer] = useState({ status: 'loading' });
   useEffect(() => {
     let live = true;
     listSentMessages(ev.id).then((r) => { if (live) setServer(r); });
     return () => { live = false; };
   }, [ev.id]);
-  const { entries, note } = buildMessageTimeline({ event: ev, server });
-  const rows = filterTimeline(entries, 'guests');
+  const extras = (host && host.messageExtras && host.messageExtras()) || {};
+  const { entries, note, empty } = buildMessageTimeline({ event: ev, server, helpers: extras.helpers, helperAnswers: extras.helperAnswers });
+  const rows = filterTimeline(entries, group);
+  // NEVER COUNT WHAT IT COULDN'T READ (the Messages sheet's rule, Wave 2 group D):
+  // "nothing has gone" only when the history answered; an unreachable one is the
+  // note alone.
+  const knownEmpty = empty || entries.length > 0;
   return (
-    <section data-went-out>
+    <section data-went-out ref={ref}>
       <h3 className="sh">Everything that went out</h3>
+      <div className="seg" role="group" aria-label="Who it went to" data-went-group>
+        <button aria-pressed={group === 'guests'} onClick={() => setGroup('guests')}>Guests</button>
+        <button aria-pressed={group === 'all'} onClick={() => setGroup('all')}>Everyone</button>
+      </div>
       {server.status === 'loading' ? <p className="fine" role="status">Loading what the app sent…</p>
-        : !rows.length ? <p className="fine">Nothing has gone to guests yet. The invite, nudges and updates show here: to whom, how and when.</p> : (
+        : !rows.length ? (knownEmpty && <p className="fine" data-went-empty>{group === 'all'
+          ? 'Nothing has gone out yet. The invite, nudges, updates and what you send the people you’re hiring, co-hosts and helpers show here.'
+          : 'Nothing has gone to guests yet. The invite, nudges and updates show here: to whom, how and when.'}</p>) : (
           <div className="grp">
             {rows.map((e) => (
               <div className="row" key={e.key} data-went={e.key}>
@@ -257,8 +277,12 @@ const dayHasCome = (ev) => {
   return d <= n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
 };
 
-export default function UpdatesPage({ ev, save, nav, status }) {
+export default function UpdatesPage({ ev, save, nav, status, openSheet = null }) {
   const [details, setDetails] = useState(false);
+  // PHOTOS FROM GUESTS, HERE (Guests path audit F-05, 12/3/2026; UX_12 §8a
+  // line 209): when hostv2 hands the kit its photo panel (?parts=new), the
+  // photos open as a sheet over this page, not the old Guest list.
+  const [photosUp, setPhotosUp] = useState(() => openSheet === 'photos');
   const host = useKitHost();
   const photosOn = !!(host && host.photos) && dayHasCome(ev) && !!getLastSyncTime(ev.id);
   const waiting = usePhotosWaiting(ev.id, photosOn);
@@ -269,9 +293,10 @@ export default function UpdatesPage({ ev, save, nav, status }) {
       {nav}
       {status}
       {host && host.openSignIn
-        ? <p className="fine" data-updates-signed-out>Updates and guests’ questions need this plan saved to your account. <button className="link" onClick={host.openSignIn}>Sign in</button></p>
+        // Host words inside hostv2 (audit F-13); hostv4 keeps its pointer to the current app.
+        ? <p className="fine" data-updates-signed-out>Sign in to post updates and read guests’ questions. Your plan comes with you. <button className="link" onClick={host.openSignIn}>Sign in</button></p>
         : <p className="fine" data-updates-signed-out>Updates and guests’ questions need this plan saved to your account. Sign in from the current app first. <a className="link" href="../hostv2/">Open the current app</a></p>}
-      <WentOut ev={ev} />
+      <WentOut ev={ev} startOn={openSheet === 'everyone' ? 'all' : 'guests'} />
     </main>
   );
   return (
@@ -283,17 +308,24 @@ export default function UpdatesPage({ ev, save, nav, status }) {
       <h3 className="sh">Questions</h3>
       <Questions eventId={ev.id} />
       <Opens eventId={ev.id} />
-      <WentOut ev={ev} />
+      <WentOut ev={ev} startOn={openSheet === 'everyone' ? 'all' : 'guests'} />
       <div className="grp" data-day-rows>
         <button className="row gk-go" data-send-details onClick={() => setDetails(true)}><span className="nm">Send the day’s details<small>Parking, what to wear, what to bring</small></span>{chev}</button>
         {photosOn && (
-          <button className="row gk-go" data-photos-waiting onClick={host.photos}>
+          <button className="row gk-go" data-photos-waiting onClick={host.photosPanel ? () => setPhotosUp(true) : host.photos}>
             <span className="nm">Photos from guests</span>
             {waiting > 0 && <span className="val warn">{waiting} waiting</span>}{chev}
           </button>
         )}
       </div>
       {details && <DetailsSheet ev={ev} save={save} onDone={() => setDetails(false)} />}
+      {photosUp && host && host.photosPanel && (
+        <Sheet label="Photos from guests" onDone={() => setPhotosUp(false)} data-photos-sheet>
+          <div className="grabber" aria-hidden="true" />
+          <div className="sheethead"><h2>Photos from guests</h2><button className="link" onClick={() => setPhotosUp(false)}>Done</button></div>
+          {host.photosPanel()}
+        </Sheet>
+      )}
     </main>
   );
 }

@@ -71,7 +71,13 @@ const req = async (method, path, body) => {
     },
     body: body ? JSON.stringify(body) : undefined,
   });
-  if (!res.ok) throw new Error(`Comm API ${method} ${path} → ${res.status}`);
+  if (!res.ok) {
+    // The server's own reason travels with the error (`detail`), so a refusal is
+    // said as the one it is (audit F-11, 12/3/2026), not guessed from the status.
+    let detail = '';
+    try { const j = await res.json(); detail = (j && typeof j.detail === 'string') ? j.detail : ''; } catch { /* no body */ }
+    throw Object.assign(new Error(`Comm API ${method} ${path} → ${res.status}`), { status: res.status, detail });
+  }
   return res.status === 204 ? null : res.json();
 };
 

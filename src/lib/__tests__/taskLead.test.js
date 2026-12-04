@@ -23,7 +23,7 @@ describe('a window that closed before the host could reach it', () => {
 
   test('a wedding inside a short runway is not told it is 280 days late', () => {
     const label = taskDueLabel({ leadDays: -365 }, { date: at(85) });
-    expect(label).toBe('long past its window');
+    expect(label).toBe('late');
     expect(label).not.toMatch(/\d/);
   });
 
@@ -33,8 +33,8 @@ describe('a window that closed before the host could reach it', () => {
     // due = daysToEvent + leadDays, so a task is LATE only when the lead is
     // more negative than the runway remaining. My first version used -5 on a
     // 20-day runway, which is a task due in fifteen days, not a late one.
-    expect(taskDueLabel({ leadDays: -25 }, { date: at(20) })).toBe('5 days past its window');
-    expect(taskDueLabel({ leadDays: -3 }, { date: at(2) })).toBe('1 day past its window');
+    expect(taskDueLabel({ leadDays: -25 }, { date: at(20) })).toBe('5 days late');
+    expect(taskDueLabel({ leadDays: -3 }, { date: at(2) })).toBe('1 day late');
   });
 
   test('a task that is late but still countable keeps its number', () => {
@@ -43,14 +43,14 @@ describe('a window that closed before the host could reach it', () => {
     // tomorrow, which is the single case where the number matters most. An
     // existing test caught it, which is the argument for not deleting old
     // assertions when a new rule disagrees with them.
-    expect(taskDueLabel({ leadDays: -14 }, { date: at(1) })).toBe('13 days past its window');
+    expect(taskDueLabel({ leadDays: -14 }, { date: at(1) })).toBe('13 days late');
   });
 
   test('the boundary is stated, and both sides of it hold', () => {
     // 60 days: long enough that a real six-week slip keeps its number, short
     // enough that a playbook-runway artifact loses the spurious digits.
-    expect(taskDueLabel({ leadDays: -70 }, { date: at(10) })).toBe('60 days past its window');
-    expect(taskDueLabel({ leadDays: -71 }, { date: at(10) })).toBe('long past its window');
+    expect(taskDueLabel({ leadDays: -70 }, { date: at(10) })).toBe('60 days late');
+    expect(taskDueLabel({ leadDays: -71 }, { date: at(10) })).toBe('late');
   });
 
   test('nothing else about the label changed', () => {

@@ -21,7 +21,16 @@ describe('the message', () => {
 
 describe('how guests reach you', () => {
   it.each(['', '(410) 555-1234', 'pat@example.com'])('%s is fine', (v) => expect(inviteContactProblem(v)).toBeNull());
-  it.each(['call me', '555', 'pat@'])('%s is not', (v) => expect(inviteContactProblem(v)).toBe('Add a phone number or an email address, or leave it empty.'));
+  // 12/3/2026 (owner: "Format verification everywhere."): the line now says
+  // what to fix, from lib/contactFormat contactProblem.
+  it.each([
+    ['call me', 'Add a phone number or an email address, or leave it empty.'],
+    ['555', 'That number looks short; it needs 10 digits.'],
+    ['pat@', 'That doesn’t look like a full email, like name@example.com.'],
+  ])('%s is not: %s', (v, msg) => expect(inviteContactProblem(v)).toBe(msg));
+  it('a number is saved the way it reads', () => {
+    expect(inviteDesignEdit({}, { hostContact: '2405550123' }).patch.hostContact).toBe('(240) 555-0123');
+  });
 });
 
 describe('the edit', () => {

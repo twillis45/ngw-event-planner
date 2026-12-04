@@ -68,7 +68,7 @@ describe('the ladder returns ONE reason, in priority order', () => {
     expect(getActionReason({ title: 'X', gateHolder: true, unlocks: 1 }).text).toBe('unblocks 1 more step');
     // Owner, 11/24/2026: "by <weekday>". Was 'due tomorrow'.
     expect(getActionReason({ title: 'Y', dueInDays: 1 }).text).toBe(dueByLabel(1));
-    expect(getActionReason({ title: 'Z', dueInDays: -4 }).text).toBe('past its window');
+    expect(getActionReason({ title: 'Z', dueInDays: -4 }).text).toBe('4 days late');
   });
 
   test('the documented priority list matches the implementation order', () => {

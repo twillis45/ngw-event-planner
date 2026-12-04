@@ -190,7 +190,7 @@ for (const { name, viewport } of VIEWPORTS) {
       expect(hero.options.join(' • ')).toMatch(/church|repast committee/i);
 
       // No blame grammar on a solemn day.
-      expect(hero.text).not.toMatch(/past its easy window|past its window|overdue|behind/i);
+      expect(hero.text).not.toMatch(/past its easy window|past its window|overdue|behind|\b\d+ days? late\b|\bare late\b|\bis late\b/i);
 
       assertClean(hero);
       expect(errors).toEqual([]);

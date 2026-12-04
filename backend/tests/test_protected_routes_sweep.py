@@ -276,3 +276,128 @@ def test_planner_gated_routes_answer_401_bare(bare_client):
             f"{method} {path}: expected 401 bare, got {resp.status_code}"
         )
     assert hit >= 20, f"sweep only reached {hit} require_planner routes — wiring broke?"
+
+
+# ── EVERY ROUTE OBJECT, RED-PROOFED (SEC-4 board 11/19/2026, condition C4) ──
+# L10 was a sweep that saw only objects named `router`, so `public_router`'s
+# stop routes and main.py's `@app` routes were invisible to it. This sweep reads
+# the app's live route table, which holds every object main.py mounts. The test
+# below pins that: each object main.py names in include_router(module.attr),
+# public_router included, and each `@app.<method>` route must be in MOUNTED.
+# `_unswept` is the check itself; the test after it red-proofs it by taking
+# public_router's routes out and requiring the check to notice.
+
+def _mounted_objects():
+    import app.main as main_mod
+    import importlib, pathlib, re
+    src = pathlib.Path(main_mod.__file__).read_text()
+    objs = {}
+    for mod, attr in re.findall(r"app\.include_router\((\w+)\.(\w+)\)", src):
+        objs[f"{mod}.{attr}"] = getattr(importlib.import_module(f"app.routers.{mod}"), attr)
+    app_routes = sorted({(m.upper(), p) for m, p in
+                         re.findall(r'^@app\.(get|post|put|patch|delete)\("([^"]+)"', src, re.M)})
+    return objs, app_routes
+
+
+def _unswept(mounted):
+    """Route objects, or @app routes, with something the sweep would not see."""
+    objs, app_routes = _mounted_objects()
+    endpoints = {r.endpoint for r in mounted}
+    keys = {(m, r.path) for r in mounted for m in r.methods}
+    missing = [name for name, obj in objs.items()
+               if not obj.routes or any(r.endpoint not in endpoints for r in obj.routes)]
+    missing += [f"@app {m} {p}" for m, p in app_routes if (m, p) not in keys]
+    return missing
+
+
+def test_every_route_object_main_mounts_is_swept():
+    objs, app_routes = _mounted_objects()
+    assert "communication.public_router" in objs, "main.py no longer mounts public_router; the premise moved"
+    assert len(objs) >= 30 and len(app_routes) >= 3, (len(objs), app_routes)
+    assert _unswept(MOUNTED) == []
+
+
+def test_the_object_check_goes_red_when_public_router_is_ignored():
+    from app.routers import communication
+    blind = [r for r in MOUNTED if r not in communication.public_router.routes]
+    assert blind != MOUNTED, "public_router has no routes in MOUNTED; red-proof is vacuous"
+    assert "communication.public_router" in _unswept(blind)
+
+
+def test_the_object_check_goes_red_when_app_routes_are_ignored():
+    import app.main as main_mod
+    blind = [r for r in MOUNTED if r.endpoint.__module__ != main_mod.__name__]
+    assert any(x.startswith("@app ") for x in _unswept(blind))
+
+
+def test_no_public_entry_now_requires_sign_in():
+    # Stale in the other direction: a route argued public that now gates. The
+    # entry is a reason nobody re-reads, and it would bless a future ungated
+    # route at that path (C4: "fail on stale entries").
+    gated = {_key(m, r) for m, r in _routes() if gate_calls(inspect.getsource(r.endpoint))}
+    assert sorted(k for k in PUBLIC if k in gated) == []
+
+
+def test_every_public_route_has_a_reason():
+    assert [k for k, why in PUBLIC.items() if not (why and why.strip())] == []
+
+
+# ── THE TESTER'S ROUTE INVENTORY (C4), generated from this sweep ─────────────
+# scripts/route_inventory.py writes docs/security/ROUTE_INVENTORY.md from
+# inventory_rows(). This test fails when the committed file differs from what
+# the code on this commit serves, so the inventory handed over always matches
+# the SHA under test. Regenerate: python scripts/route_inventory.py
+
+INVENTORY = __import__("pathlib").Path(__file__).resolve().parents[2] / "docs" / "security" / "ROUTE_INVENTORY.md"
+
+
+def inventory_rows():
+    import os
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    rows = []
+    for method, r in _routes():
+        gates = sorted(gate_calls(inspect.getsource(r.endpoint)))
+        access = ("public: " + PUBLIC[_key(method, r)]) if not gates and _key(method, r) in PUBLIC \
+            else ("gate: " + ", ".join(gates)) if gates else "UNGATED, NOT ARGUED"
+        # File and function, not line: a line number would make this test fail
+        # on any edit above the route, and the function name finds it as fast.
+        f = inspect.getsourcefile(r.endpoint)
+        rows.append((r.path, method, access, f"{os.path.relpath(f, root)} {r.endpoint.__name__}()"))
+    return sorted(rows)
+
+
+def render_inventory():
+    rows = inventory_rows()
+    pub = [x for x in rows if x[2].startswith("public: ")]
+    out = [
+        "# API route inventory (SEC-4, for the independent tester)",
+        "",
+        "Generated from the code by `backend/scripts/route_inventory.py`; do not edit by hand.",
+        "`backend/tests/test_protected_routes_sweep.py` fails when this file differs from the routes",
+        "the app serves, so it matches the commit it was committed in. Hand the tester this file",
+        "from the SHA under test.",
+        "",
+        "- **gate** names the check the route's own code calls (`require_planner` is a signed-in",
+        "  Supabase user; `require_admin` an admin role; `require_fee_planner` a signed-in planner",
+        "  with the fee feature; the webhook entries verify a provider signature).",
+        "- **public** routes take no sign-in on purpose. The reason names what stands in for it,",
+        "  usually an unguessable code or token in the path or body.",
+        "",
+        f"{len(rows)} method-and-path pairs: {len(rows) - len(pub)} gated, {len(pub)} public.",
+        "",
+        "| Method | Path | Access | Source |",
+        "|---|---|---|---|",
+    ]
+    for path, method, access, src in rows:
+        out.append(f"| {method} | `{path}` | {access.replace('|', '/')} | `{src}` |")
+    return "\n".join(out) + "\n"
+
+
+def test_the_committed_inventory_matches_the_code():
+    assert INVENTORY.exists(), "docs/security/ROUTE_INVENTORY.md missing; run python scripts/route_inventory.py"
+    assert INVENTORY.read_text() == render_inventory(), \
+        "ROUTE_INVENTORY.md is stale; run python scripts/route_inventory.py and commit it"
+
+
+def test_the_inventory_lists_nothing_ungated_and_unargued():
+    assert [r for r in inventory_rows() if r[2] == "UNGATED, NOT ARGUED"] == []

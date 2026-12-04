@@ -62,19 +62,34 @@ export const nudgedRecently = (guest, now) => {
  * `only` (a guest id), that guest alone, whenever she was last nudged.
  */
 export function nudgeRecipients(event, now, { only } = {}) {
-  const out = { email: [], text: [], unreachable: [], recentlyNudged: 0, invited: 0, answered: 0 };
+  const out = { email: [], text: [], unreachable: [], linkEmailOnly: [], recentlyNudged: 0, recentAt: [], invited: 0, answered: 0 };
   if (!event || !showsReplyTracking(event)) return out;
-  for (const g of Array.isArray(event.guests) ? event.guests : []) {
+  const guests = Array.isArray(event.guests) ? event.guests : [];
+  // THE SHARED LINK (owner, 12/3/2026: "Texts now, email later"). Out with no
+  // per-guest record (a send stamp, or a reply, which proves it went out): the
+  // whole list had the host's link. Those guests are nudged by text from her
+  // own phone. The app's email never goes to them until the attorney answers
+  // who the sender is (ATTORNEY_PACKET_2026-12 Q10); one with only an email is
+  // listed apart in `linkEmailOnly`, not counted as reached.
+  const byLink = !guests.some((g) => g && wasInvited(event, g))
+    && (!!event.invitesSentAt || guests.some((g) => g && rsvpHasResponded(g)));
+  for (const g of guests) {
     // `only`: one guest the host chose by name (the guest sheet's "Nudge Ava",
     // 11/28/2026). Same rule for how; the 3-day spacing is the batch's, not hers.
     if (only != null && (!g || g.id !== only)) continue;
-    if (!g || g.id == null || !wasInvited(event, g)) continue;
+    if (!g || g.id == null || !(byLink || wasInvited(event, g))) continue;
     out.invited += 1;
     if (rsvpHasResponded(g)) { out.answered += 1; continue; }
-    if (only == null && nudgedRecently(g, now)) { out.recentlyNudged += 1; continue; }
+    if (only == null && nudgedRecently(g, now)) { out.recentlyNudged += 1; out.recentAt.push(timeOf(g.nudgedAt)); continue; }
     const email = String(g.email || '').trim();
     const phone = digitsOf(g.phone);
     const who = { id: g.id, name: String(g.name || '').trim() };
+    if (byLink) {
+      if (phone.replace(/\D/g, '').length >= 7) out.text.push({ ...who, phone });
+      else if (email && !isMalformedEmail(email)) out.linkEmailOnly.push(who);
+      else out.unreachable.push(who);
+      continue;
+    }
     if (email && !isMalformedEmail(email)) out.email.push({ ...who, email });
     else if (phone.replace(/\D/g, '').length >= 7) out.text.push({ ...who, phone });
     else out.unreachable.push(who);
@@ -182,7 +197,7 @@ export function nudgeRowLine(guest, delivery, opts = {}) {
   const day = new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...opts });
   const ways = String(guest.nudgedVia || '').split('+').filter(Boolean);
   const how = ways.map((w) => (w === 'text'
-    ? 'texted by you'
+    ? 'text opened on your phone'
     : `emailed — ${delivery ? emailStatus(delivery).text : 'the email service took it'}`));
   return `Nudged ${day}${how.length ? ' · ' + how.join(' · ') : ''}`;
 }
@@ -195,4 +210,30 @@ export function nudgeTextBody(body) {
   const s = String(body || '').trim();
   const m = /^Hi(?:!|\s+—)\s+(\S)/.exec(s);
   return m ? m[1].toLowerCase() + s.slice(m[0].length) : s;
+}
+
+/** The line for shared-link guests with only an email (owner, 12/3/2026: texts
+ *  now, email later): who, and the one way to reach them. '' when none. */
+export function linkEmailOnlyLine(list) {
+  const names = (list || []).map((g) => (g && g.name) || 'A guest');
+  if (!names.length) return '';
+  const who = names.length === 1 ? names[0] : names.length === 2 ? names.join(' and ') : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+  return who + (names.length === 1 ? ' got your shared link and has only an email.' : ' got your shared link and have only an email.')
+    + ' For now, guests who got the link are nudged by text. Add a phone in Guests.';
+}
+
+/**
+ * THE WAIT, SAID (owner, 12/3/2026: recommendation 2a). Everyone still out was
+ * nudged in the last NUDGE_GAP_DAYS days, so there is no one to nudge today:
+ * "Nudged 4 on Tue. You can nudge again Fri." The day again is the first day
+ * any of them can be nudged. null when there is someone to nudge, or no one
+ * waiting.
+ */
+export function nudgeWaitLine(r, now = new Date()) {
+  if (!r || nudgeCount(r) > 0 || !r.recentAt || !r.recentAt.length) return null;
+  const wd = (t) => new Date(t).toLocaleDateString('en-US', { weekday: 'short' });
+  const last = Math.max(...r.recentAt);
+  const again = new Date(Math.min(...r.recentAt));
+  again.setDate(again.getDate() + NUDGE_GAP_DAYS);
+  return `Nudged ${r.recentAt.length} on ${wd(last)}. You can nudge again ${wd(again)}.`;
 }

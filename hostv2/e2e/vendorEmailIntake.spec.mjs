@@ -49,8 +49,11 @@ test('the vendor card carries the field the sentence promises', async ({ page })
   const field = page.locator('.vcard.open .vc-more').getByLabel('Email', { exact: true });
   await expect(field).toBeVisible();
   await field.fill('not-an-email');
+  // The one contact rule (lib/contactFormat, owner-approved 12/3/2026) checks
+  // a field when she leaves it, and names the exact fault: no @ here.
+  await field.blur();
   await settled(page);
   // Its own validation still speaks — a malformed address must not silently
   // become a send target.
-  await expect(page.locator('.vc-more').first()).toContainText(/doesn.t look like an email/i);
+  await expect(page.locator('.vc-more').first()).toContainText('That email is missing the @.');
 });

@@ -43,6 +43,8 @@ import { roomPlanPeople, roomPlanOf, startRoomPlan, setRoomCount, renameRoom, as
 import MustHaves from './MustHaves';
 import CityField from './CityField.jsx';
 import { normalizeCvbContact } from '@app/lib/cvbIntel';
+import { phoneForStore } from '@app/lib/contactFormat';
+import ContactInput from './ContactInput.jsx';
 import { draftLodgingNote } from '@app/lib/doItForMe';
 import { saveCustomEvents } from '@app/lib/customEventStore';
 import { venueFor, formatVenueAddress } from '@app/lib/venueFor';
@@ -3102,10 +3104,12 @@ function StayContact({ event, patch }) {
       <div className="lc-row-form">
         <input className="lc-field" value={name} onChange={(e) => setName(e.target.value)}
           placeholder="Group sales contact" aria-label="Group sales contact name" />
-        <input className="lc-field" value={phone} onChange={(e) => setPhone(e.target.value)}
-          placeholder="Phone" inputMode="tel" aria-label="Group sales phone number" />
+        <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <ContactInput kind="phone" label="Group sales phone number" className="lc-field" value={phone} onWrite={setPhone}
+            placeholder="Phone" problemClassName="grounding warn-note" />
+        </span>
         <button className="cta" disabled={!name.trim() && !phone.trim()}
-          onClick={() => patch({ lodging: { ...stay, contact: { name: name.trim(), phone: phone.trim() } } })}>
+          onClick={() => patch({ lodging: { ...stay, contact: { name: name.trim(), phone: phoneForStore(phone) } } })}>
           Save who to call
         </button>
       </div>

@@ -7,12 +7,12 @@
 // from #272: a question, then names, the invite, the count after the reply-by
 // date, then nudging whoever hasn't replied.
 import { proposeReplyBy } from './replyBy';
-import { nudgeRecipients, nudgeCount, wasInvited } from './replyNudge';
+import { nudgeRecipients, nudgeCount, wasInvited, nudgeWaitLine } from './replyNudge';
 import { rsvpState } from './rsvp';
 import { guestCountFor } from './guestCountFor';
-import { isMalformedEmail } from './contactFormat';
-import { showsReplyTracking } from './guestMode';
 import { partPath, partQuestions } from './partPath';
+import { invitesOut, lateRecipients } from './invitesOut';
+import { nudgeLabel } from './guestTally';
 
 const day = (iso) => { try { return new Date(String(iso).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch { return ''; } };
 
@@ -24,7 +24,9 @@ export const GUESTS_PART = {
   steps: [
     { k: 'answers', label: 'Your answers', now: (s) => s.qs.length > 0, value: (s) => (s.qs.length ? s.qs.length + ' to answer' : '') },
     { k: 'names', label: 'Names', now: (s) => s.byName && !s.named, value: (s) => (!s.byName ? 'Count only' : s.named ? s.named + ' named' : 'None yet') },
-    { k: 'invite', label: 'Your invite', now: (s) => !s.sent, value: (s) => s.sentLabel || (s.sent ? 'Link shared' : 'Not sent yet') },
+    // Current until it is out, and again while guests added since haven't had it
+    // (lib/guestRows lateInvite reads the same list; F-10, 12/3/2026).
+    { k: 'invite', label: 'Your invite', now: (s) => !s.sent || s.lateCount > 0, value: (s) => s.sentLabel || (s.sent ? 'Link shared' : 'Not sent yet') },
     { k: 'replies', label: 'Replies', now: (s) => !!s.toNudge || !s.replyByPassed, value: (s) => (s.sent ? s.replied + ' of ' + s.invited : 'After the invite') },
     { k: 'count', label: 'The count', now: (s) => s.replyByPassed && !s.locked, done: (s) => !!s.locked,
       value: (s) => (s.locked ? 'Locked at ' + s.locked : s.replyByPassed ? 'Not locked' : s.deadline ? 'After ' + day(s.deadline) : 'After the reply-by date') },
@@ -32,11 +34,13 @@ export const GUESTS_PART = {
   order: ['answers', 'names', 'invite', 'count', 'replies'],
   action: (s, current, planLabel) => (current === 'answers' ? (s.qs[0] === 'count' ? { step: 'answers', kind: 'plan', label: planLabel } : null)
     : current === 'names' ? { step: 'names', kind: 'add', label: 'Add names' }
-      : current === 'invite' ? { step: 'invite', kind: 'invite', label: 'Review your invite' }
+      : current === 'invite' ? { step: 'invite', kind: 'invite', label: 'Open your invite' }
         : current === 'count' ? { step: 'count', kind: 'lock', label: 'Lock the count' }
-          : current === 'replies' && s.toNudge ? { step: 'replies', kind: 'nudge', label: s.toNudge === 1 ? 'Nudge the one who hasn’t replied' : 'Nudge the ' + s.toNudge + ' who haven’t replied' }
+          : current === 'replies' && s.toNudge ? { step: 'replies', kind: 'nudge', label: nudgeLabel(s.toNudge) }
             // No one to nudge because no phone or email is on file (owner, 11/26/2026: "Yes add button").
             : current === 'replies' && s.noReach ? { step: 'replies', kind: 'reach', label: 'Add how to reach them' }
+              // Everyone still out was nudged lately: the wait, said, not a button (2a, 12/3/2026).
+              : current === 'replies' && s.nudgeWait ? { step: 'replies', kind: 'wait', label: s.nudgeWait }
               : null),
 };
 
@@ -93,9 +97,11 @@ export const answersLine = (ev) => Object.keys(ANSWER).map((k) => ANSWER[k](ev))
  */
 export function inviteSentLabel(ev) {
   const e = ev || {};
-  if (!e.invitesSentAt) return null;
   const reached = (Array.isArray(e.guests) ? e.guests : []).filter((g) => g && g.invitedAt).length;
+  // A delivery record is the invite out (lib/invitesOut, F-10, 12/3/2026), with
+  // or without the plan-level stamp.
   if (reached) return 'Sent to ' + reached;
+  if (!e.invitesSentAt) return null;
   return e.invitesSentVia === 'marked' ? 'You marked it sent' : 'Link shared';
 }
 
@@ -116,27 +122,33 @@ export function guestPathState(ev, { now = new Date(), waiting = 0 } = {}) {
   // per-guest record at all (the link, shared) went to the whole list.
   const answered = (g) => rsvpState(g) !== 'pending';
   const anyRecord = guests.some((g) => wasInvited(ev, g));
-  const hadIt = (g) => wasInvited(ev, g) || answered(g) || (!!ev.invitesSentAt && !anyRecord);
+  // Out by the one reader (lib/invitesOut): a reply with no stamp and no
+  // record went out by the link too, so the whole list had it (12/3/2026).
+  const outByLink = invitesOut(ev) && !anyRecord;
+  const hadIt = (g) => wasInvited(ev, g) || answered(g) || outByLink;
   const named = guests.length;
   const pad = (n) => String(n).padStart(2, '0');
   const today = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
-  const reach = nudgeRecipients(ev);
+  const reach = nudgeRecipients(ev, now);
   // Sent another way (a shared link, no per-guest record): every guest had it,
-  // so those who haven't replied and can't be reached are counted here too, or
-  // Replies would offer no next step (live check, 11/29/2026). With records,
-  // the nudge list already decides.
-  const reachable = (g) => { const e = String(g.email || '').trim(); return (e && !isMalformedEmail(e)) || String(g.phone || '').replace(/\D/g, '').length >= 7; };
+  // and the nudge list now reads that too (lib/replyNudge, 12/3/2026), so those
+  // who haven't replied and can't be reached come from it (live check, 11/29/2026).
   // The ids, not just the count: "Add how to reach them" opens the first of
   // these, so the button and the guest it opens read one list (11/29/2026).
-  const noReachIds = anyRecord || !showsReplyTracking(ev) ? reach.unreachable.map((g) => g.id)
-    : guests.filter((g) => g && g.id != null && hadIt(g) && !answered(g) && !reachable(g)).map((g) => g.id);
+  // A shared-link guest with only an email can't be nudged yet (texts only,
+  // owner 12/3/2026), so she is one to add a phone for, beside the unreachable.
+  const noReachIds = [...reach.unreachable, ...(reach.linkEmailOnly || [])].map((g) => g.id);
   return {
     qs: guestQuestions(ev),
     // Names stay on the page once there are any, even after the count is locked
     // (locking writes guestMode 'count', as hostv2's lock does).
     byName: ev.guestMode !== 'count' || named > 0,
     named,
-    sent: !!ev.invitesSentAt,
+    // The one reader (lib/invitesOut): the invite page and the path agree (F-10).
+    sent: invitesOut(ev),
+    // Reachable guests added after the invite went out, never invited: the
+    // invite page's "Invite N new guests" (lib/guestRows lateInvite).
+    lateCount: (() => { const r = lateRecipients(ev); return r ? r.email.length + r.text.length : 0; })(),
     sentLabel: inviteSentLabel(ev),
     replyByPassed: !!ev.rsvpDeadline && String(ev.rsvpDeadline).slice(0, 10) < today,
     // Locked only when she locked it (guestCountLocked, the field the engine's
@@ -144,6 +156,7 @@ export function guestPathState(ev, { now = new Date(), waiting = 0 } = {}) {
     // guestMode 'count' and a number, and was read as "Locked".
     locked: ev.guestMode === 'count' && ev.guestCountLocked === true ? Number(ev.guestCount) || 0 : 0,
     toNudge: nudgeCount(reach),
+    nudgeWait: nudgeWaitLine(reach, now),
     noReach: noReachIds.length,
     noReachIds,
     replied: guests.filter((g) => hadIt(g) && answered(g)).length,

@@ -4,10 +4,9 @@
 // the paper (inviteStyle) and the artwork (inviteCrest). hostv2's
 // InviteDesignSheet and hostv4's design page both save through this.
 import { suggestedInviteLine, INVITE_MESSAGE_MAX } from './inviteDeck';
-import { isValidPhone, isValidEmail, normalizePhone } from './contactFormat';
+import { contactForStore, contactProblem } from './contactFormat';
 
 export const INVITE_LAYOUTS = [['classic', 'Classic'], ['glance', 'At a glance']];
-const CONTACT_PROBLEM = 'Add a phone number or an email address, or leave it empty.';
 
 // The suggested line saved unchanged is not her words: it is stored empty, so
 // it stays the suggestion (and unsigned) if the event's type changes.
@@ -16,16 +15,11 @@ export function storedInviteMessage(event, message) {
   return m === suggestedInviteLine(event) ? '' : m.slice(0, INVITE_MESSAGE_MAX);
 }
 
-// "How guests reach you": a phone or an email, or nothing.
+// "How guests reach you": a phone or an email, or nothing. The line says what
+// to fix (lib/contactFormat; owner, 12/2/2026: "Format verification
+// everywhere.").
 export function inviteContactProblem(contact) {
-  const c = String(contact == null ? '' : contact).trim();
-  if (!c) return null;
-  // isValidPhone reads "no digits" as a blank (and fine) phone, so "call me"
-  // passed hostv2's old inline check. A phone here is phone characters only,
-  // with its digits; an email is an email.
-  const phone = /^[\d\s()+.-]+$/.test(c) && normalizePhone(c).length > 0 && isValidPhone(c);
-  const email = c.includes('@') && isValidEmail(c);
-  return phone || email ? null : CONTACT_PROBLEM;
+  return contactProblem(contact);
 }
 
 // fields: any of { message, inviteLayout, hostName, hostContact, inviteStyle,
@@ -42,7 +36,7 @@ export function inviteDesignEdit(event, fields) {
   if ('hostContact' in f) {
     const problem = inviteContactProblem(f.hostContact);
     if (problem) return { error: problem };
-    patch.hostContact = String(f.hostContact || '').trim();
+    patch.hostContact = contactForStore(f.hostContact);
   }
   if ('inviteStyle' in f) patch.inviteStyle = String(f.inviteStyle || '');
   if ('inviteCrest' in f) patch.inviteCrest = f.inviteCrest === 'off' ? 'off' : '';

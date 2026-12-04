@@ -27,7 +27,8 @@ import { inviteTone, invitePalette, invitePaletteFor, inviteSheetVars } from '@a
 // with the host shell (lib/contactFormat — zero imports, so the guest bundle
 // pays nothing), so a number typed here reads identically in the roster and
 // the host's call/text/email affordances.
-import { formatPhoneUS, isIncompletePhone, isValidPhone, isMalformedEmail, normalizePhone } from '@app/lib/contactFormat';
+import { phoneForStore, isValidPhone, isMalformedEmail, normalizePhone, cleanEmail } from '@app/lib/contactFormat';
+import ContactInput from './ContactInput.jsx';
 import { detectCoupleNames } from '@app/lib/guestSplit';
 import { hashtagLine } from '@app/lib/eventHashtag';
 import { venueFor, formatVenueAddress, venueGeoQuery, venueLineParts } from '@app/lib/venueFor';
@@ -50,7 +51,7 @@ import { geocodeVenue } from '@app/lib/weather';
 // downloaded ~490 KB gzip to tap "yes" while the invite's own code is 9 KB. The four
 // small things live in inviteShared (free); the pool is dynamic-imported inside
 // findInviteEvent, off the critical path. Same pool, same patch layers, same truth.
-import { LS_PATCH, LS_CUSTOM, eventArtworkFile, AVA_TINTS, toneVarsFor } from './inviteShared.js';
+import { LS_PATCH, LS_CUSTOM, eventArtworkFile, toneVarsFor } from './inviteShared.js';
 // Guest questions + "opened" (ruling A) and guest photos (rulings B–D),
 // 11/16/2026. Both are server-backed: rendered only for an invite the server
 // resolved, never for a same-device preview (localEvent).
@@ -60,6 +61,7 @@ import GuestPhotosV2 from './GuestPhotosV2.jsx';
 import { isGuestMessagesApiConfigured, recordInviteOpened, inviteDeviceId } from '@app/lib/api/guestMessages';
 import { isGuestPhotosApiConfigured } from '@app/lib/api/guestPhotos';
 import { MEALS, ALLERGENS, DIET_RULES } from '@app/lib/dietOptions';
+import { rsvpContactLine, rsvpReplyNote, rsvpOpenedLine } from '@app/lib/rsvpContactLine';
 
 // Identity crest — the SAME registry the app's glyph system reads (real PD
 // artwork; artwork doctrine), and the HOST'S call whether it appears:
@@ -261,7 +263,9 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
   const [rsvp, setRsvp] = useState(() => {
     try { const v = new URLSearchParams(window.location.search).get('reply'); return ['Yes', 'No', 'Maybe'].includes(v) ? v : ''; } catch { return ''; }
   });
-  const [meal, setMeal] = useState('Standard');
+  // Nothing is picked until she picks (Guests audit F-18, owner OK 12/3/2026):
+  // an untouched meal is sent as '—', no answer, not an invented "Standard".
+  const [meal, setMeal] = useState('');
   const [allergensSel, setAllergensSel] = useState([]);
   const [rulesSel, setRulesSel] = useState([]);
   const [accessSel, setAccessSel] = useState([]);
@@ -269,7 +273,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
   const [needsOpen, setNeedsOpen] = useState(false); // progressive disclosure
   const [hasPlusOne, setHasPlusOne] = useState(false);
   const [plusOne, setPlusOne] = useState('');
-  const [plusOneMeal, setPlusOneMeal] = useState('Standard');
+  const [plusOneMeal, setPlusOneMeal] = useState('');
   const [plusOneNeeds, setPlusOneNeeds] = useState('');
   const [kids, setKids] = useState(0);
   // null = not asked/not answered; true/false = the guest told us. Never defaulted —
@@ -342,25 +346,27 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
   const [deleting, setDeleting] = useState(false);
   const [deleteNote, setDeleteNote] = useState('');   // '' | 'done' | 'failed'
   const restoredRef = useRef('');
+  // Her own yes, already in the server's goingCount when it was restored here (F-19).
+  const restoredYesRef = useRef(false);
   const fillFromReply = (r) => {
     const list = (v) => (Array.isArray(v) ? v.filter(Boolean) : []);
     const al = list(r.allergens), di = list(r.diets), ac = list(r.access);
     const structured = new Set([...al, ...di, ...ac]);
     const other = String(r.needs || '').split(',').map((x) => x.trim()).filter((x) => x && !structured.has(x)).join(', ');
     setGuestName(r.guest_name || ''); setRsvp(r.rsvp || '');
-    setMeal(MEALS.includes(r.meal) ? r.meal : 'Standard');
+    setMeal(MEALS.includes(r.meal) ? r.meal : '');
     setAllergensSel(al); setRulesSel(di); setAccessSel(ac); setNeedsOther(other);
     setNeedsOpen(!!(al.length || di.length || ac.length || other));
     setHasPlusOne(!!r.plus_one); setPlusOne(r.plus_one || '');
-    setPlusOneMeal(MEALS.includes(r.plus_one_meal) ? r.plus_one_meal : 'Standard'); setPlusOneNeeds(r.plus_one_needs || '');
+    setPlusOneMeal(MEALS.includes(r.plus_one_meal) ? r.plus_one_meal : ''); setPlusOneNeeds(r.plus_one_needs || '');
     setKids(Number(r.kids) || 0);
     setPicksCrabs(typeof r.picks_crabs === 'boolean' ? r.picks_crabs : null);
     setLodgingPick(r.lodging_pick || ''); setDatePicks(Array.isArray(r.date_picks) ? r.date_picks.map(String) : []); setNote(r.note || ''); setMailingAddress(r.mailing_address || '');
     setContactPhone(r.phone || ''); setContactEmail(r.email || '');
   };
   const clearReplyForm = () => {
-    setGuestName(''); setRsvp(''); setMeal('Standard'); setAllergensSel([]); setRulesSel([]); setAccessSel([]);
-    setNeedsOther(''); setNeedsOpen(false); setHasPlusOne(false); setPlusOne(''); setPlusOneMeal('Standard');
+    setGuestName(''); setRsvp(''); setMeal(''); setAllergensSel([]); setRulesSel([]); setAccessSel([]);
+    setNeedsOther(''); setNeedsOpen(false); setHasPlusOne(false); setPlusOne(''); setPlusOneMeal('');
     setPlusOneNeeds(''); setKids(0); setPicksCrabs(null); setLodgingPick(''); setDatePicks([]); setNote(''); setMailingAddress('');
     setContactPhone(''); setContactEmail('');
   };
@@ -376,6 +382,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
     fetchMyRsvp(code, idk).then((r) => {
       if (!live || !r || !r.rsvp) return;
       fillFromReply(r);
+      restoredYesRef.current = r.rsvp === 'Yes';
       setQueued(false); setSubmitted(true);
     });
     return () => { live = false; };
@@ -586,64 +593,39 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
   const allowPlusOne = event.plusOnePolicy !== 'no_plus_ones';
   const allowKids = event.kidsPolicy !== 'adults_only';
 
-  // Social proof from the REAL roster only — never a fabricated number.
-  const social = (() => {
-    if (somber) return null;
-    // Backend-resolved invite: the roster (names) is never sent to a stranger's
-    // device (server whitelist), but the server DOES send an anonymized
-    // goingCount — so show the tally, not names. A null count (older server /
-    // not sent) still stays silent rather than fabricate a number.
-    if (event.rosterUnknown) {
-      const n = event.goingCount;
-      if (n == null) return null;
-      if (n <= 0) return null;   // owner, 11/11/2026: no "Be the first to say yes"
-      // A count of REPLIES, not people (audit 2 E P2-1, 11/22/2026): one yes
-      // can bring a plus-one, and "7 going" sat beside the host's 17 people.
-      return n === 1 ? '1 has said yes' : `${n} have said yes`;
-    }
-    const yes = (event.guests || []).filter(g => g && g.rsvp === 'Yes');
-    if (!yes.length) return null;
-    const names = [];
-    for (const g of yes) {
-      const n = String(g.name || '').trim();
-      if (!n || /\(|group|table|family|team|&| and /i.test(n)) continue;
-      const first = n.split(/\s+/)[0];
-      if (first && !names.includes(first)) names.push(first);
-      if (names.length >= 2) break;
-    }
-    if (names.length >= 2 && yes.length > 2) return `${names[0]}, ${names[1]} + ${yes.length - 2} more said yes`;
-    if (names.length >= 2) return `${names[0]} & ${names[1]} are in`;
-    if (names.length === 1 && yes.length > 1) return `${names[0]} + ${yes.length - 1} more said yes`;
-    if (names.length === 1) return `${names[0]} is in`;
-    return yes.length === 1 ? '1 guest is in' : `${yes.length} guests are in`;
+  // Her reply, as sent: a yes that reached the host (or sits in the outbox).
+  const herYes = submitted && rsvp === 'Yes';
+  // The count of yeses a guest sees (owner, 12/3/2026: "Match what guest sees"):
+  // the server's anonymized goingCount on a guest's invite; on the host's own
+  // device and the Your invite preview, the plan's own yeses, counted the same
+  // way and shown the same way, with no names and no faces. Hers is in it once:
+  // a restored yes is in it already; a fresh one is not; a restored yes she
+  // changed comes out.
+  const goingBase = event.rosterUnknown
+    ? (Number.isFinite(Number(event.goingCount)) ? Number(event.goingCount) : null)
+    : (event.guests || []).filter(g => g && g.rsvp === 'Yes').length;
+  const yesWithHer = goingBase == null ? null
+    : Math.max(0, goingBase + (herYes && !restoredYesRef.current ? 1 : 0) - (!herYes && submitted && restoredYesRef.current ? 1 : 0));
+  // Who's coming with her, in words: "Just you", "You and Pat", "You, Pat and 2 kids".
+  const partyWords = (() => {
+    const po = hasPlusOne && plusOne.trim() ? plusOne.trim().split(/\s+/)[0] : '';
+    const k = Number(kids) || 0;
+    const kidsW = k ? k + (k === 1 ? ' kid' : ' kids') : '';
+    if (po && kidsW) return 'You, ' + po + ' and ' + kidsW;
+    if (po || kidsW) return 'You and ' + (po || kidsW);
+    return 'Just you';
   })();
-
-  // Live momentum faces (Goal 2) — colored-initial avatars, LOCAL invites only.
-  // The SAME deterministic tint + initial mechanism as the Guests tab (.gav /
-  // AVA_TINTS in HostShellV2), so the invite and the host roster read as one
-  // system. REAL names only: backend-resolved invites (rosterUnknown) send an
-  // anonymized goingCount with NO names, so they get zero faces here (count-only,
-  // matching the `social` string) — never a fabricated or privacy-withheld face.
-  // AVA_TINTS now shared from eventPool (audit Cr1) — one source with the host roster.
-  const avaTintFor = (nm) => { const s = String(nm || ''); let h = 0; for (let k = 0; k < s.length; k++) h = (h * 31 + s.charCodeAt(k)) >>> 0; return AVA_TINTS[h % AVA_TINTS.length]; };
-  const socialFaces = (() => {
-    if (somber || event.rosterUnknown) return []; // no names to honestly show
-    const seen = [];
-    const out = [];
-    for (const g of (event.guests || [])) {
-      if (!g || g.rsvp !== 'Yes') continue;
-      const nm = String(g.name || '').trim();
-      // Same guard the `social` string uses: skip group/table/family entries — a
-      // single initial can't honestly stand for "The Diaz Family" or "Table 4".
-      if (!nm || /\(|group|table|family|team|&| and /i.test(nm)) continue;
-      const first = nm.split(/\s+/)[0];
-      const key = first.toLowerCase();
-      if (!first || seen.includes(key)) continue;
-      seen.push(key);
-      out.push({ initial: first.charAt(0).toUpperCase(), tint: avaTintFor(nm) });
-      if (out.length >= 5) break;
-    }
-    return out;
+  // Social proof: the count of yeses, as a guest sees it — never names, never a
+  // fabricated number. A count of REPLIES, not people (audit 2 E P2-1,
+  // 11/22/2026): one yes can bring a plus-one, and "7 going" sat beside the
+  // host's 17 people. A null count (older server) stays silent.
+  const social = (() => {
+    if (somber || yesWithHer == null) return null;
+    const n = yesWithHer;
+    if (n <= 0) return null;   // owner, 11/11/2026: no "Be the first to say yes"
+    // Her own yes counts once she has sent it (Guests audit F-19, 12/3/2026).
+    if (herYes) return n === 1 ? null : `${n} have said yes, you included`;
+    return n === 1 ? '1 has said yes' : `${n} have said yes`;
   })();
 
   // Honest going tally for the post-RSVP signature moment (Goal 1). The base
@@ -652,9 +634,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
   // null count yields no line (the moment falls back to "You're in") — never a
   // fabricated number. Phrased "You + N others" so the base (which predates this
   // fresh reply) reads as the crowd the guest is joining.
-  const goingTally = event.rosterUnknown
-    ? (Number.isFinite(Number(event.goingCount)) ? Number(event.goingCount) : null)
-    : (event.guests || []).filter(g => g && g.rsvp === 'Yes').length;
+  const goingTally = yesWithHer == null ? null : herYes ? yesWithHer - 1 : yesWithHer;
   const goingJoinLine = (goingTally != null && goingTally > 0)
     ? (goingTally === 1 ? 'You + 1 other going' : `You + ${goingTally} others going`)
     : null;
@@ -711,11 +691,11 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
     const parts = fullName.split(/\s+/);
     const payload = {
       name: fullName, firstName: parts[0], lastName: parts.slice(1).join(' '),
-      rsvp, meal: rsvp === 'Yes' ? meal : '—', needs: needsJoined,
+      rsvp, meal: rsvp === 'Yes' && meal ? meal : '—', needs: needsJoined,
       // Structured, so the app consumes clean data instead of regex-on-a-string:
       // allergens → food item flags, diets → food sizing + flags, access → seating.
       allergens: allergensSel, diets: rulesSel, access: accessSel,
-      plusOne: hasPlusOne ? plusOne.trim() : '', plusOneMeal: hasPlusOne ? plusOneMeal : '—',
+      plusOne: hasPlusOne ? plusOne.trim() : '', plusOneMeal: hasPlusOne && plusOneMeal ? plusOneMeal : '—',
       plusOneNeeds: hasPlusOne ? plusOneNeeds.trim() : '',
       kids: rsvp === 'Yes' ? kids : 0,
       // Only send it when they actually answered AND they're coming — an absent answer
@@ -733,8 +713,8 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
       // (stored in the roster's one display format) or an email-shaped email.
       // Garbage is dropped here — the inline hints already said it wouldn't
       // send — and the reply itself is never held up by it.
-      ...(normalizePhone(contactPhone) && isValidPhone(contactPhone) ? { phone: formatPhoneUS(contactPhone) } : {}),
-      ...(contactEmail.trim() && !isMalformedEmail(contactEmail) ? { email: contactEmail.trim() } : {}),
+      ...(normalizePhone(contactPhone) && isValidPhone(contactPhone) ? { phone: phoneForStore(contactPhone) } : {}),
+      ...(contactEmail.trim() && !isMalformedEmail(contactEmail) ? { email: cleanEmail(contactEmail) } : {}),
     };
     const idk = rsvpIdempotencyKey(event.id + ':' + code);
     const key = 'ngw-rsvp-queue-' + event.id;
@@ -974,7 +954,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
         <>Just a preview — replies here stay on this phone. To answer, use the invite link you were sent, or {contactHref
           ? <a className="slink" href={contactHref}>{'message ' + (hostFirst || 'your host')}</a>
           : 'message ' + (hostFirst || 'your host')}.</>
-      ) : 'Your reply goes straight to your host’s plan — nothing to install, no account. Only your host sees it; the guest list stays private.'}</p>
+      ) : rsvpReplyNote(hostFirst)}</p>
       {shareError && <p className="grounding" role="alert">{shareError}</p>}
       {!somber && !(submitted && rsvp === 'Yes' && !queued) && (
         <div className="actions-row inv2-forward">
@@ -1194,19 +1174,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
                   urgency. Now it stops when it lapses. */}
               {!isPast && social ? (
                 <div style={{ margin: '8px 0 0', textAlign: 'center' }}>
-                  {/* Live momentum (Goal 2): real first-name initials on the same
-                      deterministic tints as the Guests tab, overlapped into a
-                      cluster. LOCAL invites only — backend invites show the
-                      count-only `social` string with no faces (roster withheld). */}
-                  {socialFaces.length > 0 && (
-                    <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-                      {socialFaces.map((f, i) => (
-                        <span key={i} className="gav" aria-hidden="true"
-                          style={{ width: 26, height: 26, fontSize: 10, marginLeft: i ? -8 : 0, background: f.tint, boxShadow: '0 0 0 2px var(--card)' }}>{f.initial}</span>
-                      ))}
-                    </div>
-                  )}
-                  <p className="grounding" style={{ margin: socialFaces.length ? '5px 0 0' : 0 }}>
+                  <p className="grounding" data-social style={{ margin: 0 }}>
                     {social}
                   </p>
                 </div>
@@ -1523,21 +1491,11 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
                           the host sees it (the roster never travels to guests;
                           the invite shows first names only). */}
                       <div className="shelf-label" style={{ margin: '14px 0 6px' }}>How to reach you — optional</div>
-                      <p className="grounding" style={{ margin: '0 0 6px' }}>A phone or email lets your host reach you with day-of details. Only your host sees it — skip it if you’d rather not.</p>
-                      <input className="field" style={{ maxWidth: 'none', fontSize: 'var(--t-input)' }} placeholder="Phone"
-                        inputMode="tel" autoComplete="tel" value={contactPhone}
-                        onChange={e => setContactPhone(formatPhoneUS(e.target.value))}
-                        aria-label="Your phone — optional" aria-invalid={isIncompletePhone(contactPhone) || undefined} />
-                      {isIncompletePhone(contactPhone) && (
-                        <p className="inv2-fine" style={{ margin: '4px 0 0' }}>That doesn’t look like a full number — finish it or leave it blank. Your reply sends either way.</p>
-                      )}
-                      <input className="field" style={{ maxWidth: 'none', marginTop: 8, fontSize: 'var(--t-input)' }} placeholder="Email"
-                        type="email" inputMode="email" autoComplete="email" value={contactEmail}
-                        onChange={e => setContactEmail(e.target.value)}
-                        aria-label="Your email — optional" aria-invalid={isMalformedEmail(contactEmail) || undefined} />
-                      {isMalformedEmail(contactEmail) && (
-                        <p className="inv2-fine" style={{ margin: '4px 0 0' }}>That doesn’t look like an email address — check it or leave it blank. Your reply sends either way.</p>
-                      )}
+                      <p className="grounding" style={{ margin: '0 0 6px' }}>{rsvpContactLine(hostFirst)}</p>
+                      <ContactInput kind="phone" label="Your phone — optional" className="field" style={{ maxWidth: 'none', fontSize: 'var(--t-input)' }} placeholder="Phone"
+                        value={contactPhone} onWrite={setContactPhone} problemClassName="inv2-fine contact-problem-guest" problemSuffix="Your reply sends either way." />
+                      <ContactInput kind="email" label="Your email — optional" className="field" style={{ maxWidth: 'none', marginTop: 8, fontSize: 'var(--t-input)' }} placeholder="Email"
+                        value={contactEmail} onWrite={setContactEmail} problemClassName="inv2-fine contact-problem-guest" problemSuffix="Your reply sends either way." />
                     </>
                   )}
 
@@ -1592,9 +1550,9 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
                       {goingJoinLine || ('See you there, ' + (first || 'friend') + '.')}
                     </p>
                     <p className="grounding" style={{ margin: '4px 0 0' }}>
-                      {1 + (hasPlusOne && plusOne.trim() ? 1 : 0) + (kids || 0)} of you
+                      {partyWords}
                       {needsJoined ? ' · needs noted: ' + needsJoined : ''}
-                      {meal !== 'Standard' ? ' · ' + meal.toLowerCase() : ''}
+                      {meal && meal !== 'Standard' ? ' · ' + meal.toLowerCase() : ''}
                     </p>
                     {/* "Bring a friend" shares the invite with "come too!" (real-delivery
                         check, 11/28/2026). Owner, 11/29: only when +1s are allowed or
@@ -1623,9 +1581,9 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
                     </h3>
                     {rsvp === 'Yes' && (
                       <p className="grounding" style={{ margin: '8px 0 0' }}>
-                        {1 + (hasPlusOne && plusOne.trim() ? 1 : 0) + (kids || 0)} of you
+                        {partyWords}
                         {needsJoined ? ' · needs noted: ' + needsJoined : ''}
-                        {meal !== 'Standard' ? ' · ' + meal.toLowerCase() : ''}
+                        {meal && meal !== 'Standard' ? ' · ' + meal.toLowerCase() : ''}
                       </p>
                     )}
                   </>
@@ -1730,7 +1688,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
           {/* The plain disclosure for "opened" (owner ruling A): only where the
               open was actually recorded. Never "read" or "seen". */}
           {asksOffered && (
-            <p className="inv2-fine" data-opened-disclosure style={{ marginTop: 12 }}>Your host can see when you last opened this invite.</p>
+            <p className="inv2-fine" data-opened-disclosure style={{ marginTop: 12 }}>{rsvpOpenedLine(hostFirst)}</p>
           )}
           <PolicyLinks prefix="How your answer is used:" style={{ marginTop: 8, textAlign: 'center' }} />
           <div {...rv('inv2-wordmark')}>{BRAND.full}<span className="inv2-wm-dot" aria-hidden="true" /></div>

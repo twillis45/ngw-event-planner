@@ -18,6 +18,7 @@ import { sponsorAskDone } from './sponsors';
 import { stepFactsFor, declaredStepFor } from './stepTarget';
 // Live binding, read only at call time: tripFood imports playbooks, which imports this module.
 import { dinnerParts } from './tripFood';
+import { invitesOut } from './invitesOut';
 
 // The trip-details draft's title, which is also its send-ledger key: the
 // draft sheet records under it, and the checklist row reads it back.
@@ -50,15 +51,10 @@ export function hasNamedVendor(event) {
   return Array.isArray(event && event.vendors) && event.vendors.some((v) => v && String(v.name || '').trim());
 }
 
-// ─── THE INVITE IS OUT (single-source audit, 11/18/2026) ─────────────────────
-// Recorded as sent, or any guest has answered (an answer proves an invite
-// reached them). The checklist and the guest sheet's "I already sent it" both
-// ask this, so a replied-to invite is never offered as unsent.
-export function invitesOut(event) {
-  if (!event) return false;
-  if (event.invitesSentAt) return true;
-  return (Array.isArray(event.guests) ? event.guests : []).some((g) => rsvpHasResponded(g));
-}
+// ─── THE INVITE IS OUT ─────────────────────────────────────────────────────
+// One reader, lib/invitesOut (Guests path audit F-10, 12/3/2026); re-exported
+// so every existing consumer keeps working.
+export { invitesOut };
 
 // ─── WHO IS BOOKED, BY ROLE: ONE TABLE ──────────────────────────────────────
 // A role as a step names it → the words a vendor of that role carries in its

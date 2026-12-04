@@ -5,6 +5,7 @@
 // suggestions lead. Order only — a host may be planning somewhere else, so
 // nothing is ever filtered out.
 import { venueFor } from './venueFor';
+import { placeZip } from './placeZip';
 
 /** Two-letter state the event already holds, or '' when it holds none.
  *  Read through venueFor, the one venue reader (venueSourceProof). */
@@ -34,8 +35,7 @@ export function nominatimToSuggestion(x) {
   const iso = String(a['ISO3166-2-lvl4'] || '');
   const stateCode = STATE_ISO.test(iso) ? iso.slice(3) : '';
   const street = [a.house_number, a.road].map((p) => String(p || '').trim()).filter(Boolean).join(' ');
-  const zipM = /^(\d{5})(?:-\d{4})?$/.exec(String(a.postcode || '').trim());
-  const zip = zipM ? zipM[1] : '';
+  const zip = placeZip({ geo: x });
   // A named place (a hall, a park) keeps its name; an address has none.
   const rawName = String((x && x.name) || '').trim();
   const name = rawName && rawName !== a.road && rawName !== a.house_number && rawName !== cityName ? rawName : '';

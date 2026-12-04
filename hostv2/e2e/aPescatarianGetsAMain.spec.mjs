@@ -3,8 +3,9 @@
 // "Make sure the food list gets alternatives based on guest responses. Ex. Guest
 // is pescatarian and food includes pescatarian dish."
 //
-// A cookout has no fish. When a guest's meal is set to Pescatarian, the food
-// list gains the meatless main for one guest, and the ribs are bought for one
+// A cookout has no fish. When a guest's meal is set to Pescatarian, and no
+// other guest needs the meatless main, the food list gains a fish main for one
+// guest (owner decision, option B, 12/3/2026), and the ribs are bought for one
 // fewer. The count reads the guest's own meal (dietCountsFor), so the host's
 // edit in the Guests sheet is what moves it. Opened, the line says who it is
 // for (owner OK, 12/2/2026).
@@ -55,18 +56,20 @@ const openFoodList = async (page) => {
 };
 
 const meatlessMain = (sheet) => sheet.getByRole('button', { name: /^Open Grilled portobello burgers/ });
+const fishMain = (sheet) => sheet.getByRole('button', { name: /^Open Fish fillets \(catfish or whiting\)/ });
 
 for (const size of SIZES) {
   test.describe(size.label, () => {
     test.use(size.use);
 
-    test('setting a guest’s meal to Pescatarian gives them the meatless main', async ({ page }, testInfo) => {
+    test('setting a guest’s meal to Pescatarian gives them a fish main', async ({ page }, testInfo) => {
       await boot(page);
       // Before: nobody needs it, so the line is not there.
       let sheet = await openFoodList(page);
       const ribsRow = (s) => s.getByRole('button', { name: /^Open Ribs/ }).first();
       const ribsBefore = await ribsRow(sheet).innerText();
       await expect(meatlessMain(sheet)).toHaveCount(0);
+      await expect(fishMain(sheet)).toHaveCount(0);
       await page.keyboard.press('Escape');
       await settled(page);
 
@@ -82,9 +85,11 @@ for (const size of SIZES) {
       await page.keyboard.press('Escape');
       await settled(page);
 
-      // After: the meatless main is on the list, for one guest, and says who it is for.
+      // After: the fish main is on the list, for one guest, and says who it is
+      // for; the meatless main is not added for them.
       sheet = await openFoodList(page);
-      const main = meatlessMain(sheet).first();
+      await expect(meatlessMain(sheet)).toHaveCount(0);
+      const main = fishMain(sheet).first();
       await main.scrollIntoViewIfNeeded();
       await expect(main).toBeVisible();
       // Reachable, not just in the DOM: toBeVisible does not see an ancestor's
@@ -101,7 +106,7 @@ for (const size of SIZES) {
       });
       expect(clipped, 'the line is cut off by its group').toBeNull();
       // The row wears the line's short form: the dish and how many it is for.
-      await expect(main).toHaveAttribute('aria-label', 'Open Grilled portobello burgers · 1');
+      await expect(main).toHaveAttribute('aria-label', 'Open Fish fillets (catfish or whiting) · 1');
       // They are not bought ribs: the amount drops.
       expect(await ribsRow(sheet).innerText()).not.toBe(ribsBefore);
       // Opened, the line says who it is for (diet spec decision 1, owner OK 12/2/2026).
@@ -111,7 +116,7 @@ for (const size of SIZES) {
       await note.scrollIntoViewIfNeeded();
       await expect(note).toBeInViewport();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      await page.screenshot({ path: testInfo.outputPath(`pescatarian-main-${size.use.viewport.width}.png`) });
+      await page.screenshot({ path: testInfo.outputPath(`pescatarian-fish-main-${size.use.viewport.width}.png`) });
     });
   });
 }

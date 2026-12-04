@@ -184,7 +184,8 @@ describe('the refusal reaches the status the host reads', () => {
 
   test('the label says where the edit is, in host language', () => {
     const { SYNC_STATUS_LABEL } = require('../syncState');
-    expect(SYNC_STATUS_LABEL[SYNC_STATUS.CONFLICT]).toMatch(/this device only/i);
+    // Owner, 12/3/2026 (renders approved "Ok"): the title says what happened, in her words.
+    expect(SYNC_STATUS_LABEL[SYNC_STATUS.CONFLICT]).toBe('This plan was changed on another device');
     expect(SYNC_STATUS_LABEL[SYNC_STATUS.CONFLICT]).not.toMatch(/fail|error/i);
   });
 });

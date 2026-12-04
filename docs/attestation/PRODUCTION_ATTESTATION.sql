@@ -401,7 +401,48 @@ migration_objects (migration, object, present) as (values
   ('038', 'no email stop is left from a deleted event (account stops excepted)',
      coalesce((select not exists (select 1 from public.email_stops s where s.event_id not like 'account/%'
                                     and not exists (select 1 from public.events e where e.id = s.event_id))
-              where to_regclass('public.email_stops') is not null), false))
+              where to_regclass('public.email_stops') is not null), false)),
+  -- Stage 9 W4(a), 12/2/2026: 032-035 and 039, each guarded so an absent
+  -- object reads FAIL instead of stopping the script.
+  ('032', 'the browser cannot read or write host_reminders_sent',
+     coalesce((select not bool_or(has_table_privilege(r.rolname, 'public.host_reminders_sent', p))
+                 from pg_roles r, unnest(array['select','insert','update','delete']) p
+                where r.rolname in ('anon','authenticated')
+                  and to_regclass('public.host_reminders_sent') is not null), false)),
+  ('033', 'anon has no privilege on push_subscriptions',
+     coalesce((select not bool_or(has_table_privilege('anon', 'public.push_subscriptions', p))
+                 from unnest(array['select','insert','update','delete']) p, role_present r
+                where r.anon and to_regclass('public.push_subscriptions') is not null), false)),
+  ('033', 'authenticated may select, insert and delete push_subscriptions (its own rows, by policy) but not update',
+     coalesce((select has_table_privilege('authenticated', 'public.push_subscriptions', 'select')
+                  and has_table_privilege('authenticated', 'public.push_subscriptions', 'insert')
+                  and has_table_privilege('authenticated', 'public.push_subscriptions', 'delete')
+                  and not has_table_privilege('authenticated', 'public.push_subscriptions', 'update')
+                 from role_present r
+                where r.authenticated and to_regclass('public.push_subscriptions') is not null), false)),
+  ('034', 'column rsvp_submissions.date_picks (text[])',
+     exists (select 1 from information_schema.columns
+             where table_schema = 'public' and table_name = 'rsvp_submissions'
+               and column_name = 'date_picks' and data_type = 'ARRAY' and udt_name = '_text')),
+  ('035', 'column push_subscriptions.tz',
+     exists (select 1 from information_schema.columns
+             where table_schema = 'public' and table_name = 'push_subscriptions' and column_name = 'tz')),
+  ('039', 'purge_old_rsvp_submissions is date-safe (a bad event date cannot stop it)',
+     coalesce((select position('0[1-9]|1[0-2]' in p.prosrc) > 0 and p.prosecdef
+                 from pg_proc p where p.oid = to_regprocedure('public.purge_old_rsvp_submissions(integer)')), false)),
+  ('039', 'anon and authenticated cannot execute purge_old_rsvp_submissions(integer), and service_role can',
+     coalesce((select case when r.anon and r.authenticated and r.service_role then
+                 not has_function_privilege('anon', to_regprocedure('public.purge_old_rsvp_submissions(integer)'), 'execute')
+                 and not has_function_privilege('authenticated', to_regprocedure('public.purge_old_rsvp_submissions(integer)'), 'execute')
+                 and has_function_privilege('service_role', to_regprocedure('public.purge_old_rsvp_submissions(integer)'), 'execute') end
+               from role_present r
+              where to_regprocedure('public.purge_old_rsvp_submissions(integer)') is not null), false)),
+  ('039', 'pg_cron runs purge-rsvps and purge-guest-activity (docs/retention/2_schedule.sql), both active',
+     coalesce(case when to_regclass('cron.job') is not null then
+       (select (x::text)::int = 2
+          from unnest(xpath('//n/text()',
+                 query_to_xml('select count(*) as n from cron.job where active and jobname in (''purge-rsvps'', ''purge-guest-activity'')',
+                              false, false, ''))) x) end, false))
 ),
 
 -- supabase_migrations.schema_migrations may not exist; read it only through

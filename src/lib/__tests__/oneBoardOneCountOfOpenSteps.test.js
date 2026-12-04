@@ -41,9 +41,9 @@ test('the alert, the run-through and the checklist row print the same past count
   const tasks = buildDayBeforePlan(e).sections.find((s) => s.key === 'tasks');
   expect(tasks.open).toBe(left);
   expect(tasks.past).toBe(past);
-  expect(tasks.detail).toBe(`${left} left, ${past} past their window. Knock out what matters, let the rest go.`);
+  expect(tasks.detail).toBe(`${left} left, ${past} late. Knock out what matters, let the rest go.`);
   const tl = getEventReadiness(e).timeline;
-  expect(tl.note).toBe(`${past} past their window`);
+  expect(tl.note).toBe(`${past} late`);
   expect(num(tl.note)).toBe(num(alert.headline));
 });
 
@@ -54,7 +54,7 @@ test('the checklist only goes red for steps that came due after the plan was mad
   // Only steps due before the plan existed: counted, not blamed.
   const early = { ...ev(), timeline: [step('a', -14), step('b', -10), step('g', 0)] };
   const r2 = getEventReadiness(early).timeline;
-  expect(r2.note).toBe('2 past their window');
+  expect(r2.note).toBe('2 late');
   expect(r2.overdue).toBe(0);
   expect(r2.status).toBe('ATTENTION');
 });

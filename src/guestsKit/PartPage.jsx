@@ -59,6 +59,9 @@ export function ChoiceQuestion({ q, options, why, fine }) {
  * application or engine recommended"): our pick with its reason for the lit
  * step, then the rest of its steps in order with their reasons, then the risks
  * worth a plan. Read from the board's own queue (HostShellV2 engineFor).
+ * The pick is shown, not chosen here (the page's button takes it), so it is a
+ * note with a filled dot, not a radio: aria-checked is not allowed on a note
+ * (axe aria-allowed-attr, critical, live audit W7 12/3/2026); data-picked draws the dot.
  */
 export function EngineBlock({ engine }) {
   if (!engine) return null;
@@ -68,7 +71,7 @@ export function EngineBlock({ engine }) {
       <div className="gk-card enginepick" data-engine-pick data-engine-step={lead.step}>
         {lead.pick ? (<>
           <h3 className="lbl">{lead.ask || lead.title}</h3>
-          <div className="grp"><div className="row choice pick" aria-checked="true" role="note"><span className="radio" aria-hidden="true" /><span className="nm">{lead.pick}</span><span className="ourpick">Our pick</span></div></div>
+          <div className="grp"><div className="row choice pick" data-picked role="note"><span className="radio" aria-hidden="true" /><span className="nm">{lead.pick}</span><span className="ourpick">Our pick</span></div></div>
           {lead.pickWhy && <p className="fine" data-engine-why>{lead.pickWhy}</p>}
           {lead.reason && <p className="fine" data-engine-reason>{lead.reason}</p>}
         </>) : <p className="fine" data-engine-reason><b>{lead.title}</b>{lead.reason ? ' · ' + lead.reason : ''}</p>}

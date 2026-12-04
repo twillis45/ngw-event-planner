@@ -175,9 +175,10 @@ describe('the checklist step tells the truth', () => {
 describe('what a guest row says after the nudge', () => {
   const at = new Date(2026, 10, 21, 15, 30).toISOString();   // Nov 21, local afternoon
 
-  test('a text is "texted by you", never "sent"', () => {
+  // The app sees the tap, not the send (owner OK 12/3/2026, 2b): "text opened on your phone".
+  test('a text is "text opened on your phone", never "sent"', () => {
     const line = nudgeRowLine({ nudgedAt: at, nudgedVia: 'text' }, null);
-    expect(line).toBe('Nudged Nov 21 · texted by you');
+    expect(line).toBe('Nudged Nov 21 · text opened on your phone');
     expect(line).not.toMatch(/sent/i);
   });
 
@@ -196,7 +197,7 @@ describe('what a guest row says after the nudge', () => {
     const [g] = markNudged(markNudged([{ id: 'g1' }], [{ id: 'g1' }], 'email', at), [{ id: 'g1' }], 'text', at);
     expect(g.nudgedVia).toBe('email+text');
     const line = nudgeRowLine(g, { status: 'email-delivered' });
-    expect(line).toBe('Nudged Nov 21 · emailed — Delivered · texted by you');
+    expect(line).toBe('Nudged Nov 21 · emailed — Delivered · text opened on your phone');
     expect(line.split(' · ').pop()).not.toMatch(/sent/i);
   });
 

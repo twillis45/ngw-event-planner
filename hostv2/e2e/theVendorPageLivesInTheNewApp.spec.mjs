@@ -155,7 +155,7 @@ test.describe('board 2026-11-12: what the brief says', () => {
     await openBrief(page);
     const contact = page.locator('[data-brief="day-of-contact"]');
     await expect(contact).toContainText('Sam Ortiz');
-    await expect(contact.getByRole('link', { name: '(555) 010-3000' })).toHaveAttribute('href', 'tel:5550103000');
+    await expect(contact.getByRole('link', { name: '(555) 010-3000' })).toHaveAttribute('href', 'tel:+15550103000'); // 12/3/2026: E.164 (lib/contactFormat phoneHref)
     await expect(contact).not.toContainText('Vida Reyes');
   });
 
@@ -245,6 +245,9 @@ test('the host names a day-of contact in the share panel, and it is saved on the
   await expect(page.locator('[data-brief-url]')).toContainText('?vendor=' + CODE);
   await page.getByLabel('Day-of contact name vendors see').fill('Sam Ortiz');
   await page.getByLabel('Day-of contact phone vendors see').fill('5550103000');
+  // 12/3/2026 (contact format): a phone is written in its saved form when she
+  // leaves the field, not as each digit lands (lib/contactFormat, ContactInput).
+  await page.getByLabel('Day-of contact phone vendors see').blur();
   await expect.poll(async () => {
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]'));
     const ev = stored.find((x) => x.id === EVENT.id) || {};

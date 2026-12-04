@@ -9,9 +9,10 @@
 // Nobody waiting who can be reached: it says so (the map's no-contact case).
 import { useMemo, useState } from 'react';
 import { isCommApiConfigured } from '@app/lib/commApi';
-import { emailNudgeTo, nudgedEdit } from '@app/lib/inviteSend';
-import { sendInviteEmails, smsHref, inviteSubjectAndBody, sendFailedLine } from '@app/lib/inviteBatch';
-import { nudgeRecipients, nudgeCount, nudgeTextBody, NUDGE_GAP_DAYS } from '@app/lib/replyNudge';
+import { emailNudgeTo, nudgedEdit, isRetryable } from '@app/lib/inviteSend';
+import { sendInviteEmails, smsHref, inviteSubjectAndBody, sendFailedLine, mergeRun } from '@app/lib/inviteBatch';
+import { nudgeRecipients, nudgeCount, nudgeTextBody, NUDGE_GAP_DAYS, linkEmailOnlyLine } from '@app/lib/replyNudge';
+import { nudgeLabel } from '@app/lib/guestTally';
 import { draftRsvpChase } from '@app/lib/doItForMe';
 import { plainText } from '@app/lib/inviteMessageDraft';
 import { useSendReady, NotReady, readProfile } from './sendKit.jsx';
@@ -31,6 +32,8 @@ export default function NudgeSheet({ ev, save, onDone, only = null }) {
   const [result, setResult] = useState(null);
   const [queueAt, setQueueAt] = useState(null);
   const n = nudgeCount(r);
+  // Shared-link guests with only an email: texts now, email later (owner, 12/3/2026).
+  const linkOnly = linkEmailOnlyLine(r.linkEmailOnly);
 
   const draft = useMemo(() => { try { return draftRsvpChase(ev, profile, { rsvpUrl: link.url }); } catch { return { subject: '', body: '' }; } }, [ev, profile, link.url]);
   const subject = draft.subject || 'Can you make it?';
@@ -46,6 +49,15 @@ export default function NudgeSheet({ ev, save, onDone, only = null }) {
     if (out.sent.length) reached(out.sent, 'email');
     setResult(out); setStep('done');
   };
+  // Try again, only for the guests a second try can reach (audit F-11).
+  const retryList = step === 'done' && result ? result.failed.filter(isRetryable) : [];
+  const retry = async () => {
+    const list = retryList;
+    setStep('sending'); setProgress([0, list.length]);
+    const out = await sendInviteEmails(list, sendOne, (k, total) => setProgress([k, total]));
+    if (out.sent.length) reached(out.sent, 'email');
+    setResult((p) => mergeRun(p, out)); setStep('done');
+  };
   const current = queueAt != null ? r.text[queueAt] : null;
   const emailLit = canEmail && r.email.length > 0 && step === 'idle';
 
@@ -53,6 +65,7 @@ export default function NudgeSheet({ ev, save, onDone, only = null }) {
   if (!n && step === 'idle') body = (<>
     <p className="qhelp" data-nobody>Everyone whose invite went out has replied{r.recentlyNudged ? ' or was nudged in the last ' + NUDGE_GAP_DAYS + ' days' : ''}.</p>
     {r.unreachable.length > 0 && <p className="fine warn" data-no-contact>{r.unreachable.map((g) => g.name || 'A guest').join(', ')}: no email or phone that works — fix it in Guests.</p>}
+    {linkOnly && <p className="fine warn" data-link-email-only>{linkOnly}</p>}
   </>);
   else if (!ready) body = <NotReady acct={acct} link={link} check={check} />;
   else body = (<>
@@ -69,7 +82,8 @@ export default function NudgeSheet({ ev, save, onDone, only = null }) {
         {result.capped ? ' This event has sent its email for today. The other ' + result.notTried.length + ' go tomorrow.' : ''}
       </p>
     )}
-    {r.text.length > 0 && queueAt == null && step !== 'sending' && !emailLit && <button className="primary" data-nudge-texts onClick={() => setQueueAt(0)}>Text the nudge to {plural(r.text.length, 'guest', 'guests')}, one at a time</button>}
+    {retryList.length > 0 && <button className="primary" data-nudge-retry onClick={retry}>{'Try again for ' + (retryList.length === 1 ? (retryList[0].name || '1 guest') : retryList.length + ' guests')}</button>}
+    {r.text.length > 0 && queueAt == null && step !== 'sending' && !emailLit && !retryList.length && <button className="primary" data-nudge-texts onClick={() => setQueueAt(0)}>Text the nudge to {plural(r.text.length, 'guest', 'guests')}, one at a time</button>}
     {current && (<>
       <p className="fine">{queueAt + 1} of {r.text.length}: {current.name || 'this guest'}. Your messages app opens with the nudge; tap send there.</p>
       <a className="primary" data-nudge-text-one href={smsHref(current, textBody)} onClick={() => { reached([current], 'text'); setQueueAt((i) => i + 1); }}>Text {current.name || 'them'}</a>
@@ -82,12 +96,13 @@ export default function NudgeSheet({ ev, save, onDone, only = null }) {
         {r.unreachable.length > 0 ? r.unreachable.map((g) => g.name || 'A guest').join(', ') + ': no email or phone that works — fix it in Guests.' : ''}
       </p>
     )}
+    {linkOnly && <p className="fine" data-link-email-only>{linkOnly}</p>}
   </>);
 
   return (
     <Sheet label="Nudge" onDone={onDone} data-nudge-only={only != null ? only : undefined}>
       <div className="grabber" aria-hidden="true" />
-      <div className="sheethead"><h2>{oneName && n ? 'Nudge ' + oneName.split(/\s+/)[0] : n ? 'Nudge the ' + n + ' who ' + (n === 1 ? 'hasn’t' : 'haven’t') + ' replied' : 'Nobody to nudge'}</h2><button className="link" onClick={onDone}>Done</button></div>
+      <div className="sheethead"><h2>{oneName && n ? 'Nudge ' + oneName.split(/\s+/)[0] : n ? nudgeLabel(n) : 'Nobody to nudge'}</h2><button className="link" onClick={onDone}>Done</button></div>
       <div className="sendbody">{body}</div>
     </Sheet>
   );

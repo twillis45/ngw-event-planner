@@ -107,9 +107,13 @@ export function rateText(it) {
 }
 
 /** The Amount header: "1½ lb a guest · 13 guests", or "For the whole party". */
+// A line sized for some guests, not the party (the pescatarian fish main),
+// carries `forGuests`, and its amount reads for them.
+const guestsOf = (it, guests) => num(it && it.forGuests) || num(guests);
+
 export function amountHead(it, guests) {
   const rate = rateText(it);
-  const g = num(guests);
+  const g = guestsOf(it, guests);
   if (!rate) return num(it && it.qty) > 0 ? 'For the whole party' : (g ? `${g} ${g === 1 ? 'guest' : 'guests'}` : null);
   return g ? `${rate} · ${g} ${g === 1 ? 'guest' : 'guests'}` : rate;
 }
@@ -124,7 +128,7 @@ export function amountSum(it, guests, hint) {
   const qty = num(it && it.qty);
   if (!r || qty == null) return null;
   const unit = unitWords(it && it.unit);
-  const g = num(guests);
+  const g = guestsOf(it, guests);
   if (r.kind === 'perGuest') {
     if (!g) return null;
     const what = rateWhat(r, it);

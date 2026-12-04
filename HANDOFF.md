@@ -17,6 +17,102 @@
 - 🔴 **Trap: the recertification ruled stage 4 on the wrong definition.** The spine's stage 4 critique P0/P1s block **stage 6**, not stage 4. Read the gate text, not the audit that summarized it.)
 
 Before that, 2026-11-02 (sixtieth entry:
+## Next up (owner backlog, December 3, 2026)
+
+- **In progress: nudging guests who only got the shared link** (owner 12/3: "Texts now, email later"; branch `guests-link-nudge-text`). The red specs are pushed (`e772d592`). The code waits on the owner's OK of the renders (artifact BnyToSwLmoDMWX9Qqczt6d).
+  - Guests who only got the link, with a phone, are nudged by text from the host's own Messages app.
+  - The app's email to them stays closed until the attorney answers the sender question (`docs/legal/ATTORNEY_PACKET_2026-12.md` Q10).
+- **Approve new guests** (owner 12/3, about 3:05 PM EST). Not built. Renders come first, after the nudge work.
+  - **Today:** anyone holding a forwarded invite link who replies is added straight to the host's list and counted.
+    - `src/lib/guestMerge.js:21`: "On no match, a new guest row is added with the roster's default shape".
+    - The row is built and `added` counted in the no-match branch (`:261`–`:293`; the row's fields at `:280`).
+    - Every count reads that row like any other, through `lib/guestTally`, `attendanceBand` and the food plan.
+  - **The idea:** a per-event choice, for example "Only people I invited" vs "Anyone with the link". The host approves a self-added guest before they count.
+  - **Open design questions:**
+    1. The default setting, for new plans and for existing ones.
+    2. What the guest sees while pending: the invite page after "Send my reply", and the "N have said yes" count.
+    3. Whether a pending guest gets updates and nudges.
+    4. Where pending guests sit on the Guests page, and how approve or decline reads.
+- **RSVP contact line wording:** the owner is choosing a new line. "Only your host sees it" (`hostv2/src/InviteV2.jsx`, "How to reach you — optional") is wrong when there are co-hosts. The coordinator will send the chosen line to build.
+
+## December 3, 2026 (evening) — pescatarians alone get a fish main (branch `pescatarian-fish-main`, not merged)
+
+- **Ask (owner decision, option B, 12/3/2026 about 5:47 PM EST):** when the only guests the menu doesn't cover are pescatarians, add a fish main sized to them instead of the meatless main. When anyone else needs the meatless main, pescatarians keep joining it (one added dish, never two). A menu with fish or seafood adds nothing.
+- **Rule (shared lib, every shell):** `lib/dietAlternatives.js` `meatlessMainGuests` now returns `fishN`. It is the pescatarian count when pescatarians are the meatless main's only joiners, and they are then taken off it. "Only joiners" also covers a halal or kosher guest at an all-pork menu: they need the meatless main, so pescatarians share it. `fishMainNote` adds "A guest has a fish allergy: serve this apart and keep it off their plate." when one is in the party. Fish- and shellfish-allergic guests are never counted on the fish main.
+- **The line (`diet-fish`, `lib/playbooks/index.js`):** "Fish fillets (catfish or whiting) (for N guests)". It reads every number from the Fish Fry row `p_fish`, never typed: 0.5 lb a guest (researched, webstaurant-protein-2026) and $3–7/lb (cited: fish-retail-2026, catfish-market-2026), times the basket factor like the meatless main. Its `provenance`/`costProvenance` are that row's. The meat lines already drop pescatarians (`guestsWhoSkip`). Store term `catfish fillets` (p_fish's probed term, by id). The line carries `forGuests` (the pescatarian count), and `lib/itemHostVoice` amountHead/amountSum read it before the party size, so the opened item says "½ lb a guest · 1 guest", not the whole party (caught on the e2e screenshot).
+- **Tests:** new `pescatariansGetAFishMain.test.js` (22; red first, 14 failed). Updated to option B: `pescatariansGetAMain`, the diet matrix (`everyRepliedDietHasAPlate`), `anOpenedItemSaysWhoItIsFor`, the store census (now also walks Pescatarian 2), and the e2e `aPescatarianGetsAMain` (now asserts the fish row).
+- **What's New:** a new entry, "Pescatarian guests get a fish main when they’re the only ones", through `v2026.12.03.8` (the owner will correct it).
+- 🔴 `npm run handoff:check` was already red on `main` (the State table claims f192e046, 320 commits back); not stamped here.
+
+## December 2, 2026 (evening) — Stage 9 re-sit: the board's sitting, and work-order items W3, W4(a), W5 (branch `stage9-wo`, not merged, nothing applied)
+
+- **The sitting (K15).** The board sat on Stage 9 on 12/2 (owner approval of the minutes ~11:15 PM EST). Minutes: workspace repo `twillis45/ngw-event-planner-workspace`, `docs/gate-records/2026-12-02/STAGE_9_MINUTES_2026-12-02.md` (branch `main-2utz0n`, commit `1929462`). As relayed to this session:
+  - The vote was a block, 6–5.
+  - The work order has W1–W8 and K1–K16.
+  - **Rule D5: no migration reaches production unless it is merged to `main` first.**
+  - This entry records only those facts. Read the minutes for everything else; this session could not open the workspace repo.
+  - **E2, quoted verbatim** from the workspace's `SEC4_AMENDMENT_MINUTES_2026-11-19.md`, lines 87–100 (relayed by the coordinating session):
+
+    > **SEC-4.** Both parts are required.
+    >
+    > **(1)** The security self-test of 11/17/2026 (`docs/audits/2026-11-17_SECURITY_SELF_TEST.md`) is restated on the commit given to the independent tester, covering every route and migration on that commit, with no open High or Critical finding.
+    >
+    > **(2)** One independent check is completed with a written report and no open High or Critical finding. The tester must not have written the code.
+    > - **Form:** a freelance tester engaged for 2–3 working days, or an invite-only bug bounty.
+    > - **Scope:** the scope recorded in the 11/19/2026 SEC-4 minutes.
+    > - **Booked** by 11/20/2026, with a start date no later than 12/18/2026.
+    > - **Completed** before paid promotion starts, and in any case by 12/31/2026.
+    > - **A bounty counts as completed** only when its fixed window has closed, at least one invited researcher has actually tested, and every report received has been triaged.
+    >
+    > **If the booking is missed on 11/20, or no report is in hand by 12/31, selling stops** (`PASS_SALES_PAUSED`).
+
+  - **Dates now in force (Stage 9 re-sit 12/2, D3/W6):** booked by 11:59 PM EST 12/9, start ≤ 12/18, report by 11:59 PM EST 12/31; PASS_SALES_PAUSED=1 at 9:00 AM EST 12/10 if unbooked, 9:00 AM EST 1/1/2027 if no report.
+- **W3(a) (due 12/4), done.** The RUNBOOK's two rollback checks (front-end build stamp, `RELEASE_SHA.txt`) now read `https://events.noguessworksystems.com/…`. The old `twillis45.github.io` address only redirects, so `curl -s` there never showed the stamp. No other old-host line was left in the RUNBOOK. Guard: `runbookPointsAtTheLiveHost.test.js`, red first.
+- **W4(a) (due 12/5), done:**
+  - `PRODUCTION_ATTESTATION.sql` gains guarded rows for 032–035 and 039:
+    - host_reminders_sent is closed to the browser;
+    - push_subscriptions privileges match 033 (anon none; authenticated select, insert and delete, no update);
+    - the `date_picks` and `tz` columns exist;
+    - the RSVP purge is date-safe and closed to the browser;
+    - both pg_cron purge jobs are active.
+  - 036–038 already had rows. Guard: `attestationSqlIsReadOnly` "every migration from 032 on has its own attestation row", red first (032–035 and 039 missing).
+  - New read-only `docs/attestation/F1_EXPOSURE_CHECK.sql` looks for events created 11/17–12/2 that hold an RSVP or pass older than the event row; expected 0. It also runs with no date window, and checks for a live event on the retired list. Caveats are in its header; the big one is that `events.created_at` is browser-writable, so a careful re-creation could hide. Guard: `f1ExposureCheckIsReadOnly.test.js`.
+- **W5, prepared.** The RUNBOOK has a "Record 038 and 039" block:
+  - a read-only `order by version desc limit 5`;
+  - a guarded, re-runnable insert of `038 email_stops_go_with_event` and `039 rsvp_purge_date_safe` that refuses unless 038's trigger and 039's guard are present.
+  - Per D5, run it only once both files are on `main`. Guard: `runbookRecords038And039.test.js`.
+
+## December 3, 2026 — the invite's message stands apart (branch `invite-preview-stands-out`, not merged)
+
+- **Ask (owner report 12/3 4:53 PM EST, iPad landscape, dark):** on Your invite the message preview "blends" into the tone picker above it. Measured on main (6eb0018), dark and light, at 390, 834, 1194 and 1440:
+  - picker and preview were one surface, 1.00:1 (dark #1e1f22, light #fffefb), 10px apart, with no edge;
+  - the picker wrapped 3 + 2 at every width;
+  - "Save this version" ran on 0px after its sentence, with no edge.
+- **Renders first:** two options as screenshots of the built bundle (artifact `3Rp3dbe56VxTRZvQ5F7Fuq`). The owner OK'd option A without its "What they'll read" label (12/3 5:23 PM EST).
+- **Fix (`src/guestsKit/kit.css`, `InvitePage.jsx`, `hostv2/src/guestsKitSkin.css`):**
+  - `.msg` is lifted: a shade off the picker in dark, white paper in light (on a tray stepped down to `--raised-2`). It has a 1px edge and a soft drop, 18px under the picker. The surfaces are the `--gk-paper*` and `--gk-voices-tray` tokens; hostv4 takes the kit fallbacks.
+  - `.seg.voices` is one flex row, each choice as wide as its word, with 14px labels under 600px. It wraps only where five can't fit, and never clips (F-22).
+  - "Save this version" is `.gk-save`, a 44px outlined pill in `.saveline`: right of the sentence on wide screens, below it on a phone.
+  - Measured after: message vs picker 1.322:1 dark and 1.185:1 light (the floors), 1 row with nothing clipped at all four widths, Save 287px from the sentence at 834+.
+- **Tests:** e2e `theInvitePreviewStandsApart` (dark and light at 1194x834 and 834x1194, plus dark at 390) is red on main and green here.
+- **whatsNew:** `through` is `v2026.12.03.8` as the owner said "for now"; correct it if the release slips.
+
+## December 3, 2026 — one invite path under ?parts=new (branch `invite-one-path`, not merged)
+
+- **Ask (owner reports 12/2 11:45 PM and 12/3 12:01 AM EST; Guests path audit 12/3, F-03/F-04/F-05/F-06/F-24):** under `?parts=new` the old invite path still opened: the board hero's "Open the invite" on a late step, then choosing guests, showed InviteToTheList.
+- **Fix:** every door into the invite opens the Guests kit under `?parts=new`, keyed off the shell's own `partsNew`:
+  - `sendingDoors.inviteDoorFor`: the invite draft (confirm, hero, copy, words), the `guests-invites` route (checklist, hero), and the nudge. `guests-invites-<id>` notes open Updates and questions; the thank-yous part opens the thank-you run.
+  - `kitPageForSheet`: the Guest list's focused doors (count, questions, updates, photos) and Messages.
+  - Guest photos open as a sheet over Updates and questions, holding the unchanged HostGuestPhotos panel.
+  - "Everything that went out" has an Everyone view (guests, vendors, co-hosts, helpers), with Guests as the default. Under `?parts=new`, Messages opens it with Everyone on.
+  - `?open=invite` lands on Your invite.
+- **Old path:** the old components are untouched; `?parts=old` keeps every old door. The e2e specs name `?parts=old` explicitly, so they hold across #417's flip.
+- **Tests:**
+  - `hostv2/test/oneInvitePathUnderPartsNew.test.mjs`;
+  - e2e `theInviteHasOnePath` (the owner's phone path first), `guestPhotosLiveInUpdates` and `messagesLiveInUpdates`, each door both ways at 390 and 1194.
+- **Parked by the owner (12/3):** People mode (`?people=1`) still opens the old People sheet. The kit has no People view.
+- **Pre-existing, not fixed here:** on The Day at 1194, kit sheets over Updates and questions sit at x=125 under the sidebar. "Send the day's details" does the same on main.
+
 ## December 3, 2026 — an event's email stops go with the event (branch `email-stops-retention`, not merged; 038 applied in production 12/3)
 
 - **Ask (owner-approved 12/2):** attorney packet 2026-12, mismatch #8: `email_stops` (031) kept every emailed address with its event id, and nothing deleted it, not even account deletion.

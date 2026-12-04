@@ -13,6 +13,7 @@
 // to catch. (App.js is freeze-exempt until CRA deletion — its raw reads are
 // grandfathered, not sanctioned.)
 import { isPlausibleCityText, parseVenueLocation, splitTrailingPlace } from './cityText';
+import { placeZip } from './placeZip';
 
 const STREET_LINE = /^\d{1,6}[a-z]?\s+(?:[a-z0-9.'-]+\s+){0,4}(st|street|rd|road|ave|avenue|blvd|boulevard|ln|lane|dr|drive|way|ct|court|pl|place|pkwy|parkway|hwy|highway|cir|circle|ter|terrace|trl|trail|pike|sq|square)\b\.?/i;
 
@@ -254,13 +255,14 @@ const escRe = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // both Pasadena and MD; "Mdina" holds neither.)
 const carries = (line, part) => !!part && new RegExp('(^|[\\s,])' + escRe(part) + '(?=$|[\\s,.])', 'i').test(line);
 function zipOf(ev, address) {
+  // The stored fields are read exactly: five digits, as every writer stores them
+  // (ZIP+4 held as a town is not a ZIP here; see venueFor.test "no ZIP is ''").
   const z = String(ev.venueZip || '').trim();
   if (/^\d{5}$/.test(z)) return z;
   const c = String(ev.venueCity || '').trim();
   if (/^\d{5}$/.test(c)) return c;
-  const m = /(?:^|[\s,])(\d{5})(?:-\d{4})?\s*$/.exec(String(address || ''));
-  // A trailing five digits after a comma or state, never a house number alone.
-  return m && /[a-z]/i.test(String(address).slice(0, m.index)) ? m[1] : '';
+  // A ZIP at the end of the address line: placeZip, never a house number alone.
+  return placeZip({ typed: address });
 }
 function joinTown(city, state, zip) {
   const cs = city && state ? `${city}, ${state}` : (city || state || '');
@@ -343,9 +345,11 @@ const OLD_HOME_GUESS = /backyard|house|home|yard|place|garden/i;
 //                 (addressSuggest.nominatimToSuggestion): its street, town,
 //                 state, ZIP and coordinates are stored as given — a part the
 //                 lookup did not return is left empty, never filled in.
-export function setVenue(current, { name, locationText, resolved } = {}) {
+//   typed         optional: the line the host saved with a resolved pick. A ZIP
+//                 she typed at its end wins over the lookup's (placeZip).
+export function setVenue(current, { name, locationText, resolved, typed } = {}) {
   const cur = current || {};
-  if (resolved && String(resolved.street || '').trim()) return resolvedVenuePatch(cur, resolved);
+  if (resolved && String(resolved.street || '').trim()) return resolvedVenuePatch(cur, resolved, typed);
   const v = String(name || '').trim();
   const parsed = locationText
     ? (() => { try { return parseVenueLocation(String(locationText)); } catch { return null; } })()
@@ -361,7 +365,7 @@ export function setVenue(current, { name, locationText, resolved } = {}) {
     ...(cur.venueStreet || cur.venueZip || cur.venueAddress || cur.venueLat != null
       ? { venueStreet: '', venueZip: '', venueAddress: '', venueLat: null, venueLon: null } : {}),
     ...(parsed
-      ? (parsed.zip ? { venueCity: parsed.zip } : { venueCity: parsed.city, venueState: parsed.state })
+      ? (parsed.zip ? { venueCity: parsed.zip, venueZip: parsed.zip } : { venueCity: parsed.city, venueState: parsed.state })
       : {}),
   };
 }
@@ -371,23 +375,20 @@ const streetKey = (x) => String(x || '').toLowerCase().split(',')[0]
   .replace(/\b(avenue|ave)\b/g, 'ave').replace(/\b(drive|dr)\b/g, 'dr').replace(/\b(court|ct)\b/g, 'ct')
   .replace(/\b(boulevard|blvd)\b/g, 'blvd').replace(/\b(place|pl)\b/g, 'pl').replace(/[^a-z0-9]+/g, ' ').trim();
 
-function resolvedVenuePatch(cur, r) {
+// The address parts of a picked lookup result: street, town, state, ZIP and
+// coordinates, each as the lookup gave it (a part it did not return is left
+// empty, never filled in). The ZIP comes from placeZip: one she typed at the
+// end of her line wins.
+function resolvedAddressParts(cur, r, typed) {
   const street = String(r.street).trim();
   const state = /^[A-Z]{2}$/.test(String(r.stateCode || '')) ? r.stateCode : '';
   const before = venueFor(cur);
   // A lookup that names no town keeps the town the event already has, when it
   // is in the same state: the host's own answer, not a guess.
   const city = String(r.cityName || '').trim() || (state && before.state === state ? before.city : '');
-  const zip = /^\d{5}$/.test(String(r.zip || '')) ? r.zip : '';
-  const placeName = String(r.name || '').trim();
-  // Re-picking the street already on the plan (now with its ZIP) is the same
-  // place, so the host's "your home, confirmed" stands.
-  const samePlace = !!before.address && streetKey(before.address) === streetKey(street);
+  const zip = placeZip({ typed, geo: r });
   const lat = Number(r.lat), lon = Number(r.lon);
   return {
-    venue: placeName,
-    venueKind: isHomeVenueName(placeName) ? 'home' : String(cur.venueKind || ''),
-    venueConfirmed: samePlace ? !!cur.venueConfirmed : false,
     venueStreet: street,
     venueCity: city,
     venueState: state,
@@ -396,6 +397,41 @@ function resolvedVenuePatch(cur, r) {
     venueLat: Number.isFinite(lat) ? lat : null,
     venueLon: Number.isFinite(lon) ? lon : null,
   };
+}
+
+function resolvedVenuePatch(cur, r, typed) {
+  const street = String(r.street).trim();
+  const before = venueFor(cur);
+  const placeName = String(r.name || '').trim();
+  // Re-picking the street already on the plan (now with its ZIP) is the same
+  // place, so the host's "your home, confirmed" stands.
+  const samePlace = !!before.address && streetKey(before.address) === streetKey(street);
+  return {
+    venue: placeName,
+    venueKind: isHomeVenueName(placeName) ? 'home' : String(cur.venueKind || ''),
+    venueConfirmed: samePlace ? !!cur.venueConfirmed : false,
+    ...resolvedAddressParts(cur, r, typed),
+  };
+}
+
+// ─── An address picked for the place already named (owner, 12/3/2026) ───────
+// "Add the address" under a venue name and the arrival note both edit the
+// venue's address with the shared lookup, and kept only the suggestion's label:
+// the ZIP, town, state and coordinates it returned were thrown away. This keeps
+// them, through the same reader the venue picker uses. The place's name, kind
+// and confirmation are not touched: only its address changed.
+//
+// The pick applies while the saved line is still the one the pick put in the
+// field (its label or its full line) or still starts with its street; a line
+// she retyped to another street is hers, saved as typed (null here). A ZIP
+// typed at the end of the line wins over the lookup's.
+export function addressPickFields(current, pick, typed) {
+  if (!pick || !String(pick.street || '').trim()) return null;
+  const line = String(typed || '').trim();
+  if (!line) return null;
+  const asPicked = line === String(pick.label || '').trim() || line === String(pick.line || '').trim();
+  if (!asPicked && streetKey(line) !== streetKey(pick.street)) return null;
+  return resolvedAddressParts(current || {}, pick, line);
 }
 
 // The host confirms what the place IS (her home, or a venue) with no business

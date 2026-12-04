@@ -1,0 +1,39 @@
+// ─── ONE COUNT OF THE REPLIES (Guests path audit F-09, owner OK 12/3/2026) ───
+// On one plan the app said "2 confirmed · 7 replies still out", "6 haven't
+// replied", "Coming 1", "1 yes, 1 maybe" and "the 3 who haven't replied". Every
+// guest surface now reads this one counter, in one vocabulary:
+//   coming           people: a yes, her plus-ones and the kids she brings
+//   maybe            people: a maybe and her plus-ones
+//   haven't replied  invitations (rows) still unanswered
+//   can't make it    invitations (rows) that said no
+//   you can reach    of those not replied, the ones the nudge can reach
+// Pure; reads rsvpState (lib/rsvp), plusOneCount and the nudge list.
+import { rsvpState } from './rsvp';
+import { plusOneCount } from './plusOneCount';
+
+const kidsOf = (g) => Math.max(0, Math.round(Number(g && g.kids) || 0));
+
+/** { coming, maybe, notReplied, cantMakeIt, yesRows, maybeRows, rows } for a plan's guest list. */
+export function guestTally(event) {
+  const list = Array.isArray(event && event.guests) ? event.guests.filter(Boolean) : [];
+  let coming = 0, maybe = 0, notReplied = 0, cantMakeIt = 0, yesRows = 0, maybeRows = 0;
+  for (const g of list) {
+    const s = rsvpState(g);
+    if (s === 'yes') { yesRows++; coming += 1 + plusOneCount(g) + kidsOf(g); }
+    else if (s === 'maybe') { maybeRows++; maybe += 1 + plusOneCount(g); }
+    else if (s === 'no') cantMakeIt++;
+    else notReplied++;
+  }
+  return { coming, maybe, notReplied, cantMakeIt, yesRows, maybeRows, rows: list.length };
+}
+
+/** "6 haven’t replied" / "1 hasn’t replied". */
+export const notRepliedWords = (n) => n + (n === 1 ? ' hasn’t replied' : ' haven’t replied');
+
+/** The line the board and the kit share: "2 coming · 1 maybe · 6 haven’t replied". Parts at zero are left out, except coming. */
+export function tallyLine(t, { coming = true } = {}) {
+  return [coming ? t.coming + ' coming' : '', t.maybe ? t.maybe + ' maybe' : '', t.notReplied ? notRepliedWords(t.notReplied) : ''].filter(Boolean).join(' · ');
+}
+
+/** The nudge button: "Nudge the 3 you can reach" / "Nudge the one you can reach". */
+export const nudgeLabel = (n) => (n === 1 ? 'Nudge the one you can reach' : 'Nudge the ' + n + ' you can reach');

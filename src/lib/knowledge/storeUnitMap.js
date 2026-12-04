@@ -505,6 +505,7 @@ export const TERM_BY_ID = Object.freeze([
   { id: 'p_fandisha', term: 'popcorn kernels' }, // Orville Redenbacher’s Original Gourmet Popcorn… $7.59 · 30 oz
   { id: 'p_first_aid', term: 'first aid kit' }, // First Aid Only Compact First Aid Essentials Kit $4.99 · 17 pc
   { id: 'p_firstaid', term: 'first aid kit' }, // First Aid Only Compact First Aid Essentials Kit $4.99 · 17 pc
+  { id: 'diet-fish', term: 'catfish fillets' }, // the pescatarian fish main, "Fish fillets (catfish or whiting) (for N guests)"; p_fish's probed term (owner option B, 12/3/2026)
   { id: 'p_fish', term: 'catfish fillets' }, // Harris Teeter Farm Raised Catfish Fillets $9.99 · 1 lb
   { id: 'p_flutes', term: 'champagne flutes' }, // True Stemless Champagne Flute Set $9.99 · 1 ct
   { id: 'p_foil-oil', term: 'vegetable oil' }, // Harris Teeter Vegetable Oil $5.19 ($3.99 sale) · 48 fl oz

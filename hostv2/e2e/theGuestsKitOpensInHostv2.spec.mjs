@@ -56,7 +56,7 @@ test(`the path, the list and its swipes, in hostv2's colors â€” 390x844 ${theme}
   await expect(kit(page).locator('[data-path]')).toBeVisible();
   // The step's one button is hostv2's steel, not v4's bone.
   const btn = kit(page).locator('.action .primary');
-  await expect(btn).toHaveText('Review your invite');
+  await expect(btn).toHaveText('Open your invite');
   const bg = await btn.evaluate((e) => getComputedStyle(e).backgroundImage);
   expect(bg).toContain('gradient');
   // The surfaces are hostv2's: a group is its card.
@@ -98,7 +98,7 @@ test('on an iPad in landscape, three panes: the path and list beside the guest â
   await boot(page, ANSWERED, { w: 1194, h: 834 });
   await expect(kit(page).locator('.gsplit[data-layout="split"]')).toBeVisible();
   await expect(kit(page).locator('.gk-gdetail .dhead')).toHaveText('Rosa Lane');
-  await expect(kit(page).locator('.action .primary')).toHaveText('Review your invite');
+  await expect(kit(page).locator('.action .primary')).toHaveText('Open your invite');
   // hostv2's section rail stays the left column (the approved iPad render): the
   // list starts at its edge, never under it.
   const [rail, list] = await page.evaluate(() => [document.querySelector('.srail').getBoundingClientRect().right, document.querySelector('[data-guests-kit] .listpane').getBoundingClientRect().left]);

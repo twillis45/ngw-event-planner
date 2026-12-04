@@ -456,7 +456,7 @@ receives. We do not send them more than the row says.
   never email you again. ⟶ `backend/app/host_email.py` (`STOP_KEY`: the
   `account/reminders` and `account/promotions` rows are not removed with the
   account; owner decision 12/2/2026) ⟵ ⟶ `supabase/migrations/031_email_stops.sql`; deletion with the
-  event or account depends on the separate `email_stops` fix shipping first
+  event or account by migration 038, applied in production 12/2/2026
   (`ATTORNEY_PACKET_2026-12.md`, item H) ⟵
 
 ---

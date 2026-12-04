@@ -38,6 +38,7 @@
 //
 // Inventing the third is how a wrong number gets a trustworthy face on it.
 import { REGIONAL_FACTORS, ITEM_SERIES } from './geoCostFactors';
+import { placeZip } from '../placeZip';
 
 // ── Census regions ──────────────────────────────────────────────────────────
 // US Census Bureau definitions, which are also what the BLS APU regional series
@@ -135,8 +136,8 @@ export function regionForZip(zip) {
  * only what it can prove.
  */
 export function regionForAddress(address) {
-  const m = /(\d{5})(?:-\d{4})?\s*$/.exec(String(address == null ? '' : address).trim());
-  return m ? regionForZip(m[1]) : null;
+  const zip = placeZip({ typed: address });
+  return zip ? regionForZip(zip) : null;
 }
 
 /**

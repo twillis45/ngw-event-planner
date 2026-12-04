@@ -1286,7 +1286,14 @@ button{font-family:inherit}
     .day-node, .tile{ animation: strataFocus linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
   }
 }
-@keyframes strataFocus{ from{opacity:.5} to{opacity:1} }
+/* Its first frame is what a tile below the fold reads at, so it is read by
+   screen tools as the tile's contrast (live audit W7 12/3/2026: the Guests and
+   Budget tiles at 2.31-2.51:1 in light, axe serious). In light the fade starts
+   at .85, where the tiles' muted text (--muted on --card) is 5.07:1 and their
+   steel figures 6.08:1; dark keeps .5, where it already passes. */
+:root{ --strata-from:.5; }
+:root[data-theme="light"]{ --strata-from:.85; }
+@keyframes strataFocus{ from{opacity:var(--strata-from)} to{opacity:1} }
 @media (prefers-reduced-motion: reduce){ .editor-slot,.receipt{transition:none} .ask,.path-row,.card.hero-card,.truth,.mega-sub,.receipt .rdot,.dock::before{animation:none !important} }
 
 /* ── Hero viewport: first screen fills the visible frame; the NEXT tile is
@@ -1740,14 +1747,11 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
   box-shadow:0 0 0 3px color-mix(in srgb, var(--steel-soft) 25%, transparent); }
 .toast.ok .toast-eye{ color:inherit; }
 .toast.ok .toast-eye::before{ background:currentColor; }
-/* C — SPOTLIGHT (opts.spotlight): the page dims behind a one-time notice so it
-   is the brightest thing on screen. Same containing block as the toast, so on
-   desktop it covers the rail too. It never takes a tap: the page stays usable. */
-/* z: above the rail (60, kept above overlays so navigation never dies) so the
-   rail dims too; pointer-events:none means it still takes every tap. */
-.toast-dim{ position:absolute; inset:0; z-index:61; background:rgba(8,9,11,.42); pointer-events:none;
-  animation:toastdim var(--ms-escalation) var(--ease-out) both; }
-@keyframes toastdim{ from{ opacity:0; } to{ opacity:1; } }
+/* C — SPOTLIGHT (opts.spotlight): a one-time notice sits above the rail. Until
+   12/3/2026 the page also dimmed behind it (.toast-dim); the page stayed
+   usable under the dim, so working text read at 2.88-4.24:1 for the notice's
+   6.5s (live audit W7). The page is no longer dimmed; the notice keeps its
+   title (B) and lit edge (A), as it does in the new shell. */
 .toast.spot{ z-index:62; }
 .toast:has(.toast-undo){ display:flex; flex-direction:column; align-items:flex-start; gap:var(--sp-2); }
 .toast:has(.toast-undo) .toast-undo{ margin-left:0; align-self:flex-end; }
@@ -3003,6 +3007,8 @@ button:disabled, .cta:disabled{ pointer-events:none; }
    being written as `inv2-fine` with no rule behind it, so it rendered at default
    body size, LOUDER than the chips it explains. Every size on this page is a role. */
 .inv2-fine{ font-size:12.5px; font-weight:500; text-align:center; color:var(--stock-sub); }
+/* A contact field's one line (ContactInput), under the field it names. */
+.inv2-fine.contact-problem-guest{ margin:4px 0 0; }
 /* The exact start time, beside the date. Quieter than the date, never a second
    heading — the date leads, the time follows it. */
 .inv2-when-time{ font-weight:400; color:var(--stock-sub); }
@@ -3047,6 +3053,11 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .inv2-preview{ container-type:inline-size; }
 .inv2-preview .inv2-sheet{ min-height:0; }
 .inv2-preview .inv2-foot{ display:none; }
+/* The footer's gray reads on the sheet's gradient and in its drop shadow
+   (W7 a11y, owner OK 12/3/2026): #6d6d78 measured 3.51:1 at its darkest at 390
+   and 4.11:1 at 1440; #585862 is 4.82:1 and 5.66:1. The footer only. */
+.inv2 > .inv2-foot{ --muted:#585862; }
+.inv2 > .inv2-foot .grounding{ color:#585862; }
 /* countdown — condenses (never vanishes) once the guest answers */
 .inv2-countwrap{ max-height:240px; overflow:hidden; text-align:center;
   transition:max-height var(--ms-slow) var(--ease-standard), margin var(--ms-slow) var(--ease-standard); }
@@ -3231,13 +3242,14 @@ button:disabled, .cta:disabled{ pointer-events:none; }
   .inv2-stage .app::after{ display:none; }
   .inv2-stage .content{ padding-bottom:0; }
   .inv2-stage .inv2{ position:relative; }
-  .inv2-stage .inv2 > .inv2-foot{ position:absolute; right:0; bottom:var(--sp-7); width:max(400px, calc(100% / 2.3));
-    max-width:none; margin:0; padding-inline:var(--sp-5) max(var(--sp-5), var(--safe-r)); z-index:2; }
-  /* The footer column sits against the right edge, so it clears a sideways
-     phone's sensor band (12/3/2026: the policy line gained Security and ran
-     2px into the 47px band). */
+  /* THE FOOTER FLOWS BELOW THE PAGE (live check of v2026.12.03.7). It was
+     position:absolute at the foot of .inv2, so once the "Ask your host" card
+     sat below the sheet the footer lay over its email field and opt-in (at
+     1194: card [258,849,936,1233], footer [694,1078,1174,1112]). It now
+     follows the cards in normal flow, at their measure, as it does at 390
+     (theRsvpFooterFlowsBelow). */
   /* Footer pieces under the full-screen card keep a readable measure. */
-  .inv2-stage .inv2 > :not(.inv2-sheet):not(.inv2-foot){ max-width:720px; margin-inline:auto; padding-inline:var(--sp-5); }
+  .inv2-stage .inv2 > :not(.inv2-sheet){ max-width:720px; margin-inline:auto; padding-inline:var(--sp-5); }
 }
 
 
@@ -5814,7 +5826,10 @@ button.vc-pill::after{
   content:''; position:absolute; left:0; right:0;
   top:50%; transform:translateY(-50%); height:44px;
 }
-@media (hover:hover) and (pointer:fine){ button.vc-pill::after{ content:none; } }
+/* (Until 12/3/2026 a fine pointer turned this off, so the ladder's side-by-side
+   pills would not swallow each other. The ladder's pills are 44 tall for real
+   now (below), so that no longer protects anything, and a narrow window with a
+   mouse or trackpad got a 24px pill: live audit W7, 390. It stays on.) */
 /* THE STATUS PICKER'S PILLS ARE 44 TALL FOR REAL (cohesion audit #9, rule 9,
    11/24/2026). The invisible 44px expander above works for one pill alone; in
    the picker five sit side by side and wrap, each row's expander laps over the
@@ -6667,6 +6682,9 @@ button.vc-pill::after{
 .ged-li:first-child{ border-top:none; }
 .ged-li .ged-k{ flex:0 0 3em; }
 .ged-v{ flex:1 1 auto; min-width:0; max-width:none; background:transparent; border-color:transparent; padding:var(--sp-2) 0; }
+/* A value that isn't right wears the field's red border (aria-invalid), so it
+   gets the field's inner room back too (contact format, 12/3/2026). */
+.ged-v[aria-invalid="true"]{ padding:var(--sp-2) var(--sp-3); }
 .ged-sec[data-ged-group="actions"] > .cta{ display:flex; width:100%; margin-bottom:var(--sp-2); text-decoration:none; }
 .ged-told{
   display:flex; align-items:center; gap:var(--sp-3); width:100%; min-height:var(--tap-min); padding:var(--sp-2) var(--sp-3);
@@ -8466,7 +8484,7 @@ button.vc-pill::after{
   .toast{ left:auto; right:var(--sp-5); bottom:var(--sp-5); transform:none; animation-name:toastin-corner; }
 }
 @keyframes toastin-corner{ from{ opacity:0; transform:translateY(26px); } 60%{ transform:translateY(-4px); } to{ opacity:1; transform:none; } }
-@media (prefers-reduced-motion:reduce){ .toast, .toast-dim{ animation:none; } }
+@media (prefers-reduced-motion:reduce){ .toast{ animation:none; } }
 
 /* ── Guest questions and guest photos (owner rulings A–D, 11/16/2026) ───────
    Shared by the invite (GuestAskV2, GuestPhotosV2) and the host's Guest list
@@ -9486,6 +9504,11 @@ input[data-cue], textarea[data-cue]{ outline:revert-layer; border-color:color-mi
 .ivd-live{ display:inline-flex; align-items:center; gap:8px; font-size:var(--t-overline, 12px); font-weight:700; letter-spacing:normal; color:var(--muted); }
 .ivd-live i{ width:7px; height:7px; border-radius:50%; background:var(--ok); }
 .ivd-full{ min-height:44px; }
+/* These two are the browser's own button (no .cta), white on its gray in dark.
+   Hovered, which is where a tap leaves it, that gray lightens to #7b7b7b:
+   "Show less" at 4.16:1 (live audit W7, 12/3/2026). Hovered they take --line
+   instead; at rest they are unchanged. */
+:root[data-theme="dark"] .ivd-full:hover, :root[data-theme="dark"] .ivd-help .ghost:hover{ background-color:var(--line); }
 .ivd-pv-frame{ max-height:440px; overflow:hidden; border-radius:var(--r-lg) var(--r-lg) 0 0; }
 /* "See the full invite" opens the same draft whole, in place (owner report, 11/24/2026). */
 .ivd-pv-frame.full{ max-height:none; }

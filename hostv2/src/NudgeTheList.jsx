@@ -10,7 +10,7 @@
 // Who, who is skipped, and what a row says afterwards: lib/replyNudge.js.
 import { useEffect, useState } from 'react';
 import { sendInviteEmails, smsHref } from '@app/lib/inviteBatch';
-import { nudgeRecipients, nudgeCount, NUDGE_GAP_DAYS } from '@app/lib/replyNudge';
+import { nudgeRecipients, nudgeCount, NUDGE_GAP_DAYS, linkEmailOnlyLine } from '@app/lib/replyNudge';
 import { trackNudgeRun, trackNudgeText } from '@app/lib/flowAnalytics';
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -130,6 +130,10 @@ export default function NudgeTheList({ event, textBody, canEmail, sendOne, onRea
           {r.recentlyNudged > 0 ? `Skipped ${plural(r.recentlyNudged, 'guest', 'guests')} nudged in the last ${NUDGE_GAP_DAYS} days. ` : ''}
           {r.unreachable.length > 0 ? `${r.unreachable.map((g) => g.name || 'A guest').join(', ')}: no email or phone that works — fix it in Guests.` : ''}
         </p>
+      )}
+      {/* Shared-link guests with only an email: texts now, email later (owner, 12/3/2026). */}
+      {(r.linkEmailOnly || []).length > 0 && (
+        <p className="of" data-link-email-only style={{ margin: 'var(--sp-2) 0 0' }}>{linkEmailOnlyLine(r.linkEmailOnly)}</p>
       )}
     </div>
   );

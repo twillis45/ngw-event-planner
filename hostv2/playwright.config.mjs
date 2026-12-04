@@ -11,6 +11,36 @@ import { previewUrl } from './deployBase.mjs';
 const SELF_PINNED = [
   // Its own viewports, 390 and 1194 (the new shell and part pages are the default, 12/1/2026).
   '**/theNewShellIsTheDefault.spec.mjs',
+  // Its own viewports, 390, 834, 1194 and 1440 (the RSVP footer flows below the page, live check 12/3/2026).
+  '**/theRsvpFooterFlowsBelow.spec.mjs',
+  // Its own viewport, 390 (the RSVP contact line names who sees it, owner 12/3/2026).
+  '**/theContactLineNamesWhoSeesIt.spec.mjs',
+  // Its own viewports, 390 and 1440 (the live accessibility audit is closed: Stage 9 W7, 12/3/2026).
+  '**/theLiveAccessibilityAuditIsClosed.spec.mjs',
+  // Its own viewports, 390 and 1440 (small text reads, small targets tap: Stage 9 W7, 12/3/2026).
+  '**/smallTextReadsAndSmallTargetsTap.spec.mjs',
+  // Its own viewport, 390 (the preview shows what a guest sees, owner 12/3/2026).
+  '**/thePreviewShowsWhatAGuestSees.spec.mjs',
+  // Its own viewport, 390 (the Guests page keeps its one button, 12/3/2026).
+  '**/theGuestsPageKeepsItsOneButton.spec.mjs',
+  // Its own viewport, 390 (a shared link has no late guests, R1 12/3/2026).
+  '**/aSharedLinkHasNoLateGuests.spec.mjs',
+  // Its own viewport, 390 (a shared-link guest is nudged by text, owner 12/3/2026).
+  '**/aSharedLinkGuestIsNudgedByText.spec.mjs',
+  // Its own viewports, 390 and 1194 (the nudge's wait is said, owner OK 12/3/2026).
+  '**/theNudgeWaitIsSaid.spec.mjs',
+  // Its own viewports, 1194x834, 834x1194 and 390, dark and light (the invite's message stands apart, owner 12/3/2026).
+  '**/theInvitePreviewStandsApart.spec.mjs',
+  // Its own viewports, 1194x834 and 390 (the kit's invite page fits its pane, Guests path audit 12/3/2026).
+  '**/theInvitePageFitsItsPane.spec.mjs',
+  // Its own viewport, 390 (a guest's reply is only what she said, Guests path audit 12/3/2026).
+  '**/aGuestsReplyIsOnlyWhatSheSaid.spec.mjs',
+  // Its own viewport, 390 (the Guests kit says each thing once, Guests path audit 12/3/2026).
+  '**/theGuestsKitSaysItOnce.spec.mjs',
+  // Its own viewports, 1194x834 and 1440x900 (on The Day a kit sheet clears the sidebar, 12/3/2026).
+  '**/theDaySheetsClearTheSidebar.spec.mjs',
+  // Its own viewports, 390 and 1194 (a late step leads as itself, owner 12/3/2026).
+  '**/aLateStepLeadsAsItself.spec.mjs',
   // Its own viewports, 390 and 1194 (a pescatarian gets a main, owner 12/2/2026).
   '**/aPescatarianGetsAMain.spec.mjs',
   // Its own viewports, 1194x834, 834x1194 and 1024x1366 (the invite's colors sit by its preview, owner 12/2/2026).
@@ -216,7 +246,7 @@ const SELF_PINNED = [
   // Its own viewports, 390 and 1194 (every sheet has a grabber and Done, wave 1, 11/29/2026).
   '**/everySheetHasAGrabberAndDone.spec.mjs',
   // Its own viewports, 390 and 1194 (a page for each plan part, 11/29/2026).
-  '**/eachPartHasItsPage.spec.mjs',
+  '**/eachPartHasItsPage.spec.mjs', '**/aContactReadsOneWayEverywhere.spec.mjs',
   // Its own viewports, 390 and 1194 (the old-path smoke spec, owner 12/3/2026).
   '**/theOldPathStillWorks.spec.mjs',
   '**/aTagTellsLinesApart.spec.mjs',
@@ -339,6 +369,8 @@ const VIEWPORT_INDEPENDENT = [
   // (which writes landed, and against which version), stored state and toast
   // text — no geometry.
   '**/nothingIsLostToTheAccountRefresh.spec.mjs',
+  // Its own 5244 synctest bundle (a refused write is never a storm, production 12/3/2026).
+  '**/aRefusedWriteIsNeverAStorm.spec.mjs',
   // ── THE PROFILE FOLLOWS THE ACCOUNT (G19, 11/13/2026) ──────────────────
   // Same 5244 harness. Asserts stored state, the account row and settings-row
   // labels; it opens Ask from the desktop rail, so it runs at desktop only.
@@ -430,6 +462,22 @@ const VIEWPORT_INDEPENDENT = [
   '**/theGuestsBarHasThePageBehindIt.spec.mjs',
   // Its own viewports, 390 and 1194 (the invite's copy sits on top of its paper; no fade over it in the preview frame, owner 12/2/2026).
   '**/theInviteCopySitsOnThePaper.spec.mjs',
+  // Its own viewports, 390 and 1194, on its own 5277 bundle (one invite path under ?parts=new, owner report 12/2/2026).
+  '**/theInviteHasOnePath.spec.mjs',
+  // Its own viewports, 390 and 1194 (guest photos live in Updates and questions, Guests path audit 12/3/2026).
+  '**/guestPhotosLiveInUpdates.spec.mjs',
+  // Its own viewports, 390 and 1194 (Messages lives in Updates and questions, Guests path audit F-06, owner 12/3/2026).
+  '**/messagesLiveInUpdates.spec.mjs',
+  // Its own viewports, 390 and 1194, on its own 5277 bundle (a send waits for the save, owner report 12/2/2026).
+  '**/aSendWaitsForTheSave.spec.mjs',
+  // Its own viewports, 390 and 1194, on its own 5277 bundle (each guest gets one line, Guests path audit F-07/F-08/F-11/F-12).
+  '**/eachGuestGetsOneLine.spec.mjs',
+  // Its own viewports, 390 and 1194, on its own 5277 bundle (a conflict says what each choice does, owner's iPad 12/3/2026).
+  '**/aConflictSaysWhatEachChoiceDoes.spec.mjs',
+  // Its own viewports, 390 and 1194, on its own 5277 bundle (Retry is this plan's own, owner's report 12/3/2026).
+  '**/retryIsThisPlansOwn.spec.mjs',
+  // Its own viewports, 390 and 1194, on its own 5277 bundle (a plan from another account says where it lives, owner's iPad 12/3/2026).
+  '**/aPlanFromAnotherAccountSaysWhereItLives.spec.mjs',
 ];
 
 const NON_RESPONSIVE = [...SELF_PINNED, ...VIEWPORT_INDEPENDENT];

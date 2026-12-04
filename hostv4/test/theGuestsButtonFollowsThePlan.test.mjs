@@ -22,11 +22,13 @@ const button = (ev) => {
 
 describe('the Guests button follows the plan', () => {
   it('reviews the invite until it is out', () => {
-    expect(button({ ...answered, rsvpDeadline: day(10), guests: guests.map(({ invitedAt, ...g }) => g) })).toBe('Review your invite');
+    // Not out: no stamp, no delivery record and no reply (a reply proves it went
+    // out, lib/invitesOut), so the fixture drops the replies too (12/3/2026).
+    expect(button({ ...answered, rsvpDeadline: day(10), guests: guests.map(({ invitedAt, rsvp, ...g }) => g) })).toBe('Open your invite');
   });
   it('nudges whoever has not replied, before the reply-by date', () => {
-    expect(button({ ...answered, rsvpDeadline: day(10), invitesSentAt: day(-10), guests })).toBe('Nudge the 2 who haven’t replied');
-    expect(button({ ...answered, rsvpDeadline: day(10), invitesSentAt: day(-10), guests: guests.slice(0, 2) })).toBe('Nudge the one who hasn’t replied');
+    expect(button({ ...answered, rsvpDeadline: day(10), invitesSentAt: day(-10), guests })).toBe('Nudge the 2 you can reach');
+    expect(button({ ...answered, rsvpDeadline: day(10), invitesSentAt: day(-10), guests: guests.slice(0, 2) })).toBe('Nudge the one you can reach');
   });
   it('locks the count once the reply-by date has passed, and not before', () => {
     expect(button({ ...answered, rsvpDeadline: day(-1), invitesSentAt: day(-10), guests })).toBe('Lock the count');

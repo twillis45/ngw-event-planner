@@ -38,7 +38,7 @@ test('no kit page in hostv2 points to "the current app"', async ({ page }) => {
   await kit(page).getByRole('button', { name: 'More' }).click();
   await noElsewhere(page);
   await kit(page).getByRole('button', { name: 'Done' }).click();
-  await kit(page).locator('.action .primary').click();             // Review your invite
+  await kit(page).locator('.action .primary').click();             // Open your invite
   await expect(page.locator('[data-guests-kit="invite"]')).toBeVisible();
   await noElsewhere(page);
   await kit(page).locator('[data-open-design]').click();
@@ -97,7 +97,7 @@ test('on the old sheet’s import, Escape from the file picker closes the sheet'
 test('signed out, sending asks for sign-in here: hostv2’s own sign-in opens over Guests', async ({ page }) => {
   // The plan has its day, time and place, so the step's button is Send.
   await boot(page, { ...EV, venue: 'Our place', venueAddress: '12 Elm St, Springfield, VA' });
-  await kit(page).locator('.action .primary').click();             // Review your invite
+  await kit(page).locator('.action .primary').click();             // Open your invite
   await kit(page).locator('[data-open-send]').click();             // Send the invite
   const signIn = kit(page).getByRole('button', { name: 'Sign in' });
   await expect(signIn).toBeVisible();

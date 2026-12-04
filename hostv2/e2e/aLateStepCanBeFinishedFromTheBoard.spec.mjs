@@ -48,7 +48,9 @@ const openBoard = async (page) => {
 test('(premise) the late invite step is the board\'s card', async ({ page }) => {
   const card = await openBoard(page);
   await expect(card).toHaveCount(1);
-  await expect(card).toContainText(/Send the invite/i);
+  // One headline (owner OK "Ok all", 12/3/2026, Guests audit F-14): the step is
+  // the hero's ask in its own words; the card under it no longer repeats it.
+  await expect(page.locator('.hero h2.ask').first()).toHaveText(/^Send the invite\b/i);
 });
 
 test('THE FIX: its button goes where the invite is sent, not to an empty "Calls to make"', async ({ page }) => {

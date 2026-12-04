@@ -34,7 +34,10 @@
 // 'overdue'`, not on a number — so exporting the literal is what gives that
 // surface the same single owner. Without it the chip keeps its own copy, which
 // is the exact duplication this module exists to end.
-export const PAST_WINDOW = 'past its window';
+// "late", not "past its window" (owner OK "Ok all", 12/3/2026, Guests audit
+// F-15): host words for the same fact. With a count, timeStatusLabel says how
+// late ("3 days late").
+export const PAST_WINDOW = 'late';
 
 /**
  * timeStatusLabel(daysOut) -> string | null
@@ -45,7 +48,9 @@ export const PAST_WINDOW = 'past its window';
  */
 export function timeStatusLabel(daysOut) {
   if (!Number.isFinite(daysOut)) return null;
-  if (daysOut < 0) return PAST_WINDOW;
+  // Past about two months a count stops informing (taskLead's LATE_BEYOND_COUNTING:
+  // a wedding inside a short runway is not "280 days late"); it reads "late".
+  if (daysOut < 0) { const n = -daysOut; return n > 60 ? PAST_WINDOW : `${n} ${n === 1 ? 'day' : 'days'} late`; }
   if (daysOut === 0) return 'due today';
   if (daysOut === 1) return 'due tomorrow';
   return `due in ${daysOut} days`;

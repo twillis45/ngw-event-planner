@@ -157,8 +157,8 @@ test('past the stay window, an open venue still leads — the stay comes after',
   await goToStage(page, 'Your plan');
   await settled(page);
   const t = await bodyText(page);
-  expect(t).toMatch(/How are guests staying[^]*?past its window/i);
-  expect(t).toMatch(/How many guests are traveling in[^]*?past its window/i);
+  expect(t).toMatch(/How are guests staying[^]*?\blate\b/i);
+  expect(t).toMatch(/How many guests are traveling in[^]*?\blate\b/i);
   // The stay is the next row in "Then, in order".
   const then = t.slice(t.search(/Then, in order/i));
   expect(then.search(/How are guests staying/i)).toBeGreaterThan(-1);

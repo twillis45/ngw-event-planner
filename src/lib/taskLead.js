@@ -275,8 +275,10 @@ export function taskDueLabel(task, event, now) {
     // number READS, not what it equals. Past about two months, "N days late"
     // is not a figure anyone acts on -- it is a figure people assume is broken.
     // Under it, the count is real and stays.
-    if (late > LATE_BEYOND_COUNTING) return 'long past its window';
-    return `${late} ${late === 1 ? 'day' : 'days'} past its window`;
+    // Host words (owner OK 12/3/2026, Guests audit F-15): "3 days late", not
+    // planner jargon ("past its window").
+    if (late > LATE_BEYOND_COUNTING) return 'late';
+    return `${late} ${late === 1 ? 'day' : 'days'} late`;
   }
   if (due === 0) return 'today';
   if (due === 1) return 'tomorrow';

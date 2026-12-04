@@ -11,6 +11,7 @@
 import { rsvpState, rsvpIsSettled, notRepliedYet } from '../rsvp';
 import { guestCountFor, guestCountIsConfirmed } from '../guestCountFor';
 import { plusOneCount } from '../plusOneCount';
+import { guestTally, tallyLine } from '../guestTally';
 import { isHostName } from '../hostNameFor';
 import { cookDecisionFor, cookTasksFor, cookRisksFor, cookLeverOf } from './cookLever';
 import { aOccasion } from '../occasionWords';
@@ -32,7 +33,7 @@ import { marketFor } from '../marketFor';
 // A real price keeps its cents ($42.50, not $43): round to the cent, not the dollar.
 import { roundCurrency } from '../currency';
 import { guestDietCounts, dietCountsFor } from '../dietRows';
-import { guestsWhoSkip, anyProteinRule, meatlessMainGuests, meatlessMainNote, dietAlternatives, isProteinLine } from '../dietAlternatives';
+import { guestsWhoSkip, anyProteinRule, meatlessMainGuests, meatlessMainNote, fishMainNote, dietAlternatives, isProteinLine } from '../dietAlternatives';
 // No cycle: lodgingIntel reads destLodgingOptions, never this module — that
 // split exists precisely so the two can refer to one option list safely.
 import { lodgingKitchen } from '../lodgingIntel';
@@ -698,11 +699,10 @@ export function attendanceBand(event) {
     const kids = kidsConfirmed + kidsOut; // total kids among everyone who hasn't said no
     const low = confirmed + kidsConfirmed; // only a CONFIRMED row's kids are locked in
     const high = confirmed + maybe + pending + kids; // everyone who hasn't said no, plus the kids they bring
-    const out = maybe + pending;
     const band = high > low; // a real range only when replies are still outstanding
-    const because = band
-      ? `${confirmed} confirmed · ${out} ${out === 1 ? 'reply' : 'replies'} still out`
-      : `${confirmed} confirmed`;
+    // One count, one vocabulary (lib/guestTally, Guests audit F-09, 12/3/2026):
+    // people coming, people maybe, invitations not yet replied.
+    const because = tallyLine(guestTally(event));
     return {
       applicable: high > 0,
       basis: 'rsvp', band,
@@ -4218,8 +4218,8 @@ function decisionRankReason(row) {
   if (pb && typeof pb.rationale === 'string' && pb.rationale.trim()) return pb.rationale.trim();
   const od = decisionOverdueDays(row);
   if (row.deliversHeartMoment) return 'The moment your guests will remember.';
-  if (od > 0 && row.weight === 'high') return `High-stakes — and ${od} ${od === 1 ? 'day' : 'days'} past its window.`;
-  if (od > 0) return `${od} ${od === 1 ? 'day' : 'days'} past its window.`;
+  if (od > 0 && row.weight === 'high') return `High-stakes — and ${od} ${od === 1 ? 'day' : 'days'} late.`;
+  if (od > 0) return `${od} ${od === 1 ? 'day' : 'days'} late.`;
   if (row.reversibility === 'locked') return 'Hard to change once it’s set — worth settling early.';
   if (row.weight === 'high') return 'High-stakes — it shapes everything after it.';
   // Wave-2b DERIVED reasons — machine-derived from the decision's own structure. Phrased so
@@ -4717,7 +4717,7 @@ export function playbookDecisionBoard(event, asOf, profile) {
         // ask-mode) -- the hero then prints nothing rather than a generic reassurance.
         assurance = d.default
           ? (d.reversibility === 'costly'
-            ? 'The plan’s been running on my pick — swapping it now costs more than it did.'
+            ? 'The plan uses our pick. Changing it now costs more than it did.'
             // BOARD, 2026-09-03, bereaved-host seat decisive: "Nothing's stalled"
             // answers an anxiety the host did not raise and plants it by denying
             // it — a grieving host reads it and wonders what might have stalled.
@@ -4734,7 +4734,11 @@ export function playbookDecisionBoard(event, asOf, profile) {
             // caught the regression. This keeps every improvement that ruling made
             // (no "Nothing's stalled", the act named, "moves" not "changes") and
             // restores the attribution. One word; revert by dropping "my pick".
-            : 'The plan’s been running on my pick. Change it if it’s wrong — nothing else moves.')
+            // OUR PICK, NOT MY PICK (owner OK "Ok all", 12/3/2026, Guests audit F-16):
+            // the attribution the 2026-09 board asked for ("our pick", never "you
+            // chose") without the first person. "Nothing else changes" replaces
+            // "nothing else moves" as rendered and approved.
+            : 'The plan uses our pick until you change it. Nothing else changes.')
           : null;
       } else {
         // never in the easy window — surface as an open, do-this-first item,
@@ -5588,6 +5592,15 @@ const VEG_MAIN_PROVENANCE = Object.freeze({
   claim: 'A vegetarian main bought or made at retail prices, per serving, 2026: Costco stuffed bell peppers at $4.99/lb, under $1 a serving; Stouffer\'s vegetable lasagna family tray at $10.79 (Lowes Foods) and $11.49 (Price Chopper) for the four servings its label states, $2.70-2.87 a serving. $1-2.87 a serving (was the engine\'s uncited $6-12).',
   sufficientWhen: 'A serving count for an organic tray (Amy\'s family size is $16.49 at Kroger) would say whether a higher ceiling belongs here.',
 });
+
+// THE FISH MAIN (owner decision, option B, 12/3/2026). No playbook authors a
+// fish main for pescatarians, so it reads the one researched fish row in the
+// corpus: the Fish Fry's p_fish (0.5 lb a guest, grounded to
+// webstaurant-protein-2026; $3-7/lb cited to fish-retail-2026 and
+// catfish-market-2026, whose band is whiting to catfish). The name says those
+// two fish so the cited band is the band of what is bought.
+const FISH_MAIN_SOURCE = fishFry.purchases.find((p) => p.id === 'p_fish');
+const FISH_MAIN_NAME = 'Fish fillets (catfish or whiting)';
 
 // THE MEATLESS MAIN, BY DECLARATION (owner-approved fix, 11/23/2026). The plan
 // counted vegans apart from vegetarians and then planned one main for both, and
@@ -6457,6 +6470,29 @@ export function playbookFoodPlan(event, opts = {}) {
         ...(veganMain ? { vegan: true } : {}),
       });
     }
+  }
+  // THE FISH MAIN (owner decision, option B, 12/3/2026): pescatarians who are
+  // the only guests the meatless main would be for get a fish main instead
+  // (lib/dietAlternatives meatlessMainGuests). Its amount, band and sources are
+  // the Fish Fry playbook's researched fish row, read from that row.
+  const fishN = _joiners.fishN || 0;
+  if (fishN > 0 && !_foodOffPlate) {
+    const src = FISH_MAIN_SOURCE;
+    const fishQty = Math.round(fishN * src.qtyPerGuest * 100) / 100;
+    const [ucl, uch] = src.unitCostRange;
+    const forN = `(for ${fishN} ${fishN === 1 ? 'guest' : 'guests'})`;
+    list.push({
+      id: 'diet-fish', group: 'Food', item: `${FISH_MAIN_NAME} ${forN}`,
+      short: `${FISH_MAIN_NAME} · ${fishN}`, owner: '', qty: fishQty, unit: src.unit, essential: true, where: src.where,
+      qtyOverridden: false, baseQty: fishQty, perGuest: src.qtyPerGuest, forGuests: fishN,
+      low: Math.round(fishQty * ucl * pf), high: Math.round(fishQty * uch * pf), units: fishQty, unitBase: src.unit,
+      perUnitLow: roundCurrency(ucl * pf), perUnitHigh: roundCurrency(uch * pf),
+      provenance: src.provenance, costProvenance: src.costProvenance,
+      skipped: !!skip['diet-fish'], locked: ('diet-fish' in lockedMap) ? Math.max(0, roundCurrency(Number(lockedMap['diet-fish']) || 0)) : null,
+      note: fishMainNote({ fishAllergy: Number(_dietCounts['Fish allergy']) > 0 }),
+      forgotten: false, dietDerived: true,
+      geoBasis: basketBasis,
+    });
   }
   const specialDiets = Object.entries(dietCounts).filter(([, v]) => Number(v) > 0).map(([diet, count]) => ({ diet, count: Number(count) }));
 

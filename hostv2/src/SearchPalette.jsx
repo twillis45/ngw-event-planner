@@ -9,7 +9,7 @@
 // wide a centered 640 panel. ⌘K, / and Esc stay HostShellV2's (they work
 // while this is closed). Approved renders:
 // https://claude.ai/artifact/JzxnFWZS9CzmmTnh1VdAZS.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import { sectionIcon } from './sectionIcons';
 import { searchResults, stepIndex } from './shellLists.js';
@@ -25,6 +25,21 @@ export default function SearchPalette({ plans, places, q, setQ, inputRef, onClos
     try { document.getElementById('pal-opt-' + at)?.scrollIntoView({ block: 'nearest' }); } catch { /* not mounted */ }
   }, [at]);
   const swipe = useSwipeToClose(onClose, '.palette-grab, .palette-head');
+  // FOCUS GOES BACK TO WHAT OPENED IT (live audit W7, 12/3/2026: Escape or Done
+  // left focus on <body>, and the next Tab started from the top). The field
+  // takes focus as Search opens; the element it came from is the opener. As
+  // Search closes, focus returns there, unless where it went already took it
+  // (a result that opens a sheet focuses that sheet).
+  const openerRef = useRef(null);
+  const onFocusIn = (e) => {
+    const from = e.relatedTarget;
+    if (!openerRef.current && from && !e.currentTarget.contains(from)) openerRef.current = from;
+  };
+  useEffect(() => () => {
+    const o = openerRef.current;
+    const a = document.activeElement;
+    if (o && o.isConnected && (!a || a === document.body)) { try { o.focus({ preventScroll: true }); } catch { /* gone */ } }
+  }, []);
   const onKeyDown = (e) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); setActive(stepIndex(at, all.length, e.key)); return; }
     if (e.key === 'Enter' && all[at]) { e.preventDefault(); all[at].run(); }
@@ -52,7 +67,7 @@ export default function SearchPalette({ plans, places, q, setQ, inputRef, onClos
   ) : null);
   return (
     <div className="palette-scrim" onMouseDown={onClose}>
-      <div className="palette" role="dialog" aria-modal="true" aria-labelledby="palette-title" onMouseDown={(e) => e.stopPropagation()} {...swipe}>
+      <div className="palette" role="dialog" aria-modal="true" aria-labelledby="palette-title" onMouseDown={(e) => e.stopPropagation()} onFocus={onFocusIn} {...swipe}>
         <div className="palette-grab" aria-hidden="true" />
         <div className="palette-head">
           <strong id="palette-title" role="heading" aria-level={2}>Search</strong>

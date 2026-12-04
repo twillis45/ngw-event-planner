@@ -1,6 +1,164 @@
 [
   {
     "date": "2026-12-03",
+    "through": "v2026.12.03.9",
+    "headline": "Your guests see who reads their questions",
+    "bullets": [
+      "The “Ask your host” box on your invite page now says that only you and any co-hosts can see a guest’s question. It used to say only you.",
+      "The note at the foot of your invite page now says that you and any co-hosts can see when a guest last opened it. It used to say only you.",
+      "The line beside a guest’s phone or email uses the same plain words: you and any co-hosts."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.9",
+    "headline": "Pescatarian guests get a fish main when they’re the only ones",
+    "bullets": [
+      "When your only guests the menu doesn’t cover are pescatarian, your food list now adds fish fillets sized for them, with a price, instead of the meatless main. You no longer buy meat for them.",
+      "If vegetarian or vegan guests also need the meatless main, pescatarians share it, so you add one dish, not two. If your menu already has fish or seafood, nothing is added.",
+      "If a guest has a fish allergy, the fish line says to serve it apart."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.8",
+    "headline": "A picked address keeps its ZIP",
+    "bullets": [
+      "When you pick an address from the list in Add the address or the arrival note, the plan now saves its ZIP, town and state, not just the first line you saw.",
+      "A ZIP typed into a city box is saved as the ZIP. If you type a ZIP at the end of an address yourself, yours is kept."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.8",
+    "headline": "Your invite’s message stands apart from its tone choices",
+    "bullets": [
+      "On Your invite, the message your guests get now sits on its own raised card, set apart from the tone choices above it.",
+      "As written, Tighter, Warmer, Playful and Formal now fit on one row.",
+      "Save this version is now a button of its own, set apart from the note about the reply link."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.8",
+    "headline": "Your guest list says when you can nudge again",
+    "bullets": [
+      "When everyone who hasn’t replied was nudged in the last 3 days, the Guests page says so, for example “Nudged 4 on Tue. You can nudge again Fri.”",
+      "A guest you nudged by text now shows “text opened on your phone”, since only you know whether you pressed send."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.7",
+    "headline": "Your guests see who gets their phone or email",
+    "bullets": [
+      "When a guest leaves a phone or email on your invite page, it now says you will use it to send updates and day-of details, and that only you and anyone hosting with you can see it."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.7",
+    "headline": "Nudge guests who got your shared link",
+    "bullets": [
+      "If you shared your invite link, guests who haven’t replied and have a phone number are now in your nudge. Your messages app opens with the nudge for each one, and you tap send.",
+      "Guests who got your link and have only an email are named in the nudge, with a note to add a phone. Nudges to them by email will come later."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.6",
+    "headline": "A plan from your other account says where it lives",
+    "bullets": [
+      "A plan made while you were signed in to another account is no longer called changed or missing. You & settings says which account it’s saved to, and your changes here wait on this device until you sign in there.",
+      "From there you can switch to that account, save a copy to the account you’re in (named “(copy)”, without the original’s replies, invite records or pass), or remove it from this device. Its own account always keeps it.",
+      "Retry now shows only for a plan with its own unsent change, and says only how that plan went."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.6",
+    "headline": "Retry only tries the plan you’re looking at",
+    "bullets": [
+      "Retry now shows only when this plan has a change waiting, and it tells you about this plan alone. Before, it could appear on a plan that was already synced and report another plan's problem.",
+      "A plan made while signed in to a different account is never saved into the account you're signed in to now. Its changes wait on this device for its own account."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.5",
+    "headline": "A shared invite link counts as sent",
+    "bullets": [
+      "If you shared your invite by link, your guest list now marks the invite done and moves on to replies. Since this morning it could keep asking you to open your invite, even after guests had said yes."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.4",
+    "headline": "A changed plan tells you what’s different",
+    "bullets": [
+      "When the plan really was changed on another device, You & settings says so, names what’s different (the guest list, the date…), and lets you pick which version to keep. Each choice says what it does before you tap, and both can be undone."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.3",
+    "headline": "Keep mine works with the plan open on another device",
+    "bullets": [
+      "With your plan open on your phone and your iPad, Keep mine could be refused again and again. It now goes through, unless the other device really changed something.",
+      "When both devices have the same plan, such as the same guest reply arriving on each, you are no longer asked to choose."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.3",
+    "headline": "A late step says what to do, once",
+    "bullets": [
+      "When a step is late, the top of your plan names it, like “Send the invite.”, and says how late just once: “3 days late”.",
+      "There’s no second headline under it. Anything else that slipped, like spending over your budget, shows in Where you stand.",
+      "“Past its window” now reads “late”, and a pick the plan is using says “our pick”."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.3",
+    "headline": "Potluck asks show only for a potluck",
+    "bullets": [
+      "Sending the invite and asking who’s bringing the drinks are now two steps, and the asking shows only when guests are bringing something.",
+      "Picks with a name keep their capitals: “Go with Super Bowl”."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.3",
+    "headline": "Your guest counts say the same thing everywhere",
+    "bullets": [
+      "Your plan, your guest list and Who’s confirmed now count guests the same way: people coming (a plus-one counts), maybe, and invitations that haven’t had a reply. The nudge button says how many it can reach.",
+      "On your invite page, no meal is picked for a guest; if they skip it, your list shows no meal instead of Standard. After a yes, the page counts them in and says Just you instead of 1 of you. Your own preview shows how many said yes, as a guest sees it, not their names.",
+      "Easier to read and tap: a darker footer on the invite page, larger targets for What’s in the estimate and the offers checkbox, and the five voices on two rows on a phone."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.3",
+    "headline": "Sending the invite saves your changes first",
+    "bullets": [
+      "When you add or change a guest’s email and tap Send right away, the invite now waits a moment for your change to save, then goes out. Before, it could say “not saved to your account yet” and send nothing.",
+      "If your changes can’t save, nothing is sent, and the sheet says why and what to do.",
+      "A guest with no email or phone is now named under “Can’t reach yet”, with “Copy the invite” so you can send it yourself."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "through": "v2026.12.03.2",
+    "headline": "Phone numbers and emails are checked for you",
+    "bullets": [
+      "Phone numbers read one way everywhere, like (240) 555-0123, however they were typed.",
+      "If a number or email isn’t quite right, a short line under the field says what to fix. What you typed is kept.",
+      "Numbers outside the US are kept as you typed them. Start them with + and the country code."
+    ]
+  },
+  {
+    "date": "2026-12-03",
     "through": "v2026.12.03.1",
     "headline": "Every guest’s reply shapes your food list",
     "bullets": [

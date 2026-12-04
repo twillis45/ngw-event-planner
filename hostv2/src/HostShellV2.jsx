@@ -74,6 +74,7 @@ import { parseVendorReply, isAiProxyConfigured, extractDocumentAI } from '@app/l
 import { buildReplyDiff, buildPatch, replyLogEntry } from '@app/lib/vendorReplyParse';
 import { positiveAttention } from '@app/lib/positiveAttention';
 import { isSolemnEvent } from '@app/lib/solemn';
+import { heroStatusLine } from '@app/lib/heroStatusLine';
 import { heroAskFor, heroRecord, foodCallsAsk, asksForTheVenue } from '@app/lib/heroAsk'; // the ASK vocabulary — see src/lib/heroAsk.js
 // ONE selected decision across the hero, the panel and the CTA — see src/lib/selectedAction.js
 import { resolveSelection, decisionIdentityFor } from '@app/lib/selectedAction';
@@ -131,11 +132,11 @@ import { answerPlanQuestion } from '@app/lib/askPlan';
 import { askExchange, appendAskExchange, attachBroaderLook } from '@app/lib/askHistory';
 import { runOrchestration } from '@app/lib/orchestrator';
 import { orchestratorStreamTransport, isOrchestratorApiConfigured } from '@app/lib/orchestratorClient';
-import { formatPhoneUS, isMalformedEmail } from '@app/lib/contactFormat';
+import { formatPhoneUS, phoneForStore, phoneHref, isMalformedEmail, emailProblem, cleanEmail } from '@app/lib/contactFormat';
 import ContactInput from './ContactInput.jsx';
 import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
-import PartsKitV2 from './PartsKitV2.jsx';
+import PartsKitV2, { PART_TITLE } from './PartsKitV2.jsx';
 import { engineStepFor, goWithLabel, foodDoorKind } from '@app/lib/partPaths';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement } from '@app/lib/eventIdentity';
@@ -253,7 +254,8 @@ import { publicHostPhotoUrl } from '@app/lib/api/hostPhoto';
 import InviteDesignSheet from './InviteDesignSheet.jsx';
 import { inviteStyleLabel } from '@app/lib/inviteTone';
 import HostPhotoRow from './HostPhotoRow.jsx';
-import { kitPageForSheet, kitSheetForDoor } from './sendingDoors.js';
+import { kitPageForSheet, kitSheetForDoor, inviteDoorFor } from './sendingDoors.js';
+import { whatDiffersLine } from '@app/lib/conflictSummary';
 import NudgeTheList from './NudgeTheList';
 import { takeEventLink, isOwnEvent } from '@app/lib/eventLink';
 import { trackHelperEmail, takeReminderTag, trackPlanDrafted, trackKeepPrompt, trackSignInCodeRequested } from '@app/lib/flowAnalytics';
@@ -285,7 +287,7 @@ import {
 } from '@app/lib/vendorIntelligence';
 import { isVendorBooked, isVendorConfirmed, vendorDepositOwed, isReconfirmable, hiredVendors, vendorCounts } from '@app/lib/workstreams';
 import { EVENT_TAXONOMY, resolveCanonicalType } from '@app/lib/eventTaxonomy.mjs';
-import { isPlausibleCityText, parseVenueLocation, proposeTownFromHeard } from '@app/lib/cityText';
+import { isPlausibleCityText, proposeTownFromHeard } from '@app/lib/cityText';
 import { foodShopItems } from '@app/lib/foodShopItems';
 import { eventGeoQuery } from '@app/lib/eventGeoQuery';
 // ── SEND THE LIST TO THE STORE (ported to hostv2 2026-09-23) ────────────────
@@ -301,7 +303,7 @@ import { storeSearchTerm } from '@app/lib/knowledge/storeUnitMap';
 // threw after the "1 of N" notice and before the tab opened (owner, 11/18/2026).
 const icSearchTerm = (line) => storeSearchTerm(line);
 import { parseSmartEventText, HOST_TYPES } from '@app/lib/smartParseEvent';
-import { townFieldsToPersist, bareTownFields, bareTownNote } from '@app/lib/townFieldsToPersist';
+import { townFieldsToPersist, bareTownFields, bareTownNote, townChipFields } from '@app/lib/townFieldsToPersist';
 import { readPlace } from '@app/lib/readPlace';
 import { createSetDown, undoThatBringsBack, settleCountRow, carrySettled } from './setDown.js';
 import { shouldShowWelcome, isRealHostEvent, LS_WELCOMED } from '@app/lib/welcomeGate';
@@ -362,8 +364,8 @@ import { orientation as deriveOrientation, segmentsText, hairlineLabel, planRibb
 import { stagewrapClass, showsRail, isTallTablet, navLayout } from '@app/lib/responsiveSurface';
 import { isSupabaseConfigured, supabase, authRedirectUrl } from '@app/lib/supabaseClient';
 import { syncProfile as cloudSyncProfile, saveProfile as cloudSaveProfile, installProfileOnlineFlush } from '@app/lib/api/profile';
-import { loadEvents as cloudLoadEvents, saveEvent as cloudSaveEvent, deleteEvent as cloudDeleteEvent, getPendingEventIds, resolveConflict, undoKeepMine, undoUseTheirs, cloudCopyIsStale, sameEventContent, forgetAccountCache } from '@app/lib/api/events';
-import { recordSaveResult, flushPendingEvents as flushSync, installOnlineFlush, getEventSyncStatus, SYNC_STATUS, SYNC_STATUS_LABEL, getLastSyncTime, getPendingCount, markEventSynced, markEventConflict, eventsToUploadOnSignIn, splitAccountCopies, forgetSyncState } from '@app/lib/api/syncState';
+import { loadEvents as cloudLoadEvents, saveEvent as cloudSaveEvent, deleteEvent as cloudDeleteEvent, getPendingEventIds, resolveConflict, accountCopyOf, undoKeepMine, undoUseTheirs, cloudCopyIsStale, sameEventContent, forgetAccountCache, accountOfPlan, planCopy, removeFromDevice } from '@app/lib/api/events';
+import { recordSaveResult, flushPendingEvents as flushSync, installOnlineFlush, getEventSyncStatus, SYNC_STATUS, SYNC_STATUS_LABEL, getLastSyncTime, markEventSynced, markEventConflict, eventsToUploadOnSignIn, splitAccountCopies, forgetSyncState, retryShownFor, markEventSyncAttemptFailed, NOT_IN_ACCOUNT_MARKER } from '@app/lib/api/syncState';
 import { signInCode } from '@app/lib/signInCode';
 import { buildVendorBriefPayload } from '@app/lib/vendorBrief';
 import { buildVendorDetailsMessage, vendorGreetingName, detailsSmsHref, detailsMailtoHref, draftSmsHref } from '@app/lib/vendorDetailsMessage';
@@ -388,7 +390,7 @@ import { aOccasion } from '@app/lib/occasionWords';
 import { stepToggleEdit } from '@app/lib/stepToggle';
 import { voiceDraft, voicesFor, draftAudience } from '@app/lib/draftVoice';
 import { worryLabel } from '@app/lib/worryLabel';
-import { venueFor, setVenue, confirmVenue, formatVenueAddress, venueGeoQuery } from '@app/lib/venueFor';
+import { venueFor, setVenue, confirmVenue, formatVenueAddress, venueGeoQuery, addressPickFields } from '@app/lib/venueFor';
 import { venueHeadline, familyHeadline, helpHeadline, vendorsEmptyHeadline, seatingEmptyHeadline, tasksEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { moneyDatesFor, settleUpDraft } from '@app/lib/moneyDates';
 import { guestItinerary, dayLabelFor } from '@app/lib/itinerary';
@@ -1757,9 +1759,10 @@ export default function HostShellV2() {
   const [toastTone, setToastTone] = useState(null);
   // ATTENTION, SCALED TO THE MESSAGE (owner, 11/16/2026: "combo of all 3 where
   // appropriate"). Every toast gets the lit steel edge (CSS). opts.title adds an
-  // eyebrow naming what kind of note it is. opts.spotlight dims the page behind
-  // it, kept for one-time notices a host must actually read, never a routine
-  // "Saved." Reset on every toast() call, so a stale title never carries over.
+  // eyebrow naming what kind of note it is. opts.spotlight lifts it above the
+  // rail, kept for one-time notices a host must actually read, never a routine
+  // "Saved." (It dimmed the page behind it until 12/3/2026; see styles.css
+  // SPOTLIGHT for why it no longer does.) Reset on every toast() call, so a stale title never carries over.
   const [toastMeta, setToastMeta] = useState({});
   const [handledOpen, setHandledOpen] = useState(false);
   // ── THE ONLY OPENER WAS HIDDEN ON THE PHONE (2026-09-17) ──────────────────
@@ -1835,6 +1838,7 @@ export default function HostShellV2() {
   const redoEventId = useRef(null);
   const [addressOpen, setAddressOpen] = useState(false);
   const [addressDraft, setAddressDraft] = useState('');
+  const [addressPick, setAddressPick] = useState(null); // the lookup result picked for it: its ZIP is saved (placeZip, 12/3/2026)
   const [venueDraft, setVenueDraft] = useState('');
   const [venueErr, setVenueErr] = useState(null);
   // Venue validation: a real place has letters and substance — not "", "1",
@@ -1900,7 +1904,7 @@ export default function HostShellV2() {
     // read a city as a place to go. Only a town (or a ZIP) is saved as the
     // town; the name stays empty and is asked for later.
     const townOnly = (!pendingPick && !homeRead) ? bareTownFields(v) : null;
-    const patch = pendingPick ? setVenue(event, { resolved: pendingPick })
+    const patch = pendingPick ? setVenue(event, { resolved: pendingPick, typed: v })
       : homeRead ? homeRead
       : townOnly ? townOnly
       : setVenue(event, { name: v, locationText: pendingCity });
@@ -2068,12 +2072,11 @@ export default function HostShellV2() {
     // weather geocode (limit=1) will silently resolve to the wrong one with
     // no error. Require "City, ST" or a ZIP; reject a bare city outright
     // rather than accept something the app can't actually locate.
-    const parsed = parseVenueLocation(c);
+    // townChipFields (12/3/2026): a ZIP is saved as the ZIP too, and a new town
+    // clears the old place's ZIP.
+    const parsed = townChipFields(c);
     if (!parsed) { toast('Add the state or ZIP, like “Annapolis, MD” or “21401”. A city alone could be in any state.'); return; }
-    patchEvent(
-      parsed.zip ? { venueCity: parsed.zip } : { venueCity: parsed.city, venueState: parsed.state },
-      'City noted — weather and the venue check now line up.'
-    );
+    patchEvent(parsed, 'City noted — weather and the venue check now line up.');
     setCityDraft('');
   };
   // Voice input (Web Speech API) — the browser's own recognizer; nothing fake.
@@ -2700,8 +2703,11 @@ export default function HostShellV2() {
   // tick records the opt-in on a new account (lib/marketingConsent).
   const [offersOptIn, setOffersOptIn] = useState(false);
   const sendMagicLink = async () => {
-    const em = authEmail.trim();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { setAuthErr('A real email address — the sign-in link goes there.'); return; }
+    // lib/contactFormat (owner, 12/2/2026: "Format verification everywhere.").
+    // A blank asks for one; a typo is named under the field, as she leaves it.
+    const em = cleanEmail(authEmail);
+    if (!em) { setAuthErr('A real email address — the sign-in link goes there.'); return; }
+    if (emailProblem(em)) { setAuthErr(''); return; }
     const gate = signInSendDecision({ checkOn: signInCheckOn(), token: captchaToken, failed: captchaFailed });
     if (!gate.send) { setAuthErr(gate.message); return; }
     setAuthBusy(true); setAuthErr('');
@@ -2747,10 +2753,11 @@ export default function HostShellV2() {
                     </>
                   ) : (
                     <>
-                      <input className="field" style={{ maxWidth: 'none' }} type="email" placeholder="you@example.com" value={authEmail}
-                        onChange={e => { setAuthEmail(e.target.value); setAuthErr(''); }} aria-label="Email for sign-in link" />
-                      <label className="grounding" data-offers-opt-in style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'flex-start', margin: 'var(--sp-2) 0 0', cursor: 'pointer' }}>
-                        <input type="checkbox" checked={offersOptIn} onChange={e => setOffersOptIn(e.target.checked)} style={{ marginTop: 4, flex: 'none' }} />
+                      <ContactInput kind="email" label="Email for sign-in link" className="field" style={{ maxWidth: 'none' }} placeholder="you@example.com"
+                        value={authEmail} onWrite={(v) => { setAuthEmail(v); setAuthErr(''); }} problemClassName="grounding warn-note" />
+                      {/* The row is the target, at least 44px tall; the box is 24px (W7 a11y, owner OK 12/3/2026). */}
+                      <label className="grounding" data-offers-opt-in style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', minHeight: 44, margin: 'var(--sp-2) 0 0', cursor: 'pointer' }}>
+                        <input type="checkbox" checked={offersOptIn} onChange={e => setOffersOptIn(e.target.checked)} style={{ width: 24, height: 24, margin: 0, flex: 'none' }} />
                         <span>{MARKETING_OPT_IN_LABEL}</span>
                       </label>
                       <SignInCheck onToken={takeCaptchaToken} onError={() => setCaptchaFailed(true)} resetKey={'form-' + captchaRound} />
@@ -3633,6 +3640,7 @@ export default function HostShellV2() {
   const [peopleAdminOpen, setPeopleAdminOpen] = useState(false);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [placeNoteDraft, setPlaceNoteDraft] = useState(''); // controlled draft for the place-note editor (address field autocompletes)
+  const [placeNotePick, setPlaceNotePick] = useState(null); // the address picked for the arrival row: its ZIP is saved (placeZip, 12/3/2026)
   const PLACE_NOTE_FIELD = { venue: 'venue', arrival: 'venueAddress', parking: 'parkingNotes', loadIn: 'loadInNotes', contact: 'venueContact', rules: 'houseRules' };
   const [shopStore, setShopStore] = useState(null); // shopping-run mode: 'I'm at X' filter (session-only)
   // ── LAYER 2: A REAL STORE ────────────────────────────────────────────────
@@ -4467,6 +4475,60 @@ export default function HostShellV2() {
     }
     toast(`“${ev.name || 'That event'}” is gone.`);
   };
+  // ── A PLAN FROM ANOTHER ACCOUNT (owner's iPad, 12/3/2026) ──────────────────
+  // Made while signed in as one account, opened here under another. Its own
+  // account is never touched from here. "Remove from this device" drops only
+  // this copy: no tombstone and no cloud delete, so signing in to its account
+  // brings it back. "Save a copy" makes a NEW plan in this account; replies and
+  // invite records stay with the original (lib planCopy).
+  const removeFromThisDevice = (ev) => {
+    const id = ev && ev.id;
+    if (!id) return;
+    // Only a plan saved to ANOTHER account may leave this way: its account
+    // keeps it. Any other plan is deleted with deleteThisEvent, or not at all.
+    let elsewhere = false;
+    try { elsewhere = getEventSyncStatus(ev) === SYNC_STATUS.NOT_IN_ACCOUNT && !!accountOfPlan(id); } catch { elsewhere = false; }
+    if (!elsewhere) return;
+    const next = (customs || []).filter(e => e && e.id !== id);
+    const res = saveCustomEvents(next, { reason: 'hostshell:remove-from-device', allowRemovingUserEvents: true });
+    if (!res || res.ok === false) { toast('Couldn’t remove that — your plan is still here.'); return; }
+    try { removeFromDevice(id); forgetSyncState([id]); } catch { /* best-effort: the account was never touched */ }
+    setCustoms(next);
+    const synced = (hydratedEvents || []).filter(e => e && e.id !== id);
+    setHydratedEvents(synced);
+    setConfirmRemoveHere(false);
+    // Land somewhere real, as deleteThisEvent does: the ladder ends at
+    // BOOT_EVENT_ID, which always resolves.
+    if (eventId === id) {
+      const to = (next[0] && next[0].id) || (synced[0] && synced[0].id)
+        || (REAL_EVENTS[0] && REAL_EVENTS[0].id) || (ROSTER[0] && ROSTER[0].id) || BOOT_EVENT_ID;
+      switchEvent(to);
+      if (!(next.length || REAL_EVENTS.some(e => e && e.id !== id) || synced.length > 0)) {
+        try { localStorage.removeItem(LS_WELCOMED); } catch { /* private mode — the gate still shows now */ }
+        setWelcome(true);
+      }
+    }
+    toast(`Removed “${ev.name || 'that plan'}” from this device. Its account keeps it.`);
+  };
+  const saveCopyToThisAccount = (src) => {
+    if (!src) return;
+    let copy = null;
+    try { copy = planCopy(src); } catch { copy = null; }
+    if (!copy) { toast('Couldn’t save a copy. Nothing was changed.'); return; }
+    // Its own invite link: the server resolves a code to ONE plan.
+    copy.rsvpCode = mintRsvpToken();
+    // A pass bought in the other account stays there (owner, 12/3/2026).
+    try { Object.assign(copy, passVerdictAtCreation(copy, customs), { briefSharedVendorIds: [], passPurchased: false }); } catch { /* unstamped = free */ }
+    const next = [...(customs || []), copy];
+    const res = saveCustomEvents(next, { reason: 'hostshell:copy-to-account' });
+    if (!res || res.ok === false) { toast('Couldn’t save a copy. Nothing was changed.'); return; }
+    setCustoms(next);
+    switchEvent(copy.id);
+    if (isSupabaseConfigured() && session) { cloudSaveEvent(copy).then(r => noteSaveResult(copy, r)).catch(() => {}); }
+    toast('Saved a copy to this account. The original stays with its account.');
+  };
+  const [confirmRemoveHere, setConfirmRemoveHere] = useState(false);
+  useEffect(() => { setConfirmRemoveHere(false); }, [eventId]);
 
   // ── DEMO TOOLS actions (armed via ?demo=1 — see DEMO_TOOLS_ARMED above) ─────
   // Seed/reset is DELETE + RESEED with fresh ids (shared demoSeed.js owns the
@@ -6101,7 +6163,10 @@ export default function HostShellV2() {
   // R2-16: '' doubled as both, so Backspace snapped back to the old count and
   // typing appended: 10 → "105", "1015").
   const [guestDraft, setGuestDraft] = useState(null);
-  const [sheet, setSheet] = useState(() => (OPEN_ON_LOAD ? { kind: OPEN_ON_LOAD } : null));   // deep-link landing: {kind, focus}
+  // `?open=invite` under ?parts=new lands on the kit's "Your invite", its name
+  // (audit F-24, 12/3/2026); "Design this page" is one tap down from it.
+  const [sheet, setSheet] = useState(() => (OPEN_ON_LOAD === 'invite-design' && partsNew && guestsKitOn ? { kind: 'guests-kit', page: 'invite' }
+    : OPEN_ON_LOAD ? { kind: OPEN_ON_LOAD } : null));   // deep-link landing: {kind, focus}
   // (Here, after `sheet`: an effect reading state declared later crashes the shell at boot.)
   // THE DECIDED LINE CLEARS ON HER NEXT ACTION (owner, render 2, 11/24/2026):
   // any tap or key outside the line itself. Tab and Shift only move focus (to
@@ -6323,6 +6388,9 @@ export default function HostShellV2() {
     if (!c) return;
     if (c.id === 'datetime' || c.id === 'date') { setSheet({ kind: 'date' }); return; }
     if (c.id === 'location') { setSheet({ kind: 'venue' }); return; }
+    // Under ?parts=new the thank-yous open the thank-you run, not the old
+    // Guest list their route names (one invite path, 12/3/2026).
+    if (c.id === 'thankyous' && partsNew && guestsKitOn) { setSheet({ kind: 'thanks' }); return; }
     if (c.route && routeSheet(c.route)) return;
     if (sectionForPart(c.id)) { goToSection(sectionForPart(c.id)); return; }
     if (c.cueLabel) toast(c.cueLabel);
@@ -6966,9 +7034,13 @@ export default function HostShellV2() {
     // Your choices sits under the estimate at the top; Bringing and the list
     // scroll to their heads.
     if (foodTab && sheet.focus == null && el) {
-      const sec = sheet.kind === 'bringing' ? 'bringing' : sheet.kind === 'food' ? 'list' : null;
-      const target = sec && el.querySelector('[data-food-section="' + sec + '"]');
-      if (target) el.scrollTop = Math.max(0, Math.round(target.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - 8));
+      // Your choices stays under the estimate while it fits; on a short screen
+      // (iPad landscape, 388px of sheet once the estimate's button grew to a
+      // 44px target, W7 12/3/2026) it scrolls to its head like the others.
+      const sec = sheet.kind === 'bringing' ? 'bringing' : sheet.kind === 'food' ? 'list' : 'choices';
+      const target = el.querySelector('[data-food-section="' + sec + '"]');
+      const off = target ? target.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop : 0;
+      if (target && (sec !== 'choices' || off > el.clientHeight - 60)) el.scrollTop = Math.max(0, Math.round(off - 8));
     }
   }, [sheet && sheet.kind]);   // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -7789,6 +7861,9 @@ export default function HostShellV2() {
     // dispatcher underneath all of them, which is why "Open where everyone
     // stays" kept opening the old sheet through every rebuild.
     if (r.kind === 'lodging') { goToLodgingCockpit(r.focus); return true; }
+    // ONE INVITE PATH (owner report, 12/2/2026): under ?parts=new the
+    // checklist, alerts and the hero's invite and nudge routes land on the kit.
+    { const door = inviteDoorFor({ route: r, focusField: route && route.focusField }, { guestsKitOn, partsNew }); if (door) { setSheet((s) => ({ ...door, from: s && s.kind !== 'guests-kit' ? s : (s && s.from) || null })); return true; } }
     if (r.kind === 'guests' && r.focus === 'nudge') { openNudge(); return true; }
     // A drafted note (owner pick, 11/21/2026): the trip details open the draft
     // sheet with its handoffs, and "Post to everyone's invite" where it can.
@@ -8044,6 +8119,16 @@ export default function HostShellV2() {
   const INVITE_EDIT_TITLE = 'Your invite';
   const openInviteDraft = async (title, build, opts) => {
     const isInvite = build === draftInvite;
+    // ONE INVITE PATH (owner report, 12/2/2026): under ?parts=new the invite,
+    // its words, its copy and the nudge open the Guests kit's own page and
+    // sheet, never the old draft sheet (sendingDoors.inviteDoorFor). A plan
+    // still missing its day, hour or place opens Your invite, which asks first.
+    const door = inviteDoorFor({ draft: isInvite ? 'invite' : build === draftRsvpChase ? 'nudge' : null, mode: opts && opts.mode, sendsInvite: !!(opts && opts.sendsInvite) }, { guestsKitOn, partsNew });
+    if (door) {
+      const gapsFirst = isInvite && door.open !== 'words' && inviteGaps(event).length > 0;
+      setSheet((s) => ({ ...door, open: gapsFirst ? null : door.open, from: s && s.kind !== 'guests-kit' ? s : (s && s.from) || null }));
+      return;
+    }
     // ONE SEND SHEET (owner, 11/24/2026: render s2-4): an invite with a guest
     // list to send to opens as the confirm step, whichever door it came from.
     let o = { ...(opts || {}) };
@@ -9622,6 +9707,19 @@ export default function HostShellV2() {
   // version she loaded), so nothing is overwritten behind her back either way.
   const [resolvingConflict, setResolvingConflict] = useState(false);
   const [syncRetrying, setSyncRetrying] = useState(false);   // "Retry now" in flight (attention audit 11/18/2026)
+  // WHAT'S DIFFERENT (owner, 12/3/2026, renders v2 "Ok"): with this plan in
+  // conflict and You & settings open, the account's copy is read once so the
+  // choice can say which parts of the plan differ (lib/conflictSummary).
+  const [conflictDiff, setConflictDiff] = useState(null);
+  const conflictNow = (() => { try { return !!event && getEventSyncStatus(event) === SYNC_STATUS.CONFLICT; } catch { return false; } })();
+  const settingsUp = !!(sheet && sheet.kind === 'settings');
+  useEffect(() => {
+    if (!conflictNow || !settingsUp || !event || !event.id) { setConflictDiff(null); return undefined; }
+    let live = true;
+    accountCopyOf(event.id).then((theirs) => { if (live) setConflictDiff(whatDiffersLine(event, theirs)); }).catch(() => {});
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [conflictNow, settingsUp, event && event.id]);
   const [syncRetryErr, setSyncRetryErr] = useState('');      // its failure, said under it (G68, 11/19/2026)
   // A failed choice is said under the two buttons (G68), not in a toast that
   // leaves before she has read it.
@@ -9641,11 +9739,21 @@ export default function HostShellV2() {
     try { r = await resolveConflict(hers, choice); } catch { r = null; }
     setResolvingConflict(false);
     if (!r || !r.ok) {
+      // Each reason in its own words (owner, 12/3/2026: "Keep mine didn't work";
+      // renders v2 "Ok").
       if (r && r.reason === 'conflict') {
         try { markEventConflict(hers.id); } catch { /* status is best-effort */ }
-        setConflictErr('It changed again just now — nothing was overwritten. Choose again when you’re ready.');
+        setConflictErr('It changed again on the other device, so nothing was replaced. Choose again.');
+      } else if (r && (r.reason === 'no-studio' || r.reason === 'not-configured')) {
+        setConflictErr('Sign in to choose. Your plan comes with you. Nothing was changed.');
+      } else if (r && r.reason === 'gone') {
+        // No row in the account signed in now: the plan belongs to another
+        // account (owner's iPad, 12/3/2026). Not a conflict, not a dead end —
+        // the block under the status says where it lives and what she can do.
+        try { markEventSyncAttemptFailed(hers.id, NOT_IN_ACCOUNT_MARKER); } catch { /* status is best-effort */ }
+        setConflictErr('');
       } else {
-        setConflictErr('Couldn’t reach your account — nothing was changed. Try again in a moment.');
+        setConflictErr('Couldn’t save your choice. Check your connection, then choose again. Nothing was changed.');
       }
       return;
     }
@@ -9694,6 +9802,15 @@ export default function HostShellV2() {
       if (!conflictCueShown.current) {
         conflictCueShown.current = true;
         toast('This event changed somewhere else after you opened it. Your edit is saved on this device only; your account keeps the newer version.', toastActionRef.current);
+      }
+      return;
+    }
+    // A PLAN SAVED TO ANOTHER ACCOUNT (owner's iPad, 12/3/2026): nothing was
+    // written to the account signed in now. Said once, with where it lives.
+    if (res && res.reason === 'not-in-account') {
+      if (!syncCueShown.current) {
+        syncCueShown.current = true;
+        toast('Saved on this device. This plan is saved to another account, so it syncs when you sign in to that account.', toastActionRef.current);
       }
       return;
     }
@@ -13023,75 +13140,31 @@ export default function HostShellV2() {
                   if (queue.some(a => a && a.level === 'critical') && !heroOwnsUrgency) {
                     statusNode = <p className="verdict slipping">Something can’t wait — it’s first on your list.</p>;
                   } else {
-                    const slips = [];
-                    // Hoisted out of the try below: the frame around the slips depends on it too.
+                    // Hoisted: the line below and the hero card both read it.
                     const heroSpeaksThisOverdue = !!(heroDecisionRow && heroDecisionRow.status === 'overdue');
-                    try {
-                      const od = (decisionBoard.open || []).filter(r => r && r.status === 'overdue').length;
-                      // RULING B (2026-07-30, Rams' dissent sustained): when the hero IS the
-                      // overdue decision, it already says the SPECIFIC thing one line below
-                      // ("Was due 5 days ago.", from dec.because). Saying "a few decisions are
-                      // past their easy window" above that is the same scold twice — once
-                      // vaguely, once with a number. Keep the instance, cut the generalisation.
-                      // Structural, via heroDecisionRow (~:2311): never a title regex, and it
-                      // covers BOTH shapes — a lone decision hero and a decisions bundle whose
-                      // first call is the one rendering. Other slips (time, spending) are
-                      // untouched; only the clause that NAMES DECISIONS is suppressed.
-                      // ── AND NEVER ON A SOLEMN DAY (2026-07-30) ──────────────────────
-                      // Same defect as planHeroCopy's, on the other surface. "Past its
-                      // easy window" is shame grammar measured backwards from a deadline
-                      // the host never agreed to — on a repast, nobody was late, somebody
-                      // died. repast.js authors T-5d leads because a burial is on
-                      // Saturday. The count is suppressed here rather than softened:
-                      // there is no gentle way to tell the bereaved they are behind, and
-                      // the decisions themselves still render below with their own rows.
-                      if (od && !heroSpeaksThisOverdue && !solemn) slips.push(od === 1 ? 'one decision is past its easy window' : 'a few decisions are past their easy window');
-                    } catch { /* board unavailable */ }
-                    if (compression && compression.headline) slips.push('time got tight');
-                    { const r = expectedHeadroom(money); if (r != null && r < 0) slips.push('spending is past your number'); }
-                    if (slips.length) {
-                      // ── THE FRAME GOES, THE FACT STAYS (Grandmother, board re-sit 2026-07-30) ──
-                      // She read "Mostly on course — time got tight. Worth a look today." sitting
-                      // directly on the hero's own line and ruled that one of the two was lying.
-                      // Ruling B suppressed only the clause that NAMES DECISIONS, so this frame
-                      // survived and kept competing.
-                      // When the hero already carries its own assurance, this line must not
-                      // re-reassure: "Mostly on course" restates "Nothing's stalled", and
-                      // "Worth a look today." is the vague CTA 04 bans (the Review-status /
-                      // Check-details class). Both are dropped.
-                      // WHAT IS NOT DROPPED IS THE FACT. `compression.headline` renders in full
-                      // only at the non-elegant block (~:7380), and elegant is the DEFAULT — so
-                      // this fragment is the ONLY place an elegant host is told time got tight.
-                      // Suppressing the clause would delete the information, not the duplication.
-                      // So the slips stand alone as a plain statement, and the reassurance is left
-                      // to the one line that earned it.
-                      const slipText = slips.slice(0, 2).join(', and ');
-                      // ONE SENTENCE, ONE AUTHOR: when the hero is the overdue decision AND
-                      // that decision has an assurance, the slip and the reassurance are two
-                      // halves of one thought — "time got tight, BUT nothing's stalled". Said
-                      // as two stacked sentences by two files, they read as a contradiction.
-                      // Joined here (the shell owns the slip, playbooks owns the assurance,
-                      // and this is the only place that sees both), then flagged so the hero
-                      // card below does not repeat the second half.
-                      const joinAssurance = heroSpeaksThisOverdue && heroDecisionRow && heroDecisionRow.assurance;
-                      if (joinAssurance) heroAssuranceSpoken = true;
-                      statusNode = heroSpeaksThisOverdue ? (
-                        <p className={'verdict' + (elegantMode ? '' : ' slipping')}>
-                          {slipText.charAt(0).toUpperCase() + slipText.slice(1)}
-                          {joinAssurance
-                            ? ', but ' + String(heroDecisionRow.assurance).charAt(0).toLowerCase() + String(heroDecisionRow.assurance).slice(1)
-                            : '.'}
-                        </p>
-                      ) : (
-                        // AMBER RESTRAINT (host 2026-07-18): a "mostly on course · worth a look"
-                        // NUDGE is not a warning — painting the whole reassuring line amber
-                        // over-signals and cries wolf. In elegant, keep it the calm serif guide
-                        // voice (the WORDS carry the caution); amber stays reserved for the
-                        // genuinely can't-wait (critical) verdict above. Non-elegant unchanged.
-                        <p className={'verdict' + (elegantMode ? '' : ' slipping')}>
-                          Mostly on course — {slipText}. Worth a look today.
-                        </p>
-                      );
+                    // ONE HEADLINE (owner OK "Ok all", 12/3/2026, Guests audit F-14).
+                    // The line under the hero was a second headline: "Mostly on
+                    // course — time got tight, and spending is past your number.
+                    // Worth a look today." lib/heroStatusLine now says it, or not:
+                    // nothing under a late step (it says it is late; the overspend is
+                    // in Where you stand), "the plan uses our pick" alone under a late
+                    // call, else one plain fact. Ruling B and the solemn-day rule (no
+                    // count of late decisions under that decision, or at a repast)
+                    // are kept: the lib takes the same inputs.
+                    const od = (() => { try { return (decisionBoard.open || []).filter(r => r && r.status === 'overdue').length; } catch { return 0; } })();
+                    const q0 = queue[0];
+                    const heroIsLateStep = !!(q0 && q0.taskId && q0.category === 'decision');
+                    const room = (() => { try { return expectedHeadroom(money); } catch { return null; } })();
+                    const line = heroStatusLine({
+                      heroIsLateStep, heroSpeaksThisOverdue,
+                      heroIsBudget: !!(q0 && (q0.askKind === 'budget-over' || q0.askKind === 'budget')),
+                      assurance: heroSpeaksThisOverdue && heroDecisionRow ? heroDecisionRow.assurance : null,
+                      overdueDecisions: od, compressed: !!(compression && compression.headline),
+                      overBy: (room != null && room < 0) ? -room : 0, solemn, fmt,
+                    });
+                    if (line) {
+                      if (line.joinedAssurance) heroAssuranceSpoken = true;
+                      statusNode = line.text ? <p className="verdict" data-hero-status>{line.text}</p> : null;
                     } else if (listIsCalm && calmVeto && calmVeto.kind === 'overdue-steps') {
                       // THE VERDICT LINE READ THE UNVETOED PREDICATE TOO (2026-09-18).
                       // Vetoing the calm POLE was not enough: this is the sentence that
@@ -14538,7 +14611,7 @@ export default function HostShellV2() {
                       switch (sec.key) {
                         // One count (lib/openSteps): "left", with the past-window part
                         // named in the same words as the alert and the checklist row.
-                        case 'tasks': { const p = Number(sec.past) || 0; return n ? `${n} plan step${n === 1 ? '' : 's'} left${p ? ` · ${p} past their window` : ''}` : 'Plan steps — nothing open'; }
+                        case 'tasks': { const p = Number(sec.past) || 0; return n ? `${n} plan step${n === 1 ? '' : 's'} left${p ? ` · ${p} late` : ''}` : 'Plan steps — nothing open'; }
                         // Rule 12: n is the list's remainder; rentals are their own fact,
                         // so "all in hand" only when none of them is open either.
                         case 'shopping': { const g = Number(sec.openGear) || 0; const l = sec.listLeft != null ? Number(sec.listLeft) || 0 : n; return l ? `${l} item${l === 1 ? '' : 's'} still to get` : g ? `${g} rental${g === 1 ? '' : 's'} still to sort` : 'Shopping — all in hand'; }
@@ -15850,7 +15923,7 @@ export default function HostShellV2() {
               )}
               {!isPast && vf.name && !venueBlockerShown && !vf.address && !vf.isHome && (vf.kind === 'home' || /backyard|house|place|yard|home|garden|farm|cabin/i.test(vf.name)) && addressOpen && (
                 <div className="hc-row" style={{ marginTop: 'var(--sp-2)' }}>
-                  <AddressField value={addressDraft} onChange={setAddressDraft} onPick={sg => setAddressDraft(sg.label)}
+                  <AddressField value={addressDraft} onChange={setAddressDraft} onPick={sg => { setAddressDraft(sg.label); setAddressPick(sg); }}
                     inputStyle={{ maxWidth: 'none' }} placeholder="Street address — invites and rain notes will carry it" ariaLabel="Venue address" />
                   <button className="cta" disabled={!addressDraft.trim()}
                     onClick={() => {
@@ -15860,7 +15933,10 @@ export default function HostShellV2() {
                       // ("Backyard — 12 Elm St") polluted every name reader and
                       // was the CITY-LEAK compound shape. venueAddress feeds
                       // maps/geo through venueFor; the name stays the name.
-                      patchEvent({ venueAddress: addressDraft.trim() }, 'Address on the plan — invites and the rain note now carry it.'); setAddressOpen(false); setAddressDraft('');
+                      // A picked address keeps the ZIP, town and state the lookup
+                      // returned (addressPickFields → placeZip, 12/3/2026); a line
+                      // typed by hand is saved as typed.
+                      patchEvent(addressPickFields(event, addressPick, addressDraft) || { venueAddress: addressDraft.trim() }, 'Address on the plan — invites and the rain note now carry it.'); setAddressOpen(false); setAddressDraft(''); setAddressPick(null);
                     }}>
                     Save
                   </button>
@@ -16170,7 +16246,7 @@ export default function HostShellV2() {
           (the kit's own, Escape, the phone's) walks back through closeSheet. ── */}
       {guestsKitPage && (
         <GuestsKitV2 event={event} page={guestsKitPage} sample={!eventIsTheHostsOwn}
-          backTo={(() => { const f = sheet.from; return f ? (f.kind === 'guests-kit' ? GUESTS_KIT_TITLE[f.page] : f.kind === 'guests' ? GUESTS_KIT_TITLE.guests : f.kind === 'sections' ? 'All sections' : 'Back') : 'Your plan'; })()}
+          backTo={(() => { const f = sheet.from; return f ? (f.kind === 'guests-kit' ? GUESTS_KIT_TITLE[f.page] : f.kind === 'guests' ? GUESTS_KIT_TITLE.guests : f.kind === 'sections' ? 'All sections' : PART_TITLE[f.kind === 'parts-kit' ? f.page : PART_OF_KIND[f.kind]] || 'Back') : 'Your plan'; })()}
           onBack={closeSheet}
           status={toastMsg ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction } : null}
           push={(pg) => setSheet((s) => ({ kind: 'guests-kit', page: pg, from: s && s.kind === 'guests' ? { kind: 'guests-kit', page: 'guests', from: s.from } : s }))}
@@ -16200,7 +16276,17 @@ export default function HostShellV2() {
               // Who sits where keeps its own page (UX_12 §8a); guest photos sit
               // with the old sheet's updates until G2c-2b-5 brings them in.
               seating: over({ kind: 'seating' }),
-              photos: over({ kind: 'guests', focus: 'updates' }),
+              // Guest photos (audit F-05, UX_12 §8a line 209): under ?parts=new they
+              // live on the kit's Updates and questions, a sheet over that page
+              // holding the same approval panel; without the flag, the old sheet.
+              ...(partsNew ? {
+                photos: () => setSheet({ kind: 'guests-kit', page: 'updates', open: 'photos', from: here }),
+                photosPanel: () => <HostGuestPhotos eventId={event.id} event={event} onPhotos={setGuestPhotoList} />,
+                // Everything that went out, Everyone (audit F-06): the Messages sheet's helpers and their answers.
+                messageExtras: () => ({ helpers: (helperData.responsibilities || []).map(r => ({ id: r.helperId, name: r.helperName })), helperAnswers }),
+              } : {
+                photos: over({ kind: 'guests', focus: 'updates' }),
+              }),
               sendDetails: over({ kind: 'guests', focus: 'invites' }),
               previewSrc: (id) => './?invite-preview=' + encodeURIComponent(id),
             };
@@ -17393,11 +17479,14 @@ export default function HostShellV2() {
                           // venueAddress — a real street address — so it gets the
                           // shared AddressField autocomplete like the venue field;
                           // parking/load-in/contact/rules are free-text notes.
-                          const save = () => { patchEvent({ [noteField]: placeNoteDraft.trim() }, s.label + ' saved.'); setPlaceNoteOpen(null); };
+                          // The arrival row's picked address keeps its ZIP, town and
+                          // state (addressPickFields → placeZip, 12/3/2026).
+                          const picked = noteField === 'venueAddress' ? addressPickFields(event, placeNotePick, placeNoteDraft) : null;
+                          const save = () => { patchEvent(picked || { [noteField]: placeNoteDraft.trim() }, s.label + ' saved.'); setPlaceNoteOpen(null); setPlaceNotePick(null); };
                           return (
                             <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
                               {noteField === 'venueAddress' ? (
-                                <AddressField value={placeNoteDraft} onChange={setPlaceNoteDraft} onPick={sg => setPlaceNoteDraft(sg.label)} onEnter={save}
+                                <AddressField value={placeNoteDraft} onChange={setPlaceNoteDraft} onPick={sg => { setPlaceNoteDraft(sg.label); setPlaceNotePick(sg); }} onEnter={save}
                                   placeholder={'Add ' + s.label.toLowerCase() + '…'} ariaLabel={s.label} />
                               ) : (
                                 <input className="field" style={{ flex: 1 }} placeholder={'Add ' + s.label.toLowerCase() + '…'}
@@ -18614,7 +18703,9 @@ export default function HostShellV2() {
                         {li.options.length > 0 && (() => {
                           let st = null;
                           try { st = getEventSyncStatus(event); } catch (_e) { st = null; }
-                          const line = st === SYNC_STATUS.SYNCED
+                          const line = st === SYNC_STATUS.NOT_IN_ACCOUNT
+                            ? 'Saved on this device — they’ll be here tomorrow. This plan is saved to another account; they reach it when you sign in there.'
+                            : st === SYNC_STATUS.SYNCED
                             ? 'Saved in your account — they’ll be here tomorrow, on any device you sign in on.'
                             : st === SYNC_STATUS.PENDING || st === SYNC_STATUS.SYNC_FAILED
                               ? 'Saved on this phone, and still trying to reach your account — they’ll be here tomorrow either way.'
@@ -21805,8 +21896,15 @@ export default function HostShellV2() {
                     const status = getEventSyncStatus(event);
                     if (!status) return null;
                     const lastSync = status === SYNC_STATUS.SYNCED ? getLastSyncTime(event.id) : null;
-                    const pending = getPendingCount();
-                    const showRetry = status === SYNC_STATUS.SYNC_FAILED || pending > 0;
+                    // RETRY IS THIS PLAN'S OWN (owner, 12/3/2026: "Retry now" under "Synced ·
+                    // just now", then a red "Still couldn't reach" for another account's write).
+                    // It shows only while THIS plan has an unsent write it can still try: never
+                    // when synced, waiting on a choice, or saved to another account.
+                    const showRetry = retryShownFor(event);
+                    const notHere = status === SYNC_STATUS.NOT_IN_ACCOUNT;
+                    const owner = notHere ? accountOfPlan(event.id) : null;
+                    const ownerEmail = (owner && owner.email) || '';
+                    const hereEmail = (session && session.user && session.user.email) || '';
                     const fmtSyncTime = (iso) => {
                       const t = iso ? new Date(iso).getTime() : NaN;
                       if (!Number.isFinite(t)) return '';
@@ -21824,19 +21922,20 @@ export default function HostShellV2() {
                         <div className="shelf-label" style={{ margin: 'var(--sp-4) 0 6px' }}>This event</div>
                         <div className="later-row" style={{ borderTop: 'none', padding: 'var(--sp-1) 2px 6px' }}>
                           <span className="t">{SYNC_STATUS_LABEL[status]}{lastSync ? ' · ' + fmtSyncTime(lastSync) : ''}</span>
-                          {status === SYNC_STATUS.CONFLICT && (
-                            <span style={{ display: 'inline-flex', gap: 'var(--sp-2)', flexWrap: 'wrap' }}>
-                              <button className="mini" disabled={resolvingConflict} onClick={() => resolveSyncConflict('mine')}>Keep mine</button>
-                              <button className="mini" disabled={resolvingConflict} onClick={() => resolveSyncConflict('theirs')}>Use the newer version</button>
-                            </span>
-                          )}
                           {showRetry && (
                             <button className="mini" disabled={syncRetrying} onClick={() => {
                               if (syncRetrying) return;
                               setSyncRetrying(true); setSyncRetryErr('');
                               const failed = 'Still couldn’t reach your account — your changes are safe on this device, and we’ll keep trying.';
-                              flushSync().then(res => {
-                                if (res && res.flushed > 0) toast((res.flushed === 1 ? 'This change' : res.flushed + ' changes') + ' synced to your account.');
+                              // Only this plan's writes are tried, and only its result is said.
+                              flushSync(undefined, { onlyId: event.id }).then(res => {
+                                const mine = (res && res.flushedIds || []).filter(x => x === event.id).length;
+                                if (mine > 0) toast('This plan synced to your account.');
+                                // A retry that met a changed plan, or a plan saved to another
+                                // account, is not "couldn't reach": the block below says what
+                                // happened (owner's iPad, 12/3/2026).
+                                else if (res && (res.failedOps || []).some((o) => o && o.id === event.id && o.error === 'conflict')) setSyncRetryErr('');
+                                else if (res && (res.heldIds || []).includes(event.id)) setSyncRetryErr('');
                                 else setSyncRetryErr(failed);
                               }).catch(() => setSyncRetryErr(failed))
                                 .finally(() => setSyncRetrying(false));
@@ -21846,6 +21945,55 @@ export default function HostShellV2() {
                         {/* THE WAIT IS SHOWN (attention audit, 11/18/2026): both of these
                             reach the account and took a second or two with nothing on
                             screen but a disabled button. */}
+                        {/* WHICH VERSION TO KEEP, SAID BEFORE SHE TAPS (owner's iPad, 12/3/2026;
+                            renders approved "Ok"): each choice says what it does to her plan. */}
+                        {status === SYNC_STATUS.CONFLICT && (
+                          <div data-conflict-choice style={{ margin: 'var(--sp-2) 0 0' }}>
+                            {conflictDiff && <p className="grounding" data-conflict-diff style={{ margin: '0 0 var(--sp-1)', fontWeight: 600 }}>{conflictDiff}</p>}
+                            <p className="grounding" style={{ margin: '0 0 var(--sp-2)' }}>Pick which version to keep. You can undo it right after.</p>
+                            <div className="later-row" style={{ borderTop: 'none', padding: 'var(--sp-1) 2px' }}>
+                              <span className="t">Keep this version<small style={{ display: 'block' }} className="of">Replaces the other device’s changes with what’s here.</small></span>
+                              <button className="mini" data-keep-mine disabled={resolvingConflict} onClick={() => resolveSyncConflict('mine')}>Keep this</button>
+                            </div>
+                            <div className="later-row" style={{ padding: 'var(--sp-1) 2px' }}>
+                              <span className="t">Use the other device’s version<small style={{ display: 'block' }} className="of">What you changed here is set aside.</small></span>
+                              <button className="mini" data-use-theirs disabled={resolvingConflict} onClick={() => resolveSyncConflict('theirs')}>Use that</button>
+                            </div>
+                          </div>
+                        )}
+                        {/* SAVED TO ANOTHER ACCOUNT (owner's iPad, 12/3/2026): not a conflict, so
+                            no Keep this / Use that and no Retry. Where it lives, and three ways on. */}
+                        {notHere && (
+                          <div data-not-in-account style={{ margin: 'var(--sp-2) 0 0' }}>
+                            <p className="grounding" data-not-in-account-why style={{ margin: '0 0 var(--sp-2)' }}>
+                              {ownerEmail ? <>It was made while you were signed in as <strong>{ownerEmail}</strong>.</> : <>It was made while you were signed in to another account.</>}
+                              {' '}{hereEmail ? <>You’re signed in as <strong>{hereEmail}</strong>, so changes here stay on this device until you switch back.</> : <>Changes here stay on this device until you sign in to that account.</>}
+                            </p>
+                            <div className="later-row" style={{ borderTop: 'none', padding: 'var(--sp-1) 2px' }}>
+                              <span className="t">{ownerEmail ? <>Sign in as {ownerEmail}</> : 'Sign in to the account it belongs to'}<small style={{ display: 'block' }} className="of">Its guests, replies and sends are there.</small></span>
+                              <button className="mini" data-switch-account onClick={async () => { if (session) await signOutHere(); setAuthEmail(ownerEmail); setAuthErr(''); }}>{session ? 'Switch account' : 'Sign in'}</button>
+                            </div>
+                            {session && (
+                              <div className="later-row" style={{ padding: 'var(--sp-1) 2px' }}>
+                                <span className="t">Save a copy to this account<small style={{ display: 'block' }} className="of">Makes a new plan here. Replies and invite records stay with the original.</small></span>
+                                <button className="mini" data-save-copy onClick={() => saveCopyToThisAccount(customs.find(c => c && c.id === event.id) || event)}>Save a copy</button>
+                              </div>
+                            )}
+                            <div className="later-row" style={{ padding: 'var(--sp-1) 2px' }}>
+                              <span className="t">Remove from this device<small style={{ display: 'block' }} className="of">Deletes this copy here only. The original account keeps its plan.</small></span>
+                              {!confirmRemoveHere && <button className="mini" data-remove-here onClick={() => setConfirmRemoveHere(true)}>Remove…</button>}
+                            </div>
+                            {confirmRemoveHere && (
+                              <div data-remove-here-confirm role="group" aria-label="Remove from this device" style={{ margin: 'var(--sp-1) 0 0' }}>
+                                <p className="grounding" style={{ margin: '0 0 var(--sp-2)', fontWeight: 600 }}>Remove “{event.name || 'this plan'}” from this device? Its account keeps it.</p>
+                                <div className="actions-row">
+                                  <button className="mini" data-remove-here-yes onClick={() => removeFromThisDevice(customs.find(c => c && c.id === event.id) || event)}>Remove</button>
+                                  <button className="mini" onClick={() => setConfirmRemoveHere(false)}>Cancel</button>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )}
                         {resolvingConflict && <BusyLine>Saving your choice to your account…</BusyLine>}
                         {status === SYNC_STATUS.CONFLICT && conflictErr && <p className="grounding" role="alert" data-conflict-err style={{ margin: 'var(--sp-2) 0 0', color: 'var(--danger)', fontWeight: 600 }}>{conflictErr}</p>}
                         {syncRetrying && <BusyLine>Syncing this event with your account…</BusyLine>}
@@ -22159,7 +22307,9 @@ export default function HostShellV2() {
               const linkBox = noLink ? (
                 <div className="si-warn" role="alert" data-link-not-ready>
                   <p><b>Your reply link isn’t ready.</b>{' '}
-                    {sheet.linkReason === 'unpublished' && !session
+                    {/* FREEZE EXCEPTION (integrity, audit F-12, 12/3/2026): the words promise
+                        sign-in only when the Sign in button is there to keep it. */}
+                    {sheet.linkReason === 'unpublished' && !session && isSupabaseConfigured()
                       ? 'Sign in to save this plan, then try again.'
                       : 'Check your connection and try again.'} Nothing can go out without it.</p>
                   {sheet.linkReason === 'unpublished' && !session && isSupabaseConfigured()
@@ -22786,7 +22936,7 @@ export default function HostShellV2() {
                     const ci = cvbIntelFor(event);
                     const savedCvb = ci.contact;
                     const saveCvb = () => {
-                      const c = { name: cvbForm.name.trim(), phone: cvbForm.phone.trim(), url: cvbForm.url.trim() };
+                      const c = { name: cvbForm.name.trim(), phone: phoneForStore(cvbForm.phone), url: cvbForm.url.trim() };
                       if (!c.name && !c.phone && !c.url) { toast('Nothing to save yet — add a name, number, or site.'); return; }
                       patchEvent({ cvb: { ...(event.cvb || {}), ...c } }, 'Bureau contact saved — it rides this row now.');
                       setCvbForm({ name: '', phone: '', url: '' });
@@ -22811,8 +22961,10 @@ export default function HostShellV2() {
                                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                                   <input className="field" style={{ flex: '1 1 120px' }} placeholder="Bureau name" value={cvbForm.name}
                                     onChange={e => setCvbForm(f => ({ ...f, name: e.target.value }))} />
-                                  <input className="field" style={{ flex: '1 1 100px' }} placeholder="Phone" inputMode="tel" value={cvbForm.phone}
-                                    onChange={e => setCvbForm(f => ({ ...f, phone: e.target.value }))} />
+                                  <span style={{ flex: '1 1 100px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                                    <ContactInput kind="phone" label="Bureau phone" className="field" placeholder="Phone" value={cvbForm.phone}
+                                      onWrite={(x) => setCvbForm(f => ({ ...f, phone: x }))} problemClassName="grounding warn-note" />
+                                  </span>
                                   <input className="field" style={{ flex: '1 1 120px' }} placeholder="Website" inputMode="url" value={cvbForm.url}
                                     onChange={e => setCvbForm(f => ({ ...f, url: e.target.value }))} />
                                   <button className="mini" onClick={saveCvb}>Save</button>
@@ -23182,6 +23334,8 @@ export default function HostShellV2() {
                         aria-expanded={estOpen}
                         style={{ font: 'inherit', fontSize: 'var(--t-caption-min)', fontWeight: 600,
                           color: 'var(--steel-soft)', background: 'none', border: 'none', padding: 0,
+                          /* A 44px target (W7 a11y, owner OK 12/3/2026; it was 118x14). */
+                          display: 'inline-flex', alignItems: 'center', minHeight: 44,
                           cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: '3px' }}>
                         {estOpen ? 'Hide what’s in the estimate' : 'What’s in the estimate'}
                       </button>
@@ -25701,10 +25855,9 @@ export default function HostShellV2() {
                           <div className="vd-group" data-vgroup="reach">
                             <div className="shelf-label vd-group-label"><span>Reach them</span>{axesBy.communication ? <span className={'vd-group-state' + (axisWarn('communication') ? ' warn' : '')}>{axesBy.communication.note}</span> : null}</div>
                             <label className="vd-field" htmlFor={'v-phone-' + v.id}><span className="of vd-label">Phone</span>
-                              <input id={'v-phone-' + v.id} className="field vd-input" type="tel" value={v.phone || ''} onChange={e => writeVendor(v.id, { phone: formatPhoneUS(e.target.value) }, null)} /></label>
+                              <ContactInput kind="phone" label="Phone" id={'v-phone-' + v.id} className="field vd-input" value={v.phone} onWrite={(x) => writeVendor(v.id, { phone: x }, null)} problemClassName="grounding warn-note" /></label>
                             <label className="vd-field" htmlFor={'v-email-' + v.id}><span className="of vd-label">Email</span>
-                              <input id={'v-email-' + v.id} className="field vd-input" type="email" value={v.email || ''} onChange={e => writeVendor(v.id, { email: e.target.value }, null)} aria-invalid={isMalformedEmail(v.email)} /></label>
-                            {isMalformedEmail(v.email) && <p className="grounding warn-note" role="alert" style={{ margin: '-4px 0 var(--sp-2)' }}>That doesn’t look like an email address.</p>}
+                              <ContactInput kind="email" label="Email" id={'v-email-' + v.id} className="field vd-input" value={v.email} onWrite={(x) => writeVendor(v.id, { email: x }, null)} problemClassName="grounding warn-note" /></label>
                             {/* contactName rides the details' whitelist: the page opens "Hi <name>," (VB2). */}
                             <label className="vd-field" htmlFor={'v-contact-' + v.id}><span className="of vd-label">Your contact there</span>
                               <input id={'v-contact-' + v.id} className="field vd-input" value={v.contactName || ''} onChange={e => writeVendor(v.id, { contactName: e.target.value }, null)} /></label>
@@ -25811,7 +25964,7 @@ export default function HostShellV2() {
                                 <span className="tag plan" style={vConfirm.state === 'confirmed' ? { color: 'var(--ok)', background: 'var(--ok-tint)' } : { color: 'var(--warn)', background: 'var(--warn-tint)' }}>{vConfirm.state === 'confirmed' ? 'confirmed' : 'issue'}</span>
                               </div>
                               {(vConfirm.on_site_name || vConfirm.on_site_phone) && (
-                                <p className="grounding" style={{ margin: '0 0 2px' }}>On-site: {[vConfirm.on_site_name, vConfirm.on_site_phone].filter(Boolean).join(' · ')}</p>
+                                <p className="grounding" style={{ margin: '0 0 2px' }}>On-site: {[vConfirm.on_site_name, formatPhoneUS(vConfirm.on_site_phone)].filter(Boolean).join(' · ')}</p>
                               )}
                               {vConfirm.note && <p className="grounding" style={{ margin: '0 0 2px' }}>“{vConfirm.note}”</p>}
                               <p className="grounding" style={{ margin: 0, color: 'var(--faint)' }}>Answered {(() => { try { return new Date(vConfirm.updated_at || vConfirm.submitted_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch { return 'recently'; } })()} — from the details link you sent.</p>
@@ -26366,8 +26519,8 @@ export default function HostShellV2() {
                                     <input id={'v-dayof-name-' + v.id} className="field vd-input" placeholder="day-of contact name"
                                       value={event.briefContactName || ''} onChange={e => patchEvent({ briefContactName: e.target.value })} aria-label="Day-of contact name vendors see" /></label>
                                   <label className="vd-field" htmlFor={'v-dayof-phone-' + v.id}><span className="of vd-label">Their phone</span>
-                                    <input id={'v-dayof-phone-' + v.id} className="field vd-input" placeholder="their phone" type="tel"
-                                      value={event.briefContactPhone || ''} onChange={e => patchEvent({ briefContactPhone: formatPhoneUS(e.target.value) })} aria-label="Day-of contact phone vendors see" /></label>
+                                    <ContactInput kind="phone" label="Day-of contact phone vendors see" id={'v-dayof-phone-' + v.id} className="field vd-input" placeholder="their phone"
+                                      value={event.briefContactPhone} onWrite={(x) => patchEvent({ briefContactPhone: x })} problemClassName="grounding warn-note" /></label>
                                   <p className="vc-detail" style={{ margin: 'var(--sp-2) 0 0' }}>{(v.name || 'They')} will see only their arrival time, your address, their part of the day, who to call, and — if they bring food, drink or rentals — your guest count. Nothing about budget, payments, guests’ names, or other vendors.</p>
                                 </>
                               )}
@@ -27368,8 +27521,11 @@ export default function HostShellV2() {
               const guestDetail = (g, i) => {
                 const name = String(g.name || '').trim();
                 const first = name.split(/\s+/)[0] || 'them';
-                const digits = String(g.phone || '').replace(/[^+\d]/g, ''); // sms:/tel: want digits, not "(919) 555-…"
-                const email = String(g.email || '').trim();
+                // sms:/tel: dial the full number (E.164), and only a number that
+                // can be dialed: no Call or Text for one still being typed
+                // (lib/contactFormat; owner, 12/2/2026).
+                const digits = (phoneHref(g.phone, 'tel') || '').replace(/^tel:/, '');
+                const email = emailProblem(g.email) ? '' : cleanEmail(g.email);
                 const kids = Number(g.kids) || 0;
                 const plus = plusOneCount(g);
                 const party = 1 + plus + kids;
@@ -28244,7 +28400,7 @@ export default function HostShellV2() {
                             contact fields and helper roles cannot drift apart
                             between the two expressions, and no guest ever has
                             two live copies of their own inputs. */}
-                        {/* "Nudged Nov 21 · emailed — Delivered" / "… · texted by you"
+                        {/* "Nudged Nov 21 · emailed — Delivered" / "… · text opened on your phone"
                             (owner ruling, 11/20/2026; words in lib/replyNudge). */}
                         {g.nudgedAt ? (
                           <p className="of" data-guest-nudged={g.id} style={{ margin: '2px 0 0', paddingLeft: 'calc(32px + var(--sp-2))' }}>
@@ -28831,8 +28987,9 @@ export default function HostShellV2() {
           status), so it never floats over a control (UX_12 §1.3). */}
       {/* kitLayer: the Guests kit or a plan-part page (?parts=new) owns the line. */}
       {/* In three columns the page beside the card owns the line too (live check of
-          #381: the shell drew its toast and dim while the page drew the same line). */}
-      {toastMsg && !kitLayer && !partsBeside && toastMeta.spotlight && !shellOn && <div className="toast-dim" aria-hidden="true" data-toast-dim />}
+          #381: the shell drew its toast while the page drew the same line). */}
+      {/* No dim behind a one-time notice (live audit W7, 12/3/2026): the page under
+          it still works, so it is not darkened below 4.5:1 (styles.css, SPOTLIGHT). */}
       {/* ?shell=new: the same line, drawn into the page's flow above the bar
           (.shell-line), so it never covers a control (UX_12 §1.3). */}
       {toastMsg && !kitLayer && !partsBeside && ((el) => (shellOn && sheet && sheetLineSlot ? createPortal(el, sheetLineSlot)
