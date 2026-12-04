@@ -239,10 +239,14 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
   const arrivalRef = useRef({ page: null, t: 0 });
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || under) return;
+    if (!el) return;
+    // A page under a card is not arriving: it is marked risen, so the card
+    // closing does not play the entrance either.
+    if (under) { el.setAttribute('data-risen', ''); return; }
     const now = Date.now();
     if (arrivalRef.current.page !== page) arrivalRef.current = { page, t: now };
-    else if (now - arrivalRef.current.t > 600) return;
+    else if (el.hasAttribute('data-risen') || now - arrivalRef.current.t > 600) return;
+    el.removeAttribute('data-risen');
     const tap = tapRef && tapRef.current;
     let fromY = 24;
     el.style.animation = 'none';
@@ -254,7 +258,7 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
     el.style.setProperty('--from-y', fromY + 'px');
     el.style.setProperty('--sheet-ms', Math.round(Math.max(240, Math.min(520, fromY / 0.7))) + 'ms');
     el.style.animation = '';
-  }, [page, box]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [page, box, under]); // eslint-disable-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
     const wrap = document.querySelector('.stagewrap');
     if (!beside || !wrap || !ref.current) return undefined;
@@ -268,6 +272,7 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
     window.addEventListener('resize', put);
     return () => { if (ro) ro.disconnect(); window.removeEventListener('resize', put); wrap.style.removeProperty('--parts-beside-x'); };
   }, [beside]);
+  const risen = (e) => { if (e.target === e.currentTarget && e.animationName === 'sheetrise') e.currentTarget.setAttribute('data-risen', ''); };
   const a = actions || {};
   const line = status ? (
     <p className={status.ok ? 'done' : 'fine'} role="status" aria-live="polite" data-done>
@@ -301,6 +306,10 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
   );
   return (
     <div ref={ref} className="gk gk-v2 gk-part" data-parts-kit={page} data-beside={beside ? '' : undefined}
+      // THE RISE PLAYS ONCE PER ARRIVAL (final re-measure, 12/3/2026): when it
+      // ends, or a card opens over it, the page is risen, and a card closing
+      // over it later is not an arrival (eachPartHasItsPage, holds still).
+      onAnimationEnd={risen}
       // Under a card opened over it: there, but out of reach until the card closes.
       data-under={under ? '' : undefined} inert={under ? true : undefined} aria-hidden={under ? 'true' : undefined}
       role="dialog" aria-modal={beside || under ? 'false' : 'true'} aria-label={PART_TITLE[page]}

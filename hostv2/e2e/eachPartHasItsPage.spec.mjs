@@ -125,6 +125,23 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
     await litIsTheButton(kit, 'menu', /^Go with /);
   });
 
+  // THE PAGE HOLDS STILL WHEN A CARD OVER IT CLOSES (final re-measure, 12/3/2026).
+  // A part page rises once, when it arrives. Closing a card it opened is not an
+  // arrival: the page was there the whole time. ad2a25218 replayed the rise on
+  // every close (the page dropped to 320px below, at 0.4 opacity, and climbed
+  // back), and a tap on ⋯ during that climb opened nothing (desktop, 1194).
+  test(`${at}: the page holds still when a card over it closes`, async ({ page }) => {
+    await boot(page, vp, PLANS.food);
+    const kit = await open(page, FOOD, 'food');
+    await kit.locator('[data-step="menu"]').click();
+    await oldSheetThenBack(page, 'food');
+    const now = await kit.evaluate((k) => ({
+      rising: k.getAnimations().filter((a) => a.animationName === 'sheetrise' && a.playState === 'running').length,
+      transform: getComputedStyle(k).transform, opacity: getComputedStyle(k).opacity,
+    }));
+    expect(now).toEqual({ rising: 0, transform: 'none', opacity: '1' });
+  });
+
   test(`${at}: food keeps every feature reachable, and Back returns to the page`, async ({ page }) => {
     await boot(page, vp, PLANS.food);
     let kit = await open(page, FOOD, 'food');
