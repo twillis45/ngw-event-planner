@@ -7,7 +7,7 @@
 // and left this surface inert, which just moved the dead end: this panel is
 // where a host READS who owes what, and it was the one place they could not
 // act on it.
-import { test, expect, settled, sheetSettled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, hasRail } from './fixtures.mjs';
 
 const boot = async (page) => {
   await page.addInitScript(() => {
@@ -35,17 +35,29 @@ const openHelpers = async (page) => {
 
 // Give someone a job, so the panel has something to show. Assigning is the
 // app's own path into this state and exercises it end to end.
+//
+// THE DOOR, BY LAYOUT (12/4/2026; this skipped on every phone and the 834
+// iPads for "no assignable people", which was never true): from 1024, beside
+// the rail, the checklist page opens the step up next beside its list, and
+// that step row carries "Give this to someone" (.assign-btn). Below 1024 the
+// page is one column and the step is one tap down, behind the Up next card's
+// "Open the step". Same step, same row, same one assign rule
+// (HostShellV2 assignablePeople / assignTask); only the tap differs.
 const assignSomething = async (page) => {
   await openSectionByName(page, 'Your checklist');
   await settled(page);
-  const draft = page.getByRole('button', { name: /Draft my checklist/i });
-  if (await draft.count()) { await draft.click(); await settled(page); }
+  if (!hasRail(page.viewportSize())) {
+    await page.locator('[data-up-next]').getByRole('button', { name: 'Open the step' }).click();
+    await sheetSettled(page);
+  }
   const assign = page.locator('.assign-btn').first();
-  if (!(await assign.count())) return null;
+  await expect(assign, 'the step up next offers "Give this to someone"').toBeVisible();
   await assign.click();
   await settled(page);
   const opt = page.locator('.assign-opt').first();
+  await expect(opt, 'the event has people to give a job to').toBeVisible();
   const who = (await opt.locator('.assign-who').innerText()).trim();
+  expect(who).not.toBe('');
   await opt.click();
   await settled(page);
   return who;
@@ -54,7 +66,6 @@ const assignSomething = async (page) => {
 test('a helper row can be confirmed from the panel that shows it', async ({ page }) => {
   await boot(page);
   const who = await assignSomething(page);
-  if (!who) test.skip(true, 'no assignable people on this event');
 
   await openHelpers(page);
 
@@ -77,8 +88,7 @@ test('and unconfirmed again — a promise can be withdrawn', async ({ page }) =>
   // Confirmed is a promise, not a fact. A host who learns otherwise must be
   // able to put it back, or the panel starts lying the moment plans change.
   await boot(page);
-  const who = await assignSomething(page);
-  if (!who) test.skip(true, 'no assignable people');
+  await assignSomething(page);
   await openHelpers(page);
 
   const chip = () => page.locator('.helper-confirm').first();
@@ -93,8 +103,7 @@ test('and unconfirmed again — a promise can be withdrawn', async ({ page }) =>
 
 test('the confirmation survives a reload — it is event state', async ({ page }) => {
   await boot(page);
-  const who = await assignSomething(page);
-  if (!who) test.skip(true, 'no assignable people');
+  await assignSomething(page);
   await openHelpers(page);
   await page.locator('.helper-confirm').first().click();
   await settled(page);
