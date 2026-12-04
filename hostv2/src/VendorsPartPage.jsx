@@ -11,29 +11,24 @@
 // sheet's features to where the page reaches it.
 import { useEffect } from 'react';
 import PartPage, { PartRows, EngineBlock } from '@app/guestsKit/PartPage.jsx';
-import { partPath } from '@app/lib/partPath';
 import { VENDORS_PART, vendorsPathState } from '@app/lib/partPaths';
 import { vendorDepositOwed } from '@app/lib/workstreams';
 import { vendorsEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { raiseCounts } from '@app/lib/surfaceRegistry';
-import { led, engineGo } from './partsEngine.js';
+import { engineGo } from './partsEngine.js';
+import { partPathFor } from './partPathFor.js';
 
 export const VENDORS_TITLE = 'People you’re hiring';
 // "A, B and C" — the roles as the playbook names them.
 const listed = (xs) => (xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);
 
 export default function VendorsPartPage({ event, engine, a, common, auto = false }) {
-  const s = vendorsPathState(event);
+  // The page's path, from the one builder the sidebar's status reads (partPathFor).
+  const { s, path } = partPathFor('vendors', { event, engine });
   // Everyone she needs: her list plus the key roles with no one on it yet.
   const need = s.total + s.toBook.length;
   // THE ENGINE'S ACT, IN THIS PAGE'S WORDS (live check of #381: "Open vendors →
-  // Fired Up BBQ"): when the engine leads with a step about one vendor, the
-  // button is that step's own label for that vendor ("Get Fired Up BBQ’s
-  // insurance"), from VENDORS_PART, the one source of these words.
-  const eng = led(engine);
-  const ev = engine && engine.lead && engine.lead.vendorId ? (Array.isArray(event.vendors) ? event.vendors : []).find((v) => v && v.id === engine.lead.vendorId) : null;
-  const named = eng && ev ? VENDORS_PART.action({ ...s, unbooked: [ev], owed: [ev], coi: [ev], unsent: [ev], unconfirmed: [ev] }, eng.engine.step) : null;
-  const path = partPath(VENDORS_PART, s, named && named.label ? { engine: { ...eng.engine, label: named.label } } : eng);
+  // Fired Up BBQ"): the button names the vendor, worded in partPathFor.
   // Each step's own target: the vendor that step is about, on their card.
   const target = (k) => {
     const act = VENDORS_PART.action(s, k);
@@ -90,10 +85,13 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
         : s.booked - s.confirmed > 0 ? 'All booked — ' + (s.booked - s.confirmed) + ' still to confirm before the day.'
         : s.owed.length ? 'All locked in — ' + (s.owed.length === 1 ? 'one deposit' : s.owed.length + ' deposits') + ' still to pay.'
         : s.total ? 'Everyone’s locked in.'
-        // No one yet: the old sheet's own empty line, so every state has its sentence.
-        : 'No vendors on this event yet.'}
-      // Nothing yet: the sheet's own headline, from its one source (lib/sectionHeadlines).
-      hero={need ? { label: 'Booked so far', figure: s.booked + ' of ' + need } : (({ label, figure }) => ({ label, figure }))(vendorsEmptyHeadline())}
+        // No one yet: no sentence. "No vendors on this event yet." only repeated
+        // the figure "No one hired yet" (owner's iPad review, 12/4/2026).
+        : null}
+      // Nothing yet: the sheet's own figure, from its one source (lib/sectionHeadlines),
+      // with no eyebrow over it (owner's iPad review, 12/4/2026: "Who you’ve hired /
+      // No one hired yet / No vendors on this event yet." said one thing three times).
+      hero={need ? { label: 'Booked so far', figure: s.booked + ' of ' + need } : { figure: vendorsEmptyHeadline().figure }}
       heading="Who you’re hiring, start to finish" path={path}
       tap={tap} go={go} after={after} moreTitle={VENDORS_TITLE}
       more={[[

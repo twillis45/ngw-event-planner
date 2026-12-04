@@ -60,14 +60,14 @@ const withMeals = (picks, named, total) => ({
   guests: Array.from({ length: total }, (_, i) => ({ id: 'g' + i, name: 'Guest ' + (i + 1), rsvp: 'Yes', ...(i < named ? { meal: 'Standard' } : null) })),
 });
 
-test('meals unanswered read on the step, and keep it open even with restrictions recorded', () => {
+test('guests who haven’t picked a meal read on the step, and keep it open even with restrictions recorded', () => {
   const ev = withMeals({ dietary: ['Vegetarian'] }, 4, 12);
-  expect(foodStep(ev).val).toMatch(/8 meals unanswered/);
+  expect(foodStep(ev).val).toMatch(/8 guests haven’t picked a meal/);
   expect(foodStep(ev).state).not.toBe('done');
 });
 
-test('one meal unanswered says "meal"', () => {
-  expect(foodStep(withMeals({ dietary: ["Vegetarian"] }, 11, 12)).val).toMatch(/1 meal unanswered$/);
+test('one guest says "guest hasn’t"', () => {
+  expect(foodStep(withMeals({ dietary: ["Vegetarian"] }, 11, 12)).val).toMatch(/1 guest hasn’t picked a meal$/);
 });
 
 test('every meal named: nothing unanswered is said, and recorded restrictions mark it done', () => {

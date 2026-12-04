@@ -3193,6 +3193,36 @@ function shortRental(item) {
   // hyphen inside a word, or "Pop-up canopies" truncates to "pop".
   return String(item || '').split(/\s*[(/—]\s*|\s+-\s+/)[0].trim().toLowerCase();
 }
+// THE NAME A SUPPLY ROW PRINTS (owner's iPad review, 12/4/2026). shortRental
+// above is the row's KEY: what a host saved (capacityQty, capacityOwned,
+// capacityHave…) is stored under it, so it never moves. But as a NAME it cut
+// at the first "/", and a describing word shared across the slash lost its
+// noun: "Folding / extra chairs" printed "Rent folding", "Cocktail (high-top)
+// tables" printed "cocktail". The name drops a parenthetical instead of
+// cutting at it, and when the words before a slash only describe a thing, it
+// borrows that thing from after the slash ("folding chairs").
+// Guard: playbooks/__tests__/everySupplyNameIsAWholeNoun.test.js.
+const DESCRIBING_WORDS = new Set(['folding', 'extra', 'cocktail', 'dining', 'reception', 'small', 'large', 'bar', 'food',
+  'card', 'bluetooth', 'picnic', 'portable', 'outdoor', 'indoor', 'round', 'banquet', 'seated', 'styled', 'high-top', 'kids']);
+function supplyName(item) {
+  const raw = String(item || '');
+  const map = { 'Dinner plates': 'plates', 'Wine + water glasses': 'glasses', 'Flatware sets': 'flatware',
+    'Dining chairs': 'chairs', 'Serving platters + utensils': 'platters', 'Folding tables': 'tables',
+    'Coolers': 'coolers', 'Chairs': 'chairs', 'Canopy / tent': 'canopy', 'Pop-up canopy (10x10)': 'canopy',
+    'Pop-up canopies (10x10)': 'canopies', 'Pop-up canopies': 'canopies',
+    'Serving platters + serving utensils': 'platters', 'Serving platters + drink dispenser': 'platters',
+    'Chafing dishes / drink dispensers': 'chafers', 'Dining chairs ': 'chairs' };
+  if (map[raw]) return map[raw];
+  const text = raw.replace(/\s*\([^)]*\)/g, '').split(/\s*—\s*|\s+-\s+/)[0];
+  const parts = text.split(/\s*\/\s*/);
+  let name = parts[0].trim();
+  const last = (s) => s.trim().split(/\s+/).pop().toLowerCase();
+  if (parts.length > 1 && DESCRIBING_WORDS.has(last(name))) {
+    const thing = parts[1].split(/\s+\+\s+|,\s*|\s+or\s+|\s+and\s+/)[0].trim();
+    if (thing && !DESCRIBING_WORDS.has(last(thing))) name = name + ' ' + last(thing);
+  }
+  return name.trim().toLowerCase();
+}
 
 // ── Supply cost + retail intelligence ─────────────────────────────────────────
 // rentalsGap items (chairs, coolers, platters…) carry NO authored cost. Rather than
@@ -3285,10 +3315,12 @@ function capacityGroupFor(key, label) {
   if (/plate|glass|flatware|silverware|cutlery|platter|serveware|serving|bowl|dispenser|pitcher|cooler|napkin|\bcup/.test(k)) return 'SERVICEWARE';
   return 'RENTALS & EXTRAS';
 }
-// One verb per supply, from its supplyIntel kind + owned state. Owned → "Have these";
+// One verb per supply, from its supplyIntel kind + owned state. Owned → "Have the";
 // rentable → "Rent"; bought → "Delivered"; otherwise a neutral "Get".
+// Owned reads "Have the" (owner's iPad review, 12/4/2026): "Have these" sat
+// before singular names ("Have these second screen") and mass nouns.
 function capacityVerbFor(kind, isOwned) {
-  if (isOwned) return 'Have these';
+  if (isOwned) return 'Have the';
   if (kind === 'rent') return 'Rent';
   if (kind === 'buy') return 'Delivered';
   return 'Get';
@@ -3365,7 +3397,9 @@ export function playbookCapacity(event) {
     else if (typeof r.qtyFlat === 'number' && typeof r.qtyPer === 'number') { factor = r.qtyFlat; factorType = 'perN'; }
     else if (typeof r.qtyFlat === 'number') { factor = r.qtyFlat; factorType = 'flat'; }
     if (baseQty == null || baseQty <= 0) continue;
+    // The KEY stays shortRental's (stored host answers); the NAME is supplyName's.
     const short = shortRental(r.item);
+    const name = supplyName(r.item);
     // WHOLE THINGS ONLY (host report 2026-07-28: "cant have 1.2 tables").
     // resolveQuantity scales a per-guest factor and is SHARED with the food plan,
     // where 2.5 lbs of meat is a real answer — but capacity rows are physical
@@ -3376,7 +3410,7 @@ export function playbookCapacity(event) {
     const isOwned = !!owned[short];
     const c = costOf(r.item, qty, isOwned);
     const swaps = capacitySwaps(c.label, c.kind, capacityGroupFor(short, c.label));
-    items.push({ key: short, item: r.item, short, name: short, qty, note: r.note || '', factor, factorType, added: false, owned: isOwned, skipped: !!skip[short], locked: lockOf(short, isOwned), group: capacityGroupFor(short, c.label), verb: capacityVerbFor(c.kind, isOwned), ...c, ...(swaps.length ? { alternatives: swaps } : {}) });
+    items.push({ key: short, item: r.item, short: name, name, qty, note: r.note || '', factor, factorType, added: false, owned: isOwned, skipped: !!skip[short], locked: lockOf(short, isOwned), group: capacityGroupFor(short, c.label), verb: capacityVerbFor(c.kind, isOwned), ...c, ...(swaps.length ? { alternatives: swaps } : {}) });
   }
   // Host-added supplies — SAME costing path (single source: supplyIntel). An optional
   // host-entered cost overrides the table (collapses the line to one number).

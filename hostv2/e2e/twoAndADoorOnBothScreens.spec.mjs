@@ -7,7 +7,7 @@
 //
 // Engine proof: src/lib/__tests__/thirteenSteppersOrTwoAndADoor.test.js. What
 // is driven HERE is the thing jest cannot see — that both SCREENS now read it.
-import { test, expect, settled, sheetSettled, openSectionByName, openPartMore } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, openPartMore, turnTo } from './fixtures.mjs';
 
 const tapText = (page, src) => page.evaluate((s) => {
   const rx = new RegExp(s, 'i');
@@ -132,8 +132,7 @@ test('NEGATIVE CONTROL: the food sheet still folds exactly as it did', async ({ 
 // note under them were cut off at the right. Measured at 390 and 412 wide.
 for (const width of [390, 412]) test(`at ${width}px nothing in the dietary card runs off the screen`, async ({ page }) => {
   await openCalls(page, { Pescatarian: 1, Shellfish: 1 });
-  await page.setViewportSize({ width, height: 900 });
-  await page.waitForTimeout(300);
+  await turnTo(page, { width, height: 900 });
   const over = await page.evaluate(() => {
     const noted = [...document.querySelectorAll('button')].find((b) => /That’s everyone — noted/.test(b.innerText || ''));
     const card = noted && noted.closest('.hc-row');

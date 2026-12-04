@@ -7,7 +7,7 @@ import { guestCountFor } from './guestCountFor';
 // when there is nothing to change. The lines are hostv2's, word for word.
 import { MEALS } from './dietOptions';
 import { detectCoupleNames } from './guestSplit';
-import { repeatedGuestNames, confirmSameGuest, keepSeparateGuest } from './guestMerge';
+import { repeatedGuestNames, confirmSameGuest, keepSeparateGuest, acceptRepliedAs, keepHostsDetails } from './guestMerge';
 import { kidsCountAfterRoster } from './kidsCountAfterRoster';
 import { confirmedRsvpCovers } from './confirmedCovers';
 import { guestToldMap, isTold, recordTold, clearTold } from './guestTold';
@@ -260,6 +260,24 @@ export function checkInEdit(event, guestId, at) {
     patch: { guests: list.map((x) => (x && x.id === guestId ? { ...x, checkedIn: on ? (at || new Date().toISOString()) : null } : x)) },
     msg: on ? first + ' is here.' : first + ' isn’t checked in.',
   };
+}
+
+/**
+ * Her reply came through her own invite with a different name, email or phone
+ * (owner bug 12/4/2026; guestMerge `repliedAs`). "Use these details" puts them
+ * on her row (the old name kept as an alias); "Keep yours" leaves the host's
+ * row as it is and doesn't ask about the same details again.
+ */
+export function repliedAsEdit(event, guestId, use) {
+  const gs0 = (event && event.guests) || [];
+  const g = gs0.find((x) => x && x.id === guestId);
+  if (!g || !g.repliedAs) return null;
+  if (use) {
+    const gs = acceptRepliedAs(gs0, guestId);
+    const now = gs.find((x) => x && x.id === guestId) || g;
+    return { patch: { guests: gs }, msg: (now.name || 'Their row') + ' has the details from the reply now.' };
+  }
+  return { patch: { guests: keepHostsDetails(gs0, guestId) }, msg: 'Kept your details for ' + (g.name || 'them') + '.' };
 }
 
 /**

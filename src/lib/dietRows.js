@@ -149,7 +149,8 @@ export function anyDietFlagged(event) {
  * @returns {{ counts: Object<string, number>, answered: number, unanswered: number }}
  */
 export function mealTally(event) {
-  const gs = (event && event.guests) || [];
+  // A guest who said no isn't coming and has no meal to pick (12/4/2026).
+  const gs = ((event && event.guests) || []).filter((g) => !(g && /^n/i.test(String(g.rsvp || ''))));
   const counts = {};
   gs.forEach((g) => {
     const m = String((g && g.meal) || '').trim();
@@ -157,6 +158,14 @@ export function mealTally(event) {
   });
   const answered = Object.values(counts).reduce((a, b) => a + b, 0);
   return { counts, answered, unanswered: answered ? Math.max(0, gs.length - answered) : 0 };
+}
+
+/** The open meals, said of the guests (owner's iPad review, 12/4/2026): "3
+ *  guests haven’t picked a meal". A person is never "unanswered". '' at 0. */
+export function mealsOpenLine(n) {
+  const k = Number(n) || 0;
+  if (k <= 0) return '';
+  return k === 1 ? '1 guest hasn’t picked a meal' : k + ' guests haven’t picked a meal';
 }
 
 /** AT THE TABLE (B6, 11/26/2026): who needs what, by name, grouped by need, in
