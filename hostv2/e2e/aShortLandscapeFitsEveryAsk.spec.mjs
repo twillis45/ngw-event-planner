@@ -9,6 +9,7 @@
 // handle. Made-up events only.
 import { test, expect, settled, dateIn } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
+import { OVER_PLAN } from './overBudgetPlan.mjs';
 
 // WITH THE SIGN-IN ROW (live check of 19841da0, 11/25/2026). A signed-out
 // host's own plan opens with the "Not saved yet. Sign in to save" row above
@@ -128,6 +129,26 @@ for (const [kind, ev] of [['a card ask', CARD_ASK], ['a three-answer ask', OPTIO
       });
       expect(fold, 'the board has a fold handle').not.toBeNull();
       expect(fold.top, `fold handle top vs innerHeight ${m.vh}`).toBeLessThanOrEqual(m.vh - 28);
+    });
+
+    // OVER BUDGET (PR #467's CI, 12/4/2026): the over-budget panel in Where you
+    // stand pushed the handle to y=985–1056 at these sizes. The stand column
+    // keeps its one-line readout (the expected total and the overrun), and
+    // the whole panel sits right under the handle.
+    test(`${w}x${h}, ${theme}, ?shell=old, over budget: the fold handle starts on the first screen`, async ({ page }) => {
+      await page.addInitScript((t) => localStorage.setItem('ngw-theme', t), theme);
+      await boot(page, OVER_PLAN, w, h, false, '?elegant=1&shell=old');
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      await expect(page.locator('[data-bop]'), 'one over-budget panel').toHaveCount(1);
+      await expect(page.locator('.bento .tile-c .t-sub')).toContainText(/\$[\d,]+ expected/);
+      const r = await page.evaluate(() => {
+        const box = (s) => { const e = document.querySelector(s); if (!e || !e.getClientRects().length) return null; const b = e.getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom) }; };
+        return { vh: innerHeight, fold: box('.hero.elegant > .efold'), panel: box('[data-bop]') };
+      });
+      expect(r.fold, 'the board has a fold handle').not.toBeNull();
+      expect(r.fold.top, `fold handle top vs innerHeight ${r.vh}`).toBeLessThanOrEqual(r.vh - 28);
+      expect(r.panel, 'the panel is on the board').not.toBeNull();
+      expect(r.panel.top, 'the panel sits under the handle').toBeGreaterThanOrEqual(r.fold.bottom);
     });
   }
 });
