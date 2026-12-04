@@ -29,6 +29,7 @@
 import { test, expect, settled, sheetSettled, openSectionByName, openVendorCards } from './fixtures.mjs';
 import { underFloor, destructiveNotLast, unlabeledFields, clippedSideways } from './floorProbes.mjs';
 import { KNOWN } from './cohesionSweepKnown.mjs';
+import { bpOf } from '../../src/lib/viewport.js';
 
 // THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
 // sheet. The shared kit is now the default Guests door (its own specs cover the
@@ -134,15 +135,28 @@ test.describe('every sheet keeps the cohesion rules', () => {
   // everywhere else. The house minimum is --tap-min (46px), which exists to
   // clear that rounding. Measured directly, so it cannot depend on where the
   // handle happens to land.
+  //
+  // WHERE THE HANDLE EXISTS, BY GEOMETRY (12/4/2026; this skipped "no fold
+  // handle" at mobile, tablet-tall and desktop by reading the page). The fold
+  // belongs to the elegant board that slides up its rest from the bottom. Since
+  // the new shell is the default it engages wherever navLayout
+  // (src/lib/responsiveSurface.js) gives a phone pill, a portrait bar or a rail,
+  // and there the board's rest is a tab or a column, not a fold. The one layout
+  // left on the folding board is navLayout's 'menu': a tablet-band width held on
+  // its side (bpOf 640-1023, wider than tall; 860x430 here). So the handle must
+  // be laid out, 46px or taller, exactly there, and nowhere else.
   test('the fold handle keeps the house tap height', async ({ page }) => {
     await boot(page);
-    // Only a handle that is laid out is a tap target; the wide board has none.
-    const h = await page.evaluate(() => {
-      const f = [...document.querySelectorAll('.efold')].find((e) => e.getBoundingClientRect().height > 0);
-      return f ? f.getBoundingClientRect().height : null;
-    });
-    test.skip(h === null, 'no fold handle on this layout');
-    expect(h, `fold handle height ${h}px`).toBeGreaterThanOrEqual(46);
+    const { width, height } = page.viewportSize();
+    const folds = bpOf(width) === 'tablet' && width > height;
+    const heights = await page.evaluate(() => [...document.querySelectorAll('.efold')]
+      .map((e) => e.getBoundingClientRect().height).filter((h) => h > 0));
+    if (!folds) {
+      expect(heights, `${width}x${height} shows its rest without a fold, so no handle is laid out`).toEqual([]);
+      return;
+    }
+    expect(heights.length, `${width}x${height} is the folding board: exactly one handle`).toBe(1);
+    expect(heights[0], `fold handle height ${heights[0]}px`).toBeGreaterThanOrEqual(46);
   });
 
   for (const door of DOORS) {
