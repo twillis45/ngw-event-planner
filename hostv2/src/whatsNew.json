@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-04",
+    "headline": "Send names the real reason, and you stay signed in",
+    "bullets": [
+      "When a send can’t go out, the sheet now names why: you’re offline, a change is still saving, your sign-in ran out, or the plan is saved to another account. It mentions your connection only when you’re offline.",
+      "Invites, nudges, updates to guests, a vendor’s details and a helper’s job all check the same way before anything is sent.",
+      "Signed in, Messages no longer tells you to sign in when your sign-in just needs renewing; it renews it and loads. Signing out on one device no longer signs you out on the others."
+    ]
+  },
+  {
+    "date": "2026-12-04",
     "through": "v2026.12.04.2",
     "headline": "Your own invite words stay yours",
     "bullets": [
@@ -154,7 +163,7 @@
     "headline": "Sending the invite saves your changes first",
     "bullets": [
       "When you add or change a guest’s email and tap Send right away, the invite now waits a moment for your change to save, then goes out. Before, it could say “not saved to your account yet” and send nothing.",
-      "If your changes can’t save, nothing is sent, and the sheet says why and what to do.",
+      "If your changes can’t save, nothing is sent, and the sheet says so.",
       "A guest with no email or phone is now named under “Can’t reach yet”, with “Copy the invite” so you can send it yourself."
     ]
   },

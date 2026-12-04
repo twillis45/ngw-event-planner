@@ -12,11 +12,15 @@
 // answers (401 signed-out, 403 refused, 404 not-found, 409 unsaved, 410
 // stopped, 422 no-email, 429 capped), 'network', or 'failed'.
 
+// A 401 reaches here only after commApi's request went through
+// apiAuth.authedFetch, which renews the session once and asks again: by then
+// the account itself refused it, so "signed out" is true.
 const KIND_BY_STATUS = { 401: 'signed-out', 403: 'refused', 404: 'not-found', 409: 'unsaved', 410: 'stopped', 422: 'no-email', 429: 'capped' };
 
 /** The message route's answer (commApi.createMessage resolves, or throws "… → 429"). */
 export function messageEmailResult(res, error) {
   if (error) {
+    if (error.name === 'SendGated') return { ok: false, kind: 'gated', reason: error.message };
     const m = /→ (\d{3})/.exec(String((error && error.message) || error));
     if (!m) return { ok: false, kind: /not configured/i.test(String(error && error.message)) ? 'failed' : 'network' };
     return { ok: false, kind: KIND_BY_STATUS[Number(m[1])] || 'failed' };
@@ -30,6 +34,7 @@ export function appEmailWords(idle, who, r) {
   const name = String(who || '').trim() || 'them';
   if (!r) return { button: idle, line: null };
   if (r.busy) return { button: `Emailing ${name}…`, line: null };
+  if (r.kind === 'gated' && r.reason) return { button: idle, line: r.reason };
   if (r.ok) return { button: idle, line: 'Emailed — the email service accepted it. Delivery shows in Messages.', tone: 'ok' };
   const why = {
     'signed-out': `Sign in to email ${name}.`,

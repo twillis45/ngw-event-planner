@@ -9,7 +9,8 @@
 // The planner token is a TEMPORARY dev gate (matches backend PLANNER_DEV_TOKEN)
 // until Supabase Auth is wired. It is sent as X-Planner-Token.
 import { supabase, isSupabaseConfigured } from './supabaseClient';
-import { isSignedIn } from './apiAuth';
+import { isSignedIn, authedFetch } from './apiAuth';
+import { gateSend } from './sendGate';
 import { setStripeConfigured, setStripeCanHonourPurchases, setPassSalesPaused } from './stripeApi';
 import { setPassPriceTest } from './passPrice';
 
@@ -63,7 +64,7 @@ async function authHeaders() {
 
 const req = async (method, path, body) => {
   if (!BASE) throw new Error('Comm API not configured');
-  const res = await fetch(`${BASE}${path}`, {
+  const res = await authedFetch(`${BASE}${path}`, {
     method,
     headers: {
       'Content-Type': 'application/json',
@@ -172,7 +173,7 @@ export const listSentMessages = async (eventId) => {
   if (!BASE) return { status: 'not-configured' };
   if (!(await plannerCanAsk())) return { status: 'signed-out' };
   try {
-    const res = await fetch(`${BASE}${base(eventId)}/sent`, { headers: await authHeaders() });
+    const res = await authedFetch(`${BASE}${base(eventId)}/sent`, { headers: await authHeaders() });
     if (res.status === 401) return { status: 'signed-out' };
     if (!res.ok) return { status: 'unavailable' };
     const data = await res.json();
@@ -195,7 +196,12 @@ export const commApi = {
   // jsonb codec), so `res.metadata.delivery` read undefined and every real
   // email send showed as failed (live alias check, 11/19/2026). Decoded here,
   // once, for every caller.
-  createMessage:  (eventId, channelType, msg)     => req('POST', `${base(eventId)}/channels/${mapChannel(channelType)}/messages`, msg).then(withMetadata),
+  // An email waits for the plan to be in the account (sendGate.gateSend), here,
+  // so no sheet can send around it.
+  createMessage:  async (eventId, channelType, msg) => {
+    if (msg && msg.deliver_email) await gateSend(eventId);
+    return req('POST', `${base(eventId)}/channels/${mapChannel(channelType)}/messages`, msg).then(withMetadata);
+  },
   updateMessage:  (eventId, messageId, patch)     => req('PATCH', `${base(eventId)}/messages/${messageId}`, patch),
   deleteMessage:  (eventId, messageId)            => req('DELETE', `${base(eventId)}/messages/${messageId}`),
   pinMessage:     (eventId, messageId, opts={})   => req('POST', `${base(eventId)}/messages/${messageId}/pin`, opts),
@@ -209,7 +215,7 @@ export const commApi = {
   // raw JPEG is the body; the server re-encodes it (backend invite_cards).
   uploadInviteCard: async (eventId, blob) => {
     if (!BASE) throw new Error('Comm API not configured');
-    const res = await fetch(`${BASE}/api/events/${encodeURIComponent(eventId)}/invite-card`, {
+    const res = await authedFetch(`${BASE}/api/events/${encodeURIComponent(eventId)}/invite-card`, {
       method: 'POST', headers: { 'Content-Type': 'image/jpeg', ...(await authHeaders()) }, body: blob,
     });
     if (!res.ok) throw new Error(`invite card → ${res.status}`);
