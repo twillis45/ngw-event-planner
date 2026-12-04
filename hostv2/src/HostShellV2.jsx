@@ -25179,7 +25179,7 @@ export default function HostShellV2() {
                                               'Buying at ' + w + ' — estimate re-priced to that channel when we have real numbers for it.');
                                           }}>
                                           {/* With a store priced, the grocery choice names it
-                                              (approved renders, 12/4/2026): "Harris Teeter",
+                                              (approved renders, 12/4/2026): the store's own name,
                                               not "Grocery". The value written stays the type. */}
                                           {shelf && priceStore && /grocery|supermarket/i.test(String(w)) ? priceStore.name : w}
                                         </button>
