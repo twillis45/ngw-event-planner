@@ -44,3 +44,7 @@ cal-wf-hostv4 exit=0
 swipe360 exit=0
 e2e exit=0
 calics exit=0
+calback exit=0
+parts exit=0
+e2e4 exit=0
+risks403 exit=0
