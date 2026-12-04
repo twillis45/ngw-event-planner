@@ -967,7 +967,10 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
   );
 
   const page = (
-        <section className={'inv2 ' + toneClass + (condensed ? ' answered' : '')} style={twoColumn ? undefined : { paddingTop: 14 }}>
+        // The guest's phone page sits 14px below the top; the host's framed
+        // preview starts on the card itself (coordinator, 12/4/2026: a dark
+        // strip ~15px tall showed above the cream card at 390).
+        <section className={'inv2 ' + toneClass + (condensed ? ' answered' : '')} style={twoColumn || preview ? undefined : { paddingTop: 14 }}>
           {/* ── The stationery — the approved remake: linen stock, letterpress,
               embossed crest, staged reveal, ONE ask, disclosure earned by the
               answer, countdown that condenses but never vanishes. ── */}
