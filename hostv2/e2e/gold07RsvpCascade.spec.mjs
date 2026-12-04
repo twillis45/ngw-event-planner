@@ -311,8 +311,12 @@ test.describe('GOLD-07 — a guest replies and the whole plan moves', () => {
     ];
 
     // ── 3 · THE HOST, BEFORE AND AFTER, ON THE SAME BUNDLE ───────────────
-    const before = await readHost(browser, null);
-    const after = await readHost(browser, rows);
+    // The two reads are independent (their own contexts, their own seeded
+    // plan), so they run side by side. Since the flip, Food, Your money and Who
+    // sits where are a part page with their list one tap down, and two walks in
+    // a row took 27.3s of the 30s budget on one desktop worker alone (final
+    // re-measure, 12/3/2026: over budget under a full run's load).
+    const [before, after] = await Promise.all([readHost(browser, null), readHost(browser, rows)]);
 
     // BOUNDARY 3 — the roster. The snake_case mapping is the only thing
     // standing between the wire and this row.
