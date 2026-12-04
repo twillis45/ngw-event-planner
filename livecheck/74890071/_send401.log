@@ -50,3 +50,12 @@ ok   {"QS":"default","W":1194,"k":"remind3","how":"rail","door":true,"sheet":tru
 ok   {"QS":"default","W":1194,"k":"msgs","how":".srail-row:visible","sheet":true,"nothingYet":false,"zero":false,"note":"Email history Email the app sends for you shows here after you sign in. Anything sent from this device still shows here.","side":false,"ok":true,"errs":[],"posts":[]}
 ok   {"QS":"default","W":1440,"k":"design","how":".srail-row:visible","kit":false,"oldPanel":true,"sheetTitle":"Invite page","ok":true,"errs":[],"posts":[]}
 ok   {"QS":"default","W":1440,"k":"qr","how":".srail-row:visible","kitGuests":true,"kitQr":false,"sheetTitle":"Scan to RSVP","ok":true,"errs":[],"posts":[]}
+ok   {"QS":"default","W":1440,"k":"remind","how":"rail","door":true,"sheet":true,"src":null,"add":"Add 15 reminders","side":false,"ok":true,"errs":[],"posts":[]}
+ok   {"QS":"default","W":1440,"k":"remind3","how":"rail","door":true,"sheet":true,"src":null,"add":"Add 17 reminders","side":false,"ok":true,"errs":[],"posts":[]}
+ok   {"QS":"default","W":1440,"k":"msgs","how":".srail-row:visible","sheet":true,"nothingYet":false,"zero":false,"note":"Email history Email the app sends for you shows here after you sign in. Anything sent from this device still shows here.","side":false,"ok":true,"errs":[],"posts":[]}
+ok   {"QS":"default","W":1920,"k":"design","how":".srail-row:visible","kit":false,"oldPanel":true,"sheetTitle":"Invite page","ok":true,"errs":[],"posts":[]}
+ok   {"QS":"default","W":1920,"k":"qr","how":".srail-row:visible","kitGuests":true,"kitQr":false,"sheetTitle":"Scan to RSVP","ok":true,"errs":[],"posts":[]}
+ok   {"QS":"default","W":1920,"k":"remind","how":"rail","door":true,"sheet":true,"src":null,"add":"Add 15 reminders","side":false,"ok":true,"errs":[],"posts":[]}
+ok   {"QS":"default","W":1920,"k":"remind3","how":"rail","door":true,"sheet":true,"src":null,"add":"Add 17 reminders","side":false,"ok":true,"errs":[],"posts":[]}
+ok   {"QS":"default","W":1920,"k":"msgs","how":".srail-row:visible","sheet":true,"nothingYet":false,"zero":false,"note":"Email history Email the app sends for you shows here after you sign in. Anything sent from this device still shows here.","side":false,"ok":true,"errs":[],"posts":[]}
+DONE 60/60 ok
