@@ -3,7 +3,7 @@
 // and email in both versions. Also add verification for those values." hostv2's
 // guest editor formatted the phone but never said a number was short, and
 // marked a bad email only for screen readers (aria-invalid, nothing on screen).
-// ContactInput uses lib/contactFormat's rules, the same as hostv4: a phone is
+// ContactInput uses lib/contactFormat's rules: a phone is
 // formatted when she leaves the field; after leaving it, what's wrong shows in
 // one line; an email is saved trimmed. The guest editor's Phone and Email use it.
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';

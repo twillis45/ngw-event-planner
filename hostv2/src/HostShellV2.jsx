@@ -2290,7 +2290,7 @@ export default function HostShellV2() {
 
   // Effective values: manual correction wins, then the parse, then the
   // playbook's own typical. The rules, and the reports behind each, live in
-  // lib/eventFromSentence (effectiveAnswers), shared with hostv4's Create.
+  // lib/eventFromSentence (effectiveAnswers).
   const createSaid = { fType, fGuests, fDate, fEndDate, fName, fCity, fBudget, fIsDestination, fOvernight, fTravelMode };
   const {
     effType, effGuests, effDate, effEndDate, effName, effCityText, effBudget,
@@ -8294,8 +8294,7 @@ export default function HostShellV2() {
 
   // Tasks: toggle done on the SAME timeline the readiness engine reads —
   // catching up genuinely closes the "Catch up on overdue planning" card.
-  // ONE TICK FOR A STEP (B2, 11/26/2026): lib/stepToggle, the same tick
-  // hostv4's day-before "Tonight" calls. It flips the step, marks what a shop
+  // ONE TICK FOR A STEP (B2, 11/26/2026): lib/stepToggle. It flips the step, marks what a shop
   // step names bought (raw feeds truth; unchecking never un-buys), records the
   // fact a tick stands for (factsATickRecords), and says when a send step sent
   // nothing; its message counts what is still open the way the checklist does.
@@ -9461,7 +9460,7 @@ export default function HostShellV2() {
   // + lib/download), with V2's guest fields mapped back to the canonical
   // column keys so the file round-trips through the NGW Native import.
   const exportGuestsCsv = () => {
-    // The same file hostv4's "Download the list" makes (lib/guestEdits).
+    // The file is built in lib/guestEdits.
     const f = guestListCsv(event);
     downloadCSV(f.filename, f.content);
     toast(f.msg);
@@ -10044,7 +10043,7 @@ export default function HostShellV2() {
         savedEv = own;
       }
     } else if (activeCustom) {
-      // One edit to one saved event: the same function hostv4 saves through.
+      // One edit to one saved event.
       // It reads the committed list, so back-to-back edits build on the
       // preceding successful write, even before React has rendered it.
       result = patchSavedEvent(eventId, obj, { fallback: customs, reason: 'hostshell:patch-event' });
@@ -10355,8 +10354,8 @@ export default function HostShellV2() {
     setHelperSend({ taskId, busy: true });
     const r = await mintHelperLinkResult(event.id, resp.helperName);
     if (!r.ok) { setHelperSend({ taskId, error: helperMintWhy(r.kind, first) }); return; }
-    // The message, text-or-share and email are lib/helperJob (B3, 11/26/2026),
-    // the same send hostv4's "Your day crew" makes. EMAIL GOES FROM THE APP
+    // The message, text-or-share and email are lib/helperJob (B3, 11/26/2026).
+    // EMAIL GOES FROM THE APP
     // (owner, 11/20/2026): a helper with an email has its own button, "Email
     // <name> their job" (emailHelperFor); this one is the phone's text, or the
     // share sheet when there is no number.
@@ -10503,7 +10502,7 @@ export default function HostShellV2() {
   // Host-attested, exactly like `handed_off`. The app writes down what the host
   // says and never upgrades it into a claim of its own.
   const markTold = (guestId, name, channel) => {
-    // A record only; the same edit hostv4 saves (lib/guestEdits).
+    // A record only (lib/guestEdits).
     const ed = toldEdit(event, guestId, name, channel, new Date().toISOString());
     patchEvent(ed.patch, ed.msg);
   };
@@ -10625,7 +10624,7 @@ export default function HostShellV2() {
   // A LOCKED COUNT MOVES WITH THE HOST'S EDIT (single-source audit 11/18/2026):
   // guestCountFor reads guestCount first, so writing only the estimate left a
   // locked 40 on screen under a toast saying 41.
-  // Guest edits are built in lib/guestEdits, so hostv4 changes a plan the same way.
+  // Guest edits are built in lib/guestEdits.
   const setGuests = (n) => { const ed = countEdit(event, n); return patchEvent(ed.patch, ed.msg); };
   // The count RESOLUTION rows — shared by the 'count' editor and the guests
   // editor's drift bridge (W14): when the caterer's number and the confirmed
@@ -11352,7 +11351,7 @@ export default function HostShellV2() {
       try { return lodgingBasisFor(event); } catch (_e) { return null; }
     })();
     // ONE BUDGET QUESTION (11/26/2026): the band, its tiers and the stay's floor
-    // come from lib/budgetChoices, the answer hostv4 reads too.
+    // come from lib/budgetChoices.
     const _bc = (() => { try { return budgetChoices(event, foodPP); } catch (_e) { return null; } })();
     const est = _bc ? _bc.est : null;
     // HOST MODEL: one number (event.totalBudget). Offered three ways — the
@@ -11451,7 +11450,7 @@ export default function HostShellV2() {
       // ── THE BUDGET QUESTION IN THE NEW STRUCTURE (owner, 11/26/2026: "As
       // rendered is fine"; UX_12 decisions A + T2, v4 paused) ──────────────
       // One question, its choices, one button. The choices are the shared
-      // answer (lib/budgetChoices, the list hostv4 shows): Lean, Mid-range,
+      // answer (lib/budgetChoices): Lean, Mid-range,
       // All-out, and "Covers your plan" when the plan's lines cost more than
       // any tier; the lit figure is picked. The picked figure is the big
       // number with its per-head (T2), marked as an estimate where the
@@ -11593,8 +11592,7 @@ export default function HostShellV2() {
     // they create after arriving from an invite or a vendor brief, then spent.
     const arrivedFrom = !redoId ? arrival : null;
     // THE EVENT, FROM HER SENTENCE (owner, 11/26/2026: "start Create"). Built by
-    // lib/eventFromSentence, the same builder hostv4's Create uses, so the same
-    // words make the same plan in both apps. What it keeps, and why, is there.
+    // lib/eventFromSentence. What it keeps, and why, is there.
     const ev = eventFromSentence({
       text: smartText, parsed, said: createSaid, profile, customs,
       id: newId, rsvpCode: priorCode || mintRsvpToken(), arrivedFrom,
@@ -11834,8 +11832,8 @@ export default function HostShellV2() {
   const ros = useMemo(() => {
     // ROS day dimension (P1, 2026-07-28): mid-span the Day stage runs TODAY's
     // rows — day K keeps day-K rows plus the dayless single-day cues on day 1.
-    // Pre-event and single-day: the full program. lib/dayOfEdits todaysRos, the
-    // reader hostv4's The Day uses too (11/26/2026).
+    // Pre-event and single-day: the full program. lib/dayOfEdits todaysRos
+    // (11/26/2026).
     try { return todaysRos(event, new Date()); } catch { return Array.isArray(event.ros) ? event.ros : []; }
   }, [event]);
   // Day-of ruling state 3: solemn events drop the count, soften verbs, lean the serif.
@@ -12152,7 +12150,7 @@ export default function HostShellV2() {
   // THE DAY'S WEATHER (owner, 11/26/2026: "Yes build the weather line and rain
   // actions"). On the day, the forecast for any event: the plain line, and what
   // it asks of arrivals (rain: a spot for wet coats, a note to guests; snow or
-  // ice: the path). lib/weather dayWeather, the one hostv4's The Day reads.
+  // ice: the path). lib/weather dayWeather.
   // `title` names the day when the card rides in the day-before plan
   // (lib/dayBefore dayWeatherLabel: "Tomorrow’s weather").
   const dayWeatherCard = (title) => {
@@ -22315,7 +22313,7 @@ export default function HostShellV2() {
                 const draftSubject = (draftInvite(event, profile, { voice: (sheet.voices && sheet.voices[draftTone]) ? draftTone : 'as-written' }) || {}).subject || 'You’re invited';
                 const { subject, body } = inviteSubjectAndBody(shownDraft(), draftSubject);
                 const cardVersion = await ensureInviteCard(event);
-                // The email and its refusals are lib/inviteSend's, the same as hostv4's.
+                // The email and its refusals are lib/inviteSend's.
                 return emailInviteTo(event, g, { subject, body, cardVersion, hostName: profile && profile.name,
                   replyTo: (session && session.user && session.user.email) || '' });
               };
@@ -22328,7 +22326,7 @@ export default function HostShellV2() {
               const sendNudgeTo = async (g) => {
                 const draftSubject = (draftRsvpChase(event, profile) || {}).subject || 'Can you make it?';
                 const { subject, body } = inviteSubjectAndBody(shownDraft(), draftSubject);
-                // The email and its refusals are lib/inviteSend's, the same as hostv4's.
+                // The email and its refusals are lib/inviteSend's.
                 return emailNudgeTo(event, g, { subject, body, hostName: profile && profile.name,
                   replyTo: (session && session.user && session.user.email) || '' });
               };
@@ -22358,7 +22356,7 @@ export default function HostShellV2() {
               const saveInviteDraft = () => {
                 const c = draftVoiceCtx();
                 const offered = sheet.voices ? !!sheet.voices[draftTone] : voicesFor(c.audience, c.sombre).includes(draftTone);
-                // The same edit hostv4 saves (lib/inviteMessageDraft).
+                // The edit is lib/inviteMessageDraft's.
                 const ed = saveDraftEdit({
                   body: shownDraft(), voice: offered ? draftTone : 'as-written', edited: draftBody != null,
                   line: String(event.deckLine || '').trim(), now: new Date().toISOString(),

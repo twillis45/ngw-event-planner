@@ -57,8 +57,7 @@ export default function InviteDesignSheet({
   const [contactErr, setContactErr] = useState('');
   const photoUrl = useMyHostPhoto((profile && profile.hostPhoto) || null);
 
-  // The suggested line saved unchanged is stored empty (lib/inviteDesign, the
-  // one rule hostv4 saves through too).
+  // The suggested line saved unchanged is stored empty (lib/inviteDesign).
   const stored = storedInviteMessage(event, message);
   const first = String(host || '').trim().split(/\s+/)[0] || '';
   const draft = useMemo(() => ({

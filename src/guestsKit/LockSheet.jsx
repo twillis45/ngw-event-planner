@@ -1,4 +1,4 @@
-// hostv4 LOCK THE COUNT (owner, 11/25/2026: "the Guests page's bottom button
+// LOCK THE COUNT (owner, 11/25/2026: "the Guests page's bottom button
 // after the reply-by date, and nowhere else"). hostv2's count lock, word for
 // word, through lib/guestEdits: set it at the confirmed yeses (covers, not
 // rows: a yes can bring a +1 or kids), or at the number planned around; once

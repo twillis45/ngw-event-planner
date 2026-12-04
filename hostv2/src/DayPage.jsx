@@ -108,8 +108,8 @@ export default function DayPage(props) {
                     </span>
                     <button className="mini" onClick={() => {
                       try {
-                        // lib/dayOfEdits addMomentEdit (B7, 11/26/2026), the add
-                        // hostv4's The Day makes: the WHOLE effective run plus the
+                        // lib/dayOfEdits addMomentEdit (B7, 11/26/2026), the add:
+                        // the WHOLE effective run plus the
                         // moment, rosEdited (WAVE-B's ownership rule). It used to
                         // append to today's rows, which on a trip saved over the
                         // other days.
@@ -133,7 +133,7 @@ export default function DayPage(props) {
   const dayOfRc = (() => { try { return dayOfList(event); } catch { return null; } })();
   const dayOfCard = (eyebrow) => {
                 // What is checked, and each tick, are lib/dayOfEdits (dayOfList,
-                // dayOfTickEdit): the same reads and writes as hostv4's The Day.
+                // dayOfTickEdit).
                 const rc = dayOfRc;
                 if (!rc || !rc.items || !rc.items.length) return null;
                 const checked = (event.safetyChecked && typeof event.safetyChecked === 'object') ? event.safetyChecked : {};
@@ -364,8 +364,8 @@ export default function DayPage(props) {
               {dayAlerts.filter(a => !(foldDay && a.id === 'heads-next')).map(a => {
                 // THEY'RE HERE (owner, 11/26/2026: "Yes add They're here to hostv2").
                 // A vendor's late or arrival alert carries the one tap that ends it:
-                // lib/dayOfEdits vendorArrivalEdit, the arrivalStatus the alert reads
-                // (hostv4's Vendors today writes the same). No screen here wrote it,
+                // lib/dayOfEdits vendorArrivalEdit, the arrivalStatus the alert reads.
+                // No screen here wrote it,
                 // so "X hasn't arrived" could not be cleared.
                 const arrivalOf = /^(?:ov|confirm)-(.+)$/.exec(String(a.id || ''));
                 return (

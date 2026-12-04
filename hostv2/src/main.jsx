@@ -95,7 +95,7 @@ const rsvpCode = (() => {
 
 // ?invite-preview=PLAN_ID (owner, 11/26/2026: "start the invite preview"): the
 // guest's own invite page for a plan saved in THIS browser, in preview mode —
-// nothing fetched, sent, counted or stored. hostv4's Your invite frames it, so
+// nothing fetched, sent, counted or stored. The Guests kit's Your invite frames it, so
 // the host sees exactly what a guest opens without a copy of the page.
 const invitePreviewId = (() => {
   try { return new URLSearchParams(window.location.search).get('invite-preview'); } catch { return null; }

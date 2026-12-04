@@ -1,4 +1,4 @@
-// hostv4 NUDGE THE ONES WHO HAVEN'T REPLIED (owner, 11/25/2026: "start the
+// NUDGE THE ONES WHO HAVEN'T REPLIED (owner, 11/25/2026: "start the
 // nudge and lock count flow"). The feature map's nudge sheet, on the same
 // steps hostv2 nudges with:
 //   - who: everyone whose invite went out, has not replied and was not nudged

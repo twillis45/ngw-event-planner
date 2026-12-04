@@ -1,6 +1,6 @@
-// hostv4 SEND THE INVITE (owner, 11/25/2026: "Use the hostv2 sign-in for
+// SEND THE INVITE (owner, 11/25/2026: "Use the hostv2 sign-in for
 // sending in hostv4"). The send sheet of the feature map, built on the shared
-// steps both shells send with:
+// send steps:
 //   - the account: the session hostv2 signed in (same origin); signed out, it
 //     says so and opens the current app to sign in;
 //   - the reply link, checked before anything goes out (lib/inviteSend);
