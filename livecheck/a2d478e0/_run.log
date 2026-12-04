@@ -13,3 +13,85 @@ viewport 1024x1366
   [390x844] PASS board
   [834x1194] PASS board
   [1024x1366] PASS board
+  [390x844] FAIL whats-counted — parts that did not open a section: Date & time, Where it happens, Guests handled›, DIY, or bring, Follow up with, Expected costs are
+  [834x1194] FAIL whats-counted — parts that did not open a section: Date & time, Where it happens, Guests handled›, DIY, or bring, Follow up with, Expected costs are
+  [834x1194] FAIL menu — menu lacks: Venue, Guests & invite, The spread & shopping, Your money, People you’re hiring, Space, seats & helpers, Who sits where, Your checklist, Calendar, Calls to make, What could go wrong, Messages, Split the costs, Make it yours
+  [1024x1366] FAIL whats-counted — parts that did not open a section: Date & time, Where it happens, Guests handled›, DIY, or bring, Follow up with, Expected costs are
+  [1024x1366] PASS menu
+  [834x1194] FAIL section: Venue — locator.click: Timeout 8000ms exceeded.
+  [1024x1366] FAIL section: Venue — page.waitForFunction: Timeout 12000ms exceeded.
+  [390x844] FAIL menu — locator.waitFor: Timeout 15000ms exceeded.
+  [834x1194] FAIL section: Guests & invite — locator.click: Timeout 8000ms exceeded.
+  [1024x1366] PASS section: Guests & invite
+  [834x1194] FAIL section: The spread & shopping — locator.click: Timeout 8000ms exceeded.
+  [390x844] FAIL section: Venue — locator.waitFor: Timeout 15000ms exceeded.
+  [834x1194] FAIL section: Your money — locator.click: Timeout 8000ms exceeded.
+  [1024x1366] FAIL section: The spread & shopping — page.waitForFunction: Timeout 12000ms exceeded.
+  [834x1194] FAIL section: People you’re hiring — locator.click: Timeout 8000ms exceeded.
+  [390x844] FAIL section: Guests & invite — locator.waitFor: Timeout 15000ms exceeded.
+  [1024x1366] FAIL section: Your money — page.waitForFunction: Timeout 12000ms exceeded.
+  [834x1194] FAIL section: Space, seats & helpers — locator.click: Timeout 8000ms exceeded.
+  [1024x1366] PASS section: People you’re hiring
+  [834x1194] FAIL section: Who sits where — locator.click: Timeout 8000ms exceeded.
+  [390x844] FAIL section: The spread & shopping — locator.waitFor: Timeout 15000ms exceeded.
+  [1024x1366] FAIL section: Space, seats & helpers — page.waitForFunction: Timeout 12000ms exceeded.
+  [834x1194] FAIL section: Your checklist — locator.click: Timeout 8000ms exceeded.
+  [834x1194] FAIL section: Calendar — locator.click: Timeout 8000ms exceeded.
+  [390x844] FAIL section: Your money — locator.waitFor: Timeout 15000ms exceeded.
+  [1024x1366] FAIL section: Who sits where — page.waitForFunction: Timeout 12000ms exceeded.
+  [1024x1366] PASS section: Your checklist
+  [1024x1366] PASS section: Calendar
+  [1024x1366] PASS section: Calls to make
+  [1024x1366] PASS section: What could go wrong
+  [1024x1366] PASS section: Messages
+  [1024x1366] PASS section: Split the costs
+  [834x1194] FAIL section: Calls to make — locator.click: Timeout 8000ms exceeded.
+  [834x1194] FAIL section: What could go wrong — locator.click: Timeout 8000ms exceeded.
+  [390x844] FAIL section: People you’re hiring — locator.waitFor: Timeout 15000ms exceeded.
+  [1024x1366] FAIL section: Make it yours — page.waitForFunction: Timeout 12000ms exceeded.
+  [1024x1366] PASS section: You & settings
+  [834x1194] FAIL section: Messages — locator.click: Timeout 8000ms exceeded.
+  [1024x1366] PASS the-day
+  [1024x1366] PASS after
+  [390x844] FAIL section: Space, seats & helpers — locator.waitFor: Timeout 15000ms exceeded.
+  [834x1194] FAIL section: Split the costs — locator.click: Timeout 8000ms exceeded.
+  [1024x1366] PASS name-straight-seeded
+  [834x1194] FAIL section: Make it yours — locator.click: Timeout 8000ms exceeded.
+  [1024x1366] PASS name-straight-created
+  [390x844] FAIL section: Who sits where — locator.waitFor: Timeout 15000ms exceeded.
+  [834x1194] FAIL section: You & settings — locator.click: Timeout 8000ms exceeded.
+  [1024x1366] PASS name-curly-seeded
+  [834x1194] PASS the-day
+  [834x1194] PASS after
+  [1024x1366] PASS name-curly-created
+  [1024x1366] PASS guest-invite
+  [390x844] FAIL section: Your checklist — locator.waitFor: Timeout 15000ms exceeded.
+  [1024x1366] PASS short-landscape-1024x768
+viewport 1194x834
+  [834x1194] FAIL name-straight-seeded — locator.click: Timeout 8000ms exceeded.
+  [1194x834] PASS new-create-screen
+  [1194x834] PASS new-reveal
+  [834x1194] PASS name-straight-created
+  [1194x834] PASS new-plan-open
+  [390x844] FAIL section: Calendar — locator.waitFor: Timeout 15000ms exceeded.
+  [1194x834] PASS board
+  [834x1194] FAIL name-curly-seeded — locator.click: Timeout 8000ms exceeded.
+  [390x844] FAIL section: Calls to make — locator.waitFor: Timeout 15000ms exceeded.
+  [834x1194] PASS name-curly-created
+  [834x1194] PASS guest-invite
+viewport 1440x900
+  [1440x900] PASS new-create-screen
+  [1440x900] PASS new-reveal
+  [1440x900] PASS new-plan-open
+  [390x844] FAIL section: What could go wrong — locator.waitFor: Timeout 15000ms exceeded.
+  [1440x900] PASS board
+  [390x844] FAIL section: Messages — locator.waitFor: Timeout 15000ms exceeded.
+  [1194x834] FAIL whats-counted — parts that did not open a section: Date & time, Where it happens, Guests handled›, DIY, or bring, Follow up with, Expected costs are
+  [1194x834] PASS menu
+  [1194x834] FAIL section: Venue — page.waitForFunction: Timeout 12000ms exceeded.
+  [390x844] FAIL section: Split the costs — locator.waitFor: Timeout 15000ms exceeded.
+  [1194x834] PASS section: Guests & invite
+  [390x844] FAIL section: Make it yours — locator.waitFor: Timeout 15000ms exceeded.
+  [1440x900] FAIL whats-counted — parts that did not open a section: Date & time, Where it happens, Guests handled›, DIY, or bring, Follow up with, Expected costs are
+  [1440x900] PASS menu
+  [1194x834] FAIL section: The spread & shopping — page.waitForFunction: Timeout 12000ms exceeded.
