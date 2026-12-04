@@ -10,7 +10,7 @@
 // until Supabase Auth is wired. It is sent as X-Planner-Token.
 import { supabase, isSupabaseConfigured } from './supabaseClient';
 import { isSignedIn, authedFetch } from './apiAuth';
-import { gateSend } from './sendGate';
+import { gateSend } from './sendGated';
 import { setStripeConfigured, setStripeCanHonourPurchases, setPassSalesPaused } from './stripeApi';
 import { setPassPriceTest } from './passPrice';
 

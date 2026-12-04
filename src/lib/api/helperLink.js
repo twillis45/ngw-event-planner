@@ -19,7 +19,7 @@
 // dev-token fallback of its own — authHeadersDoesNotGrowAgain.test.js holds the
 // line at nine copies, and this is not a tenth.
 import { authHeaders, authedFetch } from '../apiAuth';
-import { gateSend, isSendGated } from '../sendGate';
+import { gateSend, isSendGated } from '../sendGated';
 import { appEmailWords } from '../appEmail';
 
 const BASE = process.env.REACT_APP_API_BASE_URL;
