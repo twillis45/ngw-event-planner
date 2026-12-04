@@ -54,6 +54,30 @@ Before that, 2026-11-02 (sixtieth entry:
 - **Tests:** `aReplyKeepsTheInvitedGuest.test.js` (jest, with 3 sweeps), `backend/tests/test_reply_keeps_the_invited_guest.py`, `hostv2/e2e/aReplyKeepsTheInvitedGuest.spec.mjs`. All red on main first. The text-gate baseline stays 76: the new shell is proved by the e2e, not a source read.
 - **Not fixed (reported):** text/SMS invites still carry the shared link (there is no endpoint that mints a token for a text). The same-device local outbox carries `guestToken`, not `guestId`. Rows filled before this fix have no `contactFromReply` marker, so a withdrawn reply keeps that contact.
 
+## December 4, 2026 — the iPad pane says what it shows (branch `ipad-shell-nits`, not merged)
+
+- **Ask (live check of v2026.12.04.1, the default shell):** three visual bugs beside the sidebar.
+  - (a) At 1194 on Next step, the pane's bar said "Vendors" (the question's part, `areaLabelFor` of the ribbon's now-part) over "Pay your caterer."
+  - (b) At 1194 a second ☰ (`.ev-eyebrow.tt-menu`) sat in the pane header beside the sidebar.
+  - (c) In light, "Then, in order" is a card; the sidebar layout's `padding:0 40px …` zeroed its top inset under 1280, so the heading sat on the card's top border (measured 0px; every other light card heading is 16px).
+- **Fix:**
+  - (a) `HostShellV2.jsx`: the detail bar names the place, "Next step" (from `SHELL_TABS`), as the sidebar and the upright 820 bar already do.
+  - (b) New `sideIsTheMenu` = `shellSide && bp !== 'desktop'` (the iPad band, 1024–1279). `titleHead` gets no ☰ then (Next step, Your plan, The Day); `AfterPage.jsx` takes the same flag and skips its two ☰ copies. `.tt-r1` keeps a 46px min-height beside the sidebar, so the date line sits where it did and clears the bar. Upright 820 (no sidebar) keeps the pane bar's ☰.
+  - 🔴 **Why not at 1280+:** the first cut removed the ☰ at every sidebar width and 13 desktop tests failed. `theShellListsWearTheFrame` pins "the ☰ menu (?shell=new)" at 1920. `aHostCanTurnAnalyticsOff`, `theDeviceNotificationsRow`, `theSignInTrapsAreClosed` and `a11yFloor` reach You & settings or a dialog through it at 1440. Those tests were not changed. Desktop keeps the ☰ until the owner rules that the Menu sheet can go there too. A 13" iPad Pro held sideways (1366 wide) is `desktop` and keeps it as well.
+  - (c) `styles.css`: light `.then-fold` on the sidebar's Next step gets `padding-top: var(--sp-4)`.
+- **Tests:** e2e `theIpadPaneSaysWhatItShows` (13 tests, self-pinned 820–1440, dark and light). Red on main: (a) 4/4, (b) 2/3 in the iPad band (1194x834 and 1024x768; 1024x1366 tall-rail already drew none), (c) 3/3; the 820 controls passed. The 1440 control holds that the ☰ stays from 1280. Green here.
+- **Systematic (coordinator, owner rule 12/4: "Fixes have to be systematic").** Each nit is a class, fixed at one source, held by a sweep over every page:
+  - (a) Class: a pane bar's title comes from the pane. One source, `paneTitle(view)` in `HostShellV2.jsx`, names all three pane bars (upright 820, the sidebar's list and detail bars).
+  - (b) Class: one menu per layout. One flag, `headerMenu = !ttHead && !sideIsTheMenu`, decides every board-header ☰: `titleHead`, the board eyebrow, `DayPage.jsx` (both branches) and `AfterPage.jsx` (both). Where it is false, the header shows only the Sample line.
+  - (c) Class: card headings sit on one inset, `--sp-4`. Dark `.who-confirmed` was on `--sp-3` (12px); it is `--sp-4` now, in both themes.
+  - Sweep: e2e `theSweepHoldsTheShell` (8 tests, self-pinned). It opens every place, sidebar section and loose plan part (24 pages at 1194 and 820; the 4 tabs at 390) and checks: (a) every seen pane bar names the place (1194, 820); (b) the seen ☰ count is 0 at 1194, 1 at 820 (at most 1 under a modal sheet), 0 at 390; (c) every bordered card's heading content sits 16px inside it (1194 light and dark, 390 light). "Seen" is occlusion-aware (`elementFromPoint`).
+  - Instances the sweeps found: (b) The Day at 1194 drew "Sample · Menu" ☰ beside the sidebar; (c) dark "Who's confirmed" at 12px. Both red on `4b59ff0`, green here. (a) found none beyond the reported Next step bar. Noted, not changed: at 820 a section or part opens as a sheet over the pane, so the pane bar beneath (scrimmed) still reads the place under it.
+- **Screens:** `hostv2/review-shots/2026-12-04-ipad-shell-nits/` (before/after at 1194 and 390, dark and light; 390 and 820 are pixel-identical before and after; plus the sweep's two finds at 1194 dark, `*-the-day.png` and `*-whos-confirmed.png`, before = `4b59ff0`).
+- **whatsNew:** "A tidier iPad screen", no `through` (the coordinator sets it at release).
+- **Known limits (coordinator rulings, 12/4):**
+  - The ☰ stays beside the sidebar from 1280 up; removing it on desktop is parked for an owner ruling (pinned tests above stay as they are).
+  - A 13" iPad Pro held sideways (1366 wide) is `desktop` for now, so it keeps the ☰ beside the sidebar.
+
 ## December 3, 2026 (evening) — pescatarians alone get a fish main (branch `pescatarian-fish-main`, not merged)
 
 - **Ask (owner decision, option B, 12/3/2026 about 5:47 PM EST):** when the only guests the menu doesn't cover are pescatarians, add a fish main sized to them instead of the meatless main. When anyone else needs the meatless main, pescatarians keep joining it (one added dish, never two). A menu with fish or seafood adds nothing.
