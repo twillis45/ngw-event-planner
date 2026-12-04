@@ -14475,7 +14475,7 @@ export default function HostShellV2() {
                 </button>
               )}
               {/* The over-budget panel, right under the handle (see bopUnderFold). */}
-              {bopUnderFold && <div className="bop-fold">{overPanelEl('fold')}</div>}
+              {bopUnderFold && overPanelEl('fold')}
               {/* THEN — the wired hero's path (queue positions 2+), folded below the first
                   screen (host "push THEN rows below fold"). Same rows, same routes — just not
                   competing with the one thing. */}
