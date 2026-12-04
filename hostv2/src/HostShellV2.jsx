@@ -322,6 +322,7 @@ import { isFoodPricesConfigured, getFoodPriceFactor } from '@app/lib/foodPrices'
 import { layerForLine, storePriceIndex, layerCoverage, coverageNote, storeSellsNoAlcohol, noAlcoholNote } from '@app/lib/priceLayers';
 import { storeTotalsOf, lineFigure, walkInRange, shoppingBar, splitBundles, storeMathLine } from '@app/lib/shoppingPriceRule';
 import { rowWords, amountLine } from './shoppingRowWords';
+import { swipeIntent, swipeOutcome, swipeLabel } from './rowSwipe';
 import './shoppingList.css';
 import { isStorePricesConfigured, nearbyStores, parsePlace, storePrices, STORE_FAMILY, STORE_FAMILY_SHORT, STORE_FAMILY_TEACH } from '@app/lib/storePrices';
 import { quickAccountabilityForVendor, inferPromisesFromVendor, promiseNeedsHost } from '@app/lib/vendorAccountability/derive';
@@ -3733,6 +3734,11 @@ export default function HostShellV2() {
   const [receiptDraft, setReceiptDraft] = useState(''); // the list's one receipt total, while it is typed
   const [receiptRefused, setReceiptRefused] = useState(''); // why that total can't be shared, in plain words
   const [storeMenuOpen, setStoreMenuOpen] = useState(false); // the list's "All stores ⌄" menu
+  // A row being swiped at the store ({ id, dx, dir }), and the gesture's own
+  // bookkeeping. `swipedAt` swallows the click a finished swipe would send.
+  const [rowSwipe, setRowSwipe] = useState(null);
+  const swipeRef = useRef(null);
+  const swipedAt = useRef(0);
   const [budgetFoldOpen, setBudgetFoldOpen] = useState(false); // budget editor folds once a number exists
   const [foodSect, setFoodSect] = useState({}); // dietary/choices/sourcing folds
   // "What's in the estimate" — the meta block's disclosure (owner picked board
@@ -24648,7 +24654,8 @@ export default function HostShellV2() {
                           const m = { ...(event.foodSkip || {}) }; delete m[it.id];
                           patchEvent({ foodSkip: m }, name + ' is back in the total.');
                         };
-                        const toggle = () => { if (it.skipped) { restore(); return; } toggleGot(it, cost); };
+                        const toggle = () => { if (Date.now() - swipedAt.current < 450) return; if (it.skipped) { restore(); return; } toggleGot(it, cost); };
+                        const swipeHere = rowSwipe && rowSwipe.id === it.id ? rowSwipe : null;
                         // Host-added lines carry a single committed cost (event.foodAdd's
                         // cost — never a range), so no invented spread. Blank/$0 at add
                         // time is an honest state, not a fake number: "bringing it" when
@@ -24765,12 +24772,46 @@ export default function HostShellV2() {
                           };
                           return (
                             <Fragment key={it.id}>
-                            <div className={'frow food-row' + (got ? ' got' : '') + (it.skipped ? ' skipped' : '') + (shopStore ? ' run' : '') + (showPaid ? ' has-paid' : '')}
-                              data-food-row={it.id} style={{ animation: rowEnter(i) }}>
+                            <div className={'frow food-row' + (got ? ' got' : '') + (it.skipped ? ' skipped' : '') + (shopStore ? ' run' : '') + (showPaid ? ' has-paid' : '') + (swipeHere ? ' swiping' : '')}
+                              data-food-row={it.id} data-swipe={swipeHere ? swipeHere.dir : undefined}
+                              style={{ animation: rowEnter(i), ...(swipeHere ? { '--sx': swipeHere.dx + 'px' } : null) }}
+                              // ── SWIPE AT THE STORE (slice 4, approved renders 12/4/2026) ──
+                              // Right = bought (Undo in the toast); left = Skip (a plan
+                              // line, amber) or Remove (her own line, red). Touch only
+                              // (rowSwipe): a trackpad's sideways scroll never swipes.
+                              onPointerDown={(e) => {
+                                if (e.pointerType !== 'touch' || it.skipped) return;
+                                swipeRef.current = { id: it.id, x: e.clientX, y: e.clientY, dx: 0, dir: null, pointerType: e.pointerType };
+                              }}
+                              onPointerMove={(e) => {
+                                const r = swipeRef.current;
+                                if (!r || r.id !== it.id) return;
+                                const dx = e.clientX - r.x; const dy = e.clientY - r.y;
+                                const dir = r.dir || swipeIntent({ dx, dy, pointerType: e.pointerType });
+                                if (!dir) return;
+                                r.dir = dx > 0 ? 'right' : 'left'; r.dx = dx;
+                                setRowSwipe({ id: it.id, dx, dir: r.dir });
+                              }}
+                              onPointerUp={() => {
+                                const r = swipeRef.current; swipeRef.current = null;
+                                if (!r || r.id !== it.id || !r.dir) return;
+                                swipedAt.current = Date.now();
+                                setRowSwipe(null);
+                                const out = swipeOutcome({ dx: r.dx, pointerType: r.pointerType }, it, got);
+                                if (out === 'bought') patchEvent({ foodGot: { ...(event.foodGot || {}), [it.id]: true } }, name + ' bought');
+                                else if (out === 'skip') patchEvent({ foodSkip: { ...(event.foodSkip || {}), [it.id]: true } }, name + ' skipped and out of the total');
+                                else if (out === 'remove') patchEvent({ foodAdd: (event.foodAdd || []).filter((a) => a.id !== it.id) }, name + ' removed');
+                              }}
+                              onPointerCancel={() => { swipeRef.current = null; setRowSwipe(null); }}>
+                              {swipeHere ? (() => {
+                                const lab = swipeLabel(swipeHere.dir, it);
+                                return <span className={'fswipe-l ' + lab.tone + ' ' + swipeHere.dir} aria-hidden="true">{lab.text}</span>;
+                              })() : null}
                               {checkBtn}
                               <button type="button" className="f-body" aria-expanded="false"
                                 aria-label={it.skipped ? 'Bring back ' + name : 'Open ' + name}
                                 onClick={() => {
+                                  if (Date.now() - swipedAt.current < 450) return; // the click a swipe sends
                                   if (it.skipped) { restore(); return; }
                                   setTuneCost(real ? paidText(it.locked) : ''); setFoodTune(it.id);
                                 }}>
@@ -24829,7 +24870,7 @@ export default function HostShellV2() {
                               <div className="f-paid-row" data-paid-row={it.id}>
                                 <label className="f-paid-l" htmlFor={'rowpaid-' + it.id}>Paid</label>
                                 <span className="f-paid-box">$
-                                  <input id={'rowpaid-' + it.id} key={'rowpaid-' + it.id + ':' + (real ? it.locked : '')} type="text" inputMode="decimal" autoComplete="off"
+                                  <input id={'rowpaid-' + it.id} key={'rowpaid-' + it.id + ':' + (real ? it.locked : '')} type="text" inputMode="decimal" enterKeyHint="done" autoComplete="off"
                                     defaultValue={real ? paidText(it.locked) : ''}
                                     placeholder={estPaid > 0 ? String(estPaid) : '0'}
                                     aria-label={'What you paid for ' + name}
@@ -25188,28 +25229,63 @@ export default function HostShellV2() {
                               tap makes, so it's undoable (patchEvent generic undo) and
                               prices stay optional. Only when 2+ remain (one line is
                               faster tapped directly). */}
-                          {runLeft.length >= 2 && (() => {
-                            const markAllInStore = () => {
-                              const next = { ...(event.foodGot || {}) };
-                              runLeft.forEach(it => { next[it.id] = true; });
-                              let ns = null;
-                              try { ns = hostSpending({ ...event, foodGot: next }, foodPP.priceFactor).spent; } catch { ns = null; }
-                              patchEvent({ foodGot: next }, `Marked all ${runLeft.length} lines at ${runName} bought` + (ns != null ? ` — spent is now ${fmt(ns)}.` : '.'));
-                            };
-                            return (
-                              <button className="mini run-all" style={{ marginBottom: 10 }} onClick={markAllInStore}>
-                                Got everything at {runName} — mark all {runLeft.length} bought
-                              </button>
-                            );
-                          })()}
                         </>
                       )}
                       {/* EVERY GROUP BOUGHT: the whole list is one line (owner,
                           render 8, 11/24/2026) until "Show the list". */}
-                      {(!shopStore && !reopened.isOpen('shop:all', shopTally.done) && shopTally.done
-                        && !items.some(it => it.id === sheet.focus || it.id === foodTune))
-                        ? <DoneFold all text={`All ${shopTally.total} bought`} onOpen={() => reopened.reopen('shop:all')} />
-                        : groupRows}
+                      {(() => {
+                        // EVERY LINE BOUGHT: the whole list is one line, in a run too
+                        // (owner, render 8; slice 4 step 13).
+                        if (!reopened.isOpen('shop:all', shopTally.done) && shopTally.done
+                          && !items.some(it => it.id === sheet.focus || it.id === foodTune)) {
+                          return <DoneFold all text={`All ${shopTally.total} bought`} onOpen={() => reopened.reopen('shop:all')} />;
+                        }
+                        if (!shopStore) return groupRows;
+                        // ── THE RUN FOLDS WHEN IT'S DONE (slice 4, approved renders) ──
+                        // "13 bought at Harris Teeter · Show": her Paid boxes stay
+                        // reachable through Show. Then the next store with lines left.
+                        const runDone = runLeft.length === 0 && items.length > 0;
+                        const runKey = 'run:' + shopStore;
+                        if (runDone && !reopened.isOpen(runKey, runDone)) {
+                          const nextStore = (() => {
+                            const keys = [...(priceStore ? [PRICED_RUN] : []), ...stores].filter((k) => k !== shopStore);
+                            for (const k of keys) {
+                              const left = activeAll.filter((it) => !(event.foodGot || {})[it.id] && inStoreFor(it, k)).length;
+                              if (left > 0) return { key: k, left, name: k === PRICED_RUN ? priceStore.name : k };
+                            }
+                            return null;
+                          })();
+                          return (
+                            <div data-run-fold>
+                              <DoneFold all text={`${items.length} bought at ${runName}`} showLabel="Show" onOpen={() => reopened.reopen(runKey)} />
+                              {nextStore ? (
+                                <div className="run-next" data-run-next>
+                                  <span className="rn-t">{nextStore.left} left at {nextStore.name}</span>
+                                  <button type="button" className="mini" onClick={() => setShopStore(nextStore.key)}>Switch to {nextStore.name}</button>
+                                </div>
+                              ) : null}
+                            </div>
+                          );
+                        }
+                        return (
+                          <>
+                            {groupRows}
+                            {/* ONE LIT BUTTON AT THE FOOT OF THE RUN. Same foodGot write a
+                                row tap makes, so the toast's Undo takes it back. */}
+                            {runLeft.length >= 1 ? (
+                              <button type="button" className="cta run-done" data-run-done onClick={() => {
+                                const next = { ...(event.foodGot || {}) };
+                                runLeft.forEach((it) => { next[it.id] = true; });
+                                patchEvent({ foodGot: next }, `Marked ${runLeft.length} bought`);
+                              }}>
+                                {runLeft.length === 1
+                                  ? `Done at ${runName} — mark the last one bought`
+                                  : `Done at ${runName} — mark the other ${runLeft.length} bought`}
+                              </button>
+                            ) : null}
+                          </>
+                        );
+                      })()}
                       {receiptBlock()}
                     </>
                   );

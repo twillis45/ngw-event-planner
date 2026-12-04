@@ -38,3 +38,20 @@
 .store-menu .sm-l { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .store-menu .sm-n { color:var(--muted); font-variant-numeric:tabular-nums; }
 .shop-prices .mini { flex:0 0 auto; }
+
+/* ── Slice 4: the at-store run ──────────────────────────────────────────────
+   A row follows the finger (touch only; rowSwipe) and shows what letting go
+   does under it: green Bought, amber Skip (a plan line), red Remove (her own). */
+.food-row { touch-action:pan-y; position:relative; }
+.food-row.swiping { overflow:hidden; }
+.food-row.swiping > :not(.fswipe-l) { transform:translateX(var(--sx, 0)); }
+.fswipe-l { position:absolute; inset:0; display:flex; align-items:center; padding:0 var(--sp-4); font-weight:700; pointer-events:none; }
+.fswipe-l.right { justify-content:flex-start; }
+.fswipe-l.left { justify-content:flex-end; }
+.fswipe-l.ok { background:var(--ok-tint); color:var(--ok); }
+.fswipe-l.warn { background:var(--warn-tint); color:var(--warn); }
+.fswipe-l.danger { background:var(--danger-tint); color:var(--danger); }
+/* One lit button at the foot of the run; then the next store, when the run folds. */
+.run-done { display:block; width:100%; min-height:var(--tap-min); margin:var(--sp-3) 0 0; }
+.run-next { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2); flex-wrap:wrap; margin:var(--sp-2) 0 0; min-height:var(--tap-min); }
+.run-next .rn-t { color:var(--muted); font-size:var(--t-row-sub); }

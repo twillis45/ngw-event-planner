@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-04",
+    "headline": "Check things off at the store with a swipe",
+    "bullets": [
+      "On a phone, swipe an item right to mark it bought, with Undo. Swipe left to skip it, or to remove an item you added yourself.",
+      "At the bottom of a store run, “Done at” the store marks the rest bought. The run then folds to one line, and the list offers the next store with items left.",
+      "Bought items keep their Paid box, so you can add what you paid now or later."
+    ]
+  },
+  {
+    "date": "2026-12-04",
     "headline": "A calmer top to your shopping list",
     "bullets": [
       "Share sits beside “The list” and opens one sheet: Copy, Mail, Messages, Print, and a search on Instacart.",
