@@ -9075,13 +9075,22 @@ export default function HostShellV2() {
   // list": it opens the list (the food page's list section) with `sheet.trim`
   // set, which the sheet carries as data-trim. The trim mode itself (biggest
   // first; Essential items stay but never top the list) is the shopping list's
-  // own work and reads that flag; until it does, the door just opens the list.
+  // own work: the shopping package's trim mode (slice 6) reads `shopTrim`, set
+  // here, and pins the gap on top with the lines biggest first. Any other open
+  // is the list as it always is, with no store picked and no item open.
   // With part pages (the default since #417) the list is the Food page's own
   // "one tap down" sheet (its `list` action: legacy, from the page), so Back
   // returns to the Food page. Without them it is the food sheet's list section.
-  const openShopping = ({ trim = false } = {}) => setSheet(partsNew
-    ? { kind: 'food', legacy: true, focus: null, trim: !!trim, from: { kind: 'food' } }
-    : { kind: 'food', focus: null, trim: !!trim });
+  // (One function since the merge of budget-panel #467 and the shopping package:
+  // each had written its own.)
+  const openShopping = ({ trim = false } = {}) => {
+    setShopTrim(!!trim);
+    setShopStore(null);
+    setFoodTune(null);
+    setSheet(partsNew
+      ? { kind: 'food', legacy: true, focus: null, trim: !!trim, from: { kind: 'food' } }
+      : { kind: 'food', focus: null, trim: !!trim });
+  };
   // A part of the plan's expected cost opens its own place: the list's parts
   // open the shopping list, the others the surface Your money's rows open.
   const goMoneyPart = (pt) => {
@@ -9334,20 +9343,6 @@ export default function HostShellV2() {
   // Trim mode ends when the food page closes or another sheet replaces it.
   // (Declared here, below `sheet`: its dependency list reads it on every render.)
   useEffect(() => { if (!sheet || sheet.kind !== 'food') setShopTrim(false); }, [sheet && sheet.kind]); // eslint-disable-line react-hooks/exhaustive-deps
-  // ── THE ONE ENTRY TO THE SHOPPING LIST (shopping package slice 6) ─────────
-  // openShopping({ trim: true }) opens the food page on its list in trim mode:
-  // the gap pinned on top, the lines biggest first. Any other open is the list
-  // as it always is.
-  // The budget panel's "Trim the shopping list" (branch budget-panel) calls it.
-  // eslint-disable-next-line no-unused-vars
-  const openShopping = (opts) => {
-    setShopTrim(!!(opts && opts.trim));
-    setShopStore(null);
-    setFoodTune(null);
-    // `legacy`: the whole food page with its list (under the part pages, a bare
-    // `food` is Food's part page, which has no list to trim).
-    setSheet({ kind: 'food', legacy: true });
-  };
   // ── THE LIST AS TEXT, FOR THE SHARE SHEET (shopping package, 12/4/2026) ──
   // The same engines as Print and the old Copy (foodShopItems +
   // draftShoppingList), so every way out carries the identical list.
