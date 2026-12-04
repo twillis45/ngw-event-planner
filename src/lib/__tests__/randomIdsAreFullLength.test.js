@@ -54,12 +54,8 @@ describe('randomId(n) always returns exactly n chars of [a-z0-9]', () => {
 // A claim about the CONTENTS of the repo ("no file uses the short idiom"), so
 // reading the files is the direct evidence, not a proxy for behavior.
 //
-// It reads every shell's src/ as well as the shared src/. The shells are found
-// by shape (a top-level dir with vite.config.js and src/), not by name, so a
-// new shell is covered without editing this file. Disclosed for the text-gate
-// ratchet: this does read shell source, but it asserts the absence of one
-// idiom everywhere — not a behavior of any one shell — and it was written
-// under the instruction not to raise MAX_HOSTV2_TEXT_GATES.
+// This sweep covers the shared src/ tree only. The host shell's own source is
+// swept by its vitest seam, hostv2/test/randomIdsAreFullLength.test.mjs.
 const IDIOM = /Math\.random\(\)\.toString\(36\)\.(slice|substr|substring)\(/;
 
 // src/App.js is the FROZEN legacy CRA shell (A1 freeze 2026-07-16): only
@@ -78,26 +74,10 @@ const walk = (d, out = []) => {
   return out;
 };
 
-// hostv4 is retired and scheduled for deletion (owner, 12/4/2026), so it is
-// out of scope: not swept, not edited.
-const RETIRED = new Set(['hostv4']);
-
-const shellSrcDirs = () => fs.readdirSync(ROOT, { withFileTypes: true })
-  .filter((e) => e.isDirectory() && !e.name.startsWith('.') && e.name !== 'node_modules')
-  .filter((e) => !RETIRED.has(e.name))
-  .filter((e) => fs.existsSync(path.join(ROOT, e.name, 'vite.config.js'))
-    && fs.existsSync(path.join(ROOT, e.name, 'src')))
-  .map((e) => path.join(ROOT, e.name, 'src'));
-
-describe('no raw Math.random().toString(36).slice ids in source', () => {
-  test('the sweep reaches the shared src and at least one shell', () => {
-    // A sweep that found no shells would pass forever.
-    expect(shellSrcDirs().length).toBeGreaterThanOrEqual(1);
-  });
-
+describe('no raw Math.random().toString(36).slice ids in src/', () => {
   test('every random id goes through randomId(n)', () => {
-    const files = [path.join(ROOT, 'src'), ...shellSrcDirs()].flatMap((d) => walk(d))
-      .filter((f) => !FROZEN.has(f));
+    const files = walk(path.join(ROOT, 'src')).filter((f) => !FROZEN.has(f));
+    // A sweep that read nothing would pass forever.
     expect(files.length).toBeGreaterThan(100);
     const hits = [];
     for (const f of files) {
