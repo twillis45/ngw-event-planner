@@ -177,3 +177,19 @@ test('a missing place is typed in its row and saved through the one typed-place 
   await expect(kit(page).locator('[data-invite-check]')).toHaveCount(0);
   await expect(kit(page).locator('[data-open-send]')).toBeEnabled();
 });
+
+test('Copy with a fact missing says what is missing, and its one lit button goes back to fix it', async ({ page }) => {
+  const noPlace = { ...READY, venueKind: '', venueAddress: '', venueCity: '', venue: '' };
+  await open(page, noPlace);
+  await kit(page).locator('[data-copy-invite]').click();
+  const sheet = page.getByRole('dialog', { name: 'Copy the invite' });
+  await expect(sheet.locator('[data-invite-check] [data-gap="place"]')).toContainText('Missing');
+  const go = sheet.locator('.primary:visible:not([disabled])');
+  await expect(go).toHaveCount(1);
+  await expect(go).toHaveText('Fix them on Your invite');
+  expect((await go.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await reads(go);
+  await go.click();
+  await expect(sheet).toHaveCount(0);
+  await expect(kit(page).locator('[data-gap="place"]').getByLabel('Where it is')).toBeVisible();
+});

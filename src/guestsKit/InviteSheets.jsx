@@ -45,12 +45,15 @@ export function GapRows({ ev, gaps, unnamed = [], fix = null }) {
   </>);
 }
 
-/** In a sheet: what holds the invite, and where to set it (the page's one button). */
-function NotYet({ ev, gaps, unnamed, what }) {
+/** In a sheet: what holds the invite, and where to set it. With `back` (a sheet
+ *  opened from Your invite, owner-approved render f3, 12/4/2026), the sheet's one
+ *  lit button closes it onto Your invite, where each missing fact is fixed in its row. */
+function NotYet({ ev, gaps, unnamed, what, back }) {
   return (<>
     <h3 className="sh">Before it can go out</h3>
     <div className="grp" data-invite-check><GapRows ev={ev} gaps={gaps} unnamed={unnamed} /></div>
-    <p className="fine" data-not-yet>{what} Close this and set them on Your invite.</p>
+    <p className="fine" data-not-yet>{what} {back ? 'Each one is fixed in its row on Your invite.' : 'Close this and set them on Your invite.'}</p>
+    {back && <button className="primary" data-fix-on-invite onClick={back}>Fix them on Your invite</button>}
   </>);
 }
 
@@ -97,7 +100,7 @@ export function CopySheet({ ev, body, onDone, gaps = [], unnamed = [] }) {
   };
   return (
     <InviteSheet label="Copy the invite" onDone={onDone}>
-      {gaps.length ? <NotYet ev={ev} gaps={gaps} unnamed={unnamed} what="An invite without these can’t be copied." />
+      {gaps.length ? <NotYet ev={ev} gaps={gaps} unnamed={unnamed} what="An invite without these can’t be copied." back={onDone} />
         : !ready ? <NotReady acct={acct} link={link} check={check} /> : (<>
         <div className="msg" data-copy-text>{full}</div>
         <p className="fine">Copying sends nothing. Paste it into a message or a post.</p>
