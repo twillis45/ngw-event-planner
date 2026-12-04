@@ -7,8 +7,8 @@
 //     are lib/inviteLooks's (the dots stop at 7);
 //   - under the card: the look's name, then ‹ the dots ›, then "Layout:
 //     Classic ⌄", on a palette with more than one arrangement "Colors: As
-//     designed ⌄" (ARRANGE STAYS, coordinator 12/4/2026: its arrangements,
-//     named from their order by lib/inviteLooks; on her own look a pick saves,
+//     designed ⌄" (ARRANGE STAYS, coordinator 12/4/2026: its arrangements as
+//     lib/inviteLooks gives them, each row a swatch and a name; on her own look a pick saves,
 //     on another it is tried on with the card), and "See them all" (a grid
 //     sheet: a tap moves the deck there and closes it);
 //   - EVERY SWIPE HAS A TAP (UX_12): ‹ and › step one look; on a keyboard (the
@@ -34,6 +34,17 @@ function Tile({ paper, ink, accent, line }) {
       <rect x="10" y="12" width="40" height="5" rx="2.5" fill={ink} />
       <rect x="16" y="22" width="28" height="3" rx="1.5" fill={ink} opacity=".55" />
       <rect x="18" y="30" width="24" height="7" rx="3.5" fill={accent} />
+    </svg>
+  );
+}
+
+/** An arrangement's three roles: its paper, with its words and its accent on it. */
+function Roles({ paper, ink, accent }) {
+  return (
+    <svg className="lk-roles" viewBox="0 0 34 22" aria-hidden="true">
+      <rect x="0.5" y="0.5" width="33" height="21" rx="4" fill={paper} stroke={ink} strokeOpacity=".35" />
+      <rect x="6" y="6" width="14" height="4" rx="2" fill={ink} />
+      <rect x="6" y="13" width="22" height="4" rx="2" fill={accent} />
     </svg>
   );
 }
@@ -70,7 +81,7 @@ function Menu({ label, options, value, onPick, data }) {
           }}>
           {options.map((o) => (
             <button key={o.value} role="menuitemradio" aria-checked={value === o.value} onClick={() => { close(); if (value !== o.value) onPick(o.value); }}>
-              {o.name}{value === o.value && <span aria-hidden="true"> ✓</span>}
+              {o.swatch && <Roles {...o.swatch} />}{o.name}{value === o.value && <span aria-hidden="true"> ✓</span>}
             </button>
           ))}
         </div>

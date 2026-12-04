@@ -4,7 +4,7 @@
 // what each card wears, and which page dots show.
 import fs from 'fs';
 import path from 'path';
-import { inviteLooks, lookIndexFor, lookColors, lookDots, DOTS_MAX, lookArrangements, arrangementName, sameLook } from '../inviteLooks';
+import { inviteLooks, lookIndexFor, lookColors, lookDots, DOTS_MAX, lookArrangements, sameLook } from '../inviteLooks';
 import { INVITE_PALETTES, paletteByKey, TODAY_CREAM, invitePalette, arrangementsFor } from '../inviteTone';
 
 const THANKSGIVING = { type: 'Thanksgiving', name: 'Mom’s Thanksgiving', date: '2026-11-26' };
@@ -78,26 +78,23 @@ describe('lookDots: the page dots stop at 7', () => {
   });
 });
 
-// ARRANGE STAYS (coordinator, 12/4/2026: "don't drop it"): a palette's
-// arrangements are a "Colors ⌄" menu, each named from its actual order (which
-// of paper, ink and accent becomes the paper and the words), never invented.
-describe('lookArrangements: a palette card’s colors, named from their order', () => {
-  test.each([
-    [['paper', 'ink', 'accent'], 'As designed'],
-    [['paper', 'accent', 'ink'], 'Accent words'],
-    [['ink', 'paper', 'accent'], 'Ink paper'],
-    [['ink', 'accent', 'paper'], 'Ink paper, accent words'],
-    [['accent', 'paper', 'ink'], 'Accent paper'],
-    [['accent', 'ink', 'paper'], 'Accent paper, ink words'],
-  ])('%j reads "%s"', (order, name) => expect(arrangementName(order)).toBe(name));
-  test('every passing arrangement of a palette, in its stored form, and only those', () => {
+// ARRANGE STAYS (coordinator, 12/4/2026: "don't drop it"; copy, 12/4/2026):
+// a palette's arrangements are a "Colors ⌄" menu. The palette data names no
+// color by its role (only the palette, "Forest & Oxblood"), so each row is a
+// swatch of its paper, words and accent with "As designed" for the palette's
+// own order and "Option 2…N" for the rest, never an invented color name.
+describe('lookArrangements: a palette card’s colors', () => {
+  test('every passing arrangement, in its stored form; "As designed", then Option 2…N; each with its swatch', () => {
     for (const p of INVITE_PALETTES) {
       const offered = arrangementsFor(p.key);
       const got = lookArrangements(p.key + ':1');
       expect(got.map((a) => a.value)).toEqual(offered.map((o) => (o.index ? p.key + ':' + o.index : p.key)));
-      expect(got.map((a) => a.name)).toEqual(offered.map((o) => arrangementName(o.order)));
-      expect(new Set(got.map((a) => a.name)).size).toBe(got.length);
+      expect(got.map((a) => a.name)).toEqual(offered.map((o, i) => (o.index === 0 ? 'As designed' : 'Option ' + (i + 1))));
+      expect(got.map((a) => a.swatch)).toEqual(offered.map((o) => ({ paper: o.paper, ink: o.ink, accent: o.accent })));
     }
+  });
+  test('the palette data names no color by its role, so no row names one', () => {
+    for (const p of INVITE_PALETTES) expect(Object.keys(p).filter((k) => /name/i.test(k))).toEqual(['name']);
   });
   test('"Match my event" and today’s cream have none', () => {
     expect(lookArrangements('auto')).toEqual([]);

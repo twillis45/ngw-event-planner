@@ -174,7 +174,7 @@ test('on Design this page, a look tried on recolors the card, Use saves it, and 
 // ARRANGE STAYS (coordinator, 12/4/2026: "don't drop it"): "Colors ⌄" under a
 // palette's card lists its arrangements, named from their order; on her own
 // look a pick saves as it is made. Red-proofed with the pick's save removed.
-test('on her own palette, "Colors: Accent words" swaps the words and the accent, saved, and the guest sees it', async ({ page }) => {
+test('on her own palette, "Colors: Option 2" swaps the words and the accent, saved, and the guest sees it', async ({ page }) => {
   await seed(page, EVENT({ inviteStyle: 'forest-oxblood' }));
   await page.goto('?open=invite');
   await openInviteDesign(page);
@@ -185,8 +185,8 @@ test('on her own palette, "Colors: Accent words" swaps the words and the accent,
   await colors.click();
   const menu = page.getByRole('menu', { name: 'Colors' });
   await expect(menu.getByRole('menuitemradio', { name: /As designed/ })).toHaveAttribute('aria-checked', 'true');
-  await menu.getByRole('menuitemradio', { name: 'Accent words' }).click();
-  await expect(colors).toHaveText(/^Colors: Accent words/);
+  await menu.getByRole('menuitemradio', { name: 'Option 2' }).click();
+  await expect(colors).toHaveText(/^Colors: Option 2/);
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].inviteStyle)).toBe('forest-oxblood:1');
   await expect(frame.locator('.inv2-sheet')).toHaveAttribute('data-pal', 'forest-oxblood:1', { timeout: 10_000 });
   const doc = await frame.locator('.inv2-sheet').elementHandle();
@@ -206,6 +206,6 @@ test('a saved arrangement rides on its palette’s card in the deck, and the gue
   await expect(page.locator('[data-look-name]')).toHaveText('Forest & Oxblood');
   await expect(page.locator('[data-look-in-use]')).toBeVisible();
   await expect(frame.locator('.inv2-sheet')).toHaveAttribute('data-pal', 'forest-oxblood:1', { timeout: 10_000 });
-  await expect(page.locator('[data-colors-menu]')).toHaveText(/^Colors: Accent words/);
+  await expect(page.locator('[data-colors-menu]')).toHaveText(/^Colors: Option 2/);
   await expect(page.locator('.primary:visible:not([disabled])')).toHaveCount(0);
 });

@@ -197,7 +197,7 @@ test('on another palette, "Colors ⌄" tries an arrangement on with the card, an
   await page.getByRole('dialog', { name: 'All looks' }).getByRole('button', { name: 'Forest & Oxblood' }).click();
   await expect(page.locator('[data-colors-menu]')).toHaveText(/^Colors: As designed/);
   await page.locator('[data-colors-menu]').click();
-  await page.getByRole('menu', { name: 'Colors' }).getByRole('menuitemradio', { name: 'Accent words' }).click();
+  await page.getByRole('menu', { name: 'Colors' }).getByRole('menuitemradio', { name: 'Option 2' }).click();
   await expect(pal(page)).toHaveAttribute('data-pal', 'forest-oxblood:1', { timeout: 10_000 });
   expect((await stored(page)).inviteStyle, 'tried on, not saved').toBe('auto');
   await expect(lit(page)).toHaveText('Use Forest & Oxblood');

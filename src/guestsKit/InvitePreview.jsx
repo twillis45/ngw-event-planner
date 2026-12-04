@@ -4,6 +4,7 @@
 // change gives the frame a new key, so it reloads.
 import { useMemo, useState } from 'react';
 import { useKitHost } from './kitHost.js';
+import { sameLook } from '@app/lib/inviteLooks';
 
 // THE PLAN THAT IS OPEN, HANDED TO THE FRAME (owner screenshot, 12/2/2026):
 // the frame used to look the plan up again in the list of plans created in
@@ -35,7 +36,8 @@ const handTryOnToTheFrame = (ev) => {
 // frame alone, with no caption under it.
 export default function InvitePreview({ ev, height, note, onTap, look, bare }) {
   const host = useKitHost();
-  const trying = look !== undefined && ev && ev.id != null;
+  // Her own look is the page guests open now, so it is framed as itself.
+  const trying = look !== undefined && ev && ev.id != null && !sameLook(look, ev.inviteStyle);
   const shown = useMemo(() => (trying ? { ...ev, inviteStyle: look } : ev), [ev, look, trying]);
   const frameId = trying ? String(ev.id) + TRYING : ev.id;
   // Before the frame is drawn, so its first read finds it; a saved change

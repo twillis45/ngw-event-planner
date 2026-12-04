@@ -6,8 +6,9 @@
 //     occasion's, then the month's), each once;
 //   - her saved arrangement rides on her palette's card; a palette's
 //     arrangements are its card's "Colors ⌄" menu (coordinator, 12/4/2026:
-//     "don't drop it"), each named from its actual order: which of the
-//     palette's paper, ink and accent becomes the paper and the words;
+//     "don't drop it"): a swatch of each arrangement's paper, words and
+//     accent, "As designed" for the palette's own, "Option N" for the rest
+//     (the palette data names no color by its role, so none is invented);
 //   - an older plan with no look (or "bright"/"elegant") keeps that look as
 //     its own first card, so the deck opens on what guests see today and she
 //     can keep it (code fact: a blank inviteStyle is today's cream);
@@ -61,20 +62,17 @@ export function lookDots(count, at, max = DOTS_MAX) {
   return Array.from({ length: max }, (_, i) => start + i);
 }
 
-/** An arrangement's name, read from its order ([paper, words, accent] roles). */
-export function arrangementName(order) {
-  const [paper, words] = order || [];
-  if (paper === 'paper') return words === 'ink' ? 'As designed' : 'Accent words';
-  if (paper === 'ink') return words === 'accent' ? 'Ink paper, accent words' : 'Ink paper';
-  if (paper === 'accent') return words === 'ink' ? 'Accent paper, ink words' : 'Accent paper';
-  return 'As designed';
-}
-
-/** A palette look's arrangements that pass the gate: [{ value, name }]; none for other looks. */
+/** A palette look's arrangements that pass the gate: [{ value, name, swatch }];
+ *  none for other looks. The palette data names no color by its role, so a
+ *  row is its swatch with "As designed" (the palette's own order) or "Option N". */
 export function lookArrangements(value) {
   const st = parseInviteStyle(value);
   if (st.kind !== 'palette') return [];
-  return arrangementsFor(st.key).map((a) => ({ value: formatInviteStyle(st.key, a.index), name: arrangementName(a.order) }));
+  return arrangementsFor(st.key).map((a, i) => ({
+    value: formatInviteStyle(st.key, a.index),
+    name: a.index === 0 ? 'As designed' : 'Option ' + (i + 1),
+    swatch: { paper: a.paper, ink: a.ink, accent: a.accent },
+  }));
 }
 
 /** Two stored values are the same look: one kind, one palette, one arrangement. */
