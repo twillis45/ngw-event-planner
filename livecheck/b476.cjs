@@ -47,7 +47,7 @@ const film = ([sel, ms]) => new Promise((done) => { const out = []; const t0 = p
     p.on('pageerror', (e) => allErrs.push(`${w}x${h} pageerror: ` + String(e.message).slice(0, 160)));
     await p.route('**/*', (r) => { const q = r.request(); const u = new URL(q.url());
       if (/posthog/.test(u.host)) return r.fulfill({ status: 200, body: '{}' });
-      if (!['GET', 'HEAD', 'OPTIONS'].includes(q.method())) { writes.push(q.method() + ' ' + u.host + u.pathname); if (!/sentry|challenges\.cloudflare\.com/.test(u.host)) sends++; // Sentry pings and Turnstile's own background check (never ticked) are aborted and listed, not counted as app sends return r.abort(); }
+      if (!['GET', 'HEAD', 'OPTIONS'].includes(q.method())) { writes.push(q.method() + ' ' + u.host + u.pathname); if (!/sentry|challenges\.cloudflare\.com/.test(u.host)) sends++; /* Sentry pings and Turnstile's own background check (never ticked) are aborted and listed, not counted as app sends */ return r.abort(); }
       return r.continue(); });
     await p.addInitScript((e) => { navigator.share = async () => {}; try { navigator.clipboard.writeText = async () => {}; } catch {} window.open = () => null;
       try { if (window.top !== window || sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); } catch { return; }
