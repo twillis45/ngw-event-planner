@@ -1,0 +1,77 @@
+[
+ {
+  "vp": "390x844",
+  "shell": "hostv4",
+  "checks": {
+   "late-guests": {
+    "ok": true,
+    "t": "Priya Shah and Dev Okafor were added after your invite went out. They get the same message by email or text.",
+    "btn": "Invite 2 new guests"
+   },
+   "what-went-out": {
+    "ok": true,
+    "sum": "What went out Nov 24 · email to 1, text to 1",
+    "rows": 2,
+    "inputs": 0,
+    "floors": {
+     "small": [],
+     "unnamed": 0,
+     "sideways": 0
+    }
+   },
+   "gift-legacy": {
+    "ok": true,
+    "pressed": "true",
+    "det": "Example Food Bank"
+   },
+   "edit-words": {
+    "ok": true,
+    "gone": true,
+    "off": true,
+    "on": true,
+    "shown": true,
+    "edited": true,
+    "floors": {
+     "small": [],
+     "unnamed": 0,
+     "sideways": 0
+    }
+   },
+   "copy-signed-out": {
+    "ok": true,
+    "txt": "Copy the invite Done Sending uses your account, so replies come back to this plan. Sign in once in the current app, then come back here. Sign in in the current ",
+    "floors": {
+     "small": [],
+     "unnamed": 0,
+     "sideways": 0
+    }
+   },
+   "page-floors": {
+    "ok": true,
+    "small": [],
+    "unnamed": 0,
+    "sideways": 0
+   }
+  },
+  "blocked": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+  ],
+  "errs": [],
+  "sent": {
+   "shared": 0,
+   "opened": null
+  }
+ },
+ {
+  "vp": "1440x900",
+  "shell": "hostv4",
+  "checks": {},
+  "blocked": [],
+  "errs": [],
+  "fatal": "page.goto: Timeout 8000ms exceeded.",
+  "sent": {
+   "shared": 0,
+   "opened": null
+  }
+ }
+]
