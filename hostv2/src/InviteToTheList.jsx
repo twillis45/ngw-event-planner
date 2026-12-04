@@ -27,7 +27,7 @@ import { inviteRecipients, inviteContacts, sendInviteEmails, smsHref, sendFailed
 const MAIL = <svg className="si-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2" /><path d="m4 7 8 6 8-6" /></svg>;
 const TEXT = <svg className="si-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H9l-4 4z" /><path d="M8.5 9h7M8.5 12h4.5" /></svg>;
 
-export default function InviteToTheList({ guests, told, textBody, canEmail, sendOne, onReached, onLead, disabled, onNotYet }) {
+export default function InviteToTheList({ guests, told, textBody, canEmail, sendOne, onReached, onUndo, onLead, disabled, onNotYet }) {
   // Who it goes to is fixed when the sheet opens, as the nudge's is: the run
   // and the queue work through that list, and "Then text the other M" does not
   // turn into another label as each guest's invite is recorded.
@@ -42,6 +42,9 @@ export default function InviteToTheList({ guests, told, textBody, canEmail, send
   // A TEXT COUNTS WHEN SHE MARKS IT SENT (coordinator ruling, 12/4/2026):
   // opening the messages app records nothing; "Mark sent" does.
   const [opened, setOpened] = useState({});          // guest id → her Text was opened
+  // The last text she marked sent, for its Undo line: { id, name, undo, at }
+  // (at: its place in the queue, to step back to).
+  const [marked, setMarked] = useState(null);
   const rows = inviteContacts(guests);
 
   const emailCount = r.email.length;
@@ -85,7 +88,19 @@ export default function InviteToTheList({ guests, told, textBody, canEmail, send
   const startTexts = () => { setQueue(r.text); setQueueAt(0); };
   const current = queueAt != null ? queue[queueAt] : null;
   const textedOne = () => { setOpened((m) => ({ ...m, [current.id]: true })); };
-  const markedOne = () => { onReached([current], 'text'); setQueueAt((i) => i + 1); };
+  const mark = (g, at = null) => {
+    const undo = onReached([g], 'text');
+    setMarked(typeof undo === 'function' ? { id: g.id, name: g.name || 'This guest', undo, at } : null);
+  };
+  const markedOne = () => { mark(current, queueAt); setQueueAt((i) => i + 1); };
+  // Undo: the shell applies the edit's own undo; the queue steps back to her.
+  const undoMark = () => {
+    if (!marked) return;
+    if (onUndo) onUndo(marked.undo);
+    if (marked.at != null) setQueueAt(marked.at);
+    setOpened((m) => ({ ...m, [marked.id]: false }));
+    setMarked(null);
+  };
   const openedNow = !!current && !!opened[current.id];
 
   return (
@@ -167,6 +182,11 @@ export default function InviteToTheList({ guests, told, textBody, canEmail, send
       {queueAt != null && !current && queue.length > 0 && (
         <p className="grounding" role="status" style={{ margin: 'var(--sp-2) 0 0' }}>That’s everyone with only a phone number.</p>
       )}
+      {marked && (
+        <p className="grounding" role="status" data-text-marked style={{ margin: 'var(--sp-2) 0 0' }}>
+          {marked.name} marked sent by you. <button className="si-link" data-undo-sent onClick={undoMark}>Undo</button>
+        </p>
+      )}
 
       {/* ── ONE GUEST, EITHER WAY OR BOTH ─────────────────────────────────── */}
       <button className="si-link" data-invite-one-open aria-expanded={oneOpen} onClick={() => setOneOpen((o) => !o)}>
@@ -192,7 +212,7 @@ export default function InviteToTheList({ guests, told, textBody, canEmail, send
                     : <a className="mini" style={{ textDecoration: 'none' }} data-invite-one-text
                       href={smsHref(g, textBody)} onClick={() => setOpened((m) => ({ ...m, [g.id]: true }))}>Text</a>)}
                   {g.phone && !disabled && opened[g.id] && !String(g.invitedVia || '').split('+').includes('text') && (
-                    <button className="mini" data-invite-one-mark onClick={() => onReached([g], 'text')}>Mark sent</button>
+                    <button className="mini" data-invite-one-mark onClick={() => mark(g)}>Mark sent</button>
                   )}
                   {/* FREEZE EXCEPTION (integrity, audit F-07, 12/3/2026): one reason per
                       guest; a mistyped address is "Check the address", not "No email". */}

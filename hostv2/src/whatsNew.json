@@ -4,7 +4,7 @@
     "headline": "Text your invite one guest at a time, and mark each one sent",
     "bullets": [
       "Texts are now a list. Text opens your messages with the invite written. Swipe right once it’s sent, or left to skip, or tap a name for both.",
-      "A text counts only when you mark it sent, not when your messages open. Undo takes a mark back.",
+      "A text, for the invite or the RSVP nudge, counts only when you mark it sent, not when your messages open. Undo takes a mark back.",
       "In Send to one guest at a time, Text opens your messages, then Mark sent records it."
     ]
   },

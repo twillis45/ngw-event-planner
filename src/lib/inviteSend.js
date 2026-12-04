@@ -84,6 +84,21 @@ export async function emailInviteTo(event, guest, { subject, body, hostName, rep
   }
 }
 
+// UNDO A MARK (coordinator ruling, 12/4/2026): the touched guests get back the
+// fields the edit wrote, as they were (absent stays absent); every other field,
+// and every other guest, keeps what changed since.
+const restoreGuestFields = (guests, was, keys) => (guests || []).map((g) => {
+  const w = g && was.get(g.id);
+  if (!w) return g;
+  const out = { ...g };
+  for (const k of keys) { if (k in w) out[k] = w[k]; else delete out[k]; }
+  return out;
+});
+const touched = (guests, reached) => {
+  const ids = new Set((reached || []).map((x) => x && x.id));
+  return new Map((guests || []).filter((g) => g && ids.has(g.id)).map((g) => [g.id, g]));
+};
+
 /**
  * Guests the invite reached, by email or text: on each guest, the first send's
  * date, and what went out. `undo(current)` is the patch that takes this mark
@@ -93,8 +108,7 @@ export async function emailInviteTo(event, guest, { subject, body, hostName, rep
  */
 export function invitesReachedEdit(event, reached, via, at, snapshot) {
   const ev = event || {};
-  const ids = new Set((reached || []).map((x) => x && x.id));
-  const was = new Map((ev.guests || []).filter((g) => g && ids.has(g.id)).map((g) => [g.id, g]));
+  const was = touched(ev.guests, reached);
   const first = !ev.invitesSentAt;
   const patch = {
     guests: markInvited(ev.guests || [], reached, via, at),
@@ -103,14 +117,7 @@ export function invitesReachedEdit(event, reached, via, at, snapshot) {
   };
   const undo = (current) => {
     const cur = current || {};
-    const back = {
-      guests: (cur.guests || []).map((g) => {
-        const w = g && was.get(g.id);
-        if (!w) return g;
-        const { invitedAt, invitedVia, ...rest } = g;
-        return { ...rest, ...('invitedAt' in w ? { invitedAt: w.invitedAt } : {}), ...('invitedVia' in w ? { invitedVia: w.invitedVia } : {}) };
-      }),
-    };
+    const back = { guests: restoreGuestFields(cur.guests, was, ['invitedAt', 'invitedVia']) };
     if (first && cur.invitesSentAt === at) Object.assign(back, { invitesSentAt: null, invitesSentVia: null });
     if ('invitesSentMessage' in patch && JSON.stringify(cur.invitesSentMessage) === JSON.stringify(snapshot)) back.invitesSentMessage = ev.invitesSentMessage ?? null;
     return back;
@@ -161,7 +168,9 @@ export async function emailNudgeTo(event, guest, { subject, body, hostName, repl
 
 /** The nudge on each guest it reached: when, and how. Never a delivery claim. */
 export function nudgedEdit(event, reached, via, at) {
-  return { patch: { guests: markNudged((event && event.guests) || [], reached, via, at) }, msg: null };
+  const was = touched(event && event.guests, reached);
+  const undo = (current) => ({ guests: restoreGuestFields((current || {}).guests, was, ['nudgedAt', 'nudgedVia']) });
+  return { patch: { guests: markNudged((event && event.guests) || [], reached, via, at) }, msg: null, undo };
 }
 
 /** A completed share of the reply link is the invite going out; the first share's date stays. */

@@ -111,6 +111,19 @@ test('?parts=old · the guest list is invited: email where it can go, one text a
   // local preview PostHog never loads; lib/analytics records to its dev tap.
   const sent = await page.evaluate(() => (window.__NGW_TRACK__ || []).filter((t) => t.event === 'invite_sent'));
   expect(sent).toEqual([{ event: 'invite_sent', via: 'text', count: 1 }]);
+
+  // A mark she can take back (coordinator ruling, 12/4/2026): Undo applies the
+  // one invitesReachedEdit undo; Jordan and the first-send credit come off, and
+  // the queue steps back to him.
+  const done = block.locator('[data-text-marked]');
+  await expect(done).toContainText('Jordan Ellis marked sent by you.');
+  await done.locator('[data-undo-sent]').click();
+  await expect(done).toHaveCount(0);
+  const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
+  await expect.poll(async () => (await stored()).guests.find((g) => g.id === 'g2').invitedAt).toBeUndefined();
+  expect((await stored()).guests.find((g) => g.id === 'g2').invitedVia).toBeUndefined();
+  expect((await stored()).invitesSentAt ?? null).toBeNull();                  // the plan had none before
+  await expect(block.locator('[data-invite-text-queue]')).toContainText('1 of 1: Jordan Ellis');
 });
 
 // Owner, 11/19/2026: "check copy for text, each version doesn't change much."
@@ -201,6 +214,10 @@ test('?parts=old · one guest at a time: text a guest the batch would only email
   await expect(maya).toContainText('Invited by text');
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
   expect(saved.guests.find((g) => g.id === 'g1').invitedVia).toBe('text');
+  // Undo, the same one edit: Maya is back to not invited.
+  await block.locator('[data-text-marked] [data-undo-sent]').click();
+  await expect(maya).toContainText('Not invited yet');
+  expect((await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0])).guests.find((g) => g.id === 'g1').invitedAt).toBeUndefined();
 });
 
 // ── The voices on the default path: Message's "Style" ──────────────────────

@@ -48,3 +48,33 @@ describe('Sent, then Undo', () => {
     expect(back.guests[0]).toEqual({ ...EV.guests[0], name: 'Samuel Ortiz' });
   });
 });
+
+// THE NUDGE, BY THE SAME RULE (coordinator ruling, 12/4/2026): a nudge text is
+// recorded when she marks it sent, and Undo takes it back through nudgedEdit.
+describe('a nudge marked sent, then Undo', () => {
+  const { nudgedEdit } = require('../inviteSend');
+  const OLD = '2026-11-20T10:00:00.000Z';
+  const EV = {
+    id: 'e2',
+    guests: [
+      { id: 'g1', name: 'Sam Ortiz', phone: '(555) 010-0144', invitedAt: OLD, invitedVia: 'text' },
+      { id: 'g2', name: 'Lee Nunez', phone: '(555) 010-0177', invitedAt: OLD, invitedVia: 'text', nudgedAt: OLD, nudgedVia: 'email' },
+    ],
+  };
+
+  it('Undo takes a first nudge back off the guest', () => {
+    const ed = nudgedEdit(EV, [EV.guests[0]], 'text', AT);
+    const after = apply(EV, ed.patch);
+    expect(after.guests[0]).toMatchObject({ nudgedAt: AT, nudgedVia: 'text' });
+    expect(apply(after, ed.undo(after)).guests).toEqual(EV.guests);
+  });
+
+  it('Undo puts an older nudge back as it was, and keeps other edits', () => {
+    const ed = nudgedEdit(EV, [EV.guests[1]], 'text', AT);
+    const after = apply(EV, ed.patch);
+    const edited = { ...after, guests: after.guests.map((g) => (g.id === 'g1' ? { ...g, name: 'Sam O.' } : g)) };
+    const back = apply(edited, ed.undo(edited));
+    expect(back.guests[1]).toEqual(EV.guests[1]);
+    expect(back.guests[0].name).toBe('Sam O.');
+  });
+});

@@ -10,10 +10,12 @@
 //   - every swipe has a tap (UX_12): tap the name for Sent and Skip.
 // One lit button: Text on the first row not yet marked. "Send to one guest at
 // a time" keeps its taps: Text, then "Mark sent".
+// The RSVP nudge's texts follow the same rule, through nudgedEdit and its
+// undo (coordinator ruling, 12/4/2026).
 // Signed in through the rsvpsync harness (a fake session; every request is
 // answered here). Any message POST is aborted: nothing can go out. Made-up
 // names, @example.com addresses and 555-01XX numbers.
-import { test, expect, settled, dateIn, standInForMessages, smsOpened } from './fixtures.mjs';
+import { test, expect, settled, dateIn, standInForMessages, smsOpened, openSectionByName } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_RSVPSYNC_PORT || 5277));
@@ -37,7 +39,15 @@ const PLAN = {
   ],
 };
 
-const boot = async (page, [w, h]) => {
+// THE NUDGE (coordinator ruling, 12/4/2026: the same rule): invited by text
+// nine days ago, no reply, never nudged.
+const NINE = new Date(Date.now() - 9 * 864e5).toISOString();
+const NUDGE = {
+  ...PLAN, id: 'text-marks-nudge', rsvpCode: 'text-marks-nudge-0001', invitesSentAt: NINE, invitesSentVia: 'delivered',
+  guests: PLAN.guests.slice(0, 2).map((g) => ({ ...g, invitedAt: NINE, invitedVia: 'text' })),
+};
+
+const boot = async (page, [w, h], plan = PLAN) => {
   await page.setViewportSize({ width: w, height: h });
   const posts = [];
   await page.route(`${PROJECT}/**`, (route) => {
@@ -50,7 +60,7 @@ const boot = async (page, [w, h]) => {
     const req = route.request();
     const url = new URL(req.url());
     if (url.pathname.startsWith('/api/public/invite/')) {
-      return route.fulfill({ status: 200, json: { ok: true, event: { id: PLAN.id, name: PLAN.name, type: PLAN.type, date: PLAN.date, rsvpCode: PLAN.rsvpCode, goingCount: 0 } } });
+      return route.fulfill({ status: 200, json: { ok: true, event: { id: plan.id, name: plan.name, type: plan.type, date: plan.date, rsvpCode: plan.rsvpCode, goingCount: 0 } } });
     }
     // Never send: any message POST is recorded and aborted.
     if (req.method() === 'POST' && /\/messages$/.test(url.pathname)) { posts.push(url.pathname); return route.abort(); }
@@ -65,7 +75,13 @@ const boot = async (page, [w, h]) => {
     localStorage.setItem('ngw-profile', JSON.stringify({ name: 'Dana Lane' }));
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
-  }, [session(), PLAN]);
+  }, [session(), plan]);
+  if (plan !== PLAN) {
+    await page.goto(BASE + '?elegant=1');
+    await settled(page);
+    await standInForMessages(page);
+    return { posts };
+  }
   await page.goto(BASE + '?parts=new&open=invite');
   await settled(page);
   await standInForMessages(page);
@@ -213,6 +229,40 @@ for (const vp of [[390, 844], [1194, 834]]) {
     await expect(one).toContainText('Invited by text');
     await expect(one.locator('[data-one-mark-sent]')).toHaveCount(0);
     expect((await guest(page, 'g2')).invitedVia).toBe('text');
+    expect(posts).toEqual([]);
+  });
+  test(`the nudge, by the same rule: Text records nothing, a swipe right is Sent with Undo, Skip saves nothing · ${at}`, async ({ page }) => {
+    const { posts } = await boot(page, vp, NUDGE);
+    await openSectionByName(page, 'Guests', { settle: 700 });
+    const kit = page.locator('[data-guests-kit]');
+    await expect(kit.locator('.action .primary')).toHaveText(/^Nudge/, { timeout: 10_000 });
+    await kit.locator('.action .primary').click();
+    const sheet = page.getByRole('dialog').last();
+    await sheet.locator('[data-nudge-texts]').click();
+    await expect(sheet.locator('[data-text-list]')).toContainText('Text opens your messages with the nudge written.');
+    await expect(lit(sheet)).toHaveText(['Text']);
+    const casey = row(sheet, 'g1');
+    await expect(casey).toContainText('Not nudged yet');
+    const href = await casey.locator('[data-text-one]').getAttribute('href');
+    await casey.locator('[data-text-one]').click();
+    expect(await smsOpened(page)).toEqual([href]);
+    expect((await guest(page, 'g1')).nudgedAt).toBeUndefined();
+
+    await swipe(page, casey, 0.2, 0.8);
+    await expect(casey).toHaveAttribute('data-mark', 'sent');
+    await expect.poll(async () => (await guest(page, 'g1')).nudgedVia).toBe('text');
+    const done = sheet.locator('[data-text-marked]');
+    await expect(done).toContainText('Casey Moore marked sent by you.');
+    await done.locator('[data-undo-sent]').click();
+    await expect.poll(async () => (await guest(page, 'g1')).nudgedAt).toBeUndefined();
+    expect((await guest(page, 'g1')).nudgedVia).toBeUndefined();
+    await expect(casey).not.toHaveAttribute('data-mark', /./);
+    await expect(lit(sheet)).toHaveText(['Text']);
+
+    const before = JSON.stringify(await saved(page));
+    await swipe(page, row(sheet, 'g2'), 0.8, 0.2);
+    await expect(row(sheet, 'g2')).toHaveAttribute('data-mark', 'skipped');
+    expect(JSON.stringify(await saved(page))).toBe(before);
     expect(posts).toEqual([]);
   });
 }
