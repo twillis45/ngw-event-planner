@@ -1,0 +1,8 @@
+{"q":"&parts=old","w":390,"shell":{"tabs":true,"side":false,"tt":false},"how":"tabs","kit":null,"sheet":"Your money"}
+{"q":"&parts=old","w":1194,"shell":{"tabs":false,"side":true,"tt":false},"how":"side","kit":null,"sheet":"Your money"}
+{"q":"(default)","w":390,"shell":{"tabs":true,"side":false,"tt":false},"how":"tabs","kit":"money","sheet":null}
+{"q":"(default)","w":1194,"shell":{"tabs":false,"side":true,"tt":false},"how":"side","kit":"money","sheet":null}
+{"q":"&shell=old","w":390,"shell":{"tabs":false,"side":false,"tt":true},"how":"all-sections","kit":"money","sheet":null}
+{"q":"&shell=old","w":1194,"shell":{"tabs":false,"side":false,"tt":false},"how":"rail","kit":"money","sheet":null}
+{"q":"&shell=old&parts=old","w":390,"shell":{"tabs":false,"side":false,"tt":true},"how":"all-sections","kit":null,"sheet":"Your money"}
+{"q":"&shell=old&parts=old","w":1194,"shell":{"tabs":false,"side":false,"tt":false},"how":"rail","kit":null,"sheet":"Your money"}
