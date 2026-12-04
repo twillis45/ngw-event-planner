@@ -68,6 +68,10 @@ for (const theme of ['dark', 'light']) {
 
 test('the card is 85% of its column, its neighbors peek in their own paper, and every control is 44px', async ({ page }) => {
   await open(page, { inviteStyle: 'cloud-clay' });
+  // Measured at rest: mid push-in (gk-push, a translate) the ‹ arrow read
+  // 43.99994px wide under load, a rounding of the moving box, not its size
+  // (tablet-tall, 12/4/2026). The 44px rule below is unchanged.
+  await expect.poll(() => page.evaluate(() => { const d = document.querySelector('[data-looks-deck]'); return document.getAnimations().filter((a) => a.playState === 'running' && a.effect && a.effect.target && a.effect.target.contains && a.effect.target.contains(d)).length; }), { timeout: 10_000 }).toBe(0);
   const m = await page.evaluate(() => {
     const d = document.querySelector('[data-looks-deck]');
     const stage = d.querySelector('.lk-stage').getBoundingClientRect();
