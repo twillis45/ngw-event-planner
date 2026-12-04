@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-04",
+    "headline": "When the server is down, the app now says so",
+    "bullets": [
+      "If the app can’t reach your account, Updates, guests’ questions and what the app sent now say “check your connection” within seconds. Before, they could stay on “Loading…”.",
+      "Send no longer sits on “Checking your account…”. It says it couldn’t reach your account, and Try again asks once more. Nothing goes out until it answers.",
+      "You stay signed in while this happens."
+    ]
+  },
+  {
+    "date": "2026-12-04",
     "through": "v2026.12.04.7",
     "headline": "Your invite opens on the page guests see",
     "bullets": [
