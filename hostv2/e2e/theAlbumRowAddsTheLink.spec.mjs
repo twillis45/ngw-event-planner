@@ -22,12 +22,12 @@ const seed = (id, type, date, task) => ({
   timeline: [{ id: `pbt-${id}-t_photos`, task, leadDays: 2, week: 'After', done: false, owner: '', category: 'planning', phase: 'guest' }],
 });
 
-const boot = async (page, e, photos) => {
+const boot = async (page, e, photos, query = '', synced = false) => {
   // The host's photo list, as the server answers it: a list, a 401 (signed
   // out) or a failure. Registered after the fixture's catch-all, so it wins.
   if (photos) await page.route(`${API}/api/events/${e.id}/guest-photos`, (r) => (
     typeof photos === 'number' ? r.fulfill({ status: photos, json: { detail: 'no' } }) : r.fulfill({ status: 200, json: { photos } })));
-  await page.addInitScript((ev) => {
+  await page.addInitScript(([ev, sync]) => {
     if (sessionStorage.getItem('seeded')) return;
     sessionStorage.setItem('seeded', '1');
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([ev]));
@@ -35,8 +35,10 @@ const boot = async (page, e, photos) => {
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     localStorage.setItem('ngw-welcomed', '1');
     localStorage.setItem('ngw-v2-welcomed', '1');
-  }, e);
-  await page.goto('?elegant=1');
+    // Saved to an account: guests' photos only reach a plan that is (the kit's rule).
+    if (sync) localStorage.setItem('ngw-hostv2-sync-stamps', JSON.stringify({ [ev.id]: new Date().toISOString() }));
+  }, [e, synced]);
+  await page.goto('?elegant=1' + query);
   await settled(page);
   await openSectionByName(page, 'Your checklist');
   await sheetSettled(page);
@@ -78,9 +80,11 @@ test('NYE, before the day: the field is there to fill in early, and says when gu
   await expect(page.getByText('On your invite link, guests see it once the party’s over.')).toBeVisible();
 });
 
-test('photos waiting: a quiet line under the button opens Guest photos', async ({ page }) => {
+// ?parts=old: the line opens the old Guest list's photos. On the default path
+// it opens the photos over Updates and questions (main's F-05); the next test.
+test('?parts=old: photos waiting: a quiet line under the button opens Guest photos', async ({ page }) => {
   const e = seed('e2e-hw-photos', 'Halloween Party', dateIn(-2), HW_STEP);
-  const sheet = await boot(page, e, pending(3));
+  const sheet = await boot(page, e, pending(3), '&parts=old');
   await checklistStepAction(page, 'Add the album link');   // opens its step when it is not up next
   const line = sheet.locator('button[data-row-photos]');
   await expect(line).toHaveText('3 guest photos waiting for you to approve →');
@@ -100,4 +104,20 @@ test(`no photos line when the count is ${what}`, async ({ page }) => {
   await expect(await checklistStepAction(page, 'Add the album link')).toHaveCount(1);
   await page.waitForTimeout(600);
   await expect(sheet.locator('button[data-row-photos]')).toHaveCount(0);
+});
+
+// THE DEFAULT PATH (#417): the same quiet line opens the photos as a sheet over
+// Updates and questions, with the approval panel (guestPhotosLiveInUpdates).
+test('the default path: photos waiting: the quiet line opens the photos over Updates and questions', async ({ page }) => {
+  const e = seed('e2e-hw-photos-kit', 'Halloween Party', dateIn(-2), HW_STEP);
+  const sheet = await boot(page, e, pending(3), '', true);
+  await checklistStepAction(page, 'Add the album link');
+  const line = sheet.locator('button[data-row-photos]');
+  await expect(line).toHaveText('3 guest photos waiting for you to approve →');
+  await line.click();
+  await expect(page.locator('[data-guests-kit="updates"]')).toBeVisible();
+  const photos = page.getByRole('dialog', { name: 'Photos from guests' });
+  await expect(photos).toBeVisible();
+  await expect(photos.locator('[data-host-photos]')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Guest list' })).toHaveCount(0);
 });
