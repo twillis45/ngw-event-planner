@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-04",
+    "through": "v2026.12.04.2",
+    "headline": "Your own invite words stay yours",
+    "bullets": [
+      "Once you’ve edited your invite’s words, tapping a tone like Tighter now asks before replacing them. “Keep my words” leaves them as they are.",
+      "Whatever message you see is the one that goes out, by email or text.",
+      "Until the day, the time and the place are set, “Copy the invite” and “Edit the words” show what’s still missing, the same as Send."
+    ]
+  },
+  {
+    "date": "2026-12-04",
     "through": "v2026.12.04.1",
     "headline": "Each part of your plan has its own page",
     "bullets": [
