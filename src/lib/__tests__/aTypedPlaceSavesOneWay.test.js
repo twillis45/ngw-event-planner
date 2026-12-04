@@ -2,8 +2,7 @@
 // 12/4/2026; coordinator OK to extract, 12/4/2026). A place the host types and
 // saves without picking a lookup result goes through lib/typedPlaceEdit, from
 // hostv2's Venue capture (saveVenue) and from the kit's in-row fix on Your
-// invite. Each case asserts the patch and the saved line. The sweep below reads
-// every place-typing path's source.
+// invite. Each case asserts the patch and the saved line.
 import fs from 'fs';
 import path from 'path';
 import { typedPlaceEdit, isRealPlace, PLACE_PROBLEM } from '../typedPlaceEdit';
@@ -39,21 +38,16 @@ describe('typedPlaceEdit', () => {
   });
 });
 
-// THE SWEEP: every path that saves a typed place calls typedPlaceEdit, and none
-// keeps its own copy of the rule (the home reader, the bare-town check, the
-// name write, the real-place gate).
+// THE SWEEP: the kit's in-row fix calls typedPlaceEdit and keeps no copy of the
+// rule (the home reader, the bare-town check, the name write). The shell's side
+// is proved by behavior, not by reading its source (coordinator, 12/4/2026):
+// e2e aPlaceTypedOnTheInviteSavesLikeTheVenueSheet types the same words on Your
+// invite and on the Venue sheet and finds the same venue fields saved, and
+// everyPlaceInputSavesItsZip covers the Venue sheet's own inputs.
 const ROOT = path.join(__dirname, '..', '..', '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const CALLERS = ['hostv2/src/HostShellV2.jsx', 'src/guestsKit/InvitePage.jsx'];
-test('every place-typing path calls it', () => {
-  for (const f of CALLERS) expect([f, /\btypedPlaceEdit\(/.test(read(f))]).toEqual([f, true]);
-  const shell = read('hostv2/src/HostShellV2.jsx');
-  const save = shell.slice(shell.indexOf('const saveVenue = () =>'), shell.indexOf('// ── ONE VENUE CAPTURE, FOUR DOORS'));
-  expect(save).toMatch(/typedPlaceEdit\(event, venueDraft, \{ city: pendingCity \}\)/);
-  // The rule is not kept a second time in the shell or the kit.
-  for (const f of CALLERS) {
-    const src = read(f);
-    expect([f, /bareTownFields\(|townFieldsToPersist\(v\)|setVenue\(event, \{ name:/.test(src)]).toEqual([f, false]);
-  }
-  expect(shell).not.toMatch(/t\.length >= 3 && \/\[a-zA-Z\]\/\.test\(t\)/);
+test('the in-row place fix on Your invite calls it and keeps no copy of the rule', () => {
+  const src = read('src/guestsKit/InvitePage.jsx');
+  expect(src).toMatch(/\btypedPlaceEdit\(ev, place\)/);
+  expect(src).not.toMatch(/bareTownFields\(|townFieldsToPersist\(|setVenue\(/);
 });

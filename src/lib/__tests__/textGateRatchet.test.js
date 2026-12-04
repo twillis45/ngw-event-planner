@@ -486,12 +486,7 @@ const ROOT = path.join(__dirname, '..', '..', '..');
 // docs/legal/SECURITY_POLICY_DRAFT.md with no app code in it. The page IS the
 // content. (policy-facts takes the same step for thePoliciesDescribeTheApp;
 // whichever merges second makes it 76.)
-// 76 → 77 (12/4/2026, invite renders slice 1): aTypedPlaceSavesOneWay.test.js
-// is the coordinator-approved sweep that every place-typing path calls
-// lib/typedPlaceEdit: it reads HostShellV2's saveVenue for the call and for the
-// absence of an inline copy of the rule. That is file CONTENT (who calls whom);
-// the behavior is the e2e everyPlaceInputSavesItsZip and theInviteOpensOnThePreview.
-const MAX_HOSTV2_TEXT_GATES = 77;
+const MAX_HOSTV2_TEXT_GATES = 76;
 
 const walk = (d, out = []) => {
   if (!fs.existsSync(d)) return out;
