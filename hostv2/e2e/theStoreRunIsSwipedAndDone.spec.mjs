@@ -63,13 +63,9 @@ for (const vp of [[390, 844], [1194, 834]]) {
       await expect(paid).toHaveAttribute('enterkeyhint', 'done');
       expect(await paid.evaluate((el) => document.activeElement === el)).toBe(false);
       // Undo takes it back.
-      // Undo takes it back. KNOWN (12/4/2026): under ?shell=new at phone width
-      // the shell's toast line sits beneath an open sheet, so a real tap there
-      // lands on the sheet. That is the shell's notice layer, which #417's
-      // "a notice raised in a sheet sits in the sheet" covers; once it merges
-      // this becomes a real .click(). Until then the Undo handler itself is
-      // driven, so the write-and-undo pair is still proven.
-      await page.locator('.toast .toast-undo').dispatchEvent('click');
+      // Undo takes it back: a real tap. The notice sits in the open sheet's own
+      // layer (#417, "a notice raised in a sheet sits in the sheet").
+      await page.locator('.toast .toast-undo').click();
       await expect.poll(async () => !!((await stored(page)).foodGot || {}).p_chips).toBe(false);
     });
 
