@@ -1,11 +1,22 @@
 [
   {
     "date": "2026-12-04",
+    "through": "v2026.12.04.6",
     "headline": "A phone on its side gets the new layout too",
     "bullets": [
       "Turn your phone sideways and the list down the side shows your places and each part of your plan, with the page beside it, the way an iPad does. It used to open the old screen.",
       "Turn it back and you’re on the same page. In Guests, a number you were typing and hadn’t saved stays put when you turn the phone; it used to reset.",
       "On a phone with a notch, the list and the page keep clear of it, whichever way you turn."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.5",
+    "headline": "A tidier iPad screen",
+    "bullets": [
+      "On an iPad held sideways, the bar at the top of Next step now says Next step. It used to name a part of your plan that wasn’t the one on screen.",
+      "On an iPad held sideways, the extra menu button beside the list of places is gone from every page, The Day included. Held upright, the menu button stays.",
+      "In the light look, “Then, in order” now has the same room above it as the other cards. In the dark look, so does “Who’s confirmed” on Your plan."
     ]
   },
   {

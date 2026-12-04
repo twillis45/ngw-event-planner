@@ -343,7 +343,7 @@ const LEGACY = {
 };
 
 function LegacyAfter(p) {
-  const { isPast, money, spend, elegantMode, ttHead, titleHead, setSheet } = p;
+  const { isPast, money, spend, elegantMode, ttHead, titleHead, setSheet, headerMenu } = p;
   const b = blocks(p, LEGACY);
   return (
     <section role="main">
@@ -355,7 +355,7 @@ function LegacyAfter(p) {
           another plan but back through Plan. It wears Plan's own title
           block: the same door (the title opens the events sheet), the same
           name, the Sample chip in its first row. Not a new surface. */}
-      {elegantMode && (ttHead ? titleHead(null) : titleHead(
+      {elegantMode && (!headerMenu ? titleHead(null) : titleHead(
         <button className="ev-eyebrow tt-menu" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
           <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
         </button>
@@ -423,7 +423,7 @@ const focusOn = (id) => () => {
 };
 
 function AfterPartPage(p) {
-  const { event, profile, isPast, money, spend, guests, fmt, elegantMode, ttHead, titleHead, setSheet, hostRowsGo,
+  const { event, profile, isPast, money, spend, guests, fmt, elegantMode, ttHead, titleHead, setSheet, headerMenu, hostRowsGo,
     giftsAsked, albumAsked, recapDraft, albumDraft, setRecapPreview, lessonDraft } = p;
   const { recordTurnout, saveLesson } = writers(p);
   const s = afterPathState(event, { isPast, profile, planned: guests, giftsAsked, albumAsked, recapDraft, albumDraft });
@@ -448,7 +448,7 @@ function AfterPartPage(p) {
   if (rows.length) rows.push({ key: 'money-total', label: isPast ? 'Recorded spent' : 'Expected total',
     val: fmt(isPast ? money.spent : money.expected) + (money.planned ? ' · against ' + fmt(money.planned) : '') });
   const nav = (acts) => (<>
-    {elegantMode && (ttHead ? titleHead(null) : titleHead(
+    {elegantMode && (!headerMenu ? titleHead(null) : titleHead(
       <button className="ev-eyebrow tt-menu" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
         <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
       </button>
