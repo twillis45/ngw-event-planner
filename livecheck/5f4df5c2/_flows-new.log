@@ -6,3 +6,5 @@ ok   guests@1194 heads 4 ctrls 55 kit null gk guests sheet null dialogs ["Guests
 ok   guests@1440 heads 4 ctrls 56 kit null gk guests sheet null dialogs ["Guests"] side false errs 0
 ok   invite@390 heads 2 ctrls 31 kit null gk invite sheet null dialogs ["Your invite"] side false errs 0
 ok   invite@1194 heads 2 ctrls 57 kit null gk invite sheet null dialogs ["Your invite"] side false errs 0
+ok   invite@1440 heads 2 ctrls 58 kit null gk invite sheet null dialogs ["Your invite"] side false errs 0
+ok   food@390 heads 5 ctrls 34 kit food gk null sheet null dialogs ["Food, drinks & supplies"] side false errs 0
