@@ -2,7 +2,6 @@
 // Why: e2e/skipReasons.mjs. This drives the reporter the way Playwright does,
 // with plain objects, so the guard is proved without a browser.
 import { describe, it, expect, vi } from 'vitest';
-import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SKIP_REASONS, skipReasonOf } from '../e2e/skipReasons.mjs';
@@ -94,12 +93,4 @@ describe('the reporter', () => {
   });
 });
 
-describe('the config', () => {
-  it('runs the guard beside both the local and the CI reporter', () => {
-    const cfg = fs.readFileSync(path.join(root, 'playwright.config.mjs'), 'utf8');
-    const line = cfg.split('\n').find((l) => /^\s*reporter:/.test(l)) || '';
-    expect(line).toMatch(/\['blob'\],\s*GUARD/);
-    expect(line).toMatch(/\['list'\],\s*GUARD/);
-    expect(cfg).toMatch(/const GUARD = \['\.\/e2e\/noSilentSkips\.reporter\.mjs'\]/);
-  });
-});
+// The config itself is checked by executing it, in shardReporter.test.mjs.

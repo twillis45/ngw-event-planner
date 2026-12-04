@@ -36,13 +36,15 @@ describe('the sharded reporter switch', () => {
   it('emits blob when CI asks, so merge-reports has something to merge', async () => {
     process.env.PW_BLOB = '1';
     const cfg = await load();
-    expect(cfg.reporter).toEqual([['blob']]);
+    // ...and the no-silent-skips guard beside it (12/4/2026, e2e/skipReasons.mjs),
+    // so the shard that skips without a reason is the shard that goes red.
+    expect(cfg.reporter).toEqual([['blob'], ['./e2e/noSilentSkips.reporter.mjs']]);
   });
 
   it('emits list otherwise, so a local run still prints progress', async () => {
     delete process.env.PW_BLOB;
     const cfg = await load();
-    expect(cfg.reporter).toEqual([['list']]);
+    expect(cfg.reporter).toEqual([['list'], ['./e2e/noSilentSkips.reporter.mjs']]);
   });
 
   it('and the rest of the config is untouched by the switch', async () => {
