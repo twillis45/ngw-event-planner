@@ -217,6 +217,8 @@ const SELF_PINNED = [
   '**/everySheetHasAGrabberAndDone.spec.mjs',
   // Its own viewports, 390 and 1194 (a page for each plan part, 11/29/2026).
   '**/eachPartHasItsPage.spec.mjs',
+  // Its own viewports, 390 and 1194 (the old-path smoke spec, owner 12/3/2026).
+  '**/theOldPathStillWorks.spec.mjs',
   '**/aTagTellsLinesApart.spec.mjs',
   '**/anOpenedItemSpeaksPlainly.spec.mjs',
   '**/whatsSpentHasOneSource.spec.mjs',
