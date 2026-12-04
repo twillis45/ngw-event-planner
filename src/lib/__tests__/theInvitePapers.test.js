@@ -117,25 +117,4 @@ describe('the email’s picture of a paper card is flat', () => {
   });
 });
 
-// ─── THE LINK PREVIEW (OG image): NO SURFACE YET (code fact, 12/4/2026) ──────
-// The r2b renders drew a 1200×630 link preview. The code has none for an
-// invite: guest links are the app's page, and no server route or static page
-// emits og:image (lodging.py only READS other sites' tags). So there is no
-// preview to fall back from. This sweep fails the day one is added, so its
-// paper cards are drawn flat (paperFlat) before it ships.
-describe('no invite link preview exists yet (so nothing draws a paper unflat there)', () => {
-  const fs = require('fs');
-  const path = require('path');
-  const ROOT = path.resolve(__dirname, '../../..');
-  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
-  it('no backend file writes og:image (lodging.py reads other sites’ tags)', () => {
-    const hits = walk(path.join(ROOT, 'backend/app')).filter((f) => f.endsWith('.py') && !f.endsWith('routers/lodging.py'))
-      .filter((f) => /og:image/.test(fs.readFileSync(f, 'utf8')));
-    expect(hits).toEqual([]);
-  });
-  it('no shipped page declares og:image', () => {
-    const pages = ['hostv2/index.html', 'public/index.html'].map((f) => path.join(ROOT, f)).filter((f) => fs.existsSync(f));
-    expect(pages.length).toBeGreaterThan(0);
-    pages.forEach((f) => expect(fs.readFileSync(f, 'utf8')).not.toMatch(/og:image/));
-  });
-});
+// The link-preview tripwire lives in hostv2/test/noInviteLinkPreviewYet.test.mjs.
