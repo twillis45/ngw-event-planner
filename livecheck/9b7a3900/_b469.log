@@ -1,0 +1,4 @@
+ok   1 preview-first @390 {"title":"Your invite","frame":{"y":102,"absY":102,"h":240},"rowKeys":["message","rules","design"],"rowText":["Message As written","Rules Plus-ones yes · Kids yes · Replies by Dec 12","Design Match my event"]}
+ok   2 row message @390 {"title":"Message","kit":"invite-message","sheets":0,"backTo":"Your invite"}
+ok   2 row rules @390 {"title":"Rules","kit":"invite-rules","sheets":0,"backTo":"Your invite"}
+ok   2 row design @390 {"title":"Design this page","kit":"invite-design","sheets":0,"backTo":"Your invite"}
