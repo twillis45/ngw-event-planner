@@ -19,7 +19,7 @@
 //
 // DRIVEN, BECAUSE JEST CANNOT EXECUTE hostv2. src/lib/__tests__/threeLayersOfPrice.test.js
 // proves the gate; only a browser proves the sheet obeys it.
-import { test, expect, settled, sheetSettled, openSectionByName, toFoodSheet } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, toFoodSheet, storePicked, openEveryGroup } from './fixtures.mjs';
 
 // ─── THE SHELF PRICE'S DETAIL IS IN THE OPENED ITEM (owner, 11/24/2026) ─────
 // The row keeps the store, the shelf price, its size and "sale"; the "was"
@@ -120,9 +120,8 @@ const openPriced = async (page, description) => {
   await tapText(page, 'Find stores');
   await page.waitForTimeout(900);
   await tapText(page, 'Harris Teeter');
-  await sheetSettled(page);
-  await page.evaluate(() => [...document.querySelectorAll('.fg-head')].forEach((h) => h.click()));
-  await page.waitForTimeout(700);
+  await storePicked(page, 'Harris Teeter — Bel Air');
+  await openEveryGroup(page);
   await settled(page);
   // The product's name is in the opened item, under its shelf price.
   return (await bodyText(page)) + ' || ' + (await openedPricedText(page, 'Harris Teeter — Bel Air'));

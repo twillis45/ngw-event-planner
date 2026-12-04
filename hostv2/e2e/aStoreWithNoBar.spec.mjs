@@ -7,7 +7,7 @@
 // only a browser proves the Shop tab shows it, once, above the drinks.
 //
 // Owner, 11/24/2026: option A (word check) now; note wording approved.
-import { test, expect, settled, sheetSettled, openSectionByName, toFoodSheet } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, toFoodSheet, storePicked, openEveryGroup } from './fixtures.mjs';
 
 const tapText = (page, src) => page.evaluate((s) => {
   const rx = new RegExp(s, 'i');
@@ -90,9 +90,8 @@ const openPriced = async (page, barProduct) => {
   await tapText(page, 'Find stores');
   await page.waitForTimeout(900);
   await tapText(page, 'Harris Teeter');
-  await sheetSettled(page);
-  await page.evaluate(() => [...document.querySelectorAll('.fg-head')].forEach((h) => h.click()));
-  await page.waitForTimeout(700);
+  await storePicked(page, 'Harris Teeter — Test Store');
+  await openEveryGroup(page);
   await settled(page);
   return bodyText(page);
 };
