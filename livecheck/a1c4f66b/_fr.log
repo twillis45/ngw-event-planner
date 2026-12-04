@@ -1,0 +1,4 @@
+ok   closed list, no +1s              {"when":"Thursday, November 25 · 3:00 PM","youreIn":true,"friend":0,"calendar":2,"fwd":0}
+ok   +1s welcome                      {"when":"Thursday, November 25 · 3:00 PM","youreIn":true,"friend":1,"calendar":2,"fwd":1}
+ok   open headcount                   {"when":"Thursday, November 25 · 3:00 PM","youreIn":true,"friend":1,"calendar":2,"fwd":1}
+ok   meal time (serve, 60 min lead)   {"when":"Thursday, November 25 · 2:00 PM, dinner at 3:00 PM"}
