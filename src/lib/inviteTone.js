@@ -30,6 +30,7 @@ export const inviteTone = (event, opts = {}) => {
     const pal = invitePaletteFor(event, opts);
     return pal && pal.dark ? 'dark' : 'light';
   }
+  if (st.kind === 'paper') return isDarkHex(PAPER_BY_KEY[st.key].paper) ? 'dark' : 'light';
   if (st.kind === 'palette') { const pal = invitePaletteFor(event, opts); return pal && pal.dark ? 'dark' : 'light'; }
   const isQuiet = opts.isQuiet || SOMBER_DEFAULT;
   if (isQuiet(event)) return 'muted';
@@ -77,6 +78,34 @@ export const INVITE_PALETTES = [
 ];
 const PALETTE_BY_KEY = Object.fromEntries(INVITE_PALETTES.map((p) => [p.key, p]));
 export const paletteByKey = (key) => PALETTE_BY_KEY[key] || null;
+
+// ─── THE PAPERS (owner-approved invite renders r2b and the foil spec, round 3,
+// 12/4/2026) ──────────────────────────────────────────────────────────────────
+// Three cards with a finish and foil. Stored in event.inviteStyle as
+// '<key>' (foil on, the default) or '<key>:flat' (foil off). Values verbatim
+// from the foil spec (motion/m2.html .st-m, m2-ivory.html .st-ivory):
+//   paper, ink (the words), sub (the quieter words), foil (the foil's ONE flat
+//   ink: the spec's label gold, used wherever foil cannot be drawn: foil off,
+//   the email's picture, print, forced colors), the foil gradient for the
+//   rules and masthead, and the title's (Ivory's title is Antique gold d3).
+// TAUPE (coordinator, 12/4/2026): the spec carries no CSS for it. Paper, words
+// and foil ink are sampled from its render; it has no gradient ("don't invent
+// one"), so its foil is the flat ink, foil on or off. No quieter-words color
+// was sampled, so its sub is its ink.
+export const INVITE_PAPERS = [
+  { key: 'plum-suede', name: 'Plum suede', finish: 'suede', paper: '#4A2A40', ink: '#F5EEE8', sub: '#D9C9D2', foil: '#E8D3A0',
+    foilGradient: 'linear-gradient(115deg,#C8A05A 0%,#E6CC8E 22%,#F4E3AE 40%,#D8B56C 55%,#CBA45E 78%,#EAD39A 100%)' },
+  { key: 'taupe-suede', name: 'Taupe suede', finish: 'suede', paper: '#4D423A', ink: '#F6F0E9', sub: '#F6F0E9', foil: '#EBD6A6',
+    foilGradient: null },
+  { key: 'ivory-paper', name: 'Ivory paper', finish: 'paper', paper: '#F7F1E4', ink: '#241F18', sub: '#5D5A62', foil: '#6E5212',
+    foilGradient: 'linear-gradient(115deg,#846310 0%,#9A7413 22%,#9F7714 40%,#916D12 55%,#76590F 78%,#97740C 100%)',
+    titleGradient: 'linear-gradient(115deg,#AF890D 0%,#BC930E 22%,#B7900E 40%,#B68E0E 55%,#A4810C 78%,#BC930E 100%)' },
+].map((p) => ({ ...p, titleGradient: p.titleGradient || p.foilGradient }));
+const PAPER_BY_KEY = Object.fromEntries(INVITE_PAPERS.map((p) => [p.key, p]));
+export const paperByKey = (key) => PAPER_BY_KEY[key] || null;
+/** A paper, flat: its color, its words, and its foil as one ink. */
+export const paperFlat = (key) => { const p = PAPER_BY_KEY[key]; return p ? { paper: p.paper, ink: p.ink, foil: p.foil } : null; };
+export const formatPaper = (key, foil) => (foil ? key : `${key}:flat`);
 
 // ── WCAG math (the palette study's, verbatim in effect) ──────────────────────
 const rgbOf = (h) => { const x = String(h).replace('#', ''); return [0, 2, 4].map((i) => parseInt(x.slice(i, i + 2), 16)); };
@@ -207,6 +236,8 @@ export function parseInviteStyle(value) {
   if (!v) return { kind: 'legacy', value: '' };
   if (v === 'bright' || v === 'elegant') return { kind: 'legacy', value: v };
   if (v === 'auto') return { kind: 'auto' };
+  const pm = /^([a-z-]+)(:flat)?$/.exec(v);
+  if (pm && PAPER_BY_KEY[pm[1]]) return { kind: 'paper', key: pm[1], foil: !pm[2] };
   const m = /^([a-z-]+)(?::(\d+))?$/.exec(v);
   if (m && PALETTE_BY_KEY[m[1]]) return { kind: 'palette', key: m[1], arrangement: m[2] ? Number(m[2]) : 0 };
   return { kind: 'legacy', value: '' };   // an unknown value: today's engine, never a crash
@@ -216,6 +247,7 @@ export function inviteStyleLabel(value) {
   const st = parseInviteStyle(value);
   if (st.kind === 'auto') return 'Match my event';
   if (st.kind === 'palette') return PALETTE_BY_KEY[st.key].name;
+  if (st.kind === 'paper') return PAPER_BY_KEY[st.key].name;
   return st.value === 'elegant' ? 'Elegant dark' : st.value === 'bright' ? 'Bright paper' : 'Today’s cream';
 }
 export const formatInviteStyle = (key, arrangement) => (arrangement ? `${key}:${arrangement}` : key);
@@ -255,9 +287,20 @@ export function autoInvitePalette(event, opts = {}) {
 // Today's cream, with the contrast-passing rust (11/24/2026).
 export const TODAY_CREAM = { paper: '#f9f4ea', ink: '#241f18', sub: '#62626d', hue: '#D9622B', accent: '#9c4426', onAccent: '#ffffff', line: '#d8cbb4' };
 
+/** A paper as the page reads a palette: flat paper, its words, the foil ink as
+ *  the accent (labels, links, rules, the Yes fill with the paper's color on it). */
+export function paperPalette(key, foil = true) {
+  const p = PAPER_BY_KEY[key];
+  if (!p) return null;
+  return { key, name: p.name, index: 0, paper: p.paper, ink: p.ink, sub: p.sub, hue: p.foil, accent: p.foil, onAccent: p.paper,
+    line: p.foil, dark: isDarkHex(p.paper), finish: p.finish, foil: !!foil, foilInk: p.foil,
+    foilGradient: p.foilGradient, titleGradient: p.titleGradient };
+}
+
 /** The palette an event's invite wears, or null for today's tone classes. */
 export function invitePaletteFor(event, opts = {}) {
   const st = parseInviteStyle(event && event.inviteStyle);
+  if (st.kind === 'paper') return paperPalette(st.key, st.foil);
   let key = null, arrangement = 0;
   if (st.kind === 'palette') { key = st.key; arrangement = st.arrangement; }
   else if (st.kind === 'auto') {

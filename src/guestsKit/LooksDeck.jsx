@@ -9,7 +9,9 @@
 //     Classic ⌄", on a palette with more than one arrangement "Colors: As
 //     designed ⌄" (ARRANGE STAYS, coordinator 12/4/2026: its arrangements as
 //     lib/inviteLooks gives them, each row a swatch and a name; on her own look a pick saves,
-//     on another it is tried on with the card), and "See them all" (a grid
+//     on another it is tried on with the card), on a paper "Foil: On ⌄"
+//     (round 2b, coordinator 12/4/2026: On, Off; tried on and saved the same
+//     way, shown only on paper cards), and "See them all" (a grid
 //     sheet: a tap moves the deck there and closes it);
 //   - EVERY SWIPE HAS A TAP (UX_12): ‹ and › step one look; on a keyboard (the
 //     iPad's), ← and → step and Enter uses the look shown;
@@ -18,7 +20,7 @@
 //     the card is a look tried on, handed to the frame under its own id.
 // Saves go through the page's put (lib/inviteDesign inviteDesignEdit) only.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { inviteLooks, lookIndexFor, lookColors, lookDots, lookArrangements, sameLook } from '@app/lib/inviteLooks';
+import { inviteLooks, lookIndexFor, lookColors, lookDots, lookArrangements, lookFoils, sameLook } from '@app/lib/inviteLooks';
 import { parseInviteStyle } from '@app/lib/inviteTone';
 import { INVITE_LAYOUTS } from '@app/lib/inviteDesign';
 import InvitePreview from './InvitePreview.jsx';
@@ -108,10 +110,14 @@ export default function LooksDeck({ ev, put, height }) {
   // The card wears the arrangement she picked for it, else its own.
   const card = looks[shown];
   const w = parseInviteStyle(want), c = parseInviteStyle(card.value);
-  const look = w.kind === 'palette' && c.kind === 'palette' && w.key === c.key ? { ...card, value: want } : card;
+  // A palette's arrangement or a paper's foil rides on its own card.
+  const keyed = (k) => k === 'palette' || k === 'paper';
+  const look = keyed(c.kind) && w.kind === c.kind && w.key === c.key ? { ...card, value: want } : card;
   const hers = sameLook(look.value, ev.inviteStyle);
-  const ownPalette = c.kind === 'palette' && parseInviteStyle(ev.inviteStyle).kind === 'palette' && parseInviteStyle(ev.inviteStyle).key === c.key;
+  const st = parseInviteStyle(ev.inviteStyle);
+  const ownPalette = keyed(c.kind) && st.kind === c.kind && st.key === c.key;
   const arrangements = lookArrangements(look.value);
+  const foils = lookFoils(look.value);
   const pickColors = (v) => { setWant(v); if (ownPalette) put({ inviteStyle: v }); };
   const layout = ev.inviteLayout === 'glance' ? 'glance' : 'classic';
   const use = () => put({ inviteStyle: look.value });
@@ -162,6 +168,7 @@ export default function LooksDeck({ ev, put, height }) {
       <div className="lk-menus">
         <Menu label="Layout" data="data-layout-menu" options={LAYOUTS} value={layout} onPick={(v) => put({ inviteLayout: v })} />
         {arrangements.length > 1 && <Menu label="Colors" data="data-colors-menu" options={arrangements} value={look.value} onPick={pickColors} />}
+        {foils.length > 0 && <Menu label="Foil" data="data-foil-menu" options={foils} value={look.value} onPick={pickColors} />}
         <button className="link" data-see-all aria-haspopup="dialog" onClick={() => setAll(true)}>See them all</button>
       </div>
       {!hers
