@@ -28,7 +28,7 @@ const ev = { id: 'E2E_TEST_v2kit', name: 'E2E_TEST_ Dinner', type: 'Dinner Party
       else { await p.evaluate(() => { const a = document.querySelector('.app'); if (a) a.scrollTop = 0; }); await p.locator('[data-tt-bar]').getByRole('button', { name: 'All sections' }).click(); await p.waitForTimeout(500); await p.locator('[data-door]', { hasText: /Guest/ }).first().click(); }
       await p.waitForTimeout(1300); };
     // #456: a reply counts as the link shared, so the invite step can be done with no Open/Review button; then open it from its row.
-    const openInvite = async () => { const b = p.locator('.gk').getByText(/^(Open|Review) your invite/).first(); if (await b.isVisible().catch(() => false)) return b.click(); return p.locator('.gk [data-step]').filter({ hasText: /Your invite/ }).first().click(); };
+    const openInvite = async () => { const b = p.locator('.gk').getByText(/^Open your invite/).first(); if (await b.isVisible().catch(() => false)) return b.click(); return p.locator('.gk [data-step]').filter({ hasText: /Your invite/ }).first().click(); };
     const opts = () => p.evaluate(() => [...document.querySelectorAll('.gk button, .gk a, .gk [role=button]')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean));
     const geo = () => p.evaluate(() => { const bx = (s) => { const e = document.querySelector(s); if (!e) return null; const q = e.getBoundingClientRect(); return q.width ? [Math.round(q.left), Math.round(q.right)] : null; }; return { srail: bx('.srail'), gk: bx('.gk'), listpane: bx('.gk .listpane'), detail: bx('.gk .gk-gdetail'), vw: innerWidth }; });
     const edgeSwipe = async () => { const c = await ctx.newCDPSession(p); const y = Math.round(h / 2);
@@ -49,7 +49,7 @@ const ev = { id: 'E2E_TEST_v2kit', name: 'E2E_TEST_ Dinner', type: 'Dinner Party
       if (!u || !u.onScreen) throw new Error('no saved-answer line with Undo on screen :: ' + JSON.stringify({ pick, u }));
       return { pick, undo: u }; });
     await step('path-to-invite', async () => { for (let i = 0; i < 8; i++) { const o = (await opts()).filter((t) => !/^(Your plan|Undo|Guests)$|^Why|^How|^More|^＋$|^⋯$/.test(t));
-        if (o.some((t) => /^(Open|Review) your invite/.test(t) || /^✓\s*Your invite\b/.test(t))) break; const next = o.find((t) => /^Plan for \d+$|^Not this time$|^Adults only$|Our suggestion/.test(t)) || o[o.length - 1];
+        if (o.some((t) => /^Open your invite/.test(t) || /^✓\s*Your invite\b/.test(t))) break; const next = o.find((t) => /^Plan for \d+$|^Not this time$|^Adults only$|Our suggestion/.test(t)) || o[o.length - 1];
         await p.locator('.gk button, .gk a, .gk [role=button]').filter({ hasText: next.slice(0, 22) }).first().click(); await p.waitForTimeout(800); }
       const line = await p.evaluate(() => { const e = [...document.querySelectorAll('.gk button, .gk [role=button]')].find((x) => /Your answers/.test(x.innerText)); return e ? e.innerText.replace(/\s+/g, ' ').trim() : null; });
       if (!line || /about\s*—/.test(line)) throw new Error('answers line :: ' + line); return { answersLine: line }; });
@@ -68,7 +68,7 @@ const ev = { id: 'E2E_TEST_v2kit', name: 'E2E_TEST_ Dinner', type: 'Dinner Party
       if (seen[0] !== 'invite' || seen[1] !== 'guests') throw new Error('not page by page :: ' + JSON.stringify(out)); return out; });
     if (touch) {
       await step('row-swipe', async () => { await seed(true); await openGuests();
-        for (let i = 0; i < 8; i++) { const o = (await opts()); if (o.some((t) => /^(Open|Review) your invite/.test(t) || /^✓\s*Your invite\b/.test(t))) break; const next = o.find((t) => /^Plan for \d+$|^Not this time$|^Adults only$|Our suggestion/.test(t)); if (!next) break; await p.locator('.gk button, .gk a, .gk [role=button]').filter({ hasText: next.slice(0, 22) }).first().click(); await p.waitForTimeout(700); }
+        for (let i = 0; i < 8; i++) { const o = (await opts()); if (o.some((t) => /^Open your invite/.test(t) || /^✓\s*Your invite\b/.test(t))) break; const next = o.find((t) => /^Plan for \d+$|^Not this time$|^Adults only$|Our suggestion/.test(t)); if (!next) break; await p.locator('.gk button, .gk a, .gk [role=button]').filter({ hasText: next.slice(0, 22) }).first().click(); await p.waitForTimeout(700); }
         const t0 = Date.now(); let toastMs = null; for (let i = 0; i < 24; i++) { const up = await p.evaluate(() => [...document.querySelectorAll('button')].some((x) => /^Undo$/.test(x.innerText.trim()) && x.getBoundingClientRect().width > 0)); if (!up) { toastMs = Date.now() - t0; break; } await p.waitForTimeout(500); }
         const row = p.locator('[data-guest="g2"]');
         if (!(await row.isVisible().catch(() => false))) { const grp = p.locator('.gk button[data-group]', { hasText: /No reply/ }); if (await grp.count()) { await grp.first().click(); await p.waitForTimeout(500); } }
