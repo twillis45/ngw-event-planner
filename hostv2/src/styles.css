@@ -1151,7 +1151,9 @@ button{font-family:inherit}
 :root[data-theme="light"] .sheet .vcard{ border-color:var(--line); box-shadow:var(--panel-shadow); }
 /* Who's confirmed (the board's triage block): its frame moved out of an inline
    style so the light panel above can replace it. Dark paints what it did. */
-.who-confirmed{ margin-top:var(--sp-3); padding:var(--sp-3); border:1px solid var(--line-soft); border-radius:var(--r-md); min-width:0; }
+/* Card headings sit on one inset, --sp-4, in both themes (owner 12/4/2026: "Fixes
+   have to be systematic"; theSweepHoldsTheShell). Dark had it at --sp-3. */
+.who-confirmed{ margin-top:var(--sp-3); padding:var(--sp-4); border:1px solid var(--line-soft); border-radius:var(--r-md); min-width:0; }
 .decopt-right{ display:flex; align-items:center; gap:10px; flex:0 0 auto; }
 /* WHY THIS PICK on hover of "our pick" (Figma combined design): a tooltip, not a line. */
 .decopt-badge-wrap{ position:relative; display:inline-flex; outline:none; }

@@ -11,6 +11,7 @@ import { previewUrl } from './deployBase.mjs';
 const SELF_PINNED = [
   // Its own viewports, 820 to 1920, dark and light (the iPad pane says what it shows, live check 12/4/2026).
   '**/theIpadPaneSaysWhatItShows.spec.mjs',
+  '**/theSweepHoldsTheShell.spec.mjs',
   // Its own viewports, 390 and 1194 (the new shell and part pages are the default, 12/1/2026).
   '**/theNewShellIsTheDefault.spec.mjs',
   // Its own viewports, 390, 834, 1194 and 1440 (the RSVP footer flows below the page, live check 12/3/2026).
