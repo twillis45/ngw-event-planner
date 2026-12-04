@@ -22,6 +22,7 @@
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
 
+import { partTitle, openSectionByName } from './fixtures.mjs';
 const BASE = previewUrl(Number(process.env.PW_SYNCTEST_PORT || 5244));
 const PROJECT = 'https://synctest.supabase.co';
 const STUDIO = '11111111-2222-3333-4444-555555555555';
@@ -100,10 +101,12 @@ const createSignedOut = async (page) => {
   await expect(page.locator('.rv-sname')).toContainText(/Game Night/);
 };
 
-// The desktop rail's door (this spec runs at desktop only).
+// The sidebar's door. The old desktop rail ("Sections") is the old shell's;
+// the new shell (the default since 12/1/2026) lists You & settings in its
+// sidebar, which openSectionByName finds on either.
 const openSettings = async (page) => {
-  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'You & settings' }).click();
-  await expect(page.locator('#sheet-title')).toHaveText('You & settings', { timeout: 8000 });
+  await openSectionByName(page, 'You & settings');
+  await expect(partTitle(page)).toHaveText('You & settings', { timeout: 8000 });
 };
 
 const signInWithCode = async (page) => {
@@ -122,7 +125,7 @@ test.describe('try first, sign in to keep', () => {
     await expect(page.locator('.rv-sground')).toContainText('This plan isn’t saved yet.');
 
     await page.getByRole('button', { name: 'Keep this plan' }).click();
-    await expect(page.locator('#sheet-title')).toHaveText('You & settings', { timeout: 8000 });
+    await expect(partTitle(page)).toHaveText('You & settings', { timeout: 8000 });
     await expect(page.locator('[data-keep-signin]')).toHaveText(LINE);
     expect(calls.writes, 'asking wrote something').toHaveLength(0);
 
@@ -134,7 +137,7 @@ test.describe('try first, sign in to keep', () => {
     expect(decodeURIComponent(up.url)).toMatch(/\/rest\/v1\/events\?.*on_conflict=id/);
     expect(calls.verify).toBe(1);
     // She lands where she was going: the plan, now hers.
-    await expect(page.locator('#sheet-title')).toHaveCount(0, { timeout: 8000 });
+    await expect(partTitle(page)).toHaveCount(0, { timeout: 8000 });
     expect((await stored(page)).some((n) => /Game Night/.test(n || ''))).toBe(true);
     await expect(page.getByRole('button', { name: 'Keep this plan' })).toHaveCount(0);
     await expect(page.locator('.reveal-stage')).toHaveCount(0);
@@ -157,7 +160,7 @@ test.describe('try first, sign in to keep', () => {
     await page.getByRole('button', { name: 'Check and share invite' }).click();
     await expect(page.locator('[data-keep-signin]')).toHaveText(LINE);
     await page.getByRole('button', { name: 'Done', exact: true }).click();
-    await expect(page.locator('#sheet-title')).toHaveCount(0);
+    await expect(partTitle(page)).toHaveCount(0);
     // Still on screen, in memory only.
     await expect(page.locator('.rv-sname')).toContainText(/Game Night/);
     expect(await stored(page)).toEqual([]);
@@ -190,7 +193,7 @@ test.describe('try first, sign in to keep', () => {
     await createSignedOut(page);
     await page.getByRole('button', { name: 'Open my plan (not saved yet)' }).click();
     await expect(page.locator('.reveal-stage')).toHaveCount(0, { timeout: 8000 });
-    await expect(page.locator('#sheet-title')).toHaveCount(0);
+    await expect(partTitle(page)).toHaveCount(0);
     // On this device, not in any account.
     expect((await stored(page)).some((n) => /Game Night/.test(n || ''))).toBe(true);
     expect(calls.writes, 'opening it sent something').toHaveLength(0);
@@ -236,7 +239,7 @@ test.describe('try first, sign in to keep', () => {
     await install(page, { locals: [older()] });
     await boot(page);
     await page.locator('[data-keep-ask]').getByRole('button', { name: 'Sign in' }).click();
-    await expect(page.locator('#sheet-title')).toHaveText('You & settings', { timeout: 8000 });
+    await expect(partTitle(page)).toHaveText('You & settings', { timeout: 8000 });
     await expect(page.locator('[data-keep-signin]')).toHaveText(LINE);
     await expect(page.getByLabel('Email for sign-in link')).toBeVisible();
     expect(await page.evaluate(() => (window.__NGW_TRACK__ || []).filter((t) => t.event === 'keep_prompt_shown')))

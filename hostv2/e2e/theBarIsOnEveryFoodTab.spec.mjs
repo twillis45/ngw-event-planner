@@ -32,7 +32,7 @@
 //
 // This gate pins both halves: each tab's own count, and no tab saying its
 // count twice.
-import { test, expect, settled } from './fixtures.mjs';
+import { test, expect, settled, partSurface, openSectionByName, toFoodSheet } from './fixtures.mjs';
 
 const tapText = (page, src) => page.evaluate((s) => {
   const rx = new RegExp(s, 'i');
@@ -81,7 +81,17 @@ const openSpread = async (page) => {
   });
   await page.goto('?elegant=1');
   await settled(page);
-  await tapText(page, 'Plan the food|what you.?re serving|\\? · \\d+ open|dietary needs on the food plan');
+  // The board's food row on the old shell; on the new shell Next step has no
+  // such row, so the Food door, then the food sheet one tap down.
+  if (!(await tapText(page, 'Plan the food|what you.?re serving|\\? · \\d+ open|dietary needs on the food plan'))) {
+    await openSectionByName(page, /Food, drinks & supplies/);
+    await settled(page);
+    await toFoodSheet(page);
+  }
+  await settled(page);
+  // The tap can land on the food page itself (the new shell's "? · N open"
+  // row): its sheet is one tap down. A no-op once the sheet is open.
+  await toFoodSheet(page);
   await page.waitForTimeout(1500);
   await settled(page);
 };
@@ -90,7 +100,7 @@ const openSpread = async (page) => {
 // There is one bar, and it counts what she buys ("N of M bought", which the
 // owner kept); the menu's calls are counted on Your choices' Menu row and who
 // is spoken for on the Bringing section's head. Each count is still said once.
-const section = (page, name) => page.locator('.sheet').last().locator(`[data-food-section="${name}"]`);
+const section = (page, name) => partSurface(page).locator(`[data-food-section="${name}"]`);
 
 test('(premise) a repast really does carry Your choices, Bringing and the list, with no tabs', async ({ page }) => {
   // Without this, a missing Bringing section would make the assertions below

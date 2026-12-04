@@ -3,7 +3,7 @@
 // 390px before: section titles 11.5px under 15–16px rows, 38px above a title
 // against 33px between rows (16px on Guests), no divider; and row totals broke
 // at the edge ("$8–" / "$12", "still need" / "8").
-import { test, expect, settled, dateIn, openSectionByName, withGuestsOld } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, dateIn, openSectionByName, openPartMore, openMoneySheet, withGuestsOld } from './fixtures.mjs';
 
 const seed = (page) => page.addInitScript((e) => {
   if (sessionStorage.getItem('seeded')) return;
@@ -27,6 +27,13 @@ const open = async (page, name) => {
   await page.goto(name === 'Guests' ? withGuestsOld('?elegant=1') : '?elegant=1');
   await settled(page);
   await openSectionByName(page, name);
+  await settled(page);
+  // Space and Money are part pages (flip triage C3): the sheet these rules
+  // measure is their ⋯ "Everything on one page", one tap down. No-ops under
+  // ?parts=old, where the door opened the sheet.
+  if (name === 'Space, seats') await openPartMore(page, 'space', 'Everything on one page');
+  if (name === 'Your money') await openMoneySheet(page);
+  await sheetSettled(page);
   await settled(page);
 };
 

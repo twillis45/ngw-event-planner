@@ -5,8 +5,24 @@
 import { useMemo, useState } from 'react';
 import { useKitHost } from './kitHost.js';
 
+// THE PLAN THAT IS OPEN, HANDED TO THE FRAME (owner screenshot, 12/2/2026):
+// the frame used to look the plan up again in the list of plans created in
+// this browser, so a plan that came from her account, a sync or the samples
+// read "That plan isn’t saved in this browser" while it sat open in front of
+// her. The page that frames it now leaves the open plan where the frame (same
+// origin) reads it: window.__ngwInvitePreviewPlans[id]. hostv2/src/main.jsx.
+const handToTheFrame = (ev) => {
+  try {
+    if (typeof window === 'undefined' || !ev || ev.id == null) return;
+    (window.__ngwInvitePreviewPlans = window.__ngwInvitePreviewPlans || {})[String(ev.id)] = ev;
+  } catch { /* the frame falls back to the saved list */ }
+};
+
 export default function InvitePreview({ ev, height }) {
   const host = useKitHost();
+  // Before the frame is drawn, so its first read finds it; a saved change
+  // re-keys the frame and it reads the new plan.
+  handToTheFrame(ev);
   const [full, setFull] = useState(false);
   const key = useMemo(() => { try { return JSON.stringify(ev); } catch { return String(Math.random()); } }, [ev]);
   return (<>

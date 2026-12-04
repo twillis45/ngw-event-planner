@@ -9,7 +9,7 @@
 //
 // One predicate now (lib/workstreams: vendorDepositOwed / isVendorSettled)
 // read by the plan part and the sheet hero alike, and a way to say it is paid.
-import { test, expect, dateIn, settled } from './fixtures.mjs';
+import { test, expect, dateIn, settled, openVendorCards } from './fixtures.mjs';
 
 const EV = {
   id: 'E2E_deposit_owed', name: 'Game night', type: 'Game Night', date: dateIn(30),
@@ -34,8 +34,11 @@ const boot = async (page) => {
   await settled(page);
 };
 const vendorsPart = (page) => page.locator('[aria-label^="Vendors — "]').first().getAttribute('aria-label');
+// The cards, one tap down from the part page (the default since 12/1/2026):
+// from 1194 the page opens the lead vendor beside it, and "Everyone, card by
+// card" is the list the old sheet was.
 const openVendors = async (page) => {
-  await page.locator('.srail-row', { hasText: 'People you’re hiring' }).first().click();
+  await openVendorCards(page);
   await page.locator('.sheet').last().waitFor({ state: 'visible' });
 };
 
@@ -56,6 +59,9 @@ test('marking the deposit paid closes the part and the hero moves on', async ({ 
   const card = page.locator('.vcard[data-vid="v1"]');
   await card.locator('.vc-head').click();
   await card.getByRole('button', { name: 'Mark deposit paid', exact: true }).click();
+  // Back to the list, where the sheet's hero is: from 1194 an opened card is
+  // the sheet on its own (the list beside it is the part page).
+  await card.locator('.vc-head').click();
   await expect(sheet).toContainText(/paperwork all set/i);
   await page.keyboard.press('Escape');
   await expect.poll(() => vendorsPart(page)).toMatch(/handled/);

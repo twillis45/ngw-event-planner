@@ -15,7 +15,7 @@
 // The allergy step (and, per playbook, whatever else ranks first) is set
 // aside in the seed so the food item is the hero, as it was on the owner's
 // screen.
-import { test, expect, dateIn, settled } from './fixtures.mjs';
+import { test, expect, dateIn, settled, partSurface } from './fixtures.mjs';
 
 const seed = (type, id, extra) => ({
   id, name: 'Menu ' + type, type, date: dateIn(6),
@@ -179,7 +179,8 @@ test('the spread link opens the spread', async ({ page }) => {
   }));
   await expectSpreadLink(page);
   await heroCard(page).locator('button.spread-link').click();
-  await expect(page.locator('.sheet').first()).toBeVisible();
+  // The spread is the food page on the part pages, the sheet under ?parts=old.
+  await expect(partSurface(page)).toBeVisible();
 });
 
 // "NOBODY" COUNTS AS NOTED (owner ruling 1, 11/21/2026). Friendsgiving's table

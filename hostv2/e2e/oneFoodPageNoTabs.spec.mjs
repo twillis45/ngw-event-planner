@@ -11,7 +11,7 @@
 // opened 'foodplan', 'bringing' or 'food' lands on its section of the one page.
 // One source for each piece: a brought dish is listed once, and the list's
 // actions once.
-import { test, expect, settled, dateIn, openSectionByName, sheetSettled } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, sheetSettled, partSurface, toFoodSheet } from './fixtures.mjs';
 
 const ALL_SET = {
   hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts',
@@ -34,7 +34,7 @@ const seed = (id, extra) => ({
   snoozed: { 'decision:dietary': dateIn(4) },
   ...extra,
 });
-const boot = async (page, ev) => {
+const boot = async (page, ev, route = '?elegant=1') => {
   await page.addInitScript((e) => {
     if (sessionStorage.getItem('seeded')) return;
     sessionStorage.setItem('seeded', '1');
@@ -44,12 +44,14 @@ const boot = async (page, ev) => {
     localStorage.setItem('ngw-welcomed', '1');
     localStorage.setItem('ngw-v2-welcomed', '1');
   }, ev);
-  await page.goto('?elegant=1');
+  await page.goto(route);
   await settled(page);
 };
-const sheet = (page) => page.locator('.sheet').last();
+const sheet = (page) => partSurface(page);
 const openSpread = async (page) => {
   await openSectionByName(page, /Food, drinks & supplies/);
+  // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
+  await toFoodSheet(page);
   await sheetSettled(page);
   await page.waitForTimeout(500);
 };
@@ -130,19 +132,24 @@ const BOUGHT = Object.fromEntries(['p_turkey', 'p_stuffing', 'p_gravy', 'p_gravy
   'p_coffee', 'p_coffee_tea', 'p_coffee_whipped', 'p_coffee_icecream', 'p_thermometer', 'p_roasting_kit', 'p_roasting_foil',
   'p_roasting_twine', 'p_leftover_containers', 'p_leftover_bags', 'p_leftover_labels', 'p_cleanup', 'p_cleanup_soap',
   'p_cleanup_towels', 'p_cleanup_detergent'].map((k) => [k, true]));
-test.describe('every door lands on its section', () => {
+// ?parts=old (flip triage, 12/2/2026): a door landing the old food SHEET on a
+// section is the old views' behavior; on the part pages the Food door is the
+// food page (everyFoodDoorAsksTheRule "part pages" row; the settled case is
+// escalated in FLIP_TRIAGE.md).
+const OLD = '?elegant=1&parts=old';
+test.describe('?parts=old: every door lands on its section', () => {
   test('a menu question open: Your choices', async ({ page }) => {
-    await boot(page, seed('e2e-onepage-door-plan', { foodChoices: MENU_OPEN }));
+    await boot(page, seed('e2e-onepage-door-plan', { foodChoices: MENU_OPEN }), OLD);
     await openSpread(page);
     expect(await inView(page, 'choices')).toBe(true);
   });
   test('the menu settled, buying left: the list', async ({ page }) => {
-    await boot(page, seed('e2e-onepage-door-shop', { foodChoices: ALL_SET, foodOwner: NAMED }));
+    await boot(page, seed('e2e-onepage-door-shop', { foodChoices: ALL_SET, foodOwner: NAMED }), OLD);
     await openSpread(page);
     expect(await inView(page, 'list')).toBe(true);
   });
   test('all bought, a brought dish unnamed: Bringing', async ({ page }) => {
-    await boot(page, seed('e2e-onepage-door-bring', { foodChoices: ALL_SET, foodGot: BOUGHT }));
+    await boot(page, seed('e2e-onepage-door-bring', { foodChoices: ALL_SET, foodGot: BOUGHT }), OLD);
     await openSpread(page);
     expect(await inView(page, 'bringing')).toBe(true);
   });

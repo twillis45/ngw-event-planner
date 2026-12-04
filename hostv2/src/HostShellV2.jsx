@@ -137,7 +137,7 @@ import ContactInput from './ContactInput.jsx';
 import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
 import PartsKitV2, { PART_TITLE } from './PartsKitV2.jsx';
-import { engineStepFor, goWithLabel } from '@app/lib/partPaths';
+import { engineStepFor, goWithLabel, foodDoorKind } from '@app/lib/partPaths';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement } from '@app/lib/eventIdentity';
 import { daysUntil, daysUntilEnd, eventDateStatus, rsvpDeadlineFor , taskTimeStatus, isDuringEvent, dayIndexOf, spanNights, spanEnd, targetMonthLabel, saturdaysOfMonth, localISO, usShortDate } from '@app/lib/dates';
@@ -242,7 +242,7 @@ import BringerPicker from './BringerPicker';
 import { dietTagText } from './dietTags';
 import InviteRules from './InviteRules';
 import { rowStatus, sourcingSettled } from '@app/lib/rowStatus';
-import { migrateBringing, foodSheetKind, bringingRows, bringingTally as bringingTallyOf } from '@app/lib/foodBringing';
+import { migrateBringing, bringingRows, bringingTally as bringingTallyOf } from '@app/lib/foodBringing';
 import { foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, menuChoicesTally, menuBoardRowSub } from '@app/lib/playbooks';
 import InviteToTheList from './InviteToTheList';
 import ShareInviteCard from './ShareInviteCard';
@@ -258,7 +258,7 @@ import { kitPageForSheet, kitSheetForDoor, inviteDoorFor } from './sendingDoors.
 import { whatDiffersLine } from '@app/lib/conflictSummary';
 import NudgeTheList from './NudgeTheList';
 import { takeEventLink, isOwnEvent } from '@app/lib/eventLink';
-import { trackHelperEmail, takeReminderTag, trackPlanDrafted, trackKeepPrompt, trackSignInCodeRequested } from '@app/lib/flowAnalytics';
+import { trackHelperEmail, takeReminderTag, trackPlanDrafted, trackKeepPrompt, trackSignInCodeRequested, trackMessagesViewOpened } from '@app/lib/flowAnalytics';
 import { readArrival, rememberArrival, arrivalFor, spendArrival } from '@app/lib/acquisition';
 import { moneyDisclosure } from '@app/lib/budgetEstimator/moneyProvenance';
 import { geoPlanNote, regionForZip, regionForAddress, priceStateFor, ADD_STATE_NUDGE } from '@app/lib/knowledge/geoCostIndex';
@@ -1309,6 +1309,9 @@ export default function HostShellV2() {
   // The quiet line above the bar (toasts and Undo), in the page's flow, so it
   // never covers a control; and the first-open privacy note as a page row.
   const [shellLineSlot, setShellLineSlot] = useState(null);
+  // The open sheet's own line (flip triage, 12/2/2026): while a sheet is open a
+  // notice is drawn there, in the sheet's flow at its foot, above its buttons.
+  const [sheetLineSlot, setSheetLineSlot] = useState(null);
   const [privacyRow, setPrivacyRow] = useState(false);
   // The iPad held upright (?shell=new, S3): the sidebar slides in from the
   // pane bar's menu button, over the page.
@@ -1553,19 +1556,26 @@ export default function HostShellV2() {
   // old sheet's focused view until each has its kit page.
   let guestsKitOn = true;
   // A PAGE FOR EACH PLAN PART (owner, 11/29/2026; PartsKitV2): Food, drinks &
-  // supplies, Venue and Your money as the Guests kit's page shape, behind
-  // ?parts=new until each is proven. Without the flag nothing changes.
-  let partsNew = false;
-  // THE NEW SHELL, OPT-IN WHILE EACH PIECE EARNS THE DOOR (owner, 11/29/2026;
-  // UX_12 "hostv2's shell and home"): ?shell=new puts the phone on four tabs
-  // (Next step, Your plan, The Day, After). Without it nothing changes. S1 is
-  // the phone only; the iPad sidebar and the portrait menu are S2/S3.
-  let shellNew = false;
+  // supplies, Venue and Your money as the Guests kit's page shape.
+  // THE NEW SHELL (owner, 11/29/2026; UX_12 "hostv2's shell and home"): the
+  // phone on four tabs (Next step, Your plan, The Day, After), the iPad's
+  // sidebar, and the portrait menu.
+  // BOTH ARE THE DEFAULT (owner, 12/1/2026: "go with recommendations").
+  // ?shell=old and ?parts=old keep the views they replaced, as the Guests kit
+  // kept ?guests=old, UNTIL THE OWNER SAYS TO CUT THEM OFF (owner, 12/2/2026:
+  // at least a month, no later than 6/2/2027). The old path is frozen as of
+  // v2026.12.03.1: no new features after it, but security, data-loss and
+  // data-integrity fixes land on both.
+  // Removing it is its own release. ?shell=new and ?parts=new still read as
+  // new, so an old link lands where it always did. There is no sticky
+  // per-device choice: the flag is per link.
+  let partsNew = true;
+  let shellNew = true;
   try {
     const q = new URLSearchParams(window.location.search);
     guestsKitOn = q.get('guests') !== 'old';
-    partsNew = q.get('parts') === 'new';
-    shellNew = q.get('shell') === 'new';
+    partsNew = q.get('parts') !== 'old';
+    shellNew = q.get('shell') !== 'old';
     splashHold = q.has('splashhold');
     splashForceFull = q.has('splashfull');
     // Elegant is THE chosen hero direction (grounded-action loop) and is now the
@@ -6336,7 +6346,12 @@ export default function HostShellV2() {
   const shellLooseParts = () => ((shellRibbon && shellRibbon.parts) || []).filter((p) => !shellSectionOf(p.id));
   const shellPartState = (ps) => (!ps.length ? null : ps.some((p) => p.now) ? 'now' : ps.some((p) => !p.handled) ? 'open' : 'done');
   const SHELL_STATE = { now: 'Needs you', open: 'Open', done: 'Done' };
-  const shellStateTag = (s0) => s0 && <span className={'yp-st is-' + s0} data-yp-state={s0}>{SHELL_STATE[s0]}</span>;
+  // LABEL IN NAME (WCAG 2.5.3; #417 flip, 12/3/2026): a sidebar row is named by
+  // what it shows, its label and then its state ("Venue, Done"), through
+  // aria-labelledby, so a collapsed rail (label display:none) still names it.
+  // The comma between them is one hidden span in the sidebar (side-comma), for
+  // the ear only; the tag's own text stays the bare state, as Your plan reads it.
+  const shellStateTag = (s0, id) => s0 && <span className={'yp-st is-' + s0} data-yp-state={s0} id={id}>{SHELL_STATE[s0]}</span>;
   // The sidebar's date line: the day, and how far off it is.
   const shellSideWhen = (() => {
     if (!event.date) return '';
@@ -7042,6 +7057,10 @@ export default function HostShellV2() {
       // A sheet on top of this one (the calendar's step sheet, the kit's one
       // Sheet) handled the key first: Tab stays in it, Escape closes it only.
       if (e.defaultPrevented) return;
+      // Inert under a modal on top of it (a part page's ⋯ sheet over the beside
+      // card, #417 aPartsMoreSheetHoldsTheFocus; found by p1): that modal owns
+      // the keys, and this card must not pull focus back.
+      if (el && el.inert) return;
       // FOCUS TRAP (a11y audit #12): aria-modal="true" promises containment, but
       // Tab used to walk out into the background behind the sheet. Keep Tab inside
       // the dialog — cycle first<->last, and pull focus back in if it's escaped.
@@ -8395,9 +8414,11 @@ export default function HostShellV2() {
   // "When going from hero to food decide when to go to plan vs shopping tab").
   // Plan while a menu question is open, Shop while there is buying left,
   // Bringing only when the rest is done and a brought dish has nobody named.
-  // The rule is lib/foodBringing's foodSheetKind, asked by every door from the
-  // board: the hero's spread link, the board row, a route with no row in it.
-  const openSpread = () => setSheet({ kind: foodSheetKind(event, foodPlan), focus: null });
+  // The rule is the food path's lit step (lib/partPaths foodDoorKind; ruling
+  // 12/2/2026: who brings what before shopping, one reader for the door and the
+  // food page), asked by every door from the board: the hero's spread link, the
+  // board row, a route with no row in it.
+  const openSpread = () => setSheet({ kind: foodDoorKind(event, foodPlan, { noKitchen }), focus: null });
   // ── ONE EDITOR FOR WHO BRINGS A DISH (owner's iPad, 11/21/2026) ──────────
   // Rendered on Bringing and inside Shop's "… bringing" group, and both write
   // the ONE record, `event.foodOwner`, so a name set on either is on the other
@@ -11092,8 +11113,11 @@ export default function HostShellV2() {
           return (
             <>
               <div className="actions-row" style={{ width: '100%', marginTop: 'var(--sp-2)', alignItems: 'center' }}>
-                <span className="of">{startTimeFieldWords(event).label}</span>
-                <input className="field" type="time" style={{ maxWidth: 130, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
+                {/* A <label> for the field, not a bare span (cohesion G, every input has a
+                    visible label; everyInputHasAVisibleLabel): on the Date & time part page
+                    this field is the question's own answer and was read as unlabeled. */}
+                <label className="of" htmlFor={'start-time-' + (a.only || 'all')}>{startTimeFieldWords(event).label}</label>
+                <input id={'start-time-' + (a.only || 'all')} className="field" type="time" style={{ maxWidth: 130, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
                   value={event.startTime || ''}
                   onChange={e => writeStartTime({ startTime: e.target.value }, 'Start time set — the day now runs on a real clock.')}
                   aria-label={startTimeFieldWords(event).aria} />
@@ -12248,6 +12272,7 @@ export default function HostShellV2() {
       data-railmin={railUp && railMin ? '1' : '0'} data-tall={tallTablet ? '1' : '0'} data-pill={phonePill ? '1' : '0'}
       data-shell={shellTabs ? 'new' : shellSide ? 'side' : shellPane ? 'pane' : undefined}
       data-shellmenu={shellPane ? (shellMenu ? '1' : '0') : undefined}
+      data-plain={elegantMode ? undefined : '1'}
       data-parts-beside={partsBeside || undefined}>
       {/* ── THE PERSISTENT SECTION RAIL (VIEWPORT_PORT_RULING step 3) ─────────
           Six of six leaders (Motion, Height, Wrike, Bonsai, Asana, Plane) put
@@ -12290,16 +12315,18 @@ export default function HostShellV2() {
           {shellOn && (
             <div className="srail-g srail-head" key="__plan">
               <button type="button" className="srail-row srail-plan" data-shell-plan data-shell-row aria-haspopup="dialog"
-                aria-label={'Your plans. This one: ' + String(event.name || '').trim()} title={String(event.name || '').trim()}
+                aria-labelledby={'side-plan-name' + (shellSideWhen ? ' side-plan-when' : '') + ' side-plan-ctx'} title={String(event.name || '').trim()}
                 onClick={() => { setShellMenu(false); setSheet({ kind: 'events' }); }}>
                 {sectionIcon('events')}
-                <span className="srail-l"><b>{String(event.name || '').trim()} <span className="srail-car" aria-hidden="true">▾</span></b>
-                  {shellSideWhen && <small>{shellSideWhen}</small>}</span>
+                <span className="srail-l"><b><span id="side-plan-name">{String(event.name || '').trim()}</span> <span className="srail-car" aria-hidden="true">▾</span></b>
+                  {shellSideWhen && <small id="side-plan-when">{shellSideWhen}</small>}</span>
+                <span className="sr-only" id="side-plan-ctx">, your plans</span>
+                <span className="sr-only" id="side-comma" aria-hidden="true">, </span>
               </button>
-              <button type="button" className="srail-row srail-find" data-shell-search data-shell-row aria-label="Search your plan" title="Search"
+              <button type="button" className="srail-row srail-find" data-shell-search data-shell-row aria-labelledby="side-find-l" title="Search"
                 onClick={() => { setShellMenu(false); setSheet(null); setPaletteOpen(true); }}>
                 {sectionIcon('search')}
-                <span className="srail-l">Search</span>
+                <span className="srail-l" id="side-find-l">Search</span>
                 <kbd className="srail-kbd" aria-hidden="true">⌘K</kbd>
               </button>
             </div>
@@ -12352,10 +12379,10 @@ export default function HostShellV2() {
               ) : <div className="shelf-label srail-t">{g.title}</div>}
               {shellOn && gi === 0 && shellLooseParts().map((p) => (
                 <button key={'part-' + p.id} type="button" className="srail-row" data-yp-part={p.id} data-shell-row
-                  aria-label={areaLabelFor(p.id)} title={areaLabelFor(p.id)} onClick={() => { setShellMenu(false); openPart(p); }}>
+                  aria-labelledby={'side-l-part-' + p.id + (shellPartState([p]) ? ' side-comma side-st-part-' + p.id : '')} title={areaLabelFor(p.id)} onClick={() => { setShellMenu(false); openPart(p); }}>
                   {sectionIcon(p.id === 'datetime' || p.id === 'date' ? 'calendar' : 'tasks')}
-                  <span className="srail-l">{areaLabelFor(p.id)}</span>
-                  {shellStateTag(shellPartState([p]))}
+                  <span className="srail-l" id={'side-l-part-' + p.id}>{areaLabelFor(p.id)}</span>
+                  {shellStateTag(shellPartState([p]), 'side-st-part-' + p.id)}
                 </button>
               ))}
               {g.rows.map((r) => {
@@ -12369,10 +12396,11 @@ export default function HostShellV2() {
                        that span is display:none and leaves the a11y tree with it,
                        so a row named only by its text would go nameless exactly
                        when its icon is all the user has. */
-                    aria-label={r.k === 'pass' ? r.label + ' · ' + passNote() : r.label} title={r.label}
+                    aria-labelledby={shellOn ? 'side-l-' + r.k + (shellPartState(shellPartsOf(r.k)) ? ' side-comma side-st-' + r.k : '') : undefined}
+                    aria-label={shellOn ? undefined : (r.k === 'pass' ? r.label + ' · ' + passNote() : r.label)} title={r.label}
                     onClick={() => { setShellMenu(false); goToSection(r.k); }}>
                     {sectionIcon(r.k)}
-                    <span className="srail-l">{r.label}
+                    <span className="srail-l" id={shellOn ? 'side-l-' + r.k : undefined}>{r.label}
                       {/* The ☰ menu's pass row said where this event stands
                           (passNote). The rail is the menu on every wide layout
                           (owner, 11/23 and 11/24/2026: every menu item stays
@@ -12380,7 +12408,7 @@ export default function HostShellV2() {
                           its pass row says it on every rail. */}
                       {r.k === 'pass' && <span className="srail-note" data-pass-note>{' · ' + passNote()}</span>}
                     </span>
-                    {shellOn && shellStateTag(shellPartState(shellPartsOf(r.k)))}
+                    {shellOn && shellStateTag(shellPartState(shellPartsOf(r.k)), 'side-st-' + r.k)}
                   </button>
                 );
               })}
@@ -12424,24 +12452,6 @@ export default function HostShellV2() {
           in one outlined pill with no fill. It hides while she scrolls down
           and comes back when she scrolls up (the dock's own reading,
           dockHidden). Not at the 13" portrait iPad: the rail is its menu. */}
-      {/* ── THE FOUR TABS (owner, 11/29/2026; UX_12 §2) ──────────────────────
-          ?shell=new on the phone: four places, never actions. Create is
-          "+ New plan" in the plan switcher; All sections and Search live in
-          Your plan (⌘K still opens search). Only the selected tab wears the
-          accent. Without the switch the pill below is unchanged. */}
-      {shellTabs && (
-        <nav className="shell-tabs" data-shell-tabs aria-label="Places in your plan">
-          {SHELL_TABS.map(([id, label, glyph]) => (
-            <button key={id} type="button" className={'shell-tab' + (shellView === id ? ' on' : '')} data-shell-tab={id}
-              aria-current={shellView === id ? 'page' : undefined} onClick={() => goShellTab(id)}>
-              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{glyph}</svg>
-              <span>{label}</span>
-            </button>
-          ))}
-        </nav>
-      )}
-      {shellTabs && <div className="shell-line" data-shell-line ref={setShellLineSlot} />}
-      {shellTabs && shellView === 'next' && <div className="shell-cta" data-shell-cta ref={setShellCtaSlot} />}
       {/* ── THE IPAD HELD UPRIGHT: ONE PANE (?shell=new, S3; UX_13 §1–§2) ─────
           The pane's bar: the menu button on its left (it slides the sidebar in
           over the page), the place's name, and the pane's one action on its
@@ -14509,8 +14519,14 @@ export default function HostShellV2() {
                               // UX_04 Zone 4: on a real canvas a click SELECTS and the
                               // pane previews; the pane carries the CTA that navigates.
                               // On a phone the click still navigates, because there is
-                              // no second region to preview into.
-                              if (railUp) {
+                              // no second region to preview into. Nor on the new
+                              // shell (the default since 12/1/2026): beside the
+                              // sidebar this list is a pane of its own and the
+                              // question holds the other, so the preview pane had
+                              // no place and was hidden (styles.css, the side
+                              // shell's Next step); a tap selected nothing she
+                              // could see (flip triage, 12/2/2026, coreJourneyTruth).
+                              if (railUp && !shellOn) {
                                 // `go` is captured HERE, at selection, because
                                 // openThen lives inside this row's IIFE and the
                                 // pane renders outside it. Storing the closure
@@ -15189,7 +15205,7 @@ export default function HostShellV2() {
                   The CTA is the row's original handler, so selecting never
                   costs the host the navigation the row used to do — it defers
                   it behind one deliberate click. */}
-              {detail && railUp && (() => {
+              {detail && railUp && !shellOn && (() => {
                 const a = detail.a || {};
                 const reason = detail.reason;
                 const dest = (() => { try { return describeRoute(a.route, event); } catch { return null; } })();
@@ -16019,7 +16035,7 @@ export default function HostShellV2() {
                     // The sub names the work on the tab the row opens (openSpread):
                     // the open menu questions while it lands on Plan.
                     ? { key: 'food', label: 'Food, drinks & supplies', sub: (() => {
-                      const k = foodSheetKind(event, foodPlan);
+                      const k = foodDoorKind(event, foodPlan, { noKitchen });
                       if (k === 'foodplan') return menuBoardRowSub(event, foodPlan); // one count with the hero (D-12)
                       return 'food & drinks · ' + foodPlan.boughtCount + ' of ' + foodPlan.itemCount + ' bought';
                     })(), go: openSpread } : null,
@@ -16201,6 +16217,29 @@ export default function HostShellV2() {
             </p>
           )}
       </div>
+      {/* AFTER THE APP IN THE DOCUMENT (flip triage, 12/2/2026): the phone's
+          action slot, saved line and tabs sit under the page by flex order
+          (styles.css, THE NEW SHELL ON THE PHONE). Before the app in the DOM,
+          a screen reader and the Tab key met "Plan with $4,000" and the tabs
+          before the question it answers (theRoomsReachTheBudgetScreen). */}
+      {/* ── THE FOUR TABS (owner, 11/29/2026; UX_12 §2) ──────────────────────
+          ?shell=new on the phone: four places, never actions. Create is
+          "+ New plan" in the plan switcher; All sections and Search live in
+          Your plan (⌘K still opens search). Only the selected tab wears the
+          accent. Without the switch the pill below is unchanged. */}
+      {shellTabs && (
+        <nav className="shell-tabs" data-shell-tabs aria-label="Places in your plan">
+          {SHELL_TABS.map(([id, label, glyph]) => (
+            <button key={id} type="button" className={'shell-tab' + (shellView === id ? ' on' : '')} data-shell-tab={id}
+              aria-current={shellView === id ? 'page' : undefined} onClick={() => goShellTab(id)}>
+              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{glyph}</svg>
+              <span>{label}</span>
+            </button>
+          ))}
+        </nav>
+      )}
+      {shellTabs && <div className="shell-line" data-shell-line ref={setShellLineSlot} />}
+      {shellTabs && shellView === 'next' && <div className="shell-cta" data-shell-cta ref={setShellCtaSlot} />}
 
       {/* ── THE GUESTS KIT (G2c-1): Guests as the shared kit's screens. Each page is
           a sheet of kind 'guests-kit' whose `from` is the page before it, so Back
@@ -16245,6 +16284,11 @@ export default function HostShellV2() {
                 photosPanel: () => <HostGuestPhotos eventId={event.id} event={event} onPhotos={setGuestPhotoList} />,
                 // Everything that went out, Everyone (audit F-06): the Messages sheet's helpers and their answers.
                 messageExtras: () => ({ helpers: (helperData.responsibilities || []).map(r => ({ id: r.helperId, name: r.helperName })), helperAnswers }),
+                // MESSAGES IS STILL COUNTED (owner's six counters, 11/20/2026): Messages
+                // folds into this page (F-06), so its opening is counted here, once,
+                // with the door it came by. Only when Messages was the door.
+                messagesViewed: sheet && sheet.kind === 'messages'
+                  ? (entries) => trackMessagesViewOpened(entries, sheet.entry, Boolean(session)) : null,
               } : {
                 photos: over({ kind: 'guests', focus: 'updates' }),
               }),
@@ -16324,7 +16368,7 @@ export default function HostShellV2() {
           };
         };
         return (
-          <PartsKitV2 event={event} page={partPage} beside={!!partsBeside} under={!!partsUnder}
+          <PartsKitV2 event={event} page={partPage} tapRef={lastTapRef} beside={!!partsBeside} under={!!partsUnder}
             backTo={here.from ? (here.from.kind === 'sections' ? 'All sections' : 'Back') : 'Your plan'}
             onBack={partsBeside ? () => setSheet(here.from || null) : closeSheet}
             // From 1194 beside the sidebar the third column is always showing: a
@@ -16383,6 +16427,10 @@ export default function HostShellV2() {
               vendors: legacy('vendors'),
               stay: travel.relevant ? () => goToLodgingCockpit() : null,
               stayName,
+              // G63 (owner ruling 11/19/2026) on the part page too: the stay row
+              // says what its tap opens, in the Venue sheet's own words.
+              stayLocked: destinationLocked(event),
+              stayDoor: stayName ? null : (vf.name && !vf.isHome ? 'Find places near the party' : 'Find places to stay'),
               // Your money
               budget: legacy('budget'),
               budgetAsk: budgetEditorBlock(false, { inPage: true }),
@@ -28681,6 +28729,11 @@ export default function HostShellV2() {
               );
             })()}
             </div>
+            {/* A NOTICE RAISED IN A SHEET SITS IN THE SHEET (decision relayed
+                12/2/2026; UX_12 §1.3). The shell's own line is in the page, which
+                an open sheet covers, so on the new shell the sheet's notices are
+                drawn here: after the scroller, before the footer bar, in flow. */}
+            {shellOn && <div className="sheet-line" data-sheet-line ref={setSheetLineSlot} />}
             {pinnedBar}
           </div>
         </>
@@ -28922,7 +28975,10 @@ export default function HostShellV2() {
           buttons mid-demo. Closed, it is a 14px tab in the left gutter, where it
           covers nothing; it opens on tap and closes after Seed / Remove. */}
       {DEMO_TOOLS_ARMED && (demoBarOpen ? (
-        <div data-demo-bar="open" style={{ position: 'fixed', bottom: 8, left: 8, zIndex: 90, display: 'flex', gap: 6, alignItems: 'center', background: 'rgba(20,20,20,0.85)', color: '#eee', borderRadius: 8, padding: '6px 8px', fontSize: 12 }}>
+        // Above the phone's four tabs (the new shell, the default since
+        // 12/1/2026): at bottom 8 it sat on Next step, Your plan and The Day
+        // (theDemoBarClearsTheTabs). 56 is the tab bar (--shell-tabs-h).
+        <div data-demo-bar="open" style={{ position: 'fixed', bottom: shellTabs ? 'calc(64px + env(safe-area-inset-bottom, 0px))' : 8, left: 8, zIndex: 90, display: 'flex', gap: 6, alignItems: 'center', background: 'rgba(20,20,20,0.85)', color: '#eee', borderRadius: 8, padding: '6px 8px', fontSize: 12 }}>
           <span style={{ opacity: 0.7 }}>Demo</span>
           <button onClick={() => { setDemoBarOpen(false); demoSeed(); }} style={{ background: '#333', color: '#eee', border: '1px solid #555', borderRadius: 6, padding: '4px 8px', fontSize: 12 }}>Seed / reset</button>
           <button onClick={() => { setDemoBarOpen(false); demoRemove(); }} style={{ background: 'none', color: '#aaa', border: '1px solid #444', borderRadius: 6, padding: '4px 8px', fontSize: 12 }}>Remove</button>
@@ -28941,7 +28997,8 @@ export default function HostShellV2() {
           it still works, so it is not darkened below 4.5:1 (styles.css, SPOTLIGHT). */}
       {/* ?shell=new: the same line, drawn into the page's flow above the bar
           (.shell-line), so it never covers a control (UX_12 §1.3). */}
-      {toastMsg && !kitLayer && !partsBeside && ((el) => (shellOn && shellLineSlot ? createPortal(el, shellLineSlot) : el))(
+      {toastMsg && !kitLayer && !partsBeside && ((el) => (shellOn && sheet && sheetLineSlot ? createPortal(el, sheetLineSlot)
+        : shellOn && shellLineSlot ? createPortal(el, shellLineSlot) : el))(
         <div className={'toast on' + (toastTone === 'ok' ? ' ok' : '') + (toastMeta.spotlight ? ' spot' : '')} role="status" aria-live="polite">
           {toastMeta.title && <div className="toast-eye" data-toast-title>{toastMeta.title}</div>}
           {toastMeta.busy && <span className="busy-dot" aria-hidden="true" data-toast-busy />}

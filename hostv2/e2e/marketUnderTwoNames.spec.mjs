@@ -22,7 +22,7 @@
 //
 // Pinned to 390px: the market sheet is the mobile-flagship surface, and running
 // this at six viewports would buy six identical results.
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, partSurface, openPartMore } from './fixtures.mjs';
 
 // A LEGACY hostv2 save — the market id under the OLD field name only. This is
 // what every event this shell wrote before 2026-09-19 looks like on disk.
@@ -55,7 +55,11 @@ test('a market saved under the old field name still reads, and the picker writes
 
   await openSectionByName(page, 'People you’re hiring');
   await settled(page);
-  const sheet = page.locator('.sheet').last();
+  // People you're hiring is a part page (the default since 12/1/2026); its ⋯
+  // row "Which market you’re in" opens the sheet that holds the market row.
+  await openPartMore(page, 'vendors', 'Which market you’re in');
+  await settled(page);
+  const sheet = partSurface(page);
   const row = sheet.locator('.fstat', { hasText: 'Which market' }).first();
 
   // 1 — THE LABEL. The host's own choice, not "National baseline".

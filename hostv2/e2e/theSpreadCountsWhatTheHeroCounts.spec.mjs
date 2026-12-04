@@ -10,7 +10,7 @@
 //     calls still open.
 // One count (menuChoicesTally) and one dietary reader (dietCountsFor) now
 // feed every one of those lines.
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, partSurface, toFoodSheet } from './fixtures.mjs';
 
 const boot = async (page) => {
   await page.addInitScript(() => {
@@ -27,7 +27,9 @@ const boot = async (page) => {
 
 const openPlan = async (page) => {
   await openSectionByName(page, 'Food, drinks & supplies');
-  const sheet = page.locator('.sheet').last();
+  // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
+  await toFoodSheet(page);
+  const sheet = partSurface(page);
   // One food page (owner, 11/24/2026): no Plan tab; Your choices is on the page.
   await settled(page);
   return sheet;

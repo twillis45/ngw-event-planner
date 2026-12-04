@@ -6,7 +6,7 @@
 // Change the date (it moves in the checklist too: the step's lead is rewritten,
 // nothing new is stored), Open in your checklist. The sheet is the kit's one
 // Sheet (focus in, Tab kept inside, Escape closes it). Made-up plan.
-import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, dateIn, partTitle } from './fixtures.mjs';
 
 const EV = {
   id: 'cust-cal-rows', name: 'Pie night at ours', type: 'Dinner Party', createdAt: new Date(Date.now() - 40 * 864e5).toISOString(),
@@ -76,7 +76,7 @@ test('Open in your checklist leaves for the checklist', async ({ page }) => {
   const cal = await boot(page);
   await cal.locator('[data-today-group="today"]').getByRole('button', { name: 'Order the pies', exact: true }).click();
   await page.getByRole('dialog', { name: 'Order the pies' }).getByRole('button', { name: 'Open in your checklist' }).click();
-  await expect(page.locator('#sheet-title')).toHaveText('Your checklist');
+  await expect(partTitle(page)).toHaveText('Your checklist');
 });
 
 test('Week has the same circle', async ({ page }) => {

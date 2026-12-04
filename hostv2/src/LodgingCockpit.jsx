@@ -4439,8 +4439,11 @@ const CSS = `
 // from `.app.app-elegant` rather than being restated here. Mobile is the hero:
 // below that gate this is simply a full-bleed phone surface, which is the case
 // being judged.
+// The frame follows the shell the app is in (the new shell's sidebar is wider):
+// the same flag the shell reads, so lodging and a section match at 1920.
+const frameShell = () => { try { return new URLSearchParams(window.location.search).get('shell') === 'old' ? undefined : 'side'; } catch { return 'side'; } };
 const Frame = ({ children }) => (
-  <div className="stagewrap stagewrap--responsive-lodging">
+  <div className="stagewrap stagewrap--responsive-lodging" data-frame-shell={frameShell()}>
     <div className="app app-elegant">
       <style>{CSS}</style>
       <div className="lc-wrap">{children}</div>

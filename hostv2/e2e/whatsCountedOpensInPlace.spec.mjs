@@ -12,11 +12,11 @@
 // card there, owner F3). A slim "What's counted · Close" bar heads it and a
 // close row ends it. Nothing scrolls. Every tappable thing in it is 44 px tall.
 import { test, expect } from '@playwright/test';
-import { settled } from './fixtures.mjs';
+import { settled, withShellOld } from './fixtures.mjs';
 
 const SIZES = [[390, 844, true], [834, 1194, true], [1024, 1366, true], [1194, 834, true], [1440, 900, false]];
 
-const boot = async (browser, [w, h, touch]) => {
+const boot = async (browser, [w, h, touch], { shellOld = false } = {}) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch });
   const page = await ctx.newPage();
   await page.route('https://e2e-mock.invalid/**', (r) => r.fulfill({ status: 200, json: { ok: true } }));
@@ -26,7 +26,8 @@ const boot = async (browser, [w, h, touch]) => {
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.setItem('ngw-theme', 'light');
   });
-  await page.goto('./?elegant=1&noanalytics=1&theme=light');
+  const url = './?elegant=1&noanalytics=1&theme=light';
+  await page.goto(shellOld ? withShellOld(url) : url);
   await settled(page);
   await page.waitForTimeout(900);
   return { ctx, page };
@@ -56,7 +57,15 @@ const geometry = (page) => page.evaluate(() => {
 for (const vp of SIZES) {
   test(`${vp[0]}x${vp[1]}: What's counted opens directly under its line, nothing scrolls, and it closes from its own bar and its foot`, async ({ browser }) => {
     test.setTimeout(60_000);
-    const { ctx, page } = await boot(browser, vp);
+    // PINNED TO ?shell=old FROM 1024 (flip triage, bucket (a)). Beside the new
+    // shell's sidebar the door is the sidebar's progress line ([data-side-prog])
+    // and the panel opens at the top of the detail column, so "the hero line
+    // stays put under its door" is the old rail layout's geometry only. The new
+    // shell's What's counted (opens from its progress line, on screen, closes
+    // from its bar, and on Your plan) is theIpadShellKeepsItsKeysAndFeatures
+    // :150 "What's counted opens from the progress line on Next step and on
+    // Your plan" (and theNewShellKeepsEveryFeature :113 on the phone).
+    const { ctx, page } = await boot(browser, vp, { shellOld: vp[0] >= 1024 });
     const door = page.locator('[aria-controls="whats-counted"]:visible').first();
     await expect(door).toBeVisible();
     const before = await scrollState(page);

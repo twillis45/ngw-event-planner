@@ -161,8 +161,40 @@ for (const [w, h] of [[1024, 768], [1180, 820], [1366, 1024]]) {
   });
 }
 
-test('negative control: without ?shell=new the 1194 rail is today\'s', async ({ page }) => {
-  await boot(page, { q: '?elegant=1' });
+// The board fills its space (the new shell's half of aTallIPadGetsItsOwnBoard,
+// 12/2/2026): from 1024 wide, held either way, the sidebar starts at the screen's
+// edge, the question's pane starts where it ends and runs to the other edge, and
+// the page fills the screen's height. Nothing is left over and nothing overlaps.
+// An iPad is a touch screen (with a mouse, from 1280 the app sits in its frame).
+test.describe('touch', () => {
+  test.use({ hasTouch: true });
+for (const [w, h] of [[1024, 1366], [1366, 1024], [1194, 834], [1024, 768]]) {
+  test(`at ${w}x${h}: the sidebar and the question's pane fill the screen between them`, async ({ page }) => {
+    await boot(page, { w, h });
+    const s = await box(side(page));
+    const d = await box(page.locator('[data-shell-pane="detail"]'));
+    const app = await box(page.locator('.app').first());
+    expect(s.x, 'the sidebar starts at the screen edge').toBeLessThanOrEqual(1);
+    expect(Math.abs(d.x - (s.x + s.width)), 'the pane starts where the sidebar ends').toBeLessThanOrEqual(1);
+    expect(d.x + d.width, 'the pane runs to the other edge').toBeGreaterThanOrEqual(w - 1);
+    expect(app.y, 'the page starts at the top').toBeLessThanOrEqual(1);
+    expect(app.y + app.height, 'the page fills the height').toBeGreaterThanOrEqual(h - 1);
+  });
+}
+// Held upright, the question sits centered in the pane (owner via coordinator,
+// 12/2/2026: on the 13" it read 40 / 122). Equal gutters, as the upright pane.
+test('at 1024x1366: the question sits centered in the pane, equal gutters', async ({ page }) => {
+  await boot(page, { w: 1024, h: 1366 });
+  const d = await box(page.locator('[data-shell-pane="detail"]'));
+  const q = await box(page.locator('.hero .ask').first());
+  const left = q.x - d.x, right = d.x + d.width - q.x - q.width;
+  expect(Math.abs(left - right), `gutters ${Math.round(left)} / ${Math.round(right)}`).toBeLessThanOrEqual(1);
+});
+});
+
+// The flip (12/1/2026): the old rail is the old view, ?shell=old for one release.
+test('negative control: with ?shell=old the 1194 rail is the old one', async ({ page }) => {
+  await boot(page, { q: '?elegant=1&shell=old' });
   await expect(page.locator('.srail')).toBeVisible();
   await expect(page.locator('[data-shell-side]')).toHaveCount(0);
   await expect(page.locator('.srail [data-rail-stage]')).toHaveText(['Create', 'Plan', 'The Day', 'After']);

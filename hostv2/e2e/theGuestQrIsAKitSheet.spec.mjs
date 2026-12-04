@@ -6,7 +6,7 @@
 // instead. Neither sends anything. Done or Escape returns to Guests. Without
 // the flag the old QR sheet opens. The reply-link check is a mocked GET; every
 // non-GET request is aborted. Made-up names only.
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, partTitle, withPartsOld } from './fixtures.mjs';
 
 const CODE = 'w2dqrcode00000001';
 const NAMES = ['Rosa Lane', 'Marcus Bell'];
@@ -26,7 +26,9 @@ const boot = async (page, [w, h], flag = true) => {
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, EV);
-  await page.goto(flag ? '?elegant=1&parts=new' : '?elegant=1');
+  // The kit's QR is the default since 12/1/2026; the old QR sheet is kept
+  // behind ?parts=old.
+  await page.goto(flag ? '?elegant=1&parts=new' : withPartsOld('?elegant=1'));
   await settled(page);
   await openSectionByName(page, 'Guests', { settle: 700 });
   const kit = page.locator('[data-guests-kit="guests"]');
@@ -62,8 +64,8 @@ test('Escape closes the QR first, and keeps Guests', async ({ page }) => {
   await expect(page.locator('[data-guests-kit="guests"]')).toBeVisible();
 });
 
-test('without the flag the old QR sheet opens, unchanged', async ({ page }) => {
+test('with ?parts=old the old QR sheet opens, unchanged', async ({ page }) => {
   await boot(page, [390, 844], false);
-  await expect(page.locator('#sheet-title')).toHaveText('Scan to RSVP');
+  await expect(partTitle(page)).toHaveText('Scan to RSVP');
   await expect(page.locator('[data-qr-sheet]')).toHaveCount(0);
 });

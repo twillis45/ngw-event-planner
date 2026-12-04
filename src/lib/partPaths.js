@@ -5,13 +5,13 @@
 // to ask, the steps start to finish, and the one button for the step that is
 // now. Every value is read from the lib the old sheet already reads, so the
 // page and the sheet never disagree (UX_11 rule 12).
-import { foodApproach, whoCooksCallId, openFoodChoices, dietaryNoted, isDietaryChoice, getPlaybook } from './playbooks';
+import { foodApproach, whoCooksCallId, openFoodChoices, dietaryNoted, isDietaryChoice, getPlaybook, playbookFoodPlan } from './playbooks';
 import { boardDecisionND } from './decisionND';
 import { decisionIdentityFor } from './selectedAction';
 import { actionRoute } from './taskRoute';
 import { resolveRoute } from './routeResolver';
 import { bringingTally } from './foodBringing';
-import { dietCountsFor } from './dietRows';
+import { dietCountsFor, mealTally } from './dietRows';
 import { venueFor } from './venueFor';
 import { venueParked } from './venuePark';
 import { derivePlaceIntelligence } from './placeIntelligence';
@@ -20,7 +20,7 @@ import { coiNextAction } from './vendorIntelligence';
 import { SURFACES } from './surfaceRegistry';
 import { budgetFor } from './budgetFor';
 import { formatCurrency } from './currency';
-import { partQuestions } from './partPath';
+import { partQuestions, partPath } from './partPath';
 import { groupBStepFor } from './partPathsB';
 import { afterStepFor } from './afterPart';
 
@@ -48,8 +48,19 @@ export const FOOD_PART = {
       value: (s) => shortPick(s.approach.pick) || 'Not decided' },
     { k: 'menu', label: 'The menu', done: (s) => s.menuOpen.length === 0,
       value: (s) => (s.menuOpen.length ? s.menuOpen.length + ' to decide' : 'All set') },
-    { k: 'diet', label: 'Dietary needs', done: (s) => s.dietNoted,
-      value: (s) => (s.dietNoted ? 'Noted' : s.dietLine || 'Not noted yet') },
+    // SAFETY FACTS SIT ON THE PAGE (flip triage, 12/2/2026): what the host
+    // recorded (Vegetarian, Nut allergy) and what guests reported read here,
+    // word for word; "Noted" alone only when there is nothing more to say.
+    // Done when noted, or when she recorded the restrictions themselves
+    // (decision relayed 12/2/2026: the step asks whether they are noted, and a
+    // recorded "Vegetarian, Nut allergy" is). The shopping gate is not this:
+    // dietaryResolved still needs the guests (theChipsReachTheSpread).
+    // And the meals guests have not named yet ride the step, as on the old
+    // sheet's Dietary needs row (owner, 11/24/2026, lib/dietRows mealTally):
+    // said there, and the step stays open while any are.
+    { k: 'diet', label: 'Dietary needs', done: (s) => (s.dietNoted || !!s.dietPicked) && !s.mealsOpen,
+      value: (s) => [s.dietPicked || s.dietLine || (s.dietNoted ? 'Noted' : 'Not noted yet'),
+        s.mealsOpen ? s.mealsOpen + plural(s.mealsOpen, ' meal', ' meals') + ' unanswered' : null].filter(Boolean).join(' · ') },
     { k: 'bring', label: 'Who brings what', when: (s) => s.bring.total > 0, done: (s) => s.bring.named >= s.bring.total,
       value: (s) => s.bring.named + ' of ' + s.bring.total + ' named' },
     { k: 'list', label: 'The shopping list', when: (s) => !s.noKitchen, done: (s) => s.lines > 0,
@@ -88,11 +99,36 @@ export function foodPathState(ev, plan, { noKitchen = false } = {}) {
     menuOpen,
     dietNoted: safe(() => dietaryNoted(ev), false),
     dietLine,
+    // The restrictions the host recorded on the dietary question's chips, as
+    // picked; "Nobody has one" says nothing to show, and a single "how many"
+    // answer is not a restriction.
+    dietPicked: Object.keys(picks).filter((id) => safe(() => isDietaryChoice({ id }), false) && Array.isArray(picks[id]))
+      .flatMap((id) => picks[id])
+      .map((x) => String(x || '').trim()).filter((x) => x && !/^\s*(nobody|no one|none)\b/i.test(x)).join(', '),
+    mealsOpen: safe(() => mealTally(ev).unanswered, 0),
     bring: safe(() => bringingTally(plan), { named: 0, total: 0 }),
     lines: Number(plan && plan.shoppingCount) || 0,
     bought: Number(plan && plan.shoppingBought) || 0,
     noKitchen: !!noKitchen,
   };
+}
+
+// ── WHERE A FOOD DOOR OPENS: THE PATH'S LIT STEP (coordinator ruling, 12/2/2026)
+// One reader for the food door and the food page's lit step. Ruling under the
+// owner's standing rules: "Naming who brings what before shopping is the
+// better order for a host. You can't finish a shopping list until you know
+// which 8 dishes friends are covering, and shopping first risks buying what
+// someone is already bringing. #221's point was one source, not that order."
+// So the old sheet's section is derived from the path (approach, menu and
+// dietary needs → Your choices; who brings what → Bringing; the list and
+// buying → the list), and lib/foodBringing's ordering no longer decides.
+const FOOD_DOOR = { approach: 'foodplan', menu: 'foodplan', diet: 'foodplan', bring: 'bringing', list: 'food', bought: 'food' };
+export function foodDoorKind(ev, plan, opts) {
+  let p = plan;
+  if (p === undefined) p = safe(() => playbookFoodPlan(ev), null);
+  if (!p) return 'food';
+  const cur = safe(() => partPath(FOOD_PART, foodPathState(ev, p, opts || {}), {}).current, null);
+  return FOOD_DOOR[cur] || 'food';
 }
 
 // ── VENUE ────────────────────────────────────────────────────────────────────

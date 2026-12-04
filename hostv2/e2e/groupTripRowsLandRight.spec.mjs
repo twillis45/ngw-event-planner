@@ -7,7 +7,7 @@
 // bookings, Updates to everyone, the stay. The rules were fixed, not the rows.
 // Jest twin (with the neighbors that must not move):
 // src/lib/__tests__/groupTripRowsLandRight.test.js.
-import { test, expect, settled, sheetSettled, dateIn, openSectionByName, checklistActionByTitle } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, dateIn, openSectionByName, checklistActionByTitle, partSurface, partTitle } from './fixtures.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const ID = 'e2e-trip-routes';
@@ -26,10 +26,10 @@ const EVENT = {
   timeline: Object.entries(ROWS).map(([k, task]) => ({ id: `pbt-${ID}-${k}`, task, leadDays: 35, week: '5 weeks out', done: false, owner: '', category: 'planning', phase: 'logistics' })),
 };
 
-const tapRow = async (page, task, label) => {
+const tapRow = async (page, task, label, query = '', synced = false) => {
   await page.route(`${API}/api/events/${ID}/announcements`, (r) => r.fulfill({ status: 200,
     json: { ok: true, announcements: [], email_guests: 0, limits: { today: 0, total: 0, per_day: 3, per_event: 20 } } }));
-  await page.addInitScript((ev) => {
+  await page.addInitScript(([ev, sync]) => {
     if (sessionStorage.getItem('seeded')) return;
     sessionStorage.setItem('seeded', '1');
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([ev]));
@@ -37,8 +37,10 @@ const tapRow = async (page, task, label) => {
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     localStorage.setItem('ngw-welcomed', '1');
     localStorage.setItem('ngw-v2-welcomed', '1');
-  }, EVENT);
-  await page.goto('?elegant=1');
+    // Saved to an account: updates go out only from a plan that is (the kit's rule).
+    if (sync) localStorage.setItem('ngw-hostv2-sync-stamps', JSON.stringify({ [ev.id]: new Date().toISOString() }));
+  }, [EVENT, synced]);
+  await page.goto('?elegant=1' + query);
   await settled(page);
   await openSectionByName(page, 'Your checklist');
   await sheetSettled(page);
@@ -50,7 +52,7 @@ const tapRow = async (page, task, label) => {
   await btn.click();
 };
 const atTheStay = (page) => expect.poll(async () => /[?&]demo=lodging\b/.test(page.url())
-  || (await page.locator('#sheet-title').allInnerTexts()).includes('Travel & where everyone stays'), { timeout: 15_000 }).toBe(true);
+  || (await partTitle(page).allInnerTexts()).includes('Travel & where everyone stays'), { timeout: 15_000 }).toBe(true);
 
 test('"Book the place" opens Where everyone stays', async ({ page }) => {
   await tapRow(page, ROWS.book, 'Open where everyone stays');
@@ -65,13 +67,25 @@ test('"search the listing\'s address" opens Where everyone stays', async ({ page
 test('"Reserve the group dinners" opens People you’re hiring, not the Space list', async ({ page }) => {
   await tapRow(page, ROWS.dinners, 'Line them up');
   await sheetSettled(page);
-  await expect(page.locator('.sheet').last().locator('#sheet-title')).toHaveText('People you’re hiring');
+  await expect(partTitle(page)).toHaveText('People you’re hiring');
 });
 
-test('"Send a short list of house norms" opens Updates to everyone on the Guest list', async ({ page }) => {
-  await tapRow(page, ROWS.norms, 'Open updates to everyone');
+// ?parts=old: the old Guest list's updates panel. On the default path the row
+// opens the kit's Updates and questions (main's F-04/F-06); the next test.
+test('?parts=old: "Send a short list of house norms" opens Updates to everyone on the Guest list', async ({ page }) => {
+  await tapRow(page, ROWS.norms, 'Open updates to everyone', '&parts=old');
   await sheetSettled(page);
-  const box = page.locator('.sheet').last().locator('[data-host-updates]');
+  const box = partSurface(page).locator('[data-host-updates]');
   await expect(box).toBeVisible();
   await expect(box.getByRole('textbox', { name: 'Your update to every guest' })).toBeInViewport();
+});
+
+// THE DEFAULT PATH (#417): the same row opens Updates and questions, its
+// update to every guest in view.
+test('the default path: "Send a short list of house norms" opens Updates and questions, the update in view', async ({ page }) => {
+  await tapRow(page, ROWS.norms, 'Open updates to everyone', '', true);
+  const kit = page.locator('[data-guests-kit="updates"]');
+  await expect(kit).toBeVisible();
+  await expect(kit.getByRole('textbox', { name: 'Your update to every guest' })).toBeInViewport();
+  await expect(page.getByRole('heading', { name: 'Guest list' })).toHaveCount(0);
 });

@@ -1,4 +1,4 @@
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, openPartMore, openVendorCards } from './fixtures.mjs';
 
 // Verbatim GOLD-01, docs/redesign/NGW_PRODUCT_EXPERIENCE_REFERENCE.md:474.
 const GOLD01 = "Wanda's 50th birthday and 30-year Army retirement, about 75 guests in the Maryland/DC area, black and gold, formal Army recognition followed by a celebration, food, bar, DJ and photography, budget $5,000.";
@@ -45,14 +45,17 @@ test('GOLD-01: the real cold start preserves intent and discloses the unapplied 
   await settled(page);
   await expect(page.getByText(`“${PROGRAM}”`, { exact: true })).toBeVisible();
   await openSectionByName(page, 'Make it yours');
+  // Make it yours, Calls and the vendors are part pages (#417): each one's whole sheet is one tap down.
+  await openPartMore(page, 'meaning', 'All five on one page');
   await expect(page.locator('.sheet').last()).toContainText('U.S. Army');
   await expect(page.locator('.sheet').last()).toContainText(/color guard|honor guard/i);
   await page.screenshot({ path: testInfo.outputPath('gold01-army.png'), fullPage: true });
   await openSectionByName(page, 'Calls to make');
+  await openPartMore(page, 'calls', 'Every call on one page');
   for (const label of ['Who posts the Colors?', 'The shadowbox', 'Who reads the Retirement Order?', 'Who presides, and the official party?', 'Uniform of the day?', 'How will you thank the spouse and family?']) {
     await expect(page.locator('.sheet').last()).toContainText(label.replace(/\?$/, ''));
   }
-  await openSectionByName(page, 'People you’re hiring');
+  await openVendorCards(page);
   for (const category of ['Catering', 'Mobile Bar', 'DJ', 'Photography']) {
     await expect(page.locator('.sheet').last()).toContainText(category);
   }

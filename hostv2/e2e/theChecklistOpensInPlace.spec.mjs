@@ -17,7 +17,7 @@
 //      confirm herself ("Mark Wanda confirmed", "Wanda — not told yet").
 //
 // SELF-PINNED (playwright.config.mjs): it walks its own four widths.
-import { test, expect, settled, sheetSettled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, openPartMore } from './fixtures.mjs';
 
 const WIDTHS = [[390, 844, true], [834, 1194, true], [1024, 1366, true], [1440, 900, false]];
 
@@ -51,6 +51,11 @@ test(`the checklist has one next step, groups by when and opens in place — ${w
   await page.goto('?elegant=1');
   await settled(page);
   await openSectionByName(page, 'Your checklist', { settle: 600 });
+  // The checklist is a part page (the default since 12/1/2026); the whole list,
+  // with its Up next card, phases and steps, is its ⋯ "Every step on one page"
+  // (flip triage C3). A no-op on ?parts=old.
+  await openPartMore(page, 'checklist', 'Every step on one page');
+  await expect(page.locator('#sheet-title').last()).toHaveText('Your checklist');
   await sheetSettled(page);
   const sheet = page.locator('.sheet').last();
 
@@ -81,6 +86,11 @@ test(`the checklist has one next step, groups by when and opens in place — ${w
   const checkedOff = async () => ((await sheet.innerText()).match(/\b(\d+) of (\d+)\b/) || [''])[0];
   const heroBefore = await checkedOff();
   expect(heroBefore, 'premise: the hero counts checked-off steps').toMatch(/of 41/);
+  // The rows' staggered entrance (cardin, rowEnter) must end before the row is
+  // measured: the frozen clock above holds rowEnter's 900ms gate open, so a row
+  // can still sit 10px low when step 4 reads it (flip triage, timing door).
+  await sheet.evaluate((s) => Promise.all(s.getAnimations({ subtree: true })
+    .filter((a) => a.animationName === 'cardin').map((a) => a.finished)));
   await row.locator('[data-step-body]').click();
   await expect(row.locator('[data-step-body]')).toHaveAttribute('aria-expanded', 'true');
   const opened = row.locator('[data-step-open]');

@@ -6,10 +6,12 @@
 //
 // Self-pinned (390px, runs once): the event switch below is the phone path —
 // the masthead opens "Jump to", and "This event" inside it opens the list.
-import { test, expect, openSectionByName, openEventsSheet } from './fixtures.mjs';
+import { test, expect, openSectionByName, openEventsSheet, partSurface, partTitle, openPartMore } from './fixtures.mjs';
 
 // The board's header (the tall header on a phone since owner ruling 1, 11/23/2026).
-const HEAD = '[data-tt-head] [data-tt-title], .ev-eyebrow';
+// The event's name: the new shell's plan switcher (the default since 12/1/2026),
+// or the old shell's board header.
+const HEAD = '[data-shell-plan] .srail-l b, [data-tt-head] [data-tt-title], .ev-eyebrow';
 
 const MARK = 'ZQX words typed for the first event only';
 
@@ -34,17 +36,19 @@ const boot = async (page) => {
 
 const openShoppingDraft = async (page) => {
   await openSectionByName(page, 'Food, drinks & supplies');
+  // A part page (the default since 12/1/2026); the whole sheet is its ⋯.
+  await openPartMore(page, 'food', 'Everything on one page');
   // One food page, no tabs (owner, 11/24/2026, 0a5dc641): the copy action
   // sits at the list's head on the same page. Was: tap the Shop tab first.
-  const copy = page.locator('.sheet').last().getByText('Copy the shopping list').first();
+  const copy = partSurface(page).getByText('Copy the shopping list').first();
   await copy.click({ timeout: 10_000 });
-  await expect(page.locator('#sheet-title')).toHaveText(/shopping list/i, { timeout: 8000 });
-  return page.locator('.sheet').last().getByRole('textbox', { name: 'Edit the draft' });
+  await expect(partTitle(page)).toHaveText(/shopping list/i, { timeout: 8000 });
+  return partSurface(page).getByRole('textbox', { name: 'Edit the draft' });
 };
 
 const closeAllSheets = async (page) => {
   for (let i = 0; i < 4; i += 1) {
-    const btn = page.locator('.sheet').last().getByRole('button', { name: /^(Done|Back)$/ }).first();
+    const btn = partSurface(page).getByRole('button', { name: /^(Done|Back)$/ }).first();
     if (!(await btn.count()) || !(await btn.isVisible().catch(() => false))) break;
     await btn.click();
     await page.waitForTimeout(400);
@@ -87,7 +91,7 @@ test('picking a voice after typing can be undone, and her words come back', asyn
   await box.fill(MARK);
   // The shopping list is a note to herself, so it offers As written and Tighter
   // only (lib/draftVoice, 11/19/2026); Tighter is the voice picked here.
-  await page.locator('.sheet').last().getByRole('radio', { name: 'Tighter' }).click();
+  await partSurface(page).getByRole('radio', { name: 'Tighter' }).click();
   await expect(box, 'premise: picking a voice rewrites the draft').not.toHaveValue(MARK);
   await page.locator('.toast').getByRole('button', { name: 'Undo' }).click({ timeout: 5000 });
   await expect(box, 'her typed words did not come back').toHaveValue(MARK);

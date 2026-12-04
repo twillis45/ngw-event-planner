@@ -20,7 +20,10 @@ const PAST = {
   vendors: [], budget: [], timeline: [],
 };
 
-const boot = async (page, ev = PAST, query = '?elegant=1') => {
+// The stage's own "Record it" is the old path's: the flip makes the path the
+// default (#417), so the two no-flag tests name ?parts=old; the path's lit
+// button is covered by the two "on the path" tests below.
+const boot = async (page, ev = PAST, query = '?elegant=1&parts=old') => {
   await page.addInitScript((e) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e]));

@@ -8,7 +8,7 @@
 // text is kept. (Where sign-in exists and the host is signed out, the panel
 // asks BEFORE any typing — that branch needs a Supabase-configured bundle with
 // the AI proxy, which no e2e bundle has; it is the same predicate as call A.)
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openVendorCards } from './fixtures.mjs';
 
 const API = 'https://e2e-mock.invalid';
 
@@ -23,7 +23,7 @@ test('a signed-out read answers in plain words and leads to sign-in, keeping the
   await settled(page);
   await page.locator('button', { hasText: /^Seed \/ reset$/ }).click();
   await settled(page);
-  await openSectionByName(page, 'People you’re hiring');
+  await openVendorCards(page);   // the cards are one tap down from the vendors page (#417)
   await settled(page);
   const card = page.locator('.vcard', { hasText: 'Capital Rotisserie' }).first();
   await card.evaluate((c) => c.click());
@@ -56,7 +56,7 @@ test('while the message is read, a status line says so, and it clears', async ({
   await settled(page);
   await page.locator('button', { hasText: /^Seed \/ reset$/ }).click();
   await settled(page);
-  await openSectionByName(page, 'People you’re hiring');
+  await openVendorCards(page);   // the cards are one tap down from the vendors page (#417)
   await settled(page);
   const card = page.locator('.vcard', { hasText: 'Capital Rotisserie' }).first();
   await card.evaluate((c) => c.click());

@@ -14,7 +14,10 @@ const P = { width: 834, height: 1194 };
 
 const measure = (page) => page.evaluate(() => {
   const de = document.documentElement;
-  const h2 = document.querySelector('h2');
+  // The board's question is h2.ask. In the new shell the first h2 in the markup
+  // is the pane's own title, hidden beside the sidebar, so a bare 'h2' would
+  // read a box at 0,0 and pass whatever the question did.
+  const h2 = document.querySelector('h2.ask');
   const sheet = document.querySelector('[role="dialog"]');
   const sr = sheet && sheet.getBoundingClientRect();
   // An element inside a strip that scrolls sideways on purpose (the guest
@@ -41,7 +44,7 @@ test('an iPad turned with the board, and again with a sheet open, keeps everythi
     localStorage.setItem('ngw-hostv2-last-event', 'ev-x-wanda');
   });
   await page.goto('./?elegant=1');
-  await expect(page.locator('h2').first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('h2.ask').first()).toBeVisible({ timeout: 20_000 });
   // Measured once the entrance motion is done: the board slides in from the
   // right, so a frame mid-slide is past the edge by design.
   await settled(page); await page.waitForTimeout(1200);
@@ -88,7 +91,7 @@ test('a desktop window dragged from wide to narrow and back keeps everything on 
     localStorage.setItem('ngw-hostv2-last-event', 'ev-x-wanda');
   });
   await page.goto('./?elegant=1');
-  await expect(page.locator('h2').first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('h2.ask').first()).toBeVisible({ timeout: 20_000 });
   await settled(page); await page.waitForTimeout(1200);
   for (const [w, h] of SIZES) {
     await page.setViewportSize({ width: w, height: h }); await settled(page); await page.waitForTimeout(1200);

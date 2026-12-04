@@ -9,7 +9,11 @@
 // The invite's routing ("Open the invite") is unchanged.
 //
 // Self-pinned: drives a 390 phone and a 1194 iPad itself. Made-up names only.
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+// THE HERO'S BUTTONS SIT IN THE SHELL'S ACTION SLOT (#417 flip, 12/4/2026): the
+// new shell (the default) draws the hero's lit button in [data-shell-cta], not
+// inside .hero, so the buttons are found with heroButtons and the words the
+// hero must not say are read from the hero and its action slot together.
+import { test, expect, settled, dateIn, heroButtons } from './fixtures.mjs';
 
 const FC = {
   major_event: 'Super Bowl', tourney_span: 'Just this game/match', reg_sport: 'Football (NFL)', menu: 'Wings + chips/dip',
@@ -42,6 +46,10 @@ const boot = async (page, ev) => {
   await settled(page);
 };
 
+// The hero's words and its action slot's, read as one.
+const heroText = async (page) => (await page.locator('.hero').first().innerText()) + '\n'
+  + (await page.locator('[data-shell-cta]').allInnerTexts()).join('\n');
+
 for (const size of SIZES) {
   test.describe(size.label, () => {
     test.use(size.use);
@@ -52,8 +60,8 @@ for (const size of SIZES) {
       // The saved old words are refreshed from the playbook, and the step leads.
       await expect(hero).toContainText('Send the invite.');
       await expect(hero).toContainText('3 days late');
-      await expect(hero.getByRole('button', { name: 'Open the invite' }).first()).toBeVisible();
-      const text = await hero.innerText();
+      await expect(heroButtons(page).filter({ hasText: /^Open the invite$/ }).first()).toBeVisible();
+      const text = await heroText(page);
       for (const gone of [/Catch up on this step/, /Resolve\s+“?"?Send/, /Overdue by/, /past its window/, /Mostly on course/, /Worth a look today/, /if potluck/, /Group text invite/]) {
         expect(text, `the hero no longer says ${gone}`).not.toMatch(gone);
       }
@@ -85,8 +93,8 @@ for (const size of SIZES) {
       expect(g.ff, 'the guide line is not a serif').not.toMatch(/newsreader|georgia|times|(^|,\s*)serif\s*($|,)/i);
       expect(g.style, 'the guide line is not italic').toBe('normal');
       expect(g.fs, 'the guide line is secondary size').toBeLessThanOrEqual(17);
-      await expect(hero.getByRole('button', { name: 'Go with Super Bowl' })).toBeVisible();
-      const text = await hero.innerText();
+      await expect(heroButtons(page).filter({ hasText: /^Go with Super Bowl$/ })).toBeVisible();
+      const text = await heroText(page);
       expect(text).not.toMatch(/my pick|past its window|Go with super Bowl/);
       expect(text).toMatch(/\b\d+ days? late\b/);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

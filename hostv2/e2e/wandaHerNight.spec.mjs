@@ -10,7 +10,7 @@
 //   P1-9  Make it yours opens on her story and meaning
 //   P1-15 no risk asks for the dress code she set
 //   Ceremony: asked once (owner, "Ask once"); Surprise: marked rows (owner)
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, partSurface, openPartMore } from './fixtures.mjs';
 
 const bodyText = (page) => page.evaluate(() => (document.body.innerText || '').replace(/\s+/g, ' '));
 const tapText = (page, src) => page.evaluate((s) => {
@@ -109,6 +109,8 @@ test('P0-5: Travel & where everyone stays opens her stays', async ({ page }) => 
 test('P0-14: Space does not ask for an address the board calls handled', async ({ page }) => {
   await openWanda(page);
   await openSectionByName(page, 'Space, seats');
+  // A part page (the default since 12/1/2026); the whole sheet is its ⋯.
+  await openPartMore(page, 'space', 'Everything on one page');
   await settled(page);
   const t = await bodyText(page);
   expect(t).not.toMatch(/Add the address so guest directions are exact/);
@@ -118,8 +120,10 @@ test('P0-14: Space does not ask for an address the board calls handled', async (
 test('P1-2: the Venue sheet does not re-ask about a booked hall, and Save is not lit', async ({ page }) => {
   await openWanda(page);
   await openSectionByName(page, 'Venue');
+  // A part page (the default since 12/1/2026); the whole sheet is its ⋯.
+  await openPartMore(page, 'venue', 'Everything on one page');
   await settled(page);
-  const sheet = page.locator('.sheet').last();
+  const sheet = partSurface(page);
   await expect(sheet).toContainText('Freedom Hall at VFW Post 1847 · Upper Marlboro, MD');
   await expect(sheet).not.toContainText('Is this a private home, or a venue?');
   await expect(sheet.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
@@ -128,8 +132,10 @@ test('P1-2: the Venue sheet does not re-ask about a booked hall, and Save is not
 test('P1-9: Make it yours opens on her story and meaning', async ({ page }) => {
   await openWanda(page);
   await openSectionByName(page, 'Make it yours');
+  // "Make it yours" opens its part page since the flip (#417); the sheet is its ⋯.
+  await openPartMore(page, 'meaning', 'All five on one page');
   await settled(page);
-  const sheet = page.locator('.sheet').last();
+  const sheet = partSurface(page);
   await expect(sheet.getByLabel('Their story, in a line or two')).toHaveValue('30 years in the Army, turning 50');
   await expect(sheet.getByLabel('Why this matters')).toHaveValue(/^Thirty years of Army service/);
   await expect(sheet.getByRole('button', { name: 'Save it' })).toBeDisabled();

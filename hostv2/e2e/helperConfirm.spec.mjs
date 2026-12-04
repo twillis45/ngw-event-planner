@@ -7,7 +7,7 @@
 // and left this surface inert, which just moved the dead end: this panel is
 // where a host READS who owes what, and it was the one place they could not
 // act on it.
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName } from './fixtures.mjs';
 
 const boot = async (page) => {
   await page.addInitScript(() => {
@@ -18,6 +18,19 @@ const boot = async (page) => {
   });
   await page.goto('?elegant=1');
   await settled(page);
+};
+
+// The helpers panel. On the Space part page (the default since 12/1/2026) each
+// helper is a row that opens the sheet's own helper section, one tap down, and
+// the chip is there. The old part page (?parts=old) opened on that section.
+const openHelpers = async (page) => {
+  await openSectionByName(page, 'Space, seats');
+  await settled(page);
+  const kit = page.locator('[data-parts-kit]');
+  if (await kit.count()) {
+    await kit.locator('[data-part-rows="helpers"] [data-row^="helper-"]').first().click();
+    await sheetSettled(page);
+  }
 };
 
 // Give someone a job, so the panel has something to show. Assigning is the
@@ -43,8 +56,7 @@ test('a helper row can be confirmed from the panel that shows it', async ({ page
   const who = await assignSomething(page);
   if (!who) test.skip(true, 'no assignable people on this event');
 
-  await openSectionByName(page, 'Space, seats');
-  await settled(page);
+  await openHelpers(page);
 
   const chip = page.locator('.helper-confirm').first();
   await expect(chip, 'the helpers panel shows no confirmable row').toBeVisible();
@@ -67,8 +79,7 @@ test('and unconfirmed again — a promise can be withdrawn', async ({ page }) =>
   await boot(page);
   const who = await assignSomething(page);
   if (!who) test.skip(true, 'no assignable people');
-  await openSectionByName(page, 'Space, seats');
-  await settled(page);
+  await openHelpers(page);
 
   const chip = () => page.locator('.helper-confirm').first();
   await chip().click();
@@ -84,14 +95,12 @@ test('the confirmation survives a reload — it is event state', async ({ page }
   await boot(page);
   const who = await assignSomething(page);
   if (!who) test.skip(true, 'no assignable people');
-  await openSectionByName(page, 'Space, seats');
-  await settled(page);
+  await openHelpers(page);
   await page.locator('.helper-confirm').first().click();
   await settled(page);
 
   await page.reload();
   await settled(page);
-  await openSectionByName(page, 'Space, seats');
-  await settled(page);
+  await openHelpers(page);
   await expect(page.locator('.helper-confirm').first()).toHaveText(/covered/i);
 });

@@ -6,7 +6,7 @@
 // the new shell puts it. theShellHasFourTabs covers the bar itself, Create
 // ("+ New plan"), the section rows and the default shell's negative control.
 // Made-up plans; no real names, addresses or numbers.
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, partTitle } from './fixtures.mjs';
 
 const EV = {
   id: 'cust-shell-f', name: 'Thanksgiving at ours', type: 'Thanksgiving', createdAt: '2026-11-20', date: dateIn(18),
@@ -104,7 +104,7 @@ test('deciding says so once with Undo, and the next question takes the same plac
 test('the plan name opens your plans: switch, rename, and + New plan', async ({ page }) => {
   await boot(page);
   await page.locator('[data-tt-title]').click();
-  await expect(page.locator('#sheet-title')).toHaveText('Your plans');
+  await expect(partTitle(page)).toHaveText('Your plans');
   await expect(page.locator('.sheet .frow', { hasText: 'Thanksgiving at ours' }).first()).toBeVisible();
   await expect(page.locator('.sheet [data-rename-open]').first()).toBeVisible();
   await expect(page.getByRole('button', { name: '+ New plan' })).toBeVisible();
@@ -156,7 +156,7 @@ test('every directory section is a row on Your plan, each with its state where t
   await expect(yp.locator('[data-yp-section="budget"] [data-yp-state]')).toHaveText('Done');
   await expect(yp.locator('[data-yp-part="datetime"] [data-yp-state]')).toHaveText('Done');
   await yp.locator('[data-yp-part="datetime"]').click();
-  await expect(page.locator('#sheet-title')).toHaveText('Date & time');
+  await expect(partTitle(page)).toHaveText('Date & time');
 });
 
 // A plan whose table has a need, so the allergy step is owed; she set it aside.

@@ -10,7 +10,7 @@
 //   • the guests bringing the drinks: the liquor is in Bringing with the
 //     beer, not on her list, and her bar line does not move.
 // Jest twin: src/lib/__tests__/everyDrinksPromiseIsBought.test.js.
-import { test, expect, settled, sheetSettled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, dateIn, openSectionByName, toFoodSheet, openMoneySheet } from './fixtures.mjs';
 
 const SIZES = [[390, 844], [1194, 834]];
 const seed = (id, foodChoices) => ({
@@ -33,9 +33,13 @@ const boot = async (page, e, [w, h]) => {
   await settled(page);
 };
 const sheet = (page) => page.locator('.sheet').last();
+// The food sheet: on the part pages it is one tap down from the food page
+// (flip triage, 12/2/2026); under ?parts=old the Food door opens it.
 const openFood = async (page) => {
   await openSectionByName(page, /Food, drinks & supplies/);
+  await toFoodSheet(page);
   await sheetSettled(page);
+  await expect(sheet(page).locator('[data-food-section]').first(), 'premise: the food sheet is open').toBeVisible();
 };
 // The list's Drinks group, opened (a group is folded until tapped).
 const drinksGroup = async (page) => {
@@ -49,9 +53,11 @@ const bringingText = async (page) => {
   const b = sheet(page).locator('[data-food-section="bringing"]').first();
   return (await b.count()) ? (await b.innerText()).replace(/\s+/g, ' ') : '';
 };
+// Your money's Bar / Beverage line: on the part pages the money sheet is the
+// money page's ⋯ "Everything on one page" (openMoneySheet); a no-op past the
+// door under ?parts=old.
 const barLine = async (page) => {
-  await openSectionByName(page, 'Your money');
-  await sheetSettled(page);
+  await openMoneySheet(page);
   const row = page.locator('.sheet').last().getByRole('button', { name: 'Open Bar / Beverage' });
   if (!(await row.count())) return 0;
   const m = (await row.innerText()).replace(/,/g, '').match(/\$(\d+)/);

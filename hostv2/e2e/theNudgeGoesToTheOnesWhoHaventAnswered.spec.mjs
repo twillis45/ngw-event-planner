@@ -13,7 +13,7 @@
 // here. Everything is synthetic.
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
-import { dateIn, settled, sheetSettled, openSectionByName, withGuestsOld } from './fixtures.mjs';
+import { dateIn, settled, sheetSettled, openSectionByName, openPartMore, goToStage, withGuestsOld } from './fixtures.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_RSVPSYNC_PORT || 5277));
 const PROJECT = 'https://rsvpsync.supabase.co';
@@ -187,6 +187,10 @@ test('a capped answer stops the run, and the sheet says the rest go tomorrow', a
 
 test('the board asks 3 days before the host’s reply-by date, and its row opens the nudge', async ({ page }) => {
   const posts = await boot(page, [200]);
+  // Where the shell has places (tabs or sidebar), Next step is the question
+  // alone and the board's rows live in Your plan (flip triage C1). A short
+  // landscape phone has no places and shows the board under the question.
+  if (await page.locator('[data-shell-tabs], [data-shell-side] [data-shell-place]').count()) await goToStage(page, 'Your plan');
   // The compact "Then, in order" row keeps the title's lead (the board trims
   // an em-dash tail on every row); the full title is the item's own.
   const row = page.getByRole('button', { name: /^3 haven’t replied\b/ }).first();
@@ -213,6 +217,9 @@ test('with no reply-by date set, the chase step is the prompt, and tapping it op
     timeline: [{ id: 't_rsvp_chase', task: 'Chase non-responders; lock the count', week: 'This week', done: false }] };
   const posts = await boot(page, [200], ev);
   await openSectionByName(page, 'Your checklist');
+  // The step rows are on the whole list, the checklist page's ⋯ "Every step on
+  // one page" (flip triage C3). A no-op under ?parts=old.
+  await openPartMore(page, 'checklist', 'Every step on one page');
   await sheetSettled(page);
   // The step's row button, which wears the navigation arrow.
   await page.getByRole('dialog', { name: 'Your checklist' }).getByRole('button', { name: /^Open the nudge\b/ }).first().click();

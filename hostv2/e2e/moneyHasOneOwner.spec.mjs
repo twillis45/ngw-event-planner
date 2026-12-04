@@ -1,4 +1,4 @@
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openMoneySheet, openVendorCards } from './fixtures.mjs';
 const seed = {
   id: 'rc-money', name: 'Money truth', type: 'Dinner Party', date: '2027-06-12',
   totalBudget: 5000, guestCount: 12, guestMode: 'count', guests: [],
@@ -18,7 +18,7 @@ const boot = async page => {
   }, seed);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Your money');
+  await openMoneySheet(page);
 };
 test('money shows owned commitments, separate expectations, and conflicting records', async ({ page }, testInfo) => {
   await boot(page);
@@ -58,7 +58,7 @@ test('a manual payment changes spent, persists, and has Undo', async ({ page }) 
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].budget.find(r => r.id === 'flowers').actual)).toBe(125.5);
   await page.reload();
   await settled(page);
-  await openSectionByName(page, 'Your money');
+  await openMoneySheet(page);
   await expect(sheet).toContainText('$625.50 actually spent');
 });
 
@@ -75,7 +75,7 @@ test('the audited default sample keeps its contract total when the caterer is pa
   await settled(page);
   await expect(page.locator('body')).toContainText('Margaret');
   await expect(page.locator('body')).not.toContainText('Known costs are $3,027 over');
-  await openSectionByName(page, 'Your money');
+  await openMoneySheet(page);
   await expect(page.locator('.sheet').last()).toContainText('$10,210 spoken for');
   await expect(page.locator('.sheet').last()).toContainText('$4,660 actually spent');
   // $13,561 → $13,568 on 11/20/2026 (seasonal accuracy, bug 6): counted drinks
@@ -88,6 +88,9 @@ test('the audited default sample keeps its contract total when the caterer is pa
   await expect(page.locator('.sheet').last()).toContainText('$13,448 expected in total');
   await page.screenshot({ path: testInfo.outputPath('sample-before-payment.png'), fullPage: true });
   await page.getByRole('button', { name: 'Review vendor payments' }).click();
+  // It opens People you're hiring, whose cards are one tap down on the part
+  // page (the default since 12/1/2026; a no-op on ?parts=old).
+  await openVendorCards(page);
   const card = page.locator('.vcard').filter({ hasText: 'Hearthstone Catering Co.' });
   await card.locator('.vc-head').click();
   await card.getByRole('button', { name: 'Mark paid in full', exact: true }).click();
@@ -95,7 +98,7 @@ test('the audited default sample keeps its contract total when the caterer is pa
   // sheets the instant the tap landed read the old total twice on one shard).
   // A tap that misses still fails here, at the step that missed.
   await expect(page.getByText('Hearthstone Catering Co. marked paid in full')).toBeVisible();
-  await openSectionByName(page, 'Your money');
+  await openMoneySheet(page);
   await expect(page.locator('.sheet').last()).toContainText('$10,210 spoken for');
   await expect(page.locator('.sheet').last()).toContainText('$7,810 actually spent');
   await expect(page.locator('.sheet').last()).not.toContainText('Over by');
@@ -113,7 +116,7 @@ test('a fresh event can record its first expense', async ({ page }, testInfo) =>
   }, seed);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Your money');
+  await openMoneySheet(page);
   const sheet = page.locator('.sheet').last();
   await sheet.getByRole('button', { name: 'Log a payment' }).click();
   // Flowers is not one of the plan's categories, so the host picks "New budget

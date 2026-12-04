@@ -37,7 +37,7 @@
 //     && npx playwright test --config playwright.config.mjs e2e/threeLayersOfPrice.spec.mjs
 //
 // Measured 2026-09-23, all 7 viewport projects green on the configured build.
-import { test, expect, settled, sheetSettled } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, toFoodSheet } from './fixtures.mjs';
 
 // ─── THE SHELF PRICE'S DETAIL IS IN THE OPENED ITEM (owner, 11/24/2026) ─────
 // The row keeps the store, the shelf price, its size and "sale"; the "was"
@@ -104,8 +104,11 @@ const openList = async (page, venueCity) => {
   // twice — 3.2s of guess per test, in a file with sixteen such calls. The
   // sleep was not even measuring the right thing: `settled` answers "the app
   // booted", and what happens after these taps is a SHEET opening.
-  await tapText(page, "what you.?re serving|\\? · \\d+ open");   // the food call by its own question (cohesion F2)
-  await sheetSettled(page);
+  // The food page keeps the list one tap down (flip triage C2): Food from its
+  // door, then its ⋯ "Everything on one page", as she would. (Its path has no
+  // shopping-list step while the page asks its question.)
+  await openSectionByName(page, /Food, drinks & supplies/);
+  await toFoodSheet(page);
   // The menu door opens the spread on Plan while the menu is open (owner's
   // iPad, 11/21/2026); the list is on Shop.
   await tapText(page, '^Shop$');

@@ -6,7 +6,7 @@
 // "+ New plan" in the plan switcher; All sections and Search move into Your plan.
 // Nothing the old bar did is lost; the last test is the old bar, unchanged.
 // Made-up plan.
-import { test, expect, settled, dateIn, openEventsSheet } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openEventsSheet, partTitle, openPartMore } from './fixtures.mjs';
 
 const EV = {
   id: 'cust-shell', name: 'Thanksgiving at ours', type: 'Thanksgiving', createdAt: '2026-11-20', date: dateIn(18),
@@ -119,6 +119,8 @@ test('Your plan has Date & time, and it opens', async ({ page }) => {
   await expect(row).toBeVisible();
   await expect(row).toContainText('Date & time');
   await row.click();
+  // The row opens the Date part page since the flip (#417); the sheet is its ⋯.
+  await openPartMore(page, 'date', 'Everything on one page');
   await expect(page.locator('#sheet-title')).toHaveText('Date & time');
 });
 
@@ -126,7 +128,7 @@ test('a section row opens that section', async ({ page }) => {
   await boot(page);
   await tab(page, 'Your plan').click();
   await page.locator('[data-your-plan] [data-yp-section]', { hasText: 'Your money' }).click();
-  await expect(page.locator('#sheet-title')).toHaveText('Your money');
+  await expect(partTitle(page)).toHaveText('Your money');
 });
 
 test('The Day and After are their own tabs', async ({ page }) => {
@@ -144,13 +146,24 @@ test('Create is "+ New plan" in the plan switcher', async ({ page }) => {
   await boot(page);
   await openEventsSheet(page);
   await page.getByRole('button', { name: '+ New plan' }).click();
-  await expect(page.locator('#sheet-title')).toHaveCount(0);
+  await expect(partTitle(page)).toHaveCount(0);
   await expect(page.getByPlaceholder(/crab feast/i).first()).toBeVisible();
 });
 
-test('NEGATIVE CONTROL: without the switch, the old bar is unchanged', async ({ page }) => {
-  await boot(page, '?elegant=1');
+// THE DEFAULT FLIPPED (owner, 12/1/2026): the new shell is the default and the
+// old one stays reachable with ?shell=old for one release. The control that
+// said "without the switch, the old bar" is now two: ?shell=old still gives the
+// old bar unchanged, and no switch at all gives the four tabs.
+test('NEGATIVE CONTROL: with ?shell=old, the old bar is unchanged', async ({ page }) => {
+  await boot(page, '?elegant=1&shell=old');
   await expect(tabs(page)).toHaveCount(0);
   await expect(page.locator('[data-tt-bar]')).toBeVisible();
   await expect(page.locator('[data-tt-bar]').getByRole('button', { name: 'Create' })).toBeVisible();
+});
+
+test('without any switch, the phone has the four tabs and not the old bar', async ({ page }) => {
+  await boot(page, '?elegant=1');
+  await expect(tabs(page)).toBeVisible();
+  await expect(tabs(page).getByRole('button')).toHaveText(['Next step', 'Your plan', 'The Day', 'After']);
+  await expect(page.locator('[data-tt-bar]')).toHaveCount(0);
 });

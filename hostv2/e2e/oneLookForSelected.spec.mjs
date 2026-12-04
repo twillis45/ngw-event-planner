@@ -14,7 +14,7 @@
 //   - that state is not the primary button's fill, and not a status tint
 //     (a choice selected is not "done" or "at risk");
 //   - a selected control differs from its unselected neighbor.
-import { test, expect, settled, sheetSettled, openSectionByName, dateIn } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, openPartMore, toFoodSheet, dateIn, withShellOld } from './fixtures.mjs';
 
 const EVENT = {
   id: 'one-sel', name: 'Maya’s 40th Birthday', type: 'Birthday', createdAt: '2026-11-01',
@@ -36,7 +36,15 @@ const boot = async (page, theme) => {
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.setItem('ngw-theme', th);
   }, [EVENT, theme]);
-  await page.goto('?elegant=1');
+  // ?shell=old (flip triage, rule 3): the last surface, the phase switch, is
+  // the old shell's menu (.navseg-b), its pill, tall bar or 13" rail, which
+  // the new shell replaced with tabs and sidebar places that take a tint by
+  // design. Their selected look is covered by theNewShellKeepsEveryFeature
+  // "each tab is a 44px target, and only the selected one wears the accent"
+  // and theIpadShellHasASidebar "the sidebar replaces the tab bar: the four
+  // places, and none of them is an action" ("Only the selected place takes
+  // the tint"). The part pages stay new.
+  await page.goto(withShellOld('?elegant=1'));
   await settled(page);
 };
 
@@ -48,7 +56,7 @@ const SURFACES = [
   // The Guests kit (G2c-2c): a guest's Reply segment, in her sheet or, on an
   // iPad, her pane (owner, 11/29/2026: the kit wears this one look too).
   { name: 'Guests', kit: true, on: '.seg[aria-label="Reply"] button[aria-pressed="true"]', off: '.seg[aria-label="Reply"] button[aria-pressed="false"]' },
-  { name: 'Who sits where', on: '.chip[aria-pressed="true"]', off: '.chip[aria-pressed="false"]' },
+  { name: 'Who sits where', more: ['seating', 'Seat people, table by table'], on: '.chip[aria-pressed="true"]', off: '.chip[aria-pressed="false"]' },
   // One food page (owner, 11/24/2026): the Plan / Shop tabs are gone; the
   // spread's selected control is now the menu's chips, behind its Menu row.
   { name: 'Food, drinks & supplies', on: '.chip[aria-pressed="true"]', off: '.chip[aria-pressed="false"]', pick: '[data-food-section="choices"] .fstat' },
@@ -90,6 +98,11 @@ for (const theme of ['dark', 'light']) {
         if (!inBar && !inRail) await page.locator('.ev-eyebrow').first().click();
       } else {
         await openSectionByName(page, s.name, { settle: 600 });
+        // Who sits where and Food are part pages (flip triage C2/C3): their
+        // chips are one tap down, on the sheet the page's ⋯ opens. No-ops
+        // under ?parts=old, where the door opened the sheet.
+        if (s.more) await openPartMore(page, s.more[0], s.more[1]);
+        if (s.name === 'Food, drinks & supplies') await toFoodSheet(page);
       }
       if (!inBar && !inRail) await sheetSettled(page);
       if (s.pick) { await page.locator('.sheet').last().locator(s.pick).first().click(); await page.waitForTimeout(400); }

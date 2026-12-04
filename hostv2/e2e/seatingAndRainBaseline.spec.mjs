@@ -18,7 +18,7 @@
 // EMPTY → POPULATED transition as a consequence of replies arriving. This file
 // owns the surface's own behaviour once populated: the tallies, the access
 // instruction, and what assignment actually does.
-import { test, expect, settled, dateIn, openSectionByName, openWhatsCounted } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, dateIn, openSectionByName, openWhatsCounted } from './fixtures.mjs';
 
 // One roster, carrying one of each thing the seating surface claims to know
 // about: a guest bringing kids, a vegetarian, a wheelchair user, and a NO that
@@ -85,10 +85,26 @@ const boot = async (page, ev) => {
   await openWhatsCounted(page);
 };
 
+// Who sits where is a part page (the default since 12/1/2026; ?parts=old keeps
+// the sheet first): the count, the tables and the access line. The surface this
+// file characterises (every name, every table, tap a name then a table) is the
+// sheet, which the page's ⋯ opens as "Seat people, table by table", one tap
+// down. The baseline walks there, as she would; every line below is unchanged.
+const openSeating = async (page) => {
+  await openSectionByName(page, 'Who sits where', { timeout: 6000 });
+  const kit = page.locator('[data-parts-kit="seating"]');
+  if (await kit.count()) {
+    await kit.getByRole('button', { name: 'More', exact: true }).first().click();
+    await page.locator('[data-more="seating"] [data-row="list"]').click();   // "Seat people, table by table"
+    await expect(page.locator('#sheet-title')).toHaveText('Who sits where');
+    await sheetSettled(page);
+  }
+};
+
 test.describe('BASELINE · Who sits where', () => {
   test('the surface counts only confirmed guests, and tallies what it knows about them', async ({ page }) => {
     await boot(page, EV());
-    await openSectionByName(page, 'Who sits where', { timeout: 6000 });
+    await openSeating(page);
     await page.waitForTimeout(700);
     const s = await sheetText(page);
 
@@ -114,7 +130,7 @@ test.describe('BASELINE · Who sits where', () => {
     // a sentence naming WHO and WHAT, which is the only form a host can act on
     // while actually seating people.
     await boot(page, EV());
-    await openSectionByName(page, 'Who sits where', { timeout: 6000 });
+    await openSeating(page);
     await page.waitForTimeout(700);
     const s = await sheetText(page);
     expect(s).toMatch(/Seat with easy access: Tonya Brooks/);
@@ -123,7 +139,7 @@ test.describe('BASELINE · Who sits where', () => {
 
   test('tap a name then a table and the assignment is real on both sides', async ({ page }) => {
     await boot(page, EV());
-    await openSectionByName(page, 'Who sits where', { timeout: 6000 });
+    await openSeating(page);
     await page.waitForTimeout(700);
     expect(await sheetText(page)).toMatch(/Table 1 empty/);
 

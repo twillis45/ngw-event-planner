@@ -3,7 +3,7 @@
 // Run 2 break run (11/6/2026), the P2s that reach a screen. A Vida-shaped
 // event: an address and no venue name, created today, the event tomorrow, a
 // caterer considered. Rail viewports, as theCouplesSheSaidReachTheList explains.
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, openPartMore } from './fixtures.mjs';
 
 const RAIL = /tablet-land|tablet-tall|desktop|wide/;
 const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -31,6 +31,10 @@ const sheetText = (page) => page.evaluate(() => (([...document.querySelectorAll(
 test('R2-10: an address is a place — no "No venue named yet" under it', async ({ page }, testInfo) => {
   test.skip(!RAIL.test(testInfo.project.name), 'rail viewports');
   await open(page, 'Space, seats');
+  // Space is a part page: the place's line is on its sheet, the page's ⋯
+  // "Everything on one page" (flip triage C3). A no-op under ?parts=old.
+  await openPartMore(page, 'space', 'Everything on one page');
+  await sheetSettled(page);
   const t = await sheetText(page);
   expect(t).not.toMatch(/No venue named yet/);
   expect(t).toMatch(/12 Sample Rd is set/);
@@ -113,6 +117,10 @@ test('R2-21: an item the list already has is added, and the list says so', async
   await page.addInitScript(() => { window.__t = []; new MutationObserver(() => document.querySelectorAll('[role=status]').forEach((n) => { const x = (n.innerText || '').trim(); if (x && window.__t[window.__t.length - 1] !== x) window.__t.push(x); })).observe(document, { subtree: true, childList: true, characterData: true }); });
   await open(page, 'Food, drinks & supplies');
   // One food page (owner, 11/24/2026): no Shop tab; adding to the list is on the page.
+  // On the Food part page the add row is in its ⋯ (flip triage C2): open that
+  // first. A no-op under ?parts=old.
+  const foodKit = page.locator('[data-parts-kit="food"]:not([data-under])');
+  if (await foodKit.count()) await foodKit.getByRole('button', { name: 'More', exact: true }).first().click();
   await page.getByRole('button', { name: /Add an item you/ }).first().click();
   const box = page.getByPlaceholder(/Aunt Carol/).first();
   // Return makes a new line now (owner, 11/18/2026: several items at once), so

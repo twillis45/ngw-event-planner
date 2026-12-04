@@ -67,8 +67,18 @@ test('✕ puts the privacy note away', async ({ page, baseURL }) => {
   await expect(row).toHaveCount(0);
 });
 
-test('NEGATIVE CONTROL: without the switch the note is still the titled toast', async ({ page, baseURL }) => {
-  await arrive(page, baseURL, '?elegant=1');
+// THE DEFAULT FLIPPED (owner, 12/1/2026): the new shell is the default and the
+// old one stays reachable with ?shell=old for one release. The control is now
+// two: ?shell=old keeps the titled toast, and no switch at all puts the note in
+// the page.
+test('NEGATIVE CONTROL: with ?shell=old the note is still the titled toast', async ({ page, baseURL }) => {
+  await arrive(page, baseURL, '?elegant=1&shell=old');
   await expect(page.locator('.toast', { hasText: 'We count which parts of the app' })).toBeVisible({ timeout: 8000 });
   await expect(page.locator('[data-privacy-row]')).toHaveCount(0);
+});
+
+test('without any switch the note sits in the page, not in a toast', async ({ page, baseURL }) => {
+  await arrive(page, baseURL, '?elegant=1');
+  await expect(page.locator('[data-privacy-row]')).toBeVisible({ timeout: 8000 });
+  await expect(page.locator('.toast', { hasText: 'We count which parts of the app' })).toHaveCount(0);
 });

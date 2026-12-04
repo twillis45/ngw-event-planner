@@ -8,7 +8,13 @@
 //
 // The API is mocked at the e2e bundle's fake host, as aHelperGetsTheirJobByLink
 // does. Everything here is synthetic.
-import { test, expect, settled, sheetSettled, dateIn } from './fixtures.mjs';
+//
+// TWO PATHS (the flip, 12/4/2026). The Guest list's "Questions & updates"
+// section is the old sheet's; the tests that read it are pinned '?parts=old'.
+// On the default path the line opens the Guests kit's Updates and questions
+// page (F-04/F-06), and each pinned test has a 'the default path · …'
+// counterpart at the end of this file, on a plan saved to the account.
+import { test, expect, settled, sheetSettled, dateIn, goToStage } from './fixtures.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const EVENT_ID = 'gq-e2e';
@@ -67,16 +73,21 @@ const mock = async (page, rows = ROWS) => {
   return calls;
 };
 
-const home = async (page) => {
+// Who's confirmed is on the board under the question. In the new shell (the
+// default since 12/1/2026) Next step is the question alone and the board lives
+// in Your plan.
+const home = async (page, query = '') => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('?elegant=1');
+  await page.goto('?elegant=1' + query);
+  await settled(page);
+  await goToStage(page, 'Your plan');
   await settled(page);
 };
 
-test('"1 guest question waiting" on the event home opens the Guest list at Questions & updates', async ({ page }) => {
+test('?parts=old · "1 guest question waiting" on the event home opens the Guest list at Questions & updates', async ({ page }) => {
   await boot(page);
   await mock(page);
-  await home(page);
+  await home(page, '&parts=old');
   const line = page.locator('[data-who-questions]');
   await expect(line).toHaveText('1 guest question waiting');
   // A tap target a thumb can hit.
@@ -103,10 +114,10 @@ test('no line at all when nothing is waiting', async ({ page }) => {
   await expect(page.locator('[data-who-questions]')).toHaveCount(0);
 });
 
-test('the host replies and can block; with no opt-in the page claims no email', async ({ page }) => {
+test('?parts=old · the host replies and can block; with no opt-in the page claims no email', async ({ page }) => {
   await boot(page);
   const calls = await mock(page);
-  await home(page);
+  await home(page, '&parts=old');
   await page.locator('[data-who-questions]').click();
   await sheetSettled(page);
   const section = page.locator('[data-host-questions]');
@@ -133,10 +144,10 @@ test('the host replies and can block; with no opt-in the page claims no email', 
   expect(overflow).toBe(0);
 });
 
-test('"Ana last opened the invite Nov 16, 8:42 PM" and the anonymous daily totals', async ({ page }) => {
+test('?parts=old · "Ana last opened the invite Nov 16, 8:42 PM" and the anonymous daily totals', async ({ page }) => {
   await boot(page);
   await mock(page);
-  await home(page);
+  await home(page, '&parts=old');
   await page.locator('[data-who-questions]').click();
   await sheetSettled(page);
   const opens = page.locator('[data-invite-opens]');
@@ -149,10 +160,10 @@ test('"Ana last opened the invite Nov 16, 8:42 PM" and the anonymous daily total
 
 // Reply notices (#151, 11/16/2026): a guest who ticked "email me" gets the
 // reply by email, and the host is told so, before and after sending.
-test('when the guest asked for email, the host is told the reply is emailed', async ({ page }) => {
+test('?parts=old · when the guest asked for email, the host is told the reply is emailed', async ({ page }) => {
   await boot(page);
   await mock(page, ROWS.map((r) => (r.id === T1 ? { ...r, email_notices: true } : r)));
-  await home(page);
+  await home(page, '&parts=old');
   await page.locator('[data-who-questions]').click();
   await sheetSettled(page);
   const section = page.locator('[data-host-questions]');
@@ -166,12 +177,12 @@ test('when the guest asked for email, the host is told the reply is emailed', as
 // THE WAIT AND THE OUTCOME SIT IN THE THREAD (attention audit, 11/18/2026):
 // a reply sends an email and reloads twice behind "Sending…", and its result
 // used to land under the whole question list.
-test('while a reply sends, the thread says so, and the result shows in the thread', async ({ page }) => {
+test('?parts=old · while a reply sends, the thread says so, and the result shows in the thread', async ({ page }) => {
   await boot(page);
   await mock(page);
   let release; const held = new Promise((r) => { release = r; });
   await page.route(`${API}/api/events/${EVENT_ID}/guest-threads/${T1}/reply`, async (r) => { await held; return r.fallback(); });
-  await home(page);
+  await home(page, '&parts=old');
   await page.locator('[data-who-questions]').click();
   await sheetSettled(page);
   const section = page.locator('[data-host-questions]');
@@ -186,7 +197,7 @@ test('while a reply sends, the thread says so, and the result shows in the threa
 
 // THE BLOCK SAYS WHAT IT IS DOING (G68, 11/19/2026): it read "Saving…", and the
 // reply button beside it read "Sending…" although nothing was being sent.
-test('while a block saves, the thread names it and the button is held; a failed block is said in the thread', async ({ page }) => {
+test('?parts=old · while a block saves, the thread names it and the button is held; a failed block is said in the thread', async ({ page }) => {
   await boot(page);
   await mock(page);
   let release; const held = new Promise((r) => { release = r; });
@@ -195,7 +206,7 @@ test('while a block saves, the thread names it and the button is held; a failed 
     await held;
     return fail ? r.fulfill({ status: 500, json: { ok: false } }) : r.fallback();
   });
-  await home(page);
+  await home(page, '&parts=old');
   await page.locator('[data-who-questions]').click();
   await sheetSettled(page);
   const section = page.locator('[data-host-questions]');
@@ -209,4 +220,112 @@ test('while a block saves, the thread names it and the button is held; a failed 
   release();
   await expect(thread.getByRole('alert')).toHaveText('That didn’t save. Try again.');
   await expect(thread.locator('[data-busy-line]')).toHaveCount(0);
+});
+
+
+// ── THE DEFAULT PATH (the flip, 12/4/2026) ────────────────────────────────
+// The kit reads questions only for a plan saved to an account, so these seed
+// the sync stamp, as theHostPostsAnUpdate's kit tests do.
+const synced = (page) => page.addInitScript((id) => localStorage.setItem('ngw-hostv2-sync-stamps', JSON.stringify({ [id]: new Date().toISOString() })), EVENT_ID);
+const kitQuestions = async (page) => {
+  await page.locator('[data-who-questions]').click();
+  const box = page.locator('[data-guests-kit="updates"]');
+  await expect(box).toBeVisible();
+  return box;
+};
+const openAna = async (page, box) => {
+  await box.locator(`[data-thread="${T1}"]`).click();
+  const sheet = page.getByRole('dialog', { name: 'Conversation with Ana Ruiz' });
+  await expect(sheet).toBeVisible();
+  return sheet;
+};
+
+test('the default path · "1 guest question waiting" opens Updates and questions at the questions, unanswered first', async ({ page }) => {
+  await boot(page); await synced(page);
+  await mock(page);
+  await home(page);
+  const box = await kitQuestions(page);
+  const rows = box.locator('[data-questions] [data-thread]');
+  await expect(rows.first()).toHaveAttribute('data-unanswered', 'true');
+  await expect(rows.first()).toContainText('Ana Ruiz');
+  await expect(rows.first()).toContainText('Waiting');
+  await expect(rows.nth(1)).toContainText('Sam Lee');
+  // The line promised questions: they are on screen, not under "Post an update".
+  await expect(rows.first()).toBeInViewport();
+});
+
+test('the default path · the host replies and can block; with no opt-in the page claims no email', async ({ page }) => {
+  await boot(page); await synced(page);
+  const calls = await mock(page);
+  await home(page);
+  const sheet = await openAna(page, await kitQuestions(page));
+  await expect(sheet.locator('[data-thread-open]')).toContainText('Is there parking nearby?');
+  await expect(sheet.locator('[data-reply-email]')).toHaveText('It shows on Ana’s invite. Ana didn’t ask for email.');
+  await sheet.getByRole('textbox', { name: 'Your reply to Ana Ruiz' }).fill('Street parking on Pine — the lot fills up by 4.');
+  await sheet.locator('[data-reply-send]').click();
+  await expect(sheet.locator('[data-reply-status]')).toHaveText('Sent — it shows on Ana’s invite.');
+  expect(calls.reply).toEqual([{ body: 'Street parking on Pine — the lot fills up by 4.' }]);
+  await expect(sheet).not.toContainText(/emailed (to|her|him|them)|delivered/i);
+
+  await sheet.getByRole('button', { name: 'Block Ana’s questions' }).click();
+  await expect(sheet.locator('[data-reply-status]')).toHaveText('Ana can’t send more questions.');
+  expect(calls.block).toEqual([{ blocked: true }]);
+  await expect(sheet.getByRole('button', { name: 'Unblock Ana' })).toBeVisible();
+
+  const overflow = await sheet.evaluate((s) => [...s.querySelectorAll('*')].filter((n) => n.getBoundingClientRect().right > window.innerWidth + 0.5).length);
+  expect(overflow).toBe(0);
+});
+
+test('the default path · "Ana last opened the invite Nov 16, 8:42 PM" and the anonymous daily totals', async ({ page }) => {
+  await boot(page); await synced(page);
+  await mock(page);
+  await home(page);
+  const opens = (await kitQuestions(page)).locator('[data-invite-opens]');
+  await expect(opens.locator('[data-opened-guest]')).toHaveText(['Ana last opened the invite Nov 16, 8:42 PM']);
+  await expect(opens.locator('[data-opened-day]')).toHaveText(['Nov 16: opened 5 times on 3 devices', 'Nov 15: opened once on 1 device']);
+  await expect(opens).not.toContainText(/\bread\b(?! )|\bseen\b/);
+  await expect(opens).toContainText('Opening isn’t reading.');
+});
+
+test('the default path · when the guest asked for email, the host is told the reply is emailed', async ({ page }) => {
+  await boot(page); await synced(page);
+  await mock(page, ROWS.map((r) => (r.id === T1 ? { ...r, email_notices: true } : r)));
+  await home(page);
+  const sheet = await openAna(page, await kitQuestions(page));
+  await expect(sheet.locator('[data-reply-email]')).toHaveText('It shows on Ana’s invite, and Ana gets it by email.');
+  await sheet.getByRole('textbox', { name: 'Your reply to Ana Ruiz' }).fill('See you at 4.');
+  await sheet.locator('[data-reply-send]').click();
+  await expect(sheet.locator('[data-reply-status]')).toHaveText('Sent — it shows on Ana’s invite, and Ana gets it by email.');
+});
+
+test('the default path · while a reply sends, the thread says so, and the result shows in the thread', async ({ page }) => {
+  await boot(page); await synced(page);
+  await mock(page);
+  let release; const held = new Promise((r) => { release = r; });
+  await page.route(`${API}/api/events/${EVENT_ID}/guest-threads/${T1}/reply`, async (r) => { await held; return r.fallback(); });
+  await home(page);
+  const sheet = await openAna(page, await kitQuestions(page));
+  await sheet.getByRole('textbox', { name: 'Your reply to Ana Ruiz' }).fill('Street parking on Pine.');
+  await sheet.locator('[data-reply-send]').click();
+  await expect(sheet.locator('[data-busy-line]')).toHaveText('Sending your reply to Ana…');
+  release();
+  await expect(sheet.locator('[data-reply-status]')).toHaveText('Sent — it shows on Ana’s invite.');
+  await expect(sheet.locator('[data-busy-line]')).toHaveCount(0);
+});
+
+test('the default path · while a block saves, the thread names it and the button is held; a failed block is said in the thread', async ({ page }) => {
+  await boot(page); await synced(page);
+  await mock(page);
+  let release; const held = new Promise((r) => { release = r; });
+  await page.route(`${API}/api/events/${EVENT_ID}/guest-threads/${T1}/block`, async (r) => { await held; return r.fulfill({ status: 500, json: { ok: false } }); });
+  await home(page);
+  const sheet = await openAna(page, await kitQuestions(page));
+  await sheet.getByRole('textbox', { name: 'Your reply to Ana Ruiz' }).fill('Hi');
+  await sheet.getByRole('button', { name: 'Block Ana’s questions' }).click();
+  await expect(sheet.locator('[data-busy-line]')).toHaveText('Blocking Ana’s questions…');
+  await expect(sheet.getByRole('button', { name: 'Block Ana’s questions' })).toBeDisabled();
+  await expect(sheet.locator('[data-reply-send]')).toHaveText('Send your reply');   // not "Sending…"
+  release();
+  await expect(sheet.getByRole('alert')).toHaveText('That didn’t save. Try again.');
+  await expect(sheet.locator('[data-busy-line]')).toHaveCount(0);
 });

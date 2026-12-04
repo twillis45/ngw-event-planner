@@ -8,6 +8,8 @@
 // is there, even with the turkey already in; once guests are due, the timeline
 // leads and the list steps aside.
 import { test, expect, settled, goToStage } from './fixtures.mjs';
+// The day-of list is `.dayof-card:not([data-day-path])`: the Day path (the default since
+// the flip, #417) is a `.dayof-card` too, and theDayIsAPath reads the list the same way.
 
 const DAY = '2026-11-26';
 const boot = async (page, at) => {
@@ -33,7 +35,7 @@ const boot = async (page, at) => {
 
 test('the morning of, before the doors open: "Before guests arrive" is on the day', async ({ page }) => {
   await boot(page, '07:00:00');
-  const card = page.locator('.dayof-card');
+  const card = page.locator('.dayof-card:not([data-day-path])');
   await expect(card).toBeVisible();
   await expect(card).toContainText('Before guests arrive');
   expect(await card.locator('.frow').count()).toBeGreaterThan(4);
@@ -41,10 +43,10 @@ test('the morning of, before the doors open: "Before guests arrive" is on the da
 
 test('mid-morning, cooking under way but no guests yet: the list is still there', async ({ page }) => {
   await boot(page, '10:00:00');
-  await expect(page.locator('.dayof-card')).toContainText('Before guests arrive');
+  await expect(page.locator('.dayof-card:not([data-day-path])')).toContainText('Before guests arrive');
 });
 
 test('once the day is under way, the timeline leads and the list steps aside', async ({ page }) => {
   await boot(page, '18:30:00');
-  await expect(page.locator('.dayof-card')).toHaveCount(0);
+  await expect(page.locator('.dayof-card:not([data-day-path])')).toHaveCount(0);
 });

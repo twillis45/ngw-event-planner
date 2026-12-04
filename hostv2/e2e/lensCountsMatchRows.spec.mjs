@@ -10,7 +10,7 @@
 // The leaders settle the shape: Linear, Plane, ClickUp and Asana all put a
 // count on a GROUP and none on "all". So "Everyone" now carries no number, and
 // every remaining chip must equal the rows its lens actually renders.
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, openVendorCards } from './fixtures.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
 // sheet. The shared kit is now the default Guests door (its own specs cover the
@@ -31,9 +31,13 @@ const boot = async (page) => {
 
 const openVendors = async (page) => {
   const rail = page.locator('.srail-row', { hasText: /People you/ });
-  if (await rail.count()) { await rail.first().click(); } else {
+  if (await rail.count()) { await openSectionByName(page, /People you/); } else {
     await openSectionByName(page, /People you/);
   }
+  // The vendors are a part page (the default since 12/1/2026); the cards and
+  // their lens toolbar are its "Everyone, card by card", one tap down (flip
+  // triage C3). A no-op on ?parts=old.
+  await openVendorCards(page);
   await settled(page);
 };
 
@@ -171,6 +175,8 @@ test.describe('lens chips state the truth about their rows', () => {
     await page.goto('?elegant=1');
     await settled(page);
     await openSectionByName(page, 'People you', { settle: 600 });
+    await openVendorCards(page);   // the cards are one tap down on the part page (C3)
+    await settled(page);
 
     const bar = page.locator('.rtoolbar').last();
     expect(await bar.count(), 'the vendor toolbar did not render on 8 vendors').toBeGreaterThan(0);

@@ -30,7 +30,7 @@
 //
 // The kitchen answer is `foodChoices.dest_lodging`, the control the host presses,
 // and `kitchenSignal` ranks a told answer above any inference from a listing URL.
-import { test, expect, settled, sheetSettled } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, toFoodSheet, openSectionByName } from './fixtures.mjs';
 
 // ── THE HERO'S SIGNATURE STRING CHANGED (2026-09-24) ──────────────────
 //
@@ -44,7 +44,11 @@ import { test, expect, settled, sheetSettled } from './fixtures.mjs';
 
 const tapText = (page, src) => page.evaluate((s) => {
   const rx = new RegExp(s, 'i');
-  const el = [...document.querySelectorAll('button,[role="button"],a')]
+  // Inside the open sheet when there is one (flip triage, 12/2/2026): on the new
+  // shell the page behind the sheet has its own "Shop" and "The list" rows, and
+  // these taps mean the sheet's.
+  const root = [...document.querySelectorAll('.sheet')].pop() || document;
+  const el = [...root.querySelectorAll('button,[role="button"],a')]
     .find((x) => rx.test((x.innerText || x.textContent || '').trim()));
   if (!el) return null;
   el.click();
@@ -56,6 +60,30 @@ const bodyText = (page) => page.evaluate(() => (document.body.innerText || '').r
 // `pick` is what the host answered about where everyone stays. null = not asked.
 // These two strings are not decoration: `kitchenSignal` matches /house/ for the
 // rental and /room block/ for the hotel, so each drives a real branch.
+
+// The route to the list, on the old views and the part pages alike (flip
+// triage, 12/2/2026): the board's food row, else the Food door; the dietary
+// drill-in's "Done" (which on the part pages returns to the food page, so the
+// sheet is one tap down again); then the list.
+const toTheList = async (page) => {
+  await tapText(page, "what you.?re serving|\\? · \\d+ open|dietary needs on the food plan");
+  await settled(page);
+  const food = page.locator('[data-parts-kit="food"], .sheet [data-food-section]');
+  await food.first().waitFor({ state: 'attached', timeout: 3000 }).catch(() => {});
+  if (!(await food.count())) { await openSectionByName(page, /Food, drinks & supplies/); await settled(page); }
+  await toFoodSheet(page);
+  await sheetSettled(page);
+  // Back out of the dietary drill-in. A no-op on the untold fixture, whose menu
+  // carries no "Done" at all — which is exactly why it is safe to always send.
+  await tapText(page, '^Done$');
+  await toFoodSheet(page);
+  await sheetSettled(page);
+  // The menu door opens Plan while the menu is open (11/21/2026); the list is on Shop.
+  await tapText(page, '^Shop$');
+  await sheetSettled(page);
+  await tapText(page, 'The list[\\s\\S]*item');
+  await sheetSettled(page);
+};
 const openList = async (page, pick) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript((p) => {
@@ -78,17 +106,7 @@ const openList = async (page, pick) => {
   await page.goto('?elegant=1');
   await settled(page);
   // Whichever label the food row is wearing for THIS fixture — see the header.
-  await tapText(page, "what you.?re serving|\\? · \\d+ open|dietary needs on the food plan");
-  await sheetSettled(page);
-  // Back out of the dietary drill-in. A no-op on the untold fixture, whose menu
-  // carries no "Done" at all — which is exactly why it is safe to always send.
-  await tapText(page, '^Done$');
-  await sheetSettled(page);
-  // The menu door opens Plan while the menu is open (11/21/2026); the list is on Shop.
-  await tapText(page, '^Shop$');
-  await sheetSettled(page);
-  await tapText(page, 'The list[\\s\\S]*item');
-  await sheetSettled(page);
+  await toTheList(page);
 };
 
 test('(premise) a whole-home rental really does render the shopping list', async ({ page }) => {
@@ -192,14 +210,7 @@ test('NEGATIVE CONTROL: a LOCAL event is untouched by any of it', async ({ page 
   });
   await page.goto('?elegant=1');
   await settled(page);
-  await tapText(page, "what you.?re serving|\\? · \\d+ open|dietary needs on the food plan");
-  await sheetSettled(page);
-  await tapText(page, '^Done$');
-  await sheetSettled(page);
-  await tapText(page, '^Shop$');   // the menu door opens Plan while the menu is open
-  await sheetSettled(page);
-  await tapText(page, 'The list[\\s\\S]*item');
-  await sheetSettled(page);
+  await toTheList(page);
   const t = await bodyText(page);
   expect(t).not.toMatch(/no kitchen to cook in/i);
   expect(t).toMatch(/Drinks \d+ of \d+ bought/i);

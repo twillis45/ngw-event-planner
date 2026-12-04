@@ -26,7 +26,7 @@
 //
 // The clock is fixed so "N days to go" copy, and the wrapping it causes,
 // is the same on every run.
-import { test, expect, settled, sheetSettled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, openVendorCards } from './fixtures.mjs';
 import { underFloor, destructiveNotLast, unlabeledFields, clippedSideways } from './floorProbes.mjs';
 import { KNOWN } from './cohesionSweepKnown.mjs';
 
@@ -65,6 +65,13 @@ const boot = async (page) => {
   await page.goto('?elegant=1');
   await settled(page);
 };
+
+// THE OPEN SURFACE (flip triage, 12/3/2026): a door now opens a part page (or,
+// one tap down, a sheet over it), and the probes take the LAST match of their
+// root, so this is fixtures' partSurface: the sheet, else the part page that is
+// not under one, else the Guests kit. '.sheet' alone matched nothing on a part
+// page and the probes fell back to document.body.
+const SURFACE = '.sheet, [data-parts-kit]:not([data-under]), [data-guests-kit]';
 
 const sorted = (a) => [...new Set(a)].sort();
 const probe = async (page, root, project) => ({
@@ -144,7 +151,7 @@ test.describe('every sheet keeps the cohesion rules', () => {
       await boot(page);
       await openSectionByName(page, door, { settle: 600 });
       await sheetSettled(page);
-      check(await probe(page, '.sheet', info.project.name), door, info.project.name);
+      check(await probe(page, SURFACE, info.project.name), door, info.project.name);
     });
   }
 
@@ -153,7 +160,7 @@ test.describe('every sheet keeps the cohesion rules', () => {
   test('an opened vendor, with its status picker', async ({ page }, info) => {
     test.setTimeout(60_000);
     await boot(page);
-    await openSectionByName(page, 'People you’re hiring', { settle: 600 });
+    await openVendorCards(page, { settle: 600 });   // the cards, one tap down from the part page
     await sheetSettled(page);
     const card = page.locator('.sheet .vcard:has(button[data-vaction="booking"])').first();
     await card.locator('.vc-head').click();
@@ -189,13 +196,13 @@ test.describe('nothing tappable is clipped at iPad Safari landscape, 1000x690', 
       await boot(page);
       await openSectionByName(page, door, { settle: 600 });
       await sheetSettled(page);
-      await clipOnly(page, '.sheet', door);
+      await clipOnly(page, SURFACE, door);
     });
   }
   test('an opened vendor, with its status picker', async ({ page }) => {
     test.setTimeout(60_000);
     await boot(page);
-    await openSectionByName(page, 'People you’re hiring', { settle: 600 });
+    await openVendorCards(page, { settle: 600 });   // the cards, one tap down from the part page
     await sheetSettled(page);
     const card = page.locator('.sheet .vcard:has(button[data-vaction="booking"])').first();
     await card.locator('.vc-name').click();

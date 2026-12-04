@@ -14,7 +14,7 @@
 // The board named the shape of this test, so it is written to that shape:
 // CORRUPT THE STORE, CLICK RESTORE, ASSERT THE PLAN RETURNS. Driven through the
 // UI, because the unit boundary is exactly where this already worked.
-import { test, expect, settled, openMenuDoor } from './fixtures.mjs';
+import { test, expect, settled, openMenuDoor, openSectionByName } from './fixtures.mjs';
 
 const KEY = 'ngw-hostv2-custom-events';
 
@@ -31,7 +31,7 @@ const boot = async (page) => {
 
 const openSettings = async (page) => {
   const rail = page.locator('.srail-row', { hasText: 'You & settings' });
-  if (await rail.count()) { await rail.first().click(); } else {
+  if (await rail.count()) { await openSectionByName(page, 'You & settings'); } else {
     if (await page.locator('.sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
     await openMenuDoor(page, 'You & settings');
   }

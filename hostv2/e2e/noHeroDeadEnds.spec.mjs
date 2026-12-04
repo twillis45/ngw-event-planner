@@ -41,7 +41,9 @@ for (const id of SAMPLES) {
       if (!(await card.count())) break;                     // calm: nothing is asked
       const ask = ((await page.locator('.hero').first().innerText()) || '').replace(/\s+/g, ' ').slice(0, 140);
       if (await card.locator('.tag.plan', { hasText: 'in the full app' }).count()) misses.push(`step ${step}: "in the full app" — ${ask}`);
-      if (!(await card.locator('button:visible').count())) misses.push(`step ${step}: no action — ${ask}`);
+      // The hero's action: in the card, or the new shell's action slot, where
+      // the default shell (12/1/2026) draws its one lit button.
+      if (!(await card.locator('button:visible').count()) && !(await page.locator('[data-shell-cta] button:visible').count())) misses.push(`step ${step}: no action — ${ask}`);
       // Walk on the way a host would: the hero's own pick, else note dietary needs.
       const pick = card.locator('.decopt.pick, .decopt').first();
       const noted = page.locator('.hero button').filter({ hasText: 'That’s everyone — noted' }).first();

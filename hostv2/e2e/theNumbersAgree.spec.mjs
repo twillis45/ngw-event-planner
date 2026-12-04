@@ -34,7 +34,7 @@
 //      general: she never taps a number the screen hasn't explained).
 // Violations are collected across every screen and asserted once, so a red run
 // lists all of them.
-import { test, expect, settled, sheetSettled, openSectionByName, goToStage, openWhatsCounted, dateIn } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, openPartMore, closeKitLayer, goToStage, openWhatsCounted, dateIn, partSurface } from './fixtures.mjs';
 
 const SECTIONS = ['Food, drinks & supplies', 'Your money', 'Who sits where', 'Space, seats & helpers', 'Your checklist', 'People you’re hiring'];
 
@@ -123,7 +123,30 @@ const litWithContext = (sel) => {
   };
   const litOnes = [...root.querySelectorAll('button, a, [role="button"]')].filter(visible)
     .filter((e) => getComputedStyle(e).backgroundImage === lit || e.matches('.hero .cta:not(.soft):not(.ghost)'));
+  // A button in the shell's action slot ([data-shell-cta]) sits in the pane's
+  // bar, above the question it answers (UX_13 §2, owner 11/25/2026). Read by
+  // screen, not DOM order (coordinator ruling 12/2/2026, FLIP_TRIAGE.md): its
+  // context is the pane's question, and only the words of it that are in the
+  // viewport at this moment, unscrolled. A question scrolled away or hidden
+  // names nothing.
+  const onScreenQuestion = () => {
+    const out = [];
+    for (const q of document.querySelectorAll('.ask, .hero-card')) {
+      if (!visible(q)) continue;
+      const walk = document.createTreeWalker(q, NodeFilter.SHOW_TEXT);
+      for (let t = walk.nextNode(); t; t = walk.nextNode()) {
+        if (!t.parentElement || !visible(t.parentElement)) continue;
+        const r = document.createRange(); r.selectNodeContents(t);
+        const b = r.getBoundingClientRect();
+        if (b.width && b.height && b.top >= 0 && b.left >= 0 && b.bottom <= innerHeight && b.right <= innerWidth) out.push(t.textContent);
+      }
+    }
+    return out.join(' ').replace(/\s+/g, ' ');
+  };
   return litOnes.map((e) => {
+    if (e.closest('[data-shell-cta]')) {
+      return { label: (e.innerText || e.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim(), around: onScreenQuestion() };
+    }
     const box = e.closest('.card, article, .hero, .sheet') || root;
     const r = document.createRange();
     r.setStart(box, 0);
@@ -145,6 +168,22 @@ const mentions = (text, fig) => fig.startsWith('$')
   ? text.includes(fig)
   : new RegExp(`(^|[^\\d$,.])${fig}(?![\\d,])`).test(text);
 
+// THE PART PAGES (the default since 12/1/2026). Each section opens its part
+// page, and its sheet (where "spoken for", "of N bought" and the rest live) is
+// one tap down on the page's ⋯. A screen is read as both, page then sheet, so
+// the page's own figures are held to the same agreement as the sheet's.
+const PART_SHEET = {
+  'Food, drinks & supplies': ['food', 'Everything on one page'],
+  'Your money': ['money', 'Everything on one page'],
+  'Who sits where': ['seating', 'Seat people, table by table'],
+  'Space, seats & helpers': ['space', 'Everything on one page'],
+  'Your checklist': ['checklist', 'Every step on one page'],
+  'People you’re hiring': ['vendors', 'Everyone, card by card'],
+};
+// Lit buttons on whatever is up: the Guests kit, a part page (not one under a
+// card), else the top sheet.
+const screenRoot = async (page) => ((await page.locator('[data-guests-kit]').count()) ? '[data-guests-kit]'
+  : (await page.locator('[data-parts-kit]:not([data-under])').count()) ? '[data-parts-kit]:not([data-under])' : '.sheet');
 const readScreens = async (page, label) => {
   const screens = {};
   const lit = [];
@@ -155,15 +194,32 @@ const readScreens = async (page, label) => {
     screens.boardCounted = flat(await page.locator('#whats-counted').innerText({ timeout: 3000 }));
   } catch { screens.boardCounted = ''; }
   await grabLit(`${label} board`, '.app');
+  // On the new shell Next step is the question alone; the board (planned
+  // around, Where you stand, the rest) is Your plan, read as part of the board.
+  if (await page.locator('[data-shell-tabs], [data-shell-side], [data-shell-menu]').count()) {
+    try {
+      await goToStage(page, 'Your plan');
+      await page.waitForTimeout(600);
+      screens.board += ' ' + flat(await page.locator('.app').innerText());
+      await grabLit(`${label} Your plan`, '.app');
+    } catch { /* the board stays the Next step read */ }
+  }
   for (const name of SECTIONS) {
     try {
       await openSectionByName(page, name, { settle: 600 });
       await sheetSettled(page, 8000);
-      screens[name] = flat(await page.locator('.sheet').last().innerText());
-      await grabLit(`${label} ${name}`, '.sheet');
-    } catch { screens[name] = ''; }
+      screens[name] = flat(await partSurface(page).innerText());
+      await grabLit(`${label} ${name}`, await screenRoot(page));
+      if (PART_SHEET[name] && await page.locator(`[data-parts-kit="${PART_SHEET[name][0]}"]`).count()) {
+        await openPartMore(page, ...PART_SHEET[name]);
+        await sheetSettled(page, 8000);
+        screens[name] += ' ' + flat(await partSurface(page).innerText());
+        await grabLit(`${label} ${name} (one tap down)`, '.sheet');
+      }
+    } catch { screens[name] = screens[name] || ''; }
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
+    await closeKitLayer(page);
   }
   try {
     await goToStage(page, 'The Day');
@@ -293,6 +349,25 @@ test('every screen tells a host’s own plan the same numbers', async ({ page })
 
 // ── 6, everywhere: every section a host can open, not only the six above ─────
 const sectionNames = async (page) => {
+  // The new shell's sidebar (the default since 12/1/2026) also holds its own
+  // chrome as rows (Icons only, the plan switcher, Search, the four places);
+  // its sections are the rows that open one.
+  // On a phone (the tab bar) the sections are the rows of the Your plan tab.
+  if (await page.locator('[data-shell-tabs]').count()) {
+    await page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }).click();
+    const rows = page.locator('[data-your-plan] [data-yp-part], [data-your-plan] [data-yp-section]');
+    await expect(rows.first()).toBeVisible({ timeout: 8000 });
+    return rows.evaluateAll((rs) => rs.map((r) => (r.getAttribute('aria-label') || r.innerText.split('\n')[0]).trim()).filter(Boolean));
+  }
+  // Held upright, the iPad's sidebar is off-canvas until ☰, so its rows have
+  // no rendered text; each names itself (aria-label).
+  const side = page.locator('[data-yp-part], [data-side-section]');
+  if (await side.count()) {
+    // Since the label-in-name fix (1c6954c64) a row is named through
+    // aria-labelledby, not aria-label: read its label's textContent, which an
+    // off-canvas sidebar still has (innerText there is empty).
+    return side.evaluateAll((rows) => rows.map((r) => (r.getAttribute('aria-label') || (r.querySelector('.srail-l') || r).textContent || '').trim()).filter(Boolean));
+  }
   if (await page.locator('.srail-row').count()) {
     return page.locator('.srail-row').evaluateAll((rows) => rows.map((r) => (r.querySelector('.srail-l, .srail-name') || r).innerText.split('\n')[0].trim()).filter(Boolean));
   }
@@ -300,10 +375,10 @@ const sectionNames = async (page) => {
     await page.locator('[data-tt-bar]').getByRole('button', { name: 'All sections', exact: true }).click();
   } else {
     await page.locator('.ev-eyebrow').first().click();
-    await page.locator('.sheet').last().getByText('Jump to a section', { exact: false }).first().click();
+    await partSurface(page).getByText('Jump to a section', { exact: false }).first().click();
   }
   await sheetSettled(page);
-  const names = await page.locator('.sheet').last().locator('.sec-row .f-name, [data-door] > span').allInnerTexts();
+  const names = await partSurface(page).locator('.sec-row .f-name, [data-door] > span').allInnerTexts();
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);
   return names.map((n) => n.trim()).filter(Boolean);
@@ -324,12 +399,14 @@ test(`a lit button never offers a figure its screen hasn’t named — ${who}, e
       await sheetSettled(page, 8000);
     } catch { continue; } // a row that opens a stage, not a sheet
     measured += 1;
-    // Guests is the Guests kit (G2c-2c), a layer of its own: its lit button
-    // ("Plan for N", "Review your invite") is held to the same rule.
-    const root = (await page.locator('[data-guests-kit]').count()) ? '[data-guests-kit]' : '.sheet';
+    // Guests is the Guests kit (G2c-2c), a layer of its own, and a part page
+    // (the default since 12/1/2026) is too: their lit buttons ("Plan for N",
+    // the page's one act) are held to the same rule.
+    const root = await screenRoot(page);
     for (const b of await page.evaluate(litWithContext, root)) lit.push({ where: name, ...b });
     await page.keyboard.press('Escape');
     await page.waitForTimeout(250);
+    await closeKitLayer(page);
   }
   expect(measured, 'premise: sheets were measured').toBeGreaterThan(8);
   test.info().annotations.push({ type: 'lit buttons', description: lit.map((b) => `${b.where}: ${b.label}`).join(' | ') });
@@ -347,8 +424,12 @@ test('the family page counts the checklist the host counts', async ({ page }) =>
   test.setTimeout(120_000);
   await bootOwn(page);
   await openSectionByName(page, 'Your checklist', { settle: 600 });
+  // The checklist is a part page (the default since 12/1/2026); from 1024 its
+  // up-next step docks beside it, so the count she reads is on the whole list,
+  // ⋯ "Every step on one page". No-op on ?parts=old.
+  await openPartMore(page, 'checklist', 'Every step on one page');
   await sheetSettled(page);
-  const host = /Checked off\s*(\d+) of (\d+)/.exec(await page.locator('.sheet').last().innerText());
+  const host = /Checked off\s*(\d+) of (\d+)/.exec(await partSurface(page).innerText());
   expect(host, 'premise: the host checklist shows N of M').not.toBeNull();
   // The event as her app saved it (the ordinary event write the sync sends).
   await expect.poll(() => page.evaluate(() => (JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0] || {}).checklistCount || null))

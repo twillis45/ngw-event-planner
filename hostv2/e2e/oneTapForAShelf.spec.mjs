@@ -18,7 +18,7 @@
 // A section is COLLAPSED by default, so the control only exists once its header
 // is tapped — which is also why an earlier spec that read the landing page
 // "proved" the list was absent. That test could not fail.
-import { test, expect, settled, sheetSettled } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, toFoodSheet } from './fixtures.mjs';
 
 // Click by visible text. `getByRole` cannot see these — the labels are
 // multi-line and the accessible name does not match the innerText.
@@ -58,8 +58,11 @@ const openList = async (page) => {
   // A destination trip leads with its dinner and "Your days" (the dinner inside
   // the trip, 11/21/2026), so its board has no "what you're serving" door; the
   // food plan's own row opens the same spread.
-  await page.getByRole('button', { name: /^Note dietary needs on the food plan$/ }).first().click();
-  await sheetSettled(page);
+  // The food page keeps the list one tap down (flip triage C2): Food from its
+  // door, then its ⋯ "Everything on one page", as she would. (Its path has no
+  // shopping-list step while the page asks its question.)
+  await openSectionByName(page, /Food, drinks & supplies/);
+  await toFoodSheet(page);
   // The menu door opens the spread on Plan while the menu is open (owner's
   // iPad, 11/21/2026); the list is on Shop.
   await tapText(page, '^Shop$');

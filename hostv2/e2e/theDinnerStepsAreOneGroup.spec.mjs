@@ -4,11 +4,11 @@
 // celebration dinner's steps (the night, the place, the dinner's food) render
 // together in Your checklist under the dinner's title, and each opens where its
 // part is owned. Picking the night ticks its step.
-import { test, expect, settled, openSectionByName, openAllPhases, checklistActionByTitle } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, openAllPhases, checklistActionByTitle, partSurface, partTitle } from './fixtures.mjs';
 
 const SANTA_FE = "Mom's 80th birthday in Santa Fe New Mexico on June 14 2027, about 30 people flying in for 3 nights, dinner at an adobe courtyard, she uses a walker and the altitude is hard on her";
 const API = 'https://e2e-mock.invalid';
-const sheet = (page) => page.locator('.sheet').last();
+const sheet = (page) => partSurface(page);
 
 const create = async (page) => {
   await page.route(API + '/**', (r) => r.fulfill({ status: 200, json: { ok: true } }));
@@ -46,7 +46,7 @@ test('the dinner\'s steps sit together under the dinner, and the night step open
   const night = await checklistActionByTitle(page, 'Pick the night of the dinner');
   await expect(night).toHaveText(/^Open the dinner/);
   await night.click();
-  await expect(page.locator('#sheet-title')).toHaveText('Mom’s 80th dinner');
+  await expect(partTitle(page)).toHaveText('Mom’s 80th dinner');
   await sheet(page).getByRole('radio', { name: /Wed, Jun 16/ }).click();
   await settled(page);
   await page.keyboard.press('Escape');
