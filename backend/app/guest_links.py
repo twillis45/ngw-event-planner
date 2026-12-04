@@ -6,6 +6,7 @@ row's id, so a typo can't make a second row and her link can't answer as anyone
 else. A missing, unknown or foreign token is simply the shared link: the reply
 is never refused over it.
 """
+import re
 import secrets
 from typing import Optional
 
@@ -57,3 +58,16 @@ async def guest_for_token(conn, event_id: str, data, token) -> Optional[dict]:
     if not g:
         return None
     return {"id": str(g["id"]), "name": " ".join(str(g.get("name") or "").split())}
+
+
+def her_link_in(text: str, rsvp_code, token) -> str:
+    """The host's words with THIS event's shared reply link made hers
+    (owner bug 12/4/2026): every ?rsvp=<code> without a guest token gains
+    &g=<token>, so a reply from any email to her (the nudge, a note) lands on
+    her row, as one from the invite does. Another event's link, a longer code,
+    a link already carrying a token, or no token: left as it is."""
+    code, t, s = str(rsvp_code or ""), str(token or ""), str(text or "")
+    if not code or not t:
+        return s
+    pat = re.compile(r"\?rsvp=" + re.escape(code) + r"(?![A-Za-z0-9_\-%])(?!&(?:amp;)?g=)")
+    return pat.sub(lambda _m: f"?rsvp={code}&g={t}", s)

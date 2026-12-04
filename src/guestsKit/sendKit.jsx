@@ -4,6 +4,7 @@
 // reply link, checked (lib/inviteSend). Used by the invite and the nudge.
 import { useEffect, useState } from 'react';
 import { supabase, isSupabaseConfigured } from '@app/lib/supabaseClient';
+import { RenewalUnreachable } from '@app/lib/renewalUnreachable';
 import { replyLinkFor } from '@app/lib/inviteSend';
 import { useKitHost } from './kitHost.js';
 
@@ -21,34 +22,50 @@ export const linkWhy = (reason, host) => (reason === 'unpublished' && host && ho
   ? 'Sign in to send it. Your plan comes with you.'
   : (LINK_WHY[reason] || LINK_WHY.unavailable));
 
+export const ACCT_UNREACHABLE = 'Check your connection and try again.';
+
 export function readProfile() { try { return JSON.parse(window.localStorage.getItem('ngw-profile')) || null; } catch { return null; } }
 
-/** { acct: { state: 'checking'|'in'|'out', email }, link: { state, url, reason }, ready, check }. */
+// The account couldn't be reached to renew the sign-in (live check of .6,
+// 12/4/2026: the sheet sat on "Checking your account…" for good). The device
+// is still signed in, so it is never "Sign in"; it says so and asks again.
+const isUnreachable = (e) => Boolean(e) && (e instanceof RenewalUnreachable || e.name === 'RenewalUnreachable');
+
+/** { acct: { state: 'checking'|'in'|'out'|'unreachable', email }, link: { state, url, reason }, ready, check, recheck }. */
 export function useSendReady(ev) {
   const [acct, setAcct] = useState({ state: 'checking', email: '' });
   const [link, setLink] = useState({ state: 'idle', url: '', reason: null });
+  const [asked, setAsked] = useState(0);
   useEffect(() => {
     let live = true;
     if (!isSupabaseConfigured() || !supabase) { setAcct({ state: 'out', email: '' }); return undefined; }
-    supabase.auth.getSession().then(({ data }) => {
+    setAcct({ state: 'checking', email: '' });
+    supabase.auth.getSession().then(({ data, error }) => {
       const s = data && data.session;
-      if (live) setAcct(s ? { state: 'in', email: (s.user && s.user.email) || '' } : { state: 'out', email: '' });
-    }).catch(() => { if (live) setAcct({ state: 'out', email: '' }); });
+      if (!live) return;
+      if (isUnreachable(error)) setAcct({ state: 'unreachable', email: (s && s.user && s.user.email) || '' });
+      else setAcct(s ? { state: 'in', email: (s.user && s.user.email) || '' } : { state: 'out', email: '' });
+    }).catch((e) => { if (live) setAcct({ state: isUnreachable(e) ? 'unreachable' : 'out', email: '' }); });
     return () => { live = false; };
-  }, []);
+  }, [asked]);
+  const recheck = () => setAsked((n) => n + 1);
   const check = () => {
     setLink({ state: 'checking', url: '', reason: null });
     replyLinkFor(ev).then((x) => setLink({ state: x.url ? 'ready' : 'missing', url: x.url, reason: x.reason }))
       .catch(() => setLink({ state: 'missing', url: '', reason: 'unavailable' }));
   };
   useEffect(() => { if (acct.state === 'in') check(); }, [acct.state]); // eslint-disable-line react-hooks/exhaustive-deps
-  return { acct, link, ready: acct.state === 'in' && link.state === 'ready', check };
+  return { acct, link, ready: acct.state === 'in' && link.state === 'ready', check, recheck };
 }
 
 /** What stands between her and sending, said plainly with its one way forward; null once ready. */
-export function NotReady({ acct, link, check }) {
+export function NotReady({ acct, link, check, recheck }) {
   const host = useKitHost();
   if (acct.state === 'checking') return <p className="fine" role="status">Checking your account…</p>;
+  if (acct.state === 'unreachable') return (<>
+    <p className="qhelp" role="alert" data-acct-unreachable><b>We couldn’t reach your account.</b> {ACCT_UNREACHABLE} Nothing can go out until it answers.</p>
+    {recheck && <button className="primary" onClick={recheck}>Try again</button>}
+  </>);
   if (acct.state === 'out') return host && host.openSignIn ? (<>
     <p className="qhelp">Sending uses your account, so replies come back to this plan.</p>
     <button className="primary" onClick={host.openSignIn}>Sign in</button>
