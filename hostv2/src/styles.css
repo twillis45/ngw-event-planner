@@ -10498,12 +10498,32 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .inv2 .inv2-sheet[data-paper] .inv2-mast .mr{ opacity:1; }
 .inv2 .inv2-sheet[data-foil="on"] .inv2-rule, .inv2 .inv2-sheet[data-foil="on"] .inv2-mast .mr,
 .inv2 .inv2-sheet[data-foil="on"] .inv2-mast .mr::after{ background-image:var(--foil); }
-/* Foil on: the name stays the foil's one flat ink (owner 12/2: one ink from
-   left to right; coordinator 12/4/2026), embossed with the spec's drop-shadows. */
-.inv2 .inv2-sheet[data-foil="on"][data-finish="suede"] .inv2-name{
+/* FINISH (round 3, 2c; renders B1/B2): it presses the foil only (the name
+   here: the app has no monogram), light from the top-left. Embossed is the
+   spec's drop-shadows (the papers' look before round 3); Debossed reverses
+   the two edges; Flat (data-press="flat") and foil off (no data-press) press
+   nothing. The name stays the foil's one flat ink (owner 12/2). */
+.inv2 .inv2-sheet[data-press="embossed"][data-finish="suede"] .inv2-name{
   filter:drop-shadow(-0.6px -0.6px 0 rgba(24,8,18,.6)) drop-shadow(0.7px 0.8px 0 rgba(255,232,196,.30)) drop-shadow(0 0 3px rgba(16,4,12,.55)); }
-.inv2 .inv2-sheet[data-foil="on"][data-finish="paper"] .inv2-name{
+.inv2 .inv2-sheet[data-press="embossed"][data-finish="paper"] .inv2-name{
   filter:drop-shadow(-0.5px -0.5px 0 rgba(90,64,24,.35)) drop-shadow(0.7px 0.8px 0 rgba(255,255,255,.9)) drop-shadow(0 0 2.5px rgba(120,92,48,.28)); }
+.inv2 .inv2-sheet[data-press="debossed"][data-finish="suede"] .inv2-name{
+  filter:drop-shadow(0.6px 0.6px 0 rgba(24,8,18,.6)) drop-shadow(-0.7px -0.8px 0 rgba(255,232,196,.30)) drop-shadow(0 0 3px rgba(16,4,12,.55)); }
+.inv2 .inv2-sheet[data-press="debossed"][data-finish="paper"] .inv2-name{
+  filter:drop-shadow(0.5px 0.5px 0 rgba(90,64,24,.35)) drop-shadow(-0.7px -0.8px 0 rgba(255,255,255,.9)) drop-shadow(0 0 2.5px rgba(120,92,48,.28)); }
+/* LABELS FOLLOW THE FOIL (owner, 12/4/2026), Silver/Pewter and Rose gold only:
+   the labels, link and ring are --hue (the label ink), the Yes button is
+   --yes on --on-hue (--hue-deep is the label ink there), and the outlined buttons
+   and the field borders take the renders' --outline and --field. Gold looks
+   are unchanged. Guarded by e2e/aPaperWearsItsMetal.spec.mjs. */
+.inv2 .inv2-sheet[data-metal="silver"] .inv2-replies:not(.chosen) .inv2-yes, .inv2 .inv2-sheet[data-metal="silver"] .cta,
+.inv2 .inv2-sheet[data-metal="rose"] .inv2-replies:not(.chosen) .inv2-yes, .inv2 .inv2-sheet[data-metal="rose"] .cta{
+  background:var(--yes); border-color:var(--yes); }
+.inv2 .inv2-sheet[data-metal="silver"] .inv2-replies .chip:not(.inv2-yes),
+.inv2 .inv2-sheet[data-metal="rose"] .inv2-replies .chip:not(.inv2-yes){ border-color:var(--outline); }
+.inv2 .inv2-sheet[data-metal="silver"] .field, .inv2 .inv2-sheet[data-metal="rose"] .field{ border-color:var(--field); }
+.inv2 .inv2-sheet[data-metal="silver"] :focus-visible, .inv2 .inv2-sheet[data-metal="rose"] :focus-visible,
+.inv2 .inv2-sheet[data-metal="silver"] .field:focus, .inv2 .inv2-sheet[data-metal="rose"] .field:focus{ outline-color:var(--hue); }
 @media (forced-colors:active){
   .inv2 .inv2-sheet[data-paper] .inv2-name{ filter:none; }
   .inv2 .inv2-sheet[data-paper] .inv2-rule, .inv2 .inv2-sheet[data-paper] .inv2-mast .mr{ background-image:none; }

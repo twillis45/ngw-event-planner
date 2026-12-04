@@ -34,19 +34,21 @@ const pick = async (page, value) => {
   await page.locator(`[data-look-tile="${value}"]`).click();
 };
 
-test('a paper card: Foil On by default; Off is tried on, then saved by Use', async ({ page }) => {
+// MIGRATED (2c, round 3): "Foil: On" became the paper's gold by name ("Foil:
+// Gold" on Plum), with Silver and Rose gold before Off.
+test('a paper card: Foil Gold by default; Off is tried on, then saved by Use', async ({ page }) => {
   await open(page);
   await pick(page, 'plum-suede');
   await expect(page.locator('[data-look-name]')).toHaveText('Plum suede');
   await expect(sheet(page)).toHaveAttribute('data-foil', 'on', { timeout: 10_000 });
   const foil = page.locator('[data-foil-menu]');
-  await expect(foil).toHaveText(/Foil: On/);
+  await expect(foil).toHaveText(/Foil: Gold/);
   await expect(page.locator('[data-colors-menu]')).toHaveCount(0);
   const box = await foil.boundingBox();
   expect(box.height).toBeGreaterThanOrEqual(44);
 
   await foil.click();
-  await expect(page.getByRole('menuitemradio', { name: /^On/ })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('menuitemradio', { name: /^Gold/ })).toHaveAttribute('aria-checked', 'true');
   await page.getByRole('menuitemradio', { name: /^Off/ }).click();
   await expect(foil).toHaveText(/Foil: Off/);
   await expect(sheet(page)).toHaveAttribute('data-foil', 'off', { timeout: 10_000 });
@@ -78,4 +80,33 @@ test('a palette card has no Foil menu; Escape closes the Foil menu first', async
   await expect(page.getByRole('menu', { name: 'Foil' })).toHaveCount(0);
   await expect(page.locator('[data-foil-menu]')).toBeFocused();
   await expect(page.locator('[data-looks-deck]')).toBeVisible();
+});
+
+// ─── ROUND 3 (2c): Silver/Pewter and Rose gold in the Foil menu, and Finish ───
+test('the Foil menu names each paper’s metals; Pewter on Ivory; a pick is tried on, then saved by Use', async ({ page }) => {
+  await open(page);
+  await pick(page, 'ivory-paper');
+  await page.locator('[data-foil-menu]').click();
+  await expect(page.getByRole('menuitemradio')).toHaveText([/^Antique gold/, /^Pewter/, /^Rose gold/, /^Off/]);
+  await page.getByRole('menuitemradio', { name: /^Pewter/ }).click();
+  await expect(page.locator('[data-foil-menu]')).toHaveText(/Foil: Pewter/);
+  await expect(sheet(page)).toHaveAttribute('data-metal', 'silver', { timeout: 10_000 });
+  expect((await stored(page)).inviteStyle, 'tried on, not saved').toBe('auto');
+  await lit(page).click();
+  await expect.poll(async () => (await stored(page)).inviteStyle).toBe('ivory-paper:silver');
+});
+
+test('Finish: Flat / Embossed / Debossed on a paper card only, keeping the foil; Embossed by default', async ({ page }) => {
+  await open(page, { inviteStyle: 'taupe-suede:rose' });
+  const fin = page.locator('[data-finish-menu]');
+  await expect(fin).toHaveText(/Finish: Embossed/);
+  expect((await fin.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await fin.click();
+  await expect(page.getByRole('menuitemradio')).toHaveText([/^Flat/, /^Embossed/, /^Debossed/]);
+  await page.getByRole('menuitemradio', { name: /^Debossed/ }).click();
+  // On her own paper a pick saves, as Colors does on her own palette.
+  await expect.poll(async () => (await stored(page)).inviteStyle).toBe('taupe-suede:rose:debossed');
+  await expect(sheet(page)).toHaveAttribute('data-press', 'debossed', { timeout: 10_000 });
+  await pick(page, 'cloud-clay');
+  await expect(page.locator('[data-finish-menu]')).toHaveCount(0);
 });

@@ -980,8 +980,15 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
             data-paper={colors && colors.finish ? colors.key : undefined}
             data-finish={colors && colors.finish ? colors.finish : undefined}
             data-foil={colors && colors.finish ? (colors.foil && colors.foilGradient ? 'on' : 'off') : undefined}
+            // Round 3 (2c): the metal (labels follow it) and the finish, which
+            // presses the foil only, so foil off presses nothing.
+            data-metal={colors && colors.finish ? colors.metal : undefined}
+            data-press={colors && colors.finish && colors.foil ? colors.press : undefined}
             style={{ ...(colors ? inviteSheetVars(colors) : {}),
-              ...(colors && colors.finish && colors.foil && colors.foilGradient ? { '--foil': colors.foilGradient } : {}), ...(holdTop != null && rsvp && !submitted && !twoColumn ? { paddingTop: holdTop, justifyContent: 'flex-start' } : {}) }}>
+              ...(colors && colors.finish && colors.foil && colors.foilGradient ? { '--foil': colors.foilGradient } : {}),
+              // A metal's text parts that read --hue-deep (labels, links) take
+              // the label ink; the Yes button's own fill moves to --yes.
+              ...(colors && colors.outline ? { '--outline': colors.outline, '--field': colors.field, '--hue-deep': colors.hue, '--yes': colors.accent } : {}), ...(holdTop != null && rsvp && !submitted && !twoColumn ? { paddingTop: holdTop, justifyContent: 'flex-start' } : {}) }}>
             {/* The invitation itself. On a phone this wrapper has no box
                 (display:contents) and the column reads exactly as before; at 1024
                 and up it is the left column, beside the reply. */}

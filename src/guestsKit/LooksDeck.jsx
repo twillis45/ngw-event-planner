@@ -20,7 +20,7 @@
 //     the card is a look tried on, handed to the frame under its own id.
 // Saves go through the page's put (lib/inviteDesign inviteDesignEdit) only.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { inviteLooks, lookIndexFor, lookColors, lookDots, lookArrangements, lookFoils, sameLook } from '@app/lib/inviteLooks';
+import { inviteLooks, lookIndexFor, lookColors, lookDots, lookArrangements, lookFoils, lookFinishes, sameLook } from '@app/lib/inviteLooks';
 import { parseInviteStyle } from '@app/lib/inviteTone';
 import { INVITE_LAYOUTS } from '@app/lib/inviteDesign';
 import InvitePreview from './InvitePreview.jsx';
@@ -118,6 +118,7 @@ export default function LooksDeck({ ev, put, height }) {
   const ownPalette = keyed(c.kind) && st.kind === c.kind && st.key === c.key;
   const arrangements = lookArrangements(look.value);
   const foils = lookFoils(look.value);
+  const finishes = lookFinishes(look.value);
   const pickColors = (v) => { setWant(v); if (ownPalette) put({ inviteStyle: v }); };
   const layout = ev.inviteLayout === 'glance' ? 'glance' : 'classic';
   const use = () => put({ inviteStyle: look.value });
@@ -169,6 +170,7 @@ export default function LooksDeck({ ev, put, height }) {
         <Menu label="Layout" data="data-layout-menu" options={LAYOUTS} value={layout} onPick={(v) => put({ inviteLayout: v })} />
         {arrangements.length > 1 && <Menu label="Colors" data="data-colors-menu" options={arrangements} value={look.value} onPick={pickColors} />}
         {foils.length > 0 && <Menu label="Foil" data="data-foil-menu" options={foils} value={look.value} onPick={pickColors} />}
+        {finishes.length > 0 && <Menu label="Finish" data="data-finish-menu" options={finishes} value={look.value} onPick={pickColors} />}
         <button className="link" data-see-all aria-haspopup="dialog" onClick={() => setAll(true)}>See them all</button>
       </div>
       {!hers

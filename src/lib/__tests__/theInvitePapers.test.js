@@ -56,8 +56,10 @@ describe('every flat output clears 4.5:1, measured, one gate per paper', () => {
 
 describe('one parser reads a paper, foil on or off', () => {
   it('a paper is foil on; :flat is foil off; anything else is not a paper', () => {
-    expect(parseInviteStyle('plum-suede')).toEqual({ kind: 'paper', key: 'plum-suede', foil: true });
-    expect(parseInviteStyle('ivory-paper:flat')).toEqual({ kind: 'paper', key: 'ivory-paper', foil: false });
+    // MIGRATED (2c, round 3): a paper also carries its metal and finish; the
+    // round-2 values read as gold, embossed (thePaperFoilsAndFinish.test.js).
+    expect(parseInviteStyle('plum-suede')).toEqual({ kind: 'paper', key: 'plum-suede', foil: true, metal: 'gold', press: 'embossed' });
+    expect(parseInviteStyle('ivory-paper:flat')).toEqual({ kind: 'paper', key: 'ivory-paper', foil: false, metal: 'gold', press: 'embossed' });
     expect(parseInviteStyle('plum-suede:2').kind).toBe('legacy');
     expect(parseInviteStyle('cloud-clay:flat').kind).toBe('legacy');
   });
@@ -89,7 +91,10 @@ describe('the deck offers the papers', () => {
     expect(looks[i].value).toBe('taupe-suede:flat');
   });
   it('a paper has Foil On and Off, and no Colors; a palette has no Foil', () => {
-    expect(lookFoils('plum-suede')).toEqual([{ value: 'plum-suede', name: 'On' }, { value: 'plum-suede:flat', name: 'Off' }]);
+    // MIGRATED (2c, round 3): On became the paper's gold by name, with Silver
+    // and Rose gold between it and Off.
+    expect(lookFoils('plum-suede')).toEqual([{ value: 'plum-suede', name: 'Gold' }, { value: 'plum-suede:silver', name: 'Silver' },
+      { value: 'plum-suede:rose', name: 'Rose gold' }, { value: 'plum-suede:flat', name: 'Off' }]);
     expect(lookFoils('cloud-clay')).toEqual([]);
     expect(lookArrangements('plum-suede')).toEqual([]);
   });
