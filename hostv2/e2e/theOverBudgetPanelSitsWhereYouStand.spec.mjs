@@ -95,8 +95,9 @@ test.describe('iPad landscape', () => {
     expect(await chips.count()).toBeGreaterThan(1);
     const read = await chips.evaluateAll((els) => els.map((el) => {
       const cs = getComputedStyle(el);
-      // The ✓ is the chip's ::before (CSS), so its text stays the step's name.
-      const before = getComputedStyle(el, '::before');
+      // The ✓ is drawn by CSS on the chip's empty mark, so its text stays the step's name.
+      const markEl = el.querySelector('.chip-mark');
+      const before = markEl ? getComputedStyle(markEl, '::before') : { content: 'none' };
       const mark = before.content && before.content !== 'none' ? before.content.replace(/^["']|["']$/g, '') : '';
       return { label: el.getAttribute('aria-label') || '', weight: Number(cs.fontWeight), color: cs.color,
         border: window.__contrast(el, 'borderTopColor'), borderW: parseFloat(cs.borderTopWidth),

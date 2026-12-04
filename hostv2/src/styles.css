@@ -10477,7 +10477,8 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .hero.elegant .bento .tile-c.bop-tile > .bop{ display:block; margin-top:var(--sp-1); }
 /* The step chips: done is a green ✓ in muted text; open is outlined and bold. */
 .part-chips .chip[data-chip-state="open"]{ border-color:var(--ink-soft); }
-.part-chips .chip[data-chip-state="done"]::before{ content:"✓"; color:var(--ok); font-weight:700; }
+.part-chips .chip[data-chip-state="done"] .chip-mark::before{ content:"✓"; color:var(--ok); font-weight:700; }
+.part-chips .chip[data-chip-state="open"] .chip-mark{ display:none; }
 /* NOTHING TAPPABLE WITHIN 12px OF A CLIP, ON A PART PAGE (UX_11 cohesion
    rules, owner-ratified; coordinator ruling, #417 flip triage, 12/3/2026).
    The kit's grouped list (.gk .grp) clips with overflow:hidden to round its

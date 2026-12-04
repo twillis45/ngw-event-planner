@@ -83,16 +83,24 @@ for (const shell of ['new', 'old']) {
       await bootOver(page, shell);
       const [p] = await visiblePanel(page);
       await p.locator('[data-bop-part="Food"]').click();
-      let sheet = page.locator('.sheet[role="dialog"]').last();
+      const sheet = page.locator('.sheet[role="dialog"]').last();
       await expect(sheet.locator('[data-food-section="list"]')).toBeVisible();
-      await page.keyboard.press('Escape');
-      await expect(page.locator('.sheet[role="dialog"]')).toHaveCount(0);
+      // Back out to the board: the list's Back is the Food page (part pages,
+      // the default since #417), whose Back is the board.
+      const layers = page.locator('.sheet[role="dialog"]:visible, [data-parts-kit]:visible');
+      for (let i = 0; i < 4 && await layers.count(); i++) {
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(400);
+      }
+      await expect(layers).toHaveCount(0);
       const [p2] = await visiblePanel(page);
+      expect(p2, 'back on the board, the panel is there again').toBeTruthy();
       const rentals = p2.locator('[data-bop-part="Rentals"]');
       if (await rentals.count()) {
         await rentals.click();
-        sheet = page.locator('.sheet[role="dialog"]').last();
-        await expect(sheet.locator('#sheet-title')).toHaveText('Space, seats & helpers');
+        // Its own place: the Space part page (part pages are the default
+        // since #417), or the Space sheet under ?parts=old.
+        await expect(page.locator('[data-parts-kit="space"]:visible, .sheet[role="dialog"]:has(#sheet-title:text-is("Space, seats & helpers"))').first()).toBeVisible();
       }
     });
   });

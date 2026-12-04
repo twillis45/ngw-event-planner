@@ -8971,7 +8971,12 @@ export default function HostShellV2() {
   // set, which the sheet carries as data-trim. The trim mode itself (biggest
   // first; Essential items stay but never top the list) is the shopping list's
   // own work and reads that flag; until it does, the door just opens the list.
-  const openShopping = ({ trim = false } = {}) => setSheet({ kind: 'food', focus: null, trim: !!trim });
+  // With part pages (the default since #417) the list is the Food page's own
+  // "one tap down" sheet (its `list` action: legacy, from the page), so Back
+  // returns to the Food page. Without them it is the food sheet's list section.
+  const openShopping = ({ trim = false } = {}) => setSheet(partsNew
+    ? { kind: 'food', legacy: true, focus: null, trim: !!trim, from: { kind: 'food' } }
+    : { kind: 'food', focus: null, trim: !!trim });
   // A part of the plan's expected cost opens its own place: the list's parts
   // open the shopping list, the others the surface Your money's rows open.
   const goMoneyPart = (pt) => {
@@ -15198,6 +15203,7 @@ export default function HostShellV2() {
                                          The ✓ is drawn by CSS, so the chip's text stays the step's
                                          name; its aria-label says handled or still open. */
                                       style={{ padding: '5px 11px', fontSize: 'var(--t-pill)', fontWeight: c.handled ? 550 : 700, letterSpacing: '.02em', display: 'inline-flex', alignItems: 'center', gap: 5, color: c.handled ? 'var(--muted)' : isNext ? 'var(--steel-soft)' : 'var(--ink-soft)' }}>
+                                      <span className="chip-mark" aria-hidden="true" />
                                       {areaLabelFor(c.id)}
                                     </button>
                                   );
