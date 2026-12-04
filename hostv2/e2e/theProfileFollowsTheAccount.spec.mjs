@@ -195,8 +195,10 @@ test.describe('preferences follow the account', () => {
     await pa.keyboard.press('Escape');
     await pa.waitForTimeout(300);
     await pa.locator('.srail-row', { hasText: 'Food, drinks & supplies' }).first().click();
-    // One food page (owner, 11/24/2026): no Shop tab; Copy heads the list.
-    await pa.locator('.sheet').last().getByText('Copy the shopping list').first().click({ timeout: 10000 });
+    // One food page (owner, 11/24/2026): no Shop tab. Copy is the list's Share
+    // sheet's first row (12/4/2026).
+    await pa.locator('.sheet').last().locator('[data-shop-share]').first().click({ timeout: 10000 });
+    await pa.locator('[data-share-act="Copy"]').click({ timeout: 10000 });
     await pa.locator('.sheet').last().getByRole('radio', { name: 'Tighter' }).click();
     await pa.waitForTimeout(1200);
     await expect.poll(() => account.profile && account.profile.draftTone, { timeout: 8000 }).toBe('tighter');

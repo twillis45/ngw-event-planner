@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-04",
+    "headline": "A calmer top to your shopping list",
+    "bullets": [
+      "Share sits beside “The list” and opens one sheet: Copy, Mail, Messages, Print, and a search on Instacart.",
+      "One line says which prices the list uses, with Change beside it. Below it, “All stores” opens a short menu of where you’re shopping, with how many items each has.",
+      "Notes like “Essential” or a diet warning now sit beside the amount as plain words. Only a real warning, like a dish a guest can’t eat, is in amber."
+    ]
+  },
+  {
+    "date": "2026-12-04",
     "headline": "Your store’s price counts where it adds up",
     "bullets": [
       "When you check prices at a store and its package size works out in your list’s own amounts, like wings in 3-lb packs, the list now uses that store’s total, shows the math, and counts it in your total.",

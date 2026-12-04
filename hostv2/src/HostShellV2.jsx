@@ -321,6 +321,7 @@ import { isFoodPricesConfigured, getFoodPriceFactor } from '@app/lib/foodPrices'
 // decision the engine recorded (`geoBasis`) instead of re-deriving it.
 import { layerForLine, storePriceIndex, layerCoverage, coverageNote, storeSellsNoAlcohol, noAlcoholNote } from '@app/lib/priceLayers';
 import { storeTotalsOf, lineFigure, walkInRange, shoppingBar, splitBundles, storeMathLine } from '@app/lib/shoppingPriceRule';
+import { rowWords, amountLine } from './shoppingRowWords';
 import './shoppingList.css';
 import { isStorePricesConfigured, nearbyStores, parsePlace, storePrices, STORE_FAMILY, STORE_FAMILY_SHORT, STORE_FAMILY_TEACH } from '@app/lib/storePrices';
 import { quickAccountabilityForVendor, inferPromisesFromVendor, promiseNeedsHost } from '@app/lib/vendorAccountability/derive';
@@ -3731,6 +3732,7 @@ export default function HostShellV2() {
   const [paymentEntry, setPaymentEntry] = useState(null);
   const [receiptDraft, setReceiptDraft] = useState(''); // the list's one receipt total, while it is typed
   const [receiptRefused, setReceiptRefused] = useState(''); // why that total can't be shared, in plain words
+  const [storeMenuOpen, setStoreMenuOpen] = useState(false); // the list's "All stores ⌄" menu
   const [budgetFoldOpen, setBudgetFoldOpen] = useState(false); // budget editor folds once a number exists
   const [foodSect, setFoodSect] = useState({}); // dietary/choices/sourcing folds
   // "What's in the estimate" — the meta block's disclosure (owner picked board
@@ -4643,11 +4645,6 @@ export default function HostShellV2() {
     if (newest && newest.id) { didResume.current = true; switchEvent(newest.id); }
   }, [hydratedEvents, resumePointer, eventId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Feature-detected ONCE, not per render: whether this browser has a system
-  // share sheet at all. Desktop Safari and most desktop browsers do not, so the
-  // "Share the list" button must be absent there rather than present and dead.
-  // `typeof` guard because this file is also imported by node-side tests.
-  const canShareLists = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
   // Asked ONCE, on mount, so the Instacart tap needs no await before it can
   // navigate — see instacart.js:instacartConfigured for the defect that forced
@@ -7758,8 +7755,10 @@ export default function HostShellV2() {
 
   // ONE cultural nudge per surface, where the decision happens (the lib's own
   // timing doctrine) — never ambient on Plan. Dismiss uses the lib's field.
-  const nudgeFor = (surface) => {
+  const nudgeFor = (surface, opts) => {
     let n = null; try { n = eventContextNudge(event, surface); } catch { n = null; }
+    // `route: false` where the CTA would open the page the tip already sits on.
+    if (n && opts && opts.route === false) n = { ...n, route: null };
     if (!n) return null;
     return (
       // flex-wrap + a real min-width floor: at the migrated type scale the two
@@ -9131,6 +9130,48 @@ export default function HostShellV2() {
   const openInstacart = (url) => {
     if (appleTouch()) { try { window.location.assign(url); return; } catch (_e) { /* fall back to a tab */ } }
     try { window.open(url, '_blank'); } catch (_e) { /* same-tab nav is fine */ }
+  };
+  // ── THE LIST AS TEXT, FOR THE SHARE SHEET (shopping package, 12/4/2026) ──
+  // The same engines as Print and the old Copy (foodShopItems +
+  // draftShoppingList), so every way out carries the identical list.
+  const shopListDraft = () => {
+    let shopItems = []; try { shopItems = foodShopItems(foodPlan, event); } catch { shopItems = []; }
+    try {
+      let anchor = ''; try { anchor = eventGeoQuery(event, profile); } catch { anchor = ''; }
+      const d = draftShoppingList(event, profile, { items: shopItems, anchor });
+      return typeof d === 'string' ? { subject: '', body: d } : { subject: d.subject || '', body: d.body || '' };
+    } catch (_e) { return { subject: '', body: '' }; }
+  };
+  // Copy: the list as text in the draft view, where she can change it and copy it
+  // (the same "Your shopping list" draft the old Copy opened; edits stay with this
+  // plan). It opens over the list, not over the Share sheet.
+  const copyShopList = () => {
+    const d = shopListDraft();
+    if (!d.body) { toast('Nothing to copy yet.'); return; }
+    closeSheet();
+    openDraft('Your shopping list', d.subject ? d : d.body);
+  };
+  // Mail: the host's own mail app, through mailto (a deep handoff; nothing is sent from here).
+  const mailShopList = () => {
+    const d = shopListDraft();
+    if (!d.body) { toast('Nothing to email yet.'); return; }
+    const subj = d.subject || `${event.name || 'Event'} shopping list`;
+    const crlf = String(d.body).replace(/\r\n|\r|\n/g, '\r\n');
+    try {
+      window.location.href = 'mailto:?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(crlf);
+      toast('Opening your mail app.');
+    } catch (_e) { toast('Couldn’t open your mail app. Try Copy.'); }
+  };
+  // Messages: a new message in the host's own Messages app (sms: body only, no
+  // recipient; she picks who). A deep handoff; nothing is sent from here.
+  const textShopList = () => {
+    const d = shopListDraft();
+    if (!d.body) { toast('Nothing to text yet.'); return; }
+    const text = [d.subject, d.body].filter(Boolean).join('\n\n');
+    try {
+      window.location.href = 'sms:?&body=' + encodeURIComponent(text);
+      toast('Opening Messages.');
+    } catch (_e) { toast('Couldn’t open Messages. Try Copy.'); }
   };
   const searchInstacart = async () => {
                         if (sendingCart) return;
@@ -16539,7 +16580,7 @@ export default function HostShellV2() {
                     ‹ Sections
                   </button>
                 )}
-              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : 'People you’re hiring') : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
+              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : 'People you’re hiring') : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
               </div>
               {(() => {
                 // ── CLOSE EARNS ITS WEIGHT AS THE WORK LANDS (2026-09-17) ────────
@@ -21143,6 +21184,277 @@ export default function HostShellV2() {
             })()}
             {/* THE ☰ MENU (Figma Nav B): its body is ShellMenuSheet (Wave 1
                 leftovers, owner 12/1/2026). ?shell=new drops the stage row. */}
+            {/* ── SHARE THE LIST (shopping package, approved renders 12/4/2026) ──
+                Every row is a real action (UX_07). Instacart is a SEARCH: no
+                cart key is set for any host today (icReady), so it opens one
+                search per item; the label says so instead of "Order". */}
+            {sheet.kind === 'shop-share' && foodPlan && (
+              <div className="sl" data-shop-share-sheet>
+                <div className="navrows sl-panel">
+                  {[
+                    ['Copy', 'the list as text', copyShopList],
+                    ['Mail', 'opens your mail app', mailShopList],
+                    ['Messages', 'opens a new message', textShopList],
+                    ['Print', 'a paper list', () => {
+                      let items = []; try { items = foodShopItems(foodPlan, event) || []; } catch { items = []; }
+                      if (!items.length) { toast('Nothing to print yet.'); return; }
+                      printSheet('shop');
+                    }],
+                    [sendingCart ? 'Opening…' : 'Search on Instacart', 'one search per item', searchInstacart],
+                  ].map(([label, sub, fn]) => (
+                    <button key={label} type="button" className="navrow sl-row" data-share-act={label} disabled={label === 'Opening…'} onClick={fn}>
+                      <span className="nr-l">{label}</span>
+                      <span className="nr-r">{sub}<span className="chev" aria-hidden="true">›</span></span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {/* ── PRICES: typical, or a store near you (the existing picker). ── */}
+            {sheet.kind === 'shop-prices' && foodPlan && (
+              <div className="sl" data-shop-prices-sheet>
+                <div className="navrows sl-panel" role="radiogroup" aria-label="Prices">
+                  <button type="button" className="navrow sl-row" role="radio" aria-checked={!priceStore} data-price-opt="typical"
+                    onClick={() => { setPriceStore(null); setPriceIdx(null); setStorePicker(null); closeSheet(); }}>
+                    <span className="nr-l">Typical prices</span>
+                    <span className="nr-r">{!priceStore ? '✓' : 'the plan’s estimates'}</span>
+                  </button>
+                  <button type="button" className="navrow sl-row" role="radio" aria-checked={!!priceStore} data-price-opt="store"
+                    onClick={() => { if (!priceStore && !storePicker) setStorePicker({ zip: (() => { const vf = venueFor(event); return vf.zip || (vf.city && vf.state ? `${vf.city}, ${vf.state}` : ''); })(), stores: [], busy: false, reason: null }); }}>
+                    <span className="nr-l">A store near you</span>
+                    <span className="nr-r">{priceStore ? '✓ ' + priceStore.name : ''}</span>
+                  </button>
+                </div>
+                {!noKitchen && (
+                <div className="list-acts">
+                {!noKitchen && isStorePricesConfigured() && (() => {
+                  // Only what she buys is priced at her store: a dish someone
+                  // else brings is not on her list (11/21/2026).
+                  const lines = (foodPlan.list || []).filter(it => it && !it.skipped && it.item && !it.broughtByCommunity);
+                  // ── PICKED: the store, and what it actually reached ────────
+                  if (priceStore) {
+                    // `priceCoverage`, not a local recount — the sheet hero two
+                    // inches above prints the same object through priceNote(),
+                    // and two counts of one list is exactly how they would come
+                    // to disagree.
+                    const cov = priceCoverage;
+                    return (
+                      <div style={{ margin: '0 0 var(--sp-3)' }}>
+                        <div className="actions-row" style={{ margin: 0, alignItems: 'center' }}>
+                          <span className="of" style={{ fontWeight: 700 }}>{priceStore.name}</span>
+                          <button className="mini" onClick={() => {
+                            setPriceStore(null); setPriceIdx(null); setStorePicker(null);
+                            setShopStore((cur) => (cur === PRICED_RUN ? null : cur));
+                          }}>Change</button>
+                        </div>
+                        {/* The sentence that stops the best layer speaking for the
+                            whole sheet. Counted from the rows above, never
+                            estimated — when a store matched two of forty lines it
+                            says two, which is the number that keeps this honest. */}
+                        <Grounding gap={3}>{coverageNote(cov)}</Grounding>
+                        {cov.store > 0 && (
+                          <GuideLine gap={0} style={{ margin: '6px 0 0' }}>
+                            Where the store’s total works out in your list’s own units (packs × shelf price), it counts in your total. Everywhere else the shelf price sits beside the estimate, not instead of it — the store prices its own package, and your list counts your own units.
+                          </GuideLine>
+                        )}
+                      </div>
+                    );
+                  }
+                  // ── CHOOSING ──────────────────────────────────────────────
+                  if (storePicker) {
+                    const p = storePicker;
+                    return (
+                      <div style={{ margin: '0 0 var(--sp-3)' }}>
+                        <div className="actions-row" style={{ margin: '0 0 var(--sp-2)', alignItems: 'flex-start' }}>
+                          {/* A ZIP OR A TOWN (owner, 11/18/2026: "Zip input should
+                              also take city state and use the other city state
+                              lookup list we use in the app"). CityField is that
+                              list (lib/usCitiesFull) with the dropdown that works
+                              on phones; nearbyStores places a "City, ST" with its
+                              state enforced before asking for stores near it. */}
+                          {(() => {
+                            const find = async (v) => {
+                              const q = v != null ? v : p.zip;
+                              if (!parsePlace(q)) return;
+                              setStorePicker(m => ({ ...m, zip: q, busy: true, busyLabel: `Looking for stores near ${q}…`, reason: null, stores: [] }));
+                              const r = await nearbyStores(q);
+                              setStorePicker(m => ({ ...m, busy: false, busyLabel: null, stores: r.stores, reason: r.reason }));
+                            };
+                            return (
+                              <>
+                                <CityField value={p.zip} placeholder="ZIP or town, e.g. Oxon Hill, MD"
+                                  ariaLabel="ZIP code or town to find a store near"
+                                  style={{ maxWidth: 260 }}
+                                  inputStyle={{ fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
+                                  onChange={v => setStorePicker(m => ({ ...m, zip: v, reason: null }))}
+                                  onPick={v => setStorePicker(m => ({ ...m, zip: v, reason: null }))}
+                                  onEnter={find} />
+                                <button className="mini" data-find-stores disabled={p.busy || !parsePlace(p.zip)} onClick={() => find()}>
+                                  {p.busy && !p.stores.length ? 'Looking…' : 'Find stores'}
+                                </button>
+                              </>
+                            );
+                          })()}
+                          <button className="mini" onClick={() => setStorePicker(null)}>Cancel</button>
+                        </div>
+                        {/* ── SAY THE LIMIT BEFORE THEY DO THE WORK ─────────
+                            Probed live 2026-09-23: Baltimore City, Rockville,
+                            McLean and Richmond each return three stores; Bel
+                            Air, Towson, Hagerstown and Wilmington return zero.
+                            One chain family, not every grocer, and a host who
+                            types a ZIP and gets nothing must have known that was
+                            possible — otherwise an accurate empty result reads
+                            as a broken feature.
+
+                            MOVED HERE 2026-09-26 from the offer below, where it
+                            ran four lines above the groceries for every host,
+                            including the ones who never tap. "Before they do the
+                            work" is satisfied better here, not worse: the work
+                            is typing a ZIP, and this sits against the field.
+
+                            EVERY FACT STAYS. The third one — "sits beside your
+                            estimate, never instead of it" — has a test on it and
+                            is the one sentence stopping a host from reading a
+                            shelf price as a replacement for the plan's band.
+                            Density is not a licence to drop a guarantee; that
+                            mistake has already been made twice on this block. */}
+                        <GuideLine gap={0} style={{ margin: '6px 0 0' }}>
+                          Checks {STORE_FAMILY_TEACH}.
+                        </GuideLine>
+                        <p className="grounding" style={{ margin: '3px 0 var(--sp-2)', fontSize: 'var(--t-caption-min)', color: 'var(--faint)' }}>
+                          Coverage is regional — there may be none near you. Where a store’s total works out in your list’s own units, it counts; everywhere else what it finds sits beside your estimate, never instead of it.
+                        </p>
+                        {/* THE WAIT IS VISIBLE (owner, 11/18/2026: "I need the looking
+                            notification to be more attention grabbing. Pulsing or
+                            something"). Finding stores only changed a small
+                            button's text, and the price check after a store tap
+                            showed nothing for several seconds. One status line,
+                            announced to screen readers, with a pulsing mark. */}
+                        {p.busy && (
+                          <div className="store-busy" role="status" aria-live="polite" data-store-busy>
+                            <span className="store-busy-dot" aria-hidden="true" />
+                            <span>{p.busyLabel || 'Looking…'}</span>
+                          </div>
+                        )}
+                        {p.stores.length > 0 && (
+                          <div className="srctier-list">
+                            {p.stores.map(s => (
+                              <button key={s.locationId} className="srctier" disabled={p.busy} onClick={async () => {
+                                setStorePicker(m => ({ ...m, busy: true, busyLabel: `Checking ${lines.length} price${lines.length === 1 ? '' : 's'} at ${s.name}…` }));
+                                // Sent as `{ name: it.item }` — the same string
+                                // priceLayers keys the index on, so the round trip
+                                // cannot drift into matching nothing.
+                                //
+                                // `id` and the event type ride along so the server
+                                // can KEEP each real shelf price as evidence about
+                                // the corpus row it priced (kroger.py,
+                                // `_price_observations`). Before this the prices
+                                // were shown once and discarded, while the corpus
+                                // they could re-verify sat at one August vintage.
+                                // Both are optional on the wire: a line with no
+                                // `id` is priced exactly as before and simply not
+                                // recorded, because matching a product name back
+                                // to a row by string would be a guess.
+                                const r = await storePrices(
+                                  lines.map(it => ({ name: it.item, id: it.id })),
+                                  s.locationId,
+                                  event && event.type,
+                                );
+                                const idx = storePriceIndex(r.results);
+                                setPriceStore(s); setPriceIdx(idx); setStorePicker(null);
+                                // The choice is made: back to the list it prices.
+                                if (sheetNowRef.current && sheetNowRef.current.kind === 'shop-prices') closeSheet();
+                                toast(idx.size
+                                  ? `${s.name}: ${idx.size} of ${lines.length} line${lines.length === 1 ? '' : 's'} priced.`
+                                  : `${s.name} had no prices for these lines — the estimate stands.`);
+                              }}>
+                                <span className="srctier-top">
+                                  <span className="srctier-name">{s.name}</span>
+                                  <span className="srctier-badge">use</span>
+                                </span>
+                                {s.address && <span className="srctier-sub">{s.address}</span>}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                        {/* Every failure reads the same from here — no store, no
+                            keys, network down — so each one is NAMED rather than
+                            collapsed into a spinner that stops. */}
+                        {!p.busy && p.reason && (
+                          <Grounding gap={3}>{
+                            p.reason === 'none-nearby' ? `No ${STORE_FAMILY_SHORT} near there — coverage is regional, and plenty of the map has none. The estimate stands.`
+                              : p.reason === 'no-keys' ? 'Store pricing is not switched on for this deployment.'
+                                : p.reason === 'no-zip' ? 'Type a five-digit ZIP, or pick a town from the list (City, ST).'
+                                  : p.reason === 'no-place' ? 'Could not find that town in that state — try its ZIP.'
+                                  : 'Could not reach the store service just now. The estimate stands.'
+                          }</Grounding>
+                        )}
+                      </div>
+                    );
+                  }
+                  // ── THE OFFER ─────────────────────────────────────────────
+                  //
+                  // JUST THE OFFER (owner, 2026-09-26). Its two caveat lines
+                  // moved into the picker above. They are not gone and not
+                  // softened: the limit is still stated BEFORE the host does the
+                  // work, which is the whole reason the 2026-09-23 probe put
+                  // them here — they now sit beside the ZIP field, at the moment
+                  // the host is about to type one, instead of running four lines
+                  // above a list of groceries for every host, including every
+                  // host who never taps. threeLayersOfPrice follows them there
+                  // rather than losing an assertion. Board D carries no
+                  // explainer here at all; this keeps every fact and moves it.
+                  return (
+                    <button className="mini" onClick={() => setStorePicker({ zip: (() => { const vf = venueFor(event); return vf.zip || (vf.city && vf.state ? `${vf.city}, ${vf.state}` : ''); })(), stores: [], busy: false, reason: null })}>
+                      Check store prices
+                    </button>
+                  );
+                })()}
+                {/* Bulk price-lock — parity with legacy's "Use typical prices for
+                    the other N items →" (App.js ~11040-11060). Locks every still-
+                    estimated line to the ENGINE's own honest midpoint
+                    ((low+high)/2) — never a new number. Skips supplies, custom
+                    (added) items, skipped lines, and anything already locked or
+                    unpriced (no low/high at all) — same gate as legacy, so both
+                    apps agree on which lines qualify. */}
+                {!noKitchen && (() => {
+                  const supplGroup = ((foodPlan && foodPlan.groups) || []).find(g => /suppl|paper|setup|gear/i.test(String(g)));
+                  const unpriced = (foodPlan.list || []).filter(it => it && !it.skipped && it.group !== supplGroup && it.locked == null && !it.added && (Number(it.low) || Number(it.high)));
+                  if (bulkPriced && bulkPriced.length > 0) {
+                    const undo = () => {
+                      const next = { ...(event.foodLocked || {}) };
+                      bulkPriced.forEach(id => delete next[id]);
+                      patchEvent({ foodLocked: next }, 'Undid the typical-price lock.');
+                      setBulkPriced(null);
+                    };
+                    return (
+                      <div className="actions-row" style={{ margin: '0 0 10px', alignItems: 'center' }}>
+                        <span className="of" style={{ color: 'var(--ok)', fontWeight: 700 }}>Used typical prices for {bulkPriced.length}</span>
+                        <button className="mini" onClick={undo}>Undo</button>
+                      </div>
+                    );
+                  }
+                  if (unpriced.length < 2) return null;
+                  const priceAll = () => {
+                    const next = { ...(event.foodLocked || {}) };
+                    const realNext = { ...(event.foodReal || {}) };
+                    const ids = unpriced.map(it => it.id);
+                    // Bulk "typical prices" are ESTIMATES, not receipts — mark them so
+                    // the spend readout counts them as estimated, not firm.
+                    unpriced.forEach(it => { next[it.id] = Math.round(((Number(it.low) || 0) + (Number(it.high) || 0)) / 2); realNext[it.id] = false; });
+                    patchEvent({ foodLocked: next, foodReal: realNext }, 'Locked ' + ids.length + ' item' + (ids.length === 1 ? '' : 's') + ' to typical prices.');
+                    setBulkPriced(ids);
+                  };
+                  return (
+                    <button className="mini" onClick={priceAll}>
+                      Use typical prices ({unpriced.length})
+                    </button>
+                  );
+                })()}
+                </div>
+                )}
+              </div>
+            )}
             {sheet.kind === 'nav' && (
               <ShellMenuSheet shellOn={shellOn} stage={stage} goPhase={goPhase} eventName={event.name} railUp={railUp} askLabel={ASK_LABEL}
                 onPlans={() => setSheet({ kind: 'events' })}
@@ -23100,6 +23412,10 @@ export default function HostShellV2() {
                 pinned bar stay. */}
             {(sheet.kind === 'food' || sheet.kind === 'foodplan' || sheet.kind === 'bringing') && (foodPlan ? (
               <>
+                {/* THE TIP LEADS THE FOOD PAGE (approved renders, 12/4/2026). Its
+                    "Open the food plan" would link to the page it sits on, so it
+                    goes; Dismiss stays. */}
+                {(() => { const tip = nudgeFor('food', { route: false }); return tip ? <Panel on={panels}>{tip}</Panel> : null; })()}
                 {/* PRINCIPLES REDESIGN: summary before detail — the bought count
                     leads (the host's real question: "how much is left to do?"),
                     one grounding line carries the rest of the engine's math. */}
@@ -23975,9 +24291,27 @@ export default function HostShellV2() {
                 <Panel on={panels}>
                 {/* THE LIST, SECTION 4 OF THE ONE PAGE (owner, 11/24/2026): always
                     open now, so it has no Done of its own. */}
-                <div className="shelf-label" data-food-section="list" style={{ margin: '0 0 var(--sp-2)' }}>
+                <div className="shelf-label shop-head" data-food-section="list">
                   <span>The list</span>
+                  {/* SHARE, ONE QUIET HEADER BUTTON (approved renders, 12/4/2026).
+                      Our own sheet, because the system share sheet can't hold
+                      an Instacart action: Copy, Mail, Messages, Print and the
+                      Instacart search. */}
+                  {!noKitchen && (
+                    <button type="button" className="mini shop-share" data-shop-share
+                      onClick={() => setSheet((prev) => ({ kind: 'shop-share', from: prev }))}>Share</button>
+                  )}
                 </div>
+                {/* ONE PRICE LINE: what the list's prices are, and Change. The
+                    Prices sheet holds "Typical prices" or "A store near you"
+                    (the existing Kroger-family picker; no new lookup). */}
+                {!noKitchen && isStorePricesConfigured() && (
+                  <div className="shop-line shop-prices" data-price-line>
+                    <span className="sl-k">Prices: <b>{priceStore ? priceStore.name : 'typical'}</b></span>
+                    <button type="button" className="mini" data-price-change
+                      onClick={() => setSheet((prev) => ({ kind: 'shop-prices', from: prev }))}>Change</button>
+                  </div>
+                )}
                 {/* ── LAYER 2: PRICE THIS LIST AT A REAL STORE ───────────────
                     The plan's numbers are a national band moved by a regional
                     factor. A store price is the only number on this screen a
@@ -24042,365 +24376,12 @@ export default function HostShellV2() {
                     (foodShopItems + eventGeoQuery), so all three produce the
                     identical list — a second list that disagreed would be worse
                     than no second entry point. */}
-                {!noKitchen && (
-                  <button className="food-act" style={{ width: '100%', marginBottom: 'var(--sp-3)' }} onClick={() => {
-                    let shopItems = []; try { shopItems = foodShopItems(foodPlan, event); } catch { shopItems = []; }
-                    let anchor = ''; try { anchor = eventGeoQuery(event, profile); } catch { anchor = ''; }
-                    openDraft('Your shopping list', draftShoppingList(event, profile, { items: shopItems, anchor }));
-                  }}>Copy the shopping list</button>
-                )}
-                {!noKitchen && (
-                  <button className="food-act" data-list-instacart disabled={sendingCart} style={{ width: '100%', marginBottom: 'var(--sp-3)' }}
-                    onClick={searchInstacart}>{sendingCart ? 'Opening…' : 'Search Instacart'}</button>
-                )}
                 {/* Gated on the same condition as BOTH its children. Without
                     it the wrapper rendered on the summary tab as an empty grid
                     — zero height, but still its own margin — which measured as
                     a stray 14px gap under the action row where the ladder says
                     12 or 16. An empty layout box is invisible until you measure
                     the rhythm, which is the point of measuring it. */}
-                {!noKitchen && (
-                <div className="list-acts">
-                {!noKitchen && isStorePricesConfigured() && (() => {
-                  // Only what she buys is priced at her store: a dish someone
-                  // else brings is not on her list (11/21/2026).
-                  const lines = (foodPlan.list || []).filter(it => it && !it.skipped && it.item && !it.broughtByCommunity);
-                  // ── PICKED: the store, and what it actually reached ────────
-                  if (priceStore) {
-                    // `priceCoverage`, not a local recount — the sheet hero two
-                    // inches above prints the same object through priceNote(),
-                    // and two counts of one list is exactly how they would come
-                    // to disagree.
-                    const cov = priceCoverage;
-                    return (
-                      <div style={{ margin: '0 0 var(--sp-3)' }}>
-                        <div className="actions-row" style={{ margin: 0, alignItems: 'center' }}>
-                          <span className="of" style={{ fontWeight: 700 }}>{priceStore.name}</span>
-                          <button className="mini" onClick={() => {
-                            setPriceStore(null); setPriceIdx(null); setStorePicker(null);
-                            setShopStore((cur) => (cur === PRICED_RUN ? null : cur));
-                          }}>Change</button>
-                        </div>
-                        {/* The sentence that stops the best layer speaking for the
-                            whole sheet. Counted from the rows above, never
-                            estimated — when a store matched two of forty lines it
-                            says two, which is the number that keeps this honest. */}
-                        <Grounding gap={3}>{coverageNote(cov)}</Grounding>
-                        {cov.store > 0 && (
-                          <GuideLine gap={0} style={{ margin: '6px 0 0' }}>
-                            Where the store’s total works out in your list’s own units (packs × shelf price), it counts in your total. Everywhere else the shelf price sits beside the estimate, not instead of it — the store prices its own package, and your list counts your own units.
-                          </GuideLine>
-                        )}
-                      </div>
-                    );
-                  }
-                  // ── CHOOSING ──────────────────────────────────────────────
-                  if (storePicker) {
-                    const p = storePicker;
-                    return (
-                      <div style={{ margin: '0 0 var(--sp-3)' }}>
-                        <div className="actions-row" style={{ margin: '0 0 var(--sp-2)', alignItems: 'flex-start' }}>
-                          {/* A ZIP OR A TOWN (owner, 11/18/2026: "Zip input should
-                              also take city state and use the other city state
-                              lookup list we use in the app"). CityField is that
-                              list (lib/usCitiesFull) with the dropdown that works
-                              on phones; nearbyStores places a "City, ST" with its
-                              state enforced before asking for stores near it. */}
-                          {(() => {
-                            const find = async (v) => {
-                              const q = v != null ? v : p.zip;
-                              if (!parsePlace(q)) return;
-                              setStorePicker(m => ({ ...m, zip: q, busy: true, busyLabel: `Looking for stores near ${q}…`, reason: null, stores: [] }));
-                              const r = await nearbyStores(q);
-                              setStorePicker(m => ({ ...m, busy: false, busyLabel: null, stores: r.stores, reason: r.reason }));
-                            };
-                            return (
-                              <>
-                                <CityField value={p.zip} placeholder="ZIP or town, e.g. Oxon Hill, MD"
-                                  ariaLabel="ZIP code or town to find a store near"
-                                  style={{ maxWidth: 260 }}
-                                  inputStyle={{ fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
-                                  onChange={v => setStorePicker(m => ({ ...m, zip: v, reason: null }))}
-                                  onPick={v => setStorePicker(m => ({ ...m, zip: v, reason: null }))}
-                                  onEnter={find} />
-                                <button className="mini" data-find-stores disabled={p.busy || !parsePlace(p.zip)} onClick={() => find()}>
-                                  {p.busy && !p.stores.length ? 'Looking…' : 'Find stores'}
-                                </button>
-                              </>
-                            );
-                          })()}
-                          <button className="mini" onClick={() => setStorePicker(null)}>Cancel</button>
-                        </div>
-                        {/* ── SAY THE LIMIT BEFORE THEY DO THE WORK ─────────
-                            Probed live 2026-09-23: Baltimore City, Rockville,
-                            McLean and Richmond each return three stores; Bel
-                            Air, Towson, Hagerstown and Wilmington return zero.
-                            One chain family, not every grocer, and a host who
-                            types a ZIP and gets nothing must have known that was
-                            possible — otherwise an accurate empty result reads
-                            as a broken feature.
-
-                            MOVED HERE 2026-09-26 from the offer below, where it
-                            ran four lines above the groceries for every host,
-                            including the ones who never tap. "Before they do the
-                            work" is satisfied better here, not worse: the work
-                            is typing a ZIP, and this sits against the field.
-
-                            EVERY FACT STAYS. The third one — "sits beside your
-                            estimate, never instead of it" — has a test on it and
-                            is the one sentence stopping a host from reading a
-                            shelf price as a replacement for the plan's band.
-                            Density is not a licence to drop a guarantee; that
-                            mistake has already been made twice on this block. */}
-                        <GuideLine gap={0} style={{ margin: '6px 0 0' }}>
-                          Checks {STORE_FAMILY_TEACH}.
-                        </GuideLine>
-                        <p className="grounding" style={{ margin: '3px 0 var(--sp-2)', fontSize: 'var(--t-caption-min)', color: 'var(--faint)' }}>
-                          Coverage is regional — there may be none near you. Where a store’s total works out in your list’s own units, it counts; everywhere else what it finds sits beside your estimate, never instead of it.
-                        </p>
-                        {/* THE WAIT IS VISIBLE (owner, 11/18/2026: "I need the looking
-                            notification to be more attention grabbing. Pulsing or
-                            something"). Finding stores only changed a small
-                            button's text, and the price check after a store tap
-                            showed nothing for several seconds. One status line,
-                            announced to screen readers, with a pulsing mark. */}
-                        {p.busy && (
-                          <div className="store-busy" role="status" aria-live="polite" data-store-busy>
-                            <span className="store-busy-dot" aria-hidden="true" />
-                            <span>{p.busyLabel || 'Looking…'}</span>
-                          </div>
-                        )}
-                        {p.stores.length > 0 && (
-                          <div className="srctier-list">
-                            {p.stores.map(s => (
-                              <button key={s.locationId} className="srctier" disabled={p.busy} onClick={async () => {
-                                setStorePicker(m => ({ ...m, busy: true, busyLabel: `Checking ${lines.length} price${lines.length === 1 ? '' : 's'} at ${s.name}…` }));
-                                // Sent as `{ name: it.item }` — the same string
-                                // priceLayers keys the index on, so the round trip
-                                // cannot drift into matching nothing.
-                                //
-                                // `id` and the event type ride along so the server
-                                // can KEEP each real shelf price as evidence about
-                                // the corpus row it priced (kroger.py,
-                                // `_price_observations`). Before this the prices
-                                // were shown once and discarded, while the corpus
-                                // they could re-verify sat at one August vintage.
-                                // Both are optional on the wire: a line with no
-                                // `id` is priced exactly as before and simply not
-                                // recorded, because matching a product name back
-                                // to a row by string would be a guess.
-                                const r = await storePrices(
-                                  lines.map(it => ({ name: it.item, id: it.id })),
-                                  s.locationId,
-                                  event && event.type,
-                                );
-                                const idx = storePriceIndex(r.results);
-                                setPriceStore(s); setPriceIdx(idx); setStorePicker(null);
-                                toast(idx.size
-                                  ? `${s.name}: ${idx.size} of ${lines.length} line${lines.length === 1 ? '' : 's'} priced.`
-                                  : `${s.name} had no prices for these lines — the estimate stands.`);
-                              }}>
-                                <span className="srctier-top">
-                                  <span className="srctier-name">{s.name}</span>
-                                  <span className="srctier-badge">use</span>
-                                </span>
-                                {s.address && <span className="srctier-sub">{s.address}</span>}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                        {/* Every failure reads the same from here — no store, no
-                            keys, network down — so each one is NAMED rather than
-                            collapsed into a spinner that stops. */}
-                        {!p.busy && p.reason && (
-                          <Grounding gap={3}>{
-                            p.reason === 'none-nearby' ? `No ${STORE_FAMILY_SHORT} near there — coverage is regional, and plenty of the map has none. The estimate stands.`
-                              : p.reason === 'no-keys' ? 'Store pricing is not switched on for this deployment.'
-                                : p.reason === 'no-zip' ? 'Type a five-digit ZIP, or pick a town from the list (City, ST).'
-                                  : p.reason === 'no-place' ? 'Could not find that town in that state — try its ZIP.'
-                                  : 'Could not reach the store service just now. The estimate stands.'
-                          }</Grounding>
-                        )}
-                      </div>
-                    );
-                  }
-                  // ── THE OFFER ─────────────────────────────────────────────
-                  //
-                  // JUST THE OFFER (owner, 2026-09-26). Its two caveat lines
-                  // moved into the picker above. They are not gone and not
-                  // softened: the limit is still stated BEFORE the host does the
-                  // work, which is the whole reason the 2026-09-23 probe put
-                  // them here — they now sit beside the ZIP field, at the moment
-                  // the host is about to type one, instead of running four lines
-                  // above a list of groceries for every host, including every
-                  // host who never taps. threeLayersOfPrice follows them there
-                  // rather than losing an assertion. Board D carries no
-                  // explainer here at all; this keeps every fact and moves it.
-                  return (
-                    <button className="mini" onClick={() => setStorePicker({ zip: (() => { const vf = venueFor(event); return vf.zip || (vf.city && vf.state ? `${vf.city}, ${vf.state}` : ''); })(), stores: [], busy: false, reason: null })}>
-                      Check store prices
-                    </button>
-                  );
-                })()}
-                {/* Bulk price-lock — parity with legacy's "Use typical prices for
-                    the other N items →" (App.js ~11040-11060). Locks every still-
-                    estimated line to the ENGINE's own honest midpoint
-                    ((low+high)/2) — never a new number. Skips supplies, custom
-                    (added) items, skipped lines, and anything already locked or
-                    unpriced (no low/high at all) — same gate as legacy, so both
-                    apps agree on which lines qualify. */}
-                {!noKitchen && (() => {
-                  const supplGroup = ((foodPlan && foodPlan.groups) || []).find(g => /suppl|paper|setup|gear/i.test(String(g)));
-                  const unpriced = (foodPlan.list || []).filter(it => it && !it.skipped && it.group !== supplGroup && it.locked == null && !it.added && (Number(it.low) || Number(it.high)));
-                  if (bulkPriced && bulkPriced.length > 0) {
-                    const undo = () => {
-                      const next = { ...(event.foodLocked || {}) };
-                      bulkPriced.forEach(id => delete next[id]);
-                      patchEvent({ foodLocked: next }, 'Undid the typical-price lock.');
-                      setBulkPriced(null);
-                    };
-                    return (
-                      <div className="actions-row" style={{ margin: '0 0 10px', alignItems: 'center' }}>
-                        <span className="of" style={{ color: 'var(--ok)', fontWeight: 700 }}>Used typical prices for {bulkPriced.length}</span>
-                        <button className="mini" onClick={undo}>Undo</button>
-                      </div>
-                    );
-                  }
-                  if (unpriced.length < 2) return null;
-                  const priceAll = () => {
-                    const next = { ...(event.foodLocked || {}) };
-                    const realNext = { ...(event.foodReal || {}) };
-                    const ids = unpriced.map(it => it.id);
-                    // Bulk "typical prices" are ESTIMATES, not receipts — mark them so
-                    // the spend readout counts them as estimated, not firm.
-                    unpriced.forEach(it => { next[it.id] = Math.round(((Number(it.low) || 0) + (Number(it.high) || 0)) / 2); realNext[it.id] = false; });
-                    patchEvent({ foodLocked: next, foodReal: realNext }, 'Locked ' + ids.length + ' item' + (ids.length === 1 ? '' : 's') + ' to typical prices.');
-                    setBulkPriced(ids);
-                  };
-                  return (
-                    <button className="mini" onClick={priceAll}>
-                      Use typical prices ({unpriced.length})
-                    </button>
-                  );
-                })()}
-                </div>
-                )}
-                {!noKitchen && (
-                  <div className="list-acts" data-list-takeaway>
-                    {/* Copy and Search Instacart lead the list above (one copy
-                        of each, owner 11/24/2026); these are the other ways to
-                        take the list with you. */}
-                    {/* ── ONE TAP TO EVERY LIST APP THE HOST ALREADY HAS ──────
-                        Host asked for print, email, and "integration with anylist
-                        or other apps". Researched 2026-09-24, and the honest
-                        finding is that the per-app integrations mostly do not
-                        exist:
-
-                        · AnyList publishes NO API, no URL scheme, no email-in.
-                          The wrappers that exist are reverse-engineered and want
-                          the host's AnyList PASSWORD, so they are unshippable at
-                          any price.
-                        · Google Keep's API is Workspace-admin only.
-                        · Paprika, Out of Milk and Flipp have no public path.
-                        · Apple Reminders has no documented URL scheme either.
-
-                        What all of them DO have is a share extension. The Web
-                        Share API has been in iOS Safari since 12.2, and one
-                        button reaches Messages, Mail, Notes, Reminders and
-                        AnyList's own importer through the system sheet — no
-                        OAuth, no install prompt, no integration per app.
-
-                        FEATURE-DETECTED, not assumed: desktop Safari and most
-                        desktop browsers have no share sheet, so the button is
-                        absent there rather than present and broken. Copy already
-                        covers that case.
-
-                        BUILT BEFORE THE CALL, and the call is synchronous.
-                        `navigator.share` requires transient user activation, and
-                        awaiting anything first can spend it — the same defect
-                        that was live in the Instacart handler above.
-
-                        AbortError is the host closing the sheet, and also fires
-                        when there is nothing to share to. Neither is a failure,
-                        so neither gets an error toast. */}
-                    {canShareLists && (
-                      <button className="food-act" onClick={() => {
-                        let shopItems = []; try { shopItems = foodShopItems(foodPlan, event); } catch { shopItems = []; }
-                        let text = '';
-                        try {
-                          let anchor = ''; try { anchor = eventGeoQuery(event, profile); } catch { anchor = ''; }
-                          const d = draftShoppingList(event, profile, { items: shopItems, anchor });
-                          text = typeof d === 'string' ? d : [d.subject, d.body].filter(Boolean).join('\n\n');
-                        } catch (_e) { text = ''; }
-                        if (!text) { toast('Nothing to share yet.'); return; }
-                        // No `url`: some targets take only one of text/url, and a
-                        // grocery list is the text. Synchronous — see above.
-                        navigator.share({ title: `${event.name || 'Event'} shopping list`, text })
-                          .catch((e) => {
-                            if (e && e.name === 'AbortError') return;   // closed the sheet
-                            toast('Couldn\u2019t open the share sheet.');
-                          });
-                      }}>Share the list</button>
-                    )}
-                    {/* PRINT AND EMAIL — the two handoffs that need no service and
-                        no key. Both read the SAME engines as Copy and Instacart.
-
-                        Print renders a paper sheet from foodShopItems; email hands
-                        `draftShoppingList`'s own subject and body to the host's mail
-                        app through mailto, which is the only way to send mail from
-                        here without routing a host's list through a third party. */}
-                    <button className="food-act" onClick={() => {
-                      let items = []; try { items = foodShopItems(foodPlan, event) || []; } catch { items = []; }
-                      if (!items.length) { toast('Nothing to print yet.'); return; }
-                      printSheet('shop');
-                    }}>Print</button>
-                    <button className="food-act" onClick={() => {
-                      let shopItems = []; try { shopItems = foodShopItems(foodPlan, event); } catch { shopItems = []; }
-                      let subject = ''; let body = '';
-                      try {
-                        let anchor = ''; try { anchor = eventGeoQuery(event, profile); } catch { anchor = ''; }
-                        const d = draftShoppingList(event, profile, { items: shopItems, anchor });
-                        if (typeof d === 'string') { body = d; } else { subject = d.subject || ''; body = d.body || ''; }
-                      } catch (_e) { body = ''; }
-                      if (!body) { toast('Nothing to email yet.'); return; }
-                      // SYNCHRONOUS, like the Instacart and Share handlers: a
-                      // navigation assigned after an await has lost the transient
-                      // user activation and is refused silently. That cost a whole
-                      // session once — the button sat on "Sending..." forever.
-                      // ── CRLF BEFORE ENCODING ────────────────────────────────
-                      // RFC 6068 wants %0D%0A. A bare \n survives some mail apps
-                      // and collapses the list into one paragraph in others — and
-                      // one-item-per-line is the whole property every paste
-                      // target needs, including AnyList's documented bulk paste.
-                      const crlf = String(body).replace(/\r\n|\r|\n/g, '\r\n');
-                      const subj = subject || `${event.name || 'Event'} shopping list`;
-                      const href = 'mailto:?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(crlf);
-                      // ── NO GUESSED LENGTH LIMIT. A SAFETY NET INSTEAD ──────
-                      // No vendor documents a mailto body limit; every figure in
-                      // circulation is a bug thread (~1,620 pessimistic, ~2,000
-                      // consensus). MEASURED over all 45 playbooks at 20 and 60
-                      // guests, 90 lists: longest 2,830 encoded (The Cookout at
-                      // 60), 52 of 90 over 1,600, 22 over 2,000, NONE over 6,000.
-                      //
-                      // So a threshold is a choice between two bad outcomes: set
-                      // it low and 58% of real lists never email at all, set it
-                      // high and it never fires. Either way the number is
-                      // invented, which this project does not do.
-                      //
-                      // The failure being guarded is that a too-long body is
-                      // TRUNCATED SILENTLY — the host sends half a list and does
-                      // not know. Copying first removes the loss without guessing
-                      // a limit: whatever the mail app does with the body, the
-                      // whole list is on the clipboard and the toast says so.
-                      try { navigator.clipboard.writeText(`${subj}\n\n${body}`); } catch (_e) { /* no clipboard: the mail draft is still the path */ }
-                      try {
-                        window.location.href = href;
-                        toast('Opening your mail app \u00b7 the full list is on your clipboard too');
-                      } catch (_e) { toast('Couldn\u2019t open your mail app \u2014 the list is on your clipboard.'); }
-                    }}>Email</button>
-                    {nudgeFor('food')}
-                  </div>
-                )}
 
                 {(() => {
                   // Skipped lines stay IN the list (parity with legacy's toggleSkip —
@@ -24479,6 +24460,10 @@ export default function HostShellV2() {
                     ? (layerForLine({ purchase: it, geoBasis: it.geoBasis, storeIndex: priceIdx }).layer === 'store'
                       || grocerish(storeOf(it)) || (Array.isArray(it.where) && it.where.some(grocerish)))
                     : storeOf(it) === shopStore || (Array.isArray(it.where) && it.where.includes(shopStore)));
+                  const inStoreFor = (it, key) => (key === PRICED_RUN
+                    ? (layerForLine({ purchase: it, geoBasis: it.geoBasis, storeIndex: priceIdx }).layer === 'store'
+                      || grocerish(storeOf(it)) || (Array.isArray(it.where) && it.where.some(grocerish)))
+                    : storeOf(it) === key || (Array.isArray(it.where) && it.where.includes(key)));
                   const items = shopStore ? activeAll.filter(inStore) : allItems;
                   const runLeft = shopStore ? items.filter(it => !(event.foodGot || {})[it.id]) : [];
                   // Computed store totals where they exist, estimate ranges for the rest.
@@ -24715,27 +24700,11 @@ export default function HostShellV2() {
                         };
                         if (!opened) {
                           // ── THE CLOSED ROW: what, how much, where; the price on the right ──
-                          const tags = [];
-                          if (!it.skipped) {
-                            // The allergen marker goes FIRST (2026-09-18): only two tags
-                            // render and this is the one whose absence can hurt somebody.
-                            // Plain English from the shell's one display map (dietTags.js).
-                            if (dietText) tags.push(<span key="diet" className="tag plan">{dietText}</span>);
-                            // Who is carrying it outranks what is left to do (2026-09-24):
-                            // the host's own answer outranks the engine's collective noun.
-                            if (it.broughtByCommunity) tags.push(<span key="bring" className="tag plan">{it.broughtBy || it.broughtByLabel || 'The community'}</span>);
-                            else if (it.owner) tags.push(<span key="own" className="tag plan">{it.owner}</span>);
-                            else if (it.added) tags.push(<span key="yours" className="tag plan">yours</span>);
-                            if (undecidedAffects[it.id]) tags.push(<span key="dec" className="tag essential" title={undecidedAffects[it.id]}>decision open</span>);
-                            if (it.essential && !got && !gAllEssential) tags.push(<span key="ess" className="tag essential">essential</span>);
-                            // WAVE-5 (UX_02 amber budget): "day-of" is an IDENTIFICATION
-                            // label, so it takes the neutral .tag.plan treatment.
-                            if (it.buyAt === 'day-of') tags.push(<span key="dof" className="tag plan">day-of</span>);
-                            if (it.swappedFrom) tags.push(<span key="swap" className="tag plan">swapped</span>);
-                            if (it.badge) tags.push(<span key="badge" className="tag plan">{String(it.badge).toLowerCase()}</span>);
-                          }
-                          const shownTags = tags.slice(0, 2);
-                          if (tags.length > 2) shownTags.push(<span key="more" className="tag plan">+{tags.length - 2}</span>);
+                          // TAGS ARE WORDS ON THE AMOUNT LINE (round 7, approved 12/4/2026):
+                          // "12 lbs · Not pescatarian", "13 servings · Essential". No pills.
+                          // Only a real warning (a diet conflict) is amber; Essential is
+                          // plain (owner, 12/4/2026). shoppingRowWords is the one source.
+                          const words = rowWords(it, { got, allEssential: gAllEssential, decisionOpen: undecidedAffects[it.id] });
                           // The amount in bold, then the per-unit rate. The rate STAYS
                           // (restored 2026-09-24; aRateIsNotFree.spec.mjs): a rate is
                           // what makes a quantity checkable at the counter. The ice
@@ -24755,8 +24724,7 @@ export default function HostShellV2() {
                           // verbatim from priceLayers, store or no store.
                           let storeLine = null;
                           if (storeLeads) {
-                            // The pack size leads the math line (round 7): "3-lb packs · 4 × $10.00 = $40".
-                            storeLine = <span data-store-math>{storeMathLine(shelf)}</span>;
+                            storeLine = null; // its math leads the second line, below
                           } else if (shopStore !== PRICED_RUN) {
                             if (shelf) {
                               // A reference under the estimate: "Harris Teeter $2.00 · 8 oz".
@@ -24816,14 +24784,34 @@ export default function HostShellV2() {
                                     <>
                                       <span className="f-name" style={it.skipped ? { textDecoration: 'line-through', color: 'var(--muted)' } : undefined}>
                                         {name}
-                                        {it.skipped ? <span className="tag plan">skipped — tap to restore</span> : shownTags}
+                                        {it.skipped ? <span className="tag plan">skipped — tap to restore</span> : null}
                                       </span>
-                                      {(qtyText || amtRest.length) ? (
-                                        <span className="v-meta f-amt">
-                                          {qtyText ? <b>{qtyText}</b> : null}
-                                          {amtRest.length ? (qtyText ? ' · ' : '') + amtRest.join(' · ') : ''}
-                                        </span>
-                                      ) : null}
+                                      {(() => {
+                                        // Line one: the amount, then the words. Line two: the
+                                        // store's math when its total counts (the pack size
+                                        // leads it), else the rate and the hints.
+                                        const parts = amountLine(it, words);
+                                        const second = storeLeads ? null : amtRest;
+                                        return (
+                                          <>
+                                            {parts.length ? (
+                                              <span className="v-meta f-amt" data-amount-line>
+                                                {parts.map((w, k) => (
+                                                  <Fragment key={w.key}>
+                                                    {k ? ' · ' : ''}
+                                                    {w.qty ? <b>{w.text}</b> : <span className={w.warn ? 'f-warn' : 'f-word'} data-word={w.key} title={w.key === 'dec' ? undecidedAffects[it.id] : undefined}>{w.text}</span>}
+                                                  </Fragment>
+                                                ))}
+                                              </span>
+                                            ) : null}
+                                            {storeLeads ? (
+                                              <span className="v-meta f-amt2" data-store-math>{storeMathLine(shelf)}</span>
+                                            ) : second && second.length ? (
+                                              <span className="v-meta f-amt2">{second.join(' · ')}</span>
+                                            ) : null}
+                                          </>
+                                        );
+                                      })()}
                                       {storeLine ? <span className="v-meta f-store">{storeLine}</span> : null}
                                     </>
                                   )}
@@ -25152,52 +25140,41 @@ export default function HostShellV2() {
                   });
                   return (
                     <>
-                      {(stores.length > 1 || priceStore) && (
-                        <>
-                        <div className="shelf-label" style={{ margin: '10px 0 6px' }}>Shopping at</div>
-                        {/* ── THESE ARE ORDINARY CHIPS (2026-09-26) ─────────────
-                            They carried `padding:5px 11px; fontSize:--t-pill`
-                            inline, which undid the chip/button unification the
-                            moment it shipped: every other chip in the app is
-                            13.5px on 7px/12px, and these five alone were
-                            smaller. Both 5 and 11 are off the spacing ladder,
-                            and inline styles are exactly where that class hides
-                            — spacingLadder only scans styles.css.
-
-                            Dropping the overrides also hands them the 44px tap
-                            target the .chip::after expander gives every other
-                            chip; at 5px vertical padding these were the
-                            smallest touch targets on the sheet. */}
-                        {/* ── ONE ROW THAT SCROLLS (owner: "let's try scroll") ──
-                            Wrapping put five store filters on two or three
-                            lines — ~108px of vertical on the densest sheet in
-                            the app, most of the last row empty.
-
-                            THE RECORDED RISK, carried here so it is not
-                            rediscovered: a horizontal carousel was REMOVED from
-                            the occasion picker earlier in this project after a
-                            host reported it as a mis-tap risk. Two things
-                            answer that. The rail BLEEDS to the screen edge
-                            (negative margin + matching padding), so a partly
-                            cut chip is always the affordance rather than a
-                            clean edge that looks like the end; and
-                            `touch-action:pan-x pan-y` keeps the sheet's own
-                            vertical scroll alive, which is the gesture a
-                            sideways rail otherwise competes with. */}
-                        <div className="chiprail">
-                          {/* Pressed, a chip says where she is: "I'm at …". */}
-                          {priceStore && (
-                            <button className="chip" aria-pressed={atPriced}
-                              onClick={() => setShopStore(atPriced ? null : PRICED_RUN)}>{atPriced ? 'I’m at ' + priceStore.name : priceStore.name}</button>
-                          )}
-                          {(stores.length > 1 ? stores.slice(0, 5) : []).map(s => (
-                            <button key={s} className="chip" aria-pressed={shopStore === s}
-                              onClick={() => setShopStore(shopStore === s ? null : s)}>{shopStore === s ? 'I’m at ' + s : s}</button>
-                          ))}
-                          {shopStore && <button className="chip" onClick={() => setShopStore(null)}>Everything</button>}
-                        </div>
-                        </>
-                      )}
+                      {(stores.length > 1 || priceStore) && (() => {
+                        // ── ONE LINE, NOT A CHIP RAIL (round 7, approved 12/4/2026) ──
+                        // "All stores ⌄" opens a menu: All stores · the priced store ·
+                        // each store type, a check on the current one, the item count
+                        // on the right. Picking a store is the at-store run, and the
+                        // line reads "I'm at <store> ⌄". 44px tall; it never clips.
+                        const countFor = (key) => (key == null ? activeAll.length : activeAll.filter((it) => inStoreFor(it, key)).length);
+                        const opts = [
+                          [null, 'All stores'],
+                          ...(priceStore ? [[PRICED_RUN, priceStore.name]] : []),
+                          ...stores.map((x) => [x, x]),
+                        ];
+                        const here = shopStore === PRICED_RUN && priceStore ? priceStore.name : shopStore;
+                        return (
+                          <div className="store-pick" data-store-pick>
+                            <button type="button" className="store-line" aria-haspopup="menu" aria-expanded={storeMenuOpen}
+                              onClick={() => setStoreMenuOpen((o) => !o)}>
+                              <span className="sp-t">{here ? 'I’m at ' + here : 'All stores'}</span>
+                              <span className="sp-chev" aria-hidden="true">⌄</span>
+                            </button>
+                            {storeMenuOpen && (
+                              <div className="store-menu" role="menu" aria-label="Where you’re shopping">
+                                {opts.map(([key, label]) => (
+                                  <button key={String(key)} type="button" role="menuitemradio" aria-checked={shopStore === key || (!shopStore && key == null)}
+                                    className="sm-row" onClick={() => { setShopStore(key); setStoreMenuOpen(false); }}>
+                                    <span className="sm-check" aria-hidden="true">{shopStore === key || (!shopStore && key == null) ? '✓' : ''}</span>
+                                    <span className="sm-l">{label}</span>
+                                    <span className="sm-n">{countFor(key)}</span>
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })()}
                       {shopStore && (
                         <>
                           <p className="grounding" style={{ margin: '0 0 10px' }}>

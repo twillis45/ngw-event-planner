@@ -47,6 +47,8 @@ const barDollars = async (page) => {
   return m ? Number(m[1].replace(/,/g, '')) : null;
 };
 const pickStore = async (page, sheet) => {
+  // The one price line's Change opens Prices; picking a store returns to the list.
+  await sheet.locator('[data-price-change]').click();
   await sheet.getByRole('button', { name: /Check store prices/ }).click();
   await sheet.getByRole('button', { name: /Find stores/ }).click();
   await sheet.getByRole('button', { name: new RegExp(STORE) }).first().click();
@@ -115,7 +117,8 @@ for (const vp of [[390, 844], [1194, 834]]) {
     test('at the store, the walk-in range uses the store total where it counts', async ({ page }) => {
       const sheet = await boot(page, vp);
       await pickStore(page, sheet);
-      await sheet.locator('button.chip', { hasText: STORE }).first().click();
+      await sheet.locator('[data-store-pick] .store-line').click();
+      await sheet.locator('.store-menu [role="menuitemradio"]', { hasText: STORE }).click();
       const line = sheet.locator('p.grounding', { hasText: 'walk in expecting' });
       await expect(line).toHaveText(new RegExp('^\\d+ left at ' + STORE + ' — walk in expecting about \\$\\d+–\\$\\d+$'));
     });

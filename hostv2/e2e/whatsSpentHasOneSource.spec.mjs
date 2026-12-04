@@ -316,10 +316,10 @@ for (const vp of [[1194, 834], [390, 844]]) {
       // Every supply line is essential by construction, so the tag says nothing there.
       const supplies = sheet.locator('.fgroup').filter({ has: page.locator('.fg-label', { hasText: /^Supplies/ }) });
       await expect(supplies.locator('.frow.food-row').first()).toBeVisible();
-      await expect(supplies.locator('.tag.essential')).toHaveCount(0);
+      await expect(supplies.locator('[data-word="ess"]')).toHaveCount(0);
       // Where it distinguishes lines, it stays: Soft drinks is, Beer / wine isn't.
-      await expect(row('Soft drinks').locator('.tag.essential')).toHaveCount(1);
-      await expect(row('Beer / wine').locator('.tag.essential')).toHaveCount(0);
+      await expect(row('Soft drinks').locator('[data-word="ess"]')).toHaveCount(1);
+      await expect(row('Beer / wine').locator('[data-word="ess"]')).toHaveCount(0);
     });
 
     test('nothing priced yet: what it should cost is open, not done beside “Nothing yet”', async ({ page }) => {

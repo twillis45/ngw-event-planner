@@ -62,8 +62,9 @@ const openedPricedText = async (page, store) => {
 // Is layer 2 reachable in the bundle under test? Read from the running app, not
 // from the environment of the process running the test — those are different
 // machines' worth of state, and only one of them is what a host loads.
-const storeLayerOffered = (page) => page.evaluate(() => [...document.querySelectorAll('button')]
-  .some((x) => /Check store prices/i.test(x.innerText || '')));
+// Whether the store layer is reachable: the price line's Change shows only
+// when store pricing is configured (it opens "Check store prices").
+const storeLayerOffered = (page) => page.evaluate(() => !!document.querySelector('[data-price-change]'));
 
 const tapText = (page, src) => page.evaluate((s) => {
   const rx = new RegExp(s, 'i');
@@ -73,6 +74,15 @@ const tapText = (page, src) => page.evaluate((s) => {
   el.click();
   return (el.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 80);
 }, src);
+
+// The store picker sits one tap in since the shopping package (12/4/2026): the
+// list's one price line, "Prices: typical · Change", opens the Prices sheet,
+// and "Check store prices" is there. Picking a store returns to the list.
+const openPrices = async (page) => {
+  await page.evaluate(() => { const b = document.querySelector('[data-price-change]'); if (b) b.click(); });
+  await page.waitForTimeout(300);
+  await tapText(page, 'Check store prices');
+};
 
 const labels = (page) => page.evaluate(() => [...document.querySelectorAll('button,[role="button"],a')]
   .map((x) => (x.innerText || '').trim().replace(/\s+/g, ' ')).filter(Boolean));
@@ -119,7 +129,8 @@ test('(premise) the list really opened — and the bundle says whether layer 2 i
   await openList(page, '21014');
   const t = await bodyText(page);
   expect(t).toMatch(/THE LIST/i);
-  expect(t).toMatch(/Copy the shopping list/i);
+  // The list's header and its Share (Copy lives in the Share sheet since 12/4/2026).
+  expect(t).toMatch(/The list\s*Share/i);
   console.log('BUNDLE:', (await storeLayerOffered(page)) ? 'CONFIGURED (layer 2 reachable)' : 'UNCONFIGURED (CI default)');
 });
 
@@ -131,6 +142,7 @@ test('UNCONFIGURED BUILD PROMISES NOTHING — no button for a store it cannot re
   test.skip(await storeLayerOffered(page), 'configured bundle — the feature tests below cover it');
   const t = await bodyText(page);
   expect(t).not.toMatch(/Check store prices/i);
+  expect(t).not.toMatch(/Prices: typical/i);
   expect(t).not.toMatch(/priced at your store/i);
 });
 
@@ -144,7 +156,7 @@ test('CONFIGURED BUILD OFFERS IT, and says what it will and will not do', async 
   // above a list, because the work IS typing a ZIP. So this test follows them
   // one tap in rather than dropping an assertion: every string it guarded is
   // still guarded, and still guarded BEFORE any lookup runs.
-  await tapText(page, 'Check store prices');
+  await openPrices(page);
   await page.waitForTimeout(400);
   const t = await bodyText(page);
   expect(t).toMatch(/beside your estimate, never instead of it/i);
@@ -160,7 +172,7 @@ test('CONFIGURED BUILD OFFERS IT, and says what it will and will not do', async 
 test('PICKER: opens with the venue ZIP prefilled', async ({ page }) => {
   await openList(page, '21014');
   test.skip(!(await storeLayerOffered(page)), 'unconfigured bundle');
-  await tapText(page, 'Check store prices');
+  await openPrices(page);
   await page.waitForTimeout(400);
   const zip = await page.evaluate(() => {
     const i = document.querySelector('input[aria-label="ZIP code or town to find a store near"]');
@@ -189,7 +201,7 @@ test('HAPPY PATH: a store is picked, the sheet says what it reached, the row sho
   });
   await openList(page, '21014');
   test.skip(!(await storeLayerOffered(page)), 'unconfigured bundle');
-  await tapText(page, 'Check store prices');
+  await openPrices(page);
   await page.waitForTimeout(300);
   await tapText(page, 'Find stores');
   await page.waitForTimeout(800);
@@ -236,7 +248,7 @@ test('HONEST FAILURE: no keys on the backend says so, and does not invent a pric
   }));
   await openList(page, '21014');
   test.skip(!(await storeLayerOffered(page)), 'unconfigured bundle');
-  await tapText(page, 'Check store prices');
+  await openPrices(page);
   await page.waitForTimeout(300);
   await tapText(page, 'Find stores');
   await page.waitForTimeout(900);
@@ -252,7 +264,7 @@ test('NO STORE NEARBY: named, not a spinner that stops', async ({ page }) => {
   }));
   await openList(page, '21014');
   test.skip(!(await storeLayerOffered(page)), 'unconfigured bundle');
-  await tapText(page, 'Check store prices');
+  await openPrices(page);
   await page.waitForTimeout(300);
   await tapText(page, 'Find stores');
   await page.waitForTimeout(900);
@@ -301,7 +313,7 @@ test('A LINE TOTAL, WITH ITS ARITHMETIC — and a reference where the units do n
   });
   await openList(page, '21014');
   test.skip(!(await storeLayerOffered(page)), 'unconfigured bundle');
-  await tapText(page, 'Check store prices');
+  await openPrices(page);
   await page.waitForTimeout(300);
   await tapText(page, 'Find stores');
   await page.waitForTimeout(800);
@@ -382,7 +394,7 @@ test('TOWN: a town picked from the list finds stores near it, with its state enf
   });
   await openList(page, '21014');
   test.skip(!(await storeLayerOffered(page)), 'unconfigured bundle');
-  await tapText(page, 'Check store prices');
+  await openPrices(page);
   const box = page.locator('input[aria-label="ZIP code or town to find a store near"]');
   await box.fill('Oxon Hi');
   await page.getByRole('button', { name: 'Oxon Hill, MD' }).first().click();   // from the app's own city list
@@ -414,7 +426,7 @@ test('WAITING: a pulsing status line names the store search, then the price chec
   });
   await openList(page, '21014');
   test.skip(!(await storeLayerOffered(page)), 'store layer not configured in this bundle');
-  await tapText(page, 'Check store prices');
+  await openPrices(page);
   await page.waitForTimeout(300);
   await tapText(page, 'Find stores');
 

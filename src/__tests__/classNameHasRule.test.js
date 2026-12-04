@@ -54,7 +54,9 @@ const JSX_FILES = ['HostShellV2.jsx', 'MustHaves.jsx', 'DayPage.jsx'].map((f) =>
 const CSS = path.join(HOSTV2, 'styles.css');
 // The shopping list's own sheet (shopping package, 12/4/2026), kept apart from
 // styles.css so it merges beside the shell work. Its rules count here too.
-const EXTRA_CSS = ['shoppingList.css'].map((f) => path.join(HOSTV2, f));
+// shellLists.css holds the shared sheet-list rows (sl, sl-row) the shopping
+// list's Share and Prices sheets reuse.
+const EXTRA_CSS = ['shoppingList.css', 'shellLists.css'].map((f) => path.join(HOSTV2, f));
 
 // ── Classes that are styled somewhere this test cannot see, or are not style
 //    hooks at all. Grown ONLY with a reason — an entry here is a promise that

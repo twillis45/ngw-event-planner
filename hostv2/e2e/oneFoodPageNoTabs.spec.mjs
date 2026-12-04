@@ -93,8 +93,11 @@ test('no tabs: one scroll, estimate → Your choices → Bringing → the list, 
   // the list), and the list's actions once.
   expect(await sheet(page).locator('[data-brought-group]').count()).toBe(0);
   expect(await sheet(page).locator('[data-bringer-row="p_potatoes"]').count()).toBe(1);
-  expect(await sheet(page).getByRole('button', { name: 'Copy the shopping list', exact: true }).count()).toBe(1);
-  expect(await sheet(page).getByRole('button', { name: 'Search Instacart', exact: true }).count()).toBe(1);
+  // The list's actions once: one Share in its header (Copy and the Instacart
+  // search live in its sheet since 12/4/2026), and no second copy on the page.
+  expect(await sheet(page).locator('[data-shop-share]').count()).toBe(1);
+  expect(await sheet(page).getByRole('button', { name: 'Copy the shopping list', exact: true }).count()).toBe(0);
+  expect(await sheet(page).getByRole('button', { name: 'Search Instacart', exact: true }).count()).toBe(0);
 });
 
 test('all choices settled: "Your choices" shrinks to the two-line green "Choices set", and reopens', async ({ page }) => {

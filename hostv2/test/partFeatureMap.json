@@ -141,10 +141,10 @@
    "id": "food-shopping-run",
    "part": "food",
    "home": "oneTapDown",
-   "where": "'Bought' step opens the list with Shopping at and mark all",
+   "where": "'Bought' step opens the list with its store line (All stores ⌄, the at-store run) and Done at the store",
    "anchor": {
     "file": "src/HostShellV2.jsx",
-    "contains": "Shopping at"
+    "contains": "data-store-pick"
    },
    "reach": {
     "file": "src/PartsKitV2.jsx",
@@ -169,9 +169,9 @@
    "id": "food-instacart",
    "part": "food",
    "home": "more",
-   "where": "⋯ 'Search Instacart'",
+   "where": "⋯ 'Search Instacart', and the list's Share sheet",
    "anchor": {
-    "file": "src/HostShellV2.jsx",
+    "file": "src/PartsKitV2.jsx",
     "contains": "Search Instacart"
    },
    "reach": {

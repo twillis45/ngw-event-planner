@@ -7,3 +7,34 @@
 .ftotal-r.two { display:flex; flex-direction:column; align-items:flex-end; }
 .ftotal-r.two .ft-b { white-space:nowrap; }
 .ftotal-r .ft-a { min-width:0; }
+
+/* Round 7: a row's words sit on its amount line. Essential and every other
+   identification word read in the line's own secondary color; only a real
+   warning (a diet conflict) is amber (owner, 12/4/2026). */
+.food-row .f-word { color:inherit; }
+.food-row .f-warn { color:var(--warn); font-weight:650; }
+.food-row.got .f-warn { color:inherit; font-weight:inherit; }
+/* The second meta line: the store's math (pack size first), or the rate and hints. */
+.food-row .f-amt2 { color:var(--muted); }
+
+/* ── The list's header: "The list" with one quiet Share (approved 12/4/2026) ── */
+.shop-head { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2); margin:0 0 var(--sp-2); }
+.shop-head .shop-share { flex:0 0 auto; }
+/* One line each: "Prices: typical · Change", then "All stores ⌄". */
+.shop-line { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2); min-height:var(--tap-min); margin:0; }
+.shop-line .sl-k { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); font-size:var(--t-row-sub); }
+.shop-line .sl-k b { color:var(--ink); font-weight:600; }
+.store-pick { margin:0 0 var(--sp-2); }
+.store-line { display:flex; align-items:center; gap:var(--sp-1); width:100%; min-height:var(--tap-min); padding:0; border:0; background:none;
+  color:var(--ink); font:inherit; font-size:var(--t-row); font-weight:600; text-align:left; cursor:pointer; }
+.store-line .sp-t { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.store-line .sp-chev { flex:0 0 auto; color:var(--muted); }
+/* The menu opens in place (never a popover that can clip at 390). */
+.store-menu { display:grid; border:1px solid var(--line); border-radius:var(--r-md); background:var(--card); overflow:hidden; margin:0 0 var(--sp-2); }
+.store-menu .sm-row { display:grid; grid-template-columns:20px minmax(0,1fr) auto; align-items:center; gap:var(--sp-2); min-height:var(--tap-min);
+  padding:0 var(--sp-3); border:0; border-top:1px solid var(--line-soft); background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; }
+.store-menu .sm-row:first-child { border-top:0; }
+.store-menu .sm-check { color:var(--ok); font-weight:700; }
+.store-menu .sm-l { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.store-menu .sm-n { color:var(--muted); font-variant-numeric:tabular-nums; }
+.shop-prices .mini { flex:0 0 auto; }

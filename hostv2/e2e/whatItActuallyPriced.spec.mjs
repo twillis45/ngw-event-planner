@@ -50,10 +50,20 @@ const tapText = (page, src) => page.evaluate((s) => {
   return (el.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 80);
 }, src);
 
+// The store picker sits one tap in since the shopping package (12/4/2026): the
+// list's one price line, "Prices: typical · Change", opens the Prices sheet,
+// and "Check store prices" is there. Picking a store returns to the list.
+const openPrices = async (page) => {
+  await page.evaluate(() => { const b = document.querySelector('[data-price-change]'); if (b) b.click(); });
+  await page.waitForTimeout(300);
+  await tapText(page, 'Check store prices');
+};
+
 const bodyText = (page) => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
 
-const storeLayerOffered = (page) => page.evaluate(() => [...document.querySelectorAll('button')]
-  .some((x) => /Check store prices/i.test(x.innerText || '')));
+// Whether the store layer is reachable: the price line's Change shows only
+// when store pricing is configured (it opens "Check store prices").
+const storeLayerOffered = (page) => page.evaluate(() => !!document.querySelector('[data-price-change]'));
 
 // `description` is the whole variable under test, so each run picks one and
 // every other field is held identical. Two lines are priced so the coverage
@@ -101,7 +111,7 @@ const openPriced = async (page, description) => {
   await tapText(page, 'The list[\\s\\S]*item');
   await sheetSettled(page);
   if (!(await storeLayerOffered(page))) return null;      // unconfigured bundle
-  await tapText(page, 'Check store prices');
+  await openPrices(page);
   await page.waitForTimeout(300);
   await tapText(page, 'Find stores');
   await page.waitForTimeout(900);

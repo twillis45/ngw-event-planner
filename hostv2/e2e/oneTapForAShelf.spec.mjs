@@ -74,7 +74,12 @@ test('(premise) the shopping list really opens, with its sections and store chip
   await openList(page);
   const l = await labels(page);
   expect(l.some((x) => /Drinks \d+ of \d+ bought/i.test(x))).toBe(true);
-  expect(l.some((x) => /^Grocery$/i.test(x))).toBe(true);
+  // The stores are in the "All stores ⌄" menu since 12/4/2026 (round 7), each
+  // with its count.
+  expect(l.some((x) => /^All stores ⌄$/i.test(x))).toBe(true);
+  await tapText(page, '^All stores');
+  await page.waitForTimeout(300);
+  expect((await labels(page)).some((x) => /^✓?\s*Grocery \d+$/i.test(x))).toBe(true);
 });
 
 test('a section offers one tap for the whole shelf, and it undoes', async ({ page }) => {
@@ -112,13 +117,15 @@ test('with a store chosen, the tap covers that store only', async ({ page }) => 
   // the whole sheet to the one line it carries, so the control is scoped by the
   // list itself and not by arithmetic of mine.
   await openList(page);
-  await tapText(page, '^Liquor store$');
+  await tapText(page, '^All stores');
+  await page.waitForTimeout(300);
+  await tapText(page, '^Liquor store\\s+\\d+$');
   await sheetSettled(page);
 
   const before = await labels(page);
   // The chip is now the active run: "I'm at Liquor store" (owner, 11/24/2026;
   // it read "At Liquor store").
-  expect(before.some((x) => /^I’m at Liquor store$/i.test(x))).toBe(true);
+  expect(before.some((x) => /^I’m at Liquor store ⌄$/i.test(x))).toBe(true);
   // One line, not three — and the label carries "here", which is how the host
   // knows the tap is scoped. Its absence would be the bug even with a right count.
   expect(before.some((x) => /^Check off all 1 here$/i.test(x))).toBe(true);

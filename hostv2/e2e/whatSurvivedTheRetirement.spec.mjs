@@ -143,16 +143,21 @@ test.describe('the shopping list can leave the app', () => {
     // (foodSheetKind); the store actions are on Shop, so tap Shop.
     // One food page (owner, 11/24/2026): no Shop tab, and the list is always open.
     await settled(page);
+    // Since 12/4/2026 the list's header has one Share; the store search and the
+    // copy action sit in its sheet.
+    await page.locator('.sheet').last().locator('[data-shop-share]').first().click();
+    await settled(page);
     const text = await sheetText(page);
     // SHORTENED 2026-09-26 to fit three actions on one row at 390px; the verb
     // is what this assertion is really about and the verb survived. Missed on
     // the first pass because the sweep for the old label was case-SENSITIVE
     // and this assertion lowercases the sheet text — the full matrix caught it.
-    expect(text).toContain('search instacart');
+    expect(text).toContain('search on instacart');
     expect(text).not.toContain('send to instacart');
+    expect(text).not.toContain('order on instacart');
     // …and the copy action it sits beside is still there — this is an addition,
     // not a replacement.
-    expect(text).toContain('copy the shopping list');
+    expect(text).toMatch(/\bcopy\b/);
   });
 });
 
