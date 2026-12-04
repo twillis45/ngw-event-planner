@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-04",
+    "headline": "A tidier iPad screen",
+    "bullets": [
+      "On an iPad held sideways, the bar at the top of Next step now says Next step. It used to name a part of your plan that wasn’t the one on screen.",
+      "On an iPad held sideways, the extra menu button beside the list of places is gone. Held upright, the menu button stays.",
+      "In the light look, “Then, in order” now has the same room above it as the other cards."
+    ]
+  },
+  {
+    "date": "2026-12-04",
     "through": "v2026.12.04.1",
     "headline": "Each part of your plan has its own page",
     "bullets": [

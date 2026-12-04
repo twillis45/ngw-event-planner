@@ -1605,6 +1605,10 @@ export default function HostShellV2() {
   // upright is one pane with a menu button that slides the same sidebar in.
   const shellSide = shellNew && (navMode === 'rail' || navMode === 'tall-rail');
   const shellPane = shellNew && navMode === 'bar';
+  // On the iPad (1024-1279) the sidebar is the menu, so the pane's header draws
+  // no ☰ beside it (live check 12/4/2026, theIpadPaneSaysWhatItShows). From
+  // 1280 the ☰ stays: the Menu sheet is pinned there (theShellListsWearTheFrame).
+  const sideIsTheMenu = shellSide && bp !== 'desktop';
   const shellOn = shellTabs || shellSide || shellPane;
   const splashSeenRecently = (() => {
     const now = Date.now();
@@ -11936,6 +11940,9 @@ export default function HostShellV2() {
     guestPhotoList, guestQuestionsWaiting,
     // ?parts=new: After as a path (Wave 3, AfterPage.jsx AfterPartPage).
     partsNew,
+    // Beside the new shell's sidebar on the iPad After's header draws no ☰: the
+    // sidebar is the menu (live check 12/4/2026, theIpadPaneSaysWhatItShows).
+    sideIsTheMenu,
   };
   // DAY-OF resume: entering The Day on the day itself picks up at the first
   // cue not already done (event.rosDone persists across reloads — the same
@@ -12755,7 +12762,11 @@ export default function HostShellV2() {
                 <div className="shell-pane shell-pane-detail" data-shell-pane="detail" aria-hidden="true" />
                 <div className="shell-panebar shell-panebar-list" data-shell-panebar="list"><h2 className="shell-pane-t">Next step</h2></div>
                 <div className="shell-panebar shell-panebar-detail" data-shell-panebar="detail">
-                  <span className="shell-pane-t">{(() => { const n = shellRibbon && shellRibbon.parts.find((p) => p.now); return n ? areaLabelFor(n.id) : ''; })()}</span>
+                  {/* THE BAR NAMES THE PLACE (live check 12/4/2026): it read the
+                      question's part ("Vendors") over "Pay your caterer." It names
+                      what the pane shows, Next step, as the sidebar's selected
+                      place and the upright iPad's bar do (theIpadPaneSaysWhatItShows). */}
+                  <span className="shell-pane-t">{(SHELL_TABS.find(([id]) => id === 'next') || [null, 'Next step'])[1]}</span>
                   <div className="shell-cta" data-shell-cta ref={setShellCtaSlot} />
                 </div>
                 {handledOpen && !dayHero && !isPast && <div className="wc-slot shell-wc" ref={setWcSlot} />}
@@ -12980,12 +12991,15 @@ export default function HostShellV2() {
                    so rename in place has a title to act on. Every board layout wears
                    it, the iPad in landscape included (owner, 11/24/2026: at 1000-1279
                    it still showed the one-line eyebrow). The tall iPad and the phone
-                   reach titleHead in the branch above. The ☰ stays the menu. */
-                titleHead(
+                   reach titleHead in the branch above. The ☰ stays the menu, except
+                   beside the new shell's sidebar on the iPad (sideIsTheMenu, live
+                   check 12/4/2026): the sidebar is the menu there, so a second ☰
+                   in the pane is not drawn (theIpadPaneSaysWhatItShows). */
+                titleHead(sideIsTheMenu ? null : (
                   <button className="ev-eyebrow tt-menu" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
                     <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
                   </button>
-                )
+                ))
               ) : elegantMode && (askMode || dayHero || justCleared || isPast || (listIsCalm && !isPast && days !== null && days > 0)) ? (
                 <button className="ev-eyebrow" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
                   <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>

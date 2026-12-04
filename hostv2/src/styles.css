@@ -10240,6 +10240,15 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
   .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane-run,
   .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .shell-pane-empty{ width:100%; margin-inline:auto; }
 }
+/* In light "Then, in order" is a card (the light recipe above: border, 16px
+   inset). The rule over it zeroed the top inset, so beside the sidebar under
+   1280 the heading sat on the card's top border (live check 12/4/2026). It
+   takes the inset every other card heading has (theIpadPaneSaysWhatItShows). */
+:root[data-theme="light"] .stagewrap[data-shell="side"] .board[data-shell-view="next"] > .hero > .then-fold{ padding-top:var(--sp-4); }
+/* Beside the sidebar on the iPad the header draws no ☰ (live check 12/4/2026).
+   Its first row keeps the ☰'s height, so the date line sits where it did and
+   clears the pane's top bar. (From 1280 the ☰ is there and sets the same height.) */
+.stagewrap[data-shell="side"] .tt-head > .tt-r1{ min-height:var(--tap-min,46px); }
 
 /* THE QUESTION AND A QUIET PANEL BESIDE IT (owner, 12/1/2026: "How can we achieve
    the same and improve the layout?", option B). From 1280 wide, what comes next
