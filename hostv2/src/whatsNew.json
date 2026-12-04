@@ -1,6 +1,7 @@
 [
   {
     "date": "2026-12-04",
+    "through": "v2026.12.04.2",
     "headline": "Your own invite words stay yours",
     "bullets": [
       "Once you’ve edited your invite’s words, tapping a tone like Tighter now asks before replacing them. “Keep my words” leaves them as they are.",
