@@ -236,7 +236,17 @@ export const hasRail = (viewport) => !!viewport && viewport.width >= RAIL_MIN_WI
 //
 // Typically settles in ~300ms against a fixed 1900ms, and it is DETERMINISTIC:
 // a slow machine waits longer instead of failing, a fast one stops waiting.
-export const settled = (page) =>
+export const settled = (page) => { const t=Date.now(); return settledOnce(page).then((r)=>{ if (process.env.SETTLED_DEBUG) console.log('SETTLED-MS', Date.now()-t); return r; }).catch(async (e) => {
+  const seen = await page.evaluate(() => {
+    const sp = document.querySelector('.splash'); const app = document.querySelector('.app');
+    return { url: location.href, ready: document.readyState, splash: sp ? sp.className + ' op=' + getComputedStyle(sp).opacity : null,
+      appText: app ? (app.innerText || '').trim().length : null, bodyText: (document.body.innerText || '').trim().slice(0, 300),
+      sw: !!(navigator.serviceWorker && navigator.serviceWorker.controller) };
+  }).catch((x) => ({ evalFailed: String(x).slice(0, 200) }));
+  e.message += '\nSETTLED-PROBE ' + JSON.stringify(seen);
+  throw e;
+}); };
+const settledOnce = (page) =>
   page.waitForFunction(() => {
     const sp = document.querySelector('.splash');
     if (sp) {
