@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-04",
+    "headline": "A guest who replies from their invite stays one guest",
+    "bullets": [
+      "When a guest replies through the invite you emailed them, the reply now lands on their own line, even if they type a different name, email or phone.",
+      "Their line shows what they gave, such as Replied as “Maggie A.”. Your own details stay until you choose “Use these details” or “Keep yours”.",
+      "Reminder emails now carry each guest’s own reply link too, and a reply with an exact email or phone already on your list goes to that guest."
+    ]
+  },
+  {
+    "date": "2026-12-04",
     "through": "v2026.12.04.2",
     "headline": "Your own invite words stay yours",
     "bullets": [

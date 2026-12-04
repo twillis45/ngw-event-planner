@@ -376,7 +376,7 @@ import { helperJobMessage, helperLinkPatch, helperHandoffPatch, helperMintWhy } 
 import { appEmailWords, messageEmailResult } from '@app/lib/appEmail';
 import PolicyLinks from './PolicyLinks.jsx';
 import { VersionAndWhatsNew } from './WhatsNew.jsx';
-import { mergeGuestReplies, confirmSameGuest, keepSeparateGuest, sameGuestAskLine, renamedGuestPatch } from '@app/lib/guestMerge';
+import { mergeGuestReplies, replyFromServerRow, confirmSameGuest, keepSeparateGuest, sameGuestAskLine, renamedGuestPatch } from '@app/lib/guestMerge';
 import { importPreview, importApplyEdit, importUndoEdit, importPlatformLabel } from '@app/lib/guestImport';
 import { MAX_DATE_OPTIONS, dateOptionsOf, datePollTally, dateOptionPatch, nextDateOptionId } from '@app/lib/datePoll';
 
@@ -10178,29 +10178,10 @@ export default function HostShellV2() {
         }
         const rows = read.rows;
         if (!rows.length) return;
-        // Server snake_case → the merge's field names (production's normalize).
-        const subs = rows.map(r => ({
-          name: r.guest_name, rsvp: r.rsvp, meal: r.meal, needs: r.needs,
-          plusOne: r.plus_one, plusOneMeal: r.plus_one_meal, plusOneNeeds: r.plus_one_needs,
-          kids: r.kids, note: r.note, idempotencyKey: r.idempotency_key,
-          // A reply the guest deleted from her invite (11/11/2026): the merge
-          // takes the copy it made off this list.
-          withdrawn: r.withdrawn === true,
-          // Structured details (2026-07-27 fix): before migration 015 the server
-          // dropped these, so a remote guest's allergy answer never landed here.
-          allergens: r.allergens, diets: r.diets, access: r.access,
-          picksCrabs: typeof r.picks_crabs === 'boolean' ? r.picks_crabs : undefined,
-          // The rental pick rides the same rail (migration 016) — an opinion for
-          // the host's shortlist, never a booking.
-          lodgingPick: r.lodging_pick || undefined,
-          // The date poll's ticks (migration 034) ride the same rail.
-          datePicks: Array.isArray(r.date_picks) ? r.date_picks : undefined,
-          phone: r.phone, email: r.email, mailingAddress: r.mailing_address,
-          // Each reply's own time, so the merge applies a changed answer last.
-          at: r.updated_at || r.submitted_at,
-          // Her own link's row (migration 036): the merge answers that row by id.
-          guestId: r.guest_id || undefined,
-        }));
+        // Server snake_case → the merge's field names, through the ONE mapping
+        // (lib/guestMerge replyFromServerRow): her own link's guest_id rides
+        // along, so her reply answers her row whatever she typed.
+        const subs = rows.map(replyFromServerRow);
         const { guests: gs, merged, added, yesCount, withdrawn } = mergeGuestReplies(event.guests || [], subs);
         if (!dead) announceReplies(gs, merged + added, yesCount, withdrawn);
       } catch { /* offline or unauthorized — the local queue path still works */ }

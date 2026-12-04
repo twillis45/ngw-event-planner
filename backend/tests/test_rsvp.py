@@ -302,7 +302,9 @@ class _CountConn:
 def test_going_count_includes_replies_the_host_has_not_opened_yet():
     conn = _CountConn(5)
     assert asyncio.run(R._going_count(conn, "ev-1", 0)) == 5
-    sql, args = conn.calls[0]
+    # The count is the read of rsvp_submissions (a guest_links probe may come
+    # first: one person per guest row once 036 is there, 12/4/2026).
+    sql, args = next(c for c in conn.calls if "rsvp_submissions" in c[0])
     assert args == ("ev-1",)
     assert "rsvp_submissions" in sql and "distinct on" in sql.lower()
 

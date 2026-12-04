@@ -12,7 +12,7 @@
 // nudges, locking the count, updates) says so and opens the current app.
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { typingIn } from './layout.js';
-import { countEdit, modeEdit, addNamesEdit, nameLines, rsvpEdit, removeGuestEdit, plusOneEdit, kidsEdit, replyByEdit, replyByProblem, clearReplyByEdit, guestFieldEdit, mealEdit, listToggleEdit, kidsAddedLine, toldEdit, MEAL_CHOICES, guestListCsv, replyAlertsEdit, kidsCountEdit, sameGuestEdit } from '@app/lib/guestEdits';
+import { countEdit, modeEdit, addNamesEdit, nameLines, rsvpEdit, removeGuestEdit, plusOneEdit, kidsEdit, replyByEdit, replyByProblem, clearReplyByEdit, guestFieldEdit, mealEdit, listToggleEdit, kidsAddedLine, toldEdit, MEAL_CHOICES, guestListCsv, replyAlertsEdit, kidsCountEdit, sameGuestEdit, repliedAsEdit } from '@app/lib/guestEdits';
 import { formatPhoneUS, cleanEmail, phoneProblem, emailProblem } from '@app/lib/contactFormat';
 import { guestToldMap, isTold } from '@app/lib/guestTold';
 import { detectCoupleNames } from '@app/lib/guestSplit';
@@ -24,7 +24,7 @@ import { guestRowTags, findGuests, households, partyTotals, FIND_FROM, turnoutLi
 import { proposeReplyBy } from '@app/lib/replyBy';
 import { ALLERGENS, DIET_RULES } from '@app/lib/dietOptions';
 import { nudgeRowLine, nudgeDeliveryFor, wasInvited } from '@app/lib/replyNudge';
-import { renamedGuestPatch } from '@app/lib/guestMerge';
+import { renamedGuestPatch, repliedAsLine } from '@app/lib/guestMerge';
 import { guestHelperRoles } from '@app/lib/helperResponsibility';
 import { isCommApiConfigured, listSentMessages } from '@app/lib/commApi';
 import NudgeSheet from './NudgeSheet.jsx';
@@ -260,7 +260,7 @@ function GuestRow({ g, tags, onOpen, onReply, onRemove, selected, open, setOpen,
       </div>
       <button ref={ref} className="row guest" data-guest={g.id} aria-selected={selected || undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { st.current = null; set(rest, true); }}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } }}>
-        <span className="nm">{g.name}{tags && tags.length > 0 && <small data-tags>{tags.join(' · ')}</small>}</span>{replies && <span className={'val' + (r === 'yes' ? ' ok' : '')}>{REPLY[r]}</span>}
+        <span className="nm">{g.name}{tags && tags.length > 0 && <small data-tags>{tags.join(' · ')}</small>}{g.repliedAs && <small data-replied-as>{repliedAsLine(g.repliedAs)}</small>}</span>{replies && <span className={'val' + (r === 'yes' ? ' ok' : '')}>{REPLY[r]}</span>}
       </button>
     </div>
   );
@@ -540,6 +540,8 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const turnout = ev.invitesSentAt ? turnoutLine(ev) : null;
   const [whyTurnout, setWhyTurnout] = useState(false);
   const sameAsks = guests.filter((g) => g.maybeSameAs && guests.some((x) => x.id === g.maybeSameAs));
+  // Her reply came through her own invite with other details (owner, 12/4/2026).
+  const replyAsks = guests.filter((g) => g && g.repliedAs && repliedAsLine(g.repliedAs));
   const untold = notToldYet(ev);
   // Who sits where at 8 or more names (its own page, UX_12 §8a); guest photos
   // from the event day (the old sheet's rule). Each opens the host's own page.
@@ -696,6 +698,13 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
           </div>
         );
       })}
+      {!qs.length && byName && replyAsks.map((g) => (
+        <div className="grp" key={'as-' + g.id} data-replied-as-ask={g.id} role="group" aria-label={g.name + ' replied with other details'}>
+          <div className="row"><span className="nm">{g.name}<small>{repliedAsLine(g.repliedAs)}</small></span></div>
+          <button className="row gk-go" data-replied-as-use onClick={() => save(repliedAsEdit(ev, g.id, true))}><span className="nm">Use these details</span>{chev}</button>
+          <button className="row gk-go" data-replied-as-keep onClick={() => save(repliedAsEdit(ev, g.id, false))}><span className="nm">Keep yours</span>{chev}</button>
+        </div>
+      ))}
       {!qs.length && byName && untold && <p className="fine warn" data-untold>{untold.line}</p>}
       {/* A question screen stays one question (UX_12: 40 words or fewer); the path returns once it's answered. */}
       {!qs.length && <><h3 className="sh">Your guests, start to finish</h3>{pathEl}</>}
