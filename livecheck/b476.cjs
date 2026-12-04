@@ -17,7 +17,7 @@ const EV = { id: 'e2e-test-hold-turn', name: 'E2E_TEST_ Rosa’s 40th', type: 'B
   rsvpDeadline: dateIn(10), budget: [], timeline: [], totalBudget: 2400, venue: 'Lakeside Pavilion', venueCity: 'Annapolis', venueState: 'MD',
   vendors: [{ id: 'v1', name: 'Lakeside Pavilion', category: 'Venue', status: 'Booked', cost: 800, depositAmt: 200, depositPaid: true, email: 'events@example.com' }],
   guests: [{ id: 'g0', name: 'Rosa Test', email: 'rosa.test@example.com' }] };
-const rows = []; let bad = 0; const allErrs = []; let sends = 0;
+const rows = []; let bad = 0; const allErrs = []; let sends = 0; const writes = [];
 const rec = (k, ok, info) => { rows.push({ k, ok, ...info }); if (!ok) bad++; console.log((ok ? 'ok   ' : (ok === null ? 'skip ' : 'BAD  ')) + k + ' ' + JSON.stringify(info)); };
 
 const settle = async (p) => { await p.waitForFunction(() => { const s = document.querySelector('.splash'); if (!s) return true; const c = getComputedStyle(s); return c.display === 'none' || parseFloat(c.opacity) <= 0.01; }, null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1500); };
@@ -47,7 +47,7 @@ const film = ([sel, ms]) => new Promise((done) => { const out = []; const t0 = p
     p.on('pageerror', (e) => allErrs.push(`${w}x${h} pageerror: ` + String(e.message).slice(0, 160)));
     await p.route('**/*', (r) => { const q = r.request(); const u = new URL(q.url());
       if (/posthog/.test(u.host)) return r.fulfill({ status: 200, body: '{}' });
-      if (!['GET', 'HEAD', 'OPTIONS'].includes(q.method())) { if (!/sentry/.test(u.host)) sends++; return r.abort(); }
+      if (!['GET', 'HEAD', 'OPTIONS'].includes(q.method())) { writes.push(q.method() + ' ' + u.host + u.pathname); if (!/sentry|challenges\.cloudflare\.com/.test(u.host)) sends++; // Sentry pings and Turnstile's own background check (never ticked) are aborted and listed, not counted as app sends return r.abort(); }
       return r.continue(); });
     await p.addInitScript((e) => { navigator.share = async () => {}; try { navigator.clipboard.writeText = async () => {}; } catch {} window.open = () => null;
       try { if (window.top !== window || sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); } catch { return; }
@@ -69,6 +69,7 @@ const film = ([sel, ms]) => new Promise((done) => { const out = []; const t0 = p
     rec(at, res.every((r) => r.frames > 10 && r.moving === 0), { res });
     await ctx.close();
   }
-  rec('E errors + sends', allErrs.length === 0 && sends === 0, { errs: allErrs.slice(0, 8), sends });
+  const kinds = {}; for (const w of writes) kinds[w] = (kinds[w] || 0) + 1;
+  rec('E errors + sends', allErrs.length === 0 && sends === 0, { errs: allErrs.slice(0, 8), sends, abortedWrites: kinds });
   await b.close(); fs.writeFileSync(`${OUT}/results.json`, JSON.stringify(rows, null, 1)); console.log(bad ? `BAD ${bad}` : 'PASS');
 })();
