@@ -84,17 +84,38 @@ export async function emailInviteTo(event, guest, { subject, body, hostName, rep
   }
 }
 
-/** Guests the invite reached, by email or text: on each guest, the first send's date, and what went out. */
+/**
+ * Guests the invite reached, by email or text: on each guest, the first send's
+ * date, and what went out. `undo(current)` is the patch that takes this mark
+ * back (a text marked Sent, then Undo; renders frame r2-7b, 12/4/2026): each
+ * guest's invitedAt and invitedVia as they were, and the first-send fields if
+ * this mark set them. What changed on a guest since (a name) stays.
+ */
 export function invitesReachedEdit(event, reached, via, at, snapshot) {
   const ev = event || {};
-  return {
-    patch: {
-      guests: markInvited(ev.guests || [], reached, via, at),
-      ...(ev.invitesSentAt ? {} : { invitesSentAt: at, invitesSentVia: 'delivered' }),
-      ...(reached && reached.length ? { invitesSentMessage: snapshot } : {}),
-    },
-    msg: null,
+  const ids = new Set((reached || []).map((x) => x && x.id));
+  const was = new Map((ev.guests || []).filter((g) => g && ids.has(g.id)).map((g) => [g.id, g]));
+  const first = !ev.invitesSentAt;
+  const patch = {
+    guests: markInvited(ev.guests || [], reached, via, at),
+    ...(first ? { invitesSentAt: at, invitesSentVia: 'delivered' } : {}),
+    ...(reached && reached.length ? { invitesSentMessage: snapshot } : {}),
   };
+  const undo = (current) => {
+    const cur = current || {};
+    const back = {
+      guests: (cur.guests || []).map((g) => {
+        const w = g && was.get(g.id);
+        if (!w) return g;
+        const { invitedAt, invitedVia, ...rest } = g;
+        return { ...rest, ...('invitedAt' in w ? { invitedAt: w.invitedAt } : {}), ...('invitedVia' in w ? { invitedVia: w.invitedVia } : {}) };
+      }),
+    };
+    if (first && cur.invitesSentAt === at) Object.assign(back, { invitesSentAt: null, invitesSentVia: null });
+    if ('invitesSentMessage' in patch && JSON.stringify(cur.invitesSentMessage) === JSON.stringify(snapshot)) back.invitesSentMessage = ev.invitesSentMessage ?? null;
+    return back;
+  };
+  return { patch, msg: null, undo };
 }
 
 /**

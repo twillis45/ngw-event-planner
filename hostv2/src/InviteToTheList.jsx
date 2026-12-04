@@ -39,6 +39,9 @@ export default function InviteToTheList({ guests, told, textBody, canEmail, send
   const [queue, setQueue] = useState([]);
   const [oneOpen, setOneOpen] = useState(false);
   const [oneState, setOneState] = useState({});      // guest id → 'sending' | 'sent' | error text
+  // A TEXT COUNTS WHEN SHE MARKS IT SENT (coordinator ruling, 12/4/2026):
+  // opening the messages app records nothing; "Mark sent" does.
+  const [opened, setOpened] = useState({});          // guest id → her Text was opened
   const rows = inviteContacts(guests);
 
   const emailCount = r.email.length;
@@ -81,10 +84,9 @@ export default function InviteToTheList({ guests, told, textBody, canEmail, send
 
   const startTexts = () => { setQueue(r.text); setQueueAt(0); };
   const current = queueAt != null ? queue[queueAt] : null;
-  const textedOne = () => {
-    onReached([current], 'text');
-    setQueueAt((i) => i + 1);
-  };
+  const textedOne = () => { setOpened((m) => ({ ...m, [current.id]: true })); };
+  const markedOne = () => { onReached([current], 'text'); setQueueAt((i) => i + 1); };
+  const openedNow = !!current && !!opened[current.id];
 
   return (
     <div data-invite-list className={'si-list' + (disabled ? ' si-dis' : '')}>
@@ -155,8 +157,9 @@ export default function InviteToTheList({ guests, told, textBody, canEmail, send
           <div className="actions-row">
             {disabled
               ? <button className="cta" disabled>Text {current.name || 'them'}</button>
-              : <a className="cta" style={{ textDecoration: 'none' }} data-invite-text-one
+              : <a className={openedNow ? 'mini' : 'cta'} style={{ textDecoration: 'none' }} data-invite-text-one
                 href={smsHref(current, textBody)} onClick={textedOne}>Text {current.name || 'them'}</a>}
+            {openedNow && <button className="cta" data-invite-text-mark onClick={markedOne}>Mark sent</button>}
             <button className="mini" onClick={() => setQueueAt((i) => i + 1)}>Skip</button>
           </div>
         </div>
@@ -187,7 +190,10 @@ export default function InviteToTheList({ guests, told, textBody, canEmail, send
                   {g.phone && (disabled
                     ? <button className="mini" disabled>Text</button>
                     : <a className="mini" style={{ textDecoration: 'none' }} data-invite-one-text
-                      href={smsHref(g, textBody)} onClick={() => onReached([g], 'text')}>Text</a>)}
+                      href={smsHref(g, textBody)} onClick={() => setOpened((m) => ({ ...m, [g.id]: true }))}>Text</a>)}
+                  {g.phone && !disabled && opened[g.id] && !String(g.invitedVia || '').split('+').includes('text') && (
+                    <button className="mini" data-invite-one-mark onClick={() => onReached([g], 'text')}>Mark sent</button>
+                  )}
                   {/* FREEZE EXCEPTION (integrity, audit F-07, 12/3/2026): one reason per
                       guest; a mistyped address is "Check the address", not "No email". */}
                   {reachReason(g, { canEmail }) && <span className="of">{reachReason(g, { canEmail })}</span>}

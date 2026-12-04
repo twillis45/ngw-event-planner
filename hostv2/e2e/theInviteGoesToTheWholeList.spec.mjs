@@ -11,7 +11,7 @@
 // the same lib this screen calls; here the signed-out note is what renders.
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
-import { dateIn } from './fixtures.mjs';
+import { dateIn, standInForMessages } from './fixtures.mjs';
 
 const BASE = previewUrl(5255);
 const API = 'https://gold07-mock.invalid';
@@ -91,7 +91,15 @@ test('?parts=old · the guest list is invited: email where it can go, one text a
   expect(body.startsWith('Hi Jordan, ')).toBe(true);
   expect(body).toContain(`rsvp=${CODE}`);
 
+  // MIGRATED (coordinator ruling, 12/4/2026: a text counts when she marks it
+  // Sent; the Text tap proves nothing, UX_07/UX_08): opening messages records
+  // nothing, and "Mark sent" does.
+  await standInForMessages(page);
   await one.click();
+  await expect(block.locator('[data-invite-text-queue]')).toContainText('1 of 1: Jordan Ellis');
+  expect((await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0])).guests.find((g) => g.id === 'g2').invitedAt).toBeUndefined();
+  expect(await page.evaluate(() => (window.__NGW_TRACK__ || []).filter((t) => t.event === 'invite_sent'))).toEqual([]);
+  await block.locator('[data-invite-text-mark]').click();
   await expect(block).toContainText('That’s everyone with only a phone number.');
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
   const jordan = saved.guests.find((g) => g.id === 'g2');
@@ -183,7 +191,13 @@ test('?parts=old · one guest at a time: text a guest the batch would only email
   await expect(maya).toContainText('Not invited yet');
   const text = maya.locator('[data-invite-one-text]');
   expect((await text.getAttribute('href')).startsWith('sms:4105550101?&body=')).toBe(true);
+  // MIGRATED (coordinator ruling, 12/4/2026: a text counts when she marks it
+  // Sent; the Text tap proves nothing, UX_07/UX_08): opening messages records
+  // nothing, and "Mark sent" does.
+  await standInForMessages(page);
   await text.click();
+  await expect(maya).toContainText('Not invited yet');
+  await maya.locator('[data-invite-one-mark]').click();
   await expect(maya).toContainText('Invited by text');
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
   expect(saved.guests.find((g) => g.id === 'g1').invitedVia).toBe('text');

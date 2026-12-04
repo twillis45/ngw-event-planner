@@ -923,3 +923,18 @@ export const contrastOf = (locator) => locator.evaluate(async (el) => {
   const large = size >= 24 || (size >= 18.66 && weight >= 700);
   return { ratio: Math.round(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)) * 100) / 100, need: large ? 3 : 4.5, size };
 });
+
+// THE MESSAGES APP, STOOD IN FOR (12/4/2026). On a phone an sms: link opens
+// Messages and the page lives on; headless Chromium instead holds the page on
+// the external hand-off and later taps go nowhere. This stops the hand-off
+// only (React's own click handlers still run) and keeps each href it stopped,
+// so a spec can say what was opened. Call it once the page is loaded.
+export const standInForMessages = (page) => page.evaluate(() => {
+  if (window.__smsOpened) return;
+  window.__smsOpened = [];
+  window.addEventListener('click', (x) => {
+    const a = x.target && x.target.closest && x.target.closest('a[href^="sms:"]');
+    if (a) { x.preventDefault(); window.__smsOpened.push(a.getAttribute('href')); }
+  }, true);
+});
+export const smsOpened = (page) => page.evaluate(() => window.__smsOpened || []);
