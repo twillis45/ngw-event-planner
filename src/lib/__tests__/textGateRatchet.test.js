@@ -486,13 +486,7 @@ const ROOT = path.join(__dirname, '..', '..', '..');
 // docs/legal/SECURITY_POLICY_DRAFT.md with no app code in it. The page IS the
 // content. (policy-facts takes the same step for thePoliciesDescribeTheApp;
 // whichever merges second makes it 76.)
-// 76 → 77 (12/4/2026, a reply keeps the invited guest): aReplyKeepsTheInvitedGuest.test.js
-// sweeps src, hostv2/src and hostv4/src for a second server-row mapping, a
-// reply attached by name alone, and a guest email without guest_id. A census
-// of the source, not a behavior claim: the shell was one of the offenders, so
-// the sweep must read it. Its one behavior claim (the invite page sends her
-// token) is the e2e aReplyKeepsTheInvitedGuest.spec.mjs.
-const MAX_HOSTV2_TEXT_GATES = 77;
+const MAX_HOSTV2_TEXT_GATES = 76;
 
 const walk = (d, out = []) => {
   if (!fs.existsSync(d)) return out;

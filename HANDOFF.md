@@ -51,7 +51,7 @@ Before that, 2026-11-02 (sixtieth entry:
   9. The host's reply alert named her by what she typed.
 - **What the host sees now:** one row, a line "Replied as “Maggie A.” · email · phone", and "Use these details" / "Keep yours" (`lib/guestEdits` `repliedAsEdit`). The host's details stay until the host accepts.
 - **Server:** every email to a guest row whose saved address is the recipient now carries her own link; non-invite emails get `&g=` added to this event's `?rsvp=` links (`guest_links.her_link_in`). **No migration**: reads 036 only.
-- **Tests:** `aReplyKeepsTheInvitedGuest.test.js` (jest, with 3 sweeps), `backend/tests/test_reply_keeps_the_invited_guest.py`, `hostv2/e2e/aReplyKeepsTheInvitedGuest.spec.mjs`. All red on main first. The text-gate baseline is 76 → 77 (the sweep reads hostv2; the reason is in the log).
+- **Tests:** `aReplyKeepsTheInvitedGuest.test.js` (jest, with 3 sweeps), `backend/tests/test_reply_keeps_the_invited_guest.py`, `hostv2/e2e/aReplyKeepsTheInvitedGuest.spec.mjs`. All red on main first. The text-gate baseline stays 76: the new shell is proved by the e2e, not a source read.
 - **Not fixed (reported):** text/SMS invites still carry the shared link (there is no endpoint that mints a token for a text). The same-device local outbox carries `guestToken`, not `guestId`. Rows filled before this fix have no `contactFromReply` marker, so a withdrawn reply keeps that contact.
 
 ## December 3, 2026 (evening) — pescatarians alone get a fish main (branch `pescatarian-fish-main`, not merged)

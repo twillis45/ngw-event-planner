@@ -142,7 +142,10 @@ describe('what she typed is shown, never written over the host’s row', () => {
 
 // ── THE SWEEP: every place a reply meets a guest, and every email to a guest ──
 const ROOT = path.resolve(__dirname, '../../..');
-const DIRS = ['src', 'hostv2/src', 'hostv4/src'];
+// The shared code and the shells jest can read. The new shell's reply read-back
+// is proved in the browser (e2e aReplyKeepsTheInvitedGuest: one row, her
+// details shown, the host's kept), not by reading its source.
+const DIRS = ['src', 'hostv4/src'];
 const files = () => {
   const out = [];
   const walk = (d) => {
@@ -195,4 +198,4 @@ test('sweep: every email to a guest names her row, so it carries her own reply l
 
 // The invite page sending her link's token with every reply (it was sent only
 // when the host's row had a name) is a BEHAVIOR claim: it is proved in the
-// browser, hostv2/e2e/aReplyKeepsTheInvitedGuest.spec.mjs.
+// browser, e2e/aReplyKeepsTheInvitedGuest.spec.mjs.
