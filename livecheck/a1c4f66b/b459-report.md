@@ -30,3 +30,12 @@ I picked "100, Example Lane, Annapolis" and pressed Save. The plan stored venueS
 
 ## 5. What's New (_wn459.log, wn459/)
 "Version 2026.12.03.8 (a1c4f66) · What's new", 80 entries. The three .8 entries are first, at 7:30 PM EST: "A picked address keeps its ZIP", "Your invite's message stands apart from its tone choices" and "Your guest list says when you can nudge again".
+
+## Reruns of the four steps that timed out (rerun4/, run alone on .8)
+| Step | Result | vs baseline |
+|---|---|---|
+| sc-hostv2 (Guests, 390+1194, dark+light) | 4/4 pages clean: unnamed 0, side 0, errs 0; sheets 6/12 (390) and 6/23 (1194), ok 3 | same as 3f8bc7b5; only the count of blocked writes differs |
+| sc-hostv4 (Guests, 390+1194) | both pages clean, errs 0; tiny 3 at 390, lowC 2 at 1194 | identical to 3f8bc7b5 |
+| couples-hostv4 | 6/6 ok (pairs, paired, nopairs at 390 and 1194) | identical |
+| old-hostv4 (&guests=old) | both pages clean, errs 0 | one fewer press line ("✓ Your invite Sent to 9"), the same as on .6 (6eb0018a); not judged a regression |
+All four earlier failures were goto/click timeouts during the 2-hour full run. Run alone, none of them recur.
