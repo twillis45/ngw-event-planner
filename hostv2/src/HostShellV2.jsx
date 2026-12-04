@@ -322,6 +322,7 @@ import { isFoodPricesConfigured, getFoodPriceFactor } from '@app/lib/foodPrices'
 import { layerForLine, storePriceIndex, layerCoverage, coverageNote, storeSellsNoAlcohol, noAlcoholNote } from '@app/lib/priceLayers';
 import { storeTotalsOf, lineFigure, walkInRange, shoppingBar, splitBundles, storeMathLine } from '@app/lib/shoppingPriceRule';
 import { rowWords, amountLine } from './shoppingRowWords';
+import { trimGap, trimOrder, trimSkipNote } from '@app/lib/shoppingTrim';
 import { swipeIntent, swipeOutcome, swipeLabel } from './rowSwipe';
 import './shoppingList.css';
 import { isStorePricesConfigured, nearbyStores, parsePlace, storePrices, STORE_FAMILY, STORE_FAMILY_SHORT, STORE_FAMILY_TEACH } from '@app/lib/storePrices';
@@ -1130,8 +1131,10 @@ const OPEN_ON_LOAD = (() => {
   try {
     const u = new URL(window.location.href);
     const kind = u.searchParams.get('open');
-    // `?open=invite` lands on "Your invite" (11/24/2026).
-    if (kind !== 'pass' && kind !== 'settings' && kind !== 'invite') return null;
+    // `?open=invite` lands on "Your invite" (11/24/2026). `?open=trim` lands on
+    // the shopping list in trim mode (shopping package slice 6, 12/4/2026), the
+    // same as the budget panel's openShopping({ trim: true }).
+    if (kind !== 'pass' && kind !== 'settings' && kind !== 'invite' && kind !== 'trim') return null;
     u.searchParams.delete('open');
     window.history.replaceState(null, '', u.toString());
     return kind === 'invite' ? 'invite-design' : kind;
@@ -3748,6 +3751,9 @@ export default function HostShellV2() {
   // landscape and wider in the new shell's side layout, an opened shopping item
   // shows in a detail pane beside the list instead of in place.
   const shopPanes = shellSide && (bp === 'tablet-land' || bp === 'desktop');
+  // TRIM MODE (slice 6, owner-approved 12/4/2026): the budget panel's lit "Trim
+  // the shopping list" opens the list through openShopping({ trim: true }).
+  const [shopTrim, setShopTrim] = useState(OPEN_ON_LOAD === 'trim');
   // A row being swiped at the store ({ id, dx, dir }), and the gesture's own
   // bookkeeping. `swipedAt` swallows the click a finished swipe would send.
   const [rowSwipe, setRowSwipe] = useState(null);
@@ -6176,6 +6182,7 @@ export default function HostShellV2() {
   // `?open=invite` under ?parts=new lands on the kit's "Your invite", its name
   // (audit F-24, 12/3/2026); "Design this page" is one tap down from it.
   const [sheet, setSheet] = useState(() => (OPEN_ON_LOAD === 'invite-design' && partsNew && guestsKitOn ? { kind: 'guests-kit', page: 'invite' }
+    : OPEN_ON_LOAD === 'trim' ? { kind: 'food', legacy: true }
     : OPEN_ON_LOAD ? { kind: OPEN_ON_LOAD } : null));   // deep-link landing: {kind, focus}
   // (Here, after `sheet`: an effect reading state declared later crashes the shell at boot.)
   // THE DECIDED LINE CLEARS ON HER NEXT ACTION (owner, render 2, 11/24/2026):
@@ -9161,6 +9168,23 @@ export default function HostShellV2() {
   const openInstacart = (url) => {
     if (appleTouch()) { try { window.location.assign(url); return; } catch (_e) { /* fall back to a tab */ } }
     try { window.open(url, '_blank'); } catch (_e) { /* same-tab nav is fine */ }
+  };
+  // Trim mode ends when the food page closes or another sheet replaces it.
+  // (Declared here, below `sheet`: its dependency list reads it on every render.)
+  useEffect(() => { if (!sheet || sheet.kind !== 'food') setShopTrim(false); }, [sheet && sheet.kind]); // eslint-disable-line react-hooks/exhaustive-deps
+  // ── THE ONE ENTRY TO THE SHOPPING LIST (shopping package slice 6) ─────────
+  // openShopping({ trim: true }) opens the food page on its list in trim mode:
+  // the gap pinned on top, the lines biggest first. Any other open is the list
+  // as it always is.
+  // The budget panel's "Trim the shopping list" (branch budget-panel) calls it.
+  // eslint-disable-next-line no-unused-vars
+  const openShopping = (opts) => {
+    setShopTrim(!!(opts && opts.trim));
+    setShopStore(null);
+    setFoodTune(null);
+    // `legacy`: the whole food page with its list (under the part pages, a bare
+    // `food` is Food's part page, which has no list to trim).
+    setSheet({ kind: 'food', legacy: true });
   };
   // ── THE LIST AS TEXT, FOR THE SHARE SHEET (shopping package, 12/4/2026) ──
   // The same engines as Print and the old Copy (foodShopItems +
@@ -24349,6 +24373,24 @@ export default function HostShellV2() {
                 <Panel on={panels}>
                 {/* THE LIST, SECTION 4 OF THE ONE PAGE (owner, 11/24/2026): always
                     open now, so it has no Done of its own. */}
+                {shopTrim && (() => {
+                  // ── THE GAP, PINNED (slice 6): the same expected and budget the
+                  // panel reads (hostSpending + expectedHeadroom). Live: a skip or
+                  // a smaller amount moves it. Amber over; green once it's inside.
+                  const gap = trimGap(money);
+                  if (!gap) return null;
+                  return (
+                    <div className={'trim-gap ' + gap.state} data-trim-gap={gap.state} role="status" aria-live="polite">
+                      <div className="tg-t">
+                        <b>{gap.head}</b>
+                        <span className="tg-s">{gap.sub}</span>
+                      </div>
+                      {gap.state === 'over'
+                        ? <button type="button" className="mini" onClick={() => setShopTrim(false)}>Done</button>
+                        : <button type="button" className="cta" onClick={() => { setShopTrim(false); closeSheet(); }}>Back to plan</button>}
+                    </div>
+                  );
+                })()}
                 <div className="shelf-label shop-head" data-food-section="list">
                   <span>The list</span>
                   {/* SHARE, ONE QUIET HEADER BUTTON (approved renders, 12/4/2026).
@@ -24528,7 +24570,8 @@ export default function HostShellV2() {
                   const runRange = walkInRange(runLeft, event, shopStoreTotals);
                   const runLo = runRange.lo;
                   const runHi = runRange.hi;
-                  const groups = (foodPlan.groups && foodPlan.groups.length ? foodPlan.groups : [...new Set(items.map(it => it.group || 'Other'))]);
+                  const TRIM_G = 'Biggest first while you trim';
+                  const groups = shopTrim ? [TRIM_G] : (foodPlan.groups && foodPlan.groups.length ? foodPlan.groups : [...new Set(items.map(it => it.group || 'Other'))]);
                   // The one group that carries the no-alcohol note: the first
                   // one holding an alcohol line, so it is said once.
                   const noAlcoholGroup = noAlcoholHere
@@ -24570,7 +24613,7 @@ export default function HostShellV2() {
                     return out;
                   })();
                   const groupRows = groups.map(g => {
-                    const gItems = items.filter(it => (it.group || 'Other') === g);
+                    const gItems = g === TRIM_G ? trimOrder(items, shopStoreTotals) : items.filter(it => (it.group || 'Other') === g);
                     if (!gItems.length) return null;
                     const gActive = gItems.filter(it => !it.skipped);
                     // A TAG ON EVERY LINE SAYS NOTHING (owner, 12/2/2026): the list carries
@@ -24593,7 +24636,7 @@ export default function HostShellV2() {
                     // Accordion (never-dense): a group opens when tapped, when a
                     // deep-link targets one of its lines, or while tuning one.
                     const focusHere = gItems.some(it => it.id === sheet.focus || it.id === foodTune);
-                    const isOpen = !!foodGroupsOpen[g] || focusHere || !!shopStore; // run mode opens the shelves
+                    const isOpen = !!foodGroupsOpen[g] || focusHere || !!shopStore || g === TRIM_G; // run and trim modes open the shelves
                     const gDone = gBought === gActive.length;
                     // A FINISHED GROUP COLLAPSES (owner, render 8b, 11/24/2026):
                     // one green row until she reopens it. Not in a store run (it
@@ -24604,7 +24647,7 @@ export default function HostShellV2() {
                       if (gItems.some(it => it.id === foodTune)) setFoodTune(null);
                       if (gItems.some(it => it.id === sheet.focus)) setSheet(sh => (sh ? { ...sh, focus: null } : sh));
                     });
-                    if (gDone && gActive.length > 0 && !shopStore && !focusHere && !gReopened) {
+                    if (gDone && gActive.length > 0 && !shopStore && !shopTrim && !focusHere && !gReopened) {
                       return (
                         <DoneFold key={g} text={`${g} · all ${gActive.length} bought` + (gMoneyText ? ' · ' + gMoneyText : '')}
                           onOpen={() => { reopened.reopen('shop:' + g); setFoodGroupsOpen(m => ({ ...m, [g]: true })); }} />
@@ -24857,7 +24900,7 @@ export default function HostShellV2() {
                                 setRowSwipe(null);
                                 const out = swipeOutcome({ dx: r.dx, pointerType: r.pointerType }, it, got);
                                 if (out === 'bought') patchEvent({ foodGot: { ...(event.foodGot || {}), [it.id]: true } }, name + ' bought');
-                                else if (out === 'skip') patchEvent({ foodSkip: { ...(event.foodSkip || {}), [it.id]: true } }, name + ' skipped and out of the total');
+                                else if (out === 'skip') patchEvent({ foodSkip: { ...(event.foodSkip || {}), [it.id]: true } }, shopTrim ? trimSkipNote(it, shopStoreTotals) : name + ' skipped and out of the total');
                                 else if (out === 'remove') patchEvent({ foodAdd: (event.foodAdd || []).filter((a) => a.id !== it.id) }, name + ' removed');
                               }}
                               onPointerCancel={() => { swipeRef.current = null; setRowSwipe(null); }}>
@@ -25247,7 +25290,7 @@ export default function HostShellV2() {
                                 )}
                                 <button type="button" className="mini fo-skipb" onClick={() => {
                                   setFoodTune(null);
-                                  patchEvent({ foodSkip: { ...(event.foodSkip || {}), [it.id]: true } }, name + ' skipped and out of the total.');
+                                  patchEvent({ foodSkip: { ...(event.foodSkip || {}), [it.id]: true } }, shopTrim ? trimSkipNote(it, shopStoreTotals) : name + ' skipped and out of the total.');
                                 }}>Skip {name}</button>
                               </div>
                               <p className="fo-note">Takes it out of the total. Tap its row to bring it back.</p>

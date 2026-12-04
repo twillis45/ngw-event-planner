@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-04",
+    "headline": "Trim the shopping list to fit your budget",
+    "bullets": [
+      "When your expected total runs over your budget, you can open the shopping list in trim mode. A line at the top says how far over you are, using the same figures as Your money, and updates as you go.",
+      "The list shows the biggest costs first, with essentials after the rest. Skipping an item says how much it took off, with Undo.",
+      "Once you’re inside your budget the line turns green, with a way back to your plan."
+    ]
+  },
+  {
+    "date": "2026-12-04",
     "headline": "An item opens beside your list on an iPad",
     "bullets": [
       "On an iPad turned sideways, tapping an item on your shopping list opens it in its own pane beside the list, with its one action at the top.",
