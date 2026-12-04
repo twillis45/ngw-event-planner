@@ -132,6 +132,64 @@ describe('B. a 401 is never read as "signed out" without asking the account', ()
   });
 });
 
+// A RENEWAL THAT COULDN'T REACH THE ACCOUNT IS NOT A SIGN-OUT (PR #464,
+// 12/4/2026; class A: a cause it never checked). On a 401, authedFetch asks
+// the account to renew. When that ask fails on the network (offline, a fetch
+// that threw, a timeout), the account never answered, so "signed out" was a
+// guess. It now rejects the way a dropped connection does, and each reader
+// says what it says for a lost connection. Only the account refusing the
+// renewal still reads as signed out.
+describe('B2. a renewal that could not reach the account is never "signed out"', () => {
+  const run = async (refresh, { online = true } = {}) => {
+    jest.resetModules();
+    process.env.REACT_APP_GUEST_MESSAGES_API_URL = 'https://api.example.invalid';
+    process.env.REACT_APP_API_BASE_URL = 'https://api.example.invalid';
+    jest.doMock('../supabaseClient', () => ({
+      isSupabaseConfigured: () => true,
+      supabase: { auth: { getSession: async () => ({ data: { session: { access_token: 'held' } } }), refreshSession: refresh } },
+    }));
+    const was = Object.getOwnPropertyDescriptor(window.navigator, 'onLine');
+    Object.defineProperty(window.navigator, 'onLine', { configurable: true, get: () => online });
+    global.fetch = jest.fn(async () => ({ status: 401, ok: false, json: async () => ({}) }));
+    try {
+      const { authedFetch } = require('../apiAuth');
+      let thrown = null; let res = null;
+      try { res = await authedFetch('https://api.example.invalid/x', { method: 'GET' }); } catch (e) { thrown = e; }
+      const gm = require('../api/guestMessages');
+      const read = await gm.fetchGuestThreads('ev1');
+      return { thrown, res, read };
+    } finally {
+      if (was) Object.defineProperty(window.navigator, 'onLine', was); else delete window.navigator.onLine;
+      delete global.fetch;
+      jest.dontMock('../supabaseClient');
+    }
+  };
+  const UNREACHED = [
+    ['the renewal request threw (offline mid-request)', async () => { throw new TypeError('Failed to fetch'); }, {}],
+    ['the renewal timed out', async () => { const e = new Error('The operation timed out.'); e.name = 'TimeoutError'; throw e; }, {}],
+    ['the renewal was aborted', async () => { const e = new Error('aborted'); e.name = 'AbortError'; throw e; }, {}],
+    ['supabase-js reported a fetch that never reached it', async () => ({ data: { session: null }, error: Object.assign(new Error('Failed to fetch'), { name: 'AuthRetryableFetchError', status: 0 }) }), {}],
+    ['the device is offline', async () => ({ data: { session: null }, error: null }), { online: false }],
+  ];
+  test.each(UNREACHED)('SWEEP: %s: rejects as a lost connection, and a host read says unavailable, never signed-out', async (_n, refresh, opts) => {
+    const { thrown, res, read } = await run(jest.fn(refresh), opts);
+    expect(res).toBeNull();
+    expect(thrown).toBeInstanceOf(TypeError);
+    expect(read).toEqual({ ok: false, reason: 'unavailable' });
+  });
+  const REFUSED = [
+    ['the account refused the renewal', async () => ({ data: { session: null }, error: Object.assign(new Error('Invalid Refresh Token: Refresh Token Not Found'), { name: 'AuthApiError', status: 400 }) })],
+    ['the account answered with no session', async () => ({ data: { session: null }, error: null })],
+    ['renewal broke for a reason that is not the network', async () => { throw new TypeError('refreshSession is not a function'); }],
+  ];
+  test.each(REFUSED)('%s: that one is signed out', async (_n, refresh) => {
+    const { thrown, res, read } = await run(jest.fn(refresh));
+    expect(thrown).toBeNull();
+    expect(res.status).toBe(401);
+    expect(read).toEqual({ ok: false, reason: 'signed-out' });
+  });
+});
+
 describe('C. signing out is this device’s own', () => {
   test('SWEEP: every supabase sign-out in both apps passes scope: local', () => {
     const files = [...walk(join(ROOT, 'src')), ...walk(join(ROOT, 'hostv2', 'src')), ...walk(join(ROOT, 'hostv4', 'src'))].filter((f) => !/supabaseClient/.test(f));
@@ -168,6 +226,38 @@ describe('D. every send goes through the one gate, at the API layer', () => {
       return /fetch\([^)]*(\/channels\/[^)]*\/messages|\/announcements|helper-links\/email)/.test(src);
     }).map(rel);
     expect(bad).toEqual([]);
+  });
+
+  // SWEEP: the gate is loaded only when something sends (PR #464, CI
+  // guestPayloadGate, 12/4/2026). announcements.js serves the guest's invite
+  // (fetchInviteAnnouncements) and the host's post; importing the gate up
+  // front pulled sendGate -> api/events -> planCalendar -> the playbook corpus
+  // into every guest's download. A sender loads the gate when it sends; a
+  // module a guest page uses never reaches it, or the plan store, statically.
+  const HEAVY = ['src/lib/sendGate.js', 'src/lib/api/events.js', 'src/lib/api/syncState.js', 'src/lib/playbooks/index.js'];
+  const staticClosure = (start) => {
+    const seen = new Set();
+    const stack = [join(ROOT, start)];
+    while (stack.length) {
+      const f = stack.pop();
+      if (seen.has(f)) continue;
+      seen.add(f);
+      const src = readFileSync(f, 'utf8');
+      for (const m of src.matchAll(/^\s*(?:import|export)\s[^;]*?from\s*['"](\.[^'"]+)['"]/gm)) {
+        const base = join(f, '..', m[1]);
+        const hit = ['', '.js', '.jsx', '.mjs', '/index.js'].map((e) => base + e).find((c) => { try { return statSync(c).isFile(); } catch { return false; } });
+        if (hit) stack.push(hit);
+      }
+    }
+    return [...seen].map(rel);
+  };
+  const LOADS_LIGHT = [
+    ...SENDING.map(([f]) => f),
+    // What the guest's invite page uses (hostv2 InviteV2, GuestAskV2, GuestPhotosV2, GuestUpdatesV2).
+    'src/lib/api/rsvp.js', 'src/lib/api/guestMessages.js', 'src/lib/api/guestPhotos.js', 'src/lib/api/hostPhoto.js',
+  ];
+  test.each(LOADS_LIGHT)('SWEEP: %s never loads the send gate or the plan store up front', (f) => {
+    expect(staticClosure(f).filter((m) => HEAVY.includes(m))).toEqual([]);
   });
 
   test('a gated email is never posted, and the run stops with the gate’s one sentence', async () => {

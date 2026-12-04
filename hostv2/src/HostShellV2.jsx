@@ -371,7 +371,7 @@ import { buildVendorBriefPayload } from '@app/lib/vendorBrief';
 import { buildVendorDetailsMessage, vendorGreetingName, detailsSmsHref, detailsMailtoHref, draftSmsHref } from '@app/lib/vendorDetailsMessage';
 import { summarizeWhoIsConfirmed, whoIsConfirmedLines, whoIsConfirmedGroups } from '@app/lib/whoIsConfirmed';
 import { mintVendorBriefLinkResult, mintStatusClass, isVendorBriefApiConfigured, fetchVendorConfirmations } from '@app/lib/api/vendorBrief';
-import { isSendGated } from '@app/lib/sendGate';
+import { isSendGated } from '@app/lib/sendGated';
 import { mintHelperLinkResult, isHelperLinkApiConfigured, fetchHelperConfirmations, emailHelperJob, helperEmailWords } from '@app/lib/api/helperLink';
 import { helperJobMessage, helperLinkPatch, helperHandoffPatch, helperMintWhy } from '@app/lib/helperJob';
 import { appEmailWords, messageEmailResult } from '@app/lib/appEmail';

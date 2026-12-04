@@ -13,7 +13,7 @@ import { publicAppUrl } from './publicAppUrl';
 import { markInvited } from './inviteBatch';
 import { markNudged } from './replyNudge';
 import { messageEmailResult } from './appEmail';
-import { isSendGated, GATE_RETRYABLE } from './sendGate';
+import { isSendGated, GATE_RETRYABLE } from './sendGated';
 
 // ─── EACH REFUSAL SAYS WHAT TO DO (Guests path audit 12/3/2026, F-11) ───────
 // A 403 is one of two refusals (backend communication.py): the guest's address

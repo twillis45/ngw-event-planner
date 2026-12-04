@@ -44,18 +44,53 @@ export async function isSignedIn() {
 // Signed in, the owner read "Sign in to post updates" on Messages: the server
 // refused the token this device still held (a sign-out on another device, or
 // a token that ran out while the iPad slept), and every host read turned that
-// 401 into "Sign in to…" while the shell still showed her signed in. Every
-// host read that can say "signed out" comes through here: on a 401 with a
-// session held, the session is renewed once and the request asked again. If
+// 401 into "Sign in to…" while the shell still showed the owner signed in.
+// Every host read that can say "signed out" comes through here: on a 401 with
+// a session held, the session is renewed once and the request asked again. If
 // the account refuses the renewal, supabase-js signs this device out
-// (SIGNED_OUT), so the shell and every page then agree that she is signed out.
+// (SIGNED_OUT), so the shell and every page then agree on it.
+//
+// A RENEWAL THAT NEVER REACHED THE ACCOUNT IS NOT A REFUSAL (PR #464). Offline,
+// a fetch that threw, a timeout: the account never answered, so the 401 is not
+// evidence of a sign-out. That case rejects the way a dropped connection does
+// (a TypeError), and each reader says what it says for a lost connection.
+export class RenewalUnreachable extends TypeError {
+  constructor(cause) {
+    super('Failed to fetch: couldn’t reach the account to renew the sign-in');
+    this.name = 'RenewalUnreachable';
+    this.cause = cause;
+  }
+}
+
+const NETWORK_WORDS = /failed to fetch|network|load failed|timed? ?out/i;
+const unreachable = (err) => {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return true;
+  if (!err) return false;
+  if (err.name === 'AbortError' || err.name === 'TimeoutError') return true;
+  // supabase-js reports a fetch that got no answer as AuthRetryableFetchError
+  // with status 0; a 5xx it also marks retryable is the server answering.
+  if (err.name === 'AuthRetryableFetchError') return !(err.status >= 400);
+  // A fetch that threw says so in its words (Chrome "Failed to fetch", Safari
+  // "Load failed", Firefox "NetworkError…"); any other TypeError is a bug, not
+  // the network, so it never reads as a lost connection.
+  return NETWORK_WORDS.test(String(err.message || ''));
+};
+
 export async function authedFetch(url, init = {}) {
   const withToken = async () => ({ ...init, headers: { ...(init.headers || {}), ...(await authHeaders()) } });
   const res = await fetch(url, await withToken());
   if (!res || res.status !== 401 || !isSupabaseConfigured() || !supabase) return res;
   if (!(await accessToken())) return res;
   let renewed = null;
-  try { const { data } = await supabase.auth.refreshSession(); renewed = data && data.session; } catch { renewed = null; }
-  if (!renewed) return res;
-  return fetch(url, await withToken());
+  let failure = null;
+  try {
+    const { data, error } = await supabase.auth.refreshSession();
+    renewed = data && data.session;
+    failure = error || null;
+  } catch (e) {
+    failure = e || new TypeError('Failed to fetch');
+  }
+  if (renewed) return fetch(url, await withToken());
+  if (unreachable(failure)) throw new RenewalUnreachable(failure);
+  return res; // the account answered and refused: the 401 stands
 }

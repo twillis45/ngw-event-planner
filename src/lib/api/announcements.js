@@ -9,7 +9,7 @@
 // posting returns { ok:false, status, reason } with the server's own sentence,
 // so a limit is said in the server's words.
 import { authHeaders, authedFetch, isSignedIn } from '../apiAuth';
-import { gateSend, isSendGated } from '../sendGate';
+import { gateSend, isSendGated } from '../sendGated';
 
 const BASE = process.env.REACT_APP_API_BASE_URL;
 const enc = encodeURIComponent;
