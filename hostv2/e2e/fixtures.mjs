@@ -54,12 +54,39 @@ export const withGuestsOld = (url) => {
   const joined = path + (path.includes('?') ? '&' : '?') + 'guests=old';
   return hash != null ? joined + '#' + hash : joined;
 };
+// THE OLD SHELL AND THE OLD SHEETS, ONE RELEASE MORE (owner, 12/1/2026). The
+// new shell and the part pages are the default; a spec written against the
+// views they replaced declares `test.use({ shellOld: true, partsOld: true })`
+// and every page load it makes carries ?shell=old&parts=old, unless that load
+// names its own shell= or parts= (a test of the new views says ?shell=new or
+// ?parts=new and keeps it). A page a spec makes itself (browser.newContext,
+// or a spec that does not use this fixture) wraps its address in
+// withOldViews. When the fallback retires, those pins go with it.
+const withParam = (url, key, value) => {
+  const s = String(url == null ? '' : url);
+  if (/^(about|data|blob|mailto|javascript):/i.test(s)) return s;
+  const [path, hash] = s.split('#');
+  if (new RegExp('[?&]' + key + '=').test(path)) return s;
+  const joined = path + (path.includes('?') ? '&' : '?') + key + '=' + value;
+  return hash != null ? joined + '#' + hash : joined;
+};
+export const withShellOld = (url) => withParam(url, 'shell', 'old');
+export const withPartsOld = (url) => withParam(url, 'parts', 'old');
+export const withOldViews = (url) => withPartsOld(withShellOld(url));
 export const test = base.extend({
   guestsOld: [false, { option: true }],
-  page: async ({ page, guestsOld }, use) => {
-    if (guestsOld) {
+  shellOld: [false, { option: true }],
+  partsOld: [false, { option: true }],
+  page: async ({ page, guestsOld, shellOld, partsOld }, use) => {
+    if (guestsOld || shellOld || partsOld) {
       const go = page.goto.bind(page);
-      page.goto = (url, opts) => go(withGuestsOld(url), opts);
+      page.goto = (url, opts) => {
+        let u = url;
+        if (guestsOld) u = withGuestsOld(u);
+        if (shellOld) u = withShellOld(u);
+        if (partsOld) u = withPartsOld(u);
+        return go(u, opts);
+      };
     }
     await page.route('https://e2e-mock.invalid/**',
       (route) => route.fulfill({ status: 200, json: { ok: true } }));
@@ -232,16 +259,73 @@ export const settled = (page) =>
 // wrong about the product.
 // THE GUESTS KIT IS A LAYER, NOT A .sheet (G2c-2c, the kit is the default
 // Guests door): it counts as the open section here, and closeKitLayer below
-// takes it down before a helper walks to the next door.
+// takes it down before a helper walks to the next door. A part page (the
+// default since 12/1/2026; ?parts=old keeps the sheets) is the same kind of
+// layer and counts the same way.
 export const sheetSettled = (page, timeout = 15_000) =>
   page.waitForFunction(() => {
-    const sh = document.querySelector('.sheet') || document.querySelector('[data-guests-kit]');
+    const sh = document.querySelector('.sheet') || document.querySelector('[data-guests-kit]') || document.querySelector('[data-parts-kit]');
     if (!sh) return false;
     const cs = getComputedStyle(sh);
     if (cs.display === 'none' || cs.visibility === 'hidden') return false;
     if (parseFloat(cs.opacity) < 0.99) return false;        // still sliding in
     return (sh.innerText || '').trim().length > 40;          // and it has content
   }, null, { timeout });
+
+// THE OPEN PART'S SURFACE (flip triage, 12/2/2026): a part page or the guests
+// kit under the new default, the .sheet under ?parts=old (and every section
+// that is still a sheet, e.g. Your plans). A part page with a card open over it
+// is data-under and inert, so the card is the surface. partTitle is that
+// surface's title: #sheet-title on a sheet, the page's h1 on a part page.
+export const partSurface = (page) =>
+  page.locator('.sheet, [data-parts-kit]:not([data-under]), [data-guests-kit]').last();
+export const partTitle = (page) =>
+  page.locator('.sheet #sheet-title, [data-parts-kit]:not([data-under]) h1.lt, [data-guests-kit] h1.lt').last();
+
+// DESIGN THIS PAGE IS ONE TAP DOWN FROM YOUR INVITE (audit F-24, 12/3/2026):
+// `?open=invite` on the default path lands on the Guests kit's Your invite, by
+// its name; its "Design this page" row opens the design page, as she would.
+export const openInviteDesign = async (page, timeout = 10_000) => {
+  await expect(partTitle(page)).toHaveText('Your invite', { timeout });
+  await page.locator('[data-guests-kit="invite"] [data-open-design]').click({ timeout });
+  await expect(partTitle(page)).toHaveText('Design this page', { timeout });
+};
+
+// A STEP ON AN OPEN PART PAGE'S PATH (flip triage, 12/2/2026). Below 1440 the
+// path is folded to one "Start to finish" row; a spec that taps a step unfolds
+// it first, as she would. From 1440 (or on the checklist) it stands open.
+export const partStep = async (page, part, key) => {
+  const kit = page.locator(`[data-parts-kit="${part}"]:not([data-under])`);
+  const fold = kit.locator('[data-path-fold] button');
+  if (await fold.count() && (await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
+  const step = kit.locator(`[data-path] [data-step="${key}"]`);
+  await step.waitFor({ state: 'visible', timeout: 10_000 });
+  return step;
+};
+
+// THE FOOD SHEET, ONE TAP DOWN FROM THE FOOD PAGE (flip triage, 12/2/2026).
+// The food page keeps the old sheet's controls (the list, Shop, Search
+// Instacart, the menu's answers) one tap down: its step opens the sheet over
+// the page. Under ?parts=old the Food door already opened the sheet, so this is
+// a no-op there. Returns the open surface.
+// With no step named it takes ⋯ > "Everything on one page", which every food
+// page has (a repast with nothing to buy has no shopping-list step).
+export const toFoodSheet = async (page, step = null) => {
+  // The page (or, under ?parts=old, the sheet) mounts a beat after the door.
+  await page.locator('[data-parts-kit="food"], .sheet [data-food-section]').first()
+    .waitFor({ state: 'attached', timeout: 8000 }).catch(() => {});
+  const kit = page.locator('[data-parts-kit="food"]:not([data-under])');
+  if (await kit.count()) {
+    if (step) await (await partStep(page, 'food', step)).click();
+    else {
+      await kit.getByRole('button', { name: 'More', exact: true }).first().click();
+      await page.locator('[data-more="food"] [data-row="everything"]').click();
+    }
+    await expect(page.locator('[data-parts-kit="food"]')).toHaveAttribute('data-under', '');
+    await settled(page);
+  }
+  return partSurface(page);
+};
 
 // ─── THE PHONE'S PILL TUCKS AWAY ON SCROLL DOWN (owner ruling 5, 11/23/2026) ─
 // It comes back when she scrolls up, so a door that starts on the pill first
@@ -262,6 +346,49 @@ export const revealBar = async (page) => {
 // The new shell's four tabs (?shell=new, owner 11/29/2026) are a door too.
 const anyDoor = (page, timeout = 15_000) =>
   page.locator('.srail-row, [data-tt-bar], [data-shell-tabs], .ev-eyebrow').first().waitFor({ state: 'attached', timeout });
+
+// AN OPEN SHEET IS CLOSED BEFORE A DOOR IS WALKED (flip triage C5, 12/2/2026):
+// at 768 the rail sits under the open sheet's scrim, so ☰ and the rail rows
+// take no click. Blur first (a focused field keeps Escape), then Escape, up to
+// twice (a sheet opened from inside another closes back to the first).
+const closeOpenSheets = async (page) => {
+  for (let i = 0; i < 2 && await page.locator('.sheet').count(); i++) {
+    await page.evaluate(() => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); });
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+  }
+};
+// A section's rail row, by its words (flip triage C7): never the plan switcher,
+// whose label carries the plan's own name ("Your plans. This one: Ask Probe
+// Party" matched "Ask"), and the one a host can see when the label is twice
+// in the page (the sidebar's hidden copy matched first).
+const railRow = (page, name) => page.locator('.srail-row:not([data-shell-plan])', { hasText: name });
+const openRailRow = async (page, name, timeout) => {
+  const rail = railRow(page, name);
+  await closeOpenSheets(page);
+  // Decide by the menu's own state, not the rows': a sidebar still sliding shut
+  // counts its rows as visible for a beat, and a click then lands on a row
+  // that goes hidden (p1, tablet, after goToStage). openShellMenu is a no-op
+  // when the menu is already open.
+  if (await page.locator('[data-shell-menu]').isVisible()) {
+    await openShellMenu(page, timeout);
+  }
+  const seen = rail.filter({ visible: true }).first();
+  await seen.waitFor({ state: 'visible', timeout });
+  await seen.click({ timeout });
+};
+
+// THE IPAD UPRIGHT'S SIDEBAR SLIDES IN (the new shell's pane, the default
+// since 12/1/2026): its rows are in the page but inert until the menu button
+// opens it, so a helper that walks the rail opens it first, as she would. A
+// no-op where the sidebar is always showing or there is none.
+const openShellMenu = async (page, timeout = 8000) => {
+  const btn = page.locator('[data-shell-menu]');
+  if (!(await btn.count()) || (await btn.first().getAttribute('aria-expanded')) === 'true') return;
+  await btn.first().click({ timeout });
+  await page.locator('[data-shell-side]').first().waitFor({ state: 'visible', timeout });
+  await page.waitForTimeout(300);   // its slide in
+};
 
 // The Guests kit covers the whole stage, the rail and the bar included, so a
 // helper that walks to another door closes it first: Escape closes a kit
@@ -292,15 +419,12 @@ export const openSectionByName = async (page, name, opts = {}) => {
   const timeout = opts.timeout || 8000;
   await anyDoor(page);
   await closeKitLayer(page);
-  const rail = page.locator('.srail-row', { hasText: name });
   if (await page.locator('.srail-row').count()) {
     // THE NEW SHELL'S ONE-PANE DOOR (?shell=new at 601-1023, 12/2/2026): the
-    // rail is drawn but tucked away behind "Show places"; open it first.
-    if (!(await rail.first().isVisible()) && await page.locator('[data-shell-menu]').isVisible()) {
-      await page.locator('[data-shell-menu]').click({ timeout });
-      await rail.first().waitFor({ state: 'visible', timeout });
-    }
-    await rail.first().click({ timeout });
+    // rail is drawn but tucked away behind "Show places"; open it first
+    // (main's invite-swatch-proximity hunk), with any open sheet closed (C5)
+    // and the row a host can see (C7).
+    await openRailRow(page, name, timeout);
   } else if (await page.locator('[data-shell-tabs]').count()) {
     // THE NEW SHELL'S PHONE DOOR (?shell=new, #363): every section is a row on
     // Your plan (theNewShellKeepsEveryFeature), so the walk is the tab, then the row.
@@ -359,6 +483,23 @@ export const openEventsSheet = async (page, opts = {}) => {
   // batch E), and the event switcher lives in the board's header: on a stage
   // without it, step to Plan first, as she would.
   await anyDoor(page);
+  // The new shell (the default since 12/1/2026): her plan's name at the top of
+  // the sidebar opens her plans (UX_13 §1). Behind ☰ where the sidebar slides in.
+  const plan = page.locator('[data-shell-plan]');
+  if (await plan.count()) {
+    await closeKitLayer(page);
+    await openShellMenu(page, timeout);
+    await plan.first().click({ timeout });
+    return;
+  }
+  // The new shell's phone: the plan's name is the title on Next step; from
+  // another tab, step there first, as she would.
+  const tabs = page.locator('[data-shell-tabs]');
+  if (await tabs.count()) {
+    await closeKitLayer(page);
+    if (await page.locator('.sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
+    await tabs.getByRole('button', { name: 'Next step', exact: true }).click({ timeout });
+  }
   if (!(await page.locator('[data-tt-title], .ev-eyebrow').count())) await goToStage(page, 'Plan');
   // Wait for the board's header, whichever layout it is, before choosing.
   await page.locator('[data-tt-title], .ev-eyebrow').first().waitFor({ timeout });
@@ -384,11 +525,32 @@ export const goToStage = async (page, label, opts = {}) => {
     await bar.getByRole('button', { name: label, exact: true }).click({ timeout });
     return;
   }
+  // Your plan is the new shell's place. Where there is none (the landscape
+  // phone keeps the old board, p2b), the board's blocks are already on the
+  // board, so there is nowhere to go: a no-op, not a walk into the old menu.
+  if (label === 'Your plan' && !(await page.locator('[data-shell-tabs], [data-shell-side] [data-shell-place]').count())) return;
+  // The new shell has no Create stage: Create is "+ New plan" in the plan
+  // switcher (theShellHasFourTabs, "Create is '+ New plan'"). #417 flip, 12/3.
+  if (label === 'Create' && await page.locator('[data-shell-tabs], [data-shell-side]').count()) {
+    await closeSheets();
+    await openEventsSheet(page, { timeout });
+    await page.getByRole('button', { name: '+ New plan' }).first().click({ timeout });
+    return;
+  }
   // The new shell's tabs (?shell=new): Plan is Next step, the question.
   const tabs = page.locator('[data-shell-tabs]');
   if (await tabs.count() && label !== 'Create') {
     await closeSheets();
     await tabs.getByRole('button', { name: label === 'Plan' ? 'Next step' : label, exact: true }).click({ timeout });
+    return;
+  }
+  // The new shell's sidebar (the default since 12/1/2026): the same four
+  // places as the phone's tabs, Plan being Next step.
+  const place = page.locator('[data-shell-side] [data-shell-place]');
+  if (await place.count() && label !== 'Create') {
+    await closeSheets();
+    await openShellMenu(page, timeout);
+    await page.locator('[data-shell-side]').getByRole('button', { name: label === 'Plan' ? 'Next step' : label, exact: true }).click({ timeout });
     return;
   }
   // The 13" iPad upright: the rail's Your event group (owner ruling 8, 11/23/2026).
@@ -412,8 +574,16 @@ export const goToStage = async (page, label, opts = {}) => {
 export const openMenuDoor = async (page, label, opts = {}) => {
   const timeout = opts.timeout || 8000;
   await anyDoor(page);
-  const rail = page.locator('.srail-row', { hasText: label });
-  if (await rail.count()) { await rail.first().click({ timeout }); return; }
+  if (await railRow(page, label).count()) { await openRailRow(page, label, timeout); return; }
+  // The new shell's phone (flip triage C4): You & settings, Ask, Feeling
+  // stuck? and the Pass are rows on Your plan, as every section is.
+  const tabs = page.locator('[data-shell-tabs]');
+  if (await tabs.count()) {
+    await closeOpenSheets(page);
+    await tabs.getByRole('button', { name: 'Your plan', exact: true }).click({ timeout });
+    await page.locator('[data-your-plan] [data-yp-section]', { hasText: label }).first().click({ timeout });
+    return;
+  }
   const bar = page.locator('[data-tt-bar]');
   if (await bar.count()) {
     if (await page.locator('.sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
@@ -432,6 +602,21 @@ export const openMenuDoor = async (page, label, opts = {}) => {
 export const openJumpTo = async (page) => {
   // The 13" iPad upright: the rail is the menu, always open (owner ruling 8).
   if (await page.locator('.srail [data-rail-stage]').count()) return;
+  // The new shell (flip triage C4): the index is Your plan on a phone, and the
+  // sidebar (opened, where it slides in) from 768.
+  const tabs = page.locator('[data-shell-tabs]');
+  if (await tabs.count()) {
+    await closeOpenSheets(page);
+    await tabs.getByRole('button', { name: 'Your plan', exact: true }).click();
+    await expect(page.locator('[data-your-plan]')).toBeVisible();
+    return;
+  }
+  if (await page.locator('[data-shell-side]').count()) {
+    await closeOpenSheets(page);
+    await openShellMenu(page);
+    await expect(page.locator('[data-shell-side]').first()).toBeVisible();
+    return;
+  }
   const bar = page.locator('[data-tt-bar]');
   if (await bar.count()) {
     await revealBar(page);
@@ -442,7 +627,9 @@ export const openJumpTo = async (page) => {
   await page.locator('[aria-label="Menu"]').first().click();
   await expect(page.locator('#sheet-title')).toHaveText('Menu');
 };
-export const passRow = (page) => page.locator('.nav-pass, .tt-index-pass, .srail:has([data-rail-stage]) .srail-pass');
+// The new shell (flip triage C4): Your plan's Pass row on a phone, the
+// sidebar's from 768.
+export const passRow = (page) => page.locator('.nav-pass, .tt-index-pass, .srail:has([data-rail-stage]) .srail-pass, [data-your-plan] [data-yp-section="pass"], [data-shell-side] .srail-pass');
 
 // ─── THE CHECKLIST'S STEPS OPEN IN PLACE (cohesion batch D, 11/24/2026) ──────
 // Owner D1–D5: the first open step is "Up next" (its route is the sheet's one
@@ -451,7 +638,80 @@ export const passRow = (page) => page.locator('.nav-pass, .tt-index-pass, .srail
 // spec that wants a step's own action asks here, wherever that step sits.
 // Rows carry `data-step-action` (the route's label), so nothing reads words
 // to find them.
+// THE HERO'S BUTTONS, WHEREVER THE SHELL DRAWS THEM (the new shell is the
+// default since 12/1/2026). The question's own controls stay in the hero
+// (.escreen.on); its one lit button, and the Save of an answer typed there, sit
+// in the shell's action slot, [data-shell-cta], beside or under the question
+// (oneLitButtonOnTheBoard counts the slot as the hero). `sel` narrows both,
+// e.g. heroButtons(page, '.cta:not(.soft)').
+export const heroButtons = (page, sel = '') => page.locator(`.escreen.on button${sel}, [data-shell-cta] button${sel}`);
+// THE VENDOR CARDS ARE ONE TAP DOWN (the part page is the default since
+// 12/1/2026; ?parts=old keeps the sheet as the door). "People you're hiring"
+// opens its part page; every card, the workstream chips, search, lenses and the
+// top-risk line stay on the old sheet, which the page's ⋯ opens as "Everyone,
+// card by card" (test/partFeatureMap.json, oneTapDown). A spec that wants the
+// cards walks there, as she would: from the board, or from the part page. A
+// no-op when the cards' sheet is already open.
+export const openVendorCards = async (page, opts = {}) => {
+  const timeout = opts.timeout || 8000;
+  if (await page.locator('#sheet-title', { hasText: /hiring/i }).count()) return;
+  if (!(await page.locator('[data-parts-kit="vendors"]').count())) await openSectionByName(page, /People you/, opts);
+  await openPartMore(page, 'vendors', 'Everyone, card by card', opts);
+  await expect(page.locator('#sheet-title')).toHaveText(/hiring/i, { timeout });
+  await page.waitForTimeout(opts.settle == null ? 400 : opts.settle);
+};
+// A row on a part page's ⋯ sheet, by the start of its label: a no-op when that
+// part page is not up (?parts=old, or the sheet is already open).
+export const openPartMore = async (page, part, label, opts = {}) => {
+  const timeout = opts.timeout || 8000;
+  const kit = page.locator(`[data-parts-kit="${part}"]`);
+  if (!(await kit.count())) return;
+  // A card opened over the page (its lead item, below the three-column widths)
+  // leaves the page under it, inert (data-under): close the card first, as she
+  // would, and the page's ⋯ is in reach.
+  for (let i = 0; i < 2 && (await kit.first().getAttribute('data-under')) !== null; i++) {
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+  }
+  await kit.getByRole('button', { name: 'More', exact: true }).first().click({ timeout });
+  const esc = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  await page.locator(`[data-more="${part}"]`).getByRole('button', { name: new RegExp('^' + esc) }).first().click({ timeout });
+};
+// THE MONEY SHEET IS ONE TAP DOWN TOO: "Your money" opens its part page, and
+// the old sheet (spoken for, actually spent, the records that disagree and
+// which line, Log a payment, Expected costs) is its ⋯ "Everything on one page"
+// (test/partFeatureMap.json, money). A no-op past the walk on ?parts=old.
+export const openMoneySheet = async (page, opts = {}) => {
+  const timeout = opts.timeout || 8000;
+  if (!(await page.locator('[data-parts-kit="money"]').count())) await openSectionByName(page, 'Your money', opts);
+  await openPartMore(page, 'money', 'Everything on one page', opts);
+  await page.locator('.sheet').last().waitFor({ state: 'visible', timeout });
+  await sheetSettled(page);
+  await page.waitForTimeout(opts.settle == null ? 400 : opts.settle);
+};
+// THE CHECKLIST IS A PART PAGE (the default since 12/1/2026; ?parts=old keeps
+// the sheet): its count, its sentence and Start to finish by phase. Every
+// step's own controls stay on the whole list, which the page's ⋯ opens as
+// "Every step on one page", one tap more. A helper that wants a step walks
+// there first, as she would. A no-op when the list is already open.
+// From 1024 beside the sidebar the part page docks the step up next beside the
+// list: a sheet titled with that step, holding its Up next card and nothing
+// else. That is not the whole list, so it does not count as already open.
+const toWholeChecklist = async (page) => {
+  // Open already only when the sheet IS the whole list: from 1024 the part
+  // page docks its up-next step beside it as a sheet of its own, which carries
+  // [data-up-next] but not the other steps (flip triage, 12/2/2026).
+  const whole = page.locator('.sheet:has(#sheet-title:text-is("Your checklist"))');
+  if (await page.locator('.sheet [data-step-row]').count()
+    || await whole.locator('[data-up-next] [data-row-action]').count()) return;
+  const kit = page.locator('[data-parts-kit="checklist"]');
+  if (!(await kit.count())) return;
+  await kit.getByRole('button', { name: 'More', exact: true }).first().click();
+  await page.locator('[data-more="checklist"]').getByText('Every step on one page', { exact: true }).first().click();
+  await expect(page.locator('#sheet-title')).toHaveText('Your checklist');
+};
 export const openAllPhases = async (page) => {
+  await toWholeChecklist(page);
   const sheet = page.locator('.sheet').last();
   const closed = sheet.locator('[data-phase][data-open="false"] [data-phase-toggle]');
   for (let n = await closed.count(); n > 0; n -= 1) {
@@ -487,6 +747,7 @@ export const openChecklistStep = async (page, text) => {
 // A step's own action button by its label: Up next's lit button when that
 // step is next, else the button inside the (opened) step.
 export const checklistStepAction = async (page, label, { nth = 0 } = {}) => {
+  await toWholeChecklist(page);
   const sheet = page.locator('.sheet').last();
   const up = sheet.locator('[data-up-next] [data-row-action]').filter({ hasText: label });
   const upN = await up.count();
@@ -506,6 +767,7 @@ export const checklistRow = (page, text) => page.locator('.sheet').last().locato
 // A step's own action, found by the step's title: Up next's lit button when
 // that step is next, else the button inside the opened step.
 export const checklistActionByTitle = async (page, text) => {
+  await toWholeChecklist(page);
   const sheet = page.locator('.sheet').last();
   const up = sheet.locator('[data-up-next]').filter({ has: page.locator('.ck-next-name', { hasText: text }) });
   if (await up.count()) return up.locator('[data-row-action]').first();
@@ -532,6 +794,7 @@ export const checklistText = async (page) => {
 // Bring a step's controls on screen by its title: nothing to do when it is up
 // next (the card shows them), else open it in place.
 export const revealChecklistStep = async (page, text) => {
+  await toWholeChecklist(page);
   const up = page.locator('.sheet').last().locator('[data-up-next]').filter({ has: page.locator('.ck-next-name', { hasText: text }) });
   if (await up.count()) return up.first();
   return openChecklistStep(page, text);

@@ -14,6 +14,7 @@
 import { useMemo, useState } from 'react';
 import { suggestedInviteLine, INVITE_MESSAGE_MAX } from '@app/lib/inviteDeck';
 import { hostNameFor } from '@app/lib/hostNameFor';
+import { contactForStore, contactProblem, formatPhoneUS } from '@app/lib/contactFormat';
 import { inviteDesignEdit, storedInviteMessage, INVITE_LAYOUTS } from '@app/lib/inviteDesign';
 import { replyByEdit, clearReplyByEdit, replyByProblem } from '@app/lib/guestEdits';
 import { INVITE_PALETTES, parseInviteStyle, formatInviteStyle, arrangementsFor, autoInvitePalette, monthPalette, paletteByKey } from '@app/lib/inviteTone';
@@ -39,6 +40,14 @@ export default function InviteDesignPage({ ev, save, nav, status }) {
   const [message, setMessage] = useState(String(ev.deckLine || '').trim() || suggestion);
   const [host, setHost] = useState(() => hostNameFor(ev, profile) || '');
   const [contact, setContact] = useState(String(ev.hostContact || ''));
+  // A CONTACT READS ONE WAY (owner, 12/2/2026: "Format verification
+  // everywhere."): typed freely; on leaving, a number reads "(240) 555-0123"
+  // and an address is tidied; what's wrong is kept and named under the field.
+  // The same lib/contactFormat rules as hostv2's ContactInput (#417 flip).
+  const [contactEditing, setContactEditing] = useState(false);
+  const [contactLeft, setContactLeft] = useState(false);
+  const contactWhy = contactLeft ? contactProblem(contact) : null;
+  const contactShown = contactEditing || contact.includes('@') ? contact : formatPhoneUS(contact);
   const [problem, setProblem] = useState('');
   const put = (fields) => {
     const ed = inviteDesignEdit(ev, fields);
@@ -122,10 +131,16 @@ export default function InviteDesignPage({ ev, save, nav, status }) {
           <input id="dz-host" className="gk-field" aria-label="Hosted by" maxLength={120} value={host} placeholder="Dana, or Dana & Sam"
             onChange={(e) => setHost(e.target.value)} onBlur={() => put({ hostName: host })} />
           <label className="lbl" htmlFor="dz-contact">How guests reach you</label>
-          <input id="dz-contact" className="gk-field" aria-label="How guests reach you" inputMode="email" maxLength={120} value={contact}
-            placeholder="A cell phone number or an email" aria-invalid={problem ? true : undefined}
-            onChange={(e) => setContact(e.target.value)} onBlur={() => put({ hostContact: contact })} />
-          {problem ? <p className="fine warn" data-design-problem>{problem}</p>
+          <input id="dz-contact" className="gk-field" aria-label="How guests reach you" inputMode="email" maxLength={120} value={contactShown}
+            placeholder="A cell phone number or an email" aria-invalid={problem || contactWhy ? true : undefined}
+            aria-describedby={contactWhy ? 'dz-contact-problem' : undefined} data-contact-kind="contact"
+            onFocus={() => setContactEditing(true)}
+            onChange={(e) => setContact(e.target.value)}
+            onBlur={() => { const saved = contactForStore(contact); setContactEditing(false); setContactLeft(true); setContact(saved); put({ hostContact: saved }); }} />
+          {/* Said once, on the page's one problem line: a contact's own fault
+              when it has one, else the save's. */}
+          {contactWhy ? <p className="fine warn" id="dz-contact-problem" role="status" data-contact-problem="contact" data-design-problem>{contactWhy}</p>
+            : problem ? <p className="fine warn" data-design-problem>{problem}</p>
             : <p className="fine">Shows as a “Message {first}” link. Your number is never printed on the invite.</p>}
           {kitHost && kitHost.photoRow
             ? <div data-photo-row>{kitHost.photoRow(host)}</div>

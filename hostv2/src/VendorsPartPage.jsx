@@ -15,6 +15,7 @@ import { partPath } from '@app/lib/partPath';
 import { VENDORS_PART, vendorsPathState } from '@app/lib/partPaths';
 import { vendorDepositOwed } from '@app/lib/workstreams';
 import { vendorsEmptyHeadline } from '@app/lib/sectionHeadlines';
+import { raiseCounts } from '@app/lib/surfaceRegistry';
 import { led, engineGo } from './partsEngine.js';
 
 export const VENDORS_TITLE = 'People you’re hiring';
@@ -66,8 +67,14 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
     warn: !v.isInformal && vendorDepositOwed(v),
     go: () => a.openVendor(v.id, null),
   });
+  // CONFLICTS BETWEEN VENDORS (coordinator ruling, 12/2/2026): one row, only
+  // when there are any ("2 conflicts", never "0 conflicts"), counted from the
+  // board's own ledger (surfaceRegistry 'vendor-conflicts') so the page and the
+  // board can't disagree. It opens the cards, where each conflict is spelled out.
+  const conflicts = (() => { try { return raiseCounts(event)['vendor-conflicts'] || 0; } catch { return 0; } })();
   const after = (<>
     <EngineBlock engine={engine} />
+    {conflicts > 0 && <PartRows data="conflicts" rows={[{ key: 'conflicts', label: 'Between your vendors', val: conflicts + (conflicts === 1 ? ' conflict' : ' conflicts'), warn: true, go: a.vendors }]} />}
     {hired.length > 0 && <PartRows data="vendors" rows={hired.map(row)} />}
     {helping.length > 0 && <><h2 className="psh">Helping, not hired</h2><PartRows data="helping" rows={helping.map(row)} /></>}
     <PartRows data="suggest" rows={[{ key: 'suggest', label: 'People this kind of event usually needs', go: a.vendors }]} />

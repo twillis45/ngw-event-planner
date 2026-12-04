@@ -1,4 +1,4 @@
-import { test, expect, settled, dateIn, openMenuDoor } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openMenuDoor, openSectionByName } from './fixtures.mjs';
 
 const EVENT = { id: 'cust-restore-counts', name: 'Current saved event', type: 'Cookout', date: dateIn(45), guestEstimate: 20, vendors: [], guests: [], budget: [], timeline: [] };
 const restored = { ...EVENT, name: 'Restored older event' };
@@ -13,7 +13,7 @@ const boot = async page => {
   await page.goto('?elegant=1');
   await settled(page);
   const rail = page.locator('.srail-row', { hasText: 'You & settings' });
-  if (await rail.count()) await rail.first().click();
+  if (await rail.count()) await openSectionByName(page, 'You & settings');
   else {
     await openMenuDoor(page, 'You & settings');
   }

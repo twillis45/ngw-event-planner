@@ -50,6 +50,10 @@ export default function DatePartPage({ event, engine, a, common }) {
   </>) : q === 'time' ? (<>
     <h2 className="gk-q">{timeAsk}</h2>
     <div className="partcapture" data-date-editor="time">{a.dateEditor('time')}</div>
+    {/* The forecast stays while the page asks the time (coordinator ruling,
+        12/2/2026): the weather is part of picking the hour. One quiet line,
+        not a card; the question is still the one action. */}
+    {a.forecast && <p className="fine" data-date-forecast>Forecast: {a.forecast}.</p>}
   </>) : null;
   const questionAction = q === 'time' && s.proposal ? { label: 'Use ' + s.proposal.label, go: () => a.useTime(s.proposal.hhmm) } : null;
   const hero = s.dayDone

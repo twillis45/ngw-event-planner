@@ -86,7 +86,10 @@ const bootRepast = async (page) => {
 const readHero = (page) => page.evaluate(() => {
   const card = document.querySelector('.hero-card');
   const h2 = document.querySelector('h2.ask') || document.querySelector('h2');
-  const cta = card && card.querySelector('button.cta');
+  // The new shell (the default since 12/1/2026) portals the card's lit button
+  // into its action slot, [data-shell-cta], beside the question (flip triage;
+  // fixtures heroButtons). Under ?shell=old it is still inside the card.
+  const cta = (card && card.querySelector('button.cta')) || document.querySelector('[data-shell-cta] button.cta');
   return {
     ask: h2 ? h2.textContent.trim() : null,
     cardId: card ? card.id : null,

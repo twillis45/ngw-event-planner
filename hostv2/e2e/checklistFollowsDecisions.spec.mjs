@@ -12,7 +12,7 @@
 // were not idempotent, each write would re-render, reconcile, and write again,
 // forever. A render loop does not look like a crash — it looks like a warm
 // laptop and a battery going flat.
-import { test, expect, settled, RAIL_MIN_WIDTH, openSectionByName, checklistText } from './fixtures.mjs';
+import { test, expect, settled, RAIL_MIN_WIDTH, openSectionByName, openPartMore, checklistText } from './fixtures.mjs';
 
 // The app's own crab feast, not a hand-seeded one. The first version invented
 // an event id and localStorage shape; the shell ignored both and booted the
@@ -29,7 +29,7 @@ const STEAMING = 'Steam them myself';
 // under another.
 const openChecklist = async (page) => {
   const door = page.locator('.srail-row', { hasText: 'Your checklist' }).first();
-  if (await door.count()) { await door.click(); } else {
+  if (await door.count()) { await openSectionByName(page, 'Your checklist'); } else {
     await openSectionByName(page, 'Your checklist');
   }
   await settled(page);
@@ -191,6 +191,8 @@ test('the crab swap, driven through the decision board itself', async ({ page })
   // 2. Change the decision the way a host does: open the call, disclose the
   //    alternatives, pick a different one.
   await openSectionByName(page, 'Calls to make', { settle: 0 });
+  // Every call's card is on ⋯ "Every call on one page", one tap down from the part page (#417).
+  await openPartMore(page, 'calls', 'Every call on one page');
   await settled(page);
   const board = page.locator('.sheet').last();
   await board.locator('button', { hasText: 'Other ways' }).first().click();

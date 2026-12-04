@@ -24,7 +24,7 @@ import { test, expect, settled } from './fixtures.mjs';
 const mapHost = (page) => page.route(/^http:\/\/ngw\.test(:\d+)?\//,
   async (r) => r.fulfill({ response: await r.fetch({ url: r.request().url().replace('ngw.test', '127.0.0.1') }) }));
 
-const arrive = async (page, baseURL, w, h) => {
+const arrive = async (page, baseURL, w, h, q = '?elegant=1&shell=old') => {
   await page.setViewportSize({ width: w, height: h });
   await page.route(/posthog\.com/, (r) => r.fulfill({ status: 200, body: '{}' }));
   await page.addInitScript(() => {
@@ -32,12 +32,17 @@ const arrive = async (page, baseURL, w, h) => {
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   });
   await mapHost(page);
-  await page.goto(baseURL.replace('127.0.0.1', 'ngw.test') + '?elegant=1');
+  await page.goto(baseURL.replace('127.0.0.1', 'ngw.test') + q);
   await settled(page);
 };
 
+// ?shell=old (flip triage, 12/2/2026): the titled, lit toast is the old shell's
+// notice (its dim is retired, W7 12/3/2026). The new shell puts the note in the page and never
+// dims it (owner 11/29/2026; theNewShellsNoticesSitInThePage), and a consent
+// note still has to be seen: the "new shell" rows below hold that at 390, 1194
+// and 1440.
 for (const [w, h] of [[390, 844], [1440, 900]]) {
-  test(`at ${w}px the privacy notice is titled and lit, and the page behind it is not dimmed`, async ({ page, baseURL, isMobile }) => {
+  test(`?shell=old: at ${w}px the privacy notice is titled and lit, and the page behind it is not dimmed`, async ({ page, baseURL, isMobile }) => {
     test.skip(isMobile && w > 500, 'desktop width on a desktop project only');
     await arrive(page, baseURL, w, h);
     const toast = page.locator('.toast', { hasText: 'We count which parts of the app' });
@@ -63,5 +68,28 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
     await page.screenshot({ path: test.info().outputPath(`plain-${w}.png`) });
     await expect(after.locator('[data-toast-title]')).toHaveCount(0);
     await expect(page.locator('[data-toast-dim]')).toHaveCount(0);
+  });
+}
+
+// A CONSENT NOTE HAS TO BE SEEN (flip triage, 12/2/2026). On the new shell the
+// privacy note is a row in the page: on the first screen, its own words, and
+// its Turn this off takes the tap and turns analytics off.
+for (const [w, h] of [[390, 844], [1194, 834], [1440, 900]]) {
+  test(`new shell, ${w}x${h}: the privacy note is on the first screen, reachable, and Turn this off works`, async ({ page, baseURL, isMobile }) => {
+    test.skip(isMobile && w > 500, 'desktop widths on a desktop project only');
+    await arrive(page, baseURL, w, h, '?elegant=1');
+    const row = page.locator('[data-privacy-row]');
+    await expect(row).toBeVisible({ timeout: 8000 });
+    await expect(row).toContainText('We count which parts of the app get used');
+    const r = await row.boundingBox();
+    const vh = await page.evaluate(() => window.innerHeight);
+    expect(r.y, 'the note starts on the first screen').toBeGreaterThanOrEqual(0);
+    expect(r.y + r.height, 'and ends on it').toBeLessThanOrEqual(vh);
+    const off = row.getByRole('button', { name: 'Turn this off' });
+    const hit = await off.evaluate((b) => { const q = b.getBoundingClientRect(); return document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2) === b; });
+    expect(hit, 'a tap on Turn this off reaches it').toBe(true);
+    await off.click();
+    await expect(row).toHaveCount(0);
+    await expect(page.locator('.toast', { hasText: 'Analytics off' })).toBeVisible();
   });
 }

@@ -41,7 +41,7 @@
 //      search reads "Guests & invite" (same destination); search for "invite"
 //      lands there.
 import { test, expect } from '@playwright/test';
-import { settled, sheetSettled, openSectionByName } from './fixtures.mjs';
+import { settled, sheetSettled, openSectionByName, partSurface, partTitle, heroButtons, withShellOld, goToStage } from './fixtures.mjs';
 
 const dateIn = (d) => { const t = new Date(); t.setDate(t.getDate() + d); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
 
@@ -50,12 +50,15 @@ const TABLET = { width: 768, height: 1024 };
 const TALL13 = { width: 1024, height: 1366 };
 const TEXT = 'Thanksgiving dinner for 14 at my house on Thursday 11/26 at 3pm, budget $400';
 
-const created = async (browser, vp, { touch = vp.width < 1100, init, reducedMotion } = {}) => {
+// `old`: the old shell, ?shell=old, kept one release more (the new shell is the
+// default since 12/1/2026). This spec makes its own contexts, so it says so in
+// the address (fixtures withShellOld).
+const created = async (browser, vp, { touch = vp.width < 1100, init, reducedMotion, old = false } = {}) => {
   const ctx = await browser.newContext({ viewport: vp, hasTouch: touch, isMobile: touch, ...(reducedMotion ? { reducedMotion } : null) });
   const page = await ctx.newPage();
   await page.clock.setFixedTime(new Date('2026-11-23T12:00:00'));
   if (init) await page.addInitScript(init);
-  await page.goto('./?elegant=1&guests=old');
+  await page.goto(old ? withShellOld('./?elegant=1&guests=old') : './?elegant=1&guests=old');
   await page.getByRole('button', { name: 'Start my event' }).first().click();
   await expect(page.getByText(/what are we planning/i)).toBeVisible({ timeout: 20_000 });
   await page.getByPlaceholder(/crab feast/i).first().fill(TEXT);
@@ -102,11 +105,15 @@ const SURFACES = [
   { name: 'the 13" rail', vp: TALL13, sel: '.srail [data-rail-stage]', align: 'left' },
 ];
 
+// THE OLD SHELL'S STAGE ROWS, ONE RELEASE MORE (owner, 12/1/2026): the pill,
+// the 768 bar and the 13" rail are the old shell's; pinned to ?shell=old. On
+// the new shell only the selected tab wears the accent (styles.css .shell-tab.on):
+// theShellHasFourTabs "the phone bar is four places" (:32), theIpadShellHasASidebar.
 test('1: the selected stage is underlined, one style on the pill, the 768 bar and the 13" rail; the rest muted', async ({ browser }) => {
   test.setTimeout(150_000);
   const looks = [];
   for (const s of SURFACES) {
-    const { ctx, page } = await created(browser, s.vp);
+    const { ctx, page } = await created(browser, s.vp, { old: true });
     const m = await stages(page, s.sel);
     const w = s.name;
     expect(m.rows.map((r) => r.label), `premise: ${w} shows the four stages`).toEqual(['Create', 'Plan', 'The Day', 'After']);
@@ -159,12 +166,14 @@ const GET_TOGETHER = { id: 'ev-decided-advances', name: 'Saturday Get-Together',
 const hero = (page) => page.locator('.escreen.on');
 const askText = async (page) => ((await page.locator('.escreen.on h2.ask').count()) ? (await page.locator('.escreen.on h2.ask').first().innerText()).trim() : '');
 const storedChoices = (page) => page.evaluate(() => JSON.stringify((JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0] || {}).foodChoices || {}));
+// The hero's lit button and an answer's Save are drawn into the new shell's
+// action slot (fixtures heroButtons); its rows and fields stay in the hero.
 const toTheCall = async (page) => {
-  await hero(page).locator('button.cta').first().click(); await page.waitForTimeout(1200);
+  await heroButtons(page, '.cta').first().click(); await page.waitForTimeout(1200);
   const inp = hero(page).locator('input:visible');
   if (await inp.count()) {
     await inp.first().fill('Our place, Annapolis, MD');
-    await hero(page).locator('button').filter({ hasText: /^Save/ }).first().click(); await page.waitForTimeout(1200);
+    await heroButtons(page).filter({ hasText: /^Save/ }).first().click(); await page.waitForTimeout(1200);
   }
   await expect(hero(page).locator('.decopt.pick').first(), 'premise: the hero asks a call').toBeVisible();
 };
@@ -234,13 +243,20 @@ test('2: the decided line clears on her next action, and on its own after about 
 });
 
 // ═══════════ 3. "THEN, IN ORDER" SHOWS TIMING AND BLOCKING TOGETHER ═══════════
+// The board below the question: the fold's pull on the old shell; on the new
+// shell (the default since 12/1/2026) Next step is the question alone and the
+// board lives in Your plan.
+const toTheBoard = async (page) => {
+  if (await page.locator('[data-shell-tabs], [data-shell-side]').count()) await goToStage(page, 'Your plan');
+  else await page.locator('.efold').first().click();
+  await page.waitForTimeout(900);
+};
 const thenRows = (page) => page.evaluate(() => [...document.querySelectorAll('.ef-row')].map((r) => ({
   t: (r.querySelector('.t') || r).innerText.trim(), why: ((r.querySelector('.ef-why') || {}).innerText || '').trim() })));
 test('3: Then, in order: "Plan the food" reads its day and that others wait on it', async ({ browser }) => {
   test.setTimeout(90_000);
   const { ctx, page } = await created(browser, PHONE);
-  await page.locator('.efold').first().click();
-  await page.waitForTimeout(900);
+  await toTheBoard(page);
   const rows = await thenRows(page);
   const food = rows.find((r) => /^Plan the food/.test(r.t));
   expect(food, `premise: the food row (${JSON.stringify(rows)})`).toBeTruthy();
@@ -289,7 +305,7 @@ test('4: a long press turns the title into a field in place, its text selected; 
   // A single tap is still the events sheet (the 11/23 ruling).
   await page.locator('[data-tt-title]').click();
   await sheetSettled(page);
-  await expect(page.locator('#sheet-title')).toHaveText('Your plans');
+  await expect(partTitle(page)).toHaveText('Your plans');
   await ctx.close();
 });
 
@@ -309,7 +325,7 @@ test('4: on a desktop (a mouse, no touch), a double-click renames; one click sti
   expect(await page.locator('[data-rename-tip]').count(), 'the press-and-hold tip is a touch screen’s').toBe(0);
   await page.locator('[data-tt-title]').click();
   await sheetSettled(page);
-  await expect(page.locator('#sheet-title')).toHaveText('Your plans');
+  await expect(partTitle(page)).toHaveText('Your plans');
   await ctx.close();
 });
 
@@ -492,18 +508,22 @@ test('5: the cue pulses strong (peak at least 65%) and settles visible (at least
 });
 
 // ═══════════════════════════════ 7. GUESTS & INVITE ═══════════════════════════
+// THE OLD SHELL'S DOORS, ONE RELEASE MORE (owner, 12/1/2026): All sections on
+// the pill, the pill's Search and the 13" rail are the old shell's; pinned to
+// ?shell=old. New shell: theShellHasFourTabs "Your plan: search, every section"
+// (:47) and "a section row opens that section" (:64).
 test('7: the Guests door reads “Guests & invite” in All sections, the 13" rail and search; “invite” finds it', async ({ browser }) => {
   test.setTimeout(120_000);
   // All sections, on a phone.
-  let { ctx, page } = await created(browser, PHONE);
+  let { ctx, page } = await created(browser, PHONE, { old: true });
   await page.locator('[data-tt-bar]').getByRole('button', { name: 'All sections' }).click();
   await sheetSettled(page);
-  const tiles = await page.locator('.sheet').last().locator('[data-door]').allInnerTexts();
+  const tiles = await partSurface(page).locator('[data-door]').allInnerTexts();
   expect(tiles.map((t) => t.trim())).toContain('Guests & invite');
   expect(tiles.map((t) => t.trim()), 'one door, renamed').not.toContain('Guests');
-  await page.locator('.sheet').last().locator('[data-door]', { hasText: 'Guests & invite' }).first().click();
+  await partSurface(page).locator('[data-door]', { hasText: 'Guests & invite' }).first().click();
   await sheetSettled(page);
-  await expect(page.locator('#sheet-title')).toHaveText(/Guest list|People/);
+  await expect(partTitle(page)).toHaveText(/Guest list|People/);
   await page.keyboard.press('Escape'); await page.waitForTimeout(400);
   // Search: "invite" lands on it.
   await page.locator('[data-tt-bar]').getByRole('button', { name: 'Search' }).click();
@@ -512,10 +532,10 @@ test('7: the Guests door reads “Guests & invite” in All sections, the 13" ra
   await expect(first).toContainText('Guests & invite');
   await first.click();
   await sheetSettled(page);
-  await expect(page.locator('#sheet-title')).toHaveText(/Guest list|People/);
+  await expect(partTitle(page)).toHaveText(/Guest list|People/);
   await ctx.close();
   // The 13" rail.
-  ({ ctx, page } = await created(browser, TALL13));
+  ({ ctx, page } = await created(browser, TALL13, { old: true }));
   const rail = await page.locator('.srail .srail-row .srail-l').allInnerTexts();
   expect(rail.map((t) => t.trim())).toContain('Guests & invite');
   expect(rail.map((t) => t.trim())).not.toContain('Guests');
@@ -565,7 +585,7 @@ for (const [what, typed, want] of ADDRESS_CASES) {
     const ev = await savedEvent(page);
     expect(ev.venueKind, 'still her home').toBe('home');
     for (const [k, v] of Object.entries(want)) expect(ev[k], k).toBe(v);
-    await page.locator('.efold').first().click(); await page.waitForTimeout(800);
+    await toTheBoard(page);
     const words = await boardWords(page);
     expect(words, 'the ask is answered').not.toMatch(/Add your address|Add your city/);
     expect(words, 'the board does not ask for the street again').not.toMatch(/Add your street address|Guests will ask where/);

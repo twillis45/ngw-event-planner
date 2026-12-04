@@ -7,7 +7,7 @@
 // no swipe, bordered cards with a shadow. One frame for all of them now, so moving
 // from a new page into an old section no longer feels like a second app.
 // Phone 390×844 and iPad 1194×834. Made-up plan only.
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, openPartMore, partTitle, withPartsOld } from './fixtures.mjs';
 
 const EV = {
   id: 'frame', name: 'Rosa’s 40th', type: 'Birthday Party', createdAt: '2026-11-20', date: dateIn(20),
@@ -16,25 +16,44 @@ const EV = {
   vendors: [{ id: 'v1', name: 'Lakeside Pavilion', category: 'Venue', status: 'Booked', cost: 800, depositAmt: 200, depositPaid: true, email: 'events@example.com' }],
   guests: [{ id: 'g0', name: 'Rosa Lane', email: 'rosa@example.com' }],
 };
-const boot = async (page, [w, h]) => {
+const boot = async (page, [w, h], { old = false } = {}) => {
   await page.setViewportSize({ width: w, height: h });
   await page.addInitScript((e) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, EV);
-  await page.goto('?elegant=1');
+  await page.goto(old ? withPartsOld('?elegant=1') : '?elegant=1');
   await settled(page);
 };
 const SECTIONS = [['Space', 'Space, seats & helpers'], ['People you', 'People you’re hiring'], ['Your checklist', 'Your checklist'], ['Your money', 'Your money']];
+// Each old section is a part page now (the default since 12/1/2026); its sheet,
+// the frame this spec is about, is one tap down on the page's ⋯. No-op on
+// ?parts=old.
+const MORE = { 'Space': ['space', 'Everything on one page'], 'People you': ['vendors', 'Everyone, card by card'],
+  'Your checklist': ['checklist', 'Every step on one page'], 'Your money': ['money', 'Everything on one page'] };
+const openOldSection = async (page, door) => {
+  await openSectionByName(page, door, { settle: 600 });
+  await openPartMore(page, ...MORE[door]);
+  const sheet = page.locator('.sheet[role="dialog"]').first();
+  await sheet.waitFor({ state: 'visible' });
+  // Measure the sheet where it lands, not on its way up: mid-"sheetrise" the
+  // Done box reads 43.999996 (#417 sweep, 1 run in 3 on desktop).
+  await sheet.evaluate((s) => Promise.all(s.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {}))));
+};
 
 for (const vp of [[390, 844], [1194, 834]]) {
   test(`${vp[0]}: each old section has a grabber, Done (not Close), and flat panels`, async ({ page }) => {
-    await boot(page, vp);
+    // From 1024 an old section's sheet docks beside its part page (the default
+    // since 12/1/2026), a column with Done and no grabber by design: "Nothing to
+    // drag: a column does not slide away" (styles.css, .stagewrap[data-parts-beside]
+    // .sheet-grabber; aDockedCardReadsCleanly). There the sheet as a sheet, with
+    // its grabber, is ?parts=old.
+    await boot(page, vp, { old: vp[0] >= 1024 });
     for (const [door, title] of SECTIONS) {
-      await openSectionByName(page, door, { settle: 600 });
+      await openOldSection(page, door);
       const sheet = page.locator('.sheet[role="dialog"]');
-      await expect(page.locator('#sheet-title')).toHaveText(title);
+      await expect(partTitle(page)).toHaveText(title);
       await expect(sheet.locator('.sheet-grabber')).toBeVisible();
       const done = sheet.locator('.sheet-head').getByRole('button', { name: 'Done', exact: true });
       await expect(done).toBeVisible();
@@ -53,7 +72,7 @@ for (const vp of [[390, 844], [1194, 834]]) {
 
   test(`${vp[0]}: a swipe down from the grabber closes the sheet; a short one springs back`, async ({ page }) => {
     await boot(page, vp);
-    await openSectionByName(page, 'Space', { settle: 600 });
+    await openOldSection(page, 'Space');
     const sheet = page.locator('.sheet[role="dialog"]');
     await sheet.evaluate((n) => Promise.all(n.getAnimations().map((a) => a.finished)));
     const g = await sheet.locator('.sheet-grabber').boundingBox();
@@ -71,7 +90,7 @@ for (const vp of [[390, 844], [1194, 834]]) {
   // row does; the words carry the difference.
   test(`${vp[0]}: the Space place check paints open and risky rows amber, never red`, async ({ page }) => {
     await boot(page, vp);
-    await openSectionByName(page, 'Space', { settle: 600 });
+    await openOldSection(page, 'Space');
     const c = await page.evaluate(() => {
       const tok = (n) => { const d = document.createElement('div'); d.style.color = `var(${n})`; document.body.appendChild(d); const v = getComputedStyle(d).color; d.remove(); return v; };
       const rows = [...document.querySelectorAll('.sheet .line strong, .sheet .place-line strong')].map((e) => getComputedStyle(e).color);

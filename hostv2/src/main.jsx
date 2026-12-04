@@ -107,6 +107,19 @@ const planInThisBrowser = (id) => {
   } catch { return null; }
 };
 
+// The plan the framing page has open (src/guestsKit/InvitePreview.jsx hands it
+// over): a plan from her account, a sync or the samples is open in front of her
+// but not in the saved list above. Copied across, so nothing here holds the
+// parent's objects. Null when opened on its own or across origins.
+const planFromTheFramingPage = (id) => {
+  try {
+    if (window.parent === window) return null;
+    const handed = window.parent.__ngwInvitePreviewPlans;
+    const p = handed && handed[String(id)];
+    return p ? JSON.parse(JSON.stringify(p)) : null;
+  } catch { return null; }
+};
+
 // Her photo's version, as the photo row saved it on her profile (null: none).
 const hostPhotoInThisBrowser = () => {
   try { return (JSON.parse(localStorage.getItem('ngw-profile')) || {}).hostPhoto || null; } catch { return null; }
@@ -134,7 +147,7 @@ const hostPhotoInThisBrowser = () => {
     ? import('./FamilyViewV2.jsx').then(m => <m.default code={familyCode} />)
     : invitePreviewId
     ? Promise.all([import('./InviteV2.jsx'), import('./HostPhotoRow.jsx')]).then(([m, photo]) => {
-      const plan = planInThisBrowser(invitePreviewId);
+      const plan = planFromTheFramingPage(invitePreviewId) || planInThisBrowser(invitePreviewId);
       if (!plan) return <p className="grounding">That plan isn’t saved in this browser, so there’s nothing to preview.</p>;
       // HER PHOTO IN THE PREVIEW (owner report 12/1/2026: the preview showed
       // her initial where her photo belongs). The photo row saves one thing,

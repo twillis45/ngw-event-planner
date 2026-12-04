@@ -34,7 +34,9 @@ const openSheet = async (page, [w, h]) => {
     localStorage.setItem('ngw-analytics-notice-seen', '1');
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, EV);
-  await page.goto('?elegant=1&open=invite');
+  // This spec is the older "Invite page" sheet, so it names the old path under the
+  // #417 flip. The new path's Design this page: theInviteColorsSitByThePreview.
+  await page.goto('?elegant=1&parts=old&open=invite');
   await settled(page);
   await expect(page.locator('#sheet-title')).toHaveText('Invite page', { timeout: 15_000 });
   await expect(page.locator(PANEL + ' [data-invite-preview]')).toBeVisible();

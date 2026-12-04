@@ -10,7 +10,7 @@
 // The rule now: a sheet opened from inside another has ONE control in its
 // header, "Done" (was "Close" until wave 1, 11/29/2026), and it returns to the sheet it came from. "‹ Sections" shows
 // only where the sheet is a section. Checked again after the phone turns.
-import { test, expect, settled, sheetSettled, openSectionByName, dateIn, openEventsSheet } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, dateIn, openEventsSheet, partSurface, partTitle, openVendorCards, openMoneySheet } from './fixtures.mjs';
 
 const EVENT = {
   id: 'oneback-ev', name: 'Maya’s 40th Birthday', type: 'Birthday', createdAt: '2026-11-01',
@@ -34,22 +34,32 @@ const boot = async (page) => {
   await settled(page);
 };
 
+// People you're hiring and Your money are part pages (the default since
+// 12/1/2026); the cards and the money sheet are one tap down (fixtures
+// openVendorCards, openMoneySheet), and the draft opens from a card there.
 const openDraft = async (page) => {
-  await openSectionByName(page, 'People you’re hiring');
-  await expect(page.locator('#sheet-title')).toHaveText('People you’re hiring', { timeout: 8000 });
+  await openVendorCards(page);
+  await expect(partTitle(page)).toHaveText('People you’re hiring', { timeout: 8000 });
   await sheetSettled(page);
   const card = page.locator('.vcard', { hasText: 'Harvest Table Catering' }).first();
-  const title = page.locator('#sheet-title');
+  const title = partTitle(page);
   // The card opens on tap, and a card can already be open when the sheet lands
   // (then the tap closes it). Measured ~1 in 60 on tablet. Retry the pair
   // until the draft is what is showing — the draft is the precondition here,
   // not the thing under test.
+  // Where the draft comes from, read just before it opens: the list on a phone
+  // ("People you’re hiring"), the opened card from 1024, where the card is its
+  // own column titled by the vendor (the part page is the default since 12/1/2026).
+  let from = '';
   await expect(async () => {
     await card.evaluate((c) => c.click());
+    await page.waitForTimeout(300);
+    from = (await title.innerText()).trim();
     await card.getByRole('button', { name: 'Draft a note instead', exact: true }).click({ timeout: 2000 });
     await expect(title).toHaveText(/Harvest Table Catering/, { timeout: 2000 });
   }).toPass({ timeout: 15000 });
   await sheetSettled(page);
+  return from;
 };
 
 // What the sheet header offers, as a host sees it: every visible control.
@@ -58,8 +68,7 @@ const headControls = (page) => page.locator('.sheet .sheet-head button:visible')
 
 // The label every other sheet's way out uses.
 const closeLabelOfASection = async (page) => {
-  await openSectionByName(page, 'Your money');
-  await sheetSettled(page);
+  await openMoneySheet(page);
   return page.locator('.sheet .sheet-head .sheet-done').innerText();
 };
 
@@ -67,10 +76,10 @@ test('the draft note has one way back, labeled like the rest, to where it came f
   await boot(page);
   const label = await closeLabelOfASection(page);
   expect(label).toBe('Done');
-  await openDraft(page);
+  const from = await openDraft(page);
   expect(await headControls(page)).toEqual([label]);
   await page.locator('.sheet .sheet-head .sheet-done').click();
-  await expect(page.locator('#sheet-title')).toHaveText('People you’re hiring', { timeout: 8000 });
+  await expect(partTitle(page)).toHaveText(from, { timeout: 8000 });
 });
 
 test('turning the device keeps one way back on the draft note', async ({ page }) => {
@@ -80,10 +89,14 @@ test('turning the device keeps one way back on the draft note', async ({ page })
   // Portrait → landscape (or the reverse, if this project starts landscape).
   await page.setViewportSize({ width: vp.height, height: vp.width });
   await page.waitForTimeout(400);
-  await expect(page.locator('#sheet-title')).toHaveText(/Harvest Table Catering/);
+  await expect(partTitle(page)).toHaveText(/Harvest Table Catering/);
   expect(await headControls(page)).toEqual(['Done']);
   await page.locator('.sheet .sheet-head .sheet-done').click();
-  await expect(page.locator('#sheet-title')).toHaveText('People you’re hiring', { timeout: 8000 });
+  // Back to where the draft came from, at the width she now holds: from 1024
+  // the opened card is its own column, titled by the vendor (as in the test
+  // above); narrower, the list.
+  const back = vp.height >= 1024 ? /Harvest Table Catering/ : 'People you’re hiring';
+  await expect(partTitle(page)).toHaveText(back, { timeout: 8000 });
 });
 
 test('"‹ Sections" is on a section, and not on sheets that are not one', async ({ page }) => {
@@ -94,7 +107,12 @@ test('"‹ Sections" is on a section, and not on sheets that are not one', async
   // is up the rail IS the list, so "‹ Sections" is not shown (cohesion F4,
   // owner 11/24/2026: it was a third door beside the rail and ☰).
   const railUp = (await page.locator('.srail').count()) > 0;
-  await expect(page.locator('.sheet .sheet-back')).toHaveCount(railUp ? 0 : 1);
+  // Your money is a part page (the default since 12/1/2026): its door back is
+  // the page's own back link, one, wherever the rail is. On the old sheet,
+  // "‹ Sections" below the rail band.
+  const money = page.locator('[data-parts-kit="money"]');
+  if (await money.count()) await expect(money.locator('.navbar .backbtn')).toHaveCount(1);
+  else await expect(page.locator('.sheet .sheet-back')).toHaveCount(railUp ? 0 : 1);
   await page.keyboard.press('Escape');
   // Your plans is a list of plans, not a section of this one.
   const rail = page.locator('.srail-row[aria-label="This event"]');
@@ -105,11 +123,11 @@ test('"‹ Sections" is on a section, and not on sheets that are not one', async
     await page.locator('[aria-label="Menu"]').first().click();
     await sheetSettled(page);
     // Jump to is the menu itself, not a section.
-    await expect(page.locator('#sheet-title')).toHaveText('Menu');
+    await expect(partTitle(page)).toHaveText('Menu');
     await expect(page.locator('.sheet .sheet-back')).toHaveCount(0);
-    await page.locator('.sheet').last().locator('button', { hasText: /^Your plans/ }).first().click();
+    await partSurface(page).locator('button', { hasText: /^Your plans/ }).first().click();
   }
-  await expect(page.locator('#sheet-title')).toHaveText('Your plans', { timeout: 8000 });
+  await expect(partTitle(page)).toHaveText('Your plans', { timeout: 8000 });
   await expect(page.locator('.sheet .sheet-back')).toHaveCount(0);
   await expect(page.locator('.sheet .sheet-head .sheet-done')).toHaveText('Done');
 });

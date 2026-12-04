@@ -117,6 +117,18 @@ export function useGuestUpdates(eventId) {
 }
 
 /**
+ * What a thread is waiting on, said in the thread while it waits (attention
+ * audit 11/18/2026; G68 11/19/2026): the reply, the block, the unblock. ''
+ * when nothing is pending. Shared by hostv2's Guest list and the Guests kit.
+ */
+export function questionBusyLine(busy, guestName) {
+  const f = firstName(guestName);
+  return busy === 'reply' ? `Sending your reply to ${f}…`
+    : busy === 'block' ? `Blocking ${f}’s questions…`
+    : busy === 'unblock' ? `Letting ${f} ask again…` : '';
+}
+
+/**
  * Guests' questions, for one event. rows: undefined (loading), the sorted
  * threads (unanswered first), or { failed }. open: the thread being read.
  */

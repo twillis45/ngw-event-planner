@@ -5,7 +5,7 @@
 // for a reply signed differently, says how many you can reach haven't had the
 // invite, and links to Who sits where (8+ names) and guest photos (from the
 // event day). Made-up names; nothing is sent.
-import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, partTitle } from './fixtures.mjs';
 
 const at = '2026-11-24T15:00:00.000Z';
 const seed = async (page, ev, w = 390, h = 844) => {
@@ -67,7 +67,9 @@ test('the list: turnout with its reason, Same person?, who hasn’t had the invi
   expect((await saved(page)).guests.find((g) => g.id === 'g3').rsvp).toBe('Yes');
   await expect(kit.locator('[data-photos]')).toBeVisible();
   await kit.locator('[data-seating]').click();
-  await expect(page.locator('.sheet #sheet-title')).toHaveText('Who sits where');
+  // Who sits where is a part page (the default since 12/1/2026); partTitle
+  // reads its heading, or the old sheet's under ?parts=old.
+  await expect(partTitle(page)).toHaveText('Who sits where');
 });
 
 test('NEGATIVE CONTROL: before the event day there is no photos row', async ({ page }) => {

@@ -8,7 +8,7 @@
 // The board also required the 44px target be PROVEN by hit-test rather than
 // read off the CSS, because a computed ::after expander can be clipped to
 // nothing by an ancestor and the rule still looks correct.
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, openPartMore } from './fixtures.mjs';
 
 const boot = async (page) => {
   await page.addInitScript(() => {
@@ -24,9 +24,13 @@ const boot = async (page) => {
   await page.goto('?elegant=1');
   await settled(page);
   const rail = page.locator('.srail-row', { hasText: 'Your checklist' });
-  if (await rail.count()) { await rail.first().click(); } else {
+  if (await rail.count()) { await openSectionByName(page, 'Your checklist'); } else {
     await openSectionByName(page, 'Your checklist');
   }
+  await settled(page);
+  // The checklist is a part page (the default since 12/1/2026); every step, and
+  // its Assign control, is on ⋯ "Every step on one page". No-op on ?parts=old.
+  await openPartMore(page, 'checklist', 'Every step on one page');
   await settled(page);
   const draft = page.getByRole('button', { name: /Draft my checklist/i });
   if (await draft.count()) { await draft.click(); await settled(page); }
@@ -58,7 +62,9 @@ test('assigning names the person AND says they have not been told', async ({ pag
   // asserting on `.app` reported the copy missing while it was on screen -- the
   // second time today a source/DOM window was the bug rather than the subject.
   await opt.click();
-  const toast = page.locator('.toast').first();
+  // The shell's toast, or the part page's own line, which it owns (HostShellV2
+  // kitLayer), on the default since 12/1/2026.
+  const toast = page.locator('.toast, [data-parts-kit] [data-done]').first();
   await expect(toast).toContainText(/haven't been told yet/i, { timeout: 8000 });
   await expect(toast).toContainText(new RegExp(who.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
   await expect(toast).toContainText(/you still owe them the ask/i);
@@ -132,7 +138,7 @@ test('with nobody to assign to, the control does not render at all', async ({ pa
   await page.goto('?elegant=1');
   await settled(page);
   const rail = page.locator('.srail-row', { hasText: 'Your checklist' });
-  if (await rail.count()) await rail.first().click();
+  if (await rail.count()) await openSectionByName(page, 'Your checklist');
   await settled(page);
   const draft = page.getByRole('button', { name: /Draft my checklist/i });
   if (await draft.count()) { await draft.click(); await settled(page); }

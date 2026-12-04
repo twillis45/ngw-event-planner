@@ -14,7 +14,7 @@
 // venue name was on file. The surfaceRegistry raiser still raised it from the
 // engine's board, so the hero asked a call no surface would take an answer for.
 // One rule now: the engine's.
-import { test, expect, dateIn, settled } from './fixtures.mjs';
+import { test, expect, dateIn, settled, openPartMore, closeKitLayer } from './fixtures.mjs';
 
 const EV = {
   id: 'E2E_venue_call', name: 'Pat’s send-off', type: 'Retirement Party', date: dateIn(9),
@@ -48,6 +48,9 @@ test('a venue call on the board can be answered on the Calls sheet, and the hero
   // PREMISE: the hero is on the venue call.
   expect(await ask(page)).toMatch(VENUE_ASK);
   await page.locator('.srail-row', { hasText: 'Calls to make' }).first().click();
+  // Calls to make is a part page (the default since 12/1/2026); every call's
+  // own card is on ⋯ "Every call on one page". No-op on ?parts=old.
+  await openPartMore(page, 'calls', 'Every call on one page');
   const sheet = page.locator('.sheet').last();
   // A long board paces itself; the venue call may sit under "show the rest".
   const rest = sheet.getByText(/show the rest/i);
@@ -55,6 +58,7 @@ test('a venue call on the board can be answered on the Calls sheet, and the hero
   await expect(sheet).toContainText(/What kind of place is VFW Post 12\?/i);
   await sheet.locator('button').filter({ hasText: 'Restaurant private room' }).first().click();
   await page.keyboard.press('Escape');
+  await closeKitLayer(page);   // and the part page under it, back to the board
   await expect.poll(() => ask(page).catch(() => '')).not.toMatch(VENUE_ASK);
   await page.reload();
   await settled(page);
@@ -89,6 +93,9 @@ test('a party at home is not asked "at home, a restaurant, or the workplace?"', 
   expect(hero.length).toBeGreaterThan(40);
   expect(hero).not.toMatch(VENUE_ASK);
   await page.locator('.srail-row', { hasText: 'Calls to make' }).first().click();
+  // Calls to make is a part page (the default since 12/1/2026); every call's
+  // own card is on ⋯ "Every call on one page". No-op on ?parts=old.
+  await openPartMore(page, 'calls', 'Every call on one page');
   const sheet = page.locator('.sheet').last();
   const rest = sheet.getByText(/show the rest/i);
   if (await rest.count()) await rest.first().click();

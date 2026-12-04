@@ -6,7 +6,7 @@
 // Mark returned records each; "Still to go back" names who is owed what; the
 // row checks off once everything is back.
 // Jest twin: src/lib/__tests__/theBorrowedListGoesBack.test.js.
-import { test, expect, settled, sheetSettled, dateIn, openSectionByName, checklistStepAction, openAllPhases } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, dateIn, openSectionByName, checklistStepAction, openAllPhases, partSurface } from './fixtures.mjs';
 
 const STEP = 'Return every borrowed platter, urn, and folding chair, and write down what you owe whom before you forget whose is whose';
 const EVENT = {
@@ -34,7 +34,7 @@ test('the return row opens the borrowed list; add, mark returned, and the row ch
   await sheetSettled(page);
   await (await checklistStepAction(page, 'Open the borrowed list')).click();
   await sheetSettled(page);
-  const list = page.locator('.sheet').last().locator('[data-borrowed]');
+  const list = partSurface(page).locator('[data-borrowed]');
   await expect(list).toBeInViewport();
   await expect(list).toContainText('Borrowed · 0 of 1 back');
   await list.getByLabel('What was borrowed').fill('Coffee urn');
@@ -52,5 +52,5 @@ test('the return row opens the borrowed list; add, mark returned, and the row ch
   await openSectionByName(page, 'Your checklist');
   await sheetSettled(page);
   await openAllPhases(page);   // a step the plan handled sits in its phase (cohesion batch D)
-  await expect(page.locator('.sheet').last().locator('.frow').filter({ hasText: 'Return every borrowed platter' })).toHaveClass(/\bgot\b/);
+  await expect(partSurface(page).locator('.frow').filter({ hasText: 'Return every borrowed platter' })).toHaveClass(/\bgot\b/);
 });

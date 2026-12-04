@@ -184,6 +184,15 @@ describe('dayStartQuestion: asked only while the start time is ours', () => {
   test('her own time: no question', () => {
     expect(dayStartQuestion({ ...base, startTime: '18:00', startTimeSource: 'host' }, null)).toBe(null);
   });
+  // A READ HOUR SAYS WHAT WE READ (coordinator, 12/3/2026, (b)): she typed "5",
+  // we stored 5:00 PM. The question's why is the approved sentence naming what
+  // she said and what we made of it (lib/startTimeFieldsToPersist
+  // startTimeReading), never a silent guess (aReadClockIsNotHerClock).
+  test('a read hour: the why says "You said 5 — we read it as PM"', () => {
+    const q = dayStartQuestion({ ...base, startTime: '5:00 PM', startTimeSource: 'derived', startTimeBasis: 'said-hour-only' }, null);
+    expect(q).toMatchObject({ ask: 'Is 5:00 PM right?',
+      why: 'You said 5 — we read it as PM. Confirm it, or set the time yourself.' });
+  });
   test('nothing to propose and no time: no question (never invented)', () => {
     expect(dayStartQuestion(base, null)).toBe(null);
   });

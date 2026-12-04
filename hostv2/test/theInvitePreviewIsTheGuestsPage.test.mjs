@@ -27,3 +27,13 @@ test('the preview wears her photo from the same place the photo row saves it', (
 test('a plan not in this browser says so, never a blank page', () => {
   expect(main).toMatch(/That plan isn’t saved in this browser/);
 });
+// Owner screenshot 12/2/2026: a plan open in front of her, but not created in
+// this browser, read "That plan isn’t saved in this browser". The framing page
+// hands over the open plan; the saved list is the fallback. The browser render
+// is e2e/theInvitePreviewShowsThePlanThatIsOpen.spec.mjs.
+test('the frame takes the plan the framing page has open, then the saved list', () => {
+  const kit = readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src/guestsKit/InvitePreview.jsx'), 'utf8');
+  expect(kit).toMatch(/window\.__ngwInvitePreviewPlans[^\n]*\[String\(ev\.id\)\] = ev/);
+  expect(main).toMatch(/window\.parent\.__ngwInvitePreviewPlans/);
+  expect(main).toMatch(/planFromTheFramingPage\(invitePreviewId\) \|\| planInThisBrowser\(invitePreviewId\)/);
+});

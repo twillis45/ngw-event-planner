@@ -23,7 +23,7 @@
 // the state every host starts in.
 //
 // Pinned to 390px — the mobile-flagship geometry this was measured at.
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openVendorCards } from './fixtures.mjs';
 
 const BASIS = /Planning ranges for this kind of event — not quotes, and not live market rates\./;
 
@@ -44,7 +44,7 @@ const openHiring = async (page, ev) => {
   }, ev);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'People you’re hiring');
+  await openVendorCards(page);
   await settled(page);
   return page.locator('.sheet').last();
 };

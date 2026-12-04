@@ -8,7 +8,7 @@
 // row in ?shell=new (the sidebar's four places are on screen); and the titles
 // read "Your plans", "All sections" and "Menu", with "in 11 days" for "in 11d".
 // Both shells, at the phone and the iPad. Made-up plans; no real names.
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, partSurface, partTitle } from './fixtures.mjs';
 
 const base = { guests: [], budget: [], vendors: [], timeline: [], createdAt: '2026-11-01' };
 const PLANS = [
@@ -27,7 +27,9 @@ const boot = async (page, { w = 390, h = 844, shell = false } = {}) => {
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify(plans)); localStorage.setItem('ngw-hostv2-last-event', 'cust-sl2');
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, PLANS);
-  await page.goto('?elegant=1' + (shell ? '&shell=new' : ''));
+  // shell: false is the old shell, ?shell=old (the default until 12/1/2026,
+  // kept one release more); true is the new one, named, as it was written.
+  await page.goto('?elegant=1' + (shell ? '&shell=new' : '&shell=old'));
   await settled(page);
 };
 const font = (l) => l.evaluate((e) => { const c = getComputedStyle(e); return `${parseFloat(c.fontSize)}/${c.fontWeight}`; });
@@ -39,17 +41,17 @@ const openPlans = async (page) => {
   const side = page.locator('[data-shell-plan]');
   if (await side.count() && await side.first().isVisible()) await side.first().click();
   else await page.locator('[data-tt-title]').first().click();
-  await expect(page.locator('#sheet-title')).toHaveText('Your plans', { timeout: 8000 });
+  await expect(partTitle(page)).toHaveText('Your plans', { timeout: 8000 });
 };
 
 for (const shell of [false, true]) {
-  const tag = shell ? '?shell=new' : 'default shell';
+  const tag = shell ? '?shell=new' : '?shell=old';
 
   test(`the plan switcher: her plans and the samples as panels, the open one says so (${tag})`, async ({ page }) => {
     await boot(page, { shell });
     await openPlans(page);
-    const sheet = page.locator('.sheet').last();
-    expect(await font(page.locator('#sheet-title'))).toBe('28/800');
+    const sheet = partSurface(page);
+    expect(await font(partTitle(page))).toBe('28/800');
     const heads = sheet.locator('.sl-gt');
     await expect(heads.first()).toHaveText('Yours');
     await expect(heads.last()).toHaveText('Samples');
@@ -124,7 +126,7 @@ for (const shell of [false, true]) {
       await page.keyboard.press('Enter');
       await expect(pal).toHaveCount(0);
       expect(await page.evaluate(() => localStorage.getItem('ngw-hostv2-last-event'))).toBe('cust-sl2');
-      await expect(page.locator('#sheet-title')).toHaveText('Ask No Guesswork', { timeout: 8000 });
+      await expect(partTitle(page)).toHaveText('Ask No Guesswork', { timeout: 8000 });
       // Its question field has focus, so Done closes it.
       await page.locator('.sheet .sheet-done').click();
       await expect(page.locator('.sheet')).toHaveCount(0);
@@ -134,9 +136,11 @@ for (const shell of [false, true]) {
       await expect(pal.locator('.palette-input')).toBeFocused();
       await page.keyboard.type('your money');
       await page.keyboard.press('Enter');
-      await expect(page.locator('#sheet-title')).toHaveText('Your money', { timeout: 8000 });
-      await page.locator('.sheet .sheet-done').click();
-      await expect(page.locator('.sheet')).toHaveCount(0);
+      await expect(partTitle(page)).toHaveText('Your money', { timeout: 8000 });
+      // Your money is a part page (the default since 12/1/2026): its close is
+      // its Back, where a sheet's is Done. Neither may be left open.
+      await page.locator('.sheet .sheet-done, [data-parts-kit] .backbtn').first().click();
+      await expect(page.locator('.sheet, [data-parts-kit]')).toHaveCount(0);
       await backSettled(page);
       // Done closes it.
       await page.keyboard.press('Control+k');
@@ -163,9 +167,9 @@ for (const shell of [false, true]) {
   test(`the ☰ menu: titled Menu, flat rows in one column (${tag})`, async ({ page }) => {
     await boot(page, { w: 1920, h: 1080, shell });
     await page.locator('[aria-label="Menu"]').first().click();
-    await expect(page.locator('#sheet-title')).toHaveText('Menu', { timeout: 8000 });
-    const sheet = page.locator('.sheet').last();
-    // The stages are rows in the default shell; ?shell=new drops them (its sidebar has the four places).
+    await expect(partTitle(page)).toHaveText('Menu', { timeout: 8000 });
+    const sheet = partSurface(page);
+    // The stages are rows in the old shell; ?shell=new drops them (its sidebar has the four places).
     await expect(sheet.locator('.navseg-b')).toHaveCount(shell ? 0 : 4);
     if (!shell) {
       await expect(sheet.locator('.navseg-b.on')).toContainText('Plan');
@@ -178,17 +182,20 @@ for (const shell of [false, true]) {
     const panel = sheet.locator('.sl-panel').last();
     expect(await panel.evaluate((e) => getComputedStyle(e).borderTopWidth)).toBe('0px');
     await rows.first().click();
-    await expect(page.locator('#sheet-title')).toHaveText('Your plans', { timeout: 8000 });
+    await expect(partTitle(page)).toHaveText('Your plans', { timeout: 8000 });
   });
 }
 
+// "All sections" is the old shell's pill button (?shell=old); on the new shell
+// every section is a row on Your plan: theShellHasFourTabs :47, :64 and
+// theNewShellKeepsEveryFeature :141.
 test('All sections: the title is the button’s name, the tiles are flat panels', async ({ page }) => {
-  await boot(page);
+  await boot(page);   // shell: false, ?shell=old
   await page.getByRole('button', { name: 'All sections' }).click();
-  await expect(page.locator('#sheet-title')).toHaveText('All sections', { timeout: 8000 });
-  const sheet = page.locator('.sheet').last();
+  await expect(partTitle(page)).toHaveText('All sections', { timeout: 8000 });
+  const sheet = partSurface(page);
   // One line at 390.
-  const t = await page.locator('#sheet-title').boundingBox();
+  const t = await partTitle(page).boundingBox();
   expect(t.height).toBeLessThan(40);
   const tile = sheet.locator('.tt-tile').first();
   const look = await tile.evaluate((e) => { const c = getComputedStyle(e); return [c.borderTopWidth, c.boxShadow, c.borderTopLeftRadius]; });
@@ -196,5 +203,5 @@ test('All sections: the title is the button’s name, the tiles are flat panels'
   expect(await font(sheet.locator('.tt-index-g > .shelf-label').first())).toBe('20/700');
   // Every door is still there and opens its section.
   await sheet.locator('[data-door]', { hasText: 'Your checklist' }).click();
-  await expect(page.locator('#sheet-title')).toHaveText('Your checklist', { timeout: 8000 });
+  await expect(partTitle(page)).toHaveText('Your checklist', { timeout: 8000 });
 });

@@ -13,7 +13,7 @@
 // animates nothing, and a real reorder still travels (flipReorder.test.js).
 // This pins it on the real board, with the weather answering late so the hero
 // changes after the rows are on screen.
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, goToStage } from './fixtures.mjs';
 
 const ISO = dateIn(3);
 const EV = {
@@ -44,6 +44,8 @@ test(`no Then row travels when nothing reordered — ${w}x${h}`, async ({ page }
   }, EV);
   await page.goto('?elegant=1');
   await settled(page);
+  // C1 (#417 flip): the board's blocks are on Your plan, not Next step.
+  await goToStage(page, 'Your plan');
   const rows = page.locator('.then-fold .ef-row');
   await expect(rows.first()).toBeVisible();
   const order0 = await rows.evaluateAll((els) => els.map((e) => e.getAttribute('data-flip')));

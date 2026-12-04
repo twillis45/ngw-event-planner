@@ -5,7 +5,7 @@
 // "which one needs you most" row: a boxed card with a side stripe, its name
 // flush against the stripe, out of line with the rows around it. Read on the
 // sample plan the owner was looking at, at 390 and 1194.
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openVendorCards } from './fixtures.mjs';
 
 const boot = async (page, w, h) => {
   await page.setViewportSize({ width: w, height: h });
@@ -16,7 +16,7 @@ const boot = async (page, w, h) => {
   });
   await page.goto('?elegant=1&demo=1');
   await settled(page);
-  await openSectionByName(page, 'People you’re hiring', { settle: 700 });
+  await openVendorCards(page, { settle: 700 });
 };
 // Every visible line of words in the open sheet: no capitals transform, no
 // small caps, no eyebrow tracking.

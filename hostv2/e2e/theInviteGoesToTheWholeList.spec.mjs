@@ -18,6 +18,14 @@ const API = 'https://gold07-mock.invalid';
 const EVENT_ID = 'e2e-invite-list';
 const CODE = 'e2einvitelist000001';   // checkRsvpCapability needs 16+ characters
 
+// THE OLD GUEST LIST'S INVITE, ONE RELEASE MORE (#417 flip, 12/4/2026): these
+// tests drive the old Guest list sheet ("Invite your guest list", the "Invite
+// message" row and its voice radios, the per-guest row), which opens with
+// ?parts=old. With the part pages on (the default) Guests is the Guests kit
+// (F-04): the whole-list send and one guest at a time are its Send sheet
+// (theInviteHasOnePath, "the default shell · the owner's phone path …", which
+// sees email and text split and "Send to one guest"); the voices are Your
+// invite's "How it sounds", tested at the foot ("the default path: …").
 const hostEvent = () => ({
   id: EVENT_ID, name: 'Vida’s Friendsgiving', type: 'Friendsgiving',
   date: dateIn(12), createdAt: new Date().toISOString(),
@@ -33,7 +41,7 @@ const hostEvent = () => ({
   ],
 });
 
-test('the guest list is invited: email where it can go, one text at a time where it cannot', async ({ page }) => {
+test('?parts=old · the guest list is invited: email where it can go, one text at a time where it cannot', async ({ page }) => {
   await page.route(`${API}/**`, (r) => r.fulfill({ status: 200, json: [] }));
   await page.route(`${API}/api/public/invite/${CODE}`, (r) => r.fulfill({
     status: 200, json: { ok: true, event: { id: EVENT_ID, name: 'Vida’s Friendsgiving', type: 'Friendsgiving', date: dateIn(12), rsvpCode: CODE, goingCount: 0 } },
@@ -52,7 +60,7 @@ test('the guest list is invited: email where it can go, one text at a time where
     localStorage.setItem('ngw-welcomed', '1');
     localStorage.setItem('ngw-v2-welcomed', '1');
   }, hostEvent());
-  await page.goto(`${BASE}?elegant=1`);
+  await page.goto(`${BASE}?elegant=1&parts=old`);
   await page.waitForFunction(() => (document.querySelector('.app')?.innerText || '').trim().length > 120, null, { timeout: 20_000 });
 
   const tap = (re) => page.evaluate((s) => {
@@ -99,7 +107,7 @@ test('the guest list is invited: email where it can go, one text at a time where
 
 // Owner, 11/19/2026: "check copy for text, each version doesn't change much."
 // Each voice is now its own invite; Tighter used to drop the date and place.
-const openInvite = async (page, ev, door = 'message') => {
+const openInvite = async (page, ev, door = 'message', query = '&parts=old') => {
   await page.route(`${API}/**`, (r) => r.fulfill({ status: 200, json: [] }));
   await page.route(`${API}/api/public/invite/${ev.rsvpCode}`, (r) => r.fulfill({
     status: 200, json: { ok: true, event: { id: ev.id, name: ev.name, type: ev.type, date: ev.date, rsvpCode: ev.rsvpCode, goingCount: 0 } },
@@ -113,7 +121,7 @@ const openInvite = async (page, ev, door = 'message') => {
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.removeItem('ngw-hostv2-voice');
   }, ev);
-  await page.goto(`${BASE}?elegant=1`);
+  await page.goto(`${BASE}?elegant=1${query}`);
   await page.waitForFunction(() => (document.querySelector('.app')?.innerText || '').trim().length > 120, null, { timeout: 20_000 });
   const tap = (re) => page.evaluate((s) => {
     const el = [...document.querySelectorAll('button,[role="button"],a')].filter((x) => new RegExp(s).test((x.innerText || '').trim())).pop();
@@ -134,7 +142,7 @@ const openInvite = async (page, ev, door = 'message') => {
   }
 };
 
-test('each voice is its own invite, and none of them drops the day or the place', async ({ page }) => {
+test('?parts=old · each voice is its own invite, and none of them drops the day or the place', async ({ page }) => {
   await openInvite(page, hostEvent());
   const box = page.getByLabel('Edit the draft');
   const seen = new Set();
@@ -149,7 +157,7 @@ test('each voice is its own invite, and none of them drops the day or the place'
   expect(seen.size).toBe(5);   // five different openings
 });
 
-test('a repast offers no Playful voice', async ({ page }) => {
+test('?parts=old · a repast offers no Playful voice', async ({ page }) => {
   await openInvite(page, { ...hostEvent(), id: 'e2e-invite-repast', name: 'Repast for Mr. Lewis', type: 'Repast', honoree: 'Mr. Lewis' });
   await expect(page.getByRole('radio', { name: 'Formal', exact: true })).toBeVisible();
   await expect(page.getByRole('radio', { name: 'Playful', exact: true })).toHaveCount(0);
@@ -158,7 +166,7 @@ test('a repast offers no Playful voice', async ({ page }) => {
 // Owner, 11/19/2026: "Host needs to be able to send both email and text to
 // individual guests." Maya has both, so the batch would only email her; her own
 // row lets the host text her too, and says how each guest was invited.
-test('one guest at a time: text a guest the batch would only email, and see how each was invited', async ({ page }) => {
+test('?parts=old · one guest at a time: text a guest the batch would only email, and see how each was invited', async ({ page }) => {
   await page.addInitScript(() => {
     window.addEventListener('click', (ev) => {
       const a = ev.target && ev.target.closest && ev.target.closest('a[href^="sms:"]');
@@ -179,4 +187,44 @@ test('one guest at a time: text a guest the batch would only email, and see how 
   await expect(maya).toContainText('Invited by text');
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
   expect(saved.guests.find((g) => g.id === 'g1').invitedVia).toBe('text');
+});
+
+// ── The voices on the default path: Your invite's "How it sounds" ───────────
+// ?open=invite lands on Your invite in the Guests kit (audit F-24). The reply
+// link goes in when it is sent, so the message shown keeps the day and place.
+const openYourInvite = async (page, ev) => {
+  await page.route(`${API}/**`, (r) => r.fulfill({ status: 200, json: [] }));
+  await page.addInitScript((e) => {
+    if (sessionStorage.getItem('seeded')) return;
+    sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e]));
+    localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
+    localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, ev);
+  await page.goto(`${BASE}?elegant=1&open=invite`);
+  const voices = page.locator('[data-guests-kit="invite"]').getByRole('group', { name: 'How it sounds' });
+  await expect(voices).toBeVisible({ timeout: 20_000 });
+  return voices;
+};
+
+test('the default path: on Your invite, each voice is its own message, and none of them drops the day or the place', async ({ page }) => {
+  const voices = await openYourInvite(page, hostEvent());
+  const msg = page.locator('[data-guests-kit="invite"] [data-message]');
+  const seen = new Set();
+  for (const voice of ['As written', 'Tighter', 'Warmer', 'Playful', 'Formal']) {
+    await voices.getByRole('button', { name: voice, exact: true }).click();
+    await expect(voices.getByRole('button', { name: voice, exact: true })).toHaveAttribute('aria-pressed', 'true');
+    const t = await msg.innerText();
+    expect(t, voice).toContain('4:00 PM');
+    expect(t, voice).toContain('Vida’s place');
+    seen.add(t);
+  }
+  expect(seen.size).toBe(5);   // five different messages
+});
+
+test('the default path: a repast offers no Playful voice on Your invite', async ({ page }) => {
+  const voices = await openYourInvite(page, { ...hostEvent(), id: 'e2e-invite-repast-kit', name: 'Repast for Mr. Lewis', type: 'Repast', honoree: 'Mr. Lewis' });
+  await expect(voices.getByRole('button', { name: 'Formal', exact: true })).toBeVisible();
+  await expect(voices.getByRole('button', { name: 'Playful', exact: true })).toHaveCount(0);
 });

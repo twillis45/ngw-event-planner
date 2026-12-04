@@ -6,7 +6,7 @@
 // suggested), a dinner sheet that only links out, the meals around it day by
 // day in Your days, and the Spread's money in two layers. The night pick is the
 // one source for which day the dinner is: Your days and the invite read it.
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, goToStage, openSectionByName, partSurface, partTitle } from './fixtures.mjs';
 
 const SANTA_FE = "Mom's 80th birthday in Santa Fe New Mexico on June 14 2027, about 30 people flying in for 3 nights, dinner at an adobe courtyard, she uses a walker and the altitude is hard on her";
 const GROUP_TRIP = 'Girls trip to Nashville for 8 people flying in June 4 2027 for 3 nights';
@@ -25,14 +25,35 @@ const create = async (page, sentence, { card = true, theme = null } = {}) => {
   await settled(page);
   if (card) await expect(page.locator('[data-trip-card]')).toBeAttached({ timeout: 15_000 });
 };
-const sheet = (page) => page.locator('.sheet').last();
+const sheet = (page) => partSurface(page);
+// The trip and dinner cards are on the board under the question. In the new
+// shell (the default since 12/1/2026) Next step is the question alone and the
+// board lives in Your plan.
+const toBoard = async (page) => {
+  if (await page.locator('[data-shell-side], [data-shell-tabs]').count()) {
+    await goToStage(page, 'Your plan');
+    await settled(page);
+  }
+};
+// A part page's whole sheet, one tap down: ⋯ > "Everything on one page". The
+// Spread and Your choices are on Food's; Space's dates and its Your days row on
+// Space's. Under ?parts=old the section opens on that sheet already.
+const wholeSheet = async (page, part, title) => {
+  const kit = page.locator(`[data-parts-kit="${part}"]`);
+  if (!(await kit.count())) return;
+  await kit.getByRole('button', { name: 'More', exact: true }).first().click();
+  await page.locator(`[data-more="${part}"] [data-row="everything"]`).click();
+  await expect(partTitle(page)).toHaveText(title);
+  await sheetSettled(page);
+};
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]')[0]);
 const openDinner = async (page) => {
+  await toBoard(page);
   const go = page.locator('[data-dinner-go]');
   await go.scrollIntoViewIfNeeded();
   await settled(page);
   await go.click();
-  await expect(page.locator('#sheet-title')).toHaveText('Mom’s 80th dinner');
+  await expect(partTitle(page)).toHaveText('Mom’s 80th dinner');
 };
 const pickNight = async (page, re) => {
   await sheet(page).getByRole('radio', { name: re }).click();
@@ -42,10 +63,16 @@ const openPlanTab = async (page) => {
   await openSectionByName(page, 'Food, drinks & supplies');
   // One food page (owner, 11/24/2026): no Plan tab; Your choices is on the page.
   await page.waitForTimeout(400);
+  await wholeSheet(page, 'food', 'Food, drinks & supplies');
+};
+const openSpaceSheet = async (page) => {
+  await openSectionByName(page, 'Space, seats');
+  await settled(page);
+  await wholeSheet(page, 'space', 'Space, seats & helpers');
 };
 const planMeals = async (page) => {
   await openSectionByName(page, 'Your days');
-  await expect(page.locator('#sheet-title')).toHaveText('Your days');
+  await expect(partTitle(page)).toHaveText('Your days');
   const meals = sheet(page).locator('[data-trip-meals]');
   await meals.scrollIntoViewIfNeeded();
   await meals.getByRole('radio', { name: /A group dinner each night/ }).click();
@@ -57,6 +84,7 @@ const planMeals = async (page) => {
 
 test('the board carries the dinner as its own card, and its button asks the night with Jun 15 suggested', async ({ page }) => {
   await create(page, SANTA_FE);
+  await toBoard(page);
   const card = page.locator('[data-dinner-card]');
   await expect(card).toContainText('Mom’s 80th dinner');
   await expect(card).toContainText('0 of 6 set');
@@ -65,7 +93,7 @@ test('the board carries the dinner as its own card, and its button asks the nigh
   await expect(page.locator('[data-dinner-go]')).toHaveText('Pick the night of the dinner');
   // The board's Your days row opens Your days, its own sheet.
   await page.locator('[data-trip-days]').click();
-  await expect(page.locator('#sheet-title')).toHaveText('Your days');
+  await expect(partTitle(page)).toHaveText('Your days');
   await expect(sheet(page).locator('[data-meals-count]')).toHaveText('0 of 7');
   await expect(sheet(page).locator('[data-days-dinner]')).toContainText('Mom’s 80th dinner');
   await page.keyboard.press('Escape');
@@ -82,11 +110,11 @@ test('picking the night moves the dinner in Your days and on the invite', async 
   await create(page, SANTA_FE);
   await openDinner(page);
   await pickNight(page, /Wed, Jun 16/);
-  await expect(page.locator('#sheet-title')).toHaveText('Mom’s 80th dinner');
+  await expect(partTitle(page)).toHaveText('Mom’s 80th dinner');
   await expect(sheet(page).locator('[data-dinner-night]')).toBeAttached();
   // The dinner sheet's own link opens Your days, its own sheet.
   await sheet(page).locator('[data-dinner-sheet] .trip-link').click();
-  await expect(page.locator('#sheet-title')).toHaveText('Your days');
+  await expect(partTitle(page)).toHaveText('Your days');
   const row = sheet(page).locator('[data-itin-celebration]');
   await row.scrollIntoViewIfNeeded();
   await expect(row).toContainText('Wednesday evening');
@@ -122,10 +150,10 @@ test('the dinner sheet only links out, and shows the step-free check', async ({ 
   expect(lit, 'the dinner sheet lights nothing: it only links out').toBe(0);
   const goes = { place: 'Venue', seats: 'Who sits where', food: 'Food, drinks & supplies', drinks: 'Food, drinks & supplies', cake: 'Food, drinks & supplies' };
   for (const [part, title] of Object.entries(goes)) {
-    const t = page.locator('#sheet-title');
+    const t = partTitle(page);
     if (!(await t.count()) || !(await t.innerText()).includes('80th dinner')) await openDinner(page);
     await sheet(page).locator(`[data-part="${part}"]`).click();
-    await expect(page.locator('#sheet-title')).toHaveText(title);
+    await expect(partTitle(page)).toHaveText(title);
     await page.keyboard.press('Escape');
     await settled(page);
   }
@@ -165,6 +193,28 @@ test('the Spread shows "The celebration" and "Around it" with one calculation', 
   await expect(sheet(page).locator('[data-layer="around"]')).toContainText('$750–$2,250 to you');
 });
 
+// A question does not wall the host off from the rest of the part (ruling,
+// 12/2/2026): while Food asks "How is the food happening?" its ⋯ stays in the
+// header, quiet, and opens the whole sheet with the Spread. The answer is still
+// the one lit action.
+test('while Food asks its question, ⋯ stays, quiet, and opens the whole sheet with the Spread', async ({ page }) => {
+  await create(page, SANTA_FE);
+  await openSectionByName(page, 'Food, drinks & supplies');
+  const kit = page.locator('[data-parts-kit="food"]');
+  await expect(kit.locator('[data-question]')).toBeVisible();
+  const more = kit.getByRole('button', { name: 'More', exact: true });
+  await expect(more).toBeVisible();
+  const lit = await page.evaluate(() => {
+    const probe = document.createElement('div'); probe.style.backgroundImage = 'var(--cta-grad)';
+    document.body.appendChild(probe); const g = getComputedStyle(probe).backgroundImage; probe.remove();
+    return [...document.querySelectorAll('[data-parts-kit="food"] button')].filter((b) => b.getClientRects().length && getComputedStyle(b).backgroundImage === g)
+      .map((b) => b.getAttribute('aria-label') || b.innerText.trim());
+  });
+  expect(lit, 'the answer is the one lit action, ⋯ is not').toEqual([await kit.locator('[data-part-action="question"]').innerText()]);
+  await wholeSheet(page, 'food', 'Food, drinks & supplies');
+  await expect(sheet(page).locator('[data-trip-layers="spread"]')).toBeVisible();
+});
+
 test('"decided" on the Spread counts food decisions only', async ({ page }) => {
   await create(page, SANTA_FE, { card: false });
   await openPlanTab(page);
@@ -195,7 +245,7 @@ test('nothing known is re-asked, and the kitchen is asked once', async ({ page }
   // Your days reads the dates and never edits them.
   await expect(sheet(page).locator('input[type="date"], .day-crud')).toHaveCount(0);
   // One home: Space has a summary row, not a second editor of the days.
-  await openSectionByName(page, 'Space, seats');
+  await openSpaceSheet(page);
   await expect(sheet(page).locator('[data-trip-meals], #days-plan')).toHaveCount(0);
   await expect(sheet(page).locator('[data-space-days]')).toContainText('4 days · open');
 });
@@ -207,7 +257,7 @@ test('a Group Trip has no single celebration: it shows only the trip meals', asy
   await openSectionByName(page, 'Your days');
   const meals = sheet(page).locator('[data-trip-meals]');
   await meals.scrollIntoViewIfNeeded();
-  await expect(page.locator('#sheet-title')).toHaveText('Your days');
+  await expect(partTitle(page)).toHaveText('Your days');
   await expect(sheet(page).locator('[data-meals-count]')).toHaveText('0 of 8');
   await expect(sheet(page)).toContainText('meals planned on the trip');
   await expect(meals.locator('[data-days-dinner]')).toHaveCount(0);
@@ -218,15 +268,14 @@ test('a Group Trip has no single celebration: it shows only the trip meals', asy
 // days, it opens Your days, and a single-day event has none.
 test('Space\'s "Your days" row opens the sheet, with no day controls; a single-day event has no row', async ({ page }) => {
   await create(page, SANTA_FE);
-  await openSectionByName(page, 'Space, seats');
-  await settled(page);
+  await openSpaceSheet(page);
   const row = sheet(page).locator('[data-space-days]');
   await row.scrollIntoViewIfNeeded();
   await expect(row).toContainText('Your days');
   await expect(row).toContainText('4 days · open');
   await expect(sheet(page).locator('.day-crud')).toHaveCount(0);
   await row.click();
-  await expect(page.locator('#sheet-title')).toHaveText('Your days');
+  await expect(partTitle(page)).toHaveText('Your days');
   await expect(sheet(page).locator('.day-crud')).toHaveCount(0);
 });
 
@@ -239,8 +288,7 @@ test('a single-day event has no "Your days" row in Space', async ({ page }) => {
   });
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Space, seats');
-  await settled(page);
+  await openSpaceSheet(page);
   await expect(sheet(page).locator('[data-space-dates]')).toBeVisible();
   await expect(page.locator('[data-space-days]')).toHaveCount(0);
 });

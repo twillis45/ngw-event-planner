@@ -45,7 +45,7 @@
 // direction between them is the one the cascade requires.
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
-import { dateIn } from './fixtures.mjs';
+import { dateIn, withGuestsOld, goToStage, openSectionByName, openPartMore, openMoneySheet, toFoodSheet, partSurface, sheetSettled } from './fixtures.mjs';
 
 // This spec runs ONLY against the gold07 bundle on 5255 — the shared preview on
 // 5233 has no API base, so every assertion below would measure the offline
@@ -122,27 +122,19 @@ const tap = (page, rx) => page.evaluate((s) => {
   return (el.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 60);
 }, rx.source);
 
+// Each section through its own door, as she would (flip triage C6: the
+// sidebar rows carry state text, so an exact-text click found none), and its
+// list one tap down where the default part page keeps it (C2/C3): Food's ⋯
+// "Everything on one page", Your money's, and Who sits where's "Seat people,
+// table by table". Guests is its kit. The read is the open surface.
 const openSection = async (page, name) => {
-  await page.evaluate((n) => {
-    const el = [...document.querySelectorAll('button,[role="button"],a')]
-      .find((x) => (x.innerText || '').trim() === n);
-    if (el) el.click();
-  }, name);
-  await page.waitForTimeout(900);
-  const read = () => page.evaluate(() => {
-    const sh = document.querySelector('.sheet');
-    return sh ? (sh.innerText || '').replace(/\s+/g, ' ') : '';
-  });
-  let t = await read();
-  // The spread's section door opens on Plan while a menu question is open
-  // (foodSheetKind, #223). Since the one food page there is no Shop tab, so
-  // this finds none and the first read already holds the list.
-  const shop = page.locator('.sheet').last().locator('.fmode', { hasText: /^Shop$/ }).first();
-  if (await shop.count()) {
-    await shop.click();
-    await page.waitForTimeout(600);
-    t = t + ' ' + await read();
-  }
+  await openSectionByName(page, name);
+  if (name === 'Food, drinks & supplies') await toFoodSheet(page);
+  else if (name === 'Your money') await openMoneySheet(page);
+  else if (name === 'Who sits where') await openPartMore(page, 'seating', 'Seat people, table by table');
+  await sheetSettled(page);
+  await page.waitForTimeout(600);
+  const t = ((await partSurface(page).innerText()) || '').replace(/\s+/g, ' ');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(400);
   return t;
@@ -162,7 +154,11 @@ const readHost = async (browser, readbackRows) => {
     localStorage.setItem('ngw-welcomed', '1');
     localStorage.setItem('ngw-v2-welcomed', '1');
   }, hostEvent());
-  await page.goto(`${BASE}?elegant=1`);
+  // ?guests=old keeps the old Guests sheet: the kit opens on its setup
+  // questions ("About how many are coming?") for a roster with no estimate, and
+  // answering them would move the very counts this spec measures. The kit's
+  // rows (kids, diet, allergy tags) are covered by theGuestListSaysWhoIsComing.
+  await page.goto(withGuestsOld(`${BASE}?elegant=1`));
   await settled(page);
   // The read-back is an async effect that patches the event after first paint.
   // Waiting on the merged roster rather than a fixed sleep: the assertion is
@@ -185,8 +181,14 @@ const readHost = async (browser, readbackRows) => {
       return !!inner && h > 0 && h >= inner.scrollHeight - 1;
     });
   }
+  // The board is two screens now (flip triage C1): Next step holds the
+  // question and "what's counted"; the ranked rows and the reply count live in
+  // Your plan. Both are read, as she would scroll them.
+  const next = await bodyText(page);
+  await goToStage(page, 'Your plan');
+  await page.waitForTimeout(600);
   const out = {
-    board: await bodyText(page),
+    board: next + ' ' + await bodyText(page),
     food: await openSection(page, 'Food, drinks & supplies'),
     money: await openSection(page, 'Your money'),
     seating: await openSection(page, 'Who sits where'),
@@ -309,8 +311,12 @@ test.describe('GOLD-07 — a guest replies and the whole plan moves', () => {
     ];
 
     // ── 3 · THE HOST, BEFORE AND AFTER, ON THE SAME BUNDLE ───────────────
-    const before = await readHost(browser, null);
-    const after = await readHost(browser, rows);
+    // The two reads are independent (their own contexts, their own seeded
+    // plan), so they run side by side. Since the flip, Food, Your money and Who
+    // sits where are a part page with their list one tap down, and two walks in
+    // a row took 27.3s of the 30s budget on one desktop worker alone (final
+    // re-measure, 12/3/2026: over budget under a full run's load).
+    const [before, after] = await Promise.all([readHost(browser, null), readHost(browser, rows)]);
 
     // BOUNDARY 3 — the roster. The snake_case mapping is the only thing
     // standing between the wire and this row.

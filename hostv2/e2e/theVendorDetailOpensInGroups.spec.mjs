@@ -17,7 +17,7 @@
 //   - Remove alone at the bottom, naming who goes, with Undo.
 // The 44px floor and rules 2/3 on this card are the sweep's
 // (everySheetKeepsTheCohesionRules, "an opened vendor").
-import { test, expect, settled, sheetSettled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openVendorCards } from './fixtures.mjs';
 
 const iso = (days) => { const d = new Date(); d.setDate(d.getDate() + days); return d.toISOString().slice(0, 10); };
 const EVENT = {
@@ -46,7 +46,7 @@ const boot = async (page) => {
   await page.route('https://e2e-mock.invalid/**', (r) => r.fulfill({ status: 404, json: { detail: 'not found' } }));
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'People you’re hiring', { settle: 600 });
+  await openVendorCards(page, { settle: 600 });
   await sheetSettled(page);
 };
 const open = async (page, id) => {

@@ -63,9 +63,19 @@ const listTop = (container) => {
   try { return typeof container.getBoundingClientRect === 'function' ? (container.getBoundingClientRect().top || 0) : 0; } catch (_e) { return 0; }
 };
 
+// A HIDDEN LIST HAS NO POSITIONS (#417 flip, 12/3/2026). Under display:none
+// every rect reads 0, so a baseline taken there says every row sits at the top,
+// and the moment the list is shown every row after the first "travels" down to
+// where it always was (the new shell keeps the Then list mounted, hidden, on
+// Next step). A list with no box records nothing; showing it plays nothing.
+const isRendered = (container) => {
+  try { return typeof container.getClientRects !== 'function' || container.getClientRects().length > 0; } catch (_e) { return true; }
+};
+
 export function measureRows(container, attr = 'data-flip') {
   const out = new Map();
   if (!container || typeof container.querySelectorAll !== 'function') return out;
+  if (!isRendered(container)) return out;
   const nodes = container.querySelectorAll(`[${attr}]`);
   if (!nodes.length || nodes.length > MAX_ROWS) return out;
   const top0 = listTop(container);
@@ -99,11 +109,23 @@ export function playReorder(container, before, opts) {
   const nodes = container.querySelectorAll(`[${attr}]`);
   if (!nodes.length || nodes.length > MAX_ROWS) return 0;
 
+  // A ROW TRAVELS ONLY WHEN WHAT IS ABOVE IT CHANGED (#417 flip, 12/3/2026).
+  // A new offset alone is not a ranking change: the rows above it re-laid
+  // (taller, wrapped, a narrower column), or a row arrived below it. A row
+  // travels when the set of rows ranked above it differs: a reorder, or a row
+  // arriving (or leaving) above it. Everything else is layout, and holds still.
+  const byTop = (pairs) => pairs.sort((x, y) => x[1] - y[1]).map(([id]) => id);
+  const ids = byTop(Array.from(nodes, (el) => [el.getAttribute(attr), el.getBoundingClientRect().top]));
+  const was = byTop([...before.entries()]);
+  const above = (order, id) => order.slice(0, order.indexOf(id)).join('\u0000');
+  const sameAbove = (id) => above(ids, id) === above(was, id);
+
   const moved = [];
   const top0 = listTop(container);
   for (const el of nodes) {
     const id = el.getAttribute(attr);
     if (!id || !before.has(id)) continue;             // arrived: not our job
+    if (sameAbove(id)) continue;                      // re-laid, not re-ranked
     const delta = before.get(id) - (el.getBoundingClientRect().top - top0);
     if (Math.abs(delta) < MIN_TRAVEL) continue;
     moved.push([el, delta]);

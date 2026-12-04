@@ -33,6 +33,14 @@ export default function Sheet({ label, onDone, children, ...rest }) {
     const el = ref.current;
     const opener = document.activeElement;
     open.push(el);
+    // A beside card (the shell's .sheet, aria-modal="false") stays live next to
+    // a part page. Under this modal it goes inert and leaves the tab order, and
+    // comes back when this sheet closes, before the opener gets focus back
+    // (#417 aPartsMoreSheetHoldsTheFocus). The part page itself (.gk-part) is a
+    // non-modal dialog too, which is why this names .sheet.
+    const beside = typeof document === 'undefined' ? []
+      : [...document.querySelectorAll('.sheet[role="dialog"][aria-modal="false"]')].filter((d) => !d.contains(el) && !d.inert);
+    beside.forEach((d) => { d.inert = true; });
     try { el.focus({ preventScroll: true }); } catch { /* not focusable */ }
     const onKey = (e) => {
       if (open[open.length - 1] !== el) return;
@@ -58,6 +66,7 @@ export default function Sheet({ label, onDone, children, ...rest }) {
     return () => {
       window.removeEventListener('keydown', onKey, true);
       const i = open.indexOf(el); if (i >= 0) open.splice(i, 1);
+      beside.forEach((d) => { d.inert = false; });
       if (opener && opener.isConnected && typeof opener.focus === 'function') {
         try { opener.focus({ preventScroll: true }); } catch { /* gone */ }
       }

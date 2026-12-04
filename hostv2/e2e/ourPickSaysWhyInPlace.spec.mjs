@@ -2,7 +2,7 @@
 // tooltip over the paragraph below it; on touch it already sat in the page.
 // Since 11/20/2026 it sits in the page on every device: visible without a
 // gesture, and covering nothing.
-import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, openPartMore, dateIn } from './fixtures.mjs';
 
 const EV = { id: 'cust-pick', name: 'Dinner at Casey’s', type: 'dinnerParty', date: dateIn(4),
   guestMode: 'count', guestCount: 10, guestCountSource: 'host', budget: [], vendors: [], guests: [], timeline: [] };
@@ -17,6 +17,7 @@ test('the reason for "our pick" is in the page and overlaps nothing', async ({ p
   await page.goto('?elegant=1');
   await settled(page);
   await openSectionByName(page, 'Calls to make');
+  await openPartMore(page, 'calls', 'Every call on one page');   // the calls' sheet is the Calls page's ⋯ since the flip (#417)
   await settled(page);
   const why = page.locator('.decopt.pick:visible').first().locator('.decopt-why');
   await expect(why).toBeVisible();                       // no hover, no tap needed

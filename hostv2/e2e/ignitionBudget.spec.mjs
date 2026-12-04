@@ -42,7 +42,9 @@ test('a warm boot reaches the primary action fast', async ({ page }) => {
   // hero shape it simply could not see. The budget itself is unchanged and the
   // measurement still comes in far under it; what was wrong was the locator's
   // idea of what a primary action looks like.
-  const cta = page.locator('button, a').filter({ hasText: /Open|Add|Sort|Decide|Confirm|Plan|Save/i }).first();
+  // Visible only (flip triage C7, 12/3/2026): at 768 the closed sidebar's
+  // hidden "Your plan" place matched /Plan/ first and the wait never ended.
+  const cta = page.locator('button, a').filter({ hasText: /Open|Add|Sort|Decide|Confirm|Plan|Save/i }).filter({ visible: true }).first();
   await cta.waitFor({ state: 'visible', timeout: 20000 });
   await expect(cta).toBeInViewport({ timeout: 20000 });
   const elapsed = Date.now() - t0;

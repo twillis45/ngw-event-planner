@@ -28,7 +28,7 @@
 //
 // RED-PROOFED by `.food-act{min-height:0}`: the four buttons dropped back to
 // 40/34/34/34 and this spec went red on all four, then passed again on restore.
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, partSurface, openSectionByName, openPartMore } from './fixtures.mjs';
 
 const EV = 'e2e-tap-44';
 const MIN = 44;
@@ -49,9 +49,17 @@ const boot = async (page) => {
   }, [EV, dateIn(21)]);
   await page.goto('./');
   await settled(page);
-  await page.getByText('Plan the food', { exact: false }).first().click();
+  // The old board's "Plan the food" row; on the new shell (the default since
+  // 12/1/2026) the Food section's door, and the food sheet with its actions is
+  // one tap down on the part page's ⋯, "Everything on one page".
+  const row = page.getByText('Plan the food', { exact: false }).filter({ visible: true });
+  if (await row.count()) await row.first().click();
+  else {
+    await openSectionByName(page, 'Food, drinks & supplies');
+    await openPartMore(page, 'food', 'Everything on one page');
+  }
   await settled(page);
-  const sheet = page.locator('.sheet').last();
+  const sheet = partSurface(page);
   const shop = sheet.locator('.fmode', { hasText: /^Shop$/ }).first();
   if (await shop.count()) { await shop.click(); await settled(page); }
   return sheet;

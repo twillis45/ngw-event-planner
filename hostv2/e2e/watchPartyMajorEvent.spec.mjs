@@ -16,7 +16,7 @@
 // data) fails here instead of silently reaching nobody, the exact failure
 // mode `checklistFollowsDecisions.spec.mjs` and `dayOfChecklist.spec.mjs` were
 // each written to catch for other engines.
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, partSurface, partTitle, openPartMore } from './fixtures.mjs';
 
 const WP_EVENT = {
   id: 'wp-e2e', name: 'Watch Party E2E', type: 'watch party', createdAt: '2026-09-01',
@@ -47,18 +47,23 @@ const bootWatchParty = async (page, foodChoices = {}) => {
   await settled(page);
 };
 
+// Calls to make, What could go wrong and Food are part pages (the default since
+// 12/1/2026); every call, every risk and the whole spread are on their sheets,
+// the page's ⋯. No-ops on ?parts=old.
+const SHEET_OF = { 'Calls to make': ['calls', 'Every call on one page'], 'What could go wrong': ['risks', 'Every risk on one page'] };
 const readSheet = async (page, sectionName, sheetTitleMatch) => {
   await openSectionByName(page, sectionName, { timeout: 8000 });
-  await expect(page.locator('#sheet-title')).toHaveText(sheetTitleMatch, { timeout: 8000 });
+  if (SHEET_OF[sectionName]) await openPartMore(page, ...SHEET_OF[sectionName]);
+  await expect(partTitle(page)).toHaveText(sheetTitleMatch, { timeout: 8000 });
   // The decided calls are one green row until reopened (DoneFold, owner 11/24/2026).
-  const fold = page.locator('.sheet').last().locator('[data-done-fold]', { hasText: /Settled · all \d+ decided/ });
+  const fold = partSurface(page).locator('[data-done-fold]', { hasText: /Settled · all \d+ decided/ });
   if (await fold.count()) { await fold.click(); await page.waitForTimeout(300); }
   // What could go wrong folds its quiet groups ("Keep an eye on it", "Minor";
   // cohesion G1, owner 11/24/2026). Every group is opened first, so a risk that
   // must be there is found and one that must be gone is not merely folded away.
-  const folded = page.locator('.sheet').last().locator('details.risk-g:not([open]) > summary');
+  const folded = partSurface(page).locator('details.risk-g:not([open]) > summary');
   while (await folded.count()) { await folded.first().click(); await page.waitForTimeout(150); }
-  return page.locator('.sheet').last().innerText();
+  return partSurface(page).innerText();
 };
 
 /** The spread sheet shows category summary rows ("Food · 0 of 4 bought ›")
@@ -67,8 +72,9 @@ const readSheet = async (page, sectionName, sheetTitleMatch) => {
  * once every category is individually expanded. */
 const readSpread = async (page) => {
   await openSectionByName(page, 'Food, drinks & supplies', { timeout: 8000 });
-  await expect(page.locator('#sheet-title')).toHaveText('Food, drinks & supplies', { timeout: 8000 });
-  const sheet = page.locator('.sheet').last();
+  await openPartMore(page, 'food', 'Everything on one page');
+  await expect(partTitle(page)).toHaveText('Food, drinks & supplies', { timeout: 8000 });
+  const sheet = partSurface(page);
   // The section door opens on Plan while a menu question is open (foodSheetKind);
   // the list this reads is on Shop, so tap Shop.
   // One food page (owner, 11/24/2026): no Shop tab, and the list is always open.
@@ -92,14 +98,16 @@ const readSpread = async (page) => {
  * only a "catch up" prompt with no items to assert against. */
 const readChecklist = async (page) => {
   await openSectionByName(page, 'Your checklist', { timeout: 8000 });
-  await expect(page.locator('#sheet-title')).toHaveText(/checklist/i, { timeout: 8000 });
-  const sheet = page.locator('.sheet').last();
+  // The checklist is a part page; every step is on ⋯ "Every step on one page".
+  await openPartMore(page, 'checklist', 'Every step on one page');
+  await expect(partTitle(page)).toHaveText(/checklist/i, { timeout: 8000 });
+  const sheet = partSurface(page);
   const draftBtn = sheet.locator('button', { hasText: 'Draft my checklist from the playbook' }).first();
   if (await draftBtn.count()) {
     await draftBtn.click();
     await settled(page);
   }
-  return page.locator('.sheet').last().innerText();
+  return partSurface(page).innerText();
 };
 
 test.describe('Watch Party — Super Bowl default reaches the host untouched', () => {
@@ -165,8 +173,9 @@ test.describe('Watch Party — a named event genuinely reshapes the plan', () =>
 test('the major_event pick, made on the board itself, reaches the spread', async ({ page }) => {
   await bootWatchParty(page);
   await openSectionByName(page, 'Calls to make', { timeout: 8000 });
-  await expect(page.locator('#sheet-title')).toHaveText(/calls to make/i, { timeout: 8000 });
-  const board = page.locator('.sheet').last();
+  await openPartMore(page, ...SHEET_OF['Calls to make']);
+  await expect(partTitle(page)).toHaveText(/calls to make/i, { timeout: 8000 });
+  const board = partSurface(page);
 
   // The default pick (Super Bowl) is shown; the other 15 options sit behind
   // "Other ways" — same disclosure pattern every other decision card uses.

@@ -7,7 +7,7 @@
 // and every event in the 14-day window gets the day's forecast as plain facts
 // in the Calendar and in Date & time. The outdoor alerts (the weather pill,
 // the rain plan) stay outdoor-only.
-import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, dateIn, goToStage, openPartMore } from './fixtures.mjs';
 
 const ISO = dateIn(3);
 const EV = (extra) => ({
@@ -70,11 +70,60 @@ test('a time the app suggested says so', async ({ page }) => {
 test('Date & time shows the forecast for the day', async ({ page }) => {
   await boot(page, EV({}));
   // The door coreJourneyTruth uses: the start-time row of the plan opens Date & time.
-  const row = page.locator('.then-fold .ef-row').filter({ hasText: /start time/i }).first();
+  // On the new shell (the default since 12/1/2026) "Then, in order" is the list
+  // pane beside the sidebar, and on Your plan on a phone or an upright iPad; its
+  // row goes straight to the editor there. The old shell's wide board previews
+  // it in a pane first, whose button opens the editor.
+  let row = page.locator('.then-fold .ef-row:visible').filter({ hasText: /start time/i }).first();
+  if (!(await row.count()) && (await page.locator('[data-shell-tabs], [data-shell-place]').count())) {
+    await goToStage(page, 'Your plan');
+    await settled(page);
+    row = page.locator('.then-fold .ef-row:visible').filter({ hasText: /start time/i }).first();
+  }
   await row.click();
-  if (await page.locator('.srail-row').count()) await page.locator('.cpane-cta').click();
-  const sheet = page.getByRole('dialog', { name: 'Date & time' });
+  let sheet = page.getByRole('dialog', { name: 'Date & time' });
+  const cta = page.locator('.cpane-cta');
+  await cta.or(sheet).first().waitFor({ state: 'visible' });
+  if (await cta.isVisible()) await cta.click();
+  // Date & time is a part page (the default since 12/1/2026). While it asks
+  // the start time the question holds the page, and the day's forecast (its
+  // guide line otherwise) is on ⋯ "Everything on one page", the sheet read here.
+  if (await page.locator('[data-parts-kit="date"]').count()) {
+    await openPartMore(page, 'date', 'Everything on one page');
+    sheet = page.locator('.sheet', { has: page.locator('#sheet-title', { hasText: /^Date & time$/ }) });
+  }
   await expect(sheet).toBeVisible();
   await expect(sheet.locator('[data-day-forecast]')).toContainText('Scattered clouds · 41°–55°F · 10% chance of rain or snow');
   await expect(sheet.locator('[data-day-forecast] [data-wx-glyph]')).toHaveAttribute('data-wx-glyph', 'cloudy');
+});
+
+// ─── THE FORECAST STAYS WHILE THE PAGE ASKS THE TIME (coordinator ruling,
+// 12/2/2026) ──────────────────────────────────────────────────────────────────
+// The weather is part of picking the hour, so hiding it took away context. It
+// is one quiet line under the question, not a card, and the question is still
+// the page's one action. Red first on the build without the line.
+test('while Date & time asks the start time, the forecast is one line under the question', async ({ page }) => {
+  await boot(page, EV({}));
+  // The same door as the test above: the start-time row of "Then, in order".
+  let row = page.locator('.then-fold .ef-row:visible').filter({ hasText: /start time/i }).first();
+  if (!(await row.count()) && (await page.locator('[data-shell-tabs], [data-shell-place]').count())) {
+    await goToStage(page, 'Your plan');
+    await settled(page);
+    row = page.locator('.then-fold .ef-row:visible').filter({ hasText: /start time/i }).first();
+  }
+  await row.click();
+  const cta = page.locator('.cpane-cta');
+  await cta.or(page.locator('[data-parts-kit="date"]')).first().waitFor({ state: 'visible' });
+  if (await cta.isVisible()) await cta.click();
+  const kit = page.locator('[data-parts-kit="date"]');
+  await expect(kit).toBeVisible();
+  const q = kit.locator('[data-question="time"]');
+  await expect(q).toBeVisible();
+  const line = q.locator('[data-date-forecast]');
+  await expect(line).toHaveCount(1);
+  await expect(line).toContainText('Scattered clouds · 41°–55°F · 10% chance of rain or snow');
+  expect(await line.evaluate((el) => el.tagName)).toBe('P');
+  await expect(line.locator('.gk-card, [data-day-forecast]')).toHaveCount(0);
+  // One action still: the question's.
+  await expect(kit.locator('.action .primary')).toHaveCount(1);
 });

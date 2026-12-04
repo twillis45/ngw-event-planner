@@ -10,7 +10,7 @@
 // a gate on the engine could not have caught that either, for exactly the
 // reason the fourth site was missed: it lives in a module the shell's memo
 // cannot see.
-import { test, expect } from './fixtures.mjs';
+import { test, expect, toFoodSheet } from './fixtures.mjs';
 
 const SEED = "Mom's 80th birthday in Santa Fe New Mexico on June 14 2027, "
   + 'about 30 people flying in for 3 nights, dinner at an adobe courtyard, '
@@ -44,6 +44,10 @@ test('THE REVEAL COUNTS THE WHOLE LIST, not just the food', async ({ page }) => 
   });
   expect(opened, 'the host can reach the food/shopping surface').toBe(true);
   await page.waitForTimeout(1500);
+  // Food is a part page (the default since 12/1/2026); the list and its pinned
+  // "of M bought" bar are its sheet, one tap down (flip triage C2). A no-op
+  // where the door already opened the sheet.
+  await toFoodSheet(page);
   // The food door opens Plan while the menu is open (owner's iPad,
   // 11/21/2026, foodSheetKind); the list and its count are on Shop.
   // One food page (owner, 11/24/2026): no Shop tab, and the list is always open.

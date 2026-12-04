@@ -2,7 +2,7 @@
 // "Which market" read "National baseline" for an event in Alexandria, VA: no
 // city-to-metro table existed. Now the row PROPOSES the market from the venue's
 // town, and nothing is stored until the host taps "Use …". Pinned to 390px.
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, partSurface, openPartMore } from './fixtures.mjs';
 
 const EV = {
   id: 'cust-town-mkt', demoSeed: true, name: 'Town Probe', type: 'Wedding',
@@ -29,7 +29,11 @@ test('the venue town proposes its market, and only a tap stores it', async ({ pa
   await settled(page);
   await openSectionByName(page, 'People you’re hiring');
   await settled(page);
-  const sheet = page.locator('.sheet').last();
+  // People you're hiring is a part page (the default since 12/1/2026); its ⋯
+  // row "Which market you’re in" opens the sheet that holds the market row.
+  await openPartMore(page, 'vendors', 'Which market you’re in');
+  await settled(page);
+  const sheet = partSurface(page);
   const row = sheet.locator('.fstat', { hasText: 'Which market' }).first();
 
   await expect(row).toContainText('Suggested: Washington DC / NoVA');

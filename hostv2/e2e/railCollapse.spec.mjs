@@ -68,8 +68,13 @@ test.describe('section rail collapse', () => {
 
     for (let i = 0; i < n; i++) {
       const d = doors.nth(i);
-      const name = await d.getAttribute('aria-label');
-      expect(name, `door ${i} has no accessible name while collapsed`).toBeTruthy();
+      // The ACCESSIBLE NAME, not the aria-label attribute: since the label-in-
+      // name fix (#417 flip, 12/3/2026) the new shell's rows are named through
+      // aria-labelledby (their label and state, which a collapsed rail hides
+      // but the name still reads). An attribute check would call those
+      // nameless; a row with no name of any kind still fails here.
+      await expect(d, `door ${i} has no accessible name while collapsed`).toHaveAccessibleName(/\S/);
+      const name = (await d.getAttribute('aria-label')) || (await d.getAttribute('aria-labelledby')) || String(i);
       const h = await d.evaluate((x) => x.getBoundingClientRect().height);
       expect(h, `door "${name}" is under the 44px tap floor`).toBeGreaterThanOrEqual(44);
     }
@@ -166,7 +171,10 @@ test.describe('the rail does not drift', () => {
     // opens the command palette, an overlay that swallows the next click, so
     // walking the whole rail blind hung on a click timeout that looked nothing
     // like the drift this test is about.
-    const doors = page.locator('.srail-g:not(:last-child) .srail-row:not(.srail-min)');
+    // The new shell's sidebar (the default since 12/1/2026) opens with a head
+    // group, the plan's name (Your plans) and Search, which are not sections
+    // either: Search is the same palette.
+    const doors = page.locator('.srail-g:not(:last-child):not(.srail-head) .srail-row:not(.srail-min)');
     const n = await doors.count();
     expect(n).toBeGreaterThan(8);
 

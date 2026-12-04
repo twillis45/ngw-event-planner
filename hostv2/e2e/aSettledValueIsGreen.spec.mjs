@@ -12,7 +12,7 @@
 // The sweep: a plan where every food row is settled, and a plan where none is.
 // Every row value carries the reader's answer, a settled value is never
 // neutral, and an open one is never green.
-import { test, expect, settled, dateIn, openSectionByName, sheetSettled } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, sheetSettled, toFoodSheet, openPartMore } from './fixtures.mjs';
 
 const ALL_SET = {
   hosting_model: 'Host cooks the turkey and core dishes, guests bring sides and desserts',
@@ -82,6 +82,8 @@ const sweepSpread = async (page) => {
 test('a plan with every food row settled: every row value is green, and says settled', async ({ page }) => {
   await boot(page, seed('e2e-settled-green', { foodChoices: ALL_SET, dietaryNoted: true, sourcing: 'grocery', foodOwner: NAMED }));
   await openSectionByName(page, /Food, drinks & supplies/);
+  // Food is a part page; its sheet is one tap down (flip triage C2).
+  await toFoodSheet(page);
   await sheetSettled(page);
   const vals = await sweepSpread(page);
   const labels = vals.map((v) => v.label);
@@ -116,6 +118,8 @@ test('a plan with every food row settled: every row value is green, and says set
 test('a plan with nothing settled: no row value is green', async ({ page }) => {
   await boot(page, seed('e2e-settled-open', {}));
   await openSectionByName(page, /Food, drinks & supplies/);
+  // Food is a part page; its sheet is one tap down (flip triage C2).
+  await toFoodSheet(page);
   await sheetSettled(page);
   const vals = await sweepSpread(page);
   expect(vals.length).toBeGreaterThan(2);
@@ -136,6 +140,8 @@ test('the space sheet: a covered piece of gear is settled and green, one still n
     capacityHave: { [CHAIRS]: 99 }, capacityQty: { [CHAIRS]: 0 }, capacityOwned: { [CHAIRS]: true },
   }));
   await openSectionByName(page, /Space, seats/i);
+  // Space is a part page; its sheet is ⋯ "Everything on one page" (flip triage C3).
+  await openPartMore(page, 'space', 'Everything on one page');
   await sheetSettled(page);
   const before = await readValues(page);
   const covered = before.filter((v) => /^covered/.test(v.text));

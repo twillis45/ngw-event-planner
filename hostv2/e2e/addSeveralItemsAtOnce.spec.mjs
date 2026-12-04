@@ -5,6 +5,19 @@
 // pasted), adds them all, and stays open, cleared, for the next one.
 import { test, expect, settled, sheetSettled, openSectionByName } from './fixtures.mjs';
 
+// "+ Add an item": on the old food sheet a row on the list; on Food's part
+// page (the default since 12/1/2026) a row in its ⋯, which opens the list with
+// the form open.
+const openAdd = async (page) => {
+  const kit = page.locator('[data-parts-kit="food"]:not([data-under])');
+  if (await kit.count()) {
+    await kit.getByRole('button', { name: 'More', exact: true }).first().click();
+    await page.locator('[data-more="food"] [data-row="add"]').click();
+    await sheetSettled(page);
+    if (await page.getByRole('textbox', { name: 'Items to add, one per line' }).count()) return;
+  }
+  await page.getByRole('button', { name: /Add an item you/ }).first().click();
+};
 const openShop = async (page) => {
   await page.addInitScript(() => {
     if (sessionStorage.getItem('seeded')) return;
@@ -27,7 +40,7 @@ const openShop = async (page) => {
   await page.getByRole('button', { name: /what you.?re serving|\? · \d+ open/i }).first().evaluate((el) => el.click());
   await sheetSettled(page);
   // One food page (owner, 11/24/2026): no Plan/Shop tabs, and the list is always open.
-  await page.getByRole('button', { name: /Add an item you/ }).first().click();
+  await openAdd(page);
 };
 const added = (page) => page.evaluate(() => (JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].foodAdd || []).map((a) => a.name));
 
@@ -96,7 +109,7 @@ test('scrolled to, the Add button clears the pinned total bar', async ({ page })
   await openSectionByName(page, /Food, drinks & supplies/);
   await settled(page);
   // One food page (owner, 11/24/2026): no Plan/Shop tabs, and the list is always open.
-  await page.getByRole('button', { name: /Add an item you/ }).first().click();
+  await openAdd(page);
   await page.getByRole('textbox', { name: 'Items to add, one per line' }).fill('Ice\nCharcoal');
   const btn = page.locator('[data-food-add-commit]');
   await btn.scrollIntoViewIfNeeded();

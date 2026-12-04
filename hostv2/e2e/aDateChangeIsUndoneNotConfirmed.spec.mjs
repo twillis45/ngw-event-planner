@@ -5,7 +5,7 @@
 // deleted."). Nothing is deleted, so the change now lands, its toast says what
 // falls after the last day ("they're kept"), and Undo puts the dates back.
 import { test, expect } from '@playwright/test';
-import { settled, sheetSettled, dateIn } from './fixtures.mjs';
+import { settled, sheetSettled, dateIn, partSurface, openSectionByName, openPartMore } from './fixtures.mjs';
 
 const TRIP = { id: 'g-dates', name: 'Lake Weekend', type: 'Group Trip', date: dateIn(40), endDate: dateIn(43),
   createdAt: new Date(Date.now() - 30 * 864e5).toISOString(), venueCity: 'Annapolis', venueState: 'MD',
@@ -25,14 +25,26 @@ test('shrinking the dates asks nothing: the toast says two things now fall after
   }, TRIP);
   await page.goto('./?elegant=1&noanalytics=1');
   await settled(page);
-  await page.locator('button.chip', { hasText: /^Date & time$/ }).first().click();
+  // The old board's "Date & time" chip; on the new shell (the default since
+  // 12/1/2026) the section's door opens the Date & time part page, whose ⋯
+  // (beside its question too) has the sheet's From / To editor, "Everything
+  // on one page". No-op past the door on ?parts=old.
+  const chip = page.locator('button.chip:visible', { hasText: /^Date & time$/ });
+  if (await chip.count()) await chip.first().click();
+  else {
+    await openSectionByName(page, 'Date & time');
+    await openPartMore(page, 'date', 'Everything on one page');
+  }
   await sheetSettled(page);
-  const last = page.locator('.sheet').last().getByLabel('Last day');
+  const last = partSurface(page).getByLabel('Last day');
   await last.fill(dateIn(41));
-  await page.locator('.sheet').last().getByRole('button', { name: 'Move everything to these dates' }).click();
-  await expect(page.locator('.toast')).toContainText('Dates changed. 2 things now fall after the last day — they’re kept.');
+  await partSurface(page).getByRole('button', { name: 'Move everything to these dates' }).click();
+  // The saved line: the shell's toast, or the part page's own line (the part
+  // page owns it under its sheet, HostShellV2 kitLayer).
+  const line = page.locator('.toast, [data-parts-kit] [data-done]');
+  await expect(line).toContainText('Dates changed. 2 things now fall after the last day — they’re kept.');
   expect(dialogs, 'no native confirm').toBe(0);
   await expect.poll(async () => (await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0])).endDate).toBe(dateIn(41));
-  await page.locator('.toast').getByRole('button', { name: 'Undo' }).click();
+  await line.getByRole('button', { name: 'Undo' }).click();
   await expect.poll(async () => (await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0])).endDate).toBe(dateIn(43));
 });
