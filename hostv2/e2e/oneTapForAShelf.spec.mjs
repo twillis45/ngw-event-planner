@@ -135,6 +135,11 @@ test('with a store chosen, the tap covers that store only', async ({ page }) => 
 
   await tapText(page, 'Check off all');
   await sheetSettled(page);
+  // A finished run folds to one line (shopping package slice 4, 12/4/2026):
+  // "1 bought at Liquor store · Show". Show opens it again, with the undo.
+  expect(await page.locator('[data-run-fold]').innerText()).toMatch(/1 bought at Liquor store/);
+  await page.locator('[data-run-fold]').getByRole('button', { name: 'Show' }).click();
+  await sheetSettled(page);
   const after = await labels(page);
   expect(after.some((x) => /Drinks all 1 bought/i.test(x))).toBe(true);
   expect(after.some((x) => /^Uncheck all 1$/i.test(x))).toBe(true);
