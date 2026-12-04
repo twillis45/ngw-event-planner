@@ -1,0 +1,353 @@
+[
+ {
+  "k": "1 row = page @1024x768 (side)",
+  "ok": false,
+  "per": [
+   {
+    "k": "venue",
+    "page": "2 of 4",
+    "row": "done",
+    "ok": false
+   },
+   {
+    "k": "food",
+    "page": "1 of 5",
+    "row": "open",
+    "ok": true
+   },
+   {
+    "k": "budget",
+    "page": "question",
+    "row": "now",
+    "ok": true
+   },
+   {
+    "k": "vendors",
+    "page": "0 of 1",
+    "row": null,
+    "ok": false
+   },
+   {
+    "k": "space",
+    "page": "0 of 3",
+    "row": null,
+    "ok": false
+   },
+   {
+    "k": "seating",
+    "page": "0 of 2",
+    "row": null,
+    "ok": false
+   }
+  ]
+ },
+ {
+  "k": "1 Venue not Done while open @1024x768",
+  "ok": false,
+  "venue": {
+   "k": "venue",
+   "page": "2 of 4",
+   "row": "done",
+   "ok": false
+  }
+ },
+ {
+  "k": "1b handled line @1024x768",
+  "ok": false,
+  "line": "Your plan · 4 of 8 handled",
+  "want": "3 of 6 handled"
+ },
+ {
+  "k": "2 parts have status, tools none @1024x768",
+  "ok": false,
+  "hire": {
+   "vendors": null,
+   "space": null,
+   "seating": null
+  },
+  "tools": {
+   "calendar": null,
+   "messages": null,
+   "cohosts": null,
+   "family": null,
+   "pass": null
+  }
+ },
+ {
+  "k": "3/4 Space names + once @1024x768",
+  "ok": false,
+  "names": [
+   "Delivered coolers",
+   "Rent folding",
+   "Have these second screen",
+   "Rent folding table"
+  ],
+  "fig": "4 still to get",
+  "stillToGet": 1,
+  "whatToBring": 1
+ },
+ {
+  "k": "4 Hiring says it once @1024x768",
+  "ok": false,
+  "fig": "No one hired yet",
+  "dupSentence": 1
+ },
+ {
+  "k": "6 Food never \"unanswered\" @1024x768",
+  "ok": false,
+  "diet": "Dietary needs 1 pescatarian · 3 meals unanswered",
+  "unanswered": true
+ },
+ {
+  "k": "1 row = page @768x1024 (side)",
+  "ok": false,
+  "per": [
+   {
+    "k": "venue",
+    "page": "2 of 4",
+    "row": "done",
+    "ok": false
+   },
+   {
+    "k": "food",
+    "page": "1 of 5",
+    "row": "open",
+    "ok": true
+   },
+   {
+    "k": "budget",
+    "page": "question",
+    "row": "now",
+    "ok": true
+   },
+   {
+    "k": "vendors",
+    "page": "0 of 1",
+    "row": null,
+    "ok": false
+   },
+   {
+    "k": "space",
+    "page": "0 of 3",
+    "row": null,
+    "ok": false
+   },
+   {
+    "k": "seating",
+    "page": "0 of 2",
+    "row": null,
+    "ok": false
+   }
+  ]
+ },
+ {
+  "k": "1 Venue not Done while open @768x1024",
+  "ok": false,
+  "venue": {
+   "k": "venue",
+   "page": "2 of 4",
+   "row": "done",
+   "ok": false
+  }
+ },
+ {
+  "k": "1b handled line @768x1024",
+  "ok": false,
+  "line": "Your plan · 4 of 8 handled",
+  "want": "3 of 6 handled"
+ },
+ {
+  "k": "2 parts have status, tools none @768x1024",
+  "ok": false,
+  "hire": {
+   "vendors": null,
+   "space": null,
+   "seating": null
+  },
+  "tools": {
+   "calendar": null,
+   "messages": null,
+   "cohosts": null,
+   "family": null,
+   "pass": null
+  }
+ },
+ {
+  "k": "1 row = page @1194x834 (side)",
+  "ok": false,
+  "per": [
+   {
+    "k": "venue",
+    "page": "2 of 4",
+    "row": "done",
+    "ok": false
+   },
+   {
+    "k": "food",
+    "page": "1 of 5",
+    "row": "open",
+    "ok": true
+   },
+   {
+    "k": "budget",
+    "page": "question",
+    "row": "now",
+    "ok": true
+   },
+   {
+    "k": "vendors",
+    "page": "0 of 1",
+    "row": null,
+    "ok": false
+   },
+   {
+    "k": "space",
+    "page": "0 of 3",
+    "row": null,
+    "ok": false
+   },
+   {
+    "k": "seating",
+    "page": "0 of 2",
+    "row": null,
+    "ok": false
+   }
+  ]
+ },
+ {
+  "k": "1 Venue not Done while open @1194x834",
+  "ok": false,
+  "venue": {
+   "k": "venue",
+   "page": "2 of 4",
+   "row": "done",
+   "ok": false
+  }
+ },
+ {
+  "k": "1b handled line @1194x834",
+  "ok": false,
+  "line": "Your plan · 4 of 8 handled",
+  "want": "3 of 6 handled"
+ },
+ {
+  "k": "2 parts have status, tools none @1194x834",
+  "ok": false,
+  "hire": {
+   "vendors": null,
+   "space": null,
+   "seating": null
+  },
+  "tools": {
+   "calendar": null,
+   "messages": null,
+   "cohosts": null,
+   "family": null,
+   "pass": null
+  }
+ },
+ {
+  "k": "3/4 Space names + once @1194x834",
+  "ok": false,
+  "names": [
+   "Delivered coolers",
+   "Rent folding",
+   "Have these second screen",
+   "Rent folding table"
+  ],
+  "fig": "4 still to get",
+  "stillToGet": 1,
+  "whatToBring": 1
+ },
+ {
+  "k": "4 Hiring says it once @1194x834",
+  "ok": false,
+  "fig": "No one hired yet",
+  "dupSentence": 1
+ },
+ {
+  "k": "6 Food never \"unanswered\" @1194x834",
+  "ok": false,
+  "diet": "Dietary needs 1 pescatarian · 3 meals unanswered",
+  "unanswered": true
+ },
+ {
+  "k": "1 row = page @834x1194 (side)",
+  "ok": false,
+  "per": [
+   {
+    "k": "venue",
+    "page": "2 of 4",
+    "row": "done",
+    "ok": false
+   },
+   {
+    "k": "food",
+    "page": "1 of 5",
+    "row": "open",
+    "ok": true
+   },
+   {
+    "k": "budget",
+    "page": "question",
+    "row": "now",
+    "ok": true
+   },
+   {
+    "k": "vendors",
+    "page": "0 of 1",
+    "row": null,
+    "ok": false
+   },
+   {
+    "k": "space",
+    "page": "0 of 3",
+    "row": null,
+    "ok": false
+   },
+   {
+    "k": "seating",
+    "page": "0 of 2",
+    "row": null,
+    "ok": false
+   }
+  ]
+ },
+ {
+  "k": "1 Venue not Done while open @834x1194",
+  "ok": false,
+  "venue": {
+   "k": "venue",
+   "page": "2 of 4",
+   "row": "done",
+   "ok": false
+  }
+ },
+ {
+  "k": "1b handled line @834x1194",
+  "ok": false,
+  "line": "Your plan · 4 of 8 handled",
+  "want": "3 of 6 handled"
+ },
+ {
+  "k": "2 parts have status, tools none @834x1194",
+  "ok": false,
+  "hire": {
+   "vendors": null,
+   "space": null,
+   "seating": null
+  },
+  "tools": {
+   "calendar": null,
+   "messages": null,
+   "cohosts": null,
+   "family": null,
+   "pass": null
+  }
+ },
+ {
+  "k": "E console/page errors",
+  "ok": true,
+  "errs": []
+ }
+]
