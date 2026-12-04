@@ -46,7 +46,11 @@ const boot = async (page, w, h) => {
 for (const [w, h] of [[390, 844], [1194, 834]]) {
   test(`${w}x${h}: a notice raised with a sheet open is in the sheet, reachable, and over no control`, async ({ page }) => {
     const { sheet, urls } = await boot(page, w, h);
-    await sheet.getByRole('button', { name: /Search Instacart/i }).first().click();
+    // The list's search sits in its Share sheet since the shopping package
+    // (12/4/2026): Share, then "Search on Instacart". The notice it raises is
+    // still raised with a sheet open, which is what this measures.
+    await sheet.locator('[data-shop-share]').first().click();
+    await page.locator('[data-share-act="Search on Instacart"]').click();
     await expect.poll(() => urls.length, { timeout: 5000 }).toBeGreaterThan(0);
     const toast = page.locator('.toast.on').filter({ hasText: /Next: / });
     await expect(toast, 'premise: the stepper raised its notice').toBeVisible();

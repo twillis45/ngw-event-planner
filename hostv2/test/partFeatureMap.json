@@ -169,10 +169,10 @@
    "id": "food-instacart",
    "part": "food",
    "home": "more",
-   "where": "⋯ 'Search Instacart', and the list's Share sheet",
+   "where": "⋯ 'Search on Instacart', and the list's Share sheet",
    "anchor": {
     "file": "src/PartsKitV2.jsx",
-    "contains": "Search Instacart"
+    "contains": "Search on Instacart"
    },
    "reach": {
     "file": "src/PartsKitV2.jsx",

@@ -93,7 +93,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
       more={[
         noKitchen ? [] : [
           { key: 'copy', label: 'Copy the shopping list', go: a.copyList },
-          { key: 'instacart', label: 'Search Instacart', go: a.instacart },
+          { key: 'instacart', label: 'Search on Instacart', go: a.instacart },
           { key: 'prices', label: 'Check store prices', go: a.list },
           { key: 'share', label: 'Share, print or email the list', go: a.list },
         ],
