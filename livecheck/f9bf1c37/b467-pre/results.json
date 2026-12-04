@@ -1,0 +1,78 @@
+[
+ {
+  "k": "1 hero + panel @390",
+  "ok": false,
+  "ask": true,
+  "sentence": null,
+  "panels": 0
+ },
+ {
+  "k": "2 Trim opens the list in trim mode @390",
+  "ok": false,
+  "text": null,
+  "lit": false,
+  "list": false,
+  "trim": null
+ },
+ {
+  "k": "3 Change the budget @390",
+  "ok": false,
+  "text": null,
+  "lit": false,
+  "drawer": false
+ },
+ {
+  "k": "4 Where you stand holds it @390",
+  "ok": false,
+  "onNextStep": [],
+  "onYourPlan": [],
+  "note": null
+ },
+ {
+  "k": "5 no panel inside budget @390",
+  "ok": true,
+  "panels": 0,
+  "ask": 0
+ },
+ {
+  "k": "1 hero + panel @1194",
+  "ok": false,
+  "ask": true,
+  "sentence": null,
+  "panels": 0
+ },
+ {
+  "k": "2 Trim opens the list in trim mode @1194",
+  "ok": false,
+  "text": null,
+  "lit": false,
+  "list": false,
+  "trim": null
+ },
+ {
+  "k": "3 Change the budget @1194",
+  "ok": false,
+  "text": null,
+  "lit": false,
+  "drawer": false
+ },
+ {
+  "k": "4 Where you stand holds it @1194",
+  "ok": false,
+  "onNextStep": [],
+  "onYourPlan": [],
+  "note": null
+ },
+ {
+  "k": "5 no panel inside budget @1194",
+  "ok": true,
+  "panels": 0,
+  "ask": 0
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0
+ }
+]

@@ -1,0 +1,12 @@
+BAD  1 hero + panel @390 {"ask":true,"sentence":null,"panels":0}
+BAD  2 Trim opens the list in trim mode @390 {"text":null,"lit":false,"list":false,"trim":null}
+BAD  3 Change the budget @390 {"text":null,"lit":false,"drawer":false}
+BAD  4 Where you stand holds it @390 {"onNextStep":[],"onYourPlan":[],"note":null}
+ok   5 no panel inside budget @390 {"panels":0,"ask":0}
+BAD  1 hero + panel @1194 {"ask":true,"sentence":null,"panels":0}
+BAD  2 Trim opens the list in trim mode @1194 {"text":null,"lit":false,"list":false,"trim":null}
+BAD  3 Change the budget @1194 {"text":null,"lit":false,"drawer":false}
+BAD  4 Where you stand holds it @1194 {"onNextStep":[],"onYourPlan":[],"note":null}
+ok   5 no panel inside budget @1194 {"panels":0,"ask":0}
+ok   E errors + sends {"errs":[],"sends":0}
+BAD 8
