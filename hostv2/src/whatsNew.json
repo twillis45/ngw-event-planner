@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-04",
+    "through": "v2026.12.04.11",
+    "headline": "Try a look on your invite before you use it",
+    "bullets": [
+      "Design now shows your invite card itself. Swipe it, or tap ‹ and ›, to try each look on. Nothing changes until you tap “Use”.",
+      "“See them all” shows every look at once. On an iPad keyboard, ← and → step through them and Enter uses the one shown.",
+      "Layout and Colors are menus under the card. Layout is Classic or At a glance; Colors swaps a palette’s paper, words and accent."
+    ]
+  },
+  {
+    "date": "2026-12-04",
     "through": "v2026.12.04.10",
     "headline": "When the server is down, the app now says so",
     "bullets": [
