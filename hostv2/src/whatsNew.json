@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-04",
+    "headline": "An item opens beside your list on an iPad",
+    "bullets": [
+      "On an iPad turned sideways, tapping an item on your shopping list opens it in its own pane beside the list, with its one action at the top.",
+      "With a store picked, “Buy it at” shows that store’s name instead of “Grocery.”",
+      "Skip is in amber and Remove, for an item you added, is in red, so the two read differently."
+    ]
+  },
+  {
+    "date": "2026-12-04",
     "headline": "Check things off at the store with a swipe",
     "bullets": [
       "On a phone, swipe an item right to mark it bought, with Undo. Swipe left to skip it, or to remove an item you added yourself.",

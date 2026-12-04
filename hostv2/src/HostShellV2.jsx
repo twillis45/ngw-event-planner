@@ -25348,12 +25348,10 @@ export default function HostShellV2() {
                             </div>
                           );
                         }
-                        return (
-                          <>
-                            {groupRows}
-                            {/* ONE LIT BUTTON AT THE FOOT OF THE RUN. Same foodGot write a
-                                row tap makes, so the toast's Undo takes it back. */}
-                            {runLeft.length >= 1 ? (
+                        // ONE LIT BUTTON FOR THE RUN: at its foot on a phone; at the top of
+                        // the list column on an iPad's three panes (approved renders).
+                        // Same foodGot write a row tap makes, so the toast's Undo takes it back.
+                        const runDoneBtn = runLeft.length >= 1 ? (
                               <button type="button" className="cta run-done" data-run-done onClick={() => {
                                 const next = { ...(event.foodGot || {}) };
                                 runLeft.forEach((it) => { next[it.id] = true; });
@@ -25363,7 +25361,12 @@ export default function HostShellV2() {
                                   ? `Done at ${runName} — mark the last one bought`
                                   : `Done at ${runName} — mark the other ${runLeft.length} bought`}
                               </button>
-                            ) : null}
+                            ) : null;
+                        return (
+                          <>
+                            {shopPanes ? runDoneBtn : null}
+                            {groupRows}
+                            {shopPanes ? null : runDoneBtn}
                           </>
                         );
                       })()}

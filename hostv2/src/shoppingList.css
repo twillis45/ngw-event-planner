@@ -64,8 +64,14 @@
 /* ── Slice 5: three panes on an iPad (sidebar · list · detail). In the side
    shell at iPad landscape and wider, the opened item sits in a detail pane to
    the right of the list; its own row stays in the list, selected. */
-.food-row.selected { background:var(--sel-line, var(--bg-band)); border-radius:var(--r-sm); }
-.fopen.fo-pane { position:fixed; top:0; right:0; bottom:0; width:min(560px, calc(100vw - 660px)); overflow-y:auto; overscroll-behavior:contain;
+/* The selected row: a quiet band and an edge, never a fill that drowns its text. */
+.food-row.selected { background:var(--bg-band); box-shadow:inset 3px 0 0 var(--ink-soft); border-radius:var(--r-sm); }
+/* Measured at 1194x834 in the side shell: the rail is 260 wide and the sheet
+   fills the rest. The sheet is transformed, so a fixed pane is placed against
+   the sheet itself: with an item open, the sheet's own head, body and foot keep
+   the list column at 400, and the detail pane takes the sheet to the right of it. */
+.stagewrap[data-shell="side"] > .sheet:has(.fo-pane) > :is(.sheet-head, .sheet-body, .sheet-foot, .ftotal) { width:400px; max-width:400px; }
+.fopen.fo-pane { position:fixed; top:0; right:0; bottom:0; left:400px; width:auto; overflow-y:auto; overscroll-behavior:contain;
   z-index:56; background:var(--card); border-left:1px solid var(--line); padding:var(--sp-4); box-sizing:border-box; }
 .fopen.fo-pane .fo-pane-bar { position:sticky; top:calc(-1 * var(--sp-4)); z-index:1; display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3);
   margin:calc(-1 * var(--sp-4)) calc(-1 * var(--sp-4)) var(--sp-3); padding:var(--sp-3) var(--sp-4); background:var(--card); border-bottom:1px solid var(--line-soft); min-height:var(--tap-min); }
