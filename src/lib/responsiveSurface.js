@@ -163,9 +163,13 @@ export function stagewrapClass(state) {
  * from "is navigation up".
  */
 export function showsRail(state) {
-  const { bp } = (state || {});
+  const { bp, shell } = (state || {});
   // The forced phone stage is a phone in every respect, including its navigation.
   if (phoneStageForced()) return false;
+  // The side shell IS the rail's column (?shell=new; owner 11/29/2026, and for
+  // a phone held sideways 12/4/2026): wherever the shell is 'side', the side
+  // list is up. Without the new shell a sideways phone keeps no rail.
+  if (shell === 'side') return true;
   // A TALL TABLET (owner, 11/22/2026) had no rail: its navigation was the
   // docked bottom bar. Owner ruling 8, 11/23/2026: the 12.9"/13" held upright
   // (1024 wide, the tablet-land band) gets the rail back, always visible, and
@@ -187,7 +191,7 @@ export function isTallRail(state) {
 }
 
 /**
- * navLayout({ bp, portrait, elegant }) -> 'pill' | 'bar' | 'tall-rail' | 'rail' | 'menu'
+ * navLayout({ bp, portrait, elegant }) -> 'pill' | 'bar' | 'tall-rail' | 'rail' | 'short-rail' | 'menu'
  *
  * The navigation package (owner rulings, 11/23/2026), decided once:
  *   pill      a phone in elegant mode: the tall header, progress on top, and a
@@ -195,8 +199,10 @@ export function isTallRail(state) {
  *   bar       a portrait tablet 640–1023: the docked bottom bar.
  *   tall-rail a portrait tablet from 1024: the tall board with the rail.
  *   rail      landscape tablets and desktops (unchanged).
- *   menu      the ☰ menu: the ?elegant=0 fallback below the rail band, and a
- *             small tablet on its side.
+ *   short-rail a phone held sideways, 640–1023 wide (owner, 12/4/2026): the
+ *             side list and one pane.
+ *   menu      the ☰ menu: the ?elegant=0 fallback below the rail band, and
+ *             the localhost ?stage=phone silhouette.
  * `elegant` defaults to true, the shell's default since 7/21.
  */
 export function navLayout(state) {
@@ -206,8 +212,30 @@ export function navLayout(state) {
   if (showsRail(st)) return isTallRail(st) ? 'tall-rail' : 'rail';
   if (!elegant) return 'menu';
   if (isTallTablet(st)) return 'bar';
-  if (bp === 'mobile' && !phoneStageForced()) return 'pill';
+  if (phoneStageForced()) return 'menu';
+  if (bp === 'mobile') return 'pill';
+  // A PHONE HELD SIDEWAYS (owner, 12/4/2026, option A): 640–1023 wide and
+  // wider than tall. It was 'menu', which has no shell, so it opened on the old
+  // board. Wide but short, it gets the iPad's side list beside one pane.
+  if (bp === 'tablet') return 'short-rail';
   return 'menu';
+}
+
+/** Every value navLayout() can return. */
+export const NAV_LAYOUTS = Object.freeze(['pill', 'bar', 'tall-rail', 'rail', 'short-rail', 'menu']);
+
+const SHELL_OF = Object.freeze({ pill: 'new', bar: 'pane', 'tall-rail': 'side', rail: 'side', 'short-rail': 'side', menu: null });
+
+/**
+ * shellFor(layout) -> 'new' | 'side' | 'pane' | null — which new-shell layout a
+ * navigation layout wears (data-shell). The one map, so geometry decides the
+ * shell for every screen and no layout can be left without one by accident
+ * (owner, 12/4/2026). null only for 'menu', the escape hatches (?elegant=0
+ * below the rail band, the localhost ?stage=phone silhouette); ?shell=old is
+ * the shell's own switch and is read by the shell, not here.
+ */
+export function shellFor(layout) {
+  return SHELL_OF[layout] === undefined ? null : SHELL_OF[layout];
 }
 
 /**

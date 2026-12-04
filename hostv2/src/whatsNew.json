@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-04",
+    "headline": "A phone on its side gets the new layout too",
+    "bullets": [
+      "Turn your phone sideways and the list down the side shows your places and each part of your plan, with the page beside it, the way an iPad does. It used to open the old screen.",
+      "Turn it back and you’re on the same page. In Guests, a number you were typing and hadn’t saved stays put when you turn the phone; it used to reset."
+    ]
+  },
+  {
+    "date": "2026-12-04",
     "through": "v2026.12.04.2",
     "headline": "Your own invite words stay yours",
     "bullets": [

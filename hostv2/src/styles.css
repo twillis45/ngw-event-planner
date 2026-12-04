@@ -10013,6 +10013,21 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 :root{ --rail-w-side:260px; }
 .stagewrap[data-shell="side"]:not([data-railmin="1"]){ --rail-w:var(--rail-w-side); }
 .stagewrap[data-shell="side"]{ --shell-list-w:400px; }
+/* A PHONE HELD SIDEWAYS (owner, 12/4/2026, option A): 640-1023 wide and
+   wider than tall wears the same sidebar, packed for a short screen so the
+   parts start on its first screen. 220 wide, so the pane keeps 447-712. The
+   plan's name is the board's title here (it opens her plans and holds Rename),
+   so the sidebar does not repeat it; Find stays. The four places sit two by
+   two, labels only, each still a 44px row. No "Icons only": the list is
+   already narrow. */
+.stagewrap[data-shell="side"][data-shortside="1"]{ --rail-w:220px; }
+.stagewrap[data-shortside="1"] > .srail{ padding-top:var(--sp-3); padding-bottom:var(--sp-5); }
+.stagewrap[data-shortside="1"] .srail .srail-g{ margin-bottom:var(--sp-3); }
+.stagewrap[data-shortside="1"] .srail .srail-plan{ display:none; }
+.stagewrap[data-shortside="1"] .srail .srail-g[aria-label="Places"]{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:4px; }
+.stagewrap[data-shortside="1"] .srail .srail-place{ justify-content:center; padding-left:var(--sp-2); padding-right:var(--sp-2); text-align:center; }
+.stagewrap[data-shortside="1"] .srail .srail-place .srail-i{ display:none; }
+.stagewrap[data-shortside="1"] .srail .srail-kbd{ display:none; }
 /* The sidebar's labels are sentence case, like every heading here (UX_12 §9). */
 .stagewrap[data-shell] .srail .srail-t{ text-transform:none; letter-spacing:normal; font-size:var(--t-meta); font-weight:650; color:var(--muted); }
 .stagewrap[data-shell] .srail .srail-row .srail-l{ flex:1 1 auto; }
