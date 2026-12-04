@@ -362,15 +362,19 @@ test.describe('the kit’s Design this page (the default)', () => {
     await expect(page.locator('[data-view="invite-design"]')).toBeVisible();
   };
   const framed = (page) => page.frameLocator('[data-invite-preview]');
-  const layoutBtn = (page, name) => page.getByRole('group', { name: 'Layout' }).getByRole('button', { name });
+  // MOVED (owner-approved invite renders, frame r2-1, 12/4/2026): Layout is
+  // "Layout: Classic ⌄" under the Looks deck's card, a menu of the two.
 
   test('Layout switches the guest page between the two layouts, and she opens it in the one picked', async ({ page }) => {
     await openDesign(page);
-    await expect(page.getByRole('group', { name: 'Layout' }).getByRole('button')).toHaveCount(2);
-    await expect(layoutBtn(page, /Classic/)).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-layout-menu]')).toHaveText(/^Layout: Classic/);
+    await page.locator('[data-layout-menu]').click();
+    const menu = page.getByRole('menu', { name: 'Layout' });
+    await expect(menu.getByRole('menuitemradio')).toHaveCount(2);
+    await expect(menu.getByRole('menuitemradio', { name: /Classic/ })).toHaveAttribute('aria-checked', 'true');
     await expect(framed(page).locator('.inv2-sheet')).toHaveAttribute('data-invite-layout', 'classic');
-    await layoutBtn(page, /At a glance/).click();
-    await expect(layoutBtn(page, /At a glance/)).toHaveAttribute('aria-pressed', 'true');
+    await menu.getByRole('menuitemradio', { name: /At a glance/ }).click();
+    await expect(page.locator('[data-layout-menu]')).toHaveText(/^Layout: At a glance/);
     await expect(framed(page).locator('.inv2-sheet')).toHaveAttribute('data-invite-layout', 'glance');
     await expect(framed(page).locator('[data-fact]')).toHaveCount(3);
     await page.goto('?rsvp=' + CODE);
@@ -414,10 +418,13 @@ test.describe('the kit’s Design this page (the default)', () => {
     await expect(page.locator('[data-invite-message] [data-invite-sig]')).toHaveCount(0);
   });
 
+  // MOVED (renders r2-1, 12/4/2026): the deck's card is the frame alone; the
+  // whole invite opens from the preview on Your invite, a page back.
   test('"See the full invite" opens the frame in place to the whole invite, and Show less folds it back', async ({ page, context }) => {
-    await openDesign(page);
-    await layoutBtn(page, /At a glance/).click();
-    await expect(framed(page).locator('[data-invite-layout="glance"]')).toBeVisible();
+    await seed(page, EVENT({ inviteLayout: 'glance' }));
+    await page.goto('?open=invite');
+    await expect(partTitle(page)).toHaveText('Your invite', { timeout: 10_000 });
+    await expect(framed(page).locator('[data-invite-layout="glance"]')).toBeVisible({ timeout: 10_000 });
     let popups = 0;
     context.on('page', () => { popups += 1; });
     const frame = page.locator('[data-preview-frame]');
