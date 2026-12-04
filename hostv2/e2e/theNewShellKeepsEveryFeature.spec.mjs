@@ -181,14 +181,14 @@ test('Set aside is on Your plan, with Bring back', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'bring it back' }).first()).toBeVisible();
 });
 
-test('search: the field on Your plan and ⌘K anywhere open the same palette', async ({ page }) => {
+test('search: the round button on Your plan and ⌘K anywhere open the same palette', async ({ page }) => {
   await boot(page);
   await page.keyboard.press('Control+k');
   await expect(page.locator('.palette')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('.palette')).toHaveCount(0);
   await tab(page, 'Your plan').click();
-  await page.locator('[data-yp-search]').click();
+  await page.locator('[data-phone-search]').click();
   await expect(page.locator('.palette')).toBeVisible();
 });
 

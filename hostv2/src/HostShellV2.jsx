@@ -12257,7 +12257,7 @@ export default function HostShellV2() {
 
   // THE DAY (stage day) renders from DayPage.jsx; these are what it reads.
   const dayPageProps = {
-    partsNew,
+    partsNew, shellTabs,
     SheetHero, cueMins, cuesAfterNow, dayAlerts, dayAllDone, dayHelpers, dayIdx, dayStarted, dayView,
     dayWeatherCard, dayofDoneOpen, dayofHidden, days, doorsOpen, elegantMode, event, eventIsTheHostsOwn,
     feedback, fmt12h, foodPlan, guests, isPast, liveDay, money, moveRosRow, nowActive, nowCue, nowMin,
@@ -12499,13 +12499,29 @@ export default function HostShellV2() {
       {/* has-nextbar: the .next-bar is absolutely positioned over the scroll area,
           so the container reserves room for it exactly while it shows — same
           condition as its render below. See the note at .next-bar in styles.css. */}
-      <div className={'app' + (stage === 'day' ? ' dark-stage' : '') + (elegantMode ? ' app-elegant' : '') + ((wxImpact || travelWx) && stage === 'plan' ? ' has-wxpill' : '') + (stage === 'plan' && !heroInView && !ttHead && !shellOn ? ' has-nextbar' : '')} id="app" ref={appRef} inert={splash !== 'gone'}
+      <div className={'app' + (stage === 'day' ? ' dark-stage' : '') + (elegantMode ? ' app-elegant' : '') + ((wxImpact || travelWx) && stage === 'plan' ? ' has-wxpill' : '') + (stage === 'plan' && !heroInView && !ttHead && !shellOn ? ' has-nextbar' : '') + (shellTabs ? ' has-phone-search' : '')} id="app" ref={appRef} inert={splash !== 'gone'}
         data-bp={bp} data-wide={isWideScreen ? '1' : '0'} data-rail={railUp ? '1' : '0'} data-tall={tallTablet ? '1' : '0'} data-pill={phonePill ? '1' : '0'}>
         {/* dash-hold: same mechanism as .welcome.splash-hold — any one-shot
             entrance animation in here (sweepcard's cardin, etc.) pauses at
             frame one while the splash is up and releases the instant it
             starts fading, instead of completing invisibly underneath it. */}
         <div className={'content' + (splash === 'up' ? ' dash-hold' : '')}>
+          {/* ── ONE SEARCH BUTTON ON EVERY PHONE TAB (owner-approved renders,
+              12/4/2026, artifact B8Wv6YL7m79o8oyuFp7cMj) ──────────────────────
+              A 44×44 round button at the top right of Next step, Your plan, The
+              Day and After, in the same place on each, scrolling away with the
+              title. The kit's round-button look (card fill, ink glyph, the
+              search icon); never lit. It opens the one Search sheet, as ⌘K and
+              the iPad's sidebar row do. It replaced the "Search your plan" field
+              on Your plan: one door per screen (UX_11 rule 8). */}
+          {shellTabs && (stage === 'plan' || stage === 'day' || stage === 'after') && (
+            <div className="phone-search-slot">
+              <button type="button" className="phone-search" data-phone-search aria-label="Search" title="Search"
+                onClick={() => { setSheet(null); setPaletteOpen(true); }}>
+                {sectionIcon('search')}
+              </button>
+            </div>
+          )}
           {/* Persistent, not a toast: she is still typing when it fails, and a
               message that disappears is how a silent save failure stays silent.
               Offers the one action that actually preserves her work. */}
@@ -12800,8 +12816,8 @@ export default function HostShellV2() {
 
               {/* ── YOUR PLAN (?shell=new, phone; owner 11/29/2026) ────────────────
                   The Plan stage's second place: every section with its state, in
-                  the rail's own groups (sectionGroups, the one directory), the
-                  search field that replaces the bar's magnifier, and below it the
+                  the rail's own groups (sectionGroups, the one directory), and
+                  below it the
                   board the question screen no longer carries (Where you stand,
                   Who's confirmed, the risks, Set aside). Each ledger part
                   (planRibbon, the one progress reader) lands on exactly one row,
@@ -12819,9 +12835,6 @@ export default function HostShellV2() {
                     <div className="yp-head" data-yp-head>
                       <h2 className="yp-title">Your plan</h2>
                       <p className="yp-sub">{[String(event.name || '').trim(), when].filter(Boolean).join(' · ')}</p>
-                      <button type="button" className="yp-search" data-yp-search onClick={() => { setSheet(null); setPaletteOpen(true); }}>
-                        {sectionIcon('search')}<span>Search your plan</span>
-                      </button>
                       {showProg && (
                         <button type="button" className="yp-prog" data-yp-prog aria-expanded={handledOpen} aria-controls="whats-counted"
                           onClick={() => setHandledOpen((o) => !o)}>
@@ -16224,8 +16237,9 @@ export default function HostShellV2() {
           before the question it answers (theRoomsReachTheBudgetScreen). */}
       {/* ── THE FOUR TABS (owner, 11/29/2026; UX_12 §2) ──────────────────────
           ?shell=new on the phone: four places, never actions. Create is
-          "+ New plan" in the plan switcher; All sections and Search live in
-          Your plan (⌘K still opens search). Only the selected tab wears the
+          "+ New plan" in the plan switcher; All sections live in Your plan.
+          Search is the round button at the top right of every tab (owner,
+          12/4/2026; ⌘K still opens it). Only the selected tab wears the
           accent. Without the switch the pill below is unchanged. */}
       {shellTabs && (
         <nav className="shell-tabs" data-shell-tabs aria-label="Places in your plan">
