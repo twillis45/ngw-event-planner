@@ -10,11 +10,11 @@
 // and names stay on the sheet, one tap down (`legacy`), whose Back returns
 // here. test/partFeatureMap.json maps each of them.
 import PartPage, { PartRows, EngineBlock } from '@app/guestsKit/PartPage.jsx';
-import { partPath } from '@app/lib/partPath';
-import { SEATING_PART, seatingPathState } from '@app/lib/partPathsB';
+import { SEATING_PART } from '@app/lib/partPathsB';
 import { tableCountBasis } from '@app/lib/seatingPlan';
 import { seatingEmptyHeadline } from '@app/lib/sectionHeadlines';
-import { led, engineGo } from './partsEngine.js';
+import { engineGo } from './partsEngine.js';
+import { partPathFor } from './partPathFor.js';
 import { serviceStyle } from '@app/lib/serviceStyle';
 import { guestCountFor } from '@app/lib/guestCountFor';
 
@@ -22,11 +22,10 @@ export const SEATING_TITLE = 'Who sits where';
 const plural = (n, one, many) => (n === 1 ? one : many);
 
 export default function SeatingPartPage({ event, engine, a, common }) {
-  const sp = a.seatingPlan || { tables: [], totals: {}, confirmed: [], unassigned: [], dietChips: [], accessibleSeats: [] };
-  const s = seatingPathState(event, sp);
+  // The page's path, from the one builder the sidebar's status reads (partPathFor).
+  const { s, sp, path } = partPathFor('seating', { event, engine, a });
   // Before anyone says yes, the sheet's own empty headline (lib/sectionHeadlines, one source).
   const empty = seatingEmptyHeadline();
-  const path = partPath(SEATING_PART, s, led(engine));
   const t = sp.totals || {};
   // Where the count came from (the sheet's own words), so the number is never bare.
   const basis = (() => { try { return tableCountBasis(event); } catch { return 'default'; } })();

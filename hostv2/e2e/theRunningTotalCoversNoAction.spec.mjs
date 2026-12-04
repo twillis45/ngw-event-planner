@@ -23,7 +23,7 @@
 // and the same measure fails there (watched failing 11/21/2026 at 860x430 and
 // 1024x768). The `--ftotal-h` scroll padding this file used to name is gone
 // with the overlap it compensated for.
-import { test, expect, openSectionByName, dateIn, toFoodSheet } from './fixtures.mjs';
+import { test, expect, openSectionByName, dateIn, toFoodSheet, turnTo, layoutSettled } from './fixtures.mjs';
 
 const EVENT = {
   id: 'ftotal-ev', name: 'Maya’s 40th Birthday', type: 'Birthday', createdAt: '2026-11-01',
@@ -97,7 +97,7 @@ const check = (m, where) => {
 const walkTabs = async (page, where) => {
   for (const tab of ['Plan', 'Shop']) {
     const t = page.locator('.sheet').last().getByRole('button', { name: tab, exact: true }).first();
-    if (await t.count()) { await t.click(); await page.waitForTimeout(600); }
+    if (await t.count()) { await t.click(); await layoutSettled(page); }
     check(await page.evaluate(measure), `${where} · ${tab}`);
   }
 };
@@ -119,7 +119,7 @@ test('turning the phone: the total and the actions still clear each other', asyn
   await toFoodSheet(page);
   await page.waitForTimeout(900);
   // Portrait -> landscape (or the reverse, if this project starts landscape).
-  await page.setViewportSize({ width: vp.height, height: vp.width });
-  await page.waitForTimeout(500);
+  // Held until the page is still: a turn replays the sheet's entrance (fixtures.mjs, turnTo).
+  await turnTo(page, { width: vp.height, height: vp.width });
   await walkTabs(page, 'turned');
 });

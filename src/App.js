@@ -47,7 +47,7 @@ import { feedbackLock, feedbackBudget, feedbackSeal, feedbackAdvance, feedbackCo
 import { hostSpending } from './lib/hostSpending';
 import { buildBudgetRecoveryPlan } from './lib/budgetRecovery';
 import { showsReplyTracking } from './lib/guestMode';
-import { mergeGuestReplies } from './lib/guestMerge';
+import { mergeGuestReplies, replyFromServerRow } from './lib/guestMerge';
 import { GUEST_IMPORT_BATCHES_KEY, VENDOR_IMPORT_BATCHES_KEY, loadImportBatches, persistImportBatches, makeImportBatch, undoLastImportBatch } from './lib/importHistory';
 import { pickDroppableBudgetRow } from './lib/budgetSwap';
 import { computeDayAlerts as computeDayAlertsLib } from './lib/dayAlerts';
@@ -32045,12 +32045,10 @@ function Guests({ guests = [], setGuests, event = {}, profile, setGuestCount = (
     (async () => {
       const rows = await fetchEventRsvps(event.id);
       if (cancelled || !rows.length) return;
-      // Normalize server snake_case → the data shape the merge below expects.
-      const subs = rows.map(r => ({
-        name: r.guest_name, rsvp: r.rsvp, meal: r.meal, needs: r.needs,
-        plusOne: r.plus_one, plusOneMeal: r.plus_one_meal, plusOneNeeds: r.plus_one_needs,
-        kids: r.kids, note: r.note,
-      }));
+      // Normalize server snake_case through the ONE mapping (lib/guestMerge):
+      // it keeps her own link's guest_id, which this copy used to drop, so a
+      // reply signed with a nickname made a second guest (owner, 12/4/2026).
+      const subs = rows.map(replyFromServerRow);
       const arrivedYeses = subs.filter(d => d && d.rsvp === 'Yes').map(d => String(d.name || '').trim()).filter(Boolean);
       if (arrivedYeses.length) setNewYeses(arrivedYeses);
       // Merge against the CURRENT roster inside the updater (not a stale closure).
@@ -32457,6 +32455,8 @@ function Guests({ guests = [], setGuests, event = {}, profile, setGuestCount = (
                 deliver_email: true,
                 recipient_email: g.email,
                 recipient_name: g.name,
+                // Her row: the server swaps the shared link for her own (guest_links).
+                ...(g.id ? { guest_id: String(g.id) } : {}),
                 subject: `You're invited — ${evName} · please RSVP`,
               });
               if (r?.metadata?.delivery?.status === 'sent') delivered++;
@@ -32586,6 +32586,8 @@ function Guests({ guests = [], setGuests, event = {}, profile, setGuestCount = (
                             deliver_email: true,
                             recipient_email: g.email,
                             recipient_name: g.name,
+                            // Her row: the server swaps the shared link for her own (guest_links).
+                            ...(g.id ? { guest_id: String(g.id) } : {}),
                             subject: `RSVP reminder — ${event?.name || 'our event'}`,
                           });
                           if (r?.metadata?.delivery?.status === 'sent') delivered++;

@@ -10,10 +10,10 @@
 // the old sheet, one tap down (`legacy`); its Back returns here.
 import { useEffect } from 'react';
 import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/PartPage.jsx';
-import { partPath } from '@app/lib/partPath';
-import { CALLS_PART, callsPathState } from '@app/lib/partPaths';
+import { CALLS_PART } from '@app/lib/partPaths';
 import { questionFrom } from '@app/lib/askVoice';
-import { led, engineGo } from './partsEngine.js';
+import { engineGo } from './partsEngine.js';
+import { partPathFor } from './partPathFor.js';
 
 export const CALLS_TITLE = 'Calls to make';
 
@@ -25,8 +25,8 @@ export default function CallsPartPage({ event, board, ordered, ndFor, engine, a,
   const leadRow = engineCall ? (list.find((r) => r.id === engineCall) || null) : (list[0] || null);
   const nd = leadRow ? (() => { try { return ndFor(leadRow); } catch { return null; } })() : null;
   const pick = nd && nd.proposed ? (nd.options || []).find((o) => o.value === nd.proposed.value) || null : null;
-  const s = callsPathState(board, { pick: pick ? pick.label : null });
-  const path = partPath(CALLS_PART, s, led(engine));
+  // The page's path, from the one builder the sidebar's status reads (partPathFor).
+  const { s, path } = partPathFor('calls', { event, engine, calls: { board, pick: pick ? pick.label : null } });
   const openCall = (id) => () => a.openCall(id);
   // The call asked as the hero asks it (lib/selectedAction): its authored ask, else its label as a question.
   const askOf = (r) => String(r.ask || questionFrom(r.label) || r.label);

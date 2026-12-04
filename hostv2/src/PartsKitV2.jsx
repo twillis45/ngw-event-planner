@@ -14,7 +14,7 @@ import { useKitBox } from './GuestsKitV2.jsx';
 import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { useLayout } from '@app/guestsKit/layout.js';
 import { partPath } from '@app/lib/partPath';
-import { FOOD_PART, foodPathState, VENUE_PART, venuePathState, MONEY_PART, moneyPathState, spentEstimateNote, shortPick, engineChoice, goWithLabel } from '@app/lib/partPaths';
+import { spentEstimateNote, shortPick, engineChoice, goWithLabel } from '@app/lib/partPaths';
 import { perHeadText, perHeadRange } from '@app/lib/perHead';
 import { sourcingTier } from '@app/lib/sourcing';
 import { settleChoicePatch } from '@app/lib/choiceProvenance';
@@ -32,7 +32,8 @@ import SeatingPartPage, { SEATING_TITLE } from './SeatingPartPage.jsx';
 import ChecklistPartPage, { CHECKLIST_TITLE } from './ChecklistPartPage.jsx';
 import RisksPartPage, { RISKS_TITLE } from './RisksPartPage.jsx';
 import MeaningPartPage, { MEANING_TITLE } from './MeaningPartPage.jsx';
-import { led, engineGo } from './partsEngine.js';
+import { engineGo } from './partsEngine.js';
+import { partPathFor } from './partPathFor.js';
 import '@app/guestsKit/kit.css';
 import './guestsKitSkin.css';
 
@@ -45,8 +46,8 @@ const SOURCE = { vendor: 'Vendor record', budget: 'Your budget line', estimate: 
 
 // ── FOOD, DRINKS & SUPPLIES ──────────────────────────────────────────────────
 function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, common, hero }) {
-  const s = foodPathState(event, foodPlan, { noKitchen });
-  const path = partPath(FOOD_PART, s, led(engine));
+  // The page's path, from the one builder the sidebar's status reads (partPathFor).
+  const { s, path } = partPathFor('food', { event, foodPlan, noKitchen, engine });
   const fp = foodPlan || {};
   const call = s.approachCall;
   const pick = (opt) => save({ patch: settleChoicePatch(event, call.id, opt, 'host', call), msg: 'Food: ' + shortPick(opt) + '.' });
@@ -108,8 +109,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
 
 // ── VENUE ────────────────────────────────────────────────────────────────────
 function VenuePage({ event, save, engine, a, common }) {
-  const s = venuePathState(event);
-  const path = partPath(VENUE_PART, s, led(engine));
+  const { s, path } = partPathFor('venue', { event, engine });
   const vf = s.vf;
   const q = s.qs[0] || null;
   const questionEl = q === 'where' ? (<>
@@ -151,8 +151,7 @@ function VenuePage({ event, save, engine, a, common }) {
 
 // ── YOUR MONEY ───────────────────────────────────────────────────────────────
 function MoneyPage({ event, spend, costRows, engine, a, common, hero }) {
-  const s = moneyPathState(event, spend);
-  const path = partPath(MONEY_PART, s, led(engine));
+  const { s, path } = partPathFor('money', { event, spend, engine });
   const q = s.qs[0] || null;
   const questionEl = q === 'budget' ? (<>
     <h2 className="gk-q">How much do you want to spend?</h2>

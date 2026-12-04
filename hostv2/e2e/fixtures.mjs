@@ -281,6 +281,51 @@ export const sheetSettled = (page, timeout = 15_000) =>
     return (sh.innerText || '').trim().length > 40;          // and it has content
   }, null, { timeout });
 
+// ─── A TURN IS DONE WHEN THE PAGE HOLDS STILL (12/4/2026) ───────────────────
+//
+// `setViewportSize` then a fixed sleep then a measurement: on #473's CI,
+// theRunningTotalCoversNoAction read the total's bar at 768.8 and then 773.8
+// against a 768 screen after its 500ms sleep. The bar was not misplaced; it
+// was still moving. At 768 wide a sheet is a centered panel (`panelrise`); at
+// 1024 it is a bottom sheet (`sheetrise`). Turning the screen swaps the
+// animation's name, so the browser runs the entrance again, from 320px down,
+// for ~450ms (watched frame by frame 12/4/2026: 773.8 at 439ms, 768.8 at
+// 497ms, 767 from 556ms). The sleep read whichever frame the machine reached.
+//
+// turnTo() resizes, then waits on layoutSettled(), which holds until the page
+// is actually still: no finite animation or transition is running (an
+// infinite one, a spinner, never ends and is not waited on), and the boxes
+// of the app, its stage and any open sheet or dialog are unchanged across two
+// frames. If that never happens within `timeout` it throws: a page that will
+// not settle is a finding, not a pass.
+export const layoutSettled = (page, { timeout = 6_000 } = {}) =>
+  page.evaluate(async (timeout) => {
+    const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
+    const boxes = () => [...document.querySelectorAll('.app, .stagewrap, .sheet, [role="dialog"], [data-parts-kit], [data-guests-kit]')]
+      .map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((v) => Math.round(v * 10)).join(','); })
+      .join('|');
+    const moving = () => document.getAnimations()
+      .filter((a) => a.playState === 'running' && Number.isFinite(a.effect?.getComputedTiming().endTime))
+      .map((a) => a.animationName || a.transitionProperty || 'animation');
+    const end = performance.now() + timeout;
+    await frame(); await frame();   // the resize reaches React and is painted
+    let last = boxes(), still = 0, why = [];
+    while (performance.now() < end) {
+      await frame();
+      const now = boxes(); why = moving();
+      still = !why.length && now === last ? still + 1 : 0;
+      if (still >= 2) return;
+      last = now;
+    }
+    throw new Error(`layout did not settle in ${timeout}ms; still running: ${why.join(', ') || '(boxes still changing)'}`);
+  }, timeout);
+
+export const turnTo = async (page, size, opts) => {
+  await page.setViewportSize(size);
+  await page.waitForFunction(([w, h]) => innerWidth === w && innerHeight === h, [size.width, size.height]);
+  await layoutSettled(page, opts);
+};
+
 // THE OPEN PART'S SURFACE (flip triage, 12/2/2026): a part page or the guests
 // kit under the new default, the .sheet under ?parts=old (and every section
 // that is still a sheet, e.g. Your plans). A part page with a card open over it
@@ -413,7 +458,7 @@ const openRailRow = async (page, name, timeout) => {
 // since 12/1/2026): its rows are in the page but inert until the menu button
 // opens it, so a helper that walks the rail opens it first, as she would. A
 // no-op where the sidebar is always showing or there is none.
-const openShellMenu = async (page, timeout = 8000) => {
+export const openShellMenu = async (page, timeout = 8000) => {
   const btn = page.locator('[data-shell-menu]');
   if (!(await btn.count()) || (await btn.first().getAttribute('aria-expanded')) === 'true') return;
   await btn.first().click({ timeout });
