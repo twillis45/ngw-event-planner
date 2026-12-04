@@ -1,0 +1,48 @@
+[
+ {
+  "vp": "390x844",
+  "shell": "hostv4",
+  "case": "typed",
+  "error": "page.goto: Timeout 7000ms exceeded.",
+  "ok": false
+ },
+ {
+  "vp": "390x844",
+  "shell": "hostv4",
+  "case": "headcount",
+  "error": "locator.click: Timeout 7000ms exceeded.",
+  "ok": false
+ },
+ {
+  "vp": "390x844",
+  "shell": "hostv4",
+  "case": "sent",
+  "error": "locator.click: Timeout 7000ms exceeded.",
+  "ok": false
+ },
+ {
+  "vp": "1194x834",
+  "shell": "hostv4",
+  "case": "typed",
+  "field": 1,
+  "afterPlus": "151",
+  "blankHeld": true,
+  "afterBlur": "151",
+  "ok": true
+ },
+ {
+  "vp": "1194x834",
+  "shell": "hostv4",
+  "case": "headcount",
+  "error": "page.goto: Timeout 7000ms exceeded.",
+  "ok": false
+ },
+ {
+  "vp": "1194x834",
+  "shell": "hostv4",
+  "case": "sent",
+  "replyBar": 1,
+  "onList": 0,
+  "ok": true
+ }
+]

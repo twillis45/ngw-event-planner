@@ -1,0 +1,6 @@
+BAD  390x844 hostv4 typed     {"error":"page.goto: Timeout 7000ms exceeded."}
+BAD  390x844 hostv4 headcount {"error":"locator.click: Timeout 7000ms exceeded."}
+BAD  390x844 hostv4 sent      {"error":"locator.click: Timeout 7000ms exceeded."}
+ok   1194x834 hostv4 typed     {"field":1,"afterPlus":"151","blankHeld":true,"afterBlur":"151"}
+BAD  1194x834 hostv4 headcount {"error":"page.goto: Timeout 7000ms exceeded."}
+ok   1194x834 hostv4 sent      {"replyBar":1,"onList":0}
