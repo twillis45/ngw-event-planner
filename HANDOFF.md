@@ -53,7 +53,7 @@ Before that, 2026-11-02 (sixtieth entry:
   - (c) Class: card headings sit on one inset, `--sp-4`. Dark `.who-confirmed` was on `--sp-3` (12px); it is `--sp-4` now, in both themes.
   - Sweep: e2e `theSweepHoldsTheShell` (8 tests, self-pinned). It opens every place, sidebar section and loose plan part (24 pages at 1194 and 820; the 4 tabs at 390) and checks: (a) every seen pane bar names the place (1194, 820); (b) the seen ☰ count is 0 at 1194, 1 at 820 (at most 1 under a modal sheet), 0 at 390; (c) every bordered card's heading content sits 16px inside it (1194 light and dark, 390 light). "Seen" is occlusion-aware (`elementFromPoint`).
   - Instances the sweeps found: (b) The Day at 1194 drew "Sample · Menu" ☰ beside the sidebar; (c) dark "Who's confirmed" at 12px. Both red on `4b59ff0`, green here. (a) found none beyond the reported Next step bar. Noted, not changed: at 820 a section or part opens as a sheet over the pane, so the pane bar beneath (scrimmed) still reads the place under it.
-- **Screens:** `hostv2/review-shots/2026-12-04-ipad-shell-nits/` (before/after at 1194 and 390, dark and light; 390 and 820 are pixel-identical before and after).
+- **Screens:** `hostv2/review-shots/2026-12-04-ipad-shell-nits/` (before/after at 1194 and 390, dark and light; 390 and 820 are pixel-identical before and after; plus the sweep's two finds at 1194 dark, `*-the-day.png` and `*-whos-confirmed.png`, before = `4b59ff0`).
 - **whatsNew:** "A tidier iPad screen", no `through` (the coordinator sets it at release).
 
 ## December 3, 2026 (evening) — pescatarians alone get a fish main (branch `pescatarian-fish-main`, not merged)
