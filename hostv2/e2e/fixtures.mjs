@@ -98,6 +98,15 @@ export const test = base.extend({
 
 export { expect };
 
+// ── AN ASYNC CHECK IN THE PAGE, WAITED ON FOR REAL (12/4/2026) ─────────────
+// page.waitForFunction does NOT await a predicate that returns a Promise: the
+// Promise itself is truthy, so `waitForFunction(async () => false)` resolves at
+// once (measured on Playwright 1.61.1: 27 ms). Anything that needs `await` in
+// the page (service-worker registrations, Cache Storage) waits through this
+// instead: each poll runs the check to completion and reads its answer.
+export const untilInPage = (page, fn, timeout) =>
+  expect.poll(() => page.evaluate(fn).then((v) => !!v, () => false), { timeout, intervals: [100, 250, 500] }).toBe(true);
+
 // ─── OPEN "WHAT'S COUNTED" THE WAY A HOST DOES (WebKit full run, 11/17/2026) ──
 // Readiness pills, "Worth finding out", the unheld-clause block and the plan
 // parts live in the #whats-counted slide-down, closed and `inert` until its
