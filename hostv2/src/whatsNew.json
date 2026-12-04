@@ -2,9 +2,10 @@
   {
     "date": "2026-12-03",
     "through": "v2026.12.03.9",
-    "headline": "Your guests see who reads their questions",
+    "headline": "Your invite page says who sees a guest’s questions and visits",
     "bullets": [
-      "The “Ask your host” box on your invite page now says that only you and anyone hosting with you can see a guest’s question. It used to say only you."
+      "The “Ask your host” box on your invite page now says that only you and anyone hosting with you can see a guest’s question. It used to say only you.",
+      "The line under your invite page now says that you and anyone hosting with you can see when a guest last opened it. It used to say only you."
     ]
   },
   {

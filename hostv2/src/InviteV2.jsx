@@ -61,7 +61,7 @@ import GuestPhotosV2 from './GuestPhotosV2.jsx';
 import { isGuestMessagesApiConfigured, recordInviteOpened, inviteDeviceId } from '@app/lib/api/guestMessages';
 import { isGuestPhotosApiConfigured } from '@app/lib/api/guestPhotos';
 import { MEALS, ALLERGENS, DIET_RULES } from '@app/lib/dietOptions';
-import { rsvpContactLine, rsvpReplyNote } from '@app/lib/rsvpContactLine';
+import { rsvpContactLine, rsvpReplyNote, openedLine } from '@app/lib/rsvpContactLine';
 
 // Identity crest — the SAME registry the app's glyph system reads (real PD
 // artwork; artwork doctrine), and the HOST'S call whether it appears:
@@ -1688,7 +1688,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
           {/* The plain disclosure for "opened" (owner ruling A): only where the
               open was actually recorded. Never "read" or "seen". */}
           {asksOffered && (
-            <p className="inv2-fine" data-opened-disclosure style={{ marginTop: 12 }}>Your host can see when you last opened this invite.</p>
+            <p className="inv2-fine" data-opened-disclosure style={{ marginTop: 12 }}>{openedLine(hostFirst)}</p>
           )}
           <PolicyLinks prefix="How your answer is used:" style={{ marginTop: 8, textAlign: 'center' }} />
           <div {...rv('inv2-wordmark')}>{BRAND.full}<span className="inv2-wm-dot" aria-hidden="true" /></div>

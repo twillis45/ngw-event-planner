@@ -26,3 +26,11 @@ export function guestAskLine(hostFirst) {
   const who = name ? `Only ${name} and anyone hosting with them can see it.` : 'Only your hosts can see it.';
   return `A question about the day — parking, timing, what to bring. ${who}`;
 }
+
+/** The invite footer's "opened" disclosure. host_invite_opens authorizes the
+ *  same way as guest questions, so co-hosts and the studio see opens too
+ *  (owner, 12/4/2026: worded like the ask line). */
+export function openedLine(hostFirst) {
+  const name = String(hostFirst || '').trim();
+  return `${name ? `${name} and anyone hosting with them` : 'Your hosts'} can see when you last opened this invite.`;
+}
