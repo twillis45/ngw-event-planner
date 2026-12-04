@@ -51,6 +51,8 @@ test('F-20 at 1194: the bar holds the button; the late-guest sentence sits under
 
 test('F-22 at 390: every voice choice is whole on screen', async ({ page }) => {
   await openInvite(page, [390, 844]);
+  // The voices are on Message now (renders frame 4a, 12/4/2026).
+  await page.locator('[data-guests-kit="invite"] [data-invite-row="message"]').click();
   const seg = page.getByRole('button', { name: 'Formal', exact: true }).first().locator('xpath=..');
   await seg.scrollIntoViewIfNeeded();
   const r = await seg.evaluate((el) => {

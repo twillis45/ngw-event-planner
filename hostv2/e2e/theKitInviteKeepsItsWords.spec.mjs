@@ -65,20 +65,28 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
     await expect(sheet.locator('textarea, input')).toHaveCount(0);
   });
 
+  // The rules moved to their one home, the Rules page (renders frame 7a, 12/4/2026).
   test(`a gift choice set before keeps its own option and detail — ${w}x${h}`, async ({ page }) => {
     const inv = await boot(page, w, h);
-    const gifts = inv.getByRole('group', { name: 'Gifts' });
-    await expect(gifts.getByRole('button', { name: 'A donation' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(inv.getByLabel('Gift note detail')).toHaveValue('Springfield Food Bank');
-    await gifts.getByRole('button', { name: 'Registry link' }).click();
+    await inv.locator('[data-invite-row="rules"]').click();
+    await expect(page.locator('[data-rule="gift"] .val')).toHaveText('A donation');
+    await page.locator('[data-rule="gift"]').click();
+    const picker = page.getByRole('dialog', { name: 'Gifts' });
+    const gifts = picker.getByRole('radiogroup', { name: 'Gifts' });
+    await expect(gifts.getByRole('radio', { name: 'A donation' })).toHaveAttribute('aria-checked', 'true');
+    await expect(picker.getByLabel('Gift note detail')).toHaveValue('Springfield Food Bank');
+    await gifts.getByRole('radio', { name: 'Registry link' }).click();
     await expect.poll(async () => (await saved(page)).giftWish.mode).toBe('registry');
-    await expect(gifts.getByRole('button', { name: 'A donation' })).toHaveCount(0);
+    await expect(gifts.getByRole('radio', { name: 'A donation' })).toHaveCount(0);
   });
 }
 
 test('edit the words: the edit is kept and shown, and the reply link must stay', async ({ page }) => {
   const inv = await boot(page, 390, 844);
-  await inv.locator('[data-edit-words]').click();
+  // The words have their own page, Message (renders frame 4a, 12/4/2026); Edit the words is its lit button.
+  await inv.locator('[data-invite-row="message"]').click();
+  const msg = page.locator('[data-guests-kit="invite-message"]');
+  await msg.locator('[data-edit-words]').click();
   const sheet = page.getByRole('dialog', { name: 'Edit the words' });
   const box = sheet.locator('[data-words]');
   const was = await box.inputValue();
@@ -89,8 +97,11 @@ test('edit the words: the edit is kept and shown, and the reply link must stay',
   await box.fill('Dinner at three. Bring a chair if you have one.\n\nReply here: [your reply link goes here]');
   await sheet.locator('[data-save-words]').click();
   await expect(sheet).toHaveCount(0);
-  await expect(inv.locator('[data-message]')).toContainText('Bring a chair if you have one.');
+  await expect(msg.locator('[data-message]')).toContainText('Bring a chair if you have one.');
   await expect.poll(async () => (await saved(page)).inviteMessageDraft && (await saved(page)).inviteMessageDraft.edited).toBe(true);
+  // Back on Your invite, the row says the words are hers.
+  await msg.locator('.backbtn').click();
+  await expect(inv.locator('[data-invite-row="message"] .nm small')).toHaveText('Your own words');
 });
 
 test('copy the invite, signed out: it says sending needs the account and offers Sign in', async ({ page }) => {

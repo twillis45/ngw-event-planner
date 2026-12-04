@@ -1,11 +1,32 @@
 [
   {
     "date": "2026-12-04",
+    "through": "v2026.12.04.8",
     "headline": "A guest who replies from their invite stays one guest",
     "bullets": [
       "When a guest replies through the invite you emailed them, the reply now lands on their own line, even if they type a different name, email or phone.",
       "Their line shows what they gave, such as Replied as “Maggie A.”. Your own details stay until you choose “Use these details” or “Keep yours”.",
       "Reminder emails now carry each guest’s own reply link too, and a reply with an exact email or phone already on your list goes to that guest."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.7",
+    "headline": "Your invite opens on the page guests see",
+    "bullets": [
+      "Your invite now starts with the page guests open. Tap it to change how it looks.",
+      "Message, Rules and Design are one row each, and each opens its own page. Plus-ones, kids, gifts and the reply-by date are on Rules.",
+      "Anything missing is fixed right in its row, and a suggested start time is confirmed with one tap on “That’s right”."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.6",
+    "headline": "Send names the real reason, and you stay signed in",
+    "bullets": [
+      "When a send can’t go out, the sheet now names why: you’re offline, a change is still saving, your sign-in ran out, or the plan is saved to another account. It mentions your connection only when you’re offline.",
+      "Invites, nudges, updates to guests, a vendor’s details and a helper’s job all check the same way before anything is sent.",
+      "Signed in, Messages no longer tells you to sign in when your sign-in just needs renewing; it renews it and loads. Signing out on one device no longer signs you out on the others."
     ]
   },
   {
@@ -173,7 +194,7 @@
     "headline": "Sending the invite saves your changes first",
     "bullets": [
       "When you add or change a guest’s email and tap Send right away, the invite now waits a moment for your change to save, then goes out. Before, it could say “not saved to your account yet” and send nothing.",
-      "If your changes can’t save, nothing is sent, and the sheet says why and what to do.",
+      "If your changes can’t save, nothing is sent, and the sheet says so.",
       "A guest with no email or phone is now named under “Can’t reach yet”, with “Copy the invite” so you can send it yourself."
     ]
   },
