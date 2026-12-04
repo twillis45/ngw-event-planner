@@ -69,6 +69,13 @@ export async function sendInviteEmails(list, send, onProgress) {
     let r;
     try { r = await send(g); } catch (e) { r = { ok: false, error: (e && e.message) || 'request failed' }; }
     if (r && r.capped) { out.capped = true; out.notTried = items.slice(i); break; }
+    // The send gate said no: nothing can go until it says yes, so the run stops
+    // and every guest left carries the gate's one sentence.
+    if (r && r.gated) {
+      for (const left of items.slice(i)) out.failed.push({ ...left, error: r.error, gated: r.gated });
+      if (onProgress) onProgress(items.length, items.length);
+      break;
+    }
     if (r && r.ok) out.sent.push(g);
     else out.failed.push({ ...g, error: (r && r.error) || 'not sent' });
     if (onProgress) onProgress(i + 1, items.length);
@@ -179,6 +186,8 @@ export function inviteSubjectAndBody(draft, subject) {
 export function sendFailedLine(failed) {
   const list = Array.isArray(failed) ? failed.filter(Boolean) : [];
   if (!list.length) return '';
+  // The send gate's refusal is one whole sentence for the run, said once.
+  if (list.every((f) => f.gated) && new Set(list.map((f) => f.error)).size === 1) return String(list[0].error);
   const who = (f) => f.name || f.email || 'A guest';
   const why = (f) => String(f.error || 'not sent');
   const and = (xs) => (xs.length <= 2 ? xs.join(' and ') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);

@@ -3,7 +3,8 @@
 // Behind ?parts=new, an old "Invite page" door (Make it yours → "Invite page
 // message") opens the Guests kit's Design this page, the one home for the
 // invite's look. It gains what only the old sheet had: the signed note, your
-// photo (hostv2's own row), Replies by, and Artwork when the plan has one.
+// photo (hostv2's own row), and Artwork when the plan has one. (Replies by
+// moved to Rules with the invite renders, 12/4/2026.)
 // Back returns to the sheet she came from. Without the flag the old sheet opens.
 // Made-up plan; every non-GET request is aborted, nothing is sent.
 import { test, expect, settled, dateIn, openSectionByName, partTitle } from './fixtures.mjs';
@@ -35,7 +36,6 @@ const boot = async (page, [w, h], flag = true) => {
   }
   await page.getByRole('button', { name: /Invite page message/ }).first().click();
 };
-const stored = (page) => page.evaluate((id) => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').find((e) => e.id === id) || {}, EV.id);
 
 for (const vp of [[390, 844], [1194, 834]]) {
   test(`with ?parts=new the door opens Design this page, with what only the old sheet had — ${vp[0]}`, async ({ page }) => {
@@ -49,16 +49,10 @@ for (const vp of [[390, 844], [1194, 834]]) {
     // The photo is hostv2's own row, on the page; nothing says "the current app".
     await expect(kit.locator('[data-photo-row]')).toBeVisible();
     await expect(kit).not.toContainText(/current app/i);
-    // Replies by: a date before the party is saved; Take it off clears it.
-    const when = dateIn(9);
-    await kit.locator('[data-reply-by] input[type="date"]').fill(when);
-    await expect.poll(async () => (await stored(page)).rsvpDeadline).toBe(when);
-    await kit.locator('[data-reply-by-clear]').click();
-    await expect.poll(async () => (await stored(page)).rsvpDeadline).toBe(null);
-    // A date after the party is refused, and says why.
-    await kit.locator('[data-reply-by] input[type="date"]').fill(dateIn(25));
-    await expect(kit.locator('[data-reply-by-problem]')).toHaveText('Replies need to be in before the party. Pick an earlier date.');
-    expect((await stored(page)).rsvpDeadline).toBe(null);
+    // MOVED (owner-approved invite renders, 12/4/2026): Replies by is a rule and
+    // lives on Rules (theInviteOpensOnThePreview covers save, Take it off and the
+    // after-the-party refusal there). Design no longer holds it.
+    await expect(kit.locator('[data-reply-by]')).toHaveCount(0);
     // Back returns to the sheet she came from.
     await kit.getByRole('button', { name: /^Back to/ }).click();
     await expect(partTitle(page)).toHaveText('Make it yours');

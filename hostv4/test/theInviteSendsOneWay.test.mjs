@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import InvitePage from '@app/guestsKit/InvitePage.jsx';
+import InviteMessagePage from '@app/guestsKit/InviteMessagePage.jsx';
 
 // The Guests screens live in the shared kit since 11/27/2026 (src/guestsKit), read by hostv4 and hostv2.
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'src', 'guestsKit');
@@ -49,13 +50,18 @@ describe('the invite sends one way', () => {
     expect(sheet).not.toMatch(/invitesSentAt:/);
     expect(sheet).not.toMatch(/patchSavedEvent|saveCustomEvents|localStorage/);
   });
-  it('an invite missing the day, the time or the place offers no send: its button adds them in the current app', () => {
+  // Owner-approved invite renders, frame 1 (12/4/2026): a missing fact is fixed
+  // in its own row, and the one Send stays in place but cannot be pressed until
+  // nothing is missing. With no shell to open the day and time, the row's fix
+  // goes to the current app.
+  it('an invite missing the day, the time or the place cannot be sent: its row fixes it, or the current app does', () => {
     const html = render(missing);
     expect(html).toContain('data-gap="time"');
-    const buttons = html.match(/class="primary"[^>]*>[^<]*/g) || [];
-    expect(buttons.length).toBe(1);
-    expect(buttons[0]).toContain('href="../hostv2/"');
-    expect(html).not.toContain('data-open-send');
+    const send = html.match(/<button class="primary"[^>]*data-open-send[^>]*>[^<]*/g) || [];
+    expect(send.length).toBe(1);
+    expect(send[0]).toMatch(/disabled=""/);
+    expect(html).toContain('data-time-confirm');
+    expect(html).toContain('href="../hostv2/"');
   });
   it('a ready invite’s one button opens the send sheet', () => {
     const html = render({ ...missing, name: 'Rosa’s Party', startTimeSource: 'host', venueKind: 'venue', venue: 'Elm Hall', venueAddress: '42 Elm Ct', venueCity: 'Springfield', venueState: 'VA' });
@@ -64,7 +70,10 @@ describe('the invite sends one way', () => {
     expect(buttons[0]).toContain('data-open-send');
     expect(buttons[0]).toContain('Send the invite');
   });
+  // The words moved to their own Message page (owner-approved frame 4a, 12/4/2026).
   it('the words carry the reply link’s place, never a made-up link', () => {
-    expect(render(missing)).toContain('[your reply link goes here]');
+    const html = renderToStaticMarkup(createElement(InviteMessagePage, { ev: missing, save: () => true, nav: null, status: null }));
+    expect(html).toContain('[your reply link goes here]');
+    expect(html).not.toMatch(/https?:\/\/[^\s"<]*rsvp/i);
   });
 });

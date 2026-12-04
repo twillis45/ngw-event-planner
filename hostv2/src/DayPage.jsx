@@ -35,7 +35,7 @@ export default function DayPage(props) {
     nudgeFor, openCues, openDraft, outdoor, patchEvent, profile, ros, rosBasis, rosDragId, rosNudge,
     rosOverId, rosOverlaps, rosRowFromPoint, rosState, rowEnter, setDayIdx, setDayView, setDayofDoneOpen,
     setDayofHidden, setRosDragId, setRosOverId, setSheet, setTimeEditIds, solemn, stage, timeEditIds, toast,
-    toggleTask, ttHead, vf, writeRosCue, writeStartTime, wx
+    toggleTask, ttHead, headerMenu, vf, writeRosCue, writeStartTime, wx
   } = props;
   // The live day's path folds to one row; it opens in place (?parts=new).
   const [pathOpen, setPathOpen] = useState(false);
@@ -312,12 +312,13 @@ export default function DayPage(props) {
                   no way off this screen at all. Same button, same handler, no new surface —
                   restoring the "ONE element every elegant screen keeps" invariant that
                   branch's own comment already claims. */}
-              {/* On a tall iPad the bar is the menu (owner, 11/22/2026); the sample
-                  still says so, on its own line. */}
-              {elegantMode && ttHead && !eventIsTheHostsOwn && (
+              {/* On a tall iPad the bar is the menu (owner, 11/22/2026), and beside
+                  the iPad's sidebar the sidebar is (headerMenu, one menu per layout,
+                  12/4/2026); the sample still says so, on its own line. */}
+              {elegantMode && !headerMenu && !eventIsTheHostsOwn && (
                 <div className="tt-r1 tt-r1-solo"><span className="tt-chip" data-sample-event>Sample</span></div>
               )}
-              {elegantMode && !ttHead && (
+              {elegantMode && headerMenu && (
                 <button className="ev-eyebrow" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
                   <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
                   {/* A SAMPLE SAYS SO (owner, 11/16/2026). A built-in sample's plan —
@@ -579,12 +580,13 @@ export default function DayPage(props) {
               {/* Same day-of nav dead-end fix as the liveDay branch above — see
                   that comment. This is the branch a same-day event with no ROS
                   times set yet actually renders (host-confirmed dead end). */}
-              {/* On a tall iPad the bar is the menu (owner, 11/22/2026); the sample
-                  still says so, on its own line. */}
-              {elegantMode && ttHead && !eventIsTheHostsOwn && (
+              {/* On a tall iPad the bar is the menu (owner, 11/22/2026), and beside
+                  the iPad's sidebar the sidebar is (headerMenu, one menu per layout,
+                  12/4/2026); the sample still says so, on its own line. */}
+              {elegantMode && !headerMenu && !eventIsTheHostsOwn && (
                 <div className="tt-r1 tt-r1-solo"><span className="tt-chip" data-sample-event>Sample</span></div>
               )}
-              {elegantMode && !ttHead && (
+              {elegantMode && headerMenu && (
                 <button className="ev-eyebrow" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
                   <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
                   {/* A SAMPLE SAYS SO (owner, 11/16/2026). A built-in sample's plan —

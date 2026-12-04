@@ -29,11 +29,12 @@ test(`a plan named after its type is named on the invite page — ${w}x${h}`, as
   const kit = page.locator('[data-guests-kit]');
   await kit.locator('[data-step="invite"]').click();
   await expect(kit.locator('[data-gap="name"]')).toContainText('Missing');
-  await kit.locator('[data-name-it-go]').click();
-  const field = kit.getByRole('textbox', { name: 'The event’s name' });
-  await expect(field).toBeFocused();
+  // The name is typed in its own row (renders frame 2, 12/4/2026).
+  const field = kit.locator('[data-gap="name"]').getByRole('textbox', { name: 'The event’s name' });
+  await expect(field).toBeVisible();
   await field.fill('Thanksgiving Hosting');                       // the type again: not a name
   await expect(kit.locator('[data-name-plain]')).toBeVisible();
+  await expect(kit.locator('[data-name-it-go]')).toBeDisabled();
   await field.fill('Thanksgiving at ours');
   await field.press('Enter');
   await expect.poll(() => savedName(page)).toBe('Thanksgiving at ours');

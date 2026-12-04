@@ -50,9 +50,10 @@ test('a missing place opens hostv2’s own Venue sheet, and Back returns to the 
   await boot(page, { ...EV, venue: '', venueKind: '' });
   await kit(page).locator('.action .primary').click();
   await expect(page.locator('[data-guests-kit="invite"]')).toBeVisible();
-  // One button: the step's own (UX_12), not a link beside it saying the same.
-  await expect(kit(page).getByRole('button', { name: 'Set where it is' })).toHaveCount(1);
-  await kit(page).locator('.action .primary', { hasText: 'Set where it is' }).click();
+  // The place is typed in its row (renders frame 2, 12/4/2026); a lookup, with
+  // its ZIP, is hostv2's own Venue page, one link in that row.
+  await expect(kit(page).getByRole('button', { name: 'Look it up' })).toHaveCount(1);
+  await kit(page).locator('[data-gap="place"]').getByRole('button', { name: 'Look it up' }).click();
   // Venue is a part page (the default since 12/1/2026); partTitle reads its
   // heading, or the old sheet's under ?parts=old.
   await expect(partTitle(page)).toHaveText('Venue');

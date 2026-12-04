@@ -42,6 +42,7 @@ import {
   getPendingCount as eventsGetPendingCount,
   getLastSyncTime as eventsGetGlobalLastSync,
   isEventWriteInFlight,
+  onPlansLoaded,
 } from './events';
 
 const STAMPS_KEY   = 'ngw-hostv2-sync-stamps';
@@ -142,8 +143,22 @@ export const CONFLICT_MARKER = 'conflict';
 // A plan saved to another account than the one signed in now: its edits wait
 // here for that account (lib/api/events, accountOfPlan). Not a failure, not a conflict.
 export const NOT_IN_ACCOUNT_MARKER = 'not-in-account';
+// A plan the account signed in now just returned is in that account: a mark
+// saying it was another account's no longer holds (owner's iPad, 12/4/2026).
+onPlansLoaded((ids) => {
+  const all = readMap(ATTEMPTS_KEY);
+  let changed = false;
+  for (const id of ids) if (all[id] && all[id].error === NOT_IN_ACCOUNT_MARKER) { delete all[id]; changed = true; }
+  if (changed) writeMap(ATTEMPTS_KEY, all);
+});
 export function markEventConflict(eventId) {
   markEventSyncAttemptFailed(eventId, CONFLICT_MARKER);
+}
+
+/** The error recorded for this event's last failed save, or null (the send gate names its cause from it). */
+export function lastSyncError(eventId) {
+  const a = eventId == null ? null : readMap(ATTEMPTS_KEY)[eventId];
+  return (a && a.error) || null;
 }
 
 /**

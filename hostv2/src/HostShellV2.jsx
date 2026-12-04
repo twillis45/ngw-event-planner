@@ -28,6 +28,11 @@ const SHELL_TABS = [
   ['day', 'The Day', <><circle cx="12" cy="12" r="3.5" /><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8" /></>],
   ['after', 'After', <><path d="M4 12a8 8 0 1 0 2.4-5.7" /><path d="M4 4v4h4" /><path d="M12 8v4l3 2" /></>],
 ];
+// THE PANE'S TITLE, ONE SOURCE (owner 12/4/2026: "Fixes have to be systematic").
+// Every pane bar (the upright iPad's, the sidebar's list and detail) names the
+// place the pane shows, from here. It read the question's part ("Vendors") over
+// "Pay your caterer." on 12/4 because the detail bar had its own reader.
+const paneTitle = (view) => (SHELL_TABS.find(([id]) => id === view) || [null, ''])[1];
 const areaLabelFor = (id) => AREA_LABELS[id]
   || (id ? String(id).charAt(0).toUpperCase() + String(id).slice(1) : 'Area');
 
@@ -303,7 +308,7 @@ import { storeSearchTerm } from '@app/lib/knowledge/storeUnitMap';
 // threw after the "1 of N" notice and before the tab opened (owner, 11/18/2026).
 const icSearchTerm = (line) => storeSearchTerm(line);
 import { parseSmartEventText, HOST_TYPES } from '@app/lib/smartParseEvent';
-import { townFieldsToPersist, bareTownFields, bareTownNote, townChipFields } from '@app/lib/townFieldsToPersist';
+import { townChipFields } from '@app/lib/townFieldsToPersist';
 import { readPlace } from '@app/lib/readPlace';
 import { createSetDown, undoThatBringsBack, settleCountRow, carrySettled } from './setDown.js';
 import { shouldShowWelcome, isRealHostEvent, LS_WELCOMED } from '@app/lib/welcomeGate';
@@ -376,6 +381,7 @@ import { buildVendorBriefPayload } from '@app/lib/vendorBrief';
 import { buildVendorDetailsMessage, vendorGreetingName, detailsSmsHref, detailsMailtoHref, draftSmsHref } from '@app/lib/vendorDetailsMessage';
 import { summarizeWhoIsConfirmed, whoIsConfirmedLines, whoIsConfirmedGroups } from '@app/lib/whoIsConfirmed';
 import { mintVendorBriefLinkResult, mintStatusClass, isVendorBriefApiConfigured, fetchVendorConfirmations } from '@app/lib/api/vendorBrief';
+import { isSendGated } from '@app/lib/sendGated';
 import { mintHelperLinkResult, isHelperLinkApiConfigured, fetchHelperConfirmations, emailHelperJob, helperEmailWords } from '@app/lib/api/helperLink';
 import { helperJobMessage, helperLinkPatch, helperHandoffPatch, helperMintWhy } from '@app/lib/helperJob';
 import { appEmailWords, messageEmailResult } from '@app/lib/appEmail';
@@ -395,6 +401,7 @@ import { aOccasion } from '@app/lib/occasionWords';
 import { stepToggleEdit } from '@app/lib/stepToggle';
 import { voiceDraft, voicesFor, draftAudience } from '@app/lib/draftVoice';
 import { worryLabel } from '@app/lib/worryLabel';
+import { typedPlaceEdit, typedAddressFields, isRealPlace, PLACE_PROBLEM } from '@app/lib/typedPlaceEdit';
 import { venueFor, setVenue, confirmVenue, formatVenueAddress, venueGeoQuery, addressPickFields } from '@app/lib/venueFor';
 import { venueHeadline, familyHeadline, helpHeadline, vendorsEmptyHeadline, seatingEmptyHeadline, tasksEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { moneyDatesFor, settleUpDraft } from '@app/lib/moneyDates';
@@ -1411,7 +1418,7 @@ export default function HostShellV2() {
   // "Sign out" and the welcome's call this, so there is one path and one set of
   // words after it.
   const signOutHere = async () => {
-    try { await signOutThisDevice(() => supabase.auth.signOut()); toast('Signed out. Changes you make here are kept and saved to your account when you sign in.'); } catch { toast('Couldn’t sign out.'); }
+    try { await signOutThisDevice(() => supabase.auth.signOut({ scope: 'local' })); toast('Signed out. Changes you make here are kept and saved to your account when you sign in.'); } catch { toast('Couldn’t sign out.'); }
   };
   // A SIGNED-IN WELCOME HAS AN ACCOUNT (bug 4): a host signed in with no plans
   // opens on the welcome, which has no appbar, so she had no way to her account.
@@ -1612,6 +1619,16 @@ export default function HostShellV2() {
   // upright is one pane with a menu button that slides the same sidebar in.
   const shellSide = shellNew && (navMode === 'rail' || navMode === 'tall-rail');
   const shellPane = shellNew && navMode === 'bar';
+  // On the iPad (1024-1279) the sidebar is the menu, so the pane's header draws
+  // no ☰ beside it (live check 12/4/2026, theIpadPaneSaysWhatItShows). From
+  // 1280 the ☰ stays: the Menu sheet is pinned there (theShellListsWearTheFrame).
+  const sideIsTheMenu = shellSide && bp !== 'desktop';
+  // ONE MENU PER LAYOUT (owner 12/4/2026: "Fixes have to be systematic"). Every
+  // board header's ☰ (Next step, Your plan, The Day, After) reads this one flag:
+  // it is drawn only where nothing else on screen is the menu. The tall header
+  // (phone tabs or pill, the tall iPad's bar) and the iPad's sidebar are.
+  // Where it is not drawn, the header keeps its Sample line on its own.
+  const headerMenu = !ttHead && !sideIsTheMenu;
   const shellOn = shellTabs || shellSide || shellPane;
   const splashSeenRecently = (() => {
     const now = Date.now();
@@ -1850,11 +1867,7 @@ export default function HostShellV2() {
   const [venueErr, setVenueErr] = useState(null);
   // Venue validation: a real place has letters and substance — not "", "1",
   // or stray digits. Same gate the address row uses.
-  const validPlace = (v) => {
-    const t = String(v || '').trim();
-    if (/^\d{5}(-\d{4})?$/.test(t)) return true; // a ZIP is a real place
-    return t.length >= 3 && /[a-zA-Z]/.test(t) && !/^\d+$/.test(t);
-  };
+  const validPlace = isRealPlace; // lib/typedPlaceEdit: one gate for a real place
   const [cityDraft, setCityDraft] = useState('');
   const [addrSugs, setAddrSugs] = useState([]);
   const [pendingCity, setPendingCity] = useState('');
@@ -1890,37 +1903,25 @@ export default function HostShellV2() {
     setAddrSugs([]);
   };
   const saveVenue = () => {
-    if (!validPlace(venueDraft)) { setVenueErr('Give guests a real place — a name or an address, not just a number.'); return; }
-    const v = venueDraft.trim();
-    // pendingCity comes from the address-autocomplete pick (already "City, ST"
-    // when Nominatim returned a state) — setVenue (the constitution's ONE write
-    // path) owns kind inference + the strict city gate for it.
-    // Naming the place ends "I'll sort this" (50-host run, 11/16/2026): a host
-    // who parked the venue and later typed it kept the parked flag in her data.
     // A PICKED ADDRESS IS STORED WHOLE (owner report, iPad, 11/21/2026): its
-    // street, town, state, ZIP and coordinates. A street saved as typed is
-    // saved, and the host is told plainly the ZIP was not found; none is made up.
-    // AT HOME, THE ONE ADDRESS ASK READS WHAT SHE TYPED WITH THE SENTENCE'S
-    // READER (lib/readPlace through townFieldsToPersist, owner 11/24/2026): a
-    // full address, a city or a ZIP each lands where the sentence puts it. The
-    // place stays her home. Text it cannot read at all goes the old way.
-    const homeFields = (!pendingPick && venueFor(event).isHome && venueFor(event).needsCityForWeather) ? townFieldsToPersist(v) : null;
-    const homeRead = homeFields && (homeFields.venueAddress || homeFields.venueCity || homeFields.venueZip) ? homeFields : null;
-    // A BARE CITY IS A TOWN, NOT A PLACE (cohesion G4, owner 11/24/2026):
-    // "Springfield, VA" typed here was saved as the place's NAME, and guests
-    // read a city as a place to go. Only a town (or a ZIP) is saved as the
-    // town; the name stays empty and is asked for later.
-    const townOnly = (!pendingPick && !homeRead) ? bareTownFields(v) : null;
-    const patch = pendingPick ? setVenue(event, { resolved: pendingPick, typed: v })
-      : homeRead ? homeRead
-      : townOnly ? townOnly
-      : setVenue(event, { name: v, locationText: pendingCity });
-    const after = venueFor({ ...event, ...patch });
-    const msg = pendingPick
-      ? (after.zip ? `Address on the plan: ${after.fullAddress}.` : `Address on the plan: ${after.fullAddress}. The lookup had no ZIP for it.`)
-      : townOnly ? bareTownNote(townOnly)
-      : (after.address && !after.zip ? 'Saved as typed — we couldn’t find the ZIP.' : 'Venue on the plan — invites, maps, and the rain note now carry it.');
-    patchEvent({ ...patch, ...(venueParked(event) ? unparkVenuePatch(event) : {}) }, msg);
+    // street, town, state, ZIP and coordinates, with a ZIP she typed after
+    // picking winning. A place typed without a pick saves through
+    // lib/typedPlaceEdit, the one rule the guests kit's Your invite uses too
+    // (renders frame 2, 12/4/2026): her home's address read by the sentence's
+    // reader, a bare town kept as a town, anything else the place's name, and
+    // "I'll sort this" ended.
+    if (!pendingPick) {
+      const ed = typedPlaceEdit(event, venueDraft, { city: pendingCity });
+      if (ed.error) { setVenueErr(ed.error); return; }
+      patchEvent(ed.patch, ed.msg);
+    } else {
+      if (!validPlace(venueDraft)) { setVenueErr(PLACE_PROBLEM); return; }
+      const v = venueDraft.trim();
+      const patch = setVenue(event, { resolved: pendingPick, typed: v });
+      const after = venueFor({ ...event, ...patch });
+      const msg = after.zip ? `Address on the plan: ${after.fullAddress}.` : `Address on the plan: ${after.fullAddress}. The lookup had no ZIP for it.`;
+      patchEvent({ ...patch, ...(venueParked(event) ? unparkVenuePatch(event) : {}) }, msg);
+    }
     setVenueErr(null); setVenueDraft(''); setPendingCity(''); setPendingPick(null); setAddrSugs([]);
   };
   // ── ONE VENUE CAPTURE, FOUR DOORS (board wave 2, 2026-08-07) ───────────────
@@ -12050,6 +12051,8 @@ export default function HostShellV2() {
     guestPhotoList, guestQuestionsWaiting,
     // ?parts=new: After as a path (Wave 3, AfterPage.jsx AfterPartPage).
     partsNew,
+    // One menu per layout: After's header draws its ☰ only when headerMenu.
+    headerMenu,
   };
   // DAY-OF resume: entering The Day on the day itself picks up at the first
   // cue not already done (event.rosDone persists across reloads — the same
@@ -12378,7 +12381,7 @@ export default function HostShellV2() {
     nudgeFor, openCues, openDraft, outdoor, patchEvent, profile, ros, rosBasis, rosDragId, rosNudge,
     rosOverId, rosOverlaps, rosRowFromPoint, rosState, rowEnter, setDayIdx, setDayView, setDayofDoneOpen,
     setDayofHidden, setRosDragId, setRosOverId, setSheet, setTimeEditIds, solemn, stage, timeEditIds, toast,
-    toggleTask, ttHead, vf, writeRosCue, writeStartTime, wx
+    toggleTask, ttHead, headerMenu, vf, writeRosCue, writeStartTime, wx
   };
   return (
     <div className={['stagewrap', stageMode].filter(Boolean).join(' ')}
@@ -12577,7 +12580,7 @@ export default function HostShellV2() {
             aria-expanded={shellMenu} aria-controls="shell-side" onClick={() => setShellMenu(true)}>
             <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
           </button>
-          <span className="shell-pane-t">{(SHELL_TABS.find(([id]) => id === shellView) || [null, ''])[1]}</span>
+          <span className="shell-pane-t">{paneTitle(shellView)}</span>
           {shellView === 'next' && <div className="shell-cta" data-shell-cta ref={setShellCtaSlot} />}
         </div>
       )}
@@ -12867,9 +12870,11 @@ export default function HostShellV2() {
               {shellSide && planView === 'next' && (<>
                 <div className="shell-pane shell-pane-list" data-shell-pane="list" aria-hidden="true" />
                 <div className="shell-pane shell-pane-detail" data-shell-pane="detail" aria-hidden="true" />
-                <div className="shell-panebar shell-panebar-list" data-shell-panebar="list"><h2 className="shell-pane-t">Next step</h2></div>
+                <div className="shell-panebar shell-panebar-list" data-shell-panebar="list"><h2 className="shell-pane-t">{paneTitle('next')}</h2></div>
                 <div className="shell-panebar shell-panebar-detail" data-shell-panebar="detail">
-                  <span className="shell-pane-t">{(() => { const n = shellRibbon && shellRibbon.parts.find((p) => p.now); return n ? areaLabelFor(n.id) : ''; })()}</span>
+                  {/* The bar names the place, from paneTitle like every pane bar
+                      (live check 12/4/2026, theIpadPaneSaysWhatItShows). */}
+                  <span className="shell-pane-t">{paneTitle('next')}</span>
                   <div className="shell-cta" data-shell-cta ref={setShellCtaSlot} />
                 </div>
                 {handledOpen && !dayHero && !isPast && <div className="wc-slot shell-wc" ref={setWcSlot} />}
@@ -13094,13 +13099,18 @@ export default function HostShellV2() {
                    so rename in place has a title to act on. Every board layout wears
                    it, the iPad in landscape included (owner, 11/24/2026: at 1000-1279
                    it still showed the one-line eyebrow). The tall iPad and the phone
-                   reach titleHead in the branch above. The ☰ stays the menu. */
-                titleHead(
+                   reach titleHead in the branch above. The ☰ stays the menu, except
+                   beside the new shell's sidebar on the iPad (sideIsTheMenu, live
+                   check 12/4/2026): the sidebar is the menu there, so a second ☰
+                   in the pane is not drawn (theIpadPaneSaysWhatItShows). */
+                titleHead(!headerMenu ? null : (
                   <button className="ev-eyebrow tt-menu" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
                     <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
                   </button>
-                )
-              ) : elegantMode && (askMode || dayHero || justCleared || isPast || (listIsCalm && !isPast && days !== null && days > 0)) ? (
+                ))
+              ) : elegantMode && (askMode || dayHero || justCleared || isPast || (listIsCalm && !isPast && days !== null && days > 0)) ? (!headerMenu ? (
+                !eventIsTheHostsOwn ? <div className="tt-r1 tt-r1-solo"><span className="tt-chip" data-sample-event>Sample</span></div> : null
+              ) : (
                 <button className="ev-eyebrow" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
                   <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
                   {/* A SAMPLE SAYS SO (owner, 11/16/2026). A built-in sample's plan —
@@ -13118,7 +13128,7 @@ export default function HostShellV2() {
                   })()}</span>
                   <span className="eb-caret" aria-hidden="true">▾</span>
                 </button>
-              ) : (
+              )) : (
               /* Event masthead — kicker / readable title / quiet venue.
                   (The old all-caps eyebrow crushed long names into three
                   unreadable letterspaced lines.) Theme/colors (event.theme)
@@ -16049,8 +16059,10 @@ export default function HostShellV2() {
                       // maps/geo through venueFor; the name stays the name.
                       // A picked address keeps the ZIP, town and state the lookup
                       // returned (addressPickFields → placeZip, 12/3/2026); a line
-                      // typed by hand is saved as typed.
-                      patchEvent(addressPickFields(event, addressPick, addressDraft) || { venueAddress: addressDraft.trim() }, 'Address on the plan — invites and the rain note now carry it.'); setAddressOpen(false); setAddressDraft(''); setAddressPick(null);
+                      // typed by hand is saved as typed and keeps the ZIP, state
+                      // and town at its end (lib/typedPlaceEdit typedAddressFields,
+                      // the one reader, 12/4/2026).
+                      patchEvent(addressPickFields(event, addressPick, addressDraft) || typedAddressFields(addressDraft), 'Address on the plan — invites and the rain note now carry it.'); setAddressOpen(false); setAddressDraft(''); setAddressPick(null);
                     }}>
                     Save
                   </button>
@@ -17599,9 +17611,20 @@ export default function HostShellV2() {
                           // shared AddressField autocomplete like the venue field;
                           // parking/load-in/contact/rules are free-text notes.
                           // The arrival row's picked address keeps its ZIP, town and
-                          // state (addressPickFields → placeZip, 12/3/2026).
-                          const picked = noteField === 'venueAddress' ? addressPickFields(event, placeNotePick, placeNoteDraft) : null;
-                          const save = () => { patchEvent(picked || { [noteField]: placeNoteDraft.trim() }, s.label + ' saved.'); setPlaceNoteOpen(null); setPlaceNotePick(null); };
+                          // state (addressPickFields → placeZip, 12/3/2026). A line
+                          // typed with no pick keeps the ZIP, state and town at its
+                          // end (typedAddressFields), and the Venue row's typed name
+                          // is saved by typedPlaceEdit, the one rule for a typed
+                          // place (12/4/2026): never a raw write without its ZIP.
+                          const picked = noteField === 'venueAddress' ? (addressPickFields(event, placeNotePick, placeNoteDraft) || typedAddressFields(placeNoteDraft)) : null;
+                          const save = () => {
+                            if (noteField === 'venue') {
+                              const ed = typedPlaceEdit(event, placeNoteDraft);
+                              if (ed.error) { toast(ed.error); return; }
+                              patchEvent(ed.patch, ed.msg);
+                            } else patchEvent(picked || { [noteField]: placeNoteDraft.trim() }, s.label + ' saved.');
+                            setPlaceNoteOpen(null); setPlaceNotePick(null);
+                          };
                           return (
                             <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
                               {noteField === 'venueAddress' ? (
@@ -22230,7 +22253,7 @@ export default function HostShellV2() {
                           setAcctDelete({ ...acctDelete, busy: true, error: '' });
                           const res = await deleteAccount(acctDelete.text);
                           if (!res.ok) { setAcctDelete({ ...acctDelete, busy: false, error: res.message }); return; }
-                          try { await supabase.auth.signOut(); } catch { /* the account is already gone */ }
+                          try { await supabase.auth.signOut({ scope: 'local' }); } catch { /* the account is already gone */ }
                           setAcctDelete(null);
                           // THE ACCOUNT'S EVENTS LEAVE WITH IT (live smoke test, 11/7/2026).
                           // The device kept every copy, so signing in again uploaded the
@@ -22592,7 +22615,7 @@ export default function HostShellV2() {
                 setSendingEmail(true);
                 const nowIso = new Date().toISOString();
                 patchEvent({ sendLedger: recordEmailSend(event.sendLedger, sheet.title, 'sending', { at: nowIso, to: emailTarget.to }) }, null, { noUndo: true });
-                let ok = false; let err = null;
+                let ok = false; let err = null; let gated = false;
                 try {
                   // The backend persists the message, then attempts Resend and
                   // patches metadata.delivery with the REAL answer. We read
@@ -22627,11 +22650,11 @@ export default function HostShellV2() {
                   const d = res && res.metadata && res.metadata.delivery;
                   ok = !!(d && d.status === 'accepted');
                   if (!ok) err = (d && d.error) || 'no delivery confirmation';
-                } catch (e) { ok = false; err = (e && e.message) || 'request failed'; }
+                } catch (e) { ok = false; err = (e && e.message) || 'request failed'; gated = isSendGated(e); }
                 patchEvent({
                   sendLedger: recordEmailSend(event.sendLedger, sheet.title, ok ? 'accepted' : 'failed',
                     { at: new Date().toISOString(), to: emailTarget.to, ...(ok ? {} : { error: err }) }),
-                }, ok ? null : 'The email didn’t go out — nothing was sent. Your other ways still work.', { noUndo: true });
+                }, ok ? null : gated ? err : 'The email didn’t go out — nothing was sent. Your other ways still work.', { noUndo: true });
                 if (ok) { logVendorContact(sheet.vendorId); }
                 setSendingEmail(false);
               };

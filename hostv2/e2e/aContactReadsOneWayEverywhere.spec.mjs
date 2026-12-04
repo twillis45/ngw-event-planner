@@ -96,7 +96,7 @@ for (const vp of [[1194, 834], [390, 844]]) {
       await seed(page, vp);
       await page.goto('?open=invite');   // Your invite, in the Guests kit
       await settled(page);
-      await page.locator('[data-guests-kit="invite"]').getByRole('button', { name: /Design this page/ }).first().click();
+      await page.locator('[data-guests-kit="invite"]').locator('[data-open-design]').click();
       await expect(page.locator('[data-view="invite-design"]')).toBeVisible();
       const f = page.getByRole('textbox', { name: 'How guests reach you' });
       await typeAndLeave(f, '2405550123');
