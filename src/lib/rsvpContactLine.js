@@ -26,3 +26,14 @@ export function guestAskLine(hostFirst) {
   const who = name ? `Only ${name} and anyone hosting with them can see it.` : 'Only your hosts can see it.';
   return `A question about the day — parking, timing, what to bring. ${who}`;
 }
+
+/** The footer's "opened" disclosure. The host route that reads invite opens
+ *  (host_invite_opens) authorizes with the same rsvp._assert_event_studio_read,
+ *  so co-hosts and the studio see opens too (owner, 12/3/2026: reword it the
+ *  same way). Never "read" or "seen" (owner ruling A, 11/16/2026). */
+export function rsvpOpenedLine(hostFirst) {
+  const name = String(hostFirst || '').trim();
+  return name
+    ? `${name} and anyone hosting with them can see when you last opened this invite.`
+    : 'Your hosts can see when you last opened this invite.';
+}
