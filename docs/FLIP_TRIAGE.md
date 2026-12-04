@@ -1360,4 +1360,45 @@ Logged, not fixed:
   animation instead (p2b).
 - sheetSettled could await cardin generally.
 
-The final re-measure on 3171502c1 (all merges) is running now. Its numbers go below when it ends.
+## The final re-measure (12/3/2026, measured)
+
+Head 285cc93e7: app code identical to 3171502c1; the two commits after it are this file only. All seven
+projects, `--retries=0`, one run at a time.
+
+| Project | Passed | Failed | Flaky | Skipped |
+|---|---|---|---|---|
+| mobile | 1,233 | 0 | 0 | 98 |
+| landscape | 1,198 | 0 | 0 | 133 |
+| tablet | 1,151 | 0 | 0 | 180 |
+| tablet-land | 1,186 | 0 | 0 | 145 |
+| tablet-tall | 1,208 | 0 | 0 | 123 |
+| wide | 1,190 | 0 | 0 | 141 |
+| desktop | 2,628 | 2 | 0 | 144 |
+| **Total** | **9,794** | **2** | **0** | **964** |
+
+1,629 (12/2 baseline) → 1,143 (12/3) → 75 (r4) → **2**. Both were root-caused from their own failure
+artifacts and a probe, not re-run, and fixed:
+
+1. eachPartHasItsPage:128 (1194, food: ⋯ opened nothing). PRODUCT DEFECT, mine (ad2a25218). The rise rule
+   `.gk-part:not([data-under])` matched again the moment a card over the page closed, so the whole page
+   dropped to translateY(320px) at 0.4 opacity and climbed back for 457ms after every card. A probe measured
+   it; the tap on ⋯ landed during the climb. Fix 5aa9cbcbb: a page is risen once its rise ends or a card opens
+   over it, and a risen page does not replay. Red first: the new test "the page holds still when a card over
+   it closes" failed at all seven widths, then passed. eachPartHasItsPage, motionContinuity and
+   aPartsMoreSheetHoldsTheFocus pass on desktop (120 passed).
+2. gold07RsvpCascade:231 (30s test budget). SPEC STRUCTURE, after the flip. Food, Your money and Who sits
+   where are now each a part page with the list one tap down. The spec walked four doors twice in a row,
+   with about 4.6s of fixed settles per walk. It took 27.3s of 30s on one desktop worker alone, so a full run's
+   load pushed it over. Fix 555981b4b: the two host reads are independent (own contexts, own seeded plan) and
+   now run side by side, in 15.5s. Every assertion and the 30s budget are unchanged. It runs on desktop
+   only.
+
+## Watched (passed in the final run; each failed once in an earlier run)
+
+The next occurrence goes straight to the cause, not to a re-run:
+
+| Spec | Passed in the final run | Depends on | If it fails, look at |
+|---|---|---|---|
+| theAnalyticsNoticeStandsOut (failed once on mobile, r4) | all 7 projects | THE NETWORK PROXY: `mapHost` serves `ngw.test` by `route.fetch` through Node to 127.0.0.1 on the preview port. The r4 failure was ECONNRESET in that fetch, not an assertion. | The error text. A socket error means the preview server dropped the connection (load, or a restart mid-run), not the notice. |
+| theShellOpensWithoutSignal:94 (failed once on desktop, r4) | all 7 projects | THE SERVICE WORKER: `controlled()` waits up to 20s for the worker to install, precache and take control before the offline reload. | Whether the failure is in `controlled()` (worker install time under load) or after `setOffline` (a real offline-shell break). |
+| gold07RsvpCascade:231 | failed; fixed above | TIMING: the 30s test budget across two host walks. Now 15.5s alone. | The duration in a list reporter. If it creeps back toward 30s, a door got slower. |
