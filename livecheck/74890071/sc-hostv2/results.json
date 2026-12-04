@@ -1,0 +1,1401 @@
+[
+ {
+  "vp": "390x844-dark",
+  "shell": "hostv2",
+  "section": "/Guests/i",
+  "base": "https://events.noguessworksystems.com/",
+  "page": {
+   "controls": 14,
+   "unnamed": [],
+   "small": [],
+   "tiny": [],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [
+   {
+    "opener": "Add names",
+    "risky": false,
+    "title": "Add names",
+    "floors": {
+     "controls": 2,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": true,
+    "tabOut": 0,
+    "escape": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "focusBack": "Add names",
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "ok": true
+   },
+   {
+    "opener": "More",
+    "risky": false,
+    "title": "More about guests",
+    "floors": {
+     "controls": 6,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": true,
+    "tabOut": 0,
+    "escape": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "focusBack": "More",
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [
+     {
+      "n": "Share the link",
+      "disabled": false,
+      "tried": [],
+      "pageErrs": [],
+      "said": "Your reply link isn’t ready. Sign in to send it. Your plan comes with you. Sign in"
+     },
+     {
+      "n": "Download the list",
+      "disabled": false,
+      "tried": [],
+      "pageErrs": [],
+      "said": "9 guests downloaded — the file re-imports as NGW Native. | Your reply link isn’t ready. Sign in to send it. Your plan comes with you. Sign i"
+     },
+     {
+      "n": "Tell me when someone replies By email an",
+      "disabled": false,
+      "tried": [],
+      "pageErrs": [],
+      "said": "Reply alerts are off for this event. Undo | Your reply link isn’t ready. Sign in to send it. Your plan comes with you. Sign in"
+     }
+    ],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "ok": true
+   },
+   {
+    "opener": "✓ Your answers about 9 · by name · +1s w",
+    "risky": false,
+    "title": "Your answers",
+    "floors": {
+     "controls": 14,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": true,
+    "tabOut": 0,
+    "escape": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "focusBack": "✓\nYour answers\nabout 9 · by na",
+    "actions": [],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": []
+   },
+   {
+    "opener": "✓ Names 9 named",
+    "risky": false,
+    "title": "Add names",
+    "floors": {
+     "controls": 2,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": true,
+    "tabOut": 0,
+    "escape": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "focusBack": "✓\nNames\n9 named",
+    "actions": [],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": []
+   },
+   {
+    "opener": "Replies 1 of 9",
+    "risky": false,
+    "title": "Nudge",
+    "floors": {
+     "controls": 2,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": true,
+    "tabOut": 0,
+    "escape": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "focusBack": "Replies\n1 of 9",
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [
+     {
+      "n": "Sign in",
+      "disabled": false,
+      "tried": [
+       "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/",
+       "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/"
+      ],
+      "pageErrs": [],
+      "said": ""
+     }
+    ],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/",
+     "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/"
+    ],
+    "pageErrs": [],
+    "ok": true
+   },
+   {
+    "opener": "Who sits where 9 names",
+    "risky": false,
+    "title": "",
+    "floors": {
+     "controls": 9,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": true,
+    "tabOut": 0,
+    "escape": {
+     "sheetGone": false,
+     "sectionStays": false
+    },
+    "back": {
+     "sheetGone": false,
+     "sectionStays": false
+    },
+    "actions": [],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "ok": false
+   }
+  ],
+  "presses": [
+   {
+    "opener": "How we got this",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "✓ Your invite Sent to 9",
+    "risky": true,
+    "noSheet": true,
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Updates and questions",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Coming 2",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "No reply yet 8",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   }
+  ],
+  "blocked": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/",
+   "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+  ],
+  "errs": [],
+  "root": "Guests",
+  "candidates": 12,
+  "blockedAll": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/"
+  ]
+ },
+ {
+  "vp": "390x844-light",
+  "shell": "hostv2",
+  "section": "/Guests/i",
+  "base": "https://events.noguessworksystems.com/",
+  "page": {
+   "controls": 14,
+   "unnamed": [],
+   "small": [],
+   "tiny": [],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [
+   {
+    "opener": "Add names",
+    "risky": false,
+    "title": "Add names",
+    "floors": {
+     "controls": 2,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": true,
+    "tabOut": 0,
+    "escape": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "focusBack": "Add names",
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "ok": true
+   },
+   {
+    "opener": "More",
+    "risky": false,
+    "title": "More about guests",
+    "floors": {
+     "controls": 6,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": true,
+    "tabOut": 0,
+    "escape": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "focusBack": "More",
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [
+     {
+      "n": "Share the link",
+      "disabled": false,
+      "tried": [],
+      "pageErrs": [],
+      "said": "Your reply link isn’t ready. Sign in to send it. Your plan comes with you. Sign in"
+     },
+     {
+      "n": "Download the list",
+      "disabled": false,
+      "tried": [],
+      "pageErrs": [],
+      "said": "9 guests downloaded — the file re-imports as NGW Native. | Your reply link isn’t ready. Sign in to send it. Your plan comes with you. Sign i"
+     },
+     {
+      "n": "Tell me when someone replies By email an",
+      "disabled": false,
+      "tried": [],
+      "pageErrs": [],
+      "said": "Reply alerts are off for this event. Undo | Your reply link isn’t ready. Sign in to send it. Your plan comes with you. Sign in"
+     }
+    ],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "ok": true
+   },
+   {
+    "opener": "✓ Your answers about 9 · by name · +1s w",
+    "risky": false,
+    "title": "Your answers",
+    "floors": {
+     "controls": 14,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": true,
+    "tabOut": 0,
+    "escape": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "focusBack": "✓\nYour answers\nabout 9 · by na",
+    "actions": [],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": []
+   },
+   {
+    "opener": "✓ Names 9 named",
+    "risky": false,
+    "title": "Add names",
+    "floors": {
+     "controls": 2,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": true,
+    "tabOut": 0,
+    "escape": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "focusBack": "✓\nNames\n9 named",
+    "actions": [],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": []
+   },
+   {
+    "opener": "Replies 1 of 9",
+    "risky": false,
+    "title": "Nudge",
+    "floors": {
+     "controls": 2,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": true,
+    "tabOut": 0,
+    "escape": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "focusBack": "Replies\n1 of 9",
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [
+     {
+      "n": "Sign in",
+      "disabled": false,
+      "tried": [
+       "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/",
+       "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/"
+      ],
+      "pageErrs": [],
+      "said": ""
+     }
+    ],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/",
+     "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/"
+    ],
+    "pageErrs": [],
+    "ok": true
+   },
+   {
+    "opener": "Who sits where 9 names",
+    "risky": false,
+    "title": "",
+    "floors": {
+     "controls": 9,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": true,
+    "tabOut": 0,
+    "escape": {
+     "sheetGone": false,
+     "sectionStays": false
+    },
+    "back": {
+     "sheetGone": false,
+     "sectionStays": false
+    },
+    "actions": [],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "ok": false
+   }
+  ],
+  "presses": [
+   {
+    "opener": "How we got this",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "✓ Your invite Sent to 9",
+    "risky": true,
+    "noSheet": true,
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Updates and questions",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Coming 2",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "No reply yet 8",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   }
+  ],
+  "blocked": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/",
+   "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+  ],
+  "errs": [],
+  "root": "Guests",
+  "candidates": 12,
+  "blockedAll": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/"
+  ]
+ },
+ {
+  "vp": "1194x834-dark",
+  "shell": "hostv2",
+  "section": "/Guests/i",
+  "base": "https://events.noguessworksystems.com/",
+  "page": {
+   "controls": 37,
+   "unnamed": [],
+   "small": [],
+   "tiny": [],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [
+   {
+    "opener": "Add names",
+    "risky": false,
+    "title": "Add names",
+    "floors": {
+     "controls": 2,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": true,
+    "tabOut": 0,
+    "escape": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "focusBack": "Add names",
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "ok": true
+   },
+   {
+    "opener": "More",
+    "risky": false,
+    "title": "More about guests",
+    "floors": {
+     "controls": 6,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": true,
+    "tabOut": 0,
+    "escape": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "focusBack": "More",
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [
+     {
+      "n": "Share the link",
+      "disabled": false,
+      "tried": [],
+      "pageErrs": [],
+      "said": "An update is ready.\nClose the app and open it again. | Your reply link isn’t ready. Sign in to send it. Your plan comes with you. Sign in"
+     },
+     {
+      "n": "Download the list",
+      "disabled": false,
+      "tried": [],
+      "pageErrs": [],
+      "said": "An update is ready.\nClose the app and open it again. | 9 guests downloaded — the file re-imports as NGW Native. | Your reply link isn’t read"
+     },
+     {
+      "n": "Tell me when someone replies By email an",
+      "disabled": false,
+      "tried": [],
+      "pageErrs": [],
+      "said": "An update is ready.\nClose the app and open it again. | Reply alerts are off for this event. Undo | Your reply link isn’t ready. Sign in to s"
+     }
+    ],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "ok": true
+   },
+   {
+    "opener": "✓ Your answers about 9 · by name · +1s w",
+    "risky": false,
+    "title": "Your answers",
+    "floors": {
+     "controls": 14,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": true,
+    "tabOut": 0,
+    "escape": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "focusBack": "✓\nYour answers\nabout 9 · by na",
+    "actions": [],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": []
+   },
+   {
+    "opener": "✓ Names 9 named",
+    "risky": false,
+    "title": "Add names",
+    "floors": {
+     "controls": 2,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": true,
+    "tabOut": 0,
+    "escape": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "focusBack": "✓\nNames\n9 named",
+    "actions": [],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": []
+   },
+   {
+    "opener": "Replies 1 of 9",
+    "risky": false,
+    "title": "Nudge",
+    "floors": {
+     "controls": 2,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": true,
+    "tabOut": 0,
+    "escape": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "focusBack": "Replies\n1 of 9",
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [
+     {
+      "n": "Sign in",
+      "disabled": false,
+      "tried": [
+       "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/",
+       "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/"
+      ],
+      "pageErrs": [],
+      "said": "An update is ready.\nClose the app and open it again."
+     }
+    ],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/",
+     "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/"
+    ],
+    "pageErrs": [],
+    "ok": true
+   },
+   {
+    "opener": "Who sits where 9 names",
+    "risky": false,
+    "title": "",
+    "floors": {
+     "controls": 9,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": true,
+    "tabOut": 0,
+    "escape": {
+     "sheetGone": false,
+     "sectionStays": false
+    },
+    "back": {
+     "sheetGone": false,
+     "sectionStays": false
+    },
+    "actions": [],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "ok": false
+   }
+  ],
+  "presses": [
+   {
+    "opener": "How we got this",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "✓ Your invite Sent to 9",
+    "risky": true,
+    "noSheet": true,
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "after": "An update is ready.\nClose the app and open it again."
+   },
+   {
+    "opener": "Updates and questions",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "An update is ready.\nClose the app and open it again."
+   },
+   {
+    "opener": "Coming 2",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ada Pine +1 Sam Pine",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "No reply yet 8",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "An update is ready.\nClose the app and open it again."
+   }
+  ],
+  "blocked": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/",
+   "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+  ],
+  "errs": [],
+  "root": "Guests",
+  "candidates": 23,
+  "blockedAll": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/"
+  ]
+ },
+ {
+  "vp": "1194x834-light",
+  "shell": "hostv2",
+  "section": "/Guests/i",
+  "base": "https://events.noguessworksystems.com/",
+  "page": {
+   "controls": 37,
+   "unnamed": [],
+   "small": [],
+   "tiny": [],
+   "lowC": [],
+   "sideways": 0
+  },
+  "sheets": [
+   {
+    "opener": "Add names",
+    "risky": false,
+    "title": "Add names",
+    "floors": {
+     "controls": 2,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": true,
+    "tabOut": 0,
+    "escape": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "focusBack": "Add names",
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "ok": true
+   },
+   {
+    "opener": "More",
+    "risky": false,
+    "title": "More about guests",
+    "floors": {
+     "controls": 6,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": true,
+    "tabOut": 0,
+    "escape": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "focusBack": "More",
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [
+     {
+      "n": "Share the link",
+      "disabled": false,
+      "tried": [],
+      "pageErrs": [],
+      "said": "An update is ready.\nClose the app and open it again. | Your reply link isn’t ready. Sign in to send it. Your plan comes with you. Sign in"
+     },
+     {
+      "n": "Download the list",
+      "disabled": false,
+      "tried": [],
+      "pageErrs": [],
+      "said": "An update is ready.\nClose the app and open it again. | 9 guests downloaded — the file re-imports as NGW Native. | Your reply link isn’t read"
+     },
+     {
+      "n": "Tell me when someone replies By email an",
+      "disabled": false,
+      "tried": [],
+      "pageErrs": [],
+      "said": "An update is ready.\nClose the app and open it again. | Reply alerts are off for this event. Undo | Your reply link isn’t ready. Sign in to s"
+     }
+    ],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "ok": true
+   },
+   {
+    "opener": "✓ Your answers about 9 · by name · +1s w",
+    "risky": false,
+    "title": "Your answers",
+    "floors": {
+     "controls": 14,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": true,
+    "tabOut": 0,
+    "escape": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "focusBack": "✓\nYour answers\nabout 9 · by na",
+    "actions": [],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": []
+   },
+   {
+    "opener": "✓ Names 9 named",
+    "risky": false,
+    "title": "Add names",
+    "floors": {
+     "controls": 2,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": true,
+    "tabOut": 0,
+    "escape": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "focusBack": "✓\nNames\n9 named",
+    "actions": [],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": []
+   },
+   {
+    "opener": "Replies 1 of 9",
+    "risky": false,
+    "title": "Nudge",
+    "floors": {
+     "controls": 2,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": true,
+    "tabOut": 0,
+    "escape": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "focusBack": "Replies\n1 of 9",
+    "back": {
+     "sheetGone": true,
+     "sectionStays": true
+    },
+    "actions": [
+     {
+      "n": "Sign in",
+      "disabled": false,
+      "tried": [
+       "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/",
+       "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/"
+      ],
+      "pageErrs": [],
+      "said": ""
+     }
+    ],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/",
+     "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/"
+    ],
+    "pageErrs": [],
+    "ok": true
+   },
+   {
+    "opener": "Who sits where 9 names",
+    "risky": false,
+    "title": "",
+    "floors": {
+     "controls": 9,
+     "unnamed": [],
+     "small": [],
+     "tiny": [],
+     "lowC": [],
+     "sideways": 0
+    },
+    "focusIn": true,
+    "tabOut": 0,
+    "escape": {
+     "sheetGone": false,
+     "sectionStays": false
+    },
+    "back": {
+     "sheetGone": false,
+     "sectionStays": false
+    },
+    "actions": [],
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "ok": false
+   }
+  ],
+  "presses": [
+   {
+    "opener": "How we got this",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "An update is ready.\nClose the app and open it again."
+   },
+   {
+    "opener": "✓ Your invite Sent to 9",
+    "risky": true,
+    "noSheet": true,
+    "tried": [
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+    ],
+    "pageErrs": [],
+    "after": "An update is ready.\nClose the app and open it again."
+   },
+   {
+    "opener": "Updates and questions",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": "An update is ready.\nClose the app and open it again."
+   },
+   {
+    "opener": "Coming 2",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "Ada Pine +1 Sam Pine",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   },
+   {
+    "opener": "No reply yet 8",
+    "risky": false,
+    "noSheet": true,
+    "tried": [],
+    "pageErrs": [],
+    "after": ""
+   }
+  ],
+  "blocked": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/",
+   "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e"
+  ],
+  "errs": [],
+  "root": "Guests",
+  "candidates": 23,
+  "blockedAll": [
+   "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/e",
+   "POST challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/"
+  ]
+ }
+]

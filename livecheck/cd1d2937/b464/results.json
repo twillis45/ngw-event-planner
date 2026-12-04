@@ -1,0 +1,72 @@
+[
+ {
+  "k": "2-offline-send-390",
+  "gate": "You’re offline, so your latest changes didn’t save and nothing was sent. Check your connection, then tap Send again.",
+  "result": 0,
+  "sends": 0,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "3a-signed-out-messages-390",
+  "ask": "Guests Updates and questions Post an update Sign in to post updates.",
+  "sends": 0,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "3b-expired-token-renews-390",
+  "renewed": 1,
+  "refused": 4,
+  "signInAsk": false,
+  "failed": 0,
+  "postAnUpdate": 1,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "4-refresh-503-390",
+  "renewTries": 14,
+  "updatesLine": "Guests Updates and questions Post an update Loading updates… Questions Loading guests’ questions… Everything that went out Guests Everyone Loading what the app ",
+  "gate": "NO SEND BUTTON · sheet: Send the invite Done Checking your account… I already sent it another way",
+  "sends": 0,
+  "signedOutWording": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "2-offline-send-1194",
+  "gate": "You’re offline, so your latest changes didn’t save and nothing was sent. Check your connection, then tap Send again.",
+  "result": 0,
+  "sends": 0,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "3a-signed-out-messages-1194",
+  "ask": "Guests Updates and questions Post an update Sign in to post updates.",
+  "sends": 0,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "3b-expired-token-renews-1194",
+  "renewed": 1,
+  "refused": 4,
+  "signInAsk": false,
+  "failed": 0,
+  "postAnUpdate": 1,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "4-refresh-503-1194",
+  "renewTries": 14,
+  "updatesLine": "Guests Updates and questions Post an update Loading updates… Questions Loading guests’ questions… Everything that went out Guests Everyone Loading what the app ",
+  "gate": "NO SEND BUTTON · sheet: Send the invite Done Checking your account… I already sent it another way",
+  "sends": 0,
+  "signedOutWording": false,
+  "errs": [],
+  "ok": true
+ }
+]

@@ -99,6 +99,15 @@ const txt = async (l) => ((await l.innerText().catch(() => '')) || '').replace(/
       const signedOutWording = /Sign in to|sign-in ran out|Sign in again/i.test(t + ' ' + (gate || ''));
       return { renewTries: seen.renewed, updatesLine: failedLine || t.slice(0, 160), gate, sends: seen.sends, signedOutWording, errs, ok: !signedOutWording && seen.sends === 0 && !errs.length }; });
   }
+  if (process.env.LONG) for (const vp of [[390, 844], [1194, 834]]) { const d = dir(vp[0]);
+    await run(`4L-refresh-503-wait45-${vp[0]}`, async () => { const { ctx, p, seen, errs } = await boot(browser, vp, { expired: true, refresh: 503, refuseHeld: true }); const k = await openUpdates(p);
+      const at = []; for (const s of [10, 25, 45]) { await p.waitForTimeout((s - (at.length ? [10, 25, 45][at.length - 1] : 0)) * 1000); at.push({ s, renew: seen.renewed, text: (await txt(k)).slice(0, 200) }); }
+      await p.screenshot({ path: `${d}/4L-updates-45s.jpg`, type: 'jpeg', quality: 65 }); await ctx.close();
+      const b2 = await boot(browser, vp, { expired: true, refresh: 503, refuseHeld: true }); let sheet = null; try { const sh = await openSend(b2.p); await b2.p.waitForTimeout(45000); sheet = (await txt(sh)).slice(0, 220); await b2.p.screenshot({ path: `${d}/4L-send-45s.jpg`, type: 'jpeg', quality: 65 }); } catch (e) { sheet = 'ERR ' + String(e.message).slice(0, 100); }
+      const renew2 = b2.seen.renewed; await b2.ctx.close();
+      const server = /server|try again|couldn.t reach|having trouble|isn.t answering/i.test(at[2].text + ' ' + (sheet || ''));
+      return { updates: at, sendSheet45s: sheet, sendRenewTries: renew2, sends: seen.sends + b2.seen.sends, readsAsServer: server, errs, ok: server && !errs.length }; });
+  }
   await browser.close(); fs.writeFileSync(`${OUT}/results.json`, JSON.stringify(rows, null, 1));
   console.log(bad ? `BAD ${bad}/${rows.length}` : `PASS ${rows.length}/${rows.length}`);
 })();
