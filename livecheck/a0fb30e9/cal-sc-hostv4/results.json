@@ -1,0 +1,28 @@
+[
+ {
+  "vp": "390x844-dark",
+  "shell": "hostv4",
+  "section": "/Calendar/i",
+  "base": "https://events.noguessworksystems.com/",
+  "page": null,
+  "sheets": [],
+  "presses": [],
+  "blocked": [],
+  "errs": [],
+  "fatal": "no plan row matches /Calendar/i",
+  "blockedAll": []
+ },
+ {
+  "vp": "1194x834-dark",
+  "shell": "hostv4",
+  "section": "/Calendar/i",
+  "base": "https://events.noguessworksystems.com/",
+  "page": null,
+  "sheets": [],
+  "presses": [],
+  "blocked": [],
+  "errs": [],
+  "fatal": "no plan row matches /Calendar/i",
+  "blockedAll": []
+ }
+]
