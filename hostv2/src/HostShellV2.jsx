@@ -1405,7 +1405,7 @@ export default function HostShellV2() {
   // "Sign out" and the welcome's call this, so there is one path and one set of
   // words after it.
   const signOutHere = async () => {
-    try { await signOutThisDevice(() => supabase.auth.signOut()); toast('Signed out. Changes you make here are kept and saved to your account when you sign in.'); } catch { toast('Couldn’t sign out.'); }
+    try { await signOutThisDevice(() => supabase.auth.signOut({ scope: 'local' })); toast('Signed out. Changes you make here are kept and saved to your account when you sign in.'); } catch { toast('Couldn’t sign out.'); }
   };
   // A SIGNED-IN WELCOME HAS AN ACCOUNT (bug 4): a host signed in with no plans
   // opens on the welcome, which has no appbar, so she had no way to her account.
@@ -21897,7 +21897,7 @@ export default function HostShellV2() {
                           setAcctDelete({ ...acctDelete, busy: true, error: '' });
                           const res = await deleteAccount(acctDelete.text);
                           if (!res.ok) { setAcctDelete({ ...acctDelete, busy: false, error: res.message }); return; }
-                          try { await supabase.auth.signOut(); } catch { /* the account is already gone */ }
+                          try { await supabase.auth.signOut({ scope: 'local' }); } catch { /* the account is already gone */ }
                           setAcctDelete(null);
                           // THE ACCOUNT'S EVENTS LEAVE WITH IT (live smoke test, 11/7/2026).
                           // The device kept every copy, so signing in again uploaded the

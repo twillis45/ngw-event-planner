@@ -13,6 +13,7 @@
 //
 // Phase 1 only: no confirmation submit, no revoke, no confirmation read-back.
 import { supabase, isSupabaseConfigured } from '../supabaseClient';
+import { authedFetch } from '../apiAuth';
 
 const BASE  = process.env.REACT_APP_API_BASE_URL;
 const TOKEN = process.env.REACT_APP_PLANNER_TOKEN; // transition fallback only
@@ -75,7 +76,7 @@ export async function mintVendorBriefLinkResult(eventId, vendorId) {
   for (let attempt = 0; ; attempt++) {
     let res;
     try {
-      res = await fetch(`${BASE}/api/events/${encodeURIComponent(eventId)}/vendor-brief-links`, {
+      res = await authedFetch(`${BASE}/api/events/${encodeURIComponent(eventId)}/vendor-brief-links`, {
         method:  'POST',
         headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
         body:    JSON.stringify({ vendor_id: vendorId }),
@@ -154,7 +155,7 @@ export async function fetchVendorConfirmations(eventId) {
   if (!BASE || !eventId) return [];
   if (!(await hasPlannerAuth())) return [];
   try {
-    const res = await fetch(`${BASE}/api/events/${encodeURIComponent(eventId)}/vendor-confirmations`, {
+    const res = await authedFetch(`${BASE}/api/events/${encodeURIComponent(eventId)}/vendor-confirmations`, {
       headers: await authHeaders(),
     });
     if (!res.ok) return [];

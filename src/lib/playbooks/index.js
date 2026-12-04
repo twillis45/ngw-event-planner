@@ -3315,7 +3315,7 @@ function capacityGroupFor(key, label) {
   if (/plate|glass|flatware|silverware|cutlery|platter|serveware|serving|bowl|dispenser|pitcher|cooler|napkin|\bcup/.test(k)) return 'SERVICEWARE';
   return 'RENTALS & EXTRAS';
 }
-// One verb per supply, from its supplyIntel kind + owned state. Owned → "Have these";
+// One verb per supply, from its supplyIntel kind + owned state. Owned → "Have the";
 // rentable → "Rent"; bought → "Delivered"; otherwise a neutral "Get".
 // Owned reads "Have the" (owner's iPad review, 12/4/2026): "Have these" sat
 // before singular names ("Have these second screen") and mass nouns.

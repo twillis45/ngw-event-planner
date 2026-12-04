@@ -12,6 +12,9 @@
 // answers (401 signed-out, 403 refused, 404 not-found, 409 unsaved, 410
 // stopped, 422 no-email, 429 capped), 'network', or 'failed'.
 
+// A 401 reaches here only after commApi's request went through
+// apiAuth.authedFetch, which renews the session once and asks again: by then
+// the account itself refused it, so "signed out" is true.
 const KIND_BY_STATUS = { 401: 'signed-out', 403: 'refused', 404: 'not-found', 409: 'unsaved', 410: 'stopped', 422: 'no-email', 429: 'capped' };
 
 /** The message route's answer (commApi.createMessage resolves, or throws "… → 429"). */

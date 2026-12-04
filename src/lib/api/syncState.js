@@ -146,6 +146,12 @@ export function markEventConflict(eventId) {
   markEventSyncAttemptFailed(eventId, CONFLICT_MARKER);
 }
 
+/** The error recorded for this event's last failed save, or null (the send gate names its cause from it). */
+export function lastSyncError(eventId) {
+  const a = eventId == null ? null : readMap(ATTEMPTS_KEY)[eventId];
+  return (a && a.error) || null;
+}
+
 /**
  * Last confirmed cloud success.
  *   getLastSyncTime(eventId) — ISO string for that event, or null (never confirmed).

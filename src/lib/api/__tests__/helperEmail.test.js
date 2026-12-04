@@ -1,7 +1,7 @@
 // The app emails a helper their job (owner, 11/20/2026). The client never
 // claims more than the server said: only { ok: true, status: 'accepted' } is a
 // success, and every refusal names itself (lib/api/helperLink emailHelperJob).
-jest.mock('../../apiAuth', () => ({ authHeaders: async () => ({ 'Content-Type': 'application/json' }) }));
+jest.mock('../../apiAuth', () => ({ authHeaders: async () => ({ 'Content-Type': 'application/json' }), authedFetch: (u, i) => global.fetch(u, i) }));
 
 const load = () => {
   jest.resetModules();

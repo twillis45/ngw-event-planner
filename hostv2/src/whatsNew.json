@@ -3,11 +3,8 @@
     "date": "2026-12-04",
     "headline": "The side list says where each part really stands",
     "bullets": [
-      "Each part in the side list now shows the same status as its own page. A part says Done only when every step on its page is done, so Venue no longer says Done while its page still has steps open.",
-      "People you’re hiring; Space, seats & helpers; and Who sits where now show a status too. Tools such as Calendar and Messages don’t, because they aren’t part of the plan.",
-      "“Your plan · N of M handled” now counts the parts in the side list that show a status.",
-      "Things to bring have their whole names, like “Rent folding chairs” and “Have the second screen.”",
-      "Food’s dietary needs now say how many guests haven’t picked a meal.",
+      "Each part in the side list now shows the same status as its own page, and says Done only when every step there is done. People you’re hiring, Space and Who sits where now show one too.",
+      "Things to bring have their whole names, like “Rent folding chairs,” and Food says how many guests haven’t picked a meal.",
       "On an iPad, the One-Event Pass sheet now meets the side list, with no dark strip at its edge."
     ]
   },
