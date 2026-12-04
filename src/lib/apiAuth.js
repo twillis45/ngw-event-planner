@@ -14,6 +14,7 @@
 // Unauthenticated callers simply get no Authorization header and the backend
 // answers 401 — the client decides how to degrade (App.js falls back to BYOK).
 import { supabase, isSupabaseConfigured } from './supabaseClient';
+import { RenewalUnreachable } from './renewalUnreachable';
 
 async function accessToken() {
   if (!isSupabaseConfigured() || !supabase) return null;
@@ -55,18 +56,14 @@ export async function isSignedIn() {
 // account never answered, so the 401 is not
 // evidence of a sign-out. That case rejects the way a dropped connection does
 // (a TypeError), and each reader says what it says for a lost connection.
-export class RenewalUnreachable extends TypeError {
-  constructor(cause) {
-    super('Failed to fetch: couldn’t reach the account to renew the sign-in');
-    this.name = 'RenewalUnreachable';
-    this.cause = cause;
-  }
-}
+// The class is shared with the client that remembers it (lib/supabaseClient).
+export { RenewalUnreachable };
 
 const NETWORK_WORDS = /failed to fetch|network|load failed|timed? ?out/i;
 const unreachable = (err) => {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return true;
   if (!err) return false;
+  if (err instanceof RenewalUnreachable || err.name === 'RenewalUnreachable') return true;
   if (err.name === 'AbortError' || err.name === 'TimeoutError') return true;
   // The account's server failing (any 5xx) is not the account refusing.
   if (Number(err.status) >= 500) return true;

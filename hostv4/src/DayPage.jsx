@@ -738,7 +738,7 @@ function TellSheet({ ev, onDone, onUpdates }) {
   const copy = async () => { if (blanks) return; try { await navigator.clipboard.writeText(shown); setCopied(true); } catch { setCopied(false); } };
   if (view) return (
     <DaySheet title={view === 'parking' ? 'Parking note' : 'The details'} onDone={onDone}>
-      {view === 'brief' && !send.ready ? <NotReady acct={send.acct} link={send.link} check={send.check} /> : (<>
+      {view === 'brief' && !send.ready ? <NotReady acct={send.acct} link={send.link} check={send.check} recheck={send.recheck} /> : (<>
         <textarea className="gk-field" rows={8} aria-label="The words" data-tell-text value={shown} onChange={(e) => { setDraft(e.target.value); setCopied(false); }} />
         {blanks && <p className="fine warn">Fill in the [ ] parts first.</p>}
         <button className="primary" data-tell-copy disabled={blanks} onClick={copy}>{copied ? 'Copied' : 'Copy it'}</button>
