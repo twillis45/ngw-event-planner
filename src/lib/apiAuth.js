@@ -51,7 +51,8 @@ export async function isSignedIn() {
 // (SIGNED_OUT), so the shell and every page then agree on it.
 //
 // A RENEWAL THAT NEVER REACHED THE ACCOUNT IS NOT A REFUSAL (PR #464). Offline,
-// a fetch that threw, a timeout: the account never answered, so the 401 is not
+// a fetch that threw, a timeout, the account's server failing (5xx): the
+// account never answered, so the 401 is not
 // evidence of a sign-out. That case rejects the way a dropped connection does
 // (a TypeError), and each reader says what it says for a lost connection.
 export class RenewalUnreachable extends TypeError {
@@ -67,8 +68,10 @@ const unreachable = (err) => {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return true;
   if (!err) return false;
   if (err.name === 'AbortError' || err.name === 'TimeoutError') return true;
+  // The account's server failing (any 5xx) is not the account refusing.
+  if (Number(err.status) >= 500) return true;
   // supabase-js reports a fetch that got no answer as AuthRetryableFetchError
-  // with status 0; a 5xx it also marks retryable is the server answering.
+  // with status 0; a 4xx is the account answering.
   if (err.name === 'AuthRetryableFetchError') return !(err.status >= 400);
   // A fetch that threw says so in its words (Chrome "Failed to fetch", Safari
   // "Load failed", Firefox "NetworkError…"); any other TypeError is a bug, not

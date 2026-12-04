@@ -170,6 +170,11 @@ describe('B2. a renewal that could not reach the account is never "signed out"',
     ['the renewal was aborted', async () => { const e = new Error('aborted'); e.name = 'AbortError'; throw e; }, {}],
     ['supabase-js reported a fetch that never reached it', async () => ({ data: { session: null }, error: Object.assign(new Error('Failed to fetch'), { name: 'AuthRetryableFetchError', status: 0 }) }), {}],
     ['the device is offline', async () => ({ data: { session: null }, error: null }), { online: false }],
+    // The account's server failing (5xx) is not the account refusing: that is
+    // the same wrong cause, so it reads as unavailable too.
+    ['the renewal got a 500 (supabase-js retryable)', async () => ({ data: { session: null }, error: Object.assign(new Error('Internal Server Error'), { name: 'AuthRetryableFetchError', status: 500 }) }), {}],
+    ['the renewal got a 503 (supabase-js retryable)', async () => ({ data: { session: null }, error: Object.assign(new Error('Service Unavailable'), { name: 'AuthRetryableFetchError', status: 503 }) }), {}],
+    ['the renewal got a 500 as an API error', async () => ({ data: { session: null }, error: Object.assign(new Error('Internal Server Error'), { name: 'AuthApiError', status: 500 }) }), {}],
   ];
   test.each(UNREACHED)('SWEEP: %s: rejects as a lost connection, and a host read says unavailable, never signed-out', async (_n, refresh, opts) => {
     const { thrown, res, read } = await run(jest.fn(refresh), opts);
