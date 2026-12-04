@@ -93,7 +93,7 @@ export function guestsWhoSkip(name, counts) {
 /** Whether any reply would skip a protein line, so the protein base must move. */
 export const anyProteinRule = (counts) => Object.keys(EXCLUDES).some((t) => count(counts, t) > 0);
 
-// ── (c) mains: who joins the meatless main ────────────────────────────────────
+// ── (c) mains: who joins the meatless main, and when a fish main is added ─────
 // The meatless main suits every reply here: no meat, fish or shellfish.
 // Vegetarians and vegans always join it (the mains are meat). Everyone else
 // joins only when every main on the list is off-limits to them; a menu with
@@ -104,9 +104,16 @@ const JOIN_ORDER = [
   ['Fish allergy', 'fish-allergic'],
 ];
 
+// THE FISH MAIN (owner decision, option B, 12/3/2026): when pescatarians are
+// the only guests the meatless main would be added for, they get a fish main
+// sized to their count instead. When anyone else needs the meatless main
+// (vegetarians, vegans, or a halal or kosher guest at an all-pork menu),
+// pescatarians join it: one added dish, never two. Fish- and shellfish-
+// allergic guests are never counted on the fish main.
 /**
  * @param mains  the protein lines on the list the host is buying (names)
- * @returns {{ n, groups, byTag }} who joins the meatless main, and their words
+ * @returns {{ n, groups, byTag, fishN }} who joins the meatless main, their
+ *   words, and how many pescatarians get the fish main instead (0 for none)
  */
 export function meatlessMainGuests(mains, counts) {
   const byTag = {};
@@ -119,8 +126,20 @@ export function meatlessMainGuests(mains, counts) {
     const skip = EXCLUDES[tag];
     if (mains.every((m) => skip(m))) byTag[tag] = c;
   }
+  let fishN = 0;
+  const tags = Object.keys(byTag);
+  if (tags.length === 1 && tags[0] === 'Pescatarian') { fishN = byTag.Pescatarian; delete byTag.Pescatarian; }
   const groups = JOIN_ORDER.filter(([t]) => byTag[t]).map(([, w]) => w);
-  return { n: Object.values(byTag).reduce((a, b) => a + b, 0), groups, byTag };
+  return { n: Object.values(byTag).reduce((a, b) => a + b, 0), groups, byTag, fishN };
+}
+
+/** The fish main's note: who it is for, and the fish-allergy caution when one
+ *  is in the party (allergy wording is "keep it apart", never "safe"). */
+export function fishMainNote({ fishAllergy }) {
+  return [
+    'So your pescatarian guests have a real main, not just sides.',
+    fishAllergy ? 'A guest has a fish allergy: serve this apart and keep it off their plate.' : null,
+  ].filter(Boolean).join(' ');
 }
 
 const joinWords = (ws) => (ws.length > 1 ? `${ws.slice(0, -1).join(', ')} and ${ws[ws.length - 1]}` : ws[0]);

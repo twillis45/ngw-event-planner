@@ -25,7 +25,7 @@ const open = async (page, ev) => {
 
 test('with a host name: it names her, and anyone hosting with her', async ({ page }) => {
   const line = await open(page, { ...EVENT, hostNames: 'Vida Ramos' });
-  await expect(line).toHaveText('Optional. Vida will use this to send you updates and day-of details. Only Vida and anyone hosting with them can see it.');
+  await expect(line).toHaveText('Optional. Vida will use this to send you updates and day-of details. Only Vida and any co-hosts can see it.');
 });
 
 test('with no host name: your host, and your hosts', async ({ page }) => {
@@ -45,7 +45,7 @@ const note = async (page, ev) => {
 };
 
 test('the reply note, with a host name: only she and anyone hosting with her see it', async ({ page }) => {
-  await expect(await note(page, { ...EVENT, hostNames: 'Vida Ramos' })).toHaveText('Your reply goes straight to your host’s plan — nothing to install, no account. Only Vida and anyone hosting with them see it; the guest list stays private.');
+  await expect(await note(page, { ...EVENT, hostNames: 'Vida Ramos' })).toHaveText('Your reply goes straight to your host’s plan — nothing to install, no account. Only Vida and any co-hosts see it; the guest list stays private.');
 });
 
 test('the reply note, with no host name: only your hosts see it', async ({ page }) => {
