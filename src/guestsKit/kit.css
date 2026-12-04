@@ -450,3 +450,18 @@
    12/2/2026): the question, its box and Skip for now on the raised ground. */
 .gk .heart-ask { padding: 16px; margin-bottom: 16px; }
 .gk .heart-ask textarea { display: block; width: 100%; box-sizing: border-box; min-height: 44px; margin: 4px 0 8px; padding: 12px 14px; border: 1px solid var(--hair); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 1rem; resize: vertical; }
+
+/* YOUR INVITE, PREVIEW FIRST (owner-approved invite renders, frames 1 and 2,
+   12/4/2026). The frame is tapped to open its design; a missing fact is fixed
+   in its own row, the first fix lit and the rest outlined, each 44px. */
+.gk .pvtap { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; background: transparent; cursor: pointer; }
+.gk .pvtap:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 16px; }
+.gk .row.gk-gaprow { flex-wrap: wrap; }
+.gk .row.gk-gaprow > .val { margin-left: auto; }
+.gk .gk-fix { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 2px 0 4px; }
+.gk .gk-fix > .fine, .gk .gk-fix > div { flex-basis: 100%; margin: 0; }
+.gk .gk-fix .addrow .gk-field { flex: 1; }
+.gk .gk-fix .primary.gk-fixbtn { width: auto; min-height: 44px; padding: 0 20px; font-size: 1rem; }
+.gk .gk-alt { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--hair-2, var(--hair)); border-radius: 14px; background: none; color: var(--ink); font: inherit; font-size: 1rem; font-weight: 600; cursor: pointer; }
+.gk .gk-alt:disabled, .gk .gk-fix .primary:disabled { opacity: .45; cursor: default; }
+[data-view="invite-rules"] .row.gk-go .val, [data-view="invite"] [data-invite-rows] .nm { min-width: 0; }

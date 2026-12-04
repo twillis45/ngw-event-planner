@@ -133,8 +133,12 @@ for (const vp of [[390, 844], [1194, 834], [1440, 900]]) {
   test(`${at}: Space leads with what to bring and links to the owners`, async ({ page }) => {
     await boot(page, vp, PLANS.room);
     const kit = await openPart(page, 'Space, seats & helpers', 'space');
-    await expect(kit.locator('[data-part-hero] .lbl')).toHaveText('What to bring');
+    // The figure alone, then the What to bring list (owner's iPad review,
+    // 12/4/2026): no "What to bring" eyebrow over it and no "Still to get: …"
+    // sentence repeating the list's own heading and rows.
     await expect(kit.locator('[data-part-hero] .fig')).toHaveText(/^\d+ still to get$|^All covered$/);
+    await expect(kit.locator('[data-part-hero] .lbl')).toHaveCount(0);
+    await expect(kit.locator('[data-part-guide]')).toHaveCount(0);
     await expect(kit.locator('[data-bring-source]')).toContainText('Sized for 6 guests');
     await oneLit(kit, 'bring');
     // The engine's rain route is about the place (Venue's), so it lights The place.

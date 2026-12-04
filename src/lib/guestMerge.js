@@ -163,14 +163,144 @@ export function keepSeparateGuest(guests, rowId) {
   });
 }
 
-// A REPLY THROUGH HER OWN LINK (owner, 11/29/2026; backend migration 036)
-// carries her row's id: it answers that row whatever name was typed, so a typo
-// is not a second guest and her link cannot answer for anyone else. An id the
-// list no longer has falls back to the name, as the shared link does.
-function rowFor(guests, sub, full) {
-  const id = sub && sub.guestId ? String(sub.guestId) : '';
-  const byId = id ? guests.findIndex((g) => g && String(g.id) === id) : -1;
-  return byId >= 0 ? byId : matchGuestIndexByName(guests, full);
+// ── WHICH GUEST A REPLY BELONGS TO: ONE ANSWER, HERE (owner bug 12/4/2026) ──
+// "Host sent invite by email and guest put different name and contact
+// information. App picked it up as new guest." A reply that came through her
+// own emailed link (backend migration 036) carries her row's id (`guestId`),
+// and that id decides, whatever name, email or phone she typed (a nickname, a
+// married name, a work email). Only then the shared link's rules, in order:
+//   1. her own link: the row with her id;
+//   2. the name ladder (matchGuestIndexByName above);
+//   3. her contact: the ONE row with the same email, else the ONE row with the
+//      same phone (two rows sharing one, a household, decide nothing);
+//   4. nothing: a new guest. Only a shared-link reply can get here.
+// An id the list no longer has falls back to 2–4, as the shared link does.
+// Every caller that attaches a reply to a guest asks this; none matches by
+// name on its own (sweep: aReplyKeepsTheInvitedGuest.test.js).
+const nameKey = (n) => String(n || '').trim().replace(/\s+/g, ' ').toLowerCase();
+const emailKey = (e) => String(e || '').trim().toLowerCase();
+const phoneKey = (p) => { const d = String(p || '').replace(/\D/g, ''); return d.length === 11 && d[0] === '1' ? d.slice(1) : d; };
+
+function oneRowWith(guests, key, want) {
+  if (!want) return -1;
+  let hit = -1;
+  for (let i = 0; i < guests.length; i++) {
+    if (guests[i] && key(guests[i]) === want) { if (hit >= 0) return -1; hit = i; }
+  }
+  return hit;
+}
+
+/** { ix, by }: the guest a reply belongs to, and how it was found
+ *  ('link' | 'name' | 'contact'); ix -1 (by null) is a new guest. PURE. */
+export function replyGuestMatch(guests, sub) {
+  const list = guests || [];
+  const id = sub && sub.guestId != null ? String(sub.guestId) : '';
+  if (id) {
+    const ix = list.findIndex((g) => g && String(g.id) === id);
+    if (ix >= 0) return { ix, by: 'link' };
+  }
+  const byName = matchGuestIndexByName(list, sub && sub.name);
+  if (byName >= 0) return { ix: byName, by: 'name' };
+  const email = emailKey(sub && sub.email);
+  const byEmail = oneRowWith(list, (g) => emailKey(g.email), email);
+  if (byEmail >= 0) return { ix: byEmail, by: 'contact' };
+  const phone = phoneKey(sub && sub.phone);
+  const byPhone = phone.length >= 10 ? oneRowWith(list, (g) => phoneKey(g.phone), phone) : -1;
+  if (byPhone >= 0) return { ix: byPhone, by: 'contact' };
+  return { ix: -1, by: null };
+}
+
+/** The index replyGuestMatch finds, or -1. */
+export const replyGuestIndex = (guests, sub) => replyGuestMatch(guests, sub).ix;
+
+/**
+ * A server reply row (GET /api/events/{id}/rsvps, snake_case) as the merge
+ * reads it. THE one mapping: every shell reads replies through it, so no
+ * caller can drop her link's `guest_id` again (the old app did, 12/4/2026).
+ */
+export function replyFromServerRow(r) {
+  const x = r || {};
+  return {
+    name: x.guest_name, rsvp: x.rsvp, meal: x.meal, needs: x.needs,
+    plusOne: x.plus_one, plusOneMeal: x.plus_one_meal, plusOneNeeds: x.plus_one_needs,
+    kids: x.kids, note: x.note, idempotencyKey: x.idempotency_key,
+    // A reply the guest deleted from her invite (11/11/2026).
+    withdrawn: x.withdrawn === true,
+    allergens: x.allergens, diets: x.diets, access: x.access,
+    picksCrabs: typeof x.picks_crabs === 'boolean' ? x.picks_crabs : undefined,
+    lodgingPick: x.lodging_pick || undefined,
+    datePicks: Array.isArray(x.date_picks) ? x.date_picks : undefined,
+    phone: x.phone, email: x.email, mailingAddress: x.mailing_address,
+    // Each reply's own time, so the merge applies a changed answer last.
+    at: x.updated_at || x.submitted_at,
+    // Her own link's row (migration 036): the reply answers that row.
+    guestId: x.guest_id || undefined,
+  };
+}
+
+// ── WHAT SHE TYPED THAT DIFFERS FROM THE HOST'S ROW (owner, 12/4/2026) ───────
+// Kept on the row as `repliedAs` ({ name?, email?, phone? }) and shown to the
+// host ("Replied as “Maggie A.” · maggie@example.com"). The host's own name,
+// email and phone are never overwritten by a reply: a blank one is filled
+// (and remembered in `contactFromReply`, so deleting the reply takes it off
+// again), a filled one stays until the host says "Use these details".
+// "Keep yours" remembers what was declined (`repliedAsKept`), so the same
+// details re-arriving on every visit don't ask again.
+const CONTACT = ['email', 'phone'];
+const sameContact = (f, a, b) => (f === 'phone' ? phoneKey(a) === phoneKey(b) : emailKey(a) === emailKey(b));
+
+function repliedAsFor(g, sub, by, filled) {
+  const out = {};
+  const typed = String((sub && sub.name) || '').trim().replace(/\s+/g, ' ');
+  if (by !== 'name' && typed) {
+    const known = [nameKey(g.name), ...(Array.isArray(g.aka) ? g.aka.map(nameKey) : [])];
+    if (!known.includes(nameKey(typed))) out.name = typed;
+  }
+  for (const f of CONTACT) {
+    const theirs = String((sub && sub[f]) || '').trim();
+    const mine = String(g[f] || '').trim();
+    if (theirs && mine && !filled.has(f) && !sameContact(f, theirs, mine)) out[f] = theirs;
+  }
+  return out;
+}
+
+/** "Replied as “Maggie A.” · maggie@example.com", or "Replied with …" when
+ *  only her contact differs. '' when there is nothing to say. */
+export function repliedAsLine(ra) {
+  if (!ra) return '';
+  const contact = [ra.email, ra.phone].filter(Boolean);
+  if (ra.name) return ['Replied as “' + ra.name + '”', ...contact].join(' · ');
+  return contact.length ? 'Replied with ' + contact.join(' · ') : '';
+}
+
+/** The host said "Use these details": her row takes what the guest gave (the
+ *  old name kept as an alias, as a rename does). */
+export function acceptRepliedAs(guests, id) {
+  return (guests || []).map((g) => {
+    if (!g || g.id !== id || !g.repliedAs) return g;
+    const ra = g.repliedAs;
+    const { repliedAs: _ra, repliedAsKept: _k, ...rest } = g;
+    const next = { ...rest, ...(ra.name ? renamedGuestPatch(g, ra.name) || {} : {}) };
+    const filled = new Set(Array.isArray(g.contactFromReply) ? g.contactFromReply : []);
+    for (const f of CONTACT) if (ra[f]) { next[f] = ra[f]; filled.delete(f); }
+    if (filled.size) next.contactFromReply = [...filled]; else delete next.contactFromReply;
+    return next;
+  });
+}
+
+/** The host said "Keep yours": her row stays as the host has it, and these
+ *  same details are not asked about again. */
+export function keepHostsDetails(guests, id) {
+  return (guests || []).map((g) => {
+    if (!g || g.id !== id || !g.repliedAs) return g;
+    const { repliedAs, ...rest } = g;
+    return { ...rest, repliedAsKept: JSON.stringify(repliedAs) };
+  });
+}
+
+// The reply's row, by the one matcher above.
+function rowFor(guests, sub) {
+  return replyGuestMatch(guests, sub);
 }
 
 export function mergeGuestReplies(existingGuests, submissions, opts = {}) {
@@ -206,21 +336,36 @@ export function mergeGuestReplies(existingGuests, submissions, opts = {}) {
     if (sub.withdrawn) {
       const own = sub.idempotencyKey ? guests.findIndex((g) => g && g.id === 'g-rsvp-' + sub.idempotencyKey) : -1;
       if (own >= 0) { guests.splice(own, 1); withdrawn += 1; removedAny = true; continue; }
-      const wx = rowFor(guests, sub, full);
+      const wx = rowFor(guests, sub).ix;
       if (wx < 0) continue;
       const g = guests[wx];
-      const { picksCrabs: _pc, lodgingPick: _lp, datePicks: _dp, ...rest } = g;
+      const { picksCrabs: _pc, lodgingPick: _lp, datePicks: _dp, repliedAs: _ra, contactFromReply: _cf, ...rest } = g;
+      // Her reply's contact goes with it; the host's own email and phone stay
+      // (the address the invite went to is the host's, not the reply's).
+      const fromReply = new Set(Array.isArray(g.contactFromReply) ? g.contactFromReply : []);
       const cleared = {
         ...rest, rsvp: '', meal: '—', needs: '', allergens: [], diets: [], access: [],
         plusOne: '', plusOneMeal: '—', plusOneNeeds: '', kids: 0, address: '',
-        partyNotes: '', phone: '', email: '',
+        partyNotes: '',
+        phone: fromReply.has('phone') ? '' : (g.phone || ''),
+        email: fromReply.has('email') ? '' : (g.email || ''),
       };
       if (JSON.stringify(cleared) !== JSON.stringify(g)) { guests[wx] = cleared; clearedRefs.add(cleared); withdrawn += 1; }
       continue;
     }
-    const ix = rowFor(guests, sub, full);
+    const { ix, by } = rowFor(guests, sub);
     if (ix >= 0) {
       const g = guests[ix];
+      // Her contact fills a blank; a filled one is the host's and stays
+      // (repliedAs says what she gave instead).
+      const filled = new Set(Array.isArray(g.contactFromReply) ? g.contactFromReply : []);
+      const diff = repliedAsFor(g, sub, by, filled);
+      const contact = {};
+      for (const f of CONTACT) {
+        const theirs = String(sub[f] || '').trim();
+        if (theirs && (!String(g[f] || '').trim() || filled.has(f))) { contact[f] = theirs; filled.add(f); }
+      }
+      const ask = Object.keys(diff).length && JSON.stringify(diff) !== g.repliedAsKept;
       const next = {
         ...g,
         rsvp: sub.rsvp,
@@ -241,8 +386,10 @@ export function mergeGuestReplies(existingGuests, submissions, opts = {}) {
         // Guest-offered contact (invite's optional "how to reach you" ask) —
         // same field names the roster editor writes, so the host's chase
         // affordances (tel:/sms:/mailto:) read one shape from either source.
-        phone: sub.phone || g.phone,
-        email: sub.email || g.email,
+        // It fills a blank only (above); the host's own never changes here.
+        ...contact,
+        ...(filled.size ? { contactFromReply: [...filled] } : {}),
+        ...(ask ? { repliedAs: diff } : {}),
         // Crab-picker answer (only carried when the guest actually answered —
         // an absent answer must not overwrite a recorded one).
         ...(typeof sub.picksCrabs === 'boolean' ? { picksCrabs: sub.picksCrabs } : {}),
@@ -256,6 +403,9 @@ export function mergeGuestReplies(existingGuests, submissions, opts = {}) {
         ...(Array.isArray(sub.datePicks) && sub.datePicks.length ? { datePicks: sub.datePicks.map(String) } : {}),
         ...(atOf(sub) ? { repliedAt: later(g.repliedAt, atOf(sub)) } : {}),
       };
+      // Each key keeps its place (a re-arriving reply must compare equal).
+      if (!ask) delete next.repliedAs;
+      if (!filled.size) delete next.contactFromReply;
       // Server rows re-arrive on every visit — only count real changes.
       if (JSON.stringify(next) !== JSON.stringify(g)) guests[ix] = next;
     } else {

@@ -707,7 +707,7 @@
     "contains": "venueLeadsStay"
    },
    "reach": {
-    "file": "src/PartsKitV2.jsx",
+    "file": "src/partPathFor.js",
     "contains": "partPath(VENUE_PART, s, led(engine))"
    }
   },
@@ -735,7 +735,7 @@
     "contains": "GO_SPEND"
    },
    "reach": {
-    "file": "src/PartsKitV2.jsx",
+    "file": "src/partPathFor.js",
     "contains": "partPath(MONEY_PART, s, led(engine))"
    }
   },
@@ -791,7 +791,7 @@
     "contains": "Booked so far"
    },
    "reach": {
-    "file": "src/VendorsPartPage.jsx",
+    "file": "src/partPathFor.js",
     "contains": "partPath(VENDORS_PART"
    }
   },
@@ -1183,7 +1183,7 @@
     "contains": "Open now"
    },
    "reach": {
-    "file": "src/CallsPartPage.jsx",
+    "file": "src/partPathFor.js",
     "contains": "partPath(CALLS_PART"
    }
   },
@@ -1375,7 +1375,7 @@
    "home": "path",
    "where": "Every part page folds its path to one row, 'Start to finish · N of M done', which opens the steps in place; the lit button is still the path's lit step",
    "anchor": {
-    "file": "src/PartsKitV2.jsx",
+    "file": "src/partPathFor.js",
     "contains": "partPath(FOOD_PART"
    },
    "reach": {
@@ -2353,13 +2353,13 @@
    "id": "send-design-reply-by",
    "part": "sending",
    "home": "kitPage",
-   "where": "Replies by, with Take it off",
+   "where": "Rules page: Replies by, with Take it off",
    "anchor": {
     "file": "src/InviteDesignSheet.jsx",
     "contains": "label=\"Replies by\""
    },
    "reach": {
-    "file": "../src/guestsKit/InviteDesignPage.jsx",
+    "file": "../src/guestsKit/InviteRulesPage.jsx",
     "contains": "data-reply-by"
    }
   },
@@ -2409,14 +2409,14 @@
    "id": "send-check-rules",
    "part": "sending",
    "home": "kitPage",
-   "where": "Rules: plus-ones, kids, mailing addresses, gifts",
+   "where": "Rules page: plus-ones, kids, mailing addresses, gifts, replies by",
    "anchor": {
     "file": "src/HostShellV2.jsx",
     "contains": "<InviteRules event={event} patchEvent={patchEvent} note=\"The RSVP page follows these."
    },
    "reach": {
     "file": "../src/guestsKit/InvitePage.jsx",
-    "contains": "<h3 className=\"sh\">Rules</h3>"
+    "contains": "data-invite-row=\"rules\""
    }
   },
   {
@@ -2437,14 +2437,14 @@
    "id": "send-check-editors",
    "part": "sending",
    "home": "kitPage",
-   "where": "Set the day and time, or where it is: hostv2's own sheets",
+   "where": "Set the day and time, or where it is, in the missing fact's row: hostv2's own sheets",
    "anchor": {
     "file": "src/HostShellV2.jsx",
     "contains": "renderVenueCapture({ ctaClass: 'mini', wrapClass: 'actions-row'"
    },
    "reach": {
     "file": "../src/guestsKit/InvitePage.jsx",
-    "contains": "host.date : host.venue"
+    "contains": "data-set-day onClick={host.date}"
    }
   },
   {

@@ -38,7 +38,11 @@ const boot = async (page, [w, h], ev, { saveMs = 0, saveFails = false } = {}) =>
   const saved = new Set();
   const sent = [];
   const refused = [];
+  // Playwright's routes answer even with the context offline, so "offline"
+  // here also fails every request the way a lost signal does.
+  const net = { offline: false };
   await page.route(`${PROJECT}/**`, async (route) => {
+    if (net.offline) return route.abort('internetdisconnected');
     const req = route.request();
     const url = req.url();
     const json = (b) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(b) });
@@ -53,6 +57,7 @@ const boot = async (page, [w, h], ev, { saveMs = 0, saveFails = false } = {}) =>
     return json(url.includes('/auth/v1/') ? {} : []);
   });
   await page.route(`${API}/**`, async (route) => {
+    if (net.offline) return route.abort('internetdisconnected');
     const req = route.request();
     const url = new URL(req.url());
     if (url.pathname.startsWith('/api/public/invite/')) {
@@ -79,7 +84,7 @@ const boot = async (page, [w, h], ev, { saveMs = 0, saveFails = false } = {}) =>
   await page.goto(BASE + '?elegant=1&guests=kit');
   await settled(page);
   await openSectionByName(page, 'Guests', { settle: 700 });
-  return { saved, sent, refused };
+  return { saved, sent, refused, net };
 };
 
 const openSend = async (page) => {
@@ -118,11 +123,30 @@ for (const vp of [[390, 844], [1194, 834]]) {
     const acct = await boot(page, vp, EV([{ id: 'g1', name: 'Avery Stone', email: 'avery@example.com' }]), { saveFails: true });
     const sheet = await openSend(page);
     await sheet.locator('[data-send-email]').click();
-    await expect(sheet.locator('[data-send-gate]')).toHaveText('Your latest changes didn’t save, so nothing was sent. Check your connection, then tap Send again.', { timeout: 15_000 });
+    // The server answered 503: not her connection, so it doesn't blame it
+    // (owner's iPad, 12/4/2026: each cause in its own words).
+    await expect(sheet.locator('[data-send-gate]')).toHaveText('Your latest changes didn’t reach your account, so nothing was sent. Tap Send again in a moment.', { timeout: 15_000 });
     await expect(sheet.locator('[data-send-email]')).toHaveText('Send again');
     await expect(sheet.locator('[data-send-result]')).toHaveCount(0);
     expect(acct.sent).toEqual([]);
     expect(acct.refused).toEqual([]);
+  });
+
+  test(`the signal drops after the sheet opens: the send names the connection, and sends nothing · ${at}`, async ({ page }) => {
+    const acct = await boot(page, vp, EV([{ id: 'g1', name: 'Avery Stone', email: 'avery@example.com' }]));
+    const sheet = await openSend(page);
+    // Every request now fails the way a lost signal does. An edit made just
+    // before stays queued; the send waits for it and names the real cause.
+    acct.net.offline = true;
+    await page.evaluate(() => {
+      const k = 'ngw-hostv2-custom-events';
+      const list = JSON.parse(localStorage.getItem(k) || '[]');
+      localStorage.setItem('ngw-cache-pending', JSON.stringify([{ type: 'upsert', id: list[0].id, data: { ...list[0], name: list[0].name + ' ' } }]));
+    });
+    await sheet.locator('[data-send-email]').click();
+    await expect(sheet.locator('[data-send-gate]')).toHaveText('You’re offline, so your latest changes didn’t save and nothing was sent. Check your connection, then tap Send again.', { timeout: 15_000 });
+    await expect(sheet.locator('[data-send-result]')).toHaveCount(0);
+    expect(acct.sent).toEqual([]);
   });
 
   test(`a guest with no email or phone is named, with two ways forward · ${at}`, async ({ page }) => {

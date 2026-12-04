@@ -10,7 +10,7 @@
 // The rule now: a sheet opened from inside another has ONE control in its
 // header, "Done" (was "Close" until wave 1, 11/29/2026), and it returns to the sheet it came from. "‹ Sections" shows
 // only where the sheet is a section. Checked again after the phone turns.
-import { test, expect, settled, sheetSettled, openSectionByName, dateIn, openEventsSheet, partSurface, partTitle, openVendorCards, openMoneySheet } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, dateIn, openEventsSheet, partSurface, partTitle, openVendorCards, openMoneySheet, turnTo } from './fixtures.mjs';
 
 const EVENT = {
   id: 'oneback-ev', name: 'Maya’s 40th Birthday', type: 'Birthday', createdAt: '2026-11-01',
@@ -87,8 +87,7 @@ test('turning the device keeps one way back on the draft note', async ({ page })
   await boot(page);
   await openDraft(page);
   // Portrait → landscape (or the reverse, if this project starts landscape).
-  await page.setViewportSize({ width: vp.height, height: vp.width });
-  await page.waitForTimeout(400);
+  await turnTo(page, { width: vp.height, height: vp.width });
   await expect(partTitle(page)).toHaveText(/Harvest Table Catering/);
   expect(await headControls(page)).toEqual(['Done']);
   await page.locator('.sheet .sheet-head .sheet-done').click();

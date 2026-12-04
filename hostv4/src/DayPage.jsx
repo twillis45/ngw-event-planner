@@ -664,7 +664,7 @@ export function CrewPage({ ev, save, nav, status }) {
             : <button className="primary" data-crew-copy onClick={copy}>{copied ? 'Copied' : 'Copy the message'}</button>}
           {send.m.href && <button className="link" data-crew-copy onClick={copy}>{copied ? 'Copied' : 'Copy it instead'}</button>}
           {send.m.hasEmail && (mail && !mail.busy
-            ? <p className="fine" data-crew-emailed role="status">{helperEmailWords(mail)}</p>
+            ? <p className="fine" data-crew-emailed role="status">{helperEmailWords(row.first, mail).line}</p>
             : <button className="link" data-crew-email onClick={email} disabled={!!(mail && mail.busy)}>{mail && mail.busy ? 'Emailing…' : 'Email ' + row.first + ' their job'}</button>)}
           <p className="fine">Nothing goes out until you send it from your phone{send.m.hasEmail ? ' or tap Email' : ''}.</p>
         </>)}

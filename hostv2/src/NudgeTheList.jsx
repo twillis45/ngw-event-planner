@@ -9,7 +9,7 @@
 // not send texts; the host's tap on "Text …" is recorded as the host's word.
 // Who, who is skipped, and what a row says afterwards: lib/replyNudge.js.
 import { useEffect, useState } from 'react';
-import { sendInviteEmails, smsHref } from '@app/lib/inviteBatch';
+import { sendInviteEmails, smsHref, sendFailedLine } from '@app/lib/inviteBatch';
 import { nudgeRecipients, nudgeCount, NUDGE_GAP_DAYS, linkEmailOnlyLine } from '@app/lib/replyNudge';
 import { trackNudgeRun, trackNudgeText } from '@app/lib/flowAnalytics';
 
@@ -91,7 +91,7 @@ export default function NudgeTheList({ event, textBody, canEmail, sendOne, onRea
       {step === 'done' && result && (
         <p className="grounding" role="status" data-nudge-result style={{ margin: 0 }}>
           {result.sent.length ? `Emailed ${plural(result.sent.length, 'guest', 'guests')} — delivery shows in Messages.` : 'No email went out.'}
-          {result.failed.length ? ` ${result.failed.length} didn’t go out: ${result.failed.map((f) => `${f.name || f.email} (${f.error})`).join(', ')}.` : ''}
+          {result.failed.length ? ' ' + sendFailedLine(result.failed) : ''}
           {result.capped ? ` This event has sent its email for today. The other ${result.notTried.length} go tomorrow — tap this again then.` : ''}
         </p>
       )}

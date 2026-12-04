@@ -18,7 +18,9 @@ const handToTheFrame = (ev) => {
   } catch { /* the frame falls back to the saved list */ }
 };
 
-export default function InvitePreview({ ev, height }) {
+// note, onTap (Your invite, owner-approved renders frame 1, 12/4/2026): the
+// caption says what tapping does, and a tap on the frame opens its design.
+export default function InvitePreview({ ev, height, note, onTap }) {
   const host = useKitHost();
   // Before the frame is drawn, so its first read finds it; a saved change
   // re-keys the frame and it reads the new plan.
@@ -29,8 +31,9 @@ export default function InvitePreview({ ev, height }) {
     <div className="pvframe" data-preview-frame data-full={full ? '1' : '0'} style={height && !full ? { height } : undefined}>
       <iframe key={key} data-invite-preview title="The page guests open" loading="lazy"
         src={host && host.previewSrc ? host.previewSrc(ev.id) : '../hostv2/?invite-preview=' + encodeURIComponent(ev.id)} />
+      {onTap && !full && <button className="pvtap" data-preview-tap aria-label="Change how it looks" onClick={onTap} />}
     </div>
-    <p className="fine">What a guest sees when they tap the link. Nothing is sent from here.{' '}
+    <p className="fine" data-preview-note>{note || 'What a guest sees when they tap the link. Nothing is sent from here.'}{' '}
       <button className="link" aria-expanded={full} onClick={() => setFull((f) => !f)}>{full ? 'Show less' : 'See the full invite'}</button>
     </p>
   </>);
