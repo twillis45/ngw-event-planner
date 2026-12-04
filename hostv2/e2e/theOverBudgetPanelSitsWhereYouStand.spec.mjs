@@ -34,17 +34,20 @@ const CONTRAST = () => {
 test.describe('iPad landscape', () => {
   test.beforeEach(async ({ page }) => { await page.setViewportSize(IPAD_LAND); await page.addInitScript(CONTRAST); });
 
-  test('old shell: the panel is in Where you stand, the right column, and the hero keeps only the sentence', async ({ page }) => {
+  // PR #467's CI (12/4/2026): beside the old board's fold handle the panel
+  // does not fit in Where you stand (it pushed the handle off the first
+  // screen; aShortLandscapeFitsEveryAsk, "over budget"). There the column
+  // keeps its one-line readout and the panel sits right under the handle.
+  test('old shell: Where you stand keeps its line, the panel sits right under the fold handle, and the hero keeps only the sentence', async ({ page }) => {
     await bootOver(page, 'old');
     const shown = await visiblePanel(page);
     expect(shown.length).toBe(1);
     const panel = shown[0];
-    await expect(panel).toHaveAttribute('data-bop', 'stand');
+    await expect(panel).toHaveAttribute('data-bop', 'fold');
     const pb = await panel.boundingBox();
-    const hb = await page.getByText('Bring the plan inside your budget.').first().boundingBox();
-    expect(pb.x, 'the panel sits right of the hero').toBeGreaterThan(hb.x + hb.width - 1);
-    // It replaces the one-line readout.
-    await expect(page.locator('.bento .tile-c .t-sub:visible')).toHaveCount(0);
+    const fb = await page.locator('.hero.elegant > .efold').boundingBox();
+    expect(pb.y, 'the panel is under the handle').toBeGreaterThanOrEqual(fb.y + fb.height - 1);
+    await expect(page.locator('.bento .tile-c .t-sub')).toContainText(/\$[\d,]+ expected/);
     await expect(page.locator('[data-bop-sentence]:visible')).toHaveCount(1);
     // The definition note, on iPad.
     await expect(panel.locator('[data-bop-note]')).toHaveText('Expected = what the plan will cost when everything on it is bought, at the prices you chose.');

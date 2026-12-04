@@ -8999,6 +8999,18 @@ export default function HostShellV2() {
   // part's page) has it under the hero. One panel on screen, never two.
   const standBeside = elegantMode && !shellOn && railUp && (bp === 'desktop' || bp === 'tablet-land') && !tallTablet;
   const standHoldsPanel = !!overPanel && !isPastEvent(event) && (standBeside || (shellOn && shellView === 'plan'));
+  // UNDER THE HANDLE (PR #467's CI, 12/4/2026): where the stand column shares
+  // the first screen with the old board's fold handle (tablet-land; desktop
+  // has no handle), the panel there (453px) pushed the handle to y=985–1056 on
+  // a 744–820 screen. Measured, light theme with touch at 1133x744: even the
+  // label with the head and figures line ran the handle 16px past its limit;
+  // only the tile's one-line readout fits (it names the expected total and the
+  // overrun). So there the stand column keeps that line and the whole panel
+  // sits right under the handle; the hero's sentence stays on the first
+  // screen. Same condition as the handle's own render below.
+  const foldUp = elegantMode && (askMode || (listIsCalm && !isPastEvent(event) && days !== null && days > 0));
+  const bopUnderFold = standHoldsPanel && standBeside && bp === 'tablet-land' && foldUp;
+  const standShowsPanel = standHoldsPanel && !bopUnderFold;
   const overPanelEl = (where) => {
     const p = overPanel;
     if (!p) return null;
@@ -14462,6 +14474,8 @@ export default function HostShellV2() {
                   <span className="efold-label">The rest of your plan</span>
                 </button>
               )}
+              {/* The over-budget panel, right under the handle (see bopUnderFold). */}
+              {bopUnderFold && <div className="bop-fold">{overPanelEl('fold')}</div>}
               {/* THEN — the wired hero's path (queue positions 2+), folded below the first
                   screen (host "push THEN rows below fold"). Same rows, same routes — just not
                   competing with the one thing. */}
@@ -15256,7 +15270,7 @@ export default function HostShellV2() {
                     landscape and up) or the new shell's Your plan, the panel
                     replaces the one-line readout. A div, not the tile's button:
                     the panel holds its own doors (no button in a button). */}
-                {standHoldsPanel ? (
+                {standShowsPanel ? (
                 <div className="tile tile-c bop-tile" data-bop-tile="">
                   <div className="t-label">Budget</div>
                   {overPanelEl('stand')}

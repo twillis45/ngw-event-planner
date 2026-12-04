@@ -10484,6 +10484,11 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 /* The step chips: done is a green ✓ in muted text; open is outlined and bold. */
 .part-chips .chip[data-chip-state="open"]{ border-color:var(--ink-soft); }
 .part-chips .chip[data-chip-state="done"] .chip-mark::before{ content:"✓"; color:var(--ok); font-weight:700; }
+/* The ✓ keeps the old dot's footprint (5px + the chip's 5px gap): drawn at
+   full size it was 11.7px wide, and at 1133x744 "Date & time" and "Where it
+   happens" no longer fit one 271px row, so the chips took a fourth row and
+   pushed the old board's fold handle off the first screen (PR #467's CI). */
+.part-chips .chip[data-chip-state="done"] .chip-mark{ font-size:.8em; line-height:1; margin:0 -2px; }
 .part-chips .chip[data-chip-state="open"] .chip-mark{ display:none; }
 /* NOTHING TAPPABLE WITHIN 12px OF A CLIP, ON A PART PAGE (UX_11 cohesion
    rules, owner-ratified; coordinator ruling, #417 flip triage, 12/3/2026).
