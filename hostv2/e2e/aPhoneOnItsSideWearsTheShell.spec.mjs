@@ -15,7 +15,18 @@
 //   - the event's name is on the screen once.
 // And turning the phone mid-task, upright to sideways and back, keeps her in
 // the part she had open with what she had typed.
-// Made-up plan; no real names or numbers.
+//
+// THE NOTCH (coordinator, 12/4/2026, after the round 2 renders): a phone on its
+// side has the notch on one edge and reports a safe-area inset there (and, on a
+// real iPhone, on both). The side list's rows clear the left inset, and the
+// pane's words, controls and top-bar action clear the right. Checked with the
+// notch on the left, then on the right, through Chromium's safe-area override.
+//
+// THE SIDE LIST IS THE IPAD'S SIDEBAR: each row says the same status the iPad
+// sidebar says for the same plan, and the One-Event Pass row is reachable
+// wherever the iPad has one. (Whether those statuses match their pages is
+// theIPadReviewTellsTheTruth's rule; holding the two equal carries it here.)
+// Made-up plans; no real names or numbers.
 import { test, expect, settled, dateIn } from './fixtures.mjs';
 
 // A phone, not a short desktop window: touch, and a coarse pointer, as the
@@ -41,6 +52,65 @@ const boot = async (page, w, h, q = '') => {
 };
 
 const side = (page) => page.locator('[data-shell-side]');
+
+// A notch on one edge, before the page loads (Chromium's safe-area override).
+const notch = async (page, edge) => {
+  const s = await page.context().newCDPSession(page);
+  await s.send('Emulation.setSafeAreaInsetsOverride', { insets: { left: edge === 'left' ? 59 : 0, right: edge === 'right' ? 59 : 0, top: 0, bottom: 21 } });
+};
+// What sits under the notch: a side-list row's label or icon left of the left
+// inset, or a word or control of the page (pane, part page, top bar) past
+// either inset. Leaves only, so a background that runs to the edge is fine.
+const underTheNotch = (page, L, R) => page.evaluate(({ L, R }) => {
+  const W = innerWidth, H = innerHeight;
+  const vis = (e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < H && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.01 && !e.closest('[inert], [aria-hidden="true"], .sr-only'); };
+  const name = (e) => (e.getAttribute('aria-label') || e.textContent || e.tagName).trim().replace(/\s+/g, ' ').slice(0, 32);
+  const bad = [];
+  for (const e of document.querySelectorAll('[data-shell-side] .srail-l, [data-shell-side] .srail-i, [data-shell-side] .yp-st')) {
+    if (vis(e) && e.getBoundingClientRect().left < L - 0.5) bad.push('side list: ' + name(e.closest('button') || e) + ' at ' + Math.round(e.getBoundingClientRect().left));
+  }
+  const leaves = [...document.querySelectorAll('.stagewrap > .app *, .stagewrap > .shell-panebar *, .gk.gk-v2 *')]
+    .filter((e) => !e.closest('[data-shell-side]'))
+    .filter((e) => e.matches('button, a[href], input, select, textarea, [role="button"]') || [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
+    .filter(vis);
+  // A word is where its glyphs are (its text), a control where its box is.
+  const box = (e) => {
+    if (e.matches('button, a[href], input, select, textarea, [role="button"]')) return e.getBoundingClientRect();
+    const rs = [...e.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).map((n) => { const g = document.createRange(); g.selectNodeContents(n); return g.getBoundingClientRect(); });
+    return { left: Math.min(...rs.map((x) => x.left)), right: Math.max(...rs.map((x) => x.right)) };
+  };
+  for (const e of leaves) {
+    const r = box(e);
+    if (r.right > W - R + 0.5 || r.left < L - 0.5) bad.push('page: ' + name(e) + ' at ' + Math.round(r.left) + '–' + Math.round(r.right));
+  }
+  return [...new Set(bad)].slice(0, 12);
+}, { L, R });
+
+// THE WATCH PARTY (the iPad review's plan): parts in every state, and a pass row.
+const gw = (i, extra) => ({ id: 'wg' + i, name: 'Guest ' + (i + 1), email: 'wg' + i + '@example.com', rsvp: 'Yes', ...extra });
+const WATCH = {
+  id: 'side-watch', name: 'Finals watch party', type: 'Watch Party', date: dateIn(2), startTime: '19:00', createdAt: dateIn(-10),
+  guestMode: 'list', guestCountSource: 'host', vendors: [], budget: [], timeline: [],
+  venue: 'Riverside Hall', venueCity: 'Annapolis', venueState: 'MD', venueKind: 'venue', venueConfirmed: true,
+  capacityOwned: { 'second screen': true },
+  guests: [gw(0, { meal: 'Pescatarian', diets: ['Pescatarian'] }), ...Array.from({ length: 12 }, (_, i) => gw(i + 1, i < 9 ? { meal: 'Standard' } : {}))],
+};
+const bootWith = async (page, w, h, ev) => {
+  await page.setViewportSize({ width: w, height: h });
+  await page.addInitScript((e) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, ev);
+  await page.goto('');
+  await settled(page);
+};
+// Every side-list row and the status it shows, in order.
+const sideStatuses = (page) => page.locator('[data-shell-side] [data-shell-row]').evaluateAll((els) => els.map((el) => {
+  const k = el.getAttribute('data-side-section') || el.getAttribute('data-yp-part') || el.getAttribute('data-shell-place') || (el.matches('[data-shell-plan]') ? 'plan' : el.matches('[data-shell-search]') ? 'search' : el.textContent.trim());
+  const t = el.querySelector('[data-yp-state]');
+  return k + ': ' + (t ? t.getAttribute('data-yp-state') : '-');
+}));
 
 // What a finger can reach: visible, on top at its centre, and an interactive role.
 const smallTargets = (page) => page.evaluate(() => {
@@ -98,6 +168,54 @@ for (const [w, h] of SIDEWAYS) {
 
     expect(await smallTargets(page), 'every target clears 44px').toEqual([]);
     expect(await nameShown(page, EV.name), 'the event name is drawn once').toBe(1);
+  });
+}
+
+for (const [w, h] of SIDEWAYS) {
+  for (const edge of ['left', 'right']) {
+    test(`${w}x${h}, notch on the ${edge}: the side list and the page clear it, on Next step and on a part`, async ({ page }) => {
+      await notch(page, edge);
+      await boot(page, w, h);
+      await expect(page.locator('.stagewrap')).toHaveAttribute('data-shell', 'side');
+      const L = edge === 'left' ? 59 : 0, R = edge === 'right' ? 59 : 0;
+      // PREMISE: the inset reaches the page.
+      expect(await page.evaluate(() => { const d = document.createElement('div'); d.style.cssText = 'padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)'; document.body.append(d); const cs = getComputedStyle(d); const v = [parseFloat(cs.paddingLeft), parseFloat(cs.paddingRight)]; d.remove(); return v; })).toEqual([L, R]);
+      expect(await underTheNotch(page, L, R), 'on Next step, nothing sits under the notch').toEqual([]);
+      await side(page).locator('[data-side-section="guests"]').click();
+      await expect(page.getByRole('textbox', { name: 'Number of guests' }).or(page.getByRole('spinbutton', { name: 'Number of guests' }))).toBeVisible();
+      await page.waitForTimeout(400);
+      expect(await underTheNotch(page, L, R), 'with Guests open, nothing sits under the notch').toEqual([]);
+    });
+  }
+
+  test(`${w}x${h}: each side-list row says what the iPad sidebar says, and the pass row is reachable`, async ({ page }) => {
+    // The iPad first: the 11" held sideways, the sidebar the owner reviewed.
+    await bootWith(page, 1194, 834, WATCH);
+    await expect(page.locator('.stagewrap')).toHaveAttribute('data-shell', 'side');
+    const ipad = await sideStatuses(page);
+    const ipadPass = await page.locator('[data-shell-side] .srail-pass').count();
+    const ipadProg = await side(page).locator('[data-side-prog]').textContent();
+    // PREMISE: the plan has statuses to compare, and the iPad has a pass row.
+    expect(ipad.filter((r) => !r.endsWith(': -')).length).toBeGreaterThan(4);
+    expect(ipadPass).toBe(1);
+
+    await page.setViewportSize({ width: w, height: h });
+    await expect(page.locator('.stagewrap')).toHaveAttribute('data-shell', 'side');
+    await expect(side(page)).toHaveCSS('width', '220px');
+    expect(await sideStatuses(page), 'the sideways side list is the iPad sidebar, row for row').toEqual(ipad);
+    await expect(side(page).locator('[data-side-prog]'), 'and counts the same').toHaveText(ipadProg);
+
+    // The pass row: in the list, scrolled to, wholly on the screen, a finger's
+    // size, and it opens the pass.
+    const pass = side(page).locator('.srail-pass');
+    await expect(pass).toHaveCount(ipadPass);
+    await pass.scrollIntoViewIfNeeded();
+    const b = await pass.boundingBox();
+    expect(b.y, 'the pass row starts on the screen').toBeGreaterThanOrEqual(0);
+    expect(b.y + b.height, 'the pass row ends on the screen').toBeLessThanOrEqual(h);
+    expect(Math.min(b.width, b.height), 'the pass row clears 44px').toBeGreaterThanOrEqual(44);
+    await pass.click();
+    await expect(page.locator('#sheet-title')).toHaveText('The One-Event Pass');
   });
 }
 
