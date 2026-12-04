@@ -144,10 +144,11 @@ test('on Design this page, a look tried on recolors the card, Use saves it, and 
   await expect(page.locator('[data-look-name]')).toHaveText('Today’s cream');
   expect((await framedColors()).pal).toBe(null);
 
-  // "See them all": her look, "Match my event" and the eleven palettes.
+  // "See them all": her look, "Match my event", the eleven palettes and
+  // (MIGRATED, round 2b 12/4/2026) the three paper cards.
   await page.locator('[data-see-all]').click();
   const grid = page.locator('[data-looks-grid]');
-  await expect(grid.locator('[data-look-tile]')).toHaveCount(13);
+  await expect(grid.locator('[data-look-tile]')).toHaveCount(16);
   await grid.getByRole('button', { name: 'Forest & Oxblood' }).click();
   await expect(grid).toHaveCount(0);
   await expect(page.locator('[data-look-name]')).toHaveText('Forest & Oxblood');
