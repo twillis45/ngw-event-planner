@@ -24,3 +24,5 @@
 1194x834 hostv2 after-reply    {"now":"replies","n":1,"q":null,"head":"1 of 20 coming","steps":"answers:done names:done invite:done replies:now count:later updates:null","ctl":29,"scr":1}
 1194x834 hostv2 nudge          {"now":"replies","n":1,"q":null,"head":"1 of 20 coming","steps":"answers:done names:done invite:done replies:now count:later updates:null","ctl":29,"scr":1,"nudgeButton":"Nudge the 2 you can reach","nudgeSheet":"Nudge the 2 you can reach Done Sending uses your account, so replies come back to this plan. Sign in"}
 1194x834 hostv2 after-reply-by {"now":"count","n":1,"q":null,"head":"1 of 20 coming","steps":"answers:done names:done invite:done replies:done count:now updates:null","ctl":30,"scr":1}
+1194x834 hostv2 after-lock     {"now":null,"n":0,"q":"Is your one guest a kid?","head":null,"steps":"","ctl":4,"scr":1,"lockButton":"Lock the count","lockSheet":"Lock the count Done Replies were due by now. Lock the number so food and seats size to it. Set it at 1 Your confirmed yeses Set it at 20 The number you planned around Check the list first"}
+1194x834 hostv2 updates        null
