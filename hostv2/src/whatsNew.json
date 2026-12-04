@@ -11,6 +11,16 @@
   },
   {
     "date": "2026-12-04",
+    "through": "v2026.12.04.12",
+    "headline": "When your plan runs over budget, you see by how much and where",
+    "bullets": [
+      "When the plan is expected to cost more than your budget, your next step now says both numbers: what the plan is expected to cost and what your budget is.",
+      "A panel shows how far over you are, what you’ve bought so far against your budget line, and what each part of the plan is expected to cost. Tap a part to open it, or tap “Trim the shopping list” or “Change the budget”.",
+      "In Where you stand, finished steps show a green check, and the steps that still need you are outlined and named."
+    ]
+  },
+  {
+    "date": "2026-12-04",
     "through": "v2026.12.04.11",
     "headline": "Try a look on your invite before you use it",
     "bullets": [
