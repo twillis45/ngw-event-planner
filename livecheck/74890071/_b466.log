@@ -1,0 +1,5 @@
+ok   {"k":"nits-1194x834","title":["Next step"],"side":true,"menus":[],"then":{"hTop":504,"cardTop":487,"inset":17,"padTop":"16px"},"paneMenus":0,"errs":[],"ok":true}
+info {"k":"The Day-1194","title":null,"paneMenus":0,"errs":[],"ok":true}
+info {"k":"After-1194","title":null,"paneMenus":0,"errs":[],"ok":true}
+ok   {"k":"nits-834x1194","title":["Next step"],"side":false,"menus":[{"al":"Show places","x":16,"y":8,"inPane":false}],"then":null,"paneMenus":0,"errs":[],"ok":true}
+PASS

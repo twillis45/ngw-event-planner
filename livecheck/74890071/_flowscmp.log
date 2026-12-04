@@ -1,0 +1,31 @@
+DIFF after@1194 marks [] heads -[] +[] ctrls -["Menu"] +[] errs 0->0
+same after@1440
+same after@390
+same create@1194
+same create@1440
+same create@390
+DIFF food@1194 marks [] heads -[] +[] ctrls -["Menu"] +[] errs 0->0
+same food@1440
+same food@390
+DIFF guests@1194 marks [] heads -[] +[] ctrls -["Menu"] +[] errs 0->0
+same guests@1440
+same guests@390
+DIFF invite@1194 marks [] heads -[] +[] ctrls -["Menu"] +[] errs 0->0
+same invite@1440
+same invite@390
+DIFF money@1194 marks [] heads -[] +[] ctrls -["Menu"] +[] errs 0->0
+same money@1440
+same money@390
+DIFF search@1194 marks [] heads -[] +[] ctrls -["Menu"] +[] errs 0->0
+same search@1440
+same search@390
+DIFF settings@1194 marks [] heads -[] +[] ctrls -["Menu"] +[] errs 0->0
+same settings@1440
+same settings@390
+DIFF sign-in@1194 marks [] heads -[] +[] ctrls -["Menu"] +[] errs 0->0
+same sign-in@1440
+same sign-in@390
+DIFF the-day@1194 marks [] heads -[] +[] ctrls -["Sample Menu"] +[] errs 0->0
+same the-day@1440
+same the-day@390
+DIFFS 9
