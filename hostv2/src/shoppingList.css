@@ -1,0 +1,9 @@
+/* ─── THE SHOPPING LIST (shopping package #63, 12/4/2026) ──────────────────
+   Kept apart from styles.css so this package merges cleanly beside the shell
+   cutover. Tokens only; no new colors. */
+
+/* The bottom bar: paid vs estimated. With everything bought it takes two
+   lines ("… estimated" / "plan $166"). */
+.ftotal-r.two { display:flex; flex-direction:column; align-items:flex-end; }
+.ftotal-r.two .ft-b { white-space:nowrap; }
+.ftotal-r .ft-a { min-width:0; }

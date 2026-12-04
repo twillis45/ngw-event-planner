@@ -74,7 +74,7 @@ for (const vp of [[1194, 834], [390, 844]]) {
         const ids = Object.keys(ev.foodGot || {}).filter((k) => ev.foodGot[k]);
         return [ids.every((id) => (ev.foodReal || {})[id] === true), Math.round(ids.reduce((t, id) => t + ev.foodLocked[id], 0) * 100)];
       }).toEqual([true, 5000]);
-      await expect(page.locator('.ftotal-r')).toHaveText(/^\$50 paid · \$[\d,]+ still to buy$/);
+      await expect(page.locator('.ftotal-r')).toHaveText(/^\$50 paid · about \$[\d,]+ still estimated$/);
       // An allocation is not a price she typed: each row says it came from the receipt.
       const chipsRow = sheet.locator('.frow.food-row').filter({ has: page.locator('.f-name', { hasText: 'Chips' }) }).first();
       await expect(chipsRow.locator('.f-price')).toContainText('from your receipt');
@@ -109,7 +109,7 @@ for (const vp of [[1194, 834], [390, 844]]) {
         const ids = Object.keys(ev.foodGot || {}).filter((k) => ev.foodGot[k]);
         return Math.round(ids.reduce((t, id) => t + ev.foodLocked[id], 0) * 100);
       }).toBe(5000);
-      await expect(page.locator('.ftotal-r')).toHaveText(/^\$50 paid · \$[\d,]+ still to buy$/);
+      await expect(page.locator('.ftotal-r')).toHaveText(/^\$50 paid · about \$[\d,]+ still estimated$/);
     });
 
     test('What’s spent and Log a payment open one “Add what you paid” entry', async ({ page }) => {

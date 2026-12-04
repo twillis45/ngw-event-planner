@@ -52,6 +52,9 @@ const HOSTV2 = path.join(__dirname, '..', '..', 'hostv2', 'src');
 // The Day moved to DayPage.jsx (Wave 3, 12/1/2026): its class names come with it.
 const JSX_FILES = ['HostShellV2.jsx', 'MustHaves.jsx', 'DayPage.jsx'].map((f) => path.join(HOSTV2, f));
 const CSS = path.join(HOSTV2, 'styles.css');
+// The shopping list's own sheet (shopping package, 12/4/2026), kept apart from
+// styles.css so it merges beside the shell work. Its rules count here too.
+const EXTRA_CSS = ['shoppingList.css'].map((f) => path.join(HOSTV2, f));
 
 // ── Classes that are styled somewhere this test cannot see, or are not style
 //    hooks at all. Grown ONLY with a reason — an entry here is a promise that
@@ -148,7 +151,7 @@ function isMentionedAnywhere(cls, selectors) {
 
 describe('className source of truth — hostv2', () => {
   const jsx = JSX_FILES.map((f) => fs.readFileSync(f, 'utf8')).join('\n');
-  const css = fs.readFileSync(CSS, 'utf8');
+  const css = [CSS, ...EXTRA_CSS].map((f) => fs.readFileSync(f, 'utf8')).join('\n');
   const written = [...classNamesWrittenBy(jsx)].filter((c) => !NOT_STYLE_HOOKS.has(c));
   const selectors = selectorsIn(css);
 

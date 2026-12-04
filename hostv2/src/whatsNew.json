@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-04",
+    "headline": "Your store’s price counts where it adds up",
+    "bullets": [
+      "When you check prices at a store and its package size works out in your list’s own amounts, like wings in 3-lb packs, the list now uses that store’s total, shows the math, and counts it in your total.",
+      "Where it can’t be worked out, like chips counted in servings, the estimate still counts and the store’s shelf price sits under it.",
+      "The bar at the bottom of your list now shows what you’ve paid and what is still an estimate. Items priced together, like chips and dips, each get their share."
+    ]
+  },
+  {
+    "date": "2026-12-04",
     "headline": "A receipt total counts what you already entered once",
     "bullets": [
       "When you enter one receipt total for a shopping trip, any price you already typed on the list, and any item you added with its own price, now comes off first. Only the rest is shared across the items still at an estimate.",

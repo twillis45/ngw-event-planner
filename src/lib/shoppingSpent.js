@@ -25,10 +25,13 @@ const mid = (lo, hi) => {
 };
 const cents = (n) => Math.max(0, Math.round(n * 100) / 100);
 
-/** One line's figure: the host's own price when she gave one, else the estimate. */
-export function shoppingLineCost(it) {
+/** One line's figure: the host's own price when she gave one, else a store
+ *  total that counts (lib/shoppingPriceRule: same unit only), else the estimate. */
+export function shoppingLineCost(it, storeTotals) {
   if (!it) return 0;
-  return it.locked != null ? num(it.locked) : mid(it.low, it.high);
+  if (it.locked != null) return num(it.locked);
+  const st = !it.added && storeTotals ? num(storeTotals[it.id]) : 0;
+  return st > 0 ? st : mid(it.low, it.high);
 }
 
 /** True when the line's figure is the host's, not an estimate. */
@@ -45,7 +48,10 @@ export function shoppingLineIsFirm(it, event) {
  *   (drinks included), the convention hostSpending's Catering row splits.
  *   `toBuy` is the figure for lines not yet ticked, the bar's "to go".
  */
-export function shoppingSpent(event, plan) {
+export function shoppingSpent(event, plan, opts) {
+  // The list's store is session-only; the list passes the store totals it has
+  // (lib/shoppingPriceRule storeTotalsOf). Without them, the estimate counts.
+  const storeTotals = opts && opts.storeTotals;
   const zero = () => ({ total: 0, firm: 0 });
   const out = { food: zero(), drinks: zero(), supplies: zero(), toBuy: 0, bought: 0 };
   const left = { food: 0, drinks: 0, supplies: 0 };
@@ -55,7 +61,7 @@ export function shoppingSpent(event, plan) {
     if (!it || it.skipped) continue;
     if (it.excludeFromFoodTotal) continue; // the crab order is tracked on its own (crabBought)
     if (it.friendBrings || it.broughtByCommunity) continue; // someone else's dish, not her money (hostBuysLine)
-    const c = shoppingLineCost(it);
+    const c = shoppingLineCost(it, storeTotals);
     if (!got[it.id]) {
       out.toBuy += c;
       if (it.group === 'Supplies') left.supplies += c;

@@ -111,7 +111,7 @@ const openPriced = async (page, description) => {
   await page.waitForTimeout(700);
   await settled(page);
   // The product's name is in the opened item, under its shelf price.
-  return (await bodyText(page)) + ' || ' + (await openedPricedText(page, 'Harris Teeter — Bel Air:'));
+  return (await bodyText(page)) + ' || ' + (await openedPricedText(page, 'Harris Teeter — Bel Air'));
 };
 
 test('(premise) a BELIEVABLE match really does price the sheet', async ({ page }) => {
@@ -119,7 +119,7 @@ test('(premise) a BELIEVABLE match really does price the sheet', async ({ page }
   // would be indistinguishable from "the store layer never ran".
   const t = await openPriced(page, 'Smithfield Extra Tender Pork Back Ribs');
   test.skip(t === null, 'unconfigured bundle — no store layer to drive');
-  expect(t).toMatch(/Harris Teeter — Bel Air: \$8\.99/);
+  expect(t).toMatch(/Harris Teeter — Bel Air \$8\.99/);
   expect(t).toMatch(/2 of \d+ lines priced at your store/);
 });
 
@@ -134,7 +134,7 @@ test('A MATCH THE APP DOES NOT BELIEVE PRICES NOTHING — not just no total', as
   // wax-melt return that started this.
   const t = await openPriced(page, 'Tuscany Candle™ Premium Satin Wax Melts - Peach Prosecco');
   test.skip(t === null, 'unconfigured bundle');
-  expect(t).not.toMatch(/Harris Teeter — Bel Air: \$8\.99/);
+  expect(t).not.toMatch(/Harris Teeter — Bel Air \$8\.99/);
   expect(t).not.toMatch(/Tuscany Candle/);
   // …and the sheet says so honestly rather than claiming coverage it lost.
   expect(t).not.toMatch(/lines priced at your store/);
@@ -147,6 +147,6 @@ test('the shoe-insert case is the one the guard CANNOT catch — and the host ca
   // believing the heuristic covers it.
   const t = await openPriced(page, "Airplus® Gel Women's Orthotic Insole Shoe Inserts Size 6-10");
   test.skip(t === null, 'unconfigured bundle');
-  expect(t).toMatch(/Harris Teeter — Bel Air: \$8\.99/);
+  expect(t).toMatch(/Harris Teeter — Bel Air \$8\.99/);
   expect(t).toMatch(/Orthotic Insole Shoe Inserts/);
 });

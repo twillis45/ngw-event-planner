@@ -214,7 +214,7 @@ test('HAPPY PATH: a store is picked, the sheet says what it reached, the row sho
   expect(t).toMatch(/\$14\.99/);
   expect(t).toMatch(/12 pk/);
   // The sale and what it was, in the opened item ("On sale, was $18.49").
-  expect(await openedPricedText(page, 'Harris Teeter — Bel Air:')).toMatch(/on sale, was \$18\.49/i);
+  expect(await openedPricedText(page, 'Harris Teeter — Bel Air')).toMatch(/on sale, was \$18\.49/i);
   // THE TWO SENTENCES ABOUT ONE SET OF NUMBERS. The hero and the list must not
   // disagree: before priceNote() composed them, the hero read "these are
   // national average prices" two inches above "2 of 22 lines priced at your
@@ -320,10 +320,11 @@ test('A LINE TOTAL, WITH ITS ARITHMETIC — and a reference where the units do n
   await page.waitForTimeout(900);
   // The arithmetic is in each priced line's opened item; the reference price
   // ($9.99 · 8 oz) is on the closed row.
-  const t = (await bodyText(page)) + ' || ' + (await openedPricedText(page, 'Harris Teeter — Bel Air:'));
+  const t = (await bodyText(page)) + ' || ' + (await openedPricedText(page, 'Harris Teeter — Bel Air'));
 
   // THE ROUNDING, DISCLOSED. You cannot buy 4.29 bags of ice.
-  const ice = /(\d+) × 7 lb at \$2\.99 = \$[\d.]+ — covers ([\d.]+), you take home ([\d.]+) lbs/.exec(t);
+  // The pack size leads the math line (shopping package round 7, 12/4/2026).
+  const ice = /7-lb packs · (\d+) × \$2\.99 = \$[\d.]+ — covers ([\d.]+), you take home ([\d.]+) lbs/.exec(t);
   console.log('ICE MATH:', ice && ice[0]);
   expect(ice).toBeTruthy();
   expect(Number(ice[3])).toBeGreaterThanOrEqual(Number(ice[2]));   // enough, and it says by how much

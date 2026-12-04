@@ -205,7 +205,7 @@ import { deriveEventCompressionSummary } from '@app/lib/workflowCompression';
 import { buildDayBeforePlan } from '@app/lib/dayBefore';
 import { resolveRoute } from '@app/lib/routeResolver';
 import { hostSpending } from '@app/lib/hostSpending';
-import { shoppingSpent, shoppingLineCost, shoppingLineIsFirm, receiptSplit, receiptLines, groupMoney, paidFromReceipt, paidFromTyped } from '@app/lib/shoppingSpent';
+import { shoppingLineCost, shoppingLineIsFirm, receiptSplit, receiptLines, groupMoney, paidFromReceipt, paidFromTyped } from '@app/lib/shoppingSpent';
 import { formatCurrency, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan } from '@app/lib/vendorMoney';
@@ -320,6 +320,8 @@ import { isFoodPricesConfigured, getFoodPriceFactor } from '@app/lib/foodPrices'
 // Northeast that never throws and never looks wrong. `layerForLine` reads the
 // decision the engine recorded (`geoBasis`) instead of re-deriving it.
 import { layerForLine, storePriceIndex, layerCoverage, coverageNote, storeSellsNoAlcohol, noAlcoholNote } from '@app/lib/priceLayers';
+import { storeTotalsOf, lineFigure, walkInRange, shoppingBar, splitBundles, storeMathLine } from '@app/lib/shoppingPriceRule';
+import './shoppingList.css';
 import { isStorePricesConfigured, nearbyStores, parsePlace, storePrices, STORE_FAMILY, STORE_FAMILY_SHORT, STORE_FAMILY_TEACH } from '@app/lib/storePrices';
 import { quickAccountabilityForVendor, inferPromisesFromVendor, promiseNeedsHost } from '@app/lib/vendorAccountability/derive';
 import { deriveVendorPromiseConflicts } from '@app/lib/vendorAccountability/conflicts';
@@ -8826,6 +8828,21 @@ export default function HostShellV2() {
       .map(it => layerForLine({ purchase: it, geoBasis: it.geoBasis, storeIndex: priceIdx }));
   }, [foodPlan, priceIdx]);
   const priceCoverage = useMemo(() => layerCoverage(priceLayerRows), [priceLayerRows]);
+  // ── WHICH PRICE COUNTS ON THE LIST (shopping package, 12/4/2026) ──────────
+  // lib/shoppingPriceRule. With a store picked, a bundle splits by shelf share
+  // (the plan's own estimate, shared; its total does not move), and a line's
+  // store total counts only where packs × shelf price is computable in the
+  // plan's unit. The store is session-only, so these are the list's own
+  // figures: Your money keeps reading the plan's estimates.
+  const shopPlan = useMemo(() => {
+    if (!foodPlan || !priceIdx || !priceIdx.size) return foodPlan;
+    const shelfOf = (it) => { const L = layerForLine({ purchase: it, geoBasis: it.geoBasis, storeIndex: priceIdx }); return L.layer === 'store' ? L.exact : null; };
+    const list = splitBundles(foodPlan.list || [], shelfOf);
+    return list === foodPlan.list ? foodPlan : { ...foodPlan, list };
+  }, [foodPlan, priceIdx]);
+  const shopStoreTotals = useMemo(() => (shopPlan && priceIdx && priceIdx.size
+    ? storeTotalsOf(shopPlan.list || [], (it) => layerForLine({ purchase: it, geoBasis: it.geoBasis, storeIndex: priceIdx }))
+    : {}), [shopPlan, priceIdx]);
   // A STORE THAT SELLS NO ALCOHOL (owner, 11/24/2026). The picked store priced
   // groceries and no alcohol line, so the bar fell back to its averages; the
   // Shop list says why once, above the drinks. Same rows as the coverage count.
@@ -8878,22 +8895,24 @@ export default function HostShellV2() {
             ? { color: 'var(--ok)', background: 'var(--ok-tint)' } : undefined}
           onClick={closeDrill}>Done</button>
       ) : sheet.kind !== 'food' ? null : (
-        <span className="ftotal-r">
-          {priceCoverage.storeTotal > 0
-            ? `${fmt(priceCoverage.storeSum)} priced at your store`
-            : shopTally.bought > 0
-              // lib/shoppingSpent: the one sum Your money's spent reads too (12/2/2026).
-              // Bought is not "in the cart" (owner, 12/2/2026): it says bought while
-              // any of it is an estimate, paid once it is all what she typed.
-              ? (() => {
-                const sh = shoppingSpent(event, foodPlan);
-                const head = sh.estimated <= 0 ? `${fmt(sh.total)} paid`
-                  : sh.firm <= 0 ? `${fmt(sh.total)} bought (est.)`
-                  : `${fmt(sh.total)} bought (${fmt(sh.estimated)} est.)`;
-                return `${head} · ${fmt(sh.toBuy)} still to buy`;
-              })()
-              : 'nothing bought yet'}
-        </span>
+        (() => {
+          // PAID VS ESTIMATED (shopping package, approved renders 12/4/2026):
+          // "$8.47 paid · about $136 still estimated". Paid is only what she
+          // typed; everything else counts by the price rule (a computable store
+          // total, else the estimate). With everything bought it takes two
+          // lines: "… estimated / plan $166". lib/shoppingPriceRule shoppingBar.
+          const b = shoppingBar(event, shopPlan, shopStoreTotals);
+          const est = Math.round(b.estimated);
+          const paidPart = b.paid > 0 ? `${fmt(b.paid)} paid` : '';
+          const estPart = est > 0 ? `about ${fmt(est)} ${b.allBought ? 'estimated' : 'still estimated'}` : '';
+          const line1 = [paidPart, estPart].filter(Boolean).join(' · ') || 'nothing priced yet';
+          return (
+            <span className={'ftotal-r' + (b.allBought ? ' two' : '')} data-shop-bar>
+              <span className="ft-a">{line1}</span>
+              {b.allBought ? <span className="ft-b">plan {fmt(Math.round(b.plan))}</span> : null}
+            </span>
+          );
+        })()
       )}
     </div>
   ) : null;
@@ -24069,7 +24088,7 @@ export default function HostShellV2() {
                         <Grounding gap={3}>{coverageNote(cov)}</Grounding>
                         {cov.store > 0 && (
                           <GuideLine gap={0} style={{ margin: '6px 0 0' }}>
-                            Shelf prices are shown beside the estimate, not instead of it — the store prices its own package, and your list counts your own units.
+                            Where the store’s total works out in your list’s own units (packs × shelf price), it counts in your total. Everywhere else the shelf price sits beside the estimate, not instead of it — the store prices its own package, and your list counts your own units.
                           </GuideLine>
                         )}
                       </div>
@@ -24137,7 +24156,7 @@ export default function HostShellV2() {
                           Checks {STORE_FAMILY_TEACH}.
                         </GuideLine>
                         <p className="grounding" style={{ margin: '3px 0 var(--sp-2)', fontSize: 'var(--t-caption-min)', color: 'var(--faint)' }}>
-                          Coverage is regional — there may be none near you. What it finds sits beside your estimate, never instead of it.
+                          Coverage is regional — there may be none near you. Where a store’s total works out in your list’s own units, it counts; everywhere else what it finds sits beside your estimate, never instead of it.
                         </p>
                         {/* THE WAIT IS VISIBLE (owner, 11/18/2026: "I need the looking
                             notification to be more attention grabbing. Pulsing or
@@ -24429,7 +24448,7 @@ export default function HostShellV2() {
                   // leaves the shelves, the counts and the store run, and sits in
                   // its own quiet group below with the bringer's name from the
                   // one record. A skip (not served at all) stays a skip, on its shelf.
-                  const allItems = (foodPlan.list || []).filter((it) => it && !(it.broughtByCommunity && !it.skipped));
+                  const allItems = ((shopPlan || foodPlan).list || []).filter((it) => it && !(it.broughtByCommunity && !it.skipped));
                   // ── Shopping-run mode: "I'm at X" — the list collapses to THIS
                   // store's unbought lines with a walk-in total. Store truth =
                   // the host's pick (foodWhere) first, else the plan's buyAt /
@@ -24462,8 +24481,10 @@ export default function HostShellV2() {
                     : storeOf(it) === shopStore || (Array.isArray(it.where) && it.where.includes(shopStore)));
                   const items = shopStore ? activeAll.filter(inStore) : allItems;
                   const runLeft = shopStore ? items.filter(it => !(event.foodGot || {})[it.id]) : [];
-                  const runLo = runLeft.reduce((t, it) => t + (Number(it.locked != null ? it.locked : it.low) || 0), 0);
-                  const runHi = runLeft.reduce((t, it) => t + (Number(it.locked != null ? it.locked : it.high) || 0), 0);
+                  // Computed store totals where they exist, estimate ranges for the rest.
+                  const runRange = walkInRange(runLeft, event, shopStoreTotals);
+                  const runLo = runRange.lo;
+                  const runHi = runRange.hi;
                   const groups = (foodPlan.groups && foodPlan.groups.length ? foodPlan.groups : [...new Set(items.map(it => it.group || 'Other'))]);
                   // The one group that carries the no-alcohol note: the first
                   // one holding an alcohol line, so it is said once.
@@ -24623,6 +24644,10 @@ export default function HostShellV2() {
                         const L = layerForLine({ purchase: it, geoBasis: it.geoBasis, storeIndex: priceIdx });
                         const shelf = L.layer === 'store' ? L : null;
                         const storeName = (priceStore && priceStore.name) || 'Your store';
+                        // THE PRICE RULE (lib/shoppingPriceRule): the store total leads,
+                        // and counts, only where it is computable in the plan's unit.
+                        const fig = lineFigure(it, shopStoreTotals);
+                        const storeLeads = fig.leads === 'store' && !!shelf;
                         const dietText = dietTagText(it.dietFlags);
                         // Keep the FULL normalized alt (name + unitCostRange) — not just its
                         // name — so the chip below can show what picking it would cost, not
@@ -24651,16 +24676,18 @@ export default function HostShellV2() {
                           ? String(it.priceNote || '').replace(/^Priced /, '') || 'priced with its dish' : null;
                         // BOUGHT, NO AMOUNT YET (owner, 12/2/2026): the green range read as
                         // money paid. It says it is an estimate, and that it is bought.
-                        const boughtEst = got && !real && !withDish && !it.added && !it.skipped
+                        const boughtEst = got && !real && !withDish && !it.added && !it.skipped && !storeLeads
                           ? (it.locked != null ? Number(it.locked) : Math.round(((Number(it.low) || 0) + (Number(it.high) || 0)) / 2)) : null;
-                        const priceMain = boughtEst != null && boughtEst > 0 ? 'est. ' + fmt(boughtEst)
+                        const priceMain = storeLeads && it.locked == null ? fmt(fig.count)
+                          : boughtEst != null && boughtEst > 0 ? 'est. ' + fmt(boughtEst)
                           : withDish ? withDish
                           : it.locked != null
                           ? fmt(it.locked)
                           : it.added
                             ? (it.low > 0 ? fmt(it.low) : (it.owner ? 'bringing it' : 'no cost yet'))
                             : (foodPlan.hasRealCount ? fmt(it.low) + '–' + fmt(it.high) : '—');
-                        const priceSub = boughtEst != null && boughtEst > 0 ? 'bought' : withDish ? null : real ? (paidFromReceipt(event, it.id) ? 'from your receipt' : 'you paid')
+                        const priceSub = storeLeads && it.locked == null ? (got ? 'bought · ' : '') + storeName
+                          : boughtEst != null && boughtEst > 0 ? 'bought' : withDish ? null : real ? (paidFromReceipt(event, it.id) ? 'from your receipt' : 'you paid')
                           : (it.added && it.locked == null) || priceMain === '—' ? null : 'est.';
                         // In a run at the store she priced, a line with a shelf price
                         // leads with that store's product and price (render f-3).
@@ -24727,14 +24754,18 @@ export default function HostShellV2() {
                           // the line got (board ruling 2026-09-27, option A) is printed
                           // verbatim from priceLayers, store or no store.
                           let storeLine = null;
-                          if (shopStore !== PRICED_RUN) {
+                          if (storeLeads) {
+                            // The pack size leads the math line (round 7): "3-lb packs · 4 × $10.00 = $40".
+                            storeLine = <span data-store-math>{storeMathLine(shelf)}</span>;
+                          } else if (shopStore !== PRICED_RUN) {
                             if (shelf) {
+                              // A reference under the estimate: "Harris Teeter $2.00 · 8 oz".
                               storeLine = (
-                                <>
-                                  <b>{storeName}:</b> ${shelf.exact.toFixed(2)}
+                                <span data-store-ref>
+                                  {storeName} ${shelf.exact.toFixed(2)}
                                   {shelf.size ? ' · ' + shelf.size : ''}
                                   {shelf.onSale ? <> · <span className="f-sale">sale</span></> : null}
-                                </>
+                                </span>
                               );
                             } else if (priceIdx && L.layer !== 'quote') {
                               storeLine = 'No shelf price' + (L.layer === 'regional' ? ' · ' + L.scopeLabel : '');
@@ -24755,7 +24786,7 @@ export default function HostShellV2() {
                           // ask was to allow host to input true cost without the extra
                           // click"), holding what she paid, so a correction is typed here too.
                           const showPaid = got && !it.skipped && !it.added && !it.broughtByCommunity && !withDish;
-                          const estPaid = it.locked != null ? Number(it.locked) : Math.round(((Number(it.low) || 0) + (Number(it.high) || 0)) / 2);
+                          const estPaid = it.locked != null ? Number(it.locked) : Math.round(fig.count);
                           const commitRowPaid = (el) => {
                             const v = String(el.value || '').trim().replace(/^\$/, '').replace(/,/g, '');
                             if (v === '' || !(parseFloat(v) >= 0)) return;
@@ -24798,8 +24829,8 @@ export default function HostShellV2() {
                                   )}
                                 </span>
                                 <span className="f-price">
-                                  <span className={'amt' + (withDish && !(runLead && !real) ? ' amt-note' : '') + (boughtEst != null && boughtEst > 0 && !(runLead && !real) ? ' amt-est' : '')}>{runLead && !real ? '$' + shelf.exact.toFixed(2) : priceMain}</span>
-                                  {(runLead && !real)
+                                  <span className={'amt' + (withDish && !(runLead && !real) ? ' amt-note' : '') + (boughtEst != null && boughtEst > 0 && !(runLead && !real) ? ' amt-est' : '')}>{runLead && !real && !storeLeads ? '$' + shelf.exact.toFixed(2) : priceMain}</span>
+                                  {(runLead && !real && !storeLeads)
                                     ? <span className="f-price-s">{[shelf.size, shelf.onSale ? 'on sale' : null].filter(Boolean).join(' · ')}</span>
                                     : priceSub ? <span className="f-price-s">{priceSub}</span> : null}
                                 </span>
@@ -24840,7 +24871,8 @@ export default function HostShellV2() {
                         const rate = foodPlan.hasRealCount ? perUnitBand(it.perUnitLow, it.perUnitHigh, it.unitBase) : null;
                         const where = Array.isArray(it.where) ? it.where.slice(0, 4) : [];
                         const buyingAt = storeOf(it);
-                        const priceHead = it.locked == null ? 'Your list uses the estimate'
+                        const priceHead = it.locked == null
+                          ? (storeLeads ? 'Your list uses ' + storeName + '’s ' + fmt(fig.count) : 'Your list uses the estimate')
                           : real ? 'Your list uses what you paid' : 'Your list uses ' + fmt(it.locked);
                         const hasWhere = (shelf && shelf.product) || where.length > 1 || alts.length > 0 || !!it.swappedFrom;
                         return (
@@ -24906,7 +24938,22 @@ export default function HostShellV2() {
                             <section className="fo-sec" data-fo-sec="price">
                               <h3>Price<span className="of">{priceHead}</span></h3>
                               <div className="plist">
-                                <div className={'prow' + (it.locked == null ? ' mine' : '')}>
+                                {/* WHEN THE STORE TOTAL COUNTS it is the first row and the
+                                    estimate below it is the reference (approved render). */}
+                                {storeLeads && (
+                                  <div className={'prow' + (it.locked == null ? ' mine' : '')} data-store-total-row>
+                                    <div className="k">
+                                      <div className="t">{storeName}</div>
+                                      <div className="m">
+                                        <span className="fo-line">{storeMathLine(shelf, { full: true })}{shelf.band ? ' ' + shelf.band.note : ''}</span>
+                                        {shelf.onSale && shelf.was ? <span className="fo-line">On sale, was ${shelf.was.toFixed(2)}</span> : null}
+                                        <span className="fo-line">{it.locked == null ? 'Counts in your total' : 'A reference; your own number counts'}</span>
+                                      </div>
+                                    </div>
+                                    <div className="v">{fmt(fig.count)}</div>
+                                  </div>
+                                )}
+                                <div className={'prow' + (it.locked == null && !storeLeads ? ' mine' : '')}>
                                   <div className="k">
                                     <div className="t">{it.added ? 'Your number' : 'Estimate'}</div>
                                     <div className="m">
@@ -24940,7 +24987,7 @@ export default function HostShellV2() {
                                     and the size travels with it. The arithmetic is printed
                                     when the unit map reconciles the line, and a band that
                                     disagrees is said, never explained. */}
-                                {shelf && (
+                                {shelf && !storeLeads && (
                                   <div className="prow">
                                     <div className="k">
                                       <div className="t">{storeName} shelf price</div>
@@ -25156,7 +25203,7 @@ export default function HostShellV2() {
                           <p className="grounding" style={{ margin: '0 0 10px' }}>
                             {runLeft.length === 0
                               ? 'Everything for ' + runName + ' is bought — nothing left on this run.'
-                              : runLeft.length + ' line' + (runLeft.length === 1 ? '' : 's') + ' left at ' + runName + ' — walk in expecting about ' + fmt(runLo) + (runHi > runLo ? '–' + fmt(runHi) : '') + '. Check them off as you buy — the real price is optional.'}
+                              : runLeft.length + ' left at ' + runName + ' — walk in expecting about ' + fmt(runLo) + (runHi > runLo ? '–' + fmt(runHi) : '')}
                           </p>
                           {/* #8 BULK CHECK-OFF (AnyList/Instacart parity): a real store
                               run is one cart, not 18 taps. One button marks every line
