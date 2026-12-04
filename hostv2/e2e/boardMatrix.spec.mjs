@@ -99,7 +99,7 @@ const unbalanced = (s) => {
 const BEHAVIOUR_GEOMETRIES = ['mobile', 'desktop'];
 const behaviourOnly = (testInfo) =>
   test.skip(!BEHAVIOUR_GEOMETRIES.includes(testInfo.project.name),
-    `behavior test — runs on ${BEHAVIOUR_GEOMETRIES.join(' + ')} only (see the note above; this file was 73% of the matrix)`);
+    `[scope] behavior test — runs on ${BEHAVIOUR_GEOMETRIES.join(' + ')} only (see the note above; this file was 73% of the matrix)`);
 
 const stageWeather = async (page) => {
   const iso = dateIn(2);

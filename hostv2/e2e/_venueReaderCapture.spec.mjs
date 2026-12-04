@@ -59,7 +59,7 @@ const boot = async (page, ev) => {
 };
 
 test('capture the three venue states the sitting judges', async ({ page }) => {
-  test.skip(!process.env.VENUE_CAPTURE, 'render-first capture — set VENUE_CAPTURE=1 to run');
+  test.skip(!process.env.VENUE_CAPTURE, '[opt-in] render-first capture — set VENUE_CAPTURE=1 to run');
   test.setTimeout(300000);
   fs.mkdirSync(OUT, { recursive: true });
   const facts = [];

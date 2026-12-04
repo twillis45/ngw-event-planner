@@ -128,7 +128,7 @@ test('Remove is last and alone, names who goes, and Undo brings them back', asyn
 // The header, measured at the four approved widths (owner's fix 1).
 for (const [w, h] of [[390, 844], [834, 1194], [1024, 1366], [1440, 900]]) {
   test(`the header keeps the name on one line and the meta on one line at ${w}`, async ({ page }, info) => {
-    test.skip(info.project.name !== 'desktop', 'pins its own four widths; measured once, under desktop');
+    test.skip(info.project.name !== 'desktop', '[scope] pins its own four widths; measured once, under desktop');
     await page.setViewportSize({ width: w, height: h });
     await boot(page);
     const m = await page.locator('.sheet .vcard[data-vid="v1"] .vc-head').evaluate((head) => {

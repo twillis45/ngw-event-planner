@@ -5,7 +5,7 @@ import { test, expect, settled, openSectionByName, openPartMore } from './fixtur
 const RAIL = /tablet-land|tablet-tall|desktop|wide/;
 
 test('R3-3: a last day before the first day is refused, and says why', async ({ page }, testInfo) => {
-  test.skip(!RAIL.test(testInfo.project.name), 'the section rail exists at tablet-land and above');
+  test.skip(!RAIL.test(testInfo.project.name), '[scope] the section rail exists at tablet-land and above');
   await page.addInitScript(() => {
     window.__t = []; new MutationObserver(() => document.querySelectorAll('[role=status]').forEach((n) => { const x = (n.innerText || '').trim(); if (x && window.__t[window.__t.length - 1] !== x) window.__t.push(x); })).observe(document, { subtree: true, childList: true, characterData: true });
     if (localStorage.getItem('ngw-hostv2-last-event')) return;

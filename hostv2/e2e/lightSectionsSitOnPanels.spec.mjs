@@ -228,7 +228,7 @@ const raised = (scopeSel) => {
 const PARITY = ['Your money', 'Food, drinks & supplies', 'Your checklist', 'People you’re hiring', 'Space, seats', 'Guests'];
 
 test('dark sits its sections on the same panels as light, and The Day too', async ({ browser }, info) => {
-  test.skip(info.project.name !== 'mobile', 'pins its own 390 contexts; one run is the whole check');
+  test.skip(info.project.name !== 'mobile', '[scope] pins its own 390 contexts; one run is the whole check');
   test.setTimeout(120_000);
   const counts = {};
   for (const theme of ['light', 'dark']) {
@@ -254,7 +254,7 @@ test('dark sits its sections on the same panels as light, and The Day too', asyn
 });
 
 test('on the day, The Day shows the same panels in both themes', async ({ browser }, info) => {
-  test.skip(info.project.name !== 'mobile', 'pins its own 390 contexts; one run is the whole check');
+  test.skip(info.project.name !== 'mobile', '[scope] pins its own 390 contexts; one run is the whole check');
   test.setTimeout(90_000);
   const counts = {};
   for (const theme of ['light', 'dark']) {
@@ -291,7 +291,7 @@ test('dark: its sheet ground is the canvas and its panels are the raised --card'
 // the edge in both themes (measured on the built bundle). Every edged or filled
 // block on The Day keeps its text at least 8px off its own edge.
 test('The Day keeps its text off every panel edge, in both themes', async ({ browser }, info) => {
-  test.skip(info.project.name !== 'mobile', 'pins its own 390 contexts; one run is the whole check');
+  test.skip(info.project.name !== 'mobile', '[scope] pins its own 390 contexts; one run is the whole check');
   test.setTimeout(90_000);
   const tight = [];
   for (const theme of ['light', 'dark']) {

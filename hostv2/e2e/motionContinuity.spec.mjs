@@ -228,7 +228,7 @@ test('a list entrance plays on arrival and not on every redraw', async ({ page }
   // The rail is not up on a tall iPad (owner ruling 11/22/2026), so neither is
   // its collapse toggle; hasRail says where it is.
   test.skip(!hasRail(page.viewportSize()),
-    'needs the rail, whose collapse toggle is the re-render trigger this uses');
+    '[scope] needs the rail, whose collapse toggle is the re-render trigger this uses');
   await boot(page);
 
   // Open a sheet that carries a staggered list. Named, not indexed: the first

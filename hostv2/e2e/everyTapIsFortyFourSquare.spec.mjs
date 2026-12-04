@@ -64,7 +64,7 @@ const boot = async (page, url = '?elegant=1', event = EVENT) => {
 const SECTIONS = ['Calls to make', 'Space, seats & helpers', 'Who sits where'];
 
 test('the board, and the sections the audit measured, have no tap under 44x44', async ({ page }, info) => {
-  test.skip(!TOUCH.test(info.project.name), 'the 44x44 floor is a touch rule (UX_03 rule 2)');
+  test.skip(!TOUCH.test(info.project.name), '[scope] the 44x44 floor is a touch rule (UX_03 rule 2)');
   test.setTimeout(120_000);
   await boot(page);
   await settled(page);
@@ -83,7 +83,7 @@ test('the board, and the sections the audit measured, have no tap under 44x44', 
 });
 
 test('the headcount ask has no tap under 44x44', async ({ page }, info) => {
-  test.skip(!TOUCH.test(info.project.name), 'the 44x44 floor is a touch rule (UX_03 rule 2)');
+  test.skip(!TOUCH.test(info.project.name), '[scope] the 44x44 floor is a touch rule (UX_03 rule 2)');
   await boot(page, '?elegant=1', NO_COUNT);
   await settled(page);
   const chips = await page.locator('.app .chip').count();
@@ -92,7 +92,7 @@ test('the headcount ask has no tap under 44x44', async ({ page }, info) => {
 });
 
 test('the guest invite has no tap under 44x44', async ({ page }, info) => {
-  test.skip(!TOUCH.test(info.project.name), 'the 44x44 floor is a touch rule (UX_03 rule 2)');
+  test.skip(!TOUCH.test(info.project.name), '[scope] the 44x44 floor is a touch rule (UX_03 rule 2)');
   await boot(page, '?rsvp=' + EVENT.rsvpCode);
   await expect(page.locator('.inv2-sheet').first()).toBeVisible({ timeout: 20_000 });
   await page.waitForTimeout(2600);   // past the entrance animation
@@ -135,7 +135,7 @@ const viaMenu = async (page, label) => {
 
 test.describe('the controls audit 2 measured under 44 (390, touch)', () => {
   test.beforeEach(async ({ page }, info) => {
-    test.skip(info.project.name !== 'mobile', 'pinned to the 390 phone the audit measured');
+    test.skip(info.project.name !== 'mobile', '[scope] pinned to the 390 phone the audit measured');
     await page.setViewportSize({ width: 390, height: 844 });
   });
 

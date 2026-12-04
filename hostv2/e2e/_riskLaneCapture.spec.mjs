@@ -49,7 +49,7 @@ const boot = async (page) => {
 };
 
 test('capture the risk lane and the risks sheet', async ({ page }) => {
-  test.skip(!process.env.BOARD_CAPTURE, 'render-first capture — set BOARD_CAPTURE=1 to run');
+  test.skip(!process.env.BOARD_CAPTURE, '[opt-in] render-first capture — set BOARD_CAPTURE=1 to run');
   test.setTimeout(240000);
   fs.mkdirSync(OUT, { recursive: true });
 

@@ -5,6 +5,7 @@
 // shell resolves v16 first):  PATH="$(brew --prefix node)/bin:$PATH" npm run test:e2e
 import { defineConfig } from '@playwright/test';
 import { previewUrl } from './deployBase.mjs';
+const GUARD = ['./e2e/noSilentSkips.reporter.mjs'];
 
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
@@ -538,7 +539,11 @@ export default defineConfig({
   // two shards that have to produce ONE total. Gated on an env var rather than
   // on `process.env.CI` so a local `npx playwright test` still prints the list
   // it always did — and so the sandbox/self-hosted paths are unaffected.
-  reporter: process.env.PW_BLOB ? [['blob']] : [['list']],
+  // ── AND A SKIP MUST SAY WHY (12/4/2026) ───────────────────────────────
+  // GUARD fails the run on any skipped test whose skip names no reason from
+  // e2e/skipReasons.mjs. It rides beside blob in the shards, so the shard
+  // that skips silently is the shard that goes red.
+  reporter: process.env.PW_BLOB ? [['blob'], GUARD] : [['list'], GUARD],
   use: {
     // vite preview serves dist under the build base.
     baseURL: previewUrl(5233),

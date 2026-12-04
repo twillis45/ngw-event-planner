@@ -47,13 +47,13 @@ const addNames = async (page, lines) => {
 };
 
 test('a name already on the list is added AND named in the receipt', async ({ page }, testInfo) => {
-  test.skip(!RAIL.test(testInfo.project.name), 'one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
+  test.skip(!RAIL.test(testInfo.project.name), '[scope] one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
   const toasts = await addNames(page, ['Bea Chen', 'Ana Rivera']);
   expect(toasts.some((t) => /Ana Rivera is on the list twice/.test(t)), JSON.stringify(toasts)).toBe(true);
 });
 
 test('CONTROL — distinct names say nothing about twice', async ({ page }, testInfo) => {
-  test.skip(!RAIL.test(testInfo.project.name), 'one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
+  test.skip(!RAIL.test(testInfo.project.name), '[scope] one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
   const toasts = await addNames(page, ['Bea Chen', 'Jo Lane']);
   expect(toasts.some((t) => /twice/.test(t)), JSON.stringify(toasts)).toBe(false);
 });
@@ -85,11 +85,11 @@ test.describe('in the Guests kit', () => {
     return kit.locator('[data-done]');
   };
   test('a name already on the list is added AND named on the kit’s line', async ({ page }, testInfo) => {
-    test.skip(!RAIL.test(testInfo.project.name), 'one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
+    test.skip(!RAIL.test(testInfo.project.name), '[scope] one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
     await expect(await addInKit(page, ['Bea Chen', 'Ana Rivera'])).toContainText('Ana Rivera is on the list twice');
   });
   test('CONTROL — distinct names say nothing about twice', async ({ page }, testInfo) => {
-    test.skip(!RAIL.test(testInfo.project.name), 'one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
+    test.skip(!RAIL.test(testInfo.project.name), '[scope] one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
     await expect(await addInKit(page, ['Bea Chen', 'Jo Lane'])).not.toContainText('twice');
   });
 });

@@ -139,7 +139,7 @@ const menu = async (page, label) => {
 for (const theme of ['dark', 'light']) {
   test.describe(`the audit's P1 text reads (${theme})`, () => {
     test.beforeEach(async ({ page }, info) => {
-      test.skip(info.project.name !== 'mobile', 'measured at the phone the audit measured; tokens are covered at every width by the census');
+      test.skip(info.project.name !== 'mobile', '[scope] measured at the phone the audit measured; tokens are covered at every width by the census');
       await page.setViewportSize({ width: 390, height: 844 });
     });
 

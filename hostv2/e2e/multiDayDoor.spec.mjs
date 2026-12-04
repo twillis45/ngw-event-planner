@@ -34,7 +34,7 @@ const doors = async (page) => {
 };
 
 test('a spanning event opens the "Your days" door', async ({ page }) => {
-  test.skip(!page.viewportSize() || page.viewportSize().width < RAIL_MIN_WIDTH, 'reads the section doors (rail, or the tall iPad index)');
+  test.skip(!page.viewportSize() || page.viewportSize().width < RAIL_MIN_WIDTH, '[scope] reads the section doors (rail, or the tall iPad index)');
   await boot(page, 'test-multi-day');
   const names = await doors(page);
   expect(names.some((n) => /Your days/i.test(n)), `no "Your days" door among: ${names.join(' | ')}`).toBe(true);
@@ -44,14 +44,14 @@ test('a single-day event still does NOT', async ({ page }) => {
   // Red-proofs the gate. If the door rendered unconditionally the test above
   // would pass and the span would be doing no work at all — which, given the
   // door was invisible for months, is exactly the failure worth pinning.
-  test.skip(!page.viewportSize() || page.viewportSize().width < RAIL_MIN_WIDTH, 'reads the section doors (rail, or the tall iPad index)');
+  test.skip(!page.viewportSize() || page.viewportSize().width < RAIL_MIN_WIDTH, '[scope] reads the section doors (rail, or the tall iPad index)');
   await boot(page, 'my-crab-feast');
   const names = await doors(page);
   expect(names.some((n) => /Your days/i.test(n))).toBe(false);
 });
 
 test('the door lands on the per-day programme, not a dead tap', async ({ page }) => {
-  test.skip(!page.viewportSize() || page.viewportSize().width < RAIL_MIN_WIDTH, 'reads the section doors (rail, or the tall iPad index)');
+  test.skip(!page.viewportSize() || page.viewportSize().width < RAIL_MIN_WIDTH, '[scope] reads the section doors (rail, or the tall iPad index)');
   await boot(page, 'test-multi-day');
   await openSectionByName(page, 'Your days', { settle: 0 });
   await settled(page);

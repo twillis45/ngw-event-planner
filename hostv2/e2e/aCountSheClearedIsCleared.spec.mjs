@@ -40,7 +40,7 @@ const open = async (page) => {
 };
 
 test('deleting 10 and typing 15 saves 15', async ({ page }, testInfo) => {
-  test.skip(!RAIL.test(testInfo.project.name), 'one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
+  test.skip(!RAIL.test(testInfo.project.name), '[scope] one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
   const f = await open(page);
   await f.click();
   await page.keyboard.press('End');
@@ -53,7 +53,7 @@ test('deleting 10 and typing 15 saves 15', async ({ page }, testInfo) => {
 });
 
 test('clearing the field and leaving it keeps the count she had', async ({ page }, testInfo) => {
-  test.skip(!RAIL.test(testInfo.project.name), 'one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
+  test.skip(!RAIL.test(testInfo.project.name), '[scope] one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
   const f = await open(page);
   await f.click();
   await page.keyboard.press('End');

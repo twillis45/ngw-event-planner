@@ -43,7 +43,7 @@ const arrive = async (page, baseURL, w, h, q = '?elegant=1&shell=old') => {
 // and 1440.
 for (const [w, h] of [[390, 844], [1440, 900]]) {
   test(`?shell=old: at ${w}px the privacy notice is titled and lit, and the page behind it is not dimmed`, async ({ page, baseURL, isMobile }) => {
-    test.skip(isMobile && w > 500, 'desktop width on a desktop project only');
+    test.skip(isMobile && w > 500, '[scope] desktop width on a desktop project only');
     await arrive(page, baseURL, w, h);
     const toast = page.locator('.toast', { hasText: 'We count which parts of the app' });
     await expect(toast).toBeVisible({ timeout: 8000 });
@@ -76,7 +76,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
 // its Turn this off takes the tap and turns analytics off.
 for (const [w, h] of [[390, 844], [1194, 834], [1440, 900]]) {
   test(`new shell, ${w}x${h}: the privacy note is on the first screen, reachable, and Turn this off works`, async ({ page, baseURL, isMobile }) => {
-    test.skip(isMobile && w > 500, 'desktop widths on a desktop project only');
+    test.skip(isMobile && w > 500, '[scope] desktop widths on a desktop project only');
     await arrive(page, baseURL, w, h, '?elegant=1');
     const row = page.locator('[data-privacy-row]');
     await expect(row).toBeVisible({ timeout: 8000 });

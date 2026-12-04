@@ -39,13 +39,13 @@ const boot = async (page, guestMode) => {
 };
 
 test('a headcount host with five names and no replies reads 5 on the list', async ({ page }, testInfo) => {
-  test.skip(!RAIL.test(testInfo.project.name), 'one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
+  test.skip(!RAIL.test(testInfo.project.name), '[scope] one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
   const hero = await boot(page, 'count');
   expect(hero).toMatch(/Your people 5 on the list/);
 });
 
 test('CONTROL — a list host still sees the yes-count, not the list size', async ({ page }, testInfo) => {
-  test.skip(!RAIL.test(testInfo.project.name), 'one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
+  test.skip(!RAIL.test(testInfo.project.name), '[scope] one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
   const hero = await boot(page, 'list');
   expect(hero).toMatch(/Your people — no yes replies yet/);
 });

@@ -21,7 +21,7 @@ import { test, expect, settled, sheetSettled, openSectionByName, openPartMore } 
 const radius = (page, sel) => page.locator(sel).evaluate((n) => getComputedStyle(n).borderRadius);
 
 test.describe('frame corners at desktop', () => {
-  test.skip(({ viewport }) => !viewport || viewport.width < 1280, 'the desktop canvas only exists past the rail band');
+  test.skip(({ viewport }) => !viewport || viewport.width < 1280, '[scope] the desktop canvas only exists past the rail band');
 
   test('the splash takes the frame corner, not the phone bezel', async ({ page }) => {
     await page.addInitScript(() => {
@@ -90,7 +90,7 @@ test.describe('frame corners at desktop', () => {
 // the screen edge.
 test.describe('frame corners on touch', () => {
   test.use({ hasTouch: true });
-  test.skip(({ isMobile }) => isMobile, 'a phone-emulated project is not a tablet');
+  test.skip(({ isMobile }) => isMobile, '[scope] a phone-emulated project is not a tablet');
   for (const [w, h] of [[1180, 820], [1366, 1024]]) {
     test(`${w}x${h}: the frame, the splash and an open sheet are all square`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });

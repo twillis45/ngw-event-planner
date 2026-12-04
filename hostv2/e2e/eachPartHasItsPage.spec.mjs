@@ -276,7 +276,7 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
   // landscape, desktop and wide, the page starts 32px from the pane's edge and
   // runs up to the old sheet's 780px, never a centred column with a gap.
   test(`${at}: on a wide layout the page sits against the sidebar at the old sheet's width`, async ({ page }) => {
-    test.skip(vp[0] < 1024, 'phone and portrait keep their own frame');
+    test.skip(vp[0] < 1024, '[scope] phone and portrait keep their own frame');
     await boot(page, vp, PLANS.money);
     const kit = await open(page, 'Your money', 'money');
     const m = await kit.evaluate((root) => {
@@ -303,7 +303,7 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
   // was an empty band. There "Start to finish" stands open beside the page,
   // headed, with no fold row; below 1440 it stays folded to one row.
   test(`${at}: from 1440 Start to finish is its own open column beside the page`, async ({ page }) => {
-    test.skip(!!vp[2], 'the same frame in both shells; checked in today’s');
+    test.skip(!!vp[2], '[scope] the same frame in both shells; checked in today’s');
     for (const [plan, door, part] of [['money', 'Your money', 'money'], ['venue', 'Venue', 'venue'], ['food', FOOD, 'food']]) {
       await boot(page, vp, PLANS[plan]);
       const kit = page.locator(`[data-parts-kit="${part}"]`);

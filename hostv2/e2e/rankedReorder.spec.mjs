@@ -13,7 +13,7 @@
 import { test, expect, settled, RAIL_MIN_WIDTH, openSectionByName, partSurface, openPartMore } from './fixtures.mjs';
 
 test('a row that changes rank travels to its new place', async ({ page }) => {
-  test.skip(!page.viewportSize() || page.viewportSize().width < RAIL_MIN_WIDTH, 'uses the rail to change state');
+  test.skip(!page.viewportSize() || page.viewportSize().width < RAIL_MIN_WIDTH, '[scope] uses the rail to change state');
   await page.addInitScript(() => {
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     localStorage.setItem('ngw-welcomed', '1');
@@ -89,7 +89,7 @@ test('the decisions queue travels too, and its rows are not nested', async ({ pa
   // map; if any two of them nested, the outer transform would compound with the
   // inner one and a row would travel twice as far as it should. Cheap to check,
   // invisible by eye at 260ms.
-  test.skip(!page.viewportSize() || page.viewportSize().width < RAIL_MIN_WIDTH, 'reaches the sheet via the rail');
+  test.skip(!page.viewportSize() || page.viewportSize().width < RAIL_MIN_WIDTH, '[scope] reaches the sheet via the rail');
   await page.addInitScript(() => {
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     localStorage.setItem('ngw-welcomed', '1');

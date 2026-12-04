@@ -29,7 +29,7 @@ const open = async (page, section) => {
 const sheetText = (page) => page.evaluate(() => (([...document.querySelectorAll('[role=dialog], .sheet')].pop() || document.body).innerText || '').replace(/\s+/g, ' '));
 
 test('R2-10: an address is a place — no "No venue named yet" under it', async ({ page }, testInfo) => {
-  test.skip(!RAIL.test(testInfo.project.name), 'rail viewports');
+  test.skip(!RAIL.test(testInfo.project.name), '[scope] rail viewports');
   await open(page, 'Space, seats');
   // Space is a part page: the place's line is on its sheet, the page's ⋯
   // "Everything on one page" (flip triage C3). A no-op under ?parts=old.
@@ -41,7 +41,7 @@ test('R2-10: an address is a place — no "No venue named yet" under it', async 
 });
 
 test('R2-11: a vendor deadline on an event planned today is not "overdue", and never ISO', async ({ page }, testInfo) => {
-  test.skip(!RAIL.test(testInfo.project.name), 'rail viewports');
+  test.skip(!RAIL.test(testInfo.project.name), '[scope] rail viewports');
   await open(page, 'People you');
   const t = await sheetText(page);
   expect(t).not.toMatch(/overdue/i);
@@ -49,7 +49,7 @@ test('R2-11: a vendor deadline on an event planned today is not "overdue", and n
 });
 
 test('R2-17/18: Ask speaks the expected total and never says "crab" on a game night', async ({ page }, testInfo) => {
-  test.skip(!RAIL.test(testInfo.project.name), 'rail viewports');
+  test.skip(!RAIL.test(testInfo.project.name), '[scope] rail viewports');
   await open(page, 'Ask No Guesswork');
   await page.getByLabel('Your question').fill('Will $5,000 cover it?');
   await page.getByRole('button', { name: 'Ask', exact: true }).click();
@@ -60,7 +60,7 @@ test('R2-17/18: Ask speaks the expected total and never says "crab" on a game ni
 });
 
 test('R2-20: "$650" is a price; $1,000,000 is asked about once, then kept', async ({ page }, testInfo) => {
-  test.skip(!RAIL.test(testInfo.project.name), 'rail viewports');
+  test.skip(!RAIL.test(testInfo.project.name), '[scope] rail viewports');
   await open(page, 'People you');
   await page.getByText('Unnamed').first().click();
   const pay = page.getByLabel('What you agreed to pay').first();
@@ -94,7 +94,7 @@ test('R2-15: Vida\'s "team-oriented games" is recorded as her pick', async ({ pa
 // Owner request (11/6/2026): the host adds the games she has; each counts
 // toward the game library's need, and she can take one back off.
 test('her own games: added, counted toward the library, removable', async ({ page }, testInfo) => {
-  test.skip(!RAIL.test(testInfo.project.name), 'rail viewports');
+  test.skip(!RAIL.test(testInfo.project.name), '[scope] rail viewports');
   await open(page, 'Space, seats');
   await page.getByRole('button', { name: /game library/i }).first().click();
   const box = page.getByLabel('Add a game you have');
@@ -113,7 +113,7 @@ test('her own games: added, counted toward the library, removable', async ({ pag
 
 // Run 2 P3s that reach a screen.
 test('R2-21: an item the list already has is added, and the list says so', async ({ page }, testInfo) => {
-  test.skip(!RAIL.test(testInfo.project.name), 'rail viewports');
+  test.skip(!RAIL.test(testInfo.project.name), '[scope] rail viewports');
   await page.addInitScript(() => { window.__t = []; new MutationObserver(() => document.querySelectorAll('[role=status]').forEach((n) => { const x = (n.innerText || '').trim(); if (x && window.__t[window.__t.length - 1] !== x) window.__t.push(x); })).observe(document, { subtree: true, childList: true, characterData: true }); });
   await open(page, 'Food, drinks & supplies');
   // One food page (owner, 11/24/2026): no Shop tab; adding to the list is on the page.

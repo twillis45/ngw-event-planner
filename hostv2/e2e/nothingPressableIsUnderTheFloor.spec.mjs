@@ -169,7 +169,7 @@ test('PREMISE: there are pressable controls to judge', async ({ page }) => {
 });
 
 test('the host shell has nothing under the floor', async ({ page }, testInfo) => {
-  test.skip(!TOUCH_ONLY.test(testInfo.project.name), 'UX_03 scopes the 44px floor to touch viewports');
+  test.skip(!TOUCH_ONLY.test(testInfo.project.name), '[scope] UX_03 scopes the 44px floor to touch viewports');
   await seed(page);
   await page.goto('?elegant=1');
   await settled(page);
@@ -178,7 +178,7 @@ test('the host shell has nothing under the floor', async ({ page }, testInfo) =>
 });
 
 test('AND NEITHER DOES THE COCKPIT, which runs its own CSS', async ({ page }, testInfo) => {
-  test.skip(!TOUCH_ONLY.test(testInfo.project.name), 'UX_03 scopes the 44px floor to touch viewports');
+  test.skip(!TOUCH_ONLY.test(testInfo.project.name), '[scope] UX_03 scopes the 44px floor to touch viewports');
   // The surface the floor had never reached. Folds are opened so the
   // controls inside them are judged too — a closed <details> hides its
   // buttons from elementFromPoint entirely, and an unmeasured control is

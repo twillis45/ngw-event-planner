@@ -163,7 +163,7 @@ test.describe('the reconcile reaches the host', () => {
 });
 
 test('the crab swap, driven through the decision board itself', async ({ page }) => {
-  test.skip(!page.viewportSize() || page.viewportSize().width < RAIL_MIN_WIDTH, 'uses the rail to reach both sheets');
+  test.skip(!page.viewportSize() || page.viewportSize().width < RAIL_MIN_WIDTH, '[scope] uses the rail to reach both sheets');
 
   // THE ONE THAT WAS OPEN. Two earlier attempts produced a flaky test rather
   // than a failing feature and it was recorded as a gap rather than papered

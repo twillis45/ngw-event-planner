@@ -29,7 +29,7 @@ const addGuest = async (page, name) => {
 };
 
 test('a guest added in one tab survives an edit in the other', async ({ page, context }, testInfo) => {
-  test.skip(!RAIL.test(testInfo.project.name), 'one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
+  test.skip(!RAIL.test(testInfo.project.name), '[scope] one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
   await context.addInitScript((e) => {
     if (localStorage.getItem('ngw-hostv2-last-event')) return;
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e]));

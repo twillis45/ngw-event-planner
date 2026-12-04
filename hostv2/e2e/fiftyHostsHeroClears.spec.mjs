@@ -412,7 +412,7 @@ for (const p of PROFILES) {
     // minutes at 3 workers; CI's two shards run 26 minutes with 12% margin
     // (playwright.config.mjs), so the gate carries every tenth host — one per
     // order and both completion styles — and HERO_SWEEP=1 runs all fifty.
-    test.skip(!process.env.HERO_SWEEP && p.id % 10 !== 0, 'the full fifty run with HERO_SWEEP=1');
+    test.skip(!process.env.HERO_SWEEP && p.id % 10 !== 0, '[opt-in] the full fifty run with HERO_SWEEP=1');
     test.setTimeout(240_000);
     const fails = [];
     const log = [];

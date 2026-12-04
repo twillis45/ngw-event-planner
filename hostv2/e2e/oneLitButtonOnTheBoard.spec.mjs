@@ -271,7 +271,7 @@ test('?shell=old, Wanda: "Go with …" under our pick settles it, and the lead s
 // (860x430), and one where a wheel reaches the board's scroller. The walk
 // above checks the bar's words at every project; this checks the tap once.
 test('Dinner T-1: the pinned bar says the hero button’s words, and its tap makes that call', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'landscape', 'behaviour test, pinned to the 860x430 geometry');
+  test.skip(testInfo.project.name !== 'landscape', '[scope] behaviour test, pinned to the 860x430 geometry');
   test.setTimeout(60_000);
   await boot(page, { id: 'test-day-before-vendors' }, 'light');
   const go = page.locator('.hero [data-pick-go]');
@@ -294,7 +294,7 @@ test('Dinner T-1: the pinned bar says the hero button’s words, and its tap mak
 // the button's words, and a tap does what the button does (here it opens a
 // sheet), not a trip to The Day.
 test('Game Night day-of, ?elegant=0: the bar says the hero button’s words, and its tap does what the button does', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'landscape', 'behaviour test, pinned to the 860x430 geometry');
+  test.skip(testInfo.project.name !== 'landscape', '[scope] behaviour test, pinned to the 860x430 geometry');
   test.setTimeout(60_000);
   // Pinned to the old path (#417): there the button opens a sheet. Since the flip
   // it opens the Food part page, and the bar does the same; the bar's tap doing

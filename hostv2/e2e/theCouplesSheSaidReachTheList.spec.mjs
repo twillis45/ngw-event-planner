@@ -73,7 +73,7 @@ const boot = async (page, ev) => {
 };
 
 test('a stated pairing reaches the place she types the names', async ({ page }, testInfo) => {
-  test.skip(!RAIL.test(testInfo.project.name), 'one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
+  test.skip(!RAIL.test(testInfo.project.name), '[scope] one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
   await boot(page, EV);
   const hint = page.getByText(/You said 8 couples/i);
   await expect(hint).toBeVisible();
@@ -86,7 +86,7 @@ test('a stated pairing reaches the place she types the names', async ({ page }, 
 // nothing left to say. Same precedence bedroomsNeeded uses: a real roster
 // outranks a number typed once at intake.
 test('and it goes quiet the moment the roster records a pairing', async ({ page }, testInfo) => {
-  test.skip(!RAIL.test(testInfo.project.name), 'one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
+  test.skip(!RAIL.test(testInfo.project.name), '[scope] one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
   await boot(page, {
     ...EV,
     guests: [{ id: 'g1', name: 'Denise', coupleId: 'cp-1' },
@@ -98,7 +98,7 @@ test('and it goes quiet the moment the roster records a pairing', async ({ page 
 // AND IT NEVER APPEARS UNINVITED. No stated pairing, no hint — the whole
 // claim is "you said this", so with nothing said there is nothing to say.
 test('no stated pairing, no hint', async ({ page }, testInfo) => {
-  test.skip(!RAIL.test(testInfo.project.name), 'one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
+  test.skip(!RAIL.test(testInfo.project.name), '[scope] one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
   const { guestPairs, ...noPairs } = EV;
   await boot(page, { ...noPairs, id: 'E2E_nopairs' });
   await expect(page.getByText(/You said \d+ couples?/i)).toHaveCount(0);

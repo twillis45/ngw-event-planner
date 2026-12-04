@@ -46,7 +46,7 @@ const boot = async (page) => {
 // answer (there is no room for list AND detail at 1024 with a 200px rail),
 // which is why the CSS is gated the same way.
 test.describe('the roster detail panel at desktop', () => {
-  test.skip(({ viewport }) => !viewport || viewport.width < 1280, 'desktop-only surface');
+  test.skip(({ viewport }) => !viewport || viewport.width < 1280, '[scope] desktop-only surface');
 
   test('an opened guest renders BESIDE the list, and the list stays a table', async ({ page }) => {
     await boot(page);

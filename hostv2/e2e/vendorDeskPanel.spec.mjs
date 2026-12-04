@@ -25,7 +25,7 @@ const boot = async (page) => {
 };
 
 test.describe('the desktop detail panel', () => {
-  test.skip(({ viewport }) => !viewport || viewport.width < 1280, 'the dead third only exists at desktop');
+  test.skip(({ viewport }) => !viewport || viewport.width < 1280, '[scope] the dead third only exists at desktop');
 
   // THE OLD SHEET'S PANEL, ONE RELEASE MORE (owner, 12/1/2026). On the part
   // page (the default) an opened vendor is its own column beside the list, so

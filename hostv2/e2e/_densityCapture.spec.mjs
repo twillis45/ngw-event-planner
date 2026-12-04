@@ -19,7 +19,7 @@ import fs from 'node:fs';
 const OUT = new URL('../../review-artifacts/2026-09-24_hero_density/', import.meta.url).pathname;
 fs.mkdirSync(OUT, { recursive: true });
 
-test.skip(!process.env.DENSITY_CAPTURE, 'capture instrument — set DENSITY_CAPTURE=1 to run');
+test.skip(!process.env.DENSITY_CAPTURE, '[opt-in] capture instrument — set DENSITY_CAPTURE=1 to run');
 
 // 390px: the mobile-flagship geometry the density complaint was made against.
 test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });

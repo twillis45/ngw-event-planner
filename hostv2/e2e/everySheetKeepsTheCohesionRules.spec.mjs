@@ -94,7 +94,7 @@ const check = (found, where, project) => {
 
 test.describe('every sheet keeps the cohesion rules', () => {
   test.beforeEach(async ({}, info) => {
-    test.skip(!MEASURED.includes(info.project.name), 'measured at the four gate geometries');
+    test.skip(!MEASURED.includes(info.project.name), '[scope] measured at the four gate geometries');
   });
 
   test('the board', async ({ page }, info) => {
@@ -176,7 +176,7 @@ test.describe('every sheet keeps the cohesion rules', () => {
 // once, under the landscape project (touch on), on the same sheets.
 test.describe('nothing tappable is clipped at iPad Safari landscape, 1000x690', () => {
   test.beforeEach(async ({ page }, info) => {
-    test.skip(info.project.name !== 'landscape', 'pins its own 1000x690; measured once');
+    test.skip(info.project.name !== 'landscape', '[scope] pins its own 1000x690; measured once');
     await page.setViewportSize({ width: 1000, height: 690 });
   });
   const clipOnly = async (page, root, where) => {

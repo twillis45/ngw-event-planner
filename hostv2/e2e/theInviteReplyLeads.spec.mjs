@@ -113,7 +113,7 @@ test('nobody has replied yet: the invite says nothing about it', async ({ page }
 
 test('at 1024 and up the invite fills the window, and opening the form moves nothing already on screen', async ({ page }) => {
   const vw = page.viewportSize().width;
-  test.skip(vw < 1024, 'two columns start at 1024');
+  test.skip(vw < 1024, '[scope] two columns start at 1024');
   await open(page);
   const m = await page.evaluate(() => {
     const s = document.querySelector('.inv2-sheet').getBoundingClientRect();

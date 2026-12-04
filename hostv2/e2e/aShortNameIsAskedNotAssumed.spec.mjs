@@ -43,7 +43,7 @@ const open = async (page) => {
 };
 
 test('"Same person" moves the reply onto Eve Brooks and the row goes', async ({ page }, testInfo) => {
-  test.skip(!RAIL.test(testInfo.project.name), 'one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
+  test.skip(!RAIL.test(testInfo.project.name), '[scope] one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
   const ask = await open(page);
   await ask.getByRole('button', { name: 'Same person' }).click();
   await expect.poll(async () => (await stored(page)).length).toBe(2);
@@ -53,7 +53,7 @@ test('"Same person" moves the reply onto Eve Brooks and the row goes', async ({ 
 });
 
 test('"Different people" keeps both and does not ask again', async ({ page }, testInfo) => {
-  test.skip(!RAIL.test(testInfo.project.name), 'one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
+  test.skip(!RAIL.test(testInfo.project.name), '[scope] one tap to Guests: the rail from tablet-land, the bar’s index on a tall iPad');
   const ask = await open(page);
   await ask.getByRole('button', { name: 'Different people' }).click();
   await expect.poll(async () => (await stored(page)).find((g) => g.id === 'g-rsvp-k1').maybeSameAs).toBeUndefined();

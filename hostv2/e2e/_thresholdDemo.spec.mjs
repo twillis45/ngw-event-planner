@@ -44,7 +44,7 @@ fs.mkdirSync(OUT, { recursive: true });
 // skip in the body, which works but only AFTER the `page` fixture has launched
 // a browser — so a guarded-off capture still pays for a browser start on every
 // CI run. Declared here it is evaluated before fixtures and costs nothing.
-test.skip(!process.env.THRESHOLD_DEMO, 'capture instrument — set THRESHOLD_DEMO=1 to run');
+test.skip(!process.env.THRESHOLD_DEMO, '[opt-in] capture instrument — set THRESHOLD_DEMO=1 to run');
 
 test.use({
   viewport: { width: 393, height: 852 },

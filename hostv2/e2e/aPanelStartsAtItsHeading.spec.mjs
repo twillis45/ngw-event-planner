@@ -53,7 +53,7 @@ const headingGaps = (page) => page.evaluate(() => {
 
 test.describe('a panel starts at its heading', () => {
   test.beforeEach(async ({}, info) => {
-    test.skip(info.project.name !== 'mobile', 'one geometry: the rule is the same at every width');
+    test.skip(info.project.name !== 'mobile', '[scope] one geometry: the rule is the same at every width');
   });
   for (const door of DOORS) {
     test(door, async ({ page }) => {

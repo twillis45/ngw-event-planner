@@ -72,7 +72,7 @@ const viaMenu = async (page, label) => {
 for (const [w, h] of [[390, 844], [834, 1194]]) {
   test.describe(`light has no cool ground (${w}x${h})`, () => {
     test.beforeEach(async ({ page }, info) => {
-      test.skip(info.project.name !== 'mobile', 'pins its own two geometries');
+      test.skip(info.project.name !== 'mobile', '[scope] pins its own two geometries');
       await page.setViewportSize({ width: w, height: h });
     });
 

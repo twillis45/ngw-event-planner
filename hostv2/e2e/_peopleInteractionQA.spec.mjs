@@ -17,7 +17,7 @@ import fs from 'node:fs';
 const OUT = new URL('../../review-artifacts/2026-10-20_people_art_direction/', import.meta.url).pathname;
 fs.mkdirSync(OUT, { recursive: true });
 
-test.skip(!process.env.PEOPLE_QA, 'diagnostic — set PEOPLE_QA=1 to run');
+test.skip(!process.env.PEOPLE_QA, '[opt-in] diagnostic — set PEOPLE_QA=1 to run');
 test.describe.configure({ timeout: 600_000 });
 
 const dateIn = (d) => { const t = new Date(); t.setDate(t.getDate() + d); return t.toISOString().slice(0, 10); };

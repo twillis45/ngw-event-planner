@@ -17,7 +17,7 @@ const frame = (page) => page.evaluate(() => {
 });
 
 // Desktop windows only: a phone-emulated project at these widths is not a desktop.
-test.skip(({ isMobile }) => isMobile);
+test.skip(({ isMobile }) => isMobile, '[scope] desktop windows only: a phone-emulated project is not a desktop');
 
 for (const [w, h] of [[1440, 900], [1920, 1080]]) {
   test(`at ${w}px, lodging sits in the same frame as a section`, async ({ page }) => {

@@ -27,7 +27,7 @@ import fs from 'node:fs';
 const OUT = new URL('../../review-artifacts/2026-10-20_people_art_direction/', import.meta.url).pathname;
 fs.mkdirSync(OUT, { recursive: true });
 
-test.skip(!process.env.PEOPLE_ART, 'capture instrument — set PEOPLE_ART=1 to run');
+test.skip(!process.env.PEOPLE_ART, '[opt-in] capture instrument — set PEOPLE_ART=1 to run');
 test.describe.configure({ timeout: 900_000 });
 
 // Any absolute URL works — nothing serves it; the route below fulfills it.

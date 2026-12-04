@@ -33,7 +33,7 @@ import fs from 'node:fs';
 const OUT = new URL('../../review-artifacts/2026-10-20_people_baseline_vs_redesign/', import.meta.url).pathname;
 fs.mkdirSync(OUT, { recursive: true });
 
-test.skip(!process.env.PEOPLE_COMPARE, 'capture instrument — set PEOPLE_COMPARE=1 to run');
+test.skip(!process.env.PEOPLE_COMPARE, '[opt-in] capture instrument — set PEOPLE_COMPARE=1 to run');
 test.describe.configure({ timeout: 180_000 });
 
 const dateIn = (d) => {

@@ -32,7 +32,7 @@ test('capture the surfaces this sitting judges', async ({ page }) => {
   // blocks running the file by explicit path, which makes the tool unusable.
   // An env guard keeps it one cheap skip per project and one command to run:
   //   BOARD_CAPTURE=1 npx playwright test e2e/_boardCapture.spec.mjs --project=desktop
-  test.skip(!process.env.BOARD_CAPTURE, 'render-first capture — set BOARD_CAPTURE=1 to run');
+  test.skip(!process.env.BOARD_CAPTURE, '[opt-in] render-first capture — set BOARD_CAPTURE=1 to run');
   test.setTimeout(240000);
   fs.mkdirSync(OUT, { recursive: true });
   for (const [name, w, h] of VIEWPORTS) {

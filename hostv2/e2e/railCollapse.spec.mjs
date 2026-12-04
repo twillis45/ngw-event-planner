@@ -39,7 +39,7 @@ const boot = async (page) => {
 test.describe('section rail collapse', () => {
   // Where the rail is up: from 1024 wide, but not on a tall iPad (owner ruling
   // 11/22/2026 — a portrait tablet has the docked bar, not the rail).
-  test.skip(({ viewport }) => !hasRail(viewport), 'no rail below 1024 or on a tall iPad');
+  test.skip(({ viewport }) => !hasRail(viewport), '[scope] no rail below 1024 or on a tall iPad');
 
   test('narrows to icons, keeps every door named and hittable, and remembers', async ({ page }) => {
     await boot(page);
@@ -160,7 +160,7 @@ test.describe('section rail collapse', () => {
 // asserts the OUTCOME — the rail does not move — rather than the declaration,
 // so it holds no matter which rule a future change touches.
 test.describe('the rail does not drift', () => {
-  test.skip(({ viewport }) => !hasRail(viewport), 'desktop-only surface');
+  test.skip(({ viewport }) => !hasRail(viewport), '[scope] desktop-only surface');
 
   test('walking every section leaves the rail exactly where it started', async ({ page }) => {
     await boot(page);
@@ -200,7 +200,7 @@ test.describe('the rail does not drift', () => {
 // gives up must land in the content column.
 test.describe('section rail collapse on touch', () => {
   test.use({ hasTouch: true });
-  test.skip(({ isMobile }) => isMobile, 'a phone-emulated project is not a tablet');
+  test.skip(({ isMobile }) => isMobile, '[scope] a phone-emulated project is not a tablet');
   test('at 1366x1024 the frame stays the screen and the board takes the freed width', async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 1024 });
     await boot(page);
