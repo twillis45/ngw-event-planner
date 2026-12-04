@@ -1,0 +1,31 @@
+same after@1194
+same after@1440
+same after@390
+same create@1194
+same create@1440
+same create@390
+same food@1194
+same food@1440
+same food@390
+same guests@1194
+same guests@1440
+same guests@390
+DIFF invite@1194 marks [] heads -["The message they get","The page they open","Rules","Plus-ones","Kids","Ask for mailing addresses","Gifts"] +[] ctrls -["As written","Tighter","Warmer","Playful","Formal","Save this version","Edit the words","Design this page Layout, your message, who it’s from, colors"] +["Change how it looks","Message As written","Rules Plus-ones yes · Kids yes · Replies by Dec #","Design Today’s cream"] errs 0->0
+DIFF invite@1440 marks [] heads -["The message they get","The page they open","Rules","Plus-ones","Kids","Ask for mailing addresses","Gifts"] +[] ctrls -["As written","Tighter","Warmer","Playful","Formal","Save this version","Edit the words","Design this page Layout, your message, who it’s from, colors"] +["Change how it looks","Message As written","Rules Plus-ones yes · Kids yes · Replies by Dec #","Design Today’s cream"] errs 0->0
+DIFF invite@390 marks [] heads -["The message they get","The page they open","Rules","Plus-ones","Kids","Ask for mailing addresses","Gifts"] +[] ctrls -["As written","Tighter","Warmer","Playful","Formal","Save this version","Edit the words","Design this page Layout, your message, who it’s from, colors"] +["Change how it looks","Message As written","Rules Plus-ones yes · Kids yes · Replies by Dec #","Design Today’s cream"] errs 0->0
+same money@1194
+same money@1440
+same money@390
+same search@1194
+same search@1440
+same search@390
+same settings@1194
+same settings@1440
+same settings@390
+same sign-in@1194
+same sign-in@1440
+same sign-in@390
+same the-day@1194
+same the-day@1440
+same the-day@390
+DIFFS 3
