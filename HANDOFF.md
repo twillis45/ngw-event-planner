@@ -55,6 +55,9 @@ Before that, 2026-11-02 (sixtieth entry:
   - Instances the sweeps found: (b) The Day at 1194 drew "Sample · Menu" ☰ beside the sidebar; (c) dark "Who's confirmed" at 12px. Both red on `4b59ff0`, green here. (a) found none beyond the reported Next step bar. Noted, not changed: at 820 a section or part opens as a sheet over the pane, so the pane bar beneath (scrimmed) still reads the place under it.
 - **Screens:** `hostv2/review-shots/2026-12-04-ipad-shell-nits/` (before/after at 1194 and 390, dark and light; 390 and 820 are pixel-identical before and after; plus the sweep's two finds at 1194 dark, `*-the-day.png` and `*-whos-confirmed.png`, before = `4b59ff0`).
 - **whatsNew:** "A tidier iPad screen", no `through` (the coordinator sets it at release).
+- **Known limits (coordinator rulings, 12/4):**
+  - The ☰ stays beside the sidebar from 1280 up; removing it on desktop is parked for an owner ruling (pinned tests above stay as they are).
+  - A 13" iPad Pro held sideways (1366 wide) is `desktop` for now, so it keeps the ☰ beside the sidebar.
 
 ## December 3, 2026 (evening) — pescatarians alone get a fish main (branch `pescatarian-fish-main`, not merged)
 

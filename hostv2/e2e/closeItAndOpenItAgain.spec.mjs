@@ -27,7 +27,7 @@
 // registration, in test/offlineShell.test.mjs — the controller gate, the
 // already-waiting case, and installing → installed. Both halves are needed;
 // neither is the whole thing.
-import { test, expect } from './fixtures.mjs';
+import { test, expect, untilInPage } from './fixtures.mjs';
 
 const seed = async (page) => {
   await page.addInitScript(() => {
@@ -52,10 +52,12 @@ const seed = async (page) => {
 // simply lost: the line never appeared and the failure looked like a broken
 // feature. The app's own mount is the thing to wait for.
 const controlled = async (page) => {
-  await page.waitForFunction(async () => {
+  // Awaited for real (12/4/2026): waitForFunction reads an async predicate's
+  // Promise as truthy and does not wait (see untilInPage in fixtures.mjs).
+  await untilInPage(page, async () => {
     const r = await navigator.serviceWorker.getRegistration();
     return !!(r && r.active);
-  }, null, { timeout: 20000 });
+  }, 20000);
   await page.reload();
   await page.waitForFunction(() => !!navigator.serviceWorker.controller,
     null, { timeout: 20000 });
