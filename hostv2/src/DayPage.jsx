@@ -35,8 +35,13 @@ export default function DayPage(props) {
     nudgeFor, openCues, openDraft, outdoor, patchEvent, profile, ros, rosBasis, rosDragId, rosNudge,
     rosOverId, rosOverlaps, rosRowFromPoint, rosState, rowEnter, setDayIdx, setDayView, setDayofDoneOpen,
     setDayofHidden, setRosDragId, setRosOverId, setSheet, setTimeEditIds, solemn, stage, timeEditIds, toast,
-    toggleTask, ttHead, vf, writeRosCue, writeStartTime, wx
+    toggleTask, ttHead, vf, writeRosCue, writeStartTime, wx, shellTabs
   } = props;
+  // THE DAY'S TOP ROW (owner-approved renders 12/4/2026; UX_12 §4): on the
+  // phone's new shell The Day opens with its large title, like every section,
+  // and the row holds the round Search button at its right (HostShellV2,
+  // data-phone-search), in the same place as on the other three tabs.
+  const dayHead = shellTabs ? <div className="day-head" data-day-head><h2 className="day-title">The Day</h2></div> : null;
   // The live day's path folds to one row; it opens in place (?parts=new).
   const [pathOpen, setPathOpen] = useState(false);
   // After the doors open the day-of card steps aside; its path step still opens it (?parts=new).
@@ -304,6 +309,7 @@ export default function DayPage(props) {
               walkthrough preview any other day ══════════ */}
           {stage === 'day' && liveDay && (
             <section className="day-sec" role="main">
+              {dayHead}
               {/* DAY-OF NAV DEAD-END (host report 2026-09-13, "no way to get back from
                   day of"): elegantMode hides the floating dock (.dock.dock-retired{display:none})
                   and its documented replacement — the .ev-eyebrow "Menu" button that opens
@@ -576,6 +582,7 @@ export default function DayPage(props) {
           )}
           {stage === 'day' && !liveDay && (
             <section className="day-sec" role="main">
+              {dayHead}
               {/* Same day-of nav dead-end fix as the liveDay branch above — see
                   that comment. This is the branch a same-day event with no ROS
                   times set yet actually renders (host-confirmed dead end). */}
