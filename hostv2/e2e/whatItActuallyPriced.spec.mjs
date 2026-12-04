@@ -19,7 +19,7 @@
 //
 // DRIVEN, BECAUSE JEST CANNOT EXECUTE hostv2. src/lib/__tests__/threeLayersOfPrice.test.js
 // proves the gate; only a browser proves the sheet obeys it.
-import { test, expect, settled, sheetSettled } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, toFoodSheet } from './fixtures.mjs';
 
 // ─── THE SHELF PRICE'S DETAIL IS IN THE OPENED ITEM (owner, 11/24/2026) ─────
 // The row keeps the store, the shelf price, its size and "sale"; the "was"
@@ -101,8 +101,12 @@ const openPriced = async (page, description) => {
   });
   await page.goto('?elegant=1');
   await settled(page);
-  await tapText(page, "what you.?re serving|\\? · \\d+ open");   // the food call by its own question (cohesion F2)
-  await sheetSettled(page);
+  // The food page keeps the list one tap down since #417 (flip triage C2):
+  // Food from its door, then its ⋯ "Everything on one page" (toFoodSheet), the
+  // path threeLayersOfPrice took. On the old path the store probe found
+  // nothing and every test here skipped as "unconfigured".
+  await openSectionByName(page, /Food, drinks & supplies/);
+  await toFoodSheet(page);
   // The list sits behind the Shop tab now (it used to be one tap from the
   // food sheet); without this tap the store button is never found and every
   // test here skipped as "unconfigured".

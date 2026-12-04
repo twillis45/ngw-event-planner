@@ -7,7 +7,7 @@
 // only a browser proves the Shop tab shows it, once, above the drinks.
 //
 // Owner, 11/24/2026: option A (word check) now; note wording approved.
-import { test, expect, settled, sheetSettled } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, toFoodSheet } from './fixtures.mjs';
 
 const tapText = (page, src) => page.evaluate((s) => {
   const rx = new RegExp(s, 'i');
@@ -71,8 +71,12 @@ const openPriced = async (page, barProduct) => {
   });
   await page.goto('?elegant=1');
   await settled(page);
-  await tapText(page, "what you.?re serving|\\? · \\d+ open");
-  await sheetSettled(page);
+  // The food page keeps the list one tap down since #417 (flip triage C2):
+  // Food from its door, then its ⋯ "Everything on one page" (toFoodSheet), the
+  // path threeLayersOfPrice took. On the old path the store probe found
+  // nothing and every test here skipped as "unconfigured".
+  await openSectionByName(page, /Food, drinks & supplies/);
+  await toFoodSheet(page);
   // The list sits behind the Shop tab now (it used to be one tap from the
   // food sheet); without this tap the store button is never found and every
   // test here skipped as "unconfigured".
