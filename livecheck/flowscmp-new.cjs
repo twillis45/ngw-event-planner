@@ -1,7 +1,10 @@
 // Diff two flows-new.cjs runs. Usage: node livecheck/flowscmp-new.cjs <baseline flows.json> <new flows.json>
 const fs = require('fs');
 const [A, B] = process.argv.slice(2).map((f) => JSON.parse(fs.readFileSync(f, 'utf8')));
-const sd = (a = [], b = []) => { const x = new Set(a), y = new Set(b); return { gone: [...x].filter((v) => !y.has(v)), added: [...y].filter((v) => !x.has(v)) }; };
+// The version line carries the build's short sha (digits already masked): normalize it so a deploy alone isn't a change.
+const N = (v) => String(v).replace(/\([0-9a-f#]{7}\)/g, '(sha)');
+const sd = (a = [], b = []) => { a = a.map(N); b = b.map(N); return sd0(a, b); };
+const sd0 = (a = [], b = []) => { const x = new Set(a), y = new Set(b); return { gone: [...x].filter((v) => !y.has(v)), added: [...y].filter((v) => !x.has(v)) }; };
 let diffs = 0;
 for (const k of [...new Set([...Object.keys(A), ...Object.keys(B)])].sort()) {
   const a = A[k], b = B[k]; if (!a || !b) { console.log(`${!a ? 'NEW ' : 'GONE'} ${k}`); diffs++; continue; }
