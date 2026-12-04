@@ -19,7 +19,7 @@ import { openedLine, openDayLine } from '@app/lib/guestInbox';
 import { draftGuestBrief } from '@app/lib/doItForMe';
 import { getLastSyncTime } from '@app/lib/api/syncState';
 import {
-  useGuestUpdates, useGuestQuestions, updatesRoom, updatesReachLine, updatesLimitLine, updatesFailedLine,
+  useGuestUpdates, useGuestQuestions, questionBusyLine, updatesRoom, updatesReachLine, updatesLimitLine, updatesFailedLine,
   postingLine, postAndEmailLabel, firstName, inboxWhy, replyHintLine, UPDATE_PLACEHOLDER, replyPlaceholder,
   updateFromPlan, textItHref, usePhotosWaiting,
 } from '@app/lib/guestUpdatesKit';
@@ -118,6 +118,9 @@ function ThreadSheet({ q, onDone }) {
         <p className="fine" data-reply-email>{replyHintLine(t)}</p>
         <button className="primary" data-reply-send disabled={!!q.busy || !q.draft.trim()} onClick={q.reply}>{q.busy === 'reply' ? 'Sending…' : 'Send your reply'}</button>
       </>)}
+      {/* The wait is said in the thread, by what it is doing (G68, 11/19/2026),
+          as on the old Guest list: theHostAnswersGuestQuestions' default path. */}
+      {q.busy && <p className="fine" role="status" data-busy-line>{questionBusyLine(q.busy, t.guest_name)}</p>}
       {q.err && <p className="fine warn" role="alert">{q.err}</p>}
       {q.line && <p className="done" role="status" data-reply-status>{q.line}</p>}
       <button className="link" data-block disabled={!!q.busy} onClick={() => q.block(!t.blocked)}>{t.blocked ? 'Unblock ' + f : 'Block ' + f + '’s questions'}</button>
@@ -162,8 +165,8 @@ function Opens({ eventId }) {
     <section data-invite-opens>
       <h3 className="sh">Who opened the invite</h3>
       {!named.length && !days.length ? <p className="fine">No one has opened the invite link yet.</p> : (<>
-        {named.length > 0 && <div className="grp">{named.map((l, i) => <div className="row" key={i}>{l}</div>)}</div>}
-        {days.length > 0 && <><p className="fine">Everyone, by day (not named):</p><div className="grp">{days.map((l, i) => <div className="row" key={i}>{l}</div>)}</div></>}
+        {named.length > 0 && <div className="grp">{named.map((l, i) => <div className="row" key={i} data-opened-guest>{l}</div>)}</div>}
+        {days.length > 0 && <><p className="fine">Everyone, by day (not named):</p><div className="grp">{days.map((l, i) => <div className="row" key={i} data-opened-day>{l}</div>)}</div></>}
         <p className="fine">A name shows only after that guest replied or asked a question. Opening isn’t reading.</p>
       </>)}
     </section>

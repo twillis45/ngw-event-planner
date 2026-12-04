@@ -99,7 +99,28 @@ for (const theme of ['light', 'dark']) {
 // ── 2. Tap targets at 390 ──────────────────────────────────────────────────
 const boxOf = (loc) => loc.evaluate((e) => { const r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; });
 
-test('Food, 390: "What’s in the estimate" is a 44px target', async ({ page }) => {
+// TWO PATHS (the flip, 12/4/2026): "What’s in the estimate" is on the old
+// Food sheet, so that test is pinned '?parts=old'. On the default Food page the
+// estimate's own disclosure is "How we got this"; the test after it holds that
+// one to the same 44px.
+test('?parts=old · Food, 390: "What’s in the estimate" is a 44px target', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const EV = { id: 'cust-w7-food', name: 'Game night', type: 'gameNight', date: dateIn(10), guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', budget: [], vendors: [], guests: [], timeline: [] };
+  await page.addInitScript((e) => {
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, EV);
+  await page.goto('?elegant=1&parts=old');
+  await settled(page);
+  await openSectionByName(page, 'Food, drinks & supplies');
+  await settled(page);
+  const b = page.getByRole('button', { name: /^What’s in the estimate$/ }).first();
+  await b.scrollIntoViewIfNeeded();
+  const r = await boxOf(b);
+  expect(r.h, JSON.stringify(r)).toBeGreaterThanOrEqual(44);
+});
+
+test('the default path · Food, 390: the estimate’s "How we got this" is a 44px target', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const EV = { id: 'cust-w7-food', name: 'Game night', type: 'gameNight', date: dateIn(10), guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', budget: [], vendors: [], guests: [], timeline: [] };
   await page.addInitScript((e) => {
@@ -110,7 +131,8 @@ test('Food, 390: "What’s in the estimate" is a 44px target', async ({ page }) 
   await settled(page);
   await openSectionByName(page, 'Food, drinks & supplies');
   await settled(page);
-  const b = page.getByRole('button', { name: /^What’s in the estimate$/ }).first();
+  const b = page.locator('[data-part-lead] [data-how]');
+  await expect(b).toHaveText('How we got this');
   await b.scrollIntoViewIfNeeded();
   const r = await boxOf(b);
   expect(r.h, JSON.stringify(r)).toBeGreaterThanOrEqual(44);

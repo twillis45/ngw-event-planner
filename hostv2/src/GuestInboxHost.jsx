@@ -26,7 +26,7 @@ import {
 } from '@app/lib/api/guestPhotos';
 import { track as trackEvent, EVENTS as ANALYTICS } from '@app/lib/analytics';
 import { openedLine, openDayLine } from '@app/lib/guestInbox';
-import { useGuestQuestions, firstName, inboxWhy, replyPlaceholder } from '@app/lib/guestUpdatesKit';
+import { useGuestQuestions, firstName, inboxWhy, replyPlaceholder, questionBusyLine } from '@app/lib/guestUpdatesKit';
 import { PhotoShareControls } from './GuestPhotosV2.jsx';
 import PhotoViewer from './PhotoViewer.jsx';
 import { instagramTagUrl } from '@app/lib/photoShare';
@@ -84,8 +84,7 @@ export function HostQuestions({ eventId, onWaiting }) {
                       </button>
                       <button className="mini" onClick={close}>Close</button>
                     </div>
-                    {busy && <BusyLine>{busy === 'reply' ? `Sending your reply to ${first(t.guest_name)}…`
-                      : busy === 'block' ? `Blocking ${first(t.guest_name)}’s questions…` : `Letting ${first(t.guest_name)} ask again…`}</BusyLine>}
+                    {busy && <BusyLine>{questionBusyLine(busy, t.guest_name)}</BusyLine>}
                     {/* The outcome sits in the thread it belongs to (attention audit
                         11/18/2026) — it used to land under the whole list. */}
                     {err && <p className="grounding" role="alert" style={{ margin: '6px 0 0', color: 'var(--danger)' }}>{err}</p>}
