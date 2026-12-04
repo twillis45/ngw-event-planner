@@ -3,15 +3,9 @@
     "date": "2026-12-04",
     "headline": "Your shopping list, ready for the store",
     "bullets": [
-      "One receipt total for a trip now takes off any price you already typed, and any item you added with its own price, before sharing the rest across items still at an estimate. A receipt total smaller than what you already entered is turned away with a short note.",
-      "When a store’s package size works out in your list’s own amounts, like wings in 3-lb packs, the list uses that store’s total, shows the math, and counts it. Where it can’t, like chips counted in servings, the estimate counts and the shelf price sits under it.",
-      "The bar at the bottom shows what you’ve paid and what is still an estimate. Items priced together, like chips and dips, each get their share.",
-      "Share sits beside “The list” and opens one sheet: Copy, Mail, Messages, Print, and a search on Instacart. One line says which prices the list uses, with Change beside it, and “All stores” opens a short menu of where you’re shopping.",
-      "Notes like “Essential” or a diet warning sit beside the amount as plain words. Only a real warning, like a dish a guest can’t eat, is in amber.",
-      "On a phone, swipe an item right to mark it bought, with Undo, or left to skip it (or remove an item you added). “Done at” a store marks the rest bought, folds that store to one line, and offers the next store with items left.",
-      "On an iPad turned sideways, an item opens in its own pane beside the list, with its one action at the top. With a store picked, “Buy it at” names that store. Skip is gray; Remove, for an item you added, is red.",
-      "When your expected total runs over your budget, trim mode shows how far over you are, lists the biggest costs first, and says what each skip took off, with Undo. The line turns green once you’re inside your budget.",
-      "Turning an iPad with a page open no longer slides that page in again from the bottom, so your running total stays on screen."
+      "Your list’s total is honest: a store’s price counts when its package size works out in your list’s amounts, the bar at the bottom shows what you’ve paid and what is still an estimate, and one receipt total no longer counts a price you already typed twice.",
+      "At the store, swipe an item right to mark it bought, with Undo, or left to skip it. “Done at” a store marks the rest bought and offers the next store. On an iPad turned sideways, an item opens in its own pane beside the list, and turning the iPad keeps your total on screen.",
+      "When your expected total runs over your budget, trim mode lists the biggest costs first and says what each skip takes off, until you’re back inside your budget."
     ]
   },
   {
