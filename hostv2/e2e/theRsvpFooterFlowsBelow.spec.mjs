@@ -76,9 +76,9 @@ for (const theme of ['light', 'dark']) {
 // ── B: who sees a guest's question ──────────────────────────────────────────
 const askLine = (page) => page.locator('[data-guest-ask] p.grounding').first();
 
-test('the "Ask your host" line names the host and anyone hosting with them', async ({ page }) => {
+test('the "Ask your host" line names the host and any co-hosts', async ({ page }) => {
   await open(page, [390, 844], 'light');
-  await expect(askLine(page)).toHaveText('A question about the day — parking, timing, what to bring. Only Vida and anyone hosting with them can see it.');
+  await expect(askLine(page)).toHaveText('A question about the day — parking, timing, what to bring. Only Vida and any co-hosts can see it.');
 });
 
 test('with no host name, the "Ask your host" line says your hosts', async ({ page }) => {

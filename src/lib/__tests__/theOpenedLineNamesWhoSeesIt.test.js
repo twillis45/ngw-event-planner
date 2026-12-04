@@ -7,7 +7,7 @@
 import { rsvpOpenedLine } from '../rsvpContactLine';
 
 test('with the host’s first name', () => {
-  expect(rsvpOpenedLine('Vida')).toBe('Vida and anyone hosting with them can see when you last opened this invite.');
+  expect(rsvpOpenedLine('Vida')).toBe('Vida and any co-hosts can see when you last opened this invite.');
 });
 
 test('with no host name', () => {

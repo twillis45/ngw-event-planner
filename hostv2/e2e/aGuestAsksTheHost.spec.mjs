@@ -139,7 +139,7 @@ test('the email checkbox is prominent, directly under the email, unchecked, and 
 test('opening the invite is recorded once, and the page says so — never "read" or "seen"', async ({ page }) => {
   const calls = await serve(page);
   await open(page);
-  await expect(page.locator('[data-opened-disclosure]')).toHaveText('Vida and anyone hosting with them can see when you last opened this invite.');
+  await expect(page.locator('[data-opened-disclosure]')).toHaveText('Vida and any co-hosts can see when you last opened this invite.');
   await expect.poll(() => calls.opened.length).toBe(1);
   expect(calls.opened[0].device_id.length).toBeGreaterThanOrEqual(16);
   // A stranger with no reply yet is not identified.

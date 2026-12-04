@@ -5,7 +5,7 @@
 export function rsvpContactLine(hostFirst) {
   const name = String(hostFirst || '').trim();
   return name
-    ? `Optional. ${name} will use this to send you updates and day-of details. Only ${name} and anyone hosting with them can see it.`
+    ? `Optional. ${name} will use this to send you updates and day-of details. Only ${name} and any co-hosts can see it.`
     : 'Optional. Your host will use this to send you updates and day-of details. Only your hosts can see it.';
 }
 
@@ -13,7 +13,7 @@ export function rsvpContactLine(hostFirst) {
  *  the who-sees-it clause follows the host's name (coordinator, 12/3/2026). */
 export function rsvpReplyNote(hostFirst) {
   const name = String(hostFirst || '').trim();
-  const who = name ? `Only ${name} and anyone hosting with them see it` : 'Only your hosts see it';
+  const who = name ? `Only ${name} and any co-hosts see it` : 'Only your hosts see it';
   return `Your reply goes straight to your host’s plan — nothing to install, no account. ${who}; the guest list stays private.`;
 }
 
@@ -23,7 +23,7 @@ export function rsvpReplyNote(hostFirst) {
  *  follows the contact line's wording (owner, 12/3/2026, wording A). */
 export function guestAskLine(hostFirst) {
   const name = String(hostFirst || '').trim();
-  const who = name ? `Only ${name} and anyone hosting with them can see it.` : 'Only your hosts can see it.';
+  const who = name ? `Only ${name} and any co-hosts can see it.` : 'Only your hosts can see it.';
   return `A question about the day — parking, timing, what to bring. ${who}`;
 }
 
@@ -34,6 +34,6 @@ export function guestAskLine(hostFirst) {
 export function rsvpOpenedLine(hostFirst) {
   const name = String(hostFirst || '').trim();
   return name
-    ? `${name} and anyone hosting with them can see when you last opened this invite.`
+    ? `${name} and any co-hosts can see when you last opened this invite.`
     : 'Your hosts can see when you last opened this invite.';
 }

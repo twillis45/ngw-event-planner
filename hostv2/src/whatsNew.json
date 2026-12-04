@@ -4,8 +4,9 @@
     "through": "v2026.12.03.9",
     "headline": "Your guests see who reads their questions",
     "bullets": [
-      "The “Ask your host” box on your invite page now says that only you and anyone hosting with you can see a guest’s question. It used to say only you.",
-      "The note at the foot of your invite page now says that you and anyone hosting with you can see when a guest last opened it. It used to say only you."
+      "The “Ask your host” box on your invite page now says that only you and any co-hosts can see a guest’s question. It used to say only you.",
+      "The note at the foot of your invite page now says that you and any co-hosts can see when a guest last opened it. It used to say only you.",
+      "The line beside a guest’s phone or email uses the same plain words: you and any co-hosts."
     ]
   },
   {
