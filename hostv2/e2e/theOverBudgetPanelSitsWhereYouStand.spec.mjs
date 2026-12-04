@@ -137,6 +137,49 @@ test.describe('iPad landscape', () => {
   });
 });
 
+// ─── THE BUDGET TICK READS AGAINST EVERY SEGMENT IT CROSSES (coordinator,
+// 12/4/2026: "a known contrast failure, don't ship it"). The tick sat on the
+// grey still-expected segment at about 1.2:1. Non-text, so 3:1: the tick
+// against each segment directly, or through a halo in the surface color
+// (tick vs halo and halo vs the segment, both 3:1). Both themes, 390 and 1194.
+for (const theme of ['dark', 'light']) {
+  for (const [vp, shell] of [[PHONE, 'new'], [IPAD_LAND, 'old']]) {
+    test(`the budget tick reads against every segment it crosses: ${theme}, ${vp.width}`, async ({ page }) => {
+      await page.setViewportSize(vp);
+      await page.addInitScript(CONTRAST);
+      await page.addInitScript((t) => { try { localStorage.setItem('ngw-theme', t); } catch { /* private */ } }, theme);
+      await bootOver(page, shell);
+      const [panel] = await visiblePanel(page);
+      const r = await panel.evaluate((p) => {
+        const parse = (c) => { const m = String(c).match(/rgba?\(([^)]+)\)/); if (!m) return null; const x = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [x[0], x[1], x[2], x.length > 3 ? x[3] : 1]; };
+        const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+        const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+        const tick = p.querySelector('[data-bop-tick]');
+        const tr = tick.getBoundingClientRect();
+        const tickC = parse(getComputedStyle(tick).backgroundColor);
+        const halo = parse((getComputedStyle(tick).boxShadow.match(/rgba?\([^)]+\)/) || [''])[0]);
+        const segs = [...p.querySelectorAll('[data-bop-bought],[data-bop-still]')].filter((el) => {
+          const r2 = el.getBoundingClientRect(); return r2.width > 0 && r2.left <= tr.right && r2.right >= tr.left;
+        });
+        return {
+          crosses: segs.length,
+          rows: segs.map((el) => {
+            const seg = parse(getComputedStyle(el).backgroundColor);
+            const direct = ratio(tickC, seg);
+            return { seg: el.hasAttribute('data-bop-still') ? 'still' : 'bought', direct,
+              tickHalo: halo && halo[3] >= 1 ? ratio(tickC, halo) : 0, haloSeg: halo && halo[3] >= 1 ? ratio(halo, seg) : 0 };
+          }),
+        };
+      });
+      expect(r.crosses, 'the tick sits on the bar').toBeGreaterThan(0);
+      for (const row of r.rows) {
+        const reads = row.direct >= 3 || (row.tickHalo >= 3 && row.haloSeg >= 3);
+        expect(reads, `tick on the ${row.seg} segment: direct ${row.direct.toFixed(2)}:1, tick/halo ${row.tickHalo.toFixed(2)}:1, halo/segment ${row.haloSeg.toFixed(2)}:1`).toBe(true);
+      }
+    });
+  }
+}
+
 test.describe('phone, 390', () => {
   test.beforeEach(async ({ page }) => { await page.setViewportSize(PHONE); await page.addInitScript(CONTRAST); });
 

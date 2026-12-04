@@ -10453,7 +10453,13 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .bop-bar > i{ display:block; height:100%; }
 .bop-bought{ background:var(--ok); }
 .bop-still{ background:var(--muted); }
-.bop-tick{ position:absolute; top:0; bottom:0; width:2px; margin-left:-1px; background:var(--ink-soft); border-radius:1px; }
+/* The tick crosses the bar's segments; the grey still-expected one is close
+   to it in value (1.2:1). A 2px halo in the surface color cuts it out, so it
+   reads at 3:1 against every segment (theOverBudgetPanelSitsWhereYouStand). */
+.bop-tick{ position:absolute; top:0; bottom:0; width:2px; margin-left:-1px; background:var(--ink-soft); border-radius:1px; box-shadow:0 0 0 2px var(--bop-surface, var(--bg)); }
+/* In light, Where you stand sits on a panel (--card), not the page: the halo
+   takes the panel's color there, so it cuts the bar without drawing a box. */
+:root[data-theme="light"] .bento .bop{ --bop-surface:var(--card); }
 .bop-legend{ display:flex; flex-wrap:wrap; gap:var(--sp-1) var(--sp-3); font-size:var(--t-note); color:var(--muted); }
 .bop-legend > span{ display:inline-flex; align-items:center; gap:var(--sp-1); }
 .bop-dot{ display:inline-block; width:var(--sp-2); height:var(--sp-2); border-radius:50%; background:var(--ok); }
