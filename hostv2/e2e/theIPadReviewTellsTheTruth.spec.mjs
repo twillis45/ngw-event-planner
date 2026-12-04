@@ -79,6 +79,20 @@ const toIndex = async (page) => {
   await page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }).click();
   await page.locator('[data-your-plan]').waitFor();
 };
+// THE SIDEWAYS PHONE (860x430, the landscape project) keeps the earlier
+// layout: no tabs, no sidebar, and its index ("Jump to a section", under
+// Menu) shows no status on any row. The rule there: no status at all, so no
+// row can disagree with its page. Checked, not skipped, so a status that
+// appears there later has to meet item 1's rule here.
+const hasStatusIndex = async (page) => (await page.locator('[data-shell-tabs], [data-shell-side]').count()) > 0;
+const noStatusOnTheJumpList = async (page) => {
+  await openJumpTo(page);
+  const sheet = page.locator('.sheet').last();
+  await sheet.getByText('Jump to a section', { exact: false }).first().click();
+  // PREMISE: the part rows are listed.
+  await expect(page.locator('.sheet').last().getByText('Venue', { exact: false }).first()).toBeVisible();
+  await expect(page.locator('[data-yp-state]')).toHaveCount(0);
+};
 const rowSel = async (page, k) => ((await hasSidebar(page)) ? `[data-side-section="${k}"]` : `[data-your-plan] [data-yp-section="${k}"]`);
 const statusOf = async (page, k) => {
   const st = page.locator((await rowSel(page, k)) + ' [data-yp-state]');
@@ -114,6 +128,7 @@ test.describe('the iPad review tells the truth', () => {
   test.beforeEach(async ({ page }) => { test.setTimeout(150000); await boot(page); });
 
   test('1. every part row’s status is its page’s Start to finish: Done only at N of N', async ({ page }) => {
+    if (!(await hasStatusIndex(page))) return noStatusOnTheJumpList(page);
     for (const { k, name, part } of PAGES) {
       const kit = await openPage(page, name, part);
       // A page that leads with its question shows that instead of its path:
@@ -129,6 +144,7 @@ test.describe('the iPad review tells the truth', () => {
   });
 
   test('1. Venue is not Done while its page has steps open', async ({ page }) => {
+    if (!(await hasStatusIndex(page))) return noStatusOnTheJumpList(page);
     const kit = await openPage(page, 'Venue', 'venue');
     const { done, total } = await startToFinish(kit);
     // PREMISE: the fixture's venue has the place and address, not the booking.
@@ -138,6 +154,7 @@ test.describe('the iPad review tells the truth', () => {
   });
 
   test('1. "Your plan · N of M handled" counts the rows that show a status', async ({ page }) => {
+    if (!(await hasStatusIndex(page))) return noStatusOnTheJumpList(page);
     await toIndex(page);
     const states = (await allStatuses(page)).filter(Boolean);
     const done = states.filter((s) => s === 'done').length;
@@ -148,6 +165,7 @@ test.describe('the iPad review tells the truth', () => {
   });
 
   test('2. hiring, space and seating carry a status; tools and places carry none', async ({ page }) => {
+    if (!(await hasStatusIndex(page))) return noStatusOnTheJumpList(page);
     await toIndex(page);
     for (const k of ['vendors', 'space', 'seating']) expect(await statusOf(page, k), k).not.toBeNull();
     for (const k of TOOLS) {
@@ -189,12 +207,34 @@ test.describe('the iPad review tells the truth', () => {
   });
 
   test('5. the One-Event Pass sheet meets the sidebar: no strip of the pane shows at its edge', async ({ page }) => {
-    // Only where the sidebar sits beside an open sheet.
-    test.skip(!(await page.locator('.stagewrap[data-shell="side"]').count()), 'no sidebar beside the sheet at this size');
+    const sidebar = (await page.locator('.stagewrap[data-shell="side"]').count()) > 0;
     await openJumpTo(page);
-    await passRow(page).first().click();
-    await expect(page.locator('#sheet-title')).toHaveText('The One-Event Pass');
+    // The sideways phone's rail is drawn but hidden; its rows are under Menu.
+    const menuOpen = async () => ((await page.locator('#sheet-title').count()) && (await page.locator('#sheet-title').textContent()) === 'Menu');
+    if (!(await passRow(page).filter({ visible: true }).count()) && !(await menuOpen())) {
+      await page.locator('[aria-label="Menu"]').first().click();
+      await expect(page.locator('#sheet-title')).toHaveText('Menu');
+    }
+    // That Menu has no pass row while billing is off (no Your plan list holds
+    // one at this size), and there is no sidebar for a strip to show beside.
+    // The edge rule is checked on the sheet that is open, Menu.
+    const pass = passRow(page).filter({ visible: true });
+    if (sidebar || (await pass.count())) {
+      await pass.first().click();
+      await expect(page.locator('#sheet-title')).toHaveText('The One-Event Pass');
+    }
     await page.waitForTimeout(600);
+    if (!sidebar) {
+      // No sidebar at this size: the scrim behind the sheet spans the whole
+      // screen, so no strip of the page shows at either edge.
+      const s = await page.evaluate(() => {
+        const r = document.querySelector('.sheet-scrim').getBoundingClientRect();
+        return { left: r.left, right: r.right, w: window.innerWidth };
+      });
+      expect(s.left, `scrim starts at ${s.left}`).toBeLessThanOrEqual(1);
+      expect(s.right, `scrim ends at ${s.right} of ${s.w}`).toBeGreaterThanOrEqual(s.w - 1);
+      return;
+    }
     const m = await page.evaluate(() => {
       const side = document.querySelector('.stagewrap > .srail').getBoundingClientRect();
       const sheet = document.querySelector('.sheet[role="dialog"]').getBoundingClientRect();
