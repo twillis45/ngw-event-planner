@@ -3750,7 +3750,21 @@ export default function HostShellV2() {
   // THREE PANES ON AN iPAD (approved renders, 12/4/2026; UX_13): at iPad
   // landscape and wider in the new shell's side layout, an opened shopping item
   // shows in a detail pane beside the list instead of in place.
-  const shopPanes = shellSide && (bp === 'tablet-land' || bp === 'desktop');
+  // Narrowed after the 7-project run (12/4/2026): the renders show the panes on
+  // an iPad held landscape with room for three columns (1194). At 1024 the
+  // detail pane would be 343px; a portrait iPad is not landscape; a computer
+  // keeps the item in place, as the renders leave it.
+  const [paneRoom, setPaneRoom] = useState(() => {
+    try { return window.matchMedia('(min-width: 1100px) and (orientation: landscape)').matches; } catch { return false; }
+  });
+  useEffect(() => {
+    let mq = null;
+    try { mq = window.matchMedia('(min-width: 1100px) and (orientation: landscape)'); } catch { return undefined; }
+    const on = () => setPaneRoom(mq.matches);
+    if (mq.addEventListener) mq.addEventListener('change', on); else if (mq.addListener) mq.addListener(on);
+    return () => { if (mq.removeEventListener) mq.removeEventListener('change', on); else if (mq.removeListener) mq.removeListener(on); };
+  }, []);
+  const shopPanes = shellSide && bp === 'tablet-land' && paneRoom;
   // TRIM MODE (slice 6, owner-approved 12/4/2026): the budget panel's lit "Trim
   // the shopping list" opens the list through openShopping({ trim: true }).
   const [shopTrim, setShopTrim] = useState(OPEN_ON_LOAD === 'trim');
@@ -24909,10 +24923,13 @@ export default function HostShellV2() {
                                 return <span className={'fswipe-l ' + lab.tone + ' ' + swipeHere.dir} aria-hidden="true">{lab.text}</span>;
                               })() : null}
                               {checkBtn}
-                              <button type="button" className="f-body" aria-expanded="false"
-                                aria-label={it.skipped ? 'Bring back ' + name : 'Open ' + name}
+                              <button type="button" className="f-body" aria-expanded={inPane ? 'true' : 'false'}
+                                aria-label={it.skipped ? 'Bring back ' + name : inPane ? 'Close ' + name : 'Open ' + name}
                                 onClick={() => {
                                   if (Date.now() - swipedAt.current < 450) return; // the click a swipe sends
+                                  // In the three panes the pane has no close (approved renders):
+                                  // tapping its selected row again closes it.
+                                  if (inPane) { setFoodTune(null); return; }
                                   if (it.skipped) { restore(); return; }
                                   setTuneCost(real ? paidText(it.locked) : ''); setFoodTune(it.id);
                                 }}>

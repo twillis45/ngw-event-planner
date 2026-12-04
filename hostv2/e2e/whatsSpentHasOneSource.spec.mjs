@@ -202,7 +202,10 @@ for (const vp of [[1194, 834], [390, 844]]) {
       await expect(open.getByRole('button', { name: /^Low end/ })).toHaveCount(0);
       await expect(open.getByRole('button', { name: /^High end/ })).toHaveCount(0);
       await expect(open.getByRole('button', { name: 'Clear what I paid' })).toBeVisible();
-      await open.getByRole('button', { name: 'Close ' + name }).click();
+      // Closed: in place, its name bar's close; on an iPad's three panes the
+      // detail pane has no close, and its selected row closes it (12/4/2026).
+      await sheet.getByRole('button', { name: 'Close ' + name, exact: true }).first().click();
+      await expect(sheet.locator('[data-food-open]')).toHaveCount(0);
       const kit = await toMoney(page);
       await expect(kit.locator('[data-part-lead]')).toContainText('$26 spent');
       await expect(kit.locator('[data-part-lead]')).not.toContainText('est.');
