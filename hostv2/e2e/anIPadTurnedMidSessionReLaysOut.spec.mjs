@@ -28,7 +28,7 @@
 // Whether iOS then lays out at the new width cannot be proven here; the
 // third test only checks that a normal turn rewrites nothing.
 import { test, expect } from '@playwright/test';
-import { settled } from './fixtures.mjs';
+import { settled, layoutSettled } from './fixtures.mjs';
 
 const MOM = {
   id: 'cust-mom80', name: 'Mom’s 80th Birthday', type: 'Birthday',
@@ -170,7 +170,7 @@ for (const [size, P, L] of [
       for (const vp of [L, P, L]) {
         await page.setViewportSize(vp);
         await page.evaluate(() => window.dispatchEvent(new Event('orientationchange')));
-        await page.waitForTimeout(1200);
+        await layoutSettled(page);
         const s = await state(page);
         const m = await page.evaluate(() => {
           const r = document.querySelector('.stagewrap').getBoundingClientRect();
