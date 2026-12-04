@@ -1,0 +1,134 @@
+[
+ {
+  "k": "1a-keep-390",
+  "ownBefore": "Your own words",
+  "litBefore": 0,
+  "primary": [
+   "Keep my words"
+  ],
+  "hasReplace": 1,
+  "keptMsg": true,
+  "ownAfter": "Your own words",
+  "smsHasWords": true,
+  "knownBug": null,
+  "sync": {
+   "pending": [],
+   "stamps": [
+    "e2e-test-own-words"
+   ]
+  },
+  "saves": 3,
+  "sent": [
+   "POST /api/cohosts/claim",
+   "POST /api/cohosts/claim",
+   "POST /rest/v1/studio_settings",
+   "POST /rest/v1/studio_settings",
+   "POST /api/cohosts/claim",
+   "POST /rest/v1/studio_settings",
+   "POST /rest/v1/studio_settings",
+   "POST /api/cohosts/claim",
+   "POST /rest/v1/studio_settings"
+  ],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "1b-replace-390",
+  "msgStart": "E2E_TEST_ Supper at ours: Thursday, December 24 · 6:00 PM, 12 Elm St, Springfiel",
+  "hasMine": false,
+  "tighterLit": "true",
+  "ownWords": 0,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "2-gate-copy-390",
+  "inviteCheck": true,
+  "heading": 1,
+  "gaps": {
+   "place": "Where it is Missing",
+   "time": "The time guests arrive Not confirmed",
+   "name": "The event’s name Missing"
+  },
+  "inviteShown": 0,
+  "codeLeak": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "2-gate-edit-390",
+  "inviteCheck": true,
+  "heading": 1,
+  "gaps": null,
+  "inviteShown": 0,
+  "codeLeak": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "1a-keep-1194",
+  "ownBefore": "Your own words",
+  "litBefore": 0,
+  "primary": [
+   "Keep my words"
+  ],
+  "hasReplace": 1,
+  "keptMsg": true,
+  "ownAfter": "Your own words",
+  "smsHasWords": true,
+  "knownBug": null,
+  "sync": {
+   "pending": [],
+   "stamps": [
+    "e2e-test-own-words"
+   ]
+  },
+  "saves": 3,
+  "sent": [
+   "POST /api/cohosts/claim",
+   "POST /api/cohosts/claim",
+   "POST /rest/v1/studio_settings",
+   "POST /rest/v1/studio_settings",
+   "POST /api/cohosts/claim",
+   "POST /rest/v1/studio_settings",
+   "POST /rest/v1/studio_settings",
+   "POST /api/cohosts/claim",
+   "POST /rest/v1/studio_settings"
+  ],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "1b-replace-1194",
+  "msgStart": "E2E_TEST_ Supper at ours: Thursday, December 24 · 6:00 PM, 12 Elm St, Springfiel",
+  "hasMine": false,
+  "tighterLit": "true",
+  "ownWords": 0,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "2-gate-copy-1194",
+  "inviteCheck": true,
+  "heading": 1,
+  "gaps": {
+   "place": "Where it is Missing",
+   "time": "The time guests arrive Not confirmed",
+   "name": "The event’s name Missing"
+  },
+  "inviteShown": 0,
+  "codeLeak": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "2-gate-edit-1194",
+  "inviteCheck": true,
+  "heading": 1,
+  "gaps": null,
+  "inviteShown": 0,
+  "codeLeak": false,
+  "errs": [],
+  "ok": true
+ }
+]
