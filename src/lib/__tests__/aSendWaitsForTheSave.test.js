@@ -16,6 +16,11 @@ const deps = (over = {}) => {
     status: () => status,
     inFlight: () => (inFlight-- > 0),
     flush: jest.fn(async () => { if (over.flushTo) status = over.flushTo; }),
+    // A plan never in the account is uploaded, not flushed (owner's iPad, 12/4/2026).
+    upload: jest.fn(async () => { if (over.flushTo) status = over.flushTo; }),
+    error: () => null,
+    online: () => true,
+    account: () => null,
     sleep: async () => {},
     signedIn: over.signedIn !== false,
     ...over.extra,
@@ -42,7 +47,9 @@ test('a queued save is pushed now, and the send goes once it lands', async () =>
 test('a save that will not land stops the send, with the cause and one thing to do', async () => {
   const r = await readyToSend({ id: 'e1' }, deps({ status: SYNC_STATUS.SYNC_FAILED }));
   expect(r).toEqual({ ok: false, kind: 'unsaved', message: SEND_GATE.unsaved });
-  expect(SEND_GATE.unsaved).toBe('Your latest changes didn’t save, so nothing was sent. Check your connection, then tap Send again.');
+  // Each cause in its own words (owner's iPad, 12/4/2026): "connection" only when offline.
+  expect(SEND_GATE.unsaved).toBe('Your latest changes didn’t reach your account, so nothing was sent. Tap Send again in a moment.');
+  expect(SEND_GATE.offline).toBe('You’re offline, so your latest changes didn’t save and nothing was sent. Check your connection, then tap Send again.');
 });
 
 test('a plan changed on another device is not sent from this one', async () => {
@@ -61,5 +68,6 @@ test('a plan not in the account says so, with sign-in when signed out', async ()
 test('the wait for a save on its way is bounded', async () => {
   const r = await readyToSend({ id: 'e1' }, deps({ inFlightFor: 10_000, status: SYNC_STATUS.PENDING }));
   expect(r.ok).toBe(false);
-  expect(r.kind).toBe('unsaved');
+  // Still on its way after the wait: it says so (owner's iPad, 12/4/2026).
+  expect(r).toEqual({ ok: false, kind: 'saving', message: SEND_GATE.saving });
 });

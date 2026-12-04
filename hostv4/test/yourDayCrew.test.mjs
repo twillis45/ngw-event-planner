@@ -15,13 +15,22 @@ import { createElement, act } from 'react';
 import { createRoot } from 'react-dom/client';
 
 const api = vi.hoisted(() => ({ mint: vi.fn(), email: vi.fn(), answers: vi.fn() }));
-vi.mock('@app/lib/api/helperLink', () => ({
-  isHelperLinkApiConfigured: () => true,
-  mintHelperLinkResult: api.mint,
-  emailHelperJob: api.email,
-  fetchHelperConfirmations: api.answers,
-  helperEmailWords: (r) => (r && r.ok ? 'Emailed.' : 'Couldn’t email it.'),
-}));
+// The calls that reach the server are stubbed; the words are the real ones
+// (helperEmailWords(first, result) -> { button, line }). A stub of the words
+// once took (result) alone, and hid that the page called it that way too
+// (PR #464, hostv4-build).
+vi.mock('@app/lib/api/helperLink', async (importOriginal) => {
+  const real = await importOriginal();
+  return {
+    isHelperLinkApiConfigured: () => true,
+    mintHelperLinkResult: api.mint,
+    emailHelperJob: api.email,
+    fetchHelperConfirmations: api.answers,
+    helperEmailWords: real.helperEmailWords,
+  };
+});
+const { helperEmailWords } = await vi.importActual('@app/lib/api/helperLink');
+const { SEND_GATE } = await vi.importActual('@app/lib/sendGate');
 const { CrewPage } = await import('../src/DayPage.jsx');
 const { default: DayPage } = await import('../src/DayPage.jsx');
 
@@ -87,14 +96,30 @@ describe('your day crew', () => {
 
   it('a helper with an email: the app emails their job', async () => {
     api.mint.mockResolvedValue({ ok: true, code: 'def', helperKey: 'g-sam' });
-    api.email.mockResolvedValue({ ok: true });
+    api.email.mockResolvedValue({ ok: true, status: 'accepted' });
     await mount();
     await act(async () => { q('[data-crew-row="g-sam"] [data-crew-send]').click(); });
     await flush();
     await act(async () => { q('[data-crew-email]').click(); });
     await flush();
     expect(api.email).toHaveBeenCalledWith('tg', 'Sam Ortiz');
-    expect(q('[data-crew-emailed]').textContent).toBe('Emailed.');
+    const want = helperEmailWords('Sam', { ok: true, status: 'accepted' }).line;
+    // PREMISE: the real words for a sent email.
+    expect(want).toMatch(/accepted/);
+    expect(q('[data-crew-emailed]').textContent).toBe(want);
+  });
+
+  it('a plan the send gate stops: the gate’s one sentence, and nothing was sent', async () => {
+    api.mint.mockResolvedValue({ ok: true, code: 'def', helperKey: 'g-sam' });
+    // emailHelperJob's answer when sendGate refuses (it never reaches the server).
+    api.email.mockResolvedValue({ ok: false, kind: 'gated', reason: SEND_GATE.unsaved, status: null });
+    await mount();
+    await act(async () => { q('[data-crew-row="g-sam"] [data-crew-send]').click(); });
+    await flush();
+    await act(async () => { q('[data-crew-email]').click(); });
+    await flush();
+    expect(q('[data-crew-emailed]').textContent).toBe(SEND_GATE.unsaved);
+    expect(q('[data-crew-emailed]').textContent).toMatch(/nothing was sent/);
   });
 
   it('everyone’s part today, and the day sheet in the current app', async () => {

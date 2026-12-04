@@ -464,7 +464,9 @@ export default function AuthGate({ children }) {
         setBypassPaused(true);
         return Promise.resolve({ error: null });
       }
-      return supabase?.auth?.signOut();
+      // This device only (owner's iPad, 12/4/2026): supabase-js signs out every
+      // device by default, and the others kept a token the server refuses.
+      return supabase?.auth?.signOut({ scope: 'local' });
     },
   };
 
