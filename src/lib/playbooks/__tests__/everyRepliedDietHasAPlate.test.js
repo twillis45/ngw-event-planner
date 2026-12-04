@@ -48,12 +48,20 @@ describe.each(types)('%s', (type) => {
     const alwaysJoin = diet === 'Vegetarian' || diet === 'Vegan';
     if (alwaysJoin) {
       expect(veg && veg.qty).toBe(N);
+    } else if (mains.length && !safe.length && diet === 'Pescatarian') {
+      // Pescatarians alone: a fish main sized to them, not the meatless main
+      // (owner decision, option B, 12/3/2026).
+      const fish = live(p).find((i) => i.id === 'diet-fish');
+      expect(fish && fish.qty).toBeGreaterThan(0);
+      expect(fish.item).toMatch(new RegExp(`\\(for ${N} guests\\)$`));
+      expect(veg).toBeUndefined();
     } else if (mains.length && !safe.length) {
       // Every main is off-limits: they join the meatless main.
       expect(veg && veg.qty).toBe(N);
     } else {
       // A main they can eat is on the list (or there is no main to replace).
       expect(veg).toBeUndefined();
+      expect(live(p).find((i) => i.id === 'diet-fish')).toBeUndefined();
     }
   });
 

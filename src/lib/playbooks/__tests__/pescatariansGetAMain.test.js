@@ -8,7 +8,9 @@
 //
 // Now, read from guest responses through dietCountsFor:
 //   - the menu has a fish or seafood main → nothing added; they eat that dish;
-//   - it does not → they join the meatless main's count;
+//   - it does not → they join the meatless main's count when anyone else
+//     needs it; alone, they get a fish main instead (owner decision, option B,
+//     12/3/2026; pescatariansGetAFishMain.test.js);
 //   - either way they come out of the MEAT protein count (not the fish one).
 // Made-up names only.
 import { playbookFoodPlan } from '../index';
@@ -29,15 +31,15 @@ describe('a cookout with two pescatarian RSVPs and no fish on the menu', () => {
     expect(fishy).toEqual([]);
   });
 
-  test('they get the meatless main, for 2 guests', () => {
-    const veg = line(pesc, 'diet-veg');
-    expect(veg).toBeTruthy();
-    expect(veg.qty).toBe(2);
-    expect(veg.item).toMatch(/\(for 2 guests\)$/);
+  test('they get a fish main for 2 guests, not the meatless main (option B, 12/3/2026)', () => {
+    const fish = line(pesc, 'diet-fish');
+    expect(fish).toBeTruthy();
+    expect(fish.item).toMatch(/\(for 2 guests\)$/);
+    expect(line(pesc, 'diet-veg')).toBeUndefined();
   });
 
   test('the note names who it is for', () => {
-    expect(line(pesc, 'diet-veg').note).toBe('So your pescatarian guests have a real main, not just sides.');
+    expect(line(pesc, 'diet-fish').note).toBe('So your pescatarian guests have a real main, not just sides.');
   });
 
   test('the meat is reduced: they are not bought ribs or chicken', () => {
@@ -100,11 +102,12 @@ describe('the RSVP moves it; the host tally still wins', () => {
   test('a host count of Pescatarian 0 overrides the rows', () => {
     const plan = playbookFoodPlan(ev('Cookout', { guests: rows(['Pescatarian']), dietCounts: { Pescatarian: 0 } }));
     expect(line(plan, 'diet-veg')).toBeUndefined();
+    expect(line(plan, 'diet-fish')).toBeUndefined();
   });
 
   test('a host count with no rows works in headcount mode', () => {
     const plan = playbookFoodPlan(ev('Cookout', { dietCounts: { Pescatarian: 4 } }));
-    expect(qty(plan, 'diet-veg')).toBe(4);
+    expect(line(plan, 'diet-fish').item).toMatch(/\(for 4 guests\)$/);
   });
 
   test('no pescatarians is unchanged', () => {

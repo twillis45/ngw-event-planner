@@ -13,7 +13,12 @@ const plan = (type, dietCounts) => playbookFoodPlan({ id: 'e', type, date, guest
 const line = (p, id) => (p.list || []).find((i) => i.id === id);
 
 test('the meatless main says who it is for', () => {
-  const it = line(plan('Cookout', { Pescatarian: 2 }), 'diet-veg');
+  const it = line(plan('Cookout', { Vegetarian: 1, Pescatarian: 2 }), 'diet-veg');
+  expect(itemHostVoice(it, { guests: 12 }).diet).toBe('So your vegetarian and pescatarian guests have a real main, not just sides.');
+});
+
+test('the fish main says who it is for (pescatarians alone, owner option B 12/3/2026)', () => {
+  const it = line(plan('Cookout', { Pescatarian: 2 }), 'diet-fish');
   expect(itemHostVoice(it, { guests: 12 }).diet).toBe('So your pescatarian guests have a real main, not just sides.');
 });
 

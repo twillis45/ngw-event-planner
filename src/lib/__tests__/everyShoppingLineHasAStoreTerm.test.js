@@ -30,7 +30,8 @@ const corpusLines = () => {
   };
   for (const pb of ALL_PLAYBOOKS) {
     const base = { id: 'x', type: pb.type, date: '2026-11-26', guestMode: 'count', guestCount: 20, guests: [], dietCounts: { Vegetarian: 2 } };
-    const plans = [playbookFoodPlan(base)];
+    // Pescatarians alone reach the fish main (owner option B, 12/3/2026).
+    const plans = [playbookFoodPlan(base), playbookFoodPlan({ ...base, dietCounts: { Pescatarian: 2 } })];
     for (const d of (pb.decisions || [])) {
       for (const o of (d.options || [])) {
         const pick = typeof o === 'string' ? o : (o && (o.label || o.value));
