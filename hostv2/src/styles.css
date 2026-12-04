@@ -2021,7 +2021,18 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
    restore — on exactly the 24px rise it had before. Reduced motion kills the
    whole animation, which is safe: the resting state IS `transform:none;
    opacity:1`, so there is nothing to restore. */
-@keyframes sheetrise{from{transform:translateY(var(--from-y,24px)); opacity:.4} to{transform:none; opacity:1}}
+/* ONE ENTRANCE, ONE NAME (12/4/2026). The centered panel (640-1023) used to
+   rise with its own `panelrise`, and the docked card had `animation:none`; a
+   turn across those bands changed the animation's NAME, and a new name is a
+   new animation, so the open sheet ran its entrance again mid-task (dropped
+   to 40% and slid up from 320px below; anOpenSheetHoldsOnATurn). Now every
+   sheet keeps `sheetrise`, and where a sheet rests is `--sheet-at` (none, or
+   the panel's centring), read by the keyframe. A turn changes `--sheet-at`;
+   the finished animation's held end state follows it and nothing replays.
+   Registered non-inheriting, so a surface inside a panel that rises with this
+   keyframe (a part page) never picks up the panel's centring. */
+@property --sheet-at{ syntax:'*'; inherits:false; }
+@keyframes sheetrise{from{transform:var(--sheet-at, translate(0,0)) translateY(var(--from-y,24px)); opacity:.4} to{transform:var(--sheet-at, translate(0,0)); opacity:1}}
 /* A part page rises like the sheet it replaces (coordinator ruling 12/2/2026):
    the same keyframe, duration and curve, from the row that opened it
    (PartsKitV2 writes --from-y and --sheet-ms). Under a card it holds still,
@@ -4675,25 +4686,18 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
      becomes a CENTERED FLOATING PANEL — the iPad-native modal read — instead of an
      edge-to-edge bottom sheet stretched across the full width. One overlay shadow
      level (UX_01); rises from below exactly like the phone sheet. */
-  /* CENTERED BY `translate`, NOT `transform` (12/4/2026). The panel used to
-     center with transform:translate(-50%,-50%) and so needed its own keyframe
-     (`panelrise`) to rise without losing the centering. But a changed
-     animation-name RESTARTS the animation: turning an iPad across 1023/1024
-     swapped panelrise for sheetrise (or back) and every open sheet replayed
-     its entrance, rising from up to 320px below with its docked running total
-     off the bottom of the screen for half a second (measured frame by frame;
-     e2e/aBarStaysOnScreenWhenTheDeviceTurns). The individual `translate`
-     property composes with `transform`, so the panel centers with it and
-     rises on the same `sheetrise` as every other sheet: one keyframe at every
-     width, and nothing for a turn to restart. It also takes sheetrise's
-     origin-scaled duration (--sheet-ms), as the phone and column sheets do. */
   .sheet{
     left:50%; right:auto; bottom:auto; top:50%;
-    translate:-50% -50%;
+    transform:translate(-50%,-50%);
     width:min(680px, calc(100% - 80px)); max-height:min(760px, 84%);
     border-radius:20px;
     box-shadow:inset 0 1px 0 var(--sheen), 0 8px 32px var(--shadow-50);
+    /* Rises with the sheet's own `sheetrise` (above), centred by --sheet-at. */
+    --sheet-at:translate(-50%,-50%);
   }
+  /* (`panelrise`, its own keyframe here until 12/4/2026, is gone: a second
+     name is what replayed the entrance on a turn. The panel's origin and
+     travel are sheetrise's, centred by --sheet-at above.) */
 }
 
 /* DAY-OF IN THE ELEGANT SYSTEM (T2 ruling 2026-07-23, Figma 598:60/602:60): the hero
@@ -10358,8 +10362,10 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .stagewrap[data-parts-beside] .sheet{
   left:var(--parts-beside-x, calc(var(--rail-w) + var(--sp-5) + var(--parts-list-w)));
   border-left:1px solid var(--line-soft); box-shadow:none;
-  /* A column, not a card rising over the board: it is simply there. */
-  animation:none;
+  /* A column, not a card rising over the board: it is simply there. A zero
+     duration, not `animation:none`: none and back is a new animation, so
+     turning the screen below 1024 would make the card rise again (12/4/2026). */
+  animation-duration:0s;
 }
 /* Nothing to drag: a column does not slide away. Done and Escape close it. */
 .stagewrap[data-parts-beside] .sheet-grabber{ display:none; }

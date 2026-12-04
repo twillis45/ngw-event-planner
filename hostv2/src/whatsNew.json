@@ -1,11 +1,20 @@
 [
   {
     "date": "2026-12-04",
+    "through": "v2026.12.04.16",
     "headline": "Your shopping list, ready for the store",
     "bullets": [
       "Your list’s total is honest: a store’s price counts when its package size works out in your list’s amounts, the bar at the bottom shows what you’ve paid and what is still an estimate, and one receipt total no longer counts a price you already typed twice.",
       "At the store, swipe an item right to mark it bought, with Undo, or left to skip it. “Done at” a store marks the rest bought and offers the next store. On an iPad turned sideways, an item opens in its own pane beside the list, and turning the iPad keeps your total on screen.",
       "When your expected total runs over your budget, trim mode lists the biggest costs first and says what each skip takes off, until you’re back inside your budget."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.13",
+    "headline": "Turning your screen keeps your page still",
+    "bullets": [
+      "Turn your phone or iPad while a page is open over your plan and it stays put. It used to fade and slide up again, as if it had just opened."
     ]
   },
   {
