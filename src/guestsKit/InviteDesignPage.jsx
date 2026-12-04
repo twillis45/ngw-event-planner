@@ -137,9 +137,10 @@ export default function InviteDesignPage({ ev, save, nav, status }) {
             onFocus={() => setContactEditing(true)}
             onChange={(e) => setContact(e.target.value)}
             onBlur={() => { const saved = contactForStore(contact); setContactEditing(false); setContactLeft(true); setContact(saved); put({ hostContact: saved }); }} />
-          {contactWhy && <p className="fine warn" id="dz-contact-problem" role="status" data-contact-problem="contact">{contactWhy}</p>}
-          {/* Said once: the field's own line names a contact's problem. */}
-          {problem && !contactWhy ? <p className="fine warn" data-design-problem>{problem}</p>
+          {/* Said once, on the page's one problem line: a contact's own fault
+              when it has one, else the save's. */}
+          {contactWhy ? <p className="fine warn" id="dz-contact-problem" role="status" data-contact-problem="contact" data-design-problem>{contactWhy}</p>
+            : problem ? <p className="fine warn" data-design-problem>{problem}</p>
             : <p className="fine">Shows as a “Message {first}” link. Your number is never printed on the invite.</p>}
           {kitHost && kitHost.photoRow
             ? <div data-photo-row>{kitHost.photoRow(host)}</div>
