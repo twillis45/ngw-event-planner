@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-04",
+    "headline": "A receipt total counts what you already entered once",
+    "bullets": [
+      "When you enter one receipt total for a shopping trip, any price you already typed on the list, and any item you added with its own price, now comes off first. Only the rest is shared across the items still at an estimate.",
+      "Before, the whole receipt was shared across those items, so a price you had typed was counted twice.",
+      "A receipt total smaller than what you already entered is turned away with a short note, and nothing changes."
+    ]
+  },
+  {
     "date": "2026-12-03",
     "through": "v2026.12.03.9",
     "headline": "Your guests see who reads their questions",

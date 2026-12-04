@@ -205,7 +205,7 @@ import { deriveEventCompressionSummary } from '@app/lib/workflowCompression';
 import { buildDayBeforePlan } from '@app/lib/dayBefore';
 import { resolveRoute } from '@app/lib/routeResolver';
 import { hostSpending } from '@app/lib/hostSpending';
-import { shoppingSpent, shoppingLineCost, shoppingLineIsFirm, receiptSplit, groupMoney, paidFromReceipt, paidFromTyped } from '@app/lib/shoppingSpent';
+import { shoppingSpent, shoppingLineCost, shoppingLineIsFirm, receiptSplit, receiptLines, groupMoney, paidFromReceipt, paidFromTyped } from '@app/lib/shoppingSpent';
 import { formatCurrency, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan } from '@app/lib/vendorMoney';
@@ -3728,6 +3728,7 @@ export default function HostShellV2() {
   }, [event.id, vf.city, vf.state, blsRegion]); // eslint-disable-line react-hooks/exhaustive-deps
   const [paymentEntry, setPaymentEntry] = useState(null);
   const [receiptDraft, setReceiptDraft] = useState(''); // the list's one receipt total, while it is typed
+  const [receiptRefused, setReceiptRefused] = useState(''); // why that total can't be shared, in plain words
   const [budgetFoldOpen, setBudgetFoldOpen] = useState(false); // budget editor folds once a number exists
   const [foodSect, setFoodSect] = useState({}); // dietary/choices/sourcing folds
   // "What's in the estimate" — the meta block's disclosure (owner picked board
@@ -8986,29 +8987,34 @@ export default function HostShellV2() {
   // Shown only when there are two or more to share across.
   const receiptBlock = () => {
     if (!foodPlan) return null;
-    const probe = receiptSplit(event, foodPlan, 1);
-    const n = probe.ids.length;
+    const probe = receiptLines(event, foodPlan);
+    const n = probe.lines.length;
     if (n < 2) return null;
-    const est = (foodPlan.list || []).filter((it) => probe.ids.includes(it.id)).reduce((t, it) => t + shoppingLineCost(it), 0);
+    const est = probe.lines.reduce((t, it) => t + shoppingLineCost(it), 0);
     const apply = () => {
       const r = receiptSplit(event, foodPlan, receiptDraft);
+      if (r.refused) { setReceiptRefused(r.refused); return; }
       if (!r.ids.length) return;
       const amt = Number(String(receiptDraft).replace(/[$,\s]/g, ''));
       patchEvent(r.patch, 'Receipt ' + fmt(amt) + ' shared across ' + r.ids.length + ' items — each now reads what you paid.');
-      setReceiptDraft('');
+      setReceiptDraft(''); setReceiptRefused('');
     };
     return (
       <div className="receipt-total" data-receipt-total>
         <div className="rt-head">Enter the receipt total</div>
-        <p className="fine">One number for the {n} items still at an estimate ({fmt(est)} est.). It’s shared across them by their estimates and saved as what you paid.</p>
+        <p className="fine">{probe.typed > 0
+          // A full receipt counts a typed line once (lib/shoppingSpent receiptSplit, 12/4/2026).
+          ? `The whole receipt. The ${fmt(probe.typed)} you already entered comes off first; the rest is shared across the ${n} items still at an estimate (${fmt(est)} est.) and saved as what you paid.`
+          : `One number for the ${n} items still at an estimate (${fmt(est)} est.). It’s shared across them by their estimates and saved as what you paid.`}</p>
         <div className="rt-row">
           <span className="f-paid-box">$
-            <input type="text" inputMode="decimal" autoComplete="off" aria-label="Receipt total" placeholder={String(Math.round(est))}
-              value={receiptDraft} onChange={(e) => setReceiptDraft(e.target.value)}
+            <input type="text" inputMode="decimal" autoComplete="off" aria-label="Receipt total" placeholder={String(Math.round(est + probe.typed))}
+              value={receiptDraft} onChange={(e) => { setReceiptDraft(e.target.value); setReceiptRefused(''); }}
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); apply(); } }} />
           </span>
           <button type="button" className="mini lit" onClick={apply}>Split across {n} items</button>
         </div>
+        {receiptRefused ? <p className="fine rt-refused" role="alert" data-receipt-refused>{receiptRefused}</p> : null}
       </div>
     );
   };

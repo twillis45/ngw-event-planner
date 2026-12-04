@@ -10375,6 +10375,7 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .receipt-total{display:grid; gap:var(--sp-2); margin:var(--sp-4) 0; padding:var(--sp-4); border:1px solid var(--line); border-radius:12px}
 .receipt-total .rt-head{font-weight:700; font-size:var(--t-row)}
 .receipt-total .fine{margin:0}
+.receipt-total .rt-refused{color:var(--ink)}
 .rt-row{display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2)}
 .rt-row .mini{min-height:44px}
 .paid-entry{display:grid; gap:var(--sp-3)}

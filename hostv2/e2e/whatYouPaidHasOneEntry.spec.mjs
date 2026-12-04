@@ -87,6 +87,31 @@ for (const vp of [[1194, 834], [390, 844]]) {
       await expect(sheet.getByLabel('Receipt total', { exact: true })).toHaveCount(0);
     });
 
+    // A full receipt counts a typed line once (shopping package, 12/4/2026).
+    test('a receipt total takes what she already typed off first, and refuses a total below it', async ({ page }) => {
+      await boot(page, vp);
+      const sheet = await openList(page);
+      await mark(sheet, 'Chips');
+      const chips = sheet.getByLabel('What you paid for Chips', { exact: true });
+      await chips.fill('9'); await chips.press('Enter');
+      await mark(sheet, 'Salad'); await mark(sheet, 'Veggie tray');
+      const rt = sheet.locator('[data-receipt-total]');
+      await expect(rt).toContainText('The $9 you already entered comes off first');
+      const box = sheet.getByLabel('Receipt total', { exact: true });
+      await box.fill('5');
+      await sheet.getByRole('button', { name: 'Split across 2 items' }).click();
+      await expect(rt.locator('[data-receipt-refused]')).toHaveText('$5 is less than the $9 you already entered for items on this list. Check the receipt total.');
+      await box.fill('50');
+      await expect(rt.locator('[data-receipt-refused]')).toHaveCount(0);
+      await sheet.getByRole('button', { name: 'Split across 2 items' }).click();
+      await expect.poll(async () => {
+        const ev = await stored(page);
+        const ids = Object.keys(ev.foodGot || {}).filter((k) => ev.foodGot[k]);
+        return Math.round(ids.reduce((t, id) => t + ev.foodLocked[id], 0) * 100);
+      }).toBe(5000);
+      await expect(page.locator('.ftotal-r')).toHaveText(/^\$50 paid · \$[\d,]+ still to buy$/);
+    });
+
     test('What’s spent and Log a payment open one “Add what you paid” entry', async ({ page }) => {
       await boot(page, vp);
       const sheet = await openList(page);
