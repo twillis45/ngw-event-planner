@@ -141,7 +141,7 @@ describe('the derived metal gradients: every stop clears its paper’s gate', ()
     for (const m of ['silver', 'rose']) {
       it(`${p}:${m}`, () => {
         const c = invitePaletteFor(ev(`${p}:${m}`));
-        const stops = (c.foilGradient.match(/#[0-9A-F]{6} \d+%/g) || []).map((x) => x.split(' '));
+        const stops = (c.foilGradient.match(/#[0-9A-F]{6} \d+%/gi) || []).map((x) => x.split(' '));
         expect(stops.map((x) => x[1])).toEqual(['0%', '22%', '40%', '55%', '78%', '100%']);
         const gate = p === 'ivory-paper' ? 3.0 : 3.3;
         for (const [hex] of stops) expect(contrastRatio(hex, c.paper)).toBeGreaterThanOrEqual(gate);

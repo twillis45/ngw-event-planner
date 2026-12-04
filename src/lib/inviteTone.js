@@ -125,13 +125,13 @@ const METALS = {
   'plum-suede': {
     gold: 'Gold',
     silver: { name: 'Silver', label: '#D0D5DD', yes: '#EDEFF2', onYes: '#26292E', outline: '#99A5B5', field: '#8B98AB',
-      gradient: 'linear-gradient(115deg,#B4BCC4 0%,#E2E5E8 22%,#FCFCFD 40%,#C7CDD3 55%,#B8BFC7 78%,#EBEDF0 100%)' },
+      gradient: 'linear-gradient(115deg,#B4BCC4 0%,#E2E5E8 22%,#fcfcfd 40%,#C7CDD3 55%,#B8BFC7 78%,#EBEDF0 100%)' },
     rose: { name: 'Rose gold', label: '#ECCEC7', yes: '#F8ECEA', onYes: '#3D221C', outline: '#D69383', field: '#CF8370',
       gradient: 'linear-gradient(115deg,#D7957C 0%,#EBC8BB 22%,#F5E5DF 40%,#DFAA96 55%,#D99982 78%,#EED2C8 100%)' } },
   'taupe-suede': {
     gold: 'Champagne',
     silver: { name: 'Silver', label: '#D3D8DF', yes: '#EFF1F4', onYes: '#2E3238', outline: '#9EA9B8', field: '#96A2B3',
-      gradient: 'linear-gradient(115deg,#B8C0C7 0%,#E6E9EC 22%,#FFFFFF 40%,#CBD1D6 55%,#BCC3CA 78%,#EFF1F3 100%)' },
+      gradient: 'linear-gradient(115deg,#B8C0C7 0%,#E6E9EC 22%,#ffffff 40%,#CBD1D6 55%,#BCC3CA 78%,#EFF1F3 100%)' },
     rose: { name: 'Rose gold', label: '#EDD1CA', yes: '#F9EEEC', onYes: '#4A2921', outline: '#D89889', field: '#D59180',
       gradient: 'linear-gradient(115deg,#DB9881 0%,#EDCCC1 22%,#F7E9E4 40%,#E3AE9B 55%,#DD9D86 78%,#F1D6CD 100%)' } },
   'ivory-paper': {
