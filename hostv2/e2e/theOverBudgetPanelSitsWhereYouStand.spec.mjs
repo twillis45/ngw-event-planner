@@ -95,10 +95,12 @@ test.describe('iPad landscape', () => {
     expect(await chips.count()).toBeGreaterThan(1);
     const read = await chips.evaluateAll((els) => els.map((el) => {
       const cs = getComputedStyle(el);
-      const mark = el.querySelector('[data-chip-mark]');
+      // The ✓ is the chip's ::before (CSS), so its text stays the step's name.
+      const before = getComputedStyle(el, '::before');
+      const mark = before.content && before.content !== 'none' ? before.content.replace(/^["']|["']$/g, '') : '';
       return { label: el.getAttribute('aria-label') || '', weight: Number(cs.fontWeight), color: cs.color,
         border: window.__contrast(el, 'borderTopColor'), borderW: parseFloat(cs.borderTopWidth),
-        mark: mark ? mark.textContent : '', markColor: mark ? getComputedStyle(mark).color : '', text: window.__contrast(el) };
+        mark, markColor: mark ? before.color : '', text: window.__contrast(el), name: el.innerText.trim() };
     }));
     const ok = await page.evaluate(() => { const s = document.createElement('span'); s.style.color = 'var(--ok)'; document.body.appendChild(s); const c = getComputedStyle(s).color; s.remove(); return c; });
     const muted = await page.evaluate(() => { const s = document.createElement('span'); s.style.color = 'var(--muted)'; document.body.appendChild(s); const c = getComputedStyle(s).color; s.remove(); return c; });
@@ -108,6 +110,7 @@ test.describe('iPad landscape', () => {
     expect(open.length).toBeGreaterThan(0);
     for (const c of done) {
       expect(c.mark).toBe('✓');
+      expect(c.name, 'the chip’s text is the step’s name alone').not.toMatch(/✓/);
       expect(c.markColor).toBe(ok);
       expect(c.color).toBe(muted);
       expect(c.weight).toBeLessThan(700);

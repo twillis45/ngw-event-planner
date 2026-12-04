@@ -15178,9 +15178,10 @@ export default function HostShellV2() {
                                       data-chip-state={c.handled ? 'done' : 'open'}
                                       /* DONE AND OPEN READ APART (owner-approved renders, 12/4/2026):
                                          a done step is a green ✓ in muted text; an open step is
-                                         outlined and bold (.part-chips .chip[data-chip-state], styles.css). */
+                                         outlined and bold (.part-chips .chip[data-chip-state], styles.css).
+                                         The ✓ is drawn by CSS, so the chip's text stays the step's
+                                         name; its aria-label says handled or still open. */
                                       style={{ padding: '5px 11px', fontSize: 'var(--t-pill)', fontWeight: c.handled ? 550 : 700, letterSpacing: '.02em', display: 'inline-flex', alignItems: 'center', gap: 5, color: c.handled ? 'var(--muted)' : isNext ? 'var(--steel-soft)' : 'var(--ink-soft)' }}>
-                                      {c.handled && <span aria-hidden="true" data-chip-mark="" style={{ color: 'var(--ok)', fontWeight: 700 }}>✓</span>}
                                       {areaLabelFor(c.id)}
                                     </button>
                                   );
