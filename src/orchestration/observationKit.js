@@ -11,6 +11,7 @@
 // This is NOT product telemetry. It is a temporary observation tool
 // for facilitator-observed alpha testing sessions.
 
+import { randomId } from '../lib/eventIds';
 const SESSION_KEY = 'ngw_observation_session';
 
 // ─── Event types ────────────────────────────────────────────────────────
@@ -56,7 +57,7 @@ function getSession() {
 
 function createSession() {
   return {
-    id: `obs_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+    id: `obs_${Date.now()}_${randomId(6)}`,
     started: new Date().toISOString(),
     viewport: typeof window !== 'undefined' ? { w: window.innerWidth, h: window.innerHeight } : {},
     events: [],
