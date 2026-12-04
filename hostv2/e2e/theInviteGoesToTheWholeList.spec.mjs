@@ -203,14 +203,16 @@ const openYourInvite = async (page, ev) => {
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, ev);
   await page.goto(`${BASE}?elegant=1&open=invite`);
-  const voices = page.locator('[data-guests-kit="invite"]').getByRole('group', { name: 'How it sounds' });
+  // The voices are on Message, pushed from Your invite's Message row (renders frame 4a, 12/4/2026).
+  await page.locator('[data-guests-kit="invite"] [data-invite-row="message"]').click({ timeout: 20_000 });
+  const voices = page.locator('[data-guests-kit="invite-message"]').getByRole('group', { name: 'How it sounds' });
   await expect(voices).toBeVisible({ timeout: 20_000 });
   return voices;
 };
 
 test('the default path: on Your invite, each voice is its own message, and none of them drops the day or the place', async ({ page }) => {
   const voices = await openYourInvite(page, hostEvent());
-  const msg = page.locator('[data-guests-kit="invite"] [data-message]');
+  const msg = page.locator('[data-guests-kit="invite-message"] [data-message]');
   const seen = new Set();
   for (const voice of ['As written', 'Tighter', 'Warmer', 'Playful', 'Formal']) {
     await voices.getByRole('button', { name: voice, exact: true }).click();

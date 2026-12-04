@@ -825,3 +825,56 @@ export const addSheet = async (page, css) => {
     const s = window[k]; document.adoptedStyleSheets = document.adoptedStyleSheets.filter((x) => x !== s); delete window[k];
   }, key) };
 };
+
+// MEASURED TEXT CONTRAST (UX_11–13: 4.5:1, or 3:1 for large text). Every
+// ancestor background and opacity composited the way the eye gets them, after
+// any finite animation settles (quietTextStillReads' method, shared here so
+// every spec that checks contrast measures it one way).
+export const contrastOf = (locator) => locator.evaluate(async (el) => {
+  const anims = [];
+  for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+    for (const a of n.getAnimations()) {
+      const t = a.effect && a.effect.getComputedTiming && a.effect.getComputedTiming();
+      if (t && Number.isFinite(t.endTime)) anims.push(a.finished.catch(() => {}));
+    }
+  }
+  await Promise.race([Promise.all(anims), new Promise((r) => setTimeout(r, 4000))]);
+  const cv = document.createElement('canvas').getContext('2d');
+  const parse = (s) => {
+    if (!s || s === 'transparent') return null;
+    const m = String(s).match(/^color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.]+))?\)/);
+    if (m) return { r: +m[1] * 255, g: +m[2] * 255, b: +m[3] * 255, a: m[4] === undefined ? 1 : +m[4] };
+    const n = String(s).match(/rgba?\(([^)]+)\)/);
+    if (n) { const p = n[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; }
+    cv.fillStyle = '#000'; cv.fillStyle = s; const h = cv.fillStyle;
+    if (h.startsWith('#')) return { r: parseInt(h.slice(1, 3), 16), g: parseInt(h.slice(3, 5), 16), b: parseInt(h.slice(5, 7), 16), a: 1 };
+    const x = h.match(/[\d.]+/g).map(Number); return { r: x[0], g: x[1], b: x[2], a: x.length > 3 ? x[3] : 1 };
+  };
+  const over = (t, b) => {
+    const a = t.a + b.a * (1 - t.a);
+    const ch = (k) => (t[k] * t.a + b[k] * b.a * (1 - t.a)) / a;
+    return { r: ch('r'), g: ch('g'), b: ch('b'), a };
+  };
+  const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const lum = (c) => 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
+  const layers = [];
+  let opacity = 1;
+  for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+    const cs = getComputedStyle(n);
+    opacity *= parseFloat(cs.opacity);
+    // A gradient fill (the steel button) is read at its darkest stop for light text.
+    const img = cs.backgroundImage && cs.backgroundImage !== 'none' ? (cs.backgroundImage.match(/(rgba?\([^)]+\)|color\([^)]+\)|#[0-9a-f]{3,8})/gi) || []).map(parse).filter(Boolean) : [];
+    const c = img.length ? img.reduce((d, x) => (lum(x) < lum(d) ? x : d)) : parse(cs.backgroundColor);
+    if (c && c.a > 0 && layers.every((l) => l.a < 1)) layers.push(c);
+  }
+  let bg = parse(getComputedStyle(document.body).backgroundColor) || { r: 0, g: 0, b: 0, a: 1 };
+  bg = { ...bg, a: 1 };
+  for (let i = layers.length - 1; i >= 0; i--) bg = over(layers[i], bg);
+  const cs = getComputedStyle(el);
+  const fc = parse(cs.color);
+  const text = over({ ...fc, a: fc.a * opacity }, bg);
+  const l1 = lum(text), l2 = lum(bg);
+  const size = parseFloat(cs.fontSize), weight = Number(cs.fontWeight);
+  const large = size >= 24 || (size >= 18.66 && weight >= 700);
+  return { ratio: Math.round(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)) * 100) / 100, need: large ? 3 : 4.5, size };
+});

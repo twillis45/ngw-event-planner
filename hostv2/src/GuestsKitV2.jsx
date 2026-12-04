@@ -10,6 +10,8 @@
 import GuestsPage from '@app/guestsKit/GuestsPage.jsx';
 import InvitePage from '@app/guestsKit/InvitePage.jsx';
 import InviteDesignPage from '@app/guestsKit/InviteDesignPage.jsx';
+import InviteMessagePage from '@app/guestsKit/InviteMessagePage.jsx';
+import InviteRulesPage from '@app/guestsKit/InviteRulesPage.jsx';
 import UpdatesPage from '@app/guestsKit/UpdatesPage.jsx';
 import QrSheet from '@app/guestsKit/QrSheet.jsx';
 import { useEffect, useState } from 'react';
@@ -18,7 +20,7 @@ import { KitHostContext } from '@app/guestsKit/kitHost.js';
 import '@app/guestsKit/kit.css';
 import './guestsKitSkin.css';
 
-const TITLE = { guests: 'Guests', invite: 'Your invite', 'invite-design': 'Design this page', updates: 'Updates and questions' };
+const TITLE = { guests: 'Guests', invite: 'Your invite', 'invite-design': 'Design this page', 'invite-message': 'Message', 'invite-rules': 'Rules', updates: 'Updates and questions' };
 const back = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
 /** Where the kit's layer sits: beside the rail, inside the frame (shared by the part pages). */
@@ -83,8 +85,10 @@ export default function GuestsKitV2({ event, page, backTo, save, push, onBack, s
   const body = (
     <div className="gk-app pushed" key={page}>
       {page === 'guests' && <GuestsPage key={event.id} ev={event} save={save} sample={sample} nav={(acts) => navbar(TITLE.guests, acts)} status={line} onInvite={() => push('invite')} onUpdates={() => push('updates')} layout={layout} openSheet={openSheet} />}
-      {page === 'invite' && <InvitePage key={event.id} ev={event} save={save} nav={navbar(TITLE.invite)} status={line} onDesign={() => push('invite-design')} openSheet={openSheet} />}
+      {page === 'invite' && <InvitePage key={event.id} ev={event} save={save} nav={navbar(TITLE.invite)} status={line} onDesign={() => push('invite-design')} onMessage={() => push('invite-message')} onRules={() => push('invite-rules')} openSheet={openSheet} />}
       {page === 'invite-design' && <InviteDesignPage key={event.id} ev={event} save={save} nav={navbar(TITLE['invite-design'])} status={line} />}
+      {page === 'invite-message' && <InviteMessagePage key={event.id} ev={event} save={save} nav={navbar(TITLE['invite-message'])} status={line} />}
+      {page === 'invite-rules' && <InviteRulesPage key={event.id} ev={event} save={save} nav={navbar(TITLE['invite-rules'])} status={line} />}
       {page === 'updates' && <UpdatesPage key={event.id} ev={event} save={save} nav={navbar(TITLE.updates)} status={line} openSheet={openSheet} />}
     </div>
   );

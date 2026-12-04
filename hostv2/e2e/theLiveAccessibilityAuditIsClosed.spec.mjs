@@ -258,7 +258,7 @@ for (const vp of [PHONE, DESK]) {
     await sample(page, vp, 'dark');
     await page.goto('./?theme=dark&open=invite');
     await settled(page);
-    await page.locator('[data-guests-kit="invite"]').getByRole('button', { name: /Design this page/ }).first().click();
+    await page.locator('[data-guests-kit="invite"]').locator('[data-open-design]').click();
     await expect(page.locator('[data-view="invite-design"]')).toBeVisible({ timeout: 15_000 });
     const btn = page.locator('[data-view="invite-design"]').getByRole('button', { name: 'See the full invite' });
     await expect(btn).toBeVisible();
