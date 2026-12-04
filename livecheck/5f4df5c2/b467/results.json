@@ -1,0 +1,140 @@
+[
+ {
+  "k": "1 hero + panel @390",
+  "ok": true,
+  "ask": true,
+  "sentence": "The plan is expected to cost $268 (est.). Your budget is $200.",
+  "panels": 1,
+  "where": "hero",
+  "head": "$68 over, expected",
+  "figures": "Expected $268 / Budget $200",
+  "legend": "$0 bought so far budget line",
+  "parts": [
+   {
+    "k": "Food",
+    "t": "Food · on the shopping list $93 ›",
+    "h": 46
+   },
+   {
+    "k": "Rentals",
+    "t": "Rentals $87 ›",
+    "h": 46
+   },
+   {
+    "k": "Supplies",
+    "t": "Supplies · on the shopping list $62 ›",
+    "h": 46
+   },
+   {
+    "k": "Drinks",
+    "t": "Drinks · on the shopping list $26 ›",
+    "h": 46
+   }
+  ],
+  "sum": true
+ },
+ {
+  "k": "2 Trim opens the list in trim mode @390",
+  "ok": true,
+  "text": "Trim the shopping list",
+  "lit": true,
+  "list": true,
+  "trim": "1"
+ },
+ {
+  "k": "3 Change the budget @390",
+  "ok": true,
+  "text": "Change the budget",
+  "lit": false,
+  "drawer": true
+ },
+ {
+  "k": "4 Where you stand holds it @390",
+  "ok": true,
+  "onNextStep": [
+   "hero"
+  ],
+  "onYourPlan": [
+   "stand"
+  ],
+  "note": "Expected = what the plan will cost when everything on it is bought, at the prices you chose."
+ },
+ {
+  "k": "5 no panel inside budget @390",
+  "ok": true,
+  "panels": 0,
+  "ask": 0
+ },
+ {
+  "k": "1 hero + panel @1194",
+  "ok": true,
+  "ask": true,
+  "sentence": "The plan is expected to cost $268 (est.). Your budget is $200.",
+  "panels": 1,
+  "where": "hero",
+  "head": "$68 over, expected",
+  "figures": "Expected $268 / Budget $200",
+  "legend": "$0 bought so far budget line",
+  "parts": [
+   {
+    "k": "Food",
+    "t": "Food · on the shopping list $93 ›",
+    "h": 46
+   },
+   {
+    "k": "Rentals",
+    "t": "Rentals $87 ›",
+    "h": 46
+   },
+   {
+    "k": "Supplies",
+    "t": "Supplies · on the shopping list $62 ›",
+    "h": 46
+   },
+   {
+    "k": "Drinks",
+    "t": "Drinks · on the shopping list $26 ›",
+    "h": 46
+   }
+  ],
+  "sum": true
+ },
+ {
+  "k": "2 Trim opens the list in trim mode @1194",
+  "ok": true,
+  "text": "Trim the shopping list",
+  "lit": true,
+  "list": true,
+  "trim": "1"
+ },
+ {
+  "k": "3 Change the budget @1194",
+  "ok": true,
+  "text": "Change the budget",
+  "lit": false,
+  "drawer": true
+ },
+ {
+  "k": "4 Where you stand holds it @1194",
+  "ok": true,
+  "onNextStep": [
+   "hero"
+  ],
+  "onYourPlan": [
+   "stand"
+  ],
+  "note": "Expected = what the plan will cost when everything on it is bought, at the prices you chose."
+ },
+ {
+  "k": "5 no panel inside budget @1194",
+  "ok": true,
+  "panels": 0,
+  "ask": 0
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0
+ }
+]

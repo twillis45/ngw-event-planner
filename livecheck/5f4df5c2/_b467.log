@@ -1,2 +1,12 @@
 ok   1 hero + panel @390 {"ask":true,"sentence":"The plan is expected to cost $268 (est.). Your budget is $200.","panels":1,"where":"hero","head":"$68 over, expected","figures":"Expected $268 / Budget $200","legend":"$0 bought so far budget line","parts":[{"k":"Food","t":"Food · on the shopping list $93 ›","h":46},{"k":"Rentals","t":"Rentals $87 ›","h":46},{"k":"Supplies","t":"Supplies · on the shopping list $62 ›","h":46},{"k":"Drinks","t":"Drinks · on the shopping list $26 ›","h":46}],"sum":true}
 ok   2 Trim opens the list in trim mode @390 {"text":"Trim the shopping list","lit":true,"list":true,"trim":"1"}
+ok   3 Change the budget @390 {"text":"Change the budget","lit":false,"drawer":true}
+ok   4 Where you stand holds it @390 {"onNextStep":["hero"],"onYourPlan":["stand"],"note":"Expected = what the plan will cost when everything on it is bought, at the prices you chose."}
+ok   5 no panel inside budget @390 {"panels":0,"ask":0}
+ok   1 hero + panel @1194 {"ask":true,"sentence":"The plan is expected to cost $268 (est.). Your budget is $200.","panels":1,"where":"hero","head":"$68 over, expected","figures":"Expected $268 / Budget $200","legend":"$0 bought so far budget line","parts":[{"k":"Food","t":"Food · on the shopping list $93 ›","h":46},{"k":"Rentals","t":"Rentals $87 ›","h":46},{"k":"Supplies","t":"Supplies · on the shopping list $62 ›","h":46},{"k":"Drinks","t":"Drinks · on the shopping list $26 ›","h":46}],"sum":true}
+ok   2 Trim opens the list in trim mode @1194 {"text":"Trim the shopping list","lit":true,"list":true,"trim":"1"}
+ok   3 Change the budget @1194 {"text":"Change the budget","lit":false,"drawer":true}
+ok   4 Where you stand holds it @1194 {"onNextStep":["hero"],"onYourPlan":["stand"],"note":"Expected = what the plan will cost when everything on it is bought, at the prices you chose."}
+ok   5 no panel inside budget @1194 {"panels":0,"ask":0}
+ok   E errors + sends {"errs":[],"sends":0}
+PASS
