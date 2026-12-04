@@ -1,2 +1,6 @@
 ok   390x844 hostv2 pairs    {"add":true,"hint":"You said 8 couples. Type each pair on one line — “Denise & Ray” — and they are counted as two people sharing a (14px)","side":0}
 ok   390x844 hostv2 paired   {"add":true,"hint":0,"side":0}
+ok   390x844 hostv2 nopairs  {"add":true,"hint":0,"side":0}
+ok   1194x834 hostv2 pairs    {"add":true,"hint":"You said 8 couples. Type each pair on one line — “Denise & Ray” — and they are counted as two people sharing a (14px)","side":0}
+ok   1194x834 hostv2 paired   {"add":true,"hint":0,"side":0}
+ok   1194x834 hostv2 nopairs  {"add":true,"hint":0,"side":0}
