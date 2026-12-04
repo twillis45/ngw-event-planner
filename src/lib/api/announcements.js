@@ -9,6 +9,7 @@
 // posting returns { ok:false, status, reason } with the server's own sentence,
 // so a limit is said in the server's words.
 import { authHeaders, authedFetch, isSignedIn } from '../apiAuth';
+import { gateSend, isSendGated } from '../sendGate';
 
 const BASE = process.env.REACT_APP_API_BASE_URL;
 const enc = encodeURIComponent;
@@ -35,6 +36,13 @@ async function call(path, init = {}, auth = true) {
 }
 
 export const listAnnouncements = (eventId) => call(`/api/events/${enc(eventId)}/announcements`);
-export const postAnnouncement = (eventId, body) => call(`/api/events/${enc(eventId)}/announcements`, { method: 'POST', body: JSON.stringify({ body }) });
+// A post emails guests from the saved plan, so it waits at the send gate first.
+export const postAnnouncement = async (eventId, body) => {
+  try { await gateSend(eventId); } catch (e) {
+    if (isSendGated(e)) return { ok: false, kind: 'gated', reason: e.message, status: null };
+    throw e;
+  }
+  return call(`/api/events/${enc(eventId)}/announcements`, { method: 'POST', body: JSON.stringify({ body }) });
+};
 export const removeAnnouncement = (eventId, id) => call(`/api/events/${enc(eventId)}/announcements/${enc(id)}`, { method: 'DELETE' });
 export const fetchInviteAnnouncements = (code) => call(`/api/public/announcements/${enc(code)}`, {}, false);

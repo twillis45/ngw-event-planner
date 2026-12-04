@@ -382,7 +382,7 @@ const openRailRow = async (page, name, timeout) => {
 // since 12/1/2026): its rows are in the page but inert until the menu button
 // opens it, so a helper that walks the rail opens it first, as she would. A
 // no-op where the sidebar is always showing or there is none.
-const openShellMenu = async (page, timeout = 8000) => {
+export const openShellMenu = async (page, timeout = 8000) => {
   const btn = page.locator('[data-shell-menu]');
   if (!(await btn.count()) || (await btn.first().getAttribute('aria-expanded')) === 'true') return;
   await btn.first().click({ timeout });

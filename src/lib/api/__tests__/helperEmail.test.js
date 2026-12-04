@@ -1,6 +1,8 @@
 // The app emails a helper their job (owner, 11/20/2026). The client never
 // claims more than the server said: only { ok: true, status: 'accepted' } is a
 // success, and every refusal names itself (lib/api/helperLink emailHelperJob).
+// Accounts are on, so the send gate has an account to wait for.
+jest.mock('../../supabaseClient', () => ({ isSupabaseConfigured: () => true, supabase: { auth: { getSession: async () => ({ data: { session: null } }) } } }));
 jest.mock('../../apiAuth', () => ({ authHeaders: async () => ({ 'Content-Type': 'application/json' }), authedFetch: (u, i) => global.fetch(u, i) }));
 
 const load = () => {
@@ -12,6 +14,24 @@ const reply = (status, body) => Promise.resolve({ ok: status < 400, status, json
 
 describe('emailHelperJob', () => {
   afterEach(() => { delete global.fetch; });
+  // The plans these sends are for are in the account (the send gate passes);
+  // the gate's own refusal is the last test.
+  beforeEach(() => {
+    localStorage.clear();
+    const now = new Date().toISOString();
+    localStorage.setItem('ngw-hostv2-sync-stamps', JSON.stringify({ ev1: now, 'ev 1': now }));
+  });
+
+  test('a plan not in the account yet: the send gate stops it, and nothing is posted', async () => {
+    const { emailHelperJob } = load();
+    localStorage.clear();
+    global.fetch = jest.fn(() => reply(200, { ok: true, status: 'accepted' }));
+    const r = await emailHelperJob('ev1', 'Jordan');
+    expect(r.ok).toBe(false);
+    expect(r.kind).toBe('gated');
+    expect(r.reason).toMatch(/nothing was sent/);
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
 
   test('posts the helper’s NAME only, to the event’s route, once', async () => {
     const { emailHelperJob } = load();

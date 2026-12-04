@@ -372,6 +372,7 @@ import { buildVendorBriefPayload } from '@app/lib/vendorBrief';
 import { buildVendorDetailsMessage, vendorGreetingName, detailsSmsHref, detailsMailtoHref, draftSmsHref } from '@app/lib/vendorDetailsMessage';
 import { summarizeWhoIsConfirmed, whoIsConfirmedLines, whoIsConfirmedGroups } from '@app/lib/whoIsConfirmed';
 import { mintVendorBriefLinkResult, mintStatusClass, isVendorBriefApiConfigured, fetchVendorConfirmations } from '@app/lib/api/vendorBrief';
+import { isSendGated } from '@app/lib/sendGate';
 import { mintHelperLinkResult, isHelperLinkApiConfigured, fetchHelperConfirmations, emailHelperJob, helperEmailWords } from '@app/lib/api/helperLink';
 import { helperJobMessage, helperLinkPatch, helperHandoffPatch, helperMintWhy } from '@app/lib/helperJob';
 import { appEmailWords, messageEmailResult } from '@app/lib/appEmail';
@@ -22259,7 +22260,7 @@ export default function HostShellV2() {
                 setSendingEmail(true);
                 const nowIso = new Date().toISOString();
                 patchEvent({ sendLedger: recordEmailSend(event.sendLedger, sheet.title, 'sending', { at: nowIso, to: emailTarget.to }) }, null, { noUndo: true });
-                let ok = false; let err = null;
+                let ok = false; let err = null; let gated = false;
                 try {
                   // The backend persists the message, then attempts Resend and
                   // patches metadata.delivery with the REAL answer. We read
@@ -22294,11 +22295,11 @@ export default function HostShellV2() {
                   const d = res && res.metadata && res.metadata.delivery;
                   ok = !!(d && d.status === 'accepted');
                   if (!ok) err = (d && d.error) || 'no delivery confirmation';
-                } catch (e) { ok = false; err = (e && e.message) || 'request failed'; }
+                } catch (e) { ok = false; err = (e && e.message) || 'request failed'; gated = isSendGated(e); }
                 patchEvent({
                   sendLedger: recordEmailSend(event.sendLedger, sheet.title, ok ? 'accepted' : 'failed',
                     { at: new Date().toISOString(), to: emailTarget.to, ...(ok ? {} : { error: err }) }),
-                }, ok ? null : 'The email didn’t go out — nothing was sent. Your other ways still work.', { noUndo: true });
+                }, ok ? null : gated ? err : 'The email didn’t go out — nothing was sent. Your other ways still work.', { noUndo: true });
                 if (ok) { logVendorContact(sheet.vendorId); }
                 setSendingEmail(false);
               };

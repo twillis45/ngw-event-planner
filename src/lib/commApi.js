@@ -10,6 +10,7 @@
 // until Supabase Auth is wired. It is sent as X-Planner-Token.
 import { supabase, isSupabaseConfigured } from './supabaseClient';
 import { isSignedIn, authedFetch } from './apiAuth';
+import { gateSend } from './sendGate';
 import { setStripeConfigured, setStripeCanHonourPurchases, setPassSalesPaused } from './stripeApi';
 import { setPassPriceTest } from './passPrice';
 
@@ -195,7 +196,12 @@ export const commApi = {
   // jsonb codec), so `res.metadata.delivery` read undefined and every real
   // email send showed as failed (live alias check, 11/19/2026). Decoded here,
   // once, for every caller.
-  createMessage:  (eventId, channelType, msg)     => req('POST', `${base(eventId)}/channels/${mapChannel(channelType)}/messages`, msg).then(withMetadata),
+  // An email waits for the plan to be in the account (sendGate.gateSend), here,
+  // so no sheet can send around it.
+  createMessage:  async (eventId, channelType, msg) => {
+    if (msg && msg.deliver_email) await gateSend(eventId);
+    return req('POST', `${base(eventId)}/channels/${mapChannel(channelType)}/messages`, msg).then(withMetadata);
+  },
   updateMessage:  (eventId, messageId, patch)     => req('PATCH', `${base(eventId)}/messages/${messageId}`, patch),
   deleteMessage:  (eventId, messageId)            => req('DELETE', `${base(eventId)}/messages/${messageId}`),
   pinMessage:     (eventId, messageId, opts={})   => req('POST', `${base(eventId)}/messages/${messageId}/pin`, opts),

@@ -11,6 +11,8 @@
 // PURE apart from the injected reads, so the rule is testable without a browser.
 import { getEventSyncStatus, flushPendingEvents, recordSaveResult, lastSyncError, SYNC_STATUS } from './api/syncState';
 import { isEventWriteInFlight, saveEvent, accountOfPlan } from './api/events';
+import { isSignedIn } from './apiAuth';
+import { isSupabaseConfigured } from './supabaseClient';
 
 // EACH CAUSE IN ITS OWN WORDS (owner's iPad, 12/4/2026): a signed-in host read
 // "Check your connection" for a plan held for another account, a refused
@@ -88,3 +90,46 @@ export async function readyToSend(event, deps = {}) {
   }
   return verdict(s);
 }
+
+// ─── EVERY SEND GOES THROUGH THE GATE (owner rule 12/4/2026: one source) ────
+// The gate is run by the API calls that send, not by the sheets that call them:
+// commApi.createMessage (every email: invite, nudge, one guest, vendor details,
+// both shells and the old sheet), postAnnouncement and emailHelperJob. A sheet
+// cannot forget it. A refusal is a SendGated error carrying the verdict, so the
+// caller says the gate's words, never a guess.
+export class SendGated extends Error {
+  constructor(verdict) { super(verdict.message); this.name = 'SendGated'; this.gate = verdict; }
+}
+export const isSendGated = (e) => !!(e && e.name === 'SendGated' && e.gate);
+
+const PLAN_STORES = ['ngw-hostv2-custom-events', 'ngw-events'];
+/** The plan on this device with this id, from either shell's store, or null. */
+function planOnDevice(id) {
+  for (const k of PLAN_STORES) {
+    try {
+      const list = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem(k)) || '[]');
+      const hit = Array.isArray(list) ? list.find((e) => e && e.id === id) : null;
+      if (hit) return hit;
+    } catch { /* an unreadable store holds nothing */ }
+  }
+  return null;
+}
+
+/** Throws SendGated unless the plan `eventId` is in the account. `deps` as readyToSend's. */
+export async function gateSend(eventId, deps = {}) {
+  if (eventId == null) return;
+  // No accounts on this build (dev bypass): there is no account to wait for.
+  if (!deps.status && !isSupabaseConfigured()) return;
+  const plan = planOnDevice(eventId);
+  let signedIn = deps.signedIn;
+  if (signedIn === undefined) { try { signedIn = await isSignedIn(); } catch { signedIn = true; } }
+  const v = await readyToSend(plan || { id: eventId }, {
+    // With no copy on this device there is nothing to upload; the read says why.
+    ...(plan ? {} : { upload: async () => {} }),
+    ...deps, signedIn,
+  });
+  if (!v.ok) throw new SendGated(v);
+}
+
+// What a second try can fix: the save was on its way, or the connection dropped.
+export const GATE_RETRYABLE = new Set(['offline', 'unsaved', 'saving']);

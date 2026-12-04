@@ -28,7 +28,7 @@
 //
 // One made-up plan: a watch party for 13 guests, two days out.
 import { PNG } from 'pngjs';
-import { test, expect, settled, dateIn, openSectionByName, openJumpTo, passRow } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, openJumpTo, passRow, openShellMenu } from './fixtures.mjs';
 
 const g = (i, extra) => ({ id: 'wg' + i, name: 'Guest ' + (i + 1), email: 'wg' + i + '@example.com', rsvp: 'Yes', ...extra });
 const WATCH = {
@@ -73,6 +73,8 @@ const hasSidebar = async (page) => (await page.locator('[data-side-section]').co
 const toIndex = async (page) => {
   if (await page.locator('.sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
   if (await page.locator('[data-parts-kit]').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
+  // A short landscape screen keeps the sidebar behind ☰: open it.
+  await openShellMenu(page);
   if (await hasSidebar(page)) return;
   await page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }).click();
   await page.locator('[data-your-plan]').waitFor();

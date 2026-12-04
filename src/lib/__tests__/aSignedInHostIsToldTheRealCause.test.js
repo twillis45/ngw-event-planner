@@ -143,3 +143,53 @@ describe('C. signing out is this device’s own', () => {
     expect(bad).toEqual([]);
   });
 });
+
+describe('D. every send goes through the one gate, at the API layer', () => {
+  // The send paths (orchestrator, 12/4/2026): the invite, the nudge, send to one
+  // guest, a vendor's details, the old sheet's per-guest nudge, announcements,
+  // a helper's job, in both shells. Each reaches the server through one of
+  // three API calls; each of those runs sendGate.gateSend before it posts.
+  const SENDING = [
+    ['src/lib/commApi.js', /createMessage:\s*async[^]*?gateSend\(eventId\)/],
+    ['src/lib/api/announcements.js', /postAnnouncement = async[^]*?gateSend\(eventId\)/],
+    ['src/lib/api/helperLink.js', /emailHelperJob\([^]*?gateSend\(eventId\)/],
+  ];
+  test.each(SENDING)('%s gates before it posts', (f, re) => {
+    expect(re.test(readFileSync(join(ROOT, f), 'utf8'))).toBe(true);
+  });
+
+  // SWEEP: nothing posts to a sending route except through those three calls.
+  test('SWEEP: no other code posts to the message, announcement or helper-email routes', () => {
+    const files = [...walk(join(ROOT, 'src')), ...walk(join(ROOT, 'hostv2', 'src')), ...walk(join(ROOT, 'hostv4', 'src'))];
+    const allowed = new Set(SENDING.map(([f]) => f));
+    const bad = files.filter((f) => {
+      if (allowed.has(rel(f))) return false;
+      const src = readFileSync(f, 'utf8');
+      return /fetch\([^)]*(\/channels\/[^)]*\/messages|\/announcements|helper-links\/email)/.test(src);
+    }).map(rel);
+    expect(bad).toEqual([]);
+  });
+
+  test('a gated email is never posted, and the run stops with the gate’s one sentence', async () => {
+    jest.resetModules();
+    localStorage.clear();
+    process.env.REACT_APP_API_BASE_URL = 'https://api.example.invalid';
+    // Accounts are on (the gate has an account to wait for); the plan never reached it.
+    jest.doMock('../supabaseClient', () => ({ isSupabaseConfigured: () => true, supabase: { auth: { getSession: async () => ({ data: { session: { access_token: 't', user: {} } } }) } } }));
+    global.fetch = jest.fn(async () => ({ ok: true, status: 200, json: async () => ({}) }));
+    const { emailInviteTo } = require('../inviteSend');
+    const { sendInviteEmails, sendFailedLine } = require('../inviteBatch');
+    const ev = { id: 'never-saved', name: 'Game night' };
+    const guests = [{ id: 'g1', name: 'Avery', email: 'avery@example.com' }, { id: 'g2', name: 'Bo', email: 'bo@example.com' }];
+    const out = await sendInviteEmails(guests, (g) => emailInviteTo(ev, g, { subject: 's', body: 'b' }));
+    const posted = global.fetch.mock.calls.filter(([u]) => /\/messages$/.test(String(u)));
+    expect(posted).toEqual([]);
+    expect(out.sent).toEqual([]);
+    expect(out.failed.map((f) => f.id)).toEqual(['g1', 'g2']);
+    const line = sendFailedLine(out.failed);
+    expect(line).toMatch(/nothing was sent/);
+    expect(line).not.toMatch(/didn’t get it/);
+    delete global.fetch;
+    jest.dontMock('../supabaseClient');
+  });
+});
