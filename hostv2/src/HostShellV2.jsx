@@ -258,7 +258,7 @@ import { kitPageForSheet, kitSheetForDoor, inviteDoorFor } from './sendingDoors.
 import { whatDiffersLine } from '@app/lib/conflictSummary';
 import NudgeTheList from './NudgeTheList';
 import { takeEventLink, isOwnEvent } from '@app/lib/eventLink';
-import { trackHelperEmail, takeReminderTag, trackPlanDrafted, trackKeepPrompt, trackSignInCodeRequested } from '@app/lib/flowAnalytics';
+import { trackHelperEmail, takeReminderTag, trackPlanDrafted, trackKeepPrompt, trackSignInCodeRequested, trackMessagesViewOpened } from '@app/lib/flowAnalytics';
 import { readArrival, rememberArrival, arrivalFor, spendArrival } from '@app/lib/acquisition';
 import { moneyDisclosure } from '@app/lib/budgetEstimator/moneyProvenance';
 import { geoPlanNote, regionForZip, regionForAddress, priceStateFor, ADD_STATE_NUDGE } from '@app/lib/knowledge/geoCostIndex';
@@ -16284,6 +16284,11 @@ export default function HostShellV2() {
                 photosPanel: () => <HostGuestPhotos eventId={event.id} event={event} onPhotos={setGuestPhotoList} />,
                 // Everything that went out, Everyone (audit F-06): the Messages sheet's helpers and their answers.
                 messageExtras: () => ({ helpers: (helperData.responsibilities || []).map(r => ({ id: r.helperId, name: r.helperName })), helperAnswers }),
+                // MESSAGES IS STILL COUNTED (owner's six counters, 11/20/2026): Messages
+                // folds into this page (F-06), so its opening is counted here, once,
+                // with the door it came by. Only when Messages was the door.
+                messagesViewed: sheet && sheet.kind === 'messages'
+                  ? (entries) => trackMessagesViewOpened(entries, sheet.entry, Boolean(session)) : null,
               } : {
                 photos: over({ kind: 'guests', focus: 'updates' }),
               }),

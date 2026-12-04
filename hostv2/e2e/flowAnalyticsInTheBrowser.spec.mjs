@@ -15,9 +15,12 @@ const seed = (page) => page.addInitScript(() => {
   localStorage.setItem('ngw-v2-welcomed', '1');
 });
 
-test('opening Messages is counted once: the door and counts by kind, nothing else', async ({ page }) => {
+// ?parts=old: the Messages sheet ([data-messages]) is the old path. On the
+// default path Messages opens Updates and questions with Everyone on (main
+// 90fa19368, audit F-06); its counterpart is the next test.
+test('?parts=old: opening Messages is counted once: the door and counts by kind, nothing else', async ({ page }) => {
   await seed(page);
-  await page.goto('?elegant=1');
+  await page.goto('?elegant=1&parts=old');
   await settled(page);
   await openSectionByName(page, 'Messages');
   await expect(page.locator('[data-messages]')).toBeVisible();
@@ -27,6 +30,29 @@ test('opening Messages is counted once: the door and counts by kind, nothing els
   expect(ev.entry).toBe('section_list');
   expect(ev.signed_in).toBe(false);
   expect(JSON.stringify(ev)).not.toContain('@');
+});
+
+// THE DEFAULT PATH (#417): Messages folds into Updates and questions, Everyone
+// on. The counter still counts that opening once, with the same door and the
+// same counts by kind, and nothing else.
+test('the default path: opening Messages lands on Everyone and is counted once, the door and counts by kind', async ({ page }) => {
+  await seed(page);
+  await page.goto('?elegant=1');
+  await settled(page);
+  await openSectionByName(page, 'Messages');
+  const kit = page.locator('[data-guests-kit="updates"]');
+  await expect(kit).toBeVisible();
+  await expect(kit.locator('[data-went-group]').getByRole('button', { name: 'Everyone' })).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(async () => (await tap(page, 'messages_view_opened')).length).toBe(1);
+  const [ev] = await tap(page, 'messages_view_opened');
+  expect(Object.keys(ev).sort()).toEqual(['cohost', 'emails', 'entry', 'event', 'handoffs', 'helper', 'signed_in']);
+  expect(ev.entry).toBe('section_list');
+  expect(ev.signed_in).toBe(false);
+  expect(JSON.stringify(ev)).not.toContain('@');
+  // Once per opening: switching the view does not count it again.
+  await kit.locator('[data-went-group]').getByRole('button', { name: 'Guests' }).click();
+  await page.waitForTimeout(500);
+  expect((await tap(page, 'messages_view_opened')).length).toBe(1);
 });
 
 test('the reminder link is counted once and leaves the address bar', async ({ page }) => {

@@ -197,6 +197,15 @@ function WentOut({ ev, startOn = 'guests' }) {
   // "nothing has gone" only when the history answered; an unreachable one is the
   // note alone.
   const knownEmpty = empty || entries.length > 0;
+  // messages_view_opened, once per opening, after the history answers, so the
+  // counts are what was shown (the Messages sheet's rule). The host hands in
+  // the counter only when Messages was the door.
+  const counted = useRef(false);
+  useEffect(() => {
+    if (counted.current || server.status === 'loading' || !host || typeof host.messagesViewed !== 'function') return;
+    counted.current = true;
+    host.messagesViewed(entries);
+  }, [server.status]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <section data-went-out ref={ref}>
       <h3 className="sh">Everything that went out</h3>
