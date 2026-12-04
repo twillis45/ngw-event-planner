@@ -16,3 +16,13 @@ Script: livecheck/b461.cjs. Result: **PASS 8/8** at 390 and 1194 (_b461.log, b46
 
 ## The known Send bug ("Your latest changes didn't save, so nothing was sent")
 Not reproduced. The send sheet opened normally at both sizes. The plan's sync state was: nothing pending, sync stamp present. **Caveat:** my mock answers the plan's saves with 201, so it can't reproduce a save that the real backend rejects. If the bug comes from the server refusing the save, this check won't see it.
+
+## Follow-up ask: survive reload, survive detail change, empty falls back (390 and 1194; _b461-3.log, b461-3/, b461-3e/)
+| Case | 390 | 1194 |
+|---|---|---|
+| Edited words survive a reload (reopened at ?open=invite): her words remain, and "Your own words" shows | ok | ok |
+| Edited words survive a change to the event details: I changed the time to 19:30 and the address to 14 Oak Ave in the stored plan, then reopened. Her words and "Your own words" remain. (The message is hers, so it doesn't show the new time or address; the details live in the page preview.) | ok | ok |
+| A stored draft with empty words (body "", edited: true) falls back to the default message "You're invited! …" with no "Your own words" label | ok | ok |
+| "As written" asks "Replace your edits?"; Replace restores the exact default message | ok | ok |
+| Clearing the box in "Edit the words": **"Save these words" is disabled**, and the sheet says "Put back [your reply link goes here] where the reply link should go. Without it, guests can't reply." Done closes it and her previous words stay. So the UI never saves an empty draft; the way back to the default is "As written" → Replace. | observed | observed |
+Total for the follow-up: 8/8 pass, plus one behavior observed (an empty box can't be saved).

@@ -1,0 +1,72 @@
+[
+ {
+  "k": "3a-survives-reload-390",
+  "kept": true,
+  "own": "Your own words",
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "3b-survives-detail-change-390",
+  "kept": true,
+  "own": "Your own words",
+  "newTimeShown": false,
+  "newAddrShown": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "3c-empty-falls-back-390",
+  "saveDisabledWhenEmpty": true,
+  "sheetStayedOpen": true,
+  "afterDoneBackToDefault": false,
+  "hasMine": true,
+  "ownWords": 1,
+  "lit": [],
+  "errs": [],
+  "ok": false
+ },
+ {
+  "k": "3d-as-written-restores-default-390",
+  "asked": true,
+  "backToDefault": true,
+  "ownWords": 0,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "3a-survives-reload-1194",
+  "kept": true,
+  "own": "Your own words",
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "3b-survives-detail-change-1194",
+  "kept": true,
+  "own": "Your own words",
+  "newTimeShown": false,
+  "newAddrShown": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "3c-empty-falls-back-1194",
+  "saveDisabledWhenEmpty": true,
+  "sheetStayedOpen": true,
+  "afterDoneBackToDefault": false,
+  "hasMine": true,
+  "ownWords": 1,
+  "lit": [],
+  "errs": [],
+  "ok": false
+ },
+ {
+  "k": "3d-as-written-restores-default-1194",
+  "asked": true,
+  "backToDefault": true,
+  "ownWords": 0,
+  "errs": [],
+  "ok": true
+ }
+]

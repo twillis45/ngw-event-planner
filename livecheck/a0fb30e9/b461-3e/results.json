@@ -1,0 +1,48 @@
+[
+ {
+  "k": "3e-stored-empty-draft-390",
+  "draftKeys": [
+   "body",
+   "voice",
+   "savedAt",
+   "edited",
+   "line"
+  ],
+  "seeded": {
+   "body": "",
+   "voice": "as-written",
+   "savedAt": "2026-12-04T11:59:19.084Z",
+   "edited": true,
+   "line": ""
+  },
+  "msgStart": "You’re invited!",
+  "backToDefault": true,
+  "empty": false,
+  "ownWords": 0,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "3e-stored-empty-draft-1194",
+  "draftKeys": [
+   "body",
+   "voice",
+   "savedAt",
+   "edited",
+   "line"
+  ],
+  "seeded": {
+   "body": "",
+   "voice": "as-written",
+   "savedAt": "2026-12-04T11:59:26.799Z",
+   "edited": true,
+   "line": ""
+  },
+  "msgStart": "You’re invited!",
+  "backToDefault": true,
+  "empty": false,
+  "ownWords": 0,
+  "errs": [],
+  "ok": true
+ }
+]
