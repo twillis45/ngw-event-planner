@@ -2,3 +2,37 @@ ok   {"k":"1-wait-390","text":"Nudged 4 on Tue. You can nudge again Fri.","inAct
 ok   {"k":"1-guest-row-390","row":"Nudge Fay Nudged Nov 25 · text opened on your phone","errs":[],"ok":true}
 ok   {"k":"1-wait-1194","text":"Nudged 4 on Tue. You can nudge again Fri.","inAction":0,"inButton":0,"primary":0,"below":true,"errs":[],"ok":true}
 ok   {"k":"1-guest-row-1194","row":"Nudge Fay Nudged Nov 25 · text opened on your phone","errs":[],"ok":true}
+ok   {"k":"2a-no-dim-light-390","up":true,"title":"A note about privacy","dims":0,"worstPixelDiff":0,"errs":[],"ok":true}
+ok   {"k":"2a-no-dim-light-1440","up":true,"title":"A note about privacy","dims":0,"worstPixelDiff":4,"errs":[],"ok":true}
+ok   {"k":"2a-no-dim-dark-390","up":true,"title":"A note about privacy","dims":0,"worstPixelDiff":0,"errs":[],"ok":true}
+ok   {"k":"2a-no-dim-dark-1440","up":true,"title":"A note about privacy","dims":0,"worstPixelDiff":4,"errs":[],"ok":true}
+ok   {"k":"2b-search-focus-default-390-Escape","opener":"Search","inputFocused":true,"closed":true,"focus":"opener","afterTab":"button","errs":[],"ok":true}
+ok   {"k":"2b-search-focus-default-390-Done","opener":"Search","inputFocused":true,"closed":true,"focus":"opener","afterTab":"button","errs":[],"ok":true}
+ok   {"k":"2b-search-focus-default-1440-Escape","opener":"Search","inputFocused":true,"closed":true,"focus":"opener","afterTab":"button","errs":[],"ok":true}
+ok   {"k":"2b-search-focus-default-1440-Done","opener":"Search","inputFocused":true,"closed":true,"focus":"opener","afterTab":"button","errs":[],"ok":true}
+ok   {"k":"2b-search-focus-newshell-1440-Escape","opener":"Search your plan","inputFocused":true,"closed":true,"focus":"opener","afterTab":"button","errs":[],"ok":true}
+ok   {"k":"2b-search-focus-newshell-1440-Done","opener":"Search your plan","inputFocused":true,"closed":true,"focus":"opener","afterTab":"button","errs":[],"ok":true}
+ok   {"k":"2c-booking-pills-390","n":5,"tall":[{"tall":46,"box":24},{"tall":46,"box":24},{"tall":46,"box":24},{"tall":46,"box":24},{"tall":46,"box":24}],"errs":[],"ok":true}
+ok   {"k":"2d-show-less-dark-390","label":"Show less","hovered":{"ratio":12.22,"glyphs":343},"rest":{"ratio":5.24,"glyphs":343},"errs":[],"ok":true}
+ok   {"k":"2d-show-less-dark-1440","label":"Show less","hovered":{"ratio":12.22,"glyphs":343},"rest":{"ratio":5.24,"glyphs":343},"errs":[],"ok":true}
+ok   {"k":"2e-axe-calls-newshell-light-390","violations":[],"errs":[],"ok":true}
+ok   {"k":"2e-axe-board-newshell-light-390","violations":[],"errs":[],"ok":true}
+ok   {"k":"2e-axe-calls-newshell-light-1440","violations":[],"errs":[],"ok":true}
+ok   {"k":"2e-axe-board-newshell-light-1440","violations":[],"errs":[],"ok":true}
+ok   {"k":"2e-axe-calls-newshell-dark-390","violations":[],"errs":[],"ok":true}
+ok   {"k":"2e-axe-board-newshell-dark-390","violations":[],"errs":[],"ok":true}
+ok   {"k":"2e-axe-calls-newshell-dark-1440","violations":[],"errs":[],"ok":true}
+ok   {"k":"2e-axe-board-newshell-dark-1440","violations":[],"errs":[],"ok":true}
+ok   {"k":"2e-axe-board-default-light-390","violations":[],"errs":[],"ok":true}
+ok   {"k":"2e-axe-guests-kit-light-390","violations":[],"errs":[],"ok":true}
+ok   {"k":"2e-axe-guests-kit-light-1440","violations":[],"errs":[],"ok":true}
+ok   {"k":"3-invite-preview-dark-834","messageVsPicker":1.322,"edge":1,"gap":18,"labels":["As written","Tighter","Warmer","Playful","Formal"],"rows":1,"clipped":[],"save":{"h":44,"edge":1,"sameLine":true,"gapX":287},"errs":[],"ok":true}
+ok   {"k":"3-invite-preview-dark-1194","messageVsPicker":1.322,"edge":1,"gap":18,"labels":["As written","Tighter","Warmer","Playful","Formal"],"rows":1,"clipped":[],"save":{"h":44,"edge":1,"sameLine":true,"gapX":287},"errs":[],"ok":true}
+ok   {"k":"3-invite-preview-dark-1440","messageVsPicker":1.322,"edge":1,"gap":18,"labels":["As written","Tighter","Warmer","Playful","Formal"],"rows":1,"clipped":[],"save":{"h":44,"edge":1,"sameLine":true,"gapX":287},"errs":[],"ok":true}
+ok   {"k":"3-invite-preview-light-834","messageVsPicker":1.185,"edge":1,"gap":18,"labels":["As written","Tighter","Warmer","Playful","Formal"],"rows":1,"clipped":[],"save":{"h":44,"edge":1,"sameLine":true,"gapX":287},"errs":[],"ok":true}
+ok   {"k":"3-invite-preview-light-1194","messageVsPicker":1.185,"edge":1,"gap":18,"labels":["As written","Tighter","Warmer","Playful","Formal"],"rows":1,"clipped":[],"save":{"h":44,"edge":1,"sameLine":true,"gapX":287},"errs":[],"ok":true}
+ok   {"k":"3-invite-preview-light-1440","messageVsPicker":1.185,"edge":1,"gap":18,"labels":["As written","Tighter","Warmer","Playful","Formal"],"rows":1,"clipped":[],"save":{"h":44,"edge":1,"sameLine":true,"gapX":287},"errs":[],"ok":true}
+ok   {"k":"3-invite-preview-dark-390","messageVsPicker":1.322,"edge":1,"gap":18,"labels":["As written","Tighter","Warmer","Playful","Formal"],"rows":1,"clipped":[],"save":{"h":44,"edge":1,"sameLine":false,"gapX":-240},"errs":[],"ok":true}
+ok   {"k":"4-add-address-390","value":"100, Example Lane, Annapolis","got":{"venue":"Lake House","venueKind":"venue","venueStreet":"100 Example Lane","venueCity":"Annapolis","venueState":"MD","venueZip":"21401","venueAddress":"100 Example Lane, Annapolis, MD 21401"},"geocoderCalls":1,"aborted":[],"errs":[],"ok":true}
+ok   {"k":"4-add-address-1194","value":"100, Example Lane, Annapolis","got":{"venue":"Lake House","venueKind":"venue","venueStreet":"100 Example Lane","venueCity":"Annapolis","venueState":"MD","venueZip":"21401","venueAddress":"100 Example Lane, Annapolis, MD 21401"},"geocoderCalls":1,"aborted":[],"errs":[],"ok":true}
+PASS 37/37
