@@ -1,0 +1,226 @@
+[
+ {
+  "k": "1a-pescatarian-only-390",
+  "fishRow": "Fish fillets (catfish or whiting) · 2 1 lb · $2.94–$6.85/lb area average $3–$7 est. ›",
+  "label": "Open Fish fillets (catfish or whiting) · 2",
+  "note": "So your pescatarian guests have a real main, not just sides.",
+  "meatless": 0,
+  "side": false,
+  "sent": [],
+  "errs": [],
+  "ok": false
+ },
+ {
+  "k": "1b-with-vegetarian-390",
+  "fish": 0,
+  "meatlessRow": "Grilled portobello burgers · 2 2 servings · $0.98–$2.81/serving · Price covers the veggie skewers too area average $2–$6 est. ›",
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "1a-pescatarian-only-1194",
+  "fishRow": "Fish fillets (catfish or whiting) · 2 1 lb · $2.94–$6.85/lb area average $3–$7 est. ›",
+  "label": "Open Fish fillets (catfish or whiting) · 2",
+  "note": "So your pescatarian guests have a real main, not just sides.",
+  "meatless": 0,
+  "side": false,
+  "sent": [],
+  "errs": [],
+  "ok": false
+ },
+ {
+  "k": "1b-with-vegetarian-1194",
+  "fish": 0,
+  "meatlessRow": "Grilled portobello burgers · 2 2 servings · $0.98–$2.81/serving · Price covers the veggie skewers too area average $2–$6 est. ›",
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "2-footer-light-390",
+  "foot": [
+   20,
+   1413,
+   370,
+   1626
+  ],
+  "cardBottom": 1397,
+  "hits": [],
+  "pos": "static",
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "2-footer-light-834",
+  "foot": [
+   77,
+   1525,
+   757,
+   1632
+  ],
+  "cardBottom": 1509,
+  "hits": [],
+  "pos": "static",
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "2-footer-light-1194",
+  "foot": [
+   237,
+   1267,
+   957,
+   1374
+  ],
+  "cardBottom": 1251,
+  "hits": [],
+  "pos": "static",
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "2-footer-light-1440",
+  "foot": [
+   360,
+   1333,
+   1080,
+   1440
+  ],
+  "cardBottom": 1317,
+  "hits": [],
+  "pos": "static",
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "2-footer-dark-390",
+  "foot": [
+   20,
+   1413,
+   370,
+   1626
+  ],
+  "cardBottom": 1397,
+  "hits": [],
+  "pos": "static",
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "2-footer-dark-834",
+  "foot": [
+   77,
+   1525,
+   757,
+   1632
+  ],
+  "cardBottom": 1509,
+  "hits": [],
+  "pos": "static",
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "2-footer-dark-1194",
+  "foot": [
+   237,
+   1267,
+   957,
+   1374
+  ],
+  "cardBottom": 1251,
+  "hits": [],
+  "pos": "static",
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "2-footer-dark-1440",
+  "foot": [
+   360,
+   1333,
+   1080,
+   1440
+  ],
+  "cardBottom": 1317,
+  "hits": [],
+  "pos": "static",
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "3a-wording-host-390",
+  "got": {
+   "contact": "Optional. Vida will use this to send you updates and day-of details. Only Vida and any co-hosts can see it.",
+   "note": "Your reply goes straight to your host’s plan — nothing to install, no account. Only Vida and any co-hosts see it; the guest list stays private.",
+   "ask": "A question about the day — parking, timing, what to bring. Only Vida and any co-hosts can see it.",
+   "foot": "Vida and any co-hosts can see when you last opened this invite."
+  },
+  "miss": [],
+  "anyoneHosting": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "3a-wording-host-1440",
+  "got": {
+   "contact": "Optional. Vida will use this to send you updates and day-of details. Only Vida and any co-hosts can see it.",
+   "note": "Your reply goes straight to your host’s plan — nothing to install, no account. Only Vida and any co-hosts see it; the guest list stays private.",
+   "ask": "A question about the day — parking, timing, what to bring. Only Vida and any co-hosts can see it.",
+   "foot": "Vida and any co-hosts can see when you last opened this invite."
+  },
+  "miss": [],
+  "anyoneHosting": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "3b-wording-nohost-390",
+  "got": {
+   "contact": "Optional. Your host will use this to send you updates and day-of details. Only your hosts can see it.",
+   "note": "Your reply goes straight to your host’s plan — nothing to install, no account. Only your hosts see it; the guest list stays private.",
+   "ask": "A question about the day — parking, timing, what to bring. Only your hosts can see it.",
+   "foot": "Your hosts can see when you last opened this invite."
+  },
+  "miss": [],
+  "anyoneHosting": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "3b-wording-nohost-1440",
+  "got": {
+   "contact": "Optional. Your host will use this to send you updates and day-of details. Only your hosts can see it.",
+   "note": "Your reply goes straight to your host’s plan — nothing to install, no account. Only your hosts see it; the guest list stays private.",
+   "ask": "A question about the day — parking, timing, what to bring. Only your hosts can see it.",
+   "foot": "Your hosts can see when you last opened this invite."
+  },
+  "miss": [],
+  "anyoneHosting": false,
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "5-axe-rsvp-light-390",
+  "violations": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "5-axe-rsvp-light-1440",
+  "violations": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "5-axe-rsvp-dark-390",
+  "violations": [],
+  "errs": [],
+  "ok": true
+ },
+ {
+  "k": "5-axe-rsvp-dark-1440",
+  "violations": [],
+  "errs": [],
+  "ok": true
+ }
+]
