@@ -55,3 +55,30 @@
 .run-done { display:block; width:100%; min-height:var(--tap-min); margin:var(--sp-3) 0 0; }
 .run-next { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2); flex-wrap:wrap; margin:var(--sp-2) 0 0; min-height:var(--tap-min); }
 .run-next .rn-t { color:var(--muted); font-size:var(--t-row-sub); }
+
+/* ── Slice 5: the opened item. Skip alone at the bottom in amber; Remove (her
+   own line) in red. Colour on the text and edge only, never a fill. */
+.fo-skip .fo-skipb { color:var(--warn); border-color:color-mix(in srgb, var(--warn) 45%, transparent); }
+.fo-skip .fo-remove { color:var(--danger); border-color:color-mix(in srgb, var(--danger) 45%, transparent); }
+
+/* ── Slice 5: three panes on an iPad (sidebar · list · detail). In the side
+   shell at iPad landscape and wider, the opened item sits in a detail pane to
+   the right of the list; its own row stays in the list, selected. */
+.food-row.selected { background:var(--sel-line, var(--bg-band)); border-radius:var(--r-sm); }
+.fopen.fo-pane { position:fixed; top:0; right:0; bottom:0; width:min(560px, calc(100vw - 660px)); overflow-y:auto; overscroll-behavior:contain;
+  z-index:56; background:var(--card); border-left:1px solid var(--line); padding:var(--sp-4); box-sizing:border-box; }
+.fopen.fo-pane .fo-pane-bar { position:sticky; top:calc(-1 * var(--sp-4)); z-index:1; display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3);
+  margin:calc(-1 * var(--sp-4)) calc(-1 * var(--sp-4)) var(--sp-3); padding:var(--sp-3) var(--sp-4); background:var(--card); border-bottom:1px solid var(--line-soft); min-height:var(--tap-min); }
+.fopen.fo-pane .fo-pane-bar .fo-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; }
+
+/* ── Slice 6: trim mode. The gap, pinned at the top while she trims: amber
+   while over, green once expected is inside the budget. */
+.trim-gap { position:sticky; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3);
+  margin:0 0 var(--sp-3); padding:var(--sp-3) var(--sp-4); border:1px solid var(--line); border-radius:var(--r-md); background:var(--card); }
+.trim-gap .tg-t { display:grid; gap:2px; min-width:0; }
+.trim-gap .tg-s { color:var(--muted); font-size:var(--t-row-sub); }
+.trim-gap.over { border-color:var(--warn); }
+.trim-gap.over b { color:var(--warn); }
+.trim-gap.inside { border-color:var(--ok); }
+.trim-gap.inside b { color:var(--ok); }
+.trim-gap > button { flex:0 0 auto; }

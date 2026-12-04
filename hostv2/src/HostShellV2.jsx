@@ -3734,6 +3734,10 @@ export default function HostShellV2() {
   const [receiptDraft, setReceiptDraft] = useState(''); // the list's one receipt total, while it is typed
   const [receiptRefused, setReceiptRefused] = useState(''); // why that total can't be shared, in plain words
   const [storeMenuOpen, setStoreMenuOpen] = useState(false); // the list's "All stores ⌄" menu
+  // THREE PANES ON AN iPAD (approved renders, 12/4/2026; UX_13): at iPad
+  // landscape and wider in the new shell's side layout, an opened shopping item
+  // shows in a detail pane beside the list instead of in place.
+  const shopPanes = shellSide && (bp === 'tablet-land' || bp === 'desktop');
   // A row being swiped at the store ({ id, dx, dir }), and the gesture's own
   // bookkeeping. `swipedAt` swallows the click a finished swipe would send.
   const [rowSwipe, setRowSwipe] = useState(null);
@@ -24705,7 +24709,11 @@ export default function HostShellV2() {
                           patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: false }, foodPaidFrom: paidFromTyped(event, it.id) },
                             name + ' set at ' + fmt(n) + ' — the ' + which + ' of the estimate for where you buy it.');
                         };
-                        if (!opened) {
+                        // In pane mode the opened item's own row stays in the list,
+                        // selected, and the item opens in the detail pane beside it.
+                        const inPane = opened && shopPanes;
+                        let paneRow = null;
+                        if (!opened || inPane) {
                           // ── THE CLOSED ROW: what, how much, where; the price on the right ──
                           // TAGS ARE WORDS ON THE AMOUNT LINE (round 7, approved 12/4/2026):
                           // "12 lbs · Not pescatarian", "13 servings · Essential". No pills.
@@ -24760,7 +24768,8 @@ export default function HostShellV2() {
                           // It STAYS once she has typed one (owner, 12/2/2026: "the original
                           // ask was to allow host to input true cost without the extra
                           // click"), holding what she paid, so a correction is typed here too.
-                          const showPaid = got && !it.skipped && !it.added && !it.broughtByCommunity && !withDish;
+                          // One Paid field: the selected row drops its own while the pane is open.
+                          const showPaid = got && !it.skipped && !it.added && !it.broughtByCommunity && !withDish && !inPane;
                           const estPaid = it.locked != null ? Number(it.locked) : Math.round(fig.count);
                           const commitRowPaid = (el) => {
                             const v = String(el.value || '').trim().replace(/^\$/, '').replace(/,/g, '');
@@ -24770,9 +24779,10 @@ export default function HostShellV2() {
                             patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: true }, foodPaidFrom: paidFromTyped(event, it.id) },
                               name + ' — paid ' + fmt(n) + '.');
                           };
-                          return (
+                          const rowEl = (
                             <Fragment key={it.id}>
-                            <div className={'frow food-row' + (got ? ' got' : '') + (it.skipped ? ' skipped' : '') + (shopStore ? ' run' : '') + (showPaid ? ' has-paid' : '') + (swipeHere ? ' swiping' : '')}
+                            <div className={'frow food-row' + (got ? ' got' : '') + (it.skipped ? ' skipped' : '') + (shopStore ? ' run' : '') + (showPaid ? ' has-paid' : '') + (swipeHere ? ' swiping' : '') + (inPane ? ' selected' : '')}
+                              aria-current={inPane ? 'true' : undefined}
                               data-food-row={it.id} data-swipe={swipeHere ? swipeHere.dir : undefined}
                               style={{ animation: rowEnter(i), ...(swipeHere ? { '--sx': swipeHere.dx + 'px' } : null) }}
                               // ── SWIPE AT THE STORE (slice 4, approved renders 12/4/2026) ──
@@ -24885,6 +24895,8 @@ export default function HostShellV2() {
                             ) : null}
                             </Fragment>
                           );
+                          if (!inPane) return rowEl;
+                          paneRow = rowEl;
                         }
                         // ── THE OPENED ITEM (render f-2): a slim name bar, then
                         // Amount, Price and Where to buy, one lit "Mark … bought",
@@ -24904,8 +24916,21 @@ export default function HostShellV2() {
                           ? (storeLeads ? 'Your list uses ' + storeName + '’s ' + fmt(fig.count) : 'Your list uses the estimate')
                           : real ? 'Your list uses what you paid' : 'Your list uses ' + fmt(it.locked);
                         const hasWhere = (shelf && shelf.product) || where.length > 1 || alts.length > 0 || !!it.swappedFrom;
-                        return (
-                          <div key={it.id} className={'fopen' + (got ? ' got' : '')} data-food-row={it.id} data-food-open={it.id}>
+                        const paneAct = got
+                          ? <button type="button" className="mini" data-pane-act onClick={toggle}>Uncheck</button>
+                          : <button type="button" className="cta" data-pane-act onClick={toggle}>Mark {name} bought</button>;
+                        const openEl = (
+                          <div key={it.id} className={'fopen' + (got ? ' got' : '') + (inPane ? ' fo-pane' : '')} data-food-row={inPane ? undefined : it.id} data-food-open={it.id}
+                            role={inPane ? 'region' : undefined} aria-label={inPane ? name : undefined}>
+                            {inPane ? (
+                              <div className="fo-bar fo-pane-bar">
+                                <span className="fo-name">
+                                  {name}
+                                  {dietText ? <span className="tag plan">{dietText}</span> : null}
+                                </span>
+                                {paneAct}
+                              </div>
+                            ) : (
                             <div className="fo-bar">
                               {checkBtn}
                               <span className="fo-name">
@@ -24917,6 +24942,7 @@ export default function HostShellV2() {
                                 <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                               </button>
                             </div>
+                            )}
                             <section className="fo-sec" data-fo-sec="amount">
                               <h3>Amount{amountHead ? <span className="of">{amountHead}</span> : null}</h3>
                               {/* The engine's own knob: foodQty re-prices the line. */}
@@ -25104,7 +25130,10 @@ export default function HostShellV2() {
                                             patchEvent({ foodWhere: { ...(event.foodWhere || {}), [it.id]: w } },
                                               'Buying at ' + w + ' — estimate re-priced to that channel when we have real numbers for it.');
                                           }}>
-                                          {w}
+                                          {/* With a store priced, the grocery choice names it
+                                              (approved renders, 12/4/2026): "Harris Teeter",
+                                              not "Grocery". The value written stays the type. */}
+                                          {shelf && priceStore && /grocery|supermarket/i.test(String(w)) ? priceStore.name : w}
                                         </button>
                                       ))}
                                     </div>
@@ -25144,14 +25173,14 @@ export default function HostShellV2() {
                                 ) : null}
                               </section>
                             ) : null}
-                            <div className="fo-foot">
+                            {inPane ? null : <div className="fo-foot">
                               {got ? (
                                 <button type="button" className="mini" onClick={toggle}>Uncheck {name}</button>
                               ) : (
                                 <button type="button" className="cta" onClick={toggle}>Mark {name} bought</button>
                               )}
                               <p className="fo-note">{got ? 'It counts as bought.' : 'Same as tapping its box. It counts as bought.'}</p>
-                            </div>
+                            </div>}
                             {/* SKIP, ALONE AT THE BOTTOM (owner, 11/24/2026). This
                                 reverses the 9/22/2026 move onto the row: skipping is the
                                 rare act, and the row's second tap now opens the item.
@@ -25159,13 +25188,16 @@ export default function HostShellV2() {
                                 on a line she added (parity with legacy's removeAdded). */}
                             <div className="fo-skip">
                               <div className="fo-skip-row">
+                                {/* Skip alone in amber; Remove (her own line) in red
+                                    (approved renders, 12/4/2026: amber is for Skip and real
+                                    warnings only). */}
                                 {it.added && (
-                                  <button type="button" className="mini" onClick={() => {
+                                  <button type="button" className="mini fo-remove" onClick={() => {
                                     setFoodTune(null);
                                     patchEvent({ foodAdd: (event.foodAdd || []).filter(a => a.id !== it.id) }, name + ' removed.');
                                   }}>Remove {name}</button>
                                 )}
-                                <button type="button" className="mini" onClick={() => {
+                                <button type="button" className="mini fo-skipb" onClick={() => {
                                   setFoodTune(null);
                                   patchEvent({ foodSkip: { ...(event.foodSkip || {}), [it.id]: true } }, name + ' skipped and out of the total.');
                                 }}>Skip {name}</button>
@@ -25174,6 +25206,7 @@ export default function HostShellV2() {
                             </div>
                           </div>
                         );
+                        return paneRow ? <Fragment key={it.id}>{paneRow}{openEl}</Fragment> : openEl;
                       })}
                       </div>
                     </div>
