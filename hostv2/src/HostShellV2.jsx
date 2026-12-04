@@ -28,6 +28,11 @@ const SHELL_TABS = [
   ['day', 'The Day', <><circle cx="12" cy="12" r="3.5" /><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8" /></>],
   ['after', 'After', <><path d="M4 12a8 8 0 1 0 2.4-5.7" /><path d="M4 4v4h4" /><path d="M12 8v4l3 2" /></>],
 ];
+// THE PANE'S TITLE, ONE SOURCE (owner 12/4/2026: "Fixes have to be systematic").
+// Every pane bar (the upright iPad's, the sidebar's list and detail) names the
+// place the pane shows, from here. It read the question's part ("Vendors") over
+// "Pay your caterer." on 12/4 because the detail bar had its own reader.
+const paneTitle = (view) => (SHELL_TABS.find(([id]) => id === view) || [null, ''])[1];
 const areaLabelFor = (id) => AREA_LABELS[id]
   || (id ? String(id).charAt(0).toUpperCase() + String(id).slice(1) : 'Area');
 
@@ -1609,6 +1614,12 @@ export default function HostShellV2() {
   // no ☰ beside it (live check 12/4/2026, theIpadPaneSaysWhatItShows). From
   // 1280 the ☰ stays: the Menu sheet is pinned there (theShellListsWearTheFrame).
   const sideIsTheMenu = shellSide && bp !== 'desktop';
+  // ONE MENU PER LAYOUT (owner 12/4/2026: "Fixes have to be systematic"). Every
+  // board header's ☰ (Next step, Your plan, The Day, After) reads this one flag:
+  // it is drawn only where nothing else on screen is the menu. The tall header
+  // (phone tabs or pill, the tall iPad's bar) and the iPad's sidebar are.
+  // Where it is not drawn, the header keeps its Sample line on its own.
+  const headerMenu = !ttHead && !sideIsTheMenu;
   const shellOn = shellTabs || shellSide || shellPane;
   const splashSeenRecently = (() => {
     const now = Date.now();
@@ -11940,9 +11951,8 @@ export default function HostShellV2() {
     guestPhotoList, guestQuestionsWaiting,
     // ?parts=new: After as a path (Wave 3, AfterPage.jsx AfterPartPage).
     partsNew,
-    // Beside the new shell's sidebar on the iPad After's header draws no ☰: the
-    // sidebar is the menu (live check 12/4/2026, theIpadPaneSaysWhatItShows).
-    sideIsTheMenu,
+    // One menu per layout: After's header draws its ☰ only when headerMenu.
+    headerMenu,
   };
   // DAY-OF resume: entering The Day on the day itself picks up at the first
   // cue not already done (event.rosDone persists across reloads — the same
@@ -12271,7 +12281,7 @@ export default function HostShellV2() {
     nudgeFor, openCues, openDraft, outdoor, patchEvent, profile, ros, rosBasis, rosDragId, rosNudge,
     rosOverId, rosOverlaps, rosRowFromPoint, rosState, rowEnter, setDayIdx, setDayView, setDayofDoneOpen,
     setDayofHidden, setRosDragId, setRosOverId, setSheet, setTimeEditIds, solemn, stage, timeEditIds, toast,
-    toggleTask, ttHead, vf, writeRosCue, writeStartTime, wx
+    toggleTask, ttHead, headerMenu, vf, writeRosCue, writeStartTime, wx
   };
   return (
     <div className={['stagewrap', stageMode].filter(Boolean).join(' ')}
@@ -12470,7 +12480,7 @@ export default function HostShellV2() {
             aria-expanded={shellMenu} aria-controls="shell-side" onClick={() => setShellMenu(true)}>
             <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
           </button>
-          <span className="shell-pane-t">{(SHELL_TABS.find(([id]) => id === shellView) || [null, ''])[1]}</span>
+          <span className="shell-pane-t">{paneTitle(shellView)}</span>
           {shellView === 'next' && <div className="shell-cta" data-shell-cta ref={setShellCtaSlot} />}
         </div>
       )}
@@ -12760,13 +12770,11 @@ export default function HostShellV2() {
               {shellSide && planView === 'next' && (<>
                 <div className="shell-pane shell-pane-list" data-shell-pane="list" aria-hidden="true" />
                 <div className="shell-pane shell-pane-detail" data-shell-pane="detail" aria-hidden="true" />
-                <div className="shell-panebar shell-panebar-list" data-shell-panebar="list"><h2 className="shell-pane-t">Next step</h2></div>
+                <div className="shell-panebar shell-panebar-list" data-shell-panebar="list"><h2 className="shell-pane-t">{paneTitle('next')}</h2></div>
                 <div className="shell-panebar shell-panebar-detail" data-shell-panebar="detail">
-                  {/* THE BAR NAMES THE PLACE (live check 12/4/2026): it read the
-                      question's part ("Vendors") over "Pay your caterer." It names
-                      what the pane shows, Next step, as the sidebar's selected
-                      place and the upright iPad's bar do (theIpadPaneSaysWhatItShows). */}
-                  <span className="shell-pane-t">{(SHELL_TABS.find(([id]) => id === 'next') || [null, 'Next step'])[1]}</span>
+                  {/* The bar names the place, from paneTitle like every pane bar
+                      (live check 12/4/2026, theIpadPaneSaysWhatItShows). */}
+                  <span className="shell-pane-t">{paneTitle('next')}</span>
                   <div className="shell-cta" data-shell-cta ref={setShellCtaSlot} />
                 </div>
                 {handledOpen && !dayHero && !isPast && <div className="wc-slot shell-wc" ref={setWcSlot} />}
@@ -12995,12 +13003,14 @@ export default function HostShellV2() {
                    beside the new shell's sidebar on the iPad (sideIsTheMenu, live
                    check 12/4/2026): the sidebar is the menu there, so a second ☰
                    in the pane is not drawn (theIpadPaneSaysWhatItShows). */
-                titleHead(sideIsTheMenu ? null : (
+                titleHead(!headerMenu ? null : (
                   <button className="ev-eyebrow tt-menu" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
                     <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
                   </button>
                 ))
-              ) : elegantMode && (askMode || dayHero || justCleared || isPast || (listIsCalm && !isPast && days !== null && days > 0)) ? (
+              ) : elegantMode && (askMode || dayHero || justCleared || isPast || (listIsCalm && !isPast && days !== null && days > 0)) ? (!headerMenu ? (
+                !eventIsTheHostsOwn ? <div className="tt-r1 tt-r1-solo"><span className="tt-chip" data-sample-event>Sample</span></div> : null
+              ) : (
                 <button className="ev-eyebrow" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
                   <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
                   {/* A SAMPLE SAYS SO (owner, 11/16/2026). A built-in sample's plan —
@@ -13018,7 +13028,7 @@ export default function HostShellV2() {
                   })()}</span>
                   <span className="eb-caret" aria-hidden="true">▾</span>
                 </button>
-              ) : (
+              )) : (
               /* Event masthead — kicker / readable title / quiet venue.
                   (The old all-caps eyebrow crushed long names into three
                   unreadable letterspaced lines.) Theme/colors (event.theme)
