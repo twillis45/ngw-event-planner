@@ -10359,7 +10359,7 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
    needs — label dishes and plan a safe plate") wrapped to five lines and hung
    over the title row, covering the page's ⋯ (flip triage, 12/2/2026,
    aLongActionLeavesTheMore). */
-.gk.gk-v2[data-beside] .tablet .action{ position:static; max-width:none; padding:10px 24px 12px; }
+.gk.gk-v2[data-beside] .tablet .action{ position:static; max-width:none; padding:12px 24px; }
 .gk.gk-v2[data-beside] .tablet .action .primary{ width:100%; min-height:52px; }
 
 /* ── CREATE, ON THE WAVE 1 FRAME (owner, 12/1/2026: approved from renders) ────
