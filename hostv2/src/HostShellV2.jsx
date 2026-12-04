@@ -376,6 +376,7 @@ import { buildVendorBriefPayload } from '@app/lib/vendorBrief';
 import { buildVendorDetailsMessage, vendorGreetingName, detailsSmsHref, detailsMailtoHref, draftSmsHref } from '@app/lib/vendorDetailsMessage';
 import { summarizeWhoIsConfirmed, whoIsConfirmedLines, whoIsConfirmedGroups } from '@app/lib/whoIsConfirmed';
 import { mintVendorBriefLinkResult, mintStatusClass, isVendorBriefApiConfigured, fetchVendorConfirmations } from '@app/lib/api/vendorBrief';
+import { isSendGated } from '@app/lib/sendGated';
 import { mintHelperLinkResult, isHelperLinkApiConfigured, fetchHelperConfirmations, emailHelperJob, helperEmailWords } from '@app/lib/api/helperLink';
 import { helperJobMessage, helperLinkPatch, helperHandoffPatch, helperMintWhy } from '@app/lib/helperJob';
 import { appEmailWords, messageEmailResult } from '@app/lib/appEmail';
@@ -1409,7 +1410,7 @@ export default function HostShellV2() {
   // "Sign out" and the welcome's call this, so there is one path and one set of
   // words after it.
   const signOutHere = async () => {
-    try { await signOutThisDevice(() => supabase.auth.signOut()); toast('Signed out. Changes you make here are kept and saved to your account when you sign in.'); } catch { toast('Couldn’t sign out.'); }
+    try { await signOutThisDevice(() => supabase.auth.signOut({ scope: 'local' })); toast('Signed out. Changes you make here are kept and saved to your account when you sign in.'); } catch { toast('Couldn’t sign out.'); }
   };
   // A SIGNED-IN WELCOME HAS AN ACCOUNT (bug 4): a host signed in with no plans
   // opens on the welcome, which has no appbar, so she had no way to her account.
@@ -21869,7 +21870,7 @@ export default function HostShellV2() {
                           setAcctDelete({ ...acctDelete, busy: true, error: '' });
                           const res = await deleteAccount(acctDelete.text);
                           if (!res.ok) { setAcctDelete({ ...acctDelete, busy: false, error: res.message }); return; }
-                          try { await supabase.auth.signOut(); } catch { /* the account is already gone */ }
+                          try { await supabase.auth.signOut({ scope: 'local' }); } catch { /* the account is already gone */ }
                           setAcctDelete(null);
                           // THE ACCOUNT'S EVENTS LEAVE WITH IT (live smoke test, 11/7/2026).
                           // The device kept every copy, so signing in again uploaded the
@@ -22231,7 +22232,7 @@ export default function HostShellV2() {
                 setSendingEmail(true);
                 const nowIso = new Date().toISOString();
                 patchEvent({ sendLedger: recordEmailSend(event.sendLedger, sheet.title, 'sending', { at: nowIso, to: emailTarget.to }) }, null, { noUndo: true });
-                let ok = false; let err = null;
+                let ok = false; let err = null; let gated = false;
                 try {
                   // The backend persists the message, then attempts Resend and
                   // patches metadata.delivery with the REAL answer. We read
@@ -22266,11 +22267,11 @@ export default function HostShellV2() {
                   const d = res && res.metadata && res.metadata.delivery;
                   ok = !!(d && d.status === 'accepted');
                   if (!ok) err = (d && d.error) || 'no delivery confirmation';
-                } catch (e) { ok = false; err = (e && e.message) || 'request failed'; }
+                } catch (e) { ok = false; err = (e && e.message) || 'request failed'; gated = isSendGated(e); }
                 patchEvent({
                   sendLedger: recordEmailSend(event.sendLedger, sheet.title, ok ? 'accepted' : 'failed',
                     { at: new Date().toISOString(), to: emailTarget.to, ...(ok ? {} : { error: err }) }),
-                }, ok ? null : 'The email didn’t go out — nothing was sent. Your other ways still work.', { noUndo: true });
+                }, ok ? null : gated ? err : 'The email didn’t go out — nothing was sent. Your other ways still work.', { noUndo: true });
                 if (ok) { logVendorContact(sheet.vendorId); }
                 setSendingEmail(false);
               };

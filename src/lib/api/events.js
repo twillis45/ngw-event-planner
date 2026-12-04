@@ -198,16 +198,21 @@ function clearHold(id) {
 // studio: zero rows, "changed somewhere else", then "no longer in your
 // account" — it never was. So the account a plan was loaded from or saved to
 // is kept here, per id ({ studio, email }; the email only names it on this
-// device), first account wins: a different account never re-labels it.
+// device), first account wins: a different account never re-labels it by
+// SAVING. A LOAD is different (owner's iPad, 12/4/2026): the account just
+// returned the plan, so the plan is there. With first-wins on loads too, a
+// co-host who loaded the plan on this iPad first kept the owner's own plan
+// tagged to the co-host's account; every edit was held and every send stopped.
 const OWNER_KEY = 'ngw-cache-owner';
 function readOwners() {
   try { return JSON.parse(localStorage.getItem(OWNER_KEY) || '{}') || {}; } catch { return {}; }
 }
-function noteOwner(id, studio, email) {
+function noteOwner(id, studio, email, { loaded = false } = {}) {
   if (!id || !studio) return;
   const all = readOwners();
   const cur = all[id];
-  if (cur && cur.studio !== studio) return;
+  if (cur && cur.studio !== studio && !loaded) return;
+  if (cur && cur.studio !== studio) { all[id] = { studio, email: email || null }; try { localStorage.setItem(OWNER_KEY, JSON.stringify(all)); } catch {} return; }
   all[id] = { studio, email: email || (cur && cur.email) || null };
   try { localStorage.setItem(OWNER_KEY, JSON.stringify(all)); } catch {}
 }
@@ -215,6 +220,11 @@ function forgetOwner(id) {
   const all = readOwners();
   if (id in all) { delete all[id]; try { localStorage.setItem(OWNER_KEY, JSON.stringify(all)); } catch {} }
 }
+// Who needs to know the account just returned these plans (syncState clears
+// a stale "another account's" mark).
+const loadedListeners = new Set();
+export function onPlansLoaded(fn) { loadedListeners.add(fn); return () => loadedListeners.delete(fn); }
+
 /** The account this plan was loaded from or saved to on this device: { studio, email } or null. */
 export function accountOfPlan(id) {
   const o = id ? readOwners()[id] : null;
@@ -543,7 +553,8 @@ export async function loadEvents() {
     (await cohosted).forEach((row) => events.push({ ...row.data, id: row.id, _cloudUpdatedAt: row.updated_at, _cohostOf: row.studio_id }));
     events.forEach((e) => noteStamp(e.id, e._cloudUpdatedAt));   // seen — see writeGuarded
     const email = await signedInEmail();
-    events.forEach((e) => noteOwner(e.id, sid, email));          // the account it came from
+    events.forEach((e) => noteOwner(e.id, sid, email, { loaded: true }));   // the account it came from
+    loadedListeners.forEach((fn) => { try { fn(events.map((e) => e.id)); } catch { /* a listener never breaks a load */ } });
     writeLocal(events);
     localStorage.setItem(LAST_SYNC_KEY, new Date().toISOString());
     return events;

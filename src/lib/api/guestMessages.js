@@ -22,7 +22,7 @@
 // request is never shown as an empty inbox. NEVER PASS-GATED: a 402 is a plain
 // failure here, never a reason to open the pass sheet. The word is "opened",
 // never "read" or "seen".
-import { authHeaders, isSignedIn } from '../apiAuth';
+import { authHeaders, authedFetch, isSignedIn } from '../apiAuth';
 
 const BASE = process.env.REACT_APP_API_BASE_URL;
 const enc = encodeURIComponent;
@@ -32,7 +32,7 @@ export const isGuestMessagesApiConfigured = () => Boolean(BASE);
 
 async function throwingPost(url, body, headers) {
   if (!BASE) throw new Error('Guest messages API not configured');
-  const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
+  const res = await authedFetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     const e = new Error((err && typeof err.detail === 'string' && err.detail) || `guestMessages ${res.status}`);
@@ -47,7 +47,7 @@ async function hostGet(path) {
   if (!BASE) return { ok: false, reason: 'not-configured' };
   if (!(await isSignedIn())) return { ok: false, reason: 'signed-out' };
   try {
-    const res = await fetch(`${BASE}${path}`, { headers: await authHeaders() });
+    const res = await authedFetch(`${BASE}${path}`, { headers: await authHeaders() });
     if (res.status === 401) return { ok: false, reason: 'signed-out' };
     if (res.status === 403) return { ok: false, reason: 'forbidden' };
     if (res.status === 404) return { ok: false, reason: 'not-found' };
