@@ -4,7 +4,7 @@
 // 11/5/2026). The event usually already knows its state; when it does, those
 // suggestions lead. Order only — a host may be planning somewhere else, so
 // nothing is ever filtered out.
-import { venueFor } from './venueFor';
+import { venueFor, streetKey } from './venueFor';
 import { placeZip } from './placeZip';
 
 /** Two-letter state the event already holds, or '' when it holds none.
@@ -51,4 +51,35 @@ export function nominatimToSuggestion(x) {
     lat: Number.isFinite(lat) ? lat : null,
     lon: Number.isFinite(lon) ? lon : null,
   };
+}
+
+// ─── A GOOGLE PICK GETS ITS ZIP FROM THE FREE LOOKUP (owner, 12/3/2026) ──────
+// "We always want the zip." Google's autocomplete predictions carry no
+// postcode, and the place-details call that has one is billed, so it is not
+// made. Instead a picked suggestion with no street or ZIP of its own is sent,
+// once, to the OpenStreetMap lookup the app already uses: limit 1, US only, no
+// retry (Nominatim's usage policy). Its one result counts only when it is an
+// address on the same street the label names, so a city never yields a ZIP.
+// A miss, or no network, resolves to '': the place is kept, nothing is said.
+const OSM_ONE = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&countrycodes=us&q=';
+export async function zipForPick(pick) {
+  if (!pick) return '';
+  if (pick.zip || String(pick.street || '').trim()) return placeZip({ geo: pick });
+  // Only a Google prediction is asked: an OpenStreetMap suggestion already
+  // carries everything that lookup would return.
+  if (pick.source !== 'google') return '';
+  const label = String(pick.label || '').trim();
+  if (!label) return '';
+  try {
+    const r = await fetch(OSM_ONE + encodeURIComponent(label));
+    const j = await r.json();
+    const hit = Array.isArray(j) ? j[0] : null;
+    if (!hit) return '';
+    const street = nominatimToSuggestion(hit).street;
+    const key = streetKey(street);
+    const sameStreet = !!key && label.split(',').some((piece) => streetKey(piece) === key);
+    return sameStreet ? placeZip({ typed: label, geo: hit }) : '';
+  } catch {
+    return '';
+  }
 }

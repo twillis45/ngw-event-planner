@@ -370,7 +370,7 @@ export function setVenue(current, { name, locationText, resolved, typed } = {}) 
   };
 }
 
-const streetKey = (x) => String(x || '').toLowerCase().split(',')[0]
+export const streetKey = (x) => String(x || '').toLowerCase().split(',')[0]
   .replace(/\b(lane|ln)\b/g, 'ln').replace(/\b(street|st)\b/g, 'st').replace(/\b(road|rd)\b/g, 'rd')
   .replace(/\b(avenue|ave)\b/g, 'ave').replace(/\b(drive|dr)\b/g, 'dr').replace(/\b(court|ct)\b/g, 'ct')
   .replace(/\b(boulevard|blvd)\b/g, 'blvd').replace(/\b(place|pl)\b/g, 'pl').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -426,9 +426,16 @@ function resolvedVenuePatch(cur, r, typed) {
 // she retyped to another street is hers, saved as typed (null here). A ZIP
 // typed at the end of the line wins over the lookup's.
 export function addressPickFields(current, pick, typed) {
-  if (!pick || !String(pick.street || '').trim()) return null;
+  if (!pick) return null;
   const line = String(typed || '').trim();
   if (!line) return null;
+  // A Google pick has no street parts, only its label and the ZIP the free
+  // lookup found for it (addressSuggest zipForPick, 12/3/2026): the label is
+  // saved as the address, with that ZIP, while the field still holds it.
+  if (!String(pick.street || '').trim()) {
+    const zip = line === String(pick.label || '').trim() ? placeZip({ typed: line, geo: pick }) : '';
+    return zip ? { venueAddress: line, venueZip: zip } : null;
+  }
   const asPicked = line === String(pick.label || '').trim() || line === String(pick.line || '').trim();
   if (!asPicked && streetKey(line) !== streetKey(pick.street)) return null;
   return resolvedAddressParts(current || {}, pick, line);

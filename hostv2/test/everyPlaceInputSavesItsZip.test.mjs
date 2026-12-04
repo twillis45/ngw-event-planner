@@ -24,6 +24,12 @@ describe('every place input in the shell routes through the one ZIP reader', () 
   it('the city chips save through townChipFields', () => {
     expect(/const parsed = townChipFields\(c\)/.test(SHELL)).toBe(true);
   });
+  it('a Google pick asks the free lookup once, and only the venue address fields ask', () => {
+    expect(/source: 'google'/.test(SHELL)).toBe(true);
+    expect(/googlePickZip\.current = sug\.street \? null : \{ label: String\(sug\.label \|\| ''\)\.trim\(\), zip: zipForPick\(sug\) \}/.test(SHELL)).toBe(true);
+    expect((SHELL.match(/<AddressField wantsZip /g) || []).length).toBe(2);
+    expect((SHELL.match(/zipForPick\(/g) || []).length).toBe(2);
+  });
   it('the shell parses no ZIP of its own on a save path', () => {
     expect(/parsed\.zip \? \{ venueCity: parsed\.zip \}/.test(SHELL)).toBe(false);
   });

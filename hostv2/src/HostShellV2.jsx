@@ -385,7 +385,7 @@ import { BAR_COVER_ID } from '@app/lib/playbooks/cashBarCover';
 import { CATERED_COURSE_ID } from '@app/lib/playbooks/cateredCourse';
 import { SPONSOR_TYPES, sponsorsOf, sponsorTotals, addSponsor, markSponsor, draftSponsorAsk, draftSponsorReport } from '@app/lib/sponsors';
 import { detectCoupleNames } from '@app/lib/guestSplit';
-import { knownStateCode, preferState, nominatimToSuggestion } from '@app/lib/addressSuggest';
+import { knownStateCode, preferState, nominatimToSuggestion, zipForPick } from '@app/lib/addressSuggest';
 import { aOccasion } from '@app/lib/occasionWords';
 import { stepToggleEdit } from '@app/lib/stepToggle';
 import { voiceDraft, voicesFor, draftAudience } from '@app/lib/draftVoice';
@@ -958,7 +958,7 @@ export async function fetchAddressSuggestions(query, { state } = {}) {
       return await new Promise(res => {
         const svc = new window.google.maps.places.AutocompleteService();
         svc.getPlacePredictions({ input: q, componentRestrictions: { country: 'us' } }, preds => {
-          res((preds || []).slice(0, 5).map(p => ({ label: p.description, city: '' })));
+          res((preds || []).slice(0, 5).map(p => ({ label: p.description, city: '', source: 'google' })));
         });
       });
     }
@@ -975,7 +975,9 @@ export async function fetchAddressSuggestions(query, { state } = {}) {
 // instance keeps its own suggestions, so several address fields on one screen
 // never share a dropdown. Controlled: pass value + onChange; onPick fires with
 // the chosen {label, city} (defaults to onChange(label)).
-function AddressField({ value, onChange, onPick, onEnter, placeholder, ariaLabel, className, style, inputStyle }) {
+// wantsZip: a field that saves the ZIP (the venue's address) asks the free
+// lookup for a Google pick's ZIP once, and hands the pick back with it.
+function AddressField({ value, onChange, onPick, onEnter, placeholder, ariaLabel, className, style, inputStyle, wantsZip }) {
   const [sugs, setSugs] = useState([]);
   const timer = useRef(null);
   const run = (q) => {
@@ -993,7 +995,10 @@ function AddressField({ value, onChange, onPick, onEnter, placeholder, ariaLabel
           {sugs.map((sg, si) => (
             <button key={si} type="button" className="later-row"
               style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', padding: '7px 2px' }}
-              onClick={() => { onPick ? onPick(sg) : onChange(sg.label); setSugs([]); }}>
+              onClick={() => {
+                onPick ? onPick(sg) : onChange(sg.label); setSugs([]);
+                if (wantsZip && onPick && !sg.street && !sg.zip) zipForPick(sg).then(zip => { if (zip) onPick({ ...sg, zip }); });
+              }}>
               <span className="t" style={{ color: 'var(--ink-soft)', fontWeight: 550 }}>{sg.label}</span>
             </button>
           ))}
@@ -1843,6 +1848,8 @@ export default function HostShellV2() {
   // The suggestion the host picked, held until Save writes its parts.
   const [pendingPick, setPendingPick] = useState(null);
   const addrTimer = useRef(null);
+  // A Google pick's ZIP, asked once of the free lookup when it is picked (zipForPick, 12/3/2026).
+  const googlePickZip = useRef(null); // { label, zip: Promise<string> } | null
   useEffect(() => {
     // Google Places upgrades this input automatically when a key is present
     // (localStorage 'ngw-google-places-key') — until then OSM answers.
@@ -1866,14 +1873,20 @@ export default function HostShellV2() {
     }, 380);
   };
   const pickAddr = (sug) => {
+    googlePickZip.current = sug.street ? null : { label: String(sug.label || '').trim(), zip: zipForPick(sug) };
     setVenueDraft(sug.line || sug.label);
     setPendingCity(sug.city || '');
     setPendingPick(sug.street ? sug : null);
     setAddrSugs([]);
   };
-  const saveVenue = () => {
+  const saveVenue = async () => {
     if (!validPlace(venueDraft)) { setVenueErr('Give guests a real place — a name or an address, not just a number.'); return; }
     const v = venueDraft.trim();
+    // A Google pick still in the box saves the ZIP the free lookup found for it
+    // (already asked when it was picked); a miss saves the place without one.
+    const gp = googlePickZip.current;
+    const googleZip = gp && gp.label === v ? await gp.zip : '';
+    googlePickZip.current = null;
     // pendingCity comes from the address-autocomplete pick (already "City, ST"
     // when Nominatim returned a state) — setVenue (the constitution's ONE write
     // path) owns kind inference + the strict city gate for it.
@@ -1897,6 +1910,7 @@ export default function HostShellV2() {
       : homeRead ? homeRead
       : townOnly ? townOnly
       : setVenue(event, { name: v, locationText: pendingCity });
+    if (googleZip && !pendingPick) patch.venueZip = googleZip;
     const after = venueFor({ ...event, ...patch });
     const msg = pendingPick
       ? (after.zip ? `Address on the plan: ${after.fullAddress}.` : `Address on the plan: ${after.fullAddress}. The lookup had no ZIP for it.`)
@@ -1944,7 +1958,7 @@ export default function HostShellV2() {
         <label className="field-wrap" style={{ flex: 1, minWidth: 0 }}>
           <span className="field-label">{venueFor(event).needsCityForWeather ? 'Your street, city and state' : 'The place’s name or street address'}</span>
           <input className="field ex-ph" data-venue-field style={{ maxWidth: 'none', width: '100%' }} placeholder={venueFor(event).needsCityForWeather ? 'For example: 42 Elm Ct, Springfield, VA' : 'For example: Elm Court Hall, or 42 Elm Ct'}
-            value={venueDraft} onChange={e => { setVenueDraft(e.target.value); setVenueErr(null); setPendingCity(''); setPendingPick(null); fetchAddrSugs(e.target.value); }} autoFocus={autoFocus} />
+            value={venueDraft} onChange={e => { setVenueDraft(e.target.value); setVenueErr(null); setPendingCity(''); setPendingPick(null); googlePickZip.current = null; fetchAddrSugs(e.target.value); }} autoFocus={autoFocus} />
         </label>
         {/* Not lit while there is nothing to save (Wanda audit P1-2). */}
         <button className={ctaClass} onClick={saveVenue} disabled={!String(venueDraft || '').trim()}>Save</button>
@@ -15906,7 +15920,7 @@ export default function HostShellV2() {
               )}
               {!isPast && vf.name && !venueBlockerShown && !vf.address && !vf.isHome && (vf.kind === 'home' || /backyard|house|place|yard|home|garden|farm|cabin/i.test(vf.name)) && addressOpen && (
                 <div className="hc-row" style={{ marginTop: 'var(--sp-2)' }}>
-                  <AddressField value={addressDraft} onChange={setAddressDraft} onPick={sg => { setAddressDraft(sg.label); setAddressPick(sg); }}
+                  <AddressField wantsZip value={addressDraft} onChange={setAddressDraft} onPick={sg => { setAddressDraft(sg.label); setAddressPick(sg); }}
                     inputStyle={{ maxWidth: 'none' }} placeholder="Street address — invites and rain notes will carry it" ariaLabel="Venue address" />
                   <button className="cta" disabled={!addressDraft.trim()}
                     onClick={() => {
@@ -17442,7 +17456,7 @@ export default function HostShellV2() {
                           return (
                             <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
                               {noteField === 'venueAddress' ? (
-                                <AddressField value={placeNoteDraft} onChange={setPlaceNoteDraft} onPick={sg => { setPlaceNoteDraft(sg.label); setPlaceNotePick(sg); }} onEnter={save}
+                                <AddressField wantsZip value={placeNoteDraft} onChange={setPlaceNoteDraft} onPick={sg => { setPlaceNoteDraft(sg.label); setPlaceNotePick(sg); }} onEnter={save}
                                   placeholder={'Add ' + s.label.toLowerCase() + '…'} ariaLabel={s.label} />
                               ) : (
                                 <input className="field" style={{ flex: 1 }} placeholder={'Add ' + s.label.toLowerCase() + '…'}
