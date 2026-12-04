@@ -1,9 +1,50 @@
 [
   {
     "date": "2026-12-04",
+    "through": "v2026.12.04.13",
     "headline": "Turning your screen keeps your page still",
     "bullets": [
       "Turn your phone or iPad while a page is open over your plan and it stays put. It used to fade and slide up again, as if it had just opened."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.11",
+    "headline": "Try a look on your invite before you use it",
+    "bullets": [
+      "Design now shows your invite card itself. Swipe it, or tap ‹ and ›, to try each look on. Nothing changes until you tap “Use”.",
+      "“See them all” shows every look at once. On an iPad keyboard, ← and → step through them and Enter uses the one shown.",
+      "Layout and Colors are menus under the card. Layout is Classic or At a glance; Colors swaps a palette’s paper, words and accent."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.10",
+    "headline": "When the server is down, the app now says so",
+    "bullets": [
+      "If the app can’t reach your account, Updates, guests’ questions and what the app sent now say “check your connection” within seconds. Before, they could stay on “Loading…”.",
+      "Send no longer sits on “Checking your account…”. It says it couldn’t reach your account, and Try again asks once more. Nothing goes out until it answers.",
+      "You stay signed in while this happens."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.9",
+    "headline": "The side list says where each part really stands",
+    "bullets": [
+      "Each part in the side list now shows the same status as its own page, and says Done only when every step there is done. People you’re hiring, Space and Who sits where now show one too.",
+      "Things to bring have their whole names, like “Rent folding chairs,” and Food says how many guests haven’t picked a meal.",
+      "On an iPad, the One-Event Pass sheet now meets the side list, with no dark strip at its edge."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.8",
+    "headline": "A guest who replies from their invite stays one guest",
+    "bullets": [
+      "When a guest replies through the invite you emailed them, the reply now lands on their own line, even if they type a different name, email or phone.",
+      "Their line shows what they gave, such as Replied as “Maggie A.”. Your own details stay until you choose “Use these details” or “Keep yours”.",
+      "Reminder emails now carry each guest’s own reply link too, and a reply with an exact email or phone already on your list goes to that guest."
     ]
   },
   {

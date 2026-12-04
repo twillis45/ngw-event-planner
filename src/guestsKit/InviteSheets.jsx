@@ -90,7 +90,7 @@ export function WordsSheet({ ev, body, voice, save, onDone, gaps = [], unnamed =
 
 /** The invite with the checked reply link in it, to paste anywhere. Nothing is sent. */
 export function CopySheet({ ev, body, onDone, gaps = [], unnamed = [] }) {
-  const { link, ready, acct, check } = useSendReady(ev);
+  const { link, ready, acct, check, recheck } = useSendReady(ev);
   const [done, setDone] = useState('');
   const full = withLink(body, link.url);
   const copy = () => {
@@ -101,7 +101,7 @@ export function CopySheet({ ev, body, onDone, gaps = [], unnamed = [] }) {
   return (
     <InviteSheet label="Copy the invite" onDone={onDone}>
       {gaps.length ? <NotYet ev={ev} gaps={gaps} unnamed={unnamed} what="An invite without these can’t be copied." back={onDone} />
-        : !ready ? <NotReady acct={acct} link={link} check={check} /> : (<>
+        : !ready ? <NotReady acct={acct} link={link} check={check} recheck={recheck} /> : (<>
         <div className="msg" data-copy-text>{full}</div>
         <p className="fine">Copying sends nothing. Paste it into a message or a post.</p>
         {done ? <p className="done" role="status" data-copied>{done}</p> : null}

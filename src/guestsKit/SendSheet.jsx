@@ -24,7 +24,7 @@ import Sheet from './Sheet.jsx';
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 const names = (xs) => xs.map((g) => g.name || 'A guest').join(', ');
 export default function SendSheet({ ev, draft, subject, voice, hostName, save, onDone, title = 'Send the invite' }) {
-  const { acct, link, ready, check } = useSendReady(ev);
+  const { acct, link, ready, check, recheck } = useSendReady(ev);
   // Who it goes to is fixed when the sheet opens, so the labels hold still as each send is recorded.
   const [r] = useState(() => inviteRecipients(ev.guests, guestToldMap(ev)));
   const [step, setStep] = useState('idle'); // idle | sending | done
@@ -109,7 +109,7 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
   const retryLit = retryList.length > 0;
   const textsLit = ready && r.text.length > 0 && queueAt == null && step !== 'sending' && !emailLit && !retryLit;
 
-  const gate = <NotReady acct={acct} link={link} check={check} />;
+  const gate = <NotReady acct={acct} link={link} check={check} recheck={recheck} />;
   let body;
   // Signed out, "I already sent it another way" still records it (owner,
   // 11/29/2026: "Yes, allow it"), so her path goes on to Replies and The count;
