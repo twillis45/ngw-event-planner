@@ -3,7 +3,7 @@
 // On a phone an item opens in place: the name bar (box, name, close), then
 // Amount, Price, Where to buy, one lit "Mark <item> bought" (or a plain
 // "Uncheck <item>" once bought: nothing lit), and Skip alone at the bottom in
-// amber (Remove, for her own line, in red). With a store priced, "Buy it at"
+// gray (owner 12/4: skipping is not a warning; Remove, for her own line, in red). With a store priced, "Buy it at"
 // names the store instead of "Grocery". On an iPad in landscape the list has
 // three panes, sidebar 260 · list 400 · detail: the opened item sits in the
 // detail pane with its action in the pane's top bar (no box, no close), its
@@ -47,7 +47,7 @@ const color = (loc) => loc.evaluate((e) => getComputedStyle(e).color);
 const tokenColor = (page, v) => page.evaluate((name) => { const d = document.createElement('i'); d.style.color = `var(${name})`; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; }, v);
 
 test.describe('390: the item opens in place', () => {
-  test('name bar, Amount → Price → Where to buy, one lit Mark bought, Skip last in amber', async ({ page }) => {
+  test('name bar, Amount → Price → Where to buy, one lit Mark bought, Skip last in gray', async ({ page }) => {
     const sheet = await boot(page, [390, 844]);
     await openGroup(sheet, 'Food');
     await sheet.getByRole('button', { name: 'Open Chips' }).click();
@@ -61,7 +61,8 @@ test.describe('390: the item opens in place', () => {
     const skip = open.getByRole('button', { name: 'Skip Chips' });
     const last = await open.locator('button').evaluateAll((bs) => bs[bs.length - 1].innerText.trim());
     expect(last).toBe('Skip Chips');
-    expect(await color(skip)).toBe(await tokenColor(page, '--warn'));
+    expect(await color(skip)).toBe(await tokenColor(page, '--muted'));
+    expect(await color(skip)).not.toBe(await tokenColor(page, '--warn'));
     // Bought: "Uncheck Chips", and nothing lit.
     await open.locator('.cta').click();
     await expect(open.getByRole('button', { name: 'Uncheck Chips' })).toBeVisible();

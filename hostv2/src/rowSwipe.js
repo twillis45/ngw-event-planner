@@ -2,7 +2,8 @@
 // renders 12/4/2026). PURE: the row's pointer handlers ask these.
 //
 // At the store, swipe right = bought (the toast carries Undo); swipe left =
-// Skip for a plan line (amber: the line stays, out of the total) or Remove for
+// Skip for a plan line (gray: the line stays, out of the total; owner 12/4/2026:
+// skipping is not a warning) or Remove for
 // a line she added herself (red: it deletes her own line).
 //
 // TOUCH ONLY. A trackpad's two-finger sideways scroll reaches the page as
@@ -34,6 +35,6 @@ export function swipeOutcome({ dx, pointerType } = {}, line, got) {
 /** The label revealed under the finger, and its tone. */
 export function swipeLabel(dir, line) {
   if (dir === 'right') return { text: 'Bought', tone: 'ok' };
-  if (dir === 'left') return line && line.added ? { text: 'Remove', tone: 'danger' } : { text: 'Skip', tone: 'warn' };
+  if (dir === 'left') return line && line.added ? { text: 'Remove', tone: 'danger' } : { text: 'Skip', tone: 'muted' };
   return null;
 }

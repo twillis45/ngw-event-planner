@@ -25279,9 +25279,9 @@ export default function HostShellV2() {
                                 on a line she added (parity with legacy's removeAdded). */}
                             <div className="fo-skip">
                               <div className="fo-skip-row">
-                                {/* Skip alone in amber; Remove (her own line) in red
-                                    (approved renders, 12/4/2026: amber is for Skip and real
-                                    warnings only). */}
+                                {/* Skip alone in gray, Remove (her own line) in red
+                                    (owner, 12/4/2026: skipping is not a warning, so it is
+                                    not amber; amber is for real warnings only). */}
                                 {it.added && (
                                   <button type="button" className="mini fo-remove" onClick={() => {
                                     setFoodTune(null);

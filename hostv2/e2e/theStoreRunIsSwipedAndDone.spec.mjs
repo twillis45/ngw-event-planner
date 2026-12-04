@@ -3,7 +3,8 @@
 // At the store, swipe right on a row = bought ("<item> bought · Undo"), with
 // green "Bought" under the finger; it stays on the run, checked, with its Paid
 // box (no keyboard: never focused, decimal pad, a Done key). Swipe left = Skip
-// for a plan line (amber; out of the total) or Remove for her own line (red).
+// for a plan line (gray, owner 12/4: skipping is not a warning; out of the
+// total) or Remove for her own line (red).
 // Touch only: a mouse drag or a trackpad's sideways scroll never swipes. At the
 // foot of the run, one lit "Done at <store> — mark the other N bought" folds
 // the run to "N bought at <store> · Show" and offers the next store; with
@@ -81,13 +82,13 @@ for (const vp of [[390, 844], [1194, 834]]) {
       expect(((await stored(page)).foodGot || {}).p_chips).toBeFalsy();
     });
 
-    test('swipe left: Skip (amber) keeps a plan line out of the total; Remove (red) deletes her own', async ({ page }) => {
+    test('swipe left: Skip (gray) keeps a plan line out of the total; Remove (red) deletes her own', async ({ page }) => {
       const sheet = await boot(page, vp);
       await atStore(sheet, 'Grocery');
       const chips = rowOf(page, sheet, 'Chips');
       await drag(chips, -120, 'touch', { release: false });
       await expect(chips.locator('.fswipe-l')).toHaveText('Skip');
-      await expect(chips.locator('.fswipe-l')).toHaveClass(/\bwarn\b/);
+      await expect(chips.locator('.fswipe-l')).toHaveClass(/\bmuted\b/);
       await chips.evaluate((el) => el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 7, pointerType: 'touch' })));
       await expect.poll(async () => ((await stored(page)).foodSkip || {}).p_chips).toBe(true);
       await atStore(sheet, 'All stores');

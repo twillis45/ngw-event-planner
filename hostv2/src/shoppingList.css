@@ -41,7 +41,8 @@
 
 /* ── Slice 4: the at-store run ──────────────────────────────────────────────
    A row follows the finger (touch only; rowSwipe) and shows what letting go
-   does under it: green Bought, amber Skip (a plan line), red Remove (her own). */
+   does under it: green Bought, gray Skip (a plan line; owner 12/4: not a
+   warning), red Remove (her own). */
 .food-row { touch-action:pan-y; position:relative; }
 .food-row.swiping { overflow:hidden; }
 .food-row.swiping > :not(.fswipe-l) { transform:translateX(var(--sx, 0)); }
@@ -49,16 +50,17 @@
 .fswipe-l.right { justify-content:flex-start; }
 .fswipe-l.left { justify-content:flex-end; }
 .fswipe-l.ok { background:var(--ok-tint); color:var(--ok); }
-.fswipe-l.warn { background:var(--warn-tint); color:var(--warn); }
+.fswipe-l.muted { background:var(--bg-band); color:var(--muted); }
 .fswipe-l.danger { background:var(--danger-tint); color:var(--danger); }
 /* One lit button at the foot of the run; then the next store, when the run folds. */
 .run-done { display:block; width:100%; min-height:var(--tap-min); margin:var(--sp-3) 0 0; }
 .run-next { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2); flex-wrap:wrap; margin:var(--sp-2) 0 0; min-height:var(--tap-min); }
 .run-next .rn-t { color:var(--muted); font-size:var(--t-row-sub); }
 
-/* ── Slice 5: the opened item. Skip alone at the bottom in amber; Remove (her
+/* ── Slice 5: the opened item. Skip alone at the bottom in gray (owner 12/4:
+   skipping is not a warning); Remove (her
    own line) in red. Colour on the text and edge only, never a fill. */
-.fo-skip .fo-skipb { color:var(--warn); border-color:color-mix(in srgb, var(--warn) 45%, transparent); }
+.fo-skip .fo-skipb { color:var(--muted); }
 .fo-skip .fo-remove { color:var(--danger); border-color:color-mix(in srgb, var(--danger) 45%, transparent); }
 
 /* ── Slice 5: three panes on an iPad (sidebar · list · detail). In the side

@@ -1,6 +1,7 @@
 // ─── A SWIPE ON THE LIST IS TOUCH ONLY (shopping package slice 4, 12/4/2026) ──
 // At the store: swipe right = bought (with Undo); swipe left = Skip for a plan
-// line (amber: it keeps the line and takes it out of the total) or Remove for
+// line (gray: it keeps the line and takes it out of the total; owner 12/4/2026:
+// skipping is not a warning) or Remove for
 // a line she added (red: it deletes her own line). A trackpad's sideways
 // scroll arrives as a mouse/wheel, never as touch, so it never swipes.
 import { describe, it, expect } from 'vitest';
@@ -36,9 +37,9 @@ describe('swipeOutcome', () => {
 });
 
 describe('swipeLabel', () => {
-  it('green Bought under the finger; amber Skip; red Remove', () => {
+  it('green Bought under the finger; gray Skip (not a warning); red Remove', () => {
     expect(swipeLabel('right', { added: false })).toEqual({ text: 'Bought', tone: 'ok' });
-    expect(swipeLabel('left', { added: false })).toEqual({ text: 'Skip', tone: 'warn' });
+    expect(swipeLabel('left', { added: false })).toEqual({ text: 'Skip', tone: 'muted' });
     expect(swipeLabel('left', { added: true })).toEqual({ text: 'Remove', tone: 'danger' });
   });
 });
