@@ -1,0 +1,3 @@
+ok   sheet (You & settings) @390x844 {"res":[{"where":"turned","size":"844x390","frames":54,"rest":{"op":1,"tf":"matrix(1, 0, 0, 1, 0, 0)"},"moving":0,"first":[]},{"where":"back","size":"390x844","frames":54,"rest":{"op":1,"tf":"matrix(1, 0, 0, 1, 0, 0)"},"moving":0,"first":[]}]}
+ok   part page (Venue) @390x844 {"res":[{"where":"turned","size":"844x390","frames":54,"rest":{"op":1,"tf":"none"},"moving":0,"first":[]},{"where":"back","size":"390x844","frames":53,"rest":{"op":1,"tf":"none"},"moving":0,"first":[]}]}
+ok   Guests kit (Your invite) @390x844 {"res":[{"where":"turned","size":"844x390","frames":53,"rest":{"op":1,"tf":"none"},"moving":0,"first":[]},{"where":"back","size":"390x844","frames":53,"rest":{"op":1,"tf":"none"},"moving":0,"first":[]}]}
