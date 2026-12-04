@@ -85,3 +85,17 @@ test('with no host name, the "Ask your host" line says your hosts', async ({ pag
   await open(page, [390, 844], 'light', EVENT);
   await expect(askLine(page)).toHaveText('A question about the day — parking, timing, what to bring. Only your hosts can see it.');
 });
+
+// ── Who sees that the invite was opened (owner, 12/4/2026) ──────────────────
+// host_invite_opens authorizes like the question routes, so co-hosts see it.
+const opened = (page) => page.locator('.inv2-foot [data-opened-disclosure]');
+
+test('the opened line names the host and anyone hosting with them', async ({ page }) => {
+  await open(page, [390, 844], 'light');
+  await expect(opened(page)).toHaveText('Vida and anyone hosting with them can see when you last opened this invite.');
+});
+
+test('with no host name, the opened line says your hosts', async ({ page }) => {
+  await open(page, [390, 844], 'light', EVENT);
+  await expect(opened(page)).toHaveText('Your hosts can see when you last opened this invite.');
+});
