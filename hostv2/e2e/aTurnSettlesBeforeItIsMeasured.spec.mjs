@@ -44,3 +44,26 @@ test('after turnTo, the open sheet holds still: no motion left, the same box a b
     expect(b.box, `${where}: the sheet moved after turnTo returned`).toEqual(a.box);
   }
 });
+
+// ─── AND sheetSettled() WAITS FOR THE SHEET TO LAND (12/4/2026) ─────────────
+// sheetSettled() used to call a sheet open once its opacity reached 0.99. The
+// rise fades in faster than it travels, so the box was still moving then: a
+// spec measuring right after it raced the same way the turn did. It now also
+// waits for the sheet's own animations to finish. Slowed to 2s (a constructed
+// stylesheet: the CSP refuses an injected <style>) so a fade-only check fails
+// on any machine.
+test('sheetSettled returns only once the sheet itself has stopped moving', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
+    localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+    const slow = new CSSStyleSheet();
+    slow.replaceSync('.sheet{ --sheet-ms:2000ms !important; --ms-sheet:2000ms !important; }');
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, slow];
+  });
+  await page.goto('?elegant=1&open=settings');
+  await settled(page);
+  await sheetSettled(page);
+  const left = await page.evaluate(() => [...document.querySelectorAll('.sheet')].pop().getAnimations()
+    .filter((a) => a.playState === 'running').map((a) => `${a.animationName} at ${Math.round(a.currentTime)}ms`));
+  expect(left, 'the sheet was still animating when sheetSettled returned').toEqual([]);
+});

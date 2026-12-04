@@ -11,6 +11,14 @@
   },
   {
     "date": "2026-12-04",
+    "through": "v2026.12.04.13",
+    "headline": "Turning your screen keeps your page still",
+    "bullets": [
+      "Turn your phone or iPad while a page is open over your plan and it stays put. It used to fade and slide up again, as if it had just opened."
+    ]
+  },
+  {
+    "date": "2026-12-04",
     "through": "v2026.12.04.12",
     "headline": "When your plan runs over budget, you see by how much and where",
     "bullets": [
