@@ -49,19 +49,24 @@ export function checklistPart(phases, next) {
   };
 }
 
-export default function ChecklistPartPage({ event, dinnerIds = null, a, common, auto = false, split = false }) {
+// The page's phases, its step up next and its path, in one place: the page and
+// the shell's sidebar status (partPathFor) read the same model.
+export function checklistModel(event, dinnerIds = null, now = new Date()) {
   const live = (Array.isArray(event.timeline) ? event.timeline : []).map((t, i) => ({ t, i })).filter((x) => x.t && !x.t.retired);
   const isOpen = (t) => !t.done && !timelineStepResolved(event, t);
-  const phases = keepDinnerTogether(checklistPhases(event, live, new Date()), dinnerIds)
+  const phases = keepDinnerTogether(checklistPhases(event, live, now), dinnerIds)
     .map((p) => ({ ...p, left: p.rows.filter((r) => isOpen(r.t)).length }));
+  // The step up next is the old sheet's (upNextStep): never one the plan already
+  // handled, nor, once the day has passed, one whose job was to get it ready.
+  const next = phases.flatMap((p) => p.rows).find((r) => isOpen(r.t) && !planningStepAfterTheDay(r.t, event, now)) || null;
+  return { live, isOpen, phases, next, path: partPath(checklistPart(phases, next), {}) };
+}
+
+export default function ChecklistPartPage({ event, dinnerIds = null, a, common, auto = false, split = false }) {
+  const { live, isOpen, phases, next, path } = checklistModel(event, dinnerIds);
   const prog = checklistProgress(event);
   const inferred = live.filter((x) => !x.t.done && timelineStepResolved(event, x.t)).length;
   const retired = (Array.isArray(event.timeline) ? event.timeline : []).filter((t) => t && t.retired).length;
-  // The step up next is the old sheet's (upNextStep): never one the plan already
-  // handled, nor, once the day has passed, one whose job was to get it ready.
-  const now = new Date();
-  const next = phases.flatMap((p) => p.rows).find((r) => isOpen(r.t) && !planningStepAfterTheDay(r.t, event, now)) || null;
-  const path = partPath(checklistPart(phases, next), {});
   const open = (id) => () => a.openTask(id);
   // From 1024 beside the sidebar the step up next opens beside the list.
   const nextId = next ? next.t.id : null;

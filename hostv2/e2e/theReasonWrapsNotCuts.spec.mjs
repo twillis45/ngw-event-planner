@@ -10,7 +10,7 @@
 // Measured at every project size, and again after the device turns: every
 // reason's text fits its box (scrollWidth <= clientWidth) and no reason is
 // set to ellipsis.
-import { test, expect, settled, dateIn, goToStage } from './fixtures.mjs';
+import { test, expect, settled, dateIn, goToStage, turnTo } from './fixtures.mjs';
 
 // Vendors at three stages, guests with no seats, and a near date — the seed
 // that produced the four truncated reasons in the audit.
@@ -84,7 +84,6 @@ test('turning the device keeps every reason whole', async ({ page }) => {
   const vp = page.viewportSize();
   await boot(page);
   await expectWhole(page, 'before turning');
-  await page.setViewportSize({ width: vp.height, height: vp.width });
-  await page.waitForTimeout(500);
+  await turnTo(page, { width: vp.height, height: vp.width });
   await expectWhole(page, `after turning to ${vp.height}x${vp.width}`);
 });

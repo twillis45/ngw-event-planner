@@ -21,7 +21,7 @@ import Sheet from './Sheet.jsx';
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
 export default function NudgeSheet({ ev, save, onDone, only = null }) {
-  const { acct, link, ready, check } = useSendReady(ev);
+  const { acct, link, ready, check, recheck } = useSendReady(ev);
   const profile = useMemo(readProfile, []);
   // Who it goes to is fixed when the sheet opens, as hostv2's is.
   const [r] = useState(() => nudgeRecipients(ev, undefined, only != null ? { only } : undefined));
@@ -67,7 +67,7 @@ export default function NudgeSheet({ ev, save, onDone, only = null }) {
     {r.unreachable.length > 0 && <p className="fine warn" data-no-contact>{r.unreachable.map((g) => g.name || 'A guest').join(', ')}: no email or phone that works — fix it in Guests.</p>}
     {linkOnly && <p className="fine warn" data-link-email-only>{linkOnly}</p>}
   </>);
-  else if (!ready) body = <NotReady acct={acct} link={link} check={check} />;
+  else if (!ready) body = <NotReady acct={acct} link={link} check={check} recheck={recheck} />;
   else body = (<>
     <div className="msg" data-message>{email.body}</div>
     {r.email.length > 0 && <div className="who" data-who="email"><b>Email · {plural(r.email.length, 'guest', 'guests')}</b><span>{r.email.map((g) => g.name).join(', ')}</span></div>}

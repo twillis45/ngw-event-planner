@@ -11,24 +11,16 @@
 // helper is the one write the page makes itself, the sheet's own chip.
 // test/partFeatureMap.json maps each of the sheet's features.
 import PartPage, { PartRows, EngineBlock } from '@app/guestsKit/PartPage.jsx';
-import { partPath } from '@app/lib/partPath';
-import { SPACE_PART, spacePathState } from '@app/lib/partPathsB';
+import { SPACE_PART } from '@app/lib/partPathsB';
 import { formatCurrency } from '@app/lib/currency';
-import { led, engineGo } from './partsEngine.js';
+import { engineGo } from './partsEngine.js';
+import { partPathFor } from './partPathFor.js';
 
 export const SPACE_TITLE = 'Space, seats & helpers';
 const usd = (n) => formatCurrency(Math.round(Number(n) || 0));
-// "Still to get: chairs, coolers and 3 more." Names, never a bare count.
-const stillLine = (rows) => {
-  const open = rows.filter((r) => r.remaining > 0).map((r) => r.label.toLowerCase());
-  const head = open.slice(0, 3);
-  const more = open.length - head.length;
-  return 'Still to get: ' + (more > 0 ? head.join(', ') + ' and ' + more + ' more' : head.length > 1 ? head.slice(0, -1).join(', ') + ' and ' + head[head.length - 1] : head[0]) + '.';
-};
-
 export default function SpacePartPage({ event, capacity, engine, a, common }) {
-  const s = spacePathState(event, { capacity, helpers: a.helpers, seating: a.seatingPlan, guests: a.guestCount, style: a.serviceStyle });
-  const path = partPath(SPACE_PART, s, led(engine));
+  // The page's path, from the one builder the sidebar's status reads (partPathFor).
+  const { s, path } = partPathFor('space', { event, capacity, engine, a });
   const bringOpen = (key) => () => a.openBring(key);
   // Each row of What to bring as the sheet's folded row says it: covered, who
   // brings it, our price range (labelled an estimate), or how many are left.
@@ -65,9 +57,11 @@ export default function SpacePartPage({ event, capacity, engine, a, common }) {
   const left = s.bring.left;
   return (
     <PartPage {...common} part="space" sub="What to bring, what’s borrowed and who’s helping" question={null}
-      hero={s.bring.total ? { label: 'What to bring', figure: left ? left + ' still to get' : 'All covered' }
+      // No eyebrow and no guide sentence over What to bring (owner's iPad review,
+      // 12/4/2026): the page read "What to bring / 3 still to get / Still to get:
+      // … / What to bring". The figure stands alone; the list below names them.
+      hero={s.bring.total ? { figure: left ? left + ' still to get' : 'All covered' }
         : s.helpers.total ? { label: 'Who’s helping', figure: s.helpers.confirmed + ' of ' + s.helpers.total + ' confirmed' } : null}
-      guide={s.bring.total ? (left ? stillLine(s.bring.rows) : 'Everything on the list is covered.') : null}
       heading="Your space, start to finish" path={path}
       tap={{ place: a.venuePage, tables: a.seatingPage, bring: a.space, borrowed: a.borrowed, helpers: a.helpersSheet }}
       go={{ place: a.venuePage, tables: a.seatingPage, bring: () => path.action && a.openBring(path.action.key),

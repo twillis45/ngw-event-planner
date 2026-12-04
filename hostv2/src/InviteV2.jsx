@@ -707,7 +707,10 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
       ...(dateChoices.length && datePicks.some((id) => dateChoices.some((o) => o.id === id))
         ? { datePicks: dateChoices.map((o) => o.id).filter((id) => datePicks.includes(id)) } : {}),
       note: note.trim(),
-      ...(linkedName ? { guestToken: linkToken } : {}),
+      // Her link's token rides on every reply that has one, whether or not the
+      // host's row had a name to greet her by (owner bug 12/4/2026). The server
+      // checks it; a bad or foreign one is just the shared link.
+      ...(linkToken ? { guestToken: linkToken } : {}),
       ...(event.collectAddresses && mailingAddress.trim() ? { mailingAddress: mailingAddress.trim() } : {}),
       // Contact rides along ONLY when it's real: a complete US-shaped phone
       // (stored in the roster's one display format) or an email-shaped email.

@@ -11,7 +11,7 @@
 //   - "See them all" is a 3-column grid, her look marked, no lit button; a tap
 //     moves the deck there and closes it.
 // Made-up names only; nothing leaves the browser (every non-GET is aborted).
-import { test, expect, settled, dateIn, contrastOf, openInviteDesign } from './fixtures.mjs';
+import { test, expect, settled, dateIn, contrastOf, openInviteDesign, layoutSettled } from './fixtures.mjs';
 
 const EVENT = (over = {}) => ({
   id: 'cust-looks-deck', rsvpCode: 'looks-deck-code-000000001', name: 'Mom Linda’s Thanksgiving', type: 'Thanksgiving',
@@ -70,8 +70,9 @@ test('the card is 85% of its column, its neighbors peek in their own paper, and 
   await open(page, { inviteStyle: 'cloud-clay' });
   // Measured at rest: mid push-in (gk-push, a translate) the ‹ arrow read
   // 43.99994px wide under load, a rounding of the moving box, not its size
-  // (tablet-tall, 12/4/2026). The 44px rule below is unchanged.
-  await expect.poll(() => page.evaluate(() => { const d = document.querySelector('[data-looks-deck]'); return document.getAnimations().filter((a) => a.playState === 'running' && a.effect && a.effect.target && a.effect.target.contains && a.effect.target.contains(d)).length; }), { timeout: 10_000 }).toBe(0);
+  // (tablet-tall, 12/4/2026). layoutSettled (#475) waits for the push to end;
+  // the 44px rule below is unchanged.
+  await layoutSettled(page, { timeout: 10_000 });
   const m = await page.evaluate(() => {
     const d = document.querySelector('[data-looks-deck]');
     const stage = d.querySelector('.lk-stage').getBoundingClientRect();

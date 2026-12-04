@@ -1,11 +1,51 @@
 [
   {
     "date": "2026-12-04",
-    "headline": "Try a look on your invite before you use it, now with paper cards",
+    "headline": "Paper cards for your invite, and message styles you can swipe",
     "bullets": [
-      "Design now shows your invite card itself, and Message shows your words the same way. Swipe, or tap ‹ and ›, to try each look or message style. A look changes nothing until you tap “Use”, and a style asks before it replaces words you wrote.",
       "New paper cards: Plum suede, Taupe suede and Ivory paper. Under the card, Foil picks gold, silver or rose gold, or turns it off, and Finish picks flat, embossed or debossed. The labels and reply buttons follow the foil.",
+      "Message now shows your words as a card. Swipe, or tap ‹ and ›, to try each style, or pick one from Style. If you wrote your own words, it asks before it replaces them.",
       "Printing an invite no longer gives a blank page. A paper card prints, and shows in the invite email, flat: its color, its words and the gold as one ink."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.11",
+    "headline": "Try a look on your invite before you use it",
+    "bullets": [
+      "Design now shows your invite card itself. Swipe it, or tap ‹ and ›, to try each look on. Nothing changes until you tap “Use”.",
+      "“See them all” shows every look at once. On an iPad keyboard, ← and → step through them and Enter uses the one shown.",
+      "Layout and Colors are menus under the card. Layout is Classic or At a glance; Colors swaps a palette’s paper, words and accent."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.10",
+    "headline": "When the server is down, the app now says so",
+    "bullets": [
+      "If the app can’t reach your account, Updates, guests’ questions and what the app sent now say “check your connection” within seconds. Before, they could stay on “Loading…”.",
+      "Send no longer sits on “Checking your account…”. It says it couldn’t reach your account, and Try again asks once more. Nothing goes out until it answers.",
+      "You stay signed in while this happens."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.9",
+    "headline": "The side list says where each part really stands",
+    "bullets": [
+      "Each part in the side list now shows the same status as its own page, and says Done only when every step there is done. People you’re hiring, Space and Who sits where now show one too.",
+      "Things to bring have their whole names, like “Rent folding chairs,” and Food says how many guests haven’t picked a meal.",
+      "On an iPad, the One-Event Pass sheet now meets the side list, with no dark strip at its edge."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "through": "v2026.12.04.8",
+    "headline": "A guest who replies from their invite stays one guest",
+    "bullets": [
+      "When a guest replies through the invite you emailed them, the reply now lands on their own line, even if they type a different name, email or phone.",
+      "Their line shows what they gave, such as Replied as “Maggie A.”. Your own details stay until you choose “Use these details” or “Keep yours”.",
+      "Reminder emails now carry each guest’s own reply link too, and a reply with an exact email or phone already on your list goes to that guest."
     ]
   },
   {

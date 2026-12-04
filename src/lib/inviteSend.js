@@ -121,6 +121,9 @@ export async function emailNudgeTo(event, guest, { subject, body, hostName, repl
       message_type: 'standard', author_role: 'planner',
       author_name: hostName || 'Your host',
       body, deliver_email: true, recipient_email: guest.email, recipient_name: guest.name || undefined, subject,
+      // Her row (owner bug 12/4/2026): the nudge's reply link becomes her own,
+      // as the invite's is, so a reply from the nudge lands on her row too.
+      ...(guest.id ? { guest_id: String(guest.id) } : {}),
       ...(String(replyTo || '').trim() ? { reply_to: String(replyTo).trim() } : {}),
     });
     const r = messageEmailResult(res, null);
