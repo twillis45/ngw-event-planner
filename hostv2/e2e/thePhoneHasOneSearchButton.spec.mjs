@@ -127,3 +127,68 @@ test('the iPad at 1194 keeps its sidebar Search row, and no phone button', async
   await row.click();
   await expect(page.getByRole('dialog', { name: 'Search' })).toBeVisible();
 });
+
+// ─── NOTHING IN THE TITLE ROW SITS UNDER THE BUTTON (sweep) ─────────────────
+// Three knock-ons from this change shared one shape: something in the phone's
+// title row ran under the Search button ("Name it", the rename field's Done) or
+// covered it. On each tab at 360, 390 and 430 wide, with a placeholder name, with
+// the rename field open, and with a long real name: no other interactive element
+// intersects the button's box, and the button's own center hits the button.
+const PLACEHOLDER = { ...EV, id: 'phone-search-ph', name: 'My Thanksgiving Hosting', type: 'Thanksgiving' };
+const clear = async (page, label) => {
+  const out = await page.evaluate(() => {
+    const b = document.querySelector('[data-phone-search]');
+    const r = b.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    const sel = 'a[href], button, input, select, textarea, [role="button"], [role="link"], [tabindex]:not([tabindex="-1"])';
+    const over = [...document.querySelectorAll(sel)].filter((el) => {
+      if (el === b || b.contains(el) || el.contains(b)) return false;
+      const cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden' || cs.display === 'none') return false;
+      const q = el.getBoundingClientRect();
+      if (!q.width || !q.height) return false;
+      return q.x < r.x + r.width && q.x + q.width > r.x && q.y < r.y + r.height && q.y + q.height > r.y;
+    }).map((el) => (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 40));
+    return { over, hitIsButton: !!hit && (hit === b || b.contains(hit)) };
+  });
+  expect(out.over, label + ': nothing interactive under the button').toEqual([]);
+  expect(out.hitIsButton, label + ': the button’s center is the button').toBe(true);
+};
+
+for (const w of [360, 390, 430]) {
+  test(`at ${w}: nothing in the title row sits under the Search button, on any tab`, async ({ page }) => {
+    // A placeholder name carries "Name it" in the title row.
+    await page.setViewportSize({ width: w, height: 844 });
+    await page.addInitScript((e) => {
+      if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+      localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+    }, PLACEHOLDER);
+    await page.goto('?shell=new');
+    await settled(page);
+    for (const id of TABS) {
+      await tab(page, id);
+      await expect(btn(page), id).toBeVisible();
+      await clear(page, `${w} ${id} placeholder`);
+    }
+    // The rename field open, where the title row has one.
+    for (const id of TABS) {
+      await tab(page, id);
+      const nameIt = page.locator('[data-name-it]');
+      if (!(await nameIt.count()) || !(await nameIt.first().isVisible())) continue;
+      await nameIt.first().click();
+      await page.waitForTimeout(300);
+      await clear(page, `${w} ${id} renaming`);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(200);
+    }
+  });
+
+  test(`at ${w}: a long real name leaves the Search button clear, on any tab`, async ({ page }) => {
+    await boot(page, [w, 844]);
+    for (const id of TABS) {
+      await tab(page, id);
+      await clear(page, `${w} ${id} long name`);
+    }
+  });
+}
