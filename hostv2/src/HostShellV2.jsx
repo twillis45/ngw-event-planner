@@ -390,7 +390,7 @@ import { aOccasion } from '@app/lib/occasionWords';
 import { stepToggleEdit } from '@app/lib/stepToggle';
 import { voiceDraft, voicesFor, draftAudience } from '@app/lib/draftVoice';
 import { worryLabel } from '@app/lib/worryLabel';
-import { typedPlaceEdit, isRealPlace, PLACE_PROBLEM } from '@app/lib/typedPlaceEdit';
+import { typedPlaceEdit, typedAddressFields, isRealPlace, PLACE_PROBLEM } from '@app/lib/typedPlaceEdit';
 import { venueFor, setVenue, confirmVenue, formatVenueAddress, venueGeoQuery, addressPickFields } from '@app/lib/venueFor';
 import { venueHeadline, familyHeadline, helpHeadline, vendorsEmptyHeadline, seatingEmptyHeadline, tasksEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { moneyDatesFor, settleUpDraft } from '@app/lib/moneyDates';
@@ -15920,8 +15920,10 @@ export default function HostShellV2() {
                       // maps/geo through venueFor; the name stays the name.
                       // A picked address keeps the ZIP, town and state the lookup
                       // returned (addressPickFields → placeZip, 12/3/2026); a line
-                      // typed by hand is saved as typed.
-                      patchEvent(addressPickFields(event, addressPick, addressDraft) || { venueAddress: addressDraft.trim() }, 'Address on the plan — invites and the rain note now carry it.'); setAddressOpen(false); setAddressDraft(''); setAddressPick(null);
+                      // typed by hand is saved as typed and keeps the ZIP, state
+                      // and town at its end (lib/typedPlaceEdit typedAddressFields,
+                      // the one reader, 12/4/2026).
+                      patchEvent(addressPickFields(event, addressPick, addressDraft) || typedAddressFields(addressDraft), 'Address on the plan — invites and the rain note now carry it.'); setAddressOpen(false); setAddressDraft(''); setAddressPick(null);
                     }}>
                     Save
                   </button>
@@ -17470,9 +17472,20 @@ export default function HostShellV2() {
                           // shared AddressField autocomplete like the venue field;
                           // parking/load-in/contact/rules are free-text notes.
                           // The arrival row's picked address keeps its ZIP, town and
-                          // state (addressPickFields → placeZip, 12/3/2026).
-                          const picked = noteField === 'venueAddress' ? addressPickFields(event, placeNotePick, placeNoteDraft) : null;
-                          const save = () => { patchEvent(picked || { [noteField]: placeNoteDraft.trim() }, s.label + ' saved.'); setPlaceNoteOpen(null); setPlaceNotePick(null); };
+                          // state (addressPickFields → placeZip, 12/3/2026). A line
+                          // typed with no pick keeps the ZIP, state and town at its
+                          // end (typedAddressFields), and the Venue row's typed name
+                          // is saved by typedPlaceEdit, the one rule for a typed
+                          // place (12/4/2026): never a raw write without its ZIP.
+                          const picked = noteField === 'venueAddress' ? (addressPickFields(event, placeNotePick, placeNoteDraft) || typedAddressFields(placeNoteDraft)) : null;
+                          const save = () => {
+                            if (noteField === 'venue') {
+                              const ed = typedPlaceEdit(event, placeNoteDraft);
+                              if (ed.error) { toast(ed.error); return; }
+                              patchEvent(ed.patch, ed.msg);
+                            } else patchEvent(picked || { [noteField]: placeNoteDraft.trim() }, s.label + ' saved.');
+                            setPlaceNoteOpen(null); setPlaceNotePick(null);
+                          };
                           return (
                             <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
                               {noteField === 'venueAddress' ? (

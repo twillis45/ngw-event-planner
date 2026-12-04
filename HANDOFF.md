@@ -35,6 +35,19 @@ Before that, 2026-11-02 (sixtieth entry:
     4. Where pending guests sit on the Guests page, and how approve or decline reads.
 - **RSVP contact line wording:** the owner is choosing a new line. "Only your host sees it" (`hostv2/src/InviteV2.jsx`, "How to reach you — optional") is wrong when there are co-hosts. The coordinator will send the chosen line to build.
 
+## December 4, 2026 — a typed place's ZIP has one reader (branch `place-zip-one-source`, from `invite-looks`, not merged)
+
+- **Class (owner 12/3 + 12/4):** a place the host types is saved without its ZIP, or its ZIP is read by a second copy of the "<STATE> <ZIP>" rule.
+- **One source:** `stateThenZip(text, { state, anywhere })` in `src/lib/cityText.js`. The digits are read by `lib/placeZip`. `lib/typedPlaceEdit` (`addressTail`, and the new `typedAddressFields` for an address line typed with no lookup pick) and `lib/smartParseEvent` (plan from a sentence) both call it.
+  - **Extended, and why:** full state names in any case ("Maryland 21401") now count everywhere. Plan from a sentence already read them, and the typed-place rule dropped the ZIP. A two-letter code counts only in capitals unless the state is pinned, because many codes are words ("in", "me", "or"). Plan from a sentence pins the state it already read, so "springfield, va 22150" still keeps its ZIP there.
+- **Instances fixed (hostv2):**
+  - Old shell (`?shell=old`) "Add the address" row: a typed line with nothing picked now saves through `typedAddressFields`.
+  - Space sheet Guest arrival row: the same, found by the sweep.
+  - Space sheet Venue row: it wrote `{ venue: typed }` raw, bypassing setVenue. It now saves through `typedPlaceEdit`. Found by the sweep.
+- **Excluded:** `src/App.js` (legacy CRA, frozen).
+- **Tests:** `src/lib/__tests__/aTypedPlaceZipHasOneReader.test.js` (29; 13 failed on the old code). `hostv2/e2e/everyPlaceInputSavesItsZip.spec.mjs` has three new tests, red on the old shell. Requests that are not GETs are aborted.
+- **Red-proof by mutation:** with `stateThenZip` returning null, 26 tests fail, smartParseEvent's included. With full names dropped, 8 fail. With lowercase codes allowed unpinned, 1 fails.
+
 ## December 3, 2026 (evening) — pescatarians alone get a fish main (branch `pescatarian-fish-main`, not merged)
 
 - **Ask (owner decision, option B, 12/3/2026 about 5:47 PM EST):** when the only guests the menu doesn't cover are pescatarians, add a fish main sized to them instead of the meatless main. When anyone else needs the meatless main, pescatarians keep joining it (one added dish, never two). A menu with fish or seafood adds nothing.

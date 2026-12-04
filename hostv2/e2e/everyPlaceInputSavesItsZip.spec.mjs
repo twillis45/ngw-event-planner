@@ -10,7 +10,7 @@
 //
 // The lookup (OpenStreetMap Nominatim) is mocked, as other specs mock it; no
 // live geocoder is called. Made-up address.
-import { test, expect, settled, dateIn, openSectionByName, openPartMore } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, dateIn, openSectionByName, openPartMore, partTitle } from './fixtures.mjs';
 
 const HIT = {
   lat: '38.9700', lon: '-76.4900', name: '', category: 'place', type: 'house',
@@ -25,7 +25,7 @@ const BASE = {
   guestMode: 'count', guestEstimate: 8, guestCountSource: 'host', budget: [], vendors: [], guests: [],
 };
 
-const seed = async (page, event, query = '') => {
+const seed = async (page, event, query = '', hits = [HIT]) => {
   await page.addInitScript((e) => {
     if (sessionStorage.getItem('seeded')) return;
     sessionStorage.setItem('seeded', '1');
@@ -36,7 +36,7 @@ const seed = async (page, event, query = '') => {
     localStorage.setItem('ngw-v2-welcomed', '1');
   }, event);
   await page.route('https://e2e-mock.invalid/**', (route) => route.fulfill({ status: 404, json: { detail: 'not found' } }));
-  await page.route('https://nominatim.openstreetmap.org/**', (route) => route.fulfill({ status: 200, json: [HIT] }));
+  await page.route('https://nominatim.openstreetmap.org/**', (route) => route.fulfill({ status: 200, json: hits }));
   await page.goto('?elegant=1' + query);
   await settled(page);
 };
@@ -89,4 +89,78 @@ test('a ZIP typed in the Venue sheet\'s city chip is saved as the ZIP', async ({
   const e = await stored(page);
   expect(e.venueZip).toBe('21401');
   expect(e.venueCity).toBe('21401');
+});
+
+// ─── A LINE TYPED WITH NO PICK KEEPS ITS ZIP (owner 12/3/2026; one source,
+// 12/4/2026) ─────────────────────────────────────────────────────────────────
+// The lookup finds nothing, so nothing is picked: the line the host typed is
+// all there is. Each row saves it through lib/typedPlaceEdit, which reads the
+// "<STATE> <ZIP>" at its end with cityText's stateThenZip, the one reader.
+// No real sends: every request that is not a GET is aborted. Made-up address.
+const TYPED = 'The Barn, 100 Example Lane, Annapolis, MD 21401';
+const noSends = (page) => page.route('**/*', (route) => (route.request().method() === 'GET' ? route.fallback() : route.abort()));
+
+test('?shell=old: "Add the address" with a line typed and nothing picked saves its ZIP, state and town', async ({ page }) => {
+  test.setTimeout(90000);
+  await noSends(page);
+  await seed(page, { ...BASE, id: 'e2e-zip-typed-address', venue: 'Lake House', venueKind: 'venue' }, '&shell=old', []);
+  const ask = page.getByText(/add the address for lake house/i).first();
+  await expect(ask).toBeVisible();
+  await ask.locator('xpath=..').getByRole('button', { name: 'Add it' }).click();
+  const box = page.getByRole('textbox', { name: 'Venue address' });
+  await box.click();
+  await page.keyboard.type(TYPED, { delay: 2 });
+  await expect(box).toHaveValue(TYPED);
+  await box.locator('xpath=../..').getByRole('button', { name: 'Save' }).click();
+  await page.waitForTimeout(600);
+  const e = await stored(page);
+  expect(e).toMatchObject({ venue: 'Lake House', venueAddress: TYPED, venueZip: '21401', venueState: 'MD', venueCity: 'Annapolis' });
+});
+
+// The Space sheet's place rows (every shell): ⋯ "Everything on one page" on the
+// Space page, as smallLinksAreTappable opens it. A no-op on ?parts=old.
+const spaceSheet = async (page) => {
+  await openSectionByName(page, 'Space, seats');
+  await settled(page);
+  const kit = page.locator('[data-parts-kit="space"]');
+  if (await kit.count()) {
+    await kit.getByRole('button', { name: 'More', exact: true }).first().click();
+    await page.locator('[data-more="space"] [data-row="everything"]').click();
+    await expect(partTitle(page)).toHaveText('Space, seats & helpers');
+    await sheetSettled(page);
+  }
+};
+const typeInRow = async (page, label, text) => {
+  const row = page.getByRole('button', { name: 'Add note for ' + label });
+  await row.scrollIntoViewIfNeeded();
+  await row.click();
+  const box = page.getByRole('textbox', { name: label });
+  await box.click();
+  await page.keyboard.type(text, { delay: 2 });
+  await expect(box).toHaveValue(text);
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(600);
+};
+
+test('the Space sheet\'s Guest arrival row: a typed address keeps its ZIP, state and town', async ({ page }) => {
+  test.setTimeout(90000);
+  await noSends(page);
+  // At her home with no street yet: a named hall is findable, a home is not.
+  await seed(page, { ...BASE, id: 'e2e-zip-arrival', venue: 'Backyard', venueKind: 'home', venueConfirmed: true, venueCity: 'Annapolis', venueState: 'MD' }, '', []);
+  await spaceSheet(page);
+  await typeInRow(page, 'Guest arrival', TYPED);
+  const e = await stored(page);
+  expect(e).toMatchObject({ venue: 'Backyard', venueAddress: TYPED, venueZip: '21401', venueState: 'MD', venueCity: 'Annapolis' });
+});
+
+test('the Space sheet\'s Venue row: a typed place keeps its ZIP, state and town', async ({ page }) => {
+  test.setTimeout(90000);
+  await noSends(page);
+  await seed(page, { ...BASE, id: 'e2e-zip-venue-row', venue: '' }, '', []);
+  await spaceSheet(page);
+  await typeInRow(page, 'Venue / location', TYPED);
+  const e = await stored(page);
+  // Where the line lands (her home's address or a named place) is typedPlaceEdit's
+  // call, the same as the Venue sheet's; the ZIP, state and town are kept either way.
+  expect(e).toMatchObject({ venueZip: '21401', venueState: 'MD', venueCity: 'Annapolis' });
 });

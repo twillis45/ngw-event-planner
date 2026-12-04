@@ -1,5 +1,5 @@
 import US_CITIES from './usCities';
-import { zip5 } from './placeZip';
+import { zip5, placeZip } from './placeZip';
 
 // CITY-LEAK-1 — shared gate for "is this a city name, or a whole venue/address
 // string?" Guards every seam where a remembered city crosses events (the
@@ -47,6 +47,43 @@ export const US_STATE_NAME_TO_ABBR = {
   'south carolina': 'SC', 'south dakota': 'SD', tennessee: 'TN', texas: 'TX', utah: 'UT', vermont: 'VT',
   virginia: 'VA', washington: 'WA', 'west virginia': 'WV', wisconsin: 'WI', wyoming: 'WY',
 };
+
+// ─── stateThenZip — "<STATE> <ZIP>", THE ONE READER (owner 12/3, 12/4/2026) ──
+// "Every place input saves its ZIP", and the rule that finds the ZIP after a
+// state in a typed line is written here once. lib/typedPlaceEdit (a place or an
+// address line typed with no lookup pick) and lib/smartParseEvent (plan from a
+// sentence) both call it; neither keeps a copy. The five digits themselves are
+// read by lib/placeZip, the one ZIP reader.
+//
+//   - The state is a two-letter code or a full name ("MD 21401", "Maryland
+//     21401", "west virginia 26241"), with an optional dot and comma before
+//     the ZIP. ZIP+4 is read as its five.
+//   - Full names count in any case: no state name is an ordinary word.
+//   - A two-letter code counts only in capitals, unless `state` pins it. Many
+//     codes are words ("in", "me", "or", "oh", "hi", "ok"): "Hall in 46201" is
+//     not Indiana. Plan from a sentence has already read the state when it asks,
+//     so it pins it, and "springfield, va 22150" still keeps its ZIP there.
+//   - `anywhere`: the pair may sit mid-sentence ("…, MD 21401 on July 4"). By
+//     default it must end the line, as a typed address does.
+// Returns { zip, state, index } (index: where the state starts) or null.
+const STATE_NAMES_LONGEST_FIRST = Object.keys(US_STATE_NAME_TO_ABBR).sort((a, b) => b.length - a.length);
+export function stateThenZip(text, { state = '', anywhere = false } = {}) {
+  const t = String(text == null ? '' : text);
+  const pinned = isUsStateAbbr(state) ? state : '';
+  const names = STATE_NAMES_LONGEST_FIRST.filter((n) => !pinned || US_STATE_NAME_TO_ABBR[n] === pinned)
+    .map((n) => n.replace(/\s+/g, '\\s+'));
+  const re = new RegExp('\\b(' + [...names, '[a-z]{2}'].join('|') + ')\\.?\\s*,?\\s*\\d{5}(?:-\\d{4})?'
+    + (anywhere ? '(?![\\d-])' : '\\s*$'), 'gi');
+  for (let m = re.exec(t); m; m = re.exec(t)) {
+    const said = m[1];
+    const abbr = said.length === 2 ? said.toUpperCase() : US_STATE_NAME_TO_ABBR[said.toLowerCase().replace(/\s+/g, ' ')];
+    const ok = said.length === 2 ? (pinned ? abbr === pinned : isUsStateAbbr(said)) : !!abbr;
+    if (!ok) continue;
+    const zip = placeZip({ typed: t.slice(0, m.index + m[0].length) });
+    if (zip) return { zip, state: abbr, index: m.index };
+  }
+  return null;
+}
 
 // parseVenueLocation(input) → { zip } | { city, state } | null (invalid — reject).
 export function parseVenueLocation(v) {
