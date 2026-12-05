@@ -168,3 +168,50 @@ test('an edit made just now to a field the other device changed goes to the last
   expect(mockCloud.row.data.name).toBe('Supper at ours, 7pm');
   expect(mockCloud.row.data.foodGot).toEqual({ bread: true, chips: true, cake: true });
 });
+
+// ─── Review of #492 (12/5/2026) ──────────────────────────────────────────────
+test('a guest reply changed on both devices is asked, even on a live save: never overwritten silently', async () => {
+  const mine = await loadThenOtherDeviceWrites({ ...PLAN, guests: [{ ...PLAN.guests[0], rsvp: 'No' }] });
+  const r = await saveEvent({ ...mine, guests: [{ ...PLAN.guests[0], rsvp: 'Yes' }] });
+  expect(r.reason).toBe('conflict');
+  expect(mockCloud.row.data.guests[0].rsvp).toBe('No');
+});
+
+test('a live save that kept this device\'s value over the other\'s says which parts (collisions)', async () => {
+  const mine = await loadThenOtherDeviceWrites({ ...PLAN, name: 'Supper at the park' });
+  const r = await saveEvent({ ...mine, name: 'Supper at ours, 7pm' });
+  expect(r.ok).toBe(true);
+  expect(r.collisions).toEqual(['name']);
+});
+
+test('a burst of saves made on her copy from before the merge all merge: none falls back to asking', async () => {
+  const mine = await loadThenOtherDeviceWrites({ ...PLAN, foodGot: { bread: true, cake: true } });
+  const items = ['chips', 'salsa', 'limes', 'ice', 'cups'];
+  const got = { bread: true };
+  for (const k of items) {
+    got[k] = true;
+    const r = await saveEvent({ ...mine, foodGot: { ...got } });
+    expect(r.reason).toBeUndefined();
+    expect(r.ok).toBe(true);
+  }
+  expect(Object.keys(mockCloud.row.data.foodGot).sort()).toEqual(['bread', 'cake', 'chips', 'cups', 'ice', 'limes', 'salsa']);
+});
+
+test('the base a queued edit needs is never evicted by other plans filling the budget', async () => {
+  const [mine] = await loadEvents();
+  mockCloud.offline = true;
+  await saveEvent({ ...mine, foodGot: { bread: true, chips: true } });
+  mockCloud.offline = false;
+  // Thirty other plans, each about 40,000 characters, are loaded after it.
+  const big = 'x'.repeat(40000);
+  const keep = mockCloud.row;
+  for (let i = 0; i < 30; i++) {
+    mockCloud.row = { id: 'other-' + i, updated_at: T1, data: { id: 'other-' + i, notes: big } };
+    await loadEvents();
+  }
+  mockCloud.row = { ...keep, updated_at: T2, data: { ...PLAN, foodGot: { bread: true, cake: true } } };
+  __resetRetryGuard();
+  const f = await flushPendingEvents();
+  expect(f.flushedIds).toEqual(['e1']);
+  expect(mockCloud.row.data.foodGot).toEqual({ bread: true, chips: true, cake: true });
+});

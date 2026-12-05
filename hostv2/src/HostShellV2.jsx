@@ -261,7 +261,8 @@ import InviteDesignSheet from './InviteDesignSheet.jsx';
 import { inviteStyleLabel } from '@app/lib/inviteTone';
 import HostPhotoRow from './HostPhotoRow.jsx';
 import { kitPageForSheet, kitSheetForDoor, inviteDoorFor } from './sendingDoors.js';
-import { whatDiffersLine } from '@app/lib/conflictSummary';
+import { whatDiffersLine, bothChangedLine } from '@app/lib/conflictSummary';
+import { resolvePaidConflict } from '@app/lib/mergePlan';
 import NudgeTheList from './NudgeTheList';
 import { takeEventLink, isOwnEvent } from '@app/lib/eventLink';
 import { trackHelperEmail, takeReminderTag, trackPlanDrafted, trackKeepPrompt, trackSignInCodeRequested, trackMessagesViewOpened, trackInviteSent } from '@app/lib/flowAnalytics';
@@ -10111,6 +10112,9 @@ export default function HostShellV2() {
     } else if (res && res.ok && res.updatedAt && ev && ev.id) {
       setCustoms(list => list.map(c => (c && c.id === ev.id) ? { ...c, _cloudUpdatedAt: res.updatedAt } : c));
     }
+    // Where both devices changed the same thing, the merge kept one: said, never silent.
+    const both = res && res.ok ? bothChangedLine(res.collisions) : null;
+    if (both) toast(both);
     if (res && res.ok) { syncCueShown.current = false; return; }
     // A refusal is an answer, told once: what happened, and where the edit is.
     // It is NOT queued and there is no "retry" — retrying a refused overwrite
@@ -25234,6 +25238,7 @@ export default function HostShellV2() {
                                         );
                                       })()}
                                       {storeLine ? <span className="v-meta f-store">{storeLine}</span> : null}
+                                      {(event.paidConflicts || {})[it.id] ? <span className="v-meta f-warn" data-paid-conflict-row={it.id}>Two prices entered · tap to pick one</span> : null}
                                     </>
                                   )}
                                 </span>
@@ -25426,6 +25431,27 @@ export default function HostShellV2() {
                                   </div>
                                 )}
                               </div>
+                              {/* TWO PRICES, ONE ON EACH DEVICE (owner decision 7, 12/5/2026):
+                                  the merge kept both and counts the estimate until she
+                                  picks (lib/mergePlan resolvePaidConflict). */}
+                              {(event.paidConflicts || {})[it.id] ? (
+                                <div className="plist" data-paid-conflict={it.id}>
+                                  <div className="prow mine">
+                                    <div className="k">
+                                      <div className="t">Two prices were entered</div>
+                                      <div className="m">One on each device. Until you pick, your list uses the estimate.</div>
+                                    </div>
+                                  </div>
+                                  <div className="chips">
+                                    {(((event.paidConflicts[it.id] || {}).amounts) || []).filter(n => typeof n === 'number').map((n, k) => (
+                                      <button key={k} type="button" className="mini" onClick={() => {
+                                        setTuneCost(paidText(n));
+                                        patchEvent(resolvePaidConflict(event, it.id, n), name + ' — kept $' + n.toFixed(2) + ' as what you paid.');
+                                      }}>Keep ${n.toFixed(2)}</button>
+                                    ))}
+                                  </div>
+                                </div>
+                              ) : null}
                               <label className="fo-cap" htmlFor={'paid-' + it.id}>What you paid · optional</label>
                               <input id={'paid-' + it.id} className="field fo-paid" type="number" min="0" inputMode="decimal" placeholder="$ paid"
                                 aria-label={'What you paid for ' + name}

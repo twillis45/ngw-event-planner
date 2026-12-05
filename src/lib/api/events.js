@@ -91,8 +91,8 @@ export function forgetAccountCache(ids) {
   // The account each plan was saved to (and its email) goes with the copies:
   // a deleted account leaves no address behind on this device (12/3/2026).
   const keptIds = new Set(kept.map((e) => e.id));
-  for (const e of local) if (e && !keptIds.has(e.id)) { forgetOwner(e.id); forgetBase(e.id); }
-  for (const id of gone) { forgetOwner(id); forgetBase(id); }
+  for (const e of local) if (e && !keptIds.has(e.id)) { forgetOwner(e.id); forgetBase(e.id); forgetMerged(e.id); }
+  for (const id of gone) { forgetOwner(id); forgetBase(id); forgetMerged(id); }
   return local.length - kept.length;
 }
 
@@ -198,10 +198,13 @@ function clearHold(id) {
 // mine" for the whole plan, and a three-way merge needs the account's version
 // the edit was made ON. The stamp of that version is already kept (STAMPS_KEY,
 // a queued edit's `base`, a hold); this keeps its content, per plan, by stamp:
-// the BASE_KEEP newest, plus any version a queued edit or a hold names. Every
-// copy the account returned or took is noted (a load, a landed write). Within
-// BASE_BUDGET characters in all: past it, the plans noted longest ago go first.
-// A missing base only means the host is asked, as before.
+// the BASE_KEEP newest, plus every version a save may still need: the newest
+// seen (what a save made now is built on), a queued edit's, a hold's, one a
+// write in flight is using, and the version each merge was made from (her copy
+// from before the merge is merged again from it). Every copy the account
+// returned or took is noted (a load, a landed write). Within BASE_BUDGET
+// characters in all: past it, the plans noted longest ago go first, never one
+// with a version still needed. A missing base only means the host is asked.
 // docs/architecture/PER_ITEM_MERGE.md
 const BASE_KEY = 'ngw-cache-base';   // { [eventId]: { at, v: { [updated_at]: data } } }
 const BASE_KEEP = 2;
@@ -209,25 +212,62 @@ const BASE_BUDGET = 1000000;
 function readBases() {
   try { return JSON.parse(localStorage.getItem(BASE_KEY) || '{}') || {}; } catch { return {}; }
 }
+const basesInUse = new Map();   // eventId → Map(stamp → writes using it), in memory
+function useBase(id, stamp, n) {
+  const m = basesInUse.get(id) || new Map();
+  const c = (m.get(stamp) || 0) + n;
+  if (c > 0) m.set(stamp, c); else m.delete(stamp);
+  if (m.size) basesInUse.set(id, m); else basesInUse.delete(id);
+}
+// THE VERSIONS A MERGE WAS MADE FROM: { [eventId]: { stamp, from: [stamps] } }.
+// `stamp` is the newest merge's version; a copy carrying an older version was
+// made before she had the merge, and is written against its own version.
+const MERGED_KEY = 'ngw-cache-merged';
+const MERGED_KEEP = 3;
+function readMerged() {
+  try { return JSON.parse(localStorage.getItem(MERGED_KEY) || '{}') || {}; } catch { return {}; }
+}
+function noteMerged(id, stamp, from) {
+  const all = readMerged();
+  const cur = all[id] || { from: [] };
+  all[id] = { stamp, from: [...cur.from.filter((x) => x !== from), from].slice(-MERGED_KEEP) };
+  try { localStorage.setItem(MERGED_KEY, JSON.stringify(all)); } catch {}
+}
+function forgetMerged(id) {
+  const all = readMerged();
+  if (id in all) { delete all[id]; try { localStorage.setItem(MERGED_KEY, JSON.stringify(all)); } catch {} }
+}
+/** Every version of this plan a save may still need. */
+function neededBases(id, holds, stamps, merged) {
+  const need = new Set();
+  const q = queuedBase(id); if (q) need.add(q);
+  if (holds[id]) need.add(holds[id]);
+  if (stamps[id]) need.add(stamps[id]);
+  for (const s of (merged[id] && merged[id].from) || []) need.add(s);
+  for (const s of (basesInUse.get(id) || new Map()).keys()) need.add(s);
+  return need;
+}
 /** Note the account's content at a version: entries [{ id, stamp, data }]. */
 function noteBases(entries) {
   const list = (entries || []).filter((e) => e && e.id && e.stamp && e.data && typeof e.data === 'object');
   if (!list.length) return;
   const all = readBases();
-  const holds = readHolds();
+  const holds = readHolds(); const stamps = readStamps(); const merged = readMerged();
   const now = Date.now();
   for (const { id, stamp, data } of list) {
     const v = { ...((all[id] && all[id].v) || {}), [stamp]: data };
     const keep = new Set(Object.keys(v).sort((a, b) => (newerStamp(a, b) ? -1 : newerStamp(b, a) ? 1 : 0)).slice(0, BASE_KEEP));
-    const q = queuedBase(id); if (q) keep.add(q);
-    if (holds[id]) keep.add(holds[id]);
+    for (const s of neededBases(id, holds, stamps, merged)) keep.add(s);
     const kept = {};
     for (const s of Object.keys(v)) if (keep.has(s)) kept[s] = v[s];
     all[id] = { at: now, v: kept };
   }
   const touched = new Set(list.map((e) => e.id));
   let out = JSON.stringify(all);
-  const oldest = Object.keys(all).filter((id) => !touched.has(id)).sort((a, b) => (all[a].at || 0) - (all[b].at || 0));
+  // A plan whose versions a save still needs is never dropped for room.
+  const pending = new Set(getPending().map((m) => m && m.id));
+  const oldest = Object.keys(all).filter((id) => !touched.has(id) && !pending.has(id) && !holds[id] && !basesInUse.has(id))
+    .sort((a, b) => (all[a].at || 0) - (all[b].at || 0));
   while (out.length > BASE_BUDGET && oldest.length) { delete all[oldest.shift()]; out = JSON.stringify(all); }
   try { localStorage.setItem(BASE_KEY, out); } catch (e) {
     try { localStorage.removeItem(BASE_KEY); } catch { /* the host is asked, as before */ }
@@ -391,7 +431,17 @@ async function writeGuardedNow(sid, event, base, opts = {}) {
   // A held conflict outranks everything (resolveConflict writes through it);
   // then the version the caller or the queue says the edit was made on.
   const held = readHolds()[event.id];
-  const loadedAt = (!held && (base || queuedBase(event.id))) || knownVersion(event);
+  // A copy made before she had a merge carries an older version than the
+  // merge: it is written against its own version, so it is merged again
+  // instead of landing over the merge.
+  const merge = readMerged()[event.id];
+  const premerge = !held && !base && !queuedBase(event.id) && _carried && merge && newerStamp(merge.stamp, _carried) && baseAt(event.id, _carried) ? _carried : null;
+  const loadedAt = premerge || (!held && (base || queuedBase(event.id))) || knownVersion(event);
+  if (loadedAt) useBase(event.id, loadedAt, 1);
+  try { return await writeAgainst(sid, event, base, opts, { data, owner, cohostOf, held, loadedAt }); } finally { if (loadedAt) useBase(event.id, loadedAt, -1); }
+}
+
+async function writeAgainst(sid, event, base, opts, { data, owner, cohostOf, held, loadedAt }) {
   if (loadedAt) {
     const { data: rows, error } = await supabase
       .from('events')
@@ -467,11 +517,15 @@ async function writeGuardedNow(sid, event, base, opts = {}) {
 // The merge of a refused write, written against the account's copy it was
 // merged with, and read again if that moved too (a few tries at most). Returns
 // the result to give the caller, or null when the host has to be asked. The
-// stamp it lands at is NOT noted as this device's own: a copy of hers made
-// before she has the merge must be merged again, not written over it. The
-// caller takes `merged` (the plan as the account now has it) as her copy.
-// A QUEUED edit was made before the account moved on, or not: with no clock
-// to tell, a field both sides changed is not given to it — the host is asked.
+// stamp it lands at is this device's own (so the next save builds on it), and
+// is recorded as a merge: a copy of hers made before she had the merge is
+// merged again from its own version, not written over it. The caller takes
+// `merged` (the plan as the account now has it) as her copy, and `collisions`
+// (the parts both changed where hers was kept) to say so.
+// The host is asked instead when a guest's reply was changed on both sides
+// (`asks`), and when a QUEUED edit collides at all: it was made before the
+// account moved on, or not, and with no clock to tell, it is not given a
+// field both sides changed.
 const MERGE_TRIES = 3;
 async function writeMerged(id, owner, sid, loadedAt, mine, cur, cohostOf, queued) {
   const base = baseAt(id, loadedAt);
@@ -481,7 +535,7 @@ async function writeMerged(id, owner, sid, loadedAt, mine, cur, cohostOf, queued
     if (!theirs || !theirs.updated_at || !theirs.data || typeof theirs.data !== 'object') return null;
     let res;
     try { res = mergePlan(base, mine, theirs.data); } catch (e) { captureError(e, { where: 'events.mergePlan', id }); return null; }
-    if (queued && res.collisions.length) return null;
+    if (res.asks.length || (queued && res.collisions.length)) return null;
     const data = withCalendarFeed(res.plan);
     const { data: rows, error } = await supabase
       .from('events').update({ data })
@@ -491,9 +545,11 @@ async function writeMerged(id, owner, sid, loadedAt, mine, cur, cohostOf, queued
     if (error) throw error;
     if (rows && rows.length) {
       const stamp = rows[0].updated_at;
+      noteMerged(id, stamp, loadedAt);
+      noteStamp(id, stamp);
       noteBases([{ id, stamp, data }]);
       noteOwner(id, sid, await signedInEmail());
-      return { ok: true, updatedAt: stamp, merged: { ...data, id, _cloudUpdatedAt: stamp, ...(cohostOf ? { _cohostOf: cohostOf } : {}) }, conflicts: res.conflicts };
+      return { ok: true, updatedAt: stamp, merged: { ...data, id, _cloudUpdatedAt: stamp, ...(cohostOf ? { _cohostOf: cohostOf } : {}) }, conflicts: res.conflicts, collisions: res.collisions };
     }
     const { data: again, error: e2 } = await supabase
       .from('events').select('updated_at, data').eq('id', id).eq('studio_id', owner).maybeSingle();
@@ -785,7 +841,7 @@ async function saveEventToCloud(event, base) {
 export async function deleteEvent(eventId) {
   writeLocal(readLocal().filter((e) => e.id !== eventId));
   forgetStamp(eventId);
-  forgetBase(eventId);
+  forgetBase(eventId); forgetMerged(eventId);
   clearHold(eventId);   // a deleted event has no conflict left to resolve
   if (!isSupabaseConfigured() || !supabase) return { ok: true };
   const sid = await currentStudioId();
@@ -947,6 +1003,7 @@ export function removeFromDevice(id) {
   forgetStamp(id);
   forgetOwner(id);
   forgetBase(id);
+  forgetMerged(id);
   clearHold(id);
   dropQueuedAll(id);
 }

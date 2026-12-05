@@ -67,52 +67,63 @@ There is no `foodReceipts` field and no per-item timestamp.
 ## 2. Design: a client-side three-way merge
 
 `src/lib/mergePlan.js` is pure and is the one merge source.
-`mergePlan(base, mine, theirs)` returns `{ plan, conflicts, collisions }`:
+`mergePlan(base, mine, theirs)` returns `{ plan, conflicts, collisions, asks }`:
 - `base` is the account's version the edit was made on;
 - `mine` is this device's copy;
 - `theirs` is the account's copy now.
 
-The same rules apply at every depth:
+The same rules apply at every depth (revised 12/5/2026 after the #492 review):
 
 1. **Only one side changed a part:** take that change, a deletion too.
 2. **Maps** merge key by key. This makes it a per-key union for the item maps.
-3. **Lists where every entry has a unique `id`** merge entry by entry, and each
-   entry merges key by key.
-   - A reply on one device and a name change on the other both stay.
-   - An entry removed on one side and edited on the other is kept.
-   - Order: this device's order, with the other side's new entries after the
-     entry they follow there.
-   - A list without ids falls back to rule 5 as one value.
-4. **A check is a check.** Two different booleans inside a map, where neither
-   side matches the base, keep `true`. An uncheck wins only when it is newer
-   than the check, and with no item clocks "newer" is decided by the base: the
-   check is in the base and the other side left it alone (rule 1). When neither
-   side's answer is in the base, neither is known to be newer, and the check
-   stays.
-5. **Scalars both sides really changed:** the last writer wins, which is this
-   device, because its write is the one arriving now. If only one side changed
-   it, or both changed it to the same value, the changed side is kept. A
-   deletion never beats an edit.
-   - Each such path is listed in `collisions`. The recomputed fields never
-     count, and a Paid conflict is listed as a conflict instead.
-   - An edit made EARLIER than now is not known to be the later write. That
-     means one sent from the queue (`flushPendingEvents`), or one built on a
-     version the caller or the queue names (an edit made signed out or
-     offline).
-   - So for such an edit, any collision means no merge, and the host is asked
-     as before. Its checks and other per-item changes still merge when nothing
-     collides. This is what keeps `nothingIsLostToTheAccountRefresh` G15 true:
-     an edit made signed out is refused, not written over a newer change to the
-     same field.
-6. **Two different Paid amounts on one item** is the one true conflict. Both
-   sides have `foodReal[id] === true` and different `foodLocked[id]`, and
-   neither matches the base.
-   - Both amounts are kept as `plan.paidConflicts[id] = { amounts: [mine, theirs] }`.
-   - `foodLocked` and `foodReal` go back to the base, so the estimate keeps
-     counting and no figure is asserted.
-   - The conflict is listed in `conflicts` (`{ kind: 'paid', itemId, amounts }`)
-     for a later "Keep $12.40 / Keep $11.00" ask.
-7. **Bad input** (not three objects, or two different plan ids) throws. The
+3. **Lists of objects** merge row by row. One side's list is never taken whole.
+   - A row whose `id` is unique in all three copies merges by that id, field by
+     field: a reply on one device and a name change on the other both stay.
+   - Any other row (no id, or an id repeated in one copy) is keyed by its whole
+     content and which copy of that content it is. Rows added on either side
+     are kept; two identical additions count once. A row removed on one side
+     goes only if the other side still has it as it was.
+   - Order: this device's order, with the other side's new rows after the row
+     they follow there.
+4. **Named lists of plain values** (`SET_LISTS`: `helperLinkIds`,
+   `briefSharedVendorIds`, `dateOptions`) merge the same way, as a set:
+   additions from both sides stay, a removal on one side goes.
+5. **A check is a check** only in a check map (`CHECK_MAPS`: `foodGot`,
+   `rosDone`) or a checklist step's `timeline.<id>.done`. Two different
+   answers, neither in the base, keep `true`. An uncheck wins only when the
+   check is in the base and the other side left it (rule 1). Every other yes/no
+   (`isDestination`, `doorPos`, …) is an ordinary value (rule 6).
+6. **Values both sides really changed:** the last writer wins, which is this
+   device, because its write is the one arriving now. A deletion never beats an
+   edit. Each such path is listed in `collisions` (recomputed fields never
+   count).
+   - A live save that merged with collisions lands, and the shell says which
+     parts both devices changed (`conflictSummary.bothChangedLine`, a toast:
+     "The name also changed on another device at the same time. Check that
+     it’s right."). Nothing is overwritten silently.
+   - An edit made EARLIER than now is not known to be the later write: one sent
+     from the queue, or one built on a version the caller or the queue names
+     (signed out, offline). For such an edit any collision means no merge, and
+     the host is asked as before. This keeps
+     `nothingIsLostToTheAccountRefresh` G15 true.
+7. **A guest's reply** (`REPLY_FIELDS` on a `guests` row) changed on both sides
+   is never given to either side, live or queued: it is listed in `asks`, no
+   merge is written, and the host gets the existing "Keep mine / Use the newer
+   version" prompt. Asking was chosen over "the reply wins" because the
+   device cannot tell a guest's reply from the host typing over it.
+8. **Paid and estimate are one unit per food item** (`foodLocked[id]` with
+   `foodReal[id]`, merged together, never key by key):
+   - Paid beats an estimate; an estimate never becomes Paid.
+   - Two different Paid amounts are the one true conflict. Both are kept in
+     `plan.paidConflicts[id] = { amounts: [mine, theirs] }` and listed in
+     `conflicts`. Meanwhile the item counts at its estimate from the base, never
+     at an older Paid figure (no base estimate: no figure).
+   - Two different estimates are a collision (rule 6).
+   - The shopping row says "Two prices entered · tap to pick one". The opened
+     item asks "Two prices were entered" with one "Keep $X.XX" chip per amount;
+     a tap applies `resolvePaidConflict` (Paid at that amount, the conflict
+     cleared).
+9. **Bad input** (not three objects, or two different plan ids) throws. The
    caller then asks the host as before.
 
 `merge(base, x, x) === x`, and a field present on either side is dropped only
@@ -132,8 +143,8 @@ offline queue) pass through it, so both merge.
    copy's `updated_at`).
 4. If that copy moved too, reads it again and retries, up to 3 tries.
 
-On success it returns `{ ok: true, updatedAt, merged, conflicts }`, and the host
-is asked nothing. When there is no base, the merge throws, the plan is already
+On success it returns `{ ok: true, updatedAt, merged, conflicts, collisions }`,
+and the host is asked nothing (the shell says any collisions). When there is no base, the merge throws, the plan is already
 held, or the tries run out, the old `conflict` and "Keep mine" prompt stays, as
 the fallback.
 
@@ -143,9 +154,8 @@ version included. If she edited in the meantime, the merged version is not
 stamped on her newer copy. That copy's own save is refused and merged the same
 way.
 
-For the same reason, the version the merge lands at is not recorded as "seen"
-(`ngw-cache-stamps`). A copy made before she had the merge is then merged again
-instead of being written over the merge. `aRefusedSaveMergesPerItem.test.js`
+A copy made before she had the merge is merged again instead of being written
+over the merge (see "Merge markers" below). `aRefusedSaveMergesPerItem.test.js`
 pins this.
 
 ### What is stored to keep `base`
@@ -158,9 +168,19 @@ everywhere a copy is returned by the account or accepted by it:
 - a landed merge;
 - "Use the newer version".
 
-Retention is the 2 newest versions per plan, plus any version a queued edit or a
-hold names, within 1,000,000 characters in all (the plans noted longest ago are
-dropped first). If the write fails, the store is cleared.
+Retention is the 2 newest versions per plan, plus every version still needed:
+the one a queued edit or a hold names, the newest seen, the versions merges
+were made from (`ngw-cache-merged`), and any version a save in flight is
+writing against (in memory). The budget is 1,000,000 characters; the plans
+noted longest ago are dropped first, but never one that is queued, held or in
+flight. If the write fails, the store is cleared.
+
+**Merge markers.** A landed merge records its version as seen and notes
+`{ stamp, from }` in `ngw-cache-merged`. A later save of a copy made before the
+merge (it still carries the older `_cloudUpdatedAt`) is written against that
+older version, so it is refused and merged again instead of landing over the
+merge. A burst of saves therefore keeps merging, and never falls back to
+"Keep mine".
 
 A missing base costs only the old prompt, never data. The base is forgotten on
 delete, on "Remove from this device", and with the cache of a deleted account.
@@ -171,12 +191,8 @@ written.
 
 ## 3. Not in phase 1
 
-- The per-item "Keep $12.40 / Keep $11.00" ask for `paidConflicts`. The data is
-  stored and nothing reads it yet.
 - A merge at pull time. The sign-in and tab-return pull still adopts only clean
   plans. A plan merged through the flush gets the merged copy at the next pull.
 - Edits made through the `LS_PATCH` layer (account events not yet moved into the
   store) are merged on the server. Locally, they pick up the merged copy at the
   next pull.
-- Lists without ids (and any old `timeline` rows with no `id`) merge as one
-  value.

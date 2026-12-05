@@ -38,3 +38,21 @@ export function whatDiffersLine(mine, theirs) {
   const list = parts.length === 1 ? parts[0] : parts.slice(0, -1).join(', ') + ', and ' + parts[parts.length - 1];
   return 'What’s different: ' + list + '.';
 }
+
+// ─── A MERGE THAT KEPT ONE SIDE IS SAID (review of #492, 12/5/2026) ─────────
+// A save merged with another device's copy (lib/mergePlan) keeps this device's
+// value where both changed the same thing. That is never silent: these are the
+// parts, in her words, from the merge's `collisions` (paths like "vendors.v1").
+const ALSO_FOOD = ['foodLocked', 'foodReal', 'foodPaidFrom', 'paidConflicts', 'foodQty', 'foodWhere', 'foodSwap'];
+/** "The name also changed on another device at the same time. Check that it’s right." or null. */
+export function bothChangedLine(paths) {
+  const keys = new Set((paths || []).map((p) => String(p).split('.')[0]).filter((k) => !RECOMPUTED.includes(k))
+    .map((k) => (ALSO_FOOD.includes(k) ? 'foodGot' : k)));
+  if (!keys.size) return null;
+  const named = new Set(PARTS.flatMap(([, ks]) => ks));
+  const parts = PARTS.filter(([, ks]) => ks.some((k) => keys.has(k))).map(([label]) => label);
+  if ([...keys].some((k) => !named.has(k))) parts.push('other details');
+  const list = parts.length === 1 ? parts[0] : parts.slice(0, -1).join(', ') + ', and ' + parts[parts.length - 1];
+  return list[0].toUpperCase() + list.slice(1) + ' also changed on another device at the same time. Check that '
+    + (parts.length === 1 && parts[0] !== 'other details' ? 'it’s' : 'they’re') + ' right.';
+}

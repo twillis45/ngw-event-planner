@@ -30,3 +30,12 @@ test('what each device recomputes, and key order, are not differences', () => {
 test('no copy to compare: no line', () => {
   expect(whatDiffersLine(BASE, null)).toBeNull();
 });
+
+// ─── A MERGE THAT KEPT ONE SIDE IS SAID (review of #492, 12/5/2026) ─────────
+import { bothChangedLine } from '../conflictSummary';
+test('the parts both devices changed, in her words', () => {
+  expect(bothChangedLine(['name'])).toBe('The name also changed on another device at the same time. Check that it’s right.');
+  expect(bothChangedLine(['venue', 'vendors.v1', 'foodLocked.cake', 'checklistCount'])).toBe('The place, the food, and who you’re hiring also changed on another device at the same time. Check that they’re right.');
+  expect(bothChangedLine(['calendarFeed'])).toBeNull();
+  expect(bothChangedLine([])).toBeNull();
+});
