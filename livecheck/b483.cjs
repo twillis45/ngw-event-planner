@@ -62,7 +62,7 @@ async function boot(b, [w, h]) {
 const saved = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
 const guest = async (p, id) => (await saved(p)).guests.find((g) => g.id === id) || {};
 const swipe = async (ctx, p, el, from, to) => { const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
-  const bx = await el.locator('.tq-row').boundingBox(); const y = bx.y + bx.height / 2;
+  const bx = await el.locator('.tq-row').boundingBox({ timeout: 5000 }).catch(() => null); if (!bx) return false; const y = bx.y + bx.height / 2;
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: bx.x + bx.width * from, y }] });
   for (let i = 1; i <= 8; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: bx.x + bx.width * (from + ((to - from) * i) / 8), y }] });
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(800); };
@@ -80,10 +80,12 @@ const swipe = async (ctx, p, el, from, to) => { const cdp = await ctx.newCDPSess
       await p.screenshot({ path: `${OUT}/text-list-${vp[0]}.jpg`, type: 'jpeg', quality: 70 });
       rec(`1 text list ${at}`, JSON.stringify(lit0) === '["Text 3 guests, one at a time"]' && /Text · 3, one at a time/.test(head || '') && n === 3 && JSON.stringify(lit1) === '["Text"]' && (href || '').startsWith('sms:5550100141') && decodeURIComponent(href || '').includes('rsvp=' + PLAN.rsvpCode),
         { litBefore: lit0, listHead: (head || '').slice(0, 60), rows: n, litAfter: lit1, href: href && href.slice(0, 40) + '…', hrefHasReplyLink: decodeURIComponent(href || '').includes('rsvp=' + PLAN.rsvpCode) });
+      console.log('info writes after open', at, JSON.stringify(writes));
       // 2 Text tap (caught) records nothing
       await text.click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(600);
       const caught = await p.evaluate(() => window.__smsCaught.slice()); const g1 = await guest(p, 'g1'); const ct = await T(casey);
       rec(`2 Text tap records nothing ${at}`, caught.length === 1 && caught[0] === href && !g1.invitedAt && /Not invited yet/.test(ct || ''), { caughtNotFollowed: caught.length, invitedAt: g1.invitedAt || null, row: (ct || '').slice(0, 60) });
+      console.log('info writes after Text tap', at, JSON.stringify(writes));
       // 3 mark sent (swipe right at 390, name tap at 1194), then Undo
       if (vp[0] < 600) await swipe(ctx, p, casey, 0.2, 0.8); else { await casey.locator('.tq-name').click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(400); await casey.locator('[data-mark-sent]').click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(800); }
       const mark = await casey.getAttribute('data-mark').catch(() => null); const sentT = await T(casey.locator('[data-sent]')); const g1b = await guest(p, 'g1'); const done = await T(send.locator('[data-text-marked]'));
@@ -96,6 +98,7 @@ const swipe = async (ctx, p, el, from, to) => { const cdp = await ctx.newCDPSess
       if (vp[0] < 600) { const before = JSON.stringify(await saved(p)); const robin = send.locator('[data-text-guest="g2"]'); await swipe(ctx, p, robin, 0.8, 0.2);
         const m = await robin.getAttribute('data-mark').catch(() => null); const after = JSON.stringify(await saved(p));
         rec(`4 swipe left skips ${at}`, m === 'skipped' && /Skipped/.test((await T(robin)) || '') && after === before, { mark: m, savedUnchanged: after === before }); }
+      const wsum = Object.values(writes).reduce((a, x) => a + x, 0); rows.push({ k: `info aborted writes so far ${at}`, ok: true, total: wsum, byKind: { ...writes } }); console.log('info writes so far', at, wsum, JSON.stringify(writes));
       const side = await p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
       if (side) rec(`no sideways scroll ${at}`, false, { side });
       await ctx.close(); }

@@ -1,0 +1,9 @@
+BAD  1 text list @390 {"litBefore":["Text 3 guests, one at a time"],"listHead":"","rows":0,"litAfter":["Text Casey Test"],"href":null,"hrefHasReplyLink":false}
+BAD  2 Text tap records nothing @390 {"caughtNotFollowed":0,"invitedAt":null,"row":""}
+BAD  3 mark sent + Undo @390 {"how":"swipe right","mark":null,"sent":null,"savedVia":null,"said":null,"afterUndo":{"invitedAt":null,"mark":null}}
+BAD  4 swipe left skips @390 {"mark":null,"savedUnchanged":false}
+BAD  1 text list @1194 {"litBefore":["Text 3 guests, one at a time"],"listHead":"","rows":0,"litAfter":["Text Casey Test"],"href":null,"hrefHasReplyLink":false}
+BAD  2 Text tap records nothing @1194 {"caughtNotFollowed":0,"invitedAt":null,"row":""}
+BAD  3 mark sent + Undo @1194 {"how":"name → Sent","mark":null,"sent":null,"savedVia":null,"said":null,"afterUndo":{"invitedAt":null,"mark":null}}
+ok   E errors + sends {"errs":[],"messageSends":0,"abortedWrites":{"POST o4511174955565056.ingest.us.sentry.io":6813,"POST ngw-events-api.onrender.com/api/cohosts/claim":3390,"POST ewoggzxarpcwesqxsdoz.supabase.co":3392}}
+BAD 7

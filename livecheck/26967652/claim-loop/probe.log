@@ -1,0 +1,3 @@
+abort {"total":335,"per10s":[87,118,116],"by":{"sentry":167,"POST ngw-events-api.onrender.com/api/cohosts/claim":168},"claimBody":""}
+answer {"total":357,"per10s":[96,125,124],"by":{"sentry":178,"POST ngw-events-api.onrender.com/api/cohosts/claim":179},"claimBody":""}
+fail503 {"total":343,"per10s":[95,114,122],"by":{"sentry":171,"POST ngw-events-api.onrender.com/api/cohosts/claim":172},"claimBody":""}

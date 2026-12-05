@@ -1,0 +1,87 @@
+[
+ {
+  "k": "1 text list @390",
+  "ok": false,
+  "litBefore": [
+   "Text 3 guests, one at a time"
+  ],
+  "listHead": "",
+  "rows": 0,
+  "litAfter": [
+   "Text Casey Test"
+  ],
+  "href": null,
+  "hrefHasReplyLink": false
+ },
+ {
+  "k": "2 Text tap records nothing @390",
+  "ok": false,
+  "caughtNotFollowed": 0,
+  "invitedAt": null,
+  "row": ""
+ },
+ {
+  "k": "3 mark sent + Undo @390",
+  "ok": false,
+  "how": "swipe right",
+  "mark": null,
+  "sent": null,
+  "savedVia": null,
+  "said": null,
+  "afterUndo": {
+   "invitedAt": null,
+   "mark": null
+  }
+ },
+ {
+  "k": "4 swipe left skips @390",
+  "ok": false,
+  "mark": null,
+  "savedUnchanged": false
+ },
+ {
+  "k": "1 text list @1194",
+  "ok": false,
+  "litBefore": [
+   "Text 3 guests, one at a time"
+  ],
+  "listHead": "",
+  "rows": 0,
+  "litAfter": [
+   "Text Casey Test"
+  ],
+  "href": null,
+  "hrefHasReplyLink": false
+ },
+ {
+  "k": "2 Text tap records nothing @1194",
+  "ok": false,
+  "caughtNotFollowed": 0,
+  "invitedAt": null,
+  "row": ""
+ },
+ {
+  "k": "3 mark sent + Undo @1194",
+  "ok": false,
+  "how": "name → Sent",
+  "mark": null,
+  "sent": null,
+  "savedVia": null,
+  "said": null,
+  "afterUndo": {
+   "invitedAt": null,
+   "mark": null
+  }
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "messageSends": 0,
+  "abortedWrites": {
+   "POST o4511174955565056.ingest.us.sentry.io": 6813,
+   "POST ngw-events-api.onrender.com/api/cohosts/claim": 3390,
+   "POST ewoggzxarpcwesqxsdoz.supabase.co": 3392
+  }
+ }
+]
