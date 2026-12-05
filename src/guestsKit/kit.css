@@ -297,6 +297,24 @@
 .gk .lk-nav { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .gk .lk-arrow { flex: none; min-width: 44px; min-height: 44px; border: 0; background: none; color: var(--accent); font: 400 1.75rem/1 var(--sans); cursor: pointer; border-radius: 10px; }
 .gk .lk-arrow:disabled { color: var(--ink-3); opacity: .5; cursor: default; }
+/* THE WHOLE CARD (owner-approved renders, 12/5/2026): the controls under the
+   card take as little height as they can, so the card gets the room. The name
+   sits between ‹ and ›, the dots under it; it opens "See them all". */
+.gk .lk { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; }
+.gk .lk > .lk-stage { grid-column: 1 / -1; grid-row: 1; }
+.gk .lk > .lk-nav { display: contents; }
+.gk .lk-nav > .lk-arrow:first-child { grid-column: 1; grid-row: 2 / span 2; justify-self: start; }
+.gk .lk-nav > .lk-arrow:last-child { grid-column: 3; grid-row: 2 / span 2; justify-self: end; }
+.gk .lk > .lk-name { grid-column: 2; grid-row: 2; margin: 6px 0 0; line-height: 1.2; }
+.gk .lk-nav > .lk-dots { grid-column: 2; grid-row: 3; justify-self: center; margin-top: 2px; pointer-events: none; }
+.gk .lk > .lk-menus { grid-column: 1 / -1; grid-row: 4; margin: 8px 0 6px; }
+.gk .lk > [data-use-look], .gk .lk > [data-look-in-use] { grid-column: 1 / -1; grid-row: 5; }
+.gk .lk-namebtn { min-height: 44px; margin: -7px 0; padding: 0 4px; border: 0; background: none; color: var(--ink); font: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 4px; cursor: pointer; }
+.gk .lk-namebtn::after { content: " \2304"; font-weight: 500; }
+.gk .lk-row { align-items: flex-start; }
+.gk .lk-row:not(:has([data-fit="whole"])) { align-items: stretch; }
+.gk .lk-card .pvframe[data-fit] { margin: 0 auto; }
+.gk .lk-card .pvframe[data-fit] iframe { transform-origin: 0 0; }
 .gk .lk-dots { display: inline-flex; gap: 7px; align-items: center; }
 .gk .lk-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); opacity: .45; }
 .gk .lk-dot.on { background: var(--ink); opacity: 1; }
