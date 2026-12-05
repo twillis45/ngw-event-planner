@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-05",
+    "through": "v2026.12.05.3",
+    "headline": "Edits from your other devices show when you come back to the tab",
+    "bullets": [
+      "If you leave the app open on your computer and change your plan on your phone, the computer now shows the change as soon as you come back to that tab. Before, you had to reload the page to see it."
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "through": "v2026.12.05.2",
     "headline": "The over-budget bar covers your list as it scrolls",
     "bullets": [
