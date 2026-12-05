@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-05",
+    "through": "v2026.12.05.99",
+    "headline": "Gray text is easier to read in light and dark",
+    "bullets": [
+      "The smaller gray lines, such as the notes under a heading and the line under each row, are now darker in light and brighter in dark, so they are easier to read.",
+      "Buttons are unchanged. In light, links and the back button are one shade deeper in the same steel blue."
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "through": "v2026.12.05.9",
     "headline": "Search is one tap away on every phone screen",
     "bullets": [

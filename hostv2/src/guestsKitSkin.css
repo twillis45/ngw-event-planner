@@ -13,7 +13,9 @@
   --raised: var(--card);
   --raised-2: color-mix(in srgb, var(--card) 92%, var(--ink));
   --hair: var(--line);
-  --ink-2: color-mix(in srgb, var(--ink) 74%, var(--bg));
+  /* 74% -> 84% (copy reads at 7:1, owner option B, 12/5/2026): the guide line
+     and part-page labels read 6.97:1 in light; now 9.7 light, 11.5 dark. */
+  --ink-2: color-mix(in srgb, var(--ink) 84%, var(--bg));
   --ink-3: var(--muted);
   /* The accent: a link, the step that is now, a picked radio. The button is steel. */
   --accent: var(--steel-soft);
