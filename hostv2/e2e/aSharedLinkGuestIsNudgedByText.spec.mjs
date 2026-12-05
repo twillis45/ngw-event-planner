@@ -77,7 +77,10 @@ test('the Guests kit: "Nudge the one you can reach" texts Cy and names Bo apart;
   await expect(sheet.locator('[data-nudge-email]')).toHaveCount(0);
   await expect(sheet.locator('[data-link-email-only]')).toContainText('Bo Reed');
   await sheet.locator('[data-nudge-texts]').click();
-  await expect(sheet.locator('[data-nudge-text-one]')).toHaveText('Text Cy Lane');
+  // MIGRATED (coordinator ruling, 12/4/2026: the nudge texts are the kit's
+  // swipe list, TextQueue): Cy's row, with Text lit on it.
+  const cy = sheet.locator('[data-text-guest]').filter({ hasText: 'Cy Lane' });
+  await expect(cy.locator('[data-text-one]')).toHaveText('Text');
   expect(posts.filter((u) => /message|email/i.test(u))).toEqual([]);
 });
 
