@@ -340,6 +340,7 @@ import { pickDroppableBudgetRow, cheaperBarOption } from '@app/lib/budgetSwap';
 import { eventContextNudge } from '@app/lib/eventContextNudges';
 import { derivePlaceIntelligence, placeIsOutdoors, outdoorsGuess } from '@app/lib/placeIntelligence';
 import { budgetHeroCopy, estimateShortfallNote, stayOnTopOfTheRangeNote, expectedHeadroom, afterSpendVerdict, budgetAskCopy, notIncludedLine } from '@app/lib/budgetCopy';
+import { budgetOverPanel, openStepsNeedYou } from '@app/lib/budgetOverPanel';
 import { CRAB_REFERENCE_MARKET } from '@app/lib/crabServing';
 import { priceSourceNote } from '@app/lib/priceBasis';
 import { rosOverlapCount, rosSlotTime } from '@app/lib/rosOverlap';
@@ -508,6 +509,7 @@ import { isGuestPhotosApiConfigured, fetchEventGuestPhotos } from '@app/lib/api/
 import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/lib/guestInbox';
 // The host's word for the day's plan (owner: "Host doesn't use run of show language", 11/24/2026).
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
+import { randomId } from '@app/lib/eventIds';
 
 
 const fmt = formatCurrency;
@@ -5218,7 +5220,7 @@ export default function HostShellV2() {
   // so a friend-or-family "vendor" never starts life looking like a paid
   // booking with paperwork due.
   const addVendorCategory = (category, name) => {
-    const v = { id: 'v-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), category, name: name || '' };
+    const v = { id: 'v-' + Date.now().toString(36) + randomId(4), category, name: name || '' };
     patchEvent({ vendors: [...(event.vendors || []), v] }, (name || category) + ' added — open it to add what you know.');
     setSheet(s => ({ ...s, focus: v.id }));
   };
@@ -5250,6 +5252,11 @@ export default function HostShellV2() {
     // fresh one could show two different "how far over" dollar amounts on
     // the same sheet (found in the per-screen audit).
   const money = { planned: spend.total, expected: spend.expected || 0, expectedEstimated: spend.expectedEstimated || 0, spokenFor: spend.spokenFor || 0, committed: spend.committed, committedEstimated: spend.committedEstimated || 0, spent: spend.spent, spentEstimated: spend.spentEstimated || 0, lines: Array.isArray(event.budget) ? event.budget.length : 0 };
+  // THE OVER-BUDGET PANEL (owner-approved renders, 12/4/2026): its one reader,
+  // lib/budgetOverPanel. Null unless the plan is expected over a set budget.
+  const overPanel = useMemo(() => { try { return budgetOverPanel({ planned: money.planned, spend }); } catch (_e) { return null; } },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [spend, money.planned]);
   // ── A BLANK SLOT BESIDE A NUMBER THE APP ALREADY HAS ─────────────────────
   // The WHERE YOU STAND strip rendered the budget as an em-dash under the line
   // "you haven't set one yet — tap to lock a number in", on the same scroll
@@ -5747,7 +5754,12 @@ export default function HostShellV2() {
   const planHorizon = nextPlanAttentionDate(plan, ledgerExpiry, undefined, event);
   const planHorizonShort = planHorizon ? new Date(planHorizon.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : null;
   // The dated-work phrase the hairline prints, shared with the tall ribbon's foot.
-  const horizonPhrase = planHorizonShort ? (planHorizon.days <= 0 ? 'dated work needs you now' : `next dated work: ${planHorizonShort}`) : null;
+  // When the dated work is due now, the phrase NAMES the open steps ("Shopping
+  // and Budget need you"), never "dated work needs you now", which named none
+  // (owner, 12/4/2026; UX_06). The plan parts are the one progress reader's.
+  const openStepsPhrase = openStepsNeedYou(planParts ? planParts.parts.filter((x) => !x.handled).map((x) => areaLabelFor(x.id)) : []);
+  const horizonIsSteps = !!(planHorizonShort && planHorizon.days <= 0 && openStepsPhrase);
+  const horizonPhrase = planHorizonShort ? (planHorizon.days <= 0 ? openStepsPhrase : `next dated work: ${planHorizonShort}`) : null;
   const ledgerExpiryShort = ledgerExpiry ? (() => {
     try { return new Date(ledgerExpiry.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch { return null; }
   })() : null;
@@ -7462,7 +7474,7 @@ export default function HostShellV2() {
     if (!name) { toast('Give them a name first.'); return; }
     if (!job) { toast('Say what they’ve got — that’s what lands on the day plan.'); return; }
     const row = {
-      id: 'help-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+      id: 'help-' + Date.now().toString(36) + '-' + randomId(4),
       task: job, owner: name, done: false,
       // Day-of work: no lead to work back from, and the category the day board reads.
       week: 'Day of', leadDays: 0, category: 'event-day',
@@ -9008,6 +9020,88 @@ export default function HostShellV2() {
     vendors: () => setSheet({ kind: 'vendors' }),
     budget: () => setSheet({ kind: 'budget' }),
     lodging: () => goToLodgingCockpit(),
+  };
+  // ── THE SHOPPING LIST'S ONE DOOR FROM THE MONEY (owner, 12/4/2026) ──────────
+  // openShopping({ trim: true }) is the over-budget panel's "Trim the shopping
+  // list": it opens the list (the food page's list section) with `sheet.trim`
+  // set, which the sheet carries as data-trim. The trim mode itself (biggest
+  // first; Essential items stay but never top the list) is the shopping list's
+  // own work and reads that flag; until it does, the door just opens the list.
+  // With part pages (the default since #417) the list is the Food page's own
+  // "one tap down" sheet (its `list` action: legacy, from the page), so Back
+  // returns to the Food page. Without them it is the food sheet's list section.
+  const openShopping = ({ trim = false } = {}) => setSheet(partsNew
+    ? { kind: 'food', legacy: true, focus: null, trim: !!trim, from: { kind: 'food' } }
+    : { kind: 'food', focus: null, trim: !!trim });
+  // A part of the plan's expected cost opens its own place: the list's parts
+  // open the shopping list, the others the surface Your money's rows open.
+  const goMoneyPart = (pt) => {
+    if (!pt) return;
+    if (pt.onList) { openShopping(); return; }
+    if (pt.kind === 'vendors') { setSheet({ kind: 'vendors', focus: pt.vendorIds.length === 1 ? pt.vendorIds[0] : null }); return; }
+    if (pt.kind === 'budget') {
+      setPaymentEntry({ eventId: event.id, rowId: pt.budgetRowIds[0], category: '', amount: '', error: '' });
+      setSheet({ kind: 'budget' }); return;
+    }
+    const go = GO_SPEND[pt.kind];
+    if (go) go(); else setSheet({ kind: 'budget' });
+  };
+  // ── WHERE THE OVER-BUDGET PANEL SITS (owner-approved renders, 12/4/2026) ──
+  // iPad landscape and up, where Where you stand is the column beside the hero
+  // (the old shell's board; UX_13): the panel replaces that column's budget
+  // line, and the hero keeps only its sentence. The new shell's Your plan
+  // holds Where you stand without a hero, so the panel is there too. Every
+  // other layout (the phone, the tall iPad, the new shell's Next step, a
+  // part's page) has it under the hero. One panel on screen, never two.
+  const standBeside = elegantMode && !shellOn && railUp && (bp === 'desktop' || bp === 'tablet-land') && !tallTablet;
+  const standHoldsPanel = !!overPanel && !isPastEvent(event) && (standBeside || (shellOn && shellView === 'plan'));
+  // UNDER THE HANDLE (PR #467's CI, 12/4/2026): where the stand column shares
+  // the first screen with the old board's fold handle (tablet-land; desktop
+  // has no handle), the panel there (453px) pushed the handle to y=985–1056 on
+  // a 744–820 screen. Measured, light theme with touch at 1133x744: even the
+  // label with the head and figures line ran the handle 16px past its limit;
+  // only the tile's one-line readout fits (it names the expected total and the
+  // overrun). So there the stand column keeps that line and the whole panel
+  // sits right under the handle; the hero's sentence stays on the first
+  // screen. Same condition as the handle's own render below.
+  const foldUp = elegantMode && (askMode || (listIsCalm && !isPastEvent(event) && days !== null && days > 0));
+  const bopUnderFold = standHoldsPanel && standBeside && bp === 'tablet-land' && foldUp;
+  const standShowsPanel = standHoldsPanel && !bopUnderFold;
+  const overPanelEl = (where) => {
+    const p = overPanel;
+    if (!p) return null;
+    return (
+      <div className="bop" data-bop={where}>
+        <div className="bop-top">
+          <span className="bop-head" data-bop-head="">{p.head}</span>
+          <span className="bop-figs" data-bop-figures="">{p.figures}</span>
+        </div>
+        <div className="bop-track" role="img"
+          aria-label={`${p.legend}; ${fmt(Math.max(0, p.expected - p.spent))} still expected; the budget line at ${fmt(p.budget)}`}>
+          <div className="bop-bar" data-bop-bar="">
+            <i className="bop-bought" data-bop-bought="" style={{ width: p.bar.boughtPct + '%' }} />
+            <i className="bop-still" data-bop-still="" style={{ width: p.bar.stillPct + '%' }} />
+          </div>
+          <span className="bop-tick" data-bop-tick="" style={{ left: p.bar.budgetPct + '%' }} />
+        </div>
+        <div className="bop-legend" data-bop-legend="">
+          <span><i className="bop-dot" aria-hidden="true" />{p.legend}</span>
+          <span><i className="bop-tickkey" aria-hidden="true" />budget line</span>
+        </div>
+        <ul className="bop-parts" aria-label="Expected cost by part">
+          {p.parts.map((pt) => (
+            <li key={pt.key}>
+              <button type="button" className="bop-part" data-bop-part={pt.label} onClick={() => goMoneyPart(pt)}>
+                <span className="bop-pl">{pt.label}{pt.onList ? <small> · on the shopping list</small> : null}</span>
+                <span className="bop-pa">{fmt(pt.amount)}</span>
+                <span className="chev" aria-hidden="true">›</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p className="bop-note" data-bop-note="">Expected = what the plan will cost when everything on it is bought, at the prices you chose.</p>
+      </div>
+    );
   };
   const hostRowsGo = () => hostSpendRows().map(r => ({ ...r, go: r.kind === 'budget' ? () => {
     setPaymentEntry({ eventId: event.id, rowId: r.budgetRowIds[0], category: '', amount: '', error: '' });
@@ -11435,6 +11529,27 @@ export default function HostShellV2() {
 
     // AGREED — a budget is set: show it + change, not the chips. Same deliberate 6 / 14 / 20
     // rhythm as PROPOSED (Figma 344:61) so the two states share one skeleton.
+    // OVER, EXPECTED (owner-approved renders, 12/4/2026): the ask said "Bring
+    // the plan inside your budget." and offered only "Change the number". The
+    // sentence names both figures; the panel (here, unless Where you stand holds
+    // it beside this hero) shows the bar and the parts; trimming the shopping
+    // list is the main action when the list carries expected cost.
+    if (isSet && !budgetChanging && !forceChange && overPanel && !isPastEvent(event)) {
+      const trim = <button className="cta" data-bop-trim="" onClick={() => openShopping({ trim: true })}>Trim the shopping list</button>;
+      const change = <button className={overPanel.trimMain ? 'mini' : 'cta'} data-bop-change="" onClick={() => setBudgetChanging(true)}>Change the budget</button>;
+      const lit = (inPage ? (el) => el : toShellCta);
+      return (
+        <AskColumn>
+          <Grounding><span data-bop-sentence="">{overPanel.sentence}</span></Grounding>
+          {(inPage || !standHoldsPanel) && overPanelEl('hero')}
+          {roomsNote}
+          {/* Stacked, the lit one first: side by side the quiet button was
+              squeezed past its own border beside a full-width lit one (1194). */}
+          <CtaRow>{overPanel.trimMain ? lit(trim) : lit(change)}</CtaRow>
+          {overPanel.trimMain && <CtaRow>{change}</CtaRow>}
+        </AskColumn>
+      );
+    }
     if (isSet && !budgetChanging && !forceChange) {
       return (
         <AskColumn>
@@ -12283,7 +12398,7 @@ export default function HostShellV2() {
                       <span>{hoverSeg
                         ? (hoverSeg.handled ? 'handled' : 'still open')
                         : (done >= total ? 'this one’s still open' : ((queue[0] && (queue[0].level === 'critical' || queue[0].status === 'overdue' || queue[0].dueInDays < 0)) ? 'this one first'
-                          : (horizonPhrase || 'more in your plan')))}</span>
+                          : (horizonIsSteps ? <span data-open-steps="">{horizonPhrase}</span> : (horizonPhrase || 'more in your plan'))))}</span>
                     </div>
                     {/* What's counted opens here at the rail widths (owner F3): the
                         door is in the narrow Where you stand card, so the panel opens
@@ -14403,6 +14518,8 @@ export default function HostShellV2() {
                   <span className="efold-label">The rest of your plan</span>
                 </button>
               )}
+              {/* The over-budget panel, right under the handle (see bopUnderFold). */}
+              {bopUnderFold && overPanelEl('fold')}
               {/* THEN — the wired hero's path (queue positions 2+), folded below the first
                   screen (host "push THEN rows below fold"). Same rows, same routes — just not
                   competing with the one thing. */}
@@ -15137,8 +15254,14 @@ export default function HostShellV2() {
                                     <button key={c.id || ix} type="button" className="chip"
                                       onClick={e => { e.stopPropagation(); openPart(c); }}
                                       aria-label={areaLabelFor(c.id) + (c.handled ? ' — handled' : ' — still open') + '. Open it.'}
-                                      style={{ padding: '5px 11px', fontSize: 'var(--t-pill)', fontWeight: c.handled ? 550 : 700, letterSpacing: '.02em', display: 'inline-flex', alignItems: 'center', gap: 5, color: c.handled ? 'var(--faint)' : isNext ? 'var(--steel-soft)' : 'var(--ink-soft)' }}>
-                                      <span aria-hidden="true" style={{ width: 5, height: 5, borderRadius: '50%', display: 'inline-block', background: c.handled ? 'var(--ok)' : 'var(--faint)', opacity: c.handled ? 0.9 : 0.55 }} />
+                                      data-chip-state={c.handled ? 'done' : 'open'}
+                                      /* DONE AND OPEN READ APART (owner-approved renders, 12/4/2026):
+                                         a done step is a green ✓ in muted text; an open step is
+                                         outlined and bold (.part-chips .chip[data-chip-state], styles.css).
+                                         The ✓ is drawn by CSS, so the chip's text stays the step's
+                                         name; its aria-label says handled or still open. */
+                                      style={{ padding: '5px 11px', fontSize: 'var(--t-pill)', fontWeight: c.handled ? 550 : 700, letterSpacing: '.02em', display: 'inline-flex', alignItems: 'center', gap: 5, color: c.handled ? 'var(--muted)' : isNext ? 'var(--steel-soft)' : 'var(--ink-soft)' }}>
+                                      <span className="chip-mark" aria-hidden="true" />
                                       {areaLabelFor(c.id)}
                                     </button>
                                   );
@@ -15186,6 +15309,17 @@ export default function HostShellV2() {
                       : 'no count yet — the plan can’t size food or seats'}</div>
                   </div>
                 </button>
+                {/* OVER, EXPECTED, BESIDE THE HERO (owner-approved renders, 12/4/2026):
+                    where Where you stand is the column beside the hero (iPad
+                    landscape and up) or the new shell's Your plan, the panel
+                    replaces the one-line readout. A div, not the tile's button:
+                    the panel holds its own doors (no button in a button). */}
+                {standShowsPanel ? (
+                <div className="tile tile-c bop-tile" data-bop-tile="">
+                  <div className="t-label">Budget</div>
+                  {overPanelEl('stand')}
+                </div>
+                ) : (
                 <button className="tile tile-c" onClick={() => setSheet({ kind: 'budget' })}>
                   <div className="t-label">Budget</div>
                   <div>
@@ -15214,7 +15348,7 @@ export default function HostShellV2() {
                           vocabulary as `spent` right beside it: "(est.)" when the
                           whole figure is a guess, "· $N est." when only part is.
                           Never a second vocabulary (UX_08). */}
-                      {money.planned ? <><b>{fmt(money.spokenFor)}</b> spoken for · <b>{fmt(money.spent)}</b> spent{money.spentEstimated > 0 ? (money.spentEstimated >= money.spent ? ' (est.)' : ` · ${fmt(money.spentEstimated)} est.`) : ''}{(expectedHeadroom(money) ?? 0) < 0 ? <>{' · '}<span className="over-seg">{fmt(-expectedHeadroom(money)) + ' over, expected'}</span></> : ''}{spend.moneyDiscrepancies && spend.moneyDiscrepancies.length > 0 ? ' · payment records differ' : ''}</>
+                      {money.planned ? <><b>{fmt(money.spokenFor)}</b> spoken for · <b>{fmt(money.spent)}</b> spent{money.spentEstimated > 0 ? (money.spentEstimated >= money.spent ? ' (est.)' : ` · ${fmt(money.spentEstimated)} est.`) : ''}{(expectedHeadroom(money) ?? 0) < 0 ? <>{' · '}<b>{fmt(money.expected)}</b> expected{money.expectedEstimated > 0 ? (money.expectedEstimated >= money.expected ? ' (est.)' : ` (${fmt(money.expectedEstimated)} est.)`) : ''}{' · '}<span className="over-seg">{fmt(-expectedHeadroom(money)) + ' over'}</span></> : ''}{spend.moneyDiscrepancies && spend.moneyDiscrepancies.length > 0 ? ' · payment records differ' : ''}</>
                         : (suggestedTotal
                           /* NO POPULATION. This read "mid-range for an event
                              this size", and the comment here claimed it shared
@@ -15235,6 +15369,7 @@ export default function HostShellV2() {
                     </div>
                   </div>
                 </button>
+                )}
               </div>)}
 
               {/* ── THE CONTEXT PANE — the column's SELECTED state ──────────────
@@ -16558,7 +16693,7 @@ export default function HostShellV2() {
       {sheet && !kitLayer && (
         <>
           <div className="sheet-scrim" onClick={closeSheet} />
-          <div className="sheet" role="dialog" aria-modal={partsBeside ? 'false' : 'true'} aria-labelledby="sheet-title" tabIndex={-1} ref={sheetRef} {...sheetSwipe}>
+          <div className="sheet" role="dialog" aria-modal={partsBeside ? 'false' : 'true'} aria-labelledby="sheet-title" data-trim={sheet.trim ? '1' : undefined} tabIndex={-1} ref={sheetRef} {...sheetSwipe}>
             {/* ── THE FOOTER DOCKS BELOW THE SCROLLER (owner, 11/21/2026) ──────
                 A bar pinned OVER a scrolling sheet always has something under
                 it: at 860x430 and 1024x768 "Copy the shopping list", "Search
@@ -18792,7 +18927,7 @@ export default function HostShellV2() {
                           // what they write or what they let the host undo.
                           const commitLodging = (cands, msg) => {
                             const add = (cands || []).map((c) => ({
-                              id: 'lodge-' + Math.random().toString(36).slice(2, 8),
+                              id: 'lodge-' + randomId(6),
                               url: c.url,
                               label: c.name || '',
                               beds: c.beds != null ? c.beds : undefined,
@@ -19413,7 +19548,7 @@ export default function HostShellV2() {
                                 }).catch(() => {});
                               }
                               const next = (Array.isArray(event.lodgingOptions) ? event.lodgingOptions : []).concat([{
-                                id: 'lodge-' + Math.random().toString(36).slice(2, 8),
+                                id: 'lodge-' + randomId(6),
                                 label: rf.label.trim(), url: rf.url.trim(),
                                 sleeps: rf.sleeps.trim() ? Number(rf.sleeps) : undefined,
                                 totalPrice: rf.total.trim() ? Number(rf.total) : undefined,

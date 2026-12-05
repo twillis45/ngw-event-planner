@@ -278,6 +278,10 @@ export const sheetSettled = (page, timeout = 15_000) =>
     const cs = getComputedStyle(sh);
     if (cs.display === 'none' || cs.visibility === 'hidden') return false;
     if (parseFloat(cs.opacity) < 0.99) return false;        // still sliding in
+    // The fade ends before the travel does (12/4/2026: at opacity 0.99 the
+    // rise still had ~20% of its run left; aTurnSettlesBeforeItIsMeasured), so
+    // the sheet's own finite animations must have finished too.
+    if (sh.getAnimations().some((a) => a.playState === 'running' && Number.isFinite(a.effect?.getComputedTiming().endTime))) return false;
     return (sh.innerText || '').trim().length > 40;          // and it has content
   }, null, { timeout });
 

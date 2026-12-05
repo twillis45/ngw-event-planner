@@ -23,6 +23,7 @@
 // failure here, never a reason to open the pass sheet. The word is "opened",
 // never "read" or "seen".
 import { authHeaders, authedFetch, isSignedIn } from '../apiAuth';
+import { randomId } from '../eventIds';
 
 const BASE = process.env.REACT_APP_API_BASE_URL;
 const enc = encodeURIComponent;
@@ -127,7 +128,7 @@ export function inviteDeviceId() {
   } catch {}
   let id;
   try { id = (crypto && crypto.randomUUID) ? crypto.randomUUID() : null; } catch { id = null; }
-  if (!id) id = `dev-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+  if (!id) id = `dev-${Date.now()}-${randomId(10)}`;
   try { localStorage.setItem(storeKey, id); } catch {}
   return id;
 }

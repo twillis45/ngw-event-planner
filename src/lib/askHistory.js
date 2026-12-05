@@ -14,6 +14,7 @@
 // BOUNDED: the newest ASK_HISTORY_MAX exchanges per event, each text clipped,
 // so the event row cannot grow without limit.
 
+import { randomId } from './eventIds';
 export const ASK_HISTORY_MAX = 50;
 const CLIP = 2000;
 
@@ -24,7 +25,7 @@ const list = (h) => (Array.isArray(h) ? h.filter((x) => x && typeof x === 'objec
 export function askExchange(question, result, at = Date.now()) {
   const r = result || {};
   return {
-    id: `ask-${at}-${Math.random().toString(36).slice(2, 7)}`,
+    id: `ask-${at}-${randomId(5)}`,
     at,
     q: clip(String(question || '').trim()),
     answer: clip(r.answer),

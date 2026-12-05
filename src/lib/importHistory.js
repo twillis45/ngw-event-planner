@@ -15,6 +15,7 @@
 // localStorage keys. VENDOR_… is written by no one today (the vendor wizard
 // is not mounted in the legacy shell) but the quota-pruning path in App.js
 // already clears it defensively, so it is named here as the single source.
+import { randomId } from './eventIds';
 export const GUEST_IMPORT_BATCHES_KEY  = 'ngw_guest_import_batches';
 export const VENDOR_IMPORT_BATCHES_KEY = 'ngw_vendor_import_batches';
 
@@ -23,7 +24,7 @@ export const MAX_PERSISTED_BATCHES = 10;
 
 /** Compact unique id for one import batch (from both wizards' handleCommit). */
 export function newImportBatchId() {
-  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  return Date.now().toString(36) + randomId(4);
 }
 
 /**

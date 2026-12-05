@@ -13,9 +13,10 @@
 //    as event.vendors / event.guests. No new table, no migration, no RLS change.
 //    Solo events simply have no crew array and keep working unchanged.
 
+import { randomId } from './eventIds';
 const TEAM_KEY = 'ngw-studio-team';
 
-const uid = () => 'c' + Math.random().toString(36).slice(2, 10);
+const uid = () => 'c' + randomId(8);
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
 const nameFromEmail = (email) => {
   const local = String(email || '').split('@')[0] || 'Teammate';

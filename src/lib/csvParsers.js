@@ -1,6 +1,7 @@
 // ONE VENDOR-STATUS VOCABULARY — intake derives from the canon rather than
 // keeping a second list beside it. See the note at VALID_VENDOR_STATUS.
 import { ALL_VENDOR_STATUSES } from './workstreams';
+import { randomId } from './eventIds';
 
 // ─── platform definitions ────────────────────────────────────────────────────
 
@@ -240,7 +241,7 @@ export function transformRows(rawRows, platformKey) {
 
     if (config.postProcess) config.postProcess(row);
 
-    row.id = Math.random().toString(36).slice(2, 10);
+    row.id = randomId(8);
     return row;
   });
 }
@@ -510,7 +511,7 @@ export function transformVendorRows(rawRows) {
     return {
       _row: i + 2,
       _warnings,
-      id:                    Math.random().toString(36).slice(2, 10),
+      id:                    randomId(8),
       name,
       category:              get('Category'),
       budgetCategory:        get('Budget Category') || get('Category'),

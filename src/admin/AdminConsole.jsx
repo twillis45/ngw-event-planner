@@ -93,6 +93,7 @@ import { fetchProviderData, prepareEvidenceForReview } from '../lib/knowledge/pr
 import { loadPlaybookWithUpdates } from '../lib/knowledge/playbookMerge';
 import { experienceView, simulateExperience, diffExperience } from '../lib/experience/experienceView';
 import { type } from '../design/tokens';
+import { randomId } from '../lib/eventIds';
 
 // hasSupabaseSession: synchronous localStorage check — matches the App.js impl.
 function hasSupabaseSession() {
@@ -5071,7 +5072,7 @@ function KcrStudioPanel() {
           const fetched = Object.fromEntries(
             Object.entries(providedData).map(([providerId, data]) => [
               providerId,
-              (data.records || []).map(r => ({ ...r, id: `${providerId}-${Math.random().toString(36).slice(2, 9)}` }))
+              (data.records || []).map(r => ({ ...r, id: `${providerId}-${randomId(7)}` }))
             ])
           );
 
@@ -5151,7 +5152,7 @@ function KcrStudioPanel() {
             const fetched = Object.fromEntries(
               Object.entries(providedData).map(([providerId, data]) => [
                 providerId,
-                (data.records || []).map(r => ({ ...r, id: `${providerId}-${Math.random().toString(36).slice(2, 9)}` }))
+                (data.records || []).map(r => ({ ...r, id: `${providerId}-${randomId(7)}` }))
               ])
             );
 
