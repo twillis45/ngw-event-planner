@@ -11,19 +11,25 @@
 // left of its own, budget − committed ("$308 of $600 not yet spent or booked"
 // under "$90.50" room left), "spoken for" was a third total, and figures were
 // rounded at each screen ($141.50 on one, $142 on the next). This is now the
-// ONE money model: the four base figures are rounded once, to whole dollars,
-// here, and every part is derived from the rounded figures, so
+// ONE money model, and every part is derived from it, so
 //   spent + booked + still estimated = expected,   budget − expected = left.
-// The engine (hostSpending) keeps its cents; receipts print theirs.
-import { formatCurrency } from './currency';
+// Cents (owner ruling, 12/5/2026): money paid, spent or agreed keeps its cents
+// (the 11/05 ruling, moneyKeepsCents); an estimate is whole dollars. So a
+// total with an estimate in it is an estimate, rounded once here to whole
+// dollars, and left is measured on that figure. Each figure carries its kind
+// (`estimate`), and moneyText prints it through lib/currency formatMoney, the
+// one place the rule lives.
+import { formatMoney } from './currency';
 
 const num = (x) => (Number.isFinite(Number(x)) ? Number(x) : 0);
-const whole = (x) => Math.round(num(x));
-const usd = (n) => formatCurrency(Math.abs(n));
+// Whole cents, so the parts add up exactly; figures come back in dollars.
+const cents = (x) => Math.round((num(x) + Math.sign(num(x)) * Number.EPSILON) * 100);
+const dol = (c) => c / 100;
 
 /**
  * moneyFigures(money) — money is lib/hostSpending's { planned, expected,
- * committed, spent }. Every figure is whole dollars:
+ * committed, spent }. Actuals are rounded once, to the cent; a total with an
+ * estimate in it is rounded once, to whole dollars (`estimate` says which):
  *   planned     — the budget (0 without one)
  *   expected    — everything the plan is expected to cost
  *   committed   — spent plus booked
@@ -32,20 +38,31 @@ const usd = (n) => formatCurrency(Math.abs(n));
  *   estimated   — nothing bought or booked yet (expected − committed)
  *   leftToSpend — expected − spent (what she still has to pay out), ≥ 0
  *   headroom    — budget − expected (null without a budget); < 0 is over
+ *   estimate    — { key: true } for each figure that is an estimate
  */
 export function moneyFigures(money) {
   const m = money || {};
-  const planned = Math.max(0, whole(m.planned));
-  const spent = Math.max(0, whole(m.spent));
-  const expected = Math.max(spent, whole(m.expected));
-  const committed = Math.min(expected, Math.max(spent, whole(m.committed)));
+  const planned = Math.max(0, cents(m.planned));
+  const spent = Math.max(0, cents(m.spent));
+  let expected = Math.max(spent, cents(m.expected));
+  const committed = Math.min(expected, Math.max(spent, cents(m.committed)));
+  // Some of it still an estimate: the total is one, whole dollars, never below
+  // what is already committed.
+  if (expected > committed) expected = Math.max(committed, Math.round(expected / 100) * 100);
+  const est = expected > committed;
   return {
-    planned, expected, committed, spent,
-    booked: committed - spent,
-    estimated: expected - committed,
-    leftToSpend: expected - spent,
-    headroom: planned > 0 ? planned - expected : null,
+    planned: dol(planned), expected: dol(expected), committed: dol(committed), spent: dol(spent),
+    booked: dol(committed - spent),
+    estimated: dol(expected - committed),
+    leftToSpend: dol(expected - spent),
+    headroom: planned > 0 ? dol(planned - expected) : null,
+    estimate: { expected: est, estimated: true, leftToSpend: est, headroom: est },
   };
+}
+
+/** One figure of moneyFigures, printed by its kind (lib/currency formatMoney). */
+export function moneyText(mf, key) {
+  return formatMoney(Math.abs((mf && mf[key]) || 0), { estimate: !!(mf && mf.estimate && mf.estimate[key]) });
 }
 
 /**
@@ -83,28 +100,28 @@ export function moneyBar(mf, opts = {}) {
   const pct = (x) => (x / scale) * 100;
   const segments = ['spent', 'booked', 'estimated'].map((k) => ({ key: k, amount: mf[k], pct: pct(mf[k]) }));
   const parts = over
-    ? [{ key: 'expected', text: `${usd(mf.expected)} expected${opts.estimated ? ' (est.)' : ''}` }, { key: 'spent', text: `${usd(mf.spent)} spent` }]
-    : segments.filter((s) => s.amount > 0 || s.key === 'spent').map((s) => ({ key: s.key, text: `${usd(s.amount)} ${MONEY_LABELS[s.key]}` }));
-  const cap = over ? `your budget ${usd(mf.planned)} is the line` : `${usd(mf.headroom)} ${MONEY_LABELS.left}`;
+    ? [{ key: 'expected', text: `${moneyText(mf, 'expected')} expected${opts.estimated ? ' (est.)' : ''}` }, { key: 'spent', text: `${moneyText(mf, 'spent')} spent` }]
+    : segments.filter((s) => s.amount > 0 || s.key === 'spent').map((s) => ({ key: s.key, text: `${moneyText(mf, s.key)} ${MONEY_LABELS[s.key]}` }));
+  const cap = over ? `your budget ${moneyText(mf, 'planned')} is the line` : `${moneyText(mf, 'headroom')} ${MONEY_LABELS.left}`;
   return { over, scale, left: mf.headroom, linePct: pct(mf.planned), segments, parts, cap, key: [...parts.map((p) => p.text), cap].join(' · ') };
 }
 
-/** "$510 expected: $142 spent, $150 booked and $218 still estimated. $368 still to pay." (class D) */
+/** "$510 expected: $141.50 spent, $150 booked and $219 still estimated. $369 still to pay." (class D) */
 export function moneyPartsLine(mf) {
   if (!mf || !(mf.expected > 0)) return '';
-  const bits = ['spent', 'booked', 'estimated'].filter((k) => mf[k] > 0).map((k) => `${usd(mf[k])} ${MONEY_LABELS[k]}`);
+  const bits = ['spent', 'booked', 'estimated'].filter((k) => mf[k] > 0).map((k) => `${moneyText(mf, k)} ${MONEY_LABELS[k]}`);
   const list = bits.length > 1 ? bits.slice(0, -1).join(', ') + ' and ' + bits[bits.length - 1] : bits[0];
-  const toPay = mf.leftToSpend > 0 ? ` ${usd(mf.leftToSpend)} ${MONEY_LABELS.leftToSpend.toLowerCase()}.` : '';
-  return `${usd(mf.expected)} expected: ${list}.${toPay}`;
+  const toPay = mf.leftToSpend > 0 ? ` ${moneyText(mf, 'leftToSpend')} ${MONEY_LABELS.leftToSpend.toLowerCase()}.` : '';
+  return `${moneyText(mf, 'expected')} expected: ${list}.${toPay}`;
 }
 
 /**
  * The one estimate mark, after the figure it marks (budget audit class F):
  * " (est.)" when all of it is an estimate, ", $50 of it est." when part is,
- * '' when none is. Whole dollars, as the figure is.
+ * '' when none is. The estimate is whole dollars (formatMoney).
  */
 export function estNote(total, estimated) {
-  const t = whole(total); const e = Math.min(t, whole(estimated));
+  const t = cents(total); const e = Math.min(t, cents(estimated));
   if (!(e > 0)) return '';
-  return e >= t ? ' (est.)' : `, ${usd(e)} of it est.`;
+  return e >= t ? ' (est.)' : `, ${formatMoney(dol(e), { estimate: true })} of it est.`;
 }

@@ -5,7 +5,7 @@
 // to ask, the steps start to finish, and the one button for the step that is
 // now. Every value is read from the lib the old sheet already reads, so the
 // page and the sheet never disagree (UX_11 rule 12).
-import { moneyFigures } from './moneyFigures';
+import { moneyFigures, moneyText } from './moneyFigures';
 import { foodApproach, whoCooksCallId, openFoodChoices, dietaryNoted, isDietaryChoice, getPlaybook, playbookFoodPlan } from './playbooks';
 import { boardDecisionND } from './decisionND';
 import { decisionIdentityFor } from './selectedAction';
@@ -20,7 +20,7 @@ import { isVendorBooked, isVendorConfirmed, hiredVendors, vendorCounts, vendorDe
 import { coiNextAction } from './vendorIntelligence';
 import { SURFACES } from './surfaceRegistry';
 import { budgetFor } from './budgetFor';
-import { formatCurrency } from './currency';
+import { formatCurrency, formatMoney } from './currency';
 import { partQuestions, partPath } from './partPath';
 import { groupBStepFor } from './partPathsB';
 import { afterStepFor } from './afterPart';
@@ -189,17 +189,17 @@ export const MONEY_PART = {
   key: 'money',
   questions: [{ k: 'budget', ask: (ev) => !budgetFor(ev).isSet }],
   steps: [
-    { k: 'budget', label: 'Your budget', done: (s) => s.isSet, value: (s) => (s.isSet ? money(s.budget) : 'Not set') },
+    { k: 'budget', label: 'Your budget', done: (s) => s.isSet, value: (s) => (s.isSet ? moneyText(s.mf, 'planned') : 'Not set') },
     // Done only once something is priced (owner, 12/2/2026): a done check
     // beside "Nothing yet" said the opposite of its own value.
     { k: 'cost', label: 'What it should cost', done: (s) => s.isSet && s.expected > 0 && s.expected <= s.budget, now: (s) => s.isSet && s.expected > s.budget,
-      value: (s) => (s.expected ? money(s.expected) : 'Nothing yet'),
-      sub: (s) => (!s.isSet ? '' : s.expected <= s.budget ? money(s.budget - s.expected) + ' left in your budget' : money(s.expected - s.budget) + ' over your budget') },
+      value: (s) => (s.expected ? moneyText(s.mf, 'expected') : 'Nothing yet'),
+      sub: (s) => (!s.isSet ? '' : moneyText(s.mf, 'headroom') + (s.expected <= s.budget ? ' left in your budget' : ' over your budget')) },
     // An estimate says it is one, and where it came from (owner, 12/2/2026).
-    { k: 'spent', label: 'What’s spent', done: (s) => s.spent > 0, value: (s) => (s.spent > 0 ? money(s.spent) + ' so far' : 'Nothing yet'),
+    { k: 'spent', label: 'What’s spent', done: (s) => s.spent > 0, value: (s) => (s.spent > 0 ? moneyText(s.mf, 'spent') + ' so far' : 'Nothing yet'),
       sub: (s) => spentEstimateNote(s) },
     { k: 'owed', label: 'Owed to vendors', done: (s) => s.committed > 0 && s.owed <= 0, now: (s) => s.owed > 0,
-      value: (s) => (s.owed > 0 ? money(s.owed) : s.committed > 0 ? 'Nothing owed' : 'Nothing booked yet'),
+      value: (s) => (s.owed > 0 ? formatMoney(s.owed) : s.committed > 0 ? 'Nothing owed' : 'Nothing booked yet'),
       sub: (s) => (s.owed > 0 ? 'Deposits and balances' : '') },
   ],
   action: (s, current) => {
@@ -226,8 +226,8 @@ export function spentEstimateNote(s) {
 export function moneyPathState(ev, spend) {
   const b = budgetFor(ev);
   const sp = spend || {};
-  // Whole dollars from the one money model (budget audit class E, 12/5/2026),
-  // so the steps print what the sheet and its bar print.
+  // The one money model (budget audit class E, 12/5/2026), each figure printed
+  // by its kind, so the steps print what the sheet and its bar print.
   const mf = moneyFigures({ planned: b.total, expected: sp.expected, committed: sp.committed, spent: sp.spent });
   return {
     qs: partQuestions(MONEY_PART, ev),
@@ -238,6 +238,7 @@ export function moneyPathState(ev, spend) {
     spentEstimated: Number(sp.spentEstimated) || 0,
     committed: mf.committed,
     owed: Number(sp.vendorOwed) || 0,
+    mf,
   };
 }
 

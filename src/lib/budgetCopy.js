@@ -16,7 +16,7 @@ import { aOccasion } from './occasionWords';
 import { perHeadRange, perHeadText } from './perHead';
 import { formatCurrency, roundCurrency } from './currency';
 import { isOwnEvidence } from './knowledge/lodgingBasisLadder';
-import { moneyFigures, moneyPartsLine } from './moneyFigures';
+import { moneyFigures, moneyPartsLine, moneyText } from './moneyFigures';
 
 export const NEAR_BUDGET_HEADROOM = 0.15; // <15% left = "getting close"
 
@@ -47,7 +47,7 @@ export function budgetHeroCopy(event, priceFactor, itemFactors) {
   ].filter(Boolean).join(' ') || null;
 
   // Every figure below is moneyFigures' (budget audit, 12/5/2026, classes D
-  // and E): rounded once, to whole dollars, and its parts add up to expected,
+  // and E): rounded once, to the cent, and its parts add up to expected,
   // so this copy and the bar under it print the same numbers.
   const mf = moneyFigures({ planned: total, expected: sp.expected, committed, spent });
 
@@ -59,7 +59,7 @@ export function budgetHeroCopy(event, priceFactor, itemFactors) {
       return {
         state: 'unset',
         title: 'No budget yet.',
-        line: `The plan is expected to cost about ${fmt(mf.expected)}. Set a budget to see what’s left.`,
+        line: `The plan is expected to cost about ${moneyText(mf, 'expected')}. Set a budget to see what’s left.`,
         caveat: null, numbers: sp,
       };
     }
@@ -91,7 +91,7 @@ export function budgetHeroCopy(event, priceFactor, itemFactors) {
   if (left < 0) {
     return {
       state: 'over',
-      title: `Expected costs are ${fmt(-left)} over your budget.`,
+      title: `Expected costs are ${moneyText(mf, 'headroom')} over your budget.`,
       line: `${parts} Review costs before adding more commitments.`,
       caveat, numbers: sp,
     };
@@ -102,7 +102,7 @@ export function budgetHeroCopy(event, priceFactor, itemFactors) {
     return {
       state: 'near',
       title: "You're getting close to your budget.",
-      line: `Expected costs leave about ${fmt(left)}. ${parts}`,
+      line: `Expected costs leave about ${moneyText(mf, 'headroom')}. ${parts}`,
       caveat, numbers: sp,
     };
   }
@@ -110,7 +110,7 @@ export function budgetHeroCopy(event, priceFactor, itemFactors) {
   // 3. Comfortably under — the exhale.
   return {
     state: 'under',
-    title: `You've got about ${fmt(left)} left.`,
+    title: `You've got about ${moneyText(mf, 'headroom')} left.`,
     line: parts,
     caveat, numbers: sp,
   };
@@ -371,16 +371,19 @@ export function planHeadroomLine(money, isPast) {
   const est = !isPast && basis > (Number(m.committed) || 0) ? ' — some of it is still an estimate' : '';
   const gap = roundCurrency(planned - basis);
   // "Plan" never means the budget, and "headroom" is not her word (budget
-  // audit class G, 12/5/2026). Whole dollars, as the money sheet prints them.
-  const b = Math.round(planned); const g = b - Math.round(basis);
+  // audit class G, 12/5/2026). The figures are the money sheet's, each printed
+  // by its kind (an estimate whole dollars, paid money to the cent).
+  const mf = moneyFigures(m);
+  const g = isPast ? gap : mf.headroom;
+  const gt = isPast ? fmt(g) : moneyText(mf, 'headroom'); const b = moneyText(mf, 'planned');
   if (g >= 0) {
     return isPast
-      ? `${fmt(g)} under your ${fmt(b)} budget, ${word}.`
-      : `${fmt(g)} left in your ${fmt(b)} budget, ${word}${est}.`;
+      ? `${gt} under your ${b} budget, ${word}.`
+      : `${gt} left in your ${b} budget, ${word}${est}.`;
   }
   return isPast
-    ? `${fmt(-g)} over your ${fmt(b)} budget, ${word}.`
-    : `Expected to run ${fmt(-g)} over your ${fmt(b)} budget${est}.`;
+    ? `${gt} over your ${b} budget, ${word}.`
+    : `Expected to run ${gt} over your ${b} budget${est}.`;
 }
 
 // ─── AFTER THE DAY: WHAT THE MONEY DID (audit 2 lane C P0-3, 11/22/2026) ─────

@@ -6,6 +6,8 @@
 // second copy of a fact.
 import AfterGuestLines from './AfterGuestLines.jsx';
 import { planHeadroomLine, expectedHeadroom, afterSpendVerdict } from '@app/lib/budgetCopy';
+import { moneyFigures, moneyText } from '@app/lib/moneyFigures';
+import { formatMoney } from '@app/lib/currency';
 import { applyReconciliation, isReconciled } from '@app/lib/hostIntel';
 import { BRAND } from '@app/lib/brand';
 import { giftCashTotal, isAbsentGiver } from '@app/lib/giftLog';
@@ -92,7 +94,7 @@ function blocks(p, ui) {
                 <span>{r.label} <span className="chev" aria-hidden="true" style={{ position: 'static', color: 'var(--faint)' }}>›</span></span>
                 {/* One mark, after the figure, from the row's source (budget audit
                     class F, 12/5/2026): a booked vendor's price is not a guess. */}
-                <span className="amt">{fmt(Math.round(r.got))} <span className="of">of {fmt(Math.round(r.est))}{rowIsEst(r) ? ' est.' : ''}</span></span>
+                <span className="amt">{fmt(r.got)} <span className="of">of {formatMoney(r.est, { estimate: rowIsEst(r) })}{rowIsEst(r) ? ' est.' : ''}</span></span>
               </button>
             ))}
             {/* Same missing-on-purpose food row as the Budget sheet — this
@@ -112,7 +114,7 @@ function blocks(p, ui) {
                     estimate pass 2026-07-29) — a total is not firmer than
                     its parts. Suppressed once the event is past, where
                     "Spent, all in" is real money, not a projection. */}
-                {fmt(isPast ? money.spent : money.expected)}{money.planned ? ' · against ' + fmt(money.planned) : ''}
+                {isPast ? fmt(money.spent) : moneyText(moneyFigures(money), 'expected')}{money.planned ? ' · against ' + fmt(money.planned) : ''}
               </span>
             </div>
           </ui.Card>
@@ -448,11 +450,11 @@ function AfterPartPage(p) {
   };
   if (routed) go.engine = go[routed];
   const rows = (money.committed > 0 || money.planned > 0) ? hostRowsGo().map((r) => ({
-    key: 'money-' + r.label, label: r.label, val: fmt(Math.round(r.got)) + ' of ' + fmt(Math.round(r.est)) + (rowIsEst(r) ? ' est.' : ''), go: r.go,
+    key: 'money-' + r.label, label: r.label, val: fmt(r.got) + ' of ' + formatMoney(r.est, { estimate: rowIsEst(r) }) + (rowIsEst(r) ? ' est.' : ''), go: r.go,
   })) : [];
   // The total, as the stage prints it: what was spent (past) or is expected, against the budget.
   if (rows.length) rows.push({ key: 'money-total', label: isPast ? 'Recorded spent' : 'Expected total',
-    val: fmt(isPast ? money.spent : money.expected) + (money.planned ? ' · against ' + fmt(money.planned) : '') });
+    val: (isPast ? fmt(money.spent) : moneyText(moneyFigures(money), 'expected')) + (money.planned ? ' · against ' + fmt(money.planned) : '') });
   const nav = (acts) => (<>
     {elegantMode && (!headerMenu ? titleHead(null) : titleHead(
       <button className="ev-eyebrow tt-menu" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">

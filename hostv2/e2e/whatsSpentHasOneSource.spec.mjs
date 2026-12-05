@@ -95,13 +95,13 @@ for (const vp of [[1194, 834], [390, 844]]) {
       const listed = await barListed(page);
       let kit = await toMoney(page);
       // Spent is its path step's now; the lead names expected (budget audit D).
-      await expect(kit.locator('[data-part-lead]')).toContainText(usd(Math.round(listed)) + ' expected');
+      await expect(kit.locator('[data-part-lead]')).toContainText(usd(listed) + ' expected');
       // Room left is the budget less what the list expects in all (owner
       // ruling, 12/2/2026), and says est. while any of it is.
-      await expect(kit).toContainText(usd(Math.abs(300 - Math.round(listed))));
+      await expect(kit).toContainText(usd(Math.abs(300 - listed)));
       await expect(kit).toContainText('(est.)');
       await openPath(kit);
-      await expect(kit.locator('[data-step="spent"]')).toContainText(usd(Math.round(cart)) + ' so far');
+      await expect(kit.locator('[data-step="spent"]')).toContainText(usd(cart) + ' so far');
       await expect(kit.locator('[data-step="spent"]')).toContainText('est.');
       // Untick one: it leaves spent by its own price, as the list says.
       await page.keyboard.press('Escape');
@@ -116,7 +116,7 @@ for (const vp of [[1194, 834], [390, 844]]) {
       const cart2 = await cartTotal(page);
       expect(cart2).toBeLessThan(cart);
       kit = await toMoney(page);
-      if (cart2 > 0) { await openPath(kit); await expect(kit.locator('[data-step="spent"]')).toContainText(usd(Math.round(cart2)) + ' so far'); }
+      if (cart2 > 0) { await openPath(kit); await expect(kit.locator('[data-step="spent"]')).toContainText(usd(cart2) + ' so far'); }
       else { await openPath(kit); await expect(kit.locator('[data-step="spent"]')).toContainText('Nothing yet'); }
     });
 
@@ -138,23 +138,23 @@ for (const vp of [[1194, 834], [390, 844]]) {
       const bought = await cartTotal(page);
       expect(bought).toBeGreaterThan(0);
       const listed = await barListed(page);
-      const room = 300 - Math.round(listed);
+      const room = 300 - listed;
       const kit = await toMoney(page);
       // The part page.
       // The lead names what the headline is measured on (budget audit class D, 12/5/2026).
-      await expect(kit.locator('[data-part-lead]')).toContainText(usd(Math.round(listed)) + ' expected against your $300 budget');
+      await expect(kit.locator('[data-part-lead]')).toContainText(usd(listed) + ' expected against your $300 budget');
       await expect(kit).toContainText(room >= 0 ? 'Room left in your budget (est.)' : 'Expected over by (est.)');
       await expect(kit).toContainText(usd(Math.abs(room)));
       await expect(kit.locator('[data-parts="costs"], [data-part-rows="costs"]').first()).toContainText('From your shopping list');
       await openPath(kit);
-      await expect(kit.locator('[data-step="cost"]')).toContainText(usd(Math.round(listed)));
-      await expect(kit.locator('[data-step="spent"]')).toContainText(usd(Math.round(bought)) + ' so far');
+      await expect(kit.locator('[data-step="cost"]')).toContainText(usd(listed));
+      await expect(kit.locator('[data-step="spent"]')).toContainText(usd(bought) + ' so far');
       // The old sheet, through "How we got this".
       await kit.locator('[data-how]').click();
       const old = page.locator('.sheet[role="dialog"]').last();
       await expect(old).not.toContainText('nothing priced yet');
-      // One sentence whose parts add up, whole dollars (budget audit D, E).
-      await expect(old).toContainText(usd(Math.round(listed)) + ' expected: ' + usd(Math.round(bought)) + ' spent');
+      // One sentence whose parts add up, to the cent (budget audit D, E).
+      await expect(old).toContainText(usd(listed) + ' expected: ' + usd(bought) + ' spent');
       await expect(old).not.toContainText('spoken for');
       await expect(old).toContainText('From your shopping list');
     });
@@ -264,9 +264,9 @@ for (const vp of [[1194, 834], [390, 844]]) {
       await kit.locator('[data-how]').click();
       const old = page.locator('.sheet[role="dialog"]').last();
       const cap = old.locator('.mbar-cap');
-      const left = 300 - Math.round(listed);
+      const left = 300 - listed;
       await expect(cap).toHaveText(left >= 0 ? usd(left) + ' left' : 'your budget $300 is the line');
-      await expect(old.locator('.mbar-key')).toContainText(usd(Math.round(spent)) + ' spent');
+      await expect(old.locator('.mbar-key')).toContainText(usd(spent) + ' spent');
       await expect(old).not.toContainText('spoken for');
       await expect(old).not.toContainText('not yet spent or booked');
     });

@@ -40,6 +40,12 @@ const PLANS = {
 const VIEWPORTS = [[390, 844], [1194, 834]];
 
 const n = (s) => Number(String(s).replace(/[$,]/g, ''));
+// Paid money keeps its cents and an estimate is whole dollars (owner ruling,
+// 12/5/2026). Sums are compared to the cent; where whole-dollar estimates sit
+// in a sum, each one printed may differ from its value by at most 50¢, so the
+// sum is allowed exactly that much per estimate printed, and no more.
+const c2 = (x) => Math.round(x * 100) / 100;
+const within = (sum, total, estimates) => Math.abs(c2(sum - total)) <= 0.5 * estimates;
 const grab = (s, re) => { const m = (s || '').match(re); return m ? n(m[1]) : null; };
 const flat = (s) => String(s || '').replace(/\s+/g, ' ').trim();
 const txt = async (loc) => ((await loc.count()) ? flat(await loc.first().innerText()) : '');
@@ -101,8 +107,8 @@ for (const [w, h] of VIEWPORTS) for (const theme of ['dark', 'light']) {
       const head = signed(sheet.text);
 
       // C2 the headline is budget − expected.
-      expect.soft(head, 'C2 the sheet headline').toBe(B - E);
-      expect.soft(signed(part.hero), 'C2 the part page headline').toBe(B - E);
+      expect.soft(head, 'C2 the sheet headline').toBe(c2(B - E));
+      expect.soft(signed(part.hero), 'C2 the part page headline').toBe(c2(B - E));
 
       // C3 the bar's left is the headline's.
       const capFig = grab(sheet.cap, /\$([\d,.]+)/);
@@ -111,18 +117,24 @@ for (const [w, h] of VIEWPORTS) for (const theme of ['dark', 'light']) {
       else expect.soft(capSigned, `C3 the bar's left ("${sheet.cap}") = the headline's`).toBe(head);
 
       // C4 the bar's parts add up to expected.
-      const part$ = (re) => sheet.keyParts.filter((s) => re.test(s)).reduce((t, s) => t + (grab(s, /\$([\d,.]+)/) || 0), 0);
+      const part$ = (re) => c2(sheet.keyParts.filter((s) => re.test(s)).reduce((t, s) => t + (grab(s, /\$([\d,.]+)/) || 0), 0));
       const total = sheet.keyParts.find((s) => /expected/.test(s));
       if (total) {
         expect.soft(grab(total, /\$([\d,.]+)/), 'C4 the bar names the expected cost').toBe(E);
         expect.soft(part$(/spent|booked/), 'C4 spent + booked fit inside it').toBeLessThanOrEqual(E);
       } else {
-        expect.soft(part$(/spent/) + part$(/booked/) + part$(/estimated/), `C4 the bar's parts (${sheet.keyParts.join(' · ')}) add up to $${E}`).toBe(E);
+        const sum = c2(part$(/spent/) + part$(/booked/) + part$(/estimated/));
+        // The still-estimated part is printed whole, and so is the expected
+        // total it sits in: at most two roundings of 50¢ between them.
+        const ests = sheet.keyParts.some((s) => /estimated/.test(s)) ? 2 : 0;
+        expect.soft(within(sum, E, ests), `C4 the bar's parts (${sheet.keyParts.join(' · ')}) add up to $${E}`).toBe(true);
       }
 
       // C5 the Expected costs rows add up to expected.
-      const rowsSum = part.rows.reduce((t, s) => t + (grab(s, /\$([\d,.]+)(?: est\.)?\s*$/) || 0), 0);
-      if (part.rows.length) expect.soft(rowsSum, 'C5 the rows add up').toBe(E);
+      const rowsSum = c2(part.rows.reduce((t, s) => t + (grab(s, /\$([\d,.]+)(?: est\.)?\s*$/) || 0), 0));
+      // Each row marked est. is printed whole, and so is the total when any is.
+      const estRows = part.rows.filter((r) => / est\.\s*$/.test(r)).length;
+      if (part.rows.length) expect.soft(within(rowsSum, E, estRows ? estRows + 1 : 0), `C5 the rows (${rowsSum}) add up to $${E}`).toBe(true);
 
       // C6 the part page names the expected cost its headline is measured on.
       expect.soft(grab(part.lead, /\$([\d,.]+) expected/), `C6 the part page lead ("${part.lead}") names expected`).toBe(E);
@@ -133,8 +145,8 @@ for (const [w, h] of VIEWPORTS) for (const theme of ['dark', 'light']) {
         ['part page', grab(part.spentStep, /\$([\d,.]+)/)], ['Where you stand', grab(wys, /\$([\d,.]+) spent/)]].filter(([, v]) => v != null);
       expect.soft(new Set(spents.map(([, v]) => v)).size, `C7 spent: ${spents.map(([k, v]) => k + ' $' + v).join(' · ')}`).toBeLessThanOrEqual(1);
       if (key === 'mid') expect(spents.length, 'premise: spent is printed').toBeGreaterThan(1);
-      // Rounded once: no figure on the sheet's summary carries cents.
-      expect(sheet.keyParts.join(' ') + ' ' + sheet.cap, 'whole dollars on the bar').not.toMatch(/\$[\d,]+\.\d\d/);
+      // Rounded once, to the cent: the bar keeps the cents the sheet prints.
+      if (key === 'mid') expect.soft(sheet.keyParts.join(' · '), 'the bar keeps the receipt’s cents').toMatch(/\$[\d,]+\.\d\d spent/);
     });
   }
 

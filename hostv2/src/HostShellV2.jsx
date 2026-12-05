@@ -211,7 +211,7 @@ import { buildDayBeforePlan } from '@app/lib/dayBefore';
 import { resolveRoute } from '@app/lib/routeResolver';
 import { hostSpending } from '@app/lib/hostSpending';
 import { shoppingLineCost, shoppingLineIsFirm, receiptLines, receiptSave, receiptDelete, receiptFor, foodReceiptsOf, groupMoney, paidFromReceipt, paidFromTyped } from '@app/lib/shoppingSpent';
-import { formatCurrency, roundCurrency } from '@app/lib/currency';
+import { formatCurrency, formatMoney, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan } from '@app/lib/vendorMoney';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
@@ -426,7 +426,7 @@ import { listTotal, allInTotal } from '@app/lib/planCosts';
 import { landingStage } from '@app/lib/landingStage';
 import { checklistPhases, upNextStep, stepWhen, stepDateText, keepDinnerTogether } from '@app/lib/checklistPhases';
 import { planPartsProgress, planPartsLine } from '@app/lib/planProgress';
-import { moneyFigures, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, estNote } from '@app/lib/moneyFigures';
+import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, estNote } from '@app/lib/moneyFigures';
 import { outwardGaps, outwardPrompt, isPlaceholderName } from '@app/lib/outwardReady';
 import EventNameField from './EventNameField.jsx';
 import { effectiveAnswers, eventFromSentence } from '@app/lib/eventFromSentence';
@@ -15691,8 +15691,8 @@ export default function HostShellV2() {
                       {/* ONE MODEL, NO "SPOKEN FOR" (budget audit classes A, B, E,
                           owner-approved 12/5/2026): what is left of the budget
                           after what the plan is expected to cost, then expected
-                          and spent, all from moneyFigures, whole dollars. */}
-                      {money.planned ? (() => { const mf = moneyFigures(money); return <>{mf.headroom >= 0 ? <><b>{fmt(mf.headroom)}</b> left · </> : null}<b>{fmt(mf.expected)}</b> expected{estNote(mf.expected, money.expectedEstimated)} · <b>{fmt(mf.spent)}</b> spent{estNote(mf.spent, money.spentEstimated)}{mf.headroom < 0 ? <>{' · '}<span className="over-seg">{fmt(-mf.headroom) + ' over'}</span></> : ''}{spend.moneyDiscrepancies && spend.moneyDiscrepancies.length > 0 ? ' · payment records differ' : ''}</>; })()
+                          and spent, all from moneyFigures, each printed by its kind. */}
+                      {money.planned ? (() => { const mf = moneyFigures(money); return <>{mf.headroom >= 0 ? <><b>{moneyText(mf, 'headroom')}</b> left · </> : null}<b>{moneyText(mf, 'expected')}</b> expected{estNote(mf.expected, money.expectedEstimated)} · <b>{moneyText(mf, 'spent')}</b> spent{estNote(mf.spent, money.spentEstimated)}{mf.headroom < 0 ? <>{' · '}<span className="over-seg">{moneyText(mf, 'headroom') + ' over'}</span></> : ''}{spend.moneyDiscrepancies && spend.moneyDiscrepancies.length > 0 ? ' · payment records differ' : ''}</>; })()
                         : (suggestedTotal
                           /* NO POPULATION. This read "mid-range for an event
                              this size", and the comment here claimed it shared
@@ -16918,10 +16918,11 @@ export default function HostShellV2() {
                 : (foodPlan && foodPlan.hasRealCount) ? (() => { try { const t = allInTotal(foodPlan, capacity); return { figure: fmt(t.low) + '–' + fmt(t.high) }; } catch { return null; } })()
                 : null,
               money: (() => {
-                // Whole dollars from the one money model (budget audit class E).
+                // The one money model, printed by its kind (budget audit class E;
+                // owner ruling on cents, 12/5/2026).
                 const mf = moneyFigures(money);
                 const left = mf.headroom;
-                return left == null ? null : { label: headroomLabel(mf) + (money.expectedEstimated > 0 ? ' (est.)' : ''), figure: fmt(Math.abs(left)), tone: left < 0 ? 'warn' : null };
+                return left == null ? null : { label: headroomLabel(mf) + (money.expectedEstimated > 0 ? ' (est.)' : ''), figure: moneyText(mf, 'headroom'), tone: left < 0 ? 'warn' : null };
               })(),
             }}
             actions={{
@@ -27298,7 +27299,7 @@ export default function HostShellV2() {
               // star reads what the hero copy, the ledger and After read.
               // Each money number has one name and one value (lib/moneyFigures,
               // cause 3; budget audit A–E): the star is the ROOM in the budget,
-              // whole dollars, and the parts below add up to what it is measured on.
+              // by its kind, and the parts below add up to what it is measured on.
               const mf = moneyFigures(money);
               const left = mf.headroom;
               return (
@@ -27334,7 +27335,7 @@ export default function HostShellV2() {
                     return (
                     <SheetHero
                       eyebrow={headroomLabel(mf) + (money.expectedEstimated > 0 ? ' (est.)' : '')}
-                      star={fmt(Math.abs(left || 0))}
+                      star={moneyText(mf, 'headroom')}
                       tone={over ? 'danger' : hcState === 'near' ? 'warn' : 'ok'}
                       sub={warmSub}
                       grounding={<>
@@ -27395,7 +27396,7 @@ export default function HostShellV2() {
                   })()}
                   {/* The note says what the bar's words mean (class B): no "spoken for". */}
                   {money.planned > 0 ? <p className="grounding" data-money-note>{MONEY_BAR_NOTE}</p>
-                    : <p className="grounding"><b>{fmt(mf.expected)}</b> expected in total, including estimates for things not bought or booked yet.</p>}
+                    : <p className="grounding"><b>{moneyText(mf, 'expected')}</b> expected in total, including estimates for things not bought or booked yet.</p>}
                   {spend.priceSources ? <p className="grounding" data-testid="price-sources">{spend.priceSources.text}</p> : null}
                   {(spend.moneyDiscrepancies || []).length > 0 && (
                     <div className="card" role="note">
@@ -27532,7 +27533,7 @@ export default function HostShellV2() {
                               onClick={r.go} aria-label={'Open ' + r.label}>
                               <div className="line" style={{ padding: '0 0 5px' }}>
                                 <span>{r.label} <span className="chev" aria-hidden="true" style={{ position: 'static', color: 'var(--faint)' }}>›</span></span>
-                                <span className="amt">{fmt(Math.round(r.est))}{r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) ? ' est.' : ''} <span className="of">{r.source === 'vendor' ? 'Booked price' : r.source === 'budget' ? 'Added by you' : ['crabs', 'lodging'].includes(r.kind) ? 'Your price' : r.fromList ? 'From your shopping list' : ''}</span></span>
+                                <span className="amt">{formatMoney(r.est, { estimate: r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) })}{r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) ? ' est.' : ''} <span className="of">{r.source === 'vendor' ? 'Booked price' : r.source === 'budget' ? 'Added by you' : ['crabs', 'lodging'].includes(r.kind) ? 'Your price' : r.fromList ? 'From your shopping list' : ''}</span></span>
                               </div>
                               {/* The 4% floor keeps a small-but-real category findable. It must
                                   not apply to a category costing nothing: while the fill was

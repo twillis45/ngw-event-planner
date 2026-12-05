@@ -7,8 +7,10 @@
 // headline of "$90.50" room left. Five figures, three meanings of "left", two
 // values of "spent", and nothing on the card added up to anything else.
 //
-// The one model: moneyFigures rounds the four base figures ONCE, to whole
-// dollars, and every part is derived from the rounded figures, so
+// The one model: moneyFigures rounds each base figure ONCE — money paid or
+// agreed to the cent (the 11/05 ruling), a total with an estimate in it to
+// whole dollars (owner ruling, 12/5/2026) — and every part is derived from
+// the rounded figures, so
 //   spent + booked + still estimated = expected
 //   budget − expected = left (or over)
 // on every surface that prints them. These are the lib half of the guard;
@@ -33,20 +35,23 @@ const plan = (extra) => ({ id: 'tbna', name: 'Test Friendsgiving', type: 'Friend
   budget: [], vendors: [], guests: [], timeline: [], dietaryNoted: true, foodChoices: FC, ...extra });
 
 describe('moneyFigures is the one money model', () => {
-  test('the four base figures are rounded once, to whole dollars', () => {
+  test('each base figure is rounded once: paid to the cent, an estimated total to whole dollars', () => {
     const mf = moneyFigures(MID);
-    for (const k of ['planned', 'expected', 'committed', 'spent', 'booked', 'estimated', 'leftToSpend', 'headroom']) {
-      expect(Number.isInteger(mf[k])).toBe(true);
-    }
-    expect(mf.spent).toBe(142);
+    expect(mf.spent).toBe(141.5);
     expect(mf.expected).toBe(510);
+    const messy = moneyFigures({ planned: 600.004, expected: 509.499, committed: 291.506, spent: 141.4949 });
+    expect([messy.planned, messy.expected, messy.committed, messy.spent]).toEqual([600, 510, 291.51, 141.49]);
+    expect(messy.booked).toBe(150.02);
+    expect(messy.headroom).toBe(90);
   });
 
   test('spent + booked + still estimated = expected', () => {
     const mf = moneyFigures(MID);
     expect(mf.booked).toBe(150);
-    expect(mf.estimated).toBe(218);
+    expect(mf.estimated).toBe(218.5);
     expect(mf.spent + mf.booked + mf.estimated).toBe(mf.expected);
+    const messy = moneyFigures({ planned: 600, expected: 509.499, committed: 291.506, spent: 141.4949 });
+    expect(Math.round((messy.spent + messy.booked + messy.estimated) * 100)).toBe(Math.round(messy.expected * 100));
   });
 
   test('left = budget − expected, from the rounded figures', () => {
@@ -73,8 +78,9 @@ describe('moneyFigures is the one money model', () => {
     for (const ev of evs) {
       const sp = hostSpending(ev);
       const mf = moneyFigures({ planned: sp.total, expected: sp.expected, committed: sp.committed, spent: sp.spent });
-      expect(mf.spent + mf.booked + mf.estimated).toBe(mf.expected);
-      expect(mf.headroom).toBe(mf.planned - mf.expected);
+      const c = (x) => Math.round(x * 100);
+      expect(c(mf.spent) + c(mf.booked) + c(mf.estimated)).toBe(c(mf.expected));
+      expect(c(mf.headroom)).toBe(c(mf.planned) - c(mf.expected));
     }
   });
 });
@@ -86,7 +92,7 @@ describe('the bar is drawn from moneyFigures and says left = budget − expected
     expect(bar.segments.map((s) => s.key)).toEqual(['spent', 'booked', 'estimated']);
     expect(bar.segments.reduce((t, s) => t + s.amount, 0)).toBe(510);
     expect(bar.left).toBe(90);
-    expect(bar.key).toBe('$142 spent · $150 booked · $218 still estimated · $90 left');
+    expect(bar.key).toBe('$141.50 spent · $150 booked · $219 still estimated · $90 left');
     expect(bar.linePct).toBe(100);
   });
 
@@ -105,7 +111,7 @@ describe('the bar is drawn from moneyFigures and says left = budget − expected
 
 describe('one sentence for the parts (class D)', () => {
   test('the sheet names expected, its parts, and what is still to pay', () => {
-    expect(moneyPartsLine(moneyFigures(MID))).toBe('$510 expected: $142 spent, $150 booked and $218 still estimated. $368 still to pay.');
+    expect(moneyPartsLine(moneyFigures(MID))).toBe('$510 expected: $141.50 spent, $150 booked and $219 still estimated. $369 still to pay.');
   });
   test('parts that are zero are not listed', () => {
     expect(moneyPartsLine(moneyFigures({ planned: 200, expected: 268, committed: 0, spent: 0 }))).toBe('$268 expected: $268 still estimated. $268 still to pay.');
@@ -116,13 +122,12 @@ describe('one sentence for the parts (class D)', () => {
 });
 
 describe('the narrative reads the same rounded figures (class E)', () => {
-  test('budgetHeroCopy says booked as spent + booked does, in whole dollars', () => {
+  test('budgetHeroCopy says booked as spent + booked does, to the same cent', () => {
     const ev = plan({ totalBudget: 600, vendors: [{ id: 'v1', name: 'Sam Example Photo', category: 'Photographer', status: 'Booked', cost: 250, depositPaid: true, depositAmt: 100 }],
       foodGot: { p_turkey: true }, foodLocked: { p_turkey: 41.5 }, foodReal: { p_turkey: true } });
     const c = budgetHeroCopy(ev);
     const sp = c.numbers;
     const mf = moneyFigures({ planned: sp.total, expected: sp.expected, committed: sp.committed, spent: sp.spent });
-    expect(`${c.title} ${c.line}`).not.toMatch(/\$\d[\d,]*\.\d\d/);
     expect(c.line).toContain(moneyPartsLine(mf).split('. ')[0]);
     expect(`${c.title} ${c.line}`).not.toMatch(/spoken for|of it booked/);
   });

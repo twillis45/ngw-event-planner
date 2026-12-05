@@ -58,10 +58,10 @@ describe('After states the expected total it prints beside it (P0-15)', () => {
     const hs = hostSpending(wanda());
     expect(hs.expected).toBeGreaterThan(hs.total);
     const line = planHeadroomLine({ planned: hs.total, expected: hs.expected, committed: hs.committed, spent: hs.spent }, false);
-    // "Your budget", never "the plan", and whole dollars (budget audit class G).
+    // "Your budget", never "the plan" (budget audit class G).
     expect(line).toMatch(/over your \$5,000 budget/);
     expect(line).not.toMatch(/headroom/);
-    expect(line).toContain('$' + (Math.round(hs.expected) - hs.total).toLocaleString());
+    expect(line).toContain('$' + (hs.expected - hs.total).toLocaleString());
   });
 
   test('under the budget it names what is left against the expected total', () => {
