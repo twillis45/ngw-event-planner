@@ -23,7 +23,7 @@
 //   [Plan with $400]
 // The same rules hold: the big figure is the lit button's, the mid-range is a
 // choice tappable at 44px, and the plan's lines sentence is one tap down.
-import { test, expect, settled, dateIn, heroButtons } from './fixtures.mjs';
+import { test, expect, settled, dateIn, heroButtons, budgetChoiceNote } from './fixtures.mjs';
 
 const EVENT = {
   id: 'few-words', name: 'Thanksgiving at the Lanes', type: 'Thanksgiving', createdAt: '2026-11-20',
@@ -70,7 +70,14 @@ test(`the budget ask is short, and its numbers agree — ${w}x${h}`, async ({ pa
   await expect(hero.locator('[data-budget-why]')).toContainText('Your plan’s lines come to about $342. The mid-range for 12 at a Thanksgiving is $300.');
 
   // The mid-range is a choice, tappable at 44px.
-  const typical = hero.locator('.optrow', { hasText: /Mid.range\s*(?:(?:Less than|Covers) your plan’s \$[\d,]+\s*)?\$300/ });
+  // Exact by state (budget audit K, 12/5/2026): this plan's lines come to $342
+  // (above), so the $300 mid-range must say it is less than that, and a row
+  // with no note would not match.
+  const planX = Number((/lines come to about \$([\d,]+)/.exec(await hero.locator('[data-budget-why]').innerText()) || [])[1]?.replace(/,/g, '')) || null;
+  expect(planX, 'premise: the plan has a figure above the mid-range').toBeGreaterThan(300);
+  const note = budgetChoiceNote(300, planX, false);
+  const esc = (t) => t.replace(/[$.*+?^()[\]{}|\\]/g, '\\$&');
+  const typical = hero.locator('.optrow', { hasText: new RegExp('Mid.range\\s*' + esc(note) + '\\s*\\$300') });
   await expect(typical).toBeVisible();
   const box = await typical.boundingBox();
   expect(box.height).toBeGreaterThanOrEqual(44);

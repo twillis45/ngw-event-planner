@@ -32,7 +32,7 @@
 //
 // Scoped: the exclusions line is for destination estimates only. A church
 // hall lunch does not need to be told it excludes visas.
-import { test, expect } from './fixtures.mjs';
+import { test, expect, planExpectedFromSheet, budgetChoiceNote } from './fixtures.mjs';
 
 const SEED = "Mom's 80th birthday in Santa Fe New Mexico on June 14 2027, "
   + 'about 30 people flying in for 3 nights, dinner at an adobe courtyard, '
@@ -162,10 +162,16 @@ test('EVERY TIER IS CHECKABLE, not just the middle one', async ({ page }) => {
   const txt = await page.evaluate(() => document.body.innerText || '');
   const guests = Number((txt.match(/for (\d+) at an? /i) || [])[1]);
   expect(Number.isFinite(guests) && guests > 0).toBe(true);
-  const money = (re) => Number((txt.match(re) || [])[1]?.replace(/,/g, ''));
-  // A tier may carry its note first ("Less than your plan’s $268", budget audit K).
-  const lean = money(/Lean\s+(?:(?:Less than|Covers) your plan’s \$[\d,]+\s+)?\$([\d,]+)/);   // a choice row: label, then amount
-  const allout = money(/All-out\s+(?:(?:Less than|Covers) your plan’s \$[\d,]+\s+)?(?:Covers your plan\s+)?\$([\d,]+)/);
+  // A choice row: label, its note when it has one, then amount. The note is
+  // captured and checked exactly by state below (budget audit K, 12/5/2026).
+  const NOTE = '(?:((?:Less than|Covers) your plan’s \\$[\\d,]+)\\s+)?';
+  const tier = (label, extra = '') => {
+    const m = txt.match(new RegExp(label + '\\s+' + NOTE + extra + '\\$([\\d,]+)'));
+    return m ? { note: m[1] || '', amount: Number(m[2].replace(/,/g, '')) } : { note: null, amount: NaN };
+  };
+  const L = tier('Lean'), A = tier('All-out', '(?:Covers your plan\\s+)?'), M = tier('Mid.range');
+  const lean = L.amount;
+  const allout = A.amount;
   expect(Number.isFinite(lean) && Number.isFinite(allout)).toBe(true);
   // Owner, 11/26/2026: "Per head for each". Every choice row carries its own
   // per-head, on screen at once, so each tier is checkable without a tap.
@@ -173,8 +179,18 @@ test('EVERY TIER IS CHECKABLE, not just the middle one', async ({ page }) => {
   const rowOf = (rx) => (rows.find((t) => rx.test(t.trim())) || '').replace(/\s+/g, ' ');
   expect(rowOf(/^Lean/), 'Lean row').toContain(`$${Math.round(lean / guests)} a head`);
   expect(rowOf(/^All-out/), 'All-out row').toContain(`$${Math.round(allout / guests)} a head`);
-  const mid = money(/Mid.range\s+(?:(?:Less than|Covers) your plan’s \$[\d,]+\s+)?\$([\d,]+)/);
+  const mid = M.amount;
   expect(rowOf(/^Mid.range/), 'Mid-range row').toContain(`$${Math.round(mid / guests)} a head`);
+  // Each note is exactly the one its state calls for: "Less than your plan’s
+  // $X" under the plan's expected cost, "Covers your plan’s $X" on the lit
+  // choice that covers it, none otherwise or when the plan has no figure. X is
+  // read off the money sheet, another surface.
+  const litFig = Number(((txt.match(/Plan with \$([\d,]+)/) || [])[1] || '').replace(/,/g, ''));
+  expect(litFig, 'premise: the lit button names its figure').toBeGreaterThan(0);
+  const planX = await planExpectedFromSheet(page);
+  for (const [name, t] of [['Lean', L], ['Mid-range', M], ['All-out', A]]) {
+    expect(t.note, `${name}'s note (plan $${planX}, row $${t.amount})`).toBe(budgetChoiceNote(t.amount, planX, t.amount === litFig));
+  }
 });
 
 // ── AND THE SCREEN STAYS READABLE, WHICH IS WHY THE FOLD EXISTS ──────────
