@@ -1,11 +1,11 @@
 /* THE GUESTS KIT'S DESIGN LANGUAGE (owner, 11/27/2026: "Bring the guest
    workflow and screens from v4 with v2 styling"). One stylesheet for the
    screens both shells share, scoped under .gk so it can reach nothing else:
-   hostv4 puts .gk on its whole page; hostv2 only on the Guests screens. Class
+   hostv2 puts .gk only on the Guests screens. Class
    names hostv2 also styles carry a gk- prefix (gk-sheet, gk-card, gk-field…).
    Every color is a token the shell defines (--raised, --ink-3, --accent…);
-   the fixed ones are --gk-* tokens whose fallbacks are hostv4's own values.
-   Moved from hostv4/src/styles.css; the history is there. */
+   the fixed ones are --gk-* tokens whose fallbacks are the kit's own values.
+   Moved from hostv4/src/styles.css (deleted 12/4/2026; the history is in git). */
 .gk .gk-app { position: fixed; inset: 0; max-width: 430px; margin: 0 auto; display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); }
 .gk .view { flex: 1; overflow-y: auto; padding: 0 16px 24px; }
 .gk .lt { font-size: 1.75rem; font-weight: 700; letter-spacing: -.01em; line-height: 1.15; margin: 18px 2px 4px; }

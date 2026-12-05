@@ -2,7 +2,7 @@
 // render screen 3). Reading CSV rows into guests, the preview (new, updated,
 // skipped), bringing them in with a batch kept for Undo, and undoing the last
 // import. Written inside hostv2's old Guests sheet until now; the Guests kit
-// (hostv2 and hostv4) and the old sheet read it from here. Pure: the caller
+// and the old sheet read it from here. Pure: the caller
 // parses the file (papaparse) and keeps the batches (lib/importHistory).
 import { PLATFORMS, transformRows, validateRows, computeMergeSummary, applyMerge } from './csvParsers';
 import { newImportBatchId, computeImportAuditMeta, makeImportBatch, undoLastImportBatch, PLATFORM_LABELS, MAX_PERSISTED_BATCHES } from './importHistory';

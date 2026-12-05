@@ -74,10 +74,8 @@ describe('the crew', () => {
   });
 });
 
-// The helper's page lives in hostv2 (?helper=). publicAppUrl is the page the
-// host is on, so from hostv4 a link built on it would open hostv4, which has no
-// helper page. Measured: the deploy sets no REACT_APP_PUBLIC_APP_URL.
-test('a helper link always opens hostv2, from either shell', () => {
-  expect(helperPageBase('https://x.test/ngw-event-planner/hostv4/')).toBe('https://x.test/ngw-event-planner/hostv2/');
+// The helper's page lives in hostv2 (?helper=). Measured: the deploy sets no
+// REACT_APP_PUBLIC_APP_URL.
+test('a helper link always opens hostv2', () => {
   expect(helperPageBase('https://x.test/ngw-event-planner/hostv2/')).toBe('https://x.test/ngw-event-planner/hostv2/');
 });

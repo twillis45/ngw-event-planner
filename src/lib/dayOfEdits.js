@@ -144,7 +144,7 @@ export function runningLate(event, minutes, now) {
 }
 
 /** A MOMENT JOINS THE RUN (B7, 11/26/2026): hostv2's "Worth a spot on the
- *  schedule · Add it", shared with hostv4's The Day. The whole effective run plus
+ *  schedule · Add it". The whole effective run plus
  *  the moment (lib/momentLibrary buildMomentSegment), owned (rosEdited), at the
  *  time the host picked ("HH:MM") or untimed. The whole run, never today's
  *  rows alone: on a trip, saving today's rows would drop the other days. */
