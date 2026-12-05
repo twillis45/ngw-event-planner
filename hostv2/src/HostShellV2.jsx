@@ -7205,7 +7205,10 @@ export default function HostShellV2() {
       // (iPad landscape, 388px of sheet once the estimate's button grew to a
       // 44px target, W7 12/3/2026) it scrolls to its head like the others.
       const sec = sheet.kind === 'bringing' ? 'bringing' : sheet.kind === 'food' ? 'list' : 'choices';
-      const target = el.querySelector('[data-food-section="' + sec + '"]');
+      // In trim mode the pinned gap leads the list's panel: land on the gap,
+      // not on the list's head under it (live check 12/5/2026, 390: landing on
+      // the head pinned the gap over it, with Share and Change half under it).
+      const target = (sec === 'list' && el.querySelector('[data-trim-gap]')) || el.querySelector('[data-food-section="' + sec + '"]');
       const off = target ? target.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop : 0;
       if (target && (sec !== 'choices' || off > el.clientHeight - 60)) el.scrollTop = Math.max(0, Math.round(off - 8));
     }

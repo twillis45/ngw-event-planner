@@ -2070,7 +2070,14 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
    containment and the same hidden scrollbar. */
 .sheet-body{
   overflow-y:auto; overflow-x:clip; overscroll-behavior:contain; scrollbar-width:none;
-  padding:18px var(--sp-5) calc(var(--sheet-pad-b) + env(safe-area-inset-bottom, 0px));
+  padding:var(--sheet-pad-t) var(--sp-5) calc(var(--sheet-pad-b) + env(safe-area-inset-bottom, 0px));
+  /* A BAR PINNED IN THE SHEET READS THIS (live check 12/5/2026). Sticky pins
+     `top:0` at the PADDING edge, so a bar pinned at 0 left this whole strip
+     open above it and the list showed through as it scrolled under. Every bar
+     pinned in a sheet lifts itself by this one value instead of its own copy:
+     .fo-bar here, .trim-gap in shoppingList.css. Guarded by
+     e2e/nothingShowsAroundAPinnedBar.spec.mjs. */
+  --sheet-pad-t:18px;
 }
 @media(min-width:700px){ .sheet{border-radius:26px 26px 46px 46px} }
 .sheet-head{display:flex; align-items:center; justify-content:space-between; padding-bottom:8px; margin-bottom:8px; touch-action:none; user-select:none; -webkit-user-select:none}
@@ -9676,7 +9683,7 @@ input[data-cue], textarea[data-cue]{ outline:revert-layer; border-color:color-mi
 
 .fopen{margin:var(--sp-1) 0 var(--sp-2); border:1px solid var(--line); border-radius:var(--r-lg); background:var(--bg);
   overflow:clip; scroll-margin-top:var(--sp-2)}
-.fo-bar{position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:var(--sp-1); min-height:52px;
+.fo-bar{position:sticky; top:calc(-1 * var(--sheet-pad-t, 0px)); z-index:2; display:flex; align-items:center; gap:var(--sp-1); min-height:52px;
   padding:0 4px 0 0; background:var(--bg); border-bottom:1px solid var(--line-soft)}
 .fopen-bring .fo-bar{padding-left:var(--sp-4)}
 .fo-bar .fcheck-hit{min-height:52px; padding-top:var(--sp-3)}
