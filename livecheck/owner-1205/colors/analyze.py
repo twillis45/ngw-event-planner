@@ -29,10 +29,9 @@ ROWS = [
  ('ok fill (money spent bar)', 'budget', lambda h: h['tag'] == 'i' and h['cls'] == 'spent', 'background', 'fill', '.hbar.partbar > i.spent'),
  ('progress bar: done segment (--seg-done)', 'home', lambda h: 'eprog-seg is-done' in h['cls'], 'background', 'fill', 'span.eprog-seg.is-done'),
  ('progress bar: open segment (--seg-open)', 'home', lambda h: h['cls'] == 'eprog-seg', 'background', 'fill', 'span.eprog-seg'),
- ('warn text in warn chip (pill)', 'home', lambda h: 'pill p-warn' in h['cls'], 'color', 'text', 'button.pill.p-warn (What\'s counted)'),
- ('warn chip fill (--warn-tint)', 'home', lambda h: 'pill p-warn' in h['cls'], 'background', 'fill', 'button.pill.p-warn background'),
- ('warn text in vendor chip', 'vendors', lambda h: 'vc-chip warn' in h['cls'], 'color', 'text', 'span.vc-chip.warn'),
- ('warn text inline (late)', 'home', lambda h: h['cls'] == 'of' and h['tok'] == '--warn', 'color', 'text', '.card-top > span.of'),
+ ('warn text in warn chip', 'vendors', lambda h: 'vc-chip warn' in h['cls'], 'color', 'text', 'span.vc-chip.warn (vendor card)'),
+ ('warn chip fill (--warn-tint)', 'vendors', lambda h: 'vc-chip warn' in h['cls'], 'background', 'fill', 'span.vc-chip.warn background'),
+ ('warn late tag (Next step)', 'home', lambda h: h['cls'] == 'of' and h['tok'] == '--warn', 'color', 'text', '.card-top > span.of'),
  ('warn fill (RSVP no bar)', 'guests', lambda h: h['tag'] == 'i' and h['cls'] == 'no', 'background', 'fill', '.hbar[data-headcount] > i.no'),
  ('steel-soft text (badge "our pick")', 'home', lambda h: 'decopt-badge' in h['cls'] and h['prop'] == 'color', 'color', 'text', 'span.decopt-badge'),
  ('link (a, steel-soft)', 'guests', lambda h: h['tag'] == 'a', 'color', 'text', 'aside.gk-gdetail .seg.reach > a'),
@@ -65,8 +64,27 @@ def measure(t, scr, m, prop, kind):
     elif kind == 'ctafill':
         stops = parse_grad(h['raw']); mid = stops[len(stops) // 2]
         o.update(hex=hx(mid) + ' (mid stop)', stops=[hx(s) for s in stops], ground=hx(g), contrast=min(cr(s, g) for s in stops), hsl=hsl(mid))
-    o['groundImg'] = h.get('groundImg')
+    o['groundImg'] = h.get('groundImg'); o['rect'] = h['rect']; o['oklch'] = oklch(hx_to_rgb(o['hex'][:7]))
+    # pixel cross-check from the screenshot: fill center, and the ground a few px outside the element (left of it)
+    try:
+        from PIL import Image
+        im = Image.open(f'{D}/shot-{t}-{scr}.png').convert('RGB'); x, y, w, hh = h['rect']
+        if kind in ('fill', 'ctafill'): o['px_fill'] = hx(im.getpixel((x + w // 2, y + hh // 2)))
+        gx = x - 6 if x >= 8 else x + w + 6
+        o['px_ground_outside'] = hx(im.getpixel((min(gx, im.width - 1), y + hh // 2)))
+    except Exception as e: o['px_err'] = str(e)[:80]
     return o
+
+def hx_to_rgb(h): return [int(h[i:i + 2], 16) for i in (1, 3, 5)]
+def oklch(c):
+    import math
+    def lin(v):
+        v /= 255; return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+    r, g, b = (lin(x) for x in c[:3])
+    l = 0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b; m = 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b; s_ = 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b
+    l, m, s_ = l ** (1 / 3), m ** (1 / 3), s_ ** (1 / 3)
+    L = 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s_; A = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s_; B = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s_
+    return [round(L * 100, 1), round(math.hypot(A, B), 3), round(math.degrees(math.atan2(B, A)) % 360)]
 
 def dh(a, b):
     d = abs(a - b) % 360; return min(d, 360 - d)
@@ -75,7 +93,7 @@ rows = []
 for role, scr, m, prop, kind, where in ROWS:
     L = measure('light', scr, m, prop, kind); Dk = measure('dark', scr, m, prop, kind)
     r = {'role': role, 'screen': scr, 'where': where, 'light': L, 'dark': Dk}
-    if L and Dk: r['dHue'] = dh(L['hsl'][0], Dk['hsl'][0]); r['dSat'] = L['hsl'][1] - Dk['hsl'][1]; r['dLight'] = L['hsl'][2] - Dk['hsl'][2]
+    if L and Dk: r['dHue'] = dh(L['hsl'][0], Dk['hsl'][0]); r['dSat'] = L['hsl'][1] - Dk['hsl'][1]; r['dLight'] = L['hsl'][2] - Dk['hsl'][2]; r['dOkC'] = round(L['oklch'][1] - Dk['oklch'][1], 3); r['dOkH'] = dh(L['oklch'][2], Dk['oklch'][2])
     rows.append(r)
 
 # token-level (root) comparison
@@ -89,7 +107,7 @@ for k in TOK:
     lc, dc = hh(lv), hh(dv)
     e = {'token': k, 'light': lv, 'dark': dv}
     if lc and dc:
-        e.update(lightHsl=hsl(lc), darkHsl=hsl(dc), dHue=dh(hsl(lc)[0], hsl(dc)[0]), dSat=hsl(lc)[1] - hsl(dc)[1],
+        e.update(lightOklch=oklch(lc), darkOklch=oklch(dc), lightHsl=hsl(lc), darkHsl=hsl(dc), dHue=dh(hsl(lc)[0], hsl(dc)[0]), dSat=hsl(lc)[1] - hsl(dc)[1],
                  lightOnBg=cr(lc, hh(R['light']['tokens']['--bg'])), darkOnBg=cr(dc, hh(R['dark']['tokens']['--bg'])))
     tokrows.append(e)
 

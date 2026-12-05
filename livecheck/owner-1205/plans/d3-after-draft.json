@@ -1,0 +1,133 @@
+{
+ "id": "e2e-test-d3",
+ "name": "E2E_TEST_ Watch Party",
+ "type": "Watch Party",
+ "createdAt": "2026-11-01",
+ "date": "2026-12-07",
+ "startTime": "18:00",
+ "startTimeSource": "host",
+ "venue": "Home",
+ "venueKind": "home",
+ "venueConfirmed": true,
+ "venueAddress": "12 Elm St",
+ "venueCity": "Springfield",
+ "venueState": "VA",
+ "venueZip": "22150",
+ "guestMode": "count",
+ "guestEstimate": 10,
+ "guestCountSource": "host",
+ "plusOnePolicy": "plus_one_ok",
+ "kidsPolicy": "kids_welcome",
+ "rsvpDeadline": "2026-12-17",
+ "hostName": "Todd Test",
+ "totalBudget": 800,
+ "dietaryNoted": true,
+ "rainPlan": "Indoors",
+ "vendors": [],
+ "budget": [],
+ "timeline": [
+  {
+   "id": "pbt-e2e-test-d3-t_invite",
+   "week": "Week of",
+   "leadDays": -7,
+   "task": "Send the invite",
+   "done": false,
+   "owner": "",
+   "category": "planning"
+  },
+  {
+   "id": "pbt-e2e-test-d3-t_bring_drinks",
+   "week": "Week of",
+   "leadDays": -7,
+   "task": "Ask who’s bringing the drinks",
+   "done": false,
+   "owner": "",
+   "category": "planning"
+  },
+  {
+   "id": "pbt-e2e-test-d3-t_stream",
+   "week": "Week of",
+   "leadDays": -3,
+   "task": "Confirm headcount; verify the game channel/stream works on the TV",
+   "done": false,
+   "owner": "",
+   "category": "planning"
+  },
+  {
+   "id": "pbt-e2e-test-d3-t_nonperish_shop",
+   "week": "Week of",
+   "leadDays": -3,
+   "task": "Shop the non-perishables on your list",
+   "done": false,
+   "owner": "",
+   "category": "planning"
+  },
+  {
+   "id": "pbt-e2e-test-d3-t_fresh_shop",
+   "week": "Day before",
+   "leadDays": -1,
+   "task": "Shop the fresh items on your list",
+   "done": false,
+   "owner": "",
+   "category": "planning"
+  },
+  {
+   "id": "pbt-e2e-test-d3-t_prep",
+   "week": "Day before",
+   "leadDays": -1,
+   "task": "Prep what can be made ahead; thaw anything frozen; clear the fridge for drinks",
+   "done": false,
+   "owner": "",
+   "category": "planning"
+  },
+  {
+   "id": "pbt-e2e-test-d3-t_cm_oven",
+   "week": "Day before",
+   "leadDays": -1,
+   "task": "If anything goes in the oven, work out the order — one oven will not hold three dishes at three temperatures",
+   "done": false,
+   "owner": "",
+   "category": "planning"
+  },
+  {
+   "id": "pbt-e2e-test-d3-t_cook",
+   "week": "Day of",
+   "leadDays": 0,
+   "task": "Cook the hot food so everything is out and ready ~30 min before kickoff",
+   "done": false,
+   "owner": "",
+   "category": "event-day"
+  },
+  {
+   "id": "pbt-e2e-test-d3-t_halftime",
+   "week": "Day of",
+   "leadDays": 0,
+   "task": "Halftime refresh: restock food, swap empties for fresh trash bag, top up ice",
+   "done": false,
+   "owner": "",
+   "category": "event-day"
+  },
+  {
+   "id": "pbt-e2e-test-d3-t_reset",
+   "week": "Day of",
+   "leadDays": 0,
+   "task": "Pack leftovers, bag trash + recycling (cans/bottles), wipe surfaces, run the dishwasher",
+   "done": false,
+   "owner": "",
+   "category": "event-day"
+  }
+ ],
+ "foodChoices": {},
+ "guests": [],
+ "helpers": [
+  {
+   "id": "h1",
+   "name": "Lee Test",
+   "phone": "(555) 010-0151"
+  }
+ ],
+ "checklistCount": {
+  "done": 1,
+  "total": 10
+ }
+}
