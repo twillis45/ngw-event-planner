@@ -9,12 +9,15 @@
 // The rules, applied at every level of the plan:
 //   - a part only one side changed takes that side's change (a deletion too);
 //   - a map (foodGot, dietCounts, …) merges key by key;
-//   - a list of objects merges row by row: a row with an id (unique in all
-//     three copies) by its id, field by field — a reply on one device and a
-//     name change on the other both stay — and any other row by its whole
-//     content, so rows added on either side are kept and a row removed on one
-//     side goes only if the other side still has it as it was. One side's
-//     list is never taken whole;
+//   - a list of objects merges row by row, field by field — a reply on one
+//     device and a name change on the other both stay. A row with an id is
+//     matched by its id (rows sharing a repeated id by their order among
+//     them; a repeated id whose count differs between the copies is a
+//     collision). A row without an id is matched to the base's rows without
+//     ids by its whole content first, then by order when as many are left
+//     unmatched on both; any other is an addition (kept, once if both sides
+//     added it) or a removal (applied only if the other side still has the
+//     row as it was). One side's list is never taken whole;
 //   - a named list of plain values (SET_LISTS) merges the same way, as a set;
 //   - CHECKS: in a check map (CHECK_MAPS) or a checklist step's `done`, two
 //     different yes/no answers, neither in the base, keep `true`. An uncheck
@@ -29,10 +32,12 @@
 //     device, whose write is the one arriving now — and is listed in
 //     `collisions` (its path) so it can be said, or asked about by a caller
 //     whose edit is not known to be the later one. A deletion never beats an
-//     edit (also a collision). A GUEST'S REPLY (REPLY_FIELDS) both sides
-//     changed is never given to either: it is listed in `asks`, and the caller
-//     asks the host. What each device recomputes (planCompare RECOMPUTED) is
-//     never a collision.
+//     edit (also a collision), and neither does a cleared Paid amount. A
+//     GUEST'S REPLY (REPLY_FIELDS) both sides changed takes the account's
+//     value — it may be the guest's own answer — and is listed in `replies`
+//     with both values, so the host is told and can put hers back
+//     (keepMyReplies). What each device recomputes (planCompare RECOMPUTED)
+//     is never a collision.
 // Throws on anything but three copies of one plan: the caller then asks the
 // host as before, so a merge error never writes anything.
 
@@ -69,49 +74,65 @@ const isCheck = (path) => (path.length === 2 && CHECK_MAPS.includes(path[0]))
 const isReply = (path) => path.length === 3 && path[0] === 'guests' && REPLY_FIELDS.includes(path[2]);
 function collide(path, cx) {
   if (RECOMPUTED.includes(path[0])) return;
-  const p = path.join('.');
-  cx.collisions.push(p);
-  if (isReply(path)) cx.asks.push(p);
+  cx.collisions.push(path.join('.'));
 }
 
 // ── Lists, row by row ────────────────────────────────────────────────────────
 const idOf = (x) => (isObj(x) && x.id != null && x.id !== '' ? String(x.id) : null);
-/** Each row's key: its id when that id is unique in all three copies, else its content (and which copy of it). */
-function keyed(list, shared) {
-  const seen = new Map();
-  return (Array.isArray(list) ? list : []).map((x) => {
+const contentOf = (x) => JSON.stringify(canon(x));
+/** One copy's rows: those with an id keyed by id and order among that id; those without, apart. */
+function splitRows(list) {
+  const n = new Map(); const keyed = []; const loose = [];
+  (Array.isArray(list) ? list : []).forEach((x, i) => {
     const id = idOf(x);
-    if (id != null && shared.has(id)) return ['#' + id, x];
-    const c = 'v:' + JSON.stringify(canon(x));
-    const n = seen.get(c) || 0; seen.set(c, n + 1);
-    return [c + '~' + n, x];
+    if (id == null) { loose.push({ i, x }); return; }
+    const k = n.get(id) || 0; n.set(id, k + 1);
+    keyed.push({ i, x, key: '#' + id + '~' + k, seg: id });
   });
+  return { keyed, loose, n };
 }
-function uniqueIds(lists) {
-  const bad = new Set(); const ok = new Set();
-  for (const l of lists) {
-    const here = new Set();
-    for (const x of (Array.isArray(l) ? l : [])) {
-      const id = idOf(x);
-      if (id == null) continue;
-      if (here.has(id)) bad.add(id); else here.add(id);
-      ok.add(id);
-    }
-  }
-  for (const id of bad) ok.delete(id);
-  return ok;
+/** A side's rows without ids, keyed in the base's frame ('n' + the base row's place among them). */
+function matchLoose(bl, sl) {
+  const keys = sl.map(() => null);
+  const free = bl.map((_, j) => j);
+  const cb = bl.map((r) => contentOf(r.x));
+  sl.forEach((r, i) => {
+    const c = contentOf(r.x); const at = free.findIndex((j) => cb[j] === c);
+    if (at >= 0) { keys[i] = 'n' + free[at]; free.splice(at, 1); }
+  });
+  // An edited row: as many left on both sides, all of them objects.
+  const rest = sl.map((_, i) => i).filter((i) => keys[i] == null);
+  if (rest.length === free.length && rest.every((i) => isObj(sl[i].x)) && free.every((j) => isObj(bl[j].x))) rest.forEach((i, k) => { keys[i] = 'n' + free[k]; });
+  const seen = new Map();
+  rest.forEach((i) => {
+    if (keys[i] != null) return;
+    const c = 'v:' + contentOf(sl[i].x); const n = seen.get(c) || 0; seen.set(c, n + 1);
+    keys[i] = c + '~' + n;
+  });
+  return keys;
 }
 const listable = (path, lists) => lists.every((l) => l === ABSENT || Array.isArray(l))
   && (lists.every((l) => l === ABSENT || l.every(isObj)) || (path.length === 1 && SET_LISTS.includes(path[0])));
 
 function mergeList(b, m, t, path, cx) {
-  const shared = uniqueIds([b, m, t]);
-  const kb = new Map(keyed(b, shared)); const km = keyed(m, shared); const kt = keyed(t, shared);
+  const B = splitRows(b); const M = splitRows(m); const T = splitRows(t);
+  // A repeated id is matched by order, which is only a guess when the copies hold it a different number of times: said.
+  for (const id of new Set([...B.n.keys(), ...M.n.keys(), ...T.n.keys()])) {
+    const ns = [B, M, T].map((c) => c.n.get(id) || 0);
+    if (Math.max(...ns) > 1 && new Set(ns).size > 1) collide([...path, id], cx);
+  }
+  const segs = new Map();
+  const frame = (C, keys) => {
+    const rows = C.keyed.map((r) => { segs.set(r.key, r.seg); return [r.key, r.x, r.i]; });
+    C.loose.forEach((r, k) => { segs.set(keys[k], keys[k][0] === 'n' ? keys[k].slice(1) : keys[k]); rows.push([keys[k], r.x, r.i]); });
+    return rows.sort((x, y) => x[2] - y[2]).map(([k, x]) => [k, x]);
+  };
+  const kb = new Map(frame(B, B.loose.map((_, j) => 'n' + j)));
+  const km = frame(M, matchLoose(B.loose, M.loose)); const kt = frame(T, matchLoose(B.loose, T.loose));
   const mm = new Map(km); const tm = new Map(kt);
   const merged = new Map();
   for (const k of new Set([...mm.keys(), ...tm.keys()])) {
-    const seg = k[0] === '#' ? k.slice(1) : k;
-    const v = merge3(kb.has(k) ? kb.get(k) : ABSENT, mm.has(k) ? mm.get(k) : ABSENT, tm.has(k) ? tm.get(k) : ABSENT, [...path, seg], cx);
+    const v = merge3(kb.has(k) ? kb.get(k) : ABSENT, mm.has(k) ? mm.get(k) : ABSENT, tm.has(k) ? tm.get(k) : ABSENT, [...path, segs.get(k)], cx);
     if (v !== ABSENT) merged.set(k, v);
   }
   // This device's order; a row only the other side has goes after the row it
@@ -145,6 +166,10 @@ function merge3(b, m, t, path, cx) {
   if (same(b, m)) return t;           // only theirs changed (or deleted)
   if (same(b, t)) return m;           // only mine changed (or deleted)
   // Both really changed it.
+  if (isReply(path)) {                // a guest's reply: the account's, and said
+    cx.replies.push({ guestId: path[1], field: path[2], mine: m === ABSENT ? null : m, theirs: t === ABSENT ? null : t });
+    return t;
+  }
   if (m === ABSENT || t === ABSENT) { collide(path, cx); return m === ABSENT ? t : m; }   // an edit beats a deletion
   if (isObj(m) && isObj(t)) return mergeMap(isObj(b) ? b : ABSENT, m, t, path, cx);
   if (listable(path, [b, m, t])) return mergeList(b === ABSENT || !Array.isArray(b) ? [] : b, m, t, path, cx);
@@ -167,7 +192,7 @@ function mergePaid(base, mine, theirs, plan, cx) {
   if (!PAIR.some((k) => has(mine, k) || has(theirs, k))) return conflicts;
   const ids = new Set();
   for (const p of [mine, theirs]) for (const k of PAIR) if (isObj(p[k])) Object.keys(p[k]).forEach((id) => ids.add(id));
-  const locked = {}; const real = {};
+  const locked = {}; const real = {}; const unpaid = [];
   for (const id of ids) {
     const b = unitOf(base, id); const m = unitOf(mine, id); const t = unitOf(theirs, id);
     let u;
@@ -176,15 +201,25 @@ function mergePaid(base, mine, theirs, plan, cx) {
     else if (isPaid(m) && isPaid(t)) {
       conflicts.push({ kind: 'paid', itemId: id, amounts: [m.a, t.a] });
       u = b !== ABSENT && b.r !== true ? b : ABSENT;   // the estimate, never an older Paid figure
-    } else if (isPaid(m) || isPaid(t)) u = isPaid(m) ? m : t;   // Paid beats an estimate
+    } else if (isPaid(m) || isPaid(t)) {   // Paid beats an estimate; a cleared or replaced Paid amount is said
+      const [paid, other] = isPaid(m) ? [m, t] : [t, m];
+      if (other === ABSENT || isPaid(b)) collide(['foodLocked', id], cx);
+      u = paid;
+    }
     else if (m === ABSENT || t === ABSENT) { collide(['foodLocked', id], cx); u = m === ABSENT ? t : m; }
     else { collide(['foodLocked', id], cx); u = m; }
+    if (!isPaid(u) && (isPaid(m) || isPaid(t))) unpaid.push(id);
     if (u === ABSENT) continue;
     if (u.a !== ABSENT) locked[id] = u.a;
     if (u.r !== ABSENT) real[id] = u.r;
   }
   plan.foodLocked = locked;
   plan.foodReal = real;
+  // An item back at its estimate keeps no receipt mark.
+  if (unpaid.length && isObj(plan.foodPaidFrom)) {
+    plan.foodPaidFrom = { ...plan.foodPaidFrom };
+    for (const id of unpaid) delete plan.foodPaidFrom[id];
+  }
   if (conflicts.length) {
     plan.paidConflicts = { ...(isObj(plan.paidConflicts) ? plan.paidConflicts : {}) };
     for (const c of conflicts) plan.paidConflicts[c.itemId] = { amounts: c.amounts };
@@ -196,19 +231,47 @@ const withoutPair = (p) => { const o = { ...p }; for (const k of PAIR) delete o[
 
 /**
  * Three-way merge of one plan.
- * @returns {{ plan: object, conflicts: Array<{kind:'paid', itemId:string, amounts:[number, number]}>, collisions: string[], asks: string[] }}
+ * @returns {{ plan: object, conflicts: Array<{kind:'paid', itemId:string, amounts:[number, number]}>, collisions: string[], replies: Array<{guestId:string, name:?string, field:string, mine:*, theirs:*}> }}
  *   `amounts` is [this device's, the account's]; `collisions` are the paths
  *   both sides changed (this device's value kept, or an edit kept over a
- *   deletion); `asks` are the ones the host must answer (a guest's reply).
+ *   deletion); `replies` are the guest replies both changed (the account's
+ *   value kept; `mine`/`theirs` are null where a side has none).
  */
 export function mergePlan(base, mine, theirs) {
   if (!isObj(base) || !isObj(mine) || !isObj(theirs)) throw new Error('mergePlan: three copies of a plan are needed');
   if (mine.id != null && theirs.id != null && String(mine.id) !== String(theirs.id)) throw new Error('mergePlan: two different plans');
-  const cx = { collisions: [], asks: [] };
+  const cx = { collisions: [], replies: [] };
   const merged = merge3(withoutPair(base), withoutPair(mine), withoutPair(theirs), [], cx);
   const plan = isObj(merged) ? { ...merged } : withoutPair(mine);
   const conflicts = mergePaid(base, mine, theirs, plan, cx);
-  return { plan, conflicts, collisions: cx.collisions, asks: cx.asks };
+  const guests = Array.isArray(plan.guests) ? plan.guests : [];
+  const replies = cx.replies.map((r) => {
+    const g = guests.find((x) => idOf(x) === r.guestId);
+    return { guestId: r.guestId, name: (g && g.name) || null, field: r.field, mine: r.mine, theirs: r.theirs };
+  });
+  return { plan, conflicts, collisions: cx.collisions, replies };
+}
+
+/** "Use mine" on the replies both devices changed: the patch that puts her values back. */
+export function keepMyReplies(event, replies) {
+  const guests = (Array.isArray(event && event.guests) ? event.guests : []).map((g) => {
+    const mine = (replies || []).filter((r) => r && idOf(g) === r.guestId);
+    if (!mine.length) return g;
+    const out = { ...g };
+    for (const r of mine) { if (r.mine == null) delete out[r.field]; else out[r.field] = r.mine; }
+    return out;
+  });
+  return { guests };
+}
+
+/** Any price entered on an item settles its two-price ask: the patch, with `paidConflicts` cleared for each item whose price it changes. */
+export function settlePaidConflicts(event, patch) {
+  const asked = event && isObj(event.paidConflicts) ? event.paidConflicts : null;
+  if (!asked || !isObj(patch) || !(has(patch, 'foodLocked') || has(patch, 'foodReal'))) return patch;
+  const after = { foodLocked: has(patch, 'foodLocked') ? patch.foodLocked : event.foodLocked, foodReal: has(patch, 'foodReal') ? patch.foodReal : event.foodReal };
+  const left = { ...asked };
+  for (const id of Object.keys(asked)) if (!same(unitOf(event, id), unitOf(after, id))) delete left[id];
+  return Object.keys(left).length === Object.keys(asked).length ? patch : { ...patch, paidConflicts: left };
 }
 
 /** "Keep $X" on an item with two Paid amounts: the patch that records it and clears the conflict. */

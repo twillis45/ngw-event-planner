@@ -56,3 +56,36 @@ export function bothChangedLine(paths) {
   return list[0].toUpperCase() + list.slice(1) + ' also changed on another device at the same time. Check that '
     + (parts.length === 1 && parts[0] !== 'other details' ? 'it’s' : 'they’re') + ' right.';
 }
+
+// ─── A GUEST'S REPLY BOTH DEVICES CHANGED (second review of #492, 12/5/2026) ─
+// The merge keeps the other device's value (it may be the guest's own answer)
+// and lists it in `replies`; this says it, with both values, so the host can
+// put hers back ("Use mine", lib/mergePlan keepMyReplies).
+const REPLY_LABELS = {
+  rsvp: 'RSVP', meal: 'meal', needs: 'dietary needs', plusOne: 'plus-one', plusOneMeal: 'plus-one’s meal',
+  plusOneNeeds: 'plus-one’s dietary needs', kids: 'kids', note: 'note', mailingAddress: 'mailing address', datePicks: 'date picks',
+};
+const replyValue = (v) => {
+  if (v == null || v === '' || (Array.isArray(v) && !v.length)) return 'blank';
+  if (typeof v === 'boolean') return '“' + (v ? 'yes' : 'no') + '”';
+  if (Array.isArray(v)) return '“' + v.join(', ') + '”';
+  if (typeof v === 'object') return 'a different one';
+  return '“' + String(v) + '”';
+};
+// US English: the period goes inside the closing quote.
+const hadLine = (v) => {
+  const said = replyValue(v);
+  if (said === 'blank') return 'You had left it blank.';
+  return 'You had ' + (said.endsWith('”') ? said.slice(0, -1) + '.”' : said + '.');
+};
+const REPLIES_SAID = 2;
+/** "Avery Stone’s RSVP is “No” from another device. You had “Maybe.”" or null. */
+export function repliesChangedLine(replies) {
+  const list = (replies || []).filter((r) => r && r.field);
+  if (!list.length) return null;
+  const said = list.slice(0, REPLIES_SAID).map((r) => (r.name ? r.name + '’s ' : 'A guest’s ') + (REPLY_LABELS[r.field] || r.field)
+    + ' is ' + replyValue(r.theirs) + ' from another device. ' + hadLine(r.mine));
+  const more = list.length - said.length;
+  if (more > 0) said.push('And ' + more + ' more repl' + (more === 1 ? 'y' : 'ies') + ' changed on both devices.');
+  return said.join(' ');
+}

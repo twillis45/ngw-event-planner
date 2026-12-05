@@ -170,11 +170,26 @@ test('an edit made just now to a field the other device changed goes to the last
 });
 
 // ─── Review of #492 (12/5/2026) ──────────────────────────────────────────────
-test('a guest reply changed on both devices is asked, even on a live save: never overwritten silently', async () => {
-  const mine = await loadThenOtherDeviceWrites({ ...PLAN, guests: [{ ...PLAN.guests[0], rsvp: 'No' }] });
-  const r = await saveEvent({ ...mine, guests: [{ ...PLAN.guests[0], rsvp: 'Yes' }] });
-  expect(r.reason).toBe('conflict');
+test('a guest reply changed on both devices: the merge is written with the other device\'s reply, nothing else lost, and it is said', async () => {
+  const mine = await loadThenOtherDeviceWrites({ ...PLAN, foodGot: { bread: true, cake: true }, guests: [{ ...PLAN.guests[0], rsvp: 'No' }] });
+  const r = await saveEvent({ ...mine, foodGot: { bread: true, chips: true }, guests: [{ ...PLAN.guests[0], rsvp: 'Yes' }] });
+  expect(r.ok).toBe(true);
   expect(mockCloud.row.data.guests[0].rsvp).toBe('No');
+  expect(mockCloud.row.data.foodGot).toEqual({ bread: true, chips: true, cake: true });
+  expect(r.replies).toEqual([{ guestId: 'g1', name: 'Avery Stone', field: 'rsvp', mine: 'Yes', theirs: 'No' }]);
+});
+
+test('a queued edit and a guest reply both changed: the reply is the other device\'s, the rest merges, nothing is asked', async () => {
+  const [mine] = await loadEvents();
+  mockCloud.offline = true;
+  await saveEvent({ ...mine, foodGot: { bread: true, chips: true }, guests: [{ ...PLAN.guests[0], rsvp: 'Yes' }] });
+  mockCloud.row = { id: 'e1', updated_at: T2, data: { ...PLAN, foodGot: { bread: true, cake: true }, guests: [{ ...PLAN.guests[0], rsvp: 'No' }] } };
+  mockCloud.offline = false;
+  __resetRetryGuard();
+  const f = await flushPendingEvents();
+  expect(f.failedOps).toEqual([]);
+  expect(mockCloud.row.data.guests[0].rsvp).toBe('No');
+  expect(mockCloud.row.data.foodGot).toEqual({ bread: true, chips: true, cake: true });
 });
 
 test('a live save that kept this device\'s value over the other\'s says which parts (collisions)', async () => {
@@ -209,6 +224,40 @@ test('the base a queued edit needs is never evicted by other plans filling the b
     mockCloud.row = { id: 'other-' + i, updated_at: T1, data: { id: 'other-' + i, notes: big } };
     await loadEvents();
   }
+  mockCloud.row = { ...keep, updated_at: T2, data: { ...PLAN, foodGot: { bread: true, cake: true } } };
+  __resetRetryGuard();
+  const f = await flushPendingEvents();
+  expect(f.flushedIds).toEqual(['e1']);
+  expect(mockCloud.row.data.foodGot).toEqual({ bread: true, chips: true, cake: true });
+});
+
+// ─── Second review of #492 (12/5/2026) ───────────────────────────────────────
+test('a copy from before a merge, with no base kept for it, is held and asked: never written over the merge', async () => {
+  const mine = await loadThenOtherDeviceWrites({ ...PLAN, foodGot: { bread: true, cake: true } });
+  const first = await saveEvent({ ...mine, foodGot: { bread: true, chips: true } });
+  expect(first.ok).toBe(true);
+  localStorage.removeItem('ngw-cache-base');   // the base at T1 is gone
+  const second = await saveEvent({ ...mine, foodGot: { bread: true, chips: true, salsa: true } });
+  expect(second.ok).toBe(false);
+  expect(second.reason).toBe('conflict');
+  expect(mockCloud.row.data.foodGot).toEqual({ bread: true, chips: true, cake: true });
+  expect(held()).toEqual({ e1: T1 });
+});
+
+test('past the storage quota, only the bases no save needs are dropped', async () => {
+  const [mine] = await loadEvents();
+  mockCloud.offline = true;
+  await saveEvent({ ...mine, foodGot: { bread: true, chips: true } });
+  mockCloud.offline = false;
+  // Another plan is loaded while the device's storage is nearly full.
+  const real = Storage.prototype.setItem;
+  const spy = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(function (k, v) {
+    if (k === 'ngw-cache-base' && String(v).length > 20000) throw new DOMException('full', 'QuotaExceededError');
+    return real.call(this, k, v);
+  });
+  const keep = mockCloud.row;
+  mockCloud.row = { id: 'other', updated_at: T1, data: { id: 'other', notes: 'x'.repeat(30000) } };
+  try { await loadEvents(); } finally { spy.mockRestore(); }
   mockCloud.row = { ...keep, updated_at: T2, data: { ...PLAN, foodGot: { bread: true, cake: true } } };
   __resetRetryGuard();
   const f = await flushPendingEvents();

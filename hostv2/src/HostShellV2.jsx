@@ -261,8 +261,8 @@ import InviteDesignSheet from './InviteDesignSheet.jsx';
 import { inviteStyleLabel } from '@app/lib/inviteTone';
 import HostPhotoRow from './HostPhotoRow.jsx';
 import { kitPageForSheet, kitSheetForDoor, inviteDoorFor } from './sendingDoors.js';
-import { whatDiffersLine, bothChangedLine } from '@app/lib/conflictSummary';
-import { resolvePaidConflict } from '@app/lib/mergePlan';
+import { whatDiffersLine, bothChangedLine, repliesChangedLine } from '@app/lib/conflictSummary';
+import { resolvePaidConflict, keepMyReplies, settlePaidConflicts } from '@app/lib/mergePlan';
 import NudgeTheList from './NudgeTheList';
 import { takeEventLink, isOwnEvent } from '@app/lib/eventLink';
 import { trackHelperEmail, takeReminderTag, trackPlanDrafted, trackKeepPrompt, trackSignInCodeRequested, trackMessagesViewOpened, trackInviteSent } from '@app/lib/flowAnalytics';
@@ -1786,6 +1786,9 @@ export default function HostShellV2() {
   // older render (a save result lands after the edit's own Undo toast). Lets a
   // follow-up notice keep that Undo instead of wiping it (Nielsen re-run N4).
   const toastActionRef = useRef(null);
+  // The newest render's write path and plan, for a toast's action tapped later
+  // (a merge's "Use mine"): never a stale render's copy of the plan.
+  const patchLatestRef = useRef(null);
   useEffect(() => { toastActionRef.current = toastAction; }, [toastAction]);
   // Confirmation semantics (CONFIRM-GREEN, 2026-07-16): one tone drives the toast's
   // color so "you did it" reads green everywhere from ONE place, instead of per-call
@@ -10113,8 +10116,16 @@ export default function HostShellV2() {
       setCustoms(list => list.map(c => (c && c.id === ev.id) ? { ...c, _cloudUpdatedAt: res.updatedAt } : c));
     }
     // Where both devices changed the same thing, the merge kept one: said, never silent.
+    // A guest's reply both changed is the other device's (it may be the guest's
+    // own answer): said with both values, and "Use mine" puts hers back.
     const both = res && res.ok ? bothChangedLine(res.collisions) : null;
-    if (both) toast(both);
+    const replies = res && res.ok && Array.isArray(res.replies) && res.replies.length ? res.replies : null;
+    const said = [replies ? repliesChangedLine(replies) : null, both].filter(Boolean).join(' ');
+    if (said) toast(said, replies ? { label: 'Use mine', fn: () => {
+      const L = patchLatestRef.current;
+      if (!L || !ev || L.eventId !== ev.id) { toast('Open that plan to put your answer back.'); return; }
+      L.patchEvent(keepMyReplies(L.event, replies), replies.length === 1 ? 'Your answer is back.' : 'Your answers are back.');
+    } } : undefined);
     if (res && res.ok) { syncCueShown.current = false; return; }
     // A refusal is an answer, told once: what happened, and where the edit is.
     // It is NOT queued and there is no "retry" — retrying a refused overwrite
@@ -10271,7 +10282,8 @@ export default function HostShellV2() {
     // The asks this write sets down are saved IN it (cause 2), before the Undo
     // snapshot below, so the answer's Undo restores the ask with the answer.
     const carried = carrySettled(obj, event, pendingSatisfiedRef.current);
-    obj = carried.obj;
+    // Any price entered on an item settles its two-price ask (lib/mergePlan).
+    obj = settlePaidConflicts(event, carried.obj);
     const undoable = !!msg && !(opts && opts.noUndo);
     let undoPrev = null;
     if (undoable) { undoPrev = {}; for (const k of Object.keys(obj || {})) undoPrev[k] = event[k]; }
@@ -10412,6 +10424,7 @@ export default function HostShellV2() {
     }
     return { ok: true };
   };
+  patchLatestRef.current = { patchEvent, eventId, event };
 
   // ── Guest replies land here. TWO sources, ONE merge (the ORIGINAL's
   // name-match rules: exact → last+first(≥3) → first-only(≥4)):

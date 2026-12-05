@@ -39,3 +39,20 @@ test('the parts both devices changed, in her words', () => {
   expect(bothChangedLine(['calendarFeed'])).toBeNull();
   expect(bothChangedLine([])).toBeNull();
 });
+
+// A guest's reply both devices changed takes the other device's value; the
+// host is told which, with both values (second review of #492, 12/5/2026).
+import { repliesChangedLine } from '../conflictSummary';
+test('a reply both devices changed is said with the guest’s name and both values', () => {
+  expect(repliesChangedLine([{ guestId: 'g1', name: 'Avery Stone', field: 'rsvp', mine: 'Maybe', theirs: 'No' }]))
+    .toBe('Avery Stone’s RSVP is “No” from another device. You had “Maybe.”');
+  expect(repliesChangedLine([{ guestId: 'g1', name: 'Avery Stone', field: 'plusOne', mine: true, theirs: null }]))
+    .toBe('Avery Stone’s plus-one is blank from another device. You had “yes.”');
+  expect(repliesChangedLine([
+    { guestId: 'g1', name: 'Avery Stone', field: 'meal', mine: 'Fish', theirs: 'Chicken' },
+    { guestId: 'g2', name: null, field: 'rsvp', mine: 'Yes', theirs: 'No' },
+    { guestId: 'g3', name: 'Kim', field: 'note', mine: 'a', theirs: 'b' },
+  ])).toBe('Avery Stone’s meal is “Chicken” from another device. You had “Fish.” A guest’s RSVP is “No” from another device. You had “Yes.” And 1 more reply changed on both devices.');
+  expect(repliesChangedLine([])).toBeNull();
+  expect(repliesChangedLine(undefined)).toBeNull();
+});

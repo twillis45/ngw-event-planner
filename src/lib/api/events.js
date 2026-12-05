@@ -263,15 +263,31 @@ function noteBases(entries) {
     all[id] = { at: now, v: kept };
   }
   const touched = new Set(list.map((e) => e.id));
-  let out = JSON.stringify(all);
-  // A plan whose versions a save still needs is never dropped for room.
+  // Room is made from what no save needs, the plans noted longest ago first:
+  // first whole plans nothing is pending, held or in flight for, then any
+  // version of another plan that no save still needs. Never one a save needs.
   const pending = new Set(getPending().map((m) => m && m.id));
-  const oldest = Object.keys(all).filter((id) => !touched.has(id) && !pending.has(id) && !holds[id] && !basesInUse.has(id))
-    .sort((a, b) => (all[a].at || 0) - (all[b].at || 0));
-  while (out.length > BASE_BUDGET && oldest.length) { delete all[oldest.shift()]; out = JSON.stringify(all); }
-  try { localStorage.setItem(BASE_KEY, out); } catch (e) {
-    try { localStorage.removeItem(BASE_KEY); } catch { /* the host is asked, as before */ }
-    captureError(e, { where: 'events.noteBases', size: out.length });
+  const byAge = Object.keys(all).sort((a, b) => (all[a].at || 0) - (all[b].at || 0));
+  const spare = [];
+  for (const id of byAge) if (!touched.has(id) && !pending.has(id) && !holds[id] && !basesInUse.has(id)) for (const s of Object.keys(all[id].v || {})) spare.push([id, s]);
+  for (const id of byAge) {
+    const need = neededBases(id, holds, stamps, merged);
+    for (const s of Object.keys(all[id].v || {})) if (!need.has(s) && !spare.some(([i, x]) => i === id && x === s)) spare.push([id, s]);
+  }
+  const drop = () => {
+    const [id, s] = spare.shift();
+    if (all[id] && all[id].v) { delete all[id].v[s]; if (!Object.keys(all[id].v).length) delete all[id]; }
+    return JSON.stringify(all);
+  };
+  let out = JSON.stringify(all);
+  while (out.length > BASE_BUDGET && spare.length) out = drop();
+  // Past the device's storage quota too: the same, one at a time. With
+  // nothing left to drop, what is stored stays as it was.
+  for (;;) {
+    try { localStorage.setItem(BASE_KEY, out); return; } catch (e) {
+      if (!spare.length) { captureError(e, { where: 'events.noteBases', size: out.length }); return; }
+      out = drop();
+    }
   }
 }
 function baseAt(id, stamp) {
@@ -432,10 +448,11 @@ async function writeGuardedNow(sid, event, base, opts = {}) {
   // then the version the caller or the queue says the edit was made on.
   const held = readHolds()[event.id];
   // A copy made before she had a merge carries an older version than the
-  // merge: it is written against its own version, so it is merged again
-  // instead of landing over the merge.
+  // merge: it is written against its own version, so it is refused and merged
+  // again from it — or, with no base kept for it, held and asked — never
+  // landing over the merge.
   const merge = readMerged()[event.id];
-  const premerge = !held && !base && !queuedBase(event.id) && _carried && merge && newerStamp(merge.stamp, _carried) && baseAt(event.id, _carried) ? _carried : null;
+  const premerge = !held && !base && !queuedBase(event.id) && _carried && merge && newerStamp(merge.stamp, _carried) ? _carried : null;
   const loadedAt = premerge || (!held && (base || queuedBase(event.id))) || knownVersion(event);
   if (loadedAt) useBase(event.id, loadedAt, 1);
   try { return await writeAgainst(sid, event, base, opts, { data, owner, cohostOf, held, loadedAt }); } finally { if (loadedAt) useBase(event.id, loadedAt, -1); }
@@ -521,11 +538,11 @@ async function writeAgainst(sid, event, base, opts, { data, owner, cohostOf, hel
 // is recorded as a merge: a copy of hers made before she had the merge is
 // merged again from its own version, not written over it. The caller takes
 // `merged` (the plan as the account now has it) as her copy, and `collisions`
-// (the parts both changed where hers was kept) to say so.
-// The host is asked instead when a guest's reply was changed on both sides
-// (`asks`), and when a QUEUED edit collides at all: it was made before the
-// account moved on, or not, and with no clock to tell, it is not given a
-// field both sides changed.
+// (the parts both changed where hers was kept) and `replies` (the guest
+// replies both changed, where the account's was kept) to say so.
+// The host is asked instead when a QUEUED edit collides at all: it was made
+// before the account moved on, or not, and with no clock to tell, it is not
+// given a field both sides changed.
 const MERGE_TRIES = 3;
 async function writeMerged(id, owner, sid, loadedAt, mine, cur, cohostOf, queued) {
   const base = baseAt(id, loadedAt);
@@ -535,7 +552,7 @@ async function writeMerged(id, owner, sid, loadedAt, mine, cur, cohostOf, queued
     if (!theirs || !theirs.updated_at || !theirs.data || typeof theirs.data !== 'object') return null;
     let res;
     try { res = mergePlan(base, mine, theirs.data); } catch (e) { captureError(e, { where: 'events.mergePlan', id }); return null; }
-    if (res.asks.length || (queued && res.collisions.length)) return null;
+    if (queued && res.collisions.length) return null;
     const data = withCalendarFeed(res.plan);
     const { data: rows, error } = await supabase
       .from('events').update({ data })
@@ -549,7 +566,7 @@ async function writeMerged(id, owner, sid, loadedAt, mine, cur, cohostOf, queued
       noteStamp(id, stamp);
       noteBases([{ id, stamp, data }]);
       noteOwner(id, sid, await signedInEmail());
-      return { ok: true, updatedAt: stamp, merged: { ...data, id, _cloudUpdatedAt: stamp, ...(cohostOf ? { _cohostOf: cohostOf } : {}) }, conflicts: res.conflicts, collisions: res.collisions };
+      return { ok: true, updatedAt: stamp, merged: { ...data, id, _cloudUpdatedAt: stamp, ...(cohostOf ? { _cohostOf: cohostOf } : {}) }, conflicts: res.conflicts, collisions: res.collisions, replies: res.replies };
     }
     const { data: again, error: e2 } = await supabase
       .from('events').select('updated_at, data').eq('id', id).eq('studio_id', owner).maybeSingle();

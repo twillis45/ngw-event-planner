@@ -4,7 +4,7 @@
 // lib/mergePlan is the one three-way merge: base (the account's version this
 // device's edit was made on), mine (this device's copy), theirs (the account's
 // copy now). Made-up plans only.
-import { mergePlan, resolvePaidConflict } from '../mergePlan';
+import { mergePlan, resolvePaidConflict, keepMyReplies, settlePaidConflicts } from '../mergePlan';
 
 const plan = (extra = {}) => ({
   id: 'ev-merge', name: 'Supper at ours', type: 'Dinner Party', date: '2027-05-01',
@@ -252,17 +252,19 @@ describe('mergePlan: the review of #492', () => {
     expect(collisions).toEqual([]);
   });
 
-  test('F4 a guest reply changed on both devices is not overwritten silently: it must be asked', () => {
+  test('F4 a guest reply changed on both devices takes the other device\'s value, and is reported with both values', () => {
     const base = plan({ guests: [{ id: 'g1', name: 'Avery', rsvp: '' }] });
     const r = mergePlan(base, plan({ guests: [{ id: 'g1', name: 'Avery', rsvp: 'Maybe' }] }), plan({ guests: [{ id: 'g1', name: 'Avery', rsvp: 'No' }] }));
-    expect(r.asks).toEqual(['guests.g1.rsvp']);
+    expect(r.plan.guests[0].rsvp).toBe('No');
+    expect(r.replies).toEqual([{ guestId: 'g1', name: 'Avery', field: 'rsvp', mine: 'Maybe', theirs: 'No' }]);
+    expect(r.collisions).toEqual([]);
   });
 
   test('F5 only real check maps keep true: plusOne is a reply, not a check', () => {
     const base = plan({ guests: [{ id: 'g1', name: 'Avery', plusOne: null }] });
     const r = mergePlan(base, plan({ guests: [{ id: 'g1', name: 'Avery', plusOne: true }] }), plan({ guests: [{ id: 'g1', name: 'Avery', plusOne: false }] }));
-    expect(r.asks).toEqual(['guests.g1.plusOne']);
-    expect(r.collisions).toEqual(['guests.g1.plusOne']);
+    expect(r.plan.guests[0].plusOne).toBe(false);
+    expect(r.replies).toEqual([{ guestId: 'g1', name: 'Avery', field: 'plusOne', mine: true, theirs: false }]);
   });
 
   test('F5b any other yes/no both devices set differently is a collision (this device kept), not a check', () => {
@@ -272,7 +274,7 @@ describe('mergePlan: the review of #492', () => {
     expect(r.plan.vendors[0].depositPaid).toBe(false);
     expect(r.plan.foodSkip.ice).toBe(true);
     expect(r.collisions.sort()).toEqual(['foodSkip.ice', 'vendors.v1.depositPaid']);
-    expect(r.asks).toEqual([]);
+    expect(r.replies).toEqual([]);
   });
 
   test('a checklist step ticked on one device and reopened on the other, neither in the base: the tick stays', () => {
@@ -302,6 +304,89 @@ describe('mergePlan: the review of #492', () => {
     const ev = plan({ foodLocked: {}, foodReal: {}, foodPaidFrom: { cake: 'receipt-1' }, paidConflicts: { cake: { amounts: [12.4, 11] }, pie: { amounts: [3, 4] } } });
     expect(resolvePaidConflict(ev, 'cake', 11)).toEqual({
       foodLocked: { cake: 11 }, foodReal: { cake: true }, foodPaidFrom: {}, paidConflicts: { pie: { amounts: [3, 4] } },
+    });
+  });
+});
+
+describe('mergePlan: the second review of #492', () => {
+  test('N1 a repeated id is matched by id and position: a rename here and a doubled row there do not multiply, and it is said', () => {
+    const base = plan({ guests: [{ id: 'g1', name: 'Avery' }] });
+    const mine = plan({ guests: [{ id: 'g1', name: 'Avery Stone' }] });
+    const theirs = plan({ guests: [{ id: 'g1', name: 'Avery', rsvp: 'Yes' }, { id: 'g1', name: 'Avery', rsvp: 'Yes' }] });
+    const r = mergePlan(base, mine, theirs);
+    expect(r.plan.guests).toHaveLength(2);
+    expect(r.plan.guests[0]).toEqual({ id: 'g1', name: 'Avery Stone', rsvp: 'Yes' });
+    expect(r.collisions).toContain('guests.g1');
+  });
+
+  test('N1b rows sharing a repeated id pair by position within that id', () => {
+    const base = plan({ guests: [{ id: 'g1', name: 'A' }, { id: 'g1', name: 'B' }] });
+    const mine = plan({ guests: [{ id: 'g1', name: 'A' }, { id: 'g1', name: 'B', rsvp: 'Yes' }] });
+    const theirs = plan({ guests: [{ id: 'g1', name: 'A', meal: 'Fish' }, { id: 'g1', name: 'B' }] });
+    const r = mergePlan(base, mine, theirs);
+    expect(r.plan.guests).toEqual([{ id: 'g1', name: 'A', meal: 'Fish' }, { id: 'g1', name: 'B', rsvp: 'Yes' }]);
+  });
+
+  test('N2 a row without an id edited on both devices stays one row, merged field by field', () => {
+    const base = plan({ timeline: [{ text: 'Buy ice', done: false }] });
+    const r = mergePlan(base, plan({ timeline: [{ text: 'Buy ice', done: true }] }), plan({ timeline: [{ text: 'Buy 2 bags ice', done: false }] }));
+    expect(r.plan.timeline).toEqual([{ text: 'Buy 2 bags ice', done: true }]);
+    expect(r.collisions).toEqual([]);
+  });
+
+  test('N2 the same field of a row without an id changed on both devices: one row, and a collision', () => {
+    const base = plan({ timeline: [{ text: 'Buy ice' }, { text: 'Chill wine' }] });
+    const r = mergePlan(base, plan({ timeline: [{ text: 'Buy ice' }, { text: 'Chill the wine' }] }), plan({ timeline: [{ text: 'Buy ice' }, { text: 'Chill white wine' }] }));
+    expect(r.plan.timeline).toEqual([{ text: 'Buy ice' }, { text: 'Chill the wine' }]);
+    expect(r.collisions).toEqual(['timeline.1.text']);
+  });
+
+  test('N2b a row without an id edited here and removed there is kept, and said', () => {
+    const r = mergePlan(plan({ timeline: [{ text: 'x' }] }), plan({ timeline: [{ text: 'x', done: true }] }), plan({ timeline: [] }));
+    expect(r.plan.timeline).toEqual([{ text: 'x', done: true }]);
+    expect(r.collisions).toEqual(['timeline.0']);
+  });
+
+  test('N8 rows without ids reordered here, one of two copies removed there', () => {
+    const A = { t: 'a' }; const B = { t: 'b' };
+    expect(mergePlan(plan({ timeline: [A, A, B] }), plan({ timeline: [B, A, A] }), plan({ timeline: [A, B] })).plan.timeline).toEqual([B, A]);
+  });
+
+  test('N3 a Paid amount changed here and cleared there: this device kept, and said', () => {
+    const base = plan({ foodLocked: { c: 10 }, foodReal: { c: true } });
+    const r = mergePlan(base, plan({ foodLocked: { c: 12 }, foodReal: { c: true } }), plan());
+    expect(r.plan.foodLocked.c).toBe(12);
+    expect(r.collisions).toEqual(['foodLocked.c']);
+  });
+
+  test('N5 an item back at its estimate after two Paid amounts keeps no receipt mark', () => {
+    const base = plan({ foodLocked: { c: 9 }, foodReal: { c: false } });
+    const r = mergePlan(base, plan({ foodLocked: { c: 12 }, foodReal: { c: true } }), plan({ foodLocked: { c: 11 }, foodReal: { c: true }, foodPaidFrom: { c: 'receipt' } }));
+    expect(r.plan.foodLocked.c).toBe(9);
+    expect('c' in r.plan.foodPaidFrom).toBe(false);
+  });
+
+  test('N6 any price entered on the item settles its two-price ask; other items keep theirs', () => {
+    const ev = plan({ foodLocked: {}, foodReal: {}, paidConflicts: { c: { amounts: [12, 11] }, d: { amounts: [3, 4] } } });
+    expect(settlePaidConflicts(ev, { foodLocked: { c: 13 }, foodReal: { c: true } }).paidConflicts).toEqual({ d: { amounts: [3, 4] } });
+    expect(settlePaidConflicts(ev, { foodLocked: { c: 8 }, foodReal: { c: false } }).paidConflicts).toEqual({ d: { amounts: [3, 4] } });
+    expect(settlePaidConflicts(ev, { name: 'x' })).toEqual({ name: 'x' });
+    expect(settlePaidConflicts(ev, { foodLocked: { e: 1 } }).paidConflicts).toBeUndefined();
+  });
+
+  test('N7 two devices answering one two-price ask differently ask again', () => {
+    const base = plan({ paidConflicts: { c: { amounts: [12, 11] } } });
+    const a = { ...base, ...resolvePaidConflict(base, 'c', 12) };
+    const b = { ...base, ...resolvePaidConflict(base, 'c', 11) };
+    const r = mergePlan(base, a, b);
+    expect(r.conflicts).toEqual([{ kind: 'paid', itemId: 'c', amounts: [12, 11] }]);
+    expect(r.plan.paidConflicts).toEqual({ c: { amounts: [12, 11] } });
+  });
+
+  test('"Use mine" puts back her values for the replies both devices changed', () => {
+    const ev = plan({ guests: [{ id: 'g1', name: 'Avery', rsvp: 'No', meal: 'Fish' }, { id: 'g2', name: 'Blake' }] });
+    expect(keepMyReplies(ev, [{ guestId: 'g1', field: 'rsvp', mine: 'Maybe', theirs: 'No' }, { guestId: 'g1', field: 'meal', mine: null, theirs: 'Fish' }])).toEqual({
+      guests: [{ id: 'g1', name: 'Avery', rsvp: 'Maybe' }, { id: 'g2', name: 'Blake' }],
     });
   });
 });

@@ -67,22 +67,29 @@ There is no `foodReceipts` field and no per-item timestamp.
 ## 2. Design: a client-side three-way merge
 
 `src/lib/mergePlan.js` is pure and is the one merge source.
-`mergePlan(base, mine, theirs)` returns `{ plan, conflicts, collisions, asks }`:
+`mergePlan(base, mine, theirs)` returns `{ plan, conflicts, collisions, replies }`:
 - `base` is the account's version the edit was made on;
 - `mine` is this device's copy;
 - `theirs` is the account's copy now.
 
-The same rules apply at every depth (revised 12/5/2026 after the #492 review):
+The same rules apply at every depth (revised twice on 12/5/2026 after the #492 reviews):
 
 1. **Only one side changed a part:** take that change, a deletion too.
 2. **Maps** merge key by key. This makes it a per-key union for the item maps.
-3. **Lists of objects** merge row by row. One side's list is never taken whole.
-   - A row whose `id` is unique in all three copies merges by that id, field by
-     field: a reply on one device and a name change on the other both stay.
-   - Any other row (no id, or an id repeated in one copy) is keyed by its whole
-     content and which copy of that content it is. Rows added on either side
-     are kept; two identical additions count once. A row removed on one side
-     goes only if the other side still has it as it was.
+3. **Lists of objects** merge row by row, field by field. One side's list is
+   never taken whole.
+   - A row with an `id` is matched by its id. Rows sharing a repeated id are
+     matched by their order among that id; when the copies hold a repeated id
+     a different number of times, that match is a guess, so it is a collision
+     (`guests.g1`), said and never a silent duplicate.
+   - A row without an id is matched to the base's rows without ids by its
+     whole content first. Then, when as many are left unmatched on both sides
+     (and all are objects), they are paired by order: an edited row, merged
+     field by field (a step checked on one device and reworded on the other is
+     one step). Anything else is a real addition (kept; once if both sides
+     added the same row) or removal (applied only if the other side still has
+     the row as it was; a row removed here and edited there is kept and is a
+     collision).
    - Order: this device's order, with the other side's new rows after the row
      they follow there.
 4. **Named lists of plain values** (`SET_LISTS`: `helperLinkIds`,
@@ -106,11 +113,15 @@ The same rules apply at every depth (revised 12/5/2026 after the #492 review):
      (signed out, offline). For such an edit any collision means no merge, and
      the host is asked as before. This keeps
      `nothingIsLostToTheAccountRefresh` G15 true.
-7. **A guest's reply** (`REPLY_FIELDS` on a `guests` row) changed on both sides
-   is never given to either side, live or queued: it is listed in `asks`, no
-   merge is written, and the host gets the existing "Keep mine / Use the newer
-   version" prompt. Asking was chosen over "the reply wins" because the
-   device cannot tell a guest's reply from the host typing over it.
+7. **A guest's reply** (`REPLY_FIELDS` on a `guests` row) changed on both
+   sides takes the account's value (the other device's, which may be the
+   guest's own answer), live or queued, and the rest of the plan merges as
+   usual: nothing else is lost to a whole-plan prompt. It is listed in
+   `replies` (`{ guestId, name, field, mine, theirs }`), never in
+   `collisions`. The shell says it with both values
+   (`conflictSummary.repliesChangedLine`: "Avery Stone’s RSVP is “No” from
+   another device. You had “Maybe.”") with one "Use mine" that puts her values
+   back (`mergePlan.keepMyReplies`, through `patchEvent`, so it has an Undo).
 8. **Paid and estimate are one unit per food item** (`foodLocked[id]` with
    `foodReal[id]`, merged together, never key by key):
    - Paid beats an estimate; an estimate never becomes Paid.
@@ -118,11 +129,18 @@ The same rules apply at every depth (revised 12/5/2026 after the #492 review):
      `plan.paidConflicts[id] = { amounts: [mine, theirs] }` and listed in
      `conflicts`. Meanwhile the item counts at its estimate from the base, never
      at an older Paid figure (no base estimate: no figure).
-   - Two different estimates are a collision (rule 6).
+   - Two different estimates are a collision (rule 6), and so is a Paid amount
+     changed on one side while the other cleared or replaced it (the Paid
+     amount is kept).
+   - An item that ends at its estimate after a side had it Paid keeps no
+     receipt mark (`foodPaidFrom`).
    - The shopping row says "Two prices entered · tap to pick one". The opened
      item asks "Two prices were entered" with one "Keep $X.XX" chip per amount;
      a tap applies `resolvePaidConflict` (Paid at that amount, the conflict
-     cleared).
+     cleared). Any other price entered on the item (typed, an estimate end, a
+     receipt share, "Clear what I paid") settles the ask too:
+     `settlePaidConflicts`, applied once in `patchEvent`, clears
+     `paidConflicts[id]` for every item whose price a write changes.
 9. **Bad input** (not three objects, or two different plan ids) throws. The
    caller then asks the host as before.
 
@@ -171,15 +189,19 @@ everywhere a copy is returned by the account or accepted by it:
 Retention is the 2 newest versions per plan, plus every version still needed:
 the one a queued edit or a hold names, the newest seen, the versions merges
 were made from (`ngw-cache-merged`), and any version a save in flight is
-writing against (in memory). The budget is 1,000,000 characters; the plans
-noted longest ago are dropped first, but never one that is queued, held or in
-flight. If the write fails, the store is cleared.
+writing against (in memory). Room is made, both under the 1,000,000-character
+budget and when the device's storage quota refuses the write, from what no
+save needs, the plans noted longest ago first: whole plans nothing is pending,
+held or in flight for, then other plans' versions no save needs, one at a
+time. A version a save needs is never dropped; if nothing is left to drop,
+what is stored stays as it was.
 
 **Merge markers.** A landed merge records its version as seen and notes
 `{ stamp, from }` in `ngw-cache-merged`. A later save of a copy made before the
 merge (it still carries the older `_cloudUpdatedAt`) is written against that
 older version, so it is refused and merged again instead of landing over the
-merge. A burst of saves therefore keeps merging, and never falls back to
+merge. With no base kept for that version, it is held and the host is asked;
+it is never written against the merge's version. A burst of saves therefore keeps merging, and never falls back to
 "Keep mine".
 
 A missing base costs only the old prompt, never data. The base is forgotten on
