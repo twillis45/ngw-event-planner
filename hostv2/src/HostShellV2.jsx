@@ -441,7 +441,7 @@ import { parseMin } from '@app/lib/dayAlerts';
 // on the root as a data attribute rather than forking JSX at every call site:
 // layout is the stylesheet's job, and one attribute lets it do that job.
 import { useBreakpoint, useWideScreen, usePortrait } from '@app/lib/viewport';
-import { sectionGroups, ASK_LABEL, LODGING_LABEL } from '@app/lib/sectionDirectory';
+import { sectionGroups, nextOpenSection, ASK_LABEL, LODGING_LABEL } from '@app/lib/sectionDirectory';
 import { sectionIcon } from './sectionIcons';
 import PlanSwitcherSheet from './PlanSwitcherSheet.jsx';
 import SearchPalette from './SearchPalette.jsx';
@@ -7062,6 +7062,59 @@ export default function HostShellV2() {
   // (Any sheet the page opened: `legacy` one tap down, or `over` it, like Food's diet.)
   const partsUnder = partsNew && !partsBeside && !partsKitPage && sheet && !guestsKitPage && partOf(sheet.from) ? partOf(sheet.from) : null;
   const kitLayer = !!(guestsKitPage || partsKitPage);
+  // ─── WHEN A SECTION IS DONE, GO TO THE NEXT (owner, 12/5/2026) ────────────
+  // "Other than next the section completion should go to the next." Next step
+  // already moves on (ADVANCE ON SELECTION). Every section page, the Guests kit
+  // and the cards opened over a page left her on a finished page with no button.
+  // The rule, approved 12/5/2026: when the section she is on turns Done because
+  // of her own edit, she goes to the next section with open work, in Your
+  // plan's order (lib nextOpenSection, the one picker), and one quiet line there
+  // says "✓ <section> is done." with Undo. Undo runs the edit's own Undo and
+  // returns her to the section she finished. Opening a section that is already
+  // Done, or a change from another device, never moves her. The Day and After
+  // are places, not sections: nothing here switches a tab.
+  const SECTION_OF_PAGE = Object.fromEntries(Object.entries(SECTION_PAGE).map(([k, p]) => [p, k]));
+  // Your plan's rows, in the order it draws them, with the status it shows.
+  const planRowsInOrder = () => [
+    ...shellLooseParts().map((p) => ({ k: 'part:' + p.id, status: shellLooseState(p), label: areaLabelFor(p.id), part: p })),
+    ...sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() }).flatMap((g) => g.rows)
+      .filter((r) => r.k !== 'pass').map((r) => ({ k: r.k, status: shellRowState(r.k), label: r.label })),
+  ];
+  // The section she is on: a part page, the page under or beside its card, or the Guests kit.
+  const onSection = (() => {
+    if (!shellOn) return null;
+    if (guestsKitPage) return 'guests';
+    const page = partsKitPage || partsBeside || partsUnder;
+    if (page === 'date') { const p = shellLooseParts().find((x) => x.id === 'datetime' || x.id === 'date'); return p ? 'part:' + p.id : null; }
+    return page ? SECTION_OF_PAGE[page] || null : null;
+  })();
+  const sectionSeenRef = useRef({ k: null, status: null });
+  useEffect(() => {
+    // Read after the render: the rows' statuses use values declared further down.
+    const onSectionRows = onSection ? planRowsInOrder() : null;
+    const onSectionStatus = onSectionRows ? ((onSectionRows.find((r) => r.k === onSection) || {}).status || null) : null;
+    const prev = sectionSeenRef.current;
+    sectionSeenRef.current = { k: onSection, status: onSectionStatus };
+    // Only a change seen while she stays on the section: not the opening of one.
+    if (!onSection || prev.k !== onSection || prev.status === 'done' || onSectionStatus !== 'done') return;
+    // Only her own edit (patchEvent's last undoable write, just now): a reply or
+    // a synced change from another device never moves her.
+    const last = lastUndoRef.current;
+    if (!last || last.eventId !== eventId || Date.now() - last.at > 4000) return;
+    const rows = onSectionRows || [];
+    const fin = rows.find((r) => r.k === onSection);
+    const nextK = nextOpenSection(rows, onSection);
+    // Undo returns to the page she finished (a card returns to its page).
+    const cur = sheetNowRef.current;
+    const back = cur && cur.legacy && cur.from ? cur.from : cur;
+    const prior = toastActionRef.current;
+    const undo = () => { try { if (prior && prior.fn) prior.fn(); } finally { setSheet(back || null); } };
+    if (nextK) {
+      const r = rows.find((x) => x.k === nextK);
+      if (r && r.part) openPart(r.part); else goToSection(nextK);
+    } else goShellTab('plan');
+    toast('✓ ' + (fin ? fin.label : 'That section') + ' is done.', { label: 'Undo', fn: undo }, 'ok');
+  });
   // The calendar's own sheets (a step, a date of her own, "Add a date") are the
   // same kit Sheet, so Back closes them first too (live check of #358: it closed
   // the calendar with them).
