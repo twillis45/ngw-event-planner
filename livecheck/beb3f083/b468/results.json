@@ -1,0 +1,189 @@
+[
+ {
+  "k": "1 one Search button, same place on 4 tabs, opens Search (+Ctrl+K) @390",
+  "ok": false,
+  "next": {
+   "n": 1,
+   "name": "Search",
+   "box": {
+    "x": 326,
+    "y": 25,
+    "w": 44,
+    "h": 44,
+    "r": 370
+   },
+   "lit": false,
+   "opens": true,
+   "closes": true,
+   "ctrlK": true
+  },
+  "plan": {
+   "n": 1,
+   "name": "Search",
+   "box": {
+    "x": 326,
+    "y": 25,
+    "w": 44,
+    "h": 44,
+    "r": 370
+   },
+   "lit": false,
+   "opens": true,
+   "closes": true,
+   "ctrlK": true
+  },
+  "day": {
+   "n": 1,
+   "name": "Search",
+   "box": {
+    "x": 326,
+    "y": 20,
+    "w": 44,
+    "h": 44,
+    "r": 370
+   },
+   "lit": false,
+   "opens": true,
+   "closes": true,
+   "ctrlK": true
+  },
+  "after": {
+   "n": 1,
+   "name": "Search",
+   "box": {
+    "x": 326,
+    "y": 20,
+    "w": 44,
+    "h": 44,
+    "r": 370
+   },
+   "lit": false,
+   "opens": true,
+   "closes": true,
+   "ctrlK": true
+  }
+ },
+ {
+  "k": "2 own row above the title; long name full width @390",
+  "ok": true,
+  "next": {
+   "aboveTitle": true,
+   "titleTop": 86,
+   "titleW": 350
+  },
+  "plan": {
+   "aboveTitle": true,
+   "titleTop": 82,
+   "titleW": 350
+  },
+  "day": {
+   "aboveTitle": true,
+   "titleTop": 72,
+   "titleW": 350
+  },
+  "after": {
+   "aboveTitle": true,
+   "titleTop": 76,
+   "titleW": 350
+  }
+ },
+ {
+  "k": "3 Your plan: no \"Search your plan\" field, one Search @390",
+  "ok": true,
+  "ypSearch": 0,
+  "searchYourPlan": 0,
+  "visibleSearch": 1
+ },
+ {
+  "k": "4 The Day opens with its name @390",
+  "ok": true,
+  "title": "The Day",
+  "fontPx": 32,
+  "titleTop": 72,
+  "btnBottom": 64,
+  "firstCardTop": 107
+ },
+ {
+  "k": "5 nothing under the button on any tab @390",
+  "ok": true,
+  "next": {
+   "over": [],
+   "hitIsButton": true
+  },
+  "plan": {
+   "over": [],
+   "hitIsButton": true
+  },
+  "day": {
+   "over": [],
+   "hitIsButton": true
+  },
+  "after": {
+   "over": [],
+   "hitIsButton": true
+  }
+ },
+ {
+  "k": "6 \"Not saved yet.\" shares the Search row @390",
+  "ok": true,
+  "ask": true,
+  "btn": true,
+  "sameSlot": true,
+  "askBox": {
+   "x": 20,
+   "y": 20,
+   "w": 298,
+   "h": 54,
+   "b": 74,
+   "r": 318
+  },
+  "btnBox": {
+   "x": 326,
+   "y": 25,
+   "w": 44,
+   "h": 44,
+   "b": 69,
+   "r": 370
+  },
+  "text": "Not saved yet.",
+  "oneLine": true,
+  "cut": false,
+  "targets": [
+   {
+    "n": "Sign in to save",
+    "x": 137,
+    "y": 25,
+    "w": 128,
+    "h": 44,
+    "b": 69,
+    "r": 265
+   },
+   {
+    "n": "Dismiss",
+    "x": 269,
+    "y": 25,
+    "w": 44,
+    "h": 44,
+    "b": 69,
+    "r": 313
+   }
+  ]
+ },
+ {
+  "k": "7 iPad keeps its sidebar Search row, no phone button @1194",
+  "ok": true,
+  "sidebarRow": true,
+  "text": "Search\n⌘K",
+  "phoneButtons": 0,
+  "opens": true
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0,
+  "abortedWrites": {
+   "POST o4511174955565056.ingest.us.sentry.io": 5
+  }
+ }
+]
