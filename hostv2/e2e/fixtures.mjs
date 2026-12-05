@@ -565,8 +565,15 @@ export const openEventsSheet = async (page, opts = {}) => {
   await anyDoor(page);
   // The new shell (the default since 12/1/2026): her plan's name at the top of
   // the sidebar opens her plans (UX_13 §1). Behind ☰ where the sidebar slides in.
+  // A phone held sideways (the short band, data-shortside) packs the sidebar and
+  // keeps the name once, on the board's title, as the phone does: it is the door.
   const plan = page.locator('[data-shell-plan]');
-  if (await plan.count()) {
+  const shortSide = (await page.locator('.stagewrap[data-shortside="1"]').count()) > 0;
+  if (shortSide) {
+    await closeKitLayer(page);
+    if (await page.locator('.sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
+    await page.locator('[data-shell-side] [data-shell-place="next"]').click({ timeout });
+  } else if (await plan.count()) {
     await closeKitLayer(page);
     await openShellMenu(page, timeout);
     await plan.first().click({ timeout });

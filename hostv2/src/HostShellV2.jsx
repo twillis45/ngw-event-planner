@@ -373,7 +373,7 @@ import { confidencePersona, confidenceFor } from '@app/lib/confidenceGrammar';
 // this product ended up with six readers of "is the budget set".
 import { timingDisagreementNote } from '@app/lib/knowledge/timingProvenance';
 import { orientation as deriveOrientation, segmentsText, hairlineLabel, planRibbon } from '@app/lib/eventOrientation';
-import { stagewrapClass, showsRail, isTallTablet, navLayout } from '@app/lib/responsiveSurface';
+import { stagewrapClass, showsRail, isTallTablet, navLayout, shellFor } from '@app/lib/responsiveSurface';
 import { isSupabaseConfigured, supabase, authRedirectUrl } from '@app/lib/supabaseClient';
 import { syncProfile as cloudSyncProfile, saveProfile as cloudSaveProfile, installProfileOnlineFlush } from '@app/lib/api/profile';
 import { loadEvents as cloudLoadEvents, saveEvent as cloudSaveEvent, deleteEvent as cloudDeleteEvent, getPendingEventIds, resolveConflict, accountCopyOf, undoKeepMine, undoUseTheirs, cloudCopyIsStale, sameEventContent, forgetAccountCache, accountOfPlan, planCopy, removeFromDevice } from '@app/lib/api/events';
@@ -514,6 +514,7 @@ import { isGuestPhotosApiConfigured, fetchEventGuestPhotos } from '@app/lib/api/
 import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/lib/guestInbox';
 // The host's word for the day's plan (owner: "Host doesn't use run of show language", 11/24/2026).
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
+import { randomId } from '@app/lib/eventIds';
 
 
 const fmt = formatCurrency;
@@ -1614,13 +1615,19 @@ export default function HostShellV2() {
   const ttHead = tallTablet || phonePill;
   // The docked bar: the 768–1023 portrait bar, or the phone's pill.
   const barShown = navMode === 'bar' || phonePill;
-  // The phone's four tabs replace its pill (?shell=new only).
-  const shellTabs = shellNew && phonePill;
-  // THE IPAD SHELL (?shell=new, S2/S3; owner 11/29/2026, UX_13 §1): from 1024
-  // wide a sidebar replaces the tab bar, in the rail's column; 768-1023 held
-  // upright is one pane with a menu button that slides the same sidebar in.
-  const shellSide = shellNew && (navMode === 'rail' || navMode === 'tall-rail');
-  const shellPane = shellNew && navMode === 'bar';
+  // WHICH SHELL, FROM GEOMETRY ALONE (owner, 12/4/2026): shellFor() is the one
+  // map from the navigation layout to the shell, so no screen is left on the
+  // old board unless ?shell=old asks for it. The phone's four tabs replace its
+  // pill; THE IPAD SHELL (S2/S3; owner 11/29/2026, UX_13 §1): from 1024 wide a
+  // sidebar replaces the tab bar, in the rail's column; 768-1023 held upright
+  // is one pane with a menu button that slides the same sidebar in; a phone
+  // held sideways (640-1023, wider than tall) gets the sidebar beside one pane,
+  // packed for a short screen (shortSide).
+  const shellKind = shellNew ? shellFor(navMode) : null;
+  const shellTabs = shellKind === 'new';
+  const shellSide = shellKind === 'side';
+  const shellPane = shellKind === 'pane';
+  const shortSide = shellSide && navMode === 'short-rail';
   // On the iPad (1024-1279) the sidebar is the menu, so the pane's header draws
   // no ☰ beside it (live check 12/4/2026, theIpadPaneSaysWhatItShows). From
   // 1280 the ☰ stays: the Menu sheet is pinned there (theShellListsWearTheFrame).
@@ -5249,7 +5256,7 @@ export default function HostShellV2() {
   // so a friend-or-family "vendor" never starts life looking like a paid
   // booking with paperwork due.
   const addVendorCategory = (category, name) => {
-    const v = { id: 'v-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), category, name: name || '' };
+    const v = { id: 'v-' + Date.now().toString(36) + randomId(4), category, name: name || '' };
     patchEvent({ vendors: [...(event.vendors || []), v] }, (name || category) + ' added — open it to add what you know.');
     setSheet(s => ({ ...s, focus: v.id }));
   };
@@ -6333,7 +6340,7 @@ export default function HostShellV2() {
   // sheet cannot start widening silently.
   const stageMode = stagewrapClass({ stage, sheet: sheet && sheet.kind });
   // Same surface identity, one band wider: is the persistent section rail up?
-  const railUp = showsRail({ bp, portrait: elegantMode && portrait, stage, sheet: sheet && sheet.kind });
+  const railUp = showsRail({ bp, portrait: elegantMode && portrait, stage, sheet: sheet && sheet.kind, shell: shellKind });
   // The tall iPad's first-screen slots (Where you stand, the fold control).
   const [ttStandSlot, setTtStandSlot] = useState(null);
   // The stay open in Travel & where everyone stays' editor (cohesion G2).
@@ -7504,7 +7511,7 @@ export default function HostShellV2() {
     if (!name) { toast('Give them a name first.'); return; }
     if (!job) { toast('Say what they’ve got — that’s what lands on the day plan.'); return; }
     const row = {
-      id: 'help-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+      id: 'help-' + Date.now().toString(36) + '-' + randomId(4),
       task: job, owner: name, done: false,
       // Day-of work: no lead to work back from, and the category the day board reads.
       week: 'Day of', leadDays: 0, category: 'event-day',
@@ -12530,8 +12537,8 @@ export default function HostShellV2() {
   return (
     <div className={['stagewrap', stageMode].filter(Boolean).join(' ')}
       data-bp={bp} data-wide={isWideScreen ? '1' : '0'} data-rail={railUp ? '1' : '0'}
-      data-railmin={railUp && railMin ? '1' : '0'} data-tall={tallTablet ? '1' : '0'} data-pill={phonePill ? '1' : '0'}
-      data-shell={shellTabs ? 'new' : shellSide ? 'side' : shellPane ? 'pane' : undefined}
+      data-railmin={railUp && railMin && !shortSide ? '1' : '0'} data-tall={tallTablet ? '1' : '0'} data-pill={phonePill ? '1' : '0'}
+      data-shell={shellKind || undefined} data-shortside={shortSide ? '1' : undefined}
       data-shellmenu={shellPane ? (shellMenu ? '1' : '0') : undefined}
       data-plain={elegantMode ? undefined : '1'}
       data-parts-beside={partsBeside || undefined}>
@@ -12558,7 +12565,9 @@ export default function HostShellV2() {
               the rail rather than about the plan — and it keeps its label when
               collapsed only as an aria-label, since the whole point is that
               nothing in the narrow rail carries text. */}
-          {!shellPane && <button className="srail-row srail-min" onClick={toggleRailMin}
+          {/* Not on a phone held sideways: its side list is already narrow, and
+              the row would push the parts off its first screen (12/4/2026). */}
+          {!shellPane && !shortSide && <button className="srail-row srail-min" onClick={toggleRailMin}
             aria-expanded={!railMin} aria-label={railMin ? 'Widen the menu' : 'Icons only'}
             title={railMin ? 'Widen the menu' : 'Icons only'}>
             <svg className="srail-i" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"
@@ -19035,7 +19044,7 @@ export default function HostShellV2() {
                           // what they write or what they let the host undo.
                           const commitLodging = (cands, msg) => {
                             const add = (cands || []).map((c) => ({
-                              id: 'lodge-' + Math.random().toString(36).slice(2, 8),
+                              id: 'lodge-' + randomId(6),
                               url: c.url,
                               label: c.name || '',
                               beds: c.beds != null ? c.beds : undefined,
@@ -19656,7 +19665,7 @@ export default function HostShellV2() {
                                 }).catch(() => {});
                               }
                               const next = (Array.isArray(event.lodgingOptions) ? event.lodgingOptions : []).concat([{
-                                id: 'lodge-' + Math.random().toString(36).slice(2, 8),
+                                id: 'lodge-' + randomId(6),
                                 label: rf.label.trim(), url: rf.url.trim(),
                                 sleeps: rf.sleeps.trim() ? Number(rf.sleeps) : undefined,
                                 totalPrice: rf.total.trim() ? Number(rf.total) : undefined,

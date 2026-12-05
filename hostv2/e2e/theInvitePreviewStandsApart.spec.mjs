@@ -17,6 +17,11 @@
 // row, and "Save this version" is gone: a voice picked is saved when she picks
 // it. The surface, edge, gap and one-row floors are unchanged; the Save button
 // checks become "a pick is saved with nothing more to tap".
+// MIGRATED (renders frame r2-5, 12/4/2026): the one-row picker became a swipe
+// card whose tap path, "Style: As written ⌄", sits under the message. The
+// picker measured is that Style button: the message stands apart from it by
+// the same floors, 16px or more away (now above it), its label on one line,
+// unclipped; its menu lists the five styles in order, and a pick is saved.
 // Read from this browser only; nothing is sent.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 import fs from 'node:fs';
@@ -46,7 +51,7 @@ const openInvite = async (page, [w, h], theme) => {
 const measure = (page) => page.evaluate(() => {
   const kit = document.querySelector('[data-guests-kit]');
   const msg = kit.querySelector('[data-message]');
-  const seg = kit.querySelector('.seg.voices');
+  const seg = kit.querySelector('[data-style-menu]');
   const cv = document.createElement('canvas').getContext('2d');
   const rgb = (c) => {
     const m = c.match(/^color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.]+))?\)/);
@@ -68,7 +73,7 @@ const measure = (page) => page.evaluate(() => {
   const lum = ({ r, g, b }) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
   const sr = seg.getBoundingClientRect(); const mr = msg.getBoundingClientRect();
-  const btns = [...seg.querySelectorAll('button')];
+  const btns = [seg];
   const save = [...kit.querySelectorAll('button')].find((b) => /^Save this version$/.test(b.textContent.trim()));
   const line = save && save.closest('p');
   let sentence = null;
@@ -77,9 +82,9 @@ const measure = (page) => page.evaluate(() => {
   return {
     messageVsPicker: ratio(shown(msg), shown(seg)),
     edge: parseFloat(getComputedStyle(msg).borderTopWidth),
-    gap: Math.round(mr.top - sr.bottom),
-    labels: btns.map((b) => b.textContent.trim()),
-    rows: new Set(btns.map((b) => Math.round(b.getBoundingClientRect().top))).size,
+    gap: Math.round(sr.top - mr.bottom),
+    // One line: no taller than its 44px target with the label's own line.
+    rows: Math.round(sr.height) <= 48 ? 1 : 2,
     clipped: btns.filter((b) => b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().right > sr.right + 1 || b.getBoundingClientRect().left < sr.left - 1).map((b) => b.textContent.trim()),
     save: save ? {
       h: Math.round(br.height), edge: parseFloat(bs.borderTopWidth),
@@ -98,11 +103,13 @@ for (const theme of ['dark', 'light']) {
       expect(r.messageVsPicker, `message vs picker (${theme}) ${why}`).toBeGreaterThanOrEqual(FLOOR[theme]);
       expect(r.edge, `the message has an edge ${why}`).toBeGreaterThanOrEqual(1);
       expect(r.gap, `space between picker and message ${why}`).toBeGreaterThanOrEqual(16);
-      expect(r.labels).toEqual(['As written', 'Tighter', 'Warmer', 'Playful', 'Formal']);
       expect(r.rows, `the picker is one row ${why}`).toBe(1);
       expect(r.clipped, 'clipped').toEqual([]);
       expect(r.save, 'no Save this version: a pick is saved when made').toBeNull();
-      await page.locator('[data-guests-kit] .seg.voices').getByRole('button', { name: 'Warmer' }).click();
+      await page.locator('[data-guests-kit] [data-style-menu]').click();
+      const menu = page.getByRole('menu', { name: 'Style' });
+      await expect(menu.getByRole('menuitemradio')).toHaveText(['As written ✓', 'Tighter', 'Warmer', 'Playful', 'Formal']);
+      await menu.getByRole('menuitemradio', { name: 'Warmer' }).click();
       await expect.poll(() => page.evaluate(() => (JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].inviteMessageDraft || {}).voice)).toBe('warmer');
       await expect(page.locator('[data-guests-kit] [data-done]')).toContainText('Warmer it is. Nothing was sent.');
     });

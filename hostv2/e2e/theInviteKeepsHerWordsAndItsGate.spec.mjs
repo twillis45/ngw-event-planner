@@ -73,7 +73,14 @@ const boot = async (page, [w, h], ev) => {
   return { inv, posts };
 };
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
-const voices = (inv) => inv.getByRole('group', { name: 'How it sounds' });
+// MIGRATED (renders frame r2-5, 12/4/2026): the five voice buttons became a
+// swipe card whose tap path is "Style: As written ⌄"; a pick here goes through
+// that menu, and the lit voice is the card's lit dot. The swipe itself is
+// theMessageStylesAreACard's. The rules under test are unchanged.
+const pickStyle = async (page, msg, style) => {
+  await msg.locator('[data-style-menu]').click();
+  await page.getByRole('menu', { name: 'Style' }).getByRole('menuitemradio', { name: style }).click();
+};
 
 // MOVED (owner-approved invite renders, frame 4a, 12/4/2026): the words, their
 // voices and "Edit the words" live on Message, pushed from Your invite's Message
@@ -106,9 +113,9 @@ for (const vp of [[390, 844], [1194, 834]]) {
     await editWords(page, msg);
     // Her words read as her own: no voice is lit.
     await expect(msg.locator('[data-own-words]')).toHaveText('Your own words');
-    await expect(voices(msg).locator('button[aria-pressed="true"]')).toHaveCount(0);
+    await expect(msg.locator('[data-style-dots] .lk-dot.on')).toHaveCount(0);
 
-    await voices(msg).getByRole('button', { name: 'Tighter' }).click();
+    await pickStyle(page, msg, 'Tighter');
     const ask = page.getByRole('dialog', { name: 'Replace your edits?' });
     await expect(ask).toBeVisible();
     // One lit action, and it is the safe one.
@@ -135,12 +142,12 @@ for (const vp of [[390, 844], [1194, 834]]) {
     const { inv } = await boot(page, vp, READY);
     const msg = await toMessage(page, inv);
     await editWords(page, msg);
-    await voices(msg).getByRole('button', { name: 'Tighter' }).click();
+    await pickStyle(page, msg, 'Tighter');
     const ask = page.getByRole('dialog', { name: 'Replace your edits?' });
     await ask.getByRole('button', { name: 'Replace' }).click();
     await expect(ask).toHaveCount(0);
     await expect(msg.locator('[data-message]')).not.toContainText(MINE);
-    await expect(voices(msg).getByRole('button', { name: 'Tighter' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(msg.locator('[data-style-name]')).toHaveText('Tighter · 2 of 5');
     await expect(msg.locator('[data-own-words]')).toHaveCount(0);
     await expect.poll(async () => !!((await saved(page)).inviteMessageDraft && (await saved(page)).inviteMessageDraft.edited)).toBe(false);
     const shown = await msg.locator('[data-message]').innerText();

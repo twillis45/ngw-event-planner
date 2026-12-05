@@ -55,6 +55,11 @@ export function inviteCardModel(event) {
     colors: (() => {
       const pal = (() => { try { return invitePaletteFor(ev); } catch { return null; } })();
       if (!pal) return CARD_COLORS[tone] || CARD_COLORS.light;
+      // A paper (round 2b, 12/4/2026) is FLAT in the picture, foil on or off: its
+      // color, its words, and the foil (the name, labels, rules) as one ink. No
+      // grain, no letterpress: a picture cannot carry foil honestly.
+      if (pal.finish) return { hue: pal.foilInk, hueDeep: pal.foilInk, ink: pal.ink, sub: pal.sub, body: pal.ink, name: pal.foilInk,
+        paper: pal.dark ? 'dark' : 'light', paperHex: pal.paper, palette: pal.key, flat: true };
       return { hue: pal.hue, hueDeep: pal.accent, ink: pal.ink, sub: pal.sub, body: pal.ink, paper: pal.dark ? 'dark' : 'light', paperHex: pal.paper, palette: pal.key };
     })(),
     mast: ['An invitation', ev.date ? dfmt(ev.date, { month: 'short', year: 'numeric' }) : ''],

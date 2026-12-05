@@ -12,8 +12,11 @@
 //   - an older plan with no look (or "bright"/"elegant") keeps that look as
 //     its own first card, so the deck opens on what guests see today and she
 //     can keep it (code fact: a blank inviteStyle is today's cream);
-//   - the page dots stop at 7: a window that always holds the current card.
-import { INVITE_PALETTES, paletteByKey, parseInviteStyle, inviteStyleLabel, autoInvitePalette, monthPalette,
+//   - the page dots stop at 7: a window that always holds the current card;
+//   - the papers (round 2b, 12/4/2026: Plum suede, Taupe suede, Ivory paper)
+//     come after "Match my event" and the occasion's best fits, foil on; a
+//     paper's card has "Foil: On ⌄" (On, Off) where a palette has Colors.
+import { INVITE_PALETTES, INVITE_PAPERS, formatPaper, paperFoils, PAPER_PRESSES, paletteByKey, parseInviteStyle, inviteStyleLabel, autoInvitePalette, monthPalette,
   invitePaletteFor, invitePalette, TODAY_CREAM, arrangementsFor, formatInviteStyle } from './inviteTone';
 
 export const DOTS_MAX = 7;
@@ -25,8 +28,12 @@ export function inviteLooks(event) {
   const own = stored.kind === 'legacy' ? [{ value: stored.value, name: inviteStyleLabel(stored.value) }] : [];
   const fits = [autoInvitePalette(ev), monthPalette(ev.date)].filter((k) => paletteByKey(k));
   const keys = [...fits, ...INVITE_PALETTES.map((p) => p.key)].filter((k, i, all) => all.indexOf(k) === i);
+  const nFits = fits.filter((k, i) => fits.indexOf(k) === i).length;
   const valueOf = (k) => (stored.kind === 'palette' && stored.key === k ? String(ev.inviteStyle).trim() : k);
-  return [...own, { value: 'auto', name: 'Match my event' }, ...keys.map((k) => ({ value: valueOf(k), name: paletteByKey(k).name }))];
+  const paperOf = (p) => (stored.kind === 'paper' && stored.key === p.key ? formatPaper(p.key, stored.foil, stored.metal, stored.press) : p.key);
+  const named = (k) => ({ value: valueOf(k), name: paletteByKey(k).name });
+  return [...own, { value: 'auto', name: 'Match my event' }, ...keys.slice(0, nFits).map(named),
+    ...INVITE_PAPERS.map((p) => ({ value: paperOf(p), name: p.name })), ...keys.slice(nFits).map(named)];
 }
 
 /** The card for a saved value: its palette's card, whatever the arrangement; else the first. */
@@ -35,7 +42,7 @@ export function lookIndexFor(looks, stored) {
   const i = looks.findIndex((l) => {
     const c = parseInviteStyle(l.value);
     if (c.kind !== st.kind) return false;
-    return st.kind === 'palette' ? c.key === st.key : st.kind === 'legacy' ? c.value === st.value : true;
+    return st.kind === 'palette' || st.kind === 'paper' ? c.key === st.key : st.kind === 'legacy' ? c.value === st.value : true;
   });
   return i < 0 ? 0 : i;
 }
@@ -80,5 +87,23 @@ export function sameLook(a, b) {
   const x = parseInviteStyle(a), y = parseInviteStyle(b);
   if (x.kind !== y.kind) return false;
   if (x.kind === 'palette') return x.key === y.key && x.arrangement === y.arrangement;
+  if (x.kind === 'paper') return x.key === y.key && x.foil === y.foil && x.metal === y.metal && x.press === y.press;
   return x.kind === 'legacy' ? x.value === y.value : true;
+}
+
+/** A paper look's foil: On and Off, as the card's "Foil ⌄" menu; none for other looks. */
+export function lookFoils(value) {
+  const st = parseInviteStyle(value);
+  if (st.kind !== 'paper') return [];
+  // Round 3 (2c): the paper's gold under its own name, Silver (Pewter on
+  // Ivory), Rose gold, then Off; each keeps the finish she has.
+  return [...paperFoils(st.key).map((f) => ({ value: formatPaper(st.key, true, f.metal, st.press), name: f.name })),
+    { value: formatPaper(st.key, false, 'gold', st.press), name: 'Off' }];
+}
+
+/** A paper card's Finish menu (Flat / Embossed / Debossed), or [] for a palette. */
+export function lookFinishes(value) {
+  const st = parseInviteStyle(value);
+  if (st.kind !== 'paper') return [];
+  return PAPER_PRESSES.map(([press, name]) => ({ value: formatPaper(st.key, st.foil, st.metal, press), name }));
 }
