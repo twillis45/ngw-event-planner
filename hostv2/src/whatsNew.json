@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-05",
+    "through": "v2026.12.05.16",
+    "headline": "Your money adds up on every screen",
+    "bullets": [
+      "On November 24, 2026, we said counts and money matched on every screen. For money, they didn’t: the bar under your budget had its own “left”, “spoken for” was a third total, and spent could read $141.50 on one screen and $142 on the next.",
+      "Now every money screen shows the same figures: spent, booked, still estimated, and left. Money you’ve paid or agreed keeps its cents; estimates show whole dollars. The first three add up to what the plan is expected to cost, and left is your budget minus that cost, the same in the headline and on the bar. Booked means you agreed a price and haven’t paid all of it; estimated means nothing is bought or booked yet.",
+      "Before you set a budget, Where you stand suggests the figure the budget question does, and each choice says whether it covers your plan. A shopping row with a range shows the figure its total counts, such as “about $50 ($20–$80) est.”, and per-head figures name the guest count they divide by."
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "through": "v2026.12.05.15",
     "headline": "A guest’s email or phone goes in with their name",
     "bullets": [

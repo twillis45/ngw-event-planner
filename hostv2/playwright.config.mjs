@@ -302,6 +302,8 @@ const SELF_PINNED = [
   '**/theInviteNamesItsEvent.spec.mjs',
   '**/theKitAsksForTheCouplesSheSaid.spec.mjs',
   '**/theKitKeepsTheOwnersRulings.spec.mjs',
+  // Its own viewports, 390x844 and 1194x834, dark and light (the budget numbers agree, owner-approved A–L, 12/5/2026).
+  '**/theBudgetNumbersAgree.spec.mjs',
 ];
 
 // VIEWPORT-INDEPENDENT specs — deliberately a separate list from SELF_PINNED,

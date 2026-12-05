@@ -93,3 +93,16 @@ export function perHeadText(range, fmt = (n) => `$${n}`) {
   const fig = range.low === range.high ? fmt(range.low) : `${fmt(range.low)}–${fmt(range.high)}`;
   return `${fig} a head`;
 }
+
+/**
+ * "$13–$19 a head · 15 guests": a per-head over the one head count
+ * (guestCountFor), naming it (budget audit class I, 12/5/2026: the budget
+ * question divided by 15, the Food page by 16, the Food sheet said 13–16).
+ * '' without a count.
+ */
+export function perHeadFor(low, high, event, fmt) {
+  const g = Number(guestCountFor(event).count) || 0;
+  if (!(g > 0)) return '';
+  const t = perHeadText(perHeadRange(low, high, g), fmt);
+  return t ? t + ' · ' + g + ' guests' : '';
+}
