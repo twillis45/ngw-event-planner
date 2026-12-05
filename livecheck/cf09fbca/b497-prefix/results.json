@@ -1,0 +1,922 @@
+[
+ {
+  "k": "C gray text ≥7:1 light @390",
+  "ok": false,
+  "grayNodes": 59,
+  "below7": 17,
+  "sweeps": {
+   "next": {
+    "gray": 24,
+    "byTok": {
+     "muted": 10,
+     "inkSoft": 6,
+     "ink2": 7,
+     "other": 1
+    },
+    "skipped": 0,
+    "lowCount": 10,
+    "low": [
+     {
+      "t": "Friday, December 25",
+      "kind": "muted",
+      "ratio": 6.17,
+      "fg": "rgb(90, 83, 74)",
+      "bg": "rgb(237,231,222)",
+      "stops": 3,
+      "cls": ""
+     },
+     {
+      "t": "20 days",
+      "kind": "muted",
+      "ratio": 6.17,
+      "fg": "rgb(90, 83, 74)",
+      "bg": "rgb(237,231,222)",
+      "stops": 3,
+      "cls": ""
+     },
+     {
+      "t": "Dinner Party",
+      "kind": "muted",
+      "ratio": 6.17,
+      "fg": "rgb(90, 83, 74)",
+      "bg": "rgb(237,231,222)",
+      "stops": 3,
+      "cls": "tt-sub"
+     },
+     {
+      "t": "3 of 5 handled",
+      "kind": "muted",
+      "ratio": 6.17,
+      "fg": "rgb(90, 83, 74)",
+      "bg": "rgb(237,231,222)",
+      "stops": 3,
+      "cls": "pp-line"
+     },
+     {
+      "t": "The plan uses our pick until you change ",
+      "kind": "muted",
+      "ratio": 6.17,
+      "fg": "rgb(90, 83, 74)",
+      "bg": "rgb(237,231,222)",
+      "stops": 3,
+      "cls": "verdict"
+     },
+     {
+      "t": "Your plan has a few parts: the date, the",
+      "kind": "muted",
+      "ratio": 6.17,
+      "fg": "rgb(90, 83, 74)",
+      "bg": "rgb(237,231,222)",
+      "stops": 3,
+      "cls": "grounding"
+     },
+     {
+      "t": "Your plan",
+      "kind": "muted",
+      "ratio": 6.54,
+      "fg": "rgb(90, 83, 74)",
+      "bg": "rgb(241,238,232)",
+      "stops": 1,
+      "cls": ""
+     },
+     {
+      "t": "The Day",
+      "kind": "muted",
+      "ratio": 6.54,
+      "fg": "rgb(90, 83, 74)",
+      "bg": "rgb(241,238,232)",
+      "stops": 1,
+      "cls": ""
+     },
+     {
+      "t": "After",
+      "kind": "muted",
+      "ratio": 6.54,
+      "fg": "rgb(90, 83, 74)",
+      "bg": "rgb(241,238,232)",
+      "stops": 1,
+      "cls": ""
+     },
+     {
+      "t": "Go with family-style",
+      "kind": "other",
+      "ratio": 4.57,
+      "fg": "rgb(238, 240, 244)",
+      "bg": "rgb(87,112,126)",
+      "stops": 3,
+      "cls": "cta"
+     }
+    ]
+   },
+   "plan": {
+    "gray": 33,
+    "byTok": {
+     "muted": 14,
+     "inkSoft": 4,
+     "ink2": 14,
+     "other": 1
+    },
+    "skipped": 0,
+    "lowCount": 6,
+    "low": [
+     {
+      "t": "Sign in to save",
+      "kind": "other",
+      "ratio": 4.57,
+      "fg": "rgb(238, 240, 244)",
+      "bg": "rgb(87,112,126)",
+      "stops": 3,
+      "cls": "cta"
+     },
+     {
+      "t": "E2E_TEST_ Supper at ours · December 25",
+      "kind": "muted",
+      "ratio": 6.17,
+      "fg": "rgb(90, 83, 74)",
+      "bg": "rgb(237,231,222)",
+      "stops": 3,
+      "cls": "yp-sub"
+     },
+     {
+      "t": "1 of 11 handled",
+      "kind": "muted",
+      "ratio": 6.17,
+      "fg": "rgb(90, 83, 74)",
+      "bg": "rgb(237,231,222)",
+      "stops": 3,
+      "cls": "yp-prog"
+     },
+     {
+      "t": "Next step",
+      "kind": "muted",
+      "ratio": 6.54,
+      "fg": "rgb(90, 83, 74)",
+      "bg": "rgb(241,238,232)",
+      "stops": 1,
+      "cls": ""
+     },
+     {
+      "t": "The Day",
+      "kind": "muted",
+      "ratio": 6.54,
+      "fg": "rgb(90, 83, 74)",
+      "bg": "rgb(241,238,232)",
+      "stops": 1,
+      "cls": ""
+     },
+     {
+      "t": "After",
+      "kind": "muted",
+      "ratio": 6.54,
+      "fg": "rgb(90, 83, 74)",
+      "bg": "rgb(241,238,232)",
+      "stops": 1,
+      "cls": ""
+     }
+    ]
+   },
+   "guests": {
+    "gray": 2,
+    "byTok": {
+     "muted": 1,
+     "inkSoft": 1,
+     "ink2": 0,
+     "other": 0
+    },
+    "skipped": 0,
+    "lowCount": 1,
+    "low": [
+     {
+      "t": "Planning for 4",
+      "kind": "muted",
+      "ratio": 6.54,
+      "fg": "rgb(90, 83, 74)",
+      "bg": "rgb(241,238,232)",
+      "stops": 1,
+      "cls": "sub"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "k": "C gray text ≥7:1 light @1194",
+  "ok": false,
+  "grayNodes": 65,
+  "below7": 22,
+  "sweeps": {
+   "next": {
+    "gray": 62,
+    "byTok": {
+     "muted": 39,
+     "inkSoft": 8,
+     "ink2": 13,
+     "other": 2
+    },
+    "skipped": 0,
+    "lowCount": 20,
+    "low": [
+     {
+      "t": "Search",
+      "kind": "muted",
+      "ratio": 6.54,
+      "fg": "rgb(90, 83, 74)",
+      "bg": "rgb(241,238,232)",
+      "stops": 1,
+      "cls": "srail-l"
+     },
+     {
+      "t": "Go with family-style",
+      "kind": "other",
+      "ratio": 4.57,
+      "fg": "rgb(238, 240, 244)",
+      "bg": "rgb(87,112,126)",
+      "stops": 3,
+      "cls": "cta"
+     },
+     {
+      "t": "Sign in to save",
+      "kind": "other",
+      "ratio": 4.57,
+      "fg": "rgb(238, 240, 244)",
+      "bg": "rgb(87,112,126)",
+      "stops": 3,
+      "cls": "cta"
+     },
+     {
+      "t": "Fri, Dec 25",
+      "kind": "muted",
+      "ratio": 6.17,
+      "fg": "rgb(90, 83, 74)",
+      "bg": "rgb(237,231,222)",
+      "stops": 3,
+      "cls": ""
+     },
+     {
+      "t": "20 days",
+      "kind": "muted",
+      "ratio": 6.17,
+      "fg": "rgb(90, 83, 74)",
+      "bg": "rgb(237,231,222)",
+      "stops": 3,
+      "cls": ""
+     },
+     {
+      "t": "Dinner Party",
+      "kind": "muted",
+      "ratio": 6.17,
+      "fg": "rgb(90, 83, 74)",
+      "bg": "rgb(237,231,222)",
+      "stops": 3,
+      "cls": "tt-sub"
+     },
+     {
+      "t": "The plan uses our pick until you change ",
+      "kind": "muted",
+      "ratio": 6.17,
+      "fg": "rgb(90, 83, 74)",
+      "bg": "rgb(237,231,222)",
+      "stops": 3,
+      "cls": "verdict"
+     },
+     {
+      "t": "Other ways  ▸",
+      "kind": "muted",
+      "ratio": 6.17,
+      "fg": "rgb(90, 83, 74)",
+      "bg": "rgb(237,231,222)",
+      "stops": 3,
+      "cls": "decopt-disc"
+     },
+     {
+      "t": "3 of 5 · Food and Budget open",
+      "kind": "muted",
+      "ratio": 6.17,
+      "fg": "rgb(90, 83, 74)",
+      "bg": "rgb(237,231,222)",
+      "stops": 3,
+      "cls": ""
+     },
+     {
+      "t": "this one first",
+      "kind": "muted",
+      "ratio": 6.17,
+      "fg": "rgb(90, 83, 74)",
+      "bg": "rgb(237,231,222)",
+      "stops": 3,
+      "cls": ""
+     },
+     {
+      "t": "Your plan has a few parts: the date, the",
+      "kind": "muted",
+      "ratio": 6.17,
+      "fg": "rgb(90, 83, 74)",
+      "bg": "rgb(237,231,222)",
+      "stops": 3,
+      "cls": "grounding"
+     },
+     {
+      "t": "Date & time",
+      "kind": "muted",
+      "ratio": 6.17,
+      "fg": "rgb(90, 83, 74)",
+      "bg": "rgb(237,231,222)",
+      "stops": 3,
+      "cls": "of"
+     }
+    ]
+   },
+   "guests": {
+    "gray": 3,
+    "byTok": {
+     "muted": 2,
+     "inkSoft": 1,
+     "ink2": 0,
+     "other": 0
+    },
+    "skipped": 0,
+    "lowCount": 2,
+    "low": [
+     {
+      "t": "Planning for 4",
+      "kind": "muted",
+      "ratio": 6.54,
+      "fg": "rgb(90, 83, 74)",
+      "bg": "rgb(241,238,232)",
+      "stops": 1,
+      "cls": "sub"
+     },
+     {
+      "t": "Pick a name to see their reply, meal and",
+      "kind": "muted",
+      "ratio": 6.54,
+      "fg": "rgb(90, 83, 74)",
+      "bg": "rgb(241,238,232)",
+      "stops": 1,
+      "cls": "gk-empty"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "k": "C gray text ≥7:1 dark @390",
+  "ok": false,
+  "grayNodes": 52,
+  "below7": 23,
+  "sweeps": {
+   "next": {
+    "gray": 20,
+    "byTok": {
+     "muted": 10,
+     "inkSoft": 2,
+     "ink2": 8,
+     "other": 0
+    },
+    "skipped": 0,
+    "lowCount": 10,
+    "low": [
+     {
+      "t": "Friday, December 25",
+      "kind": "muted",
+      "ratio": 5.13,
+      "fg": "rgb(160, 162, 166)",
+      "bg": "rgb(40,50,59)",
+      "stops": 3,
+      "cls": ""
+     },
+     {
+      "t": "20 days",
+      "kind": "muted",
+      "ratio": 5.13,
+      "fg": "rgb(160, 162, 166)",
+      "bg": "rgb(40,50,59)",
+      "stops": 3,
+      "cls": ""
+     },
+     {
+      "t": "Dinner Party",
+      "kind": "muted",
+      "ratio": 5.13,
+      "fg": "rgb(160, 162, 166)",
+      "bg": "rgb(40,50,59)",
+      "stops": 3,
+      "cls": "tt-sub"
+     },
+     {
+      "t": "3 of 5 handled",
+      "kind": "muted",
+      "ratio": 5.13,
+      "fg": "rgb(160, 162, 166)",
+      "bg": "rgb(40,50,59)",
+      "stops": 3,
+      "cls": "pp-line"
+     },
+     {
+      "t": "The plan uses our pick until you change ",
+      "kind": "muted",
+      "ratio": 5.13,
+      "fg": "rgb(160, 162, 166)",
+      "bg": "rgb(40,50,59)",
+      "stops": 3,
+      "cls": "verdict"
+     },
+     {
+      "t": "Family-style is the default: platters go",
+      "kind": "muted",
+      "ratio": 4.56,
+      "fg": "rgb(160, 162, 166)",
+      "bg": "rgb(46,58,68)",
+      "stops": 3,
+      "cls": "decopt-why"
+     },
+     {
+      "t": "What’s counted",
+      "kind": "inkSoft",
+      "ratio": 5.98,
+      "fg": "rgb(152, 178, 204)",
+      "bg": "rgb(40,50,59)",
+      "stops": 3,
+      "cls": "wc-bar-t"
+     },
+     {
+      "t": "Close ▴",
+      "kind": "inkSoft",
+      "ratio": 5.98,
+      "fg": "rgb(152, 178, 204)",
+      "bg": "rgb(40,50,59)",
+      "stops": 3,
+      "cls": "wc-bar-c"
+     },
+     {
+      "t": "Your plan has a few parts: the date, the",
+      "kind": "muted",
+      "ratio": 5.13,
+      "fg": "rgb(160, 162, 166)",
+      "bg": "rgb(40,50,59)",
+      "stops": 3,
+      "cls": "grounding"
+     },
+     {
+      "t": "Go with family-style",
+      "kind": "ink2",
+      "ratio": 4.57,
+      "fg": "rgb(238, 240, 244)",
+      "bg": "rgb(87,112,126)",
+      "stops": 3,
+      "cls": "cta"
+     }
+    ]
+   },
+   "plan": {
+    "gray": 31,
+    "byTok": {
+     "muted": 14,
+     "inkSoft": 1,
+     "ink2": 16,
+     "other": 0
+    },
+    "skipped": 0,
+    "lowCount": 13,
+    "low": [
+     {
+      "t": "Sign in to save",
+      "kind": "ink2",
+      "ratio": 4.57,
+      "fg": "rgb(238, 240, 244)",
+      "bg": "rgb(87,112,126)",
+      "stops": 3,
+      "cls": "cta"
+     },
+     {
+      "t": "✕",
+      "kind": "muted",
+      "ratio": 6.45,
+      "fg": "rgb(160, 162, 166)",
+      "bg": "rgb(30,31,34)",
+      "stops": 1,
+      "cls": "keep-ask-x"
+     },
+     {
+      "t": "E2E_TEST_ Supper at ours · December 25",
+      "kind": "muted",
+      "ratio": 5.13,
+      "fg": "rgb(160, 162, 166)",
+      "bg": "rgb(40,50,59)",
+      "stops": 3,
+      "cls": "yp-sub"
+     },
+     {
+      "t": "1 of 11 handled",
+      "kind": "muted",
+      "ratio": 5.13,
+      "fg": "rgb(160, 162, 166)",
+      "bg": "rgb(40,50,59)",
+      "stops": 3,
+      "cls": "yp-prog"
+     },
+     {
+      "t": "Guests",
+      "kind": "muted",
+      "ratio": 5.13,
+      "fg": "rgb(160, 162, 166)",
+      "bg": "rgb(40,50,59)",
+      "stops": 3,
+      "cls": "t-label"
+     },
+     {
+      "t": "1 coming · 1 hasn’t replied",
+      "kind": "muted",
+      "ratio": 5.13,
+      "fg": "rgb(160, 162, 166)",
+      "bg": "rgb(40,50,59)",
+      "stops": 3,
+      "cls": "t-sub"
+     },
+     {
+      "t": "Budget",
+      "kind": "muted",
+      "ratio": 5.13,
+      "fg": "rgb(160, 162, 166)",
+      "bg": "rgb(40,50,59)",
+      "stops": 3,
+      "cls": "t-label"
+     },
+     {
+      "t": "Expected $348 / Budget $300",
+      "kind": "inkSoft",
+      "ratio": 5.98,
+      "fg": "rgb(152, 178, 204)",
+      "bg": "rgb(40,50,59)",
+      "stops": 3,
+      "cls": "bop-figs"
+     },
+     {
+      "t": "$0 bought so far",
+      "kind": "muted",
+      "ratio": 5.13,
+      "fg": "rgb(160, 162, 166)",
+      "bg": "rgb(40,50,59)",
+      "stops": 3,
+      "cls": ""
+     },
+     {
+      "t": "budget line",
+      "kind": "muted",
+      "ratio": 5.13,
+      "fg": "rgb(160, 162, 166)",
+      "bg": "rgb(40,50,59)",
+      "stops": 3,
+      "cls": ""
+     },
+     {
+      "t": "· on the shopping list",
+      "kind": "muted",
+      "ratio": 5.13,
+      "fg": "rgb(160, 162, 166)",
+      "bg": "rgb(40,50,59)",
+      "stops": 3,
+      "cls": ""
+     },
+     {
+      "t": "· on the shopping list",
+      "kind": "muted",
+      "ratio": 5.13,
+      "fg": "rgb(160, 162, 166)",
+      "bg": "rgb(40,50,59)",
+      "stops": 3,
+      "cls": ""
+     }
+    ]
+   },
+   "guests": {
+    "gray": 1,
+    "byTok": {
+     "muted": 1,
+     "inkSoft": 0,
+     "ink2": 0,
+     "other": 0
+    },
+    "skipped": 0,
+    "lowCount": 0,
+    "low": []
+   }
+  }
+ },
+ {
+  "k": "C gray text ≥7:1 dark @1194",
+  "ok": false,
+  "grayNodes": 59,
+  "below7": 43,
+  "sweeps": {
+   "next": {
+    "gray": 57,
+    "byTok": {
+     "muted": 39,
+     "inkSoft": 3,
+     "ink2": 15,
+     "other": 0
+    },
+    "skipped": 0,
+    "lowCount": 43,
+    "low": [
+     {
+      "t": "Icons only",
+      "kind": "muted",
+      "ratio": 6.25,
+      "fg": "rgba(160, 162, 166, 0.98)",
+      "bg": "rgb(30,31,34)",
+      "stops": 1,
+      "cls": "srail-l"
+     },
+     {
+      "t": "Friday, December 25 · 20 days",
+      "kind": "muted",
+      "ratio": 6.45,
+      "fg": "rgb(160, 162, 166)",
+      "bg": "rgb(30,31,34)",
+      "stops": 1,
+      "cls": ""
+     },
+     {
+      "t": "Your plan",
+      "kind": "muted",
+      "ratio": 6.45,
+      "fg": "rgb(160, 162, 166)",
+      "bg": "rgb(30,31,34)",
+      "stops": 1,
+      "cls": "srail-l"
+     },
+     {
+      "t": "The Day",
+      "kind": "muted",
+      "ratio": 6.45,
+      "fg": "rgb(160, 162, 166)",
+      "bg": "rgb(30,31,34)",
+      "stops": 1,
+      "cls": "srail-l"
+     },
+     {
+      "t": "After",
+      "kind": "muted",
+      "ratio": 6.45,
+      "fg": "rgb(160, 162, 166)",
+      "bg": "rgb(30,31,34)",
+      "stops": 1,
+      "cls": "srail-l"
+     },
+     {
+      "t": "Your plan · 1 of 11 handled",
+      "kind": "muted",
+      "ratio": 6.45,
+      "fg": "rgb(160, 162, 166)",
+      "bg": "rgb(30,31,34)",
+      "stops": 1,
+      "cls": "srail-t"
+     },
+     {
+      "t": "Date & time",
+      "kind": "muted",
+      "ratio": 6.45,
+      "fg": "rgb(160, 162, 166)",
+      "bg": "rgb(30,31,34)",
+      "stops": 1,
+      "cls": "srail-l"
+     },
+     {
+      "t": "Venue",
+      "kind": "muted",
+      "ratio": 6.45,
+      "fg": "rgb(160, 162, 166)",
+      "bg": "rgb(30,31,34)",
+      "stops": 1,
+      "cls": "srail-l"
+     },
+     {
+      "t": "Open",
+      "kind": "muted",
+      "ratio": 6.45,
+      "fg": "rgb(160, 162, 166)",
+      "bg": "rgb(30,31,34)",
+      "stops": 1,
+      "cls": "yp-st"
+     },
+     {
+      "t": "Guests & invite",
+      "kind": "muted",
+      "ratio": 6.45,
+      "fg": "rgb(160, 162, 166)",
+      "bg": "rgb(30,31,34)",
+      "stops": 1,
+      "cls": "srail-l"
+     },
+     {
+      "t": "Open",
+      "kind": "muted",
+      "ratio": 6.45,
+      "fg": "rgb(160, 162, 166)",
+      "bg": "rgb(30,31,34)",
+      "stops": 1,
+      "cls": "yp-st"
+     },
+     {
+      "t": "Food, drinks & supplies",
+      "kind": "muted",
+      "ratio": 6.45,
+      "fg": "rgb(160, 162, 166)",
+      "bg": "rgb(30,31,34)",
+      "stops": 1,
+      "cls": "srail-l"
+     }
+    ]
+   },
+   "guests": {
+    "gray": 2,
+    "byTok": {
+     "muted": 2,
+     "inkSoft": 0,
+     "ink2": 0,
+     "other": 0
+    },
+    "skipped": 0,
+    "lowCount": 0,
+    "low": []
+   }
+  }
+ },
+ {
+  "k": "T tokens (--muted, --ink-soft) as specified",
+  "ok": false,
+  "tokens": {
+   "light @390": {
+    "muted": "#5A534A",
+    "inkSoft": "#34495A",
+    "ink": "#1B1814",
+    "steel": "#4c6675",
+    "ink2Guests": "color-mix(in srgb, #1B1814 74%, #F1EEE8)",
+    "ctaBg": "linear-gradient(rgb(87, 112, 126) 0%, rgb(78, 104, 119) 52%, rgb(68, 96, 111) 100%) | rgba(0, 0, 0, 0)",
+    "chips": [
+     {
+      "t": "Date & time",
+      "color": "rgb(90, 83, 74)",
+      "bg": "rgb(241, 238, 232)"
+     },
+     {
+      "t": "Where it happens",
+      "color": "rgb(90, 83, 74)",
+      "bg": "rgb(241, 238, 232)"
+     },
+     {
+      "t": "Guests",
+      "color": "rgb(90, 83, 74)",
+      "bg": "rgb(241, 238, 232)"
+     },
+     {
+      "t": "Food",
+      "color": "rgb(52, 73, 90)",
+      "bg": "rgb(241, 238, 232)"
+     },
+     {
+      "t": "Budget",
+      "color": "rgb(52, 73, 90)",
+      "bg": "rgb(241, 238, 232)"
+     },
+     {
+      "t": "Calls to make\nWorth ",
+      "color": "rgb(90, 54, 6)",
+      "bg": "rgb(242, 216, 148)"
+     }
+    ]
+   },
+   "light @1194": {
+    "muted": "#5A534A",
+    "inkSoft": "#34495A",
+    "ink": "#1B1814",
+    "steel": "#4c6675",
+    "ink2Guests": "color-mix(in srgb, #1B1814 74%, #F1EEE8)",
+    "ctaBg": "linear-gradient(rgb(87, 112, 126) 0%, rgb(78, 104, 119) 52%, rgb(68, 96, 111) 100%) | rgba(0, 0, 0, 0)",
+    "chips": [
+     {
+      "t": "Date & time",
+      "color": "rgb(90, 83, 74)",
+      "bg": "rgb(241, 238, 232)"
+     },
+     {
+      "t": "Where it happens",
+      "color": "rgb(90, 83, 74)",
+      "bg": "rgb(241, 238, 232)"
+     },
+     {
+      "t": "Guests",
+      "color": "rgb(90, 83, 74)",
+      "bg": "rgb(241, 238, 232)"
+     },
+     {
+      "t": "Food",
+      "color": "rgb(52, 73, 90)",
+      "bg": "rgb(241, 238, 232)"
+     },
+     {
+      "t": "Budget",
+      "color": "rgb(52, 73, 90)",
+      "bg": "rgb(241, 238, 232)"
+     },
+     {
+      "t": "Calls to make\nWorth ",
+      "color": "rgb(90, 54, 6)",
+      "bg": "rgb(242, 216, 148)"
+     }
+    ]
+   },
+   "dark @390": {
+    "muted": "#a0a2a6",
+    "inkSoft": "#98b2cc",
+    "ink": "#eef0f4",
+    "steel": "#4c6675",
+    "ink2Guests": "color-mix(in srgb, #eef0f4 74%, #141518)",
+    "ctaBg": "linear-gradient(rgb(87, 112, 126) 0%, rgb(78, 104, 119) 52%, rgb(68, 96, 111) 100%) | rgba(0, 0, 0, 0)",
+    "chips": [
+     {
+      "t": "Date & time",
+      "color": "rgb(160, 162, 166)",
+      "bg": "rgb(30, 31, 34)"
+     },
+     {
+      "t": "Where it happens",
+      "color": "rgb(160, 162, 166)",
+      "bg": "rgb(30, 31, 34)"
+     },
+     {
+      "t": "Guests",
+      "color": "rgb(160, 162, 166)",
+      "bg": "rgb(30, 31, 34)"
+     },
+     {
+      "t": "Food",
+      "color": "rgb(177, 194, 203)",
+      "bg": "rgb(30, 31, 34)"
+     },
+     {
+      "t": "Budget",
+      "color": "rgb(152, 178, 204)",
+      "bg": "rgb(30, 31, 34)"
+     },
+     {
+      "t": "Calls to make\nWorth ",
+      "color": "rgb(236, 161, 63)",
+      "bg": "rgba(236, 161, 63, 0.1)"
+     }
+    ]
+   },
+   "dark @1194": {
+    "muted": "#a0a2a6",
+    "inkSoft": "#98b2cc",
+    "ink": "#eef0f4",
+    "steel": "#4c6675",
+    "ink2Guests": "color-mix(in srgb, #eef0f4 74%, #141518)",
+    "ctaBg": "linear-gradient(rgb(87, 112, 126) 0%, rgb(78, 104, 119) 52%, rgb(68, 96, 111) 100%) | rgba(0, 0, 0, 0)",
+    "chips": [
+     {
+      "t": "Date & time",
+      "color": "rgb(160, 162, 166)",
+      "bg": "rgb(30, 31, 34)"
+     },
+     {
+      "t": "Where it happens",
+      "color": "rgb(160, 162, 166)",
+      "bg": "rgb(30, 31, 34)"
+     },
+     {
+      "t": "Guests",
+      "color": "rgb(160, 162, 166)",
+      "bg": "rgb(30, 31, 34)"
+     },
+     {
+      "t": "Food",
+      "color": "rgb(177, 194, 203)",
+      "bg": "rgb(30, 31, 34)"
+     },
+     {
+      "t": "Budget",
+      "color": "rgb(152, 178, 204)",
+      "bg": "rgb(30, 31, 34)"
+     },
+     {
+      "t": "Calls to make\nWorth ",
+      "color": "rgb(236, 161, 63)",
+      "bg": "rgba(236, 161, 63, 0.1)"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0,
+  "abortedWrites": {
+   "POST o4511174955565056.ingest.us.sentry.io": 6
+  }
+ }
+]
