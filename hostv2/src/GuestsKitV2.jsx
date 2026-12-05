@@ -75,7 +75,7 @@ export default function GuestsKitV2({ event, page, backTo, save, push, onBack, s
   // The saved line with its Undo, in the kit's own markup, where hostv4 puts it.
   const line = status ? (
     <p className={status.ok ? 'done' : 'fine'} role="status" aria-live="polite" data-done>
-      {status.msg}{status.action && <> <button className="link" onClick={status.onAction}>{status.action}</button></>}
+      {status.msg}{status.action && <> <button className="link" onClick={status.onAction}>{status.action}</button></>}{status.dismiss && <> <button className="link" onClick={status.dismiss}>Got it</button></>}
     </p>
   ) : null;
   const navbar = (title, acts) => (<>

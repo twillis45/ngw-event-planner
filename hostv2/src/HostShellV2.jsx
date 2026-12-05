@@ -262,7 +262,8 @@ import InviteDesignSheet from './InviteDesignSheet.jsx';
 import { inviteStyleLabel } from '@app/lib/inviteTone';
 import HostPhotoRow from './HostPhotoRow.jsx';
 import { kitPageForSheet, kitSheetForDoor, inviteDoorFor } from './sendingDoors.js';
-import { whatDiffersLine } from '@app/lib/conflictSummary';
+import { whatDiffersLine, bothChangedLine, repliesChangedLine, answeredAgainLine } from '@app/lib/conflictSummary';
+import { resolvePaidConflict, keepMyReplies, settlePaidConflicts } from '@app/lib/mergePlan';
 import NudgeTheList from './NudgeTheList';
 import { takeEventLink, isOwnEvent } from '@app/lib/eventLink';
 import { trackHelperEmail, takeReminderTag, trackPlanDrafted, trackKeepPrompt, trackSignInCodeRequested, trackMessagesViewOpened, trackInviteSent } from '@app/lib/flowAnalytics';
@@ -1803,6 +1804,14 @@ export default function HostShellV2() {
   // older render (a save result lands after the edit's own Undo toast). Lets a
   // follow-up notice keep that Undo instead of wiping it (Nielsen re-run N4).
   const toastActionRef = useRef(null);
+  // The newest render's write path and plan, for a toast's action tapped later
+  // (a merge's "Use mine"): never a stale render's copy of the plan.
+  const patchLatestRef = useRef(null);
+  // A NOTICE THAT WAITS FOR HER (#492, 12/5/2026): a merge that replaced a
+  // reply of hers with the other device's is said until she answers it ("Use
+  // mine") or dismisses it. Another line may cover it for a moment; when that
+  // one goes, this comes back.
+  const replyNoticeRef = useRef(null);
   useEffect(() => { toastActionRef.current = toastAction; }, [toastAction]);
   // Confirmation semantics (CONFIRM-GREEN, 2026-07-16): one tone drives the toast's
   // color so "you did it" reads green everywhere from ONE place, instead of per-call
@@ -4784,10 +4793,17 @@ export default function HostShellV2() {
     return () => window.removeEventListener('pageshow', onShow);
   }, []);
 
-  const dismissToast = () => {
-    clearTimeout(toastTimer.current);
+  // The toast line with nothing new to say: the waiting notice, if any, else nothing.
+  const toastIdle = () => {
+    const r = replyNoticeRef.current;
+    if (r) { setToastMsg(r.msg); setToastAction(r.action); setToastTone(null); setToastMeta({ dismiss: true }); return; }
     setToastMsg(null); setToastAction(null); setToastTone(null);
   };
+  const dismissToast = () => {
+    clearTimeout(toastTimer.current);
+    toastIdle();
+  };
+  const dismissReplyNotice = () => { replyNoticeRef.current = null; dismissToast(); };
   /**
    * toast(msg, action, tone, { sticky })
    *
@@ -4826,17 +4842,18 @@ export default function HostShellV2() {
     setToastMsg(msg);
     setToastAction(busy ? null : (action || ((opts && opts.sticky) ? { label: 'Got it', fn: dismissToast } : null)));
     setToastTone(tone || null);   // 'ok' ⇒ green confirmation; else neutral
-    setToastMeta({ title: (opts && opts.title) || null, spotlight: !!(opts && opts.spotlight), busy });
+    setToastMeta({ title: (opts && opts.title) || null, spotlight: !!(opts && opts.spotlight), busy, dismiss: !!(opts && opts.dismiss) });
     clearTimeout(toastTimer.current);
     if (busy || (opts && opts.sticky)) return;
     // An actionable toast lingers a little longer — the host needs a beat to
     // read it AND decide; a plain notice keeps the original rhythm.
-    toastTimer.current = setTimeout(() => { setToastMsg(null); setToastAction(null); setToastTone(null); }, action ? 6500 : 3400);
+    toastTimer.current = setTimeout(toastIdle, action ? 6500 : 3400);
   };
   // The toast's one action (Undo, Got it), wherever the line is shown.
   const runToastAction = () => {
     const fn = toastAction && toastAction.fn;
-    setToastMsg(null); setToastAction(null); setToastTone(null); clearTimeout(toastTimer.current);
+    if (toastAction && toastAction.notice) replyNoticeRef.current = null;
+    clearTimeout(toastTimer.current); toastIdle();
     if (fn) fn();
   };
   const endBusyToast = () => {
@@ -10214,8 +10231,42 @@ export default function HostShellV2() {
     // stale stamp here would make this device's own next edit read as someone
     // else's newer write and be refused. A provenance-only patch, not an edit —
     // it goes nowhere near the cloud and shows nothing.
-    if (res && res.ok && res.updatedAt && ev && ev.id) {
+    // CHANGES COMBINE PER ITEM (owner decision 7, 12/5/2026): a refused save
+    // was merged with the other device's copy (lib/api/events, lib/mergePlan),
+    // and `merged` is the plan the account now has. Her copy becomes it, unless
+    // she edited again meanwhile: that edit's own save is merged the same way,
+    // so the merged version is never stamped on a copy that lacks it.
+    // Read from the committed store, not this render's state (patchEvent's rule).
+    if (res && res.ok && res.merged && ev && ev.id) {
+      const list = readCustomEvents();
+      const now = list.find(c => c && c.id === ev.id);
+      if (now && sameEventContent(now, ev)) {
+        const next = list.map(c => (c && c.id === ev.id) ? res.merged : c);
+        const saved = saveCustomEvents(next, { reason: 'hostshell:merged-save', eventId: ev.id });
+        if (saved && saved.ok) { committedCustomSnapshot.current = JSON.stringify(next); setCustoms(next); }
+      }
+    } else if (res && res.ok && res.updatedAt && ev && ev.id) {
       setCustoms(list => list.map(c => (c && c.id === ev.id) ? { ...c, _cloudUpdatedAt: res.updatedAt } : c));
+    }
+    // Where both devices changed the same thing, the merge kept one: said, never silent.
+    // A guest's reply both changed is the other device's (it may be the guest's
+    // own answer): said with both values, and "Use mine" puts hers back.
+    const both = res && res.ok ? bothChangedLine(res.collisions) : null;
+    const replies = res && res.ok && Array.isArray(res.replies) && res.replies.length ? res.replies : null;
+    const said = [replies ? repliesChangedLine(replies) : null, both].filter(Boolean).join(' ');
+    if (said && !replies) toast(said);
+    if (said && replies) {
+      const notice = { msg: said, action: { label: 'Use mine', notice: true, fn: () => {
+        const L = patchLatestRef.current;
+        if (!L || !ev || L.eventId !== ev.id) { replyNoticeRef.current = notice; toast('Open that plan to put your answer back.'); return; }
+        // A reply that changed again since is never overwritten: kept, and said.
+        const { patch, skipped } = keepMyReplies(L.event, replies);
+        const again = answeredAgainLine(skipped);
+        if (skipped.length === replies.length) { toast(again); return; }
+        L.patchEvent(patch, (replies.length - skipped.length === 1 ? 'Your answer is back.' : 'Your answers are back.') + (again ? ' ' + again : ''));
+      } } };
+      replyNoticeRef.current = notice;
+      toast(notice.msg, notice.action, null, { sticky: true, dismiss: true });
     }
     if (res && res.ok) { syncCueShown.current = false; return; }
     // A refusal is an answer, told once: what happened, and where the edit is.
@@ -10373,7 +10424,8 @@ export default function HostShellV2() {
     // The asks this write sets down are saved IN it (cause 2), before the Undo
     // snapshot below, so the answer's Undo restores the ask with the answer.
     const carried = carrySettled(obj, event, pendingSatisfiedRef.current);
-    obj = carried.obj;
+    // Any price entered on an item settles its two-price ask (lib/mergePlan).
+    obj = settlePaidConflicts(event, carried.obj);
     const undoable = !!msg && !(opts && opts.noUndo);
     let undoPrev = null;
     if (undoable) { undoPrev = {}; for (const k of Object.keys(obj || {})) undoPrev[k] = event[k]; }
@@ -10514,6 +10566,7 @@ export default function HostShellV2() {
     }
     return { ok: true };
   };
+  patchLatestRef.current = { patchEvent, eventId, event };
 
   // ── Guest replies land here. TWO sources, ONE merge (the ORIGINAL's
   // name-match rules: exact → last+first(≥3) → first-only(≥4)):
@@ -16713,7 +16766,7 @@ export default function HostShellV2() {
         <GuestsKitV2 event={event} page={guestsKitPage} sample={!eventIsTheHostsOwn}
           backTo={(() => { const f = sheet.from; return f ? (f.kind === 'guests-kit' ? GUESTS_KIT_TITLE[f.page] : f.kind === 'guests' ? GUESTS_KIT_TITLE.guests : f.kind === 'sections' ? 'All sections' : PART_TITLE[f.kind === 'parts-kit' ? f.page : PART_OF_KIND[f.kind]] || 'Back') : 'Your plan'; })()}
           onBack={closeSheet}
-          status={toastMsg ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction } : null}
+          status={toastMsg ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction, dismiss: toastMeta.dismiss ? dismissReplyNotice : null } : null}
           push={(pg) => setSheet((s) => ({ kind: 'guests-kit', page: pg, from: s && s.kind === 'guests' ? { kind: 'guests-kit', page: 'guests', from: s.from } : s }))}
           openSheet={kitSheetForDoor(sheet)}
           qr={sheet.kind === 'guests-kit' && sheet.qr && qrDataUrl ? { dataUrl: qrDataUrl, onShare: shareInviteLink, onDone: closeSheet } : null}
@@ -16842,7 +16895,7 @@ export default function HostShellV2() {
             // A docked step card holds the step's action (live check of #393).
             cardOwnsAction={!!besideTask}
             // Under a card (below 1024) the page is out of reach, so the shell keeps the line.
-            status={toastMsg && !partsUnder ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction } : null}
+            status={toastMsg && !partsUnder ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction, dismiss: toastMeta.dismiss ? dismissReplyNotice : null } : null}
             foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} spend={spend}
             engine={engineFor(partPage)}
             costRows={hostRows.map(r => ({ ...r, go: r.kind === 'budget' ? pay(r.budgetRowIds[0]) : r.kind === 'vendors' ? legacy('vendors', { focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : r.kind === 'space' ? over({ kind: 'space' }) : legacy('budget') }))}
@@ -25340,6 +25393,7 @@ export default function HostShellV2() {
                                         );
                                       })()}
                                       {storeLine ? <span className="v-meta f-store">{storeLine}</span> : null}
+                                      {(event.paidConflicts || {})[it.id] ? <span className="v-meta f-warn" data-paid-conflict-row={it.id}>Two prices entered · tap to pick one</span> : null}
                                     </>
                                   )}
                                 </span>
@@ -25532,6 +25586,27 @@ export default function HostShellV2() {
                                   </div>
                                 )}
                               </div>
+                              {/* TWO PRICES, ONE ON EACH DEVICE (owner decision 7, 12/5/2026):
+                                  the merge kept both and counts the estimate until she
+                                  picks (lib/mergePlan resolvePaidConflict). */}
+                              {(event.paidConflicts || {})[it.id] ? (
+                                <div className="plist" data-paid-conflict={it.id}>
+                                  <div className="prow mine">
+                                    <div className="k">
+                                      <div className="t">Two prices were entered</div>
+                                      <div className="m">One on each device. Until you pick, your list uses the estimate.</div>
+                                    </div>
+                                  </div>
+                                  <div className="chips">
+                                    {(((event.paidConflicts[it.id] || {}).amounts) || []).filter(n => typeof n === 'number').map((n, k) => (
+                                      <button key={k} type="button" className="mini" onClick={() => {
+                                        setTuneCost(paidText(n));
+                                        patchEvent(resolvePaidConflict(event, it.id, n), name + ' — kept $' + n.toFixed(2) + ' as what you paid.');
+                                      }}>Keep ${n.toFixed(2)}</button>
+                                    ))}
+                                  </div>
+                                </div>
+                              ) : null}
                               <label className="fo-cap" htmlFor={'paid-' + it.id}>What you paid · optional</label>
                               <input id={'paid-' + it.id} className="field fo-paid" type="number" min="0" inputMode="decimal" placeholder="$ paid"
                                 aria-label={'What you paid for ' + name}
@@ -29597,6 +29672,7 @@ export default function HostShellV2() {
           {toastMeta.busy && <span className="busy-dot" aria-hidden="true" data-toast-busy />}
           {toastMeta.title ? <div>{toastMsg}</div> : toastMsg}
           {toastAction && <button className="toast-undo" onClick={runToastAction}>{toastAction.label || 'Undo'}</button>}
+          {toastMeta.dismiss && <button className="toast-undo" onClick={dismissReplyNotice}>Got it</button>}
         </div>
       )}
 

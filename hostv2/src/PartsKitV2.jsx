@@ -275,7 +275,7 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
   const a = actions || {};
   const line = status ? (
     <p className={status.ok ? 'done' : 'fine'} role="status" aria-live="polite" data-done>
-      {status.msg}{status.action && <> <button className="link" onClick={status.onAction}>{status.action}</button></>}
+      {status.msg}{status.action && <> <button className="link" onClick={status.onAction}>{status.action}</button></>}{status.dismiss && <> <button className="link" onClick={status.dismiss}>Got it</button></>}
     </p>
   ) : null;
   const nav = (acts) => (<>
