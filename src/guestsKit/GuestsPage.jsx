@@ -1,4 +1,4 @@
-// hostv4 GUESTS, step 1 (owner, 11/25/2026: "start the guests flow in hostv4").
+// GUESTS, step 1 (owner, 11/25/2026: "start the guests flow in hostv4").
 // The approved prototype's Guests page, against the feature map
 // (hostv2/test/guestFeatureMap.json). This step builds:
 //   - the questions, one at a time at the top until answered: about how many,

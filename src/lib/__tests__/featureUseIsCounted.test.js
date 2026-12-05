@@ -14,7 +14,7 @@ const shell = fs.readdirSync(SRC).filter((f) => /\.(jsx|js)$/.test(f))
   .map((f) => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n');
 // SHARED BY BOTH SHELLS (11/25/2026): some moments fire from a lib/ module the
 // host app imports (guestUpdatesKit holds the update post and the reply, for
-// hostv2 and hostv4). Such a module counts only while the host app imports it,
+// hostv2). Such a module counts only while the host app imports it,
 // so an event fired from a file nothing ships still fails here.
 const LIB = path.join(__dirname, '..');
 const sharedFiring = ['guestUpdatesKit.js'].filter((f) => shell.includes(`@app/lib/${f.replace(/\.js$/, '')}'`));

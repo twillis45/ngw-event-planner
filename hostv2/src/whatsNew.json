@@ -11,6 +11,24 @@
   },
   {
     "date": "2026-12-05",
+    "through": "v2026.12.05.13",
+    "headline": "Long event names no longer push the question under the bottom bar",
+    "bullets": [
+      "On your phone, when your event’s name runs to three lines, a question in Next step now opens with all of its answers above the bottom bar. Before, the last answers could sit under the bar until you scrolled.",
+      "Once the large name scrolls away, the name shows on one line at the top. Tap it to go back to the top.",
+      "Search stays at the top right while the name is up there, so it’s always one tap away. It also sits at the same height on every tab now."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.11",
+    "headline": "Store prices are easier to find",
+    "bullets": [
+      "On your shopping list, the button beside “Prices: typical” now says “Check a store near you.” It opens the same choice as before: typical prices, or prices from a store near you. Once you pick a store, the button says “Change.”"
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "through": "v2026.12.05.9",
     "headline": "Search is one tap away on every phone screen",
     "bullets": [

@@ -31,7 +31,7 @@ const daysTo = (dateStr, now = new Date()) => {
 export const DAY_BEFORE_WINDOW = { from: 0, to: 2 };
 
 // THE DAY BEFORE HAS THE WEATHER (owner, 11/26/2026). One name for the day's
-// forecast row, read by hostv2's plan and hostv4's The Day alike.
+// forecast row, read by hostv2's plan.
 export const dayWeatherLabel = (daysOut) => (daysOut === 1 ? 'Tomorrow’s weather' : 'The day’s weather');
 
 // `forecast` is the LIVE forecast row for the event day (hostv2's dayWx); the

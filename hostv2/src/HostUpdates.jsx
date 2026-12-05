@@ -17,9 +17,9 @@ const when = (iso) => {
   try { return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch { return ''; }
 };
 const guests = (n) => `${n} guest${n === 1 ? '' : 's'}`;
-// THE ONE POST PATH (11/21/2026, shared with hostv4 11/25/2026): the Guest
+// THE ONE POST PATH (11/21/2026): the Guest
 // list box below, the trip details draft's "Post to everyone's invite" and
-// hostv4's Updates page all post through lib/guestUpdatesKit, with the same
+// the Guests kit's Updates page all post through lib/guestUpdatesKit, with the same
 // limits, the same second tap before an email, and the same answers.
 const failedLine = updatesFailedLine;
 const limitLine = updatesLimitLine;

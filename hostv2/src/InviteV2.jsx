@@ -82,8 +82,7 @@ function markUrlFor(event) {
 // collected: no Peanut/Milk/Fish/Soy/Sesame, and "Egg" matched nothing
 // downstream. ALLERGENS is the FDA "big-9". DIET_RULES are preferences/rules
 // (a preference is softer than the same-named allergen — the host sees both).
-// The meal, diet and allergen lists are lib/dietOptions (11/25/2026), shared
-// with the host's guest sheet in hostv4.
+// The meal, diet and allergen lists are lib/dietOptions (11/25/2026).
 const ACCESS_NEEDS = ['Step-free / wheelchair', 'Needs an accessible seat'];
 
 
