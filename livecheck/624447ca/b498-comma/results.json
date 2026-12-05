@@ -1,0 +1,47 @@
+[
+ {
+  "k": "G1 add box has \"Email or phone\" under the name dark @390",
+  "ok": true,
+  "contactShown": true,
+  "label": "Email or phone (optional)",
+  "gapPx": 10
+ },
+ {
+  "k": "G2 pasted lines preview with contact split from the name dark @390",
+  "ok": true,
+  "err": null,
+  "preview": [
+   "Ana Diaz ana@example.com",
+   "Ben Lee 555-0142: that number looks short; it needs 10 digits."
+  ],
+  "saved": [
+   [
+    "Ana Diaz",
+    "ana@example.com",
+    ""
+   ],
+   [
+    "Ben Lee",
+    "",
+    "555-0142"
+   ]
+  ]
+ },
+ {
+  "k": "G3 \"Add email or phone\" opens on Phone, right under Name dark @390",
+  "ok": true,
+  "joReach": "Add email or phone",
+  "patReachCount": 0,
+  "phoneFocused": true,
+  "phoneBelowNamePx": 99
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0,
+  "abortedWrites": {
+   "POST o4511174955565056.ingest.us.sentry.io": 3
+  }
+ }
+]

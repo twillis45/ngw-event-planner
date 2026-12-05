@@ -16,6 +16,7 @@ const BASE = 'https://events.noguessworksystems.com/hostv2/';
 const EV = { id: 'e2e-test-contact-name', name: 'E2E_TEST_ Supper at ours', type: 'Dinner Party', date: '2099-12-31', startTime: '19:00', createdAt: '2026-11-20',
   venue: 'The Willow Room', guestEstimate: 12, guestCountSource: 'host', guestMode: 'list', guestModeSource: 'host',
   plusOnePolicy: 'plus_one_ok', kidsPolicy: 'adults_only', rsvpDeadline: '2099-12-20', vendors: [], budget: [], timeline: [], guests: [] };
+const EV_PASTE = { ...EV, id: 'e2e-test-contact-paste', guests: [{ id: 'g0', name: 'Dana Wu', rsvp: '', email: 'dana.wu@example.com' }] };   /* the spec seeds one guest so the Add names sheet exists */
 const EV_ROWS = { ...EV, id: 'e2e-test-contact-rows', guests: [{ id: 'g1', name: 'Jo Park', rsvp: '' }, { id: 'g2', name: 'Pat Kim', rsvp: '', email: 'pat.kim@example.com' }] };
 const rows = []; let bad = 0; const allErrs = []; let sends = 0; const writes = {};
 const rec = (k, ok, info) => { rows.push({ k, ok, ...info }); if (!ok) bad++; console.log((ok ? 'ok   ' : 'BAD  ') + k + ' ' + JSON.stringify(info)); };
@@ -53,6 +54,8 @@ const saved = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv
       const a = await name.boundingBox().catch(() => null); const c = await contact.boundingBox().catch(() => null); const gap = a && c ? Math.round(c.y - (a.y + a.height)) : null;
       await p.screenshot({ path: `${OUT}/add-box-${theme}-${vp[0]}.jpg`, type: 'jpeg', quality: 70 });
       rec(`G1 add box has "Email or phone" under the name ${at}`, vis && label === 'Email or phone (optional)' && gap !== null && gap >= 0 && gap <= 24, { contactShown: vis, label, gapPx: gap });
+      await ctx.close(); }
+    { const { ctx, p, kit } = await boot(b, vp, theme, EV_PASTE);
       // G2 paste preview
       let err = null; let prev = []; let after = null;
       try { await kit.getByRole('button', { name: 'Add names' }).first().click({ timeout: 6000 }); await p.waitForTimeout(600);
@@ -60,7 +63,7 @@ const saved = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv
         prev = (await sheet.locator('[data-paste-preview] .row').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
         await p.screenshot({ path: `${OUT}/paste-preview-${theme}-${vp[0]}.jpg`, type: 'jpeg', quality: 70 });
         await sheet.getByRole('button', { name: 'Add 2 guests' }).click({ timeout: 5000 }); await p.waitForTimeout(900);
-        after = (await saved(p)).map((g) => [g.name, g.email || '', g.phone || '']);
+        after = (await saved(p)).slice(1).map((g) => [g.name, g.email || '', g.phone || '']);
       } catch (e) { err = String(e.message).split('\n')[0].slice(0, 160); }
       const ana = prev[0] || '', ben = prev[1] || '';
       const split = prev.length === 2 && /Ana Diaz/.test(ana) && /ana@example\.com/.test(ana) && /Ben Lee/.test(ben) && /555-0142/.test(ben);
