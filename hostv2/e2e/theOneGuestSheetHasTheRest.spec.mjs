@@ -71,7 +71,9 @@ test('Helping with names her job; the nudge row says how the last one went and o
   await expect(sheet.locator('[data-helping]')).toHaveText('Helping with: Bring the pies');
   const nudge = sheet.locator('[data-nudge-one]');
   await expect(nudge).toContainText('Nudge Ava');
-  await expect(nudge).toContainText(/Nudged Nov 25 · text opened on your phone/);
+  // MIGRATED (coordinator ruling, 12/4/2026): a text is her mark, so the row
+  // says "texted by you" (lib/inviteBatch TEXTED_BY_YOU), not the phone tap.
+  await expect(nudge).toContainText(/Nudged Nov 25 · texted by you/);
   await nudge.click();
   const ns = kit.locator('.gk-sheet[data-nudge-only="g2"]');
   await expect(ns).toBeVisible();

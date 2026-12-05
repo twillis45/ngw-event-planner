@@ -35,6 +35,15 @@ Before that, 2026-11-02 (sixtieth entry:
     4. Where pending guests sit on the Guests page, and how approve or decline reads.
 - **RSVP contact line wording:** the owner is choosing a new line. "Only your host sees it" (`hostv2/src/InviteV2.jsx`, "How to reach you — optional") is wrong when there are co-hosts. The coordinator will send the chosen line to build.
 
+## December 5, 2026 — a texted invite carries her own link (branch `text-invites-carry-her-link`, not merged, nothing applied)
+
+- **Owner GO (12/5, 2:20 AM EST, via the coordinator):** closes the Dec 4 entry's "text/SMS invites still carry the shared link".
+- **Server:** `POST /api/events/{id}/communication/guest-links` `{guest_ids}` → `{links: {guest_id: token}}` (`routers/communication.py`). Signed in, `_assert_event_access(claim=False)` (asking never claims an unowned event). A token only for a guest on the SAVED event with a phone on her row, the same token her email carries (`guest_links.link_token`). `{}` before 036 or for an unsaved event. At most 1000 ids. Logs nothing about guests. **No migration.**
+- **Client:** `commApi.guestLinks`; `sendKit.useGuestLinks` asks once when a send sheet is ready; `inviteBatch.smsHref(guest, body, own)` writes her link via `herLinkIn` (the JS twin of `her_link_in`). Wired: `SendSheet` (the text list and "one guest at a time") and `NudgeSheet`, through `TextQueue`'s `own`. While asking, on failure or with no token: the shared link, never a blocked text.
+- **Unchanged on purpose:** the Updates page "Text it" broadcast and Share keep the shared link. The legacy hostv2 `InviteToTheList` / `NudgeTheList` (not the kit) are not wired.
+- **Tests (all red first):** `backend/tests/test_text_invites_carry_her_link.py` (8), `src/lib/__tests__/textInvitesCarryHerLink.test.js` (10, with a sweep), `hostv2/e2e/textInvitesCarryHerLink.spec.mjs` (6, at 390 and 1194; sms: links captured, never followed).
+- **Still open:** a reply through the shared link (Share, a forwarded text) with a different name AND a different phone still makes a second row.
+
 ## December 4, 2026 — a reply through her own invite keeps her row (branch `reply-keeps-the-invited-guest`, not merged, nothing applied)
 
 - **Owner bug (12/4):** "Host sent invite by email and guest put different name and contact information. App picked it up as new guest."

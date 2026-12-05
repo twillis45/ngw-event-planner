@@ -78,6 +78,7 @@ export const test = base.extend({
   shellOld: [false, { option: true }],
   partsOld: [false, { option: true }],
   page: async ({ page, guestsOld, shellOld, partsOld }, use) => {
+    hear(page);
     if (guestsOld || shellOld || partsOld) {
       const go = page.goto.bind(page);
       page.goto = (url, opts) => {
@@ -236,8 +237,57 @@ export const hasRail = (viewport) => !!viewport && viewport.width >= RAIL_MIN_WI
 //
 // Typically settles in ~300ms against a fixed 1900ms, and it is DETERMINISTIC:
 // a slow machine waits longer instead of failing, a fast one stops waiting.
-export const settled = (page) =>
+//
+// AND WHEN IT DOES NOT START, IT SAYS WHY (12/4/2026). Two screens have no
+// `.app` under them: the crash screen (ErrorBoundary.jsx) and the load
+// failure (main.jsx, a code chunk that never arrived). Both carry
+// data-app-failed. On either, settled() stops at once and names the screen,
+// with the page errors and failed requests the page fixture heard; a plain
+// timeout reports what was on screen. Before this, both waited out 20s and
+// said "Timeout 20000ms exceeded" — which is all fiftyHostsHeroClears host 40
+// left behind in matrix 6 (settledSaysWhyTheAppDidNotStart.spec.mjs).
+const heard = new WeakMap();
+const hear = (page) => {
+  const log = [];
+  const add = (line) => { log.push(line); if (log.length > 12) log.shift(); };
+  page.on('pageerror', (e) => add('pageerror: ' + String((e && e.message) || e).slice(0, 200)));
+  page.on('console', (m) => { if (m.type() === 'error') add('console.error: ' + m.text().slice(0, 200)); });
+  page.on('requestfailed', (r) => add('requestfailed: ' + r.url() + ' ' + ((r.failure() && r.failure().errorText) || '')));
+  heard.set(page, log);
+};
+const whatItSaw = async (page) => {
+  const seen = await page.evaluate(() => {
+    const sp = document.querySelector('.splash');
+    const app = document.querySelector('.app');
+    return {
+      url: location.href,
+      ready: document.readyState,
+      splash: sp ? sp.className + ' opacity=' + getComputedStyle(sp).opacity : null,
+      appText: app ? (app.innerText || '').trim().length : null,
+      page: (document.body.innerText || '').trim().slice(0, 300),
+      worker: !!(navigator.serviceWorker && navigator.serviceWorker.controller),
+    };
+  }).catch((x) => ({ evaluateFailed: String(x).slice(0, 200) }));
+  const log = heard.get(page) || ['(this page was not made by the fixture; nothing heard)'];
+  return 'settled() saw: ' + JSON.stringify(seen) + '\nit heard:\n  ' + (log.length ? log.join('\n  ') : '(nothing)');
+};
+export const settled = async (page) => {
+  let got;
+  try {
+    got = await settledOnce(page);
+  } catch (e) {
+    e.message += '\n' + await whatItSaw(page);
+    throw e;
+  }
+  const v = await got.jsonValue();
+  if (v === true) return;
+  const screen = v.kind === 'load' ? 'load-failure screen (main.jsx)' : 'crash screen (ErrorBoundary.jsx)';
+  throw new Error(`settled(): the app did not start; it shows its ${screen}: "${v.text}"\n${await whatItSaw(page)}`);
+};
+const settledOnce = (page) =>
   page.waitForFunction(() => {
+    const failed = document.querySelector('[data-app-failed]');
+    if (failed) return { kind: failed.getAttribute('data-app-failed'), text: (failed.innerText || '').trim().slice(0, 200) };
     const sp = document.querySelector('.splash');
     if (sp) {
       // A leaving splash is transparent but still swallows taps until it
@@ -278,6 +328,10 @@ export const sheetSettled = (page, timeout = 15_000) =>
     const cs = getComputedStyle(sh);
     if (cs.display === 'none' || cs.visibility === 'hidden') return false;
     if (parseFloat(cs.opacity) < 0.99) return false;        // still sliding in
+    // The fade ends before the travel does (12/4/2026: at opacity 0.99 the
+    // rise still had ~20% of its run left; aTurnSettlesBeforeItIsMeasured), so
+    // the sheet's own finite animations must have finished too.
+    if (sh.getAnimations().some((a) => a.playState === 'running' && Number.isFinite(a.effect?.getComputedTiming().endTime))) return false;
     return (sh.innerText || '').trim().length > 40;          // and it has content
   }, null, { timeout });
 
@@ -355,6 +409,28 @@ export const partStep = async (page, part, key) => {
   const step = kit.locator(`[data-path] [data-step="${key}"]`);
   await step.waitFor({ state: 'visible', timeout: 10_000 });
   return step;
+};
+
+// A STORE PICKED, AND EVERY GROUP OPEN (12/4/2026). Picking a store in the
+// Prices sheet closes it and re-prices the list. Clicking every group header in
+// one blind pass at that moment raced the re-render under a loaded run: a
+// header clicked before the list settled was toggled shut again (or toggled an
+// already open group), and the priced rows were never on the page (the
+// full-matrix failures in whatItActuallyPriced and aStoreWithNoBar). So: wait
+// until the list's price line names the store, then open only the groups still
+// shut, one at a time, and prove none is left shut.
+export const storePicked = async (page, store, timeout = 10_000) => {
+  await expect(page.locator('.sheet').last().locator('[data-price-line]')).toContainText(store, { timeout });
+  await sheetSettled(page);
+};
+export const openEveryGroup = async (page) => {
+  const list = page.locator('.sheet').last();
+  const shut = list.locator('.fgroup:not(.open)');
+  for (let n = await shut.count(); n > 0; n -= 1) {
+    await shut.first().locator('.fg-head').click();
+    await expect(shut).toHaveCount(n - 1);
+  }
+  await expect(shut).toHaveCount(0);
 };
 
 // THE FOOD SHEET, ONE TAP DOWN FROM THE FOOD PAGE (flip triage, 12/2/2026).
@@ -539,8 +615,15 @@ export const openEventsSheet = async (page, opts = {}) => {
   await anyDoor(page);
   // The new shell (the default since 12/1/2026): her plan's name at the top of
   // the sidebar opens her plans (UX_13 §1). Behind ☰ where the sidebar slides in.
+  // A phone held sideways (the short band, data-shortside) packs the sidebar and
+  // keeps the name once, on the board's title, as the phone does: it is the door.
   const plan = page.locator('[data-shell-plan]');
-  if (await plan.count()) {
+  const shortSide = (await page.locator('.stagewrap[data-shortside="1"]').count()) > 0;
+  if (shortSide) {
+    await closeKitLayer(page);
+    if (await page.locator('.sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
+    await page.locator('[data-shell-side] [data-shell-place="next"]').click({ timeout });
+  } else if (await plan.count()) {
     await closeKitLayer(page);
     await openShellMenu(page, timeout);
     await plan.first().click({ timeout });
@@ -923,3 +1006,18 @@ export const contrastOf = (locator) => locator.evaluate(async (el) => {
   const large = size >= 24 || (size >= 18.66 && weight >= 700);
   return { ratio: Math.round(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)) * 100) / 100, need: large ? 3 : 4.5, size };
 });
+
+// THE MESSAGES APP, STOOD IN FOR (12/4/2026). On a phone an sms: link opens
+// Messages and the page lives on; headless Chromium instead holds the page on
+// the external hand-off and later taps go nowhere. This stops the hand-off
+// only (React's own click handlers still run) and keeps each href it stopped,
+// so a spec can say what was opened. Call it once the page is loaded.
+export const standInForMessages = (page) => page.evaluate(() => {
+  if (window.__smsOpened) return;
+  window.__smsOpened = [];
+  window.addEventListener('click', (x) => {
+    const a = x.target && x.target.closest && x.target.closest('a[href^="sms:"]');
+    if (a) { x.preventDefault(); window.__smsOpened.push(a.getAttribute('href')); }
+  }, true);
+});
+export const smsOpened = (page) => page.evaluate(() => window.__smsOpened || []);

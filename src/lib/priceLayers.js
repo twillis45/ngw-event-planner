@@ -163,6 +163,8 @@ export function priceForLine({ purchase, range, state, storeIndex } = {}) {
       exact: p,
       total: t ? t.total : null,
       packs: t ? t.packs : null,
+      // Sold by weight: no whole packs, so no "N × pack" arithmetic to print.
+      byWeight: t ? !!t.byWeight : null,
       math: t ? t.because : null,
       band: t && t.band ? t.band : null,
       size: hit.size || null,
@@ -274,6 +276,8 @@ export function layerForLine({ purchase, geoBasis, storeIndex } = {}) {
       // estimate when it is not is behaving correctly in both cases.
       total: t ? t.total : null,
       packs: t ? t.packs : null,
+      // Sold by weight: no whole packs, so no "N × pack" arithmetic to print.
+      byWeight: t ? !!t.byWeight : null,
       // The arithmetic, written out. A total a host cannot check against the
       // shelf is a total they have to take on faith, and this layer's whole
       // claim is that it does not require faith.

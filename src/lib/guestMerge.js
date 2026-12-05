@@ -45,6 +45,8 @@
 //   added    — new rows appended
 //   yesCount — guests this merge changed or added whose final rsvp === 'Yes' (once each)
 //   withdrawn — rows cleared or removed because the guest deleted her reply
+import { randomId } from './eventIds';
+
 // Extracted so any caller resolving a free-text name against the guest list
 // (RSVP merge here, helper/owner-assignment resolution in
 // helperResponsibility.js) shares the exact same match rules — see the
@@ -412,7 +414,7 @@ export function mergeGuestReplies(existingGuests, submissions, opts = {}) {
       const maybe = likelySameGuest(guests, full);
       guests.push({
         ...(maybe ? { maybeSameAs: maybe.id } : {}),
-        id: opts.makeId ? opts.makeId(sub) : 'g-rsvp-' + (sub.idempotencyKey || Math.random().toString(36).slice(2, 10)),
+        id: opts.makeId ? opts.makeId(sub) : 'g-rsvp-' + (sub.idempotencyKey || randomId(8)),
         name: full,
         group: 'Friends',
         rsvp: sub.rsvp || '',

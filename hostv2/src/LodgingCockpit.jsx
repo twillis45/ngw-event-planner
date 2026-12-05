@@ -60,6 +60,7 @@ import { refreshEventPass, subscribePassEntitlements, serverPassHeld } from '@ap
 import { isSupabaseConfigured, supabase } from '@app/lib/supabaseClient';
 import { saveEvent as cloudSaveEvent } from '@app/lib/api/events';
 import { recordSaveResult, getEventSyncStatus, SYNC_STATUS_LABEL } from '@app/lib/api/syncState';
+import { randomId } from '@app/lib/eventIds';
 
 // ─── THE WORKED EXAMPLE (2026-08-04) ───────────────────────────────────────
 // A fresh device has an empty store (localStorage is per origin), so a phone on
@@ -931,7 +932,7 @@ function Looking({ event, patch }) {
 
     const before = event.lodgingOptions || [];
     const next = cands.map((c, i) => normalizeLodgingOption({
-      id: 'lodge-' + Math.random().toString(36).slice(2, 8),
+      id: 'lodge-' + randomId(6),
       // Airbnb's type+place pattern rather than "Option 1" — the paste has to
       // visibly produce something, or the host has no reason to believe it worked.
       url: c.url, label: lodgingTitleFor(c), beds: c.beds, sleeps: c.sleeps, amenities: c.amenities,
@@ -1259,7 +1260,7 @@ function Looking({ event, patch }) {
     }
     const before = event.lodgingOptions || [];
     const next = keep.map((c, i) => normalizeLodgingOption({
-      id: 'lodge-' + Math.random().toString(36).slice(2, 8),
+      id: 'lodge-' + randomId(6),
       url: c.url, label: lodgingTitleFor(c), beds: c.beds, sleeps: c.sleeps, amenities: c.amenities,
       amenitiesAbsent: c.amenitiesAbsent,
       // A Google hotel has no url, so its door cannot be derived later.

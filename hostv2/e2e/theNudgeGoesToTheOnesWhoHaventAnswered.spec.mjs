@@ -14,6 +14,7 @@
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
 import { dateIn, settled, sheetSettled, openSectionByName, openPartMore, goToStage, withGuestsOld } from './fixtures.mjs';
+import { litButtons } from './tripDetailsFixture.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_RSVPSYNC_PORT || 5277));
 const PROJECT = 'https://rsvpsync.supabase.co';
@@ -139,16 +140,38 @@ test('the batch emails the unanswered, skips the recently nudged, and texts go i
   const href = await one.getAttribute('href');
   expect(href.startsWith('sms:4105550102?&body=')).toBe(true);
   expect(decodeURIComponent(href.split('body=')[1]).startsWith('Hi Jordan, just a friendly nudge')).toBe(true);
+  // MIGRATED (coordinator ruling, 12/4/2026: a nudge text counts when she
+  // marks it sent; opening messages proves nothing, UX_07/UX_08): Text opens
+  // messages and records nothing; "Mark sent" records it, with Undo.
+  const nudgeTaps = () => page.evaluate(() => (window.__NGW_TRACK__ || []).filter((t) => /^nudge_/.test(t.event)));
   await one.click();
+  await expect(block.locator('[data-nudge-text-queue]')).toContainText('1 of 1: Jordan Ellis');
+  expect((await saved(page)).guests.find((g) => g.id === 'g2').nudgedAt).toBeUndefined();
+  expect((await nudgeTaps()).map((t) => t.event)).toEqual(['nudge_sent']);
+  await expect.poll(() => page.evaluate(litButtons)).toEqual(['Mark sent']);
+  await block.locator('[data-nudge-text-mark]').click();
   await expect(block).toContainText('That’s everyone with only a phone number.');
+  await expect.poll(async () => (await saved(page)).guests.find((g) => g.id === 'g2').nudgedVia).toBe('text');
 
   // Counted (owner, 11/20/2026: the six events), from the dev tap: one
   // nudge_sent for the run with counts only, one nudge_text_sent per text.
-  const tapped = await page.evaluate(() => (window.__NGW_TRACK__ || []).filter((t) => /^nudge_/.test(t.event)));
-  expect(tapped).toEqual([
+  expect(await nudgeTaps()).toEqual([
     { event: 'nudge_sent', emailed: 2, email_failed: 0, capped: false, texts_queued: 1, skipped_recent: 1 },
     { event: 'nudge_text_sent' },
   ]);
+
+  // Undo takes the mark back (the shell's one nudgedEdit undo), and the queue
+  // steps back to Jordan; marked again, it holds.
+  const done = block.locator('[data-text-marked]');
+  await expect(done).toContainText('Jordan Ellis marked sent by you.');
+  await done.locator('[data-undo-sent]').click();
+  await expect(done).toHaveCount(0);
+  await expect.poll(async () => (await saved(page)).guests.find((g) => g.id === 'g2').nudgedAt).toBeUndefined();
+  await expect(block.locator('[data-nudge-text-queue]')).toContainText('1 of 1: Jordan Ellis');
+  expect((await nudgeTaps()).map((t) => t.event)).toEqual(['nudge_sent', 'nudge_text_sent', 'nudge_text_undone']);
+  await one.click();
+  await block.locator('[data-nudge-text-mark]').click();
+  await expect(block).toContainText('That’s everyone with only a phone number.');
 
   const ev = await saved(page);
   const by = Object.fromEntries(ev.guests.map((g) => [g.id, g]));
@@ -165,7 +188,9 @@ test('the batch emails the unanswered, skips the recently nudged, and texts go i
   await sheetSettled(page);
   await expect(page.locator('[data-guest-nudged="g1"]')).toHaveText(/^Nudged [A-Z][a-z]{2} \d{1,2} · emailed — Delivered$/, { timeout: 10_000 });
   const jordan = page.locator('[data-guest-nudged="g2"]');
-  await expect(jordan).toHaveText(/^Nudged [A-Z][a-z]{2} \d{1,2} · text opened on your phone$/);
+  // MIGRATED (coordinator ruling, 12/4/2026): a text is her mark, so the row
+  // says "texted by you" (lib/inviteBatch TEXTED_BY_YOU), not the phone tap.
+  await expect(jordan).toHaveText(/^Nudged [A-Z][a-z]{2} \d{1,2} · texted by you$/);
   await expect(jordan).not.toContainText(/sent/i);
   await expect(page.locator('[data-guest-nudged="g6"]')).toHaveCount(0);
 });

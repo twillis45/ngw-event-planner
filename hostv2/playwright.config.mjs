@@ -9,11 +9,33 @@ import { previewUrl } from './deployBase.mjs';
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Its own viewport, 1194x834, dark and light (the receipt opens in the detail pane, owner design R2, 12/5/2026).
+  '**/aReceiptOpensInThePane.spec.mjs',
+  // Its own viewports, 390x844 and 1194x834 (nothing shows around a pinned bar, live check 12/5/2026).
+  '**/nothingShowsAroundAPinnedBar.spec.mjs',
+  // Its own viewports, 390 and 1194, on its own 5277 bundle (the sign-in work runs once, live check 12/5/2026).
+  '**/theSignInWorkRunsOnce.spec.mjs',
+  // Its own viewports, 390 and 1194, on the 5244 synctest bundle (two devices' checks combine, owner decision 7, 12/5/2026).
+  '**/twoDevicesChecksCombine.spec.mjs',
+  // Its own viewports, 390 and 1194, on the 5244 synctest bundle (a reply changed on two devices is said, owner decision 7, 12/5/2026).
+  '**/aReplyChangedOnTwoDevicesIsSaid.spec.mjs',
+  // Its own viewports, 390 and 1194, on its own 5277 bundle (an edit from another device arrives on return, 12/5/2026).
+  '**/anEditFromAnotherDeviceArrivesOnReturn.spec.mjs',
+  // Its own viewports, 390x844 and 1194x834, on its own 5244 bundle too (nothing rests under the bottom bar, live check 12/4/2026).
+  '**/nothingRestsUnderTheBottomBar.spec.mjs',
+  // Its own viewports, 390 and 1194x834, both shells (the over-budget panel sits where you stand, owner 12/4/2026).
+  '**/theOverBudgetPanelSitsWhereYouStand.spec.mjs',
   // Its own viewports, 820 to 1920, dark and light (the iPad pane says what it shows, live check 12/4/2026).
   '**/theIpadPaneSaysWhatItShows.spec.mjs',
   '**/theSweepHoldsTheShell.spec.mjs',
   // Its own viewports, 390 and 1194 (her edited words survive a voice tap; Copy waits like Send, invite audit 12/4/2026).
   '**/theInviteKeepsHerWordsAndItsGate.spec.mjs',
+  // Its own viewports, 390 and 1194 (one Search button on every phone tab, owner-approved renders 12/4/2026).
+  '**/thePhoneHasOneSearchButton.spec.mjs',
+  // Its own viewports, 390 and 1194 (a text counts when she marks it sent, renders r2-7, 12/4/2026).
+  '**/aTextCountsWhenSheMarksItSent.spec.mjs',
+  // Its own viewports, 390 and 1194 (a texted invite carries her own link, owner GO 12/5/2026).
+  '**/textInvitesCarryHerLink.spec.mjs',
   // Its own viewports, 390 and 1194 (the new shell and part pages are the default, 12/1/2026).
   '**/theNewShellIsTheDefault.spec.mjs',
   // Its own viewports, 390, 834, 1194 and 1440 (the RSVP footer flows below the page, live check 12/3/2026).
@@ -92,6 +114,8 @@ const SELF_PINNED = [
   '**/theNewShellKeepsEveryFeature.spec.mjs',
   '**/theNextStepKeepsItsWordBudget.spec.mjs',
   '**/theNewShellsNoticesSitInThePage.spec.mjs',
+  // Pins 860x430, 932x430, 740x360, 667x375 and 375x667 (a phone held sideways wears the shell, 12/4/2026).
+  '**/aPhoneOnItsSideWearsTheShell.spec.mjs',
   // Pins 1194x834, 834x1194 and their neighbours (the iPad shell, ?shell=new,
   // S2/S3; owner 11/29/2026, UX_13).
   '**/theIpadShellHasASidebar.spec.mjs',

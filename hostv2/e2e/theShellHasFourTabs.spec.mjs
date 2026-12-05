@@ -56,8 +56,10 @@ test('Your plan: search, every section, and the board below the fold', async ({ 
   for (const name of ['Guests & invite', 'Food, drinks & supplies', 'Your money', 'Your checklist']) {
     await expect(yp.locator('[data-yp-section]', { hasText: name })).toBeVisible();
   }
-  // Search (the old bar's magnifier) opens the same palette.
-  await yp.getByRole('button', { name: /Search your plan/ }).click();
+  // Search (the old bar's magnifier) is the round button at the top right
+  // (owner, 12/4/2026), and it opens the same palette.
+  await expect(yp.getByRole('button', { name: /Search your plan/ })).toHaveCount(0);
+  await page.locator('[data-phone-search]').click();
   await expect(page.getByRole('dialog').or(page.locator('.palette')).first()).toBeVisible();
 });
 

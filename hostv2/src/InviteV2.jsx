@@ -969,13 +969,32 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
   );
 
   const page = (
-        <section className={'inv2 ' + toneClass + (condensed ? ' answered' : '')} style={twoColumn ? undefined : { paddingTop: 14 }}>
+        // The guest's phone page sits 14px below the top; the host's framed
+        // preview starts on the card itself (coordinator, 12/4/2026: a dark
+        // strip ~15px tall showed above the cream card at 390).
+        <section className={'inv2 ' + toneClass + (condensed ? ' answered' : '')} style={twoColumn || preview ? undefined : { paddingTop: 14 }}>
           {/* ── The stationery — the approved remake: linen stock, letterpress,
               embossed crest, staged reveal, ONE ask, disclosure earned by the
               answer, countdown that condenses but never vanishes. ── */}
           <div className={'inv2-sheet lay-' + (glance ? 'glance' : 'classic')} data-invite-layout={glance ? 'glance' : 'classic'} ref={sheetRef}
             data-pal={colors ? colors.key + (colors.index ? ':' + colors.index : '') : undefined}
-            style={{ ...(colors ? inviteSheetVars(colors) : {}), ...(holdTop != null && rsvp && !submitted && !twoColumn ? { paddingTop: holdTop, justifyContent: 'flex-start' } : {}) }}>
+            // A paper (round 2b, 12/4/2026): its finish, and its foil on or off
+            // (styles.css "THE PAPERS"). Foil on wears the spec's gradient on the
+            // rules where the paper has one; Taupe has none yet, so it reads as
+            // foil off. The name is always the foil's one flat ink.
+            data-paper={colors && colors.finish ? colors.key : undefined}
+            data-finish={colors && colors.finish ? colors.finish : undefined}
+            data-foil={colors && colors.finish ? (colors.foil && colors.foilGradient ? 'on' : 'off') : undefined}
+            // Round 3 (2c): the metal (labels follow it) and the finish, which
+            // presses the foil only, so foil off presses nothing.
+            data-metal={colors && colors.finish ? colors.metal : undefined}
+            data-press={colors && colors.finish && colors.foil ? colors.press : undefined}
+            style={{ ...(colors ? inviteSheetVars(colors) : {}),
+              ...(colors && colors.finish && colors.foil && colors.foilGradient ? { '--foil': colors.foilGradient } : {}),
+              // A metal's text parts that read --hue-deep (labels, links) take
+              // the label ink; the Yes button's own fill moves to --yes.
+              ...(colors && colors.outline ? { '--outline': colors.outline, '--field': colors.field } : {}),
+              ...(colors && colors.finish && colors.metal !== 'gold' ? { '--hue-deep': colors.hue, '--yes': colors.accent } : {}), ...(holdTop != null && rsvp && !submitted && !twoColumn ? { paddingTop: holdTop, justifyContent: 'flex-start' } : {}) }}>
             {/* The invitation itself. On a phone this wrapper has no box
                 (display:contents) and the column reads exactly as before; at 1024
                 and up it is the left column, beside the reply. */}

@@ -28,7 +28,8 @@ export default class ErrorBoundary extends Component {
   render() {
     if (this.state.error) {
       return (
-        <div style={{
+        // data-app-failed: the e2e settled() stops here and says so (fixtures.mjs).
+        <div data-app-failed="crash" style={{
           position: 'fixed', inset: 0, display: 'flex', flexDirection: 'column',
           alignItems: 'center', justifyContent: 'center', gap: 14, padding: 24,
           textAlign: 'center', background: 'var(--stage)', color: 'var(--carbon-ink)',

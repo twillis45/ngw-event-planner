@@ -136,8 +136,9 @@ test('the price says what it is: "est." until she types what she paid, then "you
   await openShopList(page);
   await expect(turkeyRow(page).locator('.f-price')).toContainText(/\$\d+–\$\d+\s*est\./);
   await expect(foodGroup(page).locator('.fg-sub')).toContainText(/\$\d+–\$\d+ est\.$/);
-  // The rate stays on the closed row (aRateIsNotFree).
-  await expect(turkeyRow(page).locator('.v-meta').first()).toContainText(/\$[\d.]+–\$[\d.]+\/lb/);
+  // The rate stays on the closed row (aRateIsNotFree), on its second meta line
+  // since the words took the amount line (round 7, 12/4/2026).
+  await expect(turkeyRow(page).locator('.f-amt2')).toContainText(/\$[\d.]+–\$[\d.]+\/lb/);
   await turkeyRow(page).getByRole('button', { name: /^Open Turkey/ }).click();
   const box = turkeyOpen(page).getByLabel('What you paid for Turkey');
   await box.fill('42.50'); await box.press('Enter');
@@ -187,15 +188,25 @@ test('a store run by the priced store\'s name: "I\'m at Elm Market — Springfie
   await stubStore(page);
   await boot(page, seed('e2e-row-run', {}));
   await openShopList(page);
+  // The price line's Change opens Prices (shopping package, 12/4/2026); picking
+  // the store returns to the list.
+  await sheet(page).locator('[data-price-change]').click();
   await sheet(page).getByRole('button', { name: /Check store prices/ }).click();
   await sheet(page).getByRole('button', { name: /^Find stores$/ }).click();
   await sheet(page).getByRole('button', { name: /Elm Market — Springfield/ }).first().click();
   await sheetSettled(page);
-  const chip = sheet(page).locator('.chiprail .chip', { hasText: /Elm Market — Springfield/ });
-  await expect(chip).toHaveText('Elm Market — Springfield');
-  await chip.click();
-  await expect(chip).toHaveText('I’m at Elm Market — Springfield');
-  await expect(chip).toHaveAttribute('aria-pressed', 'true');
+  // The stores are one line, "All stores ⌄", and its menu (round 7).
+  const line = sheet(page).locator('[data-store-pick] .store-line');
+  await expect(line).toHaveText(/^All stores\s*⌄$/);
+  const pick = async (name) => {
+    await line.click();
+    await sheet(page).locator('.store-menu [role="menuitemradio"]', { hasText: name }).first().click();
+  };
+  await pick('Elm Market — Springfield');
+  await expect(line).toHaveText(/^I’m at Elm Market — Springfield\s*⌄$/);
+  await line.click();
+  await expect(sheet(page).locator('.store-menu [role="menuitemradio"]', { hasText: 'Elm Market — Springfield' })).toHaveAttribute('aria-checked', 'true');
+  await line.click();
   const g = foodGroup(page);
   await expect(g.getByRole('button', { name: /^Check off all \d+ here$/ })).toBeVisible();
   // The turkey leads with the store's product and its shelf price.
@@ -209,18 +220,19 @@ test('a store run by the priced store\'s name: "I\'m at Elm Market — Springfie
   const noShelf = g.locator('.frow[data-food-row]', { hasText: 'no shelf price here' }).first();
   await expect(noShelf).toBeVisible();
   await expect(noShelf.locator('.f-price')).toContainText('est.');
-  // The store-type chips read "I'm at <type>" too, when pressed.
-  const grocery = sheet(page).locator('.chiprail .chip', { hasText: /^(I’m at )?Grocery$/ });
-  await expect(grocery).toHaveText('Grocery');
-  await grocery.click();
-  await expect(grocery).toHaveText('I’m at Grocery');
-  await expect(chip).toHaveText('Elm Market — Springfield');
+  // A store type reads "I'm at <type>" too, when picked.
+  await pick('Grocery');
+  await expect(line).toHaveText(/^I’m at Grocery\s*⌄$/);
 });
 
 test('diet tags are plain English, on the list and on Bringing', async ({ page }) => {
   await boot(page, seed('e2e-row-diet', {}));
   await openShopList(page);
-  await expect(turkeyRow(page).locator('.f-name .tag').first()).toHaveText('Not pescatarian');
+  // A word on the amount line, not a pill on the name (round 7, 12/4/2026),
+  // and a real warning, so it is the one amber word.
+  await expect(turkeyRow(page).locator('[data-amount-line] [data-word="diet"]')).toHaveText('Not pescatarian');
+  await expect(turkeyRow(page).locator('[data-word="diet"]')).toHaveClass(/\bf-warn\b/);
+  await expect(turkeyRow(page).locator('.f-name .tag')).toHaveCount(0);
   const bring = sheet(page).locator('[data-bringer-row="p_mac"]');
   await expect(bring).toContainText('Has dairy');
   expect(await sheet(page).locator('.tag', { hasText: /not pesc\.|^dairy$/ }).count()).toBe(0);

@@ -85,7 +85,10 @@ function insetEdge(ctx, w, h, side, size, blur, color) {
 // falls exactly where it falls on the page, and the bottom shading, which on
 // the page sits far below the facts, is not pulled up under them.
 export const SHEET_H = 720;
-export function drawPaper(ctx, w, h, dark, grain, paperHex) {
+export function drawPaper(ctx, w, h, dark, grain, paperHex, flat) {
+  // A paper card (round 2b, 12/4/2026) is FLAT here: its own color, edge to
+  // edge; no light, no shade, no grain (a picture cannot carry suede or foil).
+  if (flat && paperHex) { ctx.save(); ctx.fillStyle = paperHex; ctx.fillRect(0, 0, w, h); ctx.restore(); return; }
   const card = h;
   h = Math.max(h, SHEET_H);
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, card); ctx.clip();
@@ -180,6 +183,7 @@ const PHOTO_GAP = 8;
 export function planInviteCard(ctx, model, crest, photo) {
   const hasPhoto = !!(photo && photo.naturalWidth);
   const glance = model.layout === 'glance';
+  const flat = !!(model.colors && model.colors.flat);
   const inner = W - PAD * 2;
   const ops = [];
   let y = 30;
@@ -205,7 +209,8 @@ export function planInviteCard(ctx, model, crest, photo) {
   }
   y += 16; ops.push({ k: 'rule', y }); y += 2 + 4;
   for (const f of model.facts) {
-    y += 13 + 11; ops.push({ k: 'label', text: f.label.toUpperCase(), y: y - 1 });
+    // A paper card's labels are in sentence case, as on its guest card (round 2b).
+    y += 13 + 11; ops.push({ k: 'label', text: flat ? f.label : f.label.toUpperCase(), y: y - 1 });
     ctx.font = `600 15px ${SANS}`;
     const full = f.sub ? `${f.value} · ${f.sub}` : f.value;
     const oneLine = ctx.measureText(full).width <= inner;
@@ -223,7 +228,8 @@ export async function drawInviteCard(model) {
   await fontsReady();
   const dark = model.colors.paper === 'dark';
   const c = model.colors;
-  const grain = await loadImage(grainUrl(dark ? 'dark' : 'light')).catch(() => null);   // no grain: the gradients alone
+  const flat = !!c.flat;
+  const grain = flat ? null : await loadImage(grainUrl(dark ? 'dark' : 'light')).catch(() => null);   // no grain: the gradients alone
   // G83 (11/19/2026): the page's crest (InviteV2 markUrlFor) when the event has
   // one and the host left it on. It failing to load leaves it out, as the page would.
   const crest = model.crest ? await loadImage(model.crest).catch(() => null) : null;
@@ -249,15 +255,18 @@ export async function drawInviteCard(model) {
 
   // The paper, square: the email rounds its corners (border-radius on the
   // image), so no corner color can show against a mail app's dark background.
-  drawPaper(ctx, W, h, dark, grain, c.paperHex);
+  drawPaper(ctx, W, h, dark, grain, c.paperHex, flat);
+  // Flat: every string drawn once, in its one ink, with no letterpress shadow.
+  const strike = flat ? (_d, _display, draw) => draw() : (d, display, draw) => struck(ctx, d, display, draw);
+  const caps = (t) => (flat ? t : t.toUpperCase());
 
   ctx.textBaseline = 'alphabetic';
   for (const op of ops) {
     if (op.k === 'mast') {
       ctx.font = `800 11px ${SANS}`; ctx.fillStyle = c.hueDeep;
-      const left = model.mast[0].toUpperCase(), right = (model.mast[1] || '').toUpperCase();
+      const left = caps(model.mast[0]), right = caps(model.mast[1] || '');
       const sp = 11 * 0.18;
-      struck(ctx, dark, false, () => { drawSpaced(ctx, left, PAD, op.y, sp, 'left'); if (right) drawSpaced(ctx, right, W - PAD, op.y, sp, 'right'); });
+      strike(dark, false, () => { drawSpaced(ctx, left, PAD, op.y, sp, 'left'); if (right) drawSpaced(ctx, right, W - PAD, op.y, sp, 'right'); });
       const x0 = PAD + spacedWidth(ctx, left, sp) + 9, x1 = W - PAD - (right ? spacedWidth(ctx, right, sp) + 9 : 0);
       ctx.save(); ctx.globalAlpha = 0.55; ctx.fillStyle = c.hue; ctx.fillRect(x0, op.y - 4, x1 - x0, 1); ctx.restore();
       ctx.save(); ctx.translate((x0 + x1) / 2, op.y - 3.5); ctx.rotate(Math.PI / 4); ctx.fillStyle = c.hue; ctx.fillRect(-3, -3, 6, 6); ctx.restore();
@@ -273,7 +282,8 @@ export async function drawInviteCard(model) {
         o.globalCompositeOperation = 'source-in'; o.fillStyle = color; o.fillRect(0, 0, off.width, off.height);
         return off;
       };
-      const layers = dark
+      // Flat (a paper card): the host's mark as drawn, no embossed relief.
+      const layers = flat ? [] : dark
         ? [['rgba(255,246,230,.24)', -1.3, -1.3, 0.4], ['rgba(0,0,0,.62)', 1.7, 2.2, 0.9]]
         : [['rgba(255,255,255,.92)', -1.3, -1.3, 0.4], ['rgba(110,80,45,.55)', 1.7, 2.2, 0.9]];
       for (const [color, dx, dy, blur] of layers) {
@@ -286,10 +296,10 @@ export async function drawInviteCard(model) {
       ctx.restore();
     } else if (op.k === 'eyebrow') {
       ctx.font = `800 11.5px ${SANS}`; ctx.fillStyle = c.hueDeep;
-      struck(ctx, dark, false, () => drawSpaced(ctx, model.eyebrow.toUpperCase(), W / 2, op.y, 11.5 * 0.2, 'center'));
+      strike(dark, false, () => drawSpaced(ctx, caps(model.eyebrow), W / 2, op.y, 11.5 * 0.2, 'center'));
     } else if (op.k === 'name') {
-      ctx.font = `700 42px ${SERIF}`; ctx.fillStyle = c.ink; ctx.textAlign = 'center';
-      struck(ctx, dark, true, () => ctx.fillText(op.text, W / 2, op.y));
+      ctx.font = `700 42px ${SERIF}`; ctx.fillStyle = c.name || c.ink; ctx.textAlign = 'center';
+      strike(dark, true, () => ctx.fillText(op.text, W / 2, op.y));
     } else if (op.k === 'deck') {
       ctx.font = op.font; ctx.fillStyle = c.body || c.ink; ctx.textAlign = 'center';
       ctx.fillText(op.text, W / 2, op.y);
@@ -308,7 +318,7 @@ export async function drawInviteCard(model) {
       ctx.fillStyle = c.hue; ctx.fillRect(W / 2 - 22, op.y, 44, 2);
     } else if (op.k === 'label') {
       ctx.font = `800 11px ${SANS}`; ctx.fillStyle = c.hueDeep;
-      struck(ctx, dark, false, () => drawSpaced(ctx, op.text, W / 2, op.y, 11 * 0.16, 'center'));
+      strike(dark, false, () => drawSpaced(ctx, op.text, W / 2, op.y, 11 * 0.16, 'center'));
     } else if (op.k === 'val') {
       // "Thursday, November 26 · 4:00 PM": the day in ink, the hour quieter, as on the page.
       ctx.textAlign = 'left';
@@ -321,7 +331,7 @@ export async function drawInviteCard(model) {
       if (lead) { drawPhoto(x, op.y - 5); x += lead; }
       for (const [t, f, col] of parts) {
         ctx.font = f; ctx.fillStyle = col;
-        const at = x; struck(ctx, dark, false, () => ctx.fillText(t, at, op.y));
+        const at = x; strike(dark, false, () => ctx.fillText(t, at, op.y));
         x += ctx.measureText(t).width;
       }
     }

@@ -270,10 +270,13 @@ test('?shell=old, Wanda: "Go with …" under our pick settles it, and the lead s
 // Landscape only: the geometry where the bar was measured over the button
 // (860x430), and one where a wheel reaches the board's scroller. The walk
 // above checks the bar's words at every project; this checks the tap once.
-test('Dinner T-1: the pinned bar says the hero button’s words, and its tap makes that call', async ({ page }, testInfo) => {
+// ?shell=old (12/4/2026): a phone held sideways now wears the new shell, whose
+// pane has no pinned bar; this is the old board's bar, checked where it lives.
+// The shell's counterpart follows.
+test('?shell=old, Dinner T-1: the pinned bar says the hero button’s words, and its tap makes that call', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'landscape', 'behaviour test, pinned to the 860x430 geometry');
   test.setTimeout(60_000);
-  await boot(page, { id: 'test-day-before-vendors' }, 'light');
+  await boot(page, { id: 'test-day-before-vendors' }, 'light', '1', '&shell=old');
   const go = page.locator('.hero [data-pick-go]');
   const words = (await go.innerText()).trim();
   expect(words).toMatch(/^Go with /);
@@ -287,6 +290,30 @@ test('Dinner T-1: the pinned bar says the hero button’s words, and its tap mak
   await bar.click();
   await expect(page.locator('.toast, [role="status"]').filter({ hasText: /Decided|Undo|planned|set/i }).first()).toBeVisible();
   await expect(page.locator('.hero [data-pick-go]').filter({ hasText: words })).toHaveCount(0);
+});
+
+// THE SHELL'S COUNTERPART (12/4/2026): sideways, the hero's button is the
+// pane's top-bar action. It says the button's words, it stays on the screen
+// while the board scrolls under it, and its tap makes that call.
+test('Dinner T-1, the new shell sideways: the top-bar action says “Go with …”, stays put, and its tap makes that call', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'landscape', 'behaviour test, pinned to the 860x430 geometry');
+  test.setTimeout(60_000);
+  await boot(page, { id: 'test-day-before-vendors' }, 'light');
+  await expect(page.locator('.stagewrap')).toHaveAttribute('data-shell', 'side');
+  const go = page.locator('[data-shell-cta] [data-pick-go]');
+  await expect(go).toHaveCount(1);
+  const words = (await go.innerText()).trim();
+  expect(words).toMatch(/^Go with /);
+  const top0 = (await go.boundingBox()).y;
+  for (let i = 0; i < 6; i++) { await page.mouse.move(500, 300); await page.mouse.wheel(0, 150); await page.waitForTimeout(120); }
+  // PREMISE: the board scrolled.
+  expect(await page.locator('.app').evaluate((e) => e.scrollTop)).toBeGreaterThan(0);
+  const b = await go.boundingBox();
+  expect(Math.abs(b.y - top0), 'the action stays put while the board scrolls').toBeLessThanOrEqual(1);
+  expect(b.y + b.height).toBeLessThanOrEqual(430);
+  await go.click();
+  await expect(page.locator('.toast, [role="status"]').filter({ hasText: /Decided|Undo|planned|set/i }).first()).toBeVisible();
+  await expect(page.locator('[data-pick-go]').filter({ hasText: words })).toHaveCount(0);
 });
 
 // THE DAY OF ECHOES TOO (owner, 12/2/2026). On the full board the day-of hero's
