@@ -15,7 +15,7 @@ from typing import Optional, Literal
 
 from fastapi import APIRouter, Header, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from ..db import get_pool
 from ..config import APP_BASE_URL, API_PUBLIC_BASE_URL
@@ -323,6 +323,53 @@ async def _assert_event_read_access(conn, event_id: str, principal: dict) -> Non
     raises 404/403 instead.
     """
     await _assert_event_access(conn, event_id, principal, claim=False)
+
+
+# ── 0. POST /guest-links: her own link for the texts the host sends ──────────
+# A TEXTED INVITE CARRIES HER OWN LINK TOO (owner GO, 12/5/2026). Texts open in
+# the host's own Messages app, so the server never sends them: her app asks
+# once, when a send sheet opens, for the tokens of the guests it may text, and
+# writes each one's own link (?rsvp=<code>&g=<token>) into her text. The
+# email rule's twin: a token only for a guest on the SAVED event with a phone
+# on her row, the same token her email carries. Non-claiming access check:
+# asking for links never takes an unowned event. Logs nothing about guests.
+class GuestLinksAsk(BaseModel):
+    guest_ids: list[str] = Field(default_factory=list, max_length=1000)
+
+
+def _has_phone(g: dict) -> bool:
+    return len(re.sub(r"\D", "", str((g or {}).get("phone") or ""))) >= 7
+
+
+@router.post("/guest-links")
+async def guest_links_for_texts(
+    event_id: str,
+    payload: GuestLinksAsk,
+    authorization: Optional[str] = Header(default=None),
+    x_planner_token: Optional[str] = Header(default=None),
+):
+    """{links: {guest_id: token}}: only guests on the saved event with a phone;
+    {} before migration 036 or for an event not saved to the account."""
+    principal = await require_planner(authorization, x_planner_token)
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        await _assert_event_access(conn, event_id, principal, claim=False)
+        row = await conn.fetchrow("select data from public.events where id=$1", event_id)
+        if row is None:
+            return {"links": {}}
+        data = row["data"]
+        if isinstance(data, str):
+            data = json.loads(data or "{}")
+        links = {}
+        for gid in dict.fromkeys(str(x or "") for x in payload.guest_ids):
+            g = guest_in(data, gid)
+            if not g or not _has_phone(g):
+                continue
+            tok = await link_token(conn, event_id, data, gid)
+            if not tok:
+                break   # the table isn't there yet: every text keeps the shared link
+            links[gid] = tok
+        return {"links": links}
 
 
 # ── 1. GET /channels (idempotently ensures both exist) ──────────────────────────

@@ -15,6 +15,10 @@ const SELF_PINNED = [
   '**/nothingShowsAroundAPinnedBar.spec.mjs',
   // Its own viewports, 390 and 1194, on its own 5277 bundle (the sign-in work runs once, live check 12/5/2026).
   '**/theSignInWorkRunsOnce.spec.mjs',
+  // Its own viewports, 390 and 1194, on the 5244 synctest bundle (two devices' checks combine, owner decision 7, 12/5/2026).
+  '**/twoDevicesChecksCombine.spec.mjs',
+  // Its own viewports, 390 and 1194, on the 5244 synctest bundle (a reply changed on two devices is said, owner decision 7, 12/5/2026).
+  '**/aReplyChangedOnTwoDevicesIsSaid.spec.mjs',
   // Its own viewports, 390 and 1194, on its own 5277 bundle (an edit from another device arrives on return, 12/5/2026).
   '**/anEditFromAnotherDeviceArrivesOnReturn.spec.mjs',
   // Its own viewports, 390x844 and 1194x834, on its own 5244 bundle too (nothing rests under the bottom bar, live check 12/4/2026).
@@ -28,6 +32,8 @@ const SELF_PINNED = [
   '**/theInviteKeepsHerWordsAndItsGate.spec.mjs',
   // Its own viewports, 390 and 1194 (a text counts when she marks it sent, renders r2-7, 12/4/2026).
   '**/aTextCountsWhenSheMarksItSent.spec.mjs',
+  // Its own viewports, 390 and 1194 (a texted invite carries her own link, owner GO 12/5/2026).
+  '**/textInvitesCarryHerLink.spec.mjs',
   // Its own viewports, 390 and 1194 (the new shell and part pages are the default, 12/1/2026).
   '**/theNewShellIsTheDefault.spec.mjs',
   // Its own viewports, 390, 834, 1194 and 1440 (the RSVP footer flows below the page, live check 12/3/2026).

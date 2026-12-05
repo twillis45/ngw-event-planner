@@ -1,11 +1,28 @@
 [
   {
     "date": "2026-12-05",
-    "through": "v2026.12.05.99",
+    "through": "v2026.12.05.10",
     "headline": "Long event names no longer push the question under the bottom bar",
     "bullets": [
       "On your phone, when your event’s name runs to three lines, a question in Next step now opens with all of its answers above the bottom bar. Before, the last answers could sit under the bar until you scrolled.",
       "Once the large name scrolls away, the name shows on one line at the top. Tap it to go back to the top."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.8",
+    "headline": "Two phones on one plan keep both people’s changes",
+    "bullets": [
+      "When you and someone else change the same plan on two devices, the changes now combine item by item. If you check off drinks while they check off the cake, both checks stay, and you are no longer asked to choose between “Keep mine” and “Use the newer version” for changes like these. If you both changed the same thing at the same time, such as the name, the app tells you so you can check it. If a guest’s reply was changed on both devices, the other device’s answer is kept, and the app tells you both answers and waits until you tap “Use mine” or “Got it.” You are still asked when a change you made offline and one made on the other device are to the same thing.",
+      "If you each type a different price for the same item, both prices are kept and the item counts at its estimate for now. The item says “Two prices entered”; open it and tap the one to keep, or type the price you paid."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.7",
+    "headline": "A guest who replies from your text stays one guest",
+    "bullets": [
+      "When you text an invite or a nudge to one guest, the link in it is now that guest’s own, as it already is in an email. If they reply under a nickname or a different number, the reply still lands on their row in your list instead of making a second guest. If their link can’t be fetched, the text uses your shared link as before."
     ]
   },
   {

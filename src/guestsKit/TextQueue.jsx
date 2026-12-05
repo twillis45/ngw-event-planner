@@ -21,7 +21,7 @@ const phoneLine = (p) => {
   return ten.length === 10 ? `(${ten.slice(0, 3)}) ${ten.slice(3, 6)}-${ten.slice(6)}` : String(p || '');
 };
 
-function TextRow({ g, mark, lit, body, pending, onSent, onSkip }) {
+function TextRow({ g, mark, lit, body, own, pending, onSent, onSkip }) {
   const [open, setOpen] = useState(false);
   const name = g.name || 'This guest';
   const live = !mark;
@@ -39,7 +39,7 @@ function TextRow({ g, mark, lit, body, pending, onSent, onSkip }) {
           <span>{name}</span><small>{phoneLine(g.phone)} · {status}</small>
         </button>
         {mark === 'sent' && <span className="tq-sent" data-sent>Sent <span aria-hidden="true">✓</span></span>}
-        {live && <a className={lit ? 'primary tq-text' : 'tq-text'} data-text-one={lit || undefined} href={smsHref(g, body)}>Text</a>}
+        {live && <a className={lit ? 'primary tq-text' : 'tq-text'} data-text-one={lit || undefined} href={smsHref(g, body, own)}>Text</a>}
       </div>
       {live && open && (
         <div className="tq-pick">
@@ -53,10 +53,10 @@ function TextRow({ g, mark, lit, body, pending, onSent, onSkip }) {
 
 /**
  * `list`: the guests to text; `isSent(g)`: recorded as texted; `onSent(g)`
- * records it. `what` names the words ('invite' or 'nudge'), and `pending` is a
+ * records it. `own` (useGuestLinks) puts each guest's own reply link in her text. `what` names the words ('invite' or 'nudge'), and `pending` is a
  * row's line before she marks it.
  */
-export default function TextQueue({ list, body, isSent, onSent, what = 'invite', pending = 'Not invited yet' }) {
+export default function TextQueue({ list, body, own = null, isSent, onSent, what = 'invite', pending = 'Not invited yet' }) {
   const [skipped, setSkipped] = useState({});
   const markOf = (g) => (isSent(g) ? 'sent' : skipped[g.id] ? 'skipped' : null);
   const next = list.find((g) => !markOf(g));
@@ -66,7 +66,7 @@ export default function TextQueue({ list, body, isSent, onSent, what = 'invite',
       <p className="fine">Text opens your messages with the {what} written. Swipe right once it’s sent, left to skip. Or tap a name for both.</p>
       <div className="grp">
         {list.map((g) => (
-          <TextRow key={g.id} g={g} mark={markOf(g)} lit={next === g} body={body} pending={pending}
+          <TextRow key={g.id} g={g} mark={markOf(g)} lit={next === g} body={body} own={own} pending={pending}
             onSent={() => onSent(g)} onSkip={() => setSkipped((s) => ({ ...s, [g.id]: true }))} />
         ))}
       </div>
