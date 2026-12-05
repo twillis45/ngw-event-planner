@@ -25,3 +25,7 @@ ok   search@1440 heads 2 ctrls 53 kit null gk null sheet null dialogs [] side fa
 ok   settings@390 heads 5 ctrls 40 kit null gk null sheet You & settings dialogs [] side false errs 0
 ok   settings@1194 heads 3 ctrls 50 kit null gk null sheet You & settings dialogs [] side false errs 0
 ok   settings@1440 heads 3 ctrls 53 kit null gk null sheet You & settings dialogs [] side false errs 0
+ok   sign-in@390 heads 4 ctrls 40 kit null gk null sheet You & settings dialogs [] side false errs 0
+ok   sign-in@1194 heads 2 ctrls 49 kit null gk null sheet You & settings dialogs [] side false errs 0
+ok   sign-in@1440 heads 2 ctrls 52 kit null gk null sheet You & settings dialogs [] side false errs 0
+DONE clean
