@@ -1,0 +1,31 @@
+same after@1194
+same after@1440
+DIFF after@390 marks [] heads -[] +[] ctrls -[] +["Search"] errs 0->0
+same create@1194
+same create@1440
+same create@390
+same food@1194
+same food@1440
+same food@390
+same guests@1194
+same guests@1440
+same guests@390
+same invite@1194
+same invite@1440
+DIFF invite@390 marks [] heads -[] +[] ctrls -[] +["Search"] errs 0->0
+same money@1194
+same money@1440
+same money@390
+same search@1194
+same search@1440
+DIFF search@390 marks [] heads -[] +[] ctrls -["Search your plan"] +["Search"] errs 0->0
+same settings@1194
+same settings@1440
+same settings@390
+same sign-in@1194
+same sign-in@1440
+same sign-in@390
+same the-day@1194
+same the-day@1440
+DIFF the-day@390 marks [] heads -[] +["The Day"] ctrls -["Food safety Keep cold food cold and hot food hot; nothing pe"] +["Search"] errs 0->0
+DIFFS 4
