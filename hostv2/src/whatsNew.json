@@ -1,12 +1,21 @@
 [
   {
     "date": "2026-12-05",
-    "through": "v2026.12.05.99",
+    "through": "v2026.12.05.15",
     "headline": "A guest’s email or phone goes in with their name",
     "bullets": [
       "On Guests, the add box now has an “Email or phone (optional)” field right under the name. A name alone is still enough. Pasting a list? Put one guest per line: the name, then an email or phone. You see each guest as they will be saved before anything is added, and a phone or email typed after a name is no longer saved as part of the name, on the old Guests sheet too.",
       "A guest with no email or phone says “Add email or phone” on their row. Tap it and the guest opens with the phone field right under the name, ready to type.",
       "When you send the invite, anyone it can’t reach has a box right there for an email or phone, so you can fill it in without leaving."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.14",
+    "headline": "Gray text is easier to read in light and dark",
+    "bullets": [
+      "The smaller gray lines, such as the notes under a heading and the line under each row, are now darker in light and brighter in dark, so they are easier to read.",
+      "Buttons are unchanged. In light, links and the back button are one shade deeper in the same steel blue."
     ]
   },
   {
