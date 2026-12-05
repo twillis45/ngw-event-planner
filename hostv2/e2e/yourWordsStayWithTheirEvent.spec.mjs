@@ -40,8 +40,9 @@ const openShoppingDraft = async (page) => {
   await openPartMore(page, 'food', 'Everything on one page');
   // One food page, no tabs (owner, 11/24/2026, 0a5dc641): the copy action
   // sits at the list's head on the same page. Was: tap the Shop tab first.
-  const copy = partSurface(page).getByText('Copy the shopping list').first();
-  await copy.click({ timeout: 10_000 });
+  // Since 12/4/2026: the list's Share, then Copy (the same draft).
+  await partSurface(page).locator('[data-shop-share]').first().click({ timeout: 10_000 });
+  await page.locator('[data-share-act="Copy"]').click({ timeout: 10_000 });
   await expect(partTitle(page)).toHaveText(/shopping list/i, { timeout: 8000 });
   return partSurface(page).getByRole('textbox', { name: 'Edit the draft' });
 };

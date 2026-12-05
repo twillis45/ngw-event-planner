@@ -9,6 +9,8 @@ import { previewUrl } from './deployBase.mjs';
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Its own viewports, 390x844 and 1194x834, on its own 5244 bundle too (nothing rests under the bottom bar, live check 12/4/2026).
+  '**/nothingRestsUnderTheBottomBar.spec.mjs',
   // Its own viewports, 390 and 1194x834, both shells (the over-budget panel sits where you stand, owner 12/4/2026).
   '**/theOverBudgetPanelSitsWhereYouStand.spec.mjs',
   // Its own viewports, 820 to 1920, dark and light (the iPad pane says what it shows, live check 12/4/2026).
@@ -94,6 +96,8 @@ const SELF_PINNED = [
   '**/theNewShellKeepsEveryFeature.spec.mjs',
   '**/theNextStepKeepsItsWordBudget.spec.mjs',
   '**/theNewShellsNoticesSitInThePage.spec.mjs',
+  // Pins 860x430, 932x430, 740x360, 667x375 and 375x667 (a phone held sideways wears the shell, 12/4/2026).
+  '**/aPhoneOnItsSideWearsTheShell.spec.mjs',
   // Pins 1194x834, 834x1194 and their neighbours (the iPad shell, ?shell=new,
   // S2/S3; owner 11/29/2026, UX_13).
   '**/theIpadShellHasASidebar.spec.mjs',
