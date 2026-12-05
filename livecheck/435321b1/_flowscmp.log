@@ -1,0 +1,31 @@
+same after@1194
+same after@1440
+same after@390
+same create@1194
+same create@1440
+same create@390
+same food@1194
+same food@1440
+same food@390
+same guests@1194
+same guests@1440
+same guests@390
+DIFF invite@1194 marks [] heads -[] +[] ctrls -["E#E_TEST_ Supper at ours ▾ Thursday, December # · # days , y","Resolve \"Seated dinner or buffet / family-style\" # day late "] +["E#E_TEST_ Supper at ours ▾ Friday, December # · # days , you"] errs 0->0
+DIFF invite@1440 marks [] heads -[] +[] ctrls -["E#E_TEST_ Supper at ours ▾ Thursday, December # · # days , y","Resolve \"Seated dinner or buffet / family-style\" # day late "] +["E#E_TEST_ Supper at ours ▾ Friday, December # · # days , you"] errs 0->0
+same invite@390
+same money@1194
+same money@1440
+same money@390
+same search@1194
+same search@1440
+same search@390
+same settings@1194
+same settings@1440
+same settings@390
+same sign-in@1194
+same sign-in@1440
+same sign-in@390
+same the-day@1194
+same the-day@1440
+same the-day@390
+DIFFS 2
