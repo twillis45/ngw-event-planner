@@ -2,7 +2,7 @@
 // workflow and screens from v4 with v2 styling") ─────────────────────────────
 // G2c-1, behind ?guests=kit while the old Guests sheet's specs are ported.
 // With the switch on, opening Guests shows the shared kit's screens
-// (src/guestsKit), the ones hostv4 shows, in hostv2's colors: one question at a
+// (src/guestsKit), in hostv2's colors: one question at a
 // time, then the path and the list with its swipes, the step's one button in
 // steel. The answer saves through hostv2's own write path, so hostv2's Undo
 // line says so, on screen. Back leaves the way it came. With the switch off,
@@ -38,7 +38,7 @@ test('with the switch on, Guests is the kit: one question at a time, saved throu
   await expect(kit(page).locator('h2.gk-q')).toHaveText('Can guests bring someone?');
   await kit(page).getByRole('button', { name: 'Yes, plus-ones are welcome' }).click();
   // The next question, and hostv2's own line with its Undo, on the screen: in
-  // the page, where hostv4 shows it (theGuestsKitStaysInHostv2: covering nothing).
+  // the page (theGuestsKitStaysInHostv2: covering nothing).
   await expect(kit(page).locator('h2.gk-q')).toHaveText('Are kids welcome?');
   const toast = kit(page).locator('[data-done]');
   await expect(toast).toContainText(/plus-ones/i);

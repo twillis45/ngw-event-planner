@@ -36,7 +36,7 @@ const first = firstName;
 const why = inboxWhy;
 
 export function HostQuestions({ eventId, onWaiting }) {
-  // The state, the reply and the block are lib/guestUpdatesKit's, shared with hostv4.
+  // The state, the reply and the block are lib/guestUpdatesKit's.
   const { rows, open, draft, setDraft, busy, line, err, openThread, reply, block, close } = useGuestQuestions(eventId, onWaiting);
   if (!isGuestMessagesApiConfigured()) return null;
 

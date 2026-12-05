@@ -3,8 +3,7 @@
 // gap 4). The day's timed moments as one calendar file with an alert on each
 // (lib/planCalendar dayRemindersIcs), so her phone reminds her with this app
 // closed: every timed step on the run, each booked vendor's arrival, and the
-// guests' arrival. Nothing is saved to the plan. The same sheet hostv4's The
-// Day has; the rule lives once, in lib/planCalendar.
+// guests' arrival. Nothing is saved to the plan. The rule lives once, in lib/planCalendar.
 import { useState } from 'react';
 import { dayReminders, dayRemindersIcs, dayRemindersSource } from '@app/lib/planCalendar';
 

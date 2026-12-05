@@ -120,8 +120,8 @@ test('the preview frame shows hostv2’s own guest page', async ({ page }) => {
 // hostv2's floating toast sat over the "No reply yet" group at 390, across the
 // list and the guest at 1194, and over the message on Design this page, for its
 // 6 seconds; taps in that window hit the toast. UX_12 §1.3: "Confirmations never
-// cover a control." Inside the kit the line is the kit's own, in the page where
-// hostv4 shows it, with its Undo; the floating toast stays away.
+// cover a control." Inside the kit the line is the kit's own, in the page,
+// with its Undo; the floating toast stays away.
 for (const [w, h] of [[390, 844], [1194, 834]])
 test(`a saved answer says so in the page, covering nothing, and Undo puts it back — ${w}x${h}`, async ({ page }) => {
   await page.setViewportSize({ width: w, height: h });

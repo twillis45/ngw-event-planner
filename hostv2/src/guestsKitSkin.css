@@ -1,6 +1,6 @@
 /* THE GUESTS KIT IN HOSTV2'S COLORS (owner, 11/27/2026: "Bring the guest
    workflow and screens from v4 with v2 styling"). The kit's screens and their
-   design language are shared with hostv4 (src/guestsKit/kit.css, scoped .gk);
+   design language live in src/guestsKit/kit.css (scoped .gk);
    this file only maps the kit's tokens to hostv2's own, light and dark, and
    frames the layer. Nothing here restyles a component. */
 
@@ -42,7 +42,7 @@
 :root[data-theme="dark"] .gk.gk-v2 .primary{ box-shadow:0 0 0 1px color-mix(in srgb, var(--steel-soft) 55%, transparent), 0 3px 0 var(--steel-dark), 0 9px 22px -9px var(--shadow-60), inset 0 1px 0 var(--hair-14); }
 
 /* hostv2 has its own places (the rail, the bottom bar), so the kit's iPad
-   frame starts at the left edge: no hostv4 sidebar to sit beside. */
+   frame starts at the left edge. */
 /* The kit's frame fills the layer, not the screen, so the layer's own edge
    (beside hostv2's rail) is the frame's edge. */
 .gk.gk-v2 .tablet, .gk.gk-v2 .gk-app{ position:absolute; }
@@ -67,7 +67,7 @@
 /* ONE LOOK FOR SELECTED (owner, 11/29/2026, "All recommendations"): a chosen
    segment (Reply Yes / Maybe / No, the invite's voice and layout) wears hostv2's
    selected look, --sel-*, as every other selected control in the app does
-   (oneLookForSelected). hostv4 keeps the kit's own. */
+   (oneLookForSelected). */
 .gk.gk-v2 .seg button[aria-pressed="true"]{ background:var(--sel-bg); color:var(--sel-ink); box-shadow:inset 0 0 0 1px var(--sel-line); font-weight:700; }
 
 /* AFTER ON ITS STAGE (Wave 3, ?parts=new; AfterPage.jsx AfterPartPage): After

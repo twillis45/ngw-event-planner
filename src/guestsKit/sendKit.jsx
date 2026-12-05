@@ -1,4 +1,4 @@
-// What every hostv4 sheet that sends needs before anything leaves the device
+// What every kit sheet that sends needs before anything leaves the device
 // (owner, 11/25/2026: "Use the hostv2 sign-in for sending in hostv4"): the
 // account hostv2 signed in (read, never signed in or out here) and the plan's
 // reply link, checked (lib/inviteSend). Used by the invite and the nudge.
@@ -10,7 +10,7 @@ import { commApi, isCommApiConfigured } from '@app/lib/commApi';
 import { rsvpCodeOf } from '@app/lib/inviteBatch';
 import { useKitHost } from './kitHost.js';
 
-// hostv4's own words (no host to sign in with): it can only point to the
+// The kit's own words (no host to sign in with): it can only point to the
 // current app. Inside hostv2 the kit uses linkWhy's host words (audit F-13).
 export const LINK_WHY = {
   unpublished: 'Your plan isn’t saved to your account yet. Open it once in the current app, signed in, and it saves.',

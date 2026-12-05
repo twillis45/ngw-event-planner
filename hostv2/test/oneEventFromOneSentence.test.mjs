@@ -1,6 +1,5 @@
-// hostv2's creation builds the event through lib/eventFromSentence, the same
-// builder hostv4's Create uses (owner, 11/26/2026: "start Create"), so the same
-// sentence makes the same plan in both apps. The builder's behavior is pinned in
+// hostv2's creation builds the event through lib/eventFromSentence, the shared
+// builder (owner, 11/26/2026: "start Create"). The builder's behavior is pinned in
 // src/lib/__tests__/oneEventFromOneSentence.test.js.
 //
 // HONEST LIMIT: reads HostShellV2.jsx as text; hostv2's creation e2e drives it.
