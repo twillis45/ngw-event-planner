@@ -126,6 +126,12 @@ for (const vp of [[390, 844], [1194, 834], [1440, 900]]) {
     await expect(kit.getByText('We set this one, not you.')).toBeVisible();
     // The sheet's own "that's right", held by the page.
     await kit.locator('[data-date-editor="all"]').getByRole('button', { name: 'that’s right' }).click();
+    // That finished Date & time, so she goes on to the next open section with
+    // one line (a finished section goes to the next, owner 12/5/2026); back on
+    // the page, the time reads done.
+    await expect(page.locator('[data-parts-kit]:not([data-under]) [data-done]')).toContainText(/Date( & time)? is done\./);
+    await openDate(page);
+    await ensurePath(kit);
     await expect(kit.locator('[data-step="time"]')).toHaveAttribute('data-state', 'done');
     await expect(kit.locator('[data-step="time"] .val')).toHaveText('6:00 PM');
   });
@@ -183,7 +189,13 @@ for (const vp of [[390, 844], [1194, 834], [1440, 900]]) {
     // Spread everyone (from ⋯): the room fills in place.
     await kit.getByRole('button', { name: 'More', exact: true }).click();
     await page.locator('[data-more="seating"] [data-row="spread"]').click();
+    // Everyone seated finishes Who sits where: she goes on to the next open
+    // section with one line (owner 12/5/2026), and the room is full when she
+    // comes back.
+    await expect(page.locator('[data-parts-kit]:not([data-under]) [data-done]')).toContainText('Who sits where is done.');
+    await openPart(page, 'Who sits where', 'seating');
     await expect(kit.locator('[data-part-hero] .fig')).toHaveText('6 of 6');
+    await ensurePath(kit);
     await expect(kit.locator('[data-step="seated"]')).toHaveAttribute('data-state', 'done');
     // A table opens the old sheet one tap down.
     await kit.locator('[data-part-rows="tables"] [data-row]').first().click();
