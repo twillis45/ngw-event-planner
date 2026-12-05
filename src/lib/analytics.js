@@ -419,6 +419,7 @@ export const EVENTS = {
   // The two-step viral loop we instrument to measure invite-driven growth.
   INVITE_SHARED:          'invite_shared',          // host shares/copies invite link
   INVITE_SENT:            'invite_sent',            // { via: 'email' | 'text', count } — the invite batch, the text queue, one guest at a time (11/19/2026)
+  INVITE_SENT_UNDONE:     'invite_sent_undone',     // { via, count } — Undo on a mark, invite_sent's counter (12/4/2026)
   INVITE_VIEWED:          'invite_viewed',          // a guest OPENS the shared invite page (reach — did the share land?)
   INVITE_RSVP_SUBMITTED:  'invite_rsvp_submitted',  // a guest submits the RSVP on the invite page (conversion)
   GUEST_RSVP_RECEIVED:    'guest_rsvp_received',     // a guest RSVP arrives back to the host
@@ -533,6 +534,7 @@ export const EVENTS = {
   // events"). Sent through lib/flowAnalytics; counts, booleans and enums only.
   NUDGE_SENT:              'nudge_sent',               // { emailed, email_failed, capped, texts_queued, skipped_recent }
   NUDGE_TEXT_SENT:         'nudge_text_sent',          // {} — one per text the host marks sent
+  NUDGE_TEXT_UNDONE:       'nudge_text_undone',        // {} — Undo on a marked nudge text, nudge_text_sent's counter (12/4/2026)
   MESSAGES_VIEW_OPENED:    'messages_view_opened',     // { entry, emails, handoffs, cohost, helper, signed_in }
   HELPER_EMAIL_SENT:       'helper_email_sent',        // { ok, reason? }
   HELPER_ANSWERED:         'helper_answered',          // { answer: 'yes' | 'no' } — from the helper's page

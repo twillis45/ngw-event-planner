@@ -495,3 +495,15 @@
 [data-view="invite-rules"] .row.gk-go .val, [data-view="invite"] [data-invite-rows] .nm { min-width: 0; }
 .gk .lk-menu button { display: flex; align-items: center; gap: 10px; }
 .gk .lk-roles { width: 34px; height: 22px; flex: none; }
+/* Text the invite, one guest at a time (renders r2-7, r2-7b; 12/4/2026).
+   Swipe right is Sent (green), left is Skip (neutral gray); the row is the
+   kit's swipe row, and its name opens the same two as taps (UX_12). */
+.gk .acts .a { display: flex; align-items: center; justify-content: center; text-align: center; }
+.gk .row.tq-row { background: var(--raised); touch-action: pan-y; z-index: 1; gap: 10px; }
+.gk .tq-name { flex: 1; min-width: 0; min-height: 44px; border: 0; padding: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.gk .tq-name:disabled { cursor: default; }
+.gk .tq-text { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-width: 72px; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--hair); color: var(--accent); font-weight: 600; text-decoration: none; }
+.gk .tq-text.primary { width: auto; min-height: 44px; border-color: transparent; color: var(--btn-ink); }
+.gk .tq-sent { flex: 0 0 auto; color: var(--ok); font-weight: 600; }
+.gk .tq-pick { display: flex; gap: 20px; padding: 0 14px 6px; background: var(--raised); }
+.gk .swipe.tq[data-mark] .tq-name > span:first-child { color: var(--ink-2); }

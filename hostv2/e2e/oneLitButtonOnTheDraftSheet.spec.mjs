@@ -23,7 +23,7 @@
 // bundle with no session. Every request is answered here; all synthetic.
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
-import { dateIn, settled, sheetSettled, openSectionByName, checklistStepAction, withGuestsOld } from './fixtures.mjs';
+import { dateIn, settled, sheetSettled, openSectionByName, checklistStepAction, withGuestsOld, standInForMessages } from './fixtures.mjs';
 import { litButtons } from './tripDetailsFixture.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_RSVPSYNC_PORT || 5277));
@@ -113,8 +113,15 @@ test('“Invite your guest list”, signed out: the texts are the one, then the 
   await sheet.locator('[data-invite-texts]').click();
   await expect(sheet.locator('[data-invite-text-one]')).toHaveText('Text Riley Park');
   await expect.poll(() => lit(page)).toEqual(['Text Riley Park']);
-  // The queue done, nothing is left to light.
+  // MIGRATED (coordinator ruling, 12/4/2026: a text counts when she marks it
+  // Sent; the Text tap proves nothing, UX_07/UX_08): opening messages records
+  // nothing, and "Mark sent" does.
+  // Text opened, "Mark sent" is the one; marked, the queue is done and
+  // nothing is left to light.
+  await standInForMessages(page);
   await sheet.locator('[data-invite-text-one]').click();
+  await expect.poll(() => lit(page)).toEqual(['Mark sent']);
+  await sheet.locator('[data-invite-text-mark]').click();
   await expect(sheet).toContainText('That’s everyone with only a phone number.');
   await expect.poll(() => lit(page)).toEqual([]);
 });
@@ -128,7 +135,12 @@ test('“Invite your guest list”, signed in: the email is the one; the text qu
   await expect(sheet.locator('[data-invite-text-one]')).toBeVisible();
   await expect.poll(() => lit(page)).toEqual(['Text Riley Park']);
   await expect(sheet.locator('[data-invite-email-go]')).toBeVisible();   // quiet, not gone
+  // MIGRATED (coordinator ruling, 12/4/2026: a text counts when she marks it
+  // Sent; the Text tap proves nothing, UX_07/UX_08): opening messages records
+  // nothing, and "Mark sent" does.
+  await standInForMessages(page);
   await sheet.locator('[data-invite-text-one]').click();
+  await sheet.locator('[data-invite-text-mark]').click();
   await expect.poll(() => lit(page)).toEqual(['Send to 1 by email']);
 });
 

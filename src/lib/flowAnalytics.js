@@ -36,6 +36,17 @@ export const trackNudgeRun = (result, recipients) => safe(() => track(EVENTS.NUD
 
 /** Each text the host marks as sent from the queue. Nothing about who. */
 export const trackNudgeText = () => safe(() => track(EVENTS.NUDGE_TEXT_SENT, {}));
+/** Undo on a marked nudge text: nudge_text_sent's counter (12/4/2026). */
+export const trackNudgeTextUndone = () => safe(() => track(EVENTS.NUDGE_TEXT_UNDONE, {}));
+
+// ── 1b. The invite going out, and its Undo (12/4/2026) ───────────────────────
+
+/** invite_sent's properties: the way as a fixed enum and the count. PURE. */
+export const inviteSentProps = (via, count) => ({ via: via === 'text' ? 'text' : 'email', count: n(count) });
+/** Each recorded invite send: an email run, or a text she marked sent. */
+export const trackInviteSent = (via, count) => safe(() => track(EVENTS.INVITE_SENT, inviteSentProps(via, count)));
+/** Undo on a recorded invite: invite_sent's counter, the same properties. */
+export const trackInviteSentUndone = (via, count) => safe(() => track(EVENTS.INVITE_SENT_UNDONE, inviteSentProps(via, count)));
 
 // ── 2. The Messages view ─────────────────────────────────────────────────────
 
