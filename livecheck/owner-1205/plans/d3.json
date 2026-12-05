@@ -1,0 +1,38 @@
+{
+ "id": "e2e-test-d3",
+ "name": "E2E_TEST_ Watch Party",
+ "type": "Watch Party",
+ "createdAt": "2026-11-01",
+ "date": "2026-12-07",
+ "startTime": "18:00",
+ "startTimeSource": "host",
+ "venue": "Home",
+ "venueKind": "home",
+ "venueConfirmed": true,
+ "venueAddress": "12 Elm St",
+ "venueCity": "Springfield",
+ "venueState": "VA",
+ "venueZip": "22150",
+ "guestMode": "count",
+ "guestEstimate": 10,
+ "guestCountSource": "host",
+ "plusOnePolicy": "plus_one_ok",
+ "kidsPolicy": "kids_welcome",
+ "rsvpDeadline": "2026-12-17",
+ "hostName": "Todd Test",
+ "totalBudget": 800,
+ "dietaryNoted": true,
+ "rainPlan": "Indoors",
+ "vendors": [],
+ "budget": [],
+ "timeline": [],
+ "foodChoices": {},
+ "guests": [],
+ "helpers": [
+  {
+   "id": "h1",
+   "name": "Lee Test",
+   "phone": "(555) 010-0151"
+  }
+ ]
+}

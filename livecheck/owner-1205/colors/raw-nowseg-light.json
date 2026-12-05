@@ -1,0 +1,233 @@
+{
+ "landscapeNote": null,
+ "items": [
+  {
+   "cls": "tt-part is-done",
+   "tag": "button",
+   "state": "done",
+   "text": "✓ Date & time",
+   "color": "rgb(76, 70, 62)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "h": "46px",
+   "rect": [
+    48,
+    273,
+    99,
+    46
+   ],
+   "ground": {
+    "el": "div.app",
+    "c": "rgb(241, 238, 232)"
+   }
+  },
+  {
+   "cls": "i in tt-part is-done",
+   "tag": "i",
+   "state": "done",
+   "text": "",
+   "color": "rgb(76, 70, 62)",
+   "bg": "rgb(31, 138, 76)",
+   "h": "5px",
+   "rect": [
+    48,
+    273,
+    99,
+    5
+   ],
+   "ground": {
+    "el": "div.app",
+    "c": "rgb(241, 238, 232)"
+   }
+  },
+  {
+   "cls": "tt-part is-done",
+   "tag": "button",
+   "state": "done",
+   "text": "✓ Where it happens",
+   "color": "rgb(76, 70, 62)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "h": "46px",
+   "rect": [
+    155,
+    273,
+    99,
+    46
+   ],
+   "ground": {
+    "el": "div.app",
+    "c": "rgb(241, 238, 232)"
+   }
+  },
+  {
+   "cls": "i in tt-part is-done",
+   "tag": "i",
+   "state": "done",
+   "text": "",
+   "color": "rgb(76, 70, 62)",
+   "bg": "rgb(31, 138, 76)",
+   "h": "5px",
+   "rect": [
+    155,
+    273,
+    99,
+    5
+   ],
+   "ground": {
+    "el": "div.app",
+    "c": "rgb(241, 238, 232)"
+   }
+  },
+  {
+   "cls": "tt-part is-done",
+   "tag": "button",
+   "state": "done",
+   "text": "✓ Guests",
+   "color": "rgb(76, 70, 62)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "h": "46px",
+   "rect": [
+    261,
+    273,
+    99,
+    46
+   ],
+   "ground": {
+    "el": "div.app",
+    "c": "rgb(241, 238, 232)"
+   }
+  },
+  {
+   "cls": "i in tt-part is-done",
+   "tag": "i",
+   "state": "done",
+   "text": "",
+   "color": "rgb(76, 70, 62)",
+   "bg": "rgb(31, 138, 76)",
+   "h": "5px",
+   "rect": [
+    261,
+    273,
+    99,
+    5
+   ],
+   "ground": {
+    "el": "div.app",
+    "c": "rgb(241, 238, 232)"
+   }
+  },
+  {
+   "cls": "tt-part is-open",
+   "tag": "button",
+   "state": "open",
+   "text": "Food",
+   "color": "rgb(27, 24, 20)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "h": "46px",
+   "rect": [
+    368,
+    273,
+    99,
+    46
+   ],
+   "ground": {
+    "el": "div.app",
+    "c": "rgb(241, 238, 232)"
+   }
+  },
+  {
+   "cls": "i in tt-part is-open",
+   "tag": "i",
+   "state": "open",
+   "text": "",
+   "color": "rgb(27, 24, 20)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "h": "5px",
+   "rect": [
+    368,
+    273,
+    99,
+    5
+   ],
+   "ground": {
+    "el": "div.app",
+    "c": "rgb(241, 238, 232)"
+   }
+  },
+  {
+   "cls": "tt-part is-open",
+   "tag": "button",
+   "state": "open",
+   "text": "Vendors",
+   "color": "rgb(27, 24, 20)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "h": "46px",
+   "rect": [
+    474,
+    273,
+    99,
+    46
+   ],
+   "ground": {
+    "el": "div.app",
+    "c": "rgb(241, 238, 232)"
+   }
+  },
+  {
+   "cls": "i in tt-part is-open",
+   "tag": "i",
+   "state": "open",
+   "text": "",
+   "color": "rgb(27, 24, 20)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "h": "5px",
+   "rect": [
+    474,
+    273,
+    99,
+    5
+   ],
+   "ground": {
+    "el": "div.app",
+    "c": "rgb(241, 238, 232)"
+   }
+  },
+  {
+   "cls": "tt-part is-open",
+   "tag": "button",
+   "state": "open",
+   "text": "Budget",
+   "color": "rgb(27, 24, 20)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "h": "46px",
+   "rect": [
+    581,
+    273,
+    99,
+    46
+   ],
+   "ground": {
+    "el": "div.app",
+    "c": "rgb(241, 238, 232)"
+   }
+  },
+  {
+   "cls": "i in tt-part is-open",
+   "tag": "i",
+   "state": "open",
+   "text": "",
+   "color": "rgb(27, 24, 20)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "h": "5px",
+   "rect": [
+    581,
+    273,
+    99,
+    5
+   ],
+   "ground": {
+    "el": "div.app",
+    "c": "rgb(241, 238, 232)"
+   }
+  }
+ ]
+}

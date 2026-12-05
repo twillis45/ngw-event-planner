@@ -1,0 +1,1229 @@
+{
+ "url": "https://events.noguessworksystems.com/hostv2/",
+ "viewport": "1194x834",
+ "build": "813ee83659be112b550bfabf0e9b275486499095 2026-12-05T20:37:59Z",
+ "buildDark": "813ee83659be112b550bfabf0e9b275486499095 2026-12-05T20:37:59Z",
+ "rootTokens": {
+  "light": {
+   "--ok": "#24603D",
+   "--on-ok": "#0d2018",
+   "--ok-tint": "rgba(36,96,61,0.08)",
+   "--warn": "#482B05",
+   "--warn-tint": "#F2D894",
+   "--honey": "#F2D894",
+   "--on-honey": "#482B05",
+   "--danger": "#9B2A22",
+   "--danger-text": "#9B2A22",
+   "--danger-tint": "rgba(155,42,34,0.08)",
+   "--steel": "#4c6675",
+   "--steel-dark": "#3F5B6A",
+   "--steel-soft": "#2F4251",
+   "--steel-muted": "#627884",
+   "--steel-tint": "rgba(76,102,117,0.1)",
+   "--progress": "#5E4E78",
+   "--progress-tint": "rgba(94,78,120,0.1)",
+   "--seg-done": "#1F8A4C",
+   "--seg-open": "rgba(76,70,62,0.3)",
+   "--seg-track": "#ECE8E0",
+   "--cta-grad": "linear-gradient(180deg, #57707E 0%, #4E6877 52%, #44606F 100%)",
+   "--on-steel": "#eef0f4",
+   "--carbon-steel-soft": "#8AA3B0",
+   "--count-badge": "#1B1814",
+   "--bg": "#F1EEE8",
+   "--bg-band": "#F1EEE8",
+   "--card": "#FFFEFB",
+   "--ink": "#1B1814",
+   "--muted": "#4C463E",
+   "--sel-bg": "#FFFEFB",
+   "--sel-line": "#4c6675",
+   "__dataTheme": "light"
+  },
+  "dark": {
+   "--ok": "#77c198",
+   "--on-ok": "#0d2018",
+   "--ok-tint": "rgba(79,174,122,0.07)",
+   "--warn": "#ECA13F",
+   "--warn-tint": "rgba(236,161,63,0.1)",
+   "--honey": "#F2D894",
+   "--on-honey": "#482B05",
+   "--danger": "#f59891",
+   "--danger-text": "#f59891",
+   "--danger-tint": "rgba(242,122,112,0.1)",
+   "--steel": "#4c6675",
+   "--steel-dark": "#3F5B6A",
+   "--steel-soft": "#b1c2cb",
+   "--steel-muted": "#6F8794",
+   "--steel-tint": "rgba(76,102,117,0.16)",
+   "--progress": "#c0b1d5",
+   "--progress-tint": "rgba(192,177,213,0.12)",
+   "--seg-done": "#4FD08A",
+   "--seg-open": "rgba(189,191,194,0.35)",
+   "--seg-track": "#161719",
+   "--cta-grad": "linear-gradient(180deg, #57707E 0%, #4E6877 52%, #44606F 100%)",
+   "--on-steel": "#eef0f4",
+   "--carbon-steel-soft": "#8AA3B0",
+   "--count-badge": "#1a2228",
+   "--bg": "#141518",
+   "--bg-band": "#25262A",
+   "--card": "#1E1F22",
+   "--ink": "#eef0f4",
+   "--muted": "#bdbfc2",
+   "--sel-bg": "rgba(76,102,117,0.16)",
+   "--sel-line": "#b1c2cb",
+   "__dataTheme": "dark"
+  }
+ },
+ "tokenCompare": [
+  {
+   "token": "--ok",
+   "light": "#24603D",
+   "dark": "#77c198",
+   "lightHsl": [
+    145,
+    45,
+    26
+   ],
+   "darkHsl": [
+    147,
+    37,
+    61
+   ],
+   "dHue": 2,
+   "dSat": 8,
+   "lightOnBg": 6.44,
+   "darkOnBg": 8.58
+  },
+  {
+   "token": "--seg-done",
+   "light": "#1F8A4C",
+   "dark": "#4FD08A",
+   "lightHsl": [
+    145,
+    63,
+    33
+   ],
+   "darkHsl": [
+    147,
+    58,
+    56
+   ],
+   "dHue": 2,
+   "dSat": 5,
+   "lightOnBg": 3.78,
+   "darkOnBg": 9.32
+  },
+  {
+   "token": "--warn",
+   "light": "#482B05",
+   "dark": "#ECA13F",
+   "lightHsl": [
+    34,
+    87,
+    15
+   ],
+   "darkHsl": [
+    34,
+    82,
+    59
+   ],
+   "dHue": 0,
+   "dSat": 5,
+   "lightOnBg": 11.17,
+   "darkOnBg": 8.46
+  },
+  {
+   "token": "--warn-tint",
+   "light": "#F2D894",
+   "dark": "rgba(236,161,63,0.1)"
+  },
+  {
+   "token": "--honey",
+   "light": "#F2D894",
+   "dark": "#F2D894",
+   "lightHsl": [
+    43,
+    78,
+    76
+   ],
+   "darkHsl": [
+    43,
+    78,
+    76
+   ],
+   "dHue": 0,
+   "dSat": 0,
+   "lightOnBg": 1.21,
+   "darkOnBg": 13.06
+  },
+  {
+   "token": "--danger",
+   "light": "#9B2A22",
+   "dark": "#f59891",
+   "lightHsl": [
+    4,
+    64,
+    37
+   ],
+   "darkHsl": [
+    4,
+    83,
+    76
+   ],
+   "dHue": 0,
+   "dSat": -19,
+   "lightOnBg": 6.6,
+   "darkOnBg": 8.51
+  },
+  {
+   "token": "--steel",
+   "light": "#4c6675",
+   "dark": "#4c6675",
+   "lightHsl": [
+    202,
+    21,
+    38
+   ],
+   "darkHsl": [
+    202,
+    21,
+    38
+   ],
+   "dHue": 0,
+   "dSat": 0,
+   "lightOnBg": 5.23,
+   "darkOnBg": 3.01
+  },
+  {
+   "token": "--steel-soft",
+   "light": "#2F4251",
+   "dark": "#b1c2cb",
+   "lightHsl": [
+    206,
+    27,
+    25
+   ],
+   "darkHsl": [
+    201,
+    20,
+    75
+   ],
+   "dHue": 5,
+   "dSat": 7,
+   "lightOnBg": 8.98,
+   "darkOnBg": 9.95
+  },
+  {
+   "token": "--progress",
+   "light": "#5E4E78",
+   "dark": "#c0b1d5",
+   "lightHsl": [
+    263,
+    21,
+    39
+   ],
+   "darkHsl": [
+    265,
+    30,
+    76
+   ],
+   "dHue": 2,
+   "dSat": -9,
+   "lightOnBg": 6.39,
+   "darkOnBg": 9.12
+  },
+  {
+   "token": "--on-steel",
+   "light": "#eef0f4",
+   "dark": "#eef0f4",
+   "lightHsl": [
+    220,
+    21,
+    95
+   ],
+   "darkHsl": [
+    220,
+    21,
+    95
+   ],
+   "dHue": 0,
+   "dSat": 0,
+   "lightOnBg": 1.01,
+   "darkOnBg": 16.0
+  }
+ ],
+ "rows": [
+  {
+   "role": "ok / success text",
+   "screen": "home",
+   "where": "span.yp-st.is-done (Your plan list)",
+   "light": {
+    "text": "Done",
+    "sel": "div.srail-g > button.srail-row[data-yp-part=\"datetime\"] > span.yp-st.is-done[data-yp-state=\"done\"]",
+    "token": "--ok",
+    "raw": "rgb(36, 96, 61)",
+    "fontSize": "12px",
+    "fontWeight": "500",
+    "hex": "#24603D",
+    "ground": "#FFFEFB",
+    "contrast": 7.4,
+    "hsl": [
+     145,
+     45,
+     26
+    ],
+    "groundImg": null
+   },
+   "dark": {
+    "text": "Done",
+    "sel": "div.srail-g > button.srail-row[data-yp-part=\"datetime\"] > span.yp-st.is-done[data-yp-state=\"done\"]",
+    "token": "--ok",
+    "raw": "rgb(119, 193, 152)",
+    "fontSize": "12px",
+    "fontWeight": "500",
+    "hex": "#77C198",
+    "ground": "#1E1F22",
+    "contrast": 7.74,
+    "hsl": [
+     147,
+     37,
+     61
+    ],
+    "groundImg": null
+   },
+   "dHue": 2,
+   "dSat": 8,
+   "dLight": -35
+  },
+  {
+   "role": "ok text in ok-tint chip",
+   "screen": "vendors",
+   "where": "button.vc-pill.good (vendor card)",
+   "light": {
+    "text": "Locked in",
+    "sel": "div.vc-id > div.vc-sub > button.vc-pill.good[data-vaction=\"booking\"]",
+    "token": "--ok",
+    "raw": "rgb(36, 96, 61)",
+    "fontSize": "13px",
+    "fontWeight": "600",
+    "hex": "#24603D",
+    "ground": "#EDF1EC",
+    "contrast": 6.55,
+    "hsl": [
+     145,
+     45,
+     26
+    ],
+    "groundImg": null
+   },
+   "dark": {
+    "text": "Locked in",
+    "sel": "div.vc-id > div.vc-sub > button.vc-pill.good[data-vaction=\"booking\"]",
+    "token": "--ok",
+    "raw": "rgb(119, 193, 152)",
+    "fontSize": "13px",
+    "fontWeight": "600",
+    "hex": "#77C198",
+    "ground": "#212928",
+    "contrast": 6.98,
+    "hsl": [
+     147,
+     37,
+     61
+    ],
+    "groundImg": null
+   },
+   "dHue": 2,
+   "dSat": 8,
+   "dLight": -35
+  },
+  {
+   "role": "ok-tint chip fill",
+   "screen": "vendors",
+   "where": "button.vc-pill.good background",
+   "light": {
+    "text": "Locked in",
+    "sel": "div.vc-id > div.vc-sub > button.vc-pill.good[data-vaction=\"booking\"]",
+    "token": "--ok-tint",
+    "raw": "rgba(36, 96, 61, 0.08)",
+    "fontSize": "13px",
+    "fontWeight": "600",
+    "hex": "#EDF1EC",
+    "ground": "#FFFEFB",
+    "contrast": 1.13,
+    "hsl": [
+     102,
+     17,
+     94
+    ],
+    "translucent": "#24603D @ \u03b10.08",
+    "groundImg": null
+   },
+   "dark": {
+    "text": "Locked in",
+    "sel": "div.vc-id > div.vc-sub > button.vc-pill.good[data-vaction=\"booking\"]",
+    "token": "--ok-tint",
+    "raw": "rgba(79, 174, 122, 0.07)",
+    "fontSize": "13px",
+    "fontWeight": "600",
+    "hex": "#212928",
+    "ground": "#1E1F22",
+    "contrast": 1.11,
+    "hsl": [
+     173,
+     10,
+     15
+    ],
+    "translucent": "#4FAE7A @ \u03b10.07",
+    "groundImg": null
+   },
+   "dHue": 71,
+   "dSat": 7,
+   "dLight": 79
+  },
+  {
+   "role": "ok fill (RSVP yes bar / dot)",
+   "screen": "guests",
+   "where": ".hbar[data-headcount] > i.yes",
+   "light": {
+    "text": "",
+    "sel": "section[data-guests=\"true\"] > div.hbar[data-headcount=\"true\"] > i.yes",
+    "token": "--ok",
+    "raw": "rgb(36, 96, 61)",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "hex": "#24603D",
+    "ground": "#FFFEFB",
+    "contrast": 7.4,
+    "hsl": [
+     145,
+     45,
+     26
+    ],
+    "groundImg": null
+   },
+   "dark": {
+    "text": "",
+    "sel": "section[data-guests=\"true\"] > div.hbar[data-headcount=\"true\"] > i.yes",
+    "token": "--ok",
+    "raw": "rgb(119, 193, 152)",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "hex": "#77C198",
+    "ground": "#1E1F22",
+    "contrast": 7.74,
+    "hsl": [
+     147,
+     37,
+     61
+    ],
+    "groundImg": null
+   },
+   "dHue": 2,
+   "dSat": 8,
+   "dLight": -35
+  },
+  {
+   "role": "ok fill (money spent bar)",
+   "screen": "budget",
+   "where": ".hbar.partbar > i.spent",
+   "light": {
+    "text": "",
+    "sel": "div.guide[data-part-guide=\"true\"] > div.hbar.partbar[data-money-bar=\"true\"] > i.spent",
+    "token": "--ok",
+    "raw": "rgb(36, 96, 61)",
+    "fontSize": "15.5px",
+    "fontWeight": "400",
+    "hex": "#24603D",
+    "ground": "#FFFEFB",
+    "contrast": 7.4,
+    "hsl": [
+     145,
+     45,
+     26
+    ],
+    "groundImg": null
+   },
+   "dark": {
+    "text": "",
+    "sel": "div.guide[data-part-guide=\"true\"] > div.hbar.partbar[data-money-bar=\"true\"] > i.spent",
+    "token": "--ok",
+    "raw": "rgb(119, 193, 152)",
+    "fontSize": "15.5px",
+    "fontWeight": "400",
+    "hex": "#77C198",
+    "ground": "#1E1F22",
+    "contrast": 7.74,
+    "hsl": [
+     147,
+     37,
+     61
+    ],
+    "groundImg": null
+   },
+   "dHue": 2,
+   "dSat": 8,
+   "dLight": -35
+  },
+  {
+   "role": "progress bar: done segment (--seg-done)",
+   "screen": "home",
+   "where": "span.eprog-seg.is-done",
+   "light": {
+    "text": "",
+    "sel": "div > span > span.eprog-seg.is-done",
+    "token": "--seg-done",
+    "raw": "rgb(31, 138, 76)",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "hex": "#1F8A4C",
+    "ground": "#F1EEE8",
+    "contrast": 3.78,
+    "hsl": [
+     145,
+     63,
+     33
+    ],
+    "groundImg": {
+     "sel": "div.app.app-elegant",
+     "v": "radial-gradient(150% 59vh at 50% -80px, rgba(196, 170, 130, 0.1) 0%, rgba(196, 170, 130, 0.03) 45%, rgba(0, 0, 0, 0) 75%)"
+    }
+   },
+   "dark": {
+    "text": "",
+    "sel": "div > span > span.eprog-seg.is-done",
+    "token": "--seg-done",
+    "raw": "rgb(79, 208, 138)",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "hex": "#4FD08A",
+    "ground": "#141518",
+    "contrast": 9.32,
+    "hsl": [
+     147,
+     58,
+     56
+    ],
+    "groundImg": {
+     "sel": "div.app.app-elegant",
+     "v": "radial-gradient(150% 59vh at 50% -70px, rgba(86, 116, 140, 0.3) 0%, rgba(86, 116, 140, 0.09) 40%, rgba(0, 0, 0, 0) 74%)"
+    }
+   },
+   "dHue": 2,
+   "dSat": 5,
+   "dLight": -23
+  },
+  {
+   "role": "progress bar: open segment (--seg-open)",
+   "screen": "home",
+   "where": "span.eprog-seg",
+   "light": {
+    "text": "",
+    "sel": "div > span > span.eprog-seg",
+    "token": "--seg-open",
+    "raw": "rgba(76, 70, 62, 0.3)",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "hex": "#C0BCB5",
+    "ground": "#F1EEE8",
+    "contrast": 1.64,
+    "hsl": [
+     38,
+     8,
+     73
+    ],
+    "translucent": "#4C463E @ \u03b10.30",
+    "groundImg": {
+     "sel": "div.app.app-elegant",
+     "v": "radial-gradient(150% 59vh at 50% -80px, rgba(196, 170, 130, 0.1) 0%, rgba(196, 170, 130, 0.03) 45%, rgba(0, 0, 0, 0) 75%)"
+    }
+   },
+   "dark": {
+    "text": "",
+    "sel": "div > span > span.eprog-seg",
+    "token": "--seg-open",
+    "raw": "rgba(189, 191, 194, 0.35)",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "hex": "#4F5054",
+    "ground": "#141518",
+    "contrast": 2.28,
+    "hsl": [
+     221,
+     3,
+     32
+    ],
+    "translucent": "#BDBFC2 @ \u03b10.35",
+    "groundImg": {
+     "sel": "div.app.app-elegant",
+     "v": "radial-gradient(150% 59vh at 50% -70px, rgba(86, 116, 140, 0.3) 0%, rgba(86, 116, 140, 0.09) 40%, rgba(0, 0, 0, 0) 74%)"
+    }
+   },
+   "dHue": 177,
+   "dSat": 5,
+   "dLight": 41
+  },
+  {
+   "role": "warn text in warn chip (pill)",
+   "screen": "home",
+   "where": "button.pill.p-warn (What's counted)",
+   "light": {
+    "text": "Calls to make",
+    "sel": "div.slidepanel-inner > div.pills > button.pill.p-warn",
+    "token": "--warn",
+    "raw": "rgb(72, 43, 5)",
+    "fontSize": "13px",
+    "fontWeight": "700",
+    "hex": "#482B05",
+    "ground": "#F2D894",
+    "contrast": 9.26,
+    "hsl": [
+     34,
+     87,
+     15
+    ],
+    "groundImg": null
+   },
+   "dark": {
+    "text": "Calls to make",
+    "sel": "div.slidepanel-inner > div.pills > button.pill.p-warn",
+    "token": "--warn",
+    "raw": "rgb(236, 161, 63)",
+    "fontSize": "13px",
+    "fontWeight": "750",
+    "hex": "#ECA13F",
+    "ground": "#2A231C",
+    "contrast": 7.19,
+    "hsl": [
+     34,
+     82,
+     59
+    ],
+    "groundImg": {
+     "sel": "div.app.app-elegant",
+     "v": "radial-gradient(150% 59vh at 50% -70px, rgba(86, 116, 140, 0.3) 0%, rgba(86, 116, 140, 0.09) 40%, rgba(0, 0, 0, 0) 74%)"
+    }
+   },
+   "dHue": 0,
+   "dSat": 5,
+   "dLight": -44
+  },
+  {
+   "role": "warn chip fill (--warn-tint)",
+   "screen": "home",
+   "where": "button.pill.p-warn background",
+   "light": {
+    "text": "Calls to make",
+    "sel": "div.slidepanel-inner > div.pills > button.pill.p-warn",
+    "token": "--warn-tint",
+    "raw": "rgb(242, 216, 148)",
+    "fontSize": "13px",
+    "fontWeight": "700",
+    "hex": "#F2D894",
+    "ground": "#F1EEE8",
+    "contrast": 1.21,
+    "hsl": [
+     43,
+     78,
+     76
+    ],
+    "groundImg": {
+     "sel": "div.app.app-elegant",
+     "v": "radial-gradient(150% 59vh at 50% -80px, rgba(196, 170, 130, 0.1) 0%, rgba(196, 170, 130, 0.03) 45%, rgba(0, 0, 0, 0) 75%)"
+    }
+   },
+   "dark": {
+    "text": "Calls to make",
+    "sel": "div.slidepanel-inner > div.pills > button.pill.p-warn",
+    "token": "--warn-tint",
+    "raw": "rgba(236, 161, 63, 0.1)",
+    "fontSize": "13px",
+    "fontWeight": "750",
+    "hex": "#2A231C",
+    "ground": "#141518",
+    "contrast": 1.18,
+    "hsl": [
+     31,
+     20,
+     14
+    ],
+    "translucent": "#ECA13F @ \u03b10.10",
+    "groundImg": {
+     "sel": "div.app.app-elegant",
+     "v": "radial-gradient(150% 59vh at 50% -70px, rgba(86, 116, 140, 0.3) 0%, rgba(86, 116, 140, 0.09) 40%, rgba(0, 0, 0, 0) 74%)"
+    }
+   },
+   "dHue": 12,
+   "dSat": 58,
+   "dLight": 62
+  },
+  {
+   "role": "warn text in vendor chip",
+   "screen": "vendors",
+   "where": "span.vc-chip.warn",
+   "light": {
+    "text": "Final inventory list overdue (Dec 3)",
+    "sel": "div.vcard.open[data-vid=\"v3\"] > div.vc-chips > span.vc-chip.warn",
+    "token": "--warn",
+    "raw": "rgb(72, 43, 5)",
+    "fontSize": "12px",
+    "fontWeight": "700",
+    "hex": "#482B05",
+    "ground": "#F2D894",
+    "contrast": 9.26,
+    "hsl": [
+     34,
+     87,
+     15
+    ],
+    "groundImg": null
+   },
+   "dark": {
+    "text": "Final inventory list overdue (Dec 3)",
+    "sel": "div.vcard.open[data-vid=\"v3\"] > div.vc-chips > span.vc-chip.warn",
+    "token": "--warn",
+    "raw": "rgb(236, 161, 63)",
+    "fontSize": "12px",
+    "fontWeight": "700",
+    "hex": "#ECA13F",
+    "ground": "#332C25",
+    "contrast": 6.38,
+    "hsl": [
+     34,
+     82,
+     59
+    ],
+    "groundImg": null
+   },
+   "dHue": 0,
+   "dSat": 5,
+   "dLight": -44
+  },
+  {
+   "role": "warn text inline (late)",
+   "screen": "home",
+   "where": ".card-top > span.of",
+   "light": {
+    "text": "9 days late",
+    "sel": "div.card-head > div.card-top > span.of",
+    "token": "--warn",
+    "raw": "rgb(72, 43, 5)",
+    "fontSize": "12px",
+    "fontWeight": "700",
+    "hex": "#482B05",
+    "ground": "#F2D894",
+    "contrast": 9.26,
+    "hsl": [
+     34,
+     87,
+     15
+    ],
+    "groundImg": null
+   },
+   "dark": {
+    "text": "9 days late",
+    "sel": "div.card-head > div.card-top > span.of",
+    "token": "--warn",
+    "raw": "rgb(236, 161, 63)",
+    "fontSize": "12px",
+    "fontWeight": "650",
+    "hex": "#ECA13F",
+    "ground": "#141518",
+    "contrast": 8.46,
+    "hsl": [
+     34,
+     82,
+     59
+    ],
+    "groundImg": {
+     "sel": "div.app.app-elegant",
+     "v": "radial-gradient(150% 59vh at 50% -70px, rgba(86, 116, 140, 0.3) 0%, rgba(86, 116, 140, 0.09) 40%, rgba(0, 0, 0, 0) 74%)"
+    }
+   },
+   "dHue": 0,
+   "dSat": 5,
+   "dLight": -44
+  },
+  {
+   "role": "warn fill (RSVP no bar)",
+   "screen": "guests",
+   "where": ".hbar[data-headcount] > i.no",
+   "light": {
+    "text": "",
+    "sel": "section[data-guests=\"true\"] > div.hbar[data-headcount=\"true\"] > i.no",
+    "token": "--warn",
+    "raw": "rgb(72, 43, 5)",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "hex": "#482B05",
+    "ground": "#FFFEFB",
+    "contrast": 12.83,
+    "hsl": [
+     34,
+     87,
+     15
+    ],
+    "groundImg": null
+   },
+   "dark": {
+    "text": "",
+    "sel": "section[data-guests=\"true\"] > div.hbar[data-headcount=\"true\"] > i.no",
+    "token": "--warn",
+    "raw": "rgb(236, 161, 63)",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "hex": "#ECA13F",
+    "ground": "#1E1F22",
+    "contrast": 7.64,
+    "hsl": [
+     34,
+     82,
+     59
+    ],
+    "groundImg": null
+   },
+   "dHue": 0,
+   "dSat": 5,
+   "dLight": -44
+  },
+  {
+   "role": "steel-soft text (badge \"our pick\")",
+   "screen": "home",
+   "where": "span.decopt-badge",
+   "light": {
+    "text": "our pick",
+    "sel": "span.decopt-right > span.decopt-badge-wrap > span.decopt-badge",
+    "token": "--steel-soft",
+    "raw": "rgb(47, 66, 81)",
+    "fontSize": "13px",
+    "fontWeight": "600",
+    "hex": "#2F4251",
+    "ground": "#FFFEFB",
+    "contrast": 10.31,
+    "hsl": [
+     206,
+     27,
+     25
+    ],
+    "groundImg": null
+   },
+   "dark": {
+    "text": "our pick",
+    "sel": "span.decopt-right > span.decopt-badge-wrap > span.decopt-badge",
+    "token": "--steel-soft",
+    "raw": "rgb(177, 194, 203)",
+    "fontSize": "13px",
+    "fontWeight": "600",
+    "hex": "#B1C2CB",
+    "ground": "#1E1F22",
+    "contrast": 8.98,
+    "hsl": [
+     201,
+     20,
+     75
+    ],
+    "groundImg": null
+   },
+   "dHue": 5,
+   "dSat": 7,
+   "dLight": -50
+  },
+  {
+   "role": "link (a, steel-soft)",
+   "screen": "guests",
+   "where": "aside.gk-gdetail .seg.reach > a",
+   "light": {
+    "text": "Email",
+    "sel": "aside.gk-gdetail[data-detail=\"true\"] > div.seg.reach > a",
+    "token": "--steel-soft",
+    "raw": "rgb(47, 66, 81)",
+    "fontSize": "15px",
+    "fontWeight": "500",
+    "hex": "#2F4251",
+    "ground": "#FFFEFB",
+    "contrast": 10.31,
+    "hsl": [
+     206,
+     27,
+     25
+    ],
+    "groundImg": null
+   },
+   "dark": {
+    "text": "Email",
+    "sel": "aside.gk-gdetail[data-detail=\"true\"] > div.seg.reach > a",
+    "token": "--steel-soft",
+    "raw": "rgb(177, 194, 203)",
+    "fontSize": "15px",
+    "fontWeight": "500",
+    "hex": "#B1C2CB",
+    "ground": "#1E1F22",
+    "contrast": 8.98,
+    "hsl": [
+     201,
+     20,
+     75
+    ],
+    "groundImg": null
+   },
+   "dHue": 5,
+   "dSat": 7,
+   "dLight": -50
+  },
+  {
+   "role": "back link (steel-soft)",
+   "screen": "guests",
+   "where": ".navbar > button.backbtn",
+   "light": {
+    "text": "Your plan",
+    "sel": "main.view[data-view=\"guests\"] > div.navbar > button.backbtn",
+    "token": "--steel-soft",
+    "raw": "rgb(47, 66, 81)",
+    "fontSize": "17px",
+    "fontWeight": "400",
+    "hex": "#2F4251",
+    "ground": "#F1EEE8",
+    "contrast": 8.98,
+    "hsl": [
+     206,
+     27,
+     25
+    ],
+    "groundImg": null
+   },
+   "dark": {
+    "text": "Your plan",
+    "sel": "main.view[data-view=\"guests\"] > div.navbar > button.backbtn",
+    "token": "--steel-soft",
+    "raw": "rgb(177, 194, 203)",
+    "fontSize": "17px",
+    "fontWeight": "400",
+    "hex": "#B1C2CB",
+    "ground": "#141518",
+    "contrast": 9.95,
+    "hsl": [
+     201,
+     20,
+     75
+    ],
+    "groundImg": null
+   },
+   "dHue": 5,
+   "dSat": 7,
+   "dLight": -50
+  },
+  {
+   "role": "steel-soft text on steel-tint chip",
+   "screen": "vendors",
+   "where": "button.vc-pill (status picker, selected)",
+   "light": {
+    "text": "Locked in",
+    "sel": "div.vd-group[data-vgroup=\"stands\"] > div.vc-statuspick > button.vc-pill",
+    "token": "--steel-soft",
+    "raw": "rgb(47, 66, 81)",
+    "fontSize": "13px",
+    "fontWeight": "600",
+    "hex": "#2F4251",
+    "ground": "#EDEFEE",
+    "contrast": 8.99,
+    "hsl": [
+     206,
+     27,
+     25
+    ],
+    "groundImg": null
+   },
+   "dark": {
+    "text": "Locked in",
+    "sel": "div.vd-group[data-vgroup=\"stands\"] > div.vc-statuspick > button.vc-pill",
+    "token": "--steel-soft",
+    "raw": "rgb(177, 194, 203)",
+    "fontSize": "13px",
+    "fontWeight": "600",
+    "hex": "#B1C2CB",
+    "ground": "#252A2F",
+    "contrast": 7.85,
+    "hsl": [
+     201,
+     20,
+     75
+    ],
+    "groundImg": null
+   },
+   "dHue": 5,
+   "dSat": 7,
+   "dLight": -50
+  },
+  {
+   "role": "steel-tint selected row fill",
+   "screen": "guests",
+   "where": "button.srail-row.on (side rail)",
+   "light": {
+    "text": "Guests & invite Open",
+    "sel": "nav.srail[data-shell-side] > div.srail-g > button.srail-row.on[data-side-section=\"guests\"]",
+    "token": "--steel-tint",
+    "raw": "rgba(76, 102, 117, 0.1)",
+    "fontSize": "13.5px",
+    "fontWeight": "650",
+    "hex": "#EDEFEE",
+    "ground": "#FFFEFB",
+    "contrast": 1.15,
+    "hsl": [
+     138,
+     5,
+     93
+    ],
+    "translucent": "#4C6675 @ \u03b10.10",
+    "groundImg": null
+   },
+   "dark": {
+    "text": "Guests & invite Open",
+    "sel": "nav.srail[data-shell-side] > div.srail-g > button.srail-row.on[data-side-section=\"guests\"]",
+    "token": "--steel-tint",
+    "raw": "rgba(76, 102, 117, 0.16)",
+    "fontSize": "13.5px",
+    "fontWeight": "650",
+    "hex": "#252A2F",
+    "ground": "#1E1F22",
+    "contrast": 1.14,
+    "hsl": [
+     210,
+     12,
+     17
+    ],
+    "translucent": "#4C6675 @ \u03b10.16",
+    "groundImg": null
+   },
+   "dHue": 72,
+   "dSat": -7,
+   "dLight": 76
+  },
+  {
+   "role": "steel border (picked option)",
+   "screen": "home",
+   "where": "button.decopt.pick border",
+   "light": {
+    "text": "Casual / no theme our pick No theme is the default",
+    "sel": "div.card-head > div.decopts > button.decopt.pick[data-cue]",
+    "token": "--steel",
+    "raw": "rgb(76, 102, 117)",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "hex": "#4C6675",
+    "ground": "#F1EEE8",
+    "contrast": 5.23,
+    "hsl": [
+     202,
+     21,
+     38
+    ],
+    "groundImg": {
+     "sel": "div.app.app-elegant",
+     "v": "radial-gradient(150% 59vh at 50% -80px, rgba(196, 170, 130, 0.1) 0%, rgba(196, 170, 130, 0.03) 45%, rgba(0, 0, 0, 0) 75%)"
+    }
+   },
+   "dark": {
+    "text": "Casual / no theme our pick No theme is the default",
+    "sel": "div.card-head > div.decopts > button.decopt.pick[data-cue]",
+    "token": "--steel",
+    "raw": "rgb(76, 102, 117)",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "hex": "#4C6675",
+    "ground": "#141518",
+    "contrast": 3.01,
+    "hsl": [
+     202,
+     21,
+     38
+    ],
+    "groundImg": {
+     "sel": "div.app.app-elegant",
+     "v": "radial-gradient(150% 59vh at 50% -70px, rgba(86, 116, 140, 0.3) 0%, rgba(86, 116, 140, 0.09) 40%, rgba(0, 0, 0, 0) 74%)"
+    }
+   },
+   "dHue": 0,
+   "dSat": 0,
+   "dLight": 0
+  },
+  {
+   "role": "neutral chip text (vendor \"who\")",
+   "screen": "vendors",
+   "where": ".vd-group[data-vgroup=who] > button.chip",
+   "light": {
+    "text": "not a paid vendor \u2014 friend or family helping?",
+    "sel": "div.vc-more > div.vd-group[data-vgroup=\"who\"] > button.chip",
+    "token": "--steel-soft",
+    "raw": "rgb(47, 66, 81)",
+    "fontSize": "13.5px",
+    "fontWeight": "650",
+    "hex": "#2F4251",
+    "ground": "#F1EEE8",
+    "contrast": 8.98,
+    "hsl": [
+     206,
+     27,
+     25
+    ],
+    "groundImg": null
+   },
+   "dark": {
+    "text": "not a paid vendor \u2014 friend or family helping?",
+    "sel": "div.vc-more > div.vd-group[data-vgroup=\"who\"] > button.chip",
+    "token": null,
+    "raw": "rgb(187, 204, 221)",
+    "fontSize": "13.5px",
+    "fontWeight": "650",
+    "hex": "#BBCCDD",
+    "ground": "#1E1F22",
+    "contrast": 10.04,
+    "hsl": [
+     210,
+     33,
+     80
+    ],
+    "groundImg": null
+   },
+   "dHue": 4,
+   "dSat": -6,
+   "dLight": -55
+  },
+  {
+   "role": "CTA label on gradient",
+   "screen": "home",
+   "where": "button.cta.decopt-go",
+   "light": {
+    "text": "Go with casual",
+    "sel": "div.shell-panebar.shell-panebar-detail[data-shell-panebar=\"detail\"] > div.shell-cta[data-shell-cta=\"true\"] > button.cta.decopt-go[data-pick-go=\"true\"]",
+    "token": "--on-steel",
+    "raw": "rgb(238, 240, 244)",
+    "fontSize": "15.5px",
+    "fontWeight": "700",
+    "hex": "#EEF0F4",
+    "ground": "gradient #57707E\u2192#4E6877\u2192#44606F",
+    "contrast": 4.57,
+    "contrast_per_stop": [
+     4.57,
+     5.16,
+     5.85
+    ],
+    "hsl": [
+     220,
+     21,
+     95
+    ],
+    "groundImg": {
+     "sel": "button.cta.decopt-go",
+     "v": "linear-gradient(rgb(87, 112, 126) 0%, rgb(78, 104, 119) 52%, rgb(68, 96, 111) 100%)"
+    }
+   },
+   "dark": {
+    "text": "Go with casual",
+    "sel": "div.shell-panebar.shell-panebar-detail[data-shell-panebar=\"detail\"] > div.shell-cta[data-shell-cta=\"true\"] > button.cta.decopt-go[data-pick-go=\"true\"]",
+    "token": "--on-steel",
+    "raw": "rgb(238, 240, 244)",
+    "fontSize": "15.5px",
+    "fontWeight": "700",
+    "hex": "#EEF0F4",
+    "ground": "gradient #57707E\u2192#4E6877\u2192#44606F",
+    "contrast": 4.57,
+    "contrast_per_stop": [
+     4.57,
+     5.16,
+     5.85
+    ],
+    "hsl": [
+     220,
+     21,
+     95
+    ],
+    "groundImg": {
+     "sel": "button.cta.decopt-go",
+     "v": "linear-gradient(rgb(87, 112, 126) 0%, rgb(78, 104, 119) 52%, rgb(68, 96, 111) 100%)"
+    }
+   },
+   "dHue": 0,
+   "dSat": 0,
+   "dLight": 0
+  },
+  {
+   "role": "CTA fill vs page",
+   "screen": "home",
+   "where": "button.cta.decopt-go background",
+   "light": {
+    "text": "Go with casual",
+    "sel": "div.shell-panebar.shell-panebar-detail[data-shell-panebar=\"detail\"] > div.shell-cta[data-shell-cta=\"true\"] > button.cta.decopt-go[data-pick-go=\"true\"]",
+    "token": null,
+    "raw": "linear-gradient(rgb(87, 112, 126) 0%, rgb(78, 104, 119) 52%, rgb(68, 96, 111) 100%)",
+    "fontSize": "15.5px",
+    "fontWeight": "700",
+    "hex": "#4E6877 (mid stop)",
+    "stops": [
+     "#57707E",
+     "#4E6877",
+     "#44606F"
+    ],
+    "ground": "#F1EEE8",
+    "contrast": 4.51,
+    "hsl": [
+     202,
+     21,
+     39
+    ],
+    "groundImg": {
+     "sel": "button.cta.decopt-go",
+     "v": "linear-gradient(rgb(87, 112, 126) 0%, rgb(78, 104, 119) 52%, rgb(68, 96, 111) 100%)"
+    }
+   },
+   "dark": {
+    "text": "Go with casual",
+    "sel": "div.shell-panebar.shell-panebar-detail[data-shell-panebar=\"detail\"] > div.shell-cta[data-shell-cta=\"true\"] > button.cta.decopt-go[data-pick-go=\"true\"]",
+    "token": null,
+    "raw": "linear-gradient(rgb(87, 112, 126) 0%, rgb(78, 104, 119) 52%, rgb(68, 96, 111) 100%)",
+    "fontSize": "15.5px",
+    "fontWeight": "700",
+    "hex": "#4E6877 (mid stop)",
+    "stops": [
+     "#57707E",
+     "#4E6877",
+     "#44606F"
+    ],
+    "ground": "#141518",
+    "contrast": 2.74,
+    "hsl": [
+     202,
+     21,
+     39
+    ],
+    "groundImg": {
+     "sel": "button.cta.decopt-go",
+     "v": "linear-gradient(rgb(87, 112, 126) 0%, rgb(78, 104, 119) 52%, rgb(68, 96, 111) 100%)"
+    }
+   },
+   "dHue": 0,
+   "dSat": 0,
+   "dLight": 0
+  }
+ ],
+ "notFoundAt1194": [
+  "\"now\" segment (.pp-seg.is-now / .tt-part.is-now) - not rendered at 1194x834 landscape; also absent at 834x1194 portrait for this plan state (parts are only done/open)",
+  "--progress (lavender in-progress tier) - no element painted with it on home/guests/vendors/budget/tasks/food/venue",
+  "--danger / --danger-text - no element painted with it on the screens visited"
+ ],
+ "safety": {
+  "light": {
+   "sends": 0,
+   "writes": {
+    "POST o4511174955565056.ingest.us.sentry.io": 1
+   },
+   "errs": []
+  },
+  "dark": {
+   "sends": 0,
+   "writes": {
+    "POST o4511174955565056.ingest.us.sentry.io": 1
+   },
+   "errs": []
+  }
+ },
+ "method": "Colors = getComputedStyle on live elements; root tokens = getPropertyValue on :root. Ground = background-colors of ancestors composited (alpha) up to the first opaque one; the app canvas radial-gradient glow (background-image on div.app) is NOT composited into ground. Contrast = WCAG 2.x relative luminance."
+}

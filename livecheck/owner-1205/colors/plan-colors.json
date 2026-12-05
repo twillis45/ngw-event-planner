@@ -1,0 +1,138 @@
+{
+ "id": "e2e-test-owner-notes",
+ "name": "E2E_TEST_ Mom's 80th",
+ "type": "Birthday",
+ "createdAt": "2026-11-01",
+ "date": "2026-12-17",
+ "startTime": "18:00",
+ "startTimeSource": "host",
+ "venue": "Home",
+ "venueKind": "home",
+ "venueConfirmed": true,
+ "venueAddress": "12 Elm St",
+ "venueCity": "Springfield",
+ "venueState": "VA",
+ "venueZip": "22150",
+ "guestMode": "list",
+ "guestEstimate": 12,
+ "guestCountSource": "host",
+ "plusOnePolicy": "plus_one_ok",
+ "kidsPolicy": "kids_welcome",
+ "rsvpDeadline": "2026-12-17",
+ "hostName": "Todd Test",
+ "totalBudget": 800,
+ "dietaryNoted": true,
+ "rainPlan": "Indoors",
+ "vendors": [
+  {
+   "id": "v1",
+   "name": "E2E Test Catering",
+   "category": "Catering",
+   "status": "Quoted",
+   "cost": 400
+  },
+  {
+   "id": "v2",
+   "name": "E2E Test DJ",
+   "category": "DJ",
+   "status": "Confirmed",
+   "cost": 200,
+   "depositAmt": 50,
+   "depositPaid": true,
+   "contractSigned": true
+  },
+  {
+   "id": "v3",
+   "name": "E2E Test Rentals",
+   "category": "Rentals",
+   "status": "Booked",
+   "cost": 120
+  }
+ ],
+ "budget": [
+  {
+   "id": "food",
+   "category": "Food",
+   "budgeted": 400,
+   "actual": 120
+  },
+  {
+   "id": "music",
+   "category": "Music",
+   "budgeted": 200,
+   "actual": 250
+  }
+ ],
+ "timeline": [
+  {
+   "id": "t1",
+   "task": "Call the caterer back",
+   "leadDays": -30,
+   "week": "4 weeks out",
+   "done": false,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning"
+  },
+  {
+   "id": "t2",
+   "task": "Order the cake",
+   "leadDays": -10,
+   "week": "10 days out",
+   "done": true,
+   "owner": "",
+   "category": "planning",
+   "phase": "planning"
+  }
+ ],
+ "foodChoices": {
+  "hosting_model": "Host cooks everything",
+  "sourcing": "grocery",
+  "drinks": "Beer/wine/soda only"
+ },
+ "guests": [
+  {
+   "id": "g1",
+   "name": "Casey Test",
+   "email": "g1.test@example.com",
+   "rsvp": "yes"
+  },
+  {
+   "id": "g2",
+   "name": "Robin Test",
+   "email": "g2.test@example.com",
+   "rsvp": "yes"
+  },
+  {
+   "id": "g3",
+   "name": "Avery Test",
+   "email": "g3.test@example.com",
+   "rsvp": "no"
+  },
+  {
+   "id": "g4",
+   "name": "Jordan Test",
+   "email": "g4.test@example.com",
+   "rsvp": ""
+  },
+  {
+   "id": "g5",
+   "name": "Sam Test",
+   "email": "g5.test@example.com",
+   "rsvp": "yes"
+  },
+  {
+   "id": "g6",
+   "name": "Pat Test",
+   "email": "g6.test@example.com",
+   "rsvp": ""
+  }
+ ],
+ "helpers": [
+  {
+   "id": "h1",
+   "name": "Lee Test",
+   "phone": "(555) 010-0151"
+  }
+ ]
+}
