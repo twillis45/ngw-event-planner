@@ -1,6 +1,22 @@
 [
   {
     "date": "2026-12-05",
+    "through": "v2026.12.05.3",
+    "headline": "Edits from your other devices show when you come back to the tab",
+    "bullets": [
+      "If you leave the app open on your computer and change your plan on your phone, the computer now shows the change as soon as you come back to that tab. Before, you had to reload the page to see it."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.2",
+    "headline": "The over-budget bar covers your list as it scrolls",
+    "bullets": [
+      "When you trim your shopping list, the bar at the top that shows how far over budget you are now covers the list as it scrolls under it. Before, buttons and lines from the list could peek out above and around it, and the list could open with its Share and Change buttons half under it."
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "through": "v2026.12.04.19",
     "headline": "Buttons on an iPad stay easy to tap with a keyboard attached",
     "bullets": [

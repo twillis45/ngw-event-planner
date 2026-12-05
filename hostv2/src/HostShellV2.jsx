@@ -2378,6 +2378,16 @@ export default function HostShellV2() {
   // is from the first render.
   const keepDraftOnSignIn = useRef(() => {});
   const cohostRepull = useRef(false);   // the co-host claim's one extra sync per session
+  // THE SIGN-IN WORK RUNS ONCE PER ACCOUNT (live check, 12/5/2026). Supabase
+  // tells this page "signed in" far more often than anyone signs in: at boot
+  // (beside getSession), whenever the tab comes back into view, and whenever
+  // ANY page of this site boots its own account client — the broadcast to
+  // other tabs and frames. Your invite frames the guest page, a page of this
+  // app, so every load of that frame re-ran the whole run below (claim,
+  // profile, pull); the pull re-stamped the plan, the frame re-keyed and
+  // booted, and it announced again: 168 claims in 30 seconds. The account id
+  // the run last ran for; a sign-out clears it, another account replaces it.
+  const signedInAs = useRef(null);
   // In-app account deletion (issue #100, D-12; Apple 5.1.1(v), Google Play).
   const [acctDelete, setAcctDelete] = useState(null);   // null | { text, busy, error }
   useEffect(() => {
@@ -2422,8 +2432,18 @@ export default function HostShellV2() {
         cohostRepull.current = true;
         hydrate();
       }).catch(() => {});
+      pullPlans(true);
+    };
+    // The plan pull: cloud events into ngw-events, new ones nudged, edits from
+    // other devices adopted, queued writes flushed. Sign-in runs it with the
+    // sign-in upload (`signIn`); coming back to the tab runs it alone (below).
+    let pulling = false;
+    let lastPull = 0;
+    const pullPlans = (signIn) => {
+      pulling = true;
+      lastPull = Date.now();
       // Pull cloud events into ngw-events; if any are new to this device, nudge.
-      cloudLoadEvents().then(evs => {
+      return cloudLoadEvents().then(evs => {
         if (dead || !Array.isArray(evs)) return;
         // SYNC-HONESTY-1: a successful cloud pull is real evidence every
         // returned event is in the cloud — stamp them synced. Sign-in is also
@@ -2627,6 +2647,7 @@ export default function HostShellV2() {
         // the welcome here — and loadEvents already persisted them locally,
         // so the load-time gate agrees on the next visit.
         if (evs.some(isRealHostEvent)) setWelcome(false);
+        if (!signIn) return;   // the upload below belongs to sign-in, never to a return to the tab
 
         // ── AND THE OTHER DIRECTION (2026-08-08) ────────────────────────────
         // hydrate() pulled cloud -> local and NOTHING ever pushed local ->
@@ -2680,11 +2701,18 @@ export default function HostShellV2() {
             })
             .catch(() => {});
         }
-      }).catch(() => {});
+      }).catch(() => {}).finally(() => { pulling = false; });
+    };
+    // True the first time this page sees this account signed in (see signedInAs).
+    const firstFor = (s) => {
+      const id = (s && s.user && s.user.id) || null;
+      if (!id || signedInAs.current === id) return false;
+      signedInAs.current = id;
+      return true;
     };
     supabase.auth.getSession().then(({ data }) => {
       const s = data && data.session ? data.session : null;
-      if (!dead) { setSession(s); setAuthChecked(true); if (s) { hydrate(); trackAccountSession(s.user).catch(() => {}); } }
+      if (!dead) { setSession(s); setAuthChecked(true); if (s && firstFor(s)) { hydrate(); trackAccountSession(s.user).catch(() => {}); } }
     }).catch(() => { if (!dead) setAuthChecked(true); });
     // A plan made signed out moves into the store BEFORE hydrate reads it, so
     // the sign-in upload below sends it to the account like any other plan
@@ -2695,11 +2723,31 @@ export default function HostShellV2() {
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
       if (dead) return;
       setSession(s || null);
-      if (s) { try { keepDraftOnSignIn.current(); } catch { /* the draft stays in memory */ } hydrate(); }
-      if (_e === 'SIGNED_IN' && s) trackAccountSession(s.user).catch(() => {});
+      if (!s) signedInAs.current = null;
+      if (s && firstFor(s)) {
+        try { keepDraftOnSignIn.current(); } catch { /* the draft stays in memory */ }
+        hydrate();
+        trackAccountSession(s.user).catch(() => {});
+      }
       if (_e === 'SIGNED_OUT') resetAnalytics().catch(() => {});
     });
-    return () => { dead = true; try { sub && sub.subscription && sub.subscription.unsubscribe(); } catch { /* gone */ } };
+    // BACK TO THE TAB, THE PLANS ARE PULLED AGAIN (12/5/2026). Supabase's own
+    // "signed in" on a return used to re-run the whole sign-in work, and with it
+    // the pull; now that runs once per account, so a laptop tab left open would
+    // show the plan as it was before she edited it on her phone. The pull alone:
+    // no claim, no profile, no upload, no session count. At most once in 30
+    // seconds (the sign-in pull counts), and never while one is still out.
+    const onVisible = () => {
+      if (dead || document.visibilityState !== 'visible' || !signedInAs.current) return;
+      if (pulling || Date.now() - lastPull < 30000) return;
+      pullPlans(false);
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      dead = true;
+      document.removeEventListener('visibilitychange', onVisible);
+      try { sub && sub.subscription && sub.subscription.unsubscribe(); } catch { /* gone */ }
+    };
   }, []);
   // SYNC-HONESTY-1: when the connection comes back, retry anything queued
   // while offline. installOnlineFlush is a no-op when nothing's queued.
@@ -7157,7 +7205,10 @@ export default function HostShellV2() {
       // (iPad landscape, 388px of sheet once the estimate's button grew to a
       // 44px target, W7 12/3/2026) it scrolls to its head like the others.
       const sec = sheet.kind === 'bringing' ? 'bringing' : sheet.kind === 'food' ? 'list' : 'choices';
-      const target = el.querySelector('[data-food-section="' + sec + '"]');
+      // In trim mode the pinned gap leads the list's panel: land on the gap,
+      // not on the list's head under it (live check 12/5/2026, 390: landing on
+      // the head pinned the gap over it, with Share and Change half under it).
+      const target = (sec === 'list' && el.querySelector('[data-trim-gap]')) || el.querySelector('[data-food-section="' + sec + '"]');
       const off = target ? target.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop : 0;
       if (target && (sec !== 'choices' || off > el.clientHeight - 60)) el.scrollTop = Math.max(0, Math.round(off - 8));
     }
