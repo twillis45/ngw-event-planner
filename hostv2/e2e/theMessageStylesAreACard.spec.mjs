@@ -11,7 +11,7 @@
 // @example.test addresses and 555-01XX numbers.
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
-import { dateIn } from './fixtures.mjs';
+import { dateIn, layoutSettled } from './fixtures.mjs';
 
 const BASE = previewUrl(5255);
 const API = 'https://gold07-mock.invalid';
@@ -56,6 +56,11 @@ const swipe = async (page, msg, from, to) => {
   // A real touch through the browser's own input (CDP), as on a phone.
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+  // Aim at a card at rest. Probed 12/5/2026: every first swipe started 17-50ms
+  // into the page's push-in (gk-push, a translate), and later ones while the
+  // last swipe's row was still sliding (lk-row transform), so the touch points
+  // were read off a moving box: the race that missed on the Looks deck.
+  await layoutSettled(page, { timeout: 10_000 });
   const b = await msg.locator('[data-message]').boundingBox();
   const y = b.y + Math.min(b.height / 2, 60);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b.x + b.width * from, y }] });

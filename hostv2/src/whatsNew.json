@@ -1,10 +1,19 @@
 [
   {
     "date": "2026-12-05",
-    "through": "v2026.12.05.99",
+    "through": "v2026.12.05.6",
     "headline": "An item you open stays on top of the over-budget bar",
     "bullets": [
       "When you trim your shopping list on your phone and open an item, its bar with Close and the check box now sits just under the over-budget bar as you scroll. Before, the over-budget bar covered it, so you couldn’t close or check off the item without scrolling back up."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.5",
+    "headline": "Your store receipts are kept",
+    "bullets": [
+      "When you finish a store run, “Add the receipt total” sits under it. Type the total, and if some of it wasn’t for the party, say how much. The rest is shared across what you bought there, and the prices you typed stay as they are.",
+      "Your money lists each receipt with its store, day and total. Edit it to change the total, or delete it to put those items back to their estimates. Both have Undo."
     ]
   },
   {
