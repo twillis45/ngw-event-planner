@@ -110,8 +110,13 @@ for (const vp of [[390, 844], [1194, 834]]) {
     await avery.click();
     const email = page.locator('input[aria-label="Email"]');
     await email.fill('avery.new@example.com');
-    await email.press('Tab');
-    await page.keyboard.press('Escape');
+    // She leaves the field: Escape from inside it (the first Escape leaves a
+    // field she typed in). Tab no longer will: Email now sits right under the
+    // name (contact comes with the name, 12/5/2026), and Tab lands on Call/Email,
+    // where Escape closes the pane. On the phone the guest is a sheet, and a
+    // second Escape closes it.
+    await email.press('Escape');
+    if (vp[0] < 1000) await page.keyboard.press('Escape');
     const sheet = await openSend(page);
     await sheet.locator('[data-send-email]').click();
     await expect(sheet.locator('[data-send-result]')).toHaveText('Emailed 1 guest.', { timeout: 15_000 });
