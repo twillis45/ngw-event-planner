@@ -10670,3 +10670,21 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
   .inv2 .inv2-sheet[data-paper] .inv2-rule, .inv2 .inv2-sheet[data-paper] .inv2-mast .mr,
   .inv2 .inv2-sheet[data-paper] .inv2-mast .mr::after{ background-image:none !important; background-color:var(--hue); }
 }
+
+/* THE SMALL TITLE (UX_12 §2, render 12/5/2026): the phone's Next step names
+   its event on one line once the large title has scrolled away. Over the top
+   of the page, not in the flow, so nothing moves when it shows; 44px tall,
+   the page color and the tab bar's hairline. Its right 64px clear the Search
+   row's slot (UX_12, the 44px round button at the top right of every phone
+   tab): the name is centered between equal insets and never runs under it. */
+.stagewrap[data-shell="new"]{ --ctitle-h:44px; }
+.stagewrap[data-shell="new"] > .shell-ctitle{ position:absolute; top:0; left:0; right:0; z-index:31; box-sizing:border-box;
+  height:calc(var(--ctitle-h) + env(safe-area-inset-top,0px)); padding:env(safe-area-inset-top,0px) 64px 0;
+  display:flex; align-items:center; justify-content:center; background:var(--bg); border-bottom:1px solid var(--line-soft);
+  opacity:0; transform:translateY(-6px); pointer-events:none; transition:opacity .18s var(--ease-out), transform .18s var(--ease-out); }
+.stagewrap[data-shell="new"] > .shell-ctitle.on{ opacity:1; transform:none; pointer-events:auto; }
+.shell-ctitle-b{ max-width:100%; min-height:44px; margin:0; padding:0 4px; background:none; border:0; color:var(--ink); font:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.shell-ctitle-t{ display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:17px; font-weight:800; letter-spacing:-.01em; line-height:1.2; }
+@media (prefers-reduced-motion: reduce){ .stagewrap[data-shell="new"] > .shell-ctitle{ transition:none; transform:none; } }
+/* A jump on the page (a link, a focus move) lands below the small title. */
+.stagewrap[data-shell="new"]:has(> .shell-ctitle) > .app{ scroll-padding-top:calc(var(--ctitle-h) + env(safe-area-inset-top,0px)); }

@@ -4308,6 +4308,104 @@ export default function HostShellV2() {
     if (eventId) { try { localStorage.setItem(LS_LAST_EVENT, eventId); } catch {} }
   }, [eventId, welcome, stage, eventIsTheHostsOwn]);
   useEffect(() => { appRef.current?.scrollTo({ top: 0 }); }, [stage, eventId]);
+  // A QUESTION OPENS WITH ITS ANSWERS CLEAR OF THE BAR (live check 12/5/2026).
+  // On a phone, a long name (three lines), the sign-in row or a short screen
+  // pushed the last answers of a Next step question under the bottom bar at
+  // rest; the page scrolled them clear, but she met the question with its
+  // answers cut. Measured: the question and its answers alone fit above the bar
+  // on every question at 390x844 and 375x667; it is what sits above them that
+  // overflows. So when a new question would rest under the bar, the page opens
+  // scrolled just far enough, to the nearest line of the head (never mid-line),
+  // and never past the question itself. Once per question; a scroll of hers
+  // is never undone. THE RULE (owner, 12/5/2026): a question block taller than
+  // the room between the small title and the bar (the food question at
+  // 375x667: 588 > 567) is not scrolled at all; the page stays at rest and the
+  // small title waits for her own scroll.
+  // Measured after every render (the bar's button and the sign-in row arrive
+  // a render or two after the question), until she scrolls (userScrollAt: a
+  // touch, wheel or key of hers). After the scroll-to-top above, so a new
+  // stage or event starts at the top and then fits. Her first tap on the page
+  // or first key ends it too, so nothing she opens in place is scrolled away.
+  const fitAsk = useRef({ key: null, at: 0, tap: 0, run: null });
+  // Where the large name ends on screen (its tap target included), or 0 with
+  // no large name.
+  const nameBottom = (app) => {
+    const els = [...app.querySelectorAll('.hero.elegant [data-tt-head] .tt-name, .hero.elegant [data-tt-head] .tt-title')].filter((el) => el.getClientRects().length);
+    return els.length ? Math.max(...els.map((el) => el.getBoundingClientRect().bottom)) : null;
+  };
+  useEffect(() => { fitAsk.current.run = () => {
+    const app = appRef.current;
+    if (!app || bp !== 'mobile') return;
+    const center = app.querySelector('.hero.elegant .escreen.on > .ecenter');
+    const ask = center && center.querySelector('.ask');
+    if (!ask) return;
+    const key = `${event.id}|${ask.textContent}`;
+    const f = fitAsk.current;
+    if (key !== f.key) { f.key = key; f.at = Date.now(); }
+    if (userScrollAt.current >= f.at || f.tap >= f.at) return;
+    const target = (() => {
+      const top0 = app.getBoundingClientRect().top - app.scrollTop;
+      const bars = [...document.querySelectorAll('[data-shell-cta], [data-shell-tabs]')].filter((b) => b.getClientRects().length);
+      const box = app.getBoundingClientRect();
+      const room = Math.min(box.bottom, ...bars.map((b) => b.getBoundingClientRect().top)) - box.top;
+      const controls = [...center.querySelectorAll('button, a[href], input, select, textarea, [role="button"]')]
+        .filter((el) => !bars.some((b) => b.contains(el)) && el.getClientRects().length);
+      if (!controls.length) return 0;
+      const last = Math.max(...controls.map((el) => el.getBoundingClientRect().bottom)) - top0;
+      const need = last + 12 - room;
+      if (need <= 0) return 0;
+      // A line below the name opens under the small title (UX_12 §2), so the
+      // cut sits the title's height higher: nothing rests under the title.
+      const ct = document.querySelector('[data-shell-ctitle]');
+      const ctH = ct ? ct.offsetHeight : 0;
+      const nameEnd = (nameBottom(app) ?? 0) - top0;
+      const at = (t) => (t >= nameEnd ? t - ctH : t);
+      // The question's own line: the block of the center that holds it.
+      const askLine = [...center.children].find((el) => el.contains(ask)) || ask;
+      const askTop = askLine.getBoundingClientRect().top - top0;
+      if (last + 12 - askTop > room - ctH) return 0;
+      const lines = [...app.querySelectorAll('[data-keep-ask], [data-tt-head] > *, [data-pp-prog], .escreen.on > .ecenter > *')]
+        .filter((el) => el.getBoundingClientRect().height > 0).map((el) => el.getBoundingClientRect().top - top0)
+        .filter((t) => t <= askTop).map(at).filter((s) => s >= need);
+      return Math.round(Math.max(0, lines.length ? Math.min(...lines) : at(askTop)));
+    })();
+    // A page too short to scroll that far gets the room below the first
+    // screen, so the cut lands on a line, not through the name.
+    const esc = center.parentElement;
+    const cur = parseFloat(esc.style.marginBottom) || 0;
+    const extra = Math.max(0, Math.ceil(target - (app.scrollHeight - app.clientHeight - cur)));
+    if (extra !== cur) esc.style.marginBottom = extra ? extra + 'px' : '';
+    if (app.scrollTop !== target) app.scrollTop = target;
+  }; fitAsk.current.run(); });
+  // And when the page's height changes with no render (the rows below the
+  // first screen settling in): the scroll it needs may not exist yet at render.
+  useEffect(() => {
+    const app = appRef.current;
+    if (!app || typeof ResizeObserver === 'undefined') return;
+    // A scroll that is not hers (the browser's scroll anchoring, as the head
+    // above settles) is measured again too.
+    const again = () => { if (fitAsk.current.run) fitAsk.current.run(); if (fitAsk.current.peek) fitAsk.current.peek(); };
+    const ro = new ResizeObserver(again);
+    ro.observe(app); [...app.children].forEach((c) => ro.observe(c));
+    const tap = () => { fitAsk.current.tap = Date.now(); };
+    app.addEventListener('pointerdown', tap, { passive: true });
+    window.addEventListener('keydown', tap);
+    app.addEventListener('scroll', again, { passive: true });
+    return () => { ro.disconnect(); app.removeEventListener('pointerdown', tap); window.removeEventListener('keydown', tap); app.removeEventListener('scroll', again); };
+  }, [stage]);
+  // THE SMALL TITLE (UX_12 §2: "Large titles on top-level screens, collapsing
+  // to an inline title when she scrolls"). On the phone's Next step, once the
+  // large name has scrolled under the top edge (by her or by the fit above),
+  // a slim bar at the top carries the name on one line. A tap goes back to the
+  // top, where the full name and, signed out, the "Not saved yet" row are.
+  const [smallTitle, setSmallTitle] = useState(false);
+  useEffect(() => { fitAsk.current.peek = () => {
+    const app = appRef.current;
+    const ct = document.querySelector('[data-shell-ctitle]');
+    const end = app && bp === 'mobile' && ct ? nameBottom(app) : null;
+    const on = end != null && end <= app.getBoundingClientRect().top + ct.offsetHeight;
+    setSmallTitle((o) => (o === on ? o : on));
+  }; fitAsk.current.peek(); });
   // ── RENAME IN PLACE (owner, 11/24/2026, renders 4a, 4b, 12a, 12b) ────────
   // 'title' (the board's title becomes the field) or 'sheet' (the events
   // sheet's current row does). One field, EventNameField, for both and for
@@ -16692,6 +16790,14 @@ export default function HostShellV2() {
           "+ New plan" in the plan switcher; All sections and Search live in
           Your plan (⌘K still opens search). Only the selected tab wears the
           accent. Without the switch the pill below is unchanged. */}
+      {shellTabs && bp === 'mobile' && shellView === 'next' && (
+        <div className={'shell-ctitle' + (smallTitle ? ' on' : '')} data-shell-ctitle data-on={smallTitle ? '' : undefined} aria-hidden={smallTitle ? undefined : true} inert={smallTitle ? undefined : true}>
+          <button type="button" className="shell-ctitle-b" aria-label={`${event.name || 'This event'}. Back to the top`}
+            onClick={() => { const a = appRef.current; if (a) a.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+            <span className="shell-ctitle-t">{event.name || 'This event'}</span>
+          </button>
+        </div>
+      )}
       {shellTabs && (
         <nav className="shell-tabs" data-shell-tabs aria-label="Places in your plan">
           {SHELL_TABS.map(([id, label, glyph]) => (
