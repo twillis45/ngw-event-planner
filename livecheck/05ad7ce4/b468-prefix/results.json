@@ -1,0 +1,121 @@
+[
+ {
+  "k": "1 one Search button, same place on 4 tabs, opens Search (+Ctrl+K) @390",
+  "ok": false,
+  "next": {
+   "n": 0,
+   "name": null,
+   "box": null,
+   "lit": false,
+   "opens": false,
+   "closes": false,
+   "ctrlK": false
+  },
+  "plan": {
+   "n": 0,
+   "name": null,
+   "box": null,
+   "lit": false,
+   "opens": false,
+   "closes": false,
+   "ctrlK": false
+  },
+  "day": {
+   "n": 0,
+   "name": null,
+   "box": null,
+   "lit": false,
+   "opens": false,
+   "closes": false,
+   "ctrlK": false
+  },
+  "after": {
+   "n": 0,
+   "name": null,
+   "box": null,
+   "lit": false,
+   "opens": false,
+   "closes": false,
+   "ctrlK": false
+  }
+ },
+ {
+  "k": "2 own row above the title; long name full width @390",
+  "ok": false,
+  "next": {
+   "aboveTitle": false,
+   "titleTop": 86,
+   "titleW": 350
+  },
+  "plan": {
+   "aboveTitle": false,
+   "titleTop": 82,
+   "titleW": 350
+  },
+  "day": {
+   "aboveTitle": false,
+   "titleTop": null,
+   "titleW": null
+  },
+  "after": {
+   "aboveTitle": false,
+   "titleTop": 20,
+   "titleW": 350
+  }
+ },
+ {
+  "k": "3 Your plan: no \"Search your plan\" field, one Search @390",
+  "ok": false,
+  "ypSearch": 1,
+  "searchYourPlan": 1,
+  "visibleSearch": 0
+ },
+ {
+  "k": "4 The Day opens with its name @390",
+  "ok": false,
+  "title": "",
+  "fontPx": null,
+  "titleTop": null,
+  "btnBottom": null,
+  "firstCardTop": 16
+ },
+ {
+  "k": "5 nothing under the button on any tab @390",
+  "ok": false,
+  "next": {
+   "missing": true
+  },
+  "plan": {
+   "missing": true
+  },
+  "day": {
+   "missing": true
+  },
+  "after": {
+   "missing": true
+  }
+ },
+ {
+  "k": "6 \"Not saved yet.\" shares the Search row @390",
+  "ok": false,
+  "ask": true,
+  "btn": false
+ },
+ {
+  "k": "7 iPad keeps its sidebar Search row, no phone button @1194",
+  "ok": true,
+  "sidebarRow": true,
+  "text": "Search\n⌘K",
+  "phoneButtons": 0,
+  "opens": true
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0,
+  "abortedWrites": {
+   "POST o4511174955565056.ingest.us.sentry.io": 6
+  }
+ }
+]

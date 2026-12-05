@@ -1,0 +1,9 @@
+BAD  1 one Search button, same place on 4 tabs, opens Search (+Ctrl+K) @390 {"next":{"n":0,"name":null,"box":null,"lit":false,"opens":false,"closes":false,"ctrlK":false},"plan":{"n":0,"name":null,"box":null,"lit":false,"opens":false,"closes":false,"ctrlK":false},"day":{"n":0,"name":null,"box":null,"lit":false,"opens":false,"closes":false,"ctrlK":false},"after":{"n":0,"name":null,"box":null,"lit":false,"opens":false,"closes":false,"ctrlK":false}}
+BAD  2 own row above the title; long name full width @390 {"next":{"aboveTitle":false,"titleTop":86,"titleW":350},"plan":{"aboveTitle":false,"titleTop":82,"titleW":350},"day":{"aboveTitle":false,"titleTop":null,"titleW":null},"after":{"aboveTitle":false,"titleTop":20,"titleW":350}}
+BAD  3 Your plan: no "Search your plan" field, one Search @390 {"ypSearch":1,"searchYourPlan":1,"visibleSearch":0}
+BAD  4 The Day opens with its name @390 {"title":"","fontPx":null,"titleTop":null,"btnBottom":null,"firstCardTop":16}
+BAD  5 nothing under the button on any tab @390 {"next":{"missing":true},"plan":{"missing":true},"day":{"missing":true},"after":{"missing":true}}
+BAD  6 "Not saved yet." shares the Search row @390 {"ask":true,"btn":false}
+ok   7 iPad keeps its sidebar Search row, no phone button @1194 {"sidebarRow":true,"text":"Search\n⌘K","phoneButtons":0,"opens":true}
+ok   E errors + sends {"errs":[],"sends":0,"abortedWrites":{"POST o4511174955565056.ingest.us.sentry.io":6}}
+BAD 6
