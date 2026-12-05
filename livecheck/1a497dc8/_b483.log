@@ -1,0 +1,15 @@
+ok   1 text list @390 {"litBefore":["Text 3 guests, one at a time"],"listHead":"Text · 3, one at a time Text opens your messages with the in","rows":3,"litAfter":["Text"],"href":"sms:5550100141?&body=Hi%20Casey%2C%20You…","hrefHasReplyLink":true}
+info writes after open @390 {"POST o4511174955565056.ingest.us.sentry.io":592,"POST ngw-events-api.onrender.com/api/cohosts/claim":293,"POST ewoggzxarpcwesqxsdoz.supabase.co":294}
+ok   2 Text tap records nothing @390 {"caughtNotFollowed":1,"invitedAt":null,"row":"Casey Test (555) 010-0141 · Not invited yet Text"}
+info writes after Text tap @390 {"POST o4511174955565056.ingest.us.sentry.io":604,"POST ngw-events-api.onrender.com/api/cohosts/claim":299,"POST ewoggzxarpcwesqxsdoz.supabase.co":300}
+ok   3 mark sent + Undo @390 {"how":"swipe right","mark":"sent","sent":"Sent ✓","savedVia":"text","said":"Casey Test marked sent by you. Undo","afterUndo":{"invitedAt":null,"mark":null}}
+ok   4 swipe left skips @390 {"mark":"skipped","savedUnchanged":true}
+info writes so far @390 1222 {"POST o4511174955565056.ingest.us.sentry.io":613,"POST ngw-events-api.onrender.com/api/cohosts/claim":303,"POST ewoggzxarpcwesqxsdoz.supabase.co":304,"PATCH ewoggzxarpcwesqxsdoz.supabase.co":2}
+ok   1 text list @1194 {"litBefore":["Text 3 guests, one at a time"],"listHead":"Text · 3, one at a time Text opens your messages with the in","rows":3,"litAfter":["Text"],"href":"sms:5550100141?&body=Hi%20Casey%2C%20You…","hrefHasReplyLink":true}
+info writes after open @1194 {"POST o4511174955565056.ingest.us.sentry.io":1125,"POST ngw-events-api.onrender.com/api/cohosts/claim":558,"POST ewoggzxarpcwesqxsdoz.supabase.co":560,"PATCH ewoggzxarpcwesqxsdoz.supabase.co":2}
+ok   2 Text tap records nothing @1194 {"caughtNotFollowed":1,"invitedAt":null,"row":"Casey Test (555) 010-0141 · Not invited yet Text"}
+info writes after Text tap @1194 {"POST o4511174955565056.ingest.us.sentry.io":1133,"POST ngw-events-api.onrender.com/api/cohosts/claim":562,"POST ewoggzxarpcwesqxsdoz.supabase.co":564,"PATCH ewoggzxarpcwesqxsdoz.supabase.co":2}
+ok   3 mark sent + Undo @1194 {"how":"name → Sent","mark":"sent","sent":"Sent ✓","savedVia":"text","said":"Casey Test marked sent by you. Undo","afterUndo":{"invitedAt":null,"mark":null}}
+info writes so far @1194 2288 {"POST o4511174955565056.ingest.us.sentry.io":1146,"POST ngw-events-api.onrender.com/api/cohosts/claim":568,"POST ewoggzxarpcwesqxsdoz.supabase.co":570,"PATCH ewoggzxarpcwesqxsdoz.supabase.co":4}
+ok   E errors + sends {"errs":[],"messageSends":0,"abortedWrites":{"POST o4511174955565056.ingest.us.sentry.io":1146,"POST ngw-events-api.onrender.com/api/cohosts/claim":568,"POST ewoggzxarpcwesqxsdoz.supabase.co":570,"PATCH ewoggzxarpcwesqxsdoz.supabase.co":4}}
+PASS

@@ -1,0 +1,110 @@
+[
+ {
+  "k": "1 text list @390",
+  "ok": true,
+  "litBefore": [
+   "Text 3 guests, one at a time"
+  ],
+  "listHead": "Text · 3, one at a time Text opens your messages with the in",
+  "rows": 3,
+  "litAfter": [
+   "Text"
+  ],
+  "href": "sms:5550100141?&body=Hi%20Casey%2C%20You…",
+  "hrefHasReplyLink": true
+ },
+ {
+  "k": "2 Text tap records nothing @390",
+  "ok": true,
+  "caughtNotFollowed": 1,
+  "invitedAt": null,
+  "row": "Casey Test (555) 010-0141 · Not invited yet Text"
+ },
+ {
+  "k": "3 mark sent + Undo @390",
+  "ok": true,
+  "how": "swipe right",
+  "mark": "sent",
+  "sent": "Sent ✓",
+  "savedVia": "text",
+  "said": "Casey Test marked sent by you. Undo",
+  "afterUndo": {
+   "invitedAt": null,
+   "mark": null
+  }
+ },
+ {
+  "k": "4 swipe left skips @390",
+  "ok": true,
+  "mark": "skipped",
+  "savedUnchanged": true
+ },
+ {
+  "k": "info aborted writes so far @390",
+  "ok": true,
+  "total": 1222,
+  "byKind": {
+   "POST o4511174955565056.ingest.us.sentry.io": 613,
+   "POST ngw-events-api.onrender.com/api/cohosts/claim": 303,
+   "POST ewoggzxarpcwesqxsdoz.supabase.co": 304,
+   "PATCH ewoggzxarpcwesqxsdoz.supabase.co": 2
+  }
+ },
+ {
+  "k": "1 text list @1194",
+  "ok": true,
+  "litBefore": [
+   "Text 3 guests, one at a time"
+  ],
+  "listHead": "Text · 3, one at a time Text opens your messages with the in",
+  "rows": 3,
+  "litAfter": [
+   "Text"
+  ],
+  "href": "sms:5550100141?&body=Hi%20Casey%2C%20You…",
+  "hrefHasReplyLink": true
+ },
+ {
+  "k": "2 Text tap records nothing @1194",
+  "ok": true,
+  "caughtNotFollowed": 1,
+  "invitedAt": null,
+  "row": "Casey Test (555) 010-0141 · Not invited yet Text"
+ },
+ {
+  "k": "3 mark sent + Undo @1194",
+  "ok": true,
+  "how": "name → Sent",
+  "mark": "sent",
+  "sent": "Sent ✓",
+  "savedVia": "text",
+  "said": "Casey Test marked sent by you. Undo",
+  "afterUndo": {
+   "invitedAt": null,
+   "mark": null
+  }
+ },
+ {
+  "k": "info aborted writes so far @1194",
+  "ok": true,
+  "total": 2288,
+  "byKind": {
+   "POST o4511174955565056.ingest.us.sentry.io": 1146,
+   "POST ngw-events-api.onrender.com/api/cohosts/claim": 568,
+   "POST ewoggzxarpcwesqxsdoz.supabase.co": 570,
+   "PATCH ewoggzxarpcwesqxsdoz.supabase.co": 4
+  }
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "messageSends": 0,
+  "abortedWrites": {
+   "POST o4511174955565056.ingest.us.sentry.io": 1146,
+   "POST ngw-events-api.onrender.com/api/cohosts/claim": 568,
+   "POST ewoggzxarpcwesqxsdoz.supabase.co": 570,
+   "PATCH ewoggzxarpcwesqxsdoz.supabase.co": 4
+  }
+ }
+]
