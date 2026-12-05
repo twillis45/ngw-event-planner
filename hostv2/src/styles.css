@@ -10027,9 +10027,6 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .board[data-shell-view="plan"] .ef-sect{ text-transform:none; letter-spacing:normal; font-size:20px; font-weight:700; color:var(--ink); }
 .yp-title{ margin:0; font-size:32px; font-weight:800; letter-spacing:-.02em; line-height:1.1; color:var(--ink); }
 .yp-sub{ margin:4px 0 0; font-size:var(--t-body-s); color:var(--muted); }
-.yp-search{ display:flex; align-items:center; gap:8px; width:100%; min-height:44px; margin:12px 0 0; padding:0 12px; box-sizing:border-box;
-  background:var(--card); border:0; border-radius:var(--r-md); color:var(--muted); font:inherit; font-size:var(--t-body-s); text-align:left; cursor:text; }
-.yp-search .srail-i{ width:18px; height:18px; flex:none; }
 .yp-prog{ display:block; min-height:44px; margin:4px 0 0; padding:0; background:none; border:0; color:var(--muted); font:inherit; font-size:var(--t-meta); text-align:left; cursor:pointer; }
 .yp-g{ margin-top:24px; }
 .yp-gt{ margin:0 0 8px; font-size:20px; font-weight:700; letter-spacing:-.01em; color:var(--ink); }
@@ -10181,8 +10178,7 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
    part of either pane: with the hero's box gone it would lay out as an item. */
 .stagewrap[data-shell="side"] .board[data-shell-view] > .hero::before,
 .stagewrap[data-shell="side"] .board[data-shell-view] > .hero::after{ display:none !important; }
-.stagewrap[data-shell="side"] .board[data-shell-view="plan"] .yp-g,
-.stagewrap[data-shell="side"] .board[data-shell-view="plan"] .yp-search{ display:none !important; }
+.stagewrap[data-shell="side"] .board[data-shell-view="plan"] .yp-g{ display:none !important; }
 
 /* UPRIGHT: ONE PANE. The bar on top, the board under it, the sidebar off to
    the left until the menu button slides it in over a dimmed page. */
@@ -10592,6 +10588,28 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
    the scrolling view's edge on the phone ("backbtn … in view"). */
 [data-parts-kit] .view > .navbar{ margin-left:0; margin-right:0; }
 
+/* ── ONE SEARCH BUTTON ON EVERY PHONE TAB (owner-approved renders, 12/4/2026;
+   its own row, ruling A, 12/4/2026) ──
+   The new shell's phone: a 44×44 round button 20px from the top and right of
+   Next step, Your plan, The Day and After, in its own row above the title (the
+   large-title pattern UX_12 adapts: trailing buttons sit in the bar row above
+   the large title). It is in the page's flow, so it scrolls away with the
+   title, nothing sits under it (the sign-in row, the privacy row, a long
+   name), and the title keeps the page's full width. The kit's round-button
+   look (.gk .pageacts .ic): card fill, ink glyph; never lit. */
+.phone-search-slot{ display:flex; align-items:center; justify-content:flex-end; gap:var(--sp-2); margin:calc(20px - var(--sp-4)) 0 var(--sp-2); }
+/* Signed out, the sign-in row shares the Search row, left of the button (option
+   1, owner-approved renders 12/5/2026). A little tighter, so "Not saved yet."
+   stays on one line at 360; every target is still 44px. */
+.phone-search-slot > .keep-ask{ flex:1 1 auto; min-width:0; margin:0; gap:var(--sp-1); padding-left:var(--sp-3); }
+.phone-search-slot > .keep-ask .keep-ask-t{ white-space:nowrap; }
+.phone-search-slot > .keep-ask .cta{ padding:0 var(--sp-3); }
+.phone-search{ display:grid; place-items:center; flex:none; width:44px; height:44px; margin:0; padding:0;
+  border:0; border-radius:22px; background:var(--card); color:var(--ink); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.phone-search .srail-i{ width:22px; height:22px; }
+.phone-search:focus-visible{ outline:2px solid var(--steel-soft, currentColor); outline-offset:2px; }
+.day-head{ display:flex; align-items:center; margin:0; }
+.day-title{ margin:0; font-size:32px; font-weight:800; letter-spacing:-.02em; line-height:1.1; color:var(--ink); }
 /* ── THE PAPERS AND THEIR FOIL (owner-approved invite renders r2b and the foil
    spec, round 3; coordinator 12/4/2026) ─────────────────────────────────────
    A paper (lib/inviteTone INVITE_PAPERS) is a palette with a finish: the sheet

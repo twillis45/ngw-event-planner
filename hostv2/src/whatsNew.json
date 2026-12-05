@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-05",
+    "through": "v2026.12.05.9",
+    "headline": "Search is one tap away on every phone screen",
+    "bullets": [
+      "On your phone, a round search button now sits in its own row at the top right of Next step, Your plan, The Day and After. It opens the same search as ⌘K and the iPad’s side list. If you aren’t signed in, “Not saved yet.” sits in that row too, beside it.",
+      "The “Search your plan” box at the top of Your plan is gone, since the button does the same thing.",
+      "The Day now opens with its name at the top, like the other screens."
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "through": "v2026.12.05.8",
     "headline": "Two phones on one plan keep both people’s changes",
     "bullets": [
