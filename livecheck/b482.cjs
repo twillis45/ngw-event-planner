@@ -28,9 +28,9 @@ const rec = (k, ok, info) => { rows.push({ k, ok, ...info }); if (!ok) bad++; co
 
 (async () => {
   const b = await chromium.launch(); fs.mkdirSync(OUT, { recursive: true });
-  for (const [w, h] of [[390, 844], [1194, 834]]) for (const [name, ev, partnerRe] of PLANS) {
-    const at = `${name} @${w}`;
-    const ctx = await b.newContext({ viewport: { width: w, height: h }, colorScheme: 'dark', timezoneId: 'America/New_York' }); const p = await ctx.newPage();
+  for (const [w, h, touch] of [[390, 844, true], [1194, 834, false], [1194, 834, true]]) for (const [name, ev, partnerRe] of PLANS) {
+    const at = `${name} @${w}${touch ? ' touch' : ' mouse'}`;
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, colorScheme: 'dark', timezoneId: 'America/New_York', ...(touch ? { hasTouch: true, isMobile: true, deviceScaleFactor: 1 } : {}) }); const p = await ctx.newPage();
     p.on('pageerror', (e) => allErrs.push(`${at} pageerror: ` + String(e.message).slice(0, 160)));
     await p.route('**/*', (r) => { const q = r.request(); const u = new URL(q.url());
       if (/posthog/.test(u.host)) return r.fulfill({ status: 200, body: '{}' });
@@ -57,11 +57,12 @@ const rec = (k, ok, info) => { rows.push({ k, ok, ...info }); if (!ok) bad++; co
         return { text: e.innerText.trim(), top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), inBar, covered, onTop: !!atPoint && (atPoint === e || e.contains(atPoint)) }; });
       return { lit: lit.map((e) => e.innerText.trim().slice(0, 40)).slice(0, 3), bar: bar ? { top: Math.round(bar.r.top), bottom: Math.round(bar.r.bottom) } : null, partners: out };
     }, partnerRe.source);
-    await p.screenshot({ path: `${OUT}/${name}-${w}.jpg`, type: 'jpeg', quality: 70 });
+    await p.screenshot({ path: `${OUT}/${name}-${w}${touch ? '-touch' : ''}.jpg`, type: 'jpeg', quality: 70 });
     const pt = m.partners[0];
     // Judged by what is actually on top at the partner's centre (the bar may not be its fixed ancestor). 44px is the phone
     // bar's rule (#482); the iPad's in-page partner keeps its own size, unchanged by #482.
-    rec(`partner clear of the bar ${at}`, !!pt && pt.onTop && !pt.covered && (w >= 600 || pt.h >= 44), m);
+    // 44px wherever there is touch (the phone bar, and the iPad's .mini floor under touch); a mouse iPad keeps its 32px size.
+    rec(`partner clear of the bar ${at}`, !!pt && pt.onTop && !pt.covered && (!touch || pt.h >= 44), m);
     await ctx.close();
   }
   rec('E errors + sends', allErrs.length === 0 && sends === 0, { errs: allErrs.slice(0, 8), sends, abortedWrites: writes });
