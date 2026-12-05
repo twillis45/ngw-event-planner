@@ -24869,7 +24869,12 @@ export default function HostShellV2() {
                   <div className="shop-line shop-prices" data-price-line>
                     <span className="sl-k">Prices: <b>{priceStore ? priceStore.name : 'typical'}</b></span>
                     <button type="button" className="mini" data-price-change
-                      onClick={() => setSheet((prev) => ({ kind: 'shop-prices', from: prev }))}>Change</button>
+                      onClick={() => setSheet((prev) => ({ kind: 'shop-prices', from: prev }))}>
+                      {/* SAYS WHAT IT DOES (owner, 12/5/2026: asked where the store
+                          check went; "Change" hid it). Typical prices: the
+                          button names the check. A store picked: Change. */}
+                      {priceStore ? 'Change' : 'Check a store near you'}
+                    </button>
                   </div>
                 )}
                 {/* ── LAYER 2: PRICE THIS LIST AT A REAL STORE ───────────────

@@ -121,6 +121,8 @@ const openPriced = async (page, description) => {
   await page.waitForTimeout(900);
   await tapText(page, 'Harris Teeter');
   await storePicked(page, 'Harris Teeter — Bel Air');
+  // With a store picked, the line's button is "Change" (theListChromeIsOneLine).
+  await expect(page.locator('.sheet').last().locator('[data-price-change]')).toHaveText('Change');
   await openEveryGroup(page);
   await settled(page);
   // The product's name is in the opened item, under its shelf price.
