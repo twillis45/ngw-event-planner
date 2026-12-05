@@ -91,6 +91,11 @@
    ::after over it, so the backdrop never covers its edge. */
 .trim-gap { position:sticky; top:calc(var(--sp-4) - var(--sheet-pad-t, 0px)); z-index:5; display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3);
   margin:0 0 var(--sp-3); padding:var(--sp-3) var(--sp-4); --tg-edge:var(--line); }
+/* A bar pinned under the gap (the opened item's) pins at the gap's bottom:
+   the gap's own top plus its height, which it publishes on its block as
+   --pinned-h (publishPinnedHeight). The opened item also scrolls to land
+   below the gap, not under it. */
+.panel:has(> .trim-gap) { --pinned-below:calc(var(--sp-4) + var(--pinned-h, 0px)); }
 .trim-gap::before { content:""; position:absolute; z-index:-1; left:0; right:0; top:calc(-1 * var(--sp-4)); bottom:0; background:var(--card); }
 .trim-gap::after { content:""; position:absolute; z-index:-1; inset:0; border:1px solid var(--tg-edge); border-radius:var(--r-md); background:var(--card); }
 .trim-gap .tg-t { display:grid; gap:2px; min-width:0; }

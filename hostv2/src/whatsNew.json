@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-05",
+    "through": "v2026.12.05.6",
+    "headline": "An item you open stays on top of the over-budget bar",
+    "bullets": [
+      "When you trim your shopping list on your phone and open an item, its bar with Close and the check box now sits just under the over-budget bar as you scroll. Before, the over-budget bar covered it, so you couldn’t close or check off the item without scrolling back up."
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "through": "v2026.12.05.5",
     "headline": "Your store receipts are kept",
     "bullets": [
