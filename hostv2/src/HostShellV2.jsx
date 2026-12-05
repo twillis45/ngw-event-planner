@@ -3162,6 +3162,12 @@ export default function HostShellV2() {
   // about a retired step. It now lives in lib/taskEngine (timelineStepResolved),
   // read by this checklist and by taskLead.taskIsOverdue alike.
   const isTimelineStepResolved = (t) => timelineStepResolved(event, t);
+  // ONE "ALL DONE" FOR THE CHECKLIST (12/5/2026): the list's "All N done" reads
+  // the count its hero, its page and Your plan's row read (checklistProgress:
+  // ticked, or handled by the plan). It counted ticks alone, so Your plan said
+  // Done, and a finished section moved her on, while the list still showed the
+  // plan's steps as open.
+  const checklistAllDone = () => { const p = checklistProgress(event); return p.total > 0 && p.open === 0; };
 
   // "Coming up" — the human-intelligence layer for CALM states: name what's
   // next and WHEN IT'S DUE even when nothing is urgent. Sources: the decision
@@ -23543,7 +23549,8 @@ export default function HostShellV2() {
                       report line (tap to review) — same green-dot semantics as
                       the handled sections everywhere else. */}
                   <Panel on={panels}>
-                  {((ROW) => (besideTask ? ROW(besideTask, (event.timeline || []).indexOf(besideTask), 'next') : renderChecklistPhases(ROW)))((t, i, mode) => {
+                  {((ROW) => (besideTask ? ROW(besideTask, (event.timeline || []).indexOf(besideTask), 'next')
+                    : checklistAllDone() && !reopened.isOpen('tasks:all', true) ? null : renderChecklistPhases(ROW)))((t, i, mode) => {
                     // A RETIRED row is off the open list. The reconcile marks a
                     // row retired when the gate that authored it closes — pick
                     // "steam them myself" and the two crab-house pickup rows
@@ -23902,13 +23909,13 @@ export default function HostShellV2() {
                   )}
                   <Panel on={panels}>
                   </Panel>
-                  {(event.timeline || []).some(t => t && t.done && !t.retired) && (() => {
+                  {((event.timeline || []).some(t => t && t.done && !t.retired) || checklistAllDone()) && (() => {
                     // FINISHED WORK COLLAPSES, ONE RULE (owner, 11/24/2026): the
                     // done steps are one green row (DoneFold) until she opens
                     // them; with every step done the whole list is "All N done".
                     const live = (event.timeline || []).filter(t => t && !t.retired);
                     const doneN = live.filter(t => t.done).length;
-                    const allDone = doneN === live.length;
+                    const allDone = checklistAllDone();
                     if (!reopened.isOpen('tasks:all', allDone) && allDone) {
                       return <DoneFold all text={`All ${live.length} done`} onOpen={() => { reopened.reopen('tasks:all'); setDoneOpen(true); }} />;
                     }

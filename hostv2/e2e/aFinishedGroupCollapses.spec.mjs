@@ -150,25 +150,8 @@ test('the checklist: done steps fold to one green row; all done, the list shrink
   // Check the rest off (the plan adds its own steps to these four): the whole
   // list shrinks.
   const all = sheet(page).locator('[data-done-all]');
-  // When the checklist turns Done (Your plan's own status, which can come
-  // before the last stored step), she goes on to the next open section with
-  // one line (a finished section goes to the next, owner 12/5/2026). She comes
-  // back to the list to check off the rest; a section already Done never
-  // moves her again.
-  let movedOn = false;
-  const backToTheList = async () => {
-    await openSectionByName(page, /checklist/i);
-    await openPartMore(page, 'checklist', 'Every step on one page');
-    await sheetSettled(page);
-  };
-  for (let k = 0; k < 80 && !(await all.count()); k++) {
-    if (!(await page.locator('.sheet').count())) {
-      expect(movedOn, 'the checklist moves her on once').toBe(false);
-      movedOn = true;
-      await expect(page.locator('[data-parts-kit]:not([data-under]) [data-done]')).toContainText('Your checklist is done.');
-      await backToTheList();
-      continue;
-    }
+  const listOpen = async () => (await page.locator('.sheet').count()) > 0;
+  for (let k = 0; k < 80 && !(await all.count()) && (await listOpen()); k++) {
     const live = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].timeline.filter((t) => t && !t.retired && !t.done).length);
     if (!live) break;
     // Check off the step up next (cohesion batch D: the first open step sits
@@ -178,13 +161,14 @@ test('the checklist: done steps fold to one green row; all done, the list shrink
     else { await openAllPhases(page); await sheet(page).locator('[data-step-check]').first().click(); }
     await page.waitForTimeout(150);
   }
-  if (!(await page.locator('.sheet').count())) {
-    expect(movedOn, 'the checklist moves her on once').toBe(false);
-    movedOn = true;
-    await expect(page.locator('[data-parts-kit]:not([data-under]) [data-done]')).toContainText('Your checklist is done.');
-    await backToTheList();
-  }
-  expect(movedOn, 'finishing the checklist moved her on').toBe(true);
+  // Finishing the checklist goes on to the next open section with one line (a
+  // finished section goes to the next, owner 12/5/2026). The list she comes
+  // back to says it is all done, by the same count that made the section Done
+  // (checklistProgress: ticked, or handled by the plan), with nothing left to tick.
+  await expect(page.locator('[data-parts-kit]:not([data-under]) [data-done]')).toContainText('Your checklist is done.');
+  await openSectionByName(page, /checklist/i);
+  await openPartMore(page, 'checklist', 'Every step on one page');
+  await sheetSettled(page);
   await expect(all).toBeVisible();
   const n = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].timeline.filter((t) => t && !t.retired).length);
   await expect(all).toContainText(new RegExp(`✓\\s*All ${n} done`));
