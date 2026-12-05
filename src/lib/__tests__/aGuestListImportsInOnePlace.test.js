@@ -3,7 +3,7 @@
 // Reading a CSV into guests, its preview (new, updated, skipped), bringing them
 // in (with a batch kept for Undo) and undoing the last import were written
 // inside hostv2's old sheet. They live once in lib/guestImport now, for the
-// Guests kit (hostv2 and hostv4) and the old sheet alike.
+// Guests kit and the old sheet alike.
 import { importPreview, importApplyEdit, importUndoEdit, importPlatformLabel } from '../guestImport';
 
 const EV = { id: 'e1', guestMode: 'list', guests: [{ id: 'g0', name: 'Rosa Lane', email: 'rosa@example.com' }] };

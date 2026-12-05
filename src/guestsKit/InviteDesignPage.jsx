@@ -1,4 +1,4 @@
-// hostv4 DESIGN THIS PAGE (owner, 11/26/2026: "start the card design"). Pushed
+// DESIGN THIS PAGE (owner, 11/26/2026: "start the card design"). Pushed
 // from Your invite. The page a guest opens, shaped here with the fields hostv2's
 // InviteDesignSheet saves, through the same rule (lib/inviteDesign):
 //   - THE LOOKS DECK first (owner-approved invite renders, frame r2-1,

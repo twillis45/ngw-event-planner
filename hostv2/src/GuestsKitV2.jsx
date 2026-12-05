@@ -1,7 +1,6 @@
 // ─── THE GUESTS KIT, IN HOSTV2 (owner, 11/27/2026: "Bring the guest workflow
 // and screens from v4 with v2 styling") ─────────────────────────────────────
-// The shared kit's screens (src/guestsKit: the same files hostv4 shows), framed
-// the way hostv4 frames them, in hostv2's colors (guestsKitSkin.css maps the
+// The shared kit's screens (src/guestsKit), in hostv2's colors (guestsKitSkin.css maps the
 // kit's tokens to hostv2's). Each page is a hostv2 sheet of kind 'guests-kit'
 // whose `from` is the page before it, so the phone's Back walks back one page
 // at a time through hostv2's own overlay history (HostShellV2, closeSheet).
@@ -65,14 +64,14 @@ export function useKitBox() {
  * @param {Function} p.onBack    back one page (closeSheet)
  * @param {boolean} p.sample     a sample plan
  * @param {object} p.actions     hostv2's own sheets for the kit's steps (kitHost.js), so nothing points elsewhere
- * @param {object} p.status      hostv2's saved line ({ msg, ok, action, onAction }), shown in the page where hostv4 shows its own
+ * @param {object} p.status      hostv2's saved line ({ msg, ok, action, onAction }), shown in the page
  * @param {string} p.openSheet   a sheet the page opens on, from a hostv2 door (?parts=new): 'sent' (What went out), 'send', 'words', 'copy' (Your invite), 'nudge' (Guests), 'photos', 'everyone' (Updates and questions)
  * @param {object} p.qr          the guest QR over this page ({ dataUrl, onShare, onDone }), ?parts=new
  */
 export default function GuestsKitV2({ event, page, backTo, save, push, onBack, sample, actions, status = null, openSheet = null, qr = null }) {
   const layout = useLayout();
   const box = useKitBox();
-  // The saved line with its Undo, in the kit's own markup, where hostv4 puts it.
+  // The saved line with its Undo, in the kit's own markup.
   const line = status ? (
     <p className={status.ok ? 'done' : 'fine'} role="status" aria-live="polite" data-done>
       {status.msg}{status.action && <> <button className="link" onClick={status.onAction}>{status.action}</button></>}{status.dismiss && <> <button className="link" onClick={status.dismiss}>Got it</button></>}

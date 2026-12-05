@@ -1,4 +1,4 @@
-// hostv4 UPDATES AND QUESTIONS (owner, 11/25/2026: "start the updates and
+// UPDATES AND QUESTIONS (owner, 11/25/2026: "start the updates and
 // questions flow"). Pushed from Guests. Steps 5a and 5b of G2c-2b (owner,
 // 11/28/2026, UX_12 §8a, render screen 5) add the update written from the plan
 // with Copy and Text it, everything that went out, the day's details in the
@@ -288,8 +288,7 @@ function DetailsSheet({ ev, save, onDone }) {
 
 // PHOTOS FROM GUESTS (render screen 5): the row and how many wait for her
 // approval (lib/guestUpdatesKit usePhotosWaiting), from the event day on (the
-// old sheet's rule); it opens hostv2's photos, where she approves them. hostv4
-// has no photos yet, so no row there.
+// old sheet's rule); it opens hostv2's photos, where she approves them.
 const dayHasCome = (ev) => {
   const d = String(ev.date || '').slice(0, 10); if (!d) return false;
   const n = new Date();
@@ -312,7 +311,7 @@ export default function UpdatesPage({ ev, save, nav, status, openSheet = null })
       {nav}
       {status}
       {host && host.openSignIn
-        // Host words inside hostv2 (audit F-13); hostv4 keeps its pointer to the current app.
+        // Host words inside hostv2 (audit F-13); with no host, the pointer to the current app.
         ? <p className="fine" data-updates-signed-out>Sign in to post updates and read guests’ questions. Your plan comes with you. <button className="link" onClick={host.openSignIn}>Sign in</button></p>
         : <p className="fine" data-updates-signed-out>Updates and guests’ questions need this plan saved to your account. Sign in from the current app first. <a className="link" href="../hostv2/">Open the current app</a></p>}
       <WentOut ev={ev} startOn={openSheet === 'everyone' ? 'all' : 'guests'} />

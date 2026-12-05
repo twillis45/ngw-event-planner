@@ -3,8 +3,7 @@
 // booked vendor late ten minutes after their arrival time until their
 // arrivalStatus says 'arrived', and no hostv2 screen wrote that field, so
 // "Bay Catering hasn't arrived" could not be cleared. The alert now carries
-// "They're here" (lib/dayOfEdits vendorArrivalEdit, the write hostv4's Vendors
-// today makes): one tap, saved, and the alert is gone.
+// "They're here" (lib/dayOfEdits vendorArrivalEdit): one tap, saved, and the alert is gone.
 import { test, expect, settled, goToStage } from './fixtures.mjs';
 
 const DAY = '2026-11-26';

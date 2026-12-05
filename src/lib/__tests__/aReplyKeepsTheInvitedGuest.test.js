@@ -142,10 +142,10 @@ describe('what she typed is shown, never written over the host’s row', () => {
 
 // ── THE SWEEP: every place a reply meets a guest, and every email to a guest ──
 const ROOT = path.resolve(__dirname, '../../..');
-// The shared code and the shells jest can read. The new shell's reply read-back
+// The shared code jest can read. hostv2's reply read-back
 // is proved in the browser (e2e aReplyKeepsTheInvitedGuest: one row, her
 // details shown, the host's kept), not by reading its source.
-const DIRS = ['src', 'hostv4/src'];
+const DIRS = ['src'];
 const files = () => {
   const out = [];
   const walk = (d) => {

@@ -1,7 +1,7 @@
 // ─── THE KIT'S ONE SHEET ────────────────────────────────────────────────────
 // Every Guests kit sheet (More, Add names, Import a list, Nudge, Lock the count,
 // a guest, the invite's words, the send, a conversation, your answers) is this
-// one, in hostv2 and hostv4 alike. Seen live 11/28/2026 by the live-check
+// one. Seen live 11/28/2026 by the live-check
 // session: each sheet was a role="dialog" that took no focus, let Tab wander to
 // the page behind (9 of 12 presses on More), dropped focus on the page body when
 // closed, and ignored Escape in hostv4. One place now does what a sheet owes:

@@ -637,7 +637,7 @@
     },
     {
       "id": "guests-kit",
-      "feature": "The Guests page as the shared kit’s screens (src/guestsKit, the ones hostv4 shows), in hostv2’s colors",
+      "feature": "The Guests page as the shared kit’s screens (src/guestsKit), in hostv2’s colors",
       "anchor": {
         "file": "src/GuestsKitV2.jsx",
         "contains": "export default function GuestsKitV2"

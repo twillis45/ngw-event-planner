@@ -1,8 +1,7 @@
 import { guestCountFor } from './guestCountFor';
 // ─── GUEST EDITS — built once, saved by both host shells (11/25/2026) ────────
 // hostv4's Guests page changes a plan exactly the way hostv2's does, so each
-// change is built here and saved by the shell (patchEvent in hostv2,
-// patchSavedEvent in hostv4). Each builder is pure: it returns
+// change is built here and saved by the shell (patchEvent in hostv2). Each builder is pure: it returns
 // { patch, msg } — the fields to save and the confirmation line — or null
 // when there is nothing to change. The lines are hostv2's, word for word.
 import { MEALS } from './dietOptions';
@@ -12,6 +11,7 @@ import { kidsCountAfterRoster } from './kidsCountAfterRoster';
 import { confirmedRsvpCovers } from './confirmedCovers';
 import { guestToldMap, isTold, recordTold, clearTold } from './guestTold';
 import { toCSV, COLUMNS, exportFileSlug } from './csvParsers';
+import { cleanEmail, phoneForStore, emailProblem, phoneProblem, contactProblem, normalizePhone } from './contactFormat';
 
 /** About how many are coming. A caterer count, once set, follows the host's number. */
 export function countEdit(event, n) {
@@ -29,24 +29,92 @@ export function modeEdit(mode) {
 /** Pasted text → one name per line, trimmed, blanks dropped. */
 export const nameLines = (text) => String(text || '').split('\n').map((x) => x.trim()).filter(Boolean);
 
+// ─── CONTACT COMES WITH THE NAME (owner, 12/5/2026: "For guest workflow
+// inputting contact info should come with or around inputting the names") ───
+// One guest per line: the name, then an email or phone, split by a comma, a tab
+// or a semicolon. A part is contact only when it has an @ (an email) or is only
+// phone characters with 7 or more digits; every other part stays the name, so
+// "Smith, John" is still a name. Contact is saved in its stored form
+// (lib/contactFormat); one that doesn't look right is kept as typed, with its
+// plain line. A name alone always saves.
+const PHONE_CHARS = /^[\d\s().+-]+$/;
+const contactPart = (s) => (s.includes('@') && !/\s/.test(s) ? 'email' : PHONE_CHARS.test(s) && normalizePhone(s).length >= 7 ? 'phone' : null);
+
+/** What one typed line says: { name, email, phone, problem }. */
+export function guestLine(line) {
+  const out = { name: '', email: '', phone: '', problem: null };
+  const name = [];
+  for (const part of String(line || '').split(/[,\t;]/).map((x) => x.trim()).filter(Boolean)) {
+    const k = contactPart(part);
+    if (k === 'email') { if (!out.email) { out.email = cleanEmail(part); out.problem = out.problem || emailProblem(out.email); } }
+    else if (k === 'phone') { if (!out.phone) { out.phone = phoneForStore(part); out.problem = out.problem || phoneProblem(out.phone); } }
+    else name.push(part);
+  }
+  out.name = name.join(', ');
+  return out;
+}
+
+/** The add box's own "Email or phone" field: { email } or { phone }, with its problem; null when empty. */
+export function contactFields(typed) {
+  const s = String(typed == null ? '' : typed).trim();
+  if (!s) return null;
+  if (s.includes('@')) { const email = cleanEmail(s); return { email, problem: emailProblem(email) }; }
+  return { phone: phoneForStore(s), problem: contactProblem(s) };
+}
+
+// Each line (a string, or { name, contact } from the add box) as the guests it
+// adds. A couple is two people with one coupleId; the contact goes to the first.
+function guestEntries(lines, { splitCouples = true, now = Date.now() } = {}) {
+  const ls = (Array.isArray(lines) ? lines : []).filter(Boolean);
+  let skipped = 0; let couples = 0;
+  const entries = ls.flatMap((item, li) => {
+    const read = typeof item === 'string' ? guestLine(item) : guestLine(item.name);
+    const typed = typeof item === 'string' ? null : contactFields(item.contact);
+    const c = typed ? { email: typed.email || '', phone: typed.phone || '', problem: typed.problem } : read;
+    const bad = c.problem ? (c.email && emailProblem(c.email) ? c.email : c.phone) : '';
+    if (!read.name) { skipped += 1; return []; }
+    const hit = splitCouples ? detectCoupleNames(read.name) : null;
+    if (!hit) return [{ name: read.name, coupleId: null, email: c.email, phone: c.phone, problem: c.problem, bad }];
+    couples += 1;
+    const cid = 'cp-' + Number(now).toString(36) + '-' + li; // ONE id for the pair
+    return hit.names.map((name, k) => (k === 0
+      ? { name, coupleId: cid, partner: hit.names[1], email: c.email, phone: c.phone, problem: c.problem, bad }
+      : { name, coupleId: cid, partner: hit.names[0], email: '', phone: '', problem: null, bad: '' }));
+  });
+  return { entries, skipped, couples };
+}
+
+/**
+ * What a pasted list will add, before anything saves: one row per guest with
+ * its contact, "no email or phone yet", or the plain line about what to fix.
+ */
+export function addPreview(lines, opts = {}) {
+  const { entries, skipped } = guestEntries(lines, opts);
+  const first = (n) => String(n || '').trim().split(/\s+/)[0];
+  const rows = entries.map((e) => {
+    const reach = e.problem ? e.bad + ': ' + e.problem.charAt(0).toLowerCase() + e.problem.slice(1)
+      : [e.email, e.phone].filter(Boolean).join(' · ') || 'no email or phone yet';
+    return { name: e.name, line: [e.partner ? 'with ' + first(e.partner) : '', reach].filter(Boolean).join(' · '), warn: !!e.problem };
+  });
+  return { rows, count: rows.length, skipped };
+}
+
 /**
  * Add names. A line naming a couple ("John and Nicole Smith") becomes two
  * people who stay linked by one coupleId, so counts stay per person and
  * seating can keep them together. Every new guest starts with no reply.
+ * Each line is read by guestLine, so an email or phone typed with the name is
+ * saved on the guest, never in the name.
  */
 export function addNamesEdit(event, lines, { splitCouples = true, now = Date.now() } = {}) {
-  const ls = Array.isArray(lines) ? lines.filter(Boolean) : [];
-  const entries = ls.flatMap((line, li) => {
-    const hit = splitCouples ? detectCoupleNames(line) : null;
-    if (!hit) return [{ name: line, coupleId: null }];
-    const cid = 'cp-' + Number(now).toString(36) + '-' + li; // ONE id for the pair
-    return hit.names.map((name) => ({ name, coupleId: cid }));
-  });
+  const { entries, couples } = guestEntries(lines, { splitCouples, now });
   if (!entries.length) return null;
-  const couples = ls.filter((line) => detectCoupleNames(line)).length;
   const names = entries.map((e) => e.name);
   const existing = (event && event.guests) || [];
-  const add = entries.map((e, i) => ({ id: 'g-' + now + '-' + i, name: e.name, rsvp: '', ...(e.coupleId ? { coupleId: e.coupleId } : {}) }));
+  const add = entries.map((e, i) => ({
+    id: 'g-' + now + '-' + i, name: e.name, rsvp: '',
+    ...(e.coupleId ? { coupleId: e.coupleId } : {}), ...(e.email ? { email: e.email } : {}), ...(e.phone ? { phone: e.phone } : {}),
+  }));
   const splitNote = splitCouples && couples ? ' (' + couples + (couples === 1 ? ' couple' : ' couples') + ' split so everyone gets counted)' : '';
   const twice = repeatedGuestNames(existing, names);
   const twiceNote = twice.length ? ' ' + twice.join(', ') + (twice.length === 1 ? ' is' : ' are') + ' on the list twice — remove one if it’s the same person.' : '';
@@ -190,6 +258,15 @@ export const MEAL_CHOICES = ['—', ...MEALS, 'Gluten-Free'];
 export function guestFieldEdit(event, i, fields, msg) {
   const gs = ((event && event.guests) || []).map((g, ix) => (ix === i ? { ...g, ...fields } : g));
   return { patch: { guests: gs, kidsCount: kidsCountAfterRoster(event, gs) }, msg };
+}
+
+/** An email or phone typed for one guest (the send sheet's "Can't reach yet"): null when empty. */
+export function guestContactEdit(event, i, typed) {
+  const f = contactFields(typed);
+  if (!f) return null;
+  const { problem, ...fields } = f;
+  const who = String((((event && event.guests) || [])[i] || {}).name || 'This guest').trim();
+  return guestFieldEdit(event, i, fields, problem ? who + ': kept as typed. ' + problem : who + (fields.email ? ': email saved.' : ': phone saved.'));
 }
 
 /**
