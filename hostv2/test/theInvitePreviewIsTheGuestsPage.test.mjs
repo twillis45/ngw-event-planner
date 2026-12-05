@@ -1,4 +1,4 @@
-// hostv4's Your invite frames ../hostv2/?invite-preview=<plan id> (owner,
+// The Guests kit's Your invite frames ?invite-preview=<plan id> (owner,
 // 11/26/2026: "start the invite preview"). That address renders the guest's own
 // InviteV2 with `preview` (nothing fetched, sent, counted or stored) for a plan
 // saved in THIS browser's plan list, the one both shells write.

@@ -1,8 +1,7 @@
 import { guestCountFor } from './guestCountFor';
 // ─── GUEST EDITS — built once, saved by both host shells (11/25/2026) ────────
 // hostv4's Guests page changes a plan exactly the way hostv2's does, so each
-// change is built here and saved by the shell (patchEvent in hostv2,
-// patchSavedEvent in hostv4). Each builder is pure: it returns
+// change is built here and saved by the shell (patchEvent in hostv2). Each builder is pure: it returns
 // { patch, msg } — the fields to save and the confirmation line — or null
 // when there is nothing to change. The lines are hostv2's, word for word.
 import { MEALS } from './dietOptions';

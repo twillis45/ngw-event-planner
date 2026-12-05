@@ -1,8 +1,8 @@
-// THE SHELL'S OWN ACTIONS (G2c-2a, 11/28/2026). The kit's screens are shared:
-// hostv4 shows them on its own, and there a few steps ("set the place", "sign
-// in", "import a list") lead to the current app. hostv2 shows them inside
+// THE SHELL'S OWN ACTIONS (G2c-2a, 11/28/2026). On its own, a few of the
+// kit's steps ("set the place", "sign in", "import a list") lead to the current
+// app. hostv2 shows the screens inside
 // itself, where each of those steps is one of its own sheets, so it hands the
-// kit those actions here and nothing points elsewhere. No provider (hostv4):
+// kit those actions here and nothing points elsewhere. No provider:
 // null, and every screen keeps its link.
 //
 //   openSignIn   hostv2's sign-in sheet, over Guests (the kit itself never signs in)

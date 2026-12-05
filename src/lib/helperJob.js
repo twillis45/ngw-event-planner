@@ -78,6 +78,6 @@ export function crewRows(event, answers) {
   return [...byId.values()];
 }
 
-// The helper's page is hostv2's (?helper=). From hostv4, publicAppUrl() is
-// hostv4's own address; this names hostv2 beside it, and is a no-op from hostv2.
+// The helper's page is hostv2's (?helper=). This names hostv2 beside the page
+// the host is on; from hostv2 it is a no-op.
 export const helperPageBase = (appUrl) => new URL('../hostv2/', appUrl).href;

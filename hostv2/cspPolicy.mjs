@@ -1,6 +1,6 @@
 // ─── THE CONTENT SECURITY POLICY, AS A META TAG (SEC-4 recheck O2, 12/2/2026) ──
 // GitHub Pages cannot set response headers, so the policy ships in each built
-// index.html (hostv2 and hostv4 both import this). It is built from the same
+// index.html (hostv2 imports this). It is built from the same
 // REACT_APP_* values the bundle bakes, so a new API, Supabase project, Sentry
 // DSN or PostHog host updates the policy in the same build that starts calling
 // it, instead of the two drifting apart.

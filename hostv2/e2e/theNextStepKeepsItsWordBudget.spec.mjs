@@ -3,7 +3,7 @@
 // bar. Measured, not judged." This counts what a host can actually see on the
 // new shell's Next step at 390×844: every text node on screen, not covered and
 // not clipped (the point at its middle hits it), with decorative glyphs
-// (aria-hidden) left out — hostv4's rule for a word (it carries a letter, a
+// (aria-hidden) left out — the rule for a word (it carries a letter, a
 // digit or $).
 //
 // THE SHELL'S SHARE IS HELD AT ITS FLOOR: outside the board and its one button,
