@@ -4381,9 +4381,14 @@ export default function HostShellV2() {
       const askLine = [...center.children].find((el) => el.contains(ask)) || ask;
       const askTop = askLine.getBoundingClientRect().top - top0;
       if (last + 12 - askTop > room - ctH) return 0;
+      // Scrolled at all, it rests past the large title, so the small title
+      // shows and Search with it (option 1, PR #495): any scroll carries the
+      // Search row off first, and resting between that and the large title's
+      // end left Search nowhere (live: the privacy row arrived above the
+      // title, the fit went to 384, and the title's tap target still showed).
       const lines = [...app.querySelectorAll('[data-keep-ask], [data-tt-head] > *, [data-pp-prog], .escreen.on > .ecenter > *')]
         .filter((el) => el.getBoundingClientRect().height > 0).map((el) => el.getBoundingClientRect().top - top0)
-        .filter((t) => t <= askTop).map(at).filter((s) => s >= need);
+        .filter((t) => t <= askTop && t >= nameEnd).map(at).filter((s) => s >= need);
       return Math.round(Math.max(0, lines.length ? Math.min(...lines) : at(askTop)));
     })();
     // A page too short to scroll that far gets the room below the first
@@ -12334,6 +12339,18 @@ export default function HostShellV2() {
   // phone, "Not saved yet." sits in the Search row (option 1, 12/5/2026); the
   // move notice is too long for it and stays in the page.
   const keepAskInSlot = !!(keepAskEvent && shellTabs && !MOVE_NOTICE);
+  // THE ONE SEARCH BUTTON (#468), rendered in one place at a time: in its row
+  // at the top of the tab, or, while the small title shows, in the title's
+  // right slot (owner-approved option 1, PR #495): a long name opens the
+  // question scrolled, which carried the row, and Search with it, off the
+  // screen. Its row keeps a hidden placeholder of the same size meanwhile, so
+  // nothing below it moves when it goes up into the bar.
+  const phoneSearchBtn = (
+    <button type="button" className="phone-search" data-phone-search aria-label="Search" title="Search"
+      onClick={() => { setSheet(null); setPaletteOpen(true); }}>
+      {sectionIcon('search')}
+    </button>
+  );
   const keepAskRow = keepAskEvent ? (
     <div className="keep-ask" data-keep-ask data-move-notice={MOVE_NOTICE ? '' : undefined}>
       <p className="keep-ask-t">{MOVE_NOTICE || <b>Not saved yet.</b>}</p>
@@ -13136,10 +13153,7 @@ export default function HostShellV2() {
                   it cost 56px and pushed the budget question's last answer under
                   the bottom bar. The move notice's long line stays in the page. */}
               {keepAskInSlot && keepAskRow}
-              <button type="button" className="phone-search" data-phone-search aria-label="Search" title="Search"
-                onClick={() => { setSheet(null); setPaletteOpen(true); }}>
-                {sectionIcon('search')}
-              </button>
+              {smallTitle ? <span className="phone-search phone-search-ph" aria-hidden="true" /> : phoneSearchBtn}
             </div>
           )}
           {/* Persistent, not a toast: she is still typing when it fails, and a
@@ -16891,6 +16905,7 @@ export default function HostShellV2() {
             onClick={() => { const a = appRef.current; if (a) a.scrollTo({ top: 0, behavior: 'smooth' }); }}>
             <span className="shell-ctitle-t">{event.name || 'This event'}</span>
           </button>
+          {smallTitle && phoneSearchBtn}
         </div>
       )}
       {shellTabs && (
