@@ -15,7 +15,8 @@
 //     them; a repeated id whose count differs between the copies is a
 //     collision). A row without an id is matched to the base's rows without
 //     ids by its whole content first, then by order when as many are left
-//     unmatched on both; any other is an addition (kept, once if both sides
+//     unmatched on both. Matching more than one row by order is a guess: the
+//     result is kept and the list is a collision. Any other row is an addition (kept, once if both sides
 //     added it) or a removal (applied only if the other side still has the
 //     row as it was). One side's list is never taken whole;
 //   - a named list of plain values (SET_LISTS) merges the same way, as a set;
@@ -74,7 +75,8 @@ const isCheck = (path) => (path.length === 2 && CHECK_MAPS.includes(path[0]))
 const isReply = (path) => path.length === 3 && path[0] === 'guests' && REPLY_FIELDS.includes(path[2]);
 function collide(path, cx) {
   if (RECOMPUTED.includes(path[0])) return;
-  cx.collisions.push(path.join('.'));
+  const p = path.join('.');
+  if (!cx.collisions.includes(p)) cx.collisions.push(p);
 }
 
 // ── Lists, row by row ────────────────────────────────────────────────────────
@@ -91,7 +93,7 @@ function splitRows(list) {
   });
   return { keyed, loose, n };
 }
-/** A side's rows without ids, keyed in the base's frame ('n' + the base row's place among them). */
+/** A side's rows without ids, keyed in the base's frame ('n' + the base row's place among them); `guessed` when more than one was paired by order. */
 function matchLoose(bl, sl) {
   const keys = sl.map(() => null);
   const free = bl.map((_, j) => j);
@@ -102,14 +104,18 @@ function matchLoose(bl, sl) {
   });
   // An edited row: as many left on both sides, all of them objects.
   const rest = sl.map((_, i) => i).filter((i) => keys[i] == null);
-  if (rest.length === free.length && rest.every((i) => isObj(sl[i].x)) && free.every((j) => isObj(bl[j].x))) rest.forEach((i, k) => { keys[i] = 'n' + free[k]; });
+  let guessed = false;
+  if (rest.length === free.length && rest.every((i) => isObj(sl[i].x)) && free.every((j) => isObj(bl[j].x))) {
+    rest.forEach((i, k) => { keys[i] = 'n' + free[k]; });
+    guessed = rest.length > 1;
+  }
   const seen = new Map();
   rest.forEach((i) => {
     if (keys[i] != null) return;
     const c = 'v:' + contentOf(sl[i].x); const n = seen.get(c) || 0; seen.set(c, n + 1);
     keys[i] = c + '~' + n;
   });
-  return keys;
+  return { keys, guessed };
 }
 const listable = (path, lists) => lists.every((l) => l === ABSENT || Array.isArray(l))
   && (lists.every((l) => l === ABSENT || l.every(isObj)) || (path.length === 1 && SET_LISTS.includes(path[0])));
@@ -117,9 +123,13 @@ const listable = (path, lists) => lists.every((l) => l === ABSENT || Array.isArr
 function mergeList(b, m, t, path, cx) {
   const B = splitRows(b); const M = splitRows(m); const T = splitRows(t);
   // A repeated id is matched by order, which is only a guess when the copies hold it a different number of times: said.
+  // Rows sharing an id held as often on both sides are matched by order: a
+  // guess too, once one of them changed, so the list is said.
+  const rowsOf = (C, id) => C.keyed.filter((r) => r.seg === id).map((r) => contentOf(r.x)).join('\n');
   for (const id of new Set([...B.n.keys(), ...M.n.keys(), ...T.n.keys()])) {
     const ns = [B, M, T].map((c) => c.n.get(id) || 0);
     if (Math.max(...ns) > 1 && new Set(ns).size > 1) collide([...path, id], cx);
+    else if (ns[0] > 1 && [M, T].some((C) => rowsOf(C, id) !== rowsOf(B, id))) collide(path, cx);
   }
   const segs = new Map();
   const frame = (C, keys) => {
@@ -128,7 +138,9 @@ function mergeList(b, m, t, path, cx) {
     return rows.sort((x, y) => x[2] - y[2]).map(([k, x]) => [k, x]);
   };
   const kb = new Map(frame(B, B.loose.map((_, j) => 'n' + j)));
-  const km = frame(M, matchLoose(B.loose, M.loose)); const kt = frame(T, matchLoose(B.loose, T.loose));
+  const lm = matchLoose(B.loose, M.loose); const lt = matchLoose(B.loose, T.loose);
+  if (lm.guessed || lt.guessed) collide(path, cx);
+  const km = frame(M, lm.keys); const kt = frame(T, lt.keys);
   const mm = new Map(km); const tm = new Map(kt);
   const merged = new Map();
   for (const k of new Set([...mm.keys(), ...tm.keys()])) {
@@ -252,16 +264,24 @@ export function mergePlan(base, mine, theirs) {
   return { plan, conflicts, collisions: cx.collisions, replies };
 }
 
-/** "Use mine" on the replies both devices changed: the patch that puts her values back. */
+/**
+ * "Use mine" on the replies both devices changed: `patch` puts her values
+ * back, except where the reply has changed again since (a newer answer is
+ * never overwritten): those are `skipped`.
+ */
 export function keepMyReplies(event, replies) {
+  const skipped = [];
   const guests = (Array.isArray(event && event.guests) ? event.guests : []).map((g) => {
     const mine = (replies || []).filter((r) => r && idOf(g) === r.guestId);
     if (!mine.length) return g;
     const out = { ...g };
-    for (const r of mine) { if (r.mine == null) delete out[r.field]; else out[r.field] = r.mine; }
+    for (const r of mine) {
+      if (!same(has(g, r.field) && g[r.field] != null ? g[r.field] : null, r.theirs)) { skipped.push(r); continue; }
+      if (r.mine == null) delete out[r.field]; else out[r.field] = r.mine;
+    }
     return out;
   });
-  return { guests };
+  return { patch: { guests }, skipped };
 }
 
 /** Any price entered on an item settles its two-price ask: the patch, with `paidConflicts` cleared for each item whose price it changes. */

@@ -261,7 +261,7 @@ import InviteDesignSheet from './InviteDesignSheet.jsx';
 import { inviteStyleLabel } from '@app/lib/inviteTone';
 import HostPhotoRow from './HostPhotoRow.jsx';
 import { kitPageForSheet, kitSheetForDoor, inviteDoorFor } from './sendingDoors.js';
-import { whatDiffersLine, bothChangedLine, repliesChangedLine } from '@app/lib/conflictSummary';
+import { whatDiffersLine, bothChangedLine, repliesChangedLine, answeredAgainLine } from '@app/lib/conflictSummary';
 import { resolvePaidConflict, keepMyReplies, settlePaidConflicts } from '@app/lib/mergePlan';
 import NudgeTheList from './NudgeTheList';
 import { takeEventLink, isOwnEvent } from '@app/lib/eventLink';
@@ -1789,6 +1789,11 @@ export default function HostShellV2() {
   // The newest render's write path and plan, for a toast's action tapped later
   // (a merge's "Use mine"): never a stale render's copy of the plan.
   const patchLatestRef = useRef(null);
+  // A NOTICE THAT WAITS FOR HER (#492, 12/5/2026): a merge that replaced a
+  // reply of hers with the other device's is said until she answers it ("Use
+  // mine") or dismisses it. Another line may cover it for a moment; when that
+  // one goes, this comes back.
+  const replyNoticeRef = useRef(null);
   useEffect(() => { toastActionRef.current = toastAction; }, [toastAction]);
   // Confirmation semantics (CONFIRM-GREEN, 2026-07-16): one tone drives the toast's
   // color so "you did it" reads green everywhere from ONE place, instead of per-call
@@ -4740,10 +4745,17 @@ export default function HostShellV2() {
     return () => window.removeEventListener('pageshow', onShow);
   }, []);
 
-  const dismissToast = () => {
-    clearTimeout(toastTimer.current);
+  // The toast line with nothing new to say: the waiting notice, if any, else nothing.
+  const toastIdle = () => {
+    const r = replyNoticeRef.current;
+    if (r) { setToastMsg(r.msg); setToastAction(r.action); setToastTone(null); setToastMeta({ dismiss: true }); return; }
     setToastMsg(null); setToastAction(null); setToastTone(null);
   };
+  const dismissToast = () => {
+    clearTimeout(toastTimer.current);
+    toastIdle();
+  };
+  const dismissReplyNotice = () => { replyNoticeRef.current = null; dismissToast(); };
   /**
    * toast(msg, action, tone, { sticky })
    *
@@ -4782,17 +4794,18 @@ export default function HostShellV2() {
     setToastMsg(msg);
     setToastAction(busy ? null : (action || ((opts && opts.sticky) ? { label: 'Got it', fn: dismissToast } : null)));
     setToastTone(tone || null);   // 'ok' ⇒ green confirmation; else neutral
-    setToastMeta({ title: (opts && opts.title) || null, spotlight: !!(opts && opts.spotlight), busy });
+    setToastMeta({ title: (opts && opts.title) || null, spotlight: !!(opts && opts.spotlight), busy, dismiss: !!(opts && opts.dismiss) });
     clearTimeout(toastTimer.current);
     if (busy || (opts && opts.sticky)) return;
     // An actionable toast lingers a little longer — the host needs a beat to
     // read it AND decide; a plain notice keeps the original rhythm.
-    toastTimer.current = setTimeout(() => { setToastMsg(null); setToastAction(null); setToastTone(null); }, action ? 6500 : 3400);
+    toastTimer.current = setTimeout(toastIdle, action ? 6500 : 3400);
   };
   // The toast's one action (Undo, Got it), wherever the line is shown.
   const runToastAction = () => {
     const fn = toastAction && toastAction.fn;
-    setToastMsg(null); setToastAction(null); setToastTone(null); clearTimeout(toastTimer.current);
+    if (toastAction && toastAction.notice) replyNoticeRef.current = null;
+    clearTimeout(toastTimer.current); toastIdle();
     if (fn) fn();
   };
   const endBusyToast = () => {
@@ -10121,11 +10134,20 @@ export default function HostShellV2() {
     const both = res && res.ok ? bothChangedLine(res.collisions) : null;
     const replies = res && res.ok && Array.isArray(res.replies) && res.replies.length ? res.replies : null;
     const said = [replies ? repliesChangedLine(replies) : null, both].filter(Boolean).join(' ');
-    if (said) toast(said, replies ? { label: 'Use mine', fn: () => {
-      const L = patchLatestRef.current;
-      if (!L || !ev || L.eventId !== ev.id) { toast('Open that plan to put your answer back.'); return; }
-      L.patchEvent(keepMyReplies(L.event, replies), replies.length === 1 ? 'Your answer is back.' : 'Your answers are back.');
-    } } : undefined);
+    if (said && !replies) toast(said);
+    if (said && replies) {
+      const notice = { msg: said, action: { label: 'Use mine', notice: true, fn: () => {
+        const L = patchLatestRef.current;
+        if (!L || !ev || L.eventId !== ev.id) { replyNoticeRef.current = notice; toast('Open that plan to put your answer back.'); return; }
+        // A reply that changed again since is never overwritten: kept, and said.
+        const { patch, skipped } = keepMyReplies(L.event, replies);
+        const again = answeredAgainLine(skipped);
+        if (skipped.length === replies.length) { toast(again); return; }
+        L.patchEvent(patch, (replies.length - skipped.length === 1 ? 'Your answer is back.' : 'Your answers are back.') + (again ? ' ' + again : ''));
+      } } };
+      replyNoticeRef.current = notice;
+      toast(notice.msg, notice.action, null, { sticky: true, dismiss: true });
+    }
     if (res && res.ok) { syncCueShown.current = false; return; }
     // A refusal is an answer, told once: what happened, and where the edit is.
     // It is NOT queued and there is no "retry" — retrying a refused overwrite
@@ -29507,6 +29529,7 @@ export default function HostShellV2() {
           {toastMeta.busy && <span className="busy-dot" aria-hidden="true" data-toast-busy />}
           {toastMeta.title ? <div>{toastMsg}</div> : toastMsg}
           {toastAction && <button className="toast-undo" onClick={runToastAction}>{toastAction.label || 'Undo'}</button>}
+          {toastMeta.dismiss && <button className="toast-undo" onClick={dismissReplyNotice}>Got it</button>}
         </div>
       )}
 

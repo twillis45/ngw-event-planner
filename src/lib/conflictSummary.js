@@ -78,14 +78,18 @@ const hadLine = (v) => {
   if (said === 'blank') return 'You had left it blank.';
   return 'You had ' + (said.endsWith('”') ? said.slice(0, -1) + '.”' : said + '.');
 };
-const REPLIES_SAID = 2;
-/** "Avery Stone’s RSVP is “No” from another device. You had “Maybe.”" or null. */
+/** "Avery Stone’s RSVP is “No” from another device. You had “Maybe.”" for each, or null. */
 export function repliesChangedLine(replies) {
   const list = (replies || []).filter((r) => r && r.field);
   if (!list.length) return null;
-  const said = list.slice(0, REPLIES_SAID).map((r) => (r.name ? r.name + '’s ' : 'A guest’s ') + (REPLY_LABELS[r.field] || r.field)
-    + ' is ' + replyValue(r.theirs) + ' from another device. ' + hadLine(r.mine));
-  const more = list.length - said.length;
-  if (more > 0) said.push('And ' + more + ' more repl' + (more === 1 ? 'y' : 'ies') + ' changed on both devices.');
-  return said.join(' ');
+  return list.map((r) => (r.name ? r.name + '’s ' : 'A guest’s ') + (REPLY_LABELS[r.field] || r.field)
+    + ' is ' + replyValue(r.theirs) + ' from another device. ' + hadLine(r.mine)).join(' ');
+}
+/** "Avery Stone answered again since then, so their new answer stays." or null. */
+export function answeredAgainLine(skipped) {
+  const names = [...new Set((skipped || []).filter(Boolean).map((r) => r.name || 'A guest'))];
+  if (!names.length) return null;
+  const who = names.length === 1 ? names[0] : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+  const many = names.length > 1 || (skipped || []).length > 1;
+  return who + ' answered again since then, so their new answer' + (many ? 's stay.' : ' stays.');
 }

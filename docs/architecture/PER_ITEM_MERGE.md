@@ -81,12 +81,16 @@ The same rules apply at every depth (revised twice on 12/5/2026 after the #492 r
    - A row with an `id` is matched by its id. Rows sharing a repeated id are
      matched by their order among that id; when the copies hold a repeated id
      a different number of times, that match is a guess, so it is a collision
-     (`guests.g1`), said and never a silent duplicate.
+     (`guests.g1`), said and never a silent duplicate. When they are held as
+     often but one of them changed, the order match is a guess too: the result
+     is kept and the list is a collision (`guests`).
    - A row without an id is matched to the base's rows without ids by its
      whole content first. Then, when as many are left unmatched on both sides
      (and all are objects), they are paired by order: an edited row, merged
      field by field (a step checked on one device and reworded on the other is
-     one step). Anything else is a real addition (kept; once if both sides
+     one step). One row left on each side pairs silently; more than one paired
+     by order is a guess: the result is kept and the list is a collision
+     (`timeline`), so the host sees "check that it’s right". Anything else is a real addition (kept; once if both sides
      added the same row) or removal (applied only if the other side still has
      the row as it was; a row removed here and edited there is kept and is a
      collision).
@@ -120,8 +124,13 @@ The same rules apply at every depth (revised twice on 12/5/2026 after the #492 r
    `replies` (`{ guestId, name, field, mine, theirs }`), never in
    `collisions`. The shell says it with both values
    (`conflictSummary.repliesChangedLine`: "Avery Stone’s RSVP is “No” from
-   another device. You had “Maybe.”") with one "Use mine" that puts her values
-   back (`mergePlan.keepMyReplies`, through `patchEvent`, so it has an Undo).
+   another device. You had “Maybe.”", every reply listed) with "Use mine" and
+   "Got it". The notice does not time out: it stays until she taps one, and a
+   line that covers it for a moment gives way back to it. "Use mine" puts her
+   values back (`mergePlan.keepMyReplies`, through `patchEvent`, so it has an
+   Undo), except a reply that changed again since the notice: that newer
+   answer stays, and is said ("Avery Stone answered again since then, so
+   their new answer stays.").
 8. **Paid and estimate are one unit per food item** (`foodLocked[id]` with
    `foodReal[id]`, merged together, never key by key):
    - Paid beats an estimate; an estimate never becomes Paid.

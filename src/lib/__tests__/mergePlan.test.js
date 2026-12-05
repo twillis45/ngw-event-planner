@@ -325,6 +325,7 @@ describe('mergePlan: the second review of #492', () => {
     const theirs = plan({ guests: [{ id: 'g1', name: 'A', meal: 'Fish' }, { id: 'g1', name: 'B' }] });
     const r = mergePlan(base, mine, theirs);
     expect(r.plan.guests).toEqual([{ id: 'g1', name: 'A', meal: 'Fish' }, { id: 'g1', name: 'B', rsvp: 'Yes' }]);
+    expect(r.collisions).toEqual(['guests']);   // matched by order, a guess: said
   });
 
   test('N2 a row without an id edited on both devices stays one row, merged field by field', () => {
@@ -385,8 +386,41 @@ describe('mergePlan: the second review of #492', () => {
 
   test('"Use mine" puts back her values for the replies both devices changed', () => {
     const ev = plan({ guests: [{ id: 'g1', name: 'Avery', rsvp: 'No', meal: 'Fish' }, { id: 'g2', name: 'Blake' }] });
-    expect(keepMyReplies(ev, [{ guestId: 'g1', field: 'rsvp', mine: 'Maybe', theirs: 'No' }, { guestId: 'g1', field: 'meal', mine: null, theirs: 'Fish' }])).toEqual({
-      guests: [{ id: 'g1', name: 'Avery', rsvp: 'Maybe' }, { id: 'g2', name: 'Blake' }],
-    });
+    const r = keepMyReplies(ev, [{ guestId: 'g1', field: 'rsvp', mine: 'Maybe', theirs: 'No' }, { guestId: 'g1', field: 'meal', mine: null, theirs: 'Fish' }]);
+    expect(r.patch).toEqual({ guests: [{ id: 'g1', name: 'Avery', rsvp: 'Maybe' }, { id: 'g2', name: 'Blake' }] });
+    expect(r.skipped).toEqual([]);
+  });
+});
+
+describe('mergePlan: the third review of #492', () => {
+  test('R5 "Use mine" never overwrites a reply that landed after the notice', () => {
+    const replies = [{ guestId: 'g1', name: 'Avery', field: 'rsvp', mine: 'Maybe', theirs: 'No' }];
+    const later = plan({ guests: [{ id: 'g1', name: 'Avery', rsvp: 'Yes' }] });
+    const r = keepMyReplies(later, replies);
+    expect(r.patch.guests[0].rsvp).toBe('Yes');
+    expect(r.skipped).toEqual(replies);
+  });
+
+  test('R1 rows without ids edited and reordered: paired by order, kept, and said', () => {
+    const A = { text: 'Ice', done: false }; const B = { text: 'Cake', done: false };
+    const r = mergePlan(plan({ timeline: [A, B] }),
+      plan({ timeline: [{ text: 'Cake!', done: false }, { text: 'Ice', done: true, who: 'Sam' }] }),
+      plan({ timeline: [{ text: 'Ice', done: false, who: 'Jo' }, B] }));
+    expect(r.plan.timeline).toHaveLength(2);
+    expect(r.collisions).toContain('timeline');
+  });
+
+  test('R2 one row without an id left on each side pairs silently', () => {
+    const r = mergePlan(plan({ timeline: [{ text: 'Ice' }] }), plan({ timeline: [{ text: 'Balloons' }] }), plan({ timeline: [{ text: 'Ice', done: true }] }));
+    expect(r.plan.timeline).toEqual([{ text: 'Balloons', done: true }]);
+    expect(r.collisions).toEqual([]);
+  });
+
+  test('R4 rows sharing a repeated id, the same count, reordered and edited: kept, and said', () => {
+    const r = mergePlan(plan({ guests: [{ id: 'g', name: 'A' }, { id: 'g', name: 'B' }] }),
+      plan({ guests: [{ id: 'g', name: 'B2' }, { id: 'g', name: 'A' }] }),
+      plan({ guests: [{ id: 'g', name: 'A', rsvp: 'Yes' }, { id: 'g', name: 'B' }] }));
+    expect(r.plan.guests).toHaveLength(2);
+    expect(r.collisions).toContain('guests');
   });
 });

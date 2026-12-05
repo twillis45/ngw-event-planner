@@ -15,6 +15,8 @@ const SELF_PINNED = [
   '**/theSignInWorkRunsOnce.spec.mjs',
   // Its own viewports, 390 and 1194, on the 5244 synctest bundle (two devices' checks combine, owner decision 7, 12/5/2026).
   '**/twoDevicesChecksCombine.spec.mjs',
+  // Its own viewports, 390 and 1194, on the 5244 synctest bundle (a reply changed on two devices is said, owner decision 7, 12/5/2026).
+  '**/aReplyChangedOnTwoDevicesIsSaid.spec.mjs',
   // Its own viewports, 390x844 and 1194x834, on its own 5244 bundle too (nothing rests under the bottom bar, live check 12/4/2026).
   '**/nothingRestsUnderTheBottomBar.spec.mjs',
   // Its own viewports, 390 and 1194x834, both shells (the over-budget panel sits where you stand, owner 12/4/2026).

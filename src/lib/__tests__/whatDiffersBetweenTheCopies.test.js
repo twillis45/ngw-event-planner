@@ -52,7 +52,15 @@ test('a reply both devices changed is said with the guest’s name and both valu
     { guestId: 'g1', name: 'Avery Stone', field: 'meal', mine: 'Fish', theirs: 'Chicken' },
     { guestId: 'g2', name: null, field: 'rsvp', mine: 'Yes', theirs: 'No' },
     { guestId: 'g3', name: 'Kim', field: 'note', mine: 'a', theirs: 'b' },
-  ])).toBe('Avery Stone’s meal is “Chicken” from another device. You had “Fish.” A guest’s RSVP is “No” from another device. You had “Yes.” And 1 more reply changed on both devices.');
+  ])).toBe('Avery Stone’s meal is “Chicken” from another device. You had “Fish.” A guest’s RSVP is “No” from another device. You had “Yes.” Kim’s note is “b” from another device. You had “a.”');
   expect(repliesChangedLine([])).toBeNull();
   expect(repliesChangedLine(undefined)).toBeNull();
+});
+
+import { answeredAgainLine } from '../conflictSummary';
+test('a reply that landed after the notice is kept, and said', () => {
+  expect(answeredAgainLine([{ guestId: 'g1', name: 'Avery Stone', field: 'rsvp' }])).toBe('Avery Stone answered again since then, so their new answer stays.');
+  expect(answeredAgainLine([{ guestId: 'g1', name: 'Avery Stone', field: 'rsvp' }, { guestId: 'g1', name: 'Avery Stone', field: 'meal' }, { guestId: 'g2', name: 'Kim', field: 'rsvp' }]))
+    .toBe('Avery Stone and Kim answered again since then, so their new answers stay.');
+  expect(answeredAgainLine([])).toBeNull();
 });
