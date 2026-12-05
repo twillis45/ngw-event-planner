@@ -1,0 +1,6 @@
+ok   P1 price line says what it does @390 {"err":null,"text":"Prices: typical Check a store near you","m":{"btn":"Check a store near you","h":46,"w":177,"right":354,"vw":390,"oneRow":true,"clipped":false}}
+ok   P2 it opens Prices, typical checked @390 {"title":"Prices","typicalChecked":"true"}
+ok   P1 price line says what it does @1194 {"err":null,"text":"Prices: typical Check a store near you","m":{"btn":"Check a store near you","h":32,"w":177,"right":1157,"vw":1194,"oneRow":true,"clipped":false}}
+ok   P2 it opens Prices, typical checked @1194 {"title":"Prices","typicalChecked":"true"}
+ok   E errors + sends {"errs":[],"sends":0,"abortedWrites":{"POST o4511174955565056.ingest.us.sentry.io":3}}
+PASS
