@@ -1,0 +1,131 @@
+[
+ {
+  "k": "partner clear of the bar OVER @390 touch",
+  "ok": true,
+  "lit": [
+   "Sign in to save",
+   "Trim the shopping list"
+  ],
+  "bar": null,
+  "partners": [
+   {
+    "text": "Change the budget",
+    "top": 730,
+    "bottom": 776,
+    "h": 46,
+    "inBar": false,
+    "covered": false,
+    "onTop": true
+   }
+  ]
+ },
+ {
+  "k": "partner clear of the bar LATE @390 touch",
+  "ok": true,
+  "lit": [
+   "Sign in to save",
+   "Open the invite"
+  ],
+  "bar": null,
+  "partners": [
+   {
+    "text": "Mark done",
+    "top": 730,
+    "bottom": 776,
+    "h": 46,
+    "inBar": false,
+    "covered": false,
+    "onTop": true
+   }
+  ]
+ },
+ {
+  "k": "partner clear of the bar OVER @1194 mouse",
+  "ok": true,
+  "lit": [
+   "Trim the shopping list",
+   "Sign in to save"
+  ],
+  "bar": null,
+  "partners": [
+   {
+    "text": "Change the budget",
+    "top": 756,
+    "bottom": 788,
+    "h": 32,
+    "inBar": false,
+    "covered": false,
+    "onTop": true
+   }
+  ]
+ },
+ {
+  "k": "partner clear of the bar LATE @1194 mouse",
+  "ok": true,
+  "lit": [
+   "Open the invite",
+   "Sign in to save"
+  ],
+  "bar": null,
+  "partners": [
+   {
+    "text": "Mark done",
+    "top": 525,
+    "bottom": 557,
+    "h": 32,
+    "inBar": false,
+    "covered": false,
+    "onTop": true
+   }
+  ]
+ },
+ {
+  "k": "partner clear of the bar OVER @1194 touch",
+  "ok": true,
+  "lit": [
+   "Trim the shopping list",
+   "Sign in to save"
+  ],
+  "bar": null,
+  "partners": [
+   {
+    "text": "Change the budget",
+    "top": 756,
+    "bottom": 802,
+    "h": 46,
+    "inBar": false,
+    "covered": false,
+    "onTop": true
+   }
+  ]
+ },
+ {
+  "k": "partner clear of the bar LATE @1194 touch",
+  "ok": true,
+  "lit": [
+   "Open the invite",
+   "Sign in to save"
+  ],
+  "bar": null,
+  "partners": [
+   {
+    "text": "Mark done",
+    "top": 525,
+    "bottom": 571,
+    "h": 46,
+    "inBar": false,
+    "covered": false,
+    "onTop": true
+   }
+  ]
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0,
+  "abortedWrites": {
+   "POST o4511174955565056.ingest.us.sentry.io": 7
+  }
+ }
+]
