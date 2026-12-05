@@ -1,0 +1,82 @@
+[
+ {
+  "k": "T trim mode @390",
+  "ok": false,
+  "gapShown": true,
+  "gap": "$68 over, expected Expected $268 · budget $200. Skip or downsize lines to bring it in. Done",
+  "skipped": "",
+  "said": null
+ },
+ {
+  "k": "L list chrome @390",
+  "ok": true,
+  "list": true,
+  "theList": true,
+  "allStores": "All stores ⌄",
+  "pricesLine": "Prices: typical Change",
+  "shareSheet": true,
+  "shareActs": [
+   "Copy",
+   "Mail",
+   "Messages",
+   "Print",
+   "Search on Instacart"
+  ],
+  "actsTapped": 0
+ },
+ {
+  "k": "T trim mode @1194",
+  "ok": false,
+  "gapShown": true,
+  "gap": "$68 over, expected Expected $268 · budget $200. Skip or downsize lines to bring it in. Done",
+  "skipped": "",
+  "said": null
+ },
+ {
+  "k": "L list chrome @1194",
+  "ok": true,
+  "list": true,
+  "theList": true,
+  "allStores": "All stores ⌄",
+  "pricesLine": "Prices: typical Change",
+  "shareSheet": true,
+  "shareActs": [
+   "Copy",
+   "Mail",
+   "Messages",
+   "Print",
+   "Search on Instacart"
+  ],
+  "actsTapped": 0
+ },
+ {
+  "k": "P three panes @1194x834",
+  "ok": true,
+  "opened": "Open Turkey",
+  "pane": true,
+  "geometry": {
+   "rail": {
+    "x": 1,
+    "w": 260
+   },
+   "body": {
+    "x": 261,
+    "w": 400
+   },
+   "pane": {
+    "x": 661,
+    "w": 532
+   },
+   "vw": 1194
+  }
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0,
+  "abortedWrites": {
+   "POST o4511174955565056.ingest.us.sentry.io": 6
+  }
+ }
+]

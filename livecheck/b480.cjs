@@ -48,9 +48,11 @@ async function boot(b, [w, h], q) {
     // T trim mode
     { const { ctx, p } = await boot(b, vp, '&open=trim'); const gap = p.locator('[data-trim-gap]').first();
       const vis = await gap.isVisible().catch(() => false); const gt = await T(gap); await p.screenshot({ path: `${OUT}/trim-${vp[0]}.jpg`, type: 'jpeg', quality: 70 });
+      // Skip sits in an opened item (spec: open the row, then 'Skip <name>'): open the first row first.
+      const openRow = p.getByRole('button', { name: /^Open / }).first(); await openRow.click({ timeout: 6000 }).catch(() => {}); await p.waitForTimeout(700);
       const skip = p.getByRole('button', { name: /^Skip / }).first(); const sk = (await skip.getAttribute('aria-label').catch(() => null)) || (await T(skip));
       await skip.click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(800); const item = (sk || '').replace(/^Skip /, '');
-      const said = await T(p.locator('.sheet').last().getByText(/skipped · \$[\d.,]+ off/));
+      const said = await T(p.getByText(/skipped · \$[\d.,]+ off/));
       rec(`T trim mode ${at}`, vis && /\$[\d,]+ over, expected/.test(gt || '') && /Expected \$[\d,]+ · budget \$200\. Skip or downsize lines to bring it in\./.test(gt || '') && !!said && said.includes(item),
         { gapShown: vis, gap: gt, skipped: item, said });
       await ctx.close(); }
