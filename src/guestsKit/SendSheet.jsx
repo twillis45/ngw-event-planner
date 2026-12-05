@@ -7,6 +7,11 @@
 //   - who gets what (lib/inviteBatch): email to everyone with an address, then
 //     texts one at a time for those with only a phone; or one guest at a time;
 //   - "I sent it another way", a record only.
+// A TEXT COUNTS WHEN SHE MARKS IT SENT (renders frames r2-7 and r2-7b;
+// coordinator ruling 12/4/2026): opening the messages app records nothing.
+// The texts are a list she swipes (TextQueue: right Sent, left Skip, or tap a
+// name); a guest one at a time is texted, then "Mark sent". Each mark has Undo,
+// back through the same edit (invitesReachedEdit's undo).
 // Every send is recorded on the plan through the same edits hostv2 saves.
 // The invite picture hostv2 draws and uploads is not drawn here yet, so the
 // email carries the HTML card the server builds (the designed fallback).
@@ -14,12 +19,14 @@ import { useState } from 'react';
 import { isCommApiConfigured } from '@app/lib/commApi';
 import { emailInviteTo, invitesReachedEdit, inviteSentFields, isRetryable } from '@app/lib/inviteSend';
 import { useSendReady, NotReady } from './sendKit.jsx';
-import { inviteRecipients, inviteContacts, sendInviteEmails, smsHref, inviteSubjectAndBody, sendFailedLine, reachReason, mergeRun } from '@app/lib/inviteBatch';
+import { inviteRecipients, inviteContacts, sendInviteEmails, smsHref, inviteSubjectAndBody, sendFailedLine, reachReason, mergeRun, invitedRowLine } from '@app/lib/inviteBatch';
 import { guestToldMap } from '@app/lib/guestTold';
 import { withLink, textMessageBody, sentSnapshot } from '@app/lib/inviteMessageDraft';
 import { recordHandoff } from '@app/lib/sendLedger';
 import { readyToSend } from '@app/lib/sendGate';
 import Sheet from './Sheet.jsx';
+import TextQueue from './TextQueue.jsx';
+import { trackInviteSent } from '@app/lib/flowAnalytics';
 
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 const names = (xs) => xs.map((g) => g.name || 'A guest').join(', ');
@@ -30,9 +37,13 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
   const [step, setStep] = useState('idle'); // idle | sending | done
   const [progress, setProgress] = useState([0, 0]);
   const [result, setResult] = useState(null);
-  const [queueAt, setQueueAt] = useState(null);
+  const [texting, setTexting] = useState(false);
+  // The last text she marked sent, for its Undo line: { name, undo }.
+  const [marked, setMarked] = useState(null);
   const [oneOpen, setOneOpen] = useState(false);
   const [oneState, setOneState] = useState({});
+  // One-guest rows whose Text she opened: each then offers "Mark sent".
+  const [opened, setOpened] = useState({});
   // Why nothing went out when the plan is not in the account yet (lib/sendGate).
   const [gateErr, setGateErr] = useState(null);
   const [copied, setCopied] = useState(false);
@@ -45,6 +56,20 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
   const reached = (list, via) => {
     const at = new Date().toISOString();
     save(invitesReachedEdit(ev, list, via, at, sentSnapshot({ subject: email.subject, body: email.body, voice, at })));
+    trackInviteSent(via, list.length);   // counted as the shell counts it; Undo counts it back
+  };
+  // Sent, by her mark: the record and its Undo, through one edit.
+  const markSent = (g) => {
+    const at = new Date().toISOString();
+    const ed = invitesReachedEdit(ev, [g], 'text', at, sentSnapshot({ subject: email.subject, body: email.body, voice, at }));
+    save(ed);
+    trackInviteSent('text', 1);
+    setMarked({ id: g.id, name: g.name || 'This guest', undo: ed.undo });
+  };
+  const undoMark = () => { if (!marked) return; save({ patch: marked.undo(ev), msg: null }); setMarked(null); };
+  const textedLive = (g) => {
+    const live = (ev.guests || []).find((x) => x && x.id === g.id);
+    return !!live && String(live.invitedVia || '').split('+').includes('text');
   };
   const sendOne = (g) => emailInviteTo(ev, g, { subject: email.subject, body: email.body, hostName, replyTo: acct.email });
 
@@ -102,12 +127,11 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
   const noneLine = none.length === 1
     ? (none[0].name || 'One guest') + ' has no email or phone yet.'
     : names(none) + ' have no email or phone yet.';
-  const current = queueAt != null ? r.text[queueAt] : null;
   const rows = inviteContacts(ev.guests);
   // THE ONE LIT BUTTON is the step she is on: the emails, else the texts, else the text queue.
   const emailLit = canEmail && ready && r.email.length > 0 && step === 'idle';
   const retryLit = retryList.length > 0;
-  const textsLit = ready && r.text.length > 0 && queueAt == null && step !== 'sending' && !emailLit && !retryLit;
+  const textsLit = ready && r.text.length > 0 && !texting && step !== 'sending' && !emailLit && !retryLit;
 
   const gate = <NotReady acct={acct} link={link} check={check} recheck={recheck} />;
   let body;
@@ -139,13 +163,11 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
       </p>
     )}
     {retryLit && <button className="primary" data-send-retry onClick={retry}>{'Try again for ' + (retryList.length === 1 ? (retryList[0].name || '1 guest') : retryList.length + ' guests')}</button>}
-    {textsLit && <button className="primary" data-send-texts onClick={() => setQueueAt(0)}>{r.email.length && canEmail ? 'Then text the other ' + r.text.length : 'Text ' + plural(r.text.length, 'guest', 'guests') + ', one at a time'}</button>}
-    {current && (<>
-      <p className="fine">{queueAt + 1} of {r.text.length}: {current.name || 'this guest'}. Your messages app opens with the invite; tap send there.</p>
-      <a className="primary" data-text-one href={smsHref(current, textBody)} onClick={() => { reached([current], 'text'); setQueueAt((i) => i + 1); }}>Text {current.name || 'them'}</a>
-      <button className="link" onClick={() => setQueueAt((i) => i + 1)}>Skip</button>
-    </>)}
-    {queueAt != null && !current && r.text.length > 0 && <p className="fine" role="status">That’s everyone with only a phone number.</p>}
+    {textsLit && <button className="primary" data-send-texts onClick={() => setTexting(true)}>{r.email.length && canEmail ? 'Then text the other ' + r.text.length : 'Text ' + plural(r.text.length, 'guest', 'guests') + ', one at a time'}</button>}
+    {texting && <TextQueue list={r.text} body={textBody} isSent={textedLive} onSent={markSent} />}
+    {marked && (
+      <p className="done" role="status" data-text-marked>{marked.name} marked sent by you. <button className="link" data-undo-sent onClick={undoMark}>Undo</button></p>
+    )}
     <button className="link" aria-expanded={oneOpen} onClick={() => setOneOpen((o) => !o)}>{oneOpen ? 'Hide the guest list' : 'Send to one guest at a time'}</button>
     {oneOpen && (
       <div className="grp" data-one>
@@ -155,9 +177,10 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
           const why = reachReason(g, { canEmail });
           return (
             <div className="row one" key={g.id}>
-              <span className="nm">{g.name || 'A guest'}<small>{st === 'sent' ? 'Emailed just now.' : st && st !== 'sending' ? st : g.invitedVia ? 'Invited by ' + g.invitedVia.replace('+', ' and ') : why || 'Not invited yet'}</small></span>
+              <span className="nm">{g.name || 'A guest'}<small>{st === 'sent' ? 'Emailed just now.' : st && st !== 'sending' ? st : invitedRowLine(g) || why || 'Not invited yet'}</small></span>
               {g.email && canEmail && <button className="link" disabled={st === 'sending' || st === 'sent'} onClick={() => emailOne(g)}>{st === 'sending' ? 'Sending…' : 'Email'}</button>}
-              {g.phone && <a className="link" href={smsHref(g, textBody)} onClick={() => reached([g], 'text')}>Text</a>}
+              {g.phone && <a className="link" data-one-text href={smsHref(g, textBody)} onClick={() => setOpened((m) => ({ ...m, [g.id]: true }))}>Text</a>}
+              {g.phone && opened[g.id] && !textedLive(g) && <button className="link" data-one-mark-sent onClick={() => markSent(g)}>Mark sent</button>}
             </div>
           );
         })}

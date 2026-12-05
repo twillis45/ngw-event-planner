@@ -264,7 +264,7 @@ import { kitPageForSheet, kitSheetForDoor, inviteDoorFor } from './sendingDoors.
 import { whatDiffersLine } from '@app/lib/conflictSummary';
 import NudgeTheList from './NudgeTheList';
 import { takeEventLink, isOwnEvent } from '@app/lib/eventLink';
-import { trackHelperEmail, takeReminderTag, trackPlanDrafted, trackKeepPrompt, trackSignInCodeRequested, trackMessagesViewOpened } from '@app/lib/flowAnalytics';
+import { trackHelperEmail, takeReminderTag, trackPlanDrafted, trackKeepPrompt, trackSignInCodeRequested, trackMessagesViewOpened, trackInviteSent } from '@app/lib/flowAnalytics';
 import { readArrival, rememberArrival, arrivalFor, spendArrival } from '@app/lib/acquisition';
 import { moneyDisclosure } from '@app/lib/budgetEstimator/moneyProvenance';
 import { geoPlanNote, regionForZip, regionForAddress, priceStateFor, ADD_STATE_NUDGE } from '@app/lib/knowledge/geoCostIndex';
@@ -22884,7 +22884,12 @@ export default function HostShellV2() {
               const reachNudge = (reached, via) => {
                 const ed = nudgedEdit(event, reached, via, new Date().toISOString());
                 patchEvent(ed.patch, ed.msg, { noUndo: true });
+                return ed.undo;
               };
+              // A MARK SHE CAN TAKE BACK (coordinator ruling, 12/4/2026): the
+              // queue parts' Undo applies the edit's own undo to the plan as it
+              // is now (lib/inviteSend), not a second path.
+              const undoReach = (undo) => { if (typeof undo === 'function') patchEvent(undo(event), null, { noUndo: true }); };
               // ── THE INVITE MESSAGE (owner, 11/24/2026: renders s2-3 to s2-6) ──
               const mode = sheet.mode || null;
               const isInviteWords = sheet.editTitle === INVITE_EDIT_TITLE;
@@ -22951,9 +22956,10 @@ export default function HostShellV2() {
               })();
               const reachInvite = (reached, via) => {
                 const at = new Date().toISOString();
-                try { trackEvent(ANALYTICS.INVITE_SENT, { via, count: (reached || []).length }); } catch (_e) { /* a counter never blocks an invite */ }
+                trackInviteSent(via, (reached || []).length);   // lib/flowAnalytics; Undo counts it back
                 const ed = invitesReachedEdit(event, reached, via, at, inviteSnapshotNow(at));
                 patchEvent(ed.patch, ed.msg, { noUndo: true });
+                return ed.undo;
               };
               // THE SEND CONFIRM (owner, 11/24/2026: render s2-4): the message
               // folded, who gets what, then the send. Nothing else on the sheet.
@@ -22975,7 +22981,7 @@ export default function HostShellV2() {
                 <InviteToTheList guests={event.guests} told={guestToldMap(event)}
                   textBody={textMessageBody(shownDraft(), inviteSubject)}
                   canEmail={isCommApiConfigured() && !!session} disabled={noLink}
-                  sendOne={sendInviteTo} onReached={reachInvite} onLead={setDraftListLead} onNotYet={closeSheet} />
+                  sendOne={sendInviteTo} onReached={reachInvite} onUndo={undoReach} onLead={setDraftListLead} onNotYet={closeSheet} />
               </>
               );
               return (
@@ -23168,13 +23174,13 @@ export default function HostShellV2() {
                   <InviteToTheList guests={event.guests} told={guestToldMap(event)}
                     textBody={textMessageBody(shownDraft(), inviteSubject)}
                     canEmail={isCommApiConfigured() && !!session} disabled={noLink}
-                    sendOne={sendInviteTo} onReached={reachInvite} onLead={setDraftListLead} />
+                    sendOne={sendInviteTo} onReached={reachInvite} onUndo={undoReach} onLead={setDraftListLead} />
                 )}
                 {sheet.sendsNudge && (
                   <NudgeTheList event={event} disabled={noLink}
                     textBody={plainText(nudgeTextBody(inviteSubjectAndBody(shownDraft(), (draftRsvpChase(event, profile) || {}).subject).body))}
                     canEmail={isCommApiConfigured() && !!session}
-                    sendOne={sendNudgeTo} onReached={reachNudge} onLead={setDraftListLead} />
+                    sendOne={sendNudgeTo} onReached={reachNudge} onUndo={undoReach} onLead={setDraftListLead} />
                 )}
                 {/* "Message all helpers": each person still gets reviewed and
                     sent individually through the real handoffs above — this
@@ -28825,7 +28831,7 @@ export default function HostShellV2() {
                             contact fields and helper roles cannot drift apart
                             between the two expressions, and no guest ever has
                             two live copies of their own inputs. */}
-                        {/* "Nudged Nov 21 · emailed — Delivered" / "… · text opened on your phone"
+                        {/* "Nudged Nov 21 · emailed — Delivered" / "… · texted by you"
                             (owner ruling, 11/20/2026; words in lib/replyNudge). */}
                         {g.nudgedAt ? (
                           <p className="of" data-guest-nudged={g.id} style={{ margin: '2px 0 0', paddingLeft: 'calc(32px + var(--sp-2))' }}>

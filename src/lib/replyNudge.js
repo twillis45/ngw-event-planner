@@ -22,7 +22,7 @@
 import { isMalformedEmail } from './contactFormat';
 import { rsvpHasResponded } from './rsvp';
 import { guestToldMap } from './guestTold';
-import { guestWasInvited } from './inviteBatch';
+import { guestWasInvited, TEXTED_BY_YOU } from './inviteBatch';
 import { showsReplyTracking } from './guestMode';
 import { daysUntil, isPastEvent, localISO, rsvpDeadlineFor } from './dates';
 import { emailStatus } from './messageTimeline';
@@ -197,7 +197,7 @@ export function nudgeRowLine(guest, delivery, opts = {}) {
   const day = new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...opts });
   const ways = String(guest.nudgedVia || '').split('+').filter(Boolean);
   const how = ways.map((w) => (w === 'text'
-    ? 'text opened on your phone'
+    ? TEXTED_BY_YOU
     : `emailed — ${delivery ? emailStatus(delivery).text : 'the email service took it'}`));
   return `Nudged ${day}${how.length ? ' · ' + how.join(' · ') : ''}`;
 }
