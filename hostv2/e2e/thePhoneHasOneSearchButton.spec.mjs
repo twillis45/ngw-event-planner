@@ -268,12 +268,21 @@ test('at 390: the privacy row sits below the Search button, never under it', asy
   expect((await row.boundingBox()).y).toBeGreaterThanOrEqual((await btn(page).boundingBox()).y + 44);
 });
 
-test('at 390: the sign-in row and its ✕ sit below the Search button, never under it', async ({ page }) => {
-  // The synctest harness (a fake Supabase project, signed out; every request
-  // answered here), with a plan that never reached an account, as
-  // theSignInIsOneRow does.
+// ─── SIGNED OUT, THE SIGN-IN ROW SHARES THE SEARCH ROW (option 1, owner-approved
+// renders 12/5/2026) ─────────────────────────────────────────────────────────
+// Signed out, the sign-in row stacked under the Search row cost 56px, and the
+// budget question's last answer fell under the bottom bar. Now, on the phone,
+// "Not saved yet." and Sign in to save sit in the Search row, to the left of the
+// button: one row, the text on one line, nothing under the button, every target
+// 44px. The iPad at 1194 has no phone Search row, so its sign-in row is unchanged.
+// The synctest harness (a fake Supabase project, signed out; every request
+// answered here), with a plan that never reached an account, as
+// theSignInIsOneRow does.
+// The iPad's sign-in row as it was before option 1, measured on b3d5172.
+const BEFORE_1194 = { inBoard: true, x: 301, y: 79, w: 852, h: 54, gap: '8px', pl: '16px', ws: 'normal', cta: '16px' };
+const bootSignedOut = async (page, [w, h]) => {
   const BASE = previewUrl(Number(process.env.PW_SYNCTEST_PORT || 5244));
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: w, height: h });
   await page.route('https://synctest.supabase.co/**', (route) => route.fulfill({ status: 200, contentType: 'application/json',
     body: route.request().url().includes('/auth/v1/') ? '{}' : '[]' }));
   await page.addInitScript((e) => {
@@ -283,18 +292,74 @@ test('at 390: the sign-in row and its ✕ sit below the Search button, never und
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, { ...EV, id: 'cust-phone-search-ask', rsvpCode: 'phone-search-ask-code', createdAt: '2026-10-01T10:00:00.000Z' });
   await page.goto(BASE + '?elegant=1');
-  const ask = page.locator('[data-keep-ask]');
-  await expect(ask).toBeVisible({ timeout: 20000 });
+  await expect(page.locator('[data-keep-ask]')).toBeVisible({ timeout: 20000 });
   // The quick intro covers the whole screen for a moment on this bundle; wait it out.
   await expect(page.locator('.splash')).toHaveCount(0, { timeout: 15000 });
   await page.waitForTimeout(300);
-  const u = await underButton(page);
-  expect(u.out).toEqual([]);
-  expect(u.hitIsButton, u.hit).toBe(true);
-  // Its ✕ is the ✕ where she taps it.
-  const x = ask.getByRole('button', { name: 'Dismiss' });
-  const xb = await x.boundingBox();
-  expect(await page.evaluate(([cx, cy]) => !!document.elementFromPoint(cx, cy).closest('[data-keep-ask] button[aria-label="Dismiss"]'), [xb.x + xb.width / 2, xb.y + xb.height / 2])).toBe(true);
+};
+
+for (const theme of ['light', 'dark']) {
+  test(`at 390, ${theme}: signed out, the sign-in row sits in the Search row, on one line, and nothing is under the button`, async ({ page }) => {
+    await page.addInitScript((th) => localStorage.setItem('ngw-theme', th), theme);
+    await bootSignedOut(page, [390, 844]);
+    const ask = page.locator('[data-keep-ask]');
+    const g = await page.evaluate(() => {
+      const box = (el) => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, b: r.bottom, r: r.right }; };
+      const a = document.querySelector('[data-keep-ask]');
+      const b = document.querySelector('[data-phone-search]');
+      const t = a.querySelector('.keep-ask-t');
+      const lh = parseFloat(getComputedStyle(t).lineHeight);
+      return { inSlot: !!a.closest('.phone-search-slot'), sameSlot: a.closest('.phone-search-slot') === b.closest('.phone-search-slot'),
+        ask: box(a), btn: box(b), text: box(t), lh, textOver: t.scrollWidth > t.clientWidth + 1,
+        targets: [...a.querySelectorAll('button')].map((x) => ({ n: x.getAttribute('aria-label') || x.innerText.trim(), ...box(x) })),
+        vw: document.documentElement.clientWidth };
+    });
+    // One row: the sign-in row is in the Search row, left of the button, and the
+    // two share a horizontal band.
+    expect(g.inSlot, 'the sign-in row is in the Search row').toBe(true);
+    expect(g.sameSlot).toBe(true);
+    expect(g.ask.r, 'the sign-in row ends before the button').toBeLessThanOrEqual(g.btn.x);
+    const mid = g.btn.y + g.btn.h / 2;
+    expect(mid).toBeGreaterThan(g.ask.y);
+    expect(mid).toBeLessThan(g.ask.b);
+    expect(g.ask.x, 'it starts inside the page').toBeGreaterThanOrEqual(0);
+    expect(g.btn.r).toBeLessThanOrEqual(g.vw);
+    // "Not saved yet." on one line, not cut off.
+    expect(g.text.h, '"Not saved yet." is one line').toBeLessThan(g.lh * 1.5);
+    expect(g.textOver, '"Not saved yet." is not cut off').toBe(false);
+    await expect(ask.locator('.keep-ask-t')).toHaveText('Not saved yet.');
+    // Every target 44px.
+    for (const t of [...g.targets, { n: 'Search', ...g.btn }]) {
+      expect(t.w, t.n).toBeGreaterThanOrEqual(44);
+      expect(t.h, t.n).toBeGreaterThanOrEqual(44);
+    }
+    // Nothing under the button, and its ✕ is the ✕ where she taps it.
+    const u = await underButton(page);
+    expect(u.out).toEqual([]);
+    expect(u.hitIsButton, u.hit).toBe(true);
+    const xb = await ask.getByRole('button', { name: 'Dismiss' }).boundingBox();
+    expect(await page.evaluate(([cx, cy]) => !!document.elementFromPoint(cx, cy).closest('[data-keep-ask] button[aria-label="Dismiss"]'), [xb.x + xb.width / 2, xb.y + xb.height / 2])).toBe(true);
+    // The row costs the page nothing more than the Search row: the board starts
+    // under it, with no second row between.
+    const top = await page.evaluate(() => {
+      const slot = document.querySelector('.phone-search-slot').getBoundingClientRect();
+      const kids = [...document.querySelectorAll('section.board > *')].filter((el) => { const r = el.getBoundingClientRect(); return r.height > 0 && getComputedStyle(el).display !== 'none'; });
+      return { slotBottom: slot.bottom, first: Math.min(...kids.map((el) => el.getBoundingClientRect().top)) };
+    });
+    expect(top.first - top.slotBottom, 'nothing stacked between the Search row and the page').toBeLessThan(24);
+  });
+}
+
+test('at 1194: signed out, the sign-in row is unchanged: in the page, no phone Search row', async ({ page }) => {
+  await bootSignedOut(page, [1194, 834]);
+  await expect(page.locator('.phone-search-slot')).toHaveCount(0);
+  const g = await page.locator('[data-keep-ask]').evaluate((a) => {
+    const r = a.getBoundingClientRect(); const cs = getComputedStyle(a); const t = a.querySelector('.keep-ask-t');
+    return { inBoard: !!a.closest('section.board'), x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height),
+      gap: cs.columnGap, pl: cs.paddingLeft, ws: getComputedStyle(t).whiteSpace, cta: getComputedStyle(a.querySelector('.cta')).paddingLeft };
+  });
+  // Its box and spacing as they were before option 1 (measured on b3d5172).
+  expect(g).toEqual(BEFORE_1194);
 });
 
 // ─── OFF THE PHONE, NOTHING OF IT ───────────────────────────────────────────

@@ -6,7 +6,8 @@
     "bullets": [
       "On your phone, a round search button now sits in its own row at the top right of Next step, Your plan, The Day and After. It opens the same search as ⌘K and the iPad’s side list.",
       "The “Search your plan” box at the top of Your plan is gone, since the button does the same thing.",
-      "The Day now opens with its name at the top, like the other screens."
+      "The Day now opens with its name at the top, like the other screens.",
+      "If you aren’t signed in, “Not saved yet.” and Sign in to save sit in that same row, beside the button, so the rest of the page starts higher."
     ]
   },
   {

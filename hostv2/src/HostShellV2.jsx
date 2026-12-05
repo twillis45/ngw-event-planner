@@ -12040,6 +12040,19 @@ export default function HostShellV2() {
     && activeCustom && isRealHostEvent(activeCustom) && !isDemoEvent(activeCustom) && !activeCustom.demoSeed
     && !(MOVE_NOTICE ? moveAskedBefore : keepAskedBefore).includes(activeCustom.id) && !keepAskClosed.includes(activeCustom.id)
     && splitAccountCopies([activeCustom]).deviceOnly.length > 0) ? activeCustom : null;
+  // ONE ROW, BOTH THEMES, ONE SIZE (owner ruling 25, 11/21/2026: "s2"). The
+  // line, a primary Sign in, and a ✕ that is exactly the old "Not now"
+  // (closeKeepAsk, no analytics). Doctrine 02, ruling 25. On the new shell's
+  // phone, "Not saved yet." sits in the Search row (option 1, 12/5/2026); the
+  // move notice is too long for it and stays in the page.
+  const keepAskInSlot = !!(keepAskEvent && shellTabs && !MOVE_NOTICE);
+  const keepAskRow = keepAskEvent ? (
+    <div className="keep-ask" data-keep-ask data-move-notice={MOVE_NOTICE ? '' : undefined}>
+      <p className="keep-ask-t">{MOVE_NOTICE || <b>Not saved yet.</b>}</p>
+      <button className="cta" onClick={() => { setKeepAskClosed(c => [...c, keepAskEvent.id]); openKeepSignIn(); }}>Sign in to save</button>
+      <button className="keep-ask-x" aria-label="Dismiss" onClick={() => closeKeepAsk(keepAskEvent.id)}>✕</button>
+    </div>
+  ) : null;
   useEffect(() => {
     const id = keepAskEvent && keepAskEvent.id;
     if (!id) return;
@@ -12830,6 +12843,11 @@ export default function HostShellV2() {
               on Your plan: one door per screen (UX_11 rule 8). */}
           {shellTabs && (stage === 'plan' || stage === 'day' || stage === 'after') && (
             <div className="phone-search-slot">
+              {/* Signed out, the sign-in row shares this row, left of the button
+                  (option 1, owner-approved renders 12/5/2026): stacked under it,
+                  it cost 56px and pushed the budget question's last answer under
+                  the bottom bar. The move notice's long line stays in the page. */}
+              {keepAskInSlot && keepAskRow}
               <button type="button" className="phone-search" data-phone-search aria-label="Search" title="Search"
                 onClick={() => { setSheet(null); setPaletteOpen(true); }}>
                 {sectionIcon('search')}
@@ -13119,16 +13137,8 @@ export default function HostShellV2() {
 
               {plan._error && <div className="engine-error">Engine error: {plan._error}</div>}
 
-              {keepAskEvent && (
-                /* ONE ROW, BOTH THEMES, ONE SIZE (owner ruling 25, 11/21/2026: "s2").
-                   The line, a primary Sign in, and a ✕ that is exactly the old
-                   "Not now" (closeKeepAsk, no analytics). Doctrine 02, ruling 25. */
-                <div className="keep-ask" data-keep-ask data-move-notice={MOVE_NOTICE ? '' : undefined}>
-                  <p className="keep-ask-t">{MOVE_NOTICE || <b>Not saved yet.</b>}</p>
-                  <button className="cta" onClick={() => { setKeepAskClosed(c => [...c, keepAskEvent.id]); openKeepSignIn(); }}>Sign in to save</button>
-                  <button className="keep-ask-x" aria-label="Dismiss" onClick={() => closeKeepAsk(keepAskEvent.id)}>✕</button>
-                </div>
-              )}
+              {/* On the new shell's phone it sits in the Search row instead (keepAskInSlot). */}
+              {keepAskEvent && !keepAskInSlot && keepAskRow}
 
               {/* ── YOUR PLAN (?shell=new, phone; owner 11/29/2026) ────────────────
                   The Plan stage's second place: every section with its state, in

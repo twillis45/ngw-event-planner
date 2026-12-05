@@ -10595,7 +10595,13 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
    title, nothing sits under it (the sign-in row, the privacy row, a long
    name), and the title keeps the page's full width. The kit's round-button
    look (.gk .pageacts .ic): card fill, ink glyph; never lit. */
-.phone-search-slot{ display:flex; justify-content:flex-end; margin:calc(20px - var(--sp-4)) 0 var(--sp-2); }
+.phone-search-slot{ display:flex; align-items:center; justify-content:flex-end; gap:var(--sp-2); margin:calc(20px - var(--sp-4)) 0 var(--sp-2); }
+/* Signed out, the sign-in row shares the Search row, left of the button (option
+   1, owner-approved renders 12/5/2026). A little tighter, so "Not saved yet."
+   stays on one line at 360; every target is still 44px. */
+.phone-search-slot > .keep-ask{ flex:1 1 auto; min-width:0; margin:0; gap:4px; padding-left:14px; }
+.phone-search-slot > .keep-ask .keep-ask-t{ white-space:nowrap; }
+.phone-search-slot > .keep-ask .cta{ padding:0 12px; }
 .phone-search{ display:grid; place-items:center; flex:none; width:44px; height:44px; margin:0; padding:0;
   border:0; border-radius:22px; background:var(--card); color:var(--ink); cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .phone-search .srail-i{ width:22px; height:22px; }
