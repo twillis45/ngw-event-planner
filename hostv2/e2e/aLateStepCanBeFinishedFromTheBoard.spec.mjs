@@ -44,6 +44,10 @@ const openBoard = async (page) => {
   await settled(page);
   return page.locator(`[id="card-decision:${STEP_ID}"]`);
 };
+// "Mark done": on the card, or in the phone's bottom bar with the lit button
+// it goes with (nothingRestsUnderTheBottomBar, 12/4/2026).
+const markDone = async (page, card) => ((await card.locator('[data-mark-step-done]').count())
+  ? card.locator('[data-mark-step-done]') : page.locator('[data-shell-cta] [data-mark-step-done]'));
 
 test('(premise) the late invite step is the board\'s card', async ({ page }) => {
   const card = await openBoard(page);
@@ -66,7 +70,7 @@ test('THE FIX: its button goes where the invite is sent, not to an empty "Calls 
 
 test('THE FIX: "Mark done" on the card ticks the step and the board moves on', async ({ page }) => {
   const card = await openBoard(page);
-  await card.locator('[data-mark-step-done]').click();
+  await (await markDone(page, card)).click();
   await expect(card).toHaveCount(0);
   const done = await page.evaluate((id) => (JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].timeline || [])
     .find((t) => t.id === id)?.done, STEP_ID);
@@ -79,7 +83,7 @@ test('THE FIX: "Mark done" on the card ticks the step and the board moves on', a
 // list still offers "I already sent it" for her to say so herself.
 test('ticking the invite step marks it done and records no send', async ({ page }) => {
   const card = await openBoard(page);
-  await card.locator('[data-mark-step-done]').click();
+  await (await markDone(page, card)).click();
   await expect(card).toHaveCount(0);
   await expect(page.getByText(/Nothing was sent from here\./).first()).toBeVisible();
   const sent = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].invitesSentAt);
