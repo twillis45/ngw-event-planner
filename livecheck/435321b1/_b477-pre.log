@@ -1,0 +1,3 @@
+BAD  M1 style card @390 {"card":0,"name":null,"dots":0,"lit":0,"previousDisabled":null,"peekTighter":0}
+BAD  M2 › steps to Tighter @390 {"name":null,"menu":null,"changed":false,"done":null}
+BAD  M3 swipe + own-words gate @390 {"swipedTo":null,"ownWordsShown":true,"styleBefore":null,"asked":false,"keepHighlighted":false,"styleAfterKeep":null,"wordsKept":true}
