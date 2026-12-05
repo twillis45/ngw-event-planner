@@ -1,0 +1,386 @@
+[
+ {
+  "k": "C gray text ≥7:1 light @390",
+  "ok": true,
+  "grayNodes": 57,
+  "below7": 0,
+  "sweeps": {
+   "next": {
+    "gray": 23,
+    "byTok": {
+     "muted": 10,
+     "inkSoft": 6,
+     "ink2": 7,
+     "other": 0
+    },
+    "skipped": 0,
+    "lowCount": 0,
+    "low": []
+   },
+   "plan": {
+    "gray": 32,
+    "byTok": {
+     "muted": 14,
+     "inkSoft": 4,
+     "ink2": 14,
+     "other": 0
+    },
+    "skipped": 0,
+    "lowCount": 0,
+    "low": []
+   },
+   "guests": {
+    "gray": 2,
+    "byTok": {
+     "muted": 1,
+     "inkSoft": 1,
+     "ink2": 0,
+     "other": 0
+    },
+    "skipped": 0,
+    "lowCount": 0,
+    "low": []
+   }
+  }
+ },
+ {
+  "k": "C gray text ≥7:1 light @1194",
+  "ok": true,
+  "grayNodes": 63,
+  "below7": 0,
+  "sweeps": {
+   "next": {
+    "gray": 60,
+    "byTok": {
+     "muted": 39,
+     "inkSoft": 8,
+     "ink2": 13,
+     "other": 0
+    },
+    "skipped": 0,
+    "lowCount": 0,
+    "low": []
+   },
+   "guests": {
+    "gray": 3,
+    "byTok": {
+     "muted": 2,
+     "inkSoft": 1,
+     "ink2": 0,
+     "other": 0
+    },
+    "skipped": 0,
+    "lowCount": 0,
+    "low": []
+   }
+  }
+ },
+ {
+  "k": "C gray text ≥7:1 dark @390",
+  "ok": false,
+  "grayNodes": 52,
+  "below7": 3,
+  "sweeps": {
+   "next": {
+    "gray": 20,
+    "byTok": {
+     "muted": 10,
+     "inkSoft": 2,
+     "ink2": 8,
+     "other": 0
+    },
+    "skipped": 0,
+    "lowCount": 2,
+    "low": [
+     {
+      "t": "Family-style is the default: platters go",
+      "kind": "muted",
+      "ratio": 6.33,
+      "fg": "rgb(189, 191, 194)",
+      "bg": "rgb(46,58,68)",
+      "stops": 3,
+      "cls": "decopt-why"
+     },
+     {
+      "t": "Go with family-style",
+      "kind": "ink2",
+      "ratio": 4.57,
+      "fg": "rgb(238, 240, 244)",
+      "bg": "rgb(87,112,126)",
+      "stops": 3,
+      "cls": "cta"
+     }
+    ]
+   },
+   "plan": {
+    "gray": 31,
+    "byTok": {
+     "muted": 14,
+     "inkSoft": 1,
+     "ink2": 16,
+     "other": 0
+    },
+    "skipped": 0,
+    "lowCount": 1,
+    "low": [
+     {
+      "t": "Sign in to save",
+      "kind": "ink2",
+      "ratio": 4.57,
+      "fg": "rgb(238, 240, 244)",
+      "bg": "rgb(87,112,126)",
+      "stops": 3,
+      "cls": "cta"
+     }
+    ]
+   },
+   "guests": {
+    "gray": 1,
+    "byTok": {
+     "muted": 1,
+     "inkSoft": 0,
+     "ink2": 0,
+     "other": 0
+    },
+    "skipped": 0,
+    "lowCount": 0,
+    "low": []
+   }
+  }
+ },
+ {
+  "k": "C gray text ≥7:1 dark @1194",
+  "ok": false,
+  "grayNodes": 59,
+  "below7": 3,
+  "sweeps": {
+   "next": {
+    "gray": 57,
+    "byTok": {
+     "muted": 39,
+     "inkSoft": 3,
+     "ink2": 15,
+     "other": 0
+    },
+    "skipped": 0,
+    "lowCount": 3,
+    "low": [
+     {
+      "t": "Go with family-style",
+      "kind": "ink2",
+      "ratio": 4.57,
+      "fg": "rgb(238, 240, 244)",
+      "bg": "rgb(87,112,126)",
+      "stops": 3,
+      "cls": "cta"
+     },
+     {
+      "t": "Sign in to save",
+      "kind": "ink2",
+      "ratio": 4.57,
+      "fg": "rgb(238, 240, 244)",
+      "bg": "rgb(87,112,126)",
+      "stops": 3,
+      "cls": "cta"
+     },
+     {
+      "t": "Family-style is the default: platters go",
+      "kind": "muted",
+      "ratio": 6.33,
+      "fg": "rgb(189, 191, 194)",
+      "bg": "rgb(46,58,68)",
+      "stops": 3,
+      "cls": "decopt-why"
+     }
+    ]
+   },
+   "guests": {
+    "gray": 2,
+    "byTok": {
+     "muted": 2,
+     "inkSoft": 0,
+     "ink2": 0,
+     "other": 0
+    },
+    "skipped": 0,
+    "lowCount": 0,
+    "low": []
+   }
+  }
+ },
+ {
+  "k": "T tokens (--muted, --ink-soft) as specified",
+  "ok": true,
+  "tokens": {
+   "light @390": {
+    "muted": "#4C463E",
+    "inkSoft": "#2F4251",
+    "ink": "#1B1814",
+    "steel": "#4c6675",
+    "ink2Guests": "color-mix(in srgb, #1B1814 84%, #F1EEE8)",
+    "ctaBg": "linear-gradient(rgb(87, 112, 126) 0%, rgb(78, 104, 119) 52%, rgb(68, 96, 111) 100%) | rgba(0, 0, 0, 0)",
+    "chips": [
+     {
+      "t": "Date & time",
+      "color": "rgb(76, 70, 62)",
+      "bg": "rgb(241, 238, 232)"
+     },
+     {
+      "t": "Where it happens",
+      "color": "rgb(76, 70, 62)",
+      "bg": "rgb(241, 238, 232)"
+     },
+     {
+      "t": "Guests",
+      "color": "rgb(76, 70, 62)",
+      "bg": "rgb(241, 238, 232)"
+     },
+     {
+      "t": "Food",
+      "color": "rgb(47, 66, 81)",
+      "bg": "rgb(241, 238, 232)"
+     },
+     {
+      "t": "Budget",
+      "color": "rgb(47, 66, 81)",
+      "bg": "rgb(241, 238, 232)"
+     },
+     {
+      "t": "Calls to make\nWorth ",
+      "color": "rgb(72, 43, 5)",
+      "bg": "rgb(242, 216, 148)"
+     }
+    ]
+   },
+   "light @1194": {
+    "muted": "#4C463E",
+    "inkSoft": "#2F4251",
+    "ink": "#1B1814",
+    "steel": "#4c6675",
+    "ink2Guests": "color-mix(in srgb, #1B1814 84%, #F1EEE8)",
+    "ctaBg": "linear-gradient(rgb(87, 112, 126) 0%, rgb(78, 104, 119) 52%, rgb(68, 96, 111) 100%) | rgba(0, 0, 0, 0)",
+    "chips": [
+     {
+      "t": "Date & time",
+      "color": "rgb(76, 70, 62)",
+      "bg": "rgb(241, 238, 232)"
+     },
+     {
+      "t": "Where it happens",
+      "color": "rgb(76, 70, 62)",
+      "bg": "rgb(241, 238, 232)"
+     },
+     {
+      "t": "Guests",
+      "color": "rgb(76, 70, 62)",
+      "bg": "rgb(241, 238, 232)"
+     },
+     {
+      "t": "Food",
+      "color": "rgb(47, 66, 81)",
+      "bg": "rgb(241, 238, 232)"
+     },
+     {
+      "t": "Budget",
+      "color": "rgb(47, 66, 81)",
+      "bg": "rgb(241, 238, 232)"
+     },
+     {
+      "t": "Calls to make\nWorth ",
+      "color": "rgb(72, 43, 5)",
+      "bg": "rgb(242, 216, 148)"
+     }
+    ]
+   },
+   "dark @390": {
+    "muted": "#bdbfc2",
+    "inkSoft": "#bbccdd",
+    "ink": "#eef0f4",
+    "steel": "#4c6675",
+    "ink2Guests": "color-mix(in srgb, #eef0f4 84%, #141518)",
+    "ctaBg": "linear-gradient(rgb(87, 112, 126) 0%, rgb(78, 104, 119) 52%, rgb(68, 96, 111) 100%) | rgba(0, 0, 0, 0)",
+    "chips": [
+     {
+      "t": "Date & time",
+      "color": "rgb(189, 191, 194)",
+      "bg": "rgb(30, 31, 34)"
+     },
+     {
+      "t": "Where it happens",
+      "color": "rgb(189, 191, 194)",
+      "bg": "rgb(30, 31, 34)"
+     },
+     {
+      "t": "Guests",
+      "color": "rgb(189, 191, 194)",
+      "bg": "rgb(30, 31, 34)"
+     },
+     {
+      "t": "Food",
+      "color": "rgb(177, 194, 203)",
+      "bg": "rgb(30, 31, 34)"
+     },
+     {
+      "t": "Budget",
+      "color": "rgb(187, 204, 221)",
+      "bg": "rgb(30, 31, 34)"
+     },
+     {
+      "t": "Calls to make\nWorth ",
+      "color": "rgb(236, 161, 63)",
+      "bg": "rgba(236, 161, 63, 0.1)"
+     }
+    ]
+   },
+   "dark @1194": {
+    "muted": "#bdbfc2",
+    "inkSoft": "#bbccdd",
+    "ink": "#eef0f4",
+    "steel": "#4c6675",
+    "ink2Guests": "color-mix(in srgb, #eef0f4 84%, #141518)",
+    "ctaBg": "linear-gradient(rgb(87, 112, 126) 0%, rgb(78, 104, 119) 52%, rgb(68, 96, 111) 100%) | rgba(0, 0, 0, 0)",
+    "chips": [
+     {
+      "t": "Date & time",
+      "color": "rgb(189, 191, 194)",
+      "bg": "rgb(30, 31, 34)"
+     },
+     {
+      "t": "Where it happens",
+      "color": "rgb(189, 191, 194)",
+      "bg": "rgb(30, 31, 34)"
+     },
+     {
+      "t": "Guests",
+      "color": "rgb(189, 191, 194)",
+      "bg": "rgb(30, 31, 34)"
+     },
+     {
+      "t": "Food",
+      "color": "rgb(177, 194, 203)",
+      "bg": "rgb(30, 31, 34)"
+     },
+     {
+      "t": "Budget",
+      "color": "rgb(187, 204, 221)",
+      "bg": "rgb(30, 31, 34)"
+     },
+     {
+      "t": "Calls to make\nWorth ",
+      "color": "rgb(236, 161, 63)",
+      "bg": "rgba(236, 161, 63, 0.1)"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0,
+  "abortedWrites": {
+   "POST o4511174955565056.ingest.us.sentry.io": 5
+  }
+ }
+]
