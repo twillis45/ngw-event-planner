@@ -1,0 +1,6 @@
+ok   L1 long name opens clear of the bar @390 {"barTop":722,"low":{"text":"A different amount","bottom":608},"scrollTop":176,"shown":true,"ctH":44,"straddle":[],"block":428,"room":722}
+ok   L2 small title on, Search glyph-only in it, opens Search @390 {"inBar":true,"left":326,"right":370,"top":0,"bottom":44,"barTop":0,"barBottom":44,"barH":44,"bg":"rgba(0, 0, 0, 0)","under":{"out":[],"hitIsButton":true},"opens":true}
+ok   L3 signed out: Search at one y on all four tabs; sign-in row whole @390 {"ys":{"next":20,"plan":20,"day":20,"after":20},"asks":{"next":{"top":20,"h":54,"cut":false},"plan":{"top":20,"h":54,"cut":false},"day":null,"after":null}}
+ok   L4 iPad: 0 phone buttons, sidebar Search @1194 {"phoneButtons":0,"sidebarSearch":true}
+ok   E errors + sends {"errs":[],"sends":0,"abortedWrites":{"POST o4511174955565056.ingest.us.sentry.io":6}}
+PASS

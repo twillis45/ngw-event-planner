@@ -1,0 +1,74 @@
+[
+ {
+  "k": "L1 long name opens clear of the bar @390",
+  "ok": true,
+  "barTop": 722,
+  "low": {
+   "text": "A different amount",
+   "bottom": 608
+  },
+  "scrollTop": 176,
+  "shown": true,
+  "ctH": 44,
+  "straddle": [],
+  "block": 428,
+  "room": 722
+ },
+ {
+  "k": "L2 small title on, Search glyph-only in it, opens Search @390",
+  "ok": true,
+  "inBar": true,
+  "left": 326,
+  "right": 370,
+  "top": 0,
+  "bottom": 44,
+  "barTop": 0,
+  "barBottom": 44,
+  "barH": 44,
+  "bg": "rgba(0, 0, 0, 0)",
+  "under": {
+   "out": [],
+   "hitIsButton": true
+  },
+  "opens": true
+ },
+ {
+  "k": "L3 signed out: Search at one y on all four tabs; sign-in row whole @390",
+  "ok": true,
+  "ys": {
+   "next": 20,
+   "plan": 20,
+   "day": 20,
+   "after": 20
+  },
+  "asks": {
+   "next": {
+    "top": 20,
+    "h": 54,
+    "cut": false
+   },
+   "plan": {
+    "top": 20,
+    "h": 54,
+    "cut": false
+   },
+   "day": null,
+   "after": null
+  }
+ },
+ {
+  "k": "L4 iPad: 0 phone buttons, sidebar Search @1194",
+  "ok": true,
+  "phoneButtons": 0,
+  "sidebarSearch": true
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0,
+  "abortedWrites": {
+   "POST o4511174955565056.ingest.us.sentry.io": 6
+  }
+ }
+]
