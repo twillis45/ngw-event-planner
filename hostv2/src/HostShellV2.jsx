@@ -42,7 +42,7 @@ const areaLabelFor = (id) => AREA_LABELS[id]
 // (lib/eventIdentity), real sample events, real budget + run-of-show data.
 // Nothing invented — where data is missing, the UI says so.
 import { reportFailure, recordPassFunnel } from '@app/lib/failureTelemetry';
-import { Fragment, useMemo, useState, useEffect, useLayoutEffect, useRef, useCallback, useSyncExternalStore, cloneElement } from 'react';
+import { Fragment, useMemo, useState, useEffect, useLayoutEffect, useRef, useCallback, useSyncExternalStore, cloneElement, createElement } from 'react';
 import { createPortal } from 'react-dom';
 import PhotoStrip from './PhotoStrip.jsx';
 import CityField from './CityField.jsx';
@@ -6345,7 +6345,22 @@ export default function HostShellV2() {
   // THE FOUR TABS (?shell=new, phone): places, never actions. Next step and
   // Your plan are the Plan stage's two views; The Day and After are stages.
   const shellView = stage === 'plan' ? planView : stage;
-  const toShellCta = (el) => (shellOn && shellView === 'next' && shellCtaSlot ? createPortal(el, shellCtaSlot) : el);
+  // NOTHING RESTS UNDER THE BOTTOM BAR (live check of v2026.12.04.12): the
+  // phone's bar took the lit button and left its partners ("Change the
+  // budget", "Mark done") at the page's foot, which IS the bar's top edge, so
+  // they sat half under it until she scrolled. At the foot, the bar takes the
+  // whole group, lit first, the rest stacked under it. In the iPad's pane bar
+  // (one action at the top) the partners stay in the page, as before. Guard:
+  // e2e nothingRestsUnderTheBottomBar.
+  const shellCtaAtFoot = !!(shellTabs && shellView === 'next' && shellCtaSlot);
+  const toShellCta = (el, ...partners) => {
+    const rest = partners.filter(Boolean);
+    // Children, not an array: the partners carry no keys.
+    const group = (first) => (rest.length ? createElement(Fragment, null, first, ...rest) : first);
+    if (!(shellOn && shellView === 'next' && shellCtaSlot)) return group(el);
+    if (shellCtaAtFoot) return createPortal(group(el), shellCtaSlot);
+    return group(createPortal(el, shellCtaSlot));
+  };
   const goShellTab = (id) => {
     setSheet(null); setShellMenu(false);
     if (id === 'next' || id === 'plan') { setPlanView(id); setStage('plan'); } else setStage(id);
@@ -11544,8 +11559,12 @@ export default function HostShellV2() {
           {roomsNote}
           {/* Stacked, the lit one first: side by side the quiet button was
               squeezed past its own border beside a full-width lit one (1194). */}
-          <CtaRow>{overPanel.trimMain ? lit(trim) : lit(change)}</CtaRow>
-          {overPanel.trimMain && <CtaRow>{change}</CtaRow>}
+          {/* On the phone the bar takes both (toShellCta's partners): the
+              quiet one left in the page rested half under the bar. */}
+          {(inPage || !shellCtaAtFoot || !overPanel.trimMain)
+            ? <><CtaRow>{overPanel.trimMain ? lit(trim) : lit(change)}</CtaRow>
+              {overPanel.trimMain && <CtaRow>{change}</CtaRow>}</>
+            : toShellCta(trim, change)}
         </AskColumn>
       );
     }
@@ -14351,7 +14370,27 @@ export default function HostShellV2() {
                             </div>
                           );
                         })()}
-                        {a.cta && !(isHero && wired) && !decHeroActions && !coiHero && !coiTaskDone && (() => {
+                        {/* MARK IT DONE WHERE IT IS SHOWN (owner, live, 11/18/2026: "Can't
+                            get past this screen"). 692 of 813 playbook steps can only be
+                            completed by a tick (no plan field satisfies them — taskEngine),
+                            and a board card only routed: its button opened a section that
+                            could not complete the step, and the tick lived in the checklist
+                            sheet. A card that IS an open checklist step now ticks it here,
+                            through the same toggleTask the checklist uses. */}
+                        {(() => {
+                          const markDone = (() => {
+                            if (decHeroActions || coiHero || coiTaskDone) return null;
+                            const norm = (x) => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim();
+                            // By id when the action names its step (tier 2's taskId, a route's
+                            // taskId); else by the card's title, which may be cut short.
+                            const rid = stepRowIdOf(a);
+                            const head = norm(a.title).replace(/[.…]+$/, '');
+                            const ti = (event.timeline || []).findIndex((t) => t && !t.done
+                              && ((rid && t.id === rid) || (head.length >= 12 && norm(t.task).startsWith(head))));
+                            if (ti < 0) return null;
+                            return <button className="mini" data-mark-step-done onClick={() => toggleTask(ti)}>Mark done</button>;
+                          })();
+                          if (!(a.cta && !(isHero && wired) && !decHeroActions && !coiHero && !coiTaskDone)) return markDone;
                           // In-place settles wear `.stay` (glyph doctrine: no arrow on a
                           // non-navigating CTA) — which also makes them visible to the
                           // Layer-2 loop-advance probe (2026-07-22).
@@ -14367,25 +14406,10 @@ export default function HostShellV2() {
                              now, so the four render sites can't drift apart again. */
                           : ctaLabelFor(a.cta, a.route, event)
                         }</button>;
-                          return isHero ? toShellCta(heroBtn) : heroBtn; })()}
-                        {/* MARK IT DONE WHERE IT IS SHOWN (owner, live, 11/18/2026: "Can't
-                            get past this screen"). 692 of 813 playbook steps can only be
-                            completed by a tick (no plan field satisfies them — taskEngine),
-                            and a board card only routed: its button opened a section that
-                            could not complete the step, and the tick lived in the checklist
-                            sheet. A card that IS an open checklist step now ticks it here,
-                            through the same toggleTask the checklist uses. */}
-                        {(() => {
-                          if (decHeroActions || coiHero || coiTaskDone) return null;
-                          const norm = (x) => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim();
-                          // By id when the action names its step (tier 2's taskId, a route's
-                          // taskId); else by the card's title, which may be cut short.
-                          const rid = stepRowIdOf(a);
-                          const head = norm(a.title).replace(/[.…]+$/, '');
-                          const ti = (event.timeline || []).findIndex((t) => t && !t.done
-                            && ((rid && t.id === rid) || (head.length >= 12 && norm(t.task).startsWith(head))));
-                          if (ti < 0) return null;
-                          return <button className="mini" data-mark-step-done onClick={() => toggleTask(ti)}>Mark done</button>;
+                          // The tick goes with the lit button: on the phone the bar takes
+                          // both (toShellCta's partners), so "Mark done" never rests half
+                          // under it (e2e nothingRestsUnderTheBottomBar).
+                          return isHero ? toShellCta(heroBtn, markDone) : <>{heroBtn}{markDone}</>;
                         })()}
                         {/* SNOOZE — set it down without losing it. The reason a zero state can
                             be believed: a host who has decided to leave a thing can SAY so, and

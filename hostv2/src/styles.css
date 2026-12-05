@@ -9958,6 +9958,12 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .stagewrap[data-shell="new"] > .shell-cta{ flex:none; order:3; padding:8px 20px 12px; background:var(--bg); }
 .stagewrap[data-shell="new"] > .shell-cta:empty{ display:none; }
 .stagewrap[data-shell="new"] > .shell-cta .cta{ display:block; width:100%; max-width:none; margin:0; }
+/* NOTHING RESTS UNDER THE BOTTOM BAR (live check of v2026.12.04.12): the bar
+   takes the lit button's partners too ("Change the budget", "Mark done"),
+   stacked under it at full width, so none is left half under the bar's edge.
+   e2e nothingRestsUnderTheBottomBar. */
+.stagewrap[data-shell="new"] > .shell-cta{ display:flex; flex-direction:column; gap:var(--sp-2); }
+.stagewrap[data-shell="new"] > .shell-cta .mini{ width:100%; min-height:var(--tap-min); margin:0; justify-content:center; }
 .stagewrap[data-shell="new"] > .shell-tabs{ position:relative; order:4; flex:none; }
 /* The privacy note, a row in the page like the other notices. */
 .shell-note{ display:flex; align-items:flex-start; gap:12px; margin:12px 20px 0; padding:12px 12px 12px 16px; background:var(--card); border-radius:var(--r-md); }
