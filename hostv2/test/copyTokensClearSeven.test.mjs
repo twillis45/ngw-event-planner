@@ -65,6 +65,15 @@ const ink2 = (t) => {
   return [0, 1, 2].map((i) => a[i] * p + b[i] * (1 - p)).concat(1);
 };
 
+// The kit's raised row (--raised-2) is the panel mixed toward the ink: a
+// plain ground the e2e found --muted on (6.81:1 at B's render value in dark).
+const RAISED = KIT.match(/--raised-2:\s*color-mix\(in srgb, var\(--card\) (\d+)%, var\(--ink\)\)/);
+const raised2 = (t) => {
+  const p = Number(RAISED[1]) / 100;
+  const [a, b] = [parse(t['--card']), parse(t['--ink'])];
+  return [0, 1, 2].map((i) => a[i] * p + b[i] * (1 - p)).concat(1);
+};
+
 const TARGET = 7;
 const FLOOR = 4.5;
 // Plain grounds each copy token sits on (measured: --card, --bg/--sheet-ground,
@@ -80,6 +89,11 @@ for (const theme of ['light', 'dark']) {
         const bg = parse(t[g]);
         const r = ratio(over(parse(t[tok]), bg), bg);
         if (r < TARGET) under.push(`${tok} on ${g}: ${r2(r)}`);
+      }
+      const row = raised2(t);
+      for (const tok of ['--ink-soft', '--muted']) { // the kit's --ink-3 is --muted
+        const r = ratio(over(parse(t[tok]), row), row);
+        if (r < TARGET) under.push(`${tok} on the kit's --raised-2: ${r2(r)}`);
       }
       const bg = parse(t['--bg']);
       const k = ratio(ink2(t), bg);

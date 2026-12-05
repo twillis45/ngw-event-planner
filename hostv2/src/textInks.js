@@ -34,8 +34,11 @@ export const LINEN = {
 //   inkSoft      --ink-soft, the secondary body tier
 //   muted        --muted, and --faint at α .98 of it
 //   carbonMuted  --carbon-muted, the quiet text on The Day's carbon
-// Copy reads at 7:1 (owner, 12/5/2026, option B): muted #a0a2a6 -> #b8babd
-// (panel 6.45 -> 8.47, page 7.14 -> 9.39, 6.75 under the glow's top stop);
-// carbon-muted #9a9ca0 -> the same gray (panel 5.99 -> 8.47); ink-soft
-// #98b2cc -> #bbccdd (panel 10.04), a real step above muted (1.19).
-export const DARK_TEXT = { inkSoft: '#bbccdd', muted: '#b8babd', carbonMuted: '#b8babd' };
+// Copy reads at 7:1 (owner, 12/5/2026, option B): muted #a0a2a6 -> #bdbfc2
+// (panel 6.45 -> 8.94, page 7.14 -> 9.91, 7.08 under the glow's top stop);
+// carbon-muted #9a9ca0 -> the same gray (panel 5.99 -> 8.94); ink-soft
+// #98b2cc -> #bbccdd (panel 10.04), a real step above muted (1.12).
+// B's render value was #b8babd; the e2e found it at 6.81:1 on the Guests
+// kit's raised row (--raised-2, the panel 8% toward the ink), so it is one
+// step brighter: #bdbfc2 reads 7.15 there.
+export const DARK_TEXT = { inkSoft: '#bbccdd', muted: '#bdbfc2', carbonMuted: '#bdbfc2' };
