@@ -2441,8 +2441,18 @@ export default function HostShellV2() {
         cohostRepull.current = true;
         hydrate();
       }).catch(() => {});
+      pullPlans(true);
+    };
+    // The plan pull: cloud events into ngw-events, new ones nudged, edits from
+    // other devices adopted, queued writes flushed. Sign-in runs it with the
+    // sign-in upload (`signIn`); coming back to the tab runs it alone (below).
+    let pulling = false;
+    let lastPull = 0;
+    const pullPlans = (signIn) => {
+      pulling = true;
+      lastPull = Date.now();
       // Pull cloud events into ngw-events; if any are new to this device, nudge.
-      cloudLoadEvents().then(evs => {
+      return cloudLoadEvents().then(evs => {
         if (dead || !Array.isArray(evs)) return;
         // SYNC-HONESTY-1: a successful cloud pull is real evidence every
         // returned event is in the cloud — stamp them synced. Sign-in is also
@@ -2646,6 +2656,7 @@ export default function HostShellV2() {
         // the welcome here — and loadEvents already persisted them locally,
         // so the load-time gate agrees on the next visit.
         if (evs.some(isRealHostEvent)) setWelcome(false);
+        if (!signIn) return;   // the upload below belongs to sign-in, never to a return to the tab
 
         // ── AND THE OTHER DIRECTION (2026-08-08) ────────────────────────────
         // hydrate() pulled cloud -> local and NOTHING ever pushed local ->
@@ -2699,7 +2710,7 @@ export default function HostShellV2() {
             })
             .catch(() => {});
         }
-      }).catch(() => {});
+      }).catch(() => {}).finally(() => { pulling = false; });
     };
     // True the first time this page sees this account signed in (see signedInAs).
     const firstFor = (s) => {
@@ -2729,7 +2740,23 @@ export default function HostShellV2() {
       }
       if (_e === 'SIGNED_OUT') resetAnalytics().catch(() => {});
     });
-    return () => { dead = true; try { sub && sub.subscription && sub.subscription.unsubscribe(); } catch { /* gone */ } };
+    // BACK TO THE TAB, THE PLANS ARE PULLED AGAIN (12/5/2026). Supabase's own
+    // "signed in" on a return used to re-run the whole sign-in work, and with it
+    // the pull; now that runs once per account, so a laptop tab left open would
+    // show the plan as it was before she edited it on her phone. The pull alone:
+    // no claim, no profile, no upload, no session count. At most once in 30
+    // seconds (the sign-in pull counts), and never while one is still out.
+    const onVisible = () => {
+      if (dead || document.visibilityState !== 'visible' || !signedInAs.current) return;
+      if (pulling || Date.now() - lastPull < 30000) return;
+      pullPlans(false);
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      dead = true;
+      document.removeEventListener('visibilitychange', onVisible);
+      try { sub && sub.subscription && sub.subscription.unsubscribe(); } catch { /* gone */ }
+    };
   }, []);
   // SYNC-HONESTY-1: when the connection comes back, retry anything queued
   // while offline. installOnlineFlush is a no-op when nothing's queued.
