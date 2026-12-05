@@ -332,6 +332,9 @@
 .gk .gap { margin-top: 12px; }
 .gk .sub2 { color: var(--ink-2); }
 .gk .row .nm small { display: block; color: var(--ink-3); font-size: .875rem; margin-top: 2px; line-height: 1.35; }
+/* Contact comes with the name (owner, 12/5/2026): the row's reach line and the paste preview's plain line. */
+.gk .row .nm small.reach.add { color: var(--accent); font-weight: 500; }
+.gk .row .nm small.reach.check, .gk .row .nm small.warn { color: var(--warn); }
 .gk .row.check { padding-left: 6px; gap: 4px; }
 .gk .tickbtn { flex: none; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; cursor: pointer; padding: 0; }
 .gk .tickbtn .box { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--ink-3); display: inline-flex; align-items: center; justify-content: center; color: var(--btn-ink); font-size: .8125rem; font-weight: 700; }

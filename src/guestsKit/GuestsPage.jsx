@@ -12,15 +12,15 @@
 // nudges, locking the count, updates) says so and opens the current app.
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { typingIn } from './layout.js';
-import { countEdit, modeEdit, addNamesEdit, nameLines, rsvpEdit, removeGuestEdit, plusOneEdit, kidsEdit, replyByEdit, replyByProblem, clearReplyByEdit, guestFieldEdit, mealEdit, listToggleEdit, kidsAddedLine, toldEdit, MEAL_CHOICES, guestListCsv, replyAlertsEdit, kidsCountEdit, sameGuestEdit, repliedAsEdit } from '@app/lib/guestEdits';
-import { formatPhoneUS, cleanEmail, phoneProblem, emailProblem } from '@app/lib/contactFormat';
+import { countEdit, modeEdit, addNamesEdit, nameLines, rsvpEdit, removeGuestEdit, plusOneEdit, kidsEdit, replyByEdit, replyByProblem, clearReplyByEdit, guestFieldEdit, mealEdit, listToggleEdit, kidsAddedLine, toldEdit, MEAL_CHOICES, guestListCsv, replyAlertsEdit, kidsCountEdit, sameGuestEdit, repliedAsEdit, guestLine, addPreview } from '@app/lib/guestEdits';
+import { formatPhoneUS, cleanEmail, phoneProblem, emailProblem, contactProblem } from '@app/lib/contactFormat';
 import { guestToldMap, isTold } from '@app/lib/guestTold';
 import { detectCoupleNames } from '@app/lib/guestSplit';
 import { guestCountFor } from '@app/lib/guestCountFor';
 import { confirmedRsvpCovers } from '@app/lib/confirmedCovers';
 import { rsvpState } from '@app/lib/rsvp';
 import { guestTally } from '@app/lib/guestTally';
-import { guestRowTags, findGuests, households, partyTotals, FIND_FROM, turnoutLine, notToldYet, couplesHint } from '@app/lib/guestRows';
+import { guestRowTags, guestReachTag, findGuests, households, partyTotals, FIND_FROM, turnoutLine, notToldYet, couplesHint } from '@app/lib/guestRows';
 import { proposeReplyBy } from '@app/lib/replyBy';
 import { ALLERGENS, DIET_RULES } from '@app/lib/dietOptions';
 import { nudgeRowLine, nudgeDeliveryFor, wasInvited } from '@app/lib/replyNudge';
@@ -208,7 +208,7 @@ function AnswersSheet({ ev, save, onDone }) {
 const OPEN_AT = 60; const FULL_AT = 200; const BTN = 84;
 // `replies` false (a headcount host who isn't tracking them, owner 11/29/2026):
 // no reply on the row and no reply swipes; a swipe left offers Remove only.
-function GuestRow({ g, tags, onOpen, onReply, onRemove, selected, open, setOpen, replies = true }) {
+function GuestRow({ g, tags, reach, onOpen, onReply, onRemove, selected, open, setOpen, replies = true }) {
   const ref = useRef(null); const st = useRef(null);
   const name = String(g.name || '').trim();
   const rightW = replies ? BTN * 2 : 0; const leftW = replies ? BTN * 3 : BTN;
@@ -260,7 +260,7 @@ function GuestRow({ g, tags, onOpen, onReply, onRemove, selected, open, setOpen,
       </div>
       <button ref={ref} className="row guest" data-guest={g.id} aria-selected={selected || undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { st.current = null; set(rest, true); }}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } }}>
-        <span className="nm">{g.name}{tags && tags.length > 0 && <small data-tags>{tags.join(' · ')}</small>}{g.repliedAs && <small data-replied-as>{repliedAsLine(g.repliedAs)}</small>}</span>{replies && <span className={'val' + (r === 'yes' ? ' ok' : '')}>{REPLY[r]}</span>}
+        <span className="nm"><span>{g.name}</span>{tags && tags.length > 0 && <small data-tags>{tags.join(' · ')}</small>}{g.repliedAs && <small data-replied-as>{repliedAsLine(g.repliedAs)}</small>}{reach && <small data-reach className={'reach ' + reach.kind}>{reach.text}</small>}</span>{replies && <span className={'val' + (r === 'yes' ? ' ok' : '')}>{REPLY[r]}</span>}
       </button>
     </div>
   );
@@ -387,6 +387,11 @@ export function GuestDetail({ ev, g, i, save, onDone, keys, onNudge }) {
   return (<>
         <input key={g.id + '|' + name} className="gk-field" aria-label="Name" defaultValue={name} autoComplete="off"
           onBlur={(e) => rename(e.currentTarget)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }} />
+        {/* CONTACT COMES WITH THE NAME (owner, 12/5/2026): how to reach them
+            sits right under the name, not below the meal and the +1. */}
+        <h3 className="lbl">How to reach them</h3>
+        <ContactField kind="phone" label="Phone" value={g.phone} onSave={(v) => field({ phone: v })} />
+        <ContactField kind="email" label="Email" value={g.email} onSave={(v) => field({ email: v })} />
         {roles.length > 0 && <p className="fine" data-helping>Helping with: {roles.map((x) => x.label).join(', ')}</p>}
         {(digits || email) && (
           <div className="seg reach" role="group" aria-label={'Reach ' + first}>
@@ -434,9 +439,6 @@ export function GuestDetail({ ev, g, i, save, onDone, keys, onNudge }) {
           </div></div>
           <p className="fine">Children count in the food plan at a lighter portion.</p>
         </>)}
-        <h3 className="lbl">How to reach them</h3>
-        <ContactField kind="phone" label="Phone" value={g.phone} onSave={(v) => field({ phone: v })} />
-        <ContactField kind="email" label="Email" value={g.email} onSave={(v) => field({ email: v })} />
         <input className="gk-field" aria-label="Group" placeholder="Group: family, friends, work…" list="gk-groups" defaultValue={g.group || ''} autoComplete="off"
           onBlur={(e) => { const v = e.target.value.trim(); if (v !== String(g.group || '')) field({ group: v }); }} />
         <datalist id="gk-groups">{groups.map((x) => <option key={x} value={x} />)}</datalist>
@@ -468,6 +470,9 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const qs = guestQuestions(ev);
   const [count, setCount] = useState(() => Number(ev.guestEstimate) || Number(guestCountFor(ev).count) || 20);
   const [text, setText] = useState('');
+  // The add box's own "Email or phone" for one guest (owner, 12/5/2026).
+  const [contact, setContact] = useState('');
+  const [contactLeft, setContactLeft] = useState(false);
   const [couple, setCouple] = useState(null); // { lines, guests } after a couple was split
   const [find, setFind] = useState('');
   const [open, setOpen] = useState(null);
@@ -517,12 +522,16 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const head = guestsHeadline(ev);
   const { byName, locked, replyByPassed, toNudge, noReach, invited, replied } = ps;
 
+  // One guest: the name and the add box's own contact field. A list: each line
+  // carries its own ("name, then email or phone"), read by lib/guestEdits.
+  const addLines = nameLines(text);
+  const addMany = addLines.length > 1;
   const add = () => {
-    const lines = nameLines(text);
+    const lines = addMany ? addLines : addLines.map((name) => ({ name, contact }));
     const ed = addNamesEdit(ev, lines, { splitCouples: true });
     if (!ed) return;
-    const split = lines.some((l) => detectCoupleNames(l));
-    if (save(ed)) { setText(''); setCouple(split ? { lines, before: guests } : null); }
+    const split = addLines.some((l) => detectCoupleNames(guestLine(l).name));
+    if (save(ed)) { setText(''); setContact(''); setContactLeft(false); setCouple(split ? { lines, before: guests } : null); }
   };
   const keepAsWritten = () => {
     const ed = addNamesEdit({ ...ev, guests: couple.before }, couple.lines, { splitCouples: false });
@@ -599,7 +608,11 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   };
   // The wait is a line, not a button (2a): at the bottom on a phone, under the headline on a tablet.
   const waitLine = path.action && path.action.kind === 'wait' ? path.action.label : null;
-  const action = path.action && !waitLine && { label: path.action.label, go: GO[path.action.kind] };
+  // "Add names" says who it adds once she has typed (UX_12: the label says what happens).
+  const addPreviewNow = addMany ? addPreview(addLines) : null;
+  const firstName = addLines.length ? guestLine(addLines[0]).name : '';
+  const addLabel = addMany ? 'Add ' + addPreviewNow.count + (addPreviewNow.count === 1 ? ' guest' : ' guests') : firstName ? 'Add ' + firstName : null;
+  const action = path.action && !waitLine && { label: path.action.kind === 'add' && addLabel ? addLabel : path.action.label, go: GO[path.action.kind] };
   // A step you can tap: where it leads. Later steps with nowhere to go yet are plain rows.
   const TAP = {
     answers: !qs.length ? () => setAnswers(true) : null,
@@ -637,17 +650,42 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   // recommendations"): she chose a headcount, so names she lists are just names
   // until replies are something real: an invite went out, or someone answered.
   const trackReplies = ev.guestMode !== 'count' || !!ev.invitesSentAt || guests.some((g) => rsvpState(g) !== 'pending');
+  // A row that says "Add email or phone" opens its guest with the cursor in Phone.
+  const openGuest = (g) => {
+    setOpen(g.id);
+    if (guestReachTag(g)) setTimeout(() => { const f = document.querySelector('input[aria-label="Phone"]'); if (f) f.focus(); }, 0);
+  };
   const row = (g) => (
-    <GuestRow key={g.id || g.name} g={g} tags={guestRowTags(g, guests)} selected={tablet && g.id === selectedId} onOpen={() => setOpen(g.id)}
+    <GuestRow key={g.id || g.name} g={g} tags={guestRowTags(g, guests)} reach={guestReachTag(g)} selected={tablet && g.id === selectedId} onOpen={() => openGuest(g)}
       open={swiped && swiped.id === g.id ? swiped.side : null} setOpen={(side) => setSwiped(side ? { id: g.id, side } : null)}
       onReply={(v) => save(rsvpEdit(ev, indexOf(g), v))} onRemove={() => save(removeGuestEdit(ev, indexOf(g)))} replies={trackReplies} />
   );
+  // ONE ADD BOX (owner, 12/5/2026: contact comes with the name). One guest:
+  // the name, and "Email or phone (optional)" under it. A pasted list: one
+  // guest per line, name then email or phone, shown before anything saves.
+  const contactIssue = !addMany && contactLeft ? contactProblem(contact) : null;
   const addBox = (<>
-    <label className="lbl" htmlFor="addname">Names, one per line</label>
+    <label className="lbl" htmlFor="addname">{addMany ? 'One guest per line: name, then email or phone' : 'Add a guest'}</label>
     <div className="addrow">
-      <textarea className="gk-field" id="addname" rows={text.includes('\n') ? 3 : 1} placeholder="For example: Jamie Lee" value={text} onChange={(e) => setText(e.target.value)} />
-      {text.trim() && <button className="link" onClick={add}>Add</button>}
+      <textarea className="gk-field" id="addname" rows={addMany ? 4 : 1} placeholder="For example: Jamie Lee" value={text} onChange={(e) => setText(e.target.value)} />
+      {text.trim() && !addMany && <button className="link" onClick={add}>Add</button>}
     </div>
+    {!addMany && (
+      <input className="gk-field" id="addcontact" type="text" inputMode="email" autoComplete="off" aria-label="Email or phone (optional)" placeholder="Email or phone (optional)"
+        value={contact} aria-invalid={contactIssue ? true : undefined} onChange={(e) => setContact(e.target.value)} onBlur={() => setContactLeft(true)}
+        onKeyDown={(e) => { if (e.key === 'Enter' && text.trim()) { e.preventDefault(); add(); } }} />
+    )}
+    {contactIssue && <p className="fine warn" data-contact-problem>{contactIssue}</p>}
+    {addMany ? (<>
+      <h3 className="lbl">{addPreviewNow.count === 1 ? '1 guest will be added' : addPreviewNow.count + ' guests will be added'}</h3>
+      <div className="grp" data-paste-preview>
+        {addPreviewNow.rows.map((r, k) => <div className="row" key={k}><span className="nm">{r.name}<small className={r.warn ? 'warn' : undefined}>{r.line}</small></span></div>)}
+      </div>
+      {addPreviewNow.skipped > 0 && <p className="fine">{addPreviewNow.skipped === 1 ? 'A line with no name won’t be added.' : addPreviewNow.skipped + ' lines with no name won’t be added.'}</p>}
+      {/* The page's own bottom button already says it on an empty list. */}
+      {addPreviewNow.count > 0 && !(action && path.action.kind === 'add') && <button className="link" onClick={add}>{addLabel}</button>}
+      <p className="fine">Email or phone is optional. A name alone is enough.</p>
+    </>) : <p className="fine">Pasting a list? One guest per line: name, then email or phone.</p>}
     {couplesHint(ev) && <p className="fine" data-couples-hint>{couplesHint(ev)}</p>}
     {couple && <p className="gk-line" data-couple>Couples count as two people. <button className="link" onClick={keepAsWritten}>Keep as written</button></p>}
   </>);
@@ -752,7 +790,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
       )}
 
       {!qs.length && byName && !named && (<>
-        <p className="fine">Add who’s coming, one name per line.</p>
+        <p className="fine">Add who’s coming. Email or phone is how the invite reaches them.</p>
         {addBox}
       </>)}
 
