@@ -217,17 +217,29 @@ for (const w of [360, 390, 430]) {
 // (theNewShellsNoticesSitInThePage) and a long name's first lines
 // (mastheadFitsThePhone). This checks every element on the page, not only
 // controls, with each of those notices showing.
+// With the small title showing (an opaque bar over the page's top, outside
+// #app; owner-approved, PR #495), what scrolled under the bar is hidden by it:
+// an element whose overlap with the button lies wholly behind an opaque bar is
+// not under the button. The bar's own contents still count.
 const underButton = (page) => page.evaluate(() => {
   const b = document.querySelector('[data-phone-search]');
   const r = b.getBoundingClientRect();
+  const bar = document.querySelector('[data-shell-ctitle][data-on]');
+  const bcs = bar && getComputedStyle(bar);
+  const opaque = !!bar && bcs.opacity === '1' && !/rgba\(.*,\s*0(\.\d+)?\)$/.test(bcs.backgroundColor) && bcs.backgroundColor !== 'transparent';
+  const cover = opaque ? bar.getBoundingClientRect() : null;
   const out = [];
-  for (const el of document.querySelectorAll('#app *')) {
+  for (const el of document.querySelectorAll('#app *, [data-shell-ctitle][data-on] *')) {
     if (el === b || b.contains(el) || el.contains(b)) continue;
     const cs = getComputedStyle(el);
     if (cs.visibility === 'hidden' || cs.display === 'none' || cs.display === 'contents') continue;
     const q = el.getBoundingClientRect();
     if (!q.width || !q.height) continue;
     if (q.x < r.x + r.width && q.x + q.width > r.x && q.y < r.y + r.height && q.y + q.height > r.y) {
+      const behind = cover && !bar.contains(el)
+        && Math.max(q.x, r.x) >= cover.left - 0.5 && Math.min(q.right, r.right) <= cover.right + 0.5
+        && Math.max(q.y, r.y) >= cover.top - 0.5 && Math.min(q.bottom, r.bottom) <= cover.bottom + 0.5;
+      if (behind) continue;
       out.push((el.getAttribute('data-keep-ask') !== null ? '[keep-ask] ' : el.getAttribute('data-privacy-row') !== null ? '[privacy-row] ' : '')
         + el.tagName.toLowerCase() + '.' + String(el.className).split(' ')[0] + ' "' + (el.innerText || el.getAttribute('aria-label') || '').trim().slice(0, 30) + '"');
     }
@@ -264,7 +276,13 @@ test('at 390: the privacy row sits below the Search button, never under it', asy
   await expect(row).toBeVisible({ timeout: 8000 });
   const u = await underButton(page);
   expect(u.out).toEqual([]);
-  expect(u.hitIsButton).toBe(true);
+  expect(u.hitIsButton, u.hit).toBe(true);
+  // The row's place is read with the page unscrolled (a long name opens the
+  // question scrolled, Search pinned in the small title): her scroll to the top.
+  await toTop(page);
+  const v = await underButton(page);
+  expect(v.out).toEqual([]);
+  expect(v.hitIsButton, v.hit).toBe(true);
   expect((await row.boundingBox()).y).toBeGreaterThanOrEqual((await btn(page).boundingBox()).y + 44);
 });
 
@@ -298,10 +316,25 @@ const bootSignedOut = async (page, [w, h]) => {
   await page.waitForTimeout(300);
 };
 
+// Her own scroll to the top (a wheel, as a finger would), until the page rests at 0.
+const toTop = async (page) => {
+  await page.mouse.move(195, 420);
+  for (let i = 0; i < 10; i++) await page.mouse.wheel(0, -400);
+  await page.waitForFunction(() => document.getElementById('app').scrollTop === 0, null, { timeout: 5000 });
+  await page.waitForTimeout(400);
+};
+
 for (const theme of ['light', 'dark']) {
   test(`at 390, ${theme}: signed out, the sign-in row sits in the Search row, on one line, and nothing is under the button`, async ({ page }) => {
     await page.addInitScript((th) => localStorage.setItem('ngw-theme', th), theme);
     await bootSignedOut(page, [390, 844]);
+    // At rest (a long name opens the question scrolled, Search pinned in the
+    // small title): Search is still the button where she taps, nothing under it.
+    const rest = await underButton(page);
+    expect(rest.out).toEqual([]);
+    expect(rest.hitIsButton, rest.hit).toBe(true);
+    // The sign-in row's checks are read with the page unscrolled: her scroll to the top.
+    await toTop(page);
     const ask = page.locator('[data-keep-ask]');
     const g = await page.evaluate(() => {
       const box = (el) => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, b: r.bottom, r: r.right }; };
@@ -349,6 +382,58 @@ for (const theme of ['light', 'dark']) {
     expect(top.first - top.slotBottom, 'nothing stacked between the Search row and the page').toBeLessThan(24);
   });
 }
+
+// ─── SEARCH STAYS IN THE BAR (owner-approved option 1, PR #495) ─────────────
+// A long name opens the question scrolled just far enough for its answers to
+// clear the bottom bar, and the small title shows. The one Search button moves
+// into the small title's right slot, glyph only (no round fill against the
+// bar's hairline), in the same x as in its row, and the tap there opens Search.
+test('at 390: with the small title showing, Search sits in its bar at the top right, glyph only, and opens Search', async ({ page }) => {
+  await boot(page, [390, 844]);
+  const bar = page.locator('[data-shell-ctitle][data-on]');
+  await expect(bar, 'the long name opens the question with the small title showing').toHaveCount(1, { timeout: 8000 });
+  await expect(btn(page)).toHaveCount(1);
+  await expect(btn(page)).toBeVisible();
+  const g = await page.evaluate(() => {
+    const b = document.querySelector('[data-phone-search]'); const bar = document.querySelector('[data-shell-ctitle][data-on]');
+    const r = b.getBoundingClientRect(); const q = bar.getBoundingClientRect();
+    return { inBar: bar.contains(b), right: r.right, top: r.top, bottom: r.bottom, barTop: q.top, barBottom: q.bottom, bg: getComputedStyle(b).backgroundColor };
+  });
+  expect(g.inBar, 'the button is in the small title').toBe(true);
+  expect(Math.round(g.right), 'the same x as in its row').toBe(370);
+  expect(g.top).toBeGreaterThanOrEqual(g.barTop - 0.5);
+  expect(g.bottom).toBeLessThanOrEqual(g.barBottom + 0.5);
+  expect(g.bg, 'glyph only: no round fill against the hairline').toBe('rgba(0, 0, 0, 0)');
+  const u = await underButton(page);
+  expect(u.out).toEqual([]);
+  expect(u.hitIsButton, u.hit).toBe(true);
+  await btn(page).click();
+  await expect(page.getByRole('dialog', { name: 'Search' })).toBeVisible();
+});
+
+// ─── ONE HEIGHT ON EVERY TAB (live check on .9) ─────────────────────────────
+// Signed out, the sign-in row shares the Search row on Next step and Your plan
+// and is absent on The Day and After; the button sat at 25 on the first two and
+// 20 on the others, a 5px jump between tabs. It sits at one height on all four,
+// and the sign-in row is whole (not clipped) where it shows.
+test('at 390, signed out: the Search button sits at one height on all four tabs, and the sign-in row is whole', async ({ page }) => {
+  await bootSignedOut(page, [390, 844]);
+  const ys = {};
+  const withAsk = [];
+  for (const id of TABS) {
+    await tab(page, id);
+    ys[id] = Math.round((await btn(page).boundingBox()).y);
+    const ask = page.locator('.phone-search-slot > [data-keep-ask]');
+    if (await ask.count()) {
+      withAsk.push(id);
+      const k = await ask.evaluate((a) => { const r = a.getBoundingClientRect(); const s = a.parentElement.getBoundingClientRect();
+        return { inside: r.top >= s.top - 0.5 && r.bottom <= s.bottom + 0.5, clipped: a.scrollHeight > a.clientHeight + 1 }; });
+      expect(k, id + ': the sign-in row is whole').toEqual({ inside: true, clipped: false });
+    }
+  }
+  expect(withAsk.length, 'premise: the sign-in row shows in the Search row on some tab').toBeGreaterThan(0);
+  expect(ys, JSON.stringify(ys)).toEqual({ next: 20, plan: 20, day: 20, after: 20 });
+});
 
 test('at 1194: signed out, the sign-in row is unchanged: in the page, no phone Search row', async ({ page }) => {
   await bootSignedOut(page, [1194, 834]);
