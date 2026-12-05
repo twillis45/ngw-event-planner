@@ -1,5 +1,13 @@
 [
   {
+    "date": "2026-12-05",
+    "through": "v2026.12.04.17",
+    "headline": "Buttons at the bottom of your phone stay together",
+    "bullets": [
+      "On your phone, when your next step has a second button, like “Change the budget” or “Mark done”, it now sits in the bar at the bottom with the main button, right under it. Before, it could sit half under that bar until you scrolled."
+    ]
+  },
+  {
     "date": "2026-12-04",
     "through": "v2026.12.04.16",
     "headline": "Your shopping list, ready for the store",
