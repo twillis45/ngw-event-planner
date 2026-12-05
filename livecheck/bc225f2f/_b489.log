@@ -1,3 +1,6 @@
 ok   1 one return pulls once @390 {"landed":true,"signInPulls":1,"newNameShown":true,"reloads":0,"pulls":1,"claims":0,"profile":0,"eventsGets":2,"writes":{"POST /api/cohosts/claim":1}}
 ok   2 five quick returns pull once @390 {"landed":true,"pulls":1,"claims":0}
 ok   1 one return pulls once @1194 {"landed":true,"signInPulls":1,"newNameShown":true,"reloads":0,"pulls":1,"claims":0,"profile":0,"eventsGets":2,"writes":{"POST /api/cohosts/claim":1}}
+ok   2 five quick returns pull once @1194 {"landed":true,"pulls":1,"claims":0}
+ok   E page errors {"errs":[]}
+PASS
