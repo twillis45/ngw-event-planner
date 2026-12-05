@@ -11,6 +11,8 @@ import { previewUrl } from './deployBase.mjs';
 const SELF_PINNED = [
   // Its own viewports, 390 and 1194, on its own 5277 bundle (the sign-in work runs once, live check 12/5/2026).
   '**/theSignInWorkRunsOnce.spec.mjs',
+  // Its own viewports, 390 and 1194, on its own 5277 bundle (an edit from another device arrives on return, 12/5/2026).
+  '**/anEditFromAnotherDeviceArrivesOnReturn.spec.mjs',
   // Its own viewports, 390x844 and 1194x834, on its own 5244 bundle too (nothing rests under the bottom bar, live check 12/4/2026).
   '**/nothingRestsUnderTheBottomBar.spec.mjs',
   // Its own viewports, 390 and 1194x834, both shells (the over-budget panel sits where you stand, owner 12/4/2026).
