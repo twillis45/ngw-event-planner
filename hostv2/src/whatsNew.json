@@ -9,6 +9,14 @@
   },
   {
     "date": "2026-12-05",
+    "through": "v2026.12.04.19",
+    "headline": "Buttons on an iPad stay easy to tap with a keyboard attached",
+    "bullets": [
+      "With a trackpad or Magic Keyboard on your iPad, small buttons such as “Change the budget” and “Mark done” used to shrink to their desk size. They now stay full size for your finger, as they are without the keyboard. On a computer with a mouse nothing changes."
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "through": "v2026.12.04.18",
     "headline": "Text your invite one guest at a time, and mark each one sent",
     "bullets": [
