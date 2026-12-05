@@ -41,12 +41,13 @@ const searchFor = async (page, q) => {
   await expect(page.locator(HEAD).first()).toBeVisible({ timeout: 20000 });
   if (await page.locator('.sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
   // The new shell (the default since 12/1/2026): on a phone, Search is the
-  // Your plan tab's "Search your plan"; beside the sidebar, its Search row.
+  // round button at the top right of every tab (owner, 12/4/2026); beside the
+  // sidebar, its Search row.
   // On the old shell, the pill's on a phone (owner ruling 4), the menu's row elsewhere.
   const tabs = page.locator('[data-shell-tabs]');
   if (await tabs.count()) {
     await tabs.getByRole('button', { name: 'Your plan', exact: true }).click();
-    await page.locator('[data-yp-search]').click();
+    await page.locator('[data-phone-search]').click();
   } else if (await page.locator('[data-shell-search]').count()) await page.locator('[data-shell-search]').first().click();
   else if (await page.locator('[data-tt-bar]').count()) await page.locator('[data-tt-bar]').getByRole('button', { name: 'Search', exact: true }).click();
   else {

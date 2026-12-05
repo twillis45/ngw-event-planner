@@ -11,7 +11,7 @@ from the SHA under test.
 - **public** routes take no sign-in on purpose. The reason names what stands in for it,
   usually an unguessable code or token in the path or body.
 
-138 method-and-path pairs: 85 gated, 53 public.
+139 method-and-path pairs: 86 gated, 53 public.
 
 | Method | Path | Access | Source |
 |---|---|---|---|
@@ -72,6 +72,7 @@ from the SHA under test.
 | GET | `/api/events/{event_id}/communication/channels/{channel_type}/messages` | gate: require_planner | `app/routers/communication.py list_messages()` |
 | POST | `/api/events/{event_id}/communication/channels/{channel_type}/messages` | gate: require_planner | `app/routers/communication.py create_message()` |
 | POST | `/api/events/{event_id}/communication/channels/{channel_type}/read` | gate: require_planner | `app/routers/communication.py mark_read()` |
+| POST | `/api/events/{event_id}/communication/guest-links` | gate: require_planner | `app/routers/communication.py guest_links_for_texts()` |
 | DELETE | `/api/events/{event_id}/communication/messages/{message_id}` | gate: require_planner | `app/routers/communication.py delete_message()` |
 | PATCH | `/api/events/{event_id}/communication/messages/{message_id}` | gate: require_planner | `app/routers/communication.py update_message()` |
 | DELETE | `/api/events/{event_id}/communication/messages/{message_id}/pin` | gate: require_planner | `app/routers/communication.py unpin_message()` |

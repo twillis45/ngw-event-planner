@@ -202,6 +202,9 @@ export const commApi = {
     if (msg && msg.deliver_email) await gateSend(eventId);
     return req('POST', `${base(eventId)}/channels/${mapChannel(channelType)}/messages`, msg).then(withMetadata);
   },
+  // Her own reply link for the texts the host sends (owner GO, 12/5/2026):
+  // { links: { guestId: token } }, only for guests on the saved event with a phone.
+  guestLinks:     (eventId, guestIds)             => req('POST', `${base(eventId)}/guest-links`, { guest_ids: guestIds }),
   updateMessage:  (eventId, messageId, patch)     => req('PATCH', `${base(eventId)}/messages/${messageId}`, patch),
   deleteMessage:  (eventId, messageId)            => req('DELETE', `${base(eventId)}/messages/${messageId}`),
   pinMessage:     (eventId, messageId, opts={})   => req('POST', `${base(eventId)}/messages/${messageId}/pin`, opts),

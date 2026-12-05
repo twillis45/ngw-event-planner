@@ -45,6 +45,8 @@ const EVENT_STATE = ['id', 'createdAt', 'updatedAt', 'date', 'endDate',
   'roomPlan',
   // Sponsors (11/21/2026): this occurrence's pledges, receipts and thanks.
   'sponsors',
+  // Shopping receipts (12/5/2026): the store runs of the occurrence being copied.
+  'foodReceipts',
   'snoozed', 'snoozeUntil', 'deferred', 'satisfied', 'handled',
   'startTime', 'startTimeSource', 'startTimeWhy',
   // sendLedger records THIS event's handoffs (board ruling 2026-08-21). A copy

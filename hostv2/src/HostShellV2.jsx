@@ -211,7 +211,7 @@ import { deriveEventCompressionSummary } from '@app/lib/workflowCompression';
 import { buildDayBeforePlan } from '@app/lib/dayBefore';
 import { resolveRoute } from '@app/lib/routeResolver';
 import { hostSpending } from '@app/lib/hostSpending';
-import { shoppingLineCost, shoppingLineIsFirm, receiptSplit, receiptLines, groupMoney, paidFromReceipt, paidFromTyped } from '@app/lib/shoppingSpent';
+import { shoppingLineCost, shoppingLineIsFirm, receiptLines, receiptSave, receiptDelete, receiptFor, foodReceiptsOf, groupMoney, paidFromReceipt, paidFromTyped } from '@app/lib/shoppingSpent';
 import { formatCurrency, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan } from '@app/lib/vendorMoney';
@@ -223,6 +223,7 @@ import { serviceStyle } from '@app/lib/serviceStyle';
 import { marketFor } from '@app/lib/marketFor';
 import { metroForPlace } from '@app/lib/metroForPlace';
 import CostSplitSheet, { splitRowSub } from './CostSplitSheet.jsx';
+import ReceiptSheet from './ReceiptSheet.jsx';
 import FamilyLinkSheet from './FamilyLinkSheet.jsx';
 import CalendarSheet from './CalendarSheet.jsx';
 import RemindersSheet, { hasDayReminders } from './RemindersSheet.jsx';
@@ -261,7 +262,8 @@ import InviteDesignSheet from './InviteDesignSheet.jsx';
 import { inviteStyleLabel } from '@app/lib/inviteTone';
 import HostPhotoRow from './HostPhotoRow.jsx';
 import { kitPageForSheet, kitSheetForDoor, inviteDoorFor } from './sendingDoors.js';
-import { whatDiffersLine } from '@app/lib/conflictSummary';
+import { whatDiffersLine, bothChangedLine, repliesChangedLine, answeredAgainLine } from '@app/lib/conflictSummary';
+import { resolvePaidConflict, keepMyReplies, settlePaidConflicts } from '@app/lib/mergePlan';
 import NudgeTheList from './NudgeTheList';
 import { takeEventLink, isOwnEvent } from '@app/lib/eventLink';
 import { trackHelperEmail, takeReminderTag, trackPlanDrafted, trackKeepPrompt, trackSignInCodeRequested, trackMessagesViewOpened, trackInviteSent } from '@app/lib/flowAnalytics';
@@ -866,6 +868,23 @@ function holdOpenCard() {
 
 function Panel({ on, children }) {
   return on ? <div className="panel">{children}</div> : <>{children}</>;
+}
+
+// TWO BARS PINNED IN ONE SCROLLER (live check v2026.12.05.2, 390): a bar
+// pinned inside a block that already has a pinned bar must pin under it, not
+// at the same top, or the outer one (drawn over it) hides it whole. The outer
+// bar's height is the one thing CSS cannot know, so it publishes it on its
+// block as --pinned-h; the inner bars' `top` reads it (shoppingList.css).
+// Stable, so React runs it once per mount and its cleanup on unmount.
+function publishPinnedHeight(el) {
+  const block = el && el.parentElement;
+  if (!block) return undefined;
+  const put = () => block.style.setProperty('--pinned-h', el.offsetHeight + 'px');
+  put();
+  if (typeof ResizeObserver === 'undefined') return () => block.style.removeProperty('--pinned-h');
+  const ro = new ResizeObserver(put);
+  ro.observe(el);
+  return () => { ro.disconnect(); block.style.removeProperty('--pinned-h'); };
 }
 
 // ── Sheet hero (host request 2026-07-11) — the ONE pattern every count-bearing
@@ -1785,6 +1804,14 @@ export default function HostShellV2() {
   // older render (a save result lands after the edit's own Undo toast). Lets a
   // follow-up notice keep that Undo instead of wiping it (Nielsen re-run N4).
   const toastActionRef = useRef(null);
+  // The newest render's write path and plan, for a toast's action tapped later
+  // (a merge's "Use mine"): never a stale render's copy of the plan.
+  const patchLatestRef = useRef(null);
+  // A NOTICE THAT WAITS FOR HER (#492, 12/5/2026): a merge that replaced a
+  // reply of hers with the other device's is said until she answers it ("Use
+  // mine") or dismisses it. Another line may cover it for a moment; when that
+  // one goes, this comes back.
+  const replyNoticeRef = useRef(null);
   useEffect(() => { toastActionRef.current = toastAction; }, [toastAction]);
   // Confirmation semantics (CONFIRM-GREEN, 2026-07-16): one tone drives the toast's
   // color so "you did it" reads green everywhere from ONE place, instead of per-call
@@ -2378,6 +2405,16 @@ export default function HostShellV2() {
   // is from the first render.
   const keepDraftOnSignIn = useRef(() => {});
   const cohostRepull = useRef(false);   // the co-host claim's one extra sync per session
+  // THE SIGN-IN WORK RUNS ONCE PER ACCOUNT (live check, 12/5/2026). Supabase
+  // tells this page "signed in" far more often than anyone signs in: at boot
+  // (beside getSession), whenever the tab comes back into view, and whenever
+  // ANY page of this site boots its own account client — the broadcast to
+  // other tabs and frames. Your invite frames the guest page, a page of this
+  // app, so every load of that frame re-ran the whole run below (claim,
+  // profile, pull); the pull re-stamped the plan, the frame re-keyed and
+  // booted, and it announced again: 168 claims in 30 seconds. The account id
+  // the run last ran for; a sign-out clears it, another account replaces it.
+  const signedInAs = useRef(null);
   // In-app account deletion (issue #100, D-12; Apple 5.1.1(v), Google Play).
   const [acctDelete, setAcctDelete] = useState(null);   // null | { text, busy, error }
   useEffect(() => {
@@ -2422,8 +2459,18 @@ export default function HostShellV2() {
         cohostRepull.current = true;
         hydrate();
       }).catch(() => {});
+      pullPlans(true);
+    };
+    // The plan pull: cloud events into ngw-events, new ones nudged, edits from
+    // other devices adopted, queued writes flushed. Sign-in runs it with the
+    // sign-in upload (`signIn`); coming back to the tab runs it alone (below).
+    let pulling = false;
+    let lastPull = 0;
+    const pullPlans = (signIn) => {
+      pulling = true;
+      lastPull = Date.now();
       // Pull cloud events into ngw-events; if any are new to this device, nudge.
-      cloudLoadEvents().then(evs => {
+      return cloudLoadEvents().then(evs => {
         if (dead || !Array.isArray(evs)) return;
         // SYNC-HONESTY-1: a successful cloud pull is real evidence every
         // returned event is in the cloud — stamp them synced. Sign-in is also
@@ -2627,6 +2674,7 @@ export default function HostShellV2() {
         // the welcome here — and loadEvents already persisted them locally,
         // so the load-time gate agrees on the next visit.
         if (evs.some(isRealHostEvent)) setWelcome(false);
+        if (!signIn) return;   // the upload below belongs to sign-in, never to a return to the tab
 
         // ── AND THE OTHER DIRECTION (2026-08-08) ────────────────────────────
         // hydrate() pulled cloud -> local and NOTHING ever pushed local ->
@@ -2680,11 +2728,18 @@ export default function HostShellV2() {
             })
             .catch(() => {});
         }
-      }).catch(() => {});
+      }).catch(() => {}).finally(() => { pulling = false; });
+    };
+    // True the first time this page sees this account signed in (see signedInAs).
+    const firstFor = (s) => {
+      const id = (s && s.user && s.user.id) || null;
+      if (!id || signedInAs.current === id) return false;
+      signedInAs.current = id;
+      return true;
     };
     supabase.auth.getSession().then(({ data }) => {
       const s = data && data.session ? data.session : null;
-      if (!dead) { setSession(s); setAuthChecked(true); if (s) { hydrate(); trackAccountSession(s.user).catch(() => {}); } }
+      if (!dead) { setSession(s); setAuthChecked(true); if (s && firstFor(s)) { hydrate(); trackAccountSession(s.user).catch(() => {}); } }
     }).catch(() => { if (!dead) setAuthChecked(true); });
     // A plan made signed out moves into the store BEFORE hydrate reads it, so
     // the sign-in upload below sends it to the account like any other plan
@@ -2695,11 +2750,31 @@ export default function HostShellV2() {
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
       if (dead) return;
       setSession(s || null);
-      if (s) { try { keepDraftOnSignIn.current(); } catch { /* the draft stays in memory */ } hydrate(); }
-      if (_e === 'SIGNED_IN' && s) trackAccountSession(s.user).catch(() => {});
+      if (!s) signedInAs.current = null;
+      if (s && firstFor(s)) {
+        try { keepDraftOnSignIn.current(); } catch { /* the draft stays in memory */ }
+        hydrate();
+        trackAccountSession(s.user).catch(() => {});
+      }
       if (_e === 'SIGNED_OUT') resetAnalytics().catch(() => {});
     });
-    return () => { dead = true; try { sub && sub.subscription && sub.subscription.unsubscribe(); } catch { /* gone */ } };
+    // BACK TO THE TAB, THE PLANS ARE PULLED AGAIN (12/5/2026). Supabase's own
+    // "signed in" on a return used to re-run the whole sign-in work, and with it
+    // the pull; now that runs once per account, so a laptop tab left open would
+    // show the plan as it was before she edited it on her phone. The pull alone:
+    // no claim, no profile, no upload, no session count. At most once in 30
+    // seconds (the sign-in pull counts), and never while one is still out.
+    const onVisible = () => {
+      if (dead || document.visibilityState !== 'visible' || !signedInAs.current) return;
+      if (pulling || Date.now() - lastPull < 30000) return;
+      pullPlans(false);
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      dead = true;
+      document.removeEventListener('visibilitychange', onVisible);
+      try { sub && sub.subscription && sub.subscription.unsubscribe(); } catch { /* gone */ }
+    };
   }, []);
   // SYNC-HONESTY-1: when the connection comes back, retry anything queued
   // while offline. installOnlineFlush is a no-op when nothing's queued.
@@ -3756,6 +3831,9 @@ export default function HostShellV2() {
   const [paymentEntry, setPaymentEntry] = useState(null);
   const [receiptDraft, setReceiptDraft] = useState(''); // the list's one receipt total, while it is typed
   const [receiptRefused, setReceiptRefused] = useState(''); // why that total can't be shared, in plain words
+  // The receipt sheet's draft (owner designs R1–R4, 12/5/2026): { open, key, from, receiptId, store, lineIds,
+  // total, notOn, not }. Done closes it and keeps the draft for the same run, as the box's own draft does.
+  const [rcpt, setRcpt] = useState(null);
   const [storeMenuOpen, setStoreMenuOpen] = useState(false); // the list's "All stores ⌄" menu
   // THREE PANES ON AN iPAD (approved renders, 12/4/2026; UX_13): at iPad
   // landscape and wider in the new shell's side layout, an opened shopping item
@@ -4715,10 +4793,17 @@ export default function HostShellV2() {
     return () => window.removeEventListener('pageshow', onShow);
   }, []);
 
-  const dismissToast = () => {
-    clearTimeout(toastTimer.current);
+  // The toast line with nothing new to say: the waiting notice, if any, else nothing.
+  const toastIdle = () => {
+    const r = replyNoticeRef.current;
+    if (r) { setToastMsg(r.msg); setToastAction(r.action); setToastTone(null); setToastMeta({ dismiss: true }); return; }
     setToastMsg(null); setToastAction(null); setToastTone(null);
   };
+  const dismissToast = () => {
+    clearTimeout(toastTimer.current);
+    toastIdle();
+  };
+  const dismissReplyNotice = () => { replyNoticeRef.current = null; dismissToast(); };
   /**
    * toast(msg, action, tone, { sticky })
    *
@@ -4757,17 +4842,18 @@ export default function HostShellV2() {
     setToastMsg(msg);
     setToastAction(busy ? null : (action || ((opts && opts.sticky) ? { label: 'Got it', fn: dismissToast } : null)));
     setToastTone(tone || null);   // 'ok' ⇒ green confirmation; else neutral
-    setToastMeta({ title: (opts && opts.title) || null, spotlight: !!(opts && opts.spotlight), busy });
+    setToastMeta({ title: (opts && opts.title) || null, spotlight: !!(opts && opts.spotlight), busy, dismiss: !!(opts && opts.dismiss) });
     clearTimeout(toastTimer.current);
     if (busy || (opts && opts.sticky)) return;
     // An actionable toast lingers a little longer — the host needs a beat to
     // read it AND decide; a plain notice keeps the original rhythm.
-    toastTimer.current = setTimeout(() => { setToastMsg(null); setToastAction(null); setToastTone(null); }, action ? 6500 : 3400);
+    toastTimer.current = setTimeout(toastIdle, action ? 6500 : 3400);
   };
   // The toast's one action (Undo, Got it), wherever the line is shown.
   const runToastAction = () => {
     const fn = toastAction && toastAction.fn;
-    setToastMsg(null); setToastAction(null); setToastTone(null); clearTimeout(toastTimer.current);
+    if (toastAction && toastAction.notice) replyNoticeRef.current = null;
+    clearTimeout(toastTimer.current); toastIdle();
     if (fn) fn();
   };
   const endBusyToast = () => {
@@ -6218,6 +6304,8 @@ export default function HostShellV2() {
   const [sheet, setSheet] = useState(() => (OPEN_ON_LOAD === 'invite-design' && partsNew && guestsKitOn ? { kind: 'guests-kit', page: 'invite' }
     : OPEN_ON_LOAD === 'trim' ? { kind: 'food', legacy: true }
     : OPEN_ON_LOAD ? { kind: OPEN_ON_LOAD } : null));   // deep-link landing: {kind, focus}
+  // The receipt sheet (R2) closes with the sheet under it; its draft stays.
+  useEffect(() => { setRcpt((cur) => (cur && cur.open ? { ...cur, open: false } : cur)); }, [sheet && sheet.kind]); // eslint-disable-line react-hooks/exhaustive-deps
   // (Here, after `sheet`: an effect reading state declared later crashes the shell at boot.)
   // THE DECIDED LINE CLEARS ON HER NEXT ACTION (owner, render 2, 11/24/2026):
   // any tap or key outside the line itself. Tab and Shift only move focus (to
@@ -7157,7 +7245,10 @@ export default function HostShellV2() {
       // (iPad landscape, 388px of sheet once the estimate's button grew to a
       // 44px target, W7 12/3/2026) it scrolls to its head like the others.
       const sec = sheet.kind === 'bringing' ? 'bringing' : sheet.kind === 'food' ? 'list' : 'choices';
-      const target = el.querySelector('[data-food-section="' + sec + '"]');
+      // In trim mode the pinned gap leads the list's panel: land on the gap,
+      // not on the list's head under it (live check 12/5/2026, 390: landing on
+      // the head pinned the gap over it, with Share and Change half under it).
+      const target = (sec === 'list' && el.querySelector('[data-trim-gap]')) || el.querySelector('[data-food-section="' + sec + '"]');
       const off = target ? target.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop : 0;
       if (target && (sec !== 'choices' || off > el.clientHeight - 60)) el.scrollTop = Math.max(0, Math.round(off - 8));
     }
@@ -9231,8 +9322,80 @@ export default function HostShellV2() {
   const boughtPayableLines = () => ((foodPlan && foodPlan.list) || []).filter((it) => it && !it.skipped
     && (event.foodGot || {})[it.id] && !it.friendBrings && !it.broughtByCommunity && !it.excludeFromFoodTotal && !it.added
     && shoppingLineCost(it) > 0);
-  // ONE RECEIPT TOTAL for a store run: shared across the ticked lines still at an
-  // estimate, by their estimates, to the cent (lib/shoppingSpent receiptSplit).
+  // ── A RECEIPT IS KEPT (owner designs R1–R4 and R6, 12/5/2026; solo host) ──
+  // ONE WRITE PATH for every receipt: the run's sheet, its Edit from Your money,
+  // and the list's own box below all save through writeReceipt, which shares
+  // the total (lib/shoppingSpent receiptSplit) and keeps the record
+  // (event.foodReceipts) in one patchEvent, so the normal Undo takes back both.
+  const itemsWord = (n) => n + (n === 1 ? ' item' : ' items');
+  // What one receipt covers, said ONE way: every line on it, a line she typed
+  // herself included. The save toast and its Receipts card both say this, so
+  // they can't count differently (owner 12/5/2026).
+  const receiptCovers = (rec) => itemsWord(rec.lineIds.length);
+  const writeReceipt = ({ id, store, total, notForParty, lineIds }) => {
+    const r = receiptSave(event, foodPlan, { id: id || 'rc-' + randomId(8), store: store || null, at: new Date().toISOString(), total, notForParty: notForParty || 0, lineIds });
+    if (r.ok) patchEvent(r.patch, 'Receipt ' + fmt(r.forParty) + ' saved · ' + receiptCovers(r.record));
+    return r;
+  };
+  const openReceipt = ({ key, from, store, lineIds, rec }) => {
+    if (from === 'run') setFoodTune(null);
+    setRcpt((cur) => (cur && cur.key === key && !rec ? { ...cur, open: true }
+      : { open: true, key, from, store, lineIds, receiptId: rec ? rec.id : null,
+        total: rec ? paidText(rec.total) : '', notOn: !!(rec && rec.notForParty > 0), not: rec && rec.notForParty > 0 ? paidText(rec.notForParty) : '' }));
+  };
+  const saveReceiptDraft = () => {
+    if (!rcpt) return;
+    const r = writeReceipt({ id: rcpt.receiptId, store: rcpt.store, total: rcpt.total, notForParty: rcpt.notOn ? rcpt.not : 0, lineIds: rcpt.lineIds });
+    if (r.ok) setRcpt(null);
+  };
+  const deleteReceipt = (rec) => {
+    const d = receiptDelete(event, rec.id);
+    patchEvent(d.patch, 'Receipt deleted · ' + itemsWord(d.n) + ' back to their estimates');
+  };
+  // The part of a receipt that was for the party, to the cent.
+  const receiptParty = (rec) => roundCurrency((Number(rec.total) || 0) - (Number(rec.notForParty) || 0));
+  // "Add the receipt total" under a finished run (R1): quiet, never lit, and only
+  // while the run has a bought line at an estimate and no receipt of its own.
+  const runReceiptAdd = (runKey, runName, runIds) => {
+    if (receiptFor(event, runIds) || !receiptLines(event, foodPlan, { lineIds: runIds }).lines.length) return null;
+    const here = !!(rcpt && rcpt.open && rcpt.key === runKey);
+    return (
+      <button type="button" className="run-receipt" data-run-receipt aria-current={here && shopPanes ? 'true' : undefined}
+        onClick={() => openReceipt({ key: runKey, from: 'run', store: runName, lineIds: runIds })}>Add the receipt total</button>
+    );
+  };
+  // R4: one card per receipt in Your money, with Edit and Delete.
+  const receiptCards = () => {
+    const list = foodReceiptsOf(event);
+    if (!list.length) return null;
+    const byId = new Map(((foodPlan && foodPlan.list) || []).map((it) => [it.id, it]));
+    return (
+      <section className="rc-list" data-receipts>
+        <h3 className="pe-h">Receipts</h3>
+        {list.map((rec) => {
+          const store = rec.store || 'Shopping list';
+          let day = '';
+          try { day = rec.at ? new Date(rec.at).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : ''; } catch { day = ''; }
+          const names = rec.lineIds.map((id) => byId.get(id)).filter(Boolean).map((it) => it.short || it.item);
+          return (
+            <div className="rc-card" key={rec.id} data-receipt-card={rec.id}>
+              <div className="rc-top"><b className="rc-store">{store}</b><b className="rc-total">{fmt(rec.total)}</b></div>
+              <p className="rc-sub">{[day, rec.notForParty > 0 ? fmt(rec.notForParty) + ' wasn’t for the party · ' + fmt(receiptParty(rec)) + ' for the party' : null].filter(Boolean).join(' · ')}</p>
+              <p className="rc-sub">Covered {receiptCovers(rec)}{names.length ? ': ' + names.join(', ') : ''}</p>
+              <div className="rc-acts">
+                <button type="button" className="mini" aria-label={'Edit the ' + store + ' receipt'}
+                  onClick={() => openReceipt({ key: 'edit:' + rec.id, from: 'money', store: rec.store, lineIds: rec.lineIds, rec })}>Edit</button>
+                <button type="button" className="mini" aria-label={'Delete the ' + store + ' receipt'} onClick={() => deleteReceipt(rec)}>Delete</button>
+              </div>
+            </div>
+          );
+        })}
+      </section>
+    );
+  };
+  // ONE RECEIPT TOTAL for the list: shared across the ticked lines still at an
+  // estimate, by their estimates, to the cent (lib/shoppingSpent receiptSplit),
+  // through the same writeReceipt as the run's sheet.
   // Shown only when there are two or more to share across.
   const receiptBlock = () => {
     if (!foodPlan) return null;
@@ -9241,11 +9404,9 @@ export default function HostShellV2() {
     if (n < 2) return null;
     const est = probe.lines.reduce((t, it) => t + shoppingLineCost(it), 0);
     const apply = () => {
-      const r = receiptSplit(event, foodPlan, receiptDraft);
+      const r = writeReceipt({ store: null, total: receiptDraft });
       if (r.refused) { setReceiptRefused(r.refused); return; }
-      if (!r.ids.length) return;
-      const amt = Number(String(receiptDraft).replace(/[$,\s]/g, ''));
-      patchEvent(r.patch, 'Receipt ' + fmt(amt) + ' shared across ' + r.ids.length + ' items — each now reads what you paid.');
+      if (!r.ok) return;
       setReceiptDraft(''); setReceiptRefused('');
     };
     return (
@@ -10070,8 +10231,42 @@ export default function HostShellV2() {
     // stale stamp here would make this device's own next edit read as someone
     // else's newer write and be refused. A provenance-only patch, not an edit —
     // it goes nowhere near the cloud and shows nothing.
-    if (res && res.ok && res.updatedAt && ev && ev.id) {
+    // CHANGES COMBINE PER ITEM (owner decision 7, 12/5/2026): a refused save
+    // was merged with the other device's copy (lib/api/events, lib/mergePlan),
+    // and `merged` is the plan the account now has. Her copy becomes it, unless
+    // she edited again meanwhile: that edit's own save is merged the same way,
+    // so the merged version is never stamped on a copy that lacks it.
+    // Read from the committed store, not this render's state (patchEvent's rule).
+    if (res && res.ok && res.merged && ev && ev.id) {
+      const list = readCustomEvents();
+      const now = list.find(c => c && c.id === ev.id);
+      if (now && sameEventContent(now, ev)) {
+        const next = list.map(c => (c && c.id === ev.id) ? res.merged : c);
+        const saved = saveCustomEvents(next, { reason: 'hostshell:merged-save', eventId: ev.id });
+        if (saved && saved.ok) { committedCustomSnapshot.current = JSON.stringify(next); setCustoms(next); }
+      }
+    } else if (res && res.ok && res.updatedAt && ev && ev.id) {
       setCustoms(list => list.map(c => (c && c.id === ev.id) ? { ...c, _cloudUpdatedAt: res.updatedAt } : c));
+    }
+    // Where both devices changed the same thing, the merge kept one: said, never silent.
+    // A guest's reply both changed is the other device's (it may be the guest's
+    // own answer): said with both values, and "Use mine" puts hers back.
+    const both = res && res.ok ? bothChangedLine(res.collisions) : null;
+    const replies = res && res.ok && Array.isArray(res.replies) && res.replies.length ? res.replies : null;
+    const said = [replies ? repliesChangedLine(replies) : null, both].filter(Boolean).join(' ');
+    if (said && !replies) toast(said);
+    if (said && replies) {
+      const notice = { msg: said, action: { label: 'Use mine', notice: true, fn: () => {
+        const L = patchLatestRef.current;
+        if (!L || !ev || L.eventId !== ev.id) { replyNoticeRef.current = notice; toast('Open that plan to put your answer back.'); return; }
+        // A reply that changed again since is never overwritten: kept, and said.
+        const { patch, skipped } = keepMyReplies(L.event, replies);
+        const again = answeredAgainLine(skipped);
+        if (skipped.length === replies.length) { toast(again); return; }
+        L.patchEvent(patch, (replies.length - skipped.length === 1 ? 'Your answer is back.' : 'Your answers are back.') + (again ? ' ' + again : ''));
+      } } };
+      replyNoticeRef.current = notice;
+      toast(notice.msg, notice.action, null, { sticky: true, dismiss: true });
     }
     if (res && res.ok) { syncCueShown.current = false; return; }
     // A refusal is an answer, told once: what happened, and where the edit is.
@@ -10229,7 +10424,8 @@ export default function HostShellV2() {
     // The asks this write sets down are saved IN it (cause 2), before the Undo
     // snapshot below, so the answer's Undo restores the ask with the answer.
     const carried = carrySettled(obj, event, pendingSatisfiedRef.current);
-    obj = carried.obj;
+    // Any price entered on an item settles its two-price ask (lib/mergePlan).
+    obj = settlePaidConflicts(event, carried.obj);
     const undoable = !!msg && !(opts && opts.noUndo);
     let undoPrev = null;
     if (undoable) { undoPrev = {}; for (const k of Object.keys(obj || {})) undoPrev[k] = event[k]; }
@@ -10370,6 +10566,7 @@ export default function HostShellV2() {
     }
     return { ok: true };
   };
+  patchLatestRef.current = { patchEvent, eventId, event };
 
   // ── Guest replies land here. TWO sources, ONE merge (the ORIGINAL's
   // name-match rules: exact → last+first(≥3) → first-only(≥4)):
@@ -12016,6 +12213,19 @@ export default function HostShellV2() {
     && activeCustom && isRealHostEvent(activeCustom) && !isDemoEvent(activeCustom) && !activeCustom.demoSeed
     && !(MOVE_NOTICE ? moveAskedBefore : keepAskedBefore).includes(activeCustom.id) && !keepAskClosed.includes(activeCustom.id)
     && splitAccountCopies([activeCustom]).deviceOnly.length > 0) ? activeCustom : null;
+  // ONE ROW, BOTH THEMES, ONE SIZE (owner ruling 25, 11/21/2026: "s2"). The
+  // line, a primary Sign in, and a ✕ that is exactly the old "Not now"
+  // (closeKeepAsk, no analytics). Doctrine 02, ruling 25. On the new shell's
+  // phone, "Not saved yet." sits in the Search row (option 1, 12/5/2026); the
+  // move notice is too long for it and stays in the page.
+  const keepAskInSlot = !!(keepAskEvent && shellTabs && !MOVE_NOTICE);
+  const keepAskRow = keepAskEvent ? (
+    <div className="keep-ask" data-keep-ask data-move-notice={MOVE_NOTICE ? '' : undefined}>
+      <p className="keep-ask-t">{MOVE_NOTICE || <b>Not saved yet.</b>}</p>
+      <button className="cta" onClick={() => { setKeepAskClosed(c => [...c, keepAskEvent.id]); openKeepSignIn(); }}>Sign in to save</button>
+      <button className="keep-ask-x" aria-label="Dismiss" onClick={() => closeKeepAsk(keepAskEvent.id)}>✕</button>
+    </div>
+  ) : null;
   useEffect(() => {
     const id = keepAskEvent && keepAskEvent.id;
     if (!id) return;
@@ -12544,7 +12754,7 @@ export default function HostShellV2() {
 
   // THE DAY (stage day) renders from DayPage.jsx; these are what it reads.
   const dayPageProps = {
-    partsNew,
+    partsNew, shellTabs,
     SheetHero, cueMins, cuesAfterNow, dayAlerts, dayAllDone, dayHelpers, dayIdx, dayStarted, dayView,
     dayWeatherCard, dayofDoneOpen, dayofHidden, days, doorsOpen, elegantMode, event, eventIsTheHostsOwn,
     feedback, fmt12h, foodPlan, guests, isPast, liveDay, money, moveRosRow, nowActive, nowCue, nowMin,
@@ -12788,13 +12998,35 @@ export default function HostShellV2() {
       {/* has-nextbar: the .next-bar is absolutely positioned over the scroll area,
           so the container reserves room for it exactly while it shows — same
           condition as its render below. See the note at .next-bar in styles.css. */}
-      <div className={'app' + (stage === 'day' ? ' dark-stage' : '') + (elegantMode ? ' app-elegant' : '') + ((wxImpact || travelWx) && stage === 'plan' ? ' has-wxpill' : '') + (stage === 'plan' && !heroInView && !ttHead && !shellOn ? ' has-nextbar' : '')} id="app" ref={appRef} inert={splash !== 'gone'}
+      <div className={'app' + (stage === 'day' ? ' dark-stage' : '') + (elegantMode ? ' app-elegant' : '') + ((wxImpact || travelWx) && stage === 'plan' ? ' has-wxpill' : '') + (stage === 'plan' && !heroInView && !ttHead && !shellOn ? ' has-nextbar' : '') + (shellTabs ? ' has-phone-search' : '')} id="app" ref={appRef} inert={splash !== 'gone'}
         data-bp={bp} data-wide={isWideScreen ? '1' : '0'} data-rail={railUp ? '1' : '0'} data-tall={tallTablet ? '1' : '0'} data-pill={phonePill ? '1' : '0'}>
         {/* dash-hold: same mechanism as .welcome.splash-hold — any one-shot
             entrance animation in here (sweepcard's cardin, etc.) pauses at
             frame one while the splash is up and releases the instant it
             starts fading, instead of completing invisibly underneath it. */}
         <div className={'content' + (splash === 'up' ? ' dash-hold' : '')}>
+          {/* ── ONE SEARCH BUTTON ON EVERY PHONE TAB (owner-approved renders,
+              12/4/2026, artifact B8Wv6YL7m79o8oyuFp7cMj) ──────────────────────
+              A 44×44 round button at the top right of Next step, Your plan, The
+              Day and After, in the same place on each, in its own row above
+              the title (ruling A, 12/4/2026: nothing sits under it, and the
+              title keeps the full width), scrolling away with the title. The kit's round-button look (card fill, ink glyph, the
+              search icon); never lit. It opens the one Search sheet, as ⌘K and
+              the iPad's sidebar row do. It replaced the "Search your plan" field
+              on Your plan: one door per screen (UX_11 rule 8). */}
+          {shellTabs && (stage === 'plan' || stage === 'day' || stage === 'after') && (
+            <div className="phone-search-slot">
+              {/* Signed out, the sign-in row shares this row, left of the button
+                  (option 1, owner-approved renders 12/5/2026): stacked under it,
+                  it cost 56px and pushed the budget question's last answer under
+                  the bottom bar. The move notice's long line stays in the page. */}
+              {keepAskInSlot && keepAskRow}
+              <button type="button" className="phone-search" data-phone-search aria-label="Search" title="Search"
+                onClick={() => { setSheet(null); setPaletteOpen(true); }}>
+                {sectionIcon('search')}
+              </button>
+            </div>
+          )}
           {/* Persistent, not a toast: she is still typing when it fails, and a
               message that disappears is how a silent save failure stays silent.
               Offers the one action that actually preserves her work. */}
@@ -13078,21 +13310,13 @@ export default function HostShellV2() {
 
               {plan._error && <div className="engine-error">Engine error: {plan._error}</div>}
 
-              {keepAskEvent && (
-                /* ONE ROW, BOTH THEMES, ONE SIZE (owner ruling 25, 11/21/2026: "s2").
-                   The line, a primary Sign in, and a ✕ that is exactly the old
-                   "Not now" (closeKeepAsk, no analytics). Doctrine 02, ruling 25. */
-                <div className="keep-ask" data-keep-ask data-move-notice={MOVE_NOTICE ? '' : undefined}>
-                  <p className="keep-ask-t">{MOVE_NOTICE || <b>Not saved yet.</b>}</p>
-                  <button className="cta" onClick={() => { setKeepAskClosed(c => [...c, keepAskEvent.id]); openKeepSignIn(); }}>Sign in to save</button>
-                  <button className="keep-ask-x" aria-label="Dismiss" onClick={() => closeKeepAsk(keepAskEvent.id)}>✕</button>
-                </div>
-              )}
+              {/* On the new shell's phone it sits in the Search row instead (keepAskInSlot). */}
+              {keepAskEvent && !keepAskInSlot && keepAskRow}
 
               {/* ── YOUR PLAN (?shell=new, phone; owner 11/29/2026) ────────────────
                   The Plan stage's second place: every section with its state, in
-                  the rail's own groups (sectionGroups, the one directory), the
-                  search field that replaces the bar's magnifier, and below it the
+                  the rail's own groups (sectionGroups, the one directory), and
+                  below it the
                   board the question screen no longer carries (Where you stand,
                   Who's confirmed, the risks, Set aside). Each ledger part
                   (planRibbon, the one progress reader) lands on exactly one row,
@@ -13108,9 +13332,6 @@ export default function HostShellV2() {
                     <div className="yp-head" data-yp-head>
                       <h2 className="yp-title">Your plan</h2>
                       <p className="yp-sub">{[String(event.name || '').trim(), when].filter(Boolean).join(' · ')}</p>
-                      <button type="button" className="yp-search" data-yp-search onClick={() => { setSheet(null); setPaletteOpen(true); }}>
-                        {sectionIcon('search')}<span>Search your plan</span>
-                      </button>
                       {showProg && (
                         <button type="button" className="yp-prog" data-yp-prog aria-expanded={handledOpen} aria-controls="whats-counted"
                           onClick={() => setHandledOpen((o) => !o)}>
@@ -16545,8 +16766,9 @@ export default function HostShellV2() {
           before the question it answers (theRoomsReachTheBudgetScreen). */}
       {/* ── THE FOUR TABS (owner, 11/29/2026; UX_12 §2) ──────────────────────
           ?shell=new on the phone: four places, never actions. Create is
-          "+ New plan" in the plan switcher; All sections and Search live in
-          Your plan (⌘K still opens search). Only the selected tab wears the
+          "+ New plan" in the plan switcher; All sections live in Your plan.
+          Search is the round button at the top right of every tab (owner,
+          12/4/2026; ⌘K still opens it). Only the selected tab wears the
           accent. Without the switch the pill below is unchanged. */}
       {shellTabs && (
         <nav className="shell-tabs" data-shell-tabs aria-label="Places in your plan">
@@ -16569,7 +16791,7 @@ export default function HostShellV2() {
         <GuestsKitV2 event={event} page={guestsKitPage} sample={!eventIsTheHostsOwn}
           backTo={(() => { const f = sheet.from; return f ? (f.kind === 'guests-kit' ? GUESTS_KIT_TITLE[f.page] : f.kind === 'guests' ? GUESTS_KIT_TITLE.guests : f.kind === 'sections' ? 'All sections' : PART_TITLE[f.kind === 'parts-kit' ? f.page : PART_OF_KIND[f.kind]] || 'Back') : 'Your plan'; })()}
           onBack={closeSheet}
-          status={toastMsg ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction } : null}
+          status={toastMsg ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction, dismiss: toastMeta.dismiss ? dismissReplyNotice : null } : null}
           push={(pg) => setSheet((s) => ({ kind: 'guests-kit', page: pg, from: s && s.kind === 'guests' ? { kind: 'guests-kit', page: 'guests', from: s.from } : s }))}
           openSheet={kitSheetForDoor(sheet)}
           qr={sheet.kind === 'guests-kit' && sheet.qr && qrDataUrl ? { dataUrl: qrDataUrl, onShare: shareInviteLink, onDone: closeSheet } : null}
@@ -16698,7 +16920,7 @@ export default function HostShellV2() {
             // A docked step card holds the step's action (live check of #393).
             cardOwnsAction={!!besideTask}
             // Under a card (below 1024) the page is out of reach, so the shell keeps the line.
-            status={toastMsg && !partsUnder ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction } : null}
+            status={toastMsg && !partsUnder ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction, dismiss: toastMeta.dismiss ? dismissReplyNotice : null } : null}
             foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} spend={spend}
             engine={engineFor(partPage)}
             costRows={hostRows.map(r => ({ ...r, go: r.kind === 'budget' ? pay(r.budgetRowIds[0]) : r.kind === 'vendors' ? legacy('vendors', { focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : r.kind === 'space' ? over({ kind: 'space' }) : legacy('budget') }))}
@@ -24618,7 +24840,7 @@ export default function HostShellV2() {
                   const gap = trimGap(money);
                   if (!gap) return null;
                   return (
-                    <div className={'trim-gap ' + gap.state} data-trim-gap={gap.state} role="status" aria-live="polite">
+                    <div ref={publishPinnedHeight} className={'trim-gap ' + gap.state} data-trim-gap={gap.state} role="status" aria-live="polite">
                       <div className="tg-t">
                         <b>{gap.head}</b>
                         <span className="tg-s">{gap.sub}</span>
@@ -25201,6 +25423,7 @@ export default function HostShellV2() {
                                         );
                                       })()}
                                       {storeLine ? <span className="v-meta f-store">{storeLine}</span> : null}
+                                      {(event.paidConflicts || {})[it.id] ? <span className="v-meta f-warn" data-paid-conflict-row={it.id}>Two prices entered · tap to pick one</span> : null}
                                     </>
                                   )}
                                 </span>
@@ -25393,6 +25616,27 @@ export default function HostShellV2() {
                                   </div>
                                 )}
                               </div>
+                              {/* TWO PRICES, ONE ON EACH DEVICE (owner decision 7, 12/5/2026):
+                                  the merge kept both and counts the estimate until she
+                                  picks (lib/mergePlan resolvePaidConflict). */}
+                              {(event.paidConflicts || {})[it.id] ? (
+                                <div className="plist" data-paid-conflict={it.id}>
+                                  <div className="prow mine">
+                                    <div className="k">
+                                      <div className="t">Two prices were entered</div>
+                                      <div className="m">One on each device. Until you pick, your list uses the estimate.</div>
+                                    </div>
+                                  </div>
+                                  <div className="chips">
+                                    {(((event.paidConflicts[it.id] || {}).amounts) || []).filter(n => typeof n === 'number').map((n, k) => (
+                                      <button key={k} type="button" className="mini" onClick={() => {
+                                        setTuneCost(paidText(n));
+                                        patchEvent(resolvePaidConflict(event, it.id, n), name + ' — kept $' + n.toFixed(2) + ' as what you paid.');
+                                      }}>Keep ${n.toFixed(2)}</button>
+                                    ))}
+                                  </div>
+                                </div>
+                              ) : null}
                               <label className="fo-cap" htmlFor={'paid-' + it.id}>What you paid · optional</label>
                               <input id={'paid-' + it.id} className="field fo-paid" type="number" min="0" inputMode="decimal" placeholder="$ paid"
                                 aria-label={'What you paid for ' + name}
@@ -25608,7 +25852,17 @@ export default function HostShellV2() {
                         // (owner, render 8; slice 4 step 13).
                         if (!reopened.isOpen('shop:all', shopTally.done) && shopTally.done
                           && !items.some(it => it.id === sheet.focus || it.id === foodTune)) {
-                          return <DoneFold all text={`All ${shopTally.total} bought`} onOpen={() => reopened.reopen('shop:all')} />;
+                          const allFold = <DoneFold all text={`All ${shopTally.total} bought`} onOpen={() => reopened.reopen('shop:all')} />;
+                          if (!shopStore) return allFold;
+                          // The last run's receipt is offered here too (R1).
+                          const ids = items.map((it) => it.id);
+                          const rec = receiptFor(event, ids);
+                          return (
+                            <div data-run-fold>
+                              {rec ? <DoneFold all text={`All ${shopTally.total} bought · receipt ${fmt(receiptParty(rec))}`} onOpen={() => reopened.reopen('shop:all')} /> : allFold}
+                              {runReceiptAdd('run:' + shopStore, runName, ids)}
+                            </div>
+                          );
                         }
                         if (!shopStore) return groupRows;
                         // ── THE RUN FOLDS WHEN IT'S DONE (slice 4, approved renders) ──
@@ -25625,9 +25879,11 @@ export default function HostShellV2() {
                             }
                             return null;
                           })();
+                          const runRec = receiptFor(event, items.map((it) => it.id));
                           return (
                             <div data-run-fold>
-                              <DoneFold all text={`${items.length} bought at ${runName}`} showLabel="Show" onOpen={() => reopened.reopen(runKey)} />
+                              <DoneFold all text={runRec ? `${items.length} bought · receipt ${fmt(receiptParty(runRec))}` : `${items.length} bought at ${runName}`} showLabel="Show" onOpen={() => reopened.reopen(runKey)} />
+                              {runReceiptAdd(runKey, runName, items.map((it) => it.id))}
                               {nextStore ? (
                                 <div className="run-next" data-run-next>
                                   <span className="rn-t">{nextStore.left} left at {nextStore.name}</span>
@@ -25659,7 +25915,8 @@ export default function HostShellV2() {
                           </>
                         );
                       })()}
-                      {receiptBlock()}
+                      {/* In a store run the run's own receipt (R1) is the way in. */}
+                      {shopStore ? null : receiptBlock()}
                     </>
                   );
                 })()}
@@ -27240,6 +27497,7 @@ export default function HostShellV2() {
                     </div>
                   )}
                   </Panel>
+                  {foodReceiptsOf(event).length ? <Panel on={panels}>{receiptCards()}</Panel> : null}
                   {/* MONEY COMING IN · SPONSORS (owner pick B, 11/21/2026). Pledged
                       vs in hand, kept apart from what you spend: nothing here is
                       read by hostSpending, so it never lowers a total above. */}
@@ -29166,6 +29424,15 @@ export default function HostShellV2() {
                 drawn here: after the scroller, before the footer bar, in flow. */}
             {shellOn && <div className="sheet-line" data-sheet-line ref={setSheetLineSlot} />}
             {pinnedBar}
+            {/* THE RECEIPT (R2): over the list or Your money on a phone; the detail
+                pane beside the list on an iPad's three panes (UX_13). */}
+            {rcpt && rcpt.open && foodPlan && (rcpt.from === 'money' ? sheet.kind === 'budget' : sheet.kind !== 'budget') && !(rcpt.from === 'run' && shopPanes && foodTune) && (
+              <ReceiptSheet event={event} plan={foodPlan} draft={rcpt} pane={rcpt.from === 'run' && shopPanes}
+                onChange={(p) => setRcpt((cur) => (cur ? { ...cur, ...p } : cur))}
+                onSave={saveReceiptDraft}
+                onDone={() => setRcpt((cur) => (cur ? { ...cur, open: false } : cur))}
+                onCancel={() => setRcpt(null)} />
+            )}
           </div>
         </>
       )}
@@ -29435,6 +29702,7 @@ export default function HostShellV2() {
           {toastMeta.busy && <span className="busy-dot" aria-hidden="true" data-toast-busy />}
           {toastMeta.title ? <div>{toastMsg}</div> : toastMsg}
           {toastAction && <button className="toast-undo" onClick={runToastAction}>{toastAction.label || 'Undo'}</button>}
+          {toastMeta.dismiss && <button className="toast-undo" onClick={dismissReplyNotice}>Got it</button>}
         </div>
       )}
 

@@ -1,10 +1,78 @@
 [
   {
     "date": "2026-12-05",
-    "through": "v2026.12.04.21",
+    "through": "v2026.12.05.11",
     "headline": "Store prices are easier to find",
     "bullets": [
       "On your shopping list, the button beside “Prices: typical” now says “Check a store near you.” It opens the same choice as before: typical prices, or prices from a store near you. Once you pick a store, the button says “Change.”"
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.9",
+    "headline": "Search is one tap away on every phone screen",
+    "bullets": [
+      "On your phone, a round search button now sits in its own row at the top right of Next step, Your plan, The Day and After. It opens the same search as ⌘K and the iPad’s side list. If you aren’t signed in, “Not saved yet.” sits in that row too, beside it.",
+      "The “Search your plan” box at the top of Your plan is gone, since the button does the same thing.",
+      "The Day now opens with its name at the top, like the other screens."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.8",
+    "headline": "Two phones on one plan keep both people’s changes",
+    "bullets": [
+      "When you and someone else change the same plan on two devices, the changes now combine item by item. If you check off drinks while they check off the cake, both checks stay, and you are no longer asked to choose between “Keep mine” and “Use the newer version” for changes like these. If you both changed the same thing at the same time, such as the name, the app tells you so you can check it. If a guest’s reply was changed on both devices, the other device’s answer is kept, and the app tells you both answers and waits until you tap “Use mine” or “Got it.” You are still asked when a change you made offline and one made on the other device are to the same thing.",
+      "If you each type a different price for the same item, both prices are kept and the item counts at its estimate for now. The item says “Two prices entered”; open it and tap the one to keep, or type the price you paid."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.7",
+    "headline": "A guest who replies from your text stays one guest",
+    "bullets": [
+      "When you text an invite or a nudge to one guest, the link in it is now that guest’s own, as it already is in an email. If they reply under a nickname or a different number, the reply still lands on their row in your list instead of making a second guest. If their link can’t be fetched, the text uses your shared link as before."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.6",
+    "headline": "An item you open stays on top of the over-budget bar",
+    "bullets": [
+      "When you trim your shopping list on your phone and open an item, its bar with Close and the check box now sits just under the over-budget bar as you scroll. Before, the over-budget bar covered it, so you couldn’t close or check off the item without scrolling back up."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.5",
+    "headline": "Your store receipts are kept",
+    "bullets": [
+      "When you finish a store run, “Add the receipt total” sits under it. Type the total, and if some of it wasn’t for the party, say how much. The rest is shared across what you bought there, and the prices you typed stay as they are.",
+      "Your money lists each receipt with its store, day and total. Edit it to change the total, or delete it to put those items back to their estimates. Both have Undo."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.3",
+    "headline": "Edits from your other devices show when you come back to the tab",
+    "bullets": [
+      "If you leave the app open on your computer and change your plan on your phone, the computer now shows the change as soon as you come back to that tab. Before, you had to reload the page to see it."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.2",
+    "headline": "The over-budget bar covers your list as it scrolls",
+    "bullets": [
+      "When you trim your shopping list, the bar at the top that shows how far over budget you are now covers the list as it scrolls under it. Before, buttons and lines from the list could peek out above and around it, and the list could open with its Share and Change buttons half under it."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.04.19",
+    "headline": "Buttons on an iPad stay easy to tap with a keyboard attached",
+    "bullets": [
+      "With a trackpad or Magic Keyboard on your iPad, small buttons such as “Change the budget” and “Mark done” used to shrink to their desk size. They now stay full size for your finger, as they are without the keyboard. On a computer with a mouse nothing changes."
     ]
   },
   {
