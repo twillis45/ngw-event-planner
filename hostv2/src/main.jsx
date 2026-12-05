@@ -176,7 +176,7 @@ const hostPhotoInThisBrowser = () => {
     // A chunk that fails to load must say so, not hang on a blank frame — and
     // it must be reported, because a host who sees this sees a dead app.
     captureError(err, { where: 'main.chunkLoad', rsvp: Boolean(rsvpCode), vendor: Boolean(vendorToken), helper: Boolean(helperCode), family: Boolean(familyCode), demo });
-    mount(<div style={{ padding: 24, fontFamily: 'system-ui', color: '#9aa7b2' }}>Couldn’t load — please refresh.</div>);
+    mount(<div data-app-failed="load" style={{ padding: 24, fontFamily: 'system-ui', color: '#9aa7b2' }}>Couldn’t load — please refresh.</div>);
   });
 }
 
