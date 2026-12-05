@@ -1,0 +1,67 @@
+[
+ {
+  "k": "T trim mode @390",
+  "ok": false,
+  "gapShown": false,
+  "gap": null,
+  "skipped": "",
+  "said": null
+ },
+ {
+  "k": "L list chrome @390",
+  "ok": false,
+  "list": true,
+  "theList": true,
+  "allStores": null,
+  "pricesLine": null,
+  "shareSheet": false,
+  "shareActs": [],
+  "actsTapped": 0
+ },
+ {
+  "k": "T trim mode @1194",
+  "ok": false,
+  "gapShown": false,
+  "gap": null,
+  "skipped": "",
+  "said": null
+ },
+ {
+  "k": "L list chrome @1194",
+  "ok": false,
+  "list": true,
+  "theList": true,
+  "allStores": null,
+  "pricesLine": null,
+  "shareSheet": false,
+  "shareActs": [],
+  "actsTapped": 0
+ },
+ {
+  "k": "P three panes @1194x834",
+  "ok": false,
+  "opened": null,
+  "pane": false,
+  "geometry": {
+   "rail": {
+    "x": 1,
+    "w": 260
+   },
+   "body": {
+    "x": 261,
+    "w": 932
+   },
+   "pane": null,
+   "vw": 1194
+  }
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0,
+  "abortedWrites": {
+   "POST o4511174955565056.ingest.us.sentry.io": 5
+  }
+ }
+]
