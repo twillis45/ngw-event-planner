@@ -1,6 +1,7 @@
 [
   {
     "date": "2026-12-05",
+    "through": "v2026.12.04.20",
     "headline": "The over-budget bar covers your list as it scrolls",
     "bullets": [
       "When you trim your shopping list, the bar at the top that shows how far over budget you are now covers the list as it scrolls under it. Before, buttons and lines from the list could peek out above and around it, and the list could open with its Share and Change buttons half under it."
