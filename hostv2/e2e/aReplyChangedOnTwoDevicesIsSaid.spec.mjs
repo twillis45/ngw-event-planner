@@ -4,7 +4,8 @@
 // stale and merged per item (lib/mergePlan): a guest's reply both devices
 // changed takes the account's value, which may be the guest's own answer. So
 // it is said, with both values, and stays until she answers it: "Use mine"
-// puts Maybe back (with an Undo), or she dismisses it.
+// puts Maybe back (with an Undo), or she dismisses it, from the toast or a
+// page's own status line.
 // The harness is twoDevicesChecksCombine's: the synctest bundle on 5244, a
 // fake Supabase project nothing can reach, a made-up session at @example.com,
 // and a small stateful account (a conditional UPDATE lands only against the
@@ -105,12 +106,19 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
     await expect(notice).toBeVisible();
     await expect(notice.getByRole('button', { name: 'Got it' })).toBeVisible();
 
-    await notice.getByRole('button', { name: 'Use mine' }).click();
-    await expect(page.locator('.toast', { hasText: 'Your answer is back.' })).toBeVisible({ timeout: 5000 });
+    // A page's own status line carries it the same way: both choices.
+    await openSectionByName(page, /Food, drinks & supplies/);
+    const line = page.locator('[data-done]', { hasText: 'Avery Stone’s RSVP is “No” from another device.' });
+    await expect(line).toBeVisible({ timeout: 8000 });
+    await expect(line.getByRole('button', { name: 'Got it' })).toBeVisible();
+
+    await line.getByRole('button', { name: 'Use mine' }).click();
+    const back = page.locator('.toast, [data-done]', { hasText: 'Your answer is back.' });
+    await expect(back).toBeVisible({ timeout: 5000 });
     expect(await localRsvp(page)).toBe('Maybe');
     await expect.poll(() => rsvpOf(account.data), { timeout: 10_000 }).toBe('Maybe');
 
-    await page.locator('.toast', { hasText: 'Your answer is back.' }).getByRole('button', { name: 'Undo' }).click();
+    await back.getByRole('button', { name: 'Undo' }).click();
     await expect.poll(() => localRsvp(page), { timeout: 5000 }).toBe('No');
   });
 }

@@ -332,14 +332,14 @@ describe('mergePlan: the second review of #492', () => {
     const base = plan({ timeline: [{ text: 'Buy ice', done: false }] });
     const r = mergePlan(base, plan({ timeline: [{ text: 'Buy ice', done: true }] }), plan({ timeline: [{ text: 'Buy 2 bags ice', done: false }] }));
     expect(r.plan.timeline).toEqual([{ text: 'Buy 2 bags ice', done: true }]);
-    expect(r.collisions).toEqual([]);
+    expect(r.collisions).toEqual(['timeline']);   // paired by order and changed on both sides: said (R2)
   });
 
   test('N2 the same field of a row without an id changed on both devices: one row, and a collision', () => {
     const base = plan({ timeline: [{ text: 'Buy ice' }, { text: 'Chill wine' }] });
     const r = mergePlan(base, plan({ timeline: [{ text: 'Buy ice' }, { text: 'Chill the wine' }] }), plan({ timeline: [{ text: 'Buy ice' }, { text: 'Chill white wine' }] }));
     expect(r.plan.timeline).toEqual([{ text: 'Buy ice' }, { text: 'Chill the wine' }]);
-    expect(r.collisions).toEqual(['timeline.1.text']);
+    expect(r.collisions.sort()).toEqual(['timeline', 'timeline.1.text']);
   });
 
   test('N2b a row without an id edited here and removed there is kept, and said', () => {
@@ -410,9 +410,16 @@ describe('mergePlan: the third review of #492', () => {
     expect(r.collisions).toContain('timeline');
   });
 
-  test('R2 one row without an id left on each side pairs silently', () => {
+  test('R2 one row without an id paired by order and changed on both sides: kept, and said', () => {
     const r = mergePlan(plan({ timeline: [{ text: 'Ice' }] }), plan({ timeline: [{ text: 'Balloons' }] }), plan({ timeline: [{ text: 'Ice', done: true }] }));
     expect(r.plan.timeline).toEqual([{ text: 'Balloons', done: true }]);
+    expect(r.collisions).toEqual(['timeline']);
+  });
+
+  test('R2b one row without an id paired by order and changed on one side only: silent', () => {
+    const r = mergePlan(plan({ timeline: [{ text: 'Ice' }, { text: 'Cake' }] }), plan({ timeline: [{ text: 'Balloons' }, { text: 'Cake' }] }),
+      plan({ timeline: [{ text: 'Ice' }, { text: 'Cake' }, { text: 'Plates' }] }));
+    expect(r.plan.timeline).toEqual([{ text: 'Balloons' }, { text: 'Cake' }, { text: 'Plates' }]);
     expect(r.collisions).toEqual([]);
   });
 

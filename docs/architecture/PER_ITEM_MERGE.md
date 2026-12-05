@@ -88,9 +88,10 @@ The same rules apply at every depth (revised twice on 12/5/2026 after the #492 r
      whole content first. Then, when as many are left unmatched on both sides
      (and all are objects), they are paired by order: an edited row, merged
      field by field (a step checked on one device and reworded on the other is
-     one step). One row left on each side pairs silently; more than one paired
-     by order is a guess: the result is kept and the list is a collision
-     (`timeline`), so the host sees "check that it’s right". Anything else is a real addition (kept; once if both sides
+     one step). A row paired by order is silent only when one side alone
+     changed it; more than one paired by order, or one both sides changed, is
+     a guess: the result is kept and the list is a collision (`timeline`), so
+     the host sees "check that it’s right". Anything else is a real addition (kept; once if both sides
      added the same row) or removal (applied only if the other side still has
      the row as it was; a row removed here and edited there is kept and is a
      collision).
@@ -125,7 +126,8 @@ The same rules apply at every depth (revised twice on 12/5/2026 after the #492 r
    `collisions`. The shell says it with both values
    (`conflictSummary.repliesChangedLine`: "Avery Stone’s RSVP is “No” from
    another device. You had “Maybe.”", every reply listed) with "Use mine" and
-   "Got it". The notice does not time out: it stays until she taps one, and a
+   "Got it", in the toast and in a page's own status line alike. The notice
+   does not time out: it stays until she taps one, and a
    line that covers it for a moment gives way back to it. "Use mine" puts her
    values back (`mergePlan.keepMyReplies`, through `patchEvent`, so it has an
    Undo), except a reply that changed again since the notice: that newer

@@ -15,8 +15,9 @@
 //     them; a repeated id whose count differs between the copies is a
 //     collision). A row without an id is matched to the base's rows without
 //     ids by its whole content first, then by order when as many are left
-//     unmatched on both. Matching more than one row by order is a guess: the
-//     result is kept and the list is a collision. Any other row is an addition (kept, once if both sides
+//     unmatched on both. Matching more than one row by order, or one row both
+//     sides changed, is a guess: the result is kept and the list is a
+//     collision. Any other row is an addition (kept, once if both sides
 //     added it) or a removal (applied only if the other side still has the
 //     row as it was). One side's list is never taken whole;
 //   - a named list of plain values (SET_LISTS) merges the same way, as a set;
@@ -104,9 +105,9 @@ function matchLoose(bl, sl) {
   });
   // An edited row: as many left on both sides, all of them objects.
   const rest = sl.map((_, i) => i).filter((i) => keys[i] == null);
-  let guessed = false;
+  let guessed = false; const byOrder = [];
   if (rest.length === free.length && rest.every((i) => isObj(sl[i].x)) && free.every((j) => isObj(bl[j].x))) {
-    rest.forEach((i, k) => { keys[i] = 'n' + free[k]; });
+    rest.forEach((i, k) => { keys[i] = 'n' + free[k]; byOrder.push(keys[i]); });
     guessed = rest.length > 1;
   }
   const seen = new Map();
@@ -115,7 +116,7 @@ function matchLoose(bl, sl) {
     const c = 'v:' + contentOf(sl[i].x); const n = seen.get(c) || 0; seen.set(c, n + 1);
     keys[i] = c + '~' + n;
   });
-  return { keys, guessed };
+  return { keys, guessed, byOrder };
 }
 const listable = (path, lists) => lists.every((l) => l === ABSENT || Array.isArray(l))
   && (lists.every((l) => l === ABSENT || l.every(isObj)) || (path.length === 1 && SET_LISTS.includes(path[0])));
@@ -142,6 +143,10 @@ function mergeList(b, m, t, path, cx) {
   if (lm.guessed || lt.guessed) collide(path, cx);
   const km = frame(M, lm.keys); const kt = frame(T, lt.keys);
   const mm = new Map(km); const tm = new Map(kt);
+  // A lone row paired by order is silent only when one side alone changed it.
+  for (const k of new Set([...lm.byOrder, ...lt.byOrder])) {
+    if (mm.has(k) && tm.has(k) && !same(mm.get(k), kb.get(k)) && !same(tm.get(k), kb.get(k))) collide(path, cx);
+  }
   const merged = new Map();
   for (const k of new Set([...mm.keys(), ...tm.keys()])) {
     const v = merge3(kb.has(k) ? kb.get(k) : ABSENT, mm.has(k) ? mm.get(k) : ABSENT, tm.has(k) ? tm.get(k) : ABSENT, [...path, segs.get(k)], cx);
