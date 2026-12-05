@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-05",
+    "through": "v2026.12.05.99",
+    "headline": "Colors in the light theme are easier to read",
+    "bullets": [
+      "Done, Needs you and other status words now sit on a solid colored chip, in light and dark, so they read clearly on any background.",
+      "Every progress bar, dot and check uses the same green. The part your next step is about is marked in blue with a small arrow under it, on your phone, iPad and in the sidebar.",
+      "The note that says something was checked off, like “Drinks checked off — all 3.”, is now easy to read in light, and its Undo looks like a button."
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "through": "v2026.12.05.15",
     "headline": "A guest’s email or phone goes in with their name",
     "bullets": [
