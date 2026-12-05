@@ -1,0 +1,3 @@
+ok   claim loop @390 {"build":"d282fabc","secs":31,"claims":1,"eventsGets":2,"previewLoads":1,"sentryEnvelopes":2,"previewShowsPlan":true,"previewText":"AN INVITATION DEC 2026 E2E_TEST_ Claim Supper It wouldn’t be the same without yo","writes":{"POST ngw-events-api.onrender.com/api/cohosts/claim":1},"errs":[]}
+ok   claim loop @1194 {"build":"d282fabc","secs":31,"claims":1,"eventsGets":2,"previewLoads":2,"sentryEnvelopes":2,"previewShowsPlan":true,"previewText":"AN INVITATION DEC 2026 E2E_TEST_ Claim Supper It wouldn’t be the same without yo","writes":{"POST ngw-events-api.onrender.com/api/cohosts/claim":1},"errs":[]}
+PASS
