@@ -1,0 +1,8 @@
+ok   1 premise: A wrote first, B refused as stale @390 {"err":null,"steps":{"shop":null,"list":null,"drinks":"D Drinks 0 of 5 bought · $113–$226 est. ›","all":"Check off all 5"},"aWrote":true,"refusedWithB":1,"patches":[{"lte":"2026-12-05T10:00:00.000Z","lands":false,"n":5}]}
+BAD  2 both devices' checks kept @390 {"accountChecked":1,"hasA":true,"localMatches":false}
+BAD  3 nothing asked @390 {"toasts":["Drinks checked off — all 5. Undo","This event changed somewhere else after you opened it. Your edit is saved on this device only; your account keeps the newer version. Undo"],"conflictChoice":0,"keepMine":0,"hold":{"e2e-test-two-shoppers":"2026-12-05T10:00:00.000Z"}}
+ok   1 premise: A wrote first, B refused as stale @1194 {"err":null,"steps":{"shop":null,"list":null,"drinks":"D Drinks 0 of 5 bought · $113–$226 est. ›","all":"Check off all 5"},"aWrote":true,"refusedWithB":1,"patches":[{"lte":"2026-12-05T10:00:00.000Z","lands":false,"n":5}]}
+BAD  2 both devices' checks kept @1194 {"accountChecked":1,"hasA":true,"localMatches":false}
+BAD  3 nothing asked @1194 {"toasts":["Drinks checked off — all 5. Undo","This event changed somewhere else after you opened it. Your edit is saved on this device only; your account keeps the newer version. Undo"],"conflictChoice":0,"keepMine":0,"hold":{"e2e-test-two-shoppers":"2026-12-05T10:00:00.000Z"}}
+ok   E errors + nothing written outside {"errs":[],"outside":{}}
+BAD 4
