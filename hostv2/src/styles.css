@@ -5621,8 +5621,16 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
    under 44 per tablet size against 24 at 390 — because this floor was gated on
    width alone. "6 / 8 / 12 / 20" were 34.8 wide, "+ Add a day" 32 tall, "Pin to
    top" 41. Owner ruling 11/20/2026: 44x44 on both axes on touch. A coarse
-   pointer is a thumb at any width; a mouse at a desk is still not judged. */
-@media (max-width: 480px), (pointer: coarse){
+   pointer is a thumb at any width; a mouse at a desk is still not judged.
+   ANY coarse pointer, not only the primary one (live check, 12/5/2026): with a
+   trackpad or Magic Keyboard attached, iPadOS reports `pointer: fine`, and at
+   1194x834 "Change the budget" and "Mark done" fell back to their 32px desk
+   size while the screen still took a thumb. UX_13 §3: with a pointer on a
+   tablet, targets stay 44 tall, as on touch. A desktop mouse has no coarse
+   pointer, so it stays compact. Guard: everyTapIsFortyFourSquare, "an iPad
+   with a trackpad attached". This block, the rows' block below and the short
+   screen's chip spacing all key on this one condition. */
+@media (max-width: 480px), (any-pointer: coarse){
   /* MEASURED, not assumed: a full sweep of every button/link/role=button on the
      home and create screens at 393px found these classes already clearing the
      floor. They are held here so they cannot regress, not because they were
@@ -5664,7 +5672,7 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
    policy links ("Privacy · Terms · Refunds") 17-41, three targets inside 24px
    of each other, so the inline-link exemption does not reach them, and the
    headcount ask's "Start a guest list ›" text button, 18 tall. */
-@media (max-width: 480px), (pointer: coarse){
+@media (max-width: 480px), (any-pointer: coarse){
   .frow, .place-line { min-height: var(--tap-min); }
   /* The tappable stat rows (Space's "Rent tables need 2", the food sheet's
      "Your choices") stood 42-43 on CI's tablet project, where the runner's
@@ -8878,7 +8886,7 @@ button.vc-pill::after{
    (measured 1133x744: pointer 693, touch 759). The spacing around the chips was
    set for 28px pills; at 46 the boxes carry their own air, so it tightens here.
    The chips keep their full tap boxes. */
-@media (max-height:860px) and (pointer:coarse){
+@media (max-height:860px) and (any-pointer:coarse){
   .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .hero.elegant .bento .tile-a .bar{ margin:8px 0 4px; }
   .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .hero.elegant .bento .tile-a .bar + div{ margin-top:4px; row-gap:2px; }
   .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .hero.elegant .bento :is(.tile-b, .tile-c){ padding-block:8px; }
