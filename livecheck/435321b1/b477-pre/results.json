@@ -1,0 +1,113 @@
+[
+ {
+  "k": "M1 style card @390",
+  "ok": false,
+  "card": 0,
+  "name": null,
+  "dots": 0,
+  "lit": 0,
+  "previousDisabled": null,
+  "peekTighter": 0
+ },
+ {
+  "k": "M2 › steps to Tighter @390",
+  "ok": false,
+  "name": null,
+  "menu": null,
+  "changed": false,
+  "done": null
+ },
+ {
+  "k": "M3 swipe + own-words gate @390",
+  "ok": false,
+  "swipedTo": null,
+  "ownWordsShown": true,
+  "styleBefore": null,
+  "asked": false,
+  "keepHighlighted": false,
+  "styleAfterKeep": null,
+  "wordsKept": true
+ },
+ {
+  "k": "P1 paper card Foil @390",
+  "ok": false,
+  "err": "locator.click: Timeout 6000ms exceeded.",
+  "name": "Match my event",
+  "frameFoil": null,
+  "foilMenu": null,
+  "colorsMenus": 0,
+  "foilH": null,
+  "finishMenus": 0,
+  "foilAfter": null,
+  "frameFoilAfter": null,
+  "savedBeforeUse": "auto",
+  "lit": null,
+  "savedAfterUse": "auto"
+ },
+ {
+  "k": "P2 palette card has no Foil @390",
+  "ok": false,
+  "name": "Match my event",
+  "foilMenus": 0
+ },
+ {
+  "k": "M1 style card @1194",
+  "ok": false,
+  "card": 0,
+  "name": null,
+  "dots": 0,
+  "lit": 0,
+  "previousDisabled": null,
+  "peekTighter": 0
+ },
+ {
+  "k": "M2 › steps to Tighter @1194",
+  "ok": false,
+  "name": null,
+  "menu": null,
+  "changed": false,
+  "done": null
+ },
+ {
+  "k": "M3 swipe + own-words gate @1194",
+  "ok": false,
+  "swipedTo": null,
+  "ownWordsShown": true,
+  "styleBefore": null,
+  "asked": false,
+  "keepHighlighted": false,
+  "styleAfterKeep": null,
+  "wordsKept": true
+ },
+ {
+  "k": "P1 paper card Foil @1194",
+  "ok": false,
+  "err": "locator.click: Timeout 6000ms exceeded.",
+  "name": "Match my event",
+  "frameFoil": null,
+  "foilMenu": null,
+  "colorsMenus": 0,
+  "foilH": null,
+  "finishMenus": 0,
+  "foilAfter": null,
+  "frameFoilAfter": null,
+  "savedBeforeUse": "auto",
+  "lit": null,
+  "savedAfterUse": "auto"
+ },
+ {
+  "k": "P2 palette card has no Foil @1194",
+  "ok": false,
+  "name": "Match my event",
+  "foilMenus": 0
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0,
+  "abortedWrites": {
+   "POST o4511174955565056.ingest.us.sentry.io": 15
+  }
+ }
+]

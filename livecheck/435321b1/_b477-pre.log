@@ -1,3 +1,12 @@
 BAD  M1 style card @390 {"card":0,"name":null,"dots":0,"lit":0,"previousDisabled":null,"peekTighter":0}
 BAD  M2 › steps to Tighter @390 {"name":null,"menu":null,"changed":false,"done":null}
 BAD  M3 swipe + own-words gate @390 {"swipedTo":null,"ownWordsShown":true,"styleBefore":null,"asked":false,"keepHighlighted":false,"styleAfterKeep":null,"wordsKept":true}
+BAD  P1 paper card Foil @390 {"err":"locator.click: Timeout 6000ms exceeded.","name":"Match my event","frameFoil":null,"foilMenu":null,"colorsMenus":0,"foilH":null,"finishMenus":0,"foilAfter":null,"frameFoilAfter":null,"savedBeforeUse":"auto","lit":null,"savedAfterUse":"auto"}
+BAD  P2 palette card has no Foil @390 {"name":"Match my event","foilMenus":0}
+BAD  M1 style card @1194 {"card":0,"name":null,"dots":0,"lit":0,"previousDisabled":null,"peekTighter":0}
+BAD  M2 › steps to Tighter @1194 {"name":null,"menu":null,"changed":false,"done":null}
+BAD  M3 swipe + own-words gate @1194 {"swipedTo":null,"ownWordsShown":true,"styleBefore":null,"asked":false,"keepHighlighted":false,"styleAfterKeep":null,"wordsKept":true}
+BAD  P1 paper card Foil @1194 {"err":"locator.click: Timeout 6000ms exceeded.","name":"Match my event","frameFoil":null,"foilMenu":null,"colorsMenus":0,"foilH":null,"finishMenus":0,"foilAfter":null,"frameFoilAfter":null,"savedBeforeUse":"auto","lit":null,"savedAfterUse":"auto"}
+BAD  P2 palette card has no Foil @1194 {"name":"Match my event","foilMenus":0}
+ok   E errors + sends {"errs":[],"sends":0,"abortedWrites":{"POST o4511174955565056.ingest.us.sentry.io":15}}
+BAD 10

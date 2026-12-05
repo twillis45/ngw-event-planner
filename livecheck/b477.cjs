@@ -97,6 +97,7 @@ const frameAttr = async (p, a, want) => { for (let i = 0; i < 40; i++) { const v
       const s1 = (await stored(p)).inviteStyle;
       rec(`P1 paper card Foil ${at}`, nm === 'Plum suede' && foilOn === 'on' && /Foil: Gold/.test(f0 || '') && colors === 0 && fb && fb.height >= 44 && finish > 0 && /Foil: Off/.test(f1 || '') && foilOff === 'off' && s0 === 'auto' && litT === 'Use Plum suede' && s1 === 'plum-suede:flat',
         { err, name: nm, frameFoil: foilOn, foilMenu: f0, colorsMenus: colors, foilH: fb && Math.round(fb.height), finishMenus: finish, foilAfter: f1, frameFoilAfter: foilOff, savedBeforeUse: s0, lit: litT, savedAfterUse: s1 });
+      if (await p.getByRole('dialog', { name: 'All looks' }).count()) { await p.keyboard.press('Escape'); await p.waitForTimeout(400); }
       await pick(p, 'cloud-clay').catch(() => {}); const nm2 = await T(p.locator('[data-look-name]')); const f2 = await p.locator('[data-foil-menu]').count();
       rec(`P2 palette card has no Foil ${at}`, nm2 === 'Cloud & Clay' && f2 === 0, { name: nm2, foilMenus: f2 });
       await ctx.close(); }
