@@ -324,6 +324,82 @@ export const MONEY_SOURCES = {
          + 'holiday weekend. States peak-season Saturdays at most Austin venues book 14-18 months out, '
          + 'and that Sunday is "one of our most consistently booked days" rather than a dead day.',
   },
+  // ── THE CANONICAL PROTEIN TABLE'S OWN SOURCES (12/5/2026) ─────────────────
+  // Registered so `sourcing.tiers` can cite what its grocery factor is computed
+  // from. RECORDED from sourcing.js#CANONICAL_PROTEIN_PRICES as it ships, NOT
+  // re-fetched on 12/5/2026: each claim says which table rows read the page.
+  'protein-channel-redtable-ribs': {
+    org: 'Red Table Meats, "How much are pork ribs at Costco"',
+    url: 'https://redtablemeats.com/fresh-meat/pork/how-much-are-pork-ribs-at-costco/',
+    recordedAt: '2026-12-05',
+    sourceClass: 'commercial_practitioner',
+    claimType: 'planning_guidance',
+    claim: 'Per-channel retail price per pound read into sourcing.js#CANONICAL_PROTEIN_PRICES (ribs row). Recorded from the table, not re-fetched.',
+  },
+  'protein-channel-eatlikenoone-pork': {
+    org: 'Eat Like No One Else, Costco pork guide',
+    url: 'https://www.eatlikenoone.com/costco-pork-guide.htm',
+    recordedAt: '2026-12-05',
+    sourceClass: 'commercial_practitioner',
+    claimType: 'planning_guidance',
+    claim: 'Per-channel retail price per pound read into sourcing.js#CANONICAL_PROTEIN_PRICES (ribs, pork row). Recorded from the table, not re-fetched.',
+  },
+  'protein-channel-smokedbbq-brisket': {
+    org: 'Smoked BBQ Source, brisket prices',
+    url: 'https://www.smokedbbqsource.com/brisket-prices/',
+    recordedAt: '2026-12-05',
+    sourceClass: 'commercial_practitioner',
+    claimType: 'planning_guidance',
+    claim: 'Per-channel retail price per pound read into sourcing.js#CANONICAL_PROTEIN_PRICES (brisket row). Recorded from the table, not re-fetched.',
+  },
+  'protein-channel-summeryule-brisket': {
+    org: 'Summer Yule, Costco brisket',
+    url: 'https://summeryule.com/costco-brisket/',
+    recordedAt: '2026-12-05',
+    sourceClass: 'commercial_practitioner',
+    claimType: 'planning_guidance',
+    claim: 'Per-channel retail price per pound read into sourcing.js#CANONICAL_PROTEIN_PRICES (brisket row). Recorded from the table, not re-fetched.',
+  },
+  'protein-channel-eatlikenoone-chicken': {
+    org: 'Eat Like No One Else, chicken prices at Costco',
+    url: 'https://www.eatlikenoone.com/chicken-prices-at-costco.htm',
+    recordedAt: '2026-12-05',
+    sourceClass: 'commercial_practitioner',
+    claimType: 'planning_guidance',
+    claim: 'Per-channel retail price per pound read into sourcing.js#CANONICAL_PROTEIN_PRICES (chicken row). Recorded from the table, not re-fetched.',
+  },
+  'protein-channel-beyondforest-meat': {
+    org: 'Beyond Forest, Costco meat prices list 2025',
+    url: 'https://www.beyondforest.org/post/costco-meat-prices-list-2025',
+    recordedAt: '2026-12-05',
+    sourceClass: 'commercial_practitioner',
+    claimType: 'planning_guidance',
+    claim: 'Per-channel retail price per pound read into sourcing.js#CANONICAL_PROTEIN_PRICES (sausage, beef, turkey row). Recorded from the table, not re-fetched.',
+  },
+  'protein-channel-kitchn-groundbeef': {
+    org: 'The Kitchn, Costco Kirkland 90/10 ground beef review',
+    url: 'https://www.thekitchn.com/costco-kirkland-90-10-ground-beef-review-23776246',
+    recordedAt: '2026-12-05',
+    sourceClass: 'commercial_practitioner',
+    claimType: 'planning_guidance',
+    claim: 'Per-channel retail price per pound read into sourcing.js#CANONICAL_PROTEIN_PRICES (beef row). Recorded from the table, not re-fetched.',
+  },
+  'protein-channel-eatlikenoone-shrimp': {
+    org: 'Eat Like No One Else, Costco shrimp guide',
+    url: 'https://www.eatlikenoone.com/costco-shrimp-guide.htm',
+    recordedAt: '2026-12-05',
+    sourceClass: 'commercial_practitioner',
+    claimType: 'planning_guidance',
+    claim: 'Per-channel retail price per pound read into sourcing.js#CANONICAL_PROTEIN_PRICES (shrimp, seafood row). Recorded from the table, not re-fetched.',
+  },
+  'protein-channel-eatlikenoone-beef': {
+    org: 'Eat Like No One Else, price guide to buying beef at Costco',
+    url: 'https://www.eatlikenoone.com/price-guide-to-buying-beef-at-costco.htm',
+    recordedAt: '2026-12-05',
+    sourceClass: 'commercial_practitioner',
+    claimType: 'planning_guidance',
+    claim: 'Per-channel retail price per pound read into sourcing.js#CANONICAL_PROTEIN_PRICES (lamb row). Recorded from the table, not re-fetched.',
+  },
 };
 
 // ─── Tier vocabulary ────────────────────────────────────────────────────────
@@ -845,16 +921,15 @@ export const MONEY_PROVENANCE = {
   'sourcing.tiers': {
     tier: 'estimate',
     confidence: 'low',
-    verificationStatus: 'unverified',
-    sources: [],
+    verificationStatus: 'cited',
+    sources: ['protein-channel-redtable-ribs', 'protein-channel-eatlikenoone-pork', 'protein-channel-smokedbbq-brisket', 'protein-channel-summeryule-brisket', 'protein-channel-eatlikenoone-chicken', 'protein-channel-beyondforest-meat', 'protein-channel-kitchn-groundbeef', 'protein-channel-eatlikenoone-shrimp', 'protein-channel-eatlikenoone-beef'],
     count: 3,
-    appliesTo: 'sourcing.js#SOURCING_TIERS (butcher 1.0 / costco 0.85 / grocery 1.18), applied by playbooks/index.js#srcFactorFor ONLY to protein lines that resolve no per-tier range',
-    claim: 'Bulk sourcing re-prices a protein line at 0.85x the butcher baseline; a one-stop grocery run at 1.18x — wherever no authored or canonical per-tier price exists for that line.',
-    note: 'MEASURED, not asserted. The file USED TO STATE that the grocery premium was "honestly backed by the raw per-channel data below" — CANONICAL_PROTEIN_PRICES, 10 proteins with real per-channel ranges and URLs. Computing the channel ratios from that table across all 10 proteins (midpoint to midpoint) gives a mean costco ratio of 0.706 and a mean grocery ratio of 1.064. The shipped factors are 0.85 and 1.18. So the table corroborates the DIRECTION of both factors and neither MAGNITUDE: the shipped costco factor is ~20% less generous than its own data and the shipped grocery premium ~11% steeper. The claim of backing was made in good faith and is directionally true; it does not survive arithmetic. '
-        + 'RE-MEASURED 2026-09-19 — AND THE ANSWER IS THAT THE TABLE CANNOT DERIVE THESE FACTORS, which is why no number moved and the claim of backing was withdrawn from sourcing.js instead. Two findings, kept separate. '
-        + '(1) NO SINGLE BASIS. Five defensible derivations of the same table disagree: mean of per-item ratios 0.706 / 1.064; ratio of the channel means 0.733 / 1.059; median of per-item ratios 0.690 / 1.048; ratio of the low bounds 0.740 / 1.083; ratio of the high bounds 0.730 / 1.046. Costco spans 0.69-0.74 and grocery 1.05-1.08. Every one of them is far from 0.85 / 1.18 and none of them is THE number, and the withdrawn sentence never named a basis. Re-pricing protein on a basis chosen after the fact is a product decision, not a research finding. '
-        + '(2) WRONG POPULATION — the more serious of the two. playbooks/index.js#srcFactorFor gives a protein line factor 1.0 whenever it resolves a per-tier range (its own authored sourcingPrices, or CANONICAL_PROTEIN_PRICES), so these factors apply to exactly the lines that table does NOT price. Measured across ALL_PLAYBOOKS on a non-default tier: 6 protein lines authored, 32 covered by the canonical table, 0 falling through to the factor. The factor is the fallback for host-authored protein the table misses, and the table is the complement of its population. Deriving a fallback for uncovered items from the covered items would be an analogy dressed as arithmetic.',
-    sufficientWhen: 'A dated channel-price comparison is registered that prices the population this factor actually reaches — protein the canonical table does not cover — and the factors are reconciled to it. Deriving them from CANONICAL_PROTEIN_PRICES would NOT be enough on its own: that table prices the complement of this factor\'s population, it supports five different answers depending on the basis chosen, and its per-line retail-guide URLs are not registered in MONEY_SOURCES, so the predicate would fail even if the arithmetic were agreed.',
+    appliesTo: 'sourcing.js#SOURCING_TIERS (butcher 1.0 / costco 0.85 / grocery 1.064), applied by playbooks/index.js#srcFactorFor ONLY to protein lines that resolve no per-tier range',
+    claim: 'Bulk sourcing re-prices a protein line at 0.85x the butcher baseline; a one-stop grocery run at 1.064x — wherever no authored or canonical per-tier price exists for that line. The grocery 1.064 is the mean of per-item midpoint ratios (grocery / butcher) across the 10 rows of CANONICAL_PROTEIN_PRICES that price both channels.',
+    note: 'GROCERY RE-BASED 12/5/2026 (owner decision, option (b): "use the researched data"). It shipped 1.18 until then; it is now 1.064, the mean of per-item midpoint ratios over sourcing.js#comparableRows(\'grocery\'), and the sources above are that table\'s own pages. Other bases of the same table give 1.059 (ratio of channel means), 1.048 (median), 1.083 (low bounds) and 1.046 (high bounds); the mean of per-item ratios was the one this record had always reported, so it is the one named. '
+        + 'COSTCO DID NOT MOVE: 0.85 is still editorial against a measured 0.706 (other bases 0.69-0.74). The ruling covered grocery only, which is why this record stays `estimate` and ungrounded. '
+        + 'WRONG POPULATION: still true for Costco, no longer for grocery. Measured 2026-09-19: playbooks/index.js#srcFactorFor gives a protein line factor 1.0 whenever it resolves a per-tier range (its own authored sourcingPrices, or CANONICAL_PROTEIN_PRICES), so the factors reached exactly the lines that table does not price. From 12/5/2026 the grocery tier no longer reads the table per line (playbooks/index.js#canonicalFor): it prices every protein line without an authored grocery band at that line\'s own authored band times 1.064, except live crawfish and fry fish, whose table rows carry no butcher price, so no ratio was measured and their authored market band stands (sourcing.js#channelMeasured). The table\'s own items are now inside the population the grocery factor reaches. The Costco factor still reaches only the table\'s complement.',
+    sufficientWhen: 'A dated channel-price comparison is registered that prices the population this factor actually reaches — protein the canonical table does not cover — and both factors are reconciled to it. The table alone would NOT be enough for promotion to researched: it prices the complement of this factor\'s population, and Costco is still editorial.',
     hostExplanation: true,
   },
   'sourcing.nonProteinChannel': {
