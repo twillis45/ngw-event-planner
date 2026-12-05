@@ -278,8 +278,57 @@ export const sheetSettled = (page, timeout = 15_000) =>
     const cs = getComputedStyle(sh);
     if (cs.display === 'none' || cs.visibility === 'hidden') return false;
     if (parseFloat(cs.opacity) < 0.99) return false;        // still sliding in
+    // The fade ends before the travel does (12/4/2026: at opacity 0.99 the
+    // rise still had ~20% of its run left; aTurnSettlesBeforeItIsMeasured), so
+    // the sheet's own finite animations must have finished too.
+    if (sh.getAnimations().some((a) => a.playState === 'running' && Number.isFinite(a.effect?.getComputedTiming().endTime))) return false;
     return (sh.innerText || '').trim().length > 40;          // and it has content
   }, null, { timeout });
+
+// ─── A TURN IS DONE WHEN THE PAGE HOLDS STILL (12/4/2026) ───────────────────
+//
+// `setViewportSize` then a fixed sleep then a measurement: on #473's CI,
+// theRunningTotalCoversNoAction read the total's bar at 768.8 and then 773.8
+// against a 768 screen after its 500ms sleep. The bar was not misplaced; it
+// was still moving. At 768 wide a sheet is a centered panel (`panelrise`); at
+// 1024 it is a bottom sheet (`sheetrise`). Turning the screen swaps the
+// animation's name, so the browser runs the entrance again, from 320px down,
+// for ~450ms (watched frame by frame 12/4/2026: 773.8 at 439ms, 768.8 at
+// 497ms, 767 from 556ms). The sleep read whichever frame the machine reached.
+//
+// turnTo() resizes, then waits on layoutSettled(), which holds until the page
+// is actually still: no finite animation or transition is running (an
+// infinite one, a spinner, never ends and is not waited on), and the boxes
+// of the app, its stage and any open sheet or dialog are unchanged across two
+// frames. If that never happens within `timeout` it throws: a page that will
+// not settle is a finding, not a pass.
+export const layoutSettled = (page, { timeout = 6_000 } = {}) =>
+  page.evaluate(async (timeout) => {
+    const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
+    const boxes = () => [...document.querySelectorAll('.app, .stagewrap, .sheet, [role="dialog"], [data-parts-kit], [data-guests-kit]')]
+      .map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((v) => Math.round(v * 10)).join(','); })
+      .join('|');
+    const moving = () => document.getAnimations()
+      .filter((a) => a.playState === 'running' && Number.isFinite(a.effect?.getComputedTiming().endTime))
+      .map((a) => a.animationName || a.transitionProperty || 'animation');
+    const end = performance.now() + timeout;
+    await frame(); await frame();   // the resize reaches React and is painted
+    let last = boxes(), still = 0, why = [];
+    while (performance.now() < end) {
+      await frame();
+      const now = boxes(); why = moving();
+      still = !why.length && now === last ? still + 1 : 0;
+      if (still >= 2) return;
+      last = now;
+    }
+    throw new Error(`layout did not settle in ${timeout}ms; still running: ${why.join(', ') || '(boxes still changing)'}`);
+  }, timeout);
+
+export const turnTo = async (page, size, opts) => {
+  await page.setViewportSize(size);
+  await page.waitForFunction(([w, h]) => innerWidth === w && innerHeight === h, [size.width, size.height]);
+  await layoutSettled(page, opts);
+};
 
 // THE OPEN PART'S SURFACE (flip triage, 12/2/2026): a part page or the guests
 // kit under the new default, the .sheet under ?parts=old (and every section
@@ -310,6 +359,28 @@ export const partStep = async (page, part, key) => {
   const step = kit.locator(`[data-path] [data-step="${key}"]`);
   await step.waitFor({ state: 'visible', timeout: 10_000 });
   return step;
+};
+
+// A STORE PICKED, AND EVERY GROUP OPEN (12/4/2026). Picking a store in the
+// Prices sheet closes it and re-prices the list. Clicking every group header in
+// one blind pass at that moment raced the re-render under a loaded run: a
+// header clicked before the list settled was toggled shut again (or toggled an
+// already open group), and the priced rows were never on the page (the
+// full-matrix failures in whatItActuallyPriced and aStoreWithNoBar). So: wait
+// until the list's price line names the store, then open only the groups still
+// shut, one at a time, and prove none is left shut.
+export const storePicked = async (page, store, timeout = 10_000) => {
+  await expect(page.locator('.sheet').last().locator('[data-price-line]')).toContainText(store, { timeout });
+  await sheetSettled(page);
+};
+export const openEveryGroup = async (page) => {
+  const list = page.locator('.sheet').last();
+  const shut = list.locator('.fgroup:not(.open)');
+  for (let n = await shut.count(); n > 0; n -= 1) {
+    await shut.first().locator('.fg-head').click();
+    await expect(shut).toHaveCount(n - 1);
+  }
+  await expect(shut).toHaveCount(0);
 };
 
 // THE FOOD SHEET, ONE TAP DOWN FROM THE FOOD PAGE (flip triage, 12/2/2026).
@@ -391,7 +462,7 @@ const openRailRow = async (page, name, timeout) => {
 // since 12/1/2026): its rows are in the page but inert until the menu button
 // opens it, so a helper that walks the rail opens it first, as she would. A
 // no-op where the sidebar is always showing or there is none.
-const openShellMenu = async (page, timeout = 8000) => {
+export const openShellMenu = async (page, timeout = 8000) => {
   const btn = page.locator('[data-shell-menu]');
   if (!(await btn.count()) || (await btn.first().getAttribute('aria-expanded')) === 'true') return;
   await btn.first().click({ timeout });
@@ -494,8 +565,15 @@ export const openEventsSheet = async (page, opts = {}) => {
   await anyDoor(page);
   // The new shell (the default since 12/1/2026): her plan's name at the top of
   // the sidebar opens her plans (UX_13 §1). Behind ☰ where the sidebar slides in.
+  // A phone held sideways (the short band, data-shortside) packs the sidebar and
+  // keeps the name once, on the board's title, as the phone does: it is the door.
   const plan = page.locator('[data-shell-plan]');
-  if (await plan.count()) {
+  const shortSide = (await page.locator('.stagewrap[data-shortside="1"]').count()) > 0;
+  if (shortSide) {
+    await closeKitLayer(page);
+    if (await page.locator('.sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
+    await page.locator('[data-shell-side] [data-shell-place="next"]').click({ timeout });
+  } else if (await plan.count()) {
     await closeKitLayer(page);
     await openShellMenu(page, timeout);
     await plan.first().click({ timeout });
@@ -825,3 +903,71 @@ export const addSheet = async (page, css) => {
     const s = window[k]; document.adoptedStyleSheets = document.adoptedStyleSheets.filter((x) => x !== s); delete window[k];
   }, key) };
 };
+
+// MEASURED TEXT CONTRAST (UX_11–13: 4.5:1, or 3:1 for large text). Every
+// ancestor background and opacity composited the way the eye gets them, after
+// any finite animation settles (quietTextStillReads' method, shared here so
+// every spec that checks contrast measures it one way).
+export const contrastOf = (locator) => locator.evaluate(async (el) => {
+  const anims = [];
+  for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+    for (const a of n.getAnimations()) {
+      const t = a.effect && a.effect.getComputedTiming && a.effect.getComputedTiming();
+      if (t && Number.isFinite(t.endTime)) anims.push(a.finished.catch(() => {}));
+    }
+  }
+  await Promise.race([Promise.all(anims), new Promise((r) => setTimeout(r, 4000))]);
+  const cv = document.createElement('canvas').getContext('2d');
+  const parse = (s) => {
+    if (!s || s === 'transparent') return null;
+    const m = String(s).match(/^color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.]+))?\)/);
+    if (m) return { r: +m[1] * 255, g: +m[2] * 255, b: +m[3] * 255, a: m[4] === undefined ? 1 : +m[4] };
+    const n = String(s).match(/rgba?\(([^)]+)\)/);
+    if (n) { const p = n[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; }
+    cv.fillStyle = '#000'; cv.fillStyle = s; const h = cv.fillStyle;
+    if (h.startsWith('#')) return { r: parseInt(h.slice(1, 3), 16), g: parseInt(h.slice(3, 5), 16), b: parseInt(h.slice(5, 7), 16), a: 1 };
+    const x = h.match(/[\d.]+/g).map(Number); return { r: x[0], g: x[1], b: x[2], a: x.length > 3 ? x[3] : 1 };
+  };
+  const over = (t, b) => {
+    const a = t.a + b.a * (1 - t.a);
+    const ch = (k) => (t[k] * t.a + b[k] * b.a * (1 - t.a)) / a;
+    return { r: ch('r'), g: ch('g'), b: ch('b'), a };
+  };
+  const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const lum = (c) => 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
+  const layers = [];
+  let opacity = 1;
+  for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+    const cs = getComputedStyle(n);
+    opacity *= parseFloat(cs.opacity);
+    // A gradient fill (the steel button) is read at its darkest stop for light text.
+    const img = cs.backgroundImage && cs.backgroundImage !== 'none' ? (cs.backgroundImage.match(/(rgba?\([^)]+\)|color\([^)]+\)|#[0-9a-f]{3,8})/gi) || []).map(parse).filter(Boolean) : [];
+    const c = img.length ? img.reduce((d, x) => (lum(x) < lum(d) ? x : d)) : parse(cs.backgroundColor);
+    if (c && c.a > 0 && layers.every((l) => l.a < 1)) layers.push(c);
+  }
+  let bg = parse(getComputedStyle(document.body).backgroundColor) || { r: 0, g: 0, b: 0, a: 1 };
+  bg = { ...bg, a: 1 };
+  for (let i = layers.length - 1; i >= 0; i--) bg = over(layers[i], bg);
+  const cs = getComputedStyle(el);
+  const fc = parse(cs.color);
+  const text = over({ ...fc, a: fc.a * opacity }, bg);
+  const l1 = lum(text), l2 = lum(bg);
+  const size = parseFloat(cs.fontSize), weight = Number(cs.fontWeight);
+  const large = size >= 24 || (size >= 18.66 && weight >= 700);
+  return { ratio: Math.round(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)) * 100) / 100, need: large ? 3 : 4.5, size };
+});
+
+// THE MESSAGES APP, STOOD IN FOR (12/4/2026). On a phone an sms: link opens
+// Messages and the page lives on; headless Chromium instead holds the page on
+// the external hand-off and later taps go nowhere. This stops the hand-off
+// only (React's own click handlers still run) and keeps each href it stopped,
+// so a spec can say what was opened. Call it once the page is loaded.
+export const standInForMessages = (page) => page.evaluate(() => {
+  if (window.__smsOpened) return;
+  window.__smsOpened = [];
+  window.addEventListener('click', (x) => {
+    const a = x.target && x.target.closest && x.target.closest('a[href^="sms:"]');
+    if (a) { x.preventDefault(); window.__smsOpened.push(a.getAttribute('href')); }
+  }, true);
+});
+export const smsOpened = (page) => page.evaluate(() => window.__smsOpened || []);

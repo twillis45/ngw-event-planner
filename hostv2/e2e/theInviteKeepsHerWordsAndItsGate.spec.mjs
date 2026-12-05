@@ -73,8 +73,28 @@ const boot = async (page, [w, h], ev) => {
   return { inv, posts };
 };
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
-const voices = (inv) => inv.getByRole('group', { name: 'How it sounds' });
+// MIGRATED (renders frame r2-5, 12/4/2026): the five voice buttons became a
+// swipe card whose tap path is "Style: As written ⌄"; a pick here goes through
+// that menu, and the lit voice is the card's lit dot. The swipe itself is
+// theMessageStylesAreACard's. The rules under test are unchanged.
+const pickStyle = async (page, msg, style) => {
+  await msg.locator('[data-style-menu]').click();
+  await page.getByRole('menu', { name: 'Style' }).getByRole('menuitemradio', { name: style }).click();
+};
 
+// MOVED (owner-approved invite renders, frame 4a, 12/4/2026): the words, their
+// voices and "Edit the words" live on Message, pushed from Your invite's Message
+// row; the send stays on Your invite. The rules under test are unchanged.
+const toMessage = async (page, inv) => {
+  await inv.locator('[data-invite-row="message"]').click();
+  const msg = page.locator('[data-guests-kit="invite-message"]');
+  await expect(msg).toBeVisible();
+  return msg;
+};
+const backToInvite = async (page) => {
+  await page.locator('[data-guests-kit="invite-message"] .backbtn').click();
+  await expect(page.locator('[data-guests-kit="invite"]')).toBeVisible();
+};
 const editWords = async (page, inv) => {
   await inv.locator('[data-edit-words]').click();
   const sheet = page.getByRole('dialog', { name: 'Edit the words' });
@@ -89,12 +109,13 @@ for (const vp of [[390, 844], [1194, 834]]) {
 
   test(`her saved words survive a voice tap: "Keep my words" keeps them, and the text sends them · ${at}`, async ({ page }) => {
     const { inv, posts } = await boot(page, vp, READY);
-    await editWords(page, inv);
+    const msg = await toMessage(page, inv);
+    await editWords(page, msg);
     // Her words read as her own: no voice is lit.
-    await expect(inv.locator('[data-own-words]')).toHaveText('Your own words');
-    await expect(voices(inv).locator('button[aria-pressed="true"]')).toHaveCount(0);
+    await expect(msg.locator('[data-own-words]')).toHaveText('Your own words');
+    await expect(msg.locator('[data-style-dots] .lk-dot.on')).toHaveCount(0);
 
-    await voices(inv).getByRole('button', { name: 'Tighter' }).click();
+    await pickStyle(page, msg, 'Tighter');
     const ask = page.getByRole('dialog', { name: 'Replace your edits?' });
     await expect(ask).toBeVisible();
     // One lit action, and it is the safe one.
@@ -103,9 +124,10 @@ for (const vp of [[390, 844], [1194, 834]]) {
     await expect(ask.getByRole('button', { name: 'Replace' })).toBeVisible();
     await ask.getByRole('button', { name: 'Keep my words' }).click();
     await expect(ask).toHaveCount(0);
-    await expect(inv.locator('[data-message]')).toContainText(MINE);
-    await expect(inv.locator('[data-own-words]')).toHaveText('Your own words');
+    await expect(msg.locator('[data-message]')).toContainText(MINE);
+    await expect(msg.locator('[data-own-words]')).toHaveText('Your own words');
     expect((await saved(page)).inviteMessageDraft.edited).toBe(true);
+    await backToInvite(page);
 
     // The send uses what she sees: the text message carries her edit.
     await inv.locator('[data-open-send]').click();
@@ -118,16 +140,18 @@ for (const vp of [[390, 844], [1194, 834]]) {
 
   test(`"Replace" trades her words for the voice, and the send follows · ${at}`, async ({ page }) => {
     const { inv } = await boot(page, vp, READY);
-    await editWords(page, inv);
-    await voices(inv).getByRole('button', { name: 'Tighter' }).click();
+    const msg = await toMessage(page, inv);
+    await editWords(page, msg);
+    await pickStyle(page, msg, 'Tighter');
     const ask = page.getByRole('dialog', { name: 'Replace your edits?' });
     await ask.getByRole('button', { name: 'Replace' }).click();
     await expect(ask).toHaveCount(0);
-    await expect(inv.locator('[data-message]')).not.toContainText(MINE);
-    await expect(voices(inv).getByRole('button', { name: 'Tighter' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(inv.locator('[data-own-words]')).toHaveCount(0);
+    await expect(msg.locator('[data-message]')).not.toContainText(MINE);
+    await expect(msg.locator('[data-style-name]')).toHaveText('Tighter · 2 of 5');
+    await expect(msg.locator('[data-own-words]')).toHaveCount(0);
     await expect.poll(async () => !!((await saved(page)).inviteMessageDraft && (await saved(page)).inviteMessageDraft.edited)).toBe(false);
-    const shown = await inv.locator('[data-message]').innerText();
+    const shown = await msg.locator('[data-message]').innerText();
+    await backToInvite(page);
     await inv.locator('[data-open-send]').click();
     const send = page.getByRole('dialog', { name: 'Send the invite' });
     await send.locator('[data-send-texts]').click();
@@ -155,7 +179,8 @@ for (const vp of [[390, 844], [1194, 834]]) {
 
   test(`with gaps, "Edit the words" shows what's missing too · ${at}`, async ({ page }) => {
     const { inv } = await boot(page, vp, GAPPY);
-    await inv.locator('[data-edit-words]').click();
+    const msg = await toMessage(page, inv);
+    await msg.locator('[data-edit-words]').click();
     const sheet = page.getByRole('dialog', { name: 'Edit the words' });
     await expect(sheet.getByRole('heading', { name: 'Before it can go out' })).toBeVisible();
     await expect(sheet.locator('[data-words]')).toHaveCount(0);

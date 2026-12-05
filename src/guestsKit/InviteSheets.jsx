@@ -28,23 +28,32 @@ const when = (iso) => {
 export const GAP = { date: 'The day', time: 'The time guests arrive', place: 'Where it is', name: 'The event’s name', address: 'The street address', stays: 'A name for each rental' };
 
 /** The rows of "Before it can go out" (inside its .grp data-invite-check): the day, time and place always; the rest when missing. */
-export function GapRows({ ev, gaps, unnamed = [] }) {
+// fix (Your invite, renders frame 2, 12/4/2026): (key) => the row's own fix, drawn
+// under its answer, so a missing fact is set where it is named.
+export function GapRows({ ev, gaps, unnamed = [], fix = null }) {
   return (<>
-      {['date', 'time', 'place', 'name', 'address', 'stays'].filter((k) => gaps.includes(k) || ['date', 'time', 'place'].includes(k)).map((k) => (
-        <div className="row" key={k} data-gap={k} data-ok={gaps.includes(k) ? '0' : '1'}>
-          <span>{GAP[k]}</span>
-          <span className={'val' + (gaps.includes(k) ? ' warnv' : ' ok')}>{gaps.includes(k) ? (k === 'time' && String(ev.startTime || '').trim() ? 'Not confirmed' : k === 'stays' ? (unnamed.length === 1 ? '1 to name' : unnamed.length + ' to name') : 'Missing') : 'Set'}</span>
-        </div>
-      ))}
+      {['date', 'time', 'place', 'name', 'address', 'stays'].filter((k) => gaps.includes(k) || ['date', 'time', 'place'].includes(k)).map((k) => {
+        const own = fix && gaps.includes(k) ? fix(k) : null;
+        return (
+          <div className={'row' + (own ? ' gk-gaprow' : '')} key={k} data-gap={k} data-ok={gaps.includes(k) ? '0' : '1'}>
+            <span>{GAP[k]}</span>
+            <span className={'val' + (gaps.includes(k) ? ' warnv' : ' ok')}>{gaps.includes(k) ? (k === 'time' && String(ev.startTime || '').trim() ? 'Not confirmed' : k === 'stays' ? (unnamed.length === 1 ? '1 to name' : unnamed.length + ' to name') : 'Missing') : 'Set'}</span>
+            {own && <div className="gk-fix">{own}</div>}
+          </div>
+        );
+      })}
   </>);
 }
 
-/** In a sheet: what holds the invite, and where to set it (the page's one button). */
-function NotYet({ ev, gaps, unnamed, what }) {
+/** In a sheet: what holds the invite, and where to set it. With `back` (a sheet
+ *  opened from Your invite, owner-approved render f3, 12/4/2026), the sheet's one
+ *  lit button closes it onto Your invite, where each missing fact is fixed in its row. */
+function NotYet({ ev, gaps, unnamed, what, back }) {
   return (<>
     <h3 className="sh">Before it can go out</h3>
     <div className="grp" data-invite-check><GapRows ev={ev} gaps={gaps} unnamed={unnamed} /></div>
-    <p className="fine" data-not-yet>{what} Close this and set them on Your invite.</p>
+    <p className="fine" data-not-yet>{what} {back ? 'Each one is fixed in its row on Your invite.' : 'Close this and set them on Your invite.'}</p>
+    {back && <button className="primary" data-fix-on-invite onClick={back}>Fix them on Your invite</button>}
   </>);
 }
 
@@ -81,7 +90,7 @@ export function WordsSheet({ ev, body, voice, save, onDone, gaps = [], unnamed =
 
 /** The invite with the checked reply link in it, to paste anywhere. Nothing is sent. */
 export function CopySheet({ ev, body, onDone, gaps = [], unnamed = [] }) {
-  const { link, ready, acct, check } = useSendReady(ev);
+  const { link, ready, acct, check, recheck } = useSendReady(ev);
   const [done, setDone] = useState('');
   const full = withLink(body, link.url);
   const copy = () => {
@@ -91,8 +100,8 @@ export function CopySheet({ ev, body, onDone, gaps = [], unnamed = [] }) {
   };
   return (
     <InviteSheet label="Copy the invite" onDone={onDone}>
-      {gaps.length ? <NotYet ev={ev} gaps={gaps} unnamed={unnamed} what="An invite without these can’t be copied." />
-        : !ready ? <NotReady acct={acct} link={link} check={check} /> : (<>
+      {gaps.length ? <NotYet ev={ev} gaps={gaps} unnamed={unnamed} what="An invite without these can’t be copied." back={onDone} />
+        : !ready ? <NotReady acct={acct} link={link} check={check} recheck={recheck} /> : (<>
         <div className="msg" data-copy-text>{full}</div>
         <p className="fine">Copying sends nothing. Paste it into a message or a post.</p>
         {done ? <p className="done" role="status" data-copied>{done}</p> : null}

@@ -12,6 +12,8 @@
 // Planner endpoint (Supabase session / dev token):
 //   GET  /api/events/{id}/rsvps     → host read-back
 import { supabase, isSupabaseConfigured } from '../supabaseClient';
+import { authedFetch } from '../apiAuth';
+import { randomId } from '../eventIds';
 
 const BASE  = process.env.REACT_APP_API_BASE_URL;
 const TOKEN = process.env.REACT_APP_PLANNER_TOKEN; // transition fallback only
@@ -174,7 +176,7 @@ export async function readEventRsvps(eventId) {
   if (!BASE || !eventId) return { ok: false, reason: 'unavailable' };
   if (!(await hasPlannerAuth())) return { ok: false, reason: 'signed-out' };
   try {
-    const res = await fetch(`${BASE}/api/events/${encodeURIComponent(eventId)}/rsvps`, { headers: await authHeaders() });
+    const res = await authedFetch(`${BASE}/api/events/${encodeURIComponent(eventId)}/rsvps`, { headers: await authHeaders() });
     if (res.status === 401) return { ok: false, reason: 'signed-out' };
     if (res.status === 403) return { ok: false, reason: 'forbidden' };
     if (!res.ok) return { ok: false, reason: 'unavailable' };
@@ -189,7 +191,7 @@ export async function fetchEventRsvps(eventId) {
   if (!BASE || !eventId) return [];
   if (!(await hasPlannerAuth())) return [];
   try {
-    const res = await fetch(`${BASE}/api/events/${encodeURIComponent(eventId)}/rsvps`, {
+    const res = await authedFetch(`${BASE}/api/events/${encodeURIComponent(eventId)}/rsvps`, {
       headers: await authHeaders(),
     });
     if (!res.ok) return [];
@@ -211,7 +213,7 @@ export function rsvpIdempotencyKey(eventKey) {
   } catch {}
   let key;
   try { key = (crypto && crypto.randomUUID) ? crypto.randomUUID() : null; } catch { key = null; }
-  if (!key) key = `idk-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  if (!key) key = `idk-${Date.now()}-${randomId(8)}`;
   try { localStorage.setItem(storeKey, key); } catch {}
   return key;
 }

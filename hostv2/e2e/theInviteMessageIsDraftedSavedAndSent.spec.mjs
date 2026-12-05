@@ -20,7 +20,7 @@
 // every name and address is made up; nothing leaves the page.
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
-import { dateIn, settled, sheetSettled, openSectionByName, withGuestsOld } from './fixtures.mjs';
+import { dateIn, settled, sheetSettled, openSectionByName, withGuestsOld, standInForMessages } from './fixtures.mjs';
 import { litButtons } from './tripDetailsFixture.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_RSVPSYNC_PORT || 5277));
@@ -270,7 +270,12 @@ test.describe('the invite message', () => {
     expect(text).not.toContain('You’re invited —');
     expect(text).not.toMatch(/[’“”—]/);
     expect(text).toContain(`rsvp=${CODE}`);
+    // MIGRATED (coordinator ruling, 12/4/2026: a text counts when she marks it
+    // Sent; the Text tap proves nothing, UX_07/UX_08): opening messages records
+    // nothing, and "Mark sent" does.
+    await standInForMessages(page);
     await one.click();
+    await sh.locator('[data-invite-text-mark]').click();
     // The record of what went out.
     const ev = await saved(page, 'si-send');
     expect(ev.invitesSentMessage.body).toContain('Come hungry');

@@ -18,6 +18,7 @@
 import { test, expect, settled, sheetSettled, openSectionByName, dateIn, goToStage, openEventsSheet, openVendorCards } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
 import { underFloor } from './floorProbes.mjs';
+import { OVER_PLAN } from './overBudgetPlan.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c, 11/28/2026): this spec drives the old Guests
 // sheet. The shared kit is now the default Guests door (its own specs cover the
@@ -235,3 +236,70 @@ test.describe('the controls audit 2 measured under 44 (390, touch)', () => {
     expect(await judge(page, '.reveal-stage', 'details.grounding > summary')).toEqual([]);
   });
 });
+
+// ─── AN iPAD KEEPS THE FLOOR WITH A TRACKPAD ATTACHED (live check, 12/5/2026) ─
+// On v2026.12.04.13 at 1194x834, "Change the budget" (beside "Trim the shopping
+// list" on the over-budget panel) and the next-step card's "Mark done" measured
+// 32 tall. Both are `.mini`, and the floor above holds them at 46 wherever the
+// PRIMARY pointer is coarse: every touch project here, Chromium and WebKit
+// alike, measures 46. What it never reached is an iPad whose primary pointer
+// is fine: iPadOS reports `pointer: fine` and `hover: hover` once a trackpad or
+// Magic Keyboard is attached, while the touchscreen stays (`any-pointer:
+// coarse`). A desktop mouse has no coarse pointer at all, so it stays compact.
+// UX_13 §3: with a pointer on a tablet, "targets stay 44 tall, as on touch."
+// No Playwright option emulates that iPad, so its own browser does, through
+// Blink's pointer settings (fine primary, coarse and fine available; hover
+// primary). The touch iPad runs beside it with isMobile and hasTouch, so both
+// halves of an iPad are held at its two landscape sizes. Made-up plans only.
+
+const IPAD_TRACKPAD = '--blink-settings=primaryPointerType=4,availablePointerTypes=6,primaryHoverType=2,availableHoverTypes=3';
+const LATE_STEP = {
+  id: 'tap-44-late', name: 'My Game Night', type: 'Game Night', date: dateIn(4),
+  createdAt: new Date(Date.now() - 6 * 864e5).toISOString(),
+  venue: 'Home', venueKind: 'home', venueConfirmed: true, venueCity: 'Baltimore', venueState: 'MD', startTime: '19:00',
+  guestMode: 'count', guestEstimate: 8, guestCountSource: 'host', vendors: [], guests: [], dietaryNoted: true,
+  foodChoices: { game_type: 'Board games', food_model: 'Host provides snacks', drinks: 'Beer/wine/soda only', sourcing: 'cook' },
+  totalBudget: 400, budget: [], rainPlan: 'Indoors',
+  timeline: [{ id: 'tap-44-late-t_invite', task: 'Send the invite with date, time, and a one-line "what we are playing"', leadDays: -7, week: '1 week out', done: false, owner: '', category: 'planning', phase: 'guest' }],
+};
+const IPADS = [{ width: 1194, height: 834 }, { width: 1024, height: 768 }];
+const POINTERS = {
+  touch: { args: [], ctx: { isMobile: true, hasTouch: true }, media: '(pointer: coarse)' },
+  trackpad: { args: [IPAD_TRACKPAD], ctx: { hasTouch: false }, media: '(pointer: fine) and (hover: hover) and (any-pointer: coarse)' },
+};
+
+for (const [pointer, how] of Object.entries(POINTERS)) {
+  test(`an iPad with ${pointer === 'touch' ? 'touch' : 'a trackpad attached'}: the over-budget panel and the next-step card have no tap under 44x44`, async ({ playwright, baseURL }, info) => {
+    test.skip(info.project.name !== 'tablet', 'opens its own iPad contexts; runs once, on the tablet project');
+    test.setTimeout(150_000);
+    const browser = await playwright.chromium.launch({ executablePath: process.env.PW_CHROMIUM || undefined, args: how.args });
+    const found = [];
+    try {
+      for (const viewport of IPADS) {
+        for (const [ev, judgeOnly, label] of [[OVER_PLAN, '[data-bop-change]', 'over budget'], [LATE_STEP, '[data-mark-step-done]', 'a late step']]) {
+          const ctx = await browser.newContext({ ...how.ctx, viewport, baseURL });
+          const page = await ctx.newPage();
+          await page.route('https://e2e-mock.invalid/**', (route) => route.fulfill({ status: 404, json: { detail: 'not found' } }));
+          await page.addInitScript((e) => {
+            if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+            localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+            localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+          }, ev);
+          await page.goto('?elegant=1');
+          await settled(page);
+          expect(await page.evaluate((m) => matchMedia(m).matches, how.media), `premise: ${pointer} is ${how.media}`).toBe(true);
+          // The control the live check measured must be on screen (a control that vanished is not a pass).
+          await expect(page.locator(judgeOnly).first(), `premise: ${label} shows ${judgeOnly}`).toBeVisible({ timeout: 15_000 });
+          const where = `${viewport.width}x${viewport.height} ${label}`;
+          found.push(...(await page.evaluate(underFloor, ['.app', FLOOR])).map((s) => `${where}: ${s}`));
+          // And its own box, as the live check measured it and as the floor above
+          // sets it (the real height, not an ::after expander a neighbor can cover).
+          const box = await page.locator(judgeOnly).first().evaluate((e) => { const r = e.getBoundingClientRect(); return { h: Math.round(r.height), t: e.innerText.trim() }; });
+          if (box.h < FLOOR) found.push(`${where}: "${box.t}" box ${box.h} tall`);
+          await ctx.close();
+        }
+      }
+    } finally { await browser.close(); }
+    expect(found).toEqual([]);
+  });
+}

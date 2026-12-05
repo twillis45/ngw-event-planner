@@ -51,13 +51,19 @@ test('F-20 at 1194: the bar holds the button; the late-guest sentence sits under
 
 test('F-22 at 390: every voice choice is whole on screen', async ({ page }) => {
   await openInvite(page, [390, 844]);
-  const seg = page.getByRole('button', { name: 'Formal', exact: true }).first().locator('xpath=..');
-  await seg.scrollIntoViewIfNeeded();
-  const r = await seg.evaluate((el) => {
-    const host = el.getBoundingClientRect();
-    return [...el.querySelectorAll('button')].map((b) => { const x = b.getBoundingClientRect();
-      return { t: b.textContent.trim(), whole: x.left >= Math.max(0, host.left) - 1 && x.right <= Math.min(innerWidth, host.right) + 1 }; });
-  });
-  expect(r.map((x) => x.t)).toEqual(['As written', 'Tighter', 'Warmer', 'Playful', 'Formal']);
+  // The voices are on Message now (renders frame 4a, 12/4/2026).
+  await page.locator('[data-guests-kit="invite"] [data-invite-row="message"]').click();
+  // MIGRATED (renders frame r2-5, 12/4/2026): the voice row became a swipe
+  // card whose tap path is "Style: As written ⌄". Every choice is still whole
+  // on screen: the Style button, the arrows and each item of its open menu.
+  const msg = page.locator('[data-guests-kit="invite-message"]');
+  await msg.locator('[data-style-menu]').scrollIntoViewIfNeeded();
+  await msg.locator('[data-style-menu]').click();
+  await expect(page.getByRole('menu', { name: 'Style' })).toBeVisible();
+  const r = await msg.evaluate((kit) => [...kit.querySelectorAll('[data-style-menu], .lk-arrow, [role="menuitemradio"]')].map((b) => {
+    const x = b.getBoundingClientRect();
+    return { t: b.textContent.replace('✓', '').trim(), item: b.getAttribute('role') === 'menuitemradio', whole: x.left >= -1 && x.right <= innerWidth + 1 && b.scrollWidth <= b.clientWidth + 1 };
+  }));
+  expect(r.filter((x) => x.item).map((x) => x.t)).toEqual(['As written', 'Tighter', 'Warmer', 'Playful', 'Formal']);
   expect(r.filter((x) => !x.whole).map((x) => x.t), 'clipped').toEqual([]);
 });

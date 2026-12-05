@@ -14,7 +14,7 @@ import { ALL_PLAYBOOKS } from './playbooks';
 import { matchVacationArea } from './vacationAreas';
 import { matchLandmark } from './knowledge/landmarkGazetteer';
 import { resolveCanonicalType, GENERIC_GATHERING_WORDS } from './eventTaxonomyAdapter';
-import { parseVenueLocation, resolveSpokenCity, US_STATE_NAME_TO_ABBR } from './cityText';
+import { parseVenueLocation, resolveSpokenCity, US_STATE_NAME_TO_ABBR, stateThenZip } from './cityText';
 import { resolveHoliday } from './holidayDates.mjs';
 // ── EVERY DATE THIS PARSER EMITS IS A LOCAL CALENDAR DATE ───────────────────
 //
@@ -1274,14 +1274,16 @@ export function parseSmartEventText(text, opts = {}) {
   // dropped the ZIP. A bare ZIP is the ZIP; otherwise only five digits written
   // straight after the state that resolved count, so a house number, a budget
   // or a headcount can never be read as one.
+  // The "<STATE> <ZIP>" rule is cityText's stateThenZip, the one reader that
+  // typedPlaceEdit uses too (owner 12/4/2026: one source). It is pinned to the
+  // state this sentence resolved, so the code counts in any case here
+  // ("springfield, va 22150"), and read anywhere in the sentence.
   const venueZip = (() => {
     if (!loc) return '';
     if (loc.zip) return loc.zip;
     if (!loc.state) return '';
-    const names = Object.keys(US_STATE_NAME_TO_ABBR).filter((n) => US_STATE_NAME_TO_ABBR[n] === loc.state)
-      .map((n) => n.replace(/\s+/g, '\\s+'));
-    const m = t.match(new RegExp('\\b(?:' + [loc.state, ...names].join('|') + ')\\.?\\s*,?\\s*(\\d{5})(?:-\\d{4})?\\b', 'i'));
-    return m && !(venueAddress && venueAddress.includes(m[1])) ? m[1] : '';
+    const hit = stateThenZip(t, { state: loc.state, anywhere: true });
+    return hit && !(venueAddress && venueAddress.includes(hit.zip)) ? hit.zip : '';
   })();
 
   // ── Destination modifier — a real signal, surfaced as a SUGGESTION ───────

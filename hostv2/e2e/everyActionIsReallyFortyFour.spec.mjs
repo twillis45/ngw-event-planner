@@ -86,15 +86,19 @@ test('(premise) the Shop sheet really is showing its actions', async ({ page }) 
   // Without this, "every action clears 44" passes vacuously over a sheet that
   // rendered no actions at all — the shape of three wrong "absent" findings in
   // this project's history.
+  // Since 12/4/2026 the list's own actions are its header's Share, the price
+  // line's Change and the "All stores ⌄" line (Copy, Print, Mail and Instacart
+  // moved into the Share sheet).
   const sheet = await boot(page);
-  await expect(sheet.getByRole('button', { name: /Copy the shopping list/i })).toBeVisible();
-  const acts = await probe(page, '.food-act');
+  await expect(sheet.locator('[data-shop-share]')).toBeVisible();
+  const acts = await probe(page, LIST_ACTS);
   expect(acts.length).toBeGreaterThanOrEqual(2);
 });
 
-test('EVERY .food-act clears 44 — the family that did not', async ({ page }) => {
+const LIST_ACTS = '.food-act, [data-shop-share], [data-price-change], .store-line';
+test('EVERY list action clears 44 — the family that did not', async ({ page }) => {
   await boot(page);
-  const acts = await probe(page, '.food-act');
+  const acts = await probe(page, LIST_ACTS);
   const under = acts.filter((a) => a.hit < MIN);
   // Named, not counted: a failure has to say WHICH button shrank and to what.
   expect(under).toEqual([]);

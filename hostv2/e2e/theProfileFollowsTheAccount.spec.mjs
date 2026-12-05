@@ -196,13 +196,17 @@ test.describe('preferences follow the account', () => {
     await pa.keyboard.press('Escape');
     await pa.waitForTimeout(300);
     await pa.locator('.srail-row', { hasText: 'Food, drinks & supplies' }).first().click();
-    // One food page (owner, 11/24/2026): no Shop tab; Copy heads the list. On
-    // Food's part page (the default since 12/1/2026) Copy is a row in its ⋯.
+    // One food page (owner, 11/24/2026): no Shop tab. On Food's part page (the
+    // default since 12/1/2026) Copy is a row in its ⋯; on the whole sheet it is
+    // the first row of the list's Share (12/4/2026).
     const kit = pa.locator('[data-parts-kit="food"]');
     if (await kit.count()) {
       await kit.getByRole('button', { name: 'More', exact: true }).first().click();
       await pa.locator('[data-more="food"] [data-row="copy"]').click();
-    } else await partSurface(pa).getByText('Copy the shopping list').first().click({ timeout: 10000 });
+    } else {
+      await partSurface(pa).locator('[data-shop-share]').first().click({ timeout: 10000 });
+      await pa.locator('[data-share-act="Copy"]').click({ timeout: 10000 });
+    }
     await partSurface(pa).getByRole('radio', { name: 'Tighter' }).click();
     await pa.waitForTimeout(1200);
     await expect.poll(() => account.profile && account.profile.draftTone, { timeout: 8000 }).toBe('tighter');

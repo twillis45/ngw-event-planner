@@ -4,6 +4,7 @@
 // Every run links to a batch ID for aggregated progress tracking.
 
 import { loadRuns, upsertWorker } from './knowledgeWorkers';
+import { randomId } from '../eventIds';
 
 const BATCH_STORE_KEY = 'ngw-batch-history';
 
@@ -18,7 +19,7 @@ export const BATCH_STATE = {
 
 // ─── Batch record structure ────────────────────────────────────────────────
 export function createBatch(intentType, gapCount, selectedGaps = []) {
-  const id = `batch_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+  const id = `batch_${Date.now()}_${randomId(7)}`;
   return {
     id,
     intentType,           // e.g. 'QUANTITY-VALIDATION', 'COST-VERIFICATION'

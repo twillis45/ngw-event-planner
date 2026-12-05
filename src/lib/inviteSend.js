@@ -13,6 +13,8 @@ import { publicAppUrl } from './publicAppUrl';
 import { markInvited } from './inviteBatch';
 import { markNudged } from './replyNudge';
 import { messageEmailResult } from './appEmail';
+import { isSendGated, GATE_RETRYABLE } from './sendGated';
+import { trackInviteSentUndone, trackNudgeTextUndone } from './flowAnalytics';
 
 // ─── EACH REFUSAL SAYS WHAT TO DO (Guests path audit 12/3/2026, F-11) ───────
 // A 403 is one of two refusals (backend communication.py): the guest's address
@@ -35,7 +37,7 @@ const refused403 = (e) => {
 const RETRY = new Set([SEND_WORDS.address, SEND_WORDS.unknown, 'no connection', 'request failed',
   'the saved copy of your event is missing the day, time or place — give it a moment to save, then try again']);
 /** True when sending to this failed guest again can work ("Try again"). */
-export const isRetryable = (f) => !!f && RETRY.has(String(f.error || ''));
+export const isRetryable = (f) => !!f && (f.gated ? GATE_RETRYABLE.has(f.gated) : RETRY.has(String(f.error || '')));
 
 /** The public reply page for this plan. */
 export const replyLinkUrl = (event) => publicAppUrl() + '?rsvp=' + encodeURIComponent((event && (event.rsvpCode || event.id)) || '');
@@ -68,6 +70,7 @@ export async function emailInviteTo(event, guest, { subject, body, hostName, rep
     const d = res && res.metadata && res.metadata.delivery;
     return d && d.status === 'accepted' ? { ok: true } : { ok: false, error: (d && d.error) || 'no delivery confirmation' };
   } catch (e) {
+    if (isSendGated(e)) return { ok: false, gated: e.gate.kind, error: e.message };
     const m = String((e && e.message) || '');
     if (/→ 429/.test(m)) return { ok: false, capped: true };
     // 403 says which refusal it is (refused403); 409: the plan itself is not in
@@ -82,17 +85,47 @@ export async function emailInviteTo(event, guest, { subject, body, hostName, rep
   }
 }
 
-/** Guests the invite reached, by email or text: on each guest, the first send's date, and what went out. */
+// UNDO A MARK (coordinator ruling, 12/4/2026): the touched guests get back the
+// fields the edit wrote, as they were (absent stays absent); every other field,
+// and every other guest, keeps what changed since.
+const restoreGuestFields = (guests, was, keys) => (guests || []).map((g) => {
+  const w = g && was.get(g.id);
+  if (!w) return g;
+  const out = { ...g };
+  for (const k of keys) { if (k in w) out[k] = w[k]; else delete out[k]; }
+  return out;
+});
+const touched = (guests, reached) => {
+  const ids = new Set((reached || []).map((x) => x && x.id));
+  return new Map((guests || []).filter((g) => g && ids.has(g.id)).map((g) => [g.id, g]));
+};
+
+/**
+ * Guests the invite reached, by email or text: on each guest, the first send's
+ * date, and what went out. `undo(current)` is the patch that takes this mark
+ * back (a text marked Sent, then Undo; renders frame r2-7b, 12/4/2026): each
+ * guest's invitedAt and invitedVia as they were, and the first-send fields if
+ * this mark set them. What changed on a guest since (a name) stays.
+ */
 export function invitesReachedEdit(event, reached, via, at, snapshot) {
   const ev = event || {};
-  return {
-    patch: {
-      guests: markInvited(ev.guests || [], reached, via, at),
-      ...(ev.invitesSentAt ? {} : { invitesSentAt: at, invitesSentVia: 'delivered' }),
-      ...(reached && reached.length ? { invitesSentMessage: snapshot } : {}),
-    },
-    msg: null,
+  const was = touched(ev.guests, reached);
+  const first = !ev.invitesSentAt;
+  const patch = {
+    guests: markInvited(ev.guests || [], reached, via, at),
+    ...(first ? { invitesSentAt: at, invitesSentVia: 'delivered' } : {}),
+    ...(reached && reached.length ? { invitesSentMessage: snapshot } : {}),
   };
+  const undo = (current) => {
+    const cur = current || {};
+    const back = { guests: restoreGuestFields(cur.guests, was, ['invitedAt', 'invitedVia']) };
+    if (first && cur.invitesSentAt === at) Object.assign(back, { invitesSentAt: null, invitesSentVia: null });
+    if ('invitesSentMessage' in patch && JSON.stringify(cur.invitesSentMessage) === JSON.stringify(snapshot)) back.invitesSentMessage = ev.invitesSentMessage ?? null;
+    // The one undo path counts it back (coordinator ruling, 12/4/2026).
+    trackInviteSentUndone(via, (reached || []).length);
+    return back;
+  };
+  return { patch, msg: null, undo };
 }
 
 /**
@@ -119,11 +152,15 @@ export async function emailNudgeTo(event, guest, { subject, body, hostName, repl
       message_type: 'standard', author_role: 'planner',
       author_name: hostName || 'Your host',
       body, deliver_email: true, recipient_email: guest.email, recipient_name: guest.name || undefined, subject,
+      // Her row (owner bug 12/4/2026): the nudge's reply link becomes her own,
+      // as the invite's is, so a reply from the nudge lands on her row too.
+      ...(guest.id ? { guest_id: String(guest.id) } : {}),
       ...(String(replyTo || '').trim() ? { reply_to: String(replyTo).trim() } : {}),
     });
     const r = messageEmailResult(res, null);
     return r.ok ? { ok: true } : { ok: false, error: 'the email service didn’t take it' };
   } catch (e) {
+    if (isSendGated(e)) return { ok: false, gated: e.gate.kind, error: e.message };
     const r = messageEmailResult(null, e);
     if (r.kind === 'capped') return { ok: false, capped: true };
     if (r.kind === 'stopped') return { ok: false, error: 'they asked not to get emails about this event — text them instead' };
@@ -134,7 +171,12 @@ export async function emailNudgeTo(event, guest, { subject, body, hostName, repl
 
 /** The nudge on each guest it reached: when, and how. Never a delivery claim. */
 export function nudgedEdit(event, reached, via, at) {
-  return { patch: { guests: markNudged((event && event.guests) || [], reached, via, at) }, msg: null };
+  const was = touched(event && event.guests, reached);
+  const undo = (current) => {
+    if (via === 'text') trackNudgeTextUndone();   // the one undo path counts it back
+    return { guests: restoreGuestFields((current || {}).guests, was, ['nudgedAt', 'nudgedVia']) };
+  };
+  return { patch: { guests: markNudged((event && event.guests) || [], reached, via, at) }, msg: null, undo };
 }
 
 /** A completed share of the reply link is the invite going out; the first share's date stays. */

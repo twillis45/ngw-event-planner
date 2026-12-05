@@ -17,7 +17,7 @@
 // scrolls by `.sheet-body` now, the scroller inside the `.sheet` dialog, so
 // that is what this file scrolls to the end and reads scrollTop from. The
 // claim is unchanged; only the element that holds the offset moved.
-import { test, expect, settled, sheetSettled, dateIn, partSurface, partTitle } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, dateIn, partSurface, partTitle, turnTo } from './fixtures.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c): this spec drives the old Guests sheet. The
 // shared kit is now the default Guests door; ?guests=old keeps the old sheet for
@@ -145,12 +145,10 @@ test('turning the device: the next section still opens at its top', async ({ pag
   const vp = page.viewportSize();
   await boot(page);
   // Portrait -> landscape (or the reverse, if this project starts landscape).
-  await page.setViewportSize({ width: vp.height, height: vp.width });
-  await page.waitForTimeout(400);
+  await turnTo(page, { width: vp.height, height: vp.width });
   await openFromAScrolledSheet(page, 'Calendar');
   expectHeaderInView(await header(page), 'Calendar, turned');
-  await page.setViewportSize(vp);
-  await page.waitForTimeout(400);
+  await turnTo(page, vp);
   await openFromAScrolledSheet(page, 'Calls to make');
   expectHeaderInView(await header(page), 'Calls to make, turned back');
 });

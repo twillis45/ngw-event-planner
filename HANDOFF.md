@@ -35,6 +35,38 @@ Before that, 2026-11-02 (sixtieth entry:
     4. Where pending guests sit on the Guests page, and how approve or decline reads.
 - **RSVP contact line wording:** the owner is choosing a new line. "Only your host sees it" (`hostv2/src/InviteV2.jsx`, "How to reach you — optional") is wrong when there are co-hosts. The coordinator will send the chosen line to build.
 
+## December 4, 2026 — a reply through her own invite keeps her row (branch `reply-keeps-the-invited-guest`, not merged, nothing applied)
+
+- **Owner bug (12/4):** "Host sent invite by email and guest put different name and contact information. App picked it up as new guest."
+- **The class:** a reply matched to a guest by what she typed instead of the invite's guest identity. **One source:** `src/lib/guestMerge.js` `replyGuestMatch` (her link's `guestId` → name ladder → a unique exact email or phone → new guest) and `replyFromServerRow` (the one server-row mapping, keeps `guest_id`).
+- **Instances fixed (9):**
+  1. The nudge email (`emailNudgeTo`) sent no `guest_id`, so it carried only the shared link.
+  2. The old app's invite blast and RSVP reminder (`src/App.js`) sent no `guest_id`.
+  3. `InviteV2` sent her token only when the host's row had a name.
+  4. The old app's read-back dropped `guest_id` and matched by name.
+  5. The merge overwrote the host's phone and email with what she typed, silently.
+  6. A withdrawn reply cleared the host's own phone and email.
+  7. With no token, her exact email or phone did not find her row.
+  8. Server "N have said yes" (`going_count.py`) counted one yes per typed name.
+  9. The host's reply alert named her by what she typed.
+- **What the host sees now:** one row, a line "Replied as “Maggie A.” · email · phone", and "Use these details" / "Keep yours" (`lib/guestEdits` `repliedAsEdit`). The host's details stay until the host accepts.
+- **Server:** every email to a guest row whose saved address is the recipient now carries her own link; non-invite emails get `&g=` added to this event's `?rsvp=` links (`guest_links.her_link_in`). **No migration**: reads 036 only.
+- **Tests:** `aReplyKeepsTheInvitedGuest.test.js` (jest, with 3 sweeps), `backend/tests/test_reply_keeps_the_invited_guest.py`, `hostv2/e2e/aReplyKeepsTheInvitedGuest.spec.mjs`. All red on main first. The text-gate baseline stays 76: the new shell is proved by the e2e, not a source read.
+- **Not fixed (reported):** text/SMS invites still carry the shared link (there is no endpoint that mints a token for a text). The same-device local outbox carries `guestToken`, not `guestId`. Rows filled before this fix have no `contactFromReply` marker, so a withdrawn reply keeps that contact.
+
+## December 4, 2026 — a typed place's ZIP has one reader (branch `place-zip-one-source`, from `invite-looks`, not merged)
+
+- **Class (owner 12/3 + 12/4):** a place the host types is saved without its ZIP, or its ZIP is read by a second copy of the "<STATE> <ZIP>" rule.
+- **One source:** `stateThenZip(text, { state, anywhere })` in `src/lib/cityText.js`. The digits are read by `lib/placeZip`. `lib/typedPlaceEdit` (`addressTail`, and the new `typedAddressFields` for an address line typed with no lookup pick) and `lib/smartParseEvent` (plan from a sentence) both call it.
+  - **Extended, and why:** full state names in any case ("Maryland 21401") now count everywhere. Plan from a sentence already read them, and the typed-place rule dropped the ZIP. A two-letter code counts only in capitals unless the state is pinned, because many codes are words ("in", "me", "or"). Plan from a sentence pins the state it already read, so "springfield, va 22150" still keeps its ZIP there.
+- **Instances fixed (hostv2):**
+  - Old shell (`?shell=old`) "Add the address" row: a typed line with nothing picked now saves through `typedAddressFields`.
+  - Space sheet Guest arrival row: the same, found by the sweep.
+  - Space sheet Venue row: it wrote `{ venue: typed }` raw, bypassing setVenue. It now saves through `typedPlaceEdit`. Found by the sweep.
+- **Excluded:** `src/App.js` (legacy CRA, frozen).
+- **Tests:** `src/lib/__tests__/aTypedPlaceZipHasOneReader.test.js` (29; 13 failed on the old code). `hostv2/e2e/everyPlaceInputSavesItsZip.spec.mjs` has three new tests, red on the old shell. Requests that are not GETs are aborted.
+- **Red-proof by mutation:** with `stateThenZip` returning null, 26 tests fail, smartParseEvent's included. With full names dropped, 8 fail. With lowercase codes allowed unpinned, 1 fails.
+
 ## December 4, 2026 — the iPad pane says what it shows (branch `ipad-shell-nits`, not merged)
 
 - **Ask (live check of v2026.12.04.1, the default shell):** three visual bugs beside the sidebar.

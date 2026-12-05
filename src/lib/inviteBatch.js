@@ -69,6 +69,13 @@ export async function sendInviteEmails(list, send, onProgress) {
     let r;
     try { r = await send(g); } catch (e) { r = { ok: false, error: (e && e.message) || 'request failed' }; }
     if (r && r.capped) { out.capped = true; out.notTried = items.slice(i); break; }
+    // The send gate said no: nothing can go until it says yes, so the run stops
+    // and every guest left carries the gate's one sentence.
+    if (r && r.gated) {
+      for (const left of items.slice(i)) out.failed.push({ ...left, error: r.error, gated: r.gated });
+      if (onProgress) onProgress(items.length, items.length);
+      break;
+    }
     if (r && r.ok) out.sent.push(g);
     else out.failed.push({ ...g, error: (r && r.error) || 'not sent' });
     if (onProgress) onProgress(i + 1, items.length);
@@ -92,6 +99,20 @@ export function mergeRun(prev, again) {
     notTried: a.notTried,
     capped: a.capped,
   };
+}
+
+// A TEXT IS HER MARK, IN WORDS (coordinator ruling, 12/4/2026): a text invite
+// or nudge is recorded when she marks it sent, so a row says "texted by you",
+// never that the phone opened. The one phrase, read by invitedRowLine here and
+// nudgeRowLine (lib/replyNudge).
+export const TEXTED_BY_YOU = 'texted by you';
+
+/** A guest row's invite line: "Invited by email", "Invited · texted by you", "Invited by email · texted by you"; null when not invited. */
+export function invitedRowLine(guest) {
+  const ways = String((guest && guest.invitedVia) || '').split('+').filter(Boolean);
+  if (!ways.length) return null;
+  const email = ways.some((w) => w !== 'text');
+  return (email ? 'Invited by email' : 'Invited') + (ways.includes('text') ? ' · ' + TEXTED_BY_YOU : '');
 }
 
 /** Write the invite onto each guest it reached. Same array back when none did. */
@@ -179,6 +200,8 @@ export function inviteSubjectAndBody(draft, subject) {
 export function sendFailedLine(failed) {
   const list = Array.isArray(failed) ? failed.filter(Boolean) : [];
   if (!list.length) return '';
+  // The send gate's refusal is one whole sentence for the run, said once.
+  if (list.every((f) => f.gated) && new Set(list.map((f) => f.error)).size === 1) return String(list[0].error);
   const who = (f) => f.name || f.email || 'A guest';
   const why = (f) => String(f.error || 'not sent');
   const and = (xs) => (xs.length <= 2 ? xs.join(' and ') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);

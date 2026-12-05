@@ -1,0 +1,102 @@
+/* ─── THE SHOPPING LIST (shopping package #63, 12/4/2026) ──────────────────
+   Kept apart from styles.css so this package merges cleanly beside the shell
+   cutover. Tokens only; no new colors. */
+
+/* The bottom bar: paid vs estimated. With everything bought it takes two
+   lines ("… estimated" / "plan $166"). */
+.ftotal-r.two { display:flex; flex-direction:column; align-items:flex-end; }
+.ftotal-r.two .ft-b { white-space:nowrap; }
+.ftotal-r .ft-a { min-width:0; }
+
+/* Round 7: a row's words sit on its amount line. Essential and every other
+   identification word read in the line's own secondary color; only a real
+   warning (a diet conflict) is amber (owner, 12/4/2026). */
+.food-row .f-word { color:inherit; }
+.food-row .f-warn { color:var(--warn); font-weight:650; }
+.food-row.got .f-warn { color:inherit; font-weight:inherit; }
+/* The second meta line: the store's math (pack size first), or the rate and hints. */
+.food-row .f-amt2 { color:var(--muted); }
+
+/* ── The list's header: "The list" with one quiet Share (approved 12/4/2026) ── */
+.shop-head { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2); margin:0 0 var(--sp-2); }
+.shop-head .shop-share { flex:0 0 auto; }
+/* One line each: "Prices: typical · Change", then "All stores ⌄". */
+.shop-line { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2); min-height:var(--tap-min); margin:0; }
+.shop-line .sl-k { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); font-size:var(--t-row-sub); }
+.shop-line .sl-k b { color:var(--ink); font-weight:600; }
+.store-pick { margin:0 0 var(--sp-2); }
+.store-line { display:flex; align-items:center; gap:var(--sp-1); width:100%; min-height:var(--tap-min); padding:0; border:0; background:none;
+  color:var(--ink); font:inherit; font-size:var(--t-row); font-weight:600; text-align:left; cursor:pointer; }
+.store-line .sp-t { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.store-line .sp-chev { flex:0 0 auto; color:var(--muted); }
+/* The menu opens in place (never a popover that can clip at 390). */
+.store-menu { display:grid; border:1px solid var(--line); border-radius:var(--r-md); background:var(--card); overflow:hidden; margin:0 0 var(--sp-2); }
+.store-menu .sm-row { display:grid; grid-template-columns:20px minmax(0,1fr) auto; align-items:center; gap:var(--sp-2); min-height:var(--tap-min);
+  padding:0 var(--sp-3); border:0; border-top:1px solid var(--line-soft); background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; }
+.store-menu .sm-row:first-child { border-top:0; }
+.store-menu .sm-check { color:var(--ok); font-weight:700; }
+.store-menu .sm-l { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.store-menu .sm-n { color:var(--muted); font-variant-numeric:tabular-nums; }
+.shop-prices .mini { flex:0 0 auto; }
+
+/* ── Slice 4: the at-store run ──────────────────────────────────────────────
+   A row follows the finger (touch only; rowSwipe) and shows what letting go
+   does under it: green Bought, gray Skip (a plan line; owner 12/4: not a
+   warning), red Remove (her own). */
+.food-row { touch-action:pan-y; position:relative; }
+.food-row.swiping { overflow:hidden; }
+.food-row.swiping > :not(.fswipe-l) { transform:translateX(var(--sx, 0)); }
+.fswipe-l { position:absolute; inset:0; display:flex; align-items:center; padding:0 var(--sp-4); font-weight:700; pointer-events:none; }
+.fswipe-l.right { justify-content:flex-start; }
+.fswipe-l.left { justify-content:flex-end; }
+.fswipe-l.ok { background:var(--ok-tint); color:var(--ok); }
+.fswipe-l.muted { background:var(--bg-band); color:var(--muted); }
+.fswipe-l.danger { background:var(--danger-tint); color:var(--danger); }
+/* One lit button at the foot of the run; then the next store, when the run folds. */
+.run-done { display:block; width:100%; min-height:var(--tap-min); margin:var(--sp-3) 0 0; }
+.run-next { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2); flex-wrap:wrap; margin:var(--sp-2) 0 0; min-height:var(--tap-min); }
+.run-next .rn-t { color:var(--muted); font-size:var(--t-row-sub); }
+
+/* ── Slice 5: the opened item. Skip alone at the bottom in gray (owner 12/4:
+   skipping is not a warning); Remove (her
+   own line) in red. Colour on the text and edge only, never a fill. */
+.fo-skip .fo-skipb { color:var(--muted); }
+.fo-skip .fo-remove { color:var(--danger); border-color:color-mix(in srgb, var(--danger) 45%, transparent); }
+
+/* ── Slice 5: three panes on an iPad (sidebar · list · detail). In the side
+   shell at iPad landscape and wider, the opened item sits in a detail pane to
+   the right of the list; its own row stays in the list, selected. */
+/* The selected row: a quiet band and an edge, never a fill that drowns its text. */
+.food-row.selected { background:var(--bg-band); box-shadow:inset 3px 0 0 var(--ink-soft); border-radius:var(--r-sm); }
+/* Measured at 1194x834 in the side shell: the rail is 260 wide and the sheet
+   fills the rest. The sheet is transformed, so a fixed pane is placed against
+   the sheet itself: with an item open, the sheet's own head, body and foot keep
+   the list column at 400, and the detail pane takes the sheet to the right of it. */
+.stagewrap[data-shell="side"] > .sheet:has(.fo-pane) > :is(.sheet-head, .sheet-body, .sheet-foot, .ftotal) { width:400px; max-width:400px; }
+.fopen.fo-pane { position:fixed; top:0; right:0; bottom:0; left:400px; width:auto; overflow-y:auto; overscroll-behavior:contain;
+  z-index:56; background:var(--card); border-left:1px solid var(--line); padding:var(--sp-4); box-sizing:border-box; }
+.fopen.fo-pane .fo-pane-bar { position:sticky; top:calc(-1 * var(--sp-4)); z-index:1; display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3);
+  margin:calc(-1 * var(--sp-4)) calc(-1 * var(--sp-4)) var(--sp-3); padding:var(--sp-3) var(--sp-4); background:var(--card); border-bottom:1px solid var(--line-soft); min-height:var(--tap-min); }
+.fopen.fo-pane .fo-pane-bar .fo-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; }
+
+/* ── Slice 6: trim mode. The gap, pinned at the top while she trims: amber
+   while over, green once expected is inside the budget.
+   NOTHING SHOWS AROUND IT (live check 12/5/2026, 390): pinned at `top:0` it
+   stuck at the sheet's padding edge, so the list showed through the 18px
+   strip above it and through its rounded corners. It now pins one panel
+   padding (--sp-4) below the sheet's edge, lifted by the sheet's own
+   --sheet-pad-t, and ::before paints a square --card backdrop (the panel it
+   sits in) from that edge to its bottom; at rest that backdrop lies exactly on
+   the panel's own top padding, so nothing moves. The card itself is drawn by
+   ::after over it, so the backdrop never covers its edge. */
+.trim-gap { position:sticky; top:calc(var(--sp-4) - var(--sheet-pad-t, 0px)); z-index:5; display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3);
+  margin:0 0 var(--sp-3); padding:var(--sp-3) var(--sp-4); --tg-edge:var(--line); }
+.trim-gap::before { content:""; position:absolute; z-index:-1; left:0; right:0; top:calc(-1 * var(--sp-4)); bottom:0; background:var(--card); }
+.trim-gap::after { content:""; position:absolute; z-index:-1; inset:0; border:1px solid var(--tg-edge); border-radius:var(--r-md); background:var(--card); }
+.trim-gap .tg-t { display:grid; gap:2px; min-width:0; }
+.trim-gap .tg-s { color:var(--muted); font-size:var(--t-row-sub); }
+.trim-gap.over { --tg-edge:var(--warn); }
+.trim-gap.over b { color:var(--warn); }
+.trim-gap.inside { --tg-edge:var(--ok); }
+.trim-gap.inside b { color:var(--ok); }
+.trim-gap > button { flex:0 0 auto; }

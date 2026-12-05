@@ -161,10 +161,14 @@ test('on the kit’s Your invite, a missing place and an unconfirmed time hold t
   await expect(check.locator('[data-gap="time"]')).toHaveAttribute('data-ok', '0');
   await expect(check.locator('[data-gap="time"]')).toContainText('Not confirmed');
   await expect(check.locator('[data-gap="place"]')).toHaveAttribute('data-ok', '0');
-  await expect(inv.locator('[data-open-send]')).toHaveCount(0);           // nothing to send yet
-  const act = inv.locator('.action .primary');
-  await expect(act).toHaveText('Set the day and time');                   // the hour first
-  await act.click();
+  // Each fact is fixed in its row (renders frame 2, 12/4/2026): Send is off, and
+  // the lit button is the hour's own fix, first.
+  await expect(inv.locator('[data-open-send]')).toBeDisabled();           // nothing to send yet
+  const act = inv.locator('.primary:visible:not([disabled])');
+  await expect(act).toHaveCount(1);
+  await expect(act).toHaveText('That’s right');                           // the hour first
+  await expect(check.locator('[data-gap="place"]').getByLabel('Where it is')).toBeVisible();
+  await check.locator('[data-gap="time"] [data-time-change]').click();    // Change: hostv2's own Date & time
   await expect(partTitle(page)).toHaveText('Date & time', { timeout: 10_000 });
 });
 
@@ -172,8 +176,10 @@ test('on the kit’s Your invite, with the hour hers and only the place missing,
   const inv = await openKitInvite(page, { ...EVENT, id: 'e2e-invite-noplace', startTimeSource: 'host' });
   await expect(inv.locator('[data-invite-check] [data-gap="time"]')).toHaveAttribute('data-ok', '1');
   await expect(inv.locator('[data-invite-check] [data-gap="place"]')).toHaveAttribute('data-ok', '0');
-  await expect(inv.locator('[data-open-send]')).toHaveCount(0);
-  await expect(inv.locator('.action .primary')).toHaveText('Set where it is');
+  await expect(inv.locator('[data-open-send]')).toBeDisabled();
+  // The place is typed in its row; nothing is lit until there is something to save.
+  await expect(inv.locator('[data-invite-check] [data-gap="place"]').getByLabel('Where it is')).toBeVisible();
+  await expect(inv.locator('.primary:visible:not([disabled])')).toHaveCount(0);
 });
 
 test('on the kit’s Your invite, a complete invite asks nothing and offers the send', async ({ page }) => {
