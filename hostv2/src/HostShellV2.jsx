@@ -868,6 +868,23 @@ function Panel({ on, children }) {
   return on ? <div className="panel">{children}</div> : <>{children}</>;
 }
 
+// TWO BARS PINNED IN ONE SCROLLER (live check v2026.12.05.2, 390): a bar
+// pinned inside a block that already has a pinned bar must pin under it, not
+// at the same top, or the outer one (drawn over it) hides it whole. The outer
+// bar's height is the one thing CSS cannot know, so it publishes it on its
+// block as --pinned-h; the inner bars' `top` reads it (shoppingList.css).
+// Stable, so React runs it once per mount and its cleanup on unmount.
+function publishPinnedHeight(el) {
+  const block = el && el.parentElement;
+  if (!block) return undefined;
+  const put = () => block.style.setProperty('--pinned-h', el.offsetHeight + 'px');
+  put();
+  if (typeof ResizeObserver === 'undefined') return () => block.style.removeProperty('--pinned-h');
+  const ro = new ResizeObserver(put);
+  ro.observe(el);
+  return () => { ro.disconnect(); block.style.removeProperty('--pinned-h'); };
+}
+
 // ── Sheet hero (host request 2026-07-11) — the ONE pattern every count-bearing
 // sheet opens with: eyebrow, 38px star, warm honest mega-sub, optional grounding.
 // Markup matches the food/vendors/guests heroes exactly; figures always come
@@ -24669,7 +24686,7 @@ export default function HostShellV2() {
                   const gap = trimGap(money);
                   if (!gap) return null;
                   return (
-                    <div className={'trim-gap ' + gap.state} data-trim-gap={gap.state} role="status" aria-live="polite">
+                    <div ref={publishPinnedHeight} className={'trim-gap ' + gap.state} data-trim-gap={gap.state} role="status" aria-live="polite">
                       <div className="tg-t">
                         <b>{gap.head}</b>
                         <span className="tg-s">{gap.sub}</span>

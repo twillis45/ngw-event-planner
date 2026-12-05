@@ -41,7 +41,10 @@ const boot = async (page, [w, h], open) => {
 
 // Pin the bar, then list every point between its scroller's top edge and its
 // own bottom edge that lands on something that is neither the bar's nor behind it.
-const showThrough = (locator) => locator.evaluate(async (bar) => {
+// `above`: a bar pinned in the same scroller ABOVE this one (the trim gap over
+// an opened item). This bar then pins at that bar's bottom, not the edge, and
+// a point on that bar counts as covered too.
+const showThrough = (locator, above) => locator.evaluate(async (bar, aboveSel) => {
   const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   let sc = bar.parentElement;
   while (sc && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
@@ -56,17 +59,19 @@ const showThrough = (locator) => locator.evaluate(async (bar) => {
   await frame();
   const b = bar.getBoundingClientRect();
   const top = edge();
-  const pinned = past > 20 && b.top - top < parseFloat(getComputedStyle(sc).paddingTop || '0') + 2;
+  const ab = aboveSel ? sc.querySelector(aboveSel) : null;
+  const pinAt = ab ? ab.getBoundingClientRect().bottom - top : parseFloat(getComputedStyle(sc).paddingTop || '0');
+  const pinned = past > 20 && Math.abs(b.top - top - pinAt) < 2 + (ab ? 0 : pinAt);
   const out = [];
   for (let y = Math.ceil(top) + 0.5; y < b.bottom - 0.5; y += 2) {
     for (let x = Math.ceil(b.left) + 0.5; x < b.right; x += 4) {
       const hit = document.elementFromPoint(x, y);
-      if (!hit || hit === bar || bar.contains(hit) || hit.contains(bar)) continue;
+      if (!hit || hit === bar || bar.contains(hit) || hit.contains(bar) || (ab && ab.contains(hit))) continue;
       out.push(`${Math.round(x)},${Math.round(y)} ${hit.tagName.toLowerCase()}.${String(hit.className).trim().replace(/\s+/g, '.')}`);
     }
   }
   return { pinned, gapAbove: Math.round(b.top - top), count: out.length, first: out.slice(0, 6) };
-});
+}, above || null);
 
 const openChips = async (sheet) => {
   const g = sheet.getByRole('button', { name: /^Food \d+ of \d+ bought/ });
@@ -107,14 +112,36 @@ for (const vp of [[390, 844], [1194, 834]]) {
     });
 
     test('the opened item\'s bar covers what it is pinned over', async ({ page }) => {
-      // Outside trim mode: in trim mode the gap is pinned over this bar on
-      // purpose (the gap leads while she trims), so it would hide it.
       const sheet = await boot(page, vp);
       await openChips(sheet);
       const bar = page.locator('[data-food-open] .fo-bar').first();
       const r = await showThrough(bar);
       expect(r.pinned, JSON.stringify(r)).toBe(true);
       expect(r.count, 'content shows around the opened item\'s pinned bar: ' + JSON.stringify(r)).toBe(0);
+    });
+
+    // Live check v2026.12.05.2 at 390: in trim mode the opened item's bar
+    // pinned at the same top as the gap, so the gap (drawn over it) hid it
+    // whole: no close, no check while she read the item. TWO BARS PINNED IN ONE
+    // SCROLLER: the inner one stacks under the outer one's bottom. At 1194 the
+    // item opens in its own pane (its own scroller), and is kept right there.
+    test('in trim mode the opened item\'s bar stacks under the gap', async ({ page }) => {
+      const sheet = await boot(page, vp, 'trim');
+      await expect(sheet.locator('[data-trim-gap]')).toHaveAttribute('data-trim-gap', 'over');
+      // Trim mode lists one group, biggest first, already open (the report's item).
+      await sheet.getByRole('button', { name: 'Open Brownies' }).click();
+      await expect(sheet.locator('[data-food-open]')).toHaveCount(1);
+      const bar = page.locator('[data-food-open] .fo-bar').first();
+      const inPane = await bar.evaluate((b) => !!b.closest('.fo-pane'));
+      const r = await showThrough(bar, inPane ? null : '[data-trim-gap]');
+      expect(r.pinned, JSON.stringify(r)).toBe(true);
+      expect(r.count, 'the opened item\'s bar is covered or shows content around it: ' + JSON.stringify(r)).toBe(0);
+      const seen = await bar.evaluate((b) => {
+        const q = b.getBoundingClientRect();
+        const hit = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
+        return !!hit && b.contains(hit);
+      });
+      expect(seen, 'the opened item\'s bar is hidden under the pinned gap').toBe(true);
     });
   });
 }
