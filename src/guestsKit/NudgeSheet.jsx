@@ -22,6 +22,7 @@ import { plainText } from '@app/lib/inviteMessageDraft';
 import { useSendReady, NotReady, readProfile } from './sendKit.jsx';
 import Sheet from './Sheet.jsx';
 import TextQueue from './TextQueue.jsx';
+import { trackNudgeRun, trackNudgeText } from '@app/lib/flowAnalytics';
 
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
@@ -54,6 +55,7 @@ export default function NudgeSheet({ ev, save, onDone, only = null }) {
     const at = new Date().toISOString();
     const ed = nudgedEdit(ev, [g], 'text', at);
     save(ed);
+    trackNudgeText();
     setSentAt((m) => ({ ...m, [g.id]: at }));
     setMarked({ name: g.name || 'This guest', undo: ed.undo });
   };
@@ -68,6 +70,7 @@ export default function NudgeSheet({ ev, save, onDone, only = null }) {
     setStep('sending'); setProgress([0, r.email.length]);
     const out = await sendInviteEmails(r.email, sendOne, (k, total) => setProgress([k, total]));
     if (out.sent.length) reached(out.sent, 'email');
+    trackNudgeRun(out, r);   // once per run, as the shell counts it (lib/flowAnalytics)
     setResult(out); setStep('done');
   };
   // Try again, only for the guests a second try can reach (audit F-11).

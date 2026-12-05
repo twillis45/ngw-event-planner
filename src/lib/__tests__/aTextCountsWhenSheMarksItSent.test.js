@@ -78,3 +78,53 @@ describe('a nudge marked sent, then Undo', () => {
     expect(back.guests[0].name).toBe('Sam O.');
   });
 });
+
+// THE ROW SAYS WHAT HAPPENED (coordinator ruling, 12/4/2026): a text is her
+// mark, "texted by you", for the invite as for the nudge (lib/inviteBatch
+// invitedRowLine, the one source for "Invited …").
+describe('how a guest row says the invite went out', () => {
+  const { invitedRowLine, TEXTED_BY_YOU } = require('../inviteBatch');
+  it('names her mark for a text, and the email by its way', () => {
+    expect(TEXTED_BY_YOU).toBe('texted by you');
+    expect(invitedRowLine({ invitedVia: 'email' })).toBe('Invited by email');
+    expect(invitedRowLine({ invitedVia: 'text' })).toBe('Invited · texted by you');
+    expect(invitedRowLine({ invitedVia: 'email+text' })).toBe('Invited by email · texted by you');
+    expect(invitedRowLine({})).toBeNull();
+    expect(invitedRowLine({ invitedVia: 'text' })).not.toMatch(/sent|opened|phone/i);
+  });
+});
+
+// UNDO IS COUNTED BACK (coordinator ruling, 12/4/2026): the one undo path
+// fires one counter-event with the original's properties (counts and enums,
+// never who): invite_sent_undone { via, count }, nudge_text_undone {}.
+describe('Undo is counted back, once', () => {
+  const load = () => {
+    jest.resetModules();
+    const calls = [];
+    jest.doMock('../analytics', () => {
+      const real = jest.requireActual('../analytics');
+      return { ...real, track: (event, props) => calls.push({ event, ...props }) };
+    });
+    const lib = require('../inviteSend');
+    return { lib, calls };
+  };
+  afterEach(() => jest.dontMock('../analytics'));
+  const G = { id: 'g1', name: 'Sam Ortiz', phone: '(555) 010-0144' };
+
+  it('an invite text undone fires exactly one invite_sent_undone, with no name or number', () => {
+    const { lib, calls } = load();
+    const ed = lib.invitesReachedEdit({ guests: [G] }, [G], 'text', AT, snap);
+    expect(calls).toEqual([]);                       // building the edit counts nothing
+    ed.undo({ guests: [{ ...G, invitedAt: AT, invitedVia: 'text' }], invitesSentAt: AT });
+    expect(calls).toEqual([{ event: 'invite_sent_undone', via: 'text', count: 1 }]);
+    expect(JSON.stringify(calls)).not.toMatch(/Sam|555|0144/);
+  });
+
+  it('a nudge text undone fires exactly one nudge_text_undone', () => {
+    const { lib, calls } = load();
+    const ed = lib.nudgedEdit({ guests: [G] }, [G], 'text', AT);
+    expect(calls).toEqual([]);
+    ed.undo({ guests: [{ ...G, nudgedAt: AT, nudgedVia: 'text' }] });
+    expect(calls).toEqual([{ event: 'nudge_text_undone' }]);
+  });
+});

@@ -16,7 +16,7 @@
 // and Text wherever they have that contact, and how they were already invited.
 // The rules (who, how, nobody twice) are in lib/inviteBatch.js.
 import { useEffect, useState } from 'react';
-import { inviteRecipients, inviteContacts, sendInviteEmails, smsHref, sendFailedLine, reachReason } from '@app/lib/inviteBatch';
+import { inviteRecipients, inviteContacts, sendInviteEmails, smsHref, sendFailedLine, reachReason, invitedRowLine } from '@app/lib/inviteBatch';
 
 // ONE LIT BUTTON (11/21/2026, UX_05 "maximum ONE primary"): this block's lit
 // control is the step it is on. The email to the list (the send the app makes
@@ -81,9 +81,7 @@ export default function InviteToTheList({ guests, told, textBody, canEmail, send
       : `Didn’t go out — ${(out && out.error) || 'not sent'}.`;
     setOneState((m) => ({ ...m, [row.id]: said }));
   };
-  const invitedLine = (via) => (via
-    ? 'Invited by ' + via.split('+').map((w) => (w === 'text' ? 'text' : 'email')).join(' and ')
-    : 'Not invited yet');
+  const invitedLine = (via) => invitedRowLine({ invitedVia: via }) || 'Not invited yet';
 
   const startTexts = () => { setQueue(r.text); setQueueAt(0); };
   const current = queueAt != null ? queue[queueAt] : null;

@@ -264,7 +264,7 @@ import { kitPageForSheet, kitSheetForDoor, inviteDoorFor } from './sendingDoors.
 import { whatDiffersLine } from '@app/lib/conflictSummary';
 import NudgeTheList from './NudgeTheList';
 import { takeEventLink, isOwnEvent } from '@app/lib/eventLink';
-import { trackHelperEmail, takeReminderTag, trackPlanDrafted, trackKeepPrompt, trackSignInCodeRequested, trackMessagesViewOpened } from '@app/lib/flowAnalytics';
+import { trackHelperEmail, takeReminderTag, trackPlanDrafted, trackKeepPrompt, trackSignInCodeRequested, trackMessagesViewOpened, trackInviteSent } from '@app/lib/flowAnalytics';
 import { readArrival, rememberArrival, arrivalFor, spendArrival } from '@app/lib/acquisition';
 import { moneyDisclosure } from '@app/lib/budgetEstimator/moneyProvenance';
 import { geoPlanNote, regionForZip, regionForAddress, priceStateFor, ADD_STATE_NUDGE } from '@app/lib/knowledge/geoCostIndex';
@@ -22409,7 +22409,7 @@ export default function HostShellV2() {
               })();
               const reachInvite = (reached, via) => {
                 const at = new Date().toISOString();
-                try { trackEvent(ANALYTICS.INVITE_SENT, { via, count: (reached || []).length }); } catch (_e) { /* a counter never blocks an invite */ }
+                trackInviteSent(via, (reached || []).length);   // lib/flowAnalytics; Undo counts it back
                 const ed = invitesReachedEdit(event, reached, via, at, inviteSnapshotNow(at));
                 patchEvent(ed.patch, ed.msg, { noUndo: true });
                 return ed.undo;
@@ -28467,7 +28467,7 @@ export default function HostShellV2() {
                             contact fields and helper roles cannot drift apart
                             between the two expressions, and no guest ever has
                             two live copies of their own inputs. */}
-                        {/* "Nudged Nov 21 · emailed — Delivered" / "… · text opened on your phone"
+                        {/* "Nudged Nov 21 · emailed — Delivered" / "… · texted by you"
                             (owner ruling, 11/20/2026; words in lib/replyNudge). */}
                         {g.nudgedAt ? (
                           <p className="of" data-guest-nudged={g.id} style={{ margin: '2px 0 0', paddingLeft: 'calc(32px + var(--sp-2))' }}>

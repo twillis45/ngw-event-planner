@@ -19,13 +19,14 @@ import { useState } from 'react';
 import { isCommApiConfigured } from '@app/lib/commApi';
 import { emailInviteTo, invitesReachedEdit, inviteSentFields, isRetryable } from '@app/lib/inviteSend';
 import { useSendReady, NotReady } from './sendKit.jsx';
-import { inviteRecipients, inviteContacts, sendInviteEmails, smsHref, inviteSubjectAndBody, sendFailedLine, reachReason, mergeRun } from '@app/lib/inviteBatch';
+import { inviteRecipients, inviteContacts, sendInviteEmails, smsHref, inviteSubjectAndBody, sendFailedLine, reachReason, mergeRun, invitedRowLine } from '@app/lib/inviteBatch';
 import { guestToldMap } from '@app/lib/guestTold';
 import { withLink, textMessageBody, sentSnapshot } from '@app/lib/inviteMessageDraft';
 import { recordHandoff } from '@app/lib/sendLedger';
 import { readyToSend } from '@app/lib/sendGate';
 import Sheet from './Sheet.jsx';
 import TextQueue from './TextQueue.jsx';
+import { trackInviteSent } from '@app/lib/flowAnalytics';
 
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 const names = (xs) => xs.map((g) => g.name || 'A guest').join(', ');
@@ -55,12 +56,14 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
   const reached = (list, via) => {
     const at = new Date().toISOString();
     save(invitesReachedEdit(ev, list, via, at, sentSnapshot({ subject: email.subject, body: email.body, voice, at })));
+    trackInviteSent(via, list.length);   // counted as the shell counts it; Undo counts it back
   };
   // Sent, by her mark: the record and its Undo, through one edit.
   const markSent = (g) => {
     const at = new Date().toISOString();
     const ed = invitesReachedEdit(ev, [g], 'text', at, sentSnapshot({ subject: email.subject, body: email.body, voice, at }));
     save(ed);
+    trackInviteSent('text', 1);
     setMarked({ id: g.id, name: g.name || 'This guest', undo: ed.undo });
   };
   const undoMark = () => { if (!marked) return; save({ patch: marked.undo(ev), msg: null }); setMarked(null); };
@@ -174,7 +177,7 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
           const why = reachReason(g, { canEmail });
           return (
             <div className="row one" key={g.id}>
-              <span className="nm">{g.name || 'A guest'}<small>{st === 'sent' ? 'Emailed just now.' : st && st !== 'sending' ? st : g.invitedVia ? 'Invited by ' + g.invitedVia.replace('+', ' and ') : why || 'Not invited yet'}</small></span>
+              <span className="nm">{g.name || 'A guest'}<small>{st === 'sent' ? 'Emailed just now.' : st && st !== 'sending' ? st : invitedRowLine(g) || why || 'Not invited yet'}</small></span>
               {g.email && canEmail && <button className="link" disabled={st === 'sending' || st === 'sent'} onClick={() => emailOne(g)}>{st === 'sending' ? 'Sending…' : 'Email'}</button>}
               {g.phone && <a className="link" data-one-text href={smsHref(g, textBody)} onClick={() => setOpened((m) => ({ ...m, [g.id]: true }))}>Text</a>}
               {g.phone && opened[g.id] && !textedLive(g) && <button className="link" data-one-mark-sent onClick={() => markSent(g)}>Mark sent</button>}

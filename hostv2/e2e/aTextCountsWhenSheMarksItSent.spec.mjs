@@ -106,6 +106,8 @@ const swipe = async (page, el, from, to) => {
   for (let i = 1; i <= 8; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: b.x + b.width * (from + ((to - from) * i) / 8), y }] });
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 };
+// The dev tap (lib/analytics, local preview): the invite and nudge counters.
+const counted = (page) => page.evaluate(() => (window.__NGW_TRACK__ || []).filter((t) => /^(invite_sent|nudge_text)/.test(t.event)));
 const rgb = (s) => (s.match(/\d+(\.\d+)?/g) || []).slice(0, 3).map(Number);
 
 for (const vp of [[390, 844], [1194, 834]]) {
@@ -134,6 +136,7 @@ for (const vp of [[390, 844], [1194, 834]]) {
     // The tap opens messages; it is not a send.
     await text.click();
     expect(await smsOpened(page)).toEqual([href]);
+    expect(await counted(page)).toEqual([]);
     await expect(casey).toContainText('Not invited yet');
     expect((await guest(page, 'g1')).invitedAt).toBeUndefined();
     expect((await saved(page)).invitesSentAt).toBeFalsy();
@@ -156,10 +159,15 @@ for (const vp of [[390, 844], [1194, 834]]) {
     await expect(lit(send)).toHaveCount(1);
     const done = send.locator('[data-text-marked]');
     await expect(done).toContainText('Casey Moore marked sent by you.');
+    expect(await counted(page)).toEqual([{ event: 'invite_sent', via: 'text', count: 1 }]);
 
-    // Undo takes it back through the same edit.
+    // Undo takes it back through the same edit, and counts it back once.
     await done.locator('[data-undo-sent]').click();
     await expect(done).toHaveCount(0);
+    expect(await counted(page)).toEqual([
+      { event: 'invite_sent', via: 'text', count: 1 },
+      { event: 'invite_sent_undone', via: 'text', count: 1 },
+    ]);
     await expect.poll(async () => (await guest(page, 'g1')).invitedAt).toBeUndefined();
     expect((await guest(page, 'g1')).invitedVia).toBeUndefined();
     expect((await saved(page)).invitesSentAt).toBeFalsy();
@@ -182,6 +190,7 @@ for (const vp of [[390, 844], [1194, 834]]) {
     await expect(casey).toHaveAttribute('data-mark', 'skipped');
     await expect(casey).toContainText('Skipped');
     await expect(casey.locator('[data-sent]')).toHaveCount(0);
+    expect(await counted(page)).toEqual([]);   // Skip counts nothing
     await expect(row(send, 'g2').locator('[data-text-one]')).toHaveText('Text');
     await expect(lit(send)).toHaveCount(1);
     expect(JSON.stringify(await saved(page))).toBe(before);
@@ -226,7 +235,7 @@ for (const vp of [[390, 844], [1194, 834]]) {
     await expect(one).toContainText('Not invited yet');
     expect((await guest(page, 'g2')).invitedAt).toBeUndefined();
     await one.locator('[data-one-mark-sent]').click();
-    await expect(one).toContainText('Invited by text');
+    await expect(one).toContainText('Invited · texted by you');
     await expect(one.locator('[data-one-mark-sent]')).toHaveCount(0);
     expect((await guest(page, 'g2')).invitedVia).toBe('text');
     expect(posts).toEqual([]);
@@ -253,8 +262,10 @@ for (const vp of [[390, 844], [1194, 834]]) {
     await expect.poll(async () => (await guest(page, 'g1')).nudgedVia).toBe('text');
     const done = sheet.locator('[data-text-marked]');
     await expect(done).toContainText('Casey Moore marked sent by you.');
+    expect(await counted(page)).toEqual([{ event: 'nudge_text_sent' }]);
     await done.locator('[data-undo-sent]').click();
     await expect.poll(async () => (await guest(page, 'g1')).nudgedAt).toBeUndefined();
+    expect(await counted(page)).toEqual([{ event: 'nudge_text_sent' }, { event: 'nudge_text_undone' }]);
     expect((await guest(page, 'g1')).nudgedVia).toBeUndefined();
     await expect(casey).not.toHaveAttribute('data-mark', /./);
     await expect(lit(sheet)).toHaveText(['Text']);
@@ -263,6 +274,7 @@ for (const vp of [[390, 844], [1194, 834]]) {
     await swipe(page, row(sheet, 'g2'), 0.8, 0.2);
     await expect(row(sheet, 'g2')).toHaveAttribute('data-mark', 'skipped');
     expect(JSON.stringify(await saved(page))).toBe(before);
+    expect(await counted(page)).toHaveLength(2);   // Skip counts nothing
     expect(posts).toEqual([]);
   });
 }

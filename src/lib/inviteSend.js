@@ -14,6 +14,7 @@ import { markInvited } from './inviteBatch';
 import { markNudged } from './replyNudge';
 import { messageEmailResult } from './appEmail';
 import { isSendGated, GATE_RETRYABLE } from './sendGated';
+import { trackInviteSentUndone, trackNudgeTextUndone } from './flowAnalytics';
 
 // ─── EACH REFUSAL SAYS WHAT TO DO (Guests path audit 12/3/2026, F-11) ───────
 // A 403 is one of two refusals (backend communication.py): the guest's address
@@ -120,6 +121,8 @@ export function invitesReachedEdit(event, reached, via, at, snapshot) {
     const back = { guests: restoreGuestFields(cur.guests, was, ['invitedAt', 'invitedVia']) };
     if (first && cur.invitesSentAt === at) Object.assign(back, { invitesSentAt: null, invitesSentVia: null });
     if ('invitesSentMessage' in patch && JSON.stringify(cur.invitesSentMessage) === JSON.stringify(snapshot)) back.invitesSentMessage = ev.invitesSentMessage ?? null;
+    // The one undo path counts it back (coordinator ruling, 12/4/2026).
+    trackInviteSentUndone(via, (reached || []).length);
     return back;
   };
   return { patch, msg: null, undo };
@@ -169,7 +172,10 @@ export async function emailNudgeTo(event, guest, { subject, body, hostName, repl
 /** The nudge on each guest it reached: when, and how. Never a delivery claim. */
 export function nudgedEdit(event, reached, via, at) {
   const was = touched(event && event.guests, reached);
-  const undo = (current) => ({ guests: restoreGuestFields((current || {}).guests, was, ['nudgedAt', 'nudgedVia']) });
+  const undo = (current) => {
+    if (via === 'text') trackNudgeTextUndone();   // the one undo path counts it back
+    return { guests: restoreGuestFields((current || {}).guests, was, ['nudgedAt', 'nudgedVia']) };
+  };
   return { patch: { guests: markNudged((event && event.guests) || [], reached, via, at) }, msg: null, undo };
 }
 

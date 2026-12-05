@@ -123,6 +123,10 @@ test('?parts=old · the guest list is invited: email where it can go, one text a
   await expect.poll(async () => (await stored()).guests.find((g) => g.id === 'g2').invitedAt).toBeUndefined();
   expect((await stored()).guests.find((g) => g.id === 'g2').invitedVia).toBeUndefined();
   expect((await stored()).invitesSentAt ?? null).toBeNull();                  // the plan had none before
+  expect(await page.evaluate(() => (window.__NGW_TRACK__ || []).filter((t) => /^invite_sent/.test(t.event)))).toEqual([
+    { event: 'invite_sent', via: 'text', count: 1 },
+    { event: 'invite_sent_undone', via: 'text', count: 1 },
+  ]);
   await expect(block.locator('[data-invite-text-queue]')).toContainText('1 of 1: Jordan Ellis');
 });
 
@@ -211,7 +215,9 @@ test('?parts=old · one guest at a time: text a guest the batch would only email
   await text.click();
   await expect(maya).toContainText('Not invited yet');
   await maya.locator('[data-invite-one-mark]').click();
-  await expect(maya).toContainText('Invited by text');
+  // MIGRATED (coordinator ruling, 12/4/2026): a text is her mark, so the row
+  // says "texted by you" (lib/inviteBatch TEXTED_BY_YOU), not the phone tap.
+  await expect(maya).toContainText('Invited · texted by you');
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
   expect(saved.guests.find((g) => g.id === 'g1').invitedVia).toBe('text');
   // Undo, the same one edit: Maya is back to not invited.

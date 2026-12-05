@@ -168,6 +168,7 @@ test('the batch emails the unanswered, skips the recently nudged, and texts go i
   await expect(done).toHaveCount(0);
   await expect.poll(async () => (await saved(page)).guests.find((g) => g.id === 'g2').nudgedAt).toBeUndefined();
   await expect(block.locator('[data-nudge-text-queue]')).toContainText('1 of 1: Jordan Ellis');
+  expect((await nudgeTaps()).map((t) => t.event)).toEqual(['nudge_sent', 'nudge_text_sent', 'nudge_text_undone']);
   await one.click();
   await block.locator('[data-nudge-text-mark]').click();
   await expect(block).toContainText('That’s everyone with only a phone number.');
@@ -187,7 +188,9 @@ test('the batch emails the unanswered, skips the recently nudged, and texts go i
   await sheetSettled(page);
   await expect(page.locator('[data-guest-nudged="g1"]')).toHaveText(/^Nudged [A-Z][a-z]{2} \d{1,2} · emailed — Delivered$/, { timeout: 10_000 });
   const jordan = page.locator('[data-guest-nudged="g2"]');
-  await expect(jordan).toHaveText(/^Nudged [A-Z][a-z]{2} \d{1,2} · text opened on your phone$/);
+  // MIGRATED (coordinator ruling, 12/4/2026): a text is her mark, so the row
+  // says "texted by you" (lib/inviteBatch TEXTED_BY_YOU), not the phone tap.
+  await expect(jordan).toHaveText(/^Nudged [A-Z][a-z]{2} \d{1,2} · texted by you$/);
   await expect(jordan).not.toContainText(/sent/i);
   await expect(page.locator('[data-guest-nudged="g6"]')).toHaveCount(0);
 });
