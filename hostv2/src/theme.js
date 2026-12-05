@@ -12,6 +12,9 @@
 import { dark, light, carbonNeutral } from '@app/theme/palette';
 import { durations, easings } from '@app/design/motion';
 import { color as dsColor } from '@app/design/tokens';
+import { LINEN, DARK_TEXT } from './textInks.js';
+
+export { LINEN, DARK_TEXT };
 
 // Alpha helper — tints derive from doctrine anchors, never new hues.
 const tint = (hex, a) => {
@@ -98,29 +101,8 @@ export function applyStudioMatte(override) {
   // The text/status bundle has to move with the surfaces or the two disagree
   // — which is exactly the unreadable half-flip of 2026-09-27.
   const bundle = isLight ? light : dark;
-  // ── LIGHT IS WARM LINEN (owner, 11/22/2026: "Let's go with B with the C
-  // touches") ─────────────────────────────────────────────────────────────
-  // Direction B of the light theme study ("Warm Linen, Refined"). Ruling 25's
-  // warm canvas, made one warm-neutral system:
-  //   - two surfaces, not four: page = band #F1EEE8, warm-white panels #FFFEFB
-  //     with a real edge (#D9D1C4) and an umber lift;
-  //   - one secondary steel (--ink-soft = --steel-soft: they were ΔE 5.6
-  //     apart, one visible color under two names). The study's #3F5866 sat at
-  //     the meta gray's luminance (1.01:1), which the tier rule forbids
-  //     (lightModeClearsAA: two tiers a real luminance step apart, >=1.10), so
-  //     it is one step deeper, #34495A (1.23 from the meta gray);
-  //   - attention is umber on a HONEY chip, #5A3606 on #F2D894 (7.65:1). The
-  //     old #884E0B on its 10% tint sat at the meta text's lightness (1.03:1)
-  //     and read as dirty beige; the honey sits far above the canvas in
-  //     chroma, and the umber far below the meta in lightness;
-  //   - risk is a solid brick fill, #9B2A22 under white (7.64:1);
-  //   - steel stays the accent (ruling 25), --cta-grad untouched (ruling 29).
-  // Every value is gated by test/statusInkClearsItsTint.test.mjs.
-  const LINEN = {
-    page: '#F1EEE8', field: '#ECE8E0', panel: '#FFFEFB', line: '#D9D1C4',
-    ink: '#1B1814', steelInk: '#34495A', muted: '#5A534A',
-    ok: '#24603D', warn: '#5A3606', honey: '#F2D894', brick: '#9B2A22', progress: '#5E4E78',
-  };
+  // LIGHT IS WARM LINEN (owner, 11/22/2026): the values and their reasons
+  // live in textInks.js (LINEN), so the tests read the shipped values.
   // ── DARK STATUS INKS UNDER THE STEEL GLOW (audit 2, lane F, P1-1) ─────────
   // Ruling 30 brightened dark's gray text for the glow's top stop and left
   // the colored inks: the green, red and steel labels on their own tints read
@@ -185,7 +167,7 @@ export function applyStudioMatte(override) {
   // (α .30 steel over the sheet's #1E1F22) #849eb8 read 4.26, and 3.59 on the
   // amber chip tint; #98b2cc is 5.40 and 4.54. Host shell only: the shared
   // palette's textSecondary (CRA, DOCTRINE LOCKED in tokens.js) is untouched.
-  set('--ink-soft', isLight ? LINEN.steelInk : '#98b2cc');
+  set('--ink-soft', isLight ? LINEN.steelInk : DARK_TEXT.inkSoft);
   // --muted was aliased to the SAME textSecondary as --ink-soft (and both
   // sit in the steel-blue hue family) — indistinguishable from each other
   // and from the identity accent everywhere they appear together (e.g. the
@@ -232,7 +214,7 @@ export function applyStudioMatte(override) {
   // and 5.13. It still sits a real step under the new --ink-soft #98b2cc
   // (1.17 by luminance, was 1.12).
   // Linen (B): #5A534A, 6.54:1 on the page, 7.51 on a panel.
-  const mutedInk = isLight ? LINEN.muted : '#a0a2a6';
+  const mutedInk = isLight ? LINEN.muted : DARK_TEXT.muted;
   set('--muted', mutedInk);
   // --faint carries small text (section labels, form-field labels, chevrons). A
   // tint of the now-darker --muted base; α 0.98 keeps it AA on the tight band
@@ -454,7 +436,7 @@ export function applyStudioMatte(override) {
   // Light: The Day's eyebrows and "ongoing" read #6b6f74 on the light carbon
   // body #e4ecf3, 4.24:1 (design audit 2). They take --muted's light ink,
   // 4.55:1 there; dark is unchanged.
-  set('--carbon-muted', isLight ? mutedInk : bundle.textMuted);
+  set('--carbon-muted', isLight ? mutedInk : DARK_TEXT.carbonMuted);
   // ── THE CARBON PANEL (doctrine 02 § Gradients, the third of exactly three;
   // design batch 3, 11/21/2026). Was written inline on .day-node. It reads
   // the two carbon tokens above, so it follows the theme with them.
