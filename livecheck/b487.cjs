@@ -61,7 +61,7 @@ async function closeAll(p) { for (let i = 0; i < 4 && (await p.locator('.sheet[r
     if (err || !add) { await ctx.close(); continue; }
     const before = await stored(p); const runIds = Object.keys(before.foodGot || {}).filter((k) => before.foodGot[k]);
     await add.click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(700);
-    const rs = p.locator('[data-receipt-sheet][role="dialog"]'); const rsVis = await rs.isVisible().catch(() => false);
+    const rs = p.locator('[data-receipt-sheet]').last(); /* phone: role=dialog sheet; iPad/desktop: role=region pane */ const rsVis = await rs.isVisible().catch(() => false); const rsRole = await rs.getAttribute('role').catch(() => null);
     const label = await rs.getAttribute('aria-label').catch(() => null); const total = rs.getByLabel('Total on the receipt', { exact: true });
     const focused = await total.evaluate((e) => document.activeElement === e).catch(() => false); const pad = await total.getAttribute('inputmode').catch(() => null);
     const note = await rs.getByText('Includes tax and any coupons.', { exact: true }).isVisible().catch(() => false);
@@ -72,7 +72,7 @@ async function closeAll(p) { for (let i = 0; i < 4 && (await p.locator('.sheet[r
     const shareSum = shares.reduce((t, s) => t + Math.round(Number(s.replace(/[$,]/g, '')) * 100), 0);
     await p.screenshot({ path: `${OUT}/receipt-sheet-${w}.jpg`, type: 'jpeg', quality: 70 });
     rec(`R2 receipt sheet ${at}`, rsVis && label === 'Butcher receipt' && focused && pad === 'decimal' && note && saveOff0 === true && /For the party\s*\$47\.60/.test(party || '') && shares.length === runIds.length && shareSum === 4760,
-      { sheet: rsVis, label, totalFocused: focused, inputmode: pad, taxNote: note, saveOffBeforeTotal: saveOff0, party, shares: shares.length, runLines: runIds.length, shareSumCents: shareSum });
+      { sheet: rsVis, role: rsRole, label, totalFocused: focused, inputmode: pad, taxNote: note, saveOffBeforeTotal: saveOff0, party, shares: shares.length, runLines: runIds.length, shareSumCents: shareSum });
     await save.click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(900);
     const toast = await T(p.locator('.toast')); const n = (/· (\d+) items?/.exec(toast || '') || [])[1]; const N = n ? Number(n) : null;
     const fold = await T(sheet.locator('[data-run-fold]')); const ev = await stored(p);

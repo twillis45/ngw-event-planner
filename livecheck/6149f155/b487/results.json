@@ -1,0 +1,111 @@
+[
+ {
+  "k": "R1 Done at the store offers the receipt @390",
+  "ok": true,
+  "err": null,
+  "text": "Add the receipt total",
+  "lit": false,
+  "box": {
+   "w": 318,
+   "h": 46
+  }
+ },
+ {
+  "k": "R2 receipt sheet @390",
+  "ok": true,
+  "sheet": true,
+  "role": "dialog",
+  "label": "Butcher receipt",
+  "totalFocused": true,
+  "inputmode": "decimal",
+  "taxNote": true,
+  "saveOffBeforeTotal": true,
+  "party": "For the party $47.60",
+  "shares": 1,
+  "runLines": 1,
+  "shareSumCents": 4760
+ },
+ {
+  "k": "R3 saved: toast + fold @390",
+  "ok": true,
+  "toast": "Receipt $47.60 saved · 1 item Undo",
+  "N": 1,
+  "runLines": 1,
+  "fold": "✓1 bought · receipt $47.60 Show 12 left at Grocery Switch to Grocery",
+  "saved": [
+   {
+    "store": "Butcher",
+    "total": 60,
+    "notForParty": 12.4,
+    "lines": 1
+   }
+  ]
+ },
+ {
+  "k": "R4 Your money card says the same N @390",
+  "ok": true,
+  "card": "Butcher $60 Sat, Dec 5 · $12.40 wasn’t for the party · $47.60 for the party Covered 1 item: Chicken wings Edit Delete",
+  "cardN": 1,
+  "toastN": 1,
+  "err": null
+ },
+ {
+  "k": "R1 Done at the store offers the receipt @1194",
+  "ok": true,
+  "err": null,
+  "text": "Add the receipt total",
+  "lit": false,
+  "box": {
+   "w": 860,
+   "h": 46
+  }
+ },
+ {
+  "k": "R2 receipt sheet @1194",
+  "ok": true,
+  "sheet": true,
+  "role": "region",
+  "label": "Butcher receipt",
+  "totalFocused": true,
+  "inputmode": "decimal",
+  "taxNote": true,
+  "saveOffBeforeTotal": true,
+  "party": "For the party $47.60",
+  "shares": 1,
+  "runLines": 1,
+  "shareSumCents": 4760
+ },
+ {
+  "k": "R3 saved: toast + fold @1194",
+  "ok": true,
+  "toast": "Receipt $47.60 saved · 1 item Undo",
+  "N": 1,
+  "runLines": 1,
+  "fold": "✓1 bought · receipt $47.60 Show 12 left at Grocery Switch to Grocery",
+  "saved": [
+   {
+    "store": "Butcher",
+    "total": 60,
+    "notForParty": 12.4,
+    "lines": 1
+   }
+  ]
+ },
+ {
+  "k": "R4 Your money card says the same N @1194",
+  "ok": true,
+  "card": "Butcher $60 Sat, Dec 5 · $12.40 wasn’t for the party · $47.60 for the party Covered 1 item: Chicken wings Edit Delete",
+  "cardN": 1,
+  "toastN": 1,
+  "err": null
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0,
+  "abortedWrites": {
+   "POST o4511174955565056.ingest.us.sentry.io": 2
+  }
+ }
+]
