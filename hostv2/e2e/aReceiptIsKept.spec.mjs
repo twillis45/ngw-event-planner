@@ -12,7 +12,7 @@
 // total below what she typed is refused, and Save stays off. The list's own
 // receipt box writes the same record. Runs at the project's viewport (the
 // iPad pane is aReceiptOpensInThePane). Demo data; nothing sent.
-import { test, expect, settled, openSectionByName, quietDateIn, contrastOf } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, quietDateIn, contrastOf, layoutSettled } from './fixtures.mjs';
 
 const PLAN = { id: 'receipt-kept', name: 'Game night', type: 'Watch Party', createdAt: '2026-11-20', date: quietDateIn(30),
   guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], budget: [], timeline: [], vendors: [], totalBudget: 300, venueZip: '20707' };
@@ -39,7 +39,8 @@ const doneAt = async (page, sheet, store) => {
   await sheet.locator('[data-run-done]').click();
   await expect(sheet.locator('[data-run-fold]')).toBeVisible();
 };
-const tap44 = async (loc) => { const b = await loc.boundingBox(); expect(b.height).toBeGreaterThanOrEqual(44); expect(b.width).toBeGreaterThanOrEqual(44); };
+// Measured once the sheet holds still: mid-rise, a 44px box read 43.99999 (CI, 12/5/2026).
+const tap44 = async (loc) => { await layoutSettled(loc.page()); const b = await loc.boundingBox(); expect(b.height).toBeGreaterThanOrEqual(44); expect(b.width).toBeGreaterThanOrEqual(44); };
 const reads = async (loc) => { const c = await contrastOf(loc); expect(c.ratio, JSON.stringify(c)).toBeGreaterThanOrEqual(c.need); };
 const cents = (n) => Math.round(n * 100);
 const runCents = (ev, ids) => ids.reduce((t, id) => t + cents((ev.foodLocked || {})[id] || 0), 0);
