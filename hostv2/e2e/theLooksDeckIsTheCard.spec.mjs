@@ -2,7 +2,10 @@
 // r2-3 and R8, 12/4/2026) ─────────────────────────────────────────────────────
 // Design this page's colors are a deck of the invite card itself: the guest's
 // own page wearing each look, swiped side to side, opening on her look.
-//   - the card is at most 87% of its column (the whole card, 12/5/2026), its neighbors peeking in their own paper;
+//   - the card is the whole page, limited by width or by height (12/5/2026):
+//     limited by width, it is 85% of its column (83-87%); limited by height,
+//     its height is the room above the deck's controls (to the view's bottom
+//     less 16px) within 2px, and it is under 87% wide. Its neighbors peek in their own paper;
 //   - under it: the look's name, ‹ the dots ›, "Layout: Classic ⌄", "See them all";
 //   - every swipe has a tap (‹ ›), and on a keyboard ← → step and Enter uses;
 //   - one lit "Use <look>" while the card is not her look, 44px, 4.5:1; nothing
@@ -70,7 +73,7 @@ for (const theme of ['dark', 'light']) {
   });
 }
 
-test('the card is never above 87% of its column, its neighbors peek in their own paper, and every control is 44px', async ({ page }) => {
+test('the card is 85% of its column or the room\'s full height, its neighbors peek in their own paper, and every control is 44px', async ({ page }) => {
   await open(page, { inviteStyle: 'cloud-clay' });
   // Measured at rest: mid push-in (gk-push, a translate) the ‹ arrow read
   // 43.99994px wide under load, a rounding of the moving box, not its size
@@ -88,14 +91,26 @@ test('the card is never above 87% of its column, its neighbors peek in their own
     const small = [...d.querySelectorAll('button')].filter((b) => b.offsetParent).map((b) => ({ t: b.textContent.trim() || b.getAttribute('aria-label'), h: b.getBoundingClientRect().height, w: b.getBoundingClientRect().width }))
       .filter((b) => b.h < 44 || b.w < 44);
     const caps = [...d.querySelectorAll('*')].filter((el) => getComputedStyle(el).textTransform === 'uppercase').length;
-    return { ratio: card.width / (stage.width - 8), peeks, small, caps };
+    // Which limit binds: the card at 85% of its column, at the page's own
+    // height (the frame's unscaled height), either fits above the floor (width
+    // limits it) or does not (height limits it). Measured with the view at its top.
+    const view = d.closest('.view');
+    const frame = d.querySelector('.lk-card [data-preview-frame]').getBoundingClientRect();
+    const pageH = d.querySelector('.lk-card iframe[data-invite-preview]').offsetHeight;
+    const floor = Math.min(innerHeight, view ? view.getBoundingClientRect().bottom : innerHeight) - 16;
+    const controls = d.getBoundingClientRect().bottom - frame.bottom;
+    const at85 = 0.85 * (stage.width - 8) / 390 * pageH;
+    const limit = frame.top + at85 + controls <= floor ? 'width' : 'height';
+    return { ratio: card.width / (stage.width - 8), peeks, small, caps, limit, room: Math.round(floor - controls - frame.top), cardH: Math.round(frame.height), gap: Math.round((floor - controls - frame.top - frame.height) * 10) / 10, scrollTop: view ? view.scrollTop : 0 };
   });
-  // The whole card (owner, 12/5/2026) supersedes "85% of its column": the card
-  // is the guest's whole page scaled to the room, so where height is the limit
-  // it is narrower (66% at 390x844). It is never wider than 87%, and never under
-  // 150px (theWholeInviteShowsWhileYouDesign).
-  expect(m.ratio).toBeGreaterThan(0.3);
-  expect(m.ratio).toBeLessThan(0.87);
+  expect(m.scrollTop, 'measured at the top').toBe(0);
+  if (m.limit === 'width') {
+    expect(m.ratio, JSON.stringify(m)).toBeGreaterThan(0.83);
+    expect(m.ratio, JSON.stringify(m)).toBeLessThan(0.87);
+  } else {
+    expect(Math.abs(m.gap), 'the card is the room\'s full height above the controls ' + JSON.stringify(m)).toBeLessThanOrEqual(2);
+    expect(m.ratio, JSON.stringify(m)).toBeLessThan(0.87);
+  }
   // A December Thanksgiving: the occasion's palette, then the month's.
   expect(m.peeks.map((p) => p.look)).toEqual(['auto', 'forest-oxblood']);
   for (const p of m.peeks) expect(p.shown, JSON.stringify(m.peeks)).toBeGreaterThan(4);

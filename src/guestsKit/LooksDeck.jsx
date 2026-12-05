@@ -99,7 +99,7 @@ export default function LooksDeck({ ev, put, height }) {
   }, []);
 
   // The room the whole card gets: from its top to the bottom of the page's
-  // view, less the deck's controls under it, and most of the stage's width (the
+  // view, less the deck's controls under it, and 85% of the row, as before (the
   // next cards' edges still peek in). Read with the page at its top, and kept
   // while she scrolls, so the card never resizes under her finger.
   const room = useRef(null);
@@ -112,7 +112,7 @@ export default function LooksDeck({ ev, put, height }) {
       const bottom = Math.min(window.innerHeight, view ? view.getBoundingClientRect().bottom : window.innerHeight);
       room.current = bottom - f.top - below - 16;
     }
-    return { height: room.current, width: stage.current.clientWidth * 0.86 };
+    return { height: room.current, width: (stage.current.clientWidth - 8) * 0.85 };  // the row: the stage less its 4px padding each side
   }, []);
   const sized = cardBox ? { flexBasis: cardBox.width + 'px' } : undefined;
   const peekSized = cardBox ? { flexBasis: cardBox.width + 'px', height: cardBox.height } : undefined;
