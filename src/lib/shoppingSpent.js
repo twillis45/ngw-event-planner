@@ -96,57 +96,134 @@ const splittable = (it, event, got) => !!(it && !it.skipped && got[it.id] && !it
 const typedOnReceipt = (it, event, got) => !!(it && !it.skipped && got[it.id] && !it.friendBrings && !it.broughtByCommunity
   && !it.excludeFromFoodTotal && shoppingLineIsFirm(it, event) && shoppingLineCost(it) > 0);
 const dollars = (c) => '$' + (c % 100 === 0 ? String(c / 100) : (c / 100).toFixed(2));
+const toCents = (v) => Math.round(Number(String(v == null ? '' : v).replace(/[$,\s]/g, '')) * 100);
 
-/** What a receipt box would share across: the lines at an estimate, and the
- *  dollars already on the receipt at her own figure (taken off first). */
-export function receiptLines(event, plan) {
-  const ev = event || {};
+// ── A RECEIPT IS KEPT (owner designs R1–R4 and R6, 12/5/2026; solo host) ──────
+// event.foodReceipts [{ id, store, at, total, notForParty, lineIds }]: one entry
+// per receipt she saved. `lineIds` are the lines it covered: the ones it priced
+// (foodPaidFrom 'receipt') and the ones she typed, which it kept. A line is on
+// one receipt only, so a later receipt leaves those lines alone. No payer yet
+// (owner decision 7: co-hosts and helpers wait for sync).
+/** The saved receipts, oldest first. */
+export function foodReceiptsOf(event) {
+  const l = event && Array.isArray(event.foodReceipts) ? event.foodReceipts : [];
+  return l.filter((r) => r && r.id && Array.isArray(r.lineIds));
+}
+/** The saved receipt that covers any of these lines (a store run's), or null. */
+export function receiptFor(event, ids) {
+  const want = new Set(ids || []);
+  return foodReceiptsOf(event).find((r) => r.lineIds.some((id) => want.has(id))) || null;
+}
+// The plan as if receipt `id` had never priced its lines: they read their
+// estimates again, so an Edit re-shares them instead of keeping them as typed.
+function withoutReceipt(ev, id) {
+  const rec = id ? foodReceiptsOf(ev).find((r) => r.id === id) : null;
+  const locked = { ...(ev.foodLocked || {}) };
+  const real = { ...(ev.foodReal || {}) };
+  const from = { ...(ev.foodPaidFrom || {}) };
+  let n = 0;
+  if (rec) {
+    for (const lid of rec.lineIds) {
+      if (from[lid] !== 'receipt') continue;
+      delete locked[lid]; delete real[lid]; delete from[lid]; n += 1;
+    }
+  }
+  return { ev: rec ? { ...ev, foodLocked: locked, foodReal: real, foodPaidFrom: from } : ev, rec, n };
+}
+
+/** What a receipt would share across: the lines at an estimate, and the lines
+ *  (and dollars) already on it at her own figure, taken off first. `opts.lineIds`
+ *  scopes it to a store run; lines on another saved receipt are left out;
+ *  `opts.receiptId` is the receipt being edited (its own shares count again). */
+export function receiptLines(event, plan, opts) {
+  const o = opts || {};
+  const { ev } = withoutReceipt(event || {}, o.receiptId);
   const got = (ev.foodGot && typeof ev.foodGot === 'object') ? ev.foodGot : {};
-  const all = plan && Array.isArray(plan.list) ? plan.list : [];
-  const typedC = all.filter((it) => typedOnReceipt(it, ev, got)).reduce((t, it) => t + Math.round(shoppingLineCost(it) * 100), 0);
-  return { lines: all.filter((it) => splittable(it, ev, got)), typed: typedC / 100 };
+  const scope = Array.isArray(o.lineIds) ? new Set(o.lineIds) : null;
+  const taken = new Set(foodReceiptsOf(ev).filter((r) => r.id !== o.receiptId).flatMap((r) => r.lineIds));
+  const all = (plan && Array.isArray(plan.list) ? plan.list : []).filter((it) => it && (!scope || scope.has(it.id)) && !taken.has(it.id));
+  const kept = all.filter((it) => typedOnReceipt(it, ev, got));
+  const typedC = kept.reduce((t, it) => t + Math.round(shoppingLineCost(it) * 100), 0);
+  return { lines: all.filter((it) => splittable(it, ev, got)), kept, typed: typedC / 100, ev };
 }
 
 /**
- * receiptSplit(event, plan, amount) — ONE RECEIPT TOTAL FOR A STORE RUN (owner,
- * 12/2/2026). The amount is the WHOLE receipt. The bought lines she already has
- * a figure for (a typed price, a line she added) are on it too, so their amounts
- * come off first (shopping package, 12/4/2026: a full receipt was counting a
- * typed line twice). The rest is shared across the ticked lines still at an
- * estimate, in proportion to their estimates, to the cent (the largest line
- * takes the rounding), and each is written as what she paid: the same
- * foodLocked + foodReal receipt a typed row price writes.
- * Returns { ids, patch, typed, refused }. `typed` is the dollars taken off
- * first. ids is empty, and patch carries no change, when there is nothing to
- * split, no usable amount, or the amount does not cover what she already typed;
- * in that last case `refused` says why in plain words.
+ * receiptSplit(event, plan, amount, opts) — ONE RECEIPT TOTAL FOR A STORE RUN
+ * (owner, 12/2/2026). The amount is the WHOLE receipt. The part that wasn't for
+ * the party (`opts.notForParty`, R2 12/5/2026) comes off first, then the bought
+ * lines she already has a figure for (a typed price, a line she added: shopping
+ * package, 12/4/2026: a full receipt was counting a typed line twice). The rest
+ * is shared across the ticked lines still at an estimate, in proportion to
+ * their estimates, to the cent (the largest line takes the rounding), and each
+ * is written as what she paid: the same foodLocked + foodReal receipt a typed
+ * row price writes. `opts.lineIds` keeps it to one store run (R2: only this
+ * run's lines share); without it, every bought line on the list.
+ * Returns { ids, patch, typed, forParty, kept, refused, empty }. ids is empty,
+ * and patch carries no change, when there is nothing to split (`empty`), no
+ * usable amount, or the amount does not cover what she already typed; in that
+ * last case `refused` says why in plain words.
  */
-export function receiptSplit(event, plan, amount) {
-  const ev = event || {};
+export function receiptSplit(event, plan, amount, opts) {
+  const o = opts || {};
+  const { lines, kept, typed, ev } = receiptLines(event, plan, o);
   const locked = { ...(ev.foodLocked || {}) };
   const real = { ...(ev.foodReal || {}) };
   // Where a paid figure came from: 'receipt' for an allocation, so a surface
   // can say "from your receipt" and never pass it off as a typed price.
   const from = { ...(ev.foodPaidFrom || {}) };
-  const none = (extra) => ({ ids: [], patch: { foodLocked: locked, foodReal: real, foodPaidFrom: from }, typed: typedC / 100, ...extra });
-  const { lines, typed } = receiptLines(ev, plan);
   const typedC = Math.round(typed * 100);
-  const total = Math.round(Number(String(amount == null ? '' : amount).replace(/[$,\s]/g, '')) * 100);
-  if (!(total > 0) || !lines.length) return none();
-  const restC = total - typedC;
+  const total = toCents(amount);
+  const notC = Math.max(0, toCents(o.notForParty) || 0);
+  const forC = total - notC;
+  const base = { typed: typedC / 100, kept: kept.map((it) => it.id), total: total > 0 ? total / 100 : 0, notForParty: notC / 100, forParty: forC > 0 ? forC / 100 : 0 };
+  const none = (extra) => ({ ids: [], patch: { foodLocked: locked, foodReal: real, foodPaidFrom: from }, ...base, ...extra });
+  if (!lines.length) return none({ empty: true });
+  if (!(total > 0)) return none();
+  if (forC <= 0) {
+    return none({ refused: `${dollars(notC)} not for the party is the whole receipt${notC > total ? ' and more' : ''}, which leaves nothing for the party. Check the amounts.` });
+  }
+  const restC = forC - typedC;
   if (restC <= 0) {
     const n = lines.length;
+    const what = notC > 0 ? `${dollars(forC)} for the party` : dollars(total);
     return none({ refused: restC < 0
-      ? `${dollars(total)} is less than the ${dollars(typedC)} you already entered for items on this list. Check the receipt total.`
-      : `${dollars(total)} is what you already entered for items on this list, which leaves nothing for the other ${n === 1 ? 'item' : n + ' items'}. Check the receipt total.` });
+      ? `${what} is less than the ${dollars(typedC)} you already entered for items on this list. Check the receipt total.`
+      : `${what} is what you already entered for items on this list, which leaves nothing for the other ${n === 1 ? 'item' : n + ' items'}. Check the receipt total.` });
   }
   const weights = lines.map(shoppingLineCost);
   const sum = weights.reduce((a, b) => a + b, 0);
-  const cents = weights.map((w) => Math.floor((restC * w) / sum));
+  const shares = weights.map((w) => Math.floor((restC * w) / sum));
   const big = weights.indexOf(Math.max(...weights));
-  cents[big] += restC - cents.reduce((a, b) => a + b, 0);
-  lines.forEach((it, i) => { locked[it.id] = cents[i] / 100; real[it.id] = true; from[it.id] = 'receipt'; });
-  return { ids: lines.map((it) => it.id), patch: { foodLocked: locked, foodReal: real, foodPaidFrom: from }, typed: typedC / 100 };
+  shares[big] += restC - shares.reduce((a, b) => a + b, 0);
+  lines.forEach((it, i) => { locked[it.id] = shares[i] / 100; real[it.id] = true; from[it.id] = 'receipt'; });
+  return { ...base, ids: lines.map((it) => it.id), patch: { foodLocked: locked, foodReal: real, foodPaidFrom: from } };
+}
+
+/**
+ * receiptSave(event, plan, { id, store, at, total, notForParty, lineIds }) —
+ * shares the receipt (receiptSplit) and keeps it as a record, in ONE patch, so
+ * the app's normal edit (patchEvent) saves it and its Undo takes it back. An
+ * existing id is an Edit: it re-shares across the same lines and keeps its day.
+ * Returns { ok, patch, record, ids, forParty } or { ok: false, refused, empty }.
+ */
+export function receiptSave(event, plan, rec) {
+  const r0 = rec || {};
+  const old = foodReceiptsOf(event).find((x) => x.id === r0.id) || null;
+  const r = receiptSplit(event, plan, r0.total, { lineIds: r0.lineIds, notForParty: r0.notForParty, receiptId: old ? old.id : undefined });
+  if (!r.ids.length) return { ok: false, refused: r.refused || null, empty: !!r.empty, forParty: r.forParty, typed: r.typed };
+  const record = { id: r0.id, store: r0.store || null, at: old ? old.at : (r0.at || null), total: r.total, notForParty: r.notForParty,
+    lineIds: [...r.ids, ...r.kept] };
+  const list = foodReceiptsOf(event);
+  const foodReceipts = old ? list.map((x) => (x.id === old.id ? record : x)) : [...list, record];
+  return { ok: true, patch: { ...r.patch, foodReceipts }, record, ids: r.ids, forParty: r.forParty };
+}
+
+/** receiptDelete(event, id) — drops the record and puts the lines it priced back
+ *  to their estimates (a price she typed since stays). Returns { patch, n }. */
+export function receiptDelete(event, id) {
+  const { ev, rec, n } = withoutReceipt(event || {}, id);
+  if (!rec) return { patch: {}, n: 0 };
+  return { patch: { foodLocked: ev.foodLocked, foodReal: ev.foodReal, foodPaidFrom: ev.foodPaidFrom, foodReceipts: foodReceiptsOf(event).filter((x) => x.id !== id) }, n, record: rec };
 }
 
 /**

@@ -9682,8 +9682,10 @@ input[data-cue], textarea[data-cue]{ outline:revert-layer; border-color:color-mi
 .frow.got .r-sub b{color:var(--muted)}
 
 .fopen{margin:var(--sp-1) 0 var(--sp-2); border:1px solid var(--line); border-radius:var(--r-lg); background:var(--bg);
-  overflow:clip; scroll-margin-top:var(--sp-2)}
-.fo-bar{position:sticky; top:calc(-1 * var(--sheet-pad-t, 0px)); z-index:2; display:flex; align-items:center; gap:var(--sp-1); min-height:52px;
+  overflow:clip; scroll-margin-top:calc(var(--sp-2) + var(--pinned-below, 0px))}
+/* --pinned-below: the bottom of a bar already pinned in this block (the trim
+   gap, shoppingList.css), so this one pins under it instead of hidden by it. */
+.fo-bar{position:sticky; top:calc(var(--pinned-below, 0px) - var(--sheet-pad-t, 0px)); z-index:2; display:flex; align-items:center; gap:var(--sp-1); min-height:52px;
   padding:0 4px 0 0; background:var(--bg); border-bottom:1px solid var(--line-soft)}
 .fopen-bring .fo-bar{padding-left:var(--sp-4)}
 .fo-bar .fcheck-hit{min-height:52px; padding-top:var(--sp-3)}
