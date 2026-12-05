@@ -17,10 +17,10 @@ test(`Search "${word}" lands on Food, drinks & supplies`, async ({ page }) => {
   }, EV);
   await page.goto('?elegant=1');
   await settled(page);
-  // The new shell's phone keeps Search on Your plan (flip triage, door): the
-  // tab, then its search row, as she would.
+  // The new shell's phone: Search is the round button at the top right of
+  // every tab (owner, 12/4/2026), on Your plan as on the rest.
   await goToStage(page, 'Your plan');
-  await page.locator('[data-yp-search]').click();
+  await page.locator('[data-phone-search]').click();
   await page.getByRole('combobox', { name: 'Search places and plans' }).fill(word);
   const row = page.locator('.palette-row', { hasText: 'Food, drinks & supplies' });
   await expect(row).toHaveCount(1);

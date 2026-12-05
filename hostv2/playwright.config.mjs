@@ -30,6 +30,8 @@ const SELF_PINNED = [
   '**/theSweepHoldsTheShell.spec.mjs',
   // Its own viewports, 390 and 1194 (her edited words survive a voice tap; Copy waits like Send, invite audit 12/4/2026).
   '**/theInviteKeepsHerWordsAndItsGate.spec.mjs',
+  // Its own viewports, 390 and 1194 (one Search button on every phone tab, owner-approved renders 12/4/2026).
+  '**/thePhoneHasOneSearchButton.spec.mjs',
   // Its own viewports, 390 and 1194 (a text counts when she marks it sent, renders r2-7, 12/4/2026).
   '**/aTextCountsWhenSheMarksItSent.spec.mjs',
   // Its own viewports, 390 and 1194 (a texted invite carries her own link, owner GO 12/5/2026).
