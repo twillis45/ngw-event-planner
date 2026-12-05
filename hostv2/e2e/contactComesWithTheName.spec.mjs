@@ -26,6 +26,7 @@ const EV = {
   plusOnePolicy: 'plus_one_ok', kidsPolicy: 'adults_only', rsvpDeadline: '2099-12-20', vendors: [], budget: [], timeline: [], guests: [],
 };
 const PASTE = ['Sam Ortiz, (240) 555-0142', 'Pat Kim\tpat.kim@example.com', 'Riley and Jo Park, 240-555-0177', 'Alex Moss, 240-555-01'];
+const PASTE_SPACE = ['Ana Diaz ana@example.com', 'Ben Lee 555-0142'];
 
 const boot = async (page, [w, h], ev = EV, { theme = 'dark', query = '' } = {}) => {
   await page.setViewportSize({ width: w, height: h });
@@ -113,6 +114,26 @@ for (const vp of [[390, 844], [1194, 834]]) {
       ['Riley Park', '', '(240) 555-0177'],
       ['Jo Park', '', ''],
       ['Alex Moss', '', '240-555-01'],
+    ]);
+  });
+
+  // Live check of v2026.12.05.15 (4 of 4): with a space and no comma, the
+  // contact was saved inside the name. The owner's exact lines.
+  test(`4b. a name with its email or phone after a space, no comma · ${at}`, async ({ page }) => {
+    await boot(page, vp, { ...EV, guests: [{ id: 'g0', name: 'Dana Wu', rsvp: '', email: 'dana.wu@example.com' }] });
+    const kit = kitOf(page);
+    await kit.getByRole('button', { name: 'Add names' }).first().click();
+    const sheet = page.locator('.gk-sheet').last();
+    await sheet.locator('#addname').fill(PASTE_SPACE.join('\n'));
+    const preview = sheet.locator('[data-paste-preview] .row');
+    await expect(preview).toHaveCount(2);
+    await expect(preview.nth(0).locator('.nm')).toHaveText(/^Ana Diaz\s*ana@example\.com$/);
+    await expect(preview.nth(1)).toContainText('555-0142: that number looks short');
+    await expect(sheet.locator('[data-paste-preview]')).not.toContainText('no email or phone yet');
+    await sheet.getByRole('button', { name: 'Add 2 guests' }).click();
+    await expect.poll(async () => (await saved(page)).slice(1).map((g) => [g.name, g.email || '', g.phone || ''])).toEqual([
+      ['Ana Diaz', 'ana@example.com', ''],
+      ['Ben Lee', '', '555-0142'],
     ]);
   });
 

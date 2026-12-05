@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-05",
+    "through": "v2026.12.05.99",
+    "headline": "A pasted email or phone saves apart from the name, with or without a comma",
+    "bullets": [
+      "Pasting a name with an email or phone after it now saves them separately, with or without a comma. “Ana Diaz ana@example.com” adds Ana Diaz with her email, and a name with a number in it, like “Table 4”, stays as typed."
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "through": "v2026.12.05.15",
     "headline": "A guest’s email or phone goes in with their name",
     "bullets": [
