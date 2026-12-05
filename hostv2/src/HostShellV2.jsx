@@ -211,7 +211,7 @@ import { deriveEventCompressionSummary } from '@app/lib/workflowCompression';
 import { buildDayBeforePlan } from '@app/lib/dayBefore';
 import { resolveRoute } from '@app/lib/routeResolver';
 import { hostSpending } from '@app/lib/hostSpending';
-import { shoppingLineCost, shoppingLineIsFirm, receiptSplit, receiptLines, groupMoney, paidFromReceipt, paidFromTyped } from '@app/lib/shoppingSpent';
+import { shoppingLineCost, shoppingLineIsFirm, receiptLines, receiptSave, receiptDelete, receiptFor, foodReceiptsOf, groupMoney, paidFromReceipt, paidFromTyped } from '@app/lib/shoppingSpent';
 import { formatCurrency, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan } from '@app/lib/vendorMoney';
@@ -223,6 +223,7 @@ import { serviceStyle } from '@app/lib/serviceStyle';
 import { marketFor } from '@app/lib/marketFor';
 import { metroForPlace } from '@app/lib/metroForPlace';
 import CostSplitSheet, { splitRowSub } from './CostSplitSheet.jsx';
+import ReceiptSheet from './ReceiptSheet.jsx';
 import FamilyLinkSheet from './FamilyLinkSheet.jsx';
 import CalendarSheet from './CalendarSheet.jsx';
 import RemindersSheet, { hasDayReminders } from './RemindersSheet.jsx';
@@ -866,6 +867,23 @@ function holdOpenCard() {
 
 function Panel({ on, children }) {
   return on ? <div className="panel">{children}</div> : <>{children}</>;
+}
+
+// TWO BARS PINNED IN ONE SCROLLER (live check v2026.12.05.2, 390): a bar
+// pinned inside a block that already has a pinned bar must pin under it, not
+// at the same top, or the outer one (drawn over it) hides it whole. The outer
+// bar's height is the one thing CSS cannot know, so it publishes it on its
+// block as --pinned-h; the inner bars' `top` reads it (shoppingList.css).
+// Stable, so React runs it once per mount and its cleanup on unmount.
+function publishPinnedHeight(el) {
+  const block = el && el.parentElement;
+  if (!block) return undefined;
+  const put = () => block.style.setProperty('--pinned-h', el.offsetHeight + 'px');
+  put();
+  if (typeof ResizeObserver === 'undefined') return () => block.style.removeProperty('--pinned-h');
+  const ro = new ResizeObserver(put);
+  ro.observe(el);
+  return () => { ro.disconnect(); block.style.removeProperty('--pinned-h'); };
 }
 
 // ── Sheet hero (host request 2026-07-11) — the ONE pattern every count-bearing
@@ -3804,6 +3822,9 @@ export default function HostShellV2() {
   const [paymentEntry, setPaymentEntry] = useState(null);
   const [receiptDraft, setReceiptDraft] = useState(''); // the list's one receipt total, while it is typed
   const [receiptRefused, setReceiptRefused] = useState(''); // why that total can't be shared, in plain words
+  // The receipt sheet's draft (owner designs R1–R4, 12/5/2026): { open, key, from, receiptId, store, lineIds,
+  // total, notOn, not }. Done closes it and keeps the draft for the same run, as the box's own draft does.
+  const [rcpt, setRcpt] = useState(null);
   const [storeMenuOpen, setStoreMenuOpen] = useState(false); // the list's "All stores ⌄" menu
   // THREE PANES ON AN iPAD (approved renders, 12/4/2026; UX_13): at iPad
   // landscape and wider in the new shell's side layout, an opened shopping item
@@ -6266,6 +6287,8 @@ export default function HostShellV2() {
   const [sheet, setSheet] = useState(() => (OPEN_ON_LOAD === 'invite-design' && partsNew && guestsKitOn ? { kind: 'guests-kit', page: 'invite' }
     : OPEN_ON_LOAD === 'trim' ? { kind: 'food', legacy: true }
     : OPEN_ON_LOAD ? { kind: OPEN_ON_LOAD } : null));   // deep-link landing: {kind, focus}
+  // The receipt sheet (R2) closes with the sheet under it; its draft stays.
+  useEffect(() => { setRcpt((cur) => (cur && cur.open ? { ...cur, open: false } : cur)); }, [sheet && sheet.kind]); // eslint-disable-line react-hooks/exhaustive-deps
   // (Here, after `sheet`: an effect reading state declared later crashes the shell at boot.)
   // THE DECIDED LINE CLEARS ON HER NEXT ACTION (owner, render 2, 11/24/2026):
   // any tap or key outside the line itself. Tab and Shift only move focus (to
@@ -9282,8 +9305,80 @@ export default function HostShellV2() {
   const boughtPayableLines = () => ((foodPlan && foodPlan.list) || []).filter((it) => it && !it.skipped
     && (event.foodGot || {})[it.id] && !it.friendBrings && !it.broughtByCommunity && !it.excludeFromFoodTotal && !it.added
     && shoppingLineCost(it) > 0);
-  // ONE RECEIPT TOTAL for a store run: shared across the ticked lines still at an
-  // estimate, by their estimates, to the cent (lib/shoppingSpent receiptSplit).
+  // ── A RECEIPT IS KEPT (owner designs R1–R4 and R6, 12/5/2026; solo host) ──
+  // ONE WRITE PATH for every receipt: the run's sheet, its Edit from Your money,
+  // and the list's own box below all save through writeReceipt, which shares
+  // the total (lib/shoppingSpent receiptSplit) and keeps the record
+  // (event.foodReceipts) in one patchEvent, so the normal Undo takes back both.
+  const itemsWord = (n) => n + (n === 1 ? ' item' : ' items');
+  // What one receipt covers, said ONE way: every line on it, a line she typed
+  // herself included. The save toast and its Receipts card both say this, so
+  // they can't count differently (owner 12/5/2026).
+  const receiptCovers = (rec) => itemsWord(rec.lineIds.length);
+  const writeReceipt = ({ id, store, total, notForParty, lineIds }) => {
+    const r = receiptSave(event, foodPlan, { id: id || 'rc-' + randomId(8), store: store || null, at: new Date().toISOString(), total, notForParty: notForParty || 0, lineIds });
+    if (r.ok) patchEvent(r.patch, 'Receipt ' + fmt(r.forParty) + ' saved · ' + receiptCovers(r.record));
+    return r;
+  };
+  const openReceipt = ({ key, from, store, lineIds, rec }) => {
+    if (from === 'run') setFoodTune(null);
+    setRcpt((cur) => (cur && cur.key === key && !rec ? { ...cur, open: true }
+      : { open: true, key, from, store, lineIds, receiptId: rec ? rec.id : null,
+        total: rec ? paidText(rec.total) : '', notOn: !!(rec && rec.notForParty > 0), not: rec && rec.notForParty > 0 ? paidText(rec.notForParty) : '' }));
+  };
+  const saveReceiptDraft = () => {
+    if (!rcpt) return;
+    const r = writeReceipt({ id: rcpt.receiptId, store: rcpt.store, total: rcpt.total, notForParty: rcpt.notOn ? rcpt.not : 0, lineIds: rcpt.lineIds });
+    if (r.ok) setRcpt(null);
+  };
+  const deleteReceipt = (rec) => {
+    const d = receiptDelete(event, rec.id);
+    patchEvent(d.patch, 'Receipt deleted · ' + itemsWord(d.n) + ' back to their estimates');
+  };
+  // The part of a receipt that was for the party, to the cent.
+  const receiptParty = (rec) => roundCurrency((Number(rec.total) || 0) - (Number(rec.notForParty) || 0));
+  // "Add the receipt total" under a finished run (R1): quiet, never lit, and only
+  // while the run has a bought line at an estimate and no receipt of its own.
+  const runReceiptAdd = (runKey, runName, runIds) => {
+    if (receiptFor(event, runIds) || !receiptLines(event, foodPlan, { lineIds: runIds }).lines.length) return null;
+    const here = !!(rcpt && rcpt.open && rcpt.key === runKey);
+    return (
+      <button type="button" className="run-receipt" data-run-receipt aria-current={here && shopPanes ? 'true' : undefined}
+        onClick={() => openReceipt({ key: runKey, from: 'run', store: runName, lineIds: runIds })}>Add the receipt total</button>
+    );
+  };
+  // R4: one card per receipt in Your money, with Edit and Delete.
+  const receiptCards = () => {
+    const list = foodReceiptsOf(event);
+    if (!list.length) return null;
+    const byId = new Map(((foodPlan && foodPlan.list) || []).map((it) => [it.id, it]));
+    return (
+      <section className="rc-list" data-receipts>
+        <h3 className="pe-h">Receipts</h3>
+        {list.map((rec) => {
+          const store = rec.store || 'Shopping list';
+          let day = '';
+          try { day = rec.at ? new Date(rec.at).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : ''; } catch { day = ''; }
+          const names = rec.lineIds.map((id) => byId.get(id)).filter(Boolean).map((it) => it.short || it.item);
+          return (
+            <div className="rc-card" key={rec.id} data-receipt-card={rec.id}>
+              <div className="rc-top"><b className="rc-store">{store}</b><b className="rc-total">{fmt(rec.total)}</b></div>
+              <p className="rc-sub">{[day, rec.notForParty > 0 ? fmt(rec.notForParty) + ' wasn’t for the party · ' + fmt(receiptParty(rec)) + ' for the party' : null].filter(Boolean).join(' · ')}</p>
+              <p className="rc-sub">Covered {receiptCovers(rec)}{names.length ? ': ' + names.join(', ') : ''}</p>
+              <div className="rc-acts">
+                <button type="button" className="mini" aria-label={'Edit the ' + store + ' receipt'}
+                  onClick={() => openReceipt({ key: 'edit:' + rec.id, from: 'money', store: rec.store, lineIds: rec.lineIds, rec })}>Edit</button>
+                <button type="button" className="mini" aria-label={'Delete the ' + store + ' receipt'} onClick={() => deleteReceipt(rec)}>Delete</button>
+              </div>
+            </div>
+          );
+        })}
+      </section>
+    );
+  };
+  // ONE RECEIPT TOTAL for the list: shared across the ticked lines still at an
+  // estimate, by their estimates, to the cent (lib/shoppingSpent receiptSplit),
+  // through the same writeReceipt as the run's sheet.
   // Shown only when there are two or more to share across.
   const receiptBlock = () => {
     if (!foodPlan) return null;
@@ -9292,11 +9387,9 @@ export default function HostShellV2() {
     if (n < 2) return null;
     const est = probe.lines.reduce((t, it) => t + shoppingLineCost(it), 0);
     const apply = () => {
-      const r = receiptSplit(event, foodPlan, receiptDraft);
+      const r = writeReceipt({ store: null, total: receiptDraft });
       if (r.refused) { setReceiptRefused(r.refused); return; }
-      if (!r.ids.length) return;
-      const amt = Number(String(receiptDraft).replace(/[$,\s]/g, ''));
-      patchEvent(r.patch, 'Receipt ' + fmt(amt) + ' shared across ' + r.ids.length + ' items — each now reads what you paid.');
+      if (!r.ok) return;
       setReceiptDraft(''); setReceiptRefused('');
     };
     return (
@@ -24669,7 +24762,7 @@ export default function HostShellV2() {
                   const gap = trimGap(money);
                   if (!gap) return null;
                   return (
-                    <div className={'trim-gap ' + gap.state} data-trim-gap={gap.state} role="status" aria-live="polite">
+                    <div ref={publishPinnedHeight} className={'trim-gap ' + gap.state} data-trim-gap={gap.state} role="status" aria-live="polite">
                       <div className="tg-t">
                         <b>{gap.head}</b>
                         <span className="tg-s">{gap.sub}</span>
@@ -25654,7 +25747,17 @@ export default function HostShellV2() {
                         // (owner, render 8; slice 4 step 13).
                         if (!reopened.isOpen('shop:all', shopTally.done) && shopTally.done
                           && !items.some(it => it.id === sheet.focus || it.id === foodTune)) {
-                          return <DoneFold all text={`All ${shopTally.total} bought`} onOpen={() => reopened.reopen('shop:all')} />;
+                          const allFold = <DoneFold all text={`All ${shopTally.total} bought`} onOpen={() => reopened.reopen('shop:all')} />;
+                          if (!shopStore) return allFold;
+                          // The last run's receipt is offered here too (R1).
+                          const ids = items.map((it) => it.id);
+                          const rec = receiptFor(event, ids);
+                          return (
+                            <div data-run-fold>
+                              {rec ? <DoneFold all text={`All ${shopTally.total} bought · receipt ${fmt(receiptParty(rec))}`} onOpen={() => reopened.reopen('shop:all')} /> : allFold}
+                              {runReceiptAdd('run:' + shopStore, runName, ids)}
+                            </div>
+                          );
                         }
                         if (!shopStore) return groupRows;
                         // ── THE RUN FOLDS WHEN IT'S DONE (slice 4, approved renders) ──
@@ -25671,9 +25774,11 @@ export default function HostShellV2() {
                             }
                             return null;
                           })();
+                          const runRec = receiptFor(event, items.map((it) => it.id));
                           return (
                             <div data-run-fold>
-                              <DoneFold all text={`${items.length} bought at ${runName}`} showLabel="Show" onOpen={() => reopened.reopen(runKey)} />
+                              <DoneFold all text={runRec ? `${items.length} bought · receipt ${fmt(receiptParty(runRec))}` : `${items.length} bought at ${runName}`} showLabel="Show" onOpen={() => reopened.reopen(runKey)} />
+                              {runReceiptAdd(runKey, runName, items.map((it) => it.id))}
                               {nextStore ? (
                                 <div className="run-next" data-run-next>
                                   <span className="rn-t">{nextStore.left} left at {nextStore.name}</span>
@@ -25705,7 +25810,8 @@ export default function HostShellV2() {
                           </>
                         );
                       })()}
-                      {receiptBlock()}
+                      {/* In a store run the run's own receipt (R1) is the way in. */}
+                      {shopStore ? null : receiptBlock()}
                     </>
                   );
                 })()}
@@ -27286,6 +27392,7 @@ export default function HostShellV2() {
                     </div>
                   )}
                   </Panel>
+                  {foodReceiptsOf(event).length ? <Panel on={panels}>{receiptCards()}</Panel> : null}
                   {/* MONEY COMING IN · SPONSORS (owner pick B, 11/21/2026). Pledged
                       vs in hand, kept apart from what you spend: nothing here is
                       read by hostSpending, so it never lowers a total above. */}
@@ -29212,6 +29319,15 @@ export default function HostShellV2() {
                 drawn here: after the scroller, before the footer bar, in flow. */}
             {shellOn && <div className="sheet-line" data-sheet-line ref={setSheetLineSlot} />}
             {pinnedBar}
+            {/* THE RECEIPT (R2): over the list or Your money on a phone; the detail
+                pane beside the list on an iPad's three panes (UX_13). */}
+            {rcpt && rcpt.open && foodPlan && (rcpt.from === 'money' ? sheet.kind === 'budget' : sheet.kind !== 'budget') && !(rcpt.from === 'run' && shopPanes && foodTune) && (
+              <ReceiptSheet event={event} plan={foodPlan} draft={rcpt} pane={rcpt.from === 'run' && shopPanes}
+                onChange={(p) => setRcpt((cur) => (cur ? { ...cur, ...p } : cur))}
+                onSave={saveReceiptDraft}
+                onDone={() => setRcpt((cur) => (cur ? { ...cur, open: false } : cur))}
+                onCancel={() => setRcpt(null)} />
+            )}
           </div>
         </>
       )}
