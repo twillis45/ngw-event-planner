@@ -90,3 +90,65 @@
 .trim-gap.inside { border-color:var(--ok); }
 .trim-gap.inside b { color:var(--ok); }
 .trim-gap > button { flex:0 0 auto; }
+
+/* ── A receipt is kept (owner designs R1–R4 and R6, 12/5/2026) ─────────────
+   R1: under a finished run, "Add the receipt total" is its own quiet line,
+   never lit. R2: the receipt sheet rises over the list (a grabber and Done)
+   or, on an iPad's three panes, is the detail pane (.fo-pane, above). R4:
+   one card per receipt in Your money. Tokens only; no new colors. */
+.run-receipt { display:flex; align-items:center; width:100%; min-height:var(--tap-min); margin:0; padding:0 2px;
+  border:0; border-top:1px solid var(--line-soft); background:none; font:inherit; font-size:var(--t-row-sub); font-weight:600;
+  color:var(--steel-soft); text-align:left; cursor:pointer; }
+.run-receipt[aria-current="true"] { background:var(--bg-band); border-radius:var(--r-sm); }
+.rs-layer { position:absolute; inset:0; z-index:60; }
+.rs-scrim { position:absolute; inset:0; background:var(--scrim); }
+.rsheet { position:absolute; left:0; right:0; bottom:0; max-height:calc(100% - var(--sp-6)); display:flex; flex-direction:column;
+  background-color:var(--sheet-ground); border-top:1px solid var(--line); border-radius:16px 16px 0 0;
+  padding:var(--sp-2) max(var(--sp-5), var(--safe-r, 0px)) max(var(--sp-4), env(safe-area-inset-bottom)) max(var(--sp-5), var(--safe-l, 0px));
+  box-sizing:border-box; animation:rs-rise 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes rs-rise { from { transform:translateY(24px); opacity:0; } to { transform:none; opacity:1; } }
+@media (prefers-reduced-motion: reduce) { .rsheet { animation:none; } }
+.rs-grabber { width:36px; height:4px; border-radius:2px; background:var(--muted); opacity:.5; margin:0 auto var(--sp-2); touch-action:none; }
+.rs-head { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); touch-action:none; user-select:none; -webkit-user-select:none; }
+.rs-title { min-width:0; font-size:var(--t-row); font-weight:700; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rs-scroll { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+.rs-foot { flex:0 0 auto; padding-top:var(--sp-3); }
+.rs-foot .rs-save { display:block; width:100%; min-height:var(--tap-min); }
+.rs-content { display:grid; gap:var(--sp-3); padding:var(--sp-2) 0; }
+.rs-field { display:grid; gap:var(--sp-1); justify-items:start; }
+.rs-l { font-size:var(--t-row-sub); font-weight:600; color:var(--ink); }
+.rs-box input { width:9em; font-size:20px; font-weight:700; }
+.rs-fine { margin:calc(-1 * var(--sp-2)) 0 0; color:var(--muted); }
+.rs-switch { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); width:100%; min-height:var(--tap-min);
+  padding:0; border:0; background:none; color:var(--ink); font:inherit; font-size:var(--t-row); text-align:left; cursor:pointer; }
+.rs-sw { flex:0 0 auto; position:relative; width:51px; height:31px; border-radius:var(--r-pill); background:var(--bg-band); border:1px solid var(--line); box-sizing:border-box;
+  transition:background-color 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+.rs-sw > i { position:absolute; top:2px; left:2px; width:25px; height:25px; border-radius:50%; background:var(--ink-soft);
+  transition:transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+.rs-switch[aria-checked="true"] .rs-sw { background:var(--steel); border-color:var(--steel); }
+.rs-switch[aria-checked="true"] .rs-sw > i { transform:translateX(20px); background:var(--on-steel); }
+.rs-party { display:flex; align-items:baseline; justify-content:space-between; gap:var(--sp-3); padding:var(--sp-3) 0;
+  border-top:1px solid var(--line-soft); border-bottom:1px solid var(--line-soft); }
+.rs-pl { font-size:var(--t-row); font-weight:600; color:var(--ink); }
+.rs-pa { font-size:22px; font-weight:800; color:var(--ink); font-variant-numeric:tabular-nums; }
+.rs-note { margin:0; color:var(--ink); font-size:var(--t-row-sub); }
+.rs-sec { display:grid; }
+.rs-h { margin:0 0 var(--sp-1); font-size:var(--t-row-sub); font-weight:700; color:var(--ink); }
+.rs-row { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); min-height:var(--tap-min); border-top:1px solid var(--line-soft); }
+.rs-n { min-width:0; display:grid; gap:2px; font-weight:600; color:var(--ink); }
+.rs-est { font-size:var(--t-row-sub); font-weight:500; color:var(--muted); }
+.rs-amt { flex:0 0 auto; font-weight:650; color:var(--ink); font-variant-numeric:tabular-nums; }
+.rs-empty { display:grid; gap:var(--sp-3); }
+.rs-bar-acts { flex:0 0 auto; display:flex; align-items:center; gap:var(--sp-2); }
+.rs-bar-acts > button { min-height:var(--tap-min); }
+.fopen.fo-pane.rs-pane .rs-content { max-width:560px; }
+/* R4: Your money's receipts. */
+.rc-list { display:grid; gap:var(--sp-2); }
+.rc-list .pe-h { margin:var(--sp-2) 0 0; font-size:var(--t-row); font-weight:700; }
+.rc-card { display:grid; gap:var(--sp-1); padding:var(--sp-3) 0; border-top:1px solid var(--line-soft); }
+.rc-top { display:flex; align-items:baseline; justify-content:space-between; gap:var(--sp-3); }
+.rc-store { min-width:0; overflow-wrap:anywhere; }
+.rc-total { flex:0 0 auto; font-variant-numeric:tabular-nums; }
+.rc-sub { margin:0; font-size:var(--t-row-sub); color:var(--muted); overflow-wrap:anywhere; }
+.rc-acts { display:flex; gap:var(--sp-2); margin-top:var(--sp-1); }
+.rc-acts .mini { min-height:var(--tap-min); min-width:var(--tap-min); }
