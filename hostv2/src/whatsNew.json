@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-05",
+    "through": "v2026.12.05.16",
+    "headline": "Food now defaults to your regular grocery store",
+    "bullets": [
+      "Until you pick how you’re buying the food, the plan now assumes your regular grocery store, not a butcher. Each meat or seafood row lists the grocery store first, so the store run and its receipt start there too, and “How it’s sourced” says “Grocery · one-stop” as our pick.",
+      "Your food estimate goes up a little with it, never down. For 15 guests, 36 of 47 kinds of event don’t change at all. The biggest changes, in the middle of the range: The Cookout about $20 more (5%), Juneteenth Cookout about $18 more (4%), and Engagement Party and Holiday Party about $13 more (1–2%). Everything else moves $8 or less.",
+      "If you already picked butcher or Costco, nothing changes: your pick and your numbers stay as they were. If you picked grocery, your meat and seafood now use the same grocery prices as above. The grocery prices are based on the store prices we researched, which put grocery meat about 6% above a butcher’s, not 18%. Meat whose price we already took from grocery stores, like the Thanksgiving turkey, keeps that price."
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "through": "v2026.12.05.15",
     "headline": "A guest’s email or phone goes in with their name",
     "bullets": [
