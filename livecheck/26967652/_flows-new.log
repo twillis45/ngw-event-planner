@@ -8,3 +8,24 @@ ok   invite@390 heads 2 ctrls 31 kit null gk invite sheet null dialogs ["Your in
 ok   invite@1194 heads 2 ctrls 56 kit null gk invite sheet null dialogs ["Your invite"] side false errs 0
 ok   invite@1440 heads 2 ctrls 57 kit null gk invite sheet null dialogs ["Your invite"] side false errs 0
 ok   food@390 heads 5 ctrls 34 kit food gk null sheet null dialogs ["Food, drinks & supplies"] side false errs 0
+ok   food@1194 heads 4 ctrls 57 kit food gk null sheet null dialogs ["Food, drinks & supplies"] side false errs 0
+ok   food@1440 heads 4 ctrls 58 kit food gk null sheet null dialogs ["Food, drinks & supplies"] side false errs 0
+ok   money@390 heads 6 ctrls 43 kit money gk null sheet null dialogs ["Your money"] side false errs 0
+ok   money@1194 heads 4 ctrls 66 kit money gk null sheet null dialogs ["Your money"] side false errs 0
+ok   money@1440 heads 5 ctrls 70 kit money gk null sheet null dialogs ["Your money"] side false errs 0
+ok   the-day@390 heads 0 ctrls 18 kit null gk null sheet null dialogs [] side false errs 0
+ok   the-day@1194 heads 0 ctrls 47 kit null gk null sheet null dialogs [] side false errs 0
+ok   the-day@1440 heads 1 ctrls 51 kit null gk null sheet null dialogs [] side false errs 0
+ok   after@390 heads 1 ctrls 15 kit null gk null sheet null dialogs [] side false errs 0
+ok   after@1194 heads 1 ctrls 40 kit null gk null sheet null dialogs [] side false errs 0
+ok   after@1440 heads 1 ctrls 41 kit null gk null sheet null dialogs [] side false errs 0
+ok   search@390 heads 4 ctrls 25 kit null gk null sheet null dialogs [] side false errs 0
+ok   search@1194 heads 2 ctrls 52 kit null gk null sheet null dialogs [] side false errs 0
+ok   search@1440 heads 2 ctrls 53 kit null gk null sheet null dialogs [] side false errs 0
+ok   settings@390 heads 5 ctrls 40 kit null gk null sheet You & settings dialogs [] side false errs 0
+ok   settings@1194 heads 3 ctrls 50 kit null gk null sheet You & settings dialogs [] side false errs 0
+ok   settings@1440 heads 3 ctrls 53 kit null gk null sheet You & settings dialogs [] side false errs 0
+ok   sign-in@390 heads 4 ctrls 40 kit null gk null sheet You & settings dialogs [] side false errs 0
+ok   sign-in@1194 heads 2 ctrls 49 kit null gk null sheet You & settings dialogs [] side false errs 0
+ok   sign-in@1440 heads 2 ctrls 52 kit null gk null sheet You & settings dialogs [] side false errs 0
+DONE clean
