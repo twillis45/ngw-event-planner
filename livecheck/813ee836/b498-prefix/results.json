@@ -1,0 +1,99 @@
+[
+ {
+  "k": "G1 add box has \"Email or phone\" under the name light @390",
+  "ok": false,
+  "contactShown": false,
+  "label": null,
+  "gapPx": null
+ },
+ {
+  "k": "G2 pasted lines preview with contact split from the name light @390",
+  "ok": false,
+  "err": "locator.fill: Timeout 30000ms exceeded.",
+  "preview": [],
+  "saved": null
+ },
+ {
+  "k": "G3 \"Add email or phone\" opens on Phone, right under Name light @390",
+  "ok": false,
+  "joReach": null,
+  "patReachCount": 0,
+  "phoneFocused": false,
+  "phoneBelowNamePx": 562
+ },
+ {
+  "k": "G1 add box has \"Email or phone\" under the name light @1194",
+  "ok": false,
+  "contactShown": false,
+  "label": null,
+  "gapPx": null
+ },
+ {
+  "k": "G2 pasted lines preview with contact split from the name light @1194",
+  "ok": false,
+  "err": "locator.fill: Timeout 30000ms exceeded.",
+  "preview": [],
+  "saved": null
+ },
+ {
+  "k": "G3 \"Add email or phone\" opens on Phone, right under Name light @1194",
+  "ok": false,
+  "joReach": null,
+  "patReachCount": 0,
+  "phoneFocused": false,
+  "phoneBelowNamePx": 562
+ },
+ {
+  "k": "G1 add box has \"Email or phone\" under the name dark @390",
+  "ok": false,
+  "contactShown": false,
+  "label": null,
+  "gapPx": null
+ },
+ {
+  "k": "G2 pasted lines preview with contact split from the name dark @390",
+  "ok": false,
+  "err": "locator.fill: Timeout 30000ms exceeded.",
+  "preview": [],
+  "saved": null
+ },
+ {
+  "k": "G3 \"Add email or phone\" opens on Phone, right under Name dark @390",
+  "ok": false,
+  "joReach": null,
+  "patReachCount": 0,
+  "phoneFocused": false,
+  "phoneBelowNamePx": 562
+ },
+ {
+  "k": "G1 add box has \"Email or phone\" under the name dark @1194",
+  "ok": false,
+  "contactShown": false,
+  "label": null,
+  "gapPx": null
+ },
+ {
+  "k": "G2 pasted lines preview with contact split from the name dark @1194",
+  "ok": false,
+  "err": "locator.fill: Timeout 30000ms exceeded.",
+  "preview": [],
+  "saved": null
+ },
+ {
+  "k": "G3 \"Add email or phone\" opens on Phone, right under Name dark @1194",
+  "ok": false,
+  "joReach": null,
+  "patReachCount": 0,
+  "phoneFocused": false,
+  "phoneBelowNamePx": 562
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0,
+  "abortedWrites": {
+   "POST o4511174955565056.ingest.us.sentry.io": 8
+  }
+ }
+]
