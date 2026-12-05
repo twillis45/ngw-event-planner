@@ -129,3 +129,43 @@ describe('the send sheet saves contact typed for one guest', () => {
     expect(guestContactEdit(e, 0, '   ')).toBeNull();
   });
 });
+
+// ─── WITH A SPACE, NO COMMA (live check of v2026.12.05.15, 4 of 4) ───────────
+// "Ana Diaz ana@example.com" saved the name "Ana Diaz ana@example.com" with no
+// email: guestLine only split on a comma, tab or semicolon. A trailing email,
+// or a trailing run of phone characters with 7 or more digits (the same rule
+// the comma path uses), is the contact with or without a comma before it.
+describe('guestLine reads a contact after a space, with no comma', () => {
+  test.each([
+    ['Ana Diaz ana@example.com', { name: 'Ana Diaz', email: 'ana@example.com', phone: '', problem: null }],
+    ['Ben Lee 555-0142', { name: 'Ben Lee', email: '', phone: '555-0142', problem: 'That number looks short; it needs 10 digits.' }],
+    ['Cal Ruiz (202) 555-0142', { name: 'Cal Ruiz', email: '', phone: '(202) 555-0142', problem: null }],
+    ['Dee Fox 202 555 0142', { name: 'Dee Fox', email: '', phone: '(202) 555-0142', problem: null }],
+    ['Eve Park +1 202 555 0142', { name: 'Eve Park', email: '', phone: '(202) 555-0142', problem: null }],
+    ['Fay Moss 202-555-0143 fay.moss@example.com', { name: 'Fay Moss', email: 'fay.moss@example.com', phone: '(202) 555-0143', problem: null }],
+    // A name alone stays whole.
+    ['Mary Ann Lee', { name: 'Mary Ann Lee', email: '', phone: '', problem: null }],
+    // A number that isn't phone-shaped stays in the name.
+    ['Table 4', { name: 'Table 4', email: '', phone: '', problem: null }],
+    ['Room 1204', { name: 'Room 1204', email: '', phone: '', problem: null }],
+  ])('%s', (line, want) => {
+    expect(guestLine(line)).toEqual(want);
+  });
+
+  test('the comma and tab lines read as before', () => {
+    expect(guestLine('Ana Diaz, ana@example.com')).toEqual({ name: 'Ana Diaz', email: 'ana@example.com', phone: '', problem: null });
+    expect(guestLine('Ben Lee, 555-0142')).toEqual({ name: 'Ben Lee', email: '', phone: '555-0142', problem: 'That number looks short; it needs 10 digits.' });
+    expect(guestLine('Ana Diaz\tana@example.com')).toEqual({ name: 'Ana Diaz', email: 'ana@example.com', phone: '', problem: null });
+    expect(guestLine('Smith, John')).toEqual({ name: 'Smith, John', email: '', phone: '', problem: null });
+  });
+
+  test('the owner\'s lines save the contact apart from the name, and the preview says so', () => {
+    const gs = addNamesEdit(ev(), ['Ana Diaz ana@example.com', 'Ben Lee 555-0142'], { now: NOW }).patch.guests;
+    expect(gs.map((g) => [g.name, g.email || '', g.phone || ''])).toEqual([['Ana Diaz', 'ana@example.com', ''], ['Ben Lee', '', '555-0142']]);
+    const p = addPreview(['Ana Diaz ana@example.com', 'Ben Lee 555-0142']);
+    expect(p.rows.map((r) => [r.name, r.line, !!r.warn])).toEqual([
+      ['Ana Diaz', 'ana@example.com', false],
+      ['Ben Lee', '555-0142: that number looks short; it needs 10 digits.', true],
+    ]);
+  });
+});
