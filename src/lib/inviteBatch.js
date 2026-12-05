@@ -101,6 +101,20 @@ export function mergeRun(prev, again) {
   };
 }
 
+// A TEXT IS HER MARK, IN WORDS (coordinator ruling, 12/4/2026): a text invite
+// or nudge is recorded when she marks it sent, so a row says "texted by you",
+// never that the phone opened. The one phrase, read by invitedRowLine here and
+// nudgeRowLine (lib/replyNudge).
+export const TEXTED_BY_YOU = 'texted by you';
+
+/** A guest row's invite line: "Invited by email", "Invited · texted by you", "Invited by email · texted by you"; null when not invited. */
+export function invitedRowLine(guest) {
+  const ways = String((guest && guest.invitedVia) || '').split('+').filter(Boolean);
+  if (!ways.length) return null;
+  const email = ways.some((w) => w !== 'text');
+  return (email ? 'Invited by email' : 'Invited') + (ways.includes('text') ? ' · ' + TEXTED_BY_YOU : '');
+}
+
 /** Write the invite onto each guest it reached. Same array back when none did. */
 export function markInvited(guests, reached, via, at) {
   const ids = new Set((reached || []).map((x) => x && x.id));
