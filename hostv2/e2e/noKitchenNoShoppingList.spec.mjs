@@ -118,7 +118,8 @@ test('(premise) a whole-home rental really does render the shopping list', async
   expect(t).not.toMatch(/no kitchen to cook in/i);
   // Batch 4 (owner, 11/24/2026): Birthday's soft drinks split into soft drinks, juice and water: 3 -> 5.
   expect(t).toMatch(/Drinks 0 of 5 bought/i);
-  expect(t).toMatch(/SHOPPING AT/i);
+  // The store line ("All stores ⌄", round 7, 12/4/2026) replaced "Shopping at".
+  expect(t).toMatch(/All stores/);
 });
 
 test('a room block withholds the list and says why', async ({ page }) => {
@@ -133,6 +134,7 @@ test('a room block withholds the list and says why', async ({ page }) => {
   // a styled-over one.
   expect(t).not.toMatch(/Drinks \d+ of \d+ bought/i);
   expect(t).not.toMatch(/SHOPPING AT/i);
+  expect(t).not.toMatch(/All stores/);
   expect(t).not.toMatch(/Check off all/i);
 });
 
@@ -149,6 +151,9 @@ test('the sheet stops counting a shop that is not happening', async ({ page }) =
   // And no action that operates on the withheld list survives.
   expect(t).not.toMatch(/Copy the shopping list/i);
   expect(t).not.toMatch(/Use typical prices/i);
+  // Nor the list's Share and price line (12/4/2026).
+  expect(t).not.toMatch(/Prices: typical/i);
+  expect(await page.locator('[data-shop-share]').count()).toBe(0);
 });
 
 test('no restaurant number is invented to replace the grocery one', async ({ page }) => {

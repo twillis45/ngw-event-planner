@@ -25,10 +25,13 @@ const mid = (lo, hi) => {
 };
 const cents = (n) => Math.max(0, Math.round(n * 100) / 100);
 
-/** One line's figure: the host's own price when she gave one, else the estimate. */
-export function shoppingLineCost(it) {
+/** One line's figure: the host's own price when she gave one, else a store
+ *  total that counts (lib/shoppingPriceRule: same unit only), else the estimate. */
+export function shoppingLineCost(it, storeTotals) {
   if (!it) return 0;
-  return it.locked != null ? num(it.locked) : mid(it.low, it.high);
+  if (it.locked != null) return num(it.locked);
+  const st = !it.added && storeTotals ? num(storeTotals[it.id]) : 0;
+  return st > 0 ? st : mid(it.low, it.high);
 }
 
 /** True when the line's figure is the host's, not an estimate. */
@@ -45,7 +48,10 @@ export function shoppingLineIsFirm(it, event) {
  *   (drinks included), the convention hostSpending's Catering row splits.
  *   `toBuy` is the figure for lines not yet ticked, the bar's "to go".
  */
-export function shoppingSpent(event, plan) {
+export function shoppingSpent(event, plan, opts) {
+  // The list's store is session-only; the list passes the store totals it has
+  // (lib/shoppingPriceRule storeTotalsOf). Without them, the estimate counts.
+  const storeTotals = opts && opts.storeTotals;
   const zero = () => ({ total: 0, firm: 0 });
   const out = { food: zero(), drinks: zero(), supplies: zero(), toBuy: 0, bought: 0 };
   const left = { food: 0, drinks: 0, supplies: 0 };
@@ -55,7 +61,7 @@ export function shoppingSpent(event, plan) {
     if (!it || it.skipped) continue;
     if (it.excludeFromFoodTotal) continue; // the crab order is tracked on its own (crabBought)
     if (it.friendBrings || it.broughtByCommunity) continue; // someone else's dish, not her money (hostBuysLine)
-    const c = shoppingLineCost(it);
+    const c = shoppingLineCost(it, storeTotals);
     if (!got[it.id]) {
       out.toBuy += c;
       if (it.group === 'Supplies') left.supplies += c;
@@ -85,34 +91,62 @@ export function shoppingSpent(event, plan) {
 const splittable = (it, event, got) => !!(it && !it.skipped && got[it.id] && !it.friendBrings && !it.broughtByCommunity
   && !it.excludeFromFoodTotal && !shoppingLineIsFirm(it, event) && shoppingLineCost(it) > 0);
 
+// A line already on the receipt at her own figure: ticked, hers to buy, priced,
+// and firm (a price she typed, or a line she added with its own cost).
+const typedOnReceipt = (it, event, got) => !!(it && !it.skipped && got[it.id] && !it.friendBrings && !it.broughtByCommunity
+  && !it.excludeFromFoodTotal && shoppingLineIsFirm(it, event) && shoppingLineCost(it) > 0);
+const dollars = (c) => '$' + (c % 100 === 0 ? String(c / 100) : (c / 100).toFixed(2));
+
+/** What a receipt box would share across: the lines at an estimate, and the
+ *  dollars already on the receipt at her own figure (taken off first). */
+export function receiptLines(event, plan) {
+  const ev = event || {};
+  const got = (ev.foodGot && typeof ev.foodGot === 'object') ? ev.foodGot : {};
+  const all = plan && Array.isArray(plan.list) ? plan.list : [];
+  const typedC = all.filter((it) => typedOnReceipt(it, ev, got)).reduce((t, it) => t + Math.round(shoppingLineCost(it) * 100), 0);
+  return { lines: all.filter((it) => splittable(it, ev, got)), typed: typedC / 100 };
+}
+
 /**
  * receiptSplit(event, plan, amount) — ONE RECEIPT TOTAL FOR A STORE RUN (owner,
- * 12/2/2026). The amount is shared across the ticked lines still at an
+ * 12/2/2026). The amount is the WHOLE receipt. The bought lines she already has
+ * a figure for (a typed price, a line she added) are on it too, so their amounts
+ * come off first (shopping package, 12/4/2026: a full receipt was counting a
+ * typed line twice). The rest is shared across the ticked lines still at an
  * estimate, in proportion to their estimates, to the cent (the largest line
  * takes the rounding), and each is written as what she paid: the same
- * foodLocked + foodReal receipt a typed row price writes. Returns
- * { ids, patch }; ids is empty, and patch carries no change, when there is
- * nothing to split or no usable amount.
+ * foodLocked + foodReal receipt a typed row price writes.
+ * Returns { ids, patch, typed, refused }. `typed` is the dollars taken off
+ * first. ids is empty, and patch carries no change, when there is nothing to
+ * split, no usable amount, or the amount does not cover what she already typed;
+ * in that last case `refused` says why in plain words.
  */
 export function receiptSplit(event, plan, amount) {
   const ev = event || {};
-  const got = (ev.foodGot && typeof ev.foodGot === 'object') ? ev.foodGot : {};
   const locked = { ...(ev.foodLocked || {}) };
   const real = { ...(ev.foodReal || {}) };
   // Where a paid figure came from: 'receipt' for an allocation, so a surface
   // can say "from your receipt" and never pass it off as a typed price.
   const from = { ...(ev.foodPaidFrom || {}) };
+  const none = (extra) => ({ ids: [], patch: { foodLocked: locked, foodReal: real, foodPaidFrom: from }, typed: typedC / 100, ...extra });
+  const { lines, typed } = receiptLines(ev, plan);
+  const typedC = Math.round(typed * 100);
   const total = Math.round(Number(String(amount == null ? '' : amount).replace(/[$,\s]/g, '')) * 100);
-  const lines = (plan && Array.isArray(plan.list) ? plan.list : []).filter((it) => splittable(it, ev, got));
-  if (!(total > 0) || !lines.length) return { ids: [], patch: { foodLocked: locked, foodReal: real, foodPaidFrom: from } };
+  if (!(total > 0) || !lines.length) return none();
+  const restC = total - typedC;
+  if (restC <= 0) {
+    const n = lines.length;
+    return none({ refused: restC < 0
+      ? `${dollars(total)} is less than the ${dollars(typedC)} you already entered for items on this list. Check the receipt total.`
+      : `${dollars(total)} is what you already entered for items on this list, which leaves nothing for the other ${n === 1 ? 'item' : n + ' items'}. Check the receipt total.` });
+  }
   const weights = lines.map(shoppingLineCost);
   const sum = weights.reduce((a, b) => a + b, 0);
-  const cents = weights.map((w) => Math.floor((total * w) / sum));
-  let rest = total - cents.reduce((a, b) => a + b, 0);
+  const cents = weights.map((w) => Math.floor((restC * w) / sum));
   const big = weights.indexOf(Math.max(...weights));
-  cents[big] += rest; rest = 0;
+  cents[big] += restC - cents.reduce((a, b) => a + b, 0);
   lines.forEach((it, i) => { locked[it.id] = cents[i] / 100; real[it.id] = true; from[it.id] = 'receipt'; });
-  return { ids: lines.map((it) => it.id), patch: { foodLocked: locked, foodReal: real, foodPaidFrom: from } };
+  return { ids: lines.map((it) => it.id), patch: { foodLocked: locked, foodReal: real, foodPaidFrom: from }, typed: typedC / 100 };
 }
 
 /**

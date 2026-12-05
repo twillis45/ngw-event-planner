@@ -66,12 +66,23 @@ const boot = async (page) => {
   return sheet;
 };
 
+
+// SHARE HOLDS IT (shopping package, approved renders 12/4/2026): the list's one
+// Share opens our own sheet, and its last row is the Instacart search. Same
+// handler as the old button, so every assertion below still drives it.
+const icButton = async (page) => {
+  const share = page.locator('[data-shop-share]').first();
+  await expect(share).toBeVisible();
+  await share.click();
+  return page.locator('[data-share-act="Search on Instacart"]');
+};
+
 test('(premise) the button is there and the list has something in it', async ({ page }) => {
   // Without both, every assertion below passes over an empty stepper — the
   // failure mode that made three "absent" findings in this project wrong.
   const sheet = await boot(page);
-  await expect(sheet.getByRole('button', { name: /Search Instacart/i })).toBeVisible();
   await expect(sheet.getByText(/of \d+ bought/).first()).toBeVisible();
+  await expect(await icButton(page)).toBeVisible();
 });
 
 test('THE STEPPER RUNS: tapping it names the first item and how many there are', async ({ page }) => {
@@ -81,7 +92,7 @@ test('THE STEPPER RUNS: tapping it names the first item and how many there are',
   // Refusing the popup at the context level is what a real blocker does.
   await page.context().route('**instacart.com/**', (r) => r.abort());
 
-  await sheet.getByRole('button', { name: /Search Instacart/i }).click();
+  await (await icButton(page)).click();
   await settled(page);
 
   // "1 of N — <item>. Add it, then come back." — the contract the host holds.
@@ -95,7 +106,7 @@ test('and it offers the NEXT item, so the run is a queue and not one tap', async
   // and no way back into the list, which is the shape this replaced.
   const sheet = await boot(page);
   await page.context().route('**instacart.com/**', (r) => r.abort());
-  await sheet.getByRole('button', { name: /Search Instacart/i }).click();
+  await (await icButton(page)).click();
   await settled(page);
   await expect(page.getByText(/^Next: /).first()).toBeVisible();
 });
@@ -106,7 +117,7 @@ test('NEGATIVE CONTROL: the notice is STICKY — it survives, it does not flash'
   // nothing, and would still have passed the assertions above.
   const sheet = await boot(page);
   await page.context().route('**instacart.com/**', (r) => r.abort());
-  await sheet.getByRole('button', { name: /Search Instacart/i }).click();
+  await (await icButton(page)).click();
   await settled(page);
   await expect(page.getByText(/Add it, then come back/)).toBeVisible();
   await page.waitForTimeout(6000);   // well past any ordinary toast lifetime
@@ -143,7 +154,7 @@ const opened = async (page, sheet, click) => {
 test('THE TAP OPENS INSTACART with a search for the first item, and nothing throws', async ({ page }) => {
   const sheet = await boot(page);
   const { urls, errors } = await opened(page, sheet,
-    () => sheet.getByRole('button', { name: /Search Instacart/i }).click());
+    async () => (await icButton(page)).click());
   expect(errors).toEqual([]);
   expect(urls[0]).toMatch(/^https:\/\/www\.instacart\.com\/store\/s\?k=.+/);
   expect(decodeURIComponent(urls[0].split('?k=')[1])).not.toBe('grocery');
@@ -152,7 +163,7 @@ test('THE TAP OPENS INSTACART with a search for the first item, and nothing thro
 test('"Next" opens the next item\'s search', async ({ page }) => {
   const sheet = await boot(page);
   const { urls, errors } = await opened(page, sheet,
-    () => sheet.getByRole('button', { name: /Search Instacart/i }).click());
+    async () => (await icButton(page)).click());
   await page.getByRole('button', { name: /^Next: / }).first().click();
   await expect.poll(() => urls.length, { timeout: 5000 }).toBeGreaterThan(1);
   expect(errors).toEqual([]);
@@ -163,13 +174,15 @@ test('"Next" opens the next item\'s search', async ({ page }) => {
 // instacart for the items on that screen"). "The list" had Copy only; the
 // button now sits there too and runs the same handler.
 test('"The list" has Search Instacart too, and it opens a search', async ({ page }) => {
+  // From inside the list: its header's Share, then the search (12/4/2026).
   const sheet = await boot(page);
   await page.evaluate(() => {
     const el = [...document.querySelectorAll('button,[role="button"],a')].find((b) => /The list[\s\S]*item/i.test(b.innerText || '') && b.getBoundingClientRect().height > 0);
     if (el) el.click();
   });
   await settled(page);
-  const btn = page.locator('[data-list-instacart]');
+  await expect(page.locator('[data-food-section="list"] [data-shop-share]')).toBeVisible();
+  const btn = await icButton(page);
   await expect(btn).toBeVisible();
   const { urls, errors } = await opened(page, sheet, () => btn.click());
   expect(errors).toEqual([]);
@@ -195,7 +208,7 @@ for (const [device, ua] of [
     page.context().on('page', () => { popups += 1; });
     const nav = page.waitForRequest((r) => /instacart\.com\/store\/s\?k=/.test(r.url()) && r.frame() === page.mainFrame(), { timeout: 8000 });
     await page.context().route('**instacart.com/**', (r) => r.abort());
-    await sheet.getByRole('button', { name: /Search Instacart/i }).click();
+    await (await icButton(page)).click();
     await nav;
     expect(popups).toBe(0);
   });
