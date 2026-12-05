@@ -361,6 +361,28 @@ export const partStep = async (page, part, key) => {
   return step;
 };
 
+// A STORE PICKED, AND EVERY GROUP OPEN (12/4/2026). Picking a store in the
+// Prices sheet closes it and re-prices the list. Clicking every group header in
+// one blind pass at that moment raced the re-render under a loaded run: a
+// header clicked before the list settled was toggled shut again (or toggled an
+// already open group), and the priced rows were never on the page (the
+// full-matrix failures in whatItActuallyPriced and aStoreWithNoBar). So: wait
+// until the list's price line names the store, then open only the groups still
+// shut, one at a time, and prove none is left shut.
+export const storePicked = async (page, store, timeout = 10_000) => {
+  await expect(page.locator('.sheet').last().locator('[data-price-line]')).toContainText(store, { timeout });
+  await sheetSettled(page);
+};
+export const openEveryGroup = async (page) => {
+  const list = page.locator('.sheet').last();
+  const shut = list.locator('.fgroup:not(.open)');
+  for (let n = await shut.count(); n > 0; n -= 1) {
+    await shut.first().locator('.fg-head').click();
+    await expect(shut).toHaveCount(n - 1);
+  }
+  await expect(shut).toHaveCount(0);
+};
+
 // THE FOOD SHEET, ONE TAP DOWN FROM THE FOOD PAGE (flip triage, 12/2/2026).
 // The food page keeps the old sheet's controls (the list, Shop, Search
 // Instacart, the menu's answers) one tap down: its step opens the sheet over

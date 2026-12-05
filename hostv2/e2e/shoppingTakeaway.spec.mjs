@@ -59,7 +59,9 @@ test.describe('taking the shopping list out of the app', () => {
     // The food page keeps the food sheet one tap down (flip triage, 12/2/2026).
     await toFoodSheet(page);
     await tapShop(page);
-    await expect(partSurface(page).getByText('Copy the shopping list').first()).toBeVisible({ timeout: 8000 });
+    // Since 12/4/2026 the list's header has one Share; Copy is its first row.
+    await partSurface(page).locator('[data-shop-share]').first().click({ timeout: 8000 });
+    await expect(page.locator('[data-share-act="Copy"]')).toBeVisible({ timeout: 8000 });
   });
 
   test('the way out is reachable FROM INSIDE the list', async ({ page }) => {
@@ -68,7 +70,8 @@ test.describe('taking the shopping list out of the app', () => {
     // export from here has no way to carry the list into a shop.
     await boot(page);
     await openTheList(page);
-    const copy = partSurface(page).getByText('Copy the shopping list').first();
+    await partSurface(page).locator('[data-food-section="list"] [data-shop-share]').click({ timeout: 8000 });
+    const copy = page.locator('[data-share-act="Copy"]');
     await expect(copy).toBeVisible({ timeout: 8000 });
     await copy.click({ timeout: 8000 });
     // It opens a real draft with real content — not a dead button.
@@ -84,7 +87,8 @@ test.describe('taking the shopping list out of the app', () => {
     // checks the construction actually held.
     await boot(page);
     await openTheList(page);
-    await partSurface(page).getByText('Copy the shopping list').first().click({ timeout: 8000 });
+    await partSurface(page).locator('[data-shop-share]').first().click({ timeout: 8000 });
+    await page.locator('[data-share-act="Copy"]').click({ timeout: 8000 });
     const draft = await partSurface(page).innerText();
     // The event's own name anchors the draft to this event, not a generic list.
     expect(draft).toMatch(/\w{3,}/);
