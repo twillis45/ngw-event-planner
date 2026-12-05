@@ -130,7 +130,7 @@ test('the old sheet’s headline does not call bought groceries booked', () => {
   const [cake] = plan.list.filter((i) => i.group !== 'Supplies');
   const c = budgetHeroCopy({ ...PLAN, totalBudget: 5000, foodGot: { [cake.id]: true } }, 1);
   // Spent and still estimated, nothing booked (budget audit, 12/5/2026).
-  expect(c.line).toMatch(/spent/);
+  expect(c.line).toMatch(/^\$[\d,]+ expected: \$[\d,]+ spent and \$[\d,]+ still estimated\./);
   expect(c.line).not.toMatch(/booked/);
 });
 
