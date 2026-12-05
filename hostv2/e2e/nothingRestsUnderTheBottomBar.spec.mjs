@@ -238,7 +238,7 @@ const FIT = (titleH) => {
   return {
     barTop, low, scrollTop: sc.scrollTop, shown, ctH: ct ? Math.round(ct.getBoundingClientRect().height) : null, straddle,
     block: low && line ? Math.round(low.bottom - line.getBoundingClientRect().top) : 0, room: Math.round(barTop - box.top),
-    nameGone: !!name && name.getBoundingClientRect().bottom <= box.top + titleH,
+    nameGone: !!name && name.getBoundingClientRect().bottom <= box.top + titleH + 0.5,   // within half a pixel, as the app reads it
     lineTop: line ? Math.round(line.getBoundingClientRect().top) : null, ctBottom: Math.round(ctBottom),
   };
 };

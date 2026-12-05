@@ -4434,7 +4434,10 @@ export default function HostShellV2() {
     const app = appRef.current;
     const ct = document.querySelector('[data-shell-ctitle]');
     const end = app && bp === 'mobile' && ct ? nameBottom(app) : null;
-    const on = end != null && end <= app.getBoundingClientRect().top + ct.offsetHeight;
+    // Within half a pixel: the fit rests on a whole pixel, so a large title
+    // that ends exactly at the foot can read 44.3 (live: the privacy row's
+    // late arrival left the title off with the large one gone).
+    const on = end != null && end <= app.getBoundingClientRect().top + ct.offsetHeight + 0.5;
     setSmallTitle((o) => (o === on ? o : on));
   }; fitAsk.current.peek(); });
   // ── RENAME IN PLACE (owner, 11/24/2026, renders 4a, 4b, 12a, 12b) ────────
