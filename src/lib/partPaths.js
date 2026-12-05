@@ -5,6 +5,7 @@
 // to ask, the steps start to finish, and the one button for the step that is
 // now. Every value is read from the lib the old sheet already reads, so the
 // page and the sheet never disagree (UX_11 rule 12).
+import { moneyFigures } from './moneyFigures';
 import { foodApproach, whoCooksCallId, openFoodChoices, dietaryNoted, isDietaryChoice, getPlaybook, playbookFoodPlan } from './playbooks';
 import { boardDecisionND } from './decisionND';
 import { decisionIdentityFor } from './selectedAction';
@@ -225,14 +226,17 @@ export function spentEstimateNote(s) {
 export function moneyPathState(ev, spend) {
   const b = budgetFor(ev);
   const sp = spend || {};
+  // Whole dollars from the one money model (budget audit class E, 12/5/2026),
+  // so the steps print what the sheet and its bar print.
+  const mf = moneyFigures({ planned: b.total, expected: sp.expected, committed: sp.committed, spent: sp.spent });
   return {
     qs: partQuestions(MONEY_PART, ev),
     isSet: !!b.isSet,
-    budget: Number(b.total) || 0,
-    expected: Number(sp.expected) || 0,
-    spent: Number(sp.spent) || 0,
+    budget: mf.planned,
+    expected: mf.expected,
+    spent: mf.spent,
     spentEstimated: Number(sp.spentEstimated) || 0,
-    committed: Number(sp.committed) || 0,
+    committed: mf.committed,
     owed: Number(sp.vendorOwed) || 0,
   };
 }

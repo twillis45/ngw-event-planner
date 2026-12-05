@@ -261,7 +261,11 @@ const violationsOf = ({ screens, lit }, label) => {
     const figs = Object.keys(seen);
     if (figs.length > 1) say(`${what} reads ${figs.map((f) => `$${Number(f).toLocaleString('en-US')} (${[...seen[f]].join(', ')})`).join(' and ')}`);
   };
-  one(/(\$[\d,]+) spoken for/g, '"spoken for"');
+  // "Spoken for" is gone (budget audit, 12/5/2026): spent and booked are the
+  // words, and each prints one figure.
+  one(/(\$[\d,]+) spent/g, '"spent"');
+  one(/(\$[\d,]+) booked/g, '"booked"');
+  for (const [where, t] of every) if (/spoken for, of|\$[\d,]+ spoken for/i.test(t)) say(`${where} prints "spoken for"`);
   one(/(\$[\d,]+) expected(?! over| under)/g, '"expected"');
   one(/(?:of a |Budget set · |Your budget — |against )(\$[\d,]+)(?: budget)?/g, 'the budget');
   for (const [where, t] of every) if (/left to spend/i.test(t)) say(`${where} prints "left to spend"`);
@@ -332,7 +336,7 @@ test(`every screen tells Wanda's plan the same numbers, ${moment}`, async ({ pag
   await bootSample(page);
   const read = await readScreens(page, `Wanda, ${moment}`);
   if (process.env.NUMBERS_DUMP) (await import('fs')).writeFileSync(`${process.env.NUMBERS_DUMP}/${moment.replace(/ /g, '_')}.json`, JSON.stringify(read, null, 1));
-  expect(read.screens['Your money'], 'premise: Your money was read').toContain('spoken for');
+  expect(read.screens['Your money'], 'premise: Your money was read').toMatch(/\$[\d,]+ expected: /);
   expect(read.screens['Food, drinks & supplies'], 'premise: the spread was read').toMatch(/of \d+ bought/);
   expect(read.screens['Who sits where'], 'premise: Who sits where was read').toMatch(/\d+ of \d+/);
   expect(read.screens['Space, seats & helpers'], 'premise: Space was read').toMatch(/helping/i);

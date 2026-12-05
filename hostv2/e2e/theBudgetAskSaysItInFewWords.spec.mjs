@@ -70,7 +70,7 @@ test(`the budget ask is short, and its numbers agree — ${w}x${h}`, async ({ pa
   await expect(hero.locator('[data-budget-why]')).toContainText('Your plan’s lines come to about $342. The mid-range for 12 at a Thanksgiving is $300.');
 
   // The mid-range is a choice, tappable at 44px.
-  const typical = hero.locator('.optrow', { hasText: /Mid.range\s*\$300/ });
+  const typical = hero.locator('.optrow', { hasText: /Mid.range\s*(?:(?:Less than|Covers) your plan’s \$[\d,]+\s*)?\$300/ });
   await expect(typical).toBeVisible();
   const box = await typical.boundingBox();
   expect(box.height).toBeGreaterThanOrEqual(44);

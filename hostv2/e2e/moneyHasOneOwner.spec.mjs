@@ -23,8 +23,9 @@ const boot = async page => {
 test('money shows owned commitments, separate expectations, and conflicting records', async ({ page }, testInfo) => {
   await boot(page);
   const sheet = page.locator('.sheet').last();
-  await expect(sheet).toContainText('$3,100 spoken for');
-  await expect(sheet).toContainText('$600 actually spent');
+  // Spent and booked, no "spoken for" (budget audit, 12/5/2026): $3,100
+  // committed is $600 spent and $2,500 booked.
+  await expect(sheet).toContainText('$600 spent, $2,500 booked');
   await expect(sheet).toContainText('Expected costs');
   // Audit #51 (rule 4): her budget line, not "budget entry"; the figures are unchanged.
   await expect(sheet).toContainText('Food: your budget line $3,000; vendor payments $500');
@@ -59,7 +60,9 @@ test('a manual payment changes spent, persists, and has Undo', async ({ page }) 
   await page.reload();
   await settled(page);
   await openMoneySheet(page);
-  await expect(sheet).toContainText('$625.50 actually spent');
+  // The record keeps its cents (storage above); the summary rounds once, to
+  // whole dollars (budget audit class E, owner-approved 12/5/2026).
+  await expect(sheet).toContainText('$626 spent');
 });
 
 
@@ -76,8 +79,8 @@ test('the audited default sample keeps its contract total when the caterer is pa
   await expect(page.locator('body')).toContainText('Margaret');
   await expect(page.locator('body')).not.toContainText('Known costs are $3,027 over');
   await openMoneySheet(page);
-  await expect(page.locator('.sheet').last()).toContainText('$10,210 spoken for');
-  await expect(page.locator('.sheet').last()).toContainText('$4,660 actually spent');
+  // $10,210 committed: $4,660 spent and $5,550 booked (budget audit, 12/5/2026).
+  await expect(page.locator('.sheet').last()).toContainText('$4,660 spent, $5,550 booked');
   // $13,561 → $13,568 on 11/20/2026 (seasonal accuracy, bug 6): counted drinks
   // round UP to whole units, so Bar / Beverage reads ~$244 instead of ~$237.
   // $13,568 → $13,446 on 11/22/2026 (Wanda audit P1-5): the sample's caterer
@@ -85,7 +88,7 @@ test('the audited default sample keeps its contract total when the caterer is pa
   // leave a catered Retirement Party's supplies (−$122).
   // $13,446 → $13,448 on 12/2/2026 (coordinator ruling): expected never reads
   // below the shopping list's own total, which is $2 above the $5-rounded forecast.
-  await expect(page.locator('.sheet').last()).toContainText('$13,448 expected in total');
+  await expect(page.locator('.sheet').last()).toContainText('$13,448 expected:');
   await page.screenshot({ path: testInfo.outputPath('sample-before-payment.png'), fullPage: true });
   await page.getByRole('button', { name: 'Review vendor payments' }).click();
   // It opens People you're hiring, whose cards are one tap down on the part
@@ -99,8 +102,7 @@ test('the audited default sample keeps its contract total when the caterer is pa
   // A tap that misses still fails here, at the step that missed.
   await expect(page.getByText('Hearthstone Catering Co. marked paid in full')).toBeVisible();
   await openMoneySheet(page);
-  await expect(page.locator('.sheet').last()).toContainText('$10,210 spoken for');
-  await expect(page.locator('.sheet').last()).toContainText('$7,810 actually spent');
+  await expect(page.locator('.sheet').last()).toContainText('$7,810 spent, $2,400 booked');
   await expect(page.locator('.sheet').last()).not.toContainText('Over by');
   await page.screenshot({ path: testInfo.outputPath('sample-after-payment.png'), fullPage: true });
 });
@@ -128,7 +130,8 @@ test('a fresh event can record its first expense', async ({ page }, testInfo) =>
   await page.screenshot({ path: testInfo.outputPath('first-payment-form.png'), fullPage: true });
   await sheet.getByRole('button', { name: 'Record payment' }).click();
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].budget[0].actual)).toBe(12.5);
-  await expect(sheet).toContainText('$12.50 actually spent');
+  // Kept to the cent in storage; the summary is whole dollars (budget audit E).
+  await expect(sheet).toContainText('$13 spent');
 });
 
 // Gold run (11/5/2026): $9,999,999 was recorded silently. A payment larger than

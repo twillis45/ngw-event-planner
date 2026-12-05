@@ -16,6 +16,7 @@ import { aOccasion } from './occasionWords';
 import { perHeadRange, perHeadText } from './perHead';
 import { formatCurrency, roundCurrency } from './currency';
 import { isOwnEvidence } from './knowledge/lodgingBasisLadder';
+import { moneyFigures, moneyPartsLine } from './moneyFigures';
 
 export const NEAR_BUDGET_HEADROOM = 0.15; // <15% left = "getting close"
 
@@ -45,8 +46,23 @@ export function budgetHeroCopy(event, priceFactor, itemFactors) {
     sp.moneyDiscrepancies.length > 0 ? 'Payment records differ — review them before relying on spent.' : null,
   ].filter(Boolean).join(' ') || null;
 
-  // 1. No budget set — ask for the ceiling so overspend can be flagged early.
+  // Every figure below is moneyFigures' (budget audit, 12/5/2026, classes D
+  // and E): rounded once, to whole dollars, and its parts add up to expected,
+  // so this copy and the bar under it print the same numbers.
+  const mf = moneyFigures({ planned: total, expected: sp.expected, committed, spent });
+
+  // 1. No budget set. With a priced plan it says what the plan costs (class L:
+  // "Once food and vendors have prices, you'll see what's left" sat above the
+  // priced rows); with nothing priced, it asks for the ceiling.
   if (!(total > 0)) {
+    if (mf.expected > 0) {
+      return {
+        state: 'unset',
+        title: 'No budget yet.',
+        line: `The plan is expected to cost about ${fmt(mf.expected)}. Set a budget to see what’s left.`,
+        caveat: null, numbers: sp,
+      };
+    }
     return {
       state: 'unset',
       title: 'Set a budget so overspend gets flagged early.',
@@ -56,15 +72,10 @@ export function budgetHeroCopy(event, priceFactor, itemFactors) {
   }
 
   // ONE BASIS: EXPECTED (owner ruling 11/22/2026, "Expected spending"; audit 2
-  // D-03). This judged over/under on COMMITTED costs while After and the
-  // recovery panel on the same sheet judged EXPECTED — "about $3,410 left"
-  // beside "Expected to run $225 over". Every screen now judges on what the
-  // plan is expected to cost (expectedHeadroom); what is booked stays visible
-  // as the secondary clause.
-  const expected = Number(sp.expected) || 0;
-
+  // D-03). Every screen judges over/under on what the plan is expected to cost
+  // (expectedHeadroom); what is spent and booked is the secondary sentence.
   // 2. Budget set, nothing priced yet — waiting on real costs.
-  if (expected <= 0) {
+  if (mf.expected <= 0) {
     return {
       state: 'waiting',
       title: "Your budget's set — nothing priced yet.",
@@ -73,19 +84,15 @@ export function budgetHeroCopy(event, priceFactor, itemFactors) {
     };
   }
 
-  const left = expectedHeadroom({ planned: total, expected });
-  // Booked is money promised to someone; the lists' bought lines are spent,
-  // not booked (owner ruling, 12/2/2026: hostSpending spokenFor).
-  const promised = Number.isFinite(Number(sp.spokenFor)) ? Number(sp.spokenFor) : committed;
-  const booked = promised > 0 ? `${fmt(promised)} of it booked so far` : 'none of it booked yet';
-  const est = expected > committed ? ', some of it still an estimate' : '';
+  const left = mf.headroom;
+  const parts = moneyPartsLine(mf);
 
   // 5. Over — direct, not alarming; the action is in the line.
   if (left < 0) {
     return {
       state: 'over',
       title: `Expected costs are ${fmt(-left)} over your budget.`,
-      line: `${fmt(expected)} expected against ${fmt(total)}${est} · ${booked} — review costs before adding more commitments.`,
+      line: `${parts} Review costs before adding more commitments.`,
       caveat, numbers: sp,
     };
   }
@@ -95,7 +102,7 @@ export function budgetHeroCopy(event, priceFactor, itemFactors) {
     return {
       state: 'near',
       title: "You're getting close to your budget.",
-      line: `Expected costs leave about ${fmt(left)} · ${booked}${spent > 0 ? ` · ${fmt(spent)} spent so far` : ''}.`,
+      line: `Expected costs leave about ${fmt(left)}. ${parts}`,
       caveat, numbers: sp,
     };
   }
@@ -104,7 +111,7 @@ export function budgetHeroCopy(event, priceFactor, itemFactors) {
   return {
     state: 'under',
     title: `You've got about ${fmt(left)} left.`,
-    line: `Based on ${fmt(expected)} expected against your ${fmt(total)} budget${est} · ${booked}${spent > 0 ? ` · ${fmt(spent)} spent so far` : ''}.`,
+    line: parts,
     caveat, numbers: sp,
   };
 }
@@ -363,14 +370,17 @@ export function planHeadroomLine(money, isPast) {
   const word = isPast ? 'spent' : 'expected';
   const est = !isPast && basis > (Number(m.committed) || 0) ? ' — some of it is still an estimate' : '';
   const gap = roundCurrency(planned - basis);
-  if (gap >= 0) {
+  // "Plan" never means the budget, and "headroom" is not her word (budget
+  // audit class G, 12/5/2026). Whole dollars, as the money sheet prints them.
+  const b = Math.round(planned); const g = b - Math.round(basis);
+  if (g >= 0) {
     return isPast
-      ? `${fmt(gap)} under the ${fmt(planned)} plan, ${word}.`
-      : `${fmt(gap)} of headroom against the ${fmt(planned)} plan, ${word}${est}.`;
+      ? `${fmt(g)} under your ${fmt(b)} budget, ${word}.`
+      : `${fmt(g)} left in your ${fmt(b)} budget, ${word}${est}.`;
   }
   return isPast
-    ? `${fmt(-gap)} over the ${fmt(planned)} plan, ${word}.`
-    : `Expected to run ${fmt(-gap)} over the ${fmt(planned)} plan${est}.`;
+    ? `${fmt(-g)} over your ${fmt(b)} budget, ${word}.`
+    : `Expected to run ${fmt(-g)} over your ${fmt(b)} budget${est}.`;
 }
 
 // ─── AFTER THE DAY: WHAT THE MONEY DID (audit 2 lane C P0-3, 11/22/2026) ─────

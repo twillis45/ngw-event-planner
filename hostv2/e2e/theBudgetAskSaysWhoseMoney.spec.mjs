@@ -163,8 +163,9 @@ test('EVERY TIER IS CHECKABLE, not just the middle one', async ({ page }) => {
   const guests = Number((txt.match(/for (\d+) at an? /i) || [])[1]);
   expect(Number.isFinite(guests) && guests > 0).toBe(true);
   const money = (re) => Number((txt.match(re) || [])[1]?.replace(/,/g, ''));
-  const lean = money(/Lean\s+\$([\d,]+)/);   // a choice row: label, then amount
-  const allout = money(/All-out\s+(?:Covers your plan\s+)?\$([\d,]+)/);
+  // A tier may carry its note first ("Less than your plan’s $268", budget audit K).
+  const lean = money(/Lean\s+(?:(?:Less than|Covers) your plan’s \$[\d,]+\s+)?\$([\d,]+)/);   // a choice row: label, then amount
+  const allout = money(/All-out\s+(?:(?:Less than|Covers) your plan’s \$[\d,]+\s+)?(?:Covers your plan\s+)?\$([\d,]+)/);
   expect(Number.isFinite(lean) && Number.isFinite(allout)).toBe(true);
   // Owner, 11/26/2026: "Per head for each". Every choice row carries its own
   // per-head, on screen at once, so each tier is checkable without a tap.
@@ -172,7 +173,7 @@ test('EVERY TIER IS CHECKABLE, not just the middle one', async ({ page }) => {
   const rowOf = (rx) => (rows.find((t) => rx.test(t.trim())) || '').replace(/\s+/g, ' ');
   expect(rowOf(/^Lean/), 'Lean row').toContain(`$${Math.round(lean / guests)} a head`);
   expect(rowOf(/^All-out/), 'All-out row').toContain(`$${Math.round(allout / guests)} a head`);
-  const mid = money(/Mid.range\s+\$([\d,]+)/);
+  const mid = money(/Mid.range\s+(?:(?:Less than|Covers) your plan’s \$[\d,]+\s+)?\$([\d,]+)/);
   expect(rowOf(/^Mid.range/), 'Mid-range row').toContain(`$${Math.round(mid / guests)} a head`);
 });
 

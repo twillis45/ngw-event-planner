@@ -76,5 +76,6 @@ test('After says what its expected total says', async ({ page }) => {
   const main = page.getByRole('main');
   await expect(main).toContainText('Expected total');
   await expect(main).not.toContainText('of headroom');
-  await expect(main).toContainText('over the $5,000 plan');
+  // "Plan" never means the budget (budget audit class G, 12/5/2026).
+  await expect(main).toContainText('over your $5,000 budget');
 });

@@ -199,8 +199,10 @@ const readHost = async (browser, readbackRows) => {
 };
 
 const dollars = (s) => Number(String(s || '').replace(/[^0-9.]/g, '')) || 0;
-const spokenFor = (money) => dollars((money.match(/\$([\d,]+) spoken for/) || [])[1]);
-const expectedCost = (money) => dollars((money.match(/\$([\d,]+) expected in total/) || [])[1]);
+// "Spoken for" is gone (budget audit, 12/5/2026): money promised to someone
+// and not yet paid is "booked", and the sheet's sentence opens "$N expected:".
+const spokenFor = (money) => dollars((money.match(/\$([\d,]+) booked/) || [])[1]);
+const expectedCost = (money) => dollars((money.match(/\$([\d,]+) expected(?: in total|:)/) || [])[1]);
 
 test.describe('GOLD-07 — a guest replies and the whole plan moves', () => {
   test('(premise) with the roster silent, every downstream surface says so', async ({ browser }) => {

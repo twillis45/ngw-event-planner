@@ -129,7 +129,9 @@ test('the old sheet’s headline does not call bought groceries booked', () => {
   const plan = playbookFoodPlan(PLAN, { priceFactor: 1 });
   const [cake] = plan.list.filter((i) => i.group !== 'Supplies');
   const c = budgetHeroCopy({ ...PLAN, totalBudget: 5000, foodGot: { [cake.id]: true } }, 1);
-  expect(c.line).toMatch(/none of it booked yet/);
+  // Spent and still estimated, nothing booked (budget audit, 12/5/2026).
+  expect(c.line).toMatch(/spent/);
+  expect(c.line).not.toMatch(/booked/);
 });
 
 // ── EXPECTED NEVER READS BELOW THE LIST (coordinator ruling, 12/2/2026) ──────

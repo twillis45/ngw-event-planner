@@ -494,7 +494,7 @@
    "where": "The bar under the title",
    "anchor": {
     "file": "src/HostShellV2.jsx",
-    "contains": "booked, not yet paid"
+    "contains": "const bar = moneyBar(mf"
    },
    "reach": {
     "file": "src/PartsKitV2.jsx",
@@ -508,7 +508,7 @@
    "where": "The quiet line under the headline figure: the guest count the budget is sized for (coordinator ruling 12/2/2026)",
    "anchor": {
     "file": "src/HostShellV2.jsx",
-    "contains": "' · sized for ' + guestPhrase"
+    "contains": "' Sized for ' + guestPhrase"
    },
    "reach": {
     "file": "src/PartsKitV2.jsx",
@@ -690,11 +690,11 @@
    "where": "The estimate line keeps all in, per head, guests and seating & gear, with 'How we got this'",
    "anchor": {
     "file": "src/HostShellV2.jsx",
-    "contains": "perHeadRange(allInTotal(foodPlan, capacity)"
+    "contains": "perHeadFor(allInTotal(foodPlan, capacity).low"
    },
    "reach": {
     "file": "src/PartsKitV2.jsx",
-    "contains": "perHeadRange(est.low, est.high, fp.guests)"
+    "contains": "perHeadFor(est.low, est.high, event, usd)"
    }
   },
   {

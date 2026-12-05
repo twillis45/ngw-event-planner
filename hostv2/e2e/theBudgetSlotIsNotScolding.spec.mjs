@@ -81,7 +81,9 @@ test('THE SLOT PROPOSES instead of scolding, when the app already has a number',
   // DISTRIBUTION OF EVENTS and placed the host inside it, which the hero one
   // surface over explicitly disclaims ("not an average of real events").
   // Nothing measured a population, so the slot now says what the number is.
-  expect(slot).toMatch(/the middle of a planning band/i);
+  // Budget audit class C (owner-approved 12/5/2026): the slot shows the
+  // figure the budget question lights, and says it is that.
+  expect(slot).toMatch(/suggested(, covers your plan)? · est\./i);
   expect(slot).not.toMatch(/for an event this size|events like|events this/i);
   expect(slot).toMatch(/tap to use it or set your own/i);
 });

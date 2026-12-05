@@ -76,3 +76,9 @@
 .gk.gk-v2.gk-stage{ position:relative; inset:auto; z-index:auto; overflow:visible; background:none; max-width:780px; }
 .gk.gk-v2.gk-stage .view{ overflow:visible; padding:0; }
 .gk.gk-v2.gk-stage .action{ position:sticky; bottom:0; z-index:2; padding:var(--sp-3) 0; background:var(--bg); }
+
+/* The money bar is steel, as the sheet's is (budget audit, 12/5/2026): spent the
+   bright tone, booked the dim one, still estimated the tint, then what is left. */
+.gk.gk-v2 .partbar .spent { background: var(--steel-soft); }
+.gk.gk-v2 .partbar .booked { background: var(--steel); opacity: 1; }
+.gk.gk-v2 .partbar .estimated { background: var(--steel-tint); box-shadow: inset 0 0 0 1px var(--steel-soft); }

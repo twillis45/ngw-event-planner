@@ -23,8 +23,14 @@ test('vendor balances preserve the contract and payment cents', () => {
   expect(money.vendorOwed).toBe(4799.51);
 });
 
-test('the money narrative states recorded cents without rounding them into another amount', () => {
+// CHANGED 12/5/2026 (budget audit class E, owner-approved): this asserted the
+// narrative printed "$50.25" while the bar under it printed "$50", one figure
+// two values on one card. The engine keeps every cent (the tests above), and a
+// receipt prints its own; the money summary rounds ONCE, to whole dollars, in
+// lib/moneyFigures, and derives what is left from the rounded figures.
+test('the money narrative rounds once, to whole dollars, and its parts agree', () => {
   const copy = budgetHeroCopy({ totalBudget: 100.5, budget: [{ id: 'a', category: 'Flowers', actual: 50.25 }] });
-  expect(copy.title).toContain('$50.25');
-  expect(copy.line).toContain('$50.25 spent');
+  expect(copy.title).toBe("You've got about $51 left.");
+  expect(copy.line).toBe('$50 expected: $50 spent.');
+  expect(`${copy.title} ${copy.line}`).not.toMatch(/\.\d\d\b/);
 });
