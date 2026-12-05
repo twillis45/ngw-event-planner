@@ -122,7 +122,7 @@ test('the rules have one home: the Rules page, one row each, the reply-by date i
   await expect(kit(page).locator('[data-invite-row="rules"] .nm small')).toHaveText(`Plus-ones yes · Adults only · Replies by ${SHORT(dateIn(6))}`);
   // And the design page no longer holds the reply-by date.
   await kit(page).locator('[data-invite-row="design"]').click();
-  await expect(partTitle(page)).toHaveText('Design this page');
+  await expect(partTitle(page)).toHaveText('Design your invite');
   await expect(page.locator('[data-guests-kit="invite-design"] [data-reply-by]')).toHaveCount(0);
 });
 
