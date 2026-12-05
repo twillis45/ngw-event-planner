@@ -1,0 +1,34 @@
+[
+ {
+  "k": "claim loop @390",
+  "ok": false,
+  "build": "97613be9",
+  "secs": 31,
+  "claims": 193,
+  "eventsGets": 386,
+  "previewLoads": 192,
+  "sentryEnvelopes": 192,
+  "previewShowsPlan": false,
+  "previewText": "",
+  "writes": {
+   "POST ngw-events-api.onrender.com/api/cohosts/claim": 193
+  },
+  "errs": []
+ },
+ {
+  "k": "claim loop @1194",
+  "ok": false,
+  "build": "97613be9",
+  "secs": 30,
+  "claims": 165,
+  "eventsGets": 330,
+  "previewLoads": 164,
+  "sentryEnvelopes": 165,
+  "previewShowsPlan": false,
+  "previewText": "",
+  "writes": {
+   "POST ngw-events-api.onrender.com/api/cohosts/claim": 165
+  },
+  "errs": []
+ }
+]
