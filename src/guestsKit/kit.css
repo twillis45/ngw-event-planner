@@ -103,12 +103,12 @@
 .gk .pageacts .ic { width: 44px; height: 44px; border-radius: 22px; border: 0; background: var(--raised); color: var(--ink); font: 500 1.25rem var(--sans); cursor: pointer; }
 .gk .hbar { display: flex; gap: 3px; height: 10px; border-radius: 5px; overflow: hidden; margin: 4px 0 8px; background: var(--raised); }
 .gk .hbar i { display: block; min-width: 4px; }
-.gk .hbar .yes { background: var(--ok); } .gk .hbar .maybe { background: var(--ink-2); } .gk .hbar .pending { background: var(--ink-3); opacity: .55; } .gk .hbar .no { background: var(--warn); opacity: .6; } .gk .hbar .open { background: transparent; }
+.gk .hbar .yes { background: var(--seg-done); } .gk .hbar .maybe { background: var(--ink-2); } .gk .hbar .pending { background: var(--ink-3); opacity: .55; } .gk .hbar .no { background: var(--warn); opacity: .6; } .gk .hbar .open { background: transparent; }
 .gk .legend { color: var(--ink-3); font-size: .9375rem; margin: 0 0 14px; } .gk .legend b { color: var(--ink); font-weight: 600; }
 .gk .pill { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 0; font: 600 .9375rem var(--sans); cursor: pointer; margin: 0 0 14px; }
 .gk .pill.warn { background: var(--gk-warn-tint, rgba(255, 159, 10, .14)); color: var(--warn); }
 .gk .gk-dot { width: 8px; height: 8px; border-radius: 4px; margin-right: 12px; flex: none; background: var(--ink-3); }
-.gk .gk-dot.yes { background: var(--ok); } .gk .gk-dot.maybe { background: var(--ink-2); } .gk .gk-dot.no { background: var(--warn); }
+.gk .gk-dot.yes { background: var(--seg-done); } .gk .gk-dot.maybe { background: var(--ink-2); } .gk .gk-dot.no { background: var(--warn); }
 /* Inside a group the group names the reply, so the row doesn't repeat it, and
    the names line up with the group's label. */
 .gk .inset .row.guest { padding-left: 46px; }
@@ -338,7 +338,7 @@
 .gk .row.check { padding-left: 6px; gap: 4px; }
 .gk .tickbtn { flex: none; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; cursor: pointer; padding: 0; }
 .gk .tickbtn .box { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--ink-3); display: inline-flex; align-items: center; justify-content: center; color: var(--btn-ink); font-size: .8125rem; font-weight: 700; }
-.gk .row.check.got .tickbtn .box { background: var(--ok); border-color: var(--ok); }
+.gk .row.check.got .tickbtn .box { background: var(--seg-done); border-color: var(--seg-done); }
 .gk .row.check.got .checknm { color: var(--ink-3); }
 .gk .checknm { flex: 1; min-height: 44px; background: none; border: 0; color: var(--ink); font: inherit; font-size: 1.0625rem; text-align: left; cursor: pointer; padding: 0; }
 .gk .helptext { margin: 0; padding: 4px 14px 14px; color: var(--ink-2); font-size: .9375rem; line-height: 1.5; }
@@ -425,7 +425,7 @@
 .gk .partmore .grp { margin-top: 12px; }
 .gk .partpage a.row.gk-go { color: var(--ink); text-decoration: none; }
 .gk .partpage .gk-card .grp { margin-bottom: 12px; }
-.gk .partbar .spent { background: var(--ok); }
+.gk .partbar .spent { background: var(--seg-done); }
 .gk .partbar .booked { background: var(--ink-3); opacity: .55; }
 .gk .partbar .room { background: var(--raised-2); }
 /* The engine's pick, as the board shows it: lit, with its reason beside it. */
