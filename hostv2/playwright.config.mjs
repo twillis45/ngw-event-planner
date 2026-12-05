@@ -94,6 +94,8 @@ const SELF_PINNED = [
   '**/theNewShellKeepsEveryFeature.spec.mjs',
   '**/theNextStepKeepsItsWordBudget.spec.mjs',
   '**/theNewShellsNoticesSitInThePage.spec.mjs',
+  // Pins 860x430, 932x430, 740x360, 667x375 and 375x667 (a phone held sideways wears the shell, 12/4/2026).
+  '**/aPhoneOnItsSideWearsTheShell.spec.mjs',
   // Pins 1194x834, 834x1194 and their neighbours (the iPad shell, ?shell=new,
   // S2/S3; owner 11/29/2026, UX_13).
   '**/theIpadShellHasASidebar.spec.mjs',

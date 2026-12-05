@@ -6166,6 +6166,18 @@ button.vc-pill::after{
   display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
 
+/* A PHONE HELD SIDEWAYS IS NOT THE DATA TIER'S WIDTH (12/4/2026). The tracks
+   above need about 648px of roster (name floor, avatar, reply, kids, meal and
+   the Dietary floor); beside the short band's side list the roster is 380-600,
+   and the Dietary track fell to 0 (its tag ran into the reply chip). There the
+   roster is the phone's: one wrapping line of chips under the name, no column
+   header. */
+.stagewrap--responsive-data[data-rail="1"][data-shortside="1"] .grow > button{ display:block !important; }
+.stagewrap--responsive-data[data-rail="1"][data-shortside="1"] .grow .gmeta{ display:flex !important; flex-wrap:wrap !important; gap:var(--sp-2) !important; }
+.stagewrap--responsive-data[data-rail="1"][data-shortside="1"] .grow .gm-kids,
+.stagewrap--responsive-data[data-rail="1"][data-shortside="1"] .grow .gm-meal{ display:inline; overflow:visible; white-space:normal; }
+.stagewrap--responsive-data[data-rail="1"][data-shortside="1"] .ghead{ display:none; }
+
 /* NO HEADER ROW YET, deliberately. The tracks below line up across rows
    because the name slot has a fixed basis, so .gmeta starts at the same x in
    every row. A header would have to re-declare the avatar + name + rsvp tracks
@@ -10023,6 +10035,27 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 :root{ --rail-w-side:260px; }
 .stagewrap[data-shell="side"]:not([data-railmin="1"]){ --rail-w:var(--rail-w-side); }
 .stagewrap[data-shell="side"]{ --shell-list-w:400px; }
+/* A PHONE HELD SIDEWAYS (owner, 12/4/2026, option A): 640-1023 wide and
+   wider than tall wears the same sidebar, packed for a short screen so the
+   parts start on its first screen. 220 wide, so the pane keeps 447-712. The
+   plan's name is the board's title here (it opens her plans and holds Rename),
+   so the sidebar does not repeat it; Find stays. The four places sit two by
+   two, labels only, each still a 44px row. No "Icons only": the list is
+   already narrow. */
+.stagewrap[data-shell="side"][data-shortside="1"]{ --rail-w:calc(220px + var(--safe-l)); padding-right:var(--safe-r); }
+/* THE NOTCH (12/4/2026): sideways, the notch is on one edge and iOS insets it
+   (on a real iPhone, both edges). The side list widens by the left inset and
+   pads its rows clear of it; the stagewrap gives the right inset back, so the
+   pane, its top bar and a part page (fixed inside .app) end short of it. */
+.stagewrap[data-shortside="1"] > .srail{ padding-left:calc(var(--sp-2) + var(--safe-l)); }
+.stagewrap[data-shortside="1"] .gk.gk-v2:not(.gk-stage){ right:var(--safe-r); }
+.stagewrap[data-shortside="1"] > .srail{ padding-top:var(--sp-3); padding-bottom:var(--sp-5); }
+.stagewrap[data-shortside="1"] .srail .srail-g{ margin-bottom:var(--sp-3); }
+.stagewrap[data-shortside="1"] .srail .srail-plan{ display:none; }
+.stagewrap[data-shortside="1"] .srail .srail-g[aria-label="Places"]{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:4px; }
+.stagewrap[data-shortside="1"] .srail .srail-place{ justify-content:center; padding-left:var(--sp-2); padding-right:var(--sp-2); text-align:center; }
+.stagewrap[data-shortside="1"] .srail .srail-place .srail-i{ display:none; }
+.stagewrap[data-shortside="1"] .srail .srail-kbd{ display:none; }
 /* The sidebar's labels are sentence case, like every heading here (UX_12 §9). */
 .stagewrap[data-shell] .srail .srail-t{ text-transform:none; letter-spacing:normal; font-size:var(--t-meta); font-weight:650; color:var(--muted); }
 .stagewrap[data-shell] .srail .srail-row .srail-l{ flex:1 1 auto; }

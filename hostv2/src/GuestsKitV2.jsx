@@ -95,7 +95,11 @@ export default function GuestsKitV2({ event, page, backTo, save, push, onBack, s
   return (
     <KitHostContext.Provider value={actions || null}>
       <div className="gk gk-v2" data-guests-kit={page} role="dialog" aria-modal="true" aria-label={TITLE[page]} style={box || undefined}>
-        {layout === 'phone' ? body : <div className={'tablet ' + layout} data-layout={layout}>{body}</div>}
+        {/* ONE FRAME AT EVERY LAYOUT (12/4/2026). The phone used to render the
+            page bare and a tablet wrapped it, so turning a phone on its side (or
+            an iPad across 600) remounted the page and dropped what she had typed.
+            On a phone the frame is display:contents, so it lays out as before. */}
+        <div className={layout === 'phone' ? 'gk-frame' : 'tablet ' + layout} data-layout={layout === 'phone' ? undefined : layout}>{body}</div>
         {qr && <QrSheet ev={event} dataUrl={qr.dataUrl} onShare={qr.onShare} onDone={qr.onDone} />}
       </div>
     </KitHostContext.Provider>

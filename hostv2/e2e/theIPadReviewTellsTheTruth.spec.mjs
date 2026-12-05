@@ -79,11 +79,14 @@ const toIndex = async (page) => {
   await page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }).click();
   await page.locator('[data-your-plan]').waitFor();
 };
-// THE SIDEWAYS PHONE (860x430, the landscape project) keeps the earlier
-// layout: no tabs, no sidebar, and its index ("Jump to a section", under
-// Menu) shows no status on any row. The rule there: no status at all, so no
-// row can disagree with its page. Checked, not skipped, so a status that
-// appears there later has to meet item 1's rule here.
+// THE SIDEWAYS PHONE (860x430, the landscape project) wears the shell since
+// phone-landscape-shell (12/4/2026): the side list beside one pane, the iPad's
+// sidebar packed for a short screen. So it has a status index, and every item
+// here runs on it exactly as on the iPad: its rows must say what their pages
+// say. Where a layout has no status index at all (no tabs, no side list), its
+// "Jump to a section" list must show no status on any row, so none can
+// disagree with its page. Checked, not skipped, so a status that appears
+// there later has to meet item 1's rule.
 const hasStatusIndex = async (page) => (await page.locator('[data-shell-tabs], [data-shell-side]').count()) > 0;
 const noStatusOnTheJumpList = async (page) => {
   await openJumpTo(page);
