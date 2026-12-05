@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-05",
+    "through": "v2026.12.05.7",
+    "headline": "A guest who replies from your text stays one guest",
+    "bullets": [
+      "When you text an invite or a nudge to one guest, the link in it is now that guest’s own, as it already is in an email. If they reply under a nickname or a different number, the reply still lands on their row in your list instead of making a second guest. If their link can’t be fetched, the text uses your shared link as before."
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "through": "v2026.12.05.6",
     "headline": "An item you open stays on top of the over-budget bar",
     "bullets": [

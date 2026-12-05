@@ -18,7 +18,7 @@
 import { useState } from 'react';
 import { isCommApiConfigured } from '@app/lib/commApi';
 import { emailInviteTo, invitesReachedEdit, inviteSentFields, isRetryable } from '@app/lib/inviteSend';
-import { useSendReady, NotReady } from './sendKit.jsx';
+import { useSendReady, useGuestLinks, NotReady } from './sendKit.jsx';
 import { inviteRecipients, inviteContacts, sendInviteEmails, smsHref, inviteSubjectAndBody, sendFailedLine, reachReason, mergeRun, invitedRowLine } from '@app/lib/inviteBatch';
 import { guestToldMap } from '@app/lib/guestTold';
 import { withLink, textMessageBody, sentSnapshot } from '@app/lib/inviteMessageDraft';
@@ -47,6 +47,8 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
   // Why nothing went out when the plan is not in the account yet (lib/sendGate).
   const [gateErr, setGateErr] = useState(null);
   const [copied, setCopied] = useState(false);
+  // Each texted guest's own reply link (owner GO, 12/5/2026), asked once.
+  const own = useGuestLinks(ev, ev.guests, link, ready);
 
 
   const full = withLink(draft, link.url);
@@ -164,7 +166,7 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
     )}
     {retryLit && <button className="primary" data-send-retry onClick={retry}>{'Try again for ' + (retryList.length === 1 ? (retryList[0].name || '1 guest') : retryList.length + ' guests')}</button>}
     {textsLit && <button className="primary" data-send-texts onClick={() => setTexting(true)}>{r.email.length && canEmail ? 'Then text the other ' + r.text.length : 'Text ' + plural(r.text.length, 'guest', 'guests') + ', one at a time'}</button>}
-    {texting && <TextQueue list={r.text} body={textBody} isSent={textedLive} onSent={markSent} />}
+    {texting && <TextQueue list={r.text} body={textBody} own={own} isSent={textedLive} onSent={markSent} />}
     {marked && (
       <p className="done" role="status" data-text-marked>{marked.name} marked sent by you. <button className="link" data-undo-sent onClick={undoMark}>Undo</button></p>
     )}
@@ -179,7 +181,7 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
             <div className="row one" key={g.id}>
               <span className="nm">{g.name || 'A guest'}<small>{st === 'sent' ? 'Emailed just now.' : st && st !== 'sending' ? st : invitedRowLine(g) || why || 'Not invited yet'}</small></span>
               {g.email && canEmail && <button className="link" disabled={st === 'sending' || st === 'sent'} onClick={() => emailOne(g)}>{st === 'sending' ? 'Sending…' : 'Email'}</button>}
-              {g.phone && <a className="link" data-one-text href={smsHref(g, textBody)} onClick={() => setOpened((m) => ({ ...m, [g.id]: true }))}>Text</a>}
+              {g.phone && <a className="link" data-one-text href={smsHref(g, textBody, own)} onClick={() => setOpened((m) => ({ ...m, [g.id]: true }))}>Text</a>}
               {g.phone && opened[g.id] && !textedLive(g) && <button className="link" data-one-mark-sent onClick={() => markSent(g)}>Mark sent</button>}
             </div>
           );

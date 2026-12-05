@@ -19,7 +19,7 @@ import { nudgeRecipients, nudgeCount, nudgeTextBody, NUDGE_GAP_DAYS, linkEmailOn
 import { nudgeLabel } from '@app/lib/guestTally';
 import { draftRsvpChase } from '@app/lib/doItForMe';
 import { plainText } from '@app/lib/inviteMessageDraft';
-import { useSendReady, NotReady, readProfile } from './sendKit.jsx';
+import { useSendReady, useGuestLinks, NotReady, readProfile } from './sendKit.jsx';
 import Sheet from './Sheet.jsx';
 import TextQueue from './TextQueue.jsx';
 import { trackNudgeRun, trackNudgeText } from '@app/lib/flowAnalytics';
@@ -42,6 +42,8 @@ export default function NudgeSheet({ ev, save, onDone, only = null }) {
   // The last one, for its Undo line: { name, undo }.
   const [marked, setMarked] = useState(null);
   const n = nudgeCount(r);
+  // Each texted guest's own reply link (owner GO, 12/5/2026), asked once.
+  const own = useGuestLinks(ev, r.text, link, ready);
   // Shared-link guests with only an email: texts now, email later (owner, 12/3/2026).
   const linkOnly = linkEmailOnlyLine(r.linkEmailOnly);
 
@@ -107,7 +109,7 @@ export default function NudgeSheet({ ev, save, onDone, only = null }) {
     )}
     {retryList.length > 0 && <button className="primary" data-nudge-retry onClick={retry}>{'Try again for ' + (retryList.length === 1 ? (retryList[0].name || '1 guest') : retryList.length + ' guests')}</button>}
     {r.text.length > 0 && !texting && step !== 'sending' && !emailLit && !retryList.length && <button className="primary" data-nudge-texts onClick={() => setTexting(true)}>Text the nudge to {plural(r.text.length, 'guest', 'guests')}, one at a time</button>}
-    {texting && <TextQueue list={r.text} body={textBody} isSent={textedLive} onSent={markSent} what="nudge" pending="Not nudged yet" />}
+    {texting && <TextQueue list={r.text} body={textBody} own={own} isSent={textedLive} onSent={markSent} what="nudge" pending="Not nudged yet" />}
     {marked && (
       <p className="done" role="status" data-text-marked>{marked.name} marked sent by you. <button className="link" data-undo-sent onClick={undoMark}>Undo</button></p>
     )}
