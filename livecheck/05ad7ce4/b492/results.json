@@ -1,0 +1,92 @@
+[
+ {
+  "k": "1 premise: A wrote first, B refused as stale @390",
+  "ok": true,
+  "err": null,
+  "steps": {
+   "shop": null,
+   "list": null,
+   "drinks": "D Drinks 0 of 5 bought · $113–$226 est. ›",
+   "all": "Check off all 5"
+  },
+  "aWrote": true,
+  "refusedWithB": 1,
+  "patches": [
+   {
+    "lte": "2026-12-05T10:00:00.000Z",
+    "lands": false,
+    "n": 5
+   },
+   {
+    "lte": "2026-12-05T10:05:00.000Z",
+    "lands": true,
+    "n": 6
+   }
+  ]
+ },
+ {
+  "k": "2 both devices' checks kept @390",
+  "ok": true,
+  "accountChecked": 6,
+  "hasA": true,
+  "localMatches": true
+ },
+ {
+  "k": "3 nothing asked @390",
+  "ok": true,
+  "toasts": [
+   "Drinks checked off — all 5. Undo"
+  ],
+  "conflictChoice": 0,
+  "keepMine": 0,
+  "hold": {}
+ },
+ {
+  "k": "1 premise: A wrote first, B refused as stale @1194",
+  "ok": true,
+  "err": null,
+  "steps": {
+   "shop": null,
+   "list": null,
+   "drinks": "D Drinks 0 of 5 bought · $113–$226 est. ›",
+   "all": "Check off all 5"
+  },
+  "aWrote": true,
+  "refusedWithB": 1,
+  "patches": [
+   {
+    "lte": "2026-12-05T10:00:00.000Z",
+    "lands": false,
+    "n": 5
+   },
+   {
+    "lte": "2026-12-05T10:05:00.000Z",
+    "lands": true,
+    "n": 6
+   }
+  ]
+ },
+ {
+  "k": "2 both devices' checks kept @1194",
+  "ok": true,
+  "accountChecked": 6,
+  "hasA": true,
+  "localMatches": true
+ },
+ {
+  "k": "3 nothing asked @1194",
+  "ok": true,
+  "toasts": [
+   "Drinks checked off — all 5. Undo"
+  ],
+  "conflictChoice": 0,
+  "keepMine": 0,
+  "hold": {}
+ },
+ {
+  "k": "E errors + nothing written outside",
+  "ok": true,
+  "errs": [],
+  "outside": {}
+ }
+]
