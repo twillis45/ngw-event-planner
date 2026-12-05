@@ -1,10 +1,11 @@
 [
   {
     "date": "2026-12-05",
-    "through": "v2026.12.05.12",
-    "headline": "Crab lines remember male or female",
+    "through": "v2026.12.05.99",
+    "headline": "Crab orders count kids and remember male or female",
     "bullets": [
       "In The crab order, each line now keeps whether it is male or female crabs, so an order like “2 dozen large male” plus “1 half bushel large female” reads that way on the order and in its summary. Tapping a male or female price sets it, or pick Male, Female or Either under Add to the order. Either leaves it off, and lines you added before read as they always did.",
+      "Kids are counted now, and a box called “Crabs for your pickers” shows what you need next to what you ordered. Set Kids picking next to Pickers with the − and + buttons. Each kid counts as about 2 crabs and each adult as about 4 for large crabs, and until you set it, the number is a guess from the kids on your event. The box marks the gap Under, On target or Over, and when you are short it names the smallest thing to add, such as “≈ 1 half bushel of large covers it.”",
       "Removing a line and adding the same size again no longer gives two lines the same identity, so changing one line’s count or price leaves the other alone."
     ]
   },
