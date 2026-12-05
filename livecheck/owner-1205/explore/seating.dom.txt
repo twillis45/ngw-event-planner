@@ -1,0 +1,30 @@
+div class=gk gk-v2 gk-part data-parts-kit=seating aria-label=Who sits where data-risen=
+ div class=tablet compact data-layout=split
+  div class=gk-app pushed
+   main class=view data-view=seating
+    div class=navbar
+     button class=backbtn aria-label=Back to Your plan | Your plan
+    div class=ltrow
+     h1 class=lt | Who sits where
+     span class=pageacts
+      button class=ic aria-label=More | ⋯
+    section class=partpage data-part=seating
+     div class=parthero data-part-hero=true
+      p class=fig | No one to seat yet
+     div class=guide data-part-guide=true | 2 tables.
+     h2 class=psh | Tables
+     div class=grp data-seat-tables=true
+      div class=stepper
+       span class=num data-table-count=true | 2
+       span class=btns
+        button aria-label=One table fewer | −
+        button aria-label=One table more | +
+     p class=fine data-table-basis=true | A standard round or banquet table seats 8.
+     p class=fine data-seat-empty=true | Once someone says yes, their name shows up here to be seated
+     div class=grp data-path-fold=true
+      button class=row gk-go aria-label=Your seating, start to finish
+       span class=nm | Start to finish
+       span class=val | 0 of 1 done
+       svg class=gk-chev
+   div class=action
+    button class=primary data-part-action=tables | Set the tables

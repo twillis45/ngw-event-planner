@@ -1,0 +1,69 @@
+div class=gk gk-v2 gk-part data-parts-kit=calls aria-label=Calls to make data-beside= data-risen=
+ div class=tablet compact data-layout=split
+  div class=gk-app pushed
+   main class=view data-view=calls
+    div class=navbar
+     button class=backbtn aria-label=Back to Your plan | Your plan
+    div class=ltrow
+     h1 class=lt | Calls to make
+     span class=pageacts
+      button class=ic aria-label=More | ⋯
+    section class=partpage data-part=calls
+     div class=parthero data-part-hero=true
+      p class=lbl | Open now
+      p class=fig | 5 to settle
+     div class=guide data-part-guide=true | 1 is past its easy window, so the plan is using our pick for
+     div class=gk-card data-next-call=theme
+      h2 class=gk-q | Is there a theme, or keep it casual?
+      div class=grp aria-label=Is there a theme, or keep it c
+       button class=row choice data-choice=Kids character/theme
+        span class=radio
+        span class=nm | Kids character/theme
+       button class=row choice data-choice=Milestone (decade) theme
+        span class=radio
+        span class=nm | Milestone (decade) theme
+       button class=row choice data-choice=Cocktail / grown-up
+        span class=radio
+        span class=nm | Cocktail / grown-up
+       button class=row choice pick data-choice=Casual / no theme data-our-pick=true
+        span class=radio
+        span class=nm | Casual / no theme
+        span class=ourpick | Our pick
+      p class=fine data-engine-why=true | No theme is the default: a theme makes the decor, cake, and 
+      p class=fine data-call-because=true | Was due 9 days ago.
+     h2 class=psh | Then, in order
+     div class=grp data-part-rows=then
+      button class=row gk-go data-row=then-0
+       span class=nm | Cook it yourself, order trays, cater it, or potluck? · 2 ope
+       svg class=gk-chev
+     h2 class=psh | Also open
+     div class=grp data-part-rows=open
+      button class=row gk-go data-row=call-headcount
+       span class=nm | Confirm 12 guests
+        small  | Good to lock — about 5 days out.
+       svg class=gk-chev
+      button class=row gk-go data-row=call-food_style
+       span class=nm | Food style
+        small  | Good to lock — about 2 days out.
+       svg class=gk-chev
+      button class=row gk-go data-row=call-alcohol
+       span class=nm | Alcohol
+        small  | Good to lock — about 2 days out.
+       svg class=gk-chev
+      button class=row gk-go data-row=call-cake
+       span class=nm | The cake
+        small  | Waiting on the theme and the headcount.
+       svg class=gk-chev
+     div class=grp data-part-rows=later
+      button class=row gk-go data-row=settled
+       span class=nm | Settled
+        small  | Change a call or note why you chose it
+       span class=val | 3
+       svg class=gk-chev
+     div class=grp data-path-fold=true
+      button class=row gk-go aria-label=Your calls, start to finish
+       span class=nm | Start to finish
+       span class=val | 0 of 2 done
+       svg class=gk-chev
+   div class=action
+    button class=primary data-part-action=engine | Go with casual

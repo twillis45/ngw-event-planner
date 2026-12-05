@@ -1,0 +1,31 @@
+div class=gk gk-v2 gk-part data-parts-kit=food aria-label=Food, drinks & supplies data-risen=
+ div class=tablet compact data-layout=split
+  div class=gk-app pushed
+   main class=view data-view=food
+    div class=navbar
+     button class=backbtn aria-label=Back to Your plan | Your plan
+    div class=ltrow
+     h1 class=lt | Food, drinks & supplies
+     span class=pageacts
+      button class=ic aria-label=More | ⋯
+    section class=partpage data-part=food
+     div class=gk-card data-question=approach
+      h2 class=gk-q | How is the food happening?
+      div class=grp aria-label=How is the food happening?
+       button class=row choice data-choice=Cook/grill yourself
+        span class=radio
+        span class=nm | Cook/grill yourself
+       button class=row choice pick data-choice=Order pizza/trays data-our-pick=true
+        span class=radio
+        span class=nm | Order pizza/trays
+        span class=ourpick | Our pick
+       button class=row choice data-choice=Drop-off catering
+        span class=radio
+        span class=nm | Drop-off catering
+       button class=row choice data-choice=Potluck
+        span class=radio
+        span class=nm | Potluck
+      p class=fine data-engine-why=true | Ordering pizza or trays is the default: it takes the riskies
+      p class=fine | You can change this later.
+   div class=action
+    button class=primary data-part-action=question | Go with order pizza

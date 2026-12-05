@@ -1,0 +1,68 @@
+div class=gk gk-v2 gk-part data-parts-kit=space aria-label=Space, seats & helpers data-risen=
+ div class=tablet compact data-layout=split
+  div class=gk-app pushed
+   main class=view data-view=space
+    div class=navbar
+     button class=backbtn aria-label=Back to Your plan | Your plan
+    div class=ltrow
+     h1 class=lt | Space, seats & helpers
+     span class=pageacts
+      button class=ic aria-label=More | ⋯
+    section class=partpage data-part=space
+     div class=parthero data-part-hero=true
+      p class=fig | 3 still to get
+     h2 class=psh | What to bring
+     div class=grp data-part-rows=bring
+      button class=row gk-go data-row=bring-tables
+       span class=nm | Rent tables
+        small  | Need 2
+       span class=val | $16–$24 est.
+       svg class=gk-chev
+      button class=row gk-go data-row=bring-chairs
+       span class=nm | Rent chairs
+        small  | Need 8
+       span class=val | $16–$32 est.
+       svg class=gk-chev
+      button class=row gk-go data-row=bring-coolers
+       span class=nm | Delivered coolers
+        small  | Need 2
+       span class=val | $36–$90 est.
+       svg class=gk-chev
+     p class=fine data-bring-source=true | Sized for 12 guests ; prices are our estimate .
+      button class=link data-how=true | How we got this
+     h2 class=psh | Who’s helping
+     div class=grp data-part-rows=helpers
+      button class=row gk-go data-row=add-helper
+       span class=nm | Add who’s helping
+       svg class=gk-chev
+     h2 class=psh | The place and the tables
+     div class=grp data-part-rows=links
+      button class=row gk-go data-row=place
+       span class=nm | The place
+        small  | Checked on Venue
+       span class=val warn | 1 to check
+       svg class=gk-chev
+      button class=row gk-go data-row=dates
+       span class=nm | Dates
+        small  | Thu, Dec 17
+       svg class=gk-chev
+      button class=row gk-go data-row=tables
+       span class=nm | Tables
+        small  | Set on Who sits where
+       span class=val | 2 tables · our estimate
+       svg class=gk-chev
+      button class=row gk-go data-row=rain
+       span class=nm | If it rains
+       span class=val | Backup set
+       svg class=gk-chev
+      button class=row gk-go data-row=decor
+       span class=nm | Decor, cleanup and rentals
+        small  | On your shopping list
+       svg class=gk-chev
+     div class=grp data-path-fold=true
+      button class=row gk-go aria-label=Your space, start to finish
+       span class=nm | Start to finish
+       span class=val | 0 of 3 done
+       svg class=gk-chev
+   div class=action
+    button class=primary data-part-action=bring | Get the tables

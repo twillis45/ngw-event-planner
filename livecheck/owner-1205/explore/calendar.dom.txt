@@ -1,0 +1,32 @@
+div class=sheet
+ div class=sheet-body
+  div class=sheet-grabber
+  div class=sheet-head
+    strong  | Calendar
+   button class=sheet-done | Done
+  div data-calendar=true
+   div class=cal-headline data-section-headline=true
+    span class=of | Your plan by date
+     span  | Nothing due this week
+    p  | 12 days to go.
+   div class=cal-bar
+    div class=cal-toggle aria-label=Calendar view
+     button class=mini on | Today
+     button class=mini | Week
+     button class=mini | Month
+    button class=mini data-cal-add=true | + Add a date
+   div class=cal-todayview data-cal-today=true
+    div class=cal-today-head data-today-head=true | Saturday, December 5
+     small  | 12 days to go
+    p class=cal-empty data-today-empty=true | Nothing due this week.
+   div class=cal-foot
+    p class=grounding | From your checklist and your vendors — change a step there a
+    button class=mini data-cal-ics=true | Add to my calendar
+    p class=grounding | Puts the event day and every open step into Apple, Google or
+    div class=cal-sub data-cal-subscribe=true
+     h3 class=cal-group-label cal-group-labe | Keep it in your calendar
+     p class=grounding data-cal-sub-signed-out=true | Sign in and keep this plan first — your calendar app reads t
+     div class=actions-row
+      button class=mini data-signin-from-sheet=true | Sign in
+    button class=mini | Open the checklist
+ div class=sheet-line data-sheet-line=true

@@ -1,0 +1,19 @@
+div class=gk gk-v2 gk-part data-parts-kit=checklist aria-label=Your checklist data-risen=
+ div class=tablet compact data-layout=split
+  div class=gk-app pushed
+   main class=view data-view=checklist
+    div class=navbar
+     button class=backbtn aria-label=Back to Your plan | Your plan
+    div class=ltrow
+     h1 class=lt | Your checklist
+     span class=pageacts
+      button class=ic aria-label=More | ⋯
+    section class=partpage data-part=checklist
+     div class=parthero data-part-hero=true
+      p class=lbl | Checked off
+      p class=fig | No checklist yet
+     div class=guide data-part-guide=true | Draft your checklist from the playbook.
+     h2 class=psh | Start to finish
+     div class=grp path data-path=true aria-label=Your checklist, start to finis
+   div class=action
+    button class=primary data-part-action=draft | Draft my checklist from the playbook
