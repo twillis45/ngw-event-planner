@@ -15,7 +15,7 @@ const rec = (k, ok, info) => { rows.push({ k, ok, ...info }); if (!ok) bad++; co
   for (const [w, h] of [[390, 844], [1194, 834]]) {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, colorScheme: 'dark' }); const p = await ctx.newPage();
     p.on('pageerror', (e) => errs.push(`${w} pageerror: ` + String(e.message).slice(0, 160)));
-    p.on('console', (m) => { if (m.type() === 'error') errs.push(`${w} console: ` + m.text().slice(0, 160)); });
+    p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource: net::ERR_FAILED/.test(m.text())) /* our own aborted writes log ERR_FAILED */ errs.push(`${w} console: ` + m.text().slice(0, 160)); });
     await p.route('**/*', (r) => { const q = r.request(); const u = new URL(q.url());
       if (/posthog/.test(u.host)) return r.fulfill({ status: 200, body: '{}' });
       if (!['GET', 'HEAD', 'OPTIONS'].includes(q.method())) { const k = q.method() + ' ' + u.host; writes[k] = (writes[k] || 0) + 1; if (!/sentry|challenges\.cloudflare\.com/.test(u.host)) sends++; return r.abort(); }
