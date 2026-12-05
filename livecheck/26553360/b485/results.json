@@ -1,0 +1,71 @@
+[
+ {
+  "k": "2 lands with nothing under the gap @390",
+  "ok": true,
+  "gapShown": true,
+  "underGap": []
+ },
+ {
+  "k": "1 trim gap covers the list @390",
+  "ok": true,
+  "probe": {
+   "pinned": true,
+   "gapAbove": 16,
+   "count": 0,
+   "first": []
+  }
+ },
+ {
+  "k": "3 opened item's bar covers @390",
+  "ok": true,
+  "opened": "Open Brownies",
+  "barShown": true,
+  "inPane": false,
+  "centreSeen": true,
+  "probe": {
+   "pinned": true,
+   "gapAbove": 110,
+   "count": 0,
+   "first": []
+  }
+ },
+ {
+  "k": "2 lands with nothing under the gap @1194",
+  "ok": true,
+  "gapShown": true,
+  "underGap": []
+ },
+ {
+  "k": "1 trim gap covers the list @1194",
+  "ok": true,
+  "probe": {
+   "pinned": true,
+   "gapAbove": 16,
+   "count": 0,
+   "first": []
+  }
+ },
+ {
+  "k": "3 opened item's bar covers @1194",
+  "ok": true,
+  "opened": "Open Brownies",
+  "barShown": true,
+  "inPane": true,
+  "centreSeen": true,
+  "probe": {
+   "pinned": true,
+   "gapAbove": 0,
+   "count": 0,
+   "first": []
+  }
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0,
+  "abortedWrites": {
+   "POST o4511174955565056.ingest.us.sentry.io": 4
+  }
+ }
+]
