@@ -80,13 +80,23 @@
 .fopen.fo-pane .fo-pane-bar .fo-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; }
 
 /* ── Slice 6: trim mode. The gap, pinned at the top while she trims: amber
-   while over, green once expected is inside the budget. */
-.trim-gap { position:sticky; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3);
-  margin:0 0 var(--sp-3); padding:var(--sp-3) var(--sp-4); border:1px solid var(--line); border-radius:var(--r-md); background:var(--card); }
+   while over, green once expected is inside the budget.
+   NOTHING SHOWS AROUND IT (live check 12/5/2026, 390): pinned at `top:0` it
+   stuck at the sheet's padding edge, so the list showed through the 18px
+   strip above it and through its rounded corners. It now pins one panel
+   padding (--sp-4) below the sheet's edge, lifted by the sheet's own
+   --sheet-pad-t, and ::before paints a square --card backdrop (the panel it
+   sits in) from that edge to its bottom; at rest that backdrop lies exactly on
+   the panel's own top padding, so nothing moves. The card itself is drawn by
+   ::after over it, so the backdrop never covers its edge. */
+.trim-gap { position:sticky; top:calc(var(--sp-4) - var(--sheet-pad-t, 0px)); z-index:5; display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3);
+  margin:0 0 var(--sp-3); padding:var(--sp-3) var(--sp-4); --tg-edge:var(--line); }
+.trim-gap::before { content:""; position:absolute; z-index:-1; left:0; right:0; top:calc(-1 * var(--sp-4)); bottom:0; background:var(--card); }
+.trim-gap::after { content:""; position:absolute; z-index:-1; inset:0; border:1px solid var(--tg-edge); border-radius:var(--r-md); background:var(--card); }
 .trim-gap .tg-t { display:grid; gap:2px; min-width:0; }
 .trim-gap .tg-s { color:var(--muted); font-size:var(--t-row-sub); }
-.trim-gap.over { border-color:var(--warn); }
+.trim-gap.over { --tg-edge:var(--warn); }
 .trim-gap.over b { color:var(--warn); }
-.trim-gap.inside { border-color:var(--ok); }
+.trim-gap.inside { --tg-edge:var(--ok); }
 .trim-gap.inside b { color:var(--ok); }
 .trim-gap > button { flex:0 0 auto; }
