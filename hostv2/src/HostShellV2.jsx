@@ -10094,7 +10094,21 @@ export default function HostShellV2() {
     // stale stamp here would make this device's own next edit read as someone
     // else's newer write and be refused. A provenance-only patch, not an edit —
     // it goes nowhere near the cloud and shows nothing.
-    if (res && res.ok && res.updatedAt && ev && ev.id) {
+    // CHANGES COMBINE PER ITEM (owner decision 7, 12/5/2026): a refused save
+    // was merged with the other device's copy (lib/api/events, lib/mergePlan),
+    // and `merged` is the plan the account now has. Her copy becomes it, unless
+    // she edited again meanwhile: that edit's own save is merged the same way,
+    // so the merged version is never stamped on a copy that lacks it.
+    // Read from the committed store, not this render's state (patchEvent's rule).
+    if (res && res.ok && res.merged && ev && ev.id) {
+      const list = readCustomEvents();
+      const now = list.find(c => c && c.id === ev.id);
+      if (now && sameEventContent(now, ev)) {
+        const next = list.map(c => (c && c.id === ev.id) ? res.merged : c);
+        const saved = saveCustomEvents(next, { reason: 'hostshell:merged-save', eventId: ev.id });
+        if (saved && saved.ok) { committedCustomSnapshot.current = JSON.stringify(next); setCustoms(next); }
+      }
+    } else if (res && res.ok && res.updatedAt && ev && ev.id) {
       setCustoms(list => list.map(c => (c && c.id === ev.id) ? { ...c, _cloudUpdatedAt: res.updatedAt } : c));
     }
     if (res && res.ok) { syncCueShown.current = false; return; }

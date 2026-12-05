@@ -16,6 +16,7 @@ import { currentStudioId, isCloudStudioId } from './studio';
 import { captureError } from '../sentry';
 import { samePlan } from '../planCompare';
 import { mintEventId } from '../eventIds';
+import { mergePlan } from '../mergePlan';
 
 const onLine = () => (typeof navigator !== 'undefined' ? navigator.onLine : null);
 
@@ -90,8 +91,8 @@ export function forgetAccountCache(ids) {
   // The account each plan was saved to (and its email) goes with the copies:
   // a deleted account leaves no address behind on this device (12/3/2026).
   const keptIds = new Set(kept.map((e) => e.id));
-  for (const e of local) if (e && !keptIds.has(e.id)) forgetOwner(e.id);
-  for (const id of gone) forgetOwner(id);
+  for (const e of local) if (e && !keptIds.has(e.id)) { forgetOwner(e.id); forgetBase(e.id); }
+  for (const id of gone) { forgetOwner(id); forgetBase(id); }
   return local.length - kept.length;
 }
 
@@ -190,6 +191,56 @@ function setHold(id, stamp) {
 function clearHold(id) {
   const all = readHolds();
   if (id in all) { delete all[id]; try { localStorage.setItem(HOLD_KEY, JSON.stringify(all)); } catch {} }
+}
+
+// ─── THE BASE OF A MERGE (owner decision 7, 12/5/2026) ─────────────────────────
+// A refused save is merged per item (lib/mergePlan) instead of asking "Keep
+// mine" for the whole plan, and a three-way merge needs the account's version
+// the edit was made ON. The stamp of that version is already kept (STAMPS_KEY,
+// a queued edit's `base`, a hold); this keeps its content, per plan, by stamp:
+// the BASE_KEEP newest, plus any version a queued edit or a hold names. Every
+// copy the account returned or took is noted (a load, a landed write). Within
+// BASE_BUDGET characters in all: past it, the plans noted longest ago go first.
+// A missing base only means the host is asked, as before.
+// docs/architecture/PER_ITEM_MERGE.md
+const BASE_KEY = 'ngw-cache-base';   // { [eventId]: { at, v: { [updated_at]: data } } }
+const BASE_KEEP = 2;
+const BASE_BUDGET = 1000000;
+function readBases() {
+  try { return JSON.parse(localStorage.getItem(BASE_KEY) || '{}') || {}; } catch { return {}; }
+}
+/** Note the account's content at a version: entries [{ id, stamp, data }]. */
+function noteBases(entries) {
+  const list = (entries || []).filter((e) => e && e.id && e.stamp && e.data && typeof e.data === 'object');
+  if (!list.length) return;
+  const all = readBases();
+  const holds = readHolds();
+  const now = Date.now();
+  for (const { id, stamp, data } of list) {
+    const v = { ...((all[id] && all[id].v) || {}), [stamp]: data };
+    const keep = new Set(Object.keys(v).sort((a, b) => (newerStamp(a, b) ? -1 : newerStamp(b, a) ? 1 : 0)).slice(0, BASE_KEEP));
+    const q = queuedBase(id); if (q) keep.add(q);
+    if (holds[id]) keep.add(holds[id]);
+    const kept = {};
+    for (const s of Object.keys(v)) if (keep.has(s)) kept[s] = v[s];
+    all[id] = { at: now, v: kept };
+  }
+  const touched = new Set(list.map((e) => e.id));
+  let out = JSON.stringify(all);
+  const oldest = Object.keys(all).filter((id) => !touched.has(id)).sort((a, b) => (all[a].at || 0) - (all[b].at || 0));
+  while (out.length > BASE_BUDGET && oldest.length) { delete all[oldest.shift()]; out = JSON.stringify(all); }
+  try { localStorage.setItem(BASE_KEY, out); } catch (e) {
+    try { localStorage.removeItem(BASE_KEY); } catch { /* the host is asked, as before */ }
+    captureError(e, { where: 'events.noteBases', size: out.length });
+  }
+}
+function baseAt(id, stamp) {
+  const b = id && stamp ? readBases()[id] : null;
+  return (b && b.v && b.v[stamp]) || null;
+}
+function forgetBase(id) {
+  const all = readBases();
+  if (id in all) { delete all[id]; try { localStorage.setItem(BASE_KEY, JSON.stringify(all)); } catch {} }
 }
 
 // ─── EACH PLAN REMEMBERS ITS ACCOUNT (owner's iPad, 12/3/2026) ─────────────────
@@ -312,7 +363,7 @@ function writeGuarded(sid, event, base, opts = {}) {
   const run = prev.catch(() => {}).then(() => {
     if (refusedHere(id, sid)) return refusedResult(id);
     if (!mayTry(id, opts.manual)) throw new TryLater();
-    return writeGuardedNow(sid, event, base).then((r) => {
+    return writeGuardedNow(sid, event, base, opts).then((r) => {
       if (r && r.ok) { tries.delete(id); forgetRefused(id); }
       return r;
     }, (e) => {
@@ -326,7 +377,7 @@ function writeGuarded(sid, event, base, opts = {}) {
   return run;
 }
 
-async function writeGuardedNow(sid, event, base) {
+async function writeGuardedNow(sid, event, base, opts = {}) {
   const { _cloudUpdatedAt: _carried, _cohostOf: cohostOf, ...raw } = event;
   // The plan's open dated items ride every save of a plan with a date
   // (lib/planCalendar.withCalendarFeed): the feed and the Monday note read
@@ -351,6 +402,7 @@ async function writeGuardedNow(sid, event, base) {
     if (error) throw error;
     if (rows && rows.length) {
       noteStamp(event.id, rows[0].updated_at);
+      noteBases([{ id: event.id, stamp: rows[0].updated_at, data }]);
       noteOwner(event.id, sid, await signedInEmail());
       rebaseQueued(event.id, rows[0].updated_at);
       return { ok: true, updatedAt: rows[0].updated_at };
@@ -376,6 +428,18 @@ async function writeGuardedNow(sid, event, base) {
       rebaseQueued(event.id, cur.updated_at);
       return { ok: true, updatedAt: cur.updated_at, matched: true };
     }
+    // CHANGES COMBINE PER ITEM (owner decision 7, 12/5/2026): the account's
+    // copy and hers are merged against the version her edit was made on, and
+    // the merge is written. The host is asked only when there is no merge: no
+    // base on this device, a merge error, a held choice of hers, or the plan
+    // moving again on every try.
+    if (!held) {
+      // Made earlier than now: sent from the queue, or built on a version the
+      // caller or the queue names (an edit made signed out or offline).
+      const earlier = !!(opts.queued || base || queuedBase(event.id));
+      const merged = await writeMerged(event.id, owner, sid, loadedAt, data, cur, cohostOf, earlier);
+      if (merged) return merged;
+    }
     setHold(event.id, loadedAt);
     return { ok: false, queued: false, reason: 'conflict', loadedAt, serverUpdatedAt: cur ? cur.updated_at : null };
   }
@@ -385,6 +449,7 @@ async function writeGuardedNow(sid, event, base) {
     if (error) throw error;
     if (!rows || !rows.length) return { ok: false, queued: false, reason: 'cohost-gone' };
     noteStamp(event.id, rows[0].updated_at);
+    noteBases([{ id: event.id, stamp: rows[0].updated_at, data }]);
     return { ok: true, updatedAt: rows[0].updated_at };
   }
   const { data: rows, error } = await supabase
@@ -394,8 +459,48 @@ async function writeGuardedNow(sid, event, base) {
   if (error) throw error;
   const updatedAt = rows && rows[0] ? rows[0].updated_at : undefined;
   noteStamp(event.id, updatedAt);
+  noteBases([{ id: event.id, stamp: updatedAt, data }]);
   noteOwner(event.id, sid, await signedInEmail());
   return { ok: true, updatedAt };
+}
+
+// The merge of a refused write, written against the account's copy it was
+// merged with, and read again if that moved too (a few tries at most). Returns
+// the result to give the caller, or null when the host has to be asked. The
+// stamp it lands at is NOT noted as this device's own: a copy of hers made
+// before she has the merge must be merged again, not written over it. The
+// caller takes `merged` (the plan as the account now has it) as her copy.
+// A QUEUED edit was made before the account moved on, or not: with no clock
+// to tell, a field both sides changed is not given to it — the host is asked.
+const MERGE_TRIES = 3;
+async function writeMerged(id, owner, sid, loadedAt, mine, cur, cohostOf, queued) {
+  const base = baseAt(id, loadedAt);
+  if (!base) return null;
+  let theirs = cur;
+  for (let attempt = 0; attempt < MERGE_TRIES; attempt++) {
+    if (!theirs || !theirs.updated_at || !theirs.data || typeof theirs.data !== 'object') return null;
+    let res;
+    try { res = mergePlan(base, mine, theirs.data); } catch (e) { captureError(e, { where: 'events.mergePlan', id }); return null; }
+    if (queued && res.collisions.length) return null;
+    const data = withCalendarFeed(res.plan);
+    const { data: rows, error } = await supabase
+      .from('events').update({ data })
+      .eq('id', id).eq('studio_id', owner)
+      .lte('updated_at', theirs.updated_at)
+      .select('id, updated_at');
+    if (error) throw error;
+    if (rows && rows.length) {
+      const stamp = rows[0].updated_at;
+      noteBases([{ id, stamp, data }]);
+      noteOwner(id, sid, await signedInEmail());
+      return { ok: true, updatedAt: stamp, merged: { ...data, id, _cloudUpdatedAt: stamp, ...(cohostOf ? { _cohostOf: cohostOf } : {}) }, conflicts: res.conflicts };
+    }
+    const { data: again, error: e2 } = await supabase
+      .from('events').select('updated_at, data').eq('id', id).eq('studio_id', owner).maybeSingle();
+    if (e2) throw e2;
+    theirs = again;
+  }
+  return null;
 }
 
 // ─── Resolving a conflict (N3, ruled by the owner 2026-11-02) ─────────────────
@@ -458,6 +563,7 @@ export async function resolveConflict(localEvent, choice) {
   if (choice === 'theirs') {
     clearHold(id);
     noteStamp(id, row.updated_at);
+    noteBases([{ id, stamp: row.updated_at, data: row.data }]);
     replaceLocal(theirs);
     return { ok: true, event: theirs, previous: localEvent };
   }
@@ -552,6 +658,9 @@ export async function loadEvents() {
     // failure there costs only the co-hosted list, never the host's own events.
     (await cohosted).forEach((row) => events.push({ ...row.data, id: row.id, _cloudUpdatedAt: row.updated_at, _cohostOf: row.studio_id }));
     events.forEach((e) => noteStamp(e.id, e._cloudUpdatedAt));   // seen — see writeGuarded
+    // …and what each held, for a merge of an edit made on it (THE BASE OF A MERGE).
+    noteBases((data || []).map((row) => ({ id: row.id, stamp: row.updated_at, data: row.data })).concat(
+      (await cohosted).map((row) => ({ id: row.id, stamp: row.updated_at, data: row.data }))));
     const email = await signedInEmail();
     events.forEach((e) => noteOwner(e.id, sid, email, { loaded: true }));   // the account it came from
     loadedListeners.forEach((fn) => { try { fn(events.map((e) => e.id)); } catch { /* a listener never breaks a load */ } });
@@ -676,6 +785,7 @@ async function saveEventToCloud(event, base) {
 export async function deleteEvent(eventId) {
   writeLocal(readLocal().filter((e) => e.id !== eventId));
   forgetStamp(eventId);
+  forgetBase(eventId);
   clearHold(eventId);   // a deleted event has no conflict left to resolve
   if (!isSupabaseConfigured() || !supabase) return { ok: true };
   const sid = await currentStudioId();
@@ -732,7 +842,7 @@ export async function flushPendingEvents(opts = {}) {
     if (op.type === 'upsert' && owner && owner !== sid) { remaining.push(op); heldIds.push(op.id); continue; }
     try {
       if (op.type === 'upsert') {
-        const r = await writeGuarded(sid, { ...op.data, id: op.id }, op.base, { manual: !!onlyId });
+        const r = await writeGuarded(sid, { ...op.data, id: op.id }, op.base, { manual: !!onlyId, queued: true });
         if (r && r.reason === 'not-in-account') {
           // Refused here: it is not this account's. Untag it, so the account it
           // belongs to can still take it (a refused write once came back tagged
@@ -836,6 +946,7 @@ export function removeFromDevice(id) {
   writeLocal(readLocal().filter((e) => e && e.id !== id));
   forgetStamp(id);
   forgetOwner(id);
+  forgetBase(id);
   clearHold(id);
   dropQueuedAll(id);
 }
