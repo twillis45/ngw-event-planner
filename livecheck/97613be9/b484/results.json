@@ -1,0 +1,143 @@
+[
+ {
+  "k": "mouse over budget @1194x834",
+  "ok": true,
+  "mediaPremise": true,
+  "shown": true,
+  "box": {
+   "h": 32,
+   "w": 152,
+   "t": "Change the budget"
+  }
+ },
+ {
+  "k": "mouse late step @1194x834",
+  "ok": true,
+  "mediaPremise": true,
+  "shown": true,
+  "box": {
+   "h": 32,
+   "w": 96,
+   "t": "Mark done"
+  }
+ },
+ {
+  "k": "mouse over budget @1024x768",
+  "ok": true,
+  "mediaPremise": true,
+  "shown": true,
+  "box": {
+   "h": 32,
+   "w": 152,
+   "t": "Change the budget"
+  }
+ },
+ {
+  "k": "mouse late step @1024x768",
+  "ok": true,
+  "mediaPremise": true,
+  "shown": true,
+  "box": {
+   "h": 32,
+   "w": 96,
+   "t": "Mark done"
+  }
+ },
+ {
+  "k": "touch over budget @1194x834",
+  "ok": true,
+  "mediaPremise": true,
+  "shown": true,
+  "box": {
+   "h": 46,
+   "w": 152,
+   "t": "Change the budget"
+  }
+ },
+ {
+  "k": "touch late step @1194x834",
+  "ok": true,
+  "mediaPremise": true,
+  "shown": true,
+  "box": {
+   "h": 46,
+   "w": 96,
+   "t": "Mark done"
+  }
+ },
+ {
+  "k": "touch over budget @1024x768",
+  "ok": true,
+  "mediaPremise": true,
+  "shown": true,
+  "box": {
+   "h": 46,
+   "w": 152,
+   "t": "Change the budget"
+  }
+ },
+ {
+  "k": "touch late step @1024x768",
+  "ok": true,
+  "mediaPremise": true,
+  "shown": true,
+  "box": {
+   "h": 46,
+   "w": 96,
+   "t": "Mark done"
+  }
+ },
+ {
+  "k": "trackpad over budget @1194x834",
+  "ok": true,
+  "mediaPremise": true,
+  "shown": true,
+  "box": {
+   "h": 46,
+   "w": 152,
+   "t": "Change the budget"
+  }
+ },
+ {
+  "k": "trackpad late step @1194x834",
+  "ok": true,
+  "mediaPremise": true,
+  "shown": true,
+  "box": {
+   "h": 46,
+   "w": 96,
+   "t": "Mark done"
+  }
+ },
+ {
+  "k": "trackpad over budget @1024x768",
+  "ok": true,
+  "mediaPremise": true,
+  "shown": true,
+  "box": {
+   "h": 46,
+   "w": 152,
+   "t": "Change the budget"
+  }
+ },
+ {
+  "k": "trackpad late step @1024x768",
+  "ok": true,
+  "mediaPremise": true,
+  "shown": true,
+  "box": {
+   "h": 46,
+   "w": 96,
+   "t": "Mark done"
+  }
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0,
+  "abortedWrites": {
+   "POST o4511174955565056.ingest.us.sentry.io": 13
+  }
+ }
+]

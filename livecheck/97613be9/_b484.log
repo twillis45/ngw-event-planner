@@ -1,1 +1,14 @@
 ok   mouse over budget @1194x834 {"mediaPremise":true,"shown":true,"box":{"h":32,"w":152,"t":"Change the budget"}}
+ok   mouse late step @1194x834 {"mediaPremise":true,"shown":true,"box":{"h":32,"w":96,"t":"Mark done"}}
+ok   mouse over budget @1024x768 {"mediaPremise":true,"shown":true,"box":{"h":32,"w":152,"t":"Change the budget"}}
+ok   mouse late step @1024x768 {"mediaPremise":true,"shown":true,"box":{"h":32,"w":96,"t":"Mark done"}}
+ok   touch over budget @1194x834 {"mediaPremise":true,"shown":true,"box":{"h":46,"w":152,"t":"Change the budget"}}
+ok   touch late step @1194x834 {"mediaPremise":true,"shown":true,"box":{"h":46,"w":96,"t":"Mark done"}}
+ok   touch over budget @1024x768 {"mediaPremise":true,"shown":true,"box":{"h":46,"w":152,"t":"Change the budget"}}
+ok   touch late step @1024x768 {"mediaPremise":true,"shown":true,"box":{"h":46,"w":96,"t":"Mark done"}}
+ok   trackpad over budget @1194x834 {"mediaPremise":true,"shown":true,"box":{"h":46,"w":152,"t":"Change the budget"}}
+ok   trackpad late step @1194x834 {"mediaPremise":true,"shown":true,"box":{"h":46,"w":96,"t":"Mark done"}}
+ok   trackpad over budget @1024x768 {"mediaPremise":true,"shown":true,"box":{"h":46,"w":152,"t":"Change the budget"}}
+ok   trackpad late step @1024x768 {"mediaPremise":true,"shown":true,"box":{"h":46,"w":96,"t":"Mark done"}}
+ok   E errors + sends {"errs":[],"sends":0,"abortedWrites":{"POST o4511174955565056.ingest.us.sentry.io":13}}
+PASS
