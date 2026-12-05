@@ -76,7 +76,8 @@ const frameAttr = async (p, a, want) => { for (let i = 0; i < 40; i++) { const v
       await ed.locator('[data-words]').fill(MINE + '\n\nReply here: [your reply link goes here]').catch(() => {}); await ed.locator('[data-save-words]').click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(700);
       const mine = /Supper at six/.test((await T(msg.locator('[data-message]'))) || ''); const before = await T(msg.locator('[data-style-name]'));
       await msg.getByRole('button', { name: 'Next style' }).click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(600);
-      const ask = p.getByRole('dialog').filter({ hasText: /Replace your edits\?/ }); const asked = await ask.isVisible().catch(() => false);
+      const askT = p.getByText('Replace your edits?', { exact: true }).last(); const asked = await askT.isVisible().catch(() => false);
+      const ask = p.locator('.sheet, [role="dialog"], [role="alertdialog"]').filter({ has: askT }).last();
       const keep = ask.getByRole('button', { name: /Keep my words/ }); const keepLit = /\bprimary\b|\bcta\b/.test((await keep.getAttribute('class').catch(() => '')) || '');
       await p.screenshot({ path: `${OUT}/replace-ask-${vp[0]}.jpg`, type: 'jpeg', quality: 70 });
       await keep.click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(800);

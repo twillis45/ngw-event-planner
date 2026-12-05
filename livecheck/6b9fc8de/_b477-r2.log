@@ -1,0 +1,12 @@
+ok   M1 style card @390 {"card":1,"name":"As written · 1 of 5","dots":5,"lit":1,"previousDisabled":true,"peekTighter":1}
+ok   M2 › steps to Tighter @390 {"name":"Tighter · 2 of 5","menu":"Style: Tighter ⌄","changed":true,"savedVoice":"tighter","done":"Tighter it is. Nothing was sent. Undo"}
+ok   M3 swipe + own-words gate @390 {"swipedTo":"Tighter · 2 of 5","ownWordsShown":true,"styleBefore":"Your own words","asked":true,"keepHighlighted":true,"styleAfterKeep":"Your own words","wordsKept":true}
+ok   P1 paper card Foil @390 {"err":null,"name":"Plum suede","frameFoil":"on","foilMenu":"Foil: Gold ⌄","colorsMenus":0,"foilH":44,"finishMenus":1,"foilAfter":"Foil: Off ⌄","frameFoilAfter":"off","savedBeforeUse":"auto","lit":"Use Plum suede","savedAfterUse":"plum-suede:flat"}
+ok   P2 palette card has no Foil @390 {"name":"Cloud & Clay","foilMenus":0}
+ok   M1 style card @1194 {"card":1,"name":"As written · 1 of 5","dots":5,"lit":1,"previousDisabled":true,"peekTighter":1}
+ok   M2 › steps to Tighter @1194 {"name":"Tighter · 2 of 5","menu":"Style: Tighter ⌄","changed":true,"savedVoice":"tighter","done":"Tighter it is. Nothing was sent. Undo"}
+ok   M3 swipe + own-words gate @1194 {"swipedTo":null,"ownWordsShown":true,"styleBefore":"Your own words","asked":true,"keepHighlighted":true,"styleAfterKeep":"Your own words","wordsKept":true}
+ok   P1 paper card Foil @1194 {"err":null,"name":"Plum suede","frameFoil":"on","foilMenu":"Foil: Gold ⌄","colorsMenus":0,"foilH":44,"finishMenus":1,"foilAfter":"Foil: Off ⌄","frameFoilAfter":"off","savedBeforeUse":"auto","lit":"Use Plum suede","savedAfterUse":"plum-suede:flat"}
+ok   P2 palette card has no Foil @1194 {"name":"Cloud & Clay","foilMenus":0}
+ok   E errors + sends {"errs":[],"sends":0,"abortedWrites":{"POST o4511174955565056.ingest.us.sentry.io":32}}
+PASS
