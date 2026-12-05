@@ -213,7 +213,7 @@ function readBases() {
   try { return JSON.parse(localStorage.getItem(BASE_KEY) || '{}') || {}; } catch { return {}; }
 }
 const basesInUse = new Map();   // eventId → Map(stamp → writes using it), in memory
-function useBase(id, stamp, n) {
+function holdBase(id, stamp, n) {
   const m = basesInUse.get(id) || new Map();
   const c = (m.get(stamp) || 0) + n;
   if (c > 0) m.set(stamp, c); else m.delete(stamp);
@@ -454,8 +454,8 @@ async function writeGuardedNow(sid, event, base, opts = {}) {
   const merge = readMerged()[event.id];
   const premerge = !held && !base && !queuedBase(event.id) && _carried && merge && newerStamp(merge.stamp, _carried) ? _carried : null;
   const loadedAt = premerge || (!held && (base || queuedBase(event.id))) || knownVersion(event);
-  if (loadedAt) useBase(event.id, loadedAt, 1);
-  try { return await writeAgainst(sid, event, base, opts, { data, owner, cohostOf, held, loadedAt }); } finally { if (loadedAt) useBase(event.id, loadedAt, -1); }
+  if (loadedAt) holdBase(event.id, loadedAt, 1);
+  try { return await writeAgainst(sid, event, base, opts, { data, owner, cohostOf, held, loadedAt }); } finally { if (loadedAt) holdBase(event.id, loadedAt, -1); }
 }
 
 async function writeAgainst(sid, event, base, opts, { data, owner, cohostOf, held, loadedAt }) {
