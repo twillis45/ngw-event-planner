@@ -1,0 +1,128 @@
+[
+ {
+  "k": "1 side list on a sideways phone @860x430",
+  "ok": true,
+  "sideList": true,
+  "tabBar": false,
+  "partRows": 19,
+  "sidewaysScroll": false
+ },
+ {
+  "k": "2 statuses + handled line @860x430",
+  "ok": true,
+  "line": "Your plan · 1 of 11 handled",
+  "want": "1 of 11 handled"
+ },
+ {
+  "k": "info small targets @860x430",
+  "ok": true,
+  "small": [],
+  "n": 0
+ },
+ {
+  "k": "4 notch clear @860x430",
+  "ok": true,
+  "underNotch": []
+ },
+ {
+  "k": "1 side list on a sideways phone @932x430",
+  "ok": true,
+  "sideList": true,
+  "tabBar": false,
+  "partRows": 19,
+  "sidewaysScroll": false
+ },
+ {
+  "k": "2 statuses + handled line @932x430",
+  "ok": true,
+  "line": "Your plan · 1 of 11 handled",
+  "want": "1 of 11 handled"
+ },
+ {
+  "k": "info small targets @932x430",
+  "ok": true,
+  "small": [],
+  "n": 0
+ },
+ {
+  "k": "4 notch clear @932x430",
+  "ok": true,
+  "underNotch": []
+ },
+ {
+  "k": "1 side list on a sideways phone @740x360",
+  "ok": true,
+  "sideList": true,
+  "tabBar": false,
+  "partRows": 19,
+  "sidewaysScroll": false
+ },
+ {
+  "k": "2 statuses + handled line @740x360",
+  "ok": true,
+  "line": "Your plan · 1 of 11 handled",
+  "want": "1 of 11 handled"
+ },
+ {
+  "k": "info small targets @740x360",
+  "ok": true,
+  "small": [],
+  "n": 0
+ },
+ {
+  "k": "4 notch clear @740x360",
+  "ok": true,
+  "underNotch": []
+ },
+ {
+  "k": "1 side list on a sideways phone @667x375",
+  "ok": true,
+  "sideList": true,
+  "tabBar": false,
+  "partRows": 19,
+  "sidewaysScroll": false
+ },
+ {
+  "k": "2 statuses + handled line @667x375",
+  "ok": true,
+  "line": "Your plan · 1 of 11 handled",
+  "want": "1 of 11 handled"
+ },
+ {
+  "k": "info small targets @667x375",
+  "ok": true,
+  "small": [],
+  "n": 0
+ },
+ {
+  "k": "4 notch clear @667x375",
+  "ok": true,
+  "underNotch": []
+ },
+ {
+  "k": "3 turning keeps the page (Guests)",
+  "ok": true,
+  "upright": [
+   "Guests",
+   "guests"
+  ],
+  "sideways": [
+   "Guests",
+   "guests",
+   "side list"
+  ],
+  "back": [
+   "Guests",
+   "guests"
+  ]
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0,
+  "abortedWrites": {
+   "POST o4511174955565056.ingest.us.sentry.io": 5
+  }
+ }
+]

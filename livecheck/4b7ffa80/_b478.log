@@ -1,3 +1,15 @@
 ok   1 side list on a sideways phone @860x430 {"sideList":true,"tabBar":false,"partRows":19,"sidewaysScroll":false}
 ok   2 statuses + handled line @860x430 {"line":"Your plan · 1 of 11 handled","want":"1 of 11 handled"}
 ok   4 notch clear @860x430 {"underNotch":[]}
+ok   1 side list on a sideways phone @932x430 {"sideList":true,"tabBar":false,"partRows":19,"sidewaysScroll":false}
+ok   2 statuses + handled line @932x430 {"line":"Your plan · 1 of 11 handled","want":"1 of 11 handled"}
+ok   4 notch clear @932x430 {"underNotch":[]}
+ok   1 side list on a sideways phone @740x360 {"sideList":true,"tabBar":false,"partRows":19,"sidewaysScroll":false}
+ok   2 statuses + handled line @740x360 {"line":"Your plan · 1 of 11 handled","want":"1 of 11 handled"}
+ok   4 notch clear @740x360 {"underNotch":[]}
+ok   1 side list on a sideways phone @667x375 {"sideList":true,"tabBar":false,"partRows":19,"sidewaysScroll":false}
+ok   2 statuses + handled line @667x375 {"line":"Your plan · 1 of 11 handled","want":"1 of 11 handled"}
+ok   4 notch clear @667x375 {"underNotch":[]}
+ok   3 turning keeps the page (Guests) {"upright":["Guests","guests"],"sideways":["Guests","guests","side list"],"back":["Guests","guests"]}
+ok   E errors + sends {"errs":[],"sends":0,"abortedWrites":{"POST o4511174955565056.ingest.us.sentry.io":5}}
+PASS
