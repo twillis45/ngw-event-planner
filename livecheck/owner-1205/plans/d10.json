@@ -1,0 +1,58 @@
+{
+ "id": "e2e-test-d10",
+ "name": "E2E_TEST_ Game Night",
+ "type": "Game Night",
+ "createdAt": "2026-11-01",
+ "date": "2026-12-09",
+ "startTime": "18:00",
+ "startTimeSource": "host",
+ "venue": "Home",
+ "venueKind": "home",
+ "venueConfirmed": true,
+ "venueAddress": "12 Elm St",
+ "venueCity": "Springfield",
+ "venueState": "VA",
+ "venueZip": "22150",
+ "guestMode": "count",
+ "guestEstimate": 8,
+ "guestCountSource": "host",
+ "plusOnePolicy": "plus_one_ok",
+ "kidsPolicy": "kids_welcome",
+ "rsvpDeadline": "2026-12-17",
+ "hostName": "Todd Test",
+ "totalBudget": 800,
+ "dietaryNoted": true,
+ "rainPlan": "Indoors",
+ "vendors": [],
+ "budget": [],
+ "timeline": [],
+ "foodChoices": {
+  "game_type": "Board games",
+  "food_model": "Host provides snacks",
+  "drinks": "Beer/wine/soda only",
+  "sourcing": "cook"
+ },
+ "guests": [],
+ "helpers": [
+  {
+   "id": "h1",
+   "name": "Lee Test",
+   "phone": "(555) 010-0151"
+  }
+ ],
+ "foodGot": {
+  "p_batch": true,
+  "p_beer_wine": true,
+  "p_board": true,
+  "p_cups_plates": true,
+  "p_dessert": true,
+  "p_dips": true,
+  "p_ice": true,
+  "p_napkins": true,
+  "p_salsa": true,
+  "p_scorepad": true,
+  "p_snacks": true,
+  "p_soda": true,
+  "p_trash": true
+ }
+}

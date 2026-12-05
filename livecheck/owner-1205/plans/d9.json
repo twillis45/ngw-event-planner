@@ -1,0 +1,82 @@
+{
+ "id": "e2e-test-d9",
+ "name": "E2E_TEST_ Mom's 80th (copy)",
+ "type": "Birthday",
+ "createdAt": "2026-11-01",
+ "date": "2026-12-17",
+ "startTime": "18:00",
+ "startTimeSource": "host",
+ "venue": "Home",
+ "venueKind": "home",
+ "venueConfirmed": true,
+ "venueAddress": "12 Elm St",
+ "venueCity": "Springfield",
+ "venueState": "VA",
+ "venueZip": "22150",
+ "guestMode": "list",
+ "guestEstimate": 12,
+ "guestCountSource": "host",
+ "plusOnePolicy": "plus_one_ok",
+ "kidsPolicy": "kids_welcome",
+ "rsvpDeadline": "2026-12-17",
+ "hostName": "Morgan Host",
+ "totalBudget": 800,
+ "dietaryNoted": true,
+ "rainPlan": "Indoors",
+ "vendors": [],
+ "budget": [],
+ "timeline": [],
+ "foodChoices": {
+  "hosting_model": "Host cooks everything",
+  "sourcing": "grocery",
+  "drinks": "Beer/wine/soda only"
+ },
+ "guests": [
+  {
+   "id": "g1",
+   "name": "Casey Test",
+   "email": "g1.test@example.com",
+   "rsvp": "yes"
+  },
+  {
+   "id": "g2",
+   "name": "Robin Test",
+   "email": "g2.test@example.com",
+   "rsvp": "yes"
+  },
+  {
+   "id": "g3",
+   "name": "Avery Test",
+   "email": "g3.test@example.com",
+   "rsvp": "no"
+  },
+  {
+   "id": "g4",
+   "name": "Jordan Test",
+   "email": "g4.test@example.com",
+   "rsvp": ""
+  },
+  {
+   "id": "g5",
+   "name": "Sam Test",
+   "email": "g5.test@example.com",
+   "rsvp": "yes"
+  },
+  {
+   "id": "g6",
+   "name": "Pat Test",
+   "email": "g6.test@example.com",
+   "rsvp": ""
+  }
+ ],
+ "helpers": [
+  {
+   "id": "h1",
+   "name": "Lee Test",
+   "phone": "(555) 010-0151"
+  }
+ ],
+ "capacityHelpers": {
+  "chairs": "Todd Example"
+ }
+}

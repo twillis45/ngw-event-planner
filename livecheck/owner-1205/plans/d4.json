@@ -1,0 +1,152 @@
+{
+ "id": "e2e-test-d4",
+ "name": "E2E_TEST_ Mom's 80th",
+ "type": "Birthday",
+ "createdAt": "2026-11-01",
+ "date": "2026-12-17",
+ "startTime": "18:00",
+ "startTimeSource": "host",
+ "venue": "Home",
+ "venueKind": "home",
+ "venueConfirmed": true,
+ "venueAddress": "12 Elm St",
+ "venueCity": "Springfield",
+ "venueState": "VA",
+ "venueZip": "22150",
+ "guestMode": "list",
+ "guestEstimate": 18,
+ "guestCountSource": "host",
+ "plusOnePolicy": "plus_one_ok",
+ "kidsPolicy": "kids_welcome",
+ "rsvpDeadline": "2026-12-17",
+ "hostName": "Todd Test",
+ "totalBudget": 800,
+ "dietaryNoted": true,
+ "rainPlan": "Indoors",
+ "vendors": [],
+ "budget": [],
+ "timeline": [],
+ "foodChoices": {
+  "hosting_model": "Host cooks everything",
+  "sourcing": "grocery",
+  "drinks": "Beer/wine/soda only",
+  "service_style": "Sit-down \u2014 everyone at the table"
+ },
+ "guests": [
+  {
+   "id": "g1",
+   "name": "Casey Test",
+   "email": "g1.test@example.com",
+   "rsvp": "Yes"
+  },
+  {
+   "id": "g2",
+   "name": "Robin Test",
+   "email": "g2.test@example.com",
+   "rsvp": "Yes"
+  },
+  {
+   "id": "g3",
+   "name": "Avery Test",
+   "email": "g3.test@example.com",
+   "rsvp": "Yes"
+  },
+  {
+   "id": "g4",
+   "name": "Jordan Test",
+   "email": "g4.test@example.com",
+   "rsvp": "Yes"
+  },
+  {
+   "id": "g5",
+   "name": "Sam Test",
+   "email": "g5.test@example.com",
+   "rsvp": "Yes"
+  },
+  {
+   "id": "g6",
+   "name": "Pat Test",
+   "email": "g6.test@example.com",
+   "rsvp": "Yes"
+  },
+  {
+   "id": "g7",
+   "name": "Riley Test",
+   "email": "g7.test@example.com",
+   "rsvp": "Yes"
+  },
+  {
+   "id": "g8",
+   "name": "Quinn Test",
+   "email": "g8.test@example.com",
+   "rsvp": "Yes"
+  },
+  {
+   "id": "g9",
+   "name": "Morgan Test",
+   "email": "g9.test@example.com",
+   "rsvp": "Yes"
+  },
+  {
+   "id": "g10",
+   "name": "Drew Test",
+   "email": "g10.test@example.com",
+   "rsvp": "Yes"
+  },
+  {
+   "id": "g11",
+   "name": "Jamie Test",
+   "email": "g11.test@example.com",
+   "rsvp": "Yes"
+  },
+  {
+   "id": "g12",
+   "name": "Taylor Test",
+   "email": "g12.test@example.com",
+   "rsvp": "Yes"
+  },
+  {
+   "id": "g13",
+   "name": "Alex Test",
+   "email": "g13.test@example.com",
+   "rsvp": "Yes"
+  },
+  {
+   "id": "g14",
+   "name": "Blake Test",
+   "email": "g14.test@example.com",
+   "rsvp": "Yes"
+  },
+  {
+   "id": "g15",
+   "name": "Cameron Test",
+   "email": "g15.test@example.com",
+   "rsvp": "Yes"
+  },
+  {
+   "id": "g16",
+   "name": "Dakota Test",
+   "email": "g16.test@example.com",
+   "rsvp": "Yes"
+  },
+  {
+   "id": "g17",
+   "name": "Emerson Test",
+   "email": "g17.test@example.com",
+   "rsvp": "Yes"
+  },
+  {
+   "id": "g18",
+   "name": "Finley Test",
+   "email": "g18.test@example.com",
+   "rsvp": "Yes"
+  }
+ ],
+ "helpers": [
+  {
+   "id": "h1",
+   "name": "Lee Test",
+   "phone": "(555) 010-0151"
+  }
+ ]
+}

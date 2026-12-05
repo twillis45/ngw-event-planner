@@ -1,0 +1,99 @@
+div class=sheet role=dialog
+ div class=sheet-body
+  div class=sheet-grabber
+  div class=sheet-head
+   div 
+    strong role=heading | Who sits where
+   button class=sheet-done | Done
+  div 
+   span class=of | Seated so far
+   div 
+    span  | 0 of 18
+   p  | 3 tables · about 6 a table.
+  div class=line
+   span  | Tables
+   span 
+    button class=mini aria-label=One table fewer | −
+    span class=step-val | 3
+    button class=mini aria-label=One table more | +
+  div class=seat-tray
+   div class=shelf-label | Still need a seat — drag a name onto a table (or t
+   div class=frow rowfocus role=button aria-label=Casey Test — needs a seat. Tap data-scrolled-open=1
+    span class=f-main
+     span class=f-name | Casey Test
+   div class=frow role=button aria-label=Robin Test — needs a seat. Tap
+    span class=f-main
+     span class=f-name | Robin Test
+   div class=frow role=button aria-label=Avery Test — needs a seat. Tap
+    span class=f-main
+     span class=f-name | Avery Test
+   div class=frow role=button aria-label=Jordan Test — needs a seat. Ta
+    span class=f-main
+     span class=f-name | Jordan Test
+   div class=frow role=button aria-label=Sam Test — needs a seat. Tap, 
+    span class=f-main
+     span class=f-name | Sam Test
+   div class=frow role=button aria-label=Pat Test — needs a seat. Tap, 
+    span class=f-main
+     span class=f-name | Pat Test
+   div class=frow role=button aria-label=Riley Test — needs a seat. Tap
+    span class=f-main
+     span class=f-name | Riley Test
+   div class=frow role=button aria-label=Quinn Test — needs a seat. Tap
+    span class=f-main
+     span class=f-name | Quinn Test
+   div class=frow role=button aria-label=Morgan Test — needs a seat. Ta
+    span class=f-main
+     span class=f-name | Morgan Test
+   div class=frow role=button aria-label=Drew Test — needs a seat. Tap,
+    span class=f-main
+     span class=f-name | Drew Test
+   div class=frow role=button aria-label=Jamie Test — needs a seat. Tap
+    span class=f-main
+     span class=f-name | Jamie Test
+   div class=frow role=button aria-label=Taylor Test — needs a seat. Ta
+    span class=f-main
+     span class=f-name | Taylor Test
+   div class=frow role=button aria-label=Alex Test — needs a seat. Tap,
+    span class=f-main
+     span class=f-name | Alex Test
+   div class=frow role=button aria-label=Blake Test — needs a seat. Tap
+    span class=f-main
+     span class=f-name | Blake Test
+   div class=frow role=button aria-label=Cameron Test — needs a seat. T
+    span class=f-main
+     span class=f-name | Cameron Test
+   div class=frow role=button aria-label=Dakota Test — needs a seat. Ta
+    span class=f-main
+     span class=f-name | Dakota Test
+   div class=frow role=button aria-label=Emerson Test — needs a seat. T
+    span class=f-main
+     span class=f-name | Emerson Test
+   div class=frow role=button aria-label=Finley Test — needs a seat. Ta
+    span class=f-main
+     span class=f-name | Finley Test
+  div class=actions-row
+   span class=shelf-label | The tables
+   p class=grounding | About 3 tables of 8 for your headcount — a standar
+   span class=chips
+    button class=chip | List
+    button class=chip | Floor plan
+  div 
+   button class=frow aria-label=Table 1 — 0 seated. Tap to ope
+    span class=f-main
+     span class=f-name | Table 1
+    span class=of | empty
+    span class=chev | ›
+  div 
+   button class=frow aria-label=Table 2 — 0 seated. Tap to ope
+    span class=f-main
+     span class=f-name | Table 2
+    span class=of | empty
+    span class=chev | ›
+  div 
+   button class=frow aria-label=Table 3 — 0 seated. Tap to ope
+    span class=f-main
+     span class=f-name | Table 3
+    span class=of | empty
+    span class=chev | ›
+ div class=sheet-line data-sheet-line=true

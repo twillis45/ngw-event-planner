@@ -1,0 +1,6 @@
+const { open, section, state } = require('./lib.cjs'); const fs = require('fs');
+(async () => { const ev = JSON.parse(fs.readFileSync(__dirname + '/plans/d4.json', 'utf8')); const { b, p } = await open({ ev }); await section(p, 'seating');
+  const k = p.locator('[data-parts-kit="seating"]'); await k.locator('[data-part-action]').click(); await p.waitForTimeout(1500);
+  const html = await p.evaluate(() => { const out = []; const root = [...document.querySelectorAll('.sheet')].filter((s) => s.offsetParent !== null || getComputedStyle(s).position === 'fixed').pop() || document.body; const walk = (el, d) => { if (d > 16) return; const a = [...el.attributes].filter((x) => x.name.startsWith('data-') || x.name === 'class' || x.name === 'role' || x.name === 'draggable' || x.name === 'aria-label').map((x) => x.name + '=' + x.value.slice(0, 30)).join(' ');
+    const t = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.nodeValue.trim()).join(' ').slice(0, 50); if (el.tagName !== 'path' && el.tagName !== 'svg') out.push(' '.repeat(d) + el.tagName.toLowerCase() + ' ' + a + (t ? ' | ' + t : '')); for (const c of el.children) walk(c, d + 1); }; walk(root, 0); return out.join('\n'); });
+  fs.writeFileSync('explore/d5-seating-sheet.dom.txt', html); console.log(html.slice(0, 5000)); await p.screenshot({ path: 'explore/d5-sheet.png' }); await b.close(); })();
