@@ -11,7 +11,7 @@
 // the same lib this screen calls; here the signed-out note is what renders.
 import { test, expect } from '@playwright/test';
 import { previewUrl } from '../deployBase.mjs';
-import { dateIn } from './fixtures.mjs';
+import { dateIn, standInForMessages } from './fixtures.mjs';
 
 const BASE = previewUrl(5255);
 const API = 'https://gold07-mock.invalid';
@@ -91,7 +91,15 @@ test('?parts=old · the guest list is invited: email where it can go, one text a
   expect(body.startsWith('Hi Jordan, ')).toBe(true);
   expect(body).toContain(`rsvp=${CODE}`);
 
+  // MIGRATED (coordinator ruling, 12/4/2026: a text counts when she marks it
+  // Sent; the Text tap proves nothing, UX_07/UX_08): opening messages records
+  // nothing, and "Mark sent" does.
+  await standInForMessages(page);
   await one.click();
+  await expect(block.locator('[data-invite-text-queue]')).toContainText('1 of 1: Jordan Ellis');
+  expect((await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0])).guests.find((g) => g.id === 'g2').invitedAt).toBeUndefined();
+  expect(await page.evaluate(() => (window.__NGW_TRACK__ || []).filter((t) => t.event === 'invite_sent'))).toEqual([]);
+  await block.locator('[data-invite-text-mark]').click();
   await expect(block).toContainText('That’s everyone with only a phone number.');
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
   const jordan = saved.guests.find((g) => g.id === 'g2');
@@ -103,6 +111,23 @@ test('?parts=old · the guest list is invited: email where it can go, one text a
   // local preview PostHog never loads; lib/analytics records to its dev tap.
   const sent = await page.evaluate(() => (window.__NGW_TRACK__ || []).filter((t) => t.event === 'invite_sent'));
   expect(sent).toEqual([{ event: 'invite_sent', via: 'text', count: 1 }]);
+
+  // A mark she can take back (coordinator ruling, 12/4/2026): Undo applies the
+  // one invitesReachedEdit undo; Jordan and the first-send credit come off, and
+  // the queue steps back to him.
+  const done = block.locator('[data-text-marked]');
+  await expect(done).toContainText('Jordan Ellis marked sent by you.');
+  await done.locator('[data-undo-sent]').click();
+  await expect(done).toHaveCount(0);
+  const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
+  await expect.poll(async () => (await stored()).guests.find((g) => g.id === 'g2').invitedAt).toBeUndefined();
+  expect((await stored()).guests.find((g) => g.id === 'g2').invitedVia).toBeUndefined();
+  expect((await stored()).invitesSentAt ?? null).toBeNull();                  // the plan had none before
+  expect(await page.evaluate(() => (window.__NGW_TRACK__ || []).filter((t) => /^invite_sent/.test(t.event)))).toEqual([
+    { event: 'invite_sent', via: 'text', count: 1 },
+    { event: 'invite_sent_undone', via: 'text', count: 1 },
+  ]);
+  await expect(block.locator('[data-invite-text-queue]')).toContainText('1 of 1: Jordan Ellis');
 });
 
 // Owner, 11/19/2026: "check copy for text, each version doesn't change much."
@@ -183,10 +208,22 @@ test('?parts=old · one guest at a time: text a guest the batch would only email
   await expect(maya).toContainText('Not invited yet');
   const text = maya.locator('[data-invite-one-text]');
   expect((await text.getAttribute('href')).startsWith('sms:4105550101?&body=')).toBe(true);
+  // MIGRATED (coordinator ruling, 12/4/2026: a text counts when she marks it
+  // Sent; the Text tap proves nothing, UX_07/UX_08): opening messages records
+  // nothing, and "Mark sent" does.
+  await standInForMessages(page);
   await text.click();
-  await expect(maya).toContainText('Invited by text');
+  await expect(maya).toContainText('Not invited yet');
+  await maya.locator('[data-invite-one-mark]').click();
+  // MIGRATED (coordinator ruling, 12/4/2026): a text is her mark, so the row
+  // says "texted by you" (lib/inviteBatch TEXTED_BY_YOU), not the phone tap.
+  await expect(maya).toContainText('Invited · texted by you');
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
   expect(saved.guests.find((g) => g.id === 'g1').invitedVia).toBe('text');
+  // Undo, the same one edit: Maya is back to not invited.
+  await block.locator('[data-text-marked] [data-undo-sent]').click();
+  await expect(maya).toContainText('Not invited yet');
+  expect((await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0])).guests.find((g) => g.id === 'g1').invitedAt).toBeUndefined();
 });
 
 // ── The voices on the default path: Message's "Style" ──────────────────────

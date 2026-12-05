@@ -32,6 +32,10 @@ const open = async (page, over, theme = 'dark') => {
   await settled(page);
   await openInviteDesign(page);
   await expect(page.locator('[data-looks-deck] [data-invite-preview]')).toBeVisible({ timeout: 10_000 });
+  // Every test here measures or touches the deck by its box, so none starts
+  // mid push-in: a swipe aimed at the moving grip missed it (tablet-land,
+  // 12/5/2026), the same race the 44px check hit on 12/4.
+  await layoutSettled(page, { timeout: 10_000 });
 };
 const deck = (page) => page.locator('[data-looks-deck]');
 const name = (page) => page.locator('[data-look-name]');

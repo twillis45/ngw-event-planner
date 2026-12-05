@@ -62,7 +62,7 @@ const LADDER = new Set([0, 1, 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 56, 64, 80]);
 // `padding-bottom:10px` and `margin-bottom:6px` became 8px and 8px, on the ladder.
 // 260 -> 259 on 11/29/2026 (type parity, UX_12 §4): the hero verdict's
 // `margin:14px 0 0` became 12px, on the ladder.
-const BASELINE = 259;
+const BASELINE = 258;
 
 const PROP = /\b(margin|padding|gap|row-gap|column-gap)(-top|-right|-bottom|-left|-block|-inline)?\s*:\s*([^;{}]+)/g;
 
