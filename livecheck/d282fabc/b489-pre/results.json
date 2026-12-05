@@ -1,0 +1,51 @@
+[
+ {
+  "k": "1 one return pulls once @390",
+  "ok": false,
+  "landed": true,
+  "signInPulls": 1,
+  "newNameShown": false,
+  "reloads": 0,
+  "pulls": 0,
+  "claims": 0,
+  "profile": 0,
+  "eventsGets": 0,
+  "writes": {
+   "POST /api/cohosts/claim": 1
+  }
+ },
+ {
+  "k": "2 five quick returns pull once @390",
+  "ok": false,
+  "landed": true,
+  "pulls": 0,
+  "claims": 0
+ },
+ {
+  "k": "1 one return pulls once @1194",
+  "ok": false,
+  "landed": true,
+  "signInPulls": 1,
+  "newNameShown": false,
+  "reloads": 0,
+  "pulls": 0,
+  "claims": 0,
+  "profile": 0,
+  "eventsGets": 0,
+  "writes": {
+   "POST /api/cohosts/claim": 1
+  }
+ },
+ {
+  "k": "2 five quick returns pull once @1194",
+  "ok": false,
+  "landed": true,
+  "pulls": 0,
+  "claims": 0
+ },
+ {
+  "k": "E page errors",
+  "ok": true,
+  "errs": []
+ }
+]
