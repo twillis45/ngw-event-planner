@@ -95,7 +95,7 @@ const rsvpCode = (() => {
 
 // ?invite-preview=PLAN_ID (owner, 11/26/2026: "start the invite preview"): the
 // guest's own invite page for a plan saved in THIS browser, in preview mode —
-// nothing fetched, sent, counted or stored. hostv4's Your invite frames it, so
+// nothing fetched, sent, counted or stored. The Guests kit's Your invite frames it, so
 // the host sees exactly what a guest opens without a copy of the page.
 const invitePreviewId = (() => {
   try { return new URLSearchParams(window.location.search).get('invite-preview'); } catch { return null; }
@@ -176,7 +176,7 @@ const hostPhotoInThisBrowser = () => {
     // A chunk that fails to load must say so, not hang on a blank frame — and
     // it must be reported, because a host who sees this sees a dead app.
     captureError(err, { where: 'main.chunkLoad', rsvp: Boolean(rsvpCode), vendor: Boolean(vendorToken), helper: Boolean(helperCode), family: Boolean(familyCode), demo });
-    mount(<div style={{ padding: 24, fontFamily: 'system-ui', color: '#9aa7b2' }}>Couldn’t load — please refresh.</div>);
+    mount(<div data-app-failed="load" style={{ padding: 24, fontFamily: 'system-ui', color: '#9aa7b2' }}>Couldn’t load — please refresh.</div>);
   });
 }
 

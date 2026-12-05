@@ -197,7 +197,7 @@ describe('B2. a renewal that could not reach the account is never "signed out"',
 
 describe('C. signing out is this device’s own', () => {
   test('SWEEP: every supabase sign-out in both apps passes scope: local', () => {
-    const files = [...walk(join(ROOT, 'src')), ...walk(join(ROOT, 'hostv2', 'src')), ...walk(join(ROOT, 'hostv4', 'src'))].filter((f) => !/supabaseClient/.test(f));
+    const files = [...walk(join(ROOT, 'src')), ...walk(join(ROOT, 'hostv2', 'src'))].filter((f) => !/supabaseClient/.test(f));
     const bad = [];
     for (const f of files) {
       const src = readFileSync(f, 'utf8');
@@ -223,7 +223,7 @@ describe('D. every send goes through the one gate, at the API layer', () => {
 
   // SWEEP: nothing posts to a sending route except through those three calls.
   test('SWEEP: no other code posts to the message, announcement or helper-email routes', () => {
-    const files = [...walk(join(ROOT, 'src')), ...walk(join(ROOT, 'hostv2', 'src')), ...walk(join(ROOT, 'hostv4', 'src'))];
+    const files = [...walk(join(ROOT, 'src')), ...walk(join(ROOT, 'hostv2', 'src'))];
     const allowed = new Set(SENDING.map(([f]) => f));
     const bad = files.filter((f) => {
       if (allowed.has(rel(f))) return false;

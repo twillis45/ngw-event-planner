@@ -110,8 +110,13 @@ for (const vp of [[390, 844], [1194, 834]]) {
     await avery.click();
     const email = page.locator('input[aria-label="Email"]');
     await email.fill('avery.new@example.com');
-    await email.press('Tab');
-    await page.keyboard.press('Escape');
+    // She leaves the field: Escape from inside it (the first Escape leaves a
+    // field she typed in). Tab no longer will: Email now sits right under the
+    // name (contact comes with the name, 12/5/2026), and Tab lands on Call/Email,
+    // where Escape closes the pane. On the phone the guest is a sheet, and a
+    // second Escape closes it.
+    await email.press('Escape');
+    if (vp[0] < 1000) await page.keyboard.press('Escape');
     const sheet = await openSend(page);
     await sheet.locator('[data-send-email]').click();
     await expect(sheet.locator('[data-send-result]')).toHaveText('Emailed 1 guest.', { timeout: 15_000 });
@@ -155,7 +160,7 @@ for (const vp of [[390, 844], [1194, 834]]) {
     await expect(sheet.locator('[data-who="email"]')).toContainText('Email · 1 guest');
     await expect(sheet.locator('[data-who="none"]')).toContainText('Can’t reach yet · 1');
     await expect(sheet.locator('[data-who="none"]')).toContainText('Ryan Moore');
-    await expect(sheet.locator('[data-no-contact]')).toContainText('Ryan Moore has no email or phone yet. Add an email or phone in Guests, or copy the invite and send it yourself.');
+    await expect(sheet.locator('[data-no-contact]')).toContainText('Ryan Moore has no email or phone yet. Add an email or phone here, or copy the invite and send it yourself.');
     await expect(sheet.getByRole('button', { name: 'Copy the invite for Ryan Moore' })).toBeVisible();
     await expect(sheet.getByRole('button', { name: 'Send to one guest at a time' })).toBeVisible();
     await expect(sheet.getByText(/Send to one guest instead/)).toHaveCount(0);
