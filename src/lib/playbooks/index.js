@@ -6086,6 +6086,13 @@ export function playbookFoodPlan(event, opts = {}) {
       // Crawfish Boil's food rose past its own whole-event ceiling
       // (foodAloneCostsMoreThanTheEvent, $45 > $43 a guest).
       if (sourcing === 'grocery' && !channelMeasured(p.item, sourcing)) return 1;
+      // A band written from grocery sources is already the grocery price (owner
+      // ruling 12/5/2026, price bases per line): Thanksgiving's turkey is the
+      // Farm Bureau's $1.34/lb shelf survey, and 1.064x on it charged a premium
+      // over the grocery store itself. `priceBase` is tagged from the line's
+      // cited sources (aGroceryPricedLineIsNotMarkedUp.test.js). The butcher
+      // tier keeps the authored band, so an explicit butcher plan is unchanged.
+      if (sourcing === 'grocery' && p.priceBase === 'grocery') return 1;
       return srcFactor;
     }
     return nonProteinFactor(sourcing);
