@@ -270,9 +270,6 @@ const PLAYBOOK_EXPORTS_NOT_IN_HOSTV2 = {
   playbookSetupPreview: 'CRA setup preview card; hostv2 draws setup from the day sheet.',
   playbookBudgetCategories: 'The PLANNER surface (src/plan/ClientIntakeFlow), not the host app.',
 
-  // ── Built for the next host shell, not wired yet ──────────────────────────
-  sourcedBudget: 'Shown by hostv4\'s budget question (owner, 11/25/2026: "build from cited"), saved through patchSavedEvent like hostv2. hostv4 is internal; this walk covers hostv2 only. Remove this entry when hostv2 shows it or the walk covers hostv4.',
-
   // ── Reaches nothing at all. Recorded, not deleted: each is a decision for
   // the owner, and a wrong deletion is harder to undo than a wrong entry here.
   BORROWED_TYPES: 'No consumer anywhere. The borrowed-playbook type list; hostv2 resolves borrowing through getPlaybook.',
@@ -280,6 +277,7 @@ const PLAYBOOK_EXPORTS_NOT_IN_HOSTV2 = {
   DIET_TAGS_WITHOUT_KEYWORDS: 'No consumer anywhere. Same move as DIET_KEYWORD_KEYS.',
   decisionProposal: 'No consumer anywhere. proposedPickFor carries the live proposal path.',
   destinationDecisionsFor: 'No consumer anywhere — its only two mentions in the repo are comments in cookLever.js and smartParseEvent.js describing it.',
+  sourcedBudget: 'No consumer anywhere since hostv4, its only reader (the budget question, owner 11/25/2026: "build from cited"), was deleted 12/4/2026. hostv2 asks the budget through lib/budgetChoices.',
   hostUsesCaterer: 'No consumer anywhere. foodApproach().usesCaterer is the live predicate, and the duplication is the reason this one went unused.',
 };
 

@@ -79,7 +79,8 @@ test.describe('in the Guests kit', () => {
     const kit = page.locator('[data-guests-kit]');
     await kit.getByRole('button', { name: 'Add names' }).click();
     await page.locator('.gk-sheet #addname').fill(lines.join('\n'));
-    await page.locator('.gk-sheet').getByRole('button', { name: 'Add', exact: true }).click();
+    // A list shows what will be added and says how many (contact comes with the name, 12/5/2026).
+    await page.locator('.gk-sheet').getByRole('button', { name: lines.length > 1 ? 'Add ' + lines.length + ' guests' : 'Add', exact: true }).click();
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].guests.length))
       .toBe(1 + lines.length);
     return kit.locator('[data-done]');

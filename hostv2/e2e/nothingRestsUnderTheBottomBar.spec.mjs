@@ -168,3 +168,165 @@ test.describe('a touch screen', () => {
     }
   }
 });
+
+// ─── LONG NAMES AND THE SMALL PHONE (live check 12/5/2026; owner approved
+// "B + small title with the rule", 12/5/2026) ────────────────────────────────
+// A 3-line event name, the sign-in row or a 375x667 phone pushed a Next step
+// question's last answers under the bar at rest: 25 of these 48 cases (6
+// questions x 2 phones x signed in and out x short and long names). The page
+// scrolled them clear; she met the question with its answers cut. The fix:
+// the screen opens scrolled just far enough, cut on a whole line, and once the
+// large name is under the top a 44px small title names the event (UX_12 §2).
+// THE RULE: when the question block will not fit between the small title and
+// the bar (the food question at 375x667: 588 > 567), the page stays at rest,
+// unscrolled, and the title shows only once she scrolls herself. Her scroll is
+// a real wheel here, never a scrollTop write: the fit yields to her gesture.
+const SMALL_PHONE = { width: 375, height: 667 };
+const LONG_NAME = 'Grandma Eleanor’s 90th Birthday Garden Party Weekend'; // 3 lines at 28px on both phones
+const TITLE_H = 44;
+const FOOD_ASK = {
+  id: 'E2E_TEST_bar-food', name: 'Game Night at Lee’s', type: 'Game Night', createdAt: '2026-11-01',
+  date: dateIn(20), startTime: '19:00', venue: 'Home', venueKind: 'home', venueConfirmed: true, venueCity: 'Baltimore', venueState: 'MD',
+  guestMode: 'count', guestEstimate: 10, guestCountSource: 'host', totalBudget: 400, dietaryNoted: true, rainPlan: 'Indoors',
+  budget: [], vendors: [], guests: [], timeline: [],
+};
+const GUESTS_ASK = {
+  id: 'E2E_TEST_bar-guests', name: 'Game Night at Lee’s', type: 'Birthday', createdAt: '2026-11-01',
+  date: dateIn(30), startTime: '18:00', venue: 'Home', venueKind: 'home', budget: [], vendors: [], guests: [], timeline: [],
+};
+const DATE_ASK = { id: 'E2E_TEST_bar-date', name: 'Game Night at Lee’s', type: 'Birthday', createdAt: '2026-11-01', budget: [], vendors: [], guests: [], timeline: [] };
+const BUDGET_20 = {
+  id: 'E2E_TEST_bar-budget20', name: 'Game Night at Lee’s', type: 'Birthday', createdAt: '2026-11-01',
+  date: dateIn(30), startTime: '18:00', guestMode: 'count', guestEstimate: 20, guestCountSource: 'host', budget: [], vendors: [], guests: [], timeline: [],
+};
+
+// Until the page has stopped moving (the fit runs as the bar and the sign-in
+// row arrive): the scroll position unchanged for 400ms.
+const atRest = (page) => page.waitForFunction(() => {
+  const sc = document.querySelector('.app');
+  const now = performance.now();
+  if (window.__restY !== sc.scrollTop) { window.__restY = sc.scrollTop; window.__restAt = now; return false; }
+  return now - window.__restAt > 400;
+}, null, { timeout: 8000, polling: 100 });
+
+const FIT = (titleH) => {
+  const sc = document.querySelector('.app');
+  const box = sc.getBoundingClientRect();
+  const center = document.querySelector('.hero.elegant .escreen.on > .ecenter');
+  const ask = center && center.querySelector('.ask');
+  const line = ask && ([...center.children].find((el) => el.contains(ask)) || ask);
+  const bars = window.__bars();
+  const barTop = window.__barTop(sc);
+  const cs = center ? [...center.querySelectorAll('button, a[href], input, select, textarea, [role="button"]')]
+    .filter((el) => !bars.some((b) => b.contains(el)) && window.__inPage(el, sc)) : [];
+  const low = cs.map((el) => ({ text: (el.textContent || '').trim().slice(0, 40), bottom: Math.round(el.getBoundingClientRect().bottom) }))
+    .sort((a, b) => b.bottom - a.bottom)[0] || null;
+  const ct = document.querySelector('[data-shell-ctitle]');
+  const shown = !!ct && ct.hasAttribute('data-on');
+  const ctBottom = shown ? ct.getBoundingClientRect().bottom : box.top;
+  // A line the title's edge cuts through: part under it, part showing.
+  const straddle = shown ? [...sc.querySelectorAll('[data-keep-ask], [data-tt-head] > *, [data-pp-prog], .escreen.on > .ecenter > *, .hero.elegant button')]
+    .filter((el) => { const r = el.getBoundingClientRect(); return r.height > 0 && r.top < ctBottom - 0.5 && r.bottom > ctBottom + 0.5; })
+    .map((el) => String(el.className || el.tagName).slice(0, 30)) : [];
+  // The large title is gone once its tap target is under the small one, not
+  // just its text: a short name's button runs ~12px below the text, and a
+  // small title showing over that band would cut through the button (the
+  // straddle above). CI on PR #495 stopped in that band: text at 41, button
+  // at 53, the small title rightly waiting, and the text-only reading failed.
+  const name = [...document.querySelectorAll('.hero.elegant [data-tt-head] .tt-name, .hero.elegant [data-tt-head] .tt-title')]
+    .filter((el) => el.getClientRects().length).sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom)[0];
+  return {
+    barTop, low, scrollTop: sc.scrollTop, shown, ctH: ct ? Math.round(ct.getBoundingClientRect().height) : null, straddle,
+    block: low && line ? Math.round(low.bottom - line.getBoundingClientRect().top) : 0, room: Math.round(barTop - box.top),
+    nameGone: !!name && name.getBoundingClientRect().bottom <= box.top + titleH + 0.5,   // within half a pixel, as the app reads it
+    lineTop: line ? Math.round(line.getBoundingClientRect().top) : null, ctBottom: Math.round(ctBottom),
+  };
+};
+
+test.describe('a touch screen: long names and the small phone', () => {
+  test.use({ isMobile: true, hasTouch: true });
+  const QUESTIONS = [['the budget question', BUDGET_ASK], ['a three-answer ask', OPTIONS_ASK], ['the food question', FOOD_ASK],
+    ['the guest count', GUESTS_ASK], ['the date', DATE_ASK], ['the budget for twenty', BUDGET_20]];
+  for (const [kind, plan] of QUESTIONS) {
+    for (const [vp, long] of [[PHONE, true], [SMALL_PHONE, true], [SMALL_PHONE, false]]) for (const withRow of [false, true]) {
+      test(`${vp.width}x${vp.height}, ${long ? '3-line name' : 'short name'}: ${kind}${withRow ? ', under the sign-in row,' : ''} opens clear of the bar, or at rest`, async ({ page }) => {
+        const ev = long ? { ...plan, name: LONG_NAME } : plan;
+        await page.addInitScript(() => { window.__restY = -1; window.__restAt = 0; });
+        await boot(page, ev, vp, withRow);
+        await atRest(page);
+        const m = await page.evaluate(FIT, TITLE_H);
+        expect(m.low, 'the question offers an answer').not.toBeNull();
+        const tooTall = m.block + 12 + TITLE_H > m.room;
+        if (tooTall) {
+          // The rule: a block taller than the space leaves the page at rest.
+          expect(m.scrollTop, `the block (${m.block}) is taller than the room under the title (${m.room - TITLE_H}): no auto-scroll`).toBe(0);
+          expect(m.shown, 'and no small title until she scrolls').toBe(false);
+        } else {
+          expect(m.low.bottom, `"${m.low.text}" vs the bar's top ${m.barTop} (block ${m.block}, room ${m.room})`).toBeLessThanOrEqual(m.barTop);
+        }
+        expect(m.straddle, 'the small title never cuts through a line').toEqual([]);
+
+        // A jump before any touch of hers (a link, a focus move, a screen
+        // reader, an automation's scroll-into-view): the page stays where the
+        // jump put it. The fit is never a fight (WebKit CI, PR #495: the fit
+        // pulled Playwright's scroll-into-view back until the click timed out).
+        const jumped = await page.evaluate((down) => {
+          const app = document.querySelector('.app');
+          const center = document.querySelector('.hero.elegant .escreen.on > .ecenter');
+          const ctl = [...center.querySelectorAll('button, a[href], input, select, textarea, [role="button"]')].filter((el) => el.getClientRects().length);
+          if (down) ctl[ctl.length - 1].scrollIntoView({ block: 'start' });
+          else document.querySelector('.hero.elegant [data-tt-head]').scrollIntoView({ block: 'start' });
+          return app.scrollTop;
+        }, m.scrollTop === 0);
+        await atRest(page);
+        const k = await page.evaluate(() => document.querySelector('.app').scrollTop);
+        expect(k, `the jump put the page at ${jumped}; nothing pulls it back`).toBe(jumped);
+
+        // Her own scroll, a real wheel, to the end: the last answer clears the
+        // bar, and with the large name under the top the small title shows.
+        await page.mouse.move(vp.width / 2, vp.height / 3);
+        for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 150);
+        await atRest(page);
+        const e = await page.evaluate(FIT, TITLE_H);
+        expect(e.low.bottom, `at the page's end, "${e.low.text}" vs the bar's top ${e.barTop}`).toBeLessThanOrEqual(e.barTop);
+        expect(e.shown, `the large name is ${e.nameGone ? 'under the top' : 'in view'}: the small title ${e.nameGone ? 'shows' : 'waits'}`).toBe(e.nameGone);
+        if (e.shown) expect(e.ctH, 'the small title is 44px').toBe(TITLE_H);
+
+        // Exactly at the edge, set rather than left to where a machine's
+        // scroll happens to stop: the large title (text and tap target) 3px
+        // still under the small one's foot keeps it waiting; 3px past, it
+        // shows. (No straddle check here: her own scroll may stop anywhere, and
+        // the line below the name passes under the bar as on any phone; the
+        // half-line rule is for where the page itself comes to rest, above.)
+        for (const past of [-3, 3]) {
+          const want = await page.evaluate(([past, titleH]) => {
+            const sc = document.querySelector('.app');
+            const end = Math.max(...[...document.querySelectorAll('.hero.elegant [data-tt-head] .tt-name, .hero.elegant [data-tt-head] .tt-title')]
+              .filter((el) => el.getClientRects().length).map((el) => el.getBoundingClientRect().bottom));
+            const to = sc.scrollTop + Math.round(end - sc.getBoundingClientRect().top - titleH + past);
+            sc.scrollTop = to;
+            return to;
+          }, [past, TITLE_H]);
+          await atRest(page);
+          const s = await page.evaluate(FIT, TITLE_H);
+          // A short page can end before the large title gets past (a 3-line
+          // name over a short question): there the title shows only if gone.
+          if (s.scrollTop === want) expect(s.shown, `the large title ${past > 0 ? 'past' : 'not yet past'} the small one's foot: it ${past > 0 ? 'shows' : 'waits'}`).toBe(past > 0);
+          else expect(s.shown, `the page ends at ${s.scrollTop} (asked ${want}): the large title is ${s.nameGone ? 'gone' : 'in view'}`).toBe(s.nameGone);
+        }
+
+        // A jump to the question (scrollIntoView, as a link or a focus move
+        // does) lands below the small title, not under it.
+        await page.evaluate(() => {
+          const center = document.querySelector('.hero.elegant .escreen.on > .ecenter');
+          const ask = center.querySelector('.ask');
+          ([...center.children].find((el) => el.contains(ask)) || ask).scrollIntoView({ block: 'start' });
+        });
+        await atRest(page);
+        const j = await page.evaluate(FIT, TITLE_H);
+        if (j.shown) expect(j.lineTop, `the question's top (${j.lineTop}) vs the small title's foot (${j.ctBottom})`).toBeGreaterThanOrEqual(j.ctBottom);
+        else expect(j.nameGone, 'after the jump the name is in view, or the small title shows').toBe(false);
+      });
+    }
+  }
+});

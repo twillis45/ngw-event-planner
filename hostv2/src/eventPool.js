@@ -78,8 +78,7 @@ export { LS_CUSTOMS };
 // Last event the host was on — creation and switching write it, boot reads it,
 // so a reload lands back on the event they were working, not the first sample.
 export const LS_LAST_EVENT = 'ngw-hostv2-last-event';
-// The ids a new event is minted with live in lib/eventIds, so hostv4's Create
-// mints them the same way (owner, 11/26/2026: "start Create").
+// The ids a new event is minted with live in lib/eventIds (owner, 11/26/2026: "start Create").
 export { mintEventId, mintRsvpToken } from '@app/lib/eventIds';
 // Unicode-safe base64 (handles ✓, em-dashes, accents in brief data) — the
 // SAME fallback encoding legacy's VendorBriefModal uses (App.js) when the

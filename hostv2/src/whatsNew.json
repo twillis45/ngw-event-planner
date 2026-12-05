@@ -1,12 +1,49 @@
 [
   {
     "date": "2026-12-05",
-    "through": "v2026.12.05.99",
+    "through": "v2026.12.05.16",
     "headline": "Your money adds up on every screen",
     "bullets": [
       "On November 24, 2026, we said counts and money matched on every screen. For money, they didn’t: the bar under your budget had its own “left”, “spoken for” was a third total, and spent could read $141.50 on one screen and $142 on the next.",
       "Now every money screen shows the same figures: spent, booked, still estimated, and left. Money you’ve paid or agreed keeps its cents; estimates show whole dollars. The first three add up to what the plan is expected to cost, and left is your budget minus that cost, the same in the headline and on the bar. Booked means you agreed a price and haven’t paid all of it; estimated means nothing is bought or booked yet.",
       "Before you set a budget, Where you stand suggests the figure the budget question does, and each choice says whether it covers your plan. A shopping row with a range shows the figure its total counts, such as “about $50 ($20–$80) est.”, and per-head figures name the guest count they divide by."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.15",
+    "headline": "A guest’s email or phone goes in with their name",
+    "bullets": [
+      "On Guests, the add box now has an “Email or phone (optional)” field right under the name. A name alone is still enough. Pasting a list? Put one guest per line: the name, then an email or phone. You see each guest as they will be saved before anything is added, and a phone or email typed after a name is no longer saved as part of the name, on the old Guests sheet too.",
+      "A guest with no email or phone says “Add email or phone” on their row. Tap it and the guest opens with the phone field right under the name, ready to type.",
+      "When you send the invite, anyone it can’t reach has a box right there for an email or phone, so you can fill it in without leaving."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.14",
+    "headline": "Gray text is easier to read in light and dark",
+    "bullets": [
+      "The smaller gray lines, such as the notes under a heading and the line under each row, are now darker in light and brighter in dark, so they are easier to read.",
+      "Buttons are unchanged. In light, links and the back button are one shade deeper in the same steel blue."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.13",
+    "headline": "Long event names no longer push the question under the bottom bar",
+    "bullets": [
+      "On your phone, when your event’s name runs to three lines, a question in Next step now opens with all of its answers above the bottom bar. Before, the last answers could sit under the bar until you scrolled.",
+      "Once the large name scrolls away, the name shows on one line at the top. Tap it to go back to the top.",
+      "Search stays at the top right while the name is up there, so it’s always one tap away. It also sits at the same height on every tab now."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.11",
+    "headline": "Store prices are easier to find",
+    "bullets": [
+      "On your shopping list, the button beside “Prices: typical” now says “Check a store near you.” It opens the same choice as before: typical prices, or prices from a store near you. Once you pick a store, the button says “Change.”"
     ]
   },
   {
