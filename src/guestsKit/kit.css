@@ -140,13 +140,6 @@
    shade off the picker, with an edge and a soft drop, 18px below it. A shell
    sets --gk-paper* and --gk-voices-tray for its light theme (guestsKitSkin.css). */
 .gk .msg { background: var(--gk-paper, color-mix(in srgb, var(--raised) 90%, var(--ink))); border: 1px solid var(--gk-paper-edge, color-mix(in srgb, var(--ink) 14%, transparent)); box-shadow: var(--gk-paper-lift, 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent), 0 10px 24px -14px rgba(0, 0, 0, .55)); border-radius: 12px; padding: 16px 18px 18px; white-space: pre-wrap; font-size: 1rem; line-height: 1.45; color: var(--ink); margin-top: 18px; overflow-wrap: anywhere; }
-/* Five voices in one row (owner 12/3/2026: 3 + 2 left Playful and Formal alone
-   on the iPad). Each choice is as wide as its word, so all five fit at 390
-   with 14px labels; a narrower screen wraps rather than clips (Guests audit
-   F-22: a scrolling row cut "Formal" off). */
-.gk .seg.voices { display: flex; flex-wrap: wrap; gap: 4px; background: var(--gk-voices-tray, var(--raised)); }
-.gk .seg.voices button { flex: 1 1 auto; min-width: 0; padding: 0 6px; white-space: nowrap; }
-@media (max-width: 599px) { .gk .seg.voices button { font-size: .875rem; } }
 /* "Save this version" is a button set apart from its sentence, not a word
    run on after it (owner 12/3/2026). */
 .gk .saveline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 10px; }
@@ -320,6 +313,16 @@
 .gk .lk-sw { width: 100%; max-width: 72px; height: auto; }
 .gk .lk-check { position: absolute; top: 4px; right: 8px; color: var(--accent); font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .gk .lk-row { transition: none; } }
+/* Message styles as a swipe card (renders frame r2-5): the Looks deck's stage,
+   name, dots and arrows; the card is the message's own surface. A peek takes
+   the card's height and never sets it (contain: size), so a longer neighbor
+   does not stretch the message. The Style button keeps the picker's tray. */
+.gk .ms-stage { margin-top: 18px; }
+.gk .ms .msg { margin-top: 0; }
+.gk .ms-card, .gk .ms-peek { flex: 0 0 85%; min-width: 0; }
+.gk .ms-peek { contain: size; overflow: hidden; border-radius: 12px; opacity: .55; }
+.gk .ms-of { font-weight: 400; color: var(--ink-2); }
+.gk .ms-menus .lk-menubtn { background: var(--gk-voices-tray, var(--raised)); }
 .gk .sh span[data-message-count] { color: var(--ink-3); font-weight: 400; font-size: .875rem; }
 /* THE DAY (owner, 11/26/2026: "Start building the day-of screens"). */
 .gk .nowcard { background: var(--raised); border-radius: 12px; padding: 16px; }
