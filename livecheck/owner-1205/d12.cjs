@@ -6,7 +6,7 @@ const { open, section, state, build } = require('./lib.cjs'); const fs = require
   const kit = p.locator('[data-parts-kit="food"]'); const page = (await kit.innerText()).replace(/\n+/g, ' | ').slice(0, 700);
   // the page's own "Your choices" rows, else open the list sheet where the fstat rows live
   let rows = await p.locator('.fstat:visible').evaluateAll((els) => els.map((e) => { const v = e.querySelector('.fstat-v'); return { label: (e.querySelector('.fstat-l') || {}).innerText, val: v && v.innerText.replace(/›/g, '').trim(), status: v && v.getAttribute('data-status'), color: v && getComputedStyle(v).color }; }));
-  if (!rows.length) { await kit.locator('[data-part-action]').click().catch(() => {}); await p.waitForTimeout(1500);
+  if (!rows.length) { await kit.locator('[data-part-action]').click().catch(() => {}); console.error('opened via action:', await kit.locator('[data-part-action]').innerText().catch(() => '?')); await p.waitForTimeout(1500);
     rows = await p.locator('.fstat:visible').evaluateAll((els) => els.map((e) => { const v = e.querySelector('.fstat-v'); return { label: (e.querySelector('.fstat-l') || {}).innerText, val: v && v.innerText.replace(/›/g, '').trim(), status: v && v.getAttribute('data-status'), color: v && getComputedStyle(v).color }; })); }
   const tokens = await p.evaluate(() => { const cs = getComputedStyle(document.documentElement); return Object.fromEntries(['--ok', '--good', '--done', '--success', '--green', '--warn', '--accent'].map((k) => [k, cs.getPropertyValue(k).trim()]).filter(([, v]) => v)); });
   const fl = p.locator('.fstat-list:visible').first(); await fl.scrollIntoViewIfNeeded().catch(() => {}); const bx = await fl.boundingBox().catch(() => null);

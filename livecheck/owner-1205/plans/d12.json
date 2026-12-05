@@ -30,7 +30,8 @@
   "hosting_model": "Host cooks everything",
   "sourcing": "grocery",
   "drinks": "Beer/wine/soda only",
-  "food_style": "Cook/grill yourself"
+  "food_style": "Cook/grill yourself",
+  "alcohol": "Beer + wine"
  },
  "guests": [
   {
@@ -81,5 +82,6 @@
    "name": "Lee Test",
    "phone": "(555) 010-0151"
   }
- ]
+ ],
+ "sourcing": "grocery"
 }
