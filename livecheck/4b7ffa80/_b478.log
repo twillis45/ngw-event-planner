@@ -1,0 +1,3 @@
+ok   1 side list on a sideways phone @860x430 {"sideList":true,"tabBar":false,"partRows":19,"sidewaysScroll":false}
+ok   2 statuses + handled line @860x430 {"line":"Your plan · 1 of 11 handled","want":"1 of 11 handled"}
+ok   4 notch clear @860x430 {"underNotch":[]}
