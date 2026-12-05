@@ -1,0 +1,53 @@
+[
+ {
+  "k": "P1 price line says what it does @390",
+  "ok": false,
+  "err": null,
+  "text": "Prices: typical Change",
+  "m": {
+   "btn": "Change",
+   "h": 46,
+   "w": 77,
+   "right": 354,
+   "vw": 390,
+   "oneRow": true,
+   "clipped": false
+  }
+ },
+ {
+  "k": "P2 it opens Prices, typical checked @390",
+  "ok": true,
+  "title": "Prices",
+  "typicalChecked": "true"
+ },
+ {
+  "k": "P1 price line says what it does @1194",
+  "ok": false,
+  "err": null,
+  "text": "Prices: typical Change",
+  "m": {
+   "btn": "Change",
+   "h": 32,
+   "w": 77,
+   "right": 1157,
+   "vw": 1194,
+   "oneRow": true,
+   "clipped": false
+  }
+ },
+ {
+  "k": "P2 it opens Prices, typical checked @1194",
+  "ok": true,
+  "title": "Prices",
+  "typicalChecked": "true"
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0,
+  "abortedWrites": {
+   "POST o4511174955565056.ingest.us.sentry.io": 2
+  }
+ }
+]
