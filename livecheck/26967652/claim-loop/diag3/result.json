@@ -1,0 +1,78 @@
+{
+ "childFrameNavs": {
+  "https://events.noguessworksystems.com/hostv2/ (preview)": 115,
+  "__first": "https://events.noguessworksystems.com/hostv2/?invite-preview=e2e-test-probe"
+ },
+ "claimsByFrame": {
+  "main": 117
+ },
+ "historyCalls": 2,
+ "historyKinds": {
+  "replaceState https://events.noguessworksystems.com/hostv2/?noanalytics=1": 1,
+  "pushState ": 1
+ },
+ "historyStackSample": [],
+ "distinctSentrySessions": 116,
+ "build": "26967652",
+ "claims": 117,
+ "claimsPer2s": [
+  2,
+  10,
+  12,
+  12,
+  12,
+  12,
+  12,
+  13,
+  13,
+  13
+ ],
+ "firstClaims": [
+  1.9,
+  1.9,
+  2.3,
+  2.5,
+  2.6,
+  2.8
+ ],
+ "envelopes": 116,
+ "envelopeKinds": {
+  "session | ": 116
+ },
+ "sample": {
+  "t": 0.9,
+  "items": [
+   "session"
+  ],
+  "frames": [],
+  "message": null,
+  "breadcrumbsTail": []
+ },
+ "marks": {
+  "splash": 1,
+  "failed": 0,
+  "rootSwaps": 1
+ },
+ "navs": [
+  [
+   0.4,
+   "https://events.noguessworksystems.com/hostv2/?noanalytics=1&open=invite"
+  ],
+  [
+   1,
+   "load"
+  ],
+  [
+   1.4,
+   "https://events.noguessworksystems.com/hostv2/?noanalytics=1"
+  ],
+  [
+   1.8,
+   "https://events.noguessworksystems.com/hostv2/?noanalytics=1"
+  ]
+ ],
+ "navCount": 4,
+ "authCalls": {},
+ "consoleErrors": [],
+ "consoleCount": 0
+}

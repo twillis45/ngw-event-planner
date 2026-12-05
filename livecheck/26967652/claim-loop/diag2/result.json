@@ -1,0 +1,71 @@
+{
+ "historyCalls": 2,
+ "historyKinds": {
+  "replaceState https://events.noguessworksystems.com/hostv2/?noanalytics=1": 1,
+  "pushState ": 1
+ },
+ "historyStackSample": [],
+ "distinctSentrySessions": 115,
+ "build": "26967652",
+ "claims": 116,
+ "claimsPer2s": [
+  3,
+  11,
+  12,
+  11,
+  12,
+  13,
+  12,
+  13,
+  12,
+  12
+ ],
+ "firstClaims": [
+  1.5,
+  1.5,
+  1.9,
+  2.1,
+  2.3,
+  2.4
+ ],
+ "envelopes": 115,
+ "envelopeKinds": {
+  "session | ": 115
+ },
+ "sample": {
+  "t": 0.6,
+  "items": [
+   "session"
+  ],
+  "frames": [],
+  "message": null,
+  "breadcrumbsTail": []
+ },
+ "marks": {
+  "splash": 1,
+  "failed": 0,
+  "rootSwaps": 1
+ },
+ "navs": [
+  [
+   0.2,
+   "https://events.noguessworksystems.com/hostv2/?noanalytics=1&open=invite"
+  ],
+  [
+   0.7,
+   "load"
+  ],
+  [
+   1.1,
+   "https://events.noguessworksystems.com/hostv2/?noanalytics=1"
+  ],
+  [
+   1.4,
+   "https://events.noguessworksystems.com/hostv2/?noanalytics=1"
+  ]
+ ],
+ "navCount": 4,
+ "authCalls": {},
+ "consoleErrors": [],
+ "consoleCount": 0
+}

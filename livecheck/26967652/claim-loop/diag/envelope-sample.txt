@@ -1,0 +1,3 @@
+{"sent_at":"2026-12-05T04:06:34.130Z","sdk":{"name":"sentry.javascript.react","version":"8.55.2"}}
+{"type":"session"}
+{"sid":"96c761e7fe0c459483656983305f2190","init":true,"started":"2026-12-05T04:06:34.130Z","timestamp":"2026-12-05T04:06:34.130Z","status":"ok","errors":0,"attrs":{"release":"269676520f4825bc01bef219d1b154469e2fc6d1","environment":"production","user_agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36"}}
