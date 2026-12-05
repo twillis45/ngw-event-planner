@@ -361,6 +361,28 @@ export const partStep = async (page, part, key) => {
   return step;
 };
 
+// A STORE PICKED, AND EVERY GROUP OPEN (12/4/2026). Picking a store in the
+// Prices sheet closes it and re-prices the list. Clicking every group header in
+// one blind pass at that moment raced the re-render under a loaded run: a
+// header clicked before the list settled was toggled shut again (or toggled an
+// already open group), and the priced rows were never on the page (the
+// full-matrix failures in whatItActuallyPriced and aStoreWithNoBar). So: wait
+// until the list's price line names the store, then open only the groups still
+// shut, one at a time, and prove none is left shut.
+export const storePicked = async (page, store, timeout = 10_000) => {
+  await expect(page.locator('.sheet').last().locator('[data-price-line]')).toContainText(store, { timeout });
+  await sheetSettled(page);
+};
+export const openEveryGroup = async (page) => {
+  const list = page.locator('.sheet').last();
+  const shut = list.locator('.fgroup:not(.open)');
+  for (let n = await shut.count(); n > 0; n -= 1) {
+    await shut.first().locator('.fg-head').click();
+    await expect(shut).toHaveCount(n - 1);
+  }
+  await expect(shut).toHaveCount(0);
+};
+
 // THE FOOD SHEET, ONE TAP DOWN FROM THE FOOD PAGE (flip triage, 12/2/2026).
 // The food page keeps the old sheet's controls (the list, Shop, Search
 // Instacart, the menu's answers) one tap down: its step opens the sheet over
@@ -543,8 +565,15 @@ export const openEventsSheet = async (page, opts = {}) => {
   await anyDoor(page);
   // The new shell (the default since 12/1/2026): her plan's name at the top of
   // the sidebar opens her plans (UX_13 §1). Behind ☰ where the sidebar slides in.
+  // A phone held sideways (the short band, data-shortside) packs the sidebar and
+  // keeps the name once, on the board's title, as the phone does: it is the door.
   const plan = page.locator('[data-shell-plan]');
-  if (await plan.count()) {
+  const shortSide = (await page.locator('.stagewrap[data-shortside="1"]').count()) > 0;
+  if (shortSide) {
+    await closeKitLayer(page);
+    if (await page.locator('.sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
+    await page.locator('[data-shell-side] [data-shell-place="next"]').click({ timeout });
+  } else if (await plan.count()) {
     await closeKitLayer(page);
     await openShellMenu(page, timeout);
     await plan.first().click({ timeout });

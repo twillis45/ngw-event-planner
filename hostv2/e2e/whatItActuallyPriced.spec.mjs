@@ -19,7 +19,7 @@
 //
 // DRIVEN, BECAUSE JEST CANNOT EXECUTE hostv2. src/lib/__tests__/threeLayersOfPrice.test.js
 // proves the gate; only a browser proves the sheet obeys it.
-import { test, expect, settled, sheetSettled } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, toFoodSheet, storePicked, openEveryGroup } from './fixtures.mjs';
 
 // ─── THE SHELF PRICE'S DETAIL IS IN THE OPENED ITEM (owner, 11/24/2026) ─────
 // The row keeps the store, the shelf price, its size and "sale"; the "was"
@@ -50,10 +50,20 @@ const tapText = (page, src) => page.evaluate((s) => {
   return (el.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 80);
 }, src);
 
+// The store picker sits one tap in since the shopping package (12/4/2026): the
+// list's one price line, "Prices: typical · Change", opens the Prices sheet,
+// and "Check store prices" is there. Picking a store returns to the list.
+const openPrices = async (page) => {
+  await page.evaluate(() => { const b = document.querySelector('[data-price-change]'); if (b) b.click(); });
+  await page.waitForTimeout(300);
+  await tapText(page, 'Check store prices');
+};
+
 const bodyText = (page) => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
 
-const storeLayerOffered = (page) => page.evaluate(() => [...document.querySelectorAll('button')]
-  .some((x) => /Check store prices/i.test(x.innerText || '')));
+// Whether the store layer is reachable: the price line's Change shows only
+// when store pricing is configured (it opens "Check store prices").
+const storeLayerOffered = (page) => page.evaluate(() => !!document.querySelector('[data-price-change]'));
 
 // `description` is the whole variable under test, so each run picks one and
 // every other field is held identical. Two lines are priced so the coverage
@@ -91,8 +101,12 @@ const openPriced = async (page, description) => {
   });
   await page.goto('?elegant=1');
   await settled(page);
-  await tapText(page, "what you.?re serving|\\? · \\d+ open");   // the food call by its own question (cohesion F2)
-  await sheetSettled(page);
+  // The food page keeps the list one tap down since #417 (flip triage C2):
+  // Food from its door, then its ⋯ "Everything on one page" (toFoodSheet), the
+  // path threeLayersOfPrice took. On the old path the store probe found
+  // nothing and every test here skipped as "unconfigured".
+  await openSectionByName(page, /Food, drinks & supplies/);
+  await toFoodSheet(page);
   // The list sits behind the Shop tab now (it used to be one tap from the
   // food sheet); without this tap the store button is never found and every
   // test here skipped as "unconfigured".
@@ -101,17 +115,16 @@ const openPriced = async (page, description) => {
   await tapText(page, 'The list[\\s\\S]*item');
   await sheetSettled(page);
   if (!(await storeLayerOffered(page))) return null;      // unconfigured bundle
-  await tapText(page, 'Check store prices');
+  await openPrices(page);
   await page.waitForTimeout(300);
   await tapText(page, 'Find stores');
   await page.waitForTimeout(900);
   await tapText(page, 'Harris Teeter');
-  await sheetSettled(page);
-  await page.evaluate(() => [...document.querySelectorAll('.fg-head')].forEach((h) => h.click()));
-  await page.waitForTimeout(700);
+  await storePicked(page, 'Harris Teeter — Bel Air');
+  await openEveryGroup(page);
   await settled(page);
   // The product's name is in the opened item, under its shelf price.
-  return (await bodyText(page)) + ' || ' + (await openedPricedText(page, 'Harris Teeter — Bel Air:'));
+  return (await bodyText(page)) + ' || ' + (await openedPricedText(page, 'Harris Teeter — Bel Air'));
 };
 
 test('(premise) a BELIEVABLE match really does price the sheet', async ({ page }) => {
@@ -119,7 +132,7 @@ test('(premise) a BELIEVABLE match really does price the sheet', async ({ page }
   // would be indistinguishable from "the store layer never ran".
   const t = await openPriced(page, 'Smithfield Extra Tender Pork Back Ribs');
   test.skip(t === null, 'unconfigured bundle — no store layer to drive');
-  expect(t).toMatch(/Harris Teeter — Bel Air: \$8\.99/);
+  expect(t).toMatch(/Harris Teeter — Bel Air \$8\.99/);
   expect(t).toMatch(/2 of \d+ lines priced at your store/);
 });
 
@@ -134,7 +147,7 @@ test('A MATCH THE APP DOES NOT BELIEVE PRICES NOTHING — not just no total', as
   // wax-melt return that started this.
   const t = await openPriced(page, 'Tuscany Candle™ Premium Satin Wax Melts - Peach Prosecco');
   test.skip(t === null, 'unconfigured bundle');
-  expect(t).not.toMatch(/Harris Teeter — Bel Air: \$8\.99/);
+  expect(t).not.toMatch(/Harris Teeter — Bel Air \$8\.99/);
   expect(t).not.toMatch(/Tuscany Candle/);
   // …and the sheet says so honestly rather than claiming coverage it lost.
   expect(t).not.toMatch(/lines priced at your store/);
@@ -147,6 +160,6 @@ test('the shoe-insert case is the one the guard CANNOT catch — and the host ca
   // believing the heuristic covers it.
   const t = await openPriced(page, "Airplus® Gel Women's Orthotic Insole Shoe Inserts Size 6-10");
   test.skip(t === null, 'unconfigured bundle');
-  expect(t).toMatch(/Harris Teeter — Bel Air: \$8\.99/);
+  expect(t).toMatch(/Harris Teeter — Bel Air \$8\.99/);
   expect(t).toMatch(/Orthotic Insole Shoe Inserts/);
 });

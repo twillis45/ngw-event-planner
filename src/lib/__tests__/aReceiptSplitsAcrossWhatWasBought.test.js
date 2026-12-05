@@ -14,13 +14,15 @@ describe('receiptSplit', () => {
   const ticked = { ...PLAN, foodGot: { [a.id]: true, [b.id]: true, [c.id]: true }, foodLocked: { [c.id]: 20 }, foodReal: { [c.id]: true } };
   const plan = playbookFoodPlan(ticked, { priceFactor: 1 });
 
-  test('shares the total across the ticked lines still at an estimate, by their estimates, to the cent', () => {
+  // The receipt is the whole run (12/4/2026): the $20 she typed is on it, so
+  // $30 of the $50 is shared, never the whole $50 (aReceiptCountsATypedLineOnce).
+  test('shares what the typed lines leave across the ticked lines still at an estimate, by their estimates, to the cent', () => {
     const r = receiptSplit(ticked, plan, 50);
     expect(r.ids.sort()).toEqual([a.id, b.id].sort());
     const ea = shoppingLineCost(plan.list.find((i) => i.id === a.id));
     const eb = shoppingLineCost(plan.list.find((i) => i.id === b.id));
     const got = r.patch.foodLocked;
-    expect(Math.round((got[a.id] + got[b.id]) * 100)).toBe(5000);
+    expect(Math.round((got[a.id] + got[b.id]) * 100)).toBe(3000);
     expect(Math.abs(got[a.id] / got[b.id] - ea / eb)).toBeLessThan(0.05);
     expect(r.patch.foodReal[a.id]).toBe(true);
     expect(r.patch.foodReal[b.id]).toBe(true);
@@ -38,11 +40,11 @@ describe('receiptSplit', () => {
     expect(r.patch.foodLocked[c.id]).toBe(20);
     expect(r.ids).not.toContain(c.id);
   });
-  test('after it, everything bought is paid: spent is the receipt plus what she typed', () => {
+  test('after it, everything bought is paid: spent is the receipt, the typed line counted once', () => {
     const r = receiptSplit(ticked, plan, 50);
     const after = { ...ticked, ...r.patch };
     const sh = shoppingSpent(after, playbookFoodPlan(after, { priceFactor: 1 }));
-    expect(sh.total).toBe(70);
+    expect(sh.total).toBe(50);
     expect(sh.estimated).toBe(0);
   });
   test('nothing at an estimate, or no amount: nothing to split', () => {

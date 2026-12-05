@@ -14,6 +14,7 @@
 // Phase 1 only: no confirmation submit, no revoke, no confirmation read-back.
 import { supabase, isSupabaseConfigured } from '../supabaseClient';
 import { authedFetch } from '../apiAuth';
+import { randomId } from '../eventIds';
 
 const BASE  = process.env.REACT_APP_API_BASE_URL;
 const TOKEN = process.env.REACT_APP_PLANNER_TOKEN; // transition fallback only
@@ -178,7 +179,7 @@ export function vendorBriefIdempotencyKey(code) {
   } catch {}
   let key;
   try { key = (crypto && crypto.randomUUID) ? crypto.randomUUID() : null; } catch { key = null; }
-  if (!key) key = `idk-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  if (!key) key = `idk-${Date.now()}-${randomId(8)}`;
   try { localStorage.setItem(storeKey, key); } catch {}
   return key;
 }

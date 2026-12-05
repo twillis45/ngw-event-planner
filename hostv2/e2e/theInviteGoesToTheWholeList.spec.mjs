@@ -24,8 +24,8 @@ const CODE = 'e2einvitelist000001';   // checkRsvpCapability needs 16+ character
 // ?parts=old. With the part pages on (the default) Guests is the Guests kit
 // (F-04): the whole-list send and one guest at a time are its Send sheet
 // (theInviteHasOnePath, "the default shell · the owner's phone path …", which
-// sees email and text split and "Send to one guest"); the voices are Your
-// invite's "How it sounds", tested at the foot ("the default path: …").
+// sees email and text split and "Send to one guest"); the voices are
+// Message's Style card, tested at the foot ("the default path: …").
 const hostEvent = () => ({
   id: EVENT_ID, name: 'Vida’s Friendsgiving', type: 'Friendsgiving',
   date: dateIn(12), createdAt: new Date().toISOString(),
@@ -189,7 +189,7 @@ test('?parts=old · one guest at a time: text a guest the batch would only email
   expect(saved.guests.find((g) => g.id === 'g1').invitedVia).toBe('text');
 });
 
-// ── The voices on the default path: Your invite's "How it sounds" ───────────
+// ── The voices on the default path: Message's "Style" ──────────────────────
 // ?open=invite lands on Your invite in the Guests kit (audit F-24). The reply
 // link goes in when it is sent, so the message shown keeps the day and place.
 const openYourInvite = async (page, ev) => {
@@ -205,18 +205,26 @@ const openYourInvite = async (page, ev) => {
   await page.goto(`${BASE}?elegant=1&open=invite`);
   // The voices are on Message, pushed from Your invite's Message row (renders frame 4a, 12/4/2026).
   await page.locator('[data-guests-kit="invite"] [data-invite-row="message"]').click({ timeout: 20_000 });
-  const voices = page.locator('[data-guests-kit="invite-message"]').getByRole('group', { name: 'How it sounds' });
-  await expect(voices).toBeVisible({ timeout: 20_000 });
-  return voices;
+  // MIGRATED (renders frame r2-5, 12/4/2026): the voice buttons became a swipe
+  // card; its tap path, "Style: As written ⌄", picks each voice here.
+  const msg = page.locator('[data-guests-kit="invite-message"]');
+  await expect(msg.locator('[data-style-menu]')).toBeVisible({ timeout: 20_000 });
+  return msg;
+};
+const styleMenu = async (page, msg) => {
+  await msg.locator('[data-style-menu]').click();
+  return page.getByRole('menu', { name: 'Style' });
 };
 
 test('the default path: on Your invite, each voice is its own message, and none of them drops the day or the place', async ({ page }) => {
-  const voices = await openYourInvite(page, hostEvent());
-  const msg = page.locator('[data-guests-kit="invite-message"] [data-message]');
+  const card = await openYourInvite(page, hostEvent());
+  const msg = card.locator('[data-message]');
   const seen = new Set();
-  for (const voice of ['As written', 'Tighter', 'Warmer', 'Playful', 'Formal']) {
-    await voices.getByRole('button', { name: voice, exact: true }).click();
-    await expect(voices.getByRole('button', { name: voice, exact: true })).toHaveAttribute('aria-pressed', 'true');
+  for (const [i, voice] of ['As written', 'Tighter', 'Warmer', 'Playful', 'Formal'].entries()) {
+    const menu = await styleMenu(page, card);
+    if (i === 0) await page.keyboard.press('Escape');
+    else await menu.getByRole('menuitemradio', { name: voice, exact: true }).click();
+    await expect(card.locator('[data-style-name]')).toHaveText(`${voice} · ${i + 1} of 5`);
     const t = await msg.innerText();
     expect(t, voice).toContain('4:00 PM');
     expect(t, voice).toContain('Vida’s place');
@@ -226,7 +234,8 @@ test('the default path: on Your invite, each voice is its own message, and none 
 });
 
 test('the default path: a repast offers no Playful voice on Your invite', async ({ page }) => {
-  const voices = await openYourInvite(page, { ...hostEvent(), id: 'e2e-invite-repast-kit', name: 'Repast for Mr. Lewis', type: 'Repast', honoree: 'Mr. Lewis' });
-  await expect(voices.getByRole('button', { name: 'Formal', exact: true })).toBeVisible();
-  await expect(voices.getByRole('button', { name: 'Playful', exact: true })).toHaveCount(0);
+  const msg = await openYourInvite(page, { ...hostEvent(), id: 'e2e-invite-repast-kit', name: 'Repast for Mr. Lewis', type: 'Repast', honoree: 'Mr. Lewis' });
+  const menu = await styleMenu(page, msg);
+  await expect(menu.getByRole('menuitemradio', { name: 'Formal', exact: true })).toBeVisible();
+  await expect(menu.getByRole('menuitemradio', { name: 'Playful', exact: true })).toHaveCount(0);
 });

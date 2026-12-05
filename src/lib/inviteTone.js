@@ -30,6 +30,7 @@ export const inviteTone = (event, opts = {}) => {
     const pal = invitePaletteFor(event, opts);
     return pal && pal.dark ? 'dark' : 'light';
   }
+  if (st.kind === 'paper') return isDarkHex(PAPER_BY_KEY[st.key].paper) ? 'dark' : 'light';
   if (st.kind === 'palette') { const pal = invitePaletteFor(event, opts); return pal && pal.dark ? 'dark' : 'light'; }
   const isQuiet = opts.isQuiet || SOMBER_DEFAULT;
   if (isQuiet(event)) return 'muted';
@@ -77,6 +78,85 @@ export const INVITE_PALETTES = [
 ];
 const PALETTE_BY_KEY = Object.fromEntries(INVITE_PALETTES.map((p) => [p.key, p]));
 export const paletteByKey = (key) => PALETTE_BY_KEY[key] || null;
+
+// ─── THE PAPERS (owner-approved invite renders r2b and the foil spec, round 3,
+// 12/4/2026) ──────────────────────────────────────────────────────────────────
+// Three cards with a finish and foil. Stored in event.inviteStyle as
+// '<key>' (foil on, the default) or '<key>:flat' (foil off). Values verbatim
+// from the foil spec (motion/m2.html .st-m, m2-ivory.html .st-ivory):
+//   paper, ink (the words), sub (the quieter words), foil (the foil's ONE flat
+//   ink: the spec's label gold; the TITLE always wears it, and so does every
+//   foil part wherever foil cannot be drawn: foil off, the email's picture,
+//   print, forced colors), and the foil gradient for the rules and ornaments.
+// THE TITLE IS ONE INK (coordinator ruling, 12/4/2026: the owner's 12/2 rule
+// "the title is one ink from its left to its right" wins on papers): the
+// spec's title gradients (Ivory's Antique gold d3 measured 2.55–3.26:1 on its
+// paper, under 4.5) are not used; the name is the flat foil ink.
+// TAUPE (coordinator, 12/4/2026): the spec carries no CSS for it. Paper, words
+// and foil ink are sampled from its render; it has no gradient ("don't invent
+// one"), so its foil is the flat ink, foil on or off. No quieter-words color
+// was sampled, so its sub is its ink.
+export const INVITE_PAPERS = [
+  { key: 'plum-suede', name: 'Plum suede', finish: 'suede', paper: '#4A2A40', ink: '#F5EEE8', sub: '#D9C9D2', foil: '#E8D3A0',
+    foilGradient: 'linear-gradient(115deg,#C8A05A 0%,#E6CC8E 22%,#F4E3AE 40%,#D8B56C 55%,#CBA45E 78%,#EAD39A 100%)' },
+  { key: 'taupe-suede', name: 'Taupe suede', finish: 'suede', paper: '#4D423A', ink: '#F6F0E9', sub: '#F6F0E9', foil: '#EBD6A6',
+    foilGradient: null },
+  { key: 'ivory-paper', name: 'Ivory paper', finish: 'paper', paper: '#F7F1E4', ink: '#241F18', sub: '#5D5A62', foil: '#6E5212',
+    foilGradient: 'linear-gradient(115deg,#846310 0%,#9A7413 22%,#9F7714 40%,#916D12 55%,#76590F 78%,#97740C 100%)' },
+];
+const PAPER_BY_KEY = Object.fromEntries(INVITE_PAPERS.map((p) => [p.key, p]));
+
+// ─── EACH PAPER'S FOILS (round 3, 2c: owner-approved renders, "Round 3: Foil
+// colors and finish", 12/4/2026). Gold is the paper's own (above, unchanged),
+// under its own name. Silver (Pewter on Ivory: "silver bright enough to look
+// like silver is about 1.3:1 on this paper") and Rose gold carry the renders'
+// inks verbatim, because LABELS FOLLOW THE FOIL (owner, 12/4/2026): the
+// labels, link and focus ring (label), the Yes button's fill and words, the
+// outlined buttons and the field borders. Their title and rules are the label
+// ink, one flat ink (the owner's 12/2 rule). The rules wear a gradient the
+// renders describe but do not give as CSS ("the same six stop positions, each
+// tint moved to its metal"), derived and gated per the coordinator (12/4/2026):
+// each stop is its gold stop's lightness shifted by the metal's measured mean,
+// in the metal's hue (Taupe borrows Plum's suede stops; it has no gold
+// gradient), and every stop clears its paper's foil gate (3.3 suede, 3.0
+// Ivory; lowest 4.09 and 3.97). All nine pairings pass, so every paper offers
+// every foil; thePaperFoilsAndFinish.test.js measures each.
+const METALS = {
+  'plum-suede': {
+    gold: 'Gold',
+    silver: { name: 'Silver', label: '#D0D5DD', yes: '#EDEFF2', onYes: '#26292E', outline: '#99A5B5', field: '#8B98AB',
+      gradient: 'linear-gradient(115deg,#B4BCC4 0%,#E2E5E8 22%,#fcfcfd 40%,#C7CDD3 55%,#B8BFC7 78%,#EBEDF0 100%)' },
+    rose: { name: 'Rose gold', label: '#ECCEC7', yes: '#F8ECEA', onYes: '#3D221C', outline: '#D69383', field: '#CF8370',
+      gradient: 'linear-gradient(115deg,#D7957C 0%,#EBC8BB 22%,#F5E5DF 40%,#DFAA96 55%,#D99982 78%,#EED2C8 100%)' } },
+  'taupe-suede': {
+    gold: 'Champagne',
+    silver: { name: 'Silver', label: '#D3D8DF', yes: '#EFF1F4', onYes: '#2E3238', outline: '#9EA9B8', field: '#96A2B3',
+      gradient: 'linear-gradient(115deg,#B8C0C7 0%,#E6E9EC 22%,#ffffff 40%,#CBD1D6 55%,#BCC3CA 78%,#EFF1F3 100%)' },
+    rose: { name: 'Rose gold', label: '#EDD1CA', yes: '#F9EEEC', onYes: '#4A2921', outline: '#D89889', field: '#D59180',
+      gradient: 'linear-gradient(115deg,#DB9881 0%,#EDCCC1 22%,#F7E9E4 40%,#E3AE9B 55%,#DD9D86 78%,#F1D6CD 100%)' } },
+  'ivory-paper': {
+    gold: 'Antique gold',
+    silver: { name: 'Pewter', label: '#505761', yes: '#2D3137', onYes: '#F7F7F9', outline: '#778190', field: '#778190',
+      gradient: 'linear-gradient(115deg,#636870 0%,#6F747D 22%,#727780 40%,#6A7078 55%,#5C6168 78%,#6A7078 100%)' },
+    rose: { name: 'Rose gold', label: '#804739', yes: '#482821', onYes: '#FCF6F5', outline: '#B56D5B', field: '#B56D5B',
+      gradient: 'linear-gradient(115deg,#915A58 0%,#A06561 22%,#A26865 40%,#9A605D 55%,#875552 78%,#9A605D 100%)' } },
+};
+/** The foils a paper offers, in menu order: [{metal, name}]. */
+export const paperFoils = (key) => {
+  const m = METALS[key];
+  return m ? [{ metal: 'gold', name: m.gold }, { metal: 'silver', name: m.silver.name }, { metal: 'rose', name: m.rose.name }] : [];
+};
+// Finish (renders B1/B2): Flat / Embossed / Debossed; Embossed is what the
+// papers wore before round 3, so it is the default and is not written.
+export const PAPER_PRESSES = [['flat', 'Flat', 'unpressed'], ['embossed', 'Embossed', ''], ['debossed', 'Debossed', 'debossed']];
+export const paperByKey = (key) => PAPER_BY_KEY[key] || null;
+/** A paper, flat: its color, its words, and its foil as one ink. */
+export const paperFlat = (key) => { const p = PAPER_BY_KEY[key]; return p ? { paper: p.paper, ink: p.ink, foil: p.foil } : null; };
+export const formatPaper = (key, foil, metal = 'gold', press = 'embossed') => {
+  const f = !foil ? ':flat' : metal === 'silver' || metal === 'rose' ? `:${metal}` : '';
+  const pr = (PAPER_PRESSES.find((x) => x[0] === press) || PAPER_PRESSES[1])[2];
+  return `${key}${f}${pr ? `:${pr}` : ''}`;
+};
 
 // ── WCAG math (the palette study's, verbatim in effect) ──────────────────────
 const rgbOf = (h) => { const x = String(h).replace('#', ''); return [0, 2, 4].map((i) => parseInt(x.slice(i, i + 2), 16)); };
@@ -207,6 +287,11 @@ export function parseInviteStyle(value) {
   if (!v) return { kind: 'legacy', value: '' };
   if (v === 'bright' || v === 'elegant') return { kind: 'legacy', value: v };
   if (v === 'auto') return { kind: 'auto' };
+  const pm = /^([a-z-]+)(?::(flat|silver|rose))?(?::(debossed|unpressed))?$/.exec(v);
+  if (pm && PAPER_BY_KEY[pm[1]]) {
+    return { kind: 'paper', key: pm[1], foil: pm[2] !== 'flat', metal: pm[2] === 'silver' || pm[2] === 'rose' ? pm[2] : 'gold',
+      press: pm[3] === 'debossed' ? 'debossed' : pm[3] === 'unpressed' ? 'flat' : 'embossed' };
+  }
   const m = /^([a-z-]+)(?::(\d+))?$/.exec(v);
   if (m && PALETTE_BY_KEY[m[1]]) return { kind: 'palette', key: m[1], arrangement: m[2] ? Number(m[2]) : 0 };
   return { kind: 'legacy', value: '' };   // an unknown value: today's engine, never a crash
@@ -216,6 +301,10 @@ export function inviteStyleLabel(value) {
   const st = parseInviteStyle(value);
   if (st.kind === 'auto') return 'Match my event';
   if (st.kind === 'palette') return PALETTE_BY_KEY[st.key].name;
+  if (st.kind === 'paper') {
+    const m = st.foil && st.metal !== 'gold' ? METALS[st.key][st.metal].name : null;
+    return m ? `${PAPER_BY_KEY[st.key].name} · ${m}` : PAPER_BY_KEY[st.key].name;
+  }
   return st.value === 'elegant' ? 'Elegant dark' : st.value === 'bright' ? 'Bright paper' : 'Today’s cream';
 }
 export const formatInviteStyle = (key, arrangement) => (arrangement ? `${key}:${arrangement}` : key);
@@ -255,9 +344,37 @@ export function autoInvitePalette(event, opts = {}) {
 // Today's cream, with the contrast-passing rust (11/24/2026).
 export const TODAY_CREAM = { paper: '#f9f4ea', ink: '#241f18', sub: '#62626d', hue: '#D9622B', accent: '#9c4426', onAccent: '#ffffff', line: '#d8cbb4' };
 
+/** A paper as the page reads a palette: flat paper, its words, the foil ink as
+ *  the accent (labels, links, rules, the Yes fill with the paper's color on it). */
+// A quiet edge (a field's border): the ink eased toward the paper while it
+// still clears `gate` against it. One source for every paper's field edge.
+const edgeOn = (ink, paper, gate = 3.5) => {
+  let t = 0;
+  while (t < 0.9 && contrastRatio(mixHex(ink, paper, t + 0.02), paper) >= gate) t += 0.02;
+  return mixHex(ink, paper, t).toUpperCase();
+};
+
+export function paperPalette(key, foil = true, metal = 'gold', press = 'embossed') {
+  const p = PAPER_BY_KEY[key];
+  if (!p) return null;
+  const base = { key, name: p.name, index: 0, paper: p.paper, ink: p.ink, sub: p.sub, dark: isDarkHex(p.paper), finish: p.finish,
+    foil: !!foil, press };
+  const m = foil && (metal === 'silver' || metal === 'rose') ? METALS[key][metal] : null;
+  if (m) {
+    return { ...base, metal, hue: m.label, accent: m.yes, onAccent: m.onYes, line: m.label, outline: m.outline, field: m.field,
+      foilInk: m.label, foilGradient: m.gradient };
+  }
+  // Gold (and foil off): the outlines are the foil ink, as before; the field
+  // edge, a translucent cream at 1.43–1.83:1 until 12/4/2026 (WCAG 1.4.11),
+  // is the foil ink eased toward the paper, held at 3.5:1 or better.
+  return { ...base, metal: 'gold', hue: p.foil, accent: p.foil, onAccent: p.paper, line: p.foil, outline: p.foil,
+    field: edgeOn(p.foil, p.paper), foilInk: p.foil, foilGradient: p.foilGradient };
+}
+
 /** The palette an event's invite wears, or null for today's tone classes. */
 export function invitePaletteFor(event, opts = {}) {
   const st = parseInviteStyle(event && event.inviteStyle);
+  if (st.kind === 'paper') return paperPalette(st.key, st.foil, st.metal, st.press);
   let key = null, arrangement = 0;
   if (st.kind === 'palette') { key = st.key; arrangement = st.arrangement; }
   else if (st.kind === 'auto') {

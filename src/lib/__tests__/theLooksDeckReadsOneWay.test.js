@@ -5,7 +5,7 @@
 import fs from 'fs';
 import path from 'path';
 import { inviteLooks, lookIndexFor, lookColors, lookDots, DOTS_MAX, lookArrangements, sameLook } from '../inviteLooks';
-import { INVITE_PALETTES, paletteByKey, TODAY_CREAM, invitePalette, arrangementsFor } from '../inviteTone';
+import { INVITE_PALETTES, INVITE_PAPERS, paletteByKey, TODAY_CREAM, invitePalette, arrangementsFor } from '../inviteTone';
 
 const THANKSGIVING = { type: 'Thanksgiving', name: 'Mom’s Thanksgiving', date: '2026-11-26' };
 
@@ -13,7 +13,8 @@ describe('inviteLooks: the order', () => {
   test('"Match my event" first, then every palette, the best fits first, each once', () => {
     const looks = inviteLooks({ ...THANKSGIVING, inviteStyle: 'auto' });
     expect(looks[0]).toEqual({ value: 'auto', name: 'Match my event' });
-    expect(looks.slice(1).map((l) => l.value)).toHaveLength(INVITE_PALETTES.length);
+    // MIGRATED (round 2b, 12/4/2026): the three paper cards join the palettes.
+    expect(looks.slice(1).map((l) => l.value)).toHaveLength(INVITE_PALETTES.length + INVITE_PAPERS.length);
     // Thanksgiving's fit (Cloud & Clay), then November's (also Cloud & Clay): once.
     expect(looks[1]).toEqual({ value: 'cloud-clay', name: 'Cloud & Clay' });
     expect(new Set(looks.map((l) => l.value)).size).toBe(looks.length);
