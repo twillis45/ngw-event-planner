@@ -9243,9 +9243,13 @@ export default function HostShellV2() {
   // the total (lib/shoppingSpent receiptSplit) and keeps the record
   // (event.foodReceipts) in one patchEvent, so the normal Undo takes back both.
   const itemsWord = (n) => n + (n === 1 ? ' item' : ' items');
+  // What one receipt covers, said ONE way: every line on it, a line she typed
+  // herself included. The save toast and its Receipts card both say this, so
+  // they can't count differently (owner 12/5/2026).
+  const receiptCovers = (rec) => itemsWord(rec.lineIds.length);
   const writeReceipt = ({ id, store, total, notForParty, lineIds }) => {
     const r = receiptSave(event, foodPlan, { id: id || 'rc-' + randomId(8), store: store || null, at: new Date().toISOString(), total, notForParty: notForParty || 0, lineIds });
-    if (r.ok) patchEvent(r.patch, 'Receipt ' + fmt(r.forParty) + ' shared across ' + itemsWord(r.ids.length));
+    if (r.ok) patchEvent(r.patch, 'Receipt ' + fmt(r.forParty) + ' saved · ' + receiptCovers(r.record));
     return r;
   };
   const openReceipt = ({ key, from, store, lineIds, rec }) => {
@@ -9292,7 +9296,7 @@ export default function HostShellV2() {
             <div className="rc-card" key={rec.id} data-receipt-card={rec.id}>
               <div className="rc-top"><b className="rc-store">{store}</b><b className="rc-total">{fmt(rec.total)}</b></div>
               <p className="rc-sub">{[day, rec.notForParty > 0 ? fmt(rec.notForParty) + ' wasn’t for the party · ' + fmt(receiptParty(rec)) + ' for the party' : null].filter(Boolean).join(' · ')}</p>
-              <p className="rc-sub">Covered {itemsWord(rec.lineIds.length)}{names.length ? ': ' + names.join(', ') : ''}</p>
+              <p className="rc-sub">Covered {receiptCovers(rec)}{names.length ? ': ' + names.join(', ') : ''}</p>
               <div className="rc-acts">
                 <button type="button" className="mini" aria-label={'Edit the ' + store + ' receipt'}
                   onClick={() => openReceipt({ key: 'edit:' + rec.id, from: 'money', store: rec.store, lineIds: rec.lineIds, rec })}>Edit</button>

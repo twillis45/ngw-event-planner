@@ -66,7 +66,7 @@ for (const theme of ['dark', 'light']) {
     const c2 = await contrastOf(pane.getByText('Includes tax and any coupons.', { exact: true })); expect(c2.ratio).toBeGreaterThanOrEqual(c2.need);
     await save.click();
     await expect(pane).toHaveCount(0);
-    await expect(page.locator('.toast')).toContainText('Receipt $41.25 shared across 1 item');
+    await expect(page.locator('.toast')).toContainText('Receipt $41.25 saved · 1 item');
     await expect(sheet.locator('[data-run-fold]')).toContainText('1 bought · receipt $41.25');
     expect((await stored(page)).foodReceipts).toHaveLength(1);
   });

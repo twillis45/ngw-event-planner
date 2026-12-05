@@ -4,7 +4,9 @@
 // (decimal pad, Done key, focused), "Includes tax and any coupons.", a switch
 // "Some of this wasn’t for the party" with its amount, "For the party $X", the
 // typed lines kept, the rest shared live across this run's lines, one lit "Save
-// receipt". R3: the toast "Receipt $X shared across N items · Undo" and the
+// receipt". R3: the toast "Receipt $X saved · N items · Undo", N counting every
+// line the receipt covers, the same N as its card's "Covered N items" (owner
+// 12/5/2026: a line she typed herself counts in both), and the
 // fold "N bought · receipt $X · Show"; rows read "from your receipt". R4: Your
 // money lists one card per receipt with Edit and Delete, each with Undo. R6: a
 // total below what she typed is refused, and Save stays off. The list's own
@@ -41,6 +43,20 @@ const tap44 = async (loc) => { const b = await loc.boundingBox(); expect(b.heigh
 const reads = async (loc) => { const c = await contrastOf(loc); expect(c.ratio, JSON.stringify(c)).toBeGreaterThanOrEqual(c.need); };
 const cents = (n) => Math.round(n * 100);
 const runCents = (ev, ids) => ids.reduce((t, id) => t + cents((ev.foodLocked || {})[id] || 0), 0);
+const items = (n) => `${n} ${n === 1 ? 'item' : 'items'}`;
+// Your money's spent sheet, where the receipt cards are.
+const openMoney = async (page) => {
+  for (let i = 0; i < 3 && await page.locator('.sheet[role="dialog"], [data-parts-kit]').count(); i++) {
+    await page.evaluate(() => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); });
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  }
+  await openSectionByName(page, 'Your money', { settle: 700 });
+  const kit = page.locator('[data-parts-kit="money"]');
+  const fold = kit.locator('[data-path-fold] button');
+  if (await fold.count() && (await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
+  await kit.locator('[data-step="spent"]').click();
+  return page.locator('.sheet[role="dialog"]').last();
+};
 
 test('R1–R3: Done at the store offers the receipt; the sheet shares it across this run; the fold and rows say so', async ({ page }) => {
   const sheet = await boot(page);
@@ -93,7 +109,7 @@ test('R1–R3: Done at the store offers the receipt; the sheet shares it across 
 
   // R3: the toast, the record, the fold, and the rows.
   const n = runIds.length;
-  await expect(page.locator('.toast')).toContainText(`Receipt $47.60 shared across ${n} ${n === 1 ? 'item' : 'items'}`);
+  await expect(page.locator('.toast')).toContainText(`Receipt $47.60 saved · ${items(n)}`);
   await expect(page.locator('.toast .toast-undo')).toHaveText('Undo');
   await expect(rs).toHaveCount(0);
   const ev = await stored(page);
@@ -152,6 +168,12 @@ test('R6: a total below what she typed is refused in plain words, and Save stays
   expect(rec.store).toBe('Grocery');
   expect(runCents(ev, rec.lineIds)).toBe(6000);
   expect(Object.entries(ev.foodPaidFrom || {}).filter(([, v]) => v === 'receipt').length).toBe(rec.lineIds.length - 1);
+  // The toast and the card count the same lines: every line the receipt
+  // covers, Chips (typed by her, not shared) included.
+  const n = rec.lineIds.length;
+  await expect(page.locator('.toast')).toContainText(`Receipt $60 saved · ${items(n)}`);
+  const card = (await openMoney(page)).locator('[data-receipt-card]');
+  await expect(card).toContainText(`Covered ${items(n)}`);
 });
 
 test('R4: Your money lists the receipt; Edit re-shares it, Delete puts the lines back, each with Undo', async ({ page }) => {
@@ -164,21 +186,12 @@ test('R4: Your money lists the receipt; Edit re-shares it, Delete puts the lines
   await expect(rs).toHaveCount(0);
   const rec0 = (await stored(page)).foodReceipts[0];
   const n = rec0.lineIds.length;
-  for (let i = 0; i < 3 && await page.locator('.sheet[role="dialog"], [data-parts-kit]').count(); i++) {
-    await page.evaluate(() => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); });
-    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
-  }
-  await openSectionByName(page, 'Your money', { settle: 700 });
-  const kit = page.locator('[data-parts-kit="money"]');
-  const fold = kit.locator('[data-path-fold] button');
-  if (await fold.count() && (await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
-  await kit.locator('[data-step="spent"]').click();
-  const money = page.locator('.sheet[role="dialog"]').last();
+  const money = await openMoney(page);
   const card = money.locator('[data-receipt-card]');
   await expect(card).toHaveCount(1);
   await expect(card).toContainText('Butcher');
   await expect(card).toContainText('$40');
-  await expect(card).toContainText(`Covered ${n} ${n === 1 ? 'item' : 'items'}`);
+  await expect(card).toContainText(`Covered ${items(n)}`);
   await reads(card.locator('.rc-sub').first());
   const edit = card.getByRole('button', { name: 'Edit the Butcher receipt' });
   const del = card.getByRole('button', { name: 'Delete the Butcher receipt' });
@@ -191,7 +204,7 @@ test('R4: Your money lists the receipt; Edit re-shares it, Delete puts the lines
   await expect(total).toHaveValue('40');
   await total.fill('52.50');
   await rs.getByRole('button', { name: 'Save receipt', exact: true }).click();
-  await expect(page.locator('.toast')).toContainText(`Receipt $52.50 shared across ${n} ${n === 1 ? 'item' : 'items'}`);
+  await expect(page.locator('.toast')).toContainText(`Receipt $52.50 saved · ${items(n)}`);
   let ev = await stored(page);
   expect(ev.foodReceipts).toHaveLength(1);
   expect(ev.foodReceipts[0]).toMatchObject({ id: rec0.id, at: rec0.at, total: 52.5 });
