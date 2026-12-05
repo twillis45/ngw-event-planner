@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-05",
+    "through": "v2026.12.05.99",
+    "headline": "Crab lines remember male or female",
+    "bullets": [
+      "In The crab order, each line now keeps whether it is male or female crabs, so an order like “2 dozen large male” plus “1 half bushel large female” reads that way on the order and in its summary. Tapping a male or female price sets it, or pick Male, Female or Either under Add to the order. Either leaves it off, and lines you added before read as they always did.",
+      "Removing a line and adding the same size again no longer gives two lines the same identity, so changing one line’s count or price leaves the other alone."
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "through": "v2026.12.05.9",
     "headline": "Search is one tap away on every phone screen",
     "bullets": [

@@ -75,6 +75,12 @@ export function targetFor(size, role) {
 export const UNIT_LABEL = { dozen: 'dozen', half_bushel: 'half-bushel', bushel: 'bushel' };
 export const SIZE_LABEL = { medium: 'medium', large: 'large', extra_large: 'extra-large', jumbo: 'jumbo', mixed: 'mixed', unknown: 'size TBD' };
 
+// A line's sex, optional (owner, 12/5/2026: "mix and match male female sizes and
+// quantities"). Blue crabs are sold by size AND sex; the host picks it per line, from
+// the male/female price button or the add form. Anything but 'male' or 'female'
+// (absent on lines saved before, or "Either") is no sex, and the line reads as before.
+export const crabSex = (line) => ((line && (line.sex === 'male' || line.sex === 'female')) ? line.sex : null);
+
 export function lineCrabCount(line) {
   const qty = Math.max(0, num(line && line.quantity));
   if (!qty) return null;
@@ -232,7 +238,7 @@ export function buildCrabPlan(event) {
   // ── Summary copy — "about", "covers", never guarantees ─────────────────────
   const fmt1 = (n) => (Math.round(n * 10) / 10).toString();
   const mixedSummary = activeLines.length
-    ? activeLines.map(l => `${l.quantity} ${UNIT_LABEL[l.unit] || l.unit} ${SIZE_LABEL[l.size] || ''}`.trim()).join(' + ')
+    ? activeLines.map(l => `${l.quantity} ${UNIT_LABEL[l.unit] || l.unit} ${SIZE_LABEL[l.size] || ''} ${crabSex(l) || ''}`.replace(/\s+/g, ' ').trim()).join(' + ')
     : null;
   let coverageCopy = null;
   if (coverageStatus === 'under' && coveredCrabsPerPerson != null) coverageCopy = `This covers about ${fmt1(coveredCrabsPerPerson)} crabs per person. Add more if crabs are the main food.`;

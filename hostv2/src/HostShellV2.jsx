@@ -62,7 +62,7 @@ import { buildCrabProcurement } from '@app/lib/procurement';
 import { buildAssembleRevealStages, unresolvedBlockerStages } from '@app/lib/assembleRevealEngines';
 import { buildExperienceContext } from '@app/lib/experienceContext';
 import { deriveHelperResponsibilities, helperStatusLine, guestHelperRoles } from '@app/lib/helperResponsibility';
-import { buildCrabPlan, defaultCountPerUnit, lineCrabCount, recommendCrabOrder } from '@app/lib/crabPlan';
+import { buildCrabPlan, crabSex, defaultCountPerUnit, lineCrabCount, recommendCrabOrder } from '@app/lib/crabPlan';
 import { buildVendorPlan } from '@app/lib/vendorPlan';
 // A VISIBLE freshness tag on the food estimates (per-screen audit: "add a
 // freshness tag, not just a footer disclaimer" — so the commodity-price engine
@@ -3255,7 +3255,7 @@ export default function HostShellV2() {
       .sort((a, b) => ((a.due || '9999') < (b.due || '9999') ? -1 : 1))
       .slice(0, 3);
   }, [decisionBoard, event, travel]);
-  const [crabAdd, setCrabAdd] = useState({ size: 'large', unit: 'dozen', qty: 1, price: '' });
+  const [crabAdd, setCrabAdd] = useState({ size: 'large', unit: 'dozen', qty: 1, price: '', sex: null });
   const [foodTune, setFoodTune] = useState(null); // the shopping item opened in place (one at a time)
   // An opened item scrolls to the top of the sheet, under its own name bar
   // (owner, render f-2b, 11/24/2026). Instant under reduced motion.
@@ -22027,7 +22027,8 @@ export default function HostShellV2() {
                 const FIELD = { dozen: 'perDz', half_bushel: 'perHalfBushel', bushel: 'perBushel' };
                 return (KEYS[crabAdd.size] || []).map(k => {
                   const row = crabLadder[k]; const p = row && row[FIELD[crabAdd.unit]];
-                  return p ? { label: (/Female/.test(k) ? 'female' : /Male/.test(k) ? 'male' : 'ref') + ' $' + p, price: p } : null;
+                  const sex = /Female/.test(k) ? 'female' : /Male/.test(k) ? 'male' : null;
+                  return p ? { label: (sex || 'ref') + ' $' + p, price: p, sex } : null;
                 }).filter(Boolean);
               })();
               // POP-1E: the reusable procurement estimate — an explained band
@@ -22143,7 +22144,7 @@ export default function HostShellV2() {
                     return (
                     <div className="line" key={l.id || i} style={{ flexDirection: 'column', alignItems: 'stretch', gap: 6 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span>{l.quantity}× {UNIT_LABEL[l.unit] || l.unit} {SIZE_LABEL[l.size] || l.size}</span>
+                        <span>{l.quantity}× {UNIT_LABEL[l.unit] || l.unit} {SIZE_LABEL[l.size] || l.size}{crabSex(l) ? ' ' + crabSex(l) : ''}</span>
                         <span style={{ display: 'flex', gap: 6 }}>
                           <button className="mini" style={l.bought ? { color: 'var(--ok)', background: 'var(--ok-tint)' } : undefined}
                             onClick={() => {
@@ -22214,21 +22215,27 @@ export default function HostShellV2() {
                   <OptionList ariaLabel="Crab unit"
                     options={['dozen', 'half_bushel', 'bushel'].map(u => ({ label: UNIT_LABEL[u], value: u }))}
                     value={crabAdd.unit} onPick={u => setCrabAdd(a => ({ ...a, unit: u }))} />
+                  {/* Sold by size AND sex (owner, 12/5/2026): Either is no sex. */}
+                  <div className="of" style={{ margin: '10px 0 2px' }}>Male or female</div>
+                  <OptionList ariaLabel="Male or female"
+                    options={[{ label: 'Male', value: 'male' }, { label: 'Female', value: 'female' }, { label: 'Either', value: null }]}
+                    value={crabAdd.sex || null} onPick={sx => setCrabAdd(a => ({ ...a, sex: sx }))} />
                   <div style={{ display: 'flex', gap: 'var(--sp-2)', marginTop: 10, alignItems: 'center' }}>
                     <input className="field" style={{ maxWidth: 70, fontSize: 'var(--t-input)', padding: 'var(--field-pad)' }} type="number" min="1" aria-label="How many"
                       value={crabAdd.qty} onChange={e => setCrabAdd(a => ({ ...a, qty: Math.max(1, parseInt(e.target.value, 10) || 1) }))} />
                     <input className="field" style={{ maxWidth: 120, fontSize: 'var(--t-input)', padding: 'var(--field-pad)' }} type="number" min="0" placeholder="$ each" aria-label="Price each"
                       value={crabAdd.price} onChange={e => setCrabAdd(a => ({ ...a, price: e.target.value }))} />
                     <button className="cta" onClick={() => {
-                      const l = { id: 'cl-' + lines.length + '-' + crabAdd.size + '-' + crabAdd.unit, size: crabAdd.size, unit: crabAdd.unit, quantity: crabAdd.qty, pricePerUnit: parseFloat(crabAdd.price) || undefined, estimatedCountPerUnit: defaultCountPerUnit(crabAdd.size, crabAdd.unit) || undefined };
+                      // The id never reuses a removed line's: lines.length did, after a remove.
+                      const l = { id: 'cl-' + Date.now().toString(36) + randomId(4) + '-' + crabAdd.size + '-' + crabAdd.unit, size: crabAdd.size, unit: crabAdd.unit, ...(crabAdd.sex ? { sex: crabAdd.sex } : {}), quantity: crabAdd.qty, pricePerUnit: parseFloat(crabAdd.price) || undefined, estimatedCountPerUnit: defaultCountPerUnit(crabAdd.size, crabAdd.unit) || undefined };
                       writeCp({ lines: [...lines, l] }, 'On the order. Coverage and cost updated.');
-                      setCrabAdd(a => ({ ...a, qty: 1, price: '' }));
+                      setCrabAdd(a => ({ ...a, qty: 1, price: '', sex: null }));
                     }}>Add it</button>
                   </div>
                   {refs.length > 0 && (
                     <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
                       {refs.map(r => (
-                        <button key={r.label} className="mini" onClick={() => setCrabAdd(a => ({ ...a, price: String(r.price) }))}>{r.label}</button>
+                        <button key={r.label} className="mini" onClick={() => setCrabAdd(a => ({ ...a, price: String(r.price), sex: r.sex }))}>{r.label}</button>
                       ))}
                     </div>
                   )}
