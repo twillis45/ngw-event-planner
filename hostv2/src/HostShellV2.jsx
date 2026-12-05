@@ -4326,7 +4326,14 @@ export default function HostShellV2() {
   // touch, wheel or key of hers). After the scroll-to-top above, so a new
   // stage or event starts at the top and then fits. Her first tap on the page
   // or first key ends it too, so nothing she opens in place is scrolled away.
-  const fitAsk = useRef({ key: null, at: 0, tap: 0, run: null });
+  // And it is never a fight: any scroll that is not the fit's own (a link, a
+  // focus move, a screen reader, an automation's scroll-into-view) ends it
+  // where that scroll put the page. WebKit CI on PR #495: the fit pulled
+  // Playwright's scroll-into-view back until each click timed out. While it is
+  // live, the browser's scroll anchoring is off on the page, so a scroll it did
+  // not make can only be someone else's; layout changes reach it through the
+  // ResizeObserver below instead.
+  const fitAsk = useRef({ key: null, at: 0, tap: 0, run: null, live: false, last: 0 });
   // Where the large name ends on screen (its tap target included), or 0 with
   // no large name.
   const nameBottom = (app) => {
@@ -4335,14 +4342,15 @@ export default function HostShellV2() {
   };
   useEffect(() => { fitAsk.current.run = () => {
     const app = appRef.current;
-    if (!app || bp !== 'mobile') return;
-    const center = app.querySelector('.hero.elegant .escreen.on > .ecenter');
-    const ask = center && center.querySelector('.ask');
-    if (!ask) return;
-    const key = `${event.id}|${ask.textContent}`;
+    if (!app) return;
     const f = fitAsk.current;
+    const off = () => { if (f.live) { f.live = false; app.style.overflowAnchor = ''; } };
+    const center = bp === 'mobile' && app.querySelector('.hero.elegant .escreen.on > .ecenter');
+    const ask = center && center.querySelector('.ask');
+    if (!ask) { off(); return; }
+    const key = `${event.id}|${ask.textContent}`;
     if (key !== f.key) { f.key = key; f.at = Date.now(); }
-    if (userScrollAt.current >= f.at || f.tap >= f.at) return;
+    if (userScrollAt.current >= f.at || f.tap >= f.at) { off(); return; }
     const target = (() => {
       const top0 = app.getBoundingClientRect().top - app.scrollTop;
       const bars = [...document.querySelectorAll('[data-shell-cta], [data-shell-tabs]')].filter((b) => b.getClientRects().length);
@@ -4376,22 +4384,31 @@ export default function HostShellV2() {
     const extra = Math.max(0, Math.ceil(target - (app.scrollHeight - app.clientHeight - cur)));
     if (extra !== cur) esc.style.marginBottom = extra ? extra + 'px' : '';
     if (app.scrollTop !== target) app.scrollTop = target;
+    if (!f.live) { f.live = true; app.style.overflowAnchor = 'none'; }
+    f.last = app.scrollTop;
   }; fitAsk.current.run(); });
   // And when the page's height changes with no render (the rows below the
   // first screen settling in): the scroll it needs may not exist yet at render.
   useEffect(() => {
     const app = appRef.current;
     if (!app || typeof ResizeObserver === 'undefined') return;
-    // A scroll that is not hers (the browser's scroll anchoring, as the head
-    // above settles) is measured again too.
     const again = () => { if (fitAsk.current.run) fitAsk.current.run(); if (fitAsk.current.peek) fitAsk.current.peek(); };
+    // A scroll the live fit did not make ends it, unless the page only got
+    // shorter under it (scrollTop clamped up to the new end): that is layout.
+    const scrolled = () => {
+      const f = fitAsk.current;
+      const top = app.scrollTop;
+      const clamped = top < f.last && top >= app.scrollHeight - app.clientHeight - 1;
+      if (f.live && Math.abs(top - f.last) > 1 && !clamped) f.tap = Date.now();
+      again();
+    };
     const ro = new ResizeObserver(again);
     ro.observe(app); [...app.children].forEach((c) => ro.observe(c));
     const tap = () => { fitAsk.current.tap = Date.now(); };
     app.addEventListener('pointerdown', tap, { passive: true });
     window.addEventListener('keydown', tap);
-    app.addEventListener('scroll', again, { passive: true });
-    return () => { ro.disconnect(); app.removeEventListener('pointerdown', tap); window.removeEventListener('keydown', tap); app.removeEventListener('scroll', again); };
+    app.addEventListener('scroll', scrolled, { passive: true });
+    return () => { ro.disconnect(); app.removeEventListener('pointerdown', tap); window.removeEventListener('keydown', tap); app.removeEventListener('scroll', scrolled); };
   }, [stage]);
   // THE SMALL TITLE (UX_12 §2: "Large titles on top-level screens, collapsing
   // to an inline title when she scrolls"). On the phone's Next step, once the
