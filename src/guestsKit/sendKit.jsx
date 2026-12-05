@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react';
 import { supabase, isSupabaseConfigured } from '@app/lib/supabaseClient';
 import { RenewalUnreachable } from '@app/lib/renewalUnreachable';
 import { replyLinkFor } from '@app/lib/inviteSend';
+import { commApi, isCommApiConfigured } from '@app/lib/commApi';
+import { rsvpCodeOf } from '@app/lib/inviteBatch';
 import { useKitHost } from './kitHost.js';
 
 // hostv4's own words (no host to sign in with): it can only point to the
@@ -56,6 +58,30 @@ export function useSendReady(ev) {
   };
   useEffect(() => { if (acct.state === 'in') check(); }, [acct.state]); // eslint-disable-line react-hooks/exhaustive-deps
   return { acct, link, ready: acct.state === 'in' && link.state === 'ready', check, recheck };
+}
+
+/**
+ * HER OWN LINK IN HER TEXT (owner GO, 12/5/2026): once the sheet is ready, one
+ * ask for the tokens of the guests it may text. { code, links: { guestId:
+ * token } } for smsHref. While it is asked, or when it can't be had (signed
+ * out, offline, before migration 036), links is empty and every text keeps
+ * the shared link, as before: a text is never held up for it.
+ */
+export function useGuestLinks(ev, guests, link, ready) {
+  const [own, setOwn] = useState({ code: '', links: {} });
+  const ids = (guests || []).filter((g) => g && g.phone && g.id != null).map((g) => String(g.id));
+  const key = ids.join(',');
+  const url = (link && link.url) || '';
+  useEffect(() => {
+    let live = true;
+    const code = rsvpCodeOf(url);
+    if (!ready || !code || !ids.length || !ev || !ev.id || !isCommApiConfigured()) return undefined;
+    commApi.guestLinks(ev.id, ids)
+      .then((res) => { if (live) setOwn({ code, links: (res && res.links && typeof res.links === 'object') ? res.links : {} }); })
+      .catch(() => { /* the shared link, as before */ });
+    return () => { live = false; };
+  }, [ready, url, key, ev && ev.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  return own;
 }
 
 /** What stands between her and sending, said plainly with its one way forward; null once ready. */
