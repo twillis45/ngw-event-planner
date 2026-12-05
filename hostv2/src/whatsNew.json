@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-04",
+    "through": "v2026.12.04.14",
+    "headline": "Paper cards for your invite, and message styles you can swipe",
+    "bullets": [
+      "New paper cards: Plum suede, Taupe suede and Ivory paper. Under the card, Foil picks gold, silver or rose gold, or turns it off, and Finish picks flat, embossed or debossed. The labels and reply buttons follow the foil.",
+      "Message now shows your words as a card. Swipe, or tap ‹ and ›, to try each style, or pick one from Style. If you wrote your own words, it asks before it replaces them.",
+      "Printing an invite no longer gives a blank page. A paper card prints, and shows in the invite email, flat: its color, its words and the gold as one ink."
+    ]
+  },
+  {
+    "date": "2026-12-04",
     "through": "v2026.12.04.13",
     "headline": "Turning your screen keeps your page still",
     "bullets": [

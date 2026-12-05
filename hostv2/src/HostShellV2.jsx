@@ -509,6 +509,7 @@ import { isGuestPhotosApiConfigured, fetchEventGuestPhotos } from '@app/lib/api/
 import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/lib/guestInbox';
 // The host's word for the day's plan (owner: "Host doesn't use run of show language", 11/24/2026).
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
+import { randomId } from '@app/lib/eventIds';
 
 
 const fmt = formatCurrency;
@@ -5219,7 +5220,7 @@ export default function HostShellV2() {
   // so a friend-or-family "vendor" never starts life looking like a paid
   // booking with paperwork due.
   const addVendorCategory = (category, name) => {
-    const v = { id: 'v-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), category, name: name || '' };
+    const v = { id: 'v-' + Date.now().toString(36) + randomId(4), category, name: name || '' };
     patchEvent({ vendors: [...(event.vendors || []), v] }, (name || category) + ' added — open it to add what you know.');
     setSheet(s => ({ ...s, focus: v.id }));
   };
@@ -7473,7 +7474,7 @@ export default function HostShellV2() {
     if (!name) { toast('Give them a name first.'); return; }
     if (!job) { toast('Say what they’ve got — that’s what lands on the day plan.'); return; }
     const row = {
-      id: 'help-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+      id: 'help-' + Date.now().toString(36) + '-' + randomId(4),
       task: job, owner: name, done: false,
       // Day-of work: no lead to work back from, and the category the day board reads.
       week: 'Day of', leadDays: 0, category: 'event-day',
@@ -18926,7 +18927,7 @@ export default function HostShellV2() {
                           // what they write or what they let the host undo.
                           const commitLodging = (cands, msg) => {
                             const add = (cands || []).map((c) => ({
-                              id: 'lodge-' + Math.random().toString(36).slice(2, 8),
+                              id: 'lodge-' + randomId(6),
                               url: c.url,
                               label: c.name || '',
                               beds: c.beds != null ? c.beds : undefined,
@@ -19547,7 +19548,7 @@ export default function HostShellV2() {
                                 }).catch(() => {});
                               }
                               const next = (Array.isArray(event.lodgingOptions) ? event.lodgingOptions : []).concat([{
-                                id: 'lodge-' + Math.random().toString(36).slice(2, 8),
+                                id: 'lodge-' + randomId(6),
                                 label: rf.label.trim(), url: rf.url.trim(),
                                 sleeps: rf.sleeps.trim() ? Number(rf.sleeps) : undefined,
                                 totalPrice: rf.total.trim() ? Number(rf.total) : undefined,

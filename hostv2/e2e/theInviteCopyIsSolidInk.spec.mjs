@@ -40,7 +40,12 @@ const lstar = (r, g, b) => {
 };
 const pixels = (buf) => { const png = PNG.sync.read(buf); return { w: png.width, h: png.height, at: (x, y) => { const i = (y * png.width + x) * 4; return lstar(png.data[i], png.data[i + 1], png.data[i + 2]); } }; };
 
-const CASES = [['a light paper', 'cloud-clay'], ['a dark paper', 'midnight-gold:4']];
+// The paper cards too (coordinator ruling, 12/4/2026: the owner's 12/2 rule
+// wins on papers): the title is the paper's one flat foil ink, the foil
+// gradient on the rules and ornaments only.
+const CASES = [['a light paper', 'cloud-clay'], ['a dark paper', 'midnight-gold:4'],
+  ['Plum suede', 'plum-suede'], ['Taupe suede', 'taupe-suede'], ['Ivory paper', 'ivory-paper']];
+const DARK = new Set(['midnight-gold:4', 'plum-suede', 'taupe-suede']);
 const SIZES = [{ width: 390, height: 844 }, { width: 1194, height: 834 }];
 
 for (const [label, style] of CASES) for (const size of SIZES) {
@@ -49,7 +54,7 @@ for (const [label, style] of CASES) for (const size of SIZES) {
       await open(page, size, style);
       const shot = pixels(await page.locator('.inv2-name').screenshot());
       // The glyph ink in each third: the darkest pixels on a light paper, the brightest on a dark one.
-      const dark = style.includes(':4');
+      const dark = DARK.has(style);
       const third = (k) => {
         const vals = [];
         for (let y = 0; y < shot.h; y++) for (let x = Math.floor(k * shot.w / 3); x < Math.floor((k + 1) * shot.w / 3); x++) vals.push(shot.at(x, y));
