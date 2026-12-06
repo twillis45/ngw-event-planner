@@ -10,7 +10,7 @@ const EV = {
   id: 'nudge-card', name: 'Supper at ours', type: 'Dinner Party', createdAt: new Date(Date.now() - 20 * 864e5).toISOString(),
   date: dateIn(6), startTime: '18:00', startTimeSource: 'host', venue: 'Home', venueKind: 'home', venueConfirmed: true, venueCity: 'Springfield, VA',
   guestMode: 'list', guestEstimate: 7, guestCountSource: 'host', plusOnePolicy: 'no_plus_ones', kidsPolicy: 'adults_only', rsvpDeadline: dateIn(0),
-  invitesSentAt: SENT, vendors: [], budget: [], timeline: [], rainPlan: 'Indoors', dietaryNoted: true,
+  invitesSentAt: SENT, vendors: [], budget: [], totalBudget: 600, timeline: [], rainPlan: 'Indoors', dietaryNoted: true,
   guests: ['Rosa Lane', 'Bo Reed', 'Ava Lane', 'Cy Moss', 'Di Park', 'Eli Ford', 'Fay Hart'].map((name, i) => ({
     id: 'g' + i, name, email: 'g' + i + '@example.com', invitedAt: SENT, rsvp: i < 2 ? 'Yes' : i === 2 ? 'No' : '' })),
 };
