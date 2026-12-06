@@ -1,12 +1,22 @@
 [
   {
     "date": "2026-12-05",
-    "through": "v2026.12.05.16",
+    "through": "v2026.12.05.17",
     "headline": "Your money adds up on every screen",
     "bullets": [
       "On November 24, 2026, we said counts and money matched on every screen. For money, they didn’t: the bar under your budget had its own “left”, “spoken for” was a third total, and spent could read $141.50 on one screen and $142 on the next.",
       "Now every money screen shows the same figures: spent, booked, still estimated, and left. Money you’ve paid or agreed keeps its cents; estimates show whole dollars. The first three add up to what the plan is expected to cost, and left is your budget minus that cost, the same in the headline and on the bar. Booked means you agreed a price and haven’t paid all of it; estimated means nothing is bought or booked yet.",
       "Before you set a budget, Where you stand suggests the figure the budget question does, and each choice says whether it covers your plan. A shopping row with a range shows the figure its total counts, such as “about $50 ($20–$80) est.”, and per-head figures name the guest count they divide by."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.16",
+    "headline": "Food now defaults to your regular grocery store",
+    "bullets": [
+      "Until you pick how you’re buying the food, the plan now assumes your regular grocery store, not a butcher. Each meat or seafood row lists the grocery store first, so the store run and its receipt start there too, and “How it’s sourced” says “Grocery · one-stop” as our pick.",
+      "Your food estimate goes up a little with it, never down. For 15 guests, 36 of 47 kinds of event don’t change at all. The biggest changes, in the middle of the range: The Cookout about $20 more (5%), Juneteenth Cookout about $18 more (4%), and Engagement Party and Holiday Party about $13 more (1–2%). Everything else moves $8 or less.",
+      "If you already picked butcher or Costco, nothing changes: your pick and your numbers stay as they were. If you picked grocery, your meat and seafood now use the same grocery prices as above. The grocery prices are based on the store prices we researched, which put grocery meat about 6% above a butcher’s, not 18%. Meat whose price we already took from grocery stores, like the Thanksgiving turkey, keeps that price."
     ]
   },
   {

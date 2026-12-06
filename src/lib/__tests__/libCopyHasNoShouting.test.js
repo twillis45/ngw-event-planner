@@ -56,7 +56,7 @@ const count = (src) => {
 // Measured 12/2/2026 after the playbooks were sentence-cased. Most of what is left is
 // price-provenance claims and notes (costProvenance, moneyProvenance) that no
 // host screen renders: hostv2 reads only moneyDisclosure().mustMark.
-const BASELINE = 1105;
+const BASELINE = 1088;
 
 describe('the lib’s copy does not shout', () => {
   const perFile = files(LIB).map((f) => [path.relative(LIB, f), count(fs.readFileSync(f, 'utf8'))]).filter(([, n]) => n);

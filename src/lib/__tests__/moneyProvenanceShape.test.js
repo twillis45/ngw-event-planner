@@ -450,7 +450,10 @@ describe('sourcing.tiers — the note is arithmetic, not an opinion', () => {
     .map((p) => mid(p[channel]) / mid(p.butcher))
     .reduce((a, b) => a + b, 0) / paired(channel).length;
 
-  test('the shipped factors do NOT reproduce from the table said to back them', () => {
+  // 12/5/2026 (owner decision, option b): grocery was re-based on this table's
+  // mean per-item ratio and now reproduces it; Costco did not move and still
+  // does not. The record stays ungrounded (Costco, and the population finding).
+  test('grocery now reproduces from the table; Costco still does not', () => {
     const shipped = Object.fromEntries(SOURCING_TIERS.map((t) => [t.id, t.factor]));
     const derivedCostco = meanRatio('costco');
     const derivedGrocery = meanRatio('grocery');
@@ -458,14 +461,14 @@ describe('sourcing.tiers — the note is arithmetic, not an opinion', () => {
     expect(derivedCostco).toBeCloseTo(0.706, 3);
     expect(derivedGrocery).toBeCloseTo(1.064, 3);
     expect(shipped.costco).toBe(0.85);
-    expect(shipped.grocery).toBe(1.18);
+    expect(shipped.grocery).toBe(1.064);
 
     // Direction corroborated...
     expect(derivedCostco).toBeLessThan(1);
     expect(derivedGrocery).toBeGreaterThan(1);
-    // ...magnitude not. This is why the record is 'estimate', not 'researched'.
+    // Costco's magnitude still not. This is why the record is 'estimate', not 'researched'.
     expect(Math.abs(shipped.costco - derivedCostco)).toBeGreaterThan(0.1);
-    expect(Math.abs(shipped.grocery - derivedGrocery)).toBeGreaterThan(0.1);
+    expect(shipped.grocery).toBe(Math.round(derivedGrocery * 1000) / 1000);
     expect(isGroundedMoneyFactor(SOURCING_TIERS_PROVENANCE)).toBe(false);
   });
 });

@@ -9,7 +9,10 @@
 import { test, expect, settled, openSectionByName, quietDateIn, contrastOf } from './fixtures.mjs';
 
 const PLAN = { id: 'receipt-pane', name: 'Game night', type: 'Watch Party', createdAt: '2026-11-20', date: quietDateIn(30),
-  guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], budget: [], timeline: [], vendors: [], totalBudget: 300, venueZip: '20707' };
+  guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], budget: [], timeline: [], vendors: [], totalBudget: 300, venueZip: '20707',
+  // The host picked butcher (12/5/2026): grocery is the default now, and this spec's
+  // "Butcher" store run exists only for a host who chose it.
+  sourcing: 'butcher' };
 
 const boot = async (page) => {
   await page.setViewportSize({ width: 1194, height: 834 });
