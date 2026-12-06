@@ -132,3 +132,11 @@ def test_a_mailing_address_is_kept_only_when_the_host_collects_them():
     assert row["mailing_address"] == "1 Sample Ln, Bowie, MD 20715"
     _out, row = _submit(wanda(), mailing_address="1 Sample Ln, Bowie, MD 20715")
     assert row["mailing_address"] is None
+
+
+def test_the_monogram_switch_reaches_the_guest_only_as_off():
+    """The host's monogram switch (owner, 12/6/2026): the guest's invite honors
+    it, so it is public, and only the value the host app writes ships."""
+    assert _public({**wanda(), "inviteMonogram": "off"})["inviteMonogram"] == "off"
+    assert "inviteMonogram" not in _public({**wanda(), "inviteMonogram": "sometimes"})
+    assert "inviteMonogram" not in _public(wanda())

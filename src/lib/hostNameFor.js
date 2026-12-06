@@ -26,6 +26,14 @@ export function monogramFor(event) {
   return m ? m[0].toLocaleUpperCase() : '';
 }
 
+// THE HOST'S SWITCH (owner, 12/6/2026: hosts need a way to turn it off). The
+// monogram shows unless she turned it off (inviteMonogram 'off') or turned the
+// artwork off (inviteCrest 'off', "purely typographic"). The one place both
+// the invite and Design this page read it. PURE.
+export function inviteMonogramOn(event) {
+  return !!event && event.inviteMonogram !== 'off' && event.inviteCrest !== 'off';
+}
+
 // ─── IS THIS NAME THE HOST? (Wanda audit P1-6, 11/22/2026) ───────────────────
 // Steps owned by "Wanda" were filed as a helper's job ("Send Wanda their job",
 // "Helpers 1 of 9") because the helper readers knew the host only as

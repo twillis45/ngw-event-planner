@@ -22,7 +22,7 @@ import { track as trackInvite, EVENTS as INVITE_EVENTS } from '@app/lib/analytic
 import { isRsvpApiConfigured, checkRsvpCapability, submitRsvp, rsvpIdempotencyKey, existingRsvpKey, fetchMyRsvp, withdrawRsvp, flushRsvpOutbox, fetchPublicInvite, INVITE_FETCH_FAILED } from '@app/lib/api/rsvp';
 import { rsvpDeadlineFor, daysUntil, daysUntilEnd, spanEnd } from '@app/lib/dates';
 import { eventTimeLine } from '@app/lib/eventWhen';
-import { inviteTone, invitePalette, invitePaletteFor, inviteSheetVars } from '@app/lib/inviteTone';
+import { inviteTone, invitePalette, invitePaletteFor, inviteSheetVars, carriesMonogram } from '@app/lib/inviteTone';
 import { useFoilLight } from './useFoilLight';
 // Optional contact at RSVP (host-approved 2026-07-14): ONE formatter/validator
 // with the host shell (lib/contactFormat — zero imports, so the guest bundle
@@ -63,7 +63,7 @@ import { isGuestMessagesApiConfigured, recordInviteOpened, inviteDeviceId } from
 import { isGuestPhotosApiConfigured } from '@app/lib/api/guestPhotos';
 import { MEALS, ALLERGENS, DIET_RULES } from '@app/lib/dietOptions';
 import { rsvpContactLine, rsvpReplyNote, rsvpOpenedLine } from '@app/lib/rsvpContactLine';
-import { monogramFor } from '@app/lib/hostNameFor';
+import { monogramFor, inviteMonogramOn } from '@app/lib/hostNameFor';
 
 // Identity crest — the SAME registry the app's glyph system reads (real PD
 // artwork; artwork doctrine), and the HOST'S call whether it appears:
@@ -936,13 +936,14 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
   const chev = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>;
   const mark = markUrlFor(event);
   // THE MONOGRAM (owner, 12/6/2026: "Add monogram ring"; the plan's round 3
-  // renders): on a paper whose title is foil, a double ring and the host's
-  // initial take the event crest's place, as the renders draw it. The crest
-  // is the app's event artwork, not the host's own image, so nothing of hers
-  // is replaced; a host who turned the crest off (inviteCrest 'off') keeps the
-  // card purely typographic, so no monogram either.
-  const titleFoil = !!(colors && colors.finish && colors.foil && colors.foilGradient && colors.titleGradient);
-  const monogram = titleFoil && event.inviteCrest !== 'off' ? monogramFor(event) : '';
+  // renders): on a paper whose title is foil (carriesMonogram), a double ring
+  // and the host's initial take the event crest's place, as the renders draw
+  // it. The crest is the app's event artwork, not the host's own image. The
+  // host can turn it off (inviteMonogramOn: inviteMonogram or the artwork
+  // 'off'); then the slot is empty and the title takes the no-mark spacing.
+  const paperMono = carriesMonogram(colors);
+  const monogram = paperMono && inviteMonogramOn(event) ? monogramFor(event) : '';
+  const slotMark = paperMono ? null : mark;
 
   let rvIdx = 0;
   const rv = (extra) => ({
@@ -1027,7 +1028,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
               <div {...rv()}>
                 <div className="inv2-mono" aria-hidden="true"><span className="inv2-mono-ring" /><span className="inv2-mono-v">{monogram}</span></div>
               </div>
-            ) : mark && (
+            ) : slotMark && (
               <div {...rv()}>
                 <div className="inv2-crest" style={{ '--crabimg': 'url("' + mark + '")' }}>
                   <img src={mark} alt="" />
@@ -1042,12 +1043,12 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
                   cannot ("Thank you for coming" on a recap; "Please join us" on a memorial,
                   where "An invitation" would be tonally wrong) — so they still render. */}
               {(isPast || somber) && (
-                <div className="inv2-eyebrow lp" style={{ marginTop: mark || monogram ? 10 : 22 }}>{isPast ? 'Thank you for coming' : 'Please join us'}</div>
+                <div className="inv2-eyebrow lp" style={{ marginTop: slotMark || monogram ? 10 : 22 }}>{isPast ? 'Thank you for coming' : 'Please join us'}</div>
               )}
             </div>
             {/* The dropped eyebrow was carrying the air above the name — without it the
                 crest would sit on the title. The space stays; only the duplicate words go. */}
-            <h1 {...rv('inv2-name lp-display')} style={(isPast || somber) ? undefined : { marginTop: monogram ? 12 : mark ? 18 : 26 }}>{event.name}</h1>
+            <h1 {...rv('inv2-name lp-display')} style={(isPast || somber) ? undefined : { marginTop: monogram ? 12 : slotMark ? 18 : 26 }}>{event.name}</h1>
             {/* The plan's "our ask, then Apple's": only a tap on this line calls
                 the iOS motion prompt (useFoilLight). */}
             {foilAsk && (

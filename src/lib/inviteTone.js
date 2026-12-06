@@ -402,6 +402,12 @@ export function invitePaletteFor(event, opts = {}) {
   return pick ? { key, name: PALETTE_BY_KEY[key].name, ...pick } : null;
 }
 
+// A paper carries the plan's monogram when its title is foil (Ivory, Plum):
+// the one test the invite and Design this page's Monogram switch share.
+export function carriesMonogram(c) {
+  return !!(c && c.finish && c.foil && c.foilGradient && c.titleGradient);
+}
+
 /** The seven variables .inv2-sheet reads. */
 export const inviteSheetVars = (c) => ({
   // The paper's lit top and shaded foot, in the stock's own shape (styles.css
