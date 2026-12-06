@@ -3088,9 +3088,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
    countdown still lands. Kept at its original scale deliberately — not an oversight. */
 .inv2-count{ font-family:var(--serif); font-variant-numeric:lining-nums tabular-nums; font-feature-settings:"lnum" 1,"tnum" 1; font-size:clamp(88px,30cqw,124px); font-weight:700; text-align:center;
   line-height:1; margin:8px 0 0; transition:font-size var(--ms-slow) var(--ease-standard), margin var(--ms-slow) var(--ease-standard); }
-.inv2.answered .inv2-countwrap{ max-height:24px; margin:6px 0 0; }
-.inv2.answered .inv2-count{ display:inline; font-size:11px; font-family:inherit; font-weight:800; letter-spacing:.16em; margin:0; }
-.inv2.answered .inv2-countlab{ display:inline; margin-left:5px; }
+/* No .answered shrink (owner, 12/6/2026): the countdown keeps its size after a reply. */
 /* Guest-visible brand moment — the wordmark + machined brand period, a maker's
    mark below the stationery card (in the app-chrome footer, alongside the
    privacy line), so it uses the app's steel brand period like the real header
