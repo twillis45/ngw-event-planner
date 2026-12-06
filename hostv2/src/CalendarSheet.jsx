@@ -510,15 +510,15 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
                       aria-label={dayName(c.date, { weekday: 'long', month: 'long', day: 'numeric' }) + (its.length ? `, ${its.length} item${its.length === 1 ? '' : 's'}` : ', nothing due')}
                       aria-pressed={c.date === picked} onClick={() => setPicked(c.date)}>
                       <span className="cal-num">{Number(c.date.slice(8))}</span>
-                      {/* One dot per thing due, up to three, then +N; amber is late (owner, 11/29/2026). */}
+                      {/* One dot per thing due, up to three, then +N; amber is late (owner, 11/29/2026).
+                          Dots only at every width, the iPad too: the picked day's items are
+                          listed in full under the grid (owner, 12/6/2026, option C). */}
                       {m.count > 0 && (
                         <span className="cal-dots" aria-hidden="true" data-cal-dots={m.count}>
                           {m.dots.map((d, k) => <i key={k} className={'cal-mdot' + (d.late ? ' is-late' : '')} />)}
                           {m.more > 0 && <span className="cal-more">+{m.more}</span>}
                         </span>
                       )}
-                      {/* On iPad each day names its first two items. */}
-                      {m.names.length > 0 && <span className="cal-names" aria-hidden="true">{m.names.map((n, k) => <span key={k}>{n}</span>)}</span>}
                     </button>
                   );
                 })}

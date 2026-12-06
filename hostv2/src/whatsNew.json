@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-06",
+    "through": "v2026.12.05.99",
+    "headline": "The month shows dots, and the day you tap lists everything in full",
+    "bullets": [
+      "In Month, each day now shows dots instead of the names of what’s due, on an iPad too: one dot for each thing due, up to three, then a count like +2. An amber dot means something is late.",
+      "Today is picked when the month opens. Tap any day to pick it, and everything due that day is listed in full under the month, with no words cut off.",
+      "Every day in the month is the same size, and the dates line up across each week, however busy a day is."
+    ]
+  },
+  {
     "date": "2026-12-05",
     "through": "v2026.12.05.19",
     "headline": "Crab orders count kids and remember male or female",
