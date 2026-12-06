@@ -49,6 +49,13 @@ export default function SeatingPartPage({ event, engine, a, common }) {
   const after = (<>
     <EngineBlock engine={engine} />
     {buffetFor && <p className="fine" data-seat-check data-service-style="buffet">Buffet — a seat for each of {buffetFor} guests, not all at a table: chairs, the couch, a folding table. The food goes on the buffet.</p>}
+    {/* SEATING NOT NEEDED (owner live check D6, renders approved 12/5/2026):
+        one row marks seating done; once chosen, one row brings the plan back.
+        The flag has one reader (lib/seatingPlan seatingNotNeeded). */}
+    {s.notNeeded ? (
+      <PartRows data="seat-skip" rows={[{ key: 'seat-plan', label: 'Plan who sits where after all', sub: 'Brings back the tables and the seat count', go: () => a.setSeatingNotNeeded(false) }]} />
+    ) : (<>
+    <PartRows data="seat-skip" rows={[{ key: 'seat-skip', label: 'Seating not needed', sub: buffetFor ? 'Guests fill a plate and sit where there’s room' : 'Guests sit where they like, no table plan', go: () => a.setSeatingNotNeeded(true) }]} />
     {sp.dietChips && sp.dietChips.length > 0 && <p className="fine" data-seat-diets>{sp.dietChips.join(' · ')}</p>}
     {sp.accessibleSeats && sp.accessibleSeats.length > 0 && <p className="fine" data-seat-access>Seat with easy access: {sp.accessibleSeats.join(', ')} — asked for a step-free spot.</p>}
     <h2 className="psh">Tables</h2>
@@ -68,11 +75,12 @@ export default function SeatingPartPage({ event, engine, a, common }) {
       }))} />
     </>}
     {!s.confirmed && <p className="fine" data-seat-empty>{empty.sub}</p>}
+    </>)}
   </>);
   return (
     <PartPage {...common} part="seating" sub="" question={null}
-      hero={s.confirmed ? { label: 'Seated so far', figure: s.seated + ' of ' + s.confirmed } : { label: empty.label, figure: empty.figure }}
-      guide={tableBits + '.'}
+      hero={s.notNeeded ? { label: 'Seating', figure: 'Not needed' } : s.confirmed ? { label: 'Seated so far', figure: s.seated + ' of ' + s.confirmed } : { label: empty.label, figure: empty.figure }}
+      guide={s.notNeeded ? 'Guests sit where they like.' : tableBits + '.'}
       heading="Your seating, start to finish" path={path}
       tap={{ tables: a.seating, seated: a.seating, needs: a.seating }}
       go={{ spread: a.spread, seat: a.seating, tables: () => { const el = document.querySelector('[data-parts-kit="seating"] [data-seat-tables] button[aria-label="One table more"]'); if (el) el.focus(); }, ...engineGo(engine) }}

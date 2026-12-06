@@ -13,6 +13,7 @@
 import PartPage, { PartRows, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { SPACE_PART } from '@app/lib/partPathsB';
 import { formatCurrency } from '@app/lib/currency';
+import { skippedBringRows } from '@app/lib/bringRows';
 import { engineGo } from './partsEngine.js';
 import { partPathFor } from './partPathFor.js';
 
@@ -26,15 +27,26 @@ export default function SpacePartPage({ event, capacity, engine, a, common }) {
   // brings it, our price range (labelled an estimate), or how many are left.
   const bringVal = (r) => (r.remaining === 0 ? (r.helper ? r.helper + ' brings ' + r.need : 'Covered')
     : (r.costLow || r.costHigh) ? usd(r.costLow) + '–' + usd(r.costHigh) + ' est.' : 'Still need ' + r.remaining);
+  // A skipped line stays listed in gray, out of the count; its row brings it
+  // back (owner live check D8). The Space sheet reads the same list.
+  const skipped = skippedBringRows(event, capacity);
+  const cap1 = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  // A named helper's line (D7): "Covered" in the done look once she confirms,
+  // "Not confirmed" until then, as Who's helping says (one seam, helperStatusFor).
+  const bringRow = (r) => (r.helperBrings ? {
+    key: 'bring-' + r.key, label: cap1(r.label), sub: r.helper + ' is bringing ' + r.helperBrings + (r.have ? ' · you have ' + r.have : ''),
+    val: r.covered ? 'Covered' : 'Not confirmed', ok: r.covered, warn: !r.covered, go: bringOpen(r.key),
+  } : {
+    key: 'bring-' + r.key, label: (r.verb ? r.verb + ' ' : '') + r.label, sub: 'Need ' + r.need + (r.have ? ' · you have ' + r.have : ''),
+    val: bringVal(r), warn: r.remaining > 0 && !(r.costLow || r.costHigh), go: bringOpen(r.key),
+  });
   const priced = s.bring.rows.some((r) => r.remaining > 0 && (r.costLow || r.costHigh));
   const helperVal = (h) => (h.status === 'handled' ? 'Brought it' : h.status === 'confirmed' ? 'Covered' : 'Not confirmed');
   const after = (<>
     <EngineBlock engine={engine} />
-    {s.bring.total > 0 && <><h2 className="psh">What to bring</h2>
-      <PartRows data="bring" rows={s.bring.rows.map((r) => ({
-        key: 'bring-' + r.key, label: (r.verb ? r.verb + ' ' : '') + r.label, sub: 'Need ' + r.need + (r.have ? ' · you have ' + r.have : ''),
-        val: bringVal(r), warn: r.remaining > 0 && !(r.costLow || r.costHigh), go: bringOpen(r.key),
-      }))} />
+    {(s.bring.total > 0 || skipped.length > 0) && <><h2 className="psh">What to bring</h2>
+      <PartRows data="bring" rows={[...s.bring.rows.map(bringRow),
+        ...skipped.map((r) => ({ key: 'bring-' + r.key, label: (r.verb ? r.verb + ' ' : '') + r.label, sub: 'Not in your total · tap to bring it back', val: 'Skipped', go: () => a.unskipBring(r.key, r.label) }))]} />
       <p className="fine" data-bring-source>Sized for {a.guestCount ? a.guestCount + ' guests' : 'your guest count'}{priced ? '; prices are our estimate' : ''}. <button className="link" data-how onClick={a.space}>How we got this</button></p>
     </>}
     {s.borrowed.total > 0 && <PartRows data="borrowed" rows={[{ key: 'borrowed', label: 'Borrowed', sub: s.borrowed.stillToGo ? 'Still to go back: ' + s.borrowed.stillToGo : 'Everything borrowed is back', val: s.borrowed.back + ' of ' + s.borrowed.total + ' back', go: a.borrowed }]} />}

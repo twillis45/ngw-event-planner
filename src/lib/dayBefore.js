@@ -77,7 +77,8 @@ export function buildDayBeforePlan(event, now = new Date(), forecast = null) {
     const checked = (ev.capacityChecked && typeof ev.capacityChecked === 'object') ? ev.capacityChecked : {};
     const owned = (ev.capacityOwned && typeof ev.capacityOwned === 'object') ? ev.capacityOwned : {};
     const items = (cap && Array.isArray(cap.groups)) ? cap.groups.flatMap(g => g.items || []) : [];
-    unboughtGear = items.filter(i => i && !i.skipped && !checked[i.key] && !owned[i.key] && !i.owned).length;
+    // A line a confirmed helper is bringing is covered, not hers to get (D7).
+    unboughtGear = items.filter(i => i && !i.skipped && !i.covered && !checked[i.key] && !owned[i.key] && !i.owned).length;
   } catch (e) { /* honest zero */ }
   // UX_11 rule 12 (cohesion audit #4, 11/24/2026): "N items still to get" is
   // the shopping list's own remainder (linesLeftToBuy, the one reader the

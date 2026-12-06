@@ -63,6 +63,13 @@ const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
  * pickers — into a real count, from an engine the runtime already imports. Two engines that
  * never spoke.
  */
+// SEATING NOT NEEDED (owner live check D6, renders approved 12/5/2026). The
+// host said guests sit where they like: no table plan. The ONE reader of the
+// flag; the page's path (partPathsB seatingPathState and Space's Tables link)
+// and the board's seating raise (surfaceRegistry) all read it here, so
+// seating can't stay open on one screen while another says "Not needed".
+export const seatingNotNeeded = (event) => !!(event && event.seatingNotNeeded === true);
+
 export const DEFAULT_TABLE_COUNT = 5;
 
 // A SEATING row names tables as the thing itself ("Long folding tables", "Card

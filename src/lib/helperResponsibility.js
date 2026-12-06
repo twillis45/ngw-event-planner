@@ -39,6 +39,7 @@
 import { playbookFoodPlan, playbookCapacity } from './playbooks';
 import { matchGuestIndexByName } from './guestMerge';
 import { isHostName } from './hostNameFor';
+import { helperStatusFor } from './helperAnswer';
 
 // The host is never her own helper — by word ("me") or by name ("Wanda"):
 // isHostName reads the one host-name reader (Wanda audit P1-6).
@@ -61,16 +62,6 @@ function resolveHelper(name, guests) {
   return { guestId: null, name: typed };
 }
 
-const confirmMap = (ev) => (ev && ev.helperConfirmed && typeof ev.helperConfirmed === 'object') ? ev.helperConfirmed : {};
-
-// ── THE HELPER-ANSWER SEAM (11/15/2026) ─────────────────────────────────────
-// The ONE function that decides whether a helper has answered. Today the only
-// source is the host's own word, `event.helperConfirmed[itemId] === true`
-// (written by the Helpers panel and the task row). When a helper link lets the
-// helper answer for themselves, that answer is read HERE and nowhere else —
-// every reader (the Helpers panel, the task rows, the "Who's confirmed"
-// summary on the event home) goes through deriveHelperResponsibilities, which
-// calls this. Returns 'handled' | 'confirmed' | 'assigned'.
 // THE ROLE, NOT "HELPER" (audit 2, lane E P2-3): a friend on the vendor list
 // as "Vida Haynes (day-of helper)" under the category "Helper" read "Helper".
 // A generic category gives way to the role written in the name. The server's
@@ -84,11 +75,8 @@ export function helperRoleOf(v) {
   return r ? r.charAt(0).toUpperCase() + r.slice(1) : (cat || 'Helping out');
 }
 
-export function helperStatusFor(ev, itemId, done) {
-  if (done) return 'handled';
-  if (confirmMap(ev)[itemId] === true) return 'confirmed';
-  return 'assigned';
-}
+// The helper-answer seam (lib/helperAnswer): the one reader of a helper's answer.
+export { helperStatusFor };
 const statusFor = helperStatusFor;
 
 function nextActionFor(status, name, itemType) {

@@ -19,7 +19,7 @@ import { spanNights } from './dates';
 import { startTimeIsConfirmed } from './startTime';
 import { clockLabel12, parseStartMinutes } from './eventWhen';
 import { dateOptionsOf, datePollTally, datePollSettled } from './datePoll';
-import { tableCountBasis, guestNeedsAccessibleSeat, guestHasDietNeed } from './seatingPlan';
+import { tableCountBasis, guestNeedsAccessibleSeat, guestHasDietNeed, seatingNotNeeded } from './seatingPlan';
 import { borrowedList } from './borrowedList';
 import { bringRows } from './bringRows';
 
@@ -125,8 +125,12 @@ export const SPACE_PART = {
     if (current === 'place') return { step: 'place', kind: 'place', label: 'Check the place' };
     if (current === 'tables') return { step: 'tables', kind: 'tables', label: 'Set the tables' };
     if (current === 'bring') {
-      const it = s.bring.rows.find((r) => r.remaining > 0);
-      return it ? { step: 'bring', kind: 'bring', label: 'Get the ' + it.label.toLowerCase(), key: it.key } : null;
+      // A line a named helper is bringing isn't hers to get: until the helper
+      // confirms, the one act on it is the confirm (D7).
+      const it = s.bring.rows.find((r) => r.remaining > 0 && !r.helperBrings);
+      if (it) return { step: 'bring', kind: 'bring', label: 'Get the ' + it.label.toLowerCase(), key: it.key };
+      const h = s.bring.rows.find((r) => r.remaining > 0 && r.helperBrings);
+      return h ? { step: 'bring', kind: 'helper', label: 'Mark ' + h.helper + ' confirmed', itemId: h.key, name: h.helper } : null;
     }
     if (current === 'borrowed') return { step: 'borrowed', kind: 'borrowed', label: 'Mark what’s back' };
     if (current === 'helpers') {
@@ -155,7 +159,8 @@ export function spacePathState(ev, { capacity = null, helpers = [], seating = nu
   return {
     qs: [],
     place: venuePathState(e).place,
-    tables: guests && n && style !== 'buffet' ? {
+    // No table plan when seating is not needed (D6): Who sits where says so.
+    tables: guests && n && style !== 'buffet' && !seatingNotNeeded(e) ? {
       n,
       basis,
       host: basis === 'host',
@@ -176,11 +181,12 @@ export const SEATING_PART = {
   steps: [
     // Seating people at the tables is her act on them, so a seated guest
     // settles the count as well as her own number does.
-    { k: 'tables', label: 'Tables', done: (s) => s.hostTables || s.seated > 0,
-      value: (s) => tablesWord(s.tableCount) + (s.hostTables ? ' · your number' : ' · our estimate') },
-    { k: 'seated', label: 'Seated', when: (s) => s.confirmed > 0, done: (s) => s.confirmed > 0 && s.seated >= s.confirmed,
-      value: (s) => s.seated + ' of ' + s.confirmed },
-    { k: 'needs', label: 'Easy access and diets placed', when: (s) => s.needs.total > 0, done: (s) => s.needs.placed >= s.needs.total,
+    // "Seating not needed" (D6) settles both: guests sit where they like.
+    { k: 'tables', label: 'Tables', done: (s) => s.notNeeded || s.hostTables || s.seated > 0,
+      value: (s) => (s.notNeeded ? 'Not needed' : tablesWord(s.tableCount) + (s.hostTables ? ' · your number' : ' · our estimate')) },
+    { k: 'seated', label: 'Seated', when: (s) => s.confirmed > 0, done: (s) => s.notNeeded || (s.confirmed > 0 && s.seated >= s.confirmed),
+      value: (s) => (s.notNeeded ? 'Sit where they like' : s.seated + ' of ' + s.confirmed) },
+    { k: 'needs', label: 'Easy access and diets placed', when: (s) => !s.notNeeded && s.needs.total > 0, done: (s) => s.needs.placed >= s.needs.total,
       value: (s) => s.needs.placed + ' of ' + s.needs.total + ' placed' },
   ],
   // Nobody has said yes: the tables are the one thing to do.
@@ -206,6 +212,7 @@ export function seatingPathState(ev, plan) {
   const needy = confirmed.filter((g) => safe(() => guestNeedsAccessibleSeat(g), false) || safe(() => guestHasDietNeed(g), false));
   return {
     qs: [],
+    notNeeded: seatingNotNeeded(ev),
     tableCount: Number(p.tableCount) || 0,
     hostTables: safe(() => tableCountBasis(ev), 'default') === 'host',
     confirmed: Number(t.confirmed) || 0,

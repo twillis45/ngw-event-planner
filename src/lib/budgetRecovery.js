@@ -100,7 +100,7 @@ export function buildBudgetRecoveryPlan(event, priceFactor) {
     const locked = (ev.capacityLocked && typeof ev.capacityLocked === 'object') ? ev.capacityLocked : {};
     const items = (cap && Array.isArray(cap.groups)) ? cap.groups.flatMap(g => g.items || []) : [];
     const cuttable = items
-      .filter(i => i && !i.skipped && !checked[i.key] && !owned[i.key] && !i.owned)
+      .filter(i => i && !i.skipped && !i.covered && !checked[i.key] && !owned[i.key] && !i.owned)
       .map(i => ({ ...i, saving: locked[i.key] ? num(locked[i.key]) : mid(i.costLow, i.costHigh), lockedPrice: !!locked[i.key] }))
       .filter(i => i.saving > 0)
       .sort((a, b) => b.saving - a.saving);

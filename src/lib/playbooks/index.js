@@ -13,6 +13,7 @@ import { guestCountFor, guestCountIsConfirmed } from '../guestCountFor';
 import { plusOneCount } from '../plusOneCount';
 import { guestTally, tallyLine } from '../guestTally';
 import { isHostName } from '../hostNameFor';
+import { helperStatusFor } from '../helperAnswer';
 import { cookDecisionFor, cookTasksFor, cookRisksFor, cookLeverOf } from './cookLever';
 import { aOccasion } from '../occasionWords';
 import { sharedSafetyRisksFor, inWarmMonths } from './sharedSafety';
@@ -3374,6 +3375,18 @@ export function playbookCapacity(event) {
   //    range for that line (a fixed cost, not a range). Owned lines ignore a lock
   //    ($0 wins — you wouldn't price something you already have).
   const skip = (event.capacitySkip && typeof event.capacitySkip === 'object') ? event.capacitySkip : {};
+  //  • capacityHelpers[key] — a named helper is bringing it. Her answer is read
+  //    by the one helper-answer seam (helperStatusFor); once she has confirmed
+  //    (or it showed up), the line is COVERED and leaves every total like a
+  //    skipped one (owner ruling on D7, 12/5/2026). Named but not confirmed, it
+  //    stays priced and still to get. The host is never her own helper.
+  const capHelpers = (event.capacityHelpers && typeof event.capacityHelpers === 'object') ? event.capacityHelpers : {};
+  const helperOf = (key, isOwned) => {
+    const n = String(capHelpers[key] || '').trim();
+    if (!n || isHostName(n, event)) return { helperStatus: null, covered: false };
+    const st = helperStatusFor(event, key, isOwned);
+    return { helperStatus: st, covered: st !== 'assigned' };
+  };
   const lockedMap = (event.capacityLocked && typeof event.capacityLocked === 'object') ? event.capacityLocked : {};
   const lockOf = (key, isOwned) => (!isOwned && (key in lockedMap)) ? Math.max(0, roundCurrency(Number(lockedMap[key]) || 0)) : null;
   const costOf = (name, q, isOwned) => {
@@ -3410,7 +3423,7 @@ export function playbookCapacity(event) {
     const isOwned = !!owned[short];
     const c = costOf(r.item, qty, isOwned);
     const swaps = capacitySwaps(c.label, c.kind, capacityGroupFor(short, c.label));
-    items.push({ key: short, item: r.item, short: name, name, qty, note: r.note || '', factor, factorType, added: false, owned: isOwned, skipped: !!skip[short], locked: lockOf(short, isOwned), group: capacityGroupFor(short, c.label), verb: capacityVerbFor(c.kind, isOwned), ...c, ...(swaps.length ? { alternatives: swaps } : {}) });
+    items.push({ key: short, item: r.item, short: name, name, qty, note: r.note || '', factor, factorType, added: false, owned: isOwned, skipped: !!skip[short], ...helperOf(short, isOwned), locked: lockOf(short, isOwned), group: capacityGroupFor(short, c.label), verb: capacityVerbFor(c.kind, isOwned), ...c, ...(swaps.length ? { alternatives: swaps } : {}) });
   }
   // Host-added supplies — SAME costing path (single source: supplyIntel). An optional
   // host-entered cost overrides the table (collapses the line to one number).
@@ -3421,7 +3434,7 @@ export function playbookCapacity(event) {
     if (isOwned) c = costOf(a.name, qty, true);
     else if (typeof a.cost === 'number' && a.cost > 0) { const intel = supplyIntel(a.name); c = { costLow: Math.round(a.cost), costHigh: Math.round(a.cost), kind: intel ? intel.kind : 'buy', label: intel ? intel.label : null }; }
     else c = costOf(a.name, qty, false);
-    items.push({ key: a.id, item: a.name, short: a.name, name: a.name, qty, note: '', factor: null, factorType: null, added: true, owned: isOwned, skipped: !!skip[a.id], locked: lockOf(a.id, isOwned), group: capacityGroupFor(a.name, c.label), verb: capacityVerbFor(c.kind, isOwned), ...c });
+    items.push({ key: a.id, item: a.name, short: a.name, name: a.name, qty, note: '', factor: null, factorType: null, added: true, owned: isOwned, skipped: !!skip[a.id], ...helperOf(a.id, isOwned), locked: lockOf(a.id, isOwned), group: capacityGroupFor(a.name, c.label), verb: capacityVerbFor(c.kind, isOwned), ...c });
   }
   if (!items.length) return null;
   // compact summary, e.g. "12 chairs · 24 plates · 30 glasses · 12 flatware · 4 platters"
@@ -3437,11 +3450,11 @@ export function playbookCapacity(event) {
   // (mirrors the food plan's eff()). Owned lines are already $0 from costOf above.
   const eff = (i, k) => (i.locked != null ? i.locked : i[k]);
   // Grouped sections with per-section subtotals (Figma 1604:2). Owned lines count as $0;
-  // SKIPPED (swapped-out) lines leave the subtotal but stay in the group (struck-through);
+  // SKIPPED (swapped-out) and helper-COVERED lines leave the subtotal but stay in the group;
   // a LOCKED line contributes its committed number instead of the range.
   const groups = CAPACITY_GROUPS.filter((g) => items.some((i) => i.group === g)).map((g) => {
     const gi = items.filter((i) => i.group === g);
-    const gc = gi.filter((i) => !i.skipped && i.costLow != null);
+    const gc = gi.filter((i) => !i.skipped && !i.covered && i.costLow != null);
     return { group: g, items: gi, costLow: gc.reduce((s, i) => s + eff(i, 'costLow'), 0), costHigh: gc.reduce((s, i) => s + eff(i, 'costHigh'), 0), hasCost: gc.length > 0 };
   });
   // Sizing line + explainer — ONLY from the real factors. Per-table ratio + table count
@@ -3462,9 +3475,9 @@ export function playbookCapacity(event) {
   if (swPerGuest) whyBits.push('serviceware runs a little over so there’s enough for spills and seconds');
   const sizingWhy = whyBits.join('; ');
   // Cost totals — only from lines we can ground in the canonical table (no fabricated $).
-  // Skipped (swapped-out) lines leave every total; locked lines contribute their committed
-  // number (eff). Same money rules as the food plan's foodLow/foodHigh + lockedTotal.
-  const costed = items.filter((i) => !i.skipped && i.costLow != null);
+  // Skipped (swapped-out) and helper-covered lines leave every total; locked lines contribute
+  // their committed number (eff). Same money rules as the food plan's foodLow/foodHigh + lockedTotal.
+  const costed = items.filter((i) => !i.skipped && !i.covered && i.costLow != null);
   const costLow = costed.reduce((s, i) => s + eff(i, 'costLow'), 0);
   const costHigh = costed.reduce((s, i) => s + eff(i, 'costHigh'), 0);
   const lockedItems = costed.filter((i) => i.locked != null);

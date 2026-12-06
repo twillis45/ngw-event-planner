@@ -217,7 +217,7 @@ import { publicAppUrl } from '@app/lib/publicAppUrl';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan } from '@app/lib/vendorMoney';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
 import { guestCountFor } from '@app/lib/guestCountFor';
-import { bringRowFor } from '@app/lib/bringRows';
+import { bringRowFor, skippedBringRows, bringSkipPatch } from '@app/lib/bringRows';
 import { plusOneCount, plusOneLabel } from '@app/lib/plusOneCount';
 import { serviceStyle } from '@app/lib/serviceStyle';
 import { marketFor } from '@app/lib/marketFor';
@@ -7594,6 +7594,18 @@ export default function HostShellV2() {
     patchEvent({ tables: next, ...(bumped.length ? { guests: gs } : {}) },
       next + (next === 1 ? ' table' : ' tables') + ' now'
       + (bumped.length ? ' — ' + bumped.length + (bumped.length === 1 ? ' person needs' : ' people need') + ' a seat again' : '') + '.');
+  };
+  // SEATING NOT NEEDED (owner live check D6, 12/5/2026): one write, read by
+  // lib/seatingPlan seatingNotNeeded. Undo rides the toast (patchEvent).
+  const setSeatingNotNeeded = (on) => patchEvent({ seatingNotNeeded: on ? true : null },
+    on ? 'Seating not needed. Guests sit where they like.' : 'Seating is back on your plan.');
+  // SKIP A RENTAL AND BRING IT BACK (owner live check D8, 12/5/2026): the one
+  // writer of capacitySkip (lib/bringRows bringSkipPatch), for the sheet's Skip
+  // and for the gray row that brings it back on the sheet and the part page.
+  const setBringSkipped = (key, name, skip) => {
+    const n = String(name || '');
+    const Name = n.charAt(0).toUpperCase() + n.slice(1);
+    patchEvent(bringSkipPatch(event, key, skip), skip ? Name + ' skipped and out of the total.' : Name + ' is back on your list.');
   };
   const saveTableName = (num) => {
     const raw = String((tableNameDraft && tableNameDraft.value) || '').trim();
@@ -17157,6 +17169,7 @@ export default function HostShellV2() {
               serviceStyle: (() => { try { return serviceStyle(event); } catch { return null; } })(),
               occasion: aOccasion(event.type || 'event'),
               openBring: (key) => { if (key != null) setSettledOpen(m => ({ ...m, ['cap_' + key]: true })); legacy('space')(); },
+              unskipBring: (key, name) => setBringSkipped(key, name, false),
               borrowed: legacy('space', { focus: 'borrowed' }),
               helpersSheet: legacy('space'),
               helperMessages: () => { startHelperMessages(); keepHere(); },
@@ -17170,6 +17183,7 @@ export default function HostShellV2() {
               spread: autoSeatByGroup,
               seating: legacy('seating'),
               floorPlan: () => { setSeatView('plan'); legacy('seating')(); },
+              setSeatingNotNeeded,
               // Your checklist: a step on the old sheet; the whole sheet; check
               // one off in place; draft the list from the playbook.
               tasks: legacy('tasks'),
@@ -18280,7 +18294,7 @@ export default function HostShellV2() {
                 })()}
                 <Panel on={panels}>
                 </Panel>
-                {capacity && (capacity.items || []).filter(it => it && !it.skipped).length > 0 && (
+                {capacity && (capacity.items || []).filter(Boolean).length > 0 && (
                   <>
                     <div className="shelf-label" style={{ margin: '2px 0 var(--sp-1)' }}>What to bring</div>
                     <div className="fstat-list">
@@ -18290,7 +18304,9 @@ export default function HostShellV2() {
                   // scaled qty rounds UP for the host (short beats stranded).
                   // One formula with the Space part page (lib/bringRows): the true
                   // need is rebuilt from what she has when we've overridden it.
-                  const { need: baseNeed, have, remaining, helper: helperName } = bringRowFor(event, it);
+                  // A named helper covers the line only once she confirms (D7):
+                  // bringRowFor reads it from the engine (playbookCapacity).
+                  const { need: baseNeed, have, remaining, helper: helperName, covered, helperBrings } = bringRowFor(event, it);
                   const capKey = 'cap_' + (it.key || i);
                   const open = !!settledOpen[capKey];
                   // Writes go through the ENGINE's own knobs: capacityQty holds
@@ -18311,7 +18327,7 @@ export default function HostShellV2() {
                         <span className="fstat-l">{it.verb ? it.verb + ' ' : ''}{it.short || it.item} <span className="of">need {baseNeed}</span></span>
                         <RowValue status={rowStatus({ settled: remaining === 0 })} chev>
                           {/* Audit #37 (rules 4, 16): a rental range is the playbook's estimate, and says so. */}
-                          {remaining === 0 ? (helperName ? helperName + ' brings ' + baseNeed : 'covered') : (it.costLow || it.costHigh) ? fmt(it.costLow) + '–' + fmt(it.costHigh) + ' est.' : 'still need ' + remaining}
+                          {remaining === 0 ? (helperName ? helperName + ' brings ' + (helperBrings || baseNeed) : 'covered') : helperBrings ? helperName + ' · not confirmed' : (it.costLow || it.costHigh) ? fmt(it.costLow) + '–' + fmt(it.costHigh) + ' est.' : 'still need ' + remaining}
                         </RowValue>
                       </button>
                       {open && (
@@ -18378,11 +18394,31 @@ export default function HostShellV2() {
                               ))}
                             </div>
                           )}
+                          {/* SKIP, ALONE IN GRAY AT THE FOOT (owner live check D8; the
+                              food sheet's pattern, gray not amber: owner 12/4/2026,
+                              skipping is not a warning). Undo rides the toast; the
+                              gray row below brings it back. */}
+                          <div className="fo-skip" data-cap-skip style={{ marginTop: 'var(--sp-3)' }}>
+                            <div className="fo-skip-row">
+                              <button type="button" className="mini fo-skipb" onClick={() => setBringSkipped(it.key, it.short || it.item, true)}>Skip {it.short || it.item}</button>
+                            </div>
+                            <p className="fo-note">Takes it out of the total. Tap its row to bring it back.</p>
+                          </div>
                         </div>
                       )}
                     </div>
                   );
                 })}
+                {/* A skipped line stays listed in gray, out of the total; a tap
+                    brings it back (D8). The part page reads the same list. */}
+                {skippedBringRows(event, capacity).map((r) => (
+                  <button key={r.key} type="button" className="fstat" data-cap-skipped={r.key}
+                    aria-label={r.label + ' — skipped, not in your total. Tap to bring it back.'}
+                    onClick={() => setBringSkipped(r.key, r.label, false)}>
+                    <span className="fstat-l" style={{ color: 'var(--muted)' }}>{r.verb ? r.verb + ' ' : ''}{r.label} <span className="of">Not in your total · tap to bring it back</span></span>
+                    <RowValue status="open" chev>Skipped</RowValue>
+                  </button>
+                ))}
                     </div>
                   </>
                 )}

@@ -71,7 +71,7 @@ import { nudgeBoardItem, wasInvited } from './replyNudge';
 import { buildVendorPlan } from './vendorPlan';
 import { venueFor } from './venueFor';
 import { isVendorBooked, isReconfirmable } from './workstreams';
-import { buildSeatingPlan } from './seatingPlan';
+import { buildSeatingPlan, seatingNotNeeded } from './seatingPlan';
 import { buildTravelPlan } from './travelPlan';
 import { moneyDatesFor } from './moneyDates';
 import { costSharingSummary } from './costSharing';
@@ -665,6 +665,7 @@ export const SURFACES = [
     bundleTitle: (n) => `${n} confirmed guests still need seats`,
     raise(event) {
       if (isPastEvent(event && event.date)) return [];
+      if (seatingNotNeeded(event)) return [];              // she said guests sit where they like (D6)
       let plan = null;
       try { plan = buildSeatingPlan(event); } catch (_e) { return []; }
       if (!plan || !plan.hasRoster) return [];             // headcount events never get invented names to seat

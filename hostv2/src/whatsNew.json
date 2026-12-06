@@ -2,10 +2,11 @@
   {
     "date": "2026-12-05",
     "through": "v2026.12.05.99",
-    "headline": "Drag a guest onto a table in the list",
+    "headline": "Drag a guest to a table, skip seating, skip a rental",
     "bullets": [
-      "On Who sits where, you can now drag a name onto a table in the list, not only on the floor plan. Drop it on the table’s row and they’re seated there. Drag a seated name back to “Still need a seat” to take them off the table.",
-      "Tapping a name and then a table still works the same way."
+      "On Who sits where, you can now drag a name onto a table in the list, not only on the floor plan. Drop it on the table’s row and they’re seated there. Drag a seated name back to “Still need a seat” to take them off the table. Tapping a name and then a table still works the same way.",
+      "If guests will sit where they like, choose “Seating not needed” on Who sits where. Seating counts as done everywhere, with Undo, and “Plan who sits where after all” brings the tables back.",
+      "On Space, seats & helpers, a rental a helper is bringing says “Not confirmed” until they confirm, then “Covered”, and it leaves your total. Open a rental to skip it: it stays on the list in gray, out of your total, and tapping it brings it back."
     ]
   },
   {
