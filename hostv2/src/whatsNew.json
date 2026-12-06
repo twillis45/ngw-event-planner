@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-06",
+    "through": "v2026.12.06.5",
+    "headline": "The whole invite shows while you design it",
+    "bullets": [
+      "The page where you pick your invite’s look is now called “Design your invite,” and every button that opens it uses that name.",
+      "The preview shows the whole invite, from the top to the reply buttons, shrunk to fit above the look’s controls. When you try another look or change the layout, you see the whole result without scrolling.",
+      "Tap the look’s name under the preview to see all the looks at once."
+    ]
+  },
+  {
+    "date": "2026-12-06",
     "through": "v2026.12.06.3",
     "headline": "Helper messages say each thing once",
     "bullets": [

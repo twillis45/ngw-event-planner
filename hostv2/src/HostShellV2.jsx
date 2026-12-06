@@ -6408,7 +6408,7 @@ export default function HostShellV2() {
   // typing appended: 10 → "105", "1015").
   const [guestDraft, setGuestDraft] = useState(null);
   // `?open=invite` under ?parts=new lands on the kit's "Your invite", its name
-  // (audit F-24, 12/3/2026); "Design this page" is one tap down from it.
+  // (audit F-24, 12/3/2026); "Design your invite" is one tap down from it.
   const [sheet, setSheet] = useState(() => (OPEN_ON_LOAD === 'invite-design' && partsNew && guestsKitOn ? { kind: 'guests-kit', page: 'invite' }
     : OPEN_ON_LOAD === 'trim' ? { kind: 'food', legacy: true }
     : OPEN_ON_LOAD ? { kind: OPEN_ON_LOAD } : null));   // deep-link landing: {kind, focus}
@@ -21404,7 +21404,7 @@ export default function HostShellV2() {
                 ))}
                 {/* THE INVITE'S MESSAGE AND WHO IT'S FROM moved to "Your invite"
                     (owner, 11/24/2026): one editor for one field. */}
-                <SettledRow label="Invite page message" value={String(event.deckLine || '').trim() || 'Our line for this event'}
+                <SettledRow label="Design your invite" value={String(event.deckLine || '').trim() || 'Our line for this event'}
                   style={{ margin: '0 0 var(--sp-4)' }} onOpen={() => setSheet({ kind: 'invite-design', from: sheet })} />
                 <div className="actions-row">
                   {(() => {
@@ -28761,7 +28761,7 @@ export default function HostShellV2() {
                       invite card's "Invite page" is the door. Only the people view,
                       which has no card, keeps one here. */}
                   {peopleMode ? (
-                    <SettledRow label="Invite page" value={(event.inviteLayout === 'glance' ? 'At a glance' : 'Classic') + ' · ' + inviteStyleLabel(event.inviteStyle)}
+                    <SettledRow label="Design your invite" value={(event.inviteLayout === 'glance' ? 'At a glance' : 'Classic') + ' · ' + inviteStyleLabel(event.inviteStyle)}
                       style={{ margin: '0 0 10px' }} onOpen={() => setSheet({ kind: 'invite-design', from: sheet })} />
                   ) : null}
                   {inviteRules}

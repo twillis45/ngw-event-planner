@@ -354,7 +354,7 @@ test('"See the full invite" shows the whole invite being edited, in place, in th
 // message is "Your message", each change saves as it is made (no Save button),
 // and the preview is the guest's own page in a frame. Red-proofed with each
 // control's effect removed in a temporary build.
-test.describe('the kit’s Design this page (the default)', () => {
+test.describe('the kit’s Design your invite (the default)', () => {
   const openDesign = async (page, over) => {
     await seed(page, EVENT(over));
     await page.goto('?open=invite');

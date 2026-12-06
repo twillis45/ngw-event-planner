@@ -120,7 +120,7 @@ test('an existing event with a blank inviteStyle still renders today’s cream',
 // (LooksDeck.jsx): the guest's own page wearing each look, stepped with › (or a
 // swipe), and saved with its one lit "Use <look>". Arrange is "Colors ⌄" under
 // a palette's card. Red-proofed with the Use write removed.
-test('on Design this page, a look tried on recolors the card, Use saves it, and the guest’s invite wears it', async ({ page }) => {
+test('on Design your invite, a look tried on recolors the card, Use saves it, and the guest’s invite wears it', async ({ page }) => {
   await seed(page, EVENT({ inviteStyle: '' }));
   await page.goto('?open=invite');
   await openInviteDesign(page);   // Your invite → Design this page (F-24)
