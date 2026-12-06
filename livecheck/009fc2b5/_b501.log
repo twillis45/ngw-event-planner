@@ -1,0 +1,8 @@
+ok   F1 no pick: Grocery is our pick, no butcher @390 {"sourcedRow":"How it’s sourced Our pick · Fastest · grab it on your regular run Grocery · one-stop","listShown":true,"butcherInSheet":false,"storePicker":0,"firstStoreNamed":"Grocery"}
+ok   F2 butcher plan money (compare with .15) @390 {"foodHero":"$151–$381","foodDollars":["$151–$381","$11–$27","$62–$123","$4–$8","$14–$41","$14–$87"],"sheetDollars":["$151–$381","$11–$27","$62–$123","$4–$8","$14–$41","$14–$87"]}
+ok   F3 butcher plan: store picker + "Done at Butcher" at the top of the list @390 {"err":null,"menu":["✓ All stores 13","Butcher 1","Grocery 13"],"done":{"listTop":127,"doneTop":596,"doneBottom":654,"firstGroupTop":338,"doneText":"Done at Butcher — mark the last one bought","doneInList":false},"doneBelowListTopPx":469}
+ok   F1 no pick: Grocery is our pick, no butcher @1194 {"sourcedRow":"How it’s sourced Our pick · Fastest · grab it on your regular run Grocery · one-stop","listShown":true,"butcherInSheet":false,"storePicker":0,"firstStoreNamed":"Grocery"}
+ok   F2 butcher plan money (compare with .15) @1194 {"foodHero":"$151–$381","foodDollars":["$151–$381","$11–$27","$62–$123","$4–$8","$14–$41","$14–$87"],"sheetDollars":["$151–$381","$11–$27","$62–$123","$4–$8","$14–$41","$14–$87"]}
+ok   F3 butcher plan: store picker + "Done at Butcher" at the top of the list @1194 {"err":null,"menu":["✓ All stores 13","Butcher 1","Grocery 13"],"done":{"listTop":167,"doneTop":349,"doneBottom":395,"firstGroupTop":395,"doneText":"Done at Butcher — mark the last one bought","doneInList":false},"doneBelowListTopPx":182}
+ok   E errors + sends {"errs":[],"sends":0,"abortedWrites":{"POST o4511174955565056.ingest.us.sentry.io":5}}
+PASS
