@@ -33,7 +33,7 @@ for (const shell of ['new', 'old']) {
       await expect(p.locator('[data-bop-head]')).toHaveText(/^\$[\d,]+ over, expected$/);
       await expect(p.locator('[data-bop-figures]')).toHaveText(/^Expected \$[\d,]+ \/ Budget \$200$/);
       await expect(p.locator('[data-bop-legend]')).toContainText(/\$[\d,]+ bought so far/);
-      await expect(p.locator('[data-bop-legend]')).toContainText('budget line');
+      await expect(p.locator('[data-bop-legend]')).toContainText('your budget');
       // The bar has the budget tick inside it (expected is past the budget).
       const tick = await p.locator('[data-bop-tick]').evaluate((el) => parseFloat(el.style.left));
       expect(tick).toBeGreaterThan(0);
