@@ -15,7 +15,7 @@
 // ungrounded, and writing it into `money.planned` would be a lie with
 // downstream consequences — every engine sizes off the committed budget. The
 // slot shows the estimate AS a proposal, marked, and the invitation stays.
-import { test, expect, goToStage } from './fixtures.mjs';
+import { test, expect, goToStage, planExpectedFromSheet } from './fixtures.mjs';
 
 const SEED = "Mom's 80th birthday in Santa Fe New Mexico on June 14 2027, "
   + 'about 30 people flying in for 3 nights, dinner at an adobe courtyard, '
@@ -81,9 +81,14 @@ test('THE SLOT PROPOSES instead of scolding, when the app already has a number',
   // DISTRIBUTION OF EVENTS and placed the host inside it, which the hero one
   // surface over explicitly disclaims ("not an average of real events").
   // Nothing measured a population, so the slot now says what the number is.
-  expect(slot).toMatch(/the middle of a planning band/i);
+  // Budget audit class C (owner-approved 12/5/2026): the slot shows the
+  // figure the budget question lights, and says it is that.
+  // Exact by state: "covers your plan" only when the plan has a figure of its
+  // own, read off the money sheet; never optional.
   expect(slot).not.toMatch(/for an event this size|events like|events this/i);
   expect(slot).toMatch(/tap to use it or set your own/i);
+  const planX = await planExpectedFromSheet(page);
+  expect(slot).toMatch(planX > 0 ? /suggested, covers your plan · est\./i : /suggested · est\./i);
 });
 
 test('AND IT STILL ASKS when there is genuinely nothing to propose', async ({ page }) => {

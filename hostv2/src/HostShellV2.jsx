@@ -62,7 +62,7 @@ import { buildCrabProcurement } from '@app/lib/procurement';
 import { buildAssembleRevealStages, unresolvedBlockerStages } from '@app/lib/assembleRevealEngines';
 import { buildExperienceContext } from '@app/lib/experienceContext';
 import { deriveHelperResponsibilities, helperStatusLine, guestHelperRoles } from '@app/lib/helperResponsibility';
-import { buildCrabPlan, defaultCountPerUnit, lineCrabCount, recommendCrabOrder } from '@app/lib/crabPlan';
+import { buildCrabPlan, crabSex, defaultCountPerUnit, lineCrabCount, recommendCrabOrder } from '@app/lib/crabPlan';
 import { buildVendorPlan } from '@app/lib/vendorPlan';
 // A VISIBLE freshness tag on the food estimates (per-screen audit: "add a
 // freshness tag, not just a footer disclaimer" — so the commodity-price engine
@@ -176,7 +176,6 @@ import MustHaves from './MustHaves';
 import { lodgingStage, lodgingIntel, kitchenConsequence, lodgingCompare, extractPhotoUrls, lodgingRecommendation, lodgingSearchLinks, appliedByEveryDoor, lodgingSearchBlocked, extractListingMeta, unfurlListing, isUnfurlConfigured, stayFromPick, backupFromRunnerUp, extractListingCandidates, candidatesFromGroups, rankCandidates, lodgingIsHeld, KITCHEN_ANSWERS } from '@app/lib/lodgingIntel';
 import { accessNeedsFor } from '@app/lib/accessNeeds';
 import { heardNotUsedFor, acknowledgeClausePatch, heardVendorIntents } from '@app/lib/heardClauses';
-import { timeOfDayFor } from '@app/lib/knownFacts';
 import { kidsCountAfterRoster } from '@app/lib/kidsCountAfterRoster';
 import { hostNameFor } from '@app/lib/hostNameFor';
 import { similarPlanLine } from '@app/lib/heardFoods';
@@ -212,7 +211,7 @@ import { buildDayBeforePlan } from '@app/lib/dayBefore';
 import { resolveRoute } from '@app/lib/routeResolver';
 import { hostSpending } from '@app/lib/hostSpending';
 import { shoppingLineCost, shoppingLineIsFirm, receiptLines, receiptSave, receiptDelete, receiptFor, foodReceiptsOf, groupMoney, paidFromReceipt, paidFromTyped } from '@app/lib/shoppingSpent';
-import { formatCurrency, roundCurrency } from '@app/lib/currency';
+import { formatCurrency, formatMoney, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan } from '@app/lib/vendorMoney';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
@@ -238,7 +237,7 @@ import { claimCohostInvites } from '@app/lib/api/cohosts';
 import { isMultiDecision, answerList, answerText } from '@app/lib/decisionType';
 import { unfilledBlanks } from '@app/lib/guestFacing';
 import { expectedFromPlanned } from '@app/lib/attendanceModel';
-import { estimateTotalRange, notIncludedFor } from '@app/lib/budgetEstimator';
+import { notIncludedFor } from '@app/lib/budgetEstimator';
 import { venueParked, parkVenuePatch, unparkVenuePatch } from '@app/lib/venuePark';
 import { venueLeadsStay } from '@app/lib/venueLeadsStay'; // owner ruling 11/20/2026: the venue leads the stay
 import { dietRowsFor, anyDietFlagged, dietCountsFor, guestDietCounts, mealTally, mealsOpenLine } from '@app/lib/dietRows';
@@ -328,7 +327,7 @@ import { isFoodPricesConfigured, getFoodPriceFactor } from '@app/lib/foodPrices'
 // Northeast that never throws and never looks wrong. `layerForLine` reads the
 // decision the engine recorded (`geoBasis`) instead of re-deriving it.
 import { layerForLine, storePriceIndex, layerCoverage, coverageNote, storeSellsNoAlcohol, noAlcoholNote } from '@app/lib/priceLayers';
-import { storeTotalsOf, lineFigure, walkInRange, shoppingBar, splitBundles, storeMathLine } from '@app/lib/shoppingPriceRule';
+import { storeTotalsOf, lineFigure, lineFigureText, walkInRange, shoppingBar, splitBundles, storeMathLine } from '@app/lib/shoppingPriceRule';
 import { rowWords, amountLine } from './shoppingRowWords';
 import { trimGap, trimOrder, trimSkipNote } from '@app/lib/shoppingTrim';
 import { swipeIntent, swipeOutcome, swipeLabel } from './rowSwipe';
@@ -347,7 +346,7 @@ import { pickDroppableBudgetRow, cheaperBarOption } from '@app/lib/budgetSwap';
 import { eventContextNudge } from '@app/lib/eventContextNudges';
 import { derivePlaceIntelligence, placeIsOutdoors, outdoorsGuess } from '@app/lib/placeIntelligence';
 import { budgetHeroCopy, estimateShortfallNote, stayOnTopOfTheRangeNote, expectedHeadroom, afterSpendVerdict, budgetAskCopy, notIncludedLine } from '@app/lib/budgetCopy';
-import { budgetOverPanel, openStepsNeedYou } from '@app/lib/budgetOverPanel';
+import { budgetOverPanel, openStepsNeedYou, moneyPartLabel } from '@app/lib/budgetOverPanel';
 import { CRAB_REFERENCE_MARKET } from '@app/lib/crabServing';
 import { priceSourceNote } from '@app/lib/priceBasis';
 import { rosOverlapCount, rosSlotTime } from '@app/lib/rosOverlap';
@@ -420,14 +419,14 @@ import { riskTargetFor, stepTargetFor } from '@app/lib/stepTarget';
 import { withSettled, withoutSettled, unsettledActions } from '@app/lib/settledAsks';
 import { urgencyOf } from '@app/lib/urgency';
 import { COUNT_LABELS } from '@app/lib/itemCounts';
-import { perHead, perHeadRange, perHeadText } from '@app/lib/perHead';
-import { budgetChoices } from '@app/lib/budgetChoices';
+import { perHead, perHeadText, perHeadFor } from '@app/lib/perHead';
+import { budgetChoices, suggestedBudget } from '@app/lib/budgetChoices';
 import { datePremiumLine } from '@app/lib/estimatorFactors';
 import { listTotal, allInTotal } from '@app/lib/planCosts';
 import { landingStage } from '@app/lib/landingStage';
 import { checklistPhases, upNextStep, stepWhen, stepDateText, keepDinnerTogether } from '@app/lib/checklistPhases';
 import { planPartsProgress, planPartsLine, planPartsCount } from '@app/lib/planProgress';
-import { moneyFigures, headroomLabel, MONEY_LABELS } from '@app/lib/moneyFigures';
+import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, estNote } from '@app/lib/moneyFigures';
 import { outwardGaps, outwardPrompt, isPlaceholderName } from '@app/lib/outwardReady';
 import EventNameField from './EventNameField.jsx';
 import { effectiveAnswers, eventFromSentence } from '@app/lib/eventFromSentence';
@@ -3255,7 +3254,7 @@ export default function HostShellV2() {
       .sort((a, b) => ((a.due || '9999') < (b.due || '9999') ? -1 : 1))
       .slice(0, 3);
   }, [decisionBoard, event, travel]);
-  const [crabAdd, setCrabAdd] = useState({ size: 'large', unit: 'dozen', qty: 1, price: '' });
+  const [crabAdd, setCrabAdd] = useState({ size: 'large', unit: 'dozen', qty: 1, price: '', sex: null });
   const [foodTune, setFoodTune] = useState(null); // the shopping item opened in place (one at a time)
   // An opened item scrolls to the top of the sheet, under its own name bar
   // (owner, render f-2b, 11/24/2026). Instant under reduced motion.
@@ -5516,34 +5515,20 @@ export default function HostShellV2() {
   // with teeth: every engine downstream sizes off the committed budget, so a
   // host who never agreed to $13,200 would have a plan built as though they
   // had. Suggested is not set, and the slot says which.
+  // THE SUGGESTED BUDGET IS THE ONE THE QUESTION LIGHTS (budget audit class C,
+  // owner-approved 12/5/2026): this recomputed the band's middle ($200) while
+  // the budget question one tap away lit the plan's cost rounded up ($300).
+  // lib/budgetChoices answers both, at the same regional prices.
   const suggestedTotal = useMemo(() => {
     if (money.planned) return null;                 // a real budget beats a guess
-    try {
-      // `guestNumber`, not `guestCountResolved` — the same accessor the budget
-      // ask itself uses two thousand lines down, so the slot and the ask can
-      // never resolve a different headcount for one event. The first cut here
-      // called guestCountResolved, which answered 0 on a freshly created
-      // event (the parse stores no `guestCount` key at all) while the ask was
-      // happily rendering "For 30 at a birthday" from the other accessor —
-      // the slot silently stayed blank and the test failed for a reason that
-      // had nothing to do with the copy it was guarding.
-      // It is called rather than read from `guests` below: this memo runs
-      // during render, before that const is initialised.
-      const g = guestNumber(event);
-      if (!g || !event.type) return null;
-      const e = estimateTotalRange({
-        type: event.type, guestCount: g, date: event.date, timeOfDay: timeOfDayFor(event),
-        isDestination: !!event.isDestination, nights: spanNights(event),
-      });
-      const mid = e ? Math.round(((e.lowTotal + e.highTotal) / 2) / 100) * 100 : 0;
-      return mid > 0 ? mid : null;
-    } catch (_e) { return null; }
-  }, [event, money.planned]);
+    try { return suggestedBudget(event, foodPP); } catch (_e) { return null; }
+  }, [event, money.planned, foodPP]); // eslint-disable-line react-hooks/exhaustive-deps
   // The HOST money breakdown — hostSpending's own plan-priced terms, shared by
   // the Budget sheet and After. NEVER planner category rows (Rule 4): the host
   // model is one number plus where the plan says it's going.
   const hostSpendRows = () => (spend.categories || []).map(c => ({
-    ...c, label: c.source === 'estimate' && c.label === 'Catering' ? 'Food' : c.label, est: c.expected, got: c.spent,
+    // The host's word for each part, from the one reader (budget audit class H).
+    ...c, label: moneyPartLabel(c), est: c.expected, got: c.spent,
     // "How we got this" names the list (owner ruling, 12/2/2026).
     fromList: c.source === 'estimate' && ['Catering', 'Bar / Beverage', 'Supplies'].includes(c.label),
     kind: c.source === 'vendor' ? 'vendors' : c.source === 'budget' ? 'budget'
@@ -9409,7 +9394,7 @@ export default function HostShellV2() {
           <span className="bop-figs" data-bop-figures="">{p.figures}</span>
         </div>
         <div className="bop-track" role="img"
-          aria-label={`${p.legend}; ${fmt(Math.max(0, p.expected - p.spent))} still expected; the budget line at ${fmt(p.budget)}`}>
+          aria-label={`${p.legend}; ${fmt(Math.max(0, p.expected - p.spent))} still expected; ${p.tick} at ${fmt(p.budget)}`}>
           <div className="bop-bar" data-bop-bar="">
             <i className="bop-bought" data-bop-bought="" style={{ width: p.bar.boughtPct + '%' }} />
             <i className="bop-still" data-bop-still="" style={{ width: p.bar.stillPct + '%' }} />
@@ -9418,7 +9403,7 @@ export default function HostShellV2() {
         </div>
         <div className="bop-legend" data-bop-legend="">
           <span><i className="bop-dot" aria-hidden="true" />{p.legend}</span>
-          <span><i className="bop-tickkey" aria-hidden="true" />budget line</span>
+          <span><i className="bop-tickkey" aria-hidden="true" />{p.tick}</span>
         </div>
         <ul className="bop-parts" aria-label="Expected cost by part">
           {p.parts.map((pt) => (
@@ -12088,10 +12073,11 @@ export default function HostShellV2() {
             options={[
               ...choices.map((c) => ({
                 value: c.amount,
-                // The note says "Covers your plan" on the tier that does. The
-                // added "covers" row is NAMED that already, so it never says it
-                // twice (live check .16: label and note both read it).
-                label: (c.key !== 'covers' && ask.covers && c.lit) ? <>{c.label}<small className="optnote">Covers your plan</small></> : c.label,
+                // Each tier says how it sits against the plan's own cost
+                // (lib/budgetChoices, budget audit class K): "Less than your
+                // plan's $268", or "Covers your plan's $268" on the lit one. The
+                // added "covers" row is NAMED that already, so it carries none.
+                label: c.note ? <>{c.label}<small className="optnote">{c.note}</small></> : c.label,
                 // Owner, 11/26/2026: "Per head for each". The shared answer's own per-head.
                 sub: <>{fmt(c.amount)}{c.perHead ? <small className="optper">{c.perHead}</small> : null}</>,
               })),
@@ -15877,15 +15863,11 @@ export default function HostShellV2() {
                     {/* over-budget warn moved from inline style to the .over class so
                         the numeral <b> rule can defer to it (b stays warn, not gray). */}
                     <div className={'t-sub' + ((expectedHeadroom(money) ?? 0) < 0 && !isPast ? ' over' : '')}>
-                      {/* "spoken for" carries its own est. marker now (app-wide
-                          estimate pass, 2026-07-29). It is the biggest number on
-                          the tile and a MIXTURE — real spend plus every not-yet-
-                          bought term, all guesses — so a fully-estimated plan
-                          read exactly as firm as one paid in full. Same marker
-                          vocabulary as `spent` right beside it: "(est.)" when the
-                          whole figure is a guess, "· $N est." when only part is.
-                          Never a second vocabulary (UX_08). */}
-                      {money.planned ? <><b>{fmt(money.spokenFor)}</b> spoken for · <b>{fmt(money.spent)}</b> spent{money.spentEstimated > 0 ? (money.spentEstimated >= money.spent ? ' (est.)' : ` · ${fmt(money.spentEstimated)} est.`) : ''}{(expectedHeadroom(money) ?? 0) < 0 ? <>{' · '}<b>{fmt(money.expected)}</b> expected{money.expectedEstimated > 0 ? (money.expectedEstimated >= money.expected ? ' (est.)' : ` (${fmt(money.expectedEstimated)} est.)`) : ''}{' · '}<span className="over-seg">{fmt(-expectedHeadroom(money)) + ' over'}</span></> : ''}{spend.moneyDiscrepancies && spend.moneyDiscrepancies.length > 0 ? ' · payment records differ' : ''}</>
+                      {/* ONE MODEL, NO "SPOKEN FOR" (budget audit classes A, B, E,
+                          owner-approved 12/5/2026): what is left of the budget
+                          after what the plan is expected to cost, then expected
+                          and spent, all from moneyFigures, each printed by its kind. */}
+                      {money.planned ? (() => { const mf = moneyFigures(money); return <>{mf.headroom >= 0 ? <><b>{moneyText(mf, 'headroom')}</b> left · </> : null}<b>{moneyText(mf, 'expected')}</b> expected{estNote(mf.expected, money.expectedEstimated)} · <b>{moneyText(mf, 'spent')}</b> spent{estNote(mf.spent, money.spentEstimated)}{mf.headroom < 0 ? <>{' · '}<span className="over-seg">{moneyText(mf, 'headroom') + ' over'}</span></> : ''}{spend.moneyDiscrepancies && spend.moneyDiscrepancies.length > 0 ? ' · payment records differ' : ''}</>; })()
                         : (suggestedTotal
                           /* NO POPULATION. This read "mid-range for an event
                              this size", and the comment here claimed it shared
@@ -15901,7 +15883,7 @@ export default function HostShellV2() {
                              tier `estimate`, confidence `low`.
                              So this says what the number IS. Same figure, same
                              claim, both surfaces (UX_08). */
-                          ? 'the middle of a planning band · est. — tap to use it or set your own'
+                          ? (money.expected > 0 ? 'suggested, covers your plan · est. Tap to use it or set your own.' : 'suggested · est. Tap to use it or set your own.')
                           : 'you haven’t set one yet — tap to lock a number in')}
                     </div>
                   </div>
@@ -17120,8 +17102,11 @@ export default function HostShellV2() {
                 : (foodPlan && foodPlan.hasRealCount) ? (() => { try { const t = allInTotal(foodPlan, capacity); return { figure: fmt(t.low) + '–' + fmt(t.high) }; } catch { return null; } })()
                 : null,
               money: (() => {
-                const left = expectedHeadroom(money);
-                return left == null ? null : { label: headroomLabel(moneyFigures(money)) + (money.expectedEstimated > 0 ? ' (est.)' : ''), figure: fmt(Math.abs(left)), tone: left < 0 ? 'warn' : null };
+                // The one money model, printed by its kind (budget audit class E;
+                // owner ruling on cents, 12/5/2026).
+                const mf = moneyFigures(money);
+                const left = mf.headroom;
+                return left == null ? null : { label: headroomLabel(mf) + (money.expectedEstimated > 0 ? ' (est.)' : ''), figure: moneyText(mf, 'headroom'), tone: left < 0 ? 'warn' : null };
               })(),
             }}
             actions={{
@@ -22216,7 +22201,8 @@ export default function HostShellV2() {
                 const FIELD = { dozen: 'perDz', half_bushel: 'perHalfBushel', bushel: 'perBushel' };
                 return (KEYS[crabAdd.size] || []).map(k => {
                   const row = crabLadder[k]; const p = row && row[FIELD[crabAdd.unit]];
-                  return p ? { label: (/Female/.test(k) ? 'female' : /Male/.test(k) ? 'male' : 'ref') + ' $' + p, price: p } : null;
+                  const sex = /Female/.test(k) ? 'female' : /Male/.test(k) ? 'male' : null;
+                  return p ? { label: (sex || 'ref') + ' $' + p, price: p, sex } : null;
                 }).filter(Boolean);
               })();
               // POP-1E: the reusable procurement estimate — an explained band
@@ -22299,10 +22285,42 @@ export default function HostShellV2() {
                       extra:   { label: 'Over',      color: 'var(--muted)', tint: 'var(--steel-tint)' },
                     };
                     const m = COV[crab.coverageStatus] || null;
+                    // CRABS FOR YOUR PICKERS (owner, 12/5/2026): once there is an order to
+                    // judge, the status lives in ONE block — what's needed (adults and kids),
+                    // the order, and the gap with its pill. The title stays neutral in every
+                    // state; it used to promise coverage beside an "Under". All figures are
+                    // buildCrabPlan's one kid-aware need.
+                    if (m && crab.needCopy && crab.gapCopy) {
+                      const row = { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--sp-3)', padding: 'var(--sp-2) 0', borderTop: '1px solid var(--line)' };
+                      return (
+                        <section className="card" aria-labelledby="crab-need-title" style={{ display: 'flex', flexDirection: 'column', padding: 'var(--pad-card-compact)', marginBottom: 'var(--sp-3)' }}>
+                          <strong id="crab-need-title" role="heading" aria-level={3} style={{ display: 'block', paddingBottom: 'var(--sp-2)', fontSize: 'var(--t-row)', fontWeight: 750, color: 'var(--ink)' }}>Crabs for your pickers</strong>
+                          <div style={row}>
+                            <span className="of" style={{ color: 'var(--ink-soft)' }}>Needed</span>
+                            <span data-testid="crab-needed" style={{ textAlign: 'right', fontWeight: 650, color: 'var(--ink)' }}>{crab.needCopy}</span>
+                          </div>
+                          <div style={row}>
+                            <span className="of" style={{ color: 'var(--ink-soft)' }}>Your order</span>
+                            <span style={{ textAlign: 'right', fontWeight: 650, color: 'var(--ink)' }}>about {crab.totalEstimatedCrabs} crabs</span>
+                          </div>
+                          <div style={row}>
+                            <span className="of" style={{ color: 'var(--ink-soft)' }}>Gap</span>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                              <span data-testid="crab-pill" className="tag" style={{ flex: '0 0 auto', color: m.color, background: m.tint }}>{m.label}</span>
+                              <span data-testid="crab-gap" style={{ textAlign: 'right', fontWeight: 750, color: 'var(--ink)' }}>{crab.gapCopy}</span>
+                            </span>
+                          </div>
+                          {crab.coveredCrabsPerPerson != null && (
+                            <div className="of" style={{ paddingTop: 'var(--sp-2)', borderTop: '1px solid var(--line)', color: 'var(--muted)' }}>About {Math.round(crab.coveredCrabsPerPerson * 10) / 10} crabs per picker.</div>
+                          )}
+                          {crab.fixCopy && <div data-testid="crab-fix" className="of" style={{ paddingTop: 'var(--sp-1)', color: 'var(--ink)', fontWeight: 650 }}>{crab.fixCopy}</div>}
+                        </section>
+                      );
+                    }
+                    // No order to judge yet (no headcount, no lines, no counts): just the copy.
                     return (
                       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', padding: '0 2px 6px' }}>
-                        {m && <span style={{ flex: '0 0 auto', fontSize: 11, fontWeight: 800, color: m.color, background: m.tint, borderRadius: 999, padding: '2px 9px', lineHeight: 1.5 }}>{m.label}</span>}
-                        <span className="v-meta" style={{ margin: 0, color: m ? m.color : undefined }}>{crab.coverageCopy}</span>
+                        <span className="v-meta" style={{ margin: 0 }}>{crab.coverageCopy}</span>
                       </div>
                     );
                   })()}
@@ -22332,7 +22350,7 @@ export default function HostShellV2() {
                     return (
                     <div className="line" key={l.id || i} style={{ flexDirection: 'column', alignItems: 'stretch', gap: 6 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span>{l.quantity}× {UNIT_LABEL[l.unit] || l.unit} {SIZE_LABEL[l.size] || l.size}</span>
+                        <span>{l.quantity}× {UNIT_LABEL[l.unit] || l.unit} {SIZE_LABEL[l.size] || l.size}{crabSex(l) ? ' ' + crabSex(l) : ''}</span>
                         <span style={{ display: 'flex', gap: 6 }}>
                           <button className="mini" style={l.bought ? { color: 'var(--ok)', background: 'var(--ok-tint)' } : undefined}
                             onClick={() => {
@@ -22384,13 +22402,40 @@ export default function HostShellV2() {
                     </div>
                   ))}
                   <div className="shelf-label" style={{ margin: 'var(--sp-4) 0 6px' }}>Who’s actually picking?</div>
-                  <div className={sheet.focus === 'pickers' ? 'rowfocus' : ''} style={{ display: 'flex', gap: 10, alignItems: 'center', borderRadius: 'var(--r-md)', padding: '6px var(--sp-1)' }}>
-                    <input id="crab-headcount" className="field" style={{ maxWidth: 80, fontSize: 'var(--t-input)', padding: 'var(--field-pad)' }} type="number" min="0"
-                      placeholder={String(guests || '')} aria-label="Serious crab pickers"
-                      value={cp.crabEatingHeadcount || ''}
-                      onChange={e => { const n = parseInt(e.target.value, 10) || 0; writeCp({ crabEatingHeadcount: n || undefined }, n ? 'Sizing crabs to ' + n + ' pickers — kids and light eaters don’t drive the count.' : 'Back to the full headcount.'); }} />
-                    <span className="of" style={{ flex: 1 }}>serious pickers — kids and light eaters don’t drive the crab count</span>
-                  </div>
+                  {(() => {
+                    // Pickers, and how many of them are kids. Kids are counted at 2
+                    // crabs each (crabPlan.kidsPicking; unset, the engine's estimate),
+                    // clamped to 0..pickers, and saved the same way as the picker count.
+                    const heads = Number(crab.crabEatingHeadcount) || 0;
+                    const kids = Number(crab.kidsPicking) || 0;
+                    const setKids = (n) => {
+                      const k = Math.max(0, Math.min(heads, Math.round(Number(n) || 0)));
+                      writeCp({ kidsPicking: k }, k === 1 ? 'Counting 1 kid at about 2 crabs.' : 'Counting ' + k + ' kids at about 2 crabs each.');
+                    };
+                    const ctl = { width: '100%', minHeight: 44, boxSizing: 'border-box', fontSize: 'var(--t-input)', padding: 'var(--field-pad)' };
+                    const step = { minHeight: 44, minWidth: 44, margin: 0, fontSize: 18 };
+                    return (
+                      <div className={sheet.focus === 'pickers' ? 'rowfocus' : ''} style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 'var(--sp-3)', alignItems: 'end', borderRadius: 'var(--r-md)', padding: '6px var(--sp-1)' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+                          <label className="of" htmlFor="crab-headcount" style={{ fontWeight: 650 }}>Pickers</label>
+                          <input id="crab-headcount" className="field" style={ctl} type="number" min="0"
+                            placeholder={String(guests || '')}
+                            value={cp.crabEatingHeadcount || ''}
+                            onChange={e => { const n = parseInt(e.target.value, 10) || 0; writeCp({ crabEatingHeadcount: n || undefined }, n ? 'Sizing crabs to ' + n + ' pickers.' : 'Back to the full headcount.'); }} />
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+                          <label className="of" htmlFor="crab-kids" style={{ fontWeight: 650 }}>Kids picking</label>
+                          <div style={{ display: 'grid', gridTemplateColumns: '44px minmax(0,1fr) 44px', gap: 6, alignItems: 'center' }}>
+                            <button className="mini" style={step} aria-label="One fewer kid" disabled={!heads || kids <= 0} onClick={() => setKids(kids - 1)}>−</button>
+                            <input id="crab-kids" className="field" style={{ ...ctl, textAlign: 'center' }} type="number" min="0" max={heads || undefined}
+                              disabled={!heads} value={heads ? kids : ''}
+                              onChange={e => setKids(e.target.value)} />
+                            <button className="mini" style={step} aria-label="One more kid" disabled={!heads || kids >= heads} onClick={() => setKids(kids + 1)}>+</button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
                   {crab.pickerNote && <p className="grounding warn-note" style={{ margin: 'var(--sp-1) 0 0' }}>{crab.pickerNote}</p>}
                   {crab.pickerReconcileNote && <p className="grounding" style={{ margin: 'var(--sp-1) 0 0' }}>{crab.pickerReconcileNote}</p>}
                   <div className={'shelf-label' + (sheet.focus === 'order' ? ' rowfocus' : '')} style={{ margin: 'var(--sp-4) 0 6px', borderRadius: 'var(--r-sm)' }}>Add to the order</div>
@@ -22403,21 +22448,27 @@ export default function HostShellV2() {
                   <OptionList ariaLabel="Crab unit"
                     options={['dozen', 'half_bushel', 'bushel'].map(u => ({ label: UNIT_LABEL[u], value: u }))}
                     value={crabAdd.unit} onPick={u => setCrabAdd(a => ({ ...a, unit: u }))} />
+                  {/* Sold by size AND sex (owner, 12/5/2026): Either is no sex. */}
+                  <div className="of" style={{ margin: '10px 0 2px' }}>Male or female</div>
+                  <OptionList ariaLabel="Male or female"
+                    options={[{ label: 'Male', value: 'male' }, { label: 'Female', value: 'female' }, { label: 'Either', value: null }]}
+                    value={crabAdd.sex || null} onPick={sx => setCrabAdd(a => ({ ...a, sex: sx }))} />
                   <div style={{ display: 'flex', gap: 'var(--sp-2)', marginTop: 10, alignItems: 'center' }}>
                     <input className="field" style={{ maxWidth: 70, fontSize: 'var(--t-input)', padding: 'var(--field-pad)' }} type="number" min="1" aria-label="How many"
                       value={crabAdd.qty} onChange={e => setCrabAdd(a => ({ ...a, qty: Math.max(1, parseInt(e.target.value, 10) || 1) }))} />
                     <input className="field" style={{ maxWidth: 120, fontSize: 'var(--t-input)', padding: 'var(--field-pad)' }} type="number" min="0" placeholder="$ each" aria-label="Price each"
                       value={crabAdd.price} onChange={e => setCrabAdd(a => ({ ...a, price: e.target.value }))} />
                     <button className="cta" onClick={() => {
-                      const l = { id: 'cl-' + lines.length + '-' + crabAdd.size + '-' + crabAdd.unit, size: crabAdd.size, unit: crabAdd.unit, quantity: crabAdd.qty, pricePerUnit: parseFloat(crabAdd.price) || undefined, estimatedCountPerUnit: defaultCountPerUnit(crabAdd.size, crabAdd.unit) || undefined };
+                      // The id never reuses a removed line's: lines.length did, after a remove.
+                      const l = { id: 'cl-' + Date.now().toString(36) + randomId(4) + '-' + crabAdd.size + '-' + crabAdd.unit, size: crabAdd.size, unit: crabAdd.unit, ...(crabAdd.sex ? { sex: crabAdd.sex } : {}), quantity: crabAdd.qty, pricePerUnit: parseFloat(crabAdd.price) || undefined, estimatedCountPerUnit: defaultCountPerUnit(crabAdd.size, crabAdd.unit) || undefined };
                       writeCp({ lines: [...lines, l] }, 'On the order. Coverage and cost updated.');
-                      setCrabAdd(a => ({ ...a, qty: 1, price: '' }));
+                      setCrabAdd(a => ({ ...a, qty: 1, price: '', sex: null }));
                     }}>Add it</button>
                   </div>
                   {refs.length > 0 && (
                     <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
                       {refs.map(r => (
-                        <button key={r.label} className="mini" onClick={() => setCrabAdd(a => ({ ...a, price: String(r.price) }))}>{r.label}</button>
+                        <button key={r.label} className="mini" onClick={() => setCrabAdd(a => ({ ...a, price: String(r.price), sex: r.sex }))}>{r.label}</button>
                       ))}
                     </div>
                   )}
@@ -22444,7 +22495,7 @@ export default function HostShellV2() {
                     );
                   })()}
                   <p className="grounding" style={{ marginTop: 'var(--sp-2)' }}>
-                    Reference prices: {CRAB_REFERENCE_MARKET}, July 2026 — one verified DMV point, not the market. Cost only counts prices you put in. Crabs count toward “spoken for” the moment they’re priced.
+                    Reference prices: {CRAB_REFERENCE_MARKET}, July 2026 — one verified DMV point, not the market. Cost only counts prices you put in. Crabs count as booked the moment they’re priced.
                   </p>
                 </>
               );
@@ -24176,17 +24227,10 @@ export default function HostShellV2() {
                     {foodSpan ? <Grounding gap={ASK_RHYTHM.valueToWhy}>{foodSpan.text}</Grounding> : null}
                   </div>
                 ) : foodPlan.hasRealCount ? (() => {
-                  // N1: the sizing label (lib sizingRange), never the reply band — they differ when a planned count outranks a short roster.
-                  const fSized = (() => { try { return sizingRange(event); } catch { return null; } })();
-                  // A BAND OF ONE IS A NUMBER. With a locked headcount bandLow
-                  // and bandHigh are equal, and the old hero hid that behind
-                  // "sized for 10–10 guests" — which nobody noticed until the
-                  // rewrite put the phrase on its own line and it read "10–10".
-                  const fGuestPhrase = (fSized && fSized.spread)
-                    ? fSized.label
-                    : (foodPlan.bandLow === foodPlan.bandHigh
-                        ? `${foodPlan.bandHigh}`
-                        : `${foodPlan.bandLow}–${foodPlan.bandHigh}`);
+                  // Per head divides by the one head count and names it (budget audit
+                  // class I, 12/5/2026): perHeadFor, the reader the budget question uses.
+                  // A silent roster is named by its sizing range (N1 sizingRange),
+                  // never as a settled count (GOLD-07).
                   // shopTally, not itemCount/boughtCount: the hero counts the
                   // list the host ticks, which includes supplies. See the
                   // accessor's note for why the engine's food-only pair stays.
@@ -24256,7 +24300,7 @@ export default function HostShellV2() {
                         line reads that. */}
                     <Grounding gap={ASK_RHYTHM.valueToWhy}>
                       {/* "All in" counts the seating sheet's gear too (lib/planCosts), as Your money does. */}
-                      estimate, all in · {perHeadText(perHeadRange(allInTotal(foodPlan, capacity).low, allInTotal(foodPlan, capacity).high, foodPlan.guests), fmt)} · {fGuestPhrase} guests{allInTotal(foodPlan, capacity).gearHigh > 0 ? ' · seating & gear included' : ''}
+                      estimate, all in · {perHeadFor(allInTotal(foodPlan, capacity).low, allInTotal(foodPlan, capacity).high, event, fmt, (() => { try { return sizingRange(event); } catch { return null; } })())}{allInTotal(foodPlan, capacity).gearHigh > 0 ? ' · seating & gear included' : ''}
                     </Grounding>
                     {/* BOTH MONEY TRUTHS, NEITHER PRETENDING TO BE THE OTHER.
                         Host ruling 2026-09-24 ("do one of each") after the review
@@ -25421,17 +25465,22 @@ export default function HostShellV2() {
                         // money paid. It says it is an estimate, and that it is bought.
                         const boughtEst = got && !real && !withDish && !it.added && !it.skipped && !storeLeads
                           ? (it.locked != null ? Number(it.locked) : Math.round(((Number(it.low) || 0) + (Number(it.high) || 0)) / 2)) : null;
+                        // AN ESTIMATED ROW SAYS THE FIGURE ITS TOTALS COUNT (budget audit
+                        // class J, owner-approved 12/5/2026): "$20–$80 est." skipped as
+                        // "$50 off". It reads "about $50 ($20–$80) est." now, one number
+                        // when both ends match, the mark after the figure (class F).
+                        const estText = !it.added && it.locked == null && foodPlan.hasRealCount && fig.count > 0 ? lineFigureText(it, shopStoreTotals, fmt) : null;
                         const priceMain = storeLeads && it.locked == null ? fmt(fig.count)
-                          : boughtEst != null && boughtEst > 0 ? 'est. ' + fmt(boughtEst)
+                          : boughtEst != null && boughtEst > 0 ? fmt(boughtEst) + ' est.'
                           : withDish ? withDish
                           : it.locked != null
                           ? fmt(it.locked)
                           : it.added
                             ? (it.low > 0 ? fmt(it.low) : (it.owner ? 'bringing it' : 'no cost yet'))
-                            : (foodPlan.hasRealCount ? fmt(it.low) + '–' + fmt(it.high) : '—');
+                            : (estText || '—');
                         const priceSub = storeLeads && it.locked == null ? (got ? 'bought · ' : '') + storeName
                           : boughtEst != null && boughtEst > 0 ? 'bought' : withDish ? null : real ? (paidFromReceipt(event, it.id) ? 'from your receipt' : 'you paid')
-                          : (it.added && it.locked == null) || priceMain === '—' ? null : 'est.';
+                          : (it.added && it.locked == null) || priceMain === '—' || priceMain === estText ? null : 'est.';
                         // In a run at the store she priced, a line with a shelf price
                         // leads with that store's product and price (render f-3).
                         const runLead = shopStore === PRICED_RUN && shelf;
@@ -27512,10 +27561,11 @@ export default function HostShellV2() {
               try { swapPick = recovery && recovery.status === 'recovery_available' ? pickDroppableBudgetRow(event, foodPP.priceFactor) : null; } catch { swapPick = null; }
               // ONE BASIS: EXPECTED (owner ruling 11/22/2026, audit 2 D-03): the
               // star reads what the hero copy, the ledger and After read.
-              const left = expectedHeadroom(money);
-              // Each money number has one name (lib/moneyFigures, cause 3): the star
-              // is the ROOM in the budget, and what she still has to pay is said too.
+              // Each money number has one name and one value (lib/moneyFigures,
+              // cause 3; budget audit A–E): the star is the ROOM in the budget,
+              // by its kind, and the parts below add up to what it is measured on.
               const mf = moneyFigures(money);
+              const left = mf.headroom;
               return (
                 <>
                   {/* PRINCIPLES REDESIGN (host directive): summary before detail —
@@ -27542,26 +27592,22 @@ export default function HostShellV2() {
                     const over = left != null && left < 0;
                     const hcState = heroCopy && heroCopy.state;
                     const warmSub = !heroCopy ? null
-                      : hcState === 'over' ? [heroCopy.line, heroCopy.caveat].filter(Boolean).join(' ')
+                      : hcState === 'over' ? ['Review costs before adding more commitments.', heroCopy.caveat].filter(Boolean).join(' ')
                       : hcState === 'near' ? [heroCopy.title, heroCopy.caveat].filter(Boolean).join(' ')
                       : hcState === 'waiting' ? [heroCopy.title, heroCopy.line, heroCopy.caveat].filter(Boolean).join(' ')
                       : heroCopy.caveat || null;
                     return (
                     <SheetHero
                       eyebrow={headroomLabel(mf) + (money.expectedEstimated > 0 ? ' (est.)' : '')}
-                      star={fmt(Math.abs(left || 0))}
+                      star={moneyText(mf, 'headroom')}
                       tone={over ? 'danger' : hcState === 'near' ? 'warn' : 'ok'}
                       sub={warmSub}
                       grounding={<>
-                        {/* The sheet states the estimated share of BOTH numbers
-                            (app-wide estimate pass, 2026-07-29). "Spoken for" is
-                            a mixture — real spend plus every not-yet-bought term
-                            — and this is the surface that exists to be honest
-                            about money, so it says so in full rather than
-                            leaving the host to infer it from the rows. */}
-                        <b>{fmt(money.expected)}</b> expected{money.expectedEstimated > 0 ? (money.expectedEstimated >= money.expected ? ' (est.)' : ` (${fmt(money.expectedEstimated)} est.)`) : ''} · <b>{fmt(money.spokenFor)}</b> spoken for, of a <b>{fmt(money.planned)}</b> budget{money.spent ? <> · <b>{fmt(money.spent)}</b> actually spent{money.spentEstimated > 0 ? (money.spentEstimated === money.spent
-                          ? <> — all of it still estimated</>
-                          : <> (<b>{fmt(money.spentEstimated)}</b> of it still estimated)</>) : null}</> : null} · <b>{fmt(mf.leftToSpend)}</b> {MONEY_LABELS.leftToSpend.toLowerCase()}{guestPhrase ? ' · sized for ' + guestPhrase : ''}.
+                        {/* ONE SENTENCE, PARTS THAT ADD UP (budget audit class D,
+                            owner-approved 12/5/2026): "$509.50 expected · $250
+                            spoken for · $141.50 actually spent · $368 still to
+                            pay" was four figures that summed to nothing. */}
+                        {moneyPartsLine(mf)}{guestPhrase ? ' Sized for ' + guestPhrase + '.' : ''}
                       </>}
                     />
                     );
@@ -27583,59 +27629,38 @@ export default function HostShellV2() {
                       does not clip: the track turns and the overspend is stated, because a
                       bar pinned at 100% would hide exactly the fact that matters most. */}
                   {money.planned > 0 && (() => {
-                    const planned = money.planned;
-                    const spent = Math.max(0, Math.round(money.spent || 0));
-                    const committed = Math.max(0, Math.round(money.committed || 0));
-                    const pledged = Math.max(0, committed - spent);   // spoken for, not yet paid
-                    const over = committed > planned;
-                    const scale = over ? committed : planned;         // over-budget rescales, never clips
-                    const pct = (n) => scale > 0 ? Math.max(0, Math.min(100, (n / scale) * 100)) : 0;
-                    const free = Math.max(0, planned - committed);
+                    // THE ONE BAR MODEL (budget audit class A, owner-approved
+                    // 12/5/2026): spent, booked and still estimated, on the
+                    // budget's scale, and what is left is budget − expected, the
+                    // star's own figure. It had a left of its own, budget −
+                    // committed ("$308 of $600 not yet spent or booked" under a
+                    // $90 star). Over budget the scale is the expected cost and
+                    // the budget is the line inside it, where everything past it
+                    // IS the overspend; it never clips.
+                    // Money gone is the brighter steel, booked the dimmer one
+                    // (2026-07-30), and still estimated is the steel tint with
+                    // a steel edge, so it reads on the track on its own.
+                    const bar = moneyBar(mf, { estimated: money.expectedEstimated > 0 });
+                    if (!bar) return null;
+                    const FILL = { spent: bar.over ? 'var(--danger)' : 'var(--steel-soft)', booked: bar.over ? 'var(--danger-solid)' : 'var(--steel)', estimated: 'var(--steel-tint)' };
+                    const pct = (x) => Math.max(0, Math.min(100, x));
                     return (
                       <div style={{ margin: '2px 0 var(--sp-4)' }}>
-                        <div className="mbar" role="img"
-                          aria-label={`${fmt(spent)} spent, ${fmt(pledged)} booked and not yet paid, of a ${fmt(planned)} budget`}>
-                          {/* TWO SOLID VALUES, NOT A COLOUR AND ITS TINT (fixed 2026-07-30 after
-                              looking at it at 2.4x). The pledged segment was --steel-tint: a 16%
-                              alpha fill, which is a CHIP BACKGROUND token — it exists to sit behind
-                              text, and as a standalone data mark on the #25262A track it was
-                              invisible. The bar read as an empty track with a grey nub, and was
-                              indistinguishable from the allocation bars directly beneath it.
-                              A chart fill has to be legible on its own, so the two segments are now
-                              separated by VALUE: money actually gone is the brighter tone, money
-                              spoken for but not yet paid is the dimmer one. Reading brightness as
-                              "how real is this" needs no legend to guess at. */}
-                          <i style={{ width: pct(spent) + '%', background: over ? 'var(--danger)' : 'var(--steel-soft)' }} />
-                          <i style={{ width: pct(pledged) + '%', background: over ? 'var(--danger-solid)' : 'var(--steel)' }} />
-                          {/* THE BUDGET LINE MATTERS MOST WHEN IT HAS BEEN CROSSED (fixed
-                              2026-07-30). It used to render only while headroom existed, on
-                              the reasoning that an over-budget track "states it instead" —
-                              it does not. Rescaling to `committed` means the segments always
-                              sum to exactly 100%, so the over state drew a completely full
-                              red bar with nothing marking where the ceiling had been: the
-                              chart carried no proportion at all and the overspend survived
-                              only as text. Now the line sits at the ceiling in both states —
-                              at the right edge while there is room, and inside the bar once
-                              there is not, where everything past it IS the overspend. */}
-                          {(over || free > 0) && (
-                            <span className={'mbar-line' + (over ? ' is-over' : '')}
-                              style={{ left: over ? (planned / committed) * 100 + '%' : '100%' }} />
-                          )}
+                        <div className="mbar" role="img" aria-label={bar.key}>
+                          {bar.segments.map((g) => <i key={g.key} data-mbar-seg={g.key} style={{ width: pct(g.pct) + '%', background: FILL[g.key], ...(g.key === 'estimated' ? { boxShadow: 'inset 0 0 0 1px var(--steel-soft)' } : null) }} />)}
+                          <span className={'mbar-line' + (bar.over ? ' is-over' : '')} style={{ left: pct(bar.linePct) + '%' }} />
                         </div>
                         <div className="mbar-key">
-                          {/* The key swatches must be the SAME values the bar paints, or the legend
-                              explains a chart the host is not looking at. */}
-                          <span><i className="mbar-dot" style={{ background: over ? 'var(--danger)' : 'var(--steel-soft)' }} />{fmt(spent)} spent</span>
-                          {/* UX_11 rule 12: "spoken for" is one figure on this card (the
-                              committed total in the line above). This segment is the
-                              part of it not paid yet, so it says that. */}
-                          {pledged > 0 && <span><i className="mbar-dot" style={{ background: over ? 'var(--danger-solid)' : 'var(--steel)' }} />{fmt(pledged)} booked, not yet paid</span>}
-                          <span className="mbar-cap">{over ? fmt(committed - planned) + ' over ' + fmt(planned) : fmt(free) + ' of ' + fmt(planned) + ' ' + MONEY_LABELS.unpledged}</span>
+                          {/* The key swatches are the SAME values the bar paints. */}
+                          {bar.parts.map((p) => <span key={p.key} data-mbar-part={p.key}>{FILL[p.key] ? <i className="mbar-dot" style={{ background: FILL[p.key] }} /> : null}{p.text}</span>)}
+                          <span className="mbar-cap">{bar.cap}</span>
                         </div>
                       </div>
                     );
                   })()}
-                  <p className="grounding"><b>{fmt(spend.expected || 0)}</b> expected in total, including estimates for things not bought or booked yet. “Spoken for” counts only what you’ve committed to, so the final bill can still change.</p>
+                  {/* The note says what the bar's words mean (class B): no "spoken for". */}
+                  {money.planned > 0 ? <p className="grounding" data-money-note>{MONEY_BAR_NOTE}</p>
+                    : <p className="grounding"><b>{moneyText(mf, 'expected')}</b> expected in total, including estimates for things not bought or booked yet.</p>}
                   {spend.priceSources ? <p className="grounding" data-testid="price-sources">{spend.priceSources.text}</p> : null}
                   {(spend.moneyDiscrepancies || []).length > 0 && (
                     <div className="card" role="note">
@@ -27772,7 +27797,7 @@ export default function HostShellV2() {
                               onClick={r.go} aria-label={'Open ' + r.label}>
                               <div className="line" style={{ padding: '0 0 5px' }}>
                                 <span>{r.label} <span className="chev" aria-hidden="true" style={{ position: 'static', color: 'var(--faint)' }}>›</span></span>
-                                <span className="amt">{r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) ? '~' : ''}{fmt(r.est)} <span className="of">{r.source === 'vendor' ? 'Vendor record' : r.source === 'budget' ? 'Your budget line' : ['crabs', 'lodging'].includes(r.kind) ? 'Your price' : r.fromList ? 'From your shopping list' : 'Estimated'}</span></span>
+                                <span className="amt">{formatMoney(r.est, { estimate: r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) })}{r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) ? ' est.' : ''} <span className="of">{r.source === 'vendor' ? 'Booked price' : r.source === 'budget' ? 'Added by you' : ['crabs', 'lodging'].includes(r.kind) ? 'Your price' : r.fromList ? 'From your shopping list' : ''}</span></span>
                               </div>
                               {/* The 4% floor keeps a small-but-real category findable. It must
                                   not apply to a category costing nothing: while the fill was

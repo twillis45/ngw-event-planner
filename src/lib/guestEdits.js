@@ -31,8 +31,8 @@ export const nameLines = (text) => String(text || '').split('\n').map((x) => x.t
 
 // ─── CONTACT COMES WITH THE NAME (owner, 12/5/2026: "For guest workflow
 // inputting contact info should come with or around inputting the names") ───
-// One guest per line: the name, then an email or phone, split by a comma, a tab
-// or a semicolon. A part is contact only when it has an @ (an email) or is only
+// One guest per line: the name, then an email or phone, split by a comma, a tab,
+// a semicolon or (peelContact) only a space. A part is contact only when it has an @ (an email) or is only
 // phone characters with 7 or more digits; every other part stays the name, so
 // "Smith, John" is still a name. Contact is saved in its stored form
 // (lib/contactFormat); one that doesn't look right is kept as typed, with its
@@ -40,11 +40,31 @@ export const nameLines = (text) => String(text || '').split('\n').map((x) => x.t
 const PHONE_CHARS = /^[\d\s().+-]+$/;
 const contactPart = (s) => (s.includes('@') && !/\s/.test(s) ? 'email' : PHONE_CHARS.test(s) && normalizePhone(s).length >= 7 ? 'phone' : null);
 
+// With only a space before it (live check of v2026.12.05.15: "Ana Diaz
+// ana@example.com" saved as one name): a part's last word when it is an email,
+// or its trailing words when they are all phone characters and the same
+// contactPart rule calls them a phone (7 or more digits), so "Table 4" and
+// "Mary Ann Lee" stay whole. Peeled from the end, at most an email and a phone.
+function peelContact(part) {
+  const words = part.split(/\s+/);
+  const found = [];
+  for (let round = 0; round < 2 && words.length > 1; round += 1) {
+    let k = words.length;
+    while (k > 1 && PHONE_CHARS.test(words[k - 1])) k -= 1;
+    const tail = contactPart(words[words.length - 1]) === 'email' ? words.length - 1 : contactPart(words.slice(k).join(' ')) === 'phone' ? k : -1;
+    if (tail < 1) break;
+    found.unshift(words.splice(tail).join(' '));
+  }
+  return { rest: words.join(' '), found };
+}
+
 /** What one typed line says: { name, email, phone, problem }. */
 export function guestLine(line) {
   const out = { name: '', email: '', phone: '', problem: null };
   const name = [];
-  for (const part of String(line || '').split(/[,\t;]/).map((x) => x.trim()).filter(Boolean)) {
+  const parts = String(line || '').split(/[,\t;]/).map((x) => x.trim()).filter(Boolean)
+    .flatMap((part) => (contactPart(part) ? [part] : (({ rest, found }) => [rest, ...found])(peelContact(part))));
+  for (const part of parts) {
     const k = contactPart(part);
     if (k === 'email') { if (!out.email) { out.email = cleanEmail(part); out.problem = out.problem || emailProblem(out.email); } }
     else if (k === 'phone') { if (!out.phone) { out.phone = phoneForStore(part); out.problem = out.problem || phoneProblem(out.phone); } }

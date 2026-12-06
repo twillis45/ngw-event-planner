@@ -12,6 +12,14 @@
 // per-person guides; the DMV crab-house survey crab_size already cites) so a cost factor's
 // ratio claim can be GROUNDED. Same discipline as the other axes: researched only with real
 // cited sources, nothing invented. Factors reference these ids from their costFactorProvenance.
+//
+// `storeKind` (12/5/2026, on every source a protein line cites): the kind of store the
+// price was read at. grocery = supermarket shelves, circulars, BLS/USDA retail averages and
+// the Farm Bureau survey; butcher = butcher shops, meat markets, independent meat producers;
+// warehouse = Costco and other clubs; wholesale = market and commodity indexes; other =
+// restaurants, caterers, or a mix that cannot be told apart. A protein line's `priceBase`
+// is 'grocery' only when every source it cites is grocery
+// (aGroceryPricedLineIsNotMarkedUp.test.js).
 
 export const COST_SOURCES = {
   // ── BALLPARK SNACKS — hot dogs, peanuts, Cracker Jack (registered 2026-09-13) ─
@@ -232,12 +240,14 @@ export const COST_SOURCES = {
   'charcuterie-ica-2026': {
     org: 'International Charcuterie Association, "The Ultimate Charcuterie Board Price Guide" (fetched)',
     url: 'https://charcuterieassociation.com/charcuterie-board-price/',
+    storeKind: 'other',
     fetched: '2026-08-15',
     claim: 'Per pound 2026 — cheese: budget $5-15, crowd-pleasers $10-25, hard $10-30, soft $8-25, artisanal $20-40, blue $15-40. Meats: mortadella $8-20, salami $10-25, capicola $15-30, prosciutto $25-40. Accompaniments: fresh fruit $1-5, nuts $5-15, olives $5-15. Serving norm 2-4 oz meat and cheese per person plus 1-2 oz other. CATERED boards price per person or per board, not per pound: $15-50 per person; small (2-4) $40-60, medium (6-10) $80-120, large (12-20) $150-250.',
   },
   'charcuterie-grocery-2026': {
     org: 'US grocery specialty-cheese and cured-meat averages, via charcuterie pricing guides (listing — figures read from search results)',
     url: 'https://homebodyeats.com/charcuterie-board-pricing/',
+    storeKind: 'grocery',
     fetched: '2026-08-15',
     claim: 'US grocery averages: specialty cheese ~$15/lb, charcuterie meats ~$20/lb. A DIY medium board for 5-15 people runs $50-120 in ingredients. Ready-made boards from a cheese shop run $85 (small) to $285 (extra large), or ~$15 per person with a $120 minimum.',
   },
@@ -397,12 +407,14 @@ export const COST_SOURCES = {
   'ribs-retail-2026': {
     org: 'Eat Healthy 365 — "Average Price for Ribs (2026): A Complete Guide" (fetched)',
     url: 'https://eathealthy365.com/how-much-do-ribs-cost-a-detailed-price-breakdown/',
+    storeKind: 'grocery',
     fetched: '2026-08-16',
     claim: 'Per pound 2026 for raw pork ribs: baby back $5.00-8.00; untrimmed spareribs $3.50-5.50; St. Louis-style (trimmed spareribs) $4.50-7.00. Sale benchmarks: baby back under $4.50, spareribs under $3.00, St. Louis under $4.00 are good prices. Independently confirms the grocery tier that the Costco guide contrasts against.',
   },
   'chicken-retail-2026': {
     org: 'Cook Answers — "What Is the Price of Chicken Thighs? Your 2026 Cost Guide" (fetched)',
     url: 'https://cookanswers.com/what-is-the-price-of-chicken-thighs/',
+    storeKind: 'grocery',
     fetched: '2026-08-16',
     claim: 'Per pound 2026: bone-in skin-on chicken thighs $1.50-3.00; boneless skinless $3.00-5.80; fresh thighs overall $1.50-5.80 with most grocery options $1.90-4.50. Big-box and warehouse chains undercut supermarkets by $0.40-1.00/lb on family packs — an independent confirmation of both the bone-in floor and the warehouse-to-grocery spread.',
   },
@@ -678,24 +690,28 @@ export const COST_SOURCES = {
   'fish-retail-2026': {
     org: 'Walmart frozen fish fillet listings with unit pricing, 2026 (listing - figures read from search results)',
     url: 'https://www.walmart.com/c/kp/fish-fillet',
+    storeKind: 'grocery',
     fetched: '2026-08-18',
     claim: 'Frozen fillets at retail 2026: Great Value wild-caught Pacific whiting 2lb $8.72 (27.3 cents an ounce, about $4.36/lb); Great Value skinless catfish 2lb $14.72 (46.0 cents an ounce, about $7.36/lb). Foodservice cases price far higher per pound than a consumer bag.',
   },
   'catfish-market-2026': {
     org: 'Selina Wamucii US catfish market prices, updated monthly (listing - figures read from search results)',
     url: 'https://www.selinawamucii.com/insights/prices/united-states-of-america/catfish/',
+    storeKind: 'wholesale',
     fetched: '2026-08-18',
     claim: 'US catfish $2.47/kg ($1.12/lb) as of June 2026. That is the FARM-GATE or market figure, not a retail fillet price - the same fish is about $7.36/lb as a frozen consumer fillet, and the gap is processing and packaging rather than a bargain.',
   },
   'shrimp-market-2026': {
     org: 'Selina Wamucii US shrimp and prawn market prices, updated monthly (listing - figures read from search results)',
     url: 'https://www.selinawamucii.com/insights/prices/united-states-of-america/shrimps-prawns/',
+    storeKind: 'wholesale',
     fetched: '2026-08-18',
     claim: 'US shrimp and prawns $8.46 per pound as of June 2026.',
   },
   'crawfish-sack-2026': {
     org: 'US live-crawfish retailers and price trackers, 2026 (listing - figures read from search results)',
     url: 'https://latestcost.com/crawfish-cost-per-pound/',
+    storeKind: 'other',
     fetched: '2026-08-18',
     claim: 'Live crawfish 2026, sold by the sack at 30-35lb: $3.00/lb field run (about $90 a sack), $3.25/lb sack-only, and $3.99/lb at 30+lb rising to $4.99/lb for smaller quantities. The Crawfish App average is $3.75/lb live and $6.19/lb BOILED - boiled is a prepared product and costs roughly two thirds more. Louisiana prices move week to week through the season, which is why public price trackers exist for this commodity.',
   },
@@ -766,6 +782,7 @@ export const COST_SOURCES = {
   'bls-staples-2026': {
     org: 'US Bureau of Labor Statistics CPI Average Price Data via FRED — white long-grain rice (APU0000701312) and dried beans, any type (APU0000714233), with other June 2026 staples (listing - figures read from search results)',
     url: 'https://fred.stlouisfed.org/series/APU0000714233',
+    storeKind: 'grocery',
     fetched: '2026-08-18',
     claim: 'BLS US city average: white long-grain uncooked rice $1.09/lb (June 2026); dried beans, any type, all sizes $1.704/lb (February 2026). Other June 2026 staples for context: eggs $2.14 a dozen, ground beef $6.83/lb, chicken breast $4.18/lb, milk $4.32 a gallon. Organic heirloom dried beans are a premium tier at $4.00-6.50/lb and are not this series.',
   },
@@ -957,6 +974,7 @@ export const COST_SOURCES = {
   'brisket-raw-2026': {
     org: 'USDA AMS Weekly Grocery Store Beef Feature Activity (AMS_3228, 2026-08-14) with two BBQ industry price guides (all fetched)',
     url: 'https://www.ams.usda.gov/mnreports/AMS_3228.pdf',
+    storeKind: 'other',
     fetched: '2026-08-18',
     claim: 'RAW whole-packer brisket 2026, per pound of raw weight. USDA AMS advertised feature: $5.99/lb this week across 189 stores (Choice and ungraded alike), against $4.57 last week and $5.06 last year; brisket FLAT is dearer at $7.79-11.08. Warehouse and grocery everyday pricing runs below that: Choice $3.00-4.00 at the clubs, $3.50-5.00 at grocery; Prime $4.00-6.00; local butchers $5.00-7.00; online $9.00-12.00. FINISHED SMOKED BRISKET FROM A RESTAURANT IS A DIFFERENT PRODUCT at $14.50-40/lb, roughly 3-7x the raw packer.',
   },
@@ -975,6 +993,7 @@ export const COST_SOURCES = {
   'brunch-prepared-2026': {
     org: 'Target, Instacart and two catering counters for quiche, tea sandwiches and lasagna (all fetched)',
     url: 'https://kenricks.com/market/assorted-triangle-tea-sandwich-tray/',
+    storeKind: 'other',
     fetched: '2026-08-18',
     claim: 'Prepared brunch items 2026. MINI QUICHE: a 12-count 6.25oz pack $5.99 ($0.50 a piece); a 72-count warehouse pack $23.50 on a delivery platform ($0.33 a piece, platform markup included). TEA SANDWICHES: a 40-triangle deli tray $39.99 serving 15-20 ($1.00 a piece) against a specialist tea caterer at $180.00 for 60 ($3.00 a piece) - a 3x spread that is real product differentiation, not noise. VEGETABLE LASAGNA: $5.40-10.59 a pound across brands ($12.99 for 26oz, $10.79 for 32oz, $6.29 for 9.5oz); NO fetched source stated a serving count, so no per-serving figure can be derived without inventing a portion.',
   },
@@ -1144,6 +1163,7 @@ export const COST_SOURCES = {
   'deli-prepared-meat-2026': {
     org: 'Schneiders Quality Meats (Waterloo, IL) deli counter and Corti Brothers (Sacramento, CA) catering menu (both fetched)',
     url: 'https://schneidersqualitymeats.com/store/product/deli-sliced-store-made-roast-beef',
+    storeKind: 'butcher',
     fetched: '2026-08-18',
     claim: 'PREPARED deli meat 2026: store-made cooked roast beef, deli-sliced, $14.99/lb. Meat trays serving 8-25 people run $89.99-119.99, i.e. $4.80-11.25 a head - those publish head counts but no weights, so no per-pound figure derives from them. This is cooked and sliced product, not raw meat: the same animal as a $2.25/lb spiral ham is a different purchase once a deli has cooked and cut it.',
   },
@@ -1159,6 +1179,7 @@ export const COST_SOURCES = {
   'bbq-perpound-2026': {
     org: 'Q Southern BBQ, "BBQ by the Pound" menu (fetched; re-fetched 2026-11-20)',
     url: 'https://qsouthernbbq.com/bbq-by-the-pound',
+    storeKind: 'other',
     fetched: '2026-08-18',
     claim: 'Smoked BBQ by the pound 2026, on COOKED weight. AT THIS URL (Q Southern BBQ): pulled pork $18, brisket $22, St. Louis ribs $27 a full rack. NOT AT THIS URL, no URL recorded and not re-found 2026-11-20 (attributed to Jim \'N Nick\'s Bar-B-Q): pulled pork $17.99, brisket $34.49 - a divergence from $22 of more than half, and NOT a figure to average - turkey breast $19.99, sausage $15.99, pulled chicken $18.99, ribs $29.99 a rack.',
   },
@@ -1516,12 +1537,14 @@ export const COST_SOURCES = {
   'buns-kroger-2026': {
     org: 'Kroger hamburger and hot dog bun listings with unit pricing, 2026 (listing - figures read from search results)',
     url: 'https://www.kroger.com/q/hot+dog+bun+8+pack',
+    storeKind: 'grocery',
     fetched: '2026-08-18',
     claim: 'Kroger 8-count bun packs August 2026: Private Selection sweet Hawaiian hot dog buns 17oz $3.99 (from $5.49, $0.31/oz); Kroger CARBmaster Hawaiian hamburger buns 14oz $3.99 (from $5.49, $0.40/oz); Artesano potato hot dog buns 16oz $3.99. At 8 to a pack that is about $0.50 a bun on promotion and about $0.69 at the undiscounted price.',
   },
   'buns-walmart-2026': {
     org: 'Walmart bun listings with per-ounce unit pricing, 2026 (listing - figures read from search results)',
     url: 'https://www.walmart.com/browse/food/buns/976759_976779_5829009',
+    storeKind: 'grocery',
     fetched: '2026-08-18',
     claim: 'Walmart Loves hamburger buns 8-pack $4.64 (30.9 cents an ounce), about $0.58 a bun. Typical 8-packs run $3.99-4.64 across brands and styles - brioche, Hawaiian and potato buns price above plain white.',
   },
@@ -1576,60 +1599,70 @@ export const COST_SOURCES = {
   'collards-wholesale-2026': {
     org: 'Tridge global fresh collard greens price index (listing - figures read from search results)',
     url: 'https://dir.tridge.com/prices/fresh-collard-greens',
+    storeKind: 'wholesale',
     fetched: '2026-08-18',
     claim: 'Global wholesale fresh collard greens ranged from $0.31 to $1.26 per pound over the four weeks to mid-August 2026.',
   },
   'collards-retail-2026': {
     org: 'US collard greens retail and wholesale listings, July 2026 (listing - figures read from search results)',
     url: 'https://www.foodomarket.com/en-us/products/fresh-fruits-and-vegetables/green-collard',
+    storeKind: 'other',
     fetched: '2026-08-18',
     claim: 'Collard greens 2026: NYC wholesale $2.16 per count as of 2026-07-07, with a 12-month case range of $19.95-26.95 and a typical week near $24.95. At retail, $2.28/lb at Giant Eagle and $4.00 a bunch at a university farm stand; frozen is dearer at $5.00 a pound.',
   },
   'wings-extension-2026': {
     org: 'Alabama Cooperative Extension System, "Chicken Wings Market Starts Strong in 2026" - land-grant extension market report (fetched)',
     url: 'https://www.aces.edu/blog/topics/farm-management/chicken-wings-market-starts-strong-in-2026/',
+    storeKind: 'wholesale',
     fetched: '2026-11-25',
     claim: 'Chicken wings 2026: wholesale started the year below $1.00/lb and has risen to slightly above $1.10/lb as of early February. Southeast retail average for conventional fresh party wings is $2.49/lb, with IQF (frozen) slightly higher at $2.67/lb.',
   },
   'wings-retail-2026': {
     org: 'US chicken-wing retail pricing guide, 2026 (listing - figures read from search results)',
     url: 'https://latestcost.com/average-cost-chicken-wings-what-determines-pricing-how-much/',
+    storeKind: 'grocery',
     fetched: '2026-08-18',
     claim: 'Retail chicken wings 2026 run $2.50-5.00/lb. Frozen average $2.50-3.50/lb; fresh and organic reach $4.50/lb and above. Walmart frozen bulk is $2.67/lb for an 8lb bag against $3.21/lb for a 4lb bag - the bulk discount is real but small.',
   },
   'salmon-market-2026': {
     org: 'Selina Wamucii US salmon market prices, updated monthly (fetched)',
     url: 'https://www.selinawamucii.com/insights/prices/united-states-of-america/salmon/',
+    storeKind: 'wholesale',
     fetched: '2026-08-18',
     claim: 'US salmon June 2026: retail estimated US$10.78/kg (US$4.89/lb), wholesale estimated US$10.91/kg (US$4.95/lb). ATLANTIC salmon specifically is far higher at US$29.21/kg (US$13.25/lb). Tracking began June 2026 so no month-over-month or year-over-year comparison exists yet.',
   },
   'salmon-retail-2026': {
     org: 'US salmon retail price guides, 2026 (listing - figures read from search results)',
     url: 'https://latestcost.com/salmon-cost-per-pound-price-u-s-shoppers/',
+    storeKind: 'grocery',
     fetched: '2026-08-18',
     claim: 'Farmed Atlantic salmon at grocery 2026: fresh fillet $8-12/lb (an alternative guide says $9-13); frozen store-brand fillet $5.50-7.50/lb. Regional discounts or surcharges move the per-pound price 5-15%, and price varies by cut - fillet against portion against whole.',
   },
   'ham-usda-2026': {
     org: 'USDA weekly retail report, quoted in 2026 Easter ham price coverage (listing - figures read from search results)',
     url: 'https://www.aol.com/articles/much-more-paying-ham-easter-185621001.html',
+    storeKind: 'grocery',
     fetched: '2026-08-18',
     claim: 'USDA retail report: the average price of a conventional bone-in spiral-sliced half ham across 30,425 US stores was $2.25/lb for the week of March 30, 2026. This is an Easter-week average, when ham is promoted heavily.',
   },
   'ham-retailer-2026': {
     org: 'US grocery ham price roundups, Easter 2026 (listing - figures read from search results)',
     url: 'https://thecouponproject.com/best-ham-prices-at-grocery-stores/',
+    storeKind: 'grocery',
     fetched: '2026-08-18',
     claim: 'Bone-in spiral ham by retailer, Easter 2026 PROMOTIONAL pricing: Kroger and Meijer store brand $0.85/lb; Albertsons Cooks and Wegmans (rewards) $1.19/lb; Aldi Appleton Farms $1.49/lb; Walmart Sugardale whole ham about $2.00/lb; Whole Foods bone-in half ham about $5.60/lb with a Prime discount. The $0.85 floor is a holiday loss-leader, not a year-round shelf price.',
   },
   'sausage-butcher-2026': {
     org: 'Wilson Beef Farms smoked kielbasa - fetched product page with an explicit per-pound price',
     url: 'https://www.wilsonbeeffarms.com/product/smoked-kielbasa/',
+    storeKind: 'butcher',
     fetched: '2026-08-18',
     claim: 'Smoked kielbasa from a working butcher is $5.89 per pound (page states "Price per pound $5.89"), local pickup, prices subject to change.',
   },
   'sausage-producer-2026': {
     org: 'US smoked-sausage producer listings, 2026 (listing - figures read from search results)',
     url: 'https://ramcountrymeats.colostate.edu/product/smoked-polish-kielbasa-sausage/',
+    storeKind: 'butcher',
     fetched: '2026-08-18',
     claim: 'Smoked kielbasa per pound 2026 across independent producers: RAM Country Meats $5.49, Wilson Beef Farms $5.89, Full Quiver Farm $11.25 at the artisanal end. Andouille is carried by specialty butchers but is rarely listed at a standardised per-pound price, and major grocery chains sell these by package weight rather than per pound.',
   },
@@ -1824,6 +1857,7 @@ export const COST_SOURCES = {
   'usda-meat-2026': {
     org: 'USDA ERS Meat Price Spreads / U.S. BLS retail food prices',
     url: 'https://www.ers.usda.gov/data-products/meat-price-spreads',
+    storeKind: 'grocery',
     fetched: '2026-11-25',
     claim: 'BLS retail via the ERS retail-price file (updated 2026-11-10), October 2026: ground beef $6.76/lb, all pork chops $4.18/lb, boneless chicken breast $4.10/lb, whole chicken $2.03/lb, bone-in chicken legs $1.75/lb. Earlier reading, US retail, 2026: all-fresh beef ~$9.64/lb (record, +13% YoY); ground beef ~$5.63–6.83/lb; brisket ~$4.50/lb (range $2.50–8); pork chops ~$4.33/lb; chicken is the most affordable meat; premium beef cuts (ribeye ~$14.24/lb, strip ~$13.56/lb) run ~2–3x chicken — so a brisket/steak upgrade over a chicken/ribs base raises protein cost materially.',
   },
@@ -1853,6 +1887,7 @@ export const COST_SOURCES = {
   'costco-pork-2026': {
     org: 'Red Table Meats (Costco pork rib pricing) + Eat Like No One (Costco pork guide)',
     url: 'https://redtablemeats.com/fresh-meat/pork/how-much-are-pork-ribs-at-costco/',
+    storeKind: 'warehouse',
     corroboratingUrl: 'https://www.eatlikenoone.com/costco-pork-guide.htm',
     fetched: '2026-08-07',
     claim: 'Raw pork ribs cost ~$3–4/lb at Costco, $4–5+/lb at grocery, and more at a butcher or for pre-marinated. Bone-in runs heavy — plan ~half a rack per serious eater; smoke cuts ~30–40% of raw weight.',
@@ -1860,6 +1895,7 @@ export const COST_SOURCES = {
   'costco-chicken-2026': {
     org: 'Eat Like No One (Costco chicken prices) + CostcoFDB (Costco chicken price guide)',
     url: 'https://www.eatlikenoone.com/chicken-prices-at-costco.htm',
+    storeKind: 'warehouse',
     corroboratingUrl: 'https://costcofdb.com/the-complete-guide-to-costcos-chicken-prices-tips-and-hacks-costco-guides',
     fetched: '2026-08-07',
     claim: 'Bone-in chicken costs ~$1.79/lb (thighs) or ~$0.99/lb (drumsticks) at Costco; $3–5/lb at grocery; ~$0.50/lb more pre-marinated.',
@@ -1867,6 +1903,7 @@ export const COST_SOURCES = {
   'costco-groundbeef-2026': {
     org: 'Beyond Forest (Costco meat price list 2025) + The Kitchn (Kirkland 90/10 ground beef review)',
     url: 'https://www.beyondforest.org/post/costco-meat-prices-list-2025',
+    storeKind: 'warehouse',
     corroboratingUrl: 'https://www.thekitchn.com/costco-kirkland-90-10-ground-beef-review-23776246',
     fetched: '2026-08-07',
     claim: 'Ground beef costs $3.29/lb in bulk at Costco ($6.80/lb in packs) and $5.86–7.66/lb at grocery; chicken runs $1–2.50/lb at Costco. Hot dogs and links price below ground beef per lb.',
@@ -2097,12 +2134,14 @@ export const COST_SOURCES = {
   'chicken-bls-2026': {
     org: 'FRED (St. Louis Fed) — BLS Average Price series APU0000706111, fresh whole chicken',
     url: 'https://fred.stlouisfed.org/series/APU0000706111',
+    storeKind: 'grocery',
     fetched: '2026-08-18',
     claim: 'U.S. average retail fresh whole chicken, July 2026, $2.01/lb.',
   },
   'chicken-walmart-2026': {
     org: 'Walmart.com — Tyson All Natural Fresh Premium Young Whole Chicken',
     url: 'https://www.walmart.com/browse/food/whole-chicken',
+    storeKind: 'grocery',
     fetched: '2026-08-18',
     claim: 'Whole chicken $1.46/lb (5-7lb size), $1.32/lb (10-14lb twin pack) — a second independent source confirming chicken-bls-2026 in the same low-per-lb range for a whole bird.',
   },
@@ -2296,6 +2335,7 @@ export const COST_SOURCES = {
   'afbf-thanksgiving-2025': {
     org: 'American Farm Bureau Federation — 40th annual Thanksgiving dinner survey, November 2025 (news release fetched; volunteer shoppers in all 50 states, first week of November, best shelf prices without promotional coupons)',
     url: 'https://www.fb.org/news-release/cost-of-thanksgiving-dinner-declines',
+    storeKind: 'grocery',
     fetched: '2026-08-21',
     sourceClass: 'trade_association',
     claim: 'AFBF 2025 survey, national averages: a 16-lb frozen turkey $21.50 — $1.34/lb, down 16.3% from 2024 (fresh turkey is unpriced by the survey and its wholesale price is RISING on avian influenza). Sides: 14oz cubed stuffing mix $3.71; a dozen dinner rolls $3.56 (about $0.30 a roll); 3 lb sweet potatoes $4.00 ($1.33/lb); 1 lb frozen peas $2.03; 1-lb veggie tray $1.36; two frozen pie crusts $3.37; 30oz pumpkin pie mix $4.16; half-pint whipping cream $1.87; gallon of whole milk $3.73. The classic dinner for 10 totals $55.18.',
@@ -2335,6 +2375,7 @@ export const COST_SOURCES = {
   'turkey-shelf-2025': {
     org: 'PennLive and WRAL Smart Shopper roundups of November 2025 grocery turkey pricing — Aldi, Walmart, Giant and Lidl shelf and promotional prices (both fetched)',
     url: 'https://www.pennlive.com/food/2025/11/thanksgiving-2025-where-to-find-the-cheapest-turkeys-including-aldi-walmart-and-giant.html',
+    storeKind: 'grocery',
     fetched: '2026-08-21',
     sourceClass: 'independent',
     claim: 'Thanksgiving-season 2025 frozen whole turkey at grocery: Aldi Jennie-O $0.77/lb, Shady Brook Farms / Honeysuckle White $0.84/lb at Walmart, Butterball frozen whole $0.97-0.99/lb; smoked whole Butterball $2.29/lb. These are seasonal promotional shelf prices BELOW the AFBF survey average of $1.34/lb — the holiday-deal floor of the frozen band, not the everyday price.',
@@ -2358,6 +2399,7 @@ export const COST_SOURCES = {
   'lasagna-retail-2026': {
     org: 'Lowes Foods To Go product listing for Stouffers Vegetable Lasagna Family Size 37.5oz (fetched), with the Price Chopper listing of the same SKU and a Kroger-API record for Amys Kitchen Vegetable Lasagna Family Size 32.5oz (Kroger data last verified 2026-07-19)',
     url: 'https://shop.lowesfoods.com/products/stouffer-s-vegetable-lasagna-family-size-37-5-oz/21322',
+    storeKind: 'grocery',
     corroboratingUrl: 'https://food.rootz.global/product/0004227201396',
     fetched: '2026-09-17',
     sourceClass: 'commercial_practitioner',
@@ -2393,6 +2435,7 @@ export const COST_SOURCES = {
   'crawfish-wafb-2026': {
     org: 'WAFB 9 News (Baton Rouge), "Checking crawfish prices ahead of expected busy Easter weekend," April 3, 2026, citing The Crawfish App (fetched)',
     url: 'https://www.wafb.com/2026/04/03/checking-crawfish-prices-ahead-expected-busy-easter-weekend/',
+    storeKind: 'other',
     fetched: '2026-11-21',
     sourceClass: 'independent',
     limitations: ['single_upstream_dataset', 'regional_louisiana'],
@@ -2401,6 +2444,7 @@ export const COST_SOURCES = {
   'crawfish-wrno-2026': {
     org: 'WRNO (iHeartMedia, New Orleans), "Crawfish Prices High At Start Of Season, Expected To Drop," January 16, 2026, citing The Crawfish App (fetched)',
     url: 'https://wrno.iheart.com/content/2026-01-16-crawfish-prices-high-at-start-of-season-expected-to-drop/',
+    storeKind: 'other',
     fetched: '2026-11-21',
     sourceClass: 'independent',
     limitations: ['single_upstream_dataset', 'regional_louisiana'],
@@ -2649,6 +2693,7 @@ export const COST_SOURCES = {
   'usda-turkey-feature-2026': {
     org: 'USDA AMS Market News, "Weekly Grocery Store Turkey Feature Activity" (report 2867), dated Friday, November 20, 2026, ads running 11/14/2026-11/26/2026 (fetched)',
     url: 'https://www.ams.usda.gov/mnreports/ams_2867.pdf',
+    storeKind: 'grocery',
     fetched: '2026-11-23',
     sourceClass: 'government',
     claim: 'ADVERTISED feature prices, national, per pound, current week: smoked turkey wings $4.18 (300 stores; $3.99 the week before), smoked drumsticks $3.99 (227 stores), smoked necks $3.99 (227 stores; $3.61 the week before). Regional smoked-wing ranges run $3.99-4.79. Retailer cooked-meal bundles ran $3.44-10.99 a person, weighted average $5.33. These are ad prices, which run at or below shelf.',

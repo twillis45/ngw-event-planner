@@ -30,6 +30,12 @@ const openPath = async (kit) => {
   if ((await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
   await expect(kit.locator('[data-path]')).toBeVisible();
 };
+// Spent is said by its path step (budget audit class D, 12/5/2026: the lead
+// names the expected cost the headline is measured on, not spent and booked).
+const spentReads = async (kit, figure) => {
+  await openPath(kit);
+  await expect(kit.locator('[data-step="spent"]')).toContainText(figure === '$0' ? 'Nothing yet' : figure + ' so far');
+};
 const backToPage = async (page, kit) => {
   await page.evaluate(() => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); });
   await page.keyboard.press('Escape');
@@ -72,7 +78,7 @@ for (const vp of [[1194, 834], [390, 844]]) {
     // takes it back out; an estimate says it is one.
     test('ticking items bought on the shopping list moves spent by the list’s own total', async ({ page }) => {
       const money0 = await boot(page, vp, { ...PLAN, foodChoices: { food_style: 'Cook/grill yourself' } });
-      await expect(money0.locator('[data-part-lead]')).toContainText('$0 spent');
+      await spentReads(money0, '$0');
       await page.keyboard.press('Escape');
       await openSectionByName(page, /The spread|Food/, { settle: 700 });
       const food = page.locator('[data-parts-kit="food"]');
@@ -88,14 +94,15 @@ for (const vp of [[1194, 834], [390, 844]]) {
       expect(cart).toBeGreaterThan(0);
       const listed = await barListed(page);
       let kit = await toMoney(page);
-      await expect(kit.locator('[data-part-lead]')).toContainText(usd(cart) + ' spent');
-      await expect(kit.locator('[data-part-lead]')).toContainText('est.');
+      // Spent is its path step's now; the lead names expected (budget audit D).
+      await expect(kit.locator('[data-part-lead]')).toContainText(usd(listed) + ' expected');
       // Room left is the budget less what the list expects in all (owner
       // ruling, 12/2/2026), and says est. while any of it is.
       await expect(kit).toContainText(usd(Math.abs(300 - listed)));
       await expect(kit).toContainText('(est.)');
       await openPath(kit);
       await expect(kit.locator('[data-step="spent"]')).toContainText(usd(cart) + ' so far');
+      await expect(kit.locator('[data-step="spent"]')).toContainText('est.');
       // Untick one: it leaves spent by its own price, as the list says.
       await page.keyboard.press('Escape');
       await openSectionByName(page, /The spread|Food/, { settle: 700 });
@@ -109,7 +116,8 @@ for (const vp of [[1194, 834], [390, 844]]) {
       const cart2 = await cartTotal(page);
       expect(cart2).toBeLessThan(cart);
       kit = await toMoney(page);
-      await expect(kit.locator('[data-part-lead]')).toContainText((cart2 > 0 ? usd(cart2) : '$0') + ' spent');
+      if (cart2 > 0) { await openPath(kit); await expect(kit.locator('[data-step="spent"]')).toContainText(usd(cart2) + ' so far'); }
+      else { await openPath(kit); await expect(kit.locator('[data-step="spent"]')).toContainText('Nothing yet'); }
     });
 
     // THE OWNER'S SECOND REPRO (12/2/2026): the old sheet read "Your budget's
@@ -133,19 +141,21 @@ for (const vp of [[1194, 834], [390, 844]]) {
       const room = 300 - listed;
       const kit = await toMoney(page);
       // The part page.
-      await expect(kit.locator('[data-part-lead]')).toContainText(usd(bought) + ' spent (est., from your shopping list)');
+      // The lead names what the headline is measured on (budget audit class D, 12/5/2026).
+      await expect(kit.locator('[data-part-lead]')).toContainText(usd(listed) + ' expected against your $300 budget');
       await expect(kit).toContainText(room >= 0 ? 'Room left in your budget (est.)' : 'Expected over by (est.)');
       await expect(kit).toContainText(usd(Math.abs(room)));
       await expect(kit.locator('[data-parts="costs"], [data-part-rows="costs"]').first()).toContainText('From your shopping list');
       await openPath(kit);
       await expect(kit.locator('[data-step="cost"]')).toContainText(usd(listed));
+      await expect(kit.locator('[data-step="spent"]')).toContainText(usd(bought) + ' so far');
       // The old sheet, through "How we got this".
       await kit.locator('[data-how]').click();
       const old = page.locator('.sheet[role="dialog"]').last();
       await expect(old).not.toContainText('nothing priced yet');
-      await expect(old).toContainText(usd(listed) + ' expected (est.)');
-      await expect(old).toContainText(usd(bought) + ' actually spent');
-      await expect(old).toContainText('$0 spoken for');
+      // One sentence whose parts add up, to the cent (budget audit D, E).
+      await expect(old).toContainText(usd(listed) + ' expected: ' + usd(bought) + ' spent');
+      await expect(old).not.toContainText('spoken for');
       await expect(old).toContainText('From your shopping list');
     });
 
@@ -207,8 +217,8 @@ for (const vp of [[1194, 834], [390, 844]]) {
       await sheet.getByRole('button', { name: 'Close ' + name, exact: true }).first().click();
       await expect(sheet.locator('[data-food-open]')).toHaveCount(0);
       const kit = await toMoney(page);
-      await expect(kit.locator('[data-part-lead]')).toContainText('$26 spent');
-      await expect(kit.locator('[data-part-lead]')).not.toContainText('est.');
+      await spentReads(kit, '$26');
+      await expect(kit.locator('[data-step="spent"]')).not.toContainText('est.');
     });
 
     // A PART PRICED WITH ITS DISH never reads "$0–$0" (owner's list, 12/2/2026):
@@ -233,10 +243,11 @@ for (const vp of [[1194, 834], [390, 844]]) {
       await expect(sheet).not.toContainText('$0–$0');
     });
 
-    // THE BAR'S FREE FIGURE (coordinator ruling, 12/2/2026): "$300 of $300 not
-    // yet spoken for" beside "$188 spent" was dishonest. Free is the budget less
-    // what's spent and what's booked, and the label says both.
-    test('the old sheet’s bar: free is budget − spent − booked, “not yet spent or booked”', async ({ page }) => {
+    // THE BAR'S LEFT IS THE HEADLINE'S (budget audit class A, owner-approved
+    // 12/5/2026): "$300 of $300 not yet spoken for" and then "not yet spent or
+    // booked" were each a left of their own beside a room-left headline. Left is
+    // the budget less what the plan is expected to cost, on the bar too.
+    test('the old sheet’s bar: left is budget − expected, the headline’s figure', async ({ page }) => {
       await boot(page, vp, { ...PLAN, foodChoices: { food_style: 'Cook/grill yourself' } });
       await page.keyboard.press('Escape');
       await openSectionByName(page, /The spread|Food/, { settle: 700 });
@@ -248,12 +259,16 @@ for (const vp of [[1194, 834], [390, 844]]) {
       await page.waitForTimeout(250);
       const spent = await cartTotal(page);
       expect(spent).toBeGreaterThan(0);
+      const listed = await barListed(page);
       const kit = await toMoney(page);
       await kit.locator('[data-how]').click();
       const old = page.locator('.sheet[role="dialog"]').last();
       const cap = old.locator('.mbar-cap');
-      await expect(cap).toHaveText(usd(Math.round(300 - spent)) + ' of $300 not yet spent or booked');
-      await expect(old).not.toContainText('not yet spoken for');
+      const left = 300 - listed;
+      await expect(cap).toHaveText(left >= 0 ? usd(left) + ' left' : 'your budget $300 is the line');
+      await expect(old.locator('.mbar-key')).toContainText(usd(spent) + ' spent');
+      await expect(old).not.toContainText('spoken for');
+      await expect(old).not.toContainText('not yet spent or booked');
     });
 
     // THE RECORD PAYMENT FORM (owner, 1194, 12/2/2026): "Payment / amount"
@@ -302,9 +317,10 @@ for (const vp of [[1194, 834], [390, 844]]) {
       await expect(bar).toHaveText(/^about \$[\d,]+ still estimated$/);
       const before = await barListed(page);
       const row = (nm) => sheet.locator('.frow.food-row').filter({ has: page.locator('.f-name', { hasText: nm }) }).first();
-      // Bought, no amount: "est. $X" and "bought", never the green range.
+      // Bought, no amount: "$X est." and "bought", never the green range
+      // (the figure first, as every row prints it: budget audit J, 12/5/2026).
       await row('Chips').locator('button[aria-label="Mark Chips bought"]').click();
-      await expect(row('Chips').locator('.f-price')).toContainText(/^est\. \$\d+\s*bought$/);
+      await expect(row('Chips').locator('.f-price')).toContainText(/^\$\d+ est\.\s*bought$/);
       // Bought at an estimate is still an estimate: the bar does not move.
       await expect(bar).toHaveText(/^about \$[\d,]+ still estimated$/);
       expect(await barListed(page)).toBe(before);
@@ -336,14 +352,14 @@ for (const vp of [[1194, 834], [390, 844]]) {
 
     test('Log a payment records and moves what’s spent', async ({ page }) => {
       const kit = await boot(page, vp, PLAN);
-      await expect(kit.locator('[data-part-lead]')).toContainText('$0 spent');
+      await spentReads(kit, '$0');
       await kit.locator('[data-part-action]').click();
       const sheet = page.locator('.sheet[role="dialog"]').last();
       await sheet.getByLabel('Payment category').fill('Cake');
       await sheet.getByLabel('Payment amount').fill('40');
       await sheet.getByRole('button', { name: 'Record payment' }).click();
       await backToPage(page, kit);
-      await expect(kit.locator('[data-part-lead]')).toContainText('$40 spent');
+      await spentReads(kit, '$40');
       await openPath(kit);
       await expect(kit.locator('[data-step="spent"]')).toContainText('$40 so far');
       await expect(kit.locator('[data-step="spent"]')).toHaveAttribute('data-state', 'done');
@@ -351,7 +367,7 @@ for (const vp of [[1194, 834], [390, 844]]) {
 
     test('a vendor set to “Deposit paid” counts the deposit as spent', async ({ page }) => {
       const kit = await boot(page, vp, { ...PLAN, vendors: [DJ] });
-      await expect(kit.locator('[data-part-lead]')).toContainText('$0 spent');
+      await spentReads(kit, '$0');
       await kit.getByRole('button', { name: 'More' }).click();
       await page.locator('[data-more] [data-row="vendors"]').click();
       const sheet = page.locator('.sheet[role="dialog"]').last();
@@ -361,7 +377,7 @@ for (const vp of [[1194, 834], [390, 844]]) {
       // The deposit is in, so the chip that asks for it is gone.
       await expect(sheet.getByRole('button', { name: 'Mark deposit paid' })).toHaveCount(0);
       await backToPage(page, kit);
-      await expect(kit.locator('[data-part-lead]')).toContainText('$50 spent');
+      await spentReads(kit, '$50');
       await openPath(kit);
       await expect(kit.locator('[data-step="spent"]')).toContainText('$50 so far');
       await expect(kit.locator('[data-step="owed"]')).toContainText('$150');
@@ -370,7 +386,7 @@ for (const vp of [[1194, 834], [390, 844]]) {
     test('a shopping line bought at the host’s own price is spent without a headcount', async ({ page }) => {
       // A line the host added with its own price, checked off as bought.
       const kit = await boot(page, vp, { ...PLAN, foodAdd: [{ id: 'add-cake', name: 'Bakery cake', cost: 18 }], foodGot: { 'add-cake': true } });
-      await expect(kit.locator('[data-part-lead]')).toContainText('$18 spent');
+      await spentReads(kit, '$18');
       await openPath(kit);
       await expect(kit.locator('[data-step="spent"]')).toContainText('$18 so far');
     });
