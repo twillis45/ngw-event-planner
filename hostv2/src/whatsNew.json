@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-05",
+    "through": "v2026.12.05.99",
+    "headline": "Helper messages say each thing once",
+    "bullets": [
+      "A message to a helper now names your event once. On a copied plan it said “(copy)” twice, with the date in a second set of parentheses right after it. “Draft everyone’s part today” names the event once too."
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "through": "v2026.12.05.16",
     "headline": "Food now defaults to your regular grocery store",
     "bullets": [
