@@ -1,0 +1,122 @@
+{
+ "sends": 0,
+ "writes": {
+  "POST o4511174955565056.ingest.us.sentry.io": 4
+ },
+ "runs": {
+  "1194x834": {
+   "h": "Nudge the 4 who haven’t replied.",
+   "hostTag": "SECTION.board",
+   "btns": [
+    "Sign in to save",
+    "Dismiss",
+    "E2E_TEST_ Nudge ▾",
+    "✎ Rename",
+    "Fewer guests",
+    "More guests",
+    "6",
+    "12",
+    "24",
+    "What are you pouring? · 1 open The last of the pla",
+    "2 confirmed guests still need seats 0 of 2 confirm",
+    "What’s counted Close ▴",
+    "Date & time handled›",
+    "Where it happens handled›",
+    "Guests handled›",
+    "What are you pouring? · 1 open ›",
+    "Budget handled›",
+    "+ 4 more worth protecting",
+    "Calls to make Worth a look — 1 open",
+    "Checklist Not set yet — No tasks yet",
+    "Close what’s counted ▴"
+   ],
+   "text": "Next step Not saved yet. Sign in to save ✕ Fri, Dec 18 · 12 days E2E_TEST_ Nudge ▾ ✎ Rename Thanksgiving Hosting Nudge the 4 who haven’t replied. due today 4 haven’t replied — replies due today 3 of 7 invited have answered − + guests 6 12 24 4 of 5 · Food open Food needs you ✓ Date & time ✓ Where it happens ✓ Guests Food 1 menu choice left ✓ Budget Then, in order What are you pouring? · 1 open The"
+  },
+  "1366x1024": {
+   "h": "Nudge the 4 who haven’t replied.",
+   "hostTag": "SECTION.board",
+   "btns": [
+    "Sign in to save",
+    "Dismiss",
+    "Menu",
+    "E2E_TEST_ Nudge ▾",
+    "✎ Rename",
+    "Fewer guests",
+    "More guests",
+    "6",
+    "12",
+    "24",
+    "What are you pouring? · 1 open The last of the pla",
+    "2 confirmed guests still need seats 0 of 2 confirm",
+    "What’s counted Close ▴",
+    "Date & time handled›",
+    "Where it happens handled›",
+    "Guests handled›",
+    "What are you pouring? · 1 open ›",
+    "Budget handled›",
+    "+ 4 more worth protecting",
+    "Calls to make Worth a look — 1 open",
+    "Checklist Not set yet — No tasks yet",
+    "Close what’s counted ▴"
+   ],
+   "text": "Next step Not saved yet. Sign in to save ✕ Fri, Dec 18 · 12 days E2E_TEST_ Nudge ▾ ✎ Rename Thanksgiving Hosting Nudge the 4 who haven’t replied. due today 4 haven’t replied — replies due today 3 of 7 invited have answered − + guests 6 12 24 4 of 5 · Food open Food needs you ✓ Date & time ✓ Where it happens ✓ Guests Food 1 menu choice left ✓ Budget Then, in order What are you pouring? · 1 open The"
+  },
+  "834x1194": {
+   "h": "Nudge the 4 who haven’t replied.",
+   "hostTag": "SECTION.board",
+   "btns": [
+    "Sign in to save",
+    "Dismiss",
+    "E2E_TEST_ Nudge ▾",
+    "✎ Rename",
+    "Date & time — handled. Open it.",
+    "Where it happens — handled. Open it.",
+    "Guests — handled. Open it.",
+    "Food — still open. Open it.",
+    "Budget — handled. Open it.",
+    "4 of 5 handled",
+    "Fewer guests",
+    "More guests",
+    "6",
+    "12",
+    "24",
+    "What’s counted Close ▴",
+    "Date & time handled›",
+    "Where it happens handled›",
+    "Guests handled›",
+    "What are you pouring? · 1 open ›",
+    "Budget handled›",
+    "+ 4 more worth protecting",
+    "Calls to make Worth a look — 1 open",
+    "Checklist Not set yet — No tasks yet",
+    "Close what’s counted ▴"
+   ],
+   "text": "Not saved yet. Sign in to save ✕ Fri, Dec 18 · 12 days E2E_TEST_ Nudge ▾ ✎ Rename Thanksgiving Hosting ✓ Date & time ✓ Where it happens ✓ Guests Food 1 menu choice left ✓ Budget 4 of 5 handled · shopping starts Dec 11 Nudge the 4 who haven’t replied. due today 4 haven’t replied — replies due today 3 of 7 invited have answered − + guests 6 12 24 What’s counted Close ▴ Your plan has a few parts: the"
+  },
+  "390x844": {
+   "h": "Nudge the 4 who haven’t replied.",
+   "hostTag": "SECTION.board",
+   "btns": [
+    "E2E_TEST_ Nudge ▾",
+    "✎ Rename",
+    "4 of 5 parts of your plan handled. What’s counted.",
+    "Fewer guests",
+    "More guests",
+    "6",
+    "12",
+    "24",
+    "What’s counted Close ▴",
+    "Date & time handled›",
+    "Where it happens handled›",
+    "Guests handled›",
+    "What are you pouring? · 1 open ›",
+    "Budget handled›",
+    "+ 4 more worth protecting",
+    "Calls to make Worth a look — 1 open",
+    "Checklist Not set yet — No tasks yet",
+    "Close what’s counted ▴"
+   ],
+   "text": "Friday, December 18 · 12 days E2E_TEST_ Nudge ▾ ✎ Rename Thanksgiving Hosting 4 of 5 handled · What’s counted ▾ Nudge the 4 who haven’t replied. due today 4 haven’t replied — replies due today 3 of 7 invited have answered − + guests 6 12 24 What’s counted Close ▴ Your plan has a few parts: the date, the place, your guests, the food, and the rest. Tap one to open it. What needs you today is at the "
+  }
+ }
+}
