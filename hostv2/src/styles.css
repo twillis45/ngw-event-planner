@@ -10617,8 +10617,10 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
    carries data-paper, data-finish (suede | paper) and data-foil (on | off), and
    the palette's seven variables, the foil's one ink as --hue/--hue-deep. Foil
    on adds --foil (rules, the masthead's rule and diamond), the spec's gradient
-   verbatim; the name is always the foil's one flat ink (owner 12/2, "one ink
-   from its left to its right"). Taupe has no gradient yet, so it is foil off.
+   verbatim. With gold foil on, the name wears the title foil (data-title-foil:
+   Ivory's d3, the owner's 12/4 pick, and Plum's foil gradient), clipped to its
+   letters; otherwise it is the foil's one flat ink. Taupe has no gradient yet,
+   so it is foil off.
      · the paper is its own flat color; its texture (the spec's suede or paper
        fiber, SVG turbulence) sits under the copy, as the stock's grain does;
      · its labels are in sentence case (coordinator: "When", "Where", no
@@ -10644,29 +10646,56 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .inv2 .inv2-sheet[data-paper] .inv2-mast .mr{ opacity:1; }
 .inv2 .inv2-sheet[data-foil="on"] .inv2-rule, .inv2 .inv2-sheet[data-foil="on"] .inv2-mast .mr,
 .inv2 .inv2-sheet[data-foil="on"] .inv2-mast .mr::after{ background-image:var(--foil); }
-/* THE FOIL CATCHES THE LIGHT (owner, real iPad, 12/6/2026: "No light movement
-   either"). The foil is drawn twice as wide as its part, so moving its
-   position moves the bright stop across it: the device's tilt sets --foil-x
-   (useFoilLight.js, data-light="tilt"); with no tilt yet, or motion refused,
-   a slow ambient sheen drifts it (data-light="ambient"); reduced motion holds
-   it still at the center (data-light="still"). Positions only; no new color.
+/* THE FOIL, AS PLANNED (approved "Invite Foil Renders", round 3; owner
+   12/6/2026: "make sure we're adhering to what we had actually planned").
+   Ported from the plan's motion/m2.html and m2-ivory.html. Each paper's foil
+   (lib/inviteTone INVITE_PAPERS) reaches the card as variables: --foil (the
+   thin foil's gradient), --foil-title (the title's: Ivory d3, the owner's pick
+   12/4; Plum its gold), and the light band over both (--foil-band, its sizes,
+   positions and blends; Ivory a dark band, Plum a bright band, a glow and a
+   shade). The band sits at --bx: the plan's M2 is one slow pass, 1.6 s, from
+   85% to its rest at 52.5% (data-light="glint"); a tilt steers it
+   (data-light="tilt", useFoilLight.js); Reduce Motion holds it at rest. The
+   paper grain (the plan's webp) multiplies over the foil.
    Guarded by e2e/theFoilCatchesTheLight.spec.mjs. */
+@property --bx{ syntax:'<percentage>'; inherits:true; initial-value:52.5%; }
+.inv2 .inv2-sheet[data-foil="on"]{ --bx:52.5%;
+  --foil-grain:url("data:image/webp;base64,UklGRtICAABXRUJQVlA4IMYCAACwGQCdASrAAMAAPmEwlkikIqIkIEgAgAwJaW1+/739/+qOF/2v+Q/1f7S/tQEVA4D2ZOvGNUv/0/zr8ATlieSKmxkBnS2tTqARMhw4xMdmnCHlDwJlmJU8EJ+LxhERKp0z1tfFLWu9Zp3ir0P262LESXkjdE+VwrPCMmy0JbLG73umRHsY4AH1h/6DkqN7BSgFWTXz1nWjuDzYt7uw9YlBGLZEuHtgvjMSfc+jYfg1Bt8QtD+OZnIprINDpW1vGn6E3xmv6XcMNgFOMQcv+w4lG4RAWEGAAP73kKmDcj//CtZ66MOND91xjv4Jfq3Ys0RB7bA9RmWKwnh+rOu7t+9XShUaZr483fpVq7U3w4DKkjFFqzF3xHxLQP2wI36nsuwLm1ydBIB+VJf+X08MFK2FG7Sjo1JFPEnBos7JOUDQRV6mYHNKcWZ+3EqkSLdnfZwNO9A3V3hPbtUOpi7VSmxmE0ns+e0etPBCfY7tIfjSQvKsgw5uPqkPDcxFswAdL0rGTk7yqICDNDuZTN3jqfhZOBB35t5gMTXbdaLOaW4MCmLk9qqlXovAnCkDK2ydI8pIN+rwV1gW1qKCkR4eCZJMv8dSLf8Yq/mFObdleGje7F7y55DRhoFZZpQBip9VEiOEzlNr1wTsbtQVvgwsYQSPoAdcMXOIkWGJJSAnxssvSDijMS2w9kUwxTLEM+U81aRX9bASpf2zWSs3WOaPw8kA0Ncd7xaKx5mKROHQIsYxiOA2yZGCXe+XrvwZZxBhcWARlSIpV/j7FXxRaW+Yy05WBlLLt0qjwoa+fh98MSRDSsYGGDzKyLfXSAf85/JT/pmTrZVFD3udIcAh85USIB6p2uek+x2CtkgRxHuqEKQl6FFAS5QyZyUt8ZSTipsFtrmw+R/5LfKUaalnWK8eJnqWoS13bE331GMtJC4CsQ8NmrFsmzrAAA=="); }
+.inv2 .inv2-sheet[data-foil="on"][data-light="glint"]{ animation:inv2-glint 1.6s cubic-bezier(.45,.05,.25,1) .35s both; }
+@keyframes inv2-glint{ 0%{ --bx:85%; } 100%{ --bx:52.5%; } }
 .inv2 .inv2-sheet[data-foil="on"] .inv2-rule, .inv2 .inv2-sheet[data-foil="on"] .inv2-mast .mr,
-.inv2 .inv2-sheet[data-foil="on"] .inv2-mast .mr::after{ background-size:200% 100%; background-position:var(--foil-x, 50%) 50%; }
-.inv2 .inv2-sheet[data-light="ambient"] .inv2-rule, .inv2 .inv2-sheet[data-light="ambient"] .inv2-mast .mr,
-.inv2 .inv2-sheet[data-light="ambient"] .inv2-mast .mr::after{ animation:inv2-foil-drift 7s ease-in-out infinite alternate; }
-.inv2 .inv2-sheet[data-light="tilt"] .inv2-rule, .inv2 .inv2-sheet[data-light="tilt"] .inv2-mast .mr,
-.inv2 .inv2-sheet[data-light="tilt"] .inv2-mast .mr::after{ transition:background-position var(--ms-base) var(--ease-out); }
-@keyframes inv2-foil-drift{ from{ background-position:0% 50%; } to{ background-position:100% 50%; } }
+.inv2 .inv2-sheet[data-foil="on"] .inv2-mast .mr::after{
+  background-image:var(--foil-grain), var(--foil-band), var(--foil);
+  background-size:120px 120px, var(--foil-band-size), 100% 100%;
+  background-position:0 0, var(--foil-band-pos), 0 0;
+  background-blend-mode:var(--grain-blend), var(--foil-band-blend), normal; }
+.inv2 .inv2-sheet[data-foil="on"][data-title-foil="on"] .inv2-name{
+  background-image:var(--foil-grain), var(--foil-band), var(--foil-title);
+  background-size:120px 120px, var(--foil-band-size), 100% 100%;
+  background-position:0 0, var(--foil-band-pos), 0 0;
+  background-blend-mode:var(--grain-blend), var(--foil-band-blend), normal;
+  -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; }
+/* The line that asks for motion (the plan's "our ask, then Apple's"): quiet,
+   under the title; only a tap on it calls the iOS prompt. */
+.inv2 .inv2-foil-ask{ display:inline-flex; align-items:center; gap:7px; margin:10px auto 2px; padding:6px 14px; min-height:32px;
+  border:1px solid color-mix(in srgb, var(--hue) 35%, transparent); border-radius:999px; background:transparent;
+  color:var(--hue); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+.inv2 .inv2-foil-ask::before{ content:""; width:6px; height:6px; border-radius:50%; background:currentColor; opacity:.8; }
+.inv2 .inv2-foil-askrow{ display:flex; justify-content:center; }
 @media (prefers-reduced-motion: reduce){
-  .inv2 .inv2-sheet[data-foil="on"] .inv2-rule, .inv2 .inv2-sheet[data-foil="on"] .inv2-mast .mr,
-  .inv2 .inv2-sheet[data-foil="on"] .inv2-mast .mr::after{ animation:none; transition:none; background-position:50% 50%; }
-}
+  .inv2 .inv2-sheet[data-foil="on"]{ animation:none !important; --bx:52.5% !important; } }
+/* The plan's fallbacks. No text clipping (old WebViews): the title in the
+   foil's solid ink. */
+@supports not ((-webkit-background-clip:text) or (background-clip:text)){
+  .inv2 .inv2-sheet[data-title-foil="on"] .inv2-name{ background:none !important; color:var(--foil-solid) !important; -webkit-text-fill-color:var(--foil-solid) !important; } }
+/* Reduced transparency: a paper's translucent fields become solid. */
+@media (prefers-reduced-transparency: reduce){
+  .inv2 .inv2-sheet[data-paper] .field{ background:var(--field-solid, var(--stock-paper)) !important; } }
 /* FINISH (round 3, 2c; renders B1/B2): it presses the foil only (the name
    here: the app has no monogram), light from the top-left. Embossed is the
    spec's drop-shadows (the papers' look before round 3); Debossed reverses
    the two edges; Flat (data-press="flat") and foil off (no data-press) press
-   nothing. The name stays the foil's one flat ink (owner 12/2). */
+   nothing. */
 .inv2 .inv2-sheet[data-press="embossed"][data-finish="suede"] .inv2-name{
   filter:drop-shadow(-0.6px -0.6px 0 rgba(24,8,18,.6)) drop-shadow(0.7px 0.8px 0 rgba(255,232,196,.30)) drop-shadow(0 0 3px rgba(16,4,12,.55)); }
 .inv2 .inv2-sheet[data-press="embossed"][data-finish="paper"] .inv2-name{
@@ -10700,8 +10729,8 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .inv2 .inv2-sheet[data-metal="silver"] :focus-visible, .inv2 .inv2-sheet[data-metal="rose"] :focus-visible,
 .inv2 .inv2-sheet[data-metal="silver"] .field:focus, .inv2 .inv2-sheet[data-metal="rose"] .field:focus{ outline-color:var(--hue); }
 @media (forced-colors:active){
-  .inv2 .inv2-sheet[data-paper] .inv2-name{ filter:none; }
-  .inv2 .inv2-sheet[data-paper] .inv2-rule, .inv2 .inv2-sheet[data-paper] .inv2-mast .mr{ background-image:none; }
+  .inv2 .inv2-sheet[data-paper] .inv2-name{ filter:none; background:none !important; color:CanvasText !important; -webkit-text-fill-color:CanvasText !important; }
+  .inv2 .inv2-sheet[data-paper] .inv2-rule, .inv2 .inv2-sheet[data-paper] .inv2-mast .mr{ background-image:none; background-color:CanvasText; }
 }
 /* PRINT, the honest flat version. The app's print rule hides `body *` and
    re-shows its own .printsheet; the guest's invite page has none, so the invite
@@ -10713,7 +10742,7 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
   .inv2 .inv2-sheet[data-paper]{ background:var(--stock-paper) !important; box-shadow:none !important;
     -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   .inv2 .inv2-sheet[data-paper]::before, .inv2 .inv2-sheet[data-paper]::after{ display:none; }
-  .inv2 .inv2-sheet[data-paper] .inv2-name{ filter:none; }
+  .inv2 .inv2-sheet[data-paper] .inv2-name{ filter:none; background:none !important; color:var(--hue) !important; -webkit-text-fill-color:var(--hue) !important; }
   .inv2 .inv2-sheet[data-paper] .inv2-rule, .inv2 .inv2-sheet[data-paper] .inv2-mast .mr,
   .inv2 .inv2-sheet[data-paper] .inv2-mast .mr::after{ background-image:none !important; background-color:var(--hue); }
 }

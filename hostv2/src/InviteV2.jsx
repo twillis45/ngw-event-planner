@@ -513,8 +513,10 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
   // as top padding, so the form grows downward only.
   const sheetRef = useRef(null);
   const [holdTop, setHoldTop] = useState(null);
-  // The foil catches the light (useFoilLight): a paper with foil on and a gradient.
-  const foilLight = useFoilLight(sheetRef, !!(colors && colors.finish && colors.foil && colors.foilGradient));
+  // The foil catches the light, as planned (useFoilLight): M2's one pass, and
+  // tilt behind "our ask, then Apple's" on the guest's page (not the host's
+  // framed preview).
+  const { mode: foilLight, ask: foilAsk } = useFoilLight(sheetRef, !!(colors && colors.finish && colors.foil && colors.foilGradient), { asks: !preview });
   const pinSheet = () => {
     const sheet = sheetRef.current;
     const mast = sheet && sheet.querySelector('.inv2-mast');
@@ -984,7 +986,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
             // A paper (round 2b, 12/4/2026): its finish, and its foil on or off
             // (styles.css "THE PAPERS"). Foil on wears the spec's gradient on the
             // rules where the paper has one; Taupe has none yet, so it reads as
-            // foil off. The name is always the foil's one flat ink.
+            // foil off. With foil on the name wears the title foil (the plan, 12/6/2026).
             data-paper={colors && colors.finish ? colors.key : undefined}
             data-finish={colors && colors.finish ? colors.finish : undefined}
             data-foil={colors && colors.finish ? (colors.foil && colors.foilGradient ? 'on' : 'off') : undefined}
@@ -993,8 +995,14 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
             data-metal={colors && colors.finish ? colors.metal : undefined}
             data-press={colors && colors.finish && colors.foil ? colors.press : undefined}
             data-light={colors && colors.finish && colors.foil && colors.foilGradient ? foilLight : undefined}
+            data-title-foil={colors && colors.finish && colors.foil && colors.foilGradient && colors.titleGradient ? 'on' : undefined}
             style={{ ...(colors ? inviteSheetVars(colors) : {}),
-              ...(colors && colors.finish && colors.foil && colors.foilGradient ? { '--foil': colors.foilGradient } : {}),
+              ...(colors && colors.finish && colors.foil && colors.foilGradient ? { '--foil': colors.foilGradient, '--foil-solid': colors.foilInk } : {}),
+              // The plan's foil: the title's gradient and the light band over the foil.
+              ...(colors && colors.finish && colors.foil && colors.titleGradient ? { '--foil-title': colors.titleGradient } : {}),
+              ...(colors && colors.foilBand ? { '--foil-band': colors.foilBand.layers, '--foil-band-size': colors.foilBand.size,
+                '--foil-band-pos': colors.foilBand.pos, '--foil-band-blend': colors.foilBand.blend, '--grain-blend': colors.foilBand.grain } : {}),
+              ...(colors && colors.fieldSolid ? { '--field-solid': colors.fieldSolid } : {}),
               // A metal's text parts that read --hue-deep (labels, links) take
               // the label ink; the Yes button's own fill moves to --yes.
               ...(colors && colors.outline ? { '--outline': colors.outline, '--field': colors.field } : {}),
@@ -1027,6 +1035,11 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
             {/* The dropped eyebrow was carrying the air above the name — without it the
                 crest would sit on the title. The space stays; only the duplicate words go. */}
             <h1 {...rv('inv2-name lp-display')} style={(isPast || somber) ? undefined : { marginTop: mark ? 18 : 26 }}>{event.name}</h1>
+            {/* The plan's "our ask, then Apple's": only a tap on this line calls
+                the iOS motion prompt (useFoilLight). */}
+            {foilAsk && (
+              <div className="inv2-foil-askrow"><button type="button" className="inv2-foil-ask" data-foil-ask onClick={foilAsk}>Tap to see the foil catch the light</button></div>
+            )}
             {/* THE HOST'S MESSAGE (owner, 11/24/2026) in the deck line's place:
                 her words signed "— <first name>" (beside her photo on Classic),
                 or the suggested line, unsigned (lib/inviteDeck inviteMessage). */}
