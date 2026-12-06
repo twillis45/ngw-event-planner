@@ -1,0 +1,138 @@
+{
+ "errs": [],
+ "sends": 0,
+ "writes": {
+  "POST o4511174955565056.ingest.us.sentry.io": 9
+ },
+ "runs": {
+  "Holiday Party / costco": {
+   "err": null,
+   "approach": "Go with host-cooked heavy apps",
+   "hero": "$582–$1,528",
+   "rows": [
+    "sourcing | How it’s sourced Lowest cost · buy in advance Costco / bulk",
+    "groups | Food about $198–$623 0 of 9",
+    "groups | Drinks about $221–$580 0 of 18",
+    "groups | Dessert 0 of 1",
+    "groups | Supplies Decor, cleanup and rentals · about $12–$39 0 of 2"
+   ],
+   "pageDollars": [
+    "$582–$1,528",
+    "$39–$102",
+    "$198–$623",
+    "$221–$580",
+    "$12–$39"
+   ]
+  },
+  "Dinner Party / costco": {
+   "err": null,
+   "hero": "$436–$1,136",
+   "rows": [
+    "sourcing | How it’s sourced Lowest cost · buy in advance Costco / bulk",
+    "groups | Food about $86–$266 0 of 7",
+    "groups | Drinks about $125–$348 0 of 13",
+    "groups | Dessert about $42–$99 0 of 1",
+    "groups | Supplies Decor, cleanup and rentals · about $22–$73 0 of 5"
+   ],
+   "pageDollars": [
+    "$436–$1,136",
+    "$29–$76",
+    "$86–$266",
+    "$125–$348",
+    "$42–$99",
+    "$22–$73"
+   ]
+  },
+  "Anniversary / costco": {
+   "err": null,
+   "hero": "$513–$1,343",
+   "rows": [
+    "sourcing | How it’s sourced Lowest cost · buy in advance Costco / bulk",
+    "groups | Food about $97–$311 0 of 6",
+    "groups | Drinks about $165–$405 0 of 10",
+    "groups | Dessert about $22–$141 0 of 1",
+    "groups | Supplies Decor, cleanup and rentals · about $24–$91 0 of 5"
+   ],
+   "pageDollars": [
+    "$513–$1,343",
+    "$34–$90",
+    "$97–$311",
+    "$165–$405",
+    "$22–$141",
+    "$24–$91"
+   ]
+  },
+  "Watch Party / costco": {
+   "err": null,
+   "hero": "$165–$424",
+   "rows": [
+    "sourcing | How it’s sourced Lowest cost · buy in advance Costco / bulk",
+    "groups | Food about $72–$145 0 of 5",
+    "groups | Drinks about $4–$9 0 of 1",
+    "groups | Dessert about $15–$45 0 of 1",
+    "groups | Supplies Decor, cleanup and rentals · about $13–$91 0 of 6"
+   ],
+   "pageDollars": [
+    "$165–$424",
+    "$11–$28",
+    "$72–$145",
+    "$4–$9",
+    "$15–$45",
+    "$13–$91"
+   ]
+  },
+  "The Cookout / costco": {
+   "err": null,
+   "approach": "Go with designated grill master (uncle",
+   "hero": "$405–$1,020",
+   "rows": [
+    "sourcing | How it’s sourced Lowest cost · buy in advance Costco / bulk",
+    "groups | Food about $113–$213 0 of 19",
+    "groups | Drinks about $82–$231 0 of 8",
+    "groups | Supplies Decor, cleanup and rentals · about $58–$223 0 of 15"
+   ],
+   "pageDollars": [
+    "$405–$1,020",
+    "$27–$68",
+    "$113–$213",
+    "$82–$231",
+    "$58–$223"
+   ]
+  },
+  "Sunday Dinner / costco": {
+   "err": null,
+   "hero": "$80–$168",
+   "rows": [
+    "sourcing | How it’s sourced Lowest cost · buy in advance Costco / bulk",
+    "groups | Food about $10–$26 0 of 1",
+    "groups | Drinks about $22–$39 0 of 3",
+    "groups | Supplies Decor, cleanup and rentals · about $11–$27 0 of 6"
+   ],
+   "pageDollars": [
+    "$80–$168",
+    "$5–$11",
+    "$10–$26",
+    "$22–$39",
+    "$11–$27"
+   ]
+  },
+  "The Cookout / grocery": {
+   "err": null,
+   "approach": "Go with designated grill master (uncle",
+   "hero": "$465–$1,145",
+   "rows": [
+    "sourcing | How it’s sourced Fastest · grab it on your regular run Grocery · one-stop",
+    "groups | Food about $159–$295 0 of 19",
+    "groups | Drinks about $91–$256 0 of 8",
+    "groups | Supplies Decor, cleanup and rentals · about $64–$247 0 of 15"
+   ],
+   "pageDollars": [
+    "$465–$1,145",
+    "$31–$76",
+    "$159–$295",
+    "$91–$256",
+    "$64–$247"
+   ]
+  }
+ }
+}

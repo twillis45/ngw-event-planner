@@ -1,0 +1,27 @@
+[
+ {
+  "k": "boots @390",
+  "ok": true,
+  "build": "7425ae75feefafe3e739325d081b6ebd7c98da7f 2026-12-06T12:35:24Z",
+  "failed": 0,
+  "name": true,
+  "shell": true
+ },
+ {
+  "k": "boots @1194",
+  "ok": true,
+  "build": "7425ae75feefafe3e739325d081b6ebd7c98da7f 2026-12-06T12:35:24Z",
+  "failed": 0,
+  "name": true,
+  "shell": true
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0,
+  "abortedWrites": {
+   "POST o4511174955565056.ingest.us.sentry.io": 3
+  }
+ }
+]

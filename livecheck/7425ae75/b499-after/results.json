@@ -1,0 +1,223 @@
+[
+ {
+  "k": "W1 whole invite on screen as it opens 390x844 light",
+  "ok": true,
+  "err": null,
+  "h1": "Design your invite",
+  "share": 1,
+  "full": 568,
+  "width": 241,
+  "top": 107,
+  "bottom": 675,
+  "scrollTop": 0,
+  "useOnScreen": null,
+  "look": "The page guests open"
+ },
+ {
+  "k": "W1 whole invite on screen as it opens 390x844 dark",
+  "ok": true,
+  "err": null,
+  "h1": "Design your invite",
+  "share": 1,
+  "full": 568,
+  "width": 241,
+  "top": 107,
+  "bottom": 675,
+  "scrollTop": 0,
+  "useOnScreen": null,
+  "look": "The page guests open"
+ },
+ {
+  "k": "W1 whole invite on screen as it opens 375x667 light",
+  "ok": true,
+  "err": null,
+  "h1": "Design your invite",
+  "share": 1,
+  "full": 391,
+  "width": 166,
+  "top": 107,
+  "bottom": 498,
+  "scrollTop": 0,
+  "useOnScreen": null,
+  "look": "The page guests open"
+ },
+ {
+  "k": "W1 whole invite on screen as it opens 375x667 dark",
+  "ok": true,
+  "err": null,
+  "h1": "Design your invite",
+  "share": 1,
+  "full": 391,
+  "width": 166,
+  "top": 107,
+  "bottom": 498,
+  "scrollTop": 0,
+  "useOnScreen": null,
+  "look": "The page guests open"
+ },
+ {
+  "k": "W1 whole invite on screen as it opens 1194x834 light",
+  "ok": true,
+  "err": null,
+  "h1": "Design your invite",
+  "share": 1,
+  "full": 554,
+  "width": 235,
+  "top": 110,
+  "bottom": 664,
+  "scrollTop": 0,
+  "useOnScreen": null,
+  "look": "The page guests open"
+ },
+ {
+  "k": "W1 whole invite on screen as it opens 1194x834 dark",
+  "ok": true,
+  "err": null,
+  "h1": "Design your invite",
+  "share": 1,
+  "full": 554,
+  "width": 235,
+  "top": 110,
+  "bottom": 664,
+  "scrollTop": 0,
+  "useOnScreen": null,
+  "look": "The page guests open"
+ },
+ {
+  "k": "W1 whole invite on screen as it opens 834x1194 light",
+  "ok": true,
+  "err": null,
+  "h1": "Design your invite",
+  "share": 1,
+  "full": 919,
+  "width": 390,
+  "top": 101,
+  "bottom": 1020,
+  "scrollTop": 0,
+  "useOnScreen": null,
+  "look": "The page guests open"
+ },
+ {
+  "k": "W1 whole invite on screen as it opens 834x1194 dark",
+  "ok": true,
+  "err": null,
+  "h1": "Design your invite",
+  "share": 1,
+  "full": 919,
+  "width": 390,
+  "top": 101,
+  "bottom": 1020,
+  "scrollTop": 0,
+  "useOnScreen": null,
+  "look": "The page guests open"
+ },
+ {
+  "k": "W2 look tried + At a glance stay whole 390x844",
+  "ok": true,
+  "err": null,
+  "look": {
+   "share": 1,
+   "full": 564,
+   "width": 239,
+   "top": 107,
+   "bottom": 671,
+   "scrollTop": 0,
+   "useOnScreen": true,
+   "look": "The page guests open, in this look"
+  },
+  "glance": {
+   "share": 1,
+   "full": 563,
+   "width": 284,
+   "top": 139,
+   "bottom": 702,
+   "scrollTop": 23,
+   "useOnScreen": false,
+   "look": "The page guests open, in this look"
+  }
+ },
+ {
+  "k": "W2 look tried + At a glance stay whole 375x667",
+  "ok": false,
+  "err": null,
+  "look": {
+   "share": 1,
+   "full": 335,
+   "width": 142,
+   "top": 107,
+   "bottom": 442,
+   "scrollTop": 0,
+   "useOnScreen": true,
+   "look": "The page guests open, in this look"
+  },
+  "glance": {
+   "share": 1,
+   "full": 280,
+   "width": 141,
+   "top": 162,
+   "bottom": 442,
+   "scrollTop": 0,
+   "useOnScreen": true,
+   "look": "The page guests open, in this look"
+  }
+ },
+ {
+  "k": "W2 look tried + At a glance stay whole 1194x834",
+  "ok": true,
+  "err": null,
+  "look": {
+   "share": 1,
+   "full": 558,
+   "width": 237,
+   "top": 110,
+   "bottom": 668,
+   "scrollTop": 0,
+   "useOnScreen": true,
+   "look": "The page guests open, in this look"
+  },
+  "glance": {
+   "share": 1,
+   "full": 557,
+   "width": 281,
+   "top": 105,
+   "bottom": 662,
+   "scrollTop": 31,
+   "useOnScreen": true,
+   "look": "The page guests open, in this look"
+  }
+ },
+ {
+  "k": "W2 look tried + At a glance stay whole 834x1194",
+  "ok": true,
+  "err": null,
+  "look": {
+   "share": 1,
+   "full": 919,
+   "width": 390,
+   "top": 101,
+   "bottom": 1020,
+   "scrollTop": 0,
+   "useOnScreen": true,
+   "look": "The page guests open, in this look"
+  },
+  "glance": {
+   "share": 1,
+   "full": 774,
+   "width": 390,
+   "top": 113,
+   "bottom": 887,
+   "scrollTop": 22,
+   "useOnScreen": true,
+   "look": "The page guests open, in this look"
+  }
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0,
+  "abortedWrites": {
+   "POST o4511174955565056.ingest.us.sentry.io": 58
+  }
+ }
+]
