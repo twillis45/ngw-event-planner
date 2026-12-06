@@ -2,7 +2,7 @@
 // the card design" in hostv4). What the host shapes on the page a guest opens:
 // the layout, her message (event.deckLine), Hosted by, how guests reach her,
 // the paper (inviteStyle) and the artwork (inviteCrest). hostv2's
-// InviteDesignSheet and hostv4's design page both save through this.
+// InviteDesignSheet and the Guests kit's design page both save through this.
 import { suggestedInviteLine, INVITE_MESSAGE_MAX } from './inviteDeck';
 import { contactForStore, contactProblem } from './contactFormat';
 

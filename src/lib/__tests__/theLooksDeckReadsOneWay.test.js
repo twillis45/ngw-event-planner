@@ -111,7 +111,7 @@ describe('lookArrangements: a palette card’s colors', () => {
 
 // THE SWEEP: Design this page shows the deck, the deck reads its looks from
 // lib/inviteLooks, and neither keeps a copy of the order, the fits or the dots.
-test('Design this page shows the Looks deck, which reads lib/inviteLooks and keeps no copy', () => {
+test('Design your invite shows the Looks deck, which reads lib/inviteLooks and keeps no copy', () => {
   const read = (f) => fs.readFileSync(path.join(__dirname, '..', '..', 'guestsKit', f), 'utf8');
   const page = read('InviteDesignPage.jsx');
   const deck = read('LooksDeck.jsx');

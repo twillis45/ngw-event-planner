@@ -199,8 +199,10 @@ const readHost = async (browser, readbackRows) => {
 };
 
 const dollars = (s) => Number(String(s || '').replace(/[^0-9.]/g, '')) || 0;
-const spokenFor = (money) => dollars((money.match(/\$([\d,]+) spoken for/) || [])[1]);
-const expectedCost = (money) => dollars((money.match(/\$([\d,]+) expected in total/) || [])[1]);
+// "Spoken for" is gone (budget audit, 12/5/2026): money promised to someone
+// and not yet paid is "booked", and the sheet's sentence opens "$N expected:".
+const spokenFor = (money) => dollars((money.match(/\$([\d,]+) booked/) || [])[1]);
+const expectedCost = (money) => dollars((money.match(/\$([\d,]+) expected(?: in total|:)/) || [])[1]);
 
 test.describe('GOLD-07 — a guest replies and the whole plan moves', () => {
   test('(premise) with the roster silent, every downstream surface says so', async ({ browser }) => {
@@ -367,7 +369,7 @@ test.describe('GOLD-07 — a guest replies and the whole plan moves', () => {
     // expected cost rises without inventing a commitment. Compared against the same run's baseline rather
     // than a literal, so a price-data refresh cannot fail this for free.
     expect(before.money).toMatch(/sized for 0–6 guests/i);
-    expect(after.money).toMatch(/across 7 guests/i);
+    expect(after.money).toMatch(/a head · 7 guests/i);   // the one per-head line (perHeadLine), as the food sheet names it
     expect(expectedCost(after.money), 'more mouths increase the forecast')
       .toBeGreaterThan(expectedCost(before.money));
     expect(expectedCost(before.money), 'premise: there was a priced forecast to move').toBeGreaterThan(0);

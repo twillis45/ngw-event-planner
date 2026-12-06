@@ -163,7 +163,8 @@ test.describe('the iPad review tells the truth', () => {
     const done = states.filter((s) => s === 'done').length;
     // PREMISE: there are statuses to count.
     expect(states.length).toBeGreaterThan(4);
-    const want = done === states.length ? `All ${states.length} handled` : `${done} of ${states.length} handled`;
+    // The unit is named (owner notes 12/5/2026): sections, not the ledger's plan parts.
+    const want = done === states.length ? `All ${states.length} sections done` : `${done} of ${states.length} sections done`;
     expect(await handledLine(page)).toContain(want);
   });
 

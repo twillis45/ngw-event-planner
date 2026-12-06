@@ -857,14 +857,15 @@ export function eventSizing(event, playbook) {
 // the headcount a plan is sized for reads this, never attendanceBandLabel directly:
 // the band label is the reply/turnout status and diverges from the size exactly when
 // a planned count outranks a short roster (N1). Same as attendanceBandLabel in every
-// other case. → { label, low, high, spread, plannedOverRoster } | null
+// other case. `basis` is the band's ('rsvp' while replies are still owed).
+// → { label, low, high, spread, plannedOverRoster, basis } | null
 export function sizingRange(event, playbook) {
   if (!event) return null;
   const { band, ceiling, plannedOverRoster } = eventSizing(event, playbook);
-  if (plannedOverRoster) return { label: String(ceiling), low: ceiling, high: ceiling, spread: false, plannedOverRoster: true };
+  if (plannedOverRoster) return { label: String(ceiling), low: ceiling, high: ceiling, spread: false, plannedOverRoster: true, basis: band.basis };
   const label = attendanceBandLabel(band);
   if (!label) return null;
-  return { label, low: band.low, high: band.high, spread: !!band.band, plannedOverRoster: false };
+  return { label, low: band.low, high: band.high, spread: !!band.band, plannedOverRoster: false, basis: band.basis };
 }
 
 // playbookContingencyForWeather(event, wx) — surfaces the ALREADY-AUTHORED contingency

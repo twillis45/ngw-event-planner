@@ -3,7 +3,7 @@
 // bar. Measured, not judged." This counts what a host can actually see on the
 // new shell's Next step at 390×844: every text node on screen, not covered and
 // not clipped (the point at its middle hits it), with decorative glyphs
-// (aria-hidden) left out — hostv4's rule for a word (it carries a letter, a
+// (aria-hidden) left out — the rule for a word (it carries a letter, a
 // digit or $).
 //
 // THE SHELL'S SHARE IS HELD AT ITS FLOOR: outside the board and its one button,
@@ -27,7 +27,9 @@ const PLANS = [
   // dateIn(30) walked onto Jan 1 and the ask said "New Year's Day prices",
   // four words the calendar added, not the copy. The ratchet measures copy
   // that does not move with the date; the premium line is measured below.
-  { k: 'the budget question', ceiling: 63, ev: { ...base, id: 'cust-wb-2', name: 'Sam turns 40', type: 'Birthday', date: quietDateIn(30), guestEstimate: 25, guestCountSource: 'host', guests: [] } },
+  // 63 -> 67 (owner, 12/5/2026, option A): the lit tier's "Covers your plan's
+  // $1,112" note (budget audit K) is four words the host asked to keep here.
+  { k: 'the budget question', ceiling: 67, ev: { ...base, id: 'cust-wb-2', name: 'Sam turns 40', type: 'Birthday', date: quietDateIn(30), guestEstimate: 25, guestCountSource: 'host', guests: [] } },
   // A bundle (the food calls, each option with its note).
   { k: 'a bundle of calls', ceiling: 116, ev: { ...base, id: 'cust-wb-3', name: 'Game night', type: 'Game Night', date: dateIn(12), guestEstimate: 8, guestCountSource: 'host', totalBudget: 150, guests: [] } },
 ];
@@ -65,9 +67,27 @@ const onScreen = (page, outside = null) => page.evaluate((sel) => {
   return out.join(' ').split(/\s+/).filter((w) => /[A-Za-z0-9$]/.test(w));
 }, outside);
 
+// AT THE TOP, WHERE THE LARGE NAME IS (12/6/2026). Since #495 (12/5) a question
+// whose answers end under the bar is scrolled to fit on arrival, and once the
+// large name is under the top the small title carries it in the shell
+// (UX_12 §2; nothingRestsUnderTheBottomBar holds that rule). Whether the fit
+// scrolls rides on font metrics: the bundle's last answer ended 2.5px inside
+// the bar's top with CI's Liberation Sans and 15.5px past it with a machine's
+// Inter, so this test passed in CI on 12/5 and failed locally with the same
+// clock and the same seed. Not the date: pinned to CI's 12/5 run, it still
+// failed locally. Her own wheel back to the top ends the fit, so the shell's
+// share is measured in one known state on every machine.
+const atTop = async (page) => {
+  await page.mouse.move(195, 300);
+  await page.mouse.wheel(0, -2000);
+  await expect.poll(() => page.locator('#app').evaluate((a) => a.scrollTop)).toBe(0);
+  await expect(page.locator('[data-shell-ctitle][data-on]')).toHaveCount(0);
+};
+
 for (const p of PLANS) {
   test(`Next step, ${p.k}: the shell adds only its four tabs`, async ({ page }) => {
     await boot(page, p.ev);
+    await atTop(page);
     const shellOwn = await onScreen(page, '.app, [data-shell-cta]');
     expect(shellOwn.join(' ')).toBe('Next step Your plan The Day After');
   });

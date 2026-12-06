@@ -9,6 +9,7 @@ import { wasInvited } from './replyNudge';
 import { greetingName } from './inviteBatch';
 import { lateRecipients } from './invitesOut';
 import { bedroomsNeeded } from './lodgingIntel';
+import { isMalformedEmail, parsePhone } from './contactFormat';
 
 /** The find box shows from this many names (owner, 11/28/2026: from 8, was 21). */
 export const FIND_FROM = 8;
@@ -30,6 +31,22 @@ export function guestRowTags(g, guests) {
   for (const d of Array.isArray(g.diets) ? g.diets : []) if (d) out.push(String(d));
   for (const a of Array.isArray(g.allergens) ? g.allergens : []) if (a) out.push(a + ' allergy');
   return out;
+}
+
+/**
+ * The row's line about reaching a guest (owner, 12/5/2026: contact comes with
+ * the name): "Add email or phone" when there is neither, "Check the phone
+ * number" / "Check the email" when what's saved can't be used. Null when she
+ * can be reached, or has said she can't make it.
+ */
+export function guestReachTag(g) {
+  if (!g || g.rsvp === 'No') return null;
+  const email = String(g.email || '').trim();
+  const phone = String(g.phone || '').trim();
+  if (!email && !phone) return { kind: 'add', text: 'Add email or phone' };
+  const kind = phone ? parsePhone(phone).kind : 'empty';
+  if ((email && !isMalformedEmail(email)) || kind === 'us' || kind === 'intl') return null;
+  return { kind: 'check', text: phone ? 'Check the phone number' : 'Check the email' };
 }
 
 /** The find box's match: the name, the +1, the group and the email. */

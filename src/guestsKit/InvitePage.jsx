@@ -1,4 +1,4 @@
-// hostv4 YOUR INVITE, step 1 (owner, 11/25/2026: "start the invite and send
+// YOUR INVITE, step 1 (owner, 11/25/2026: "start the invite and send
 // flow"). Pushed from Guests. Step 4 of G2c-2b (owner, 11/28/2026, UX_12 §8a)
 // added Copy the invite, What went out (InviteSheets.jsx) and the guests added
 // after it went out with the button that invites only them (lib/guestRows

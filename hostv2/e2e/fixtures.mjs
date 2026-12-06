@@ -78,6 +78,7 @@ export const test = base.extend({
   shellOld: [false, { option: true }],
   partsOld: [false, { option: true }],
   page: async ({ page, guestsOld, shellOld, partsOld }, use) => {
+    hear(page);
     if (guestsOld || shellOld || partsOld) {
       const go = page.goto.bind(page);
       page.goto = (url, opts) => {
@@ -236,8 +237,57 @@ export const hasRail = (viewport) => !!viewport && viewport.width >= RAIL_MIN_WI
 //
 // Typically settles in ~300ms against a fixed 1900ms, and it is DETERMINISTIC:
 // a slow machine waits longer instead of failing, a fast one stops waiting.
-export const settled = (page) =>
+//
+// AND WHEN IT DOES NOT START, IT SAYS WHY (12/4/2026). Two screens have no
+// `.app` under them: the crash screen (ErrorBoundary.jsx) and the load
+// failure (main.jsx, a code chunk that never arrived). Both carry
+// data-app-failed. On either, settled() stops at once and names the screen,
+// with the page errors and failed requests the page fixture heard; a plain
+// timeout reports what was on screen. Before this, both waited out 20s and
+// said "Timeout 20000ms exceeded" — which is all fiftyHostsHeroClears host 40
+// left behind in matrix 6 (settledSaysWhyTheAppDidNotStart.spec.mjs).
+const heard = new WeakMap();
+const hear = (page) => {
+  const log = [];
+  const add = (line) => { log.push(line); if (log.length > 12) log.shift(); };
+  page.on('pageerror', (e) => add('pageerror: ' + String((e && e.message) || e).slice(0, 200)));
+  page.on('console', (m) => { if (m.type() === 'error') add('console.error: ' + m.text().slice(0, 200)); });
+  page.on('requestfailed', (r) => add('requestfailed: ' + r.url() + ' ' + ((r.failure() && r.failure().errorText) || '')));
+  heard.set(page, log);
+};
+const whatItSaw = async (page) => {
+  const seen = await page.evaluate(() => {
+    const sp = document.querySelector('.splash');
+    const app = document.querySelector('.app');
+    return {
+      url: location.href,
+      ready: document.readyState,
+      splash: sp ? sp.className + ' opacity=' + getComputedStyle(sp).opacity : null,
+      appText: app ? (app.innerText || '').trim().length : null,
+      page: (document.body.innerText || '').trim().slice(0, 300),
+      worker: !!(navigator.serviceWorker && navigator.serviceWorker.controller),
+    };
+  }).catch((x) => ({ evaluateFailed: String(x).slice(0, 200) }));
+  const log = heard.get(page) || ['(this page was not made by the fixture; nothing heard)'];
+  return 'settled() saw: ' + JSON.stringify(seen) + '\nit heard:\n  ' + (log.length ? log.join('\n  ') : '(nothing)');
+};
+export const settled = async (page) => {
+  let got;
+  try {
+    got = await settledOnce(page);
+  } catch (e) {
+    e.message += '\n' + await whatItSaw(page);
+    throw e;
+  }
+  const v = await got.jsonValue();
+  if (v === true) return;
+  const screen = v.kind === 'load' ? 'load-failure screen (main.jsx)' : 'crash screen (ErrorBoundary.jsx)';
+  throw new Error(`settled(): the app did not start; it shows its ${screen}: "${v.text}"\n${await whatItSaw(page)}`);
+};
+const settledOnce = (page) =>
   page.waitForFunction(() => {
+    const failed = document.querySelector('[data-app-failed]');
+    if (failed) return { kind: failed.getAttribute('data-app-failed'), text: (failed.innerText || '').trim().slice(0, 200) };
     const sp = document.querySelector('.splash');
     if (sp) {
       // A leaving splash is transparent but still swallows taps until it
@@ -342,11 +392,11 @@ export const partTitle = (page) =>
 
 // DESIGN THIS PAGE IS ONE TAP DOWN FROM YOUR INVITE (audit F-24, 12/3/2026):
 // `?open=invite` on the default path lands on the Guests kit's Your invite, by
-// its name; its "Design this page" row opens the design page, as she would.
+// its name; its "Design" row opens Design your invite, as she would.
 export const openInviteDesign = async (page, timeout = 10_000) => {
   await expect(partTitle(page)).toHaveText('Your invite', { timeout });
   await page.locator('[data-guests-kit="invite"] [data-open-design]').click({ timeout });
-  await expect(partTitle(page)).toHaveText('Design this page', { timeout });
+  await expect(partTitle(page)).toHaveText('Design your invite', { timeout });
 };
 
 // A STEP ON AN OPEN PART PAGE'S PATH (flip triage, 12/2/2026). Below 1440 the
@@ -971,3 +1021,26 @@ export const standInForMessages = (page) => page.evaluate(() => {
   }, true);
 });
 export const smsOpened = (page) => page.evaluate(() => window.__smsOpened || []);
+
+// THE PLAN'S OWN FIGURE, READ OFF THE MONEY SHEET (budget audit class K,
+// 12/5/2026). A budget choice says how it sits against what the plan is
+// expected to cost: "Less than your plan’s $X" under it, "Covers your plan’s
+// $X" on the lit choice that covers it, and nothing when the plan has no
+// figure. A spec reads X here, on another surface, so the note is checked
+// exactly by state rather than allowed to be there or not. Whole dollars, as
+// the note prints it; null when nothing is priced. Leaves the sheet closed.
+export const planExpectedFromSheet = async (page) => {
+  await openMoneySheet(page);
+  const t = (await page.locator('.sheet').last().innerText()).replace(/\s+/g, ' ');
+  const m = t.match(/\$([\d,]+(?:\.\d\d)?) expected in total/);
+  await page.keyboard.press('Escape');
+  return m ? Math.round(Number(m[1].replace(/,/g, ''))) : null;
+};
+// The note a budget choice of `amount` carries when the plan is expected to
+// cost `planX` (null: none), `lit` when it is the choice the button offers.
+export const budgetChoiceNote = (amount, planX, lit) => {
+  if (!(planX > 0)) return '';
+  const x = '$' + planX.toLocaleString('en-US');
+  if (amount < planX) return `Less than your plan’s ${x}`;
+  return lit ? `Covers your plan’s ${x}` : '';
+};

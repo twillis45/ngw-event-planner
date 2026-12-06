@@ -58,16 +58,17 @@ describe('After states the expected total it prints beside it (P0-15)', () => {
     const hs = hostSpending(wanda());
     expect(hs.expected).toBeGreaterThan(hs.total);
     const line = planHeadroomLine({ planned: hs.total, expected: hs.expected, committed: hs.committed, spent: hs.spent }, false);
-    expect(line).toMatch(/over the \$5,000 plan/);
+    // "Your budget", never "the plan" (budget audit class G).
+    expect(line).toMatch(/over your \$5,000 budget/);
     expect(line).not.toMatch(/headroom/);
     expect(line).toContain('$' + (hs.expected - hs.total).toLocaleString());
   });
 
-  test('under the plan it names the headroom against the expected total', () => {
+  test('under the budget it names what is left against the expected total', () => {
     expect(planHeadroomLine({ planned: 6000, expected: 5200, committed: 1500, spent: 800 }, false))
-      .toBe('$800 of headroom against the $6,000 plan, expected — some of it is still an estimate.');
+      .toBe('$800 left in your $6,000 budget, expected — some of it is still an estimate.');
     expect(planHeadroomLine({ planned: 6000, expected: 5200, committed: 5200, spent: 800 }, false))
-      .toBe('$800 of headroom against the $6,000 plan, expected.');
+      .toBe('$800 left in your $6,000 budget, expected.');
   });
 
   // UPDATED (audit 2 lane C P0-3, owner ruling D-03): after the day, over/under
