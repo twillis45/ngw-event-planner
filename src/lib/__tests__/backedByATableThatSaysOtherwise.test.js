@@ -169,12 +169,15 @@ describe('(premise) the table and the factors the claim was made about', () => {
     }
   });
 
-  test('(premise) the shipped factors are still 0.85 / 1.18, and no basis reaches them', () => {
+  // 12/5/2026 (owner decision, option b): grocery moved 1.18 -> 1.064, the
+  // mean of per-item ratios below. Costco did not move and no basis reaches it.
+  test('(premise) costco still ships 0.85 and no basis reaches it; grocery ships the mean per-item ratio', () => {
     expect(shippedFactor('butcher')).toBe(1.0);
     expect(shippedFactor('costco')).toBe(0.85);
-    expect(shippedFactor('grocery')).toBe(1.18);
+    expect(shippedFactor('grocery')).toBe(1.064);
+    expect(derivations('grocery')).toContainEqual(expect.closeTo(1.064, 3));
 
-    for (const ch of ['costco', 'grocery']) {
+    for (const ch of ['costco']) {
       const gaps = derivations(ch).map((d) => Math.abs(d - shippedFactor(ch)));
       // The CLOSEST honest reading of the table is still nowhere near what ships.
       expect(Math.min(...gaps)).toBeGreaterThan(0.08);
@@ -215,13 +218,17 @@ describe('THE DEFECT — sourcing.js claimed a table backed a number the table d
     expect(text).toMatch(/COMPLEMENT/i);
   });
 
-  test('NO FACTOR MOVED — the fix is a withdrawal, not a re-pricing', () => {
-    expect(SOURCING_TIERS.map((t) => t.factor)).toEqual([1.0, 0.85, 1.18]);
+  // The withdrawal moved no factor. The OWNER moved one on 12/5/2026: grocery
+  // 1.18 -> 1.064, the basis this file names. Butcher and Costco are unchanged.
+  test('only the owner-ruled grocery factor moved — butcher and Costco did not', () => {
+    expect(SOURCING_TIERS.map((t) => t.factor)).toEqual([1.0, 0.85, 1.064]);
   });
 
   test('the record stays ungrounded, and now says which population the factor reaches', () => {
     expect(SOURCING_TIERS_PROVENANCE.tier).toBe('estimate');
-    expect(SOURCING_TIERS_PROVENANCE.sources).toEqual([]);
+    // 12/5/2026: cites the table's pages its grocery number is computed from;
+    // citing is not grounding (the predicate below still says false).
+    expect(SOURCING_TIERS_PROVENANCE.sources.length).toBeGreaterThan(0);
     expect(isGroundedMoneyFactor(SOURCING_TIERS_PROVENANCE)).toBe(false);
     expect(SOURCING_TIERS_PROVENANCE.note).toMatch(/WRONG POPULATION/);
     expect(SOURCING_TIERS_PROVENANCE.note).toMatch(/0\.706/);

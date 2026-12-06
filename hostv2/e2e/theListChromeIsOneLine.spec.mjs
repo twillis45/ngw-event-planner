@@ -2,15 +2,20 @@
 // approved renders 12/4/2026) ─────────────────────────────────────────────
 // "The list" carries one quiet Share, which opens our own sheet (Copy, Mail,
 // Messages, Print, and the Instacart search: no cart is wired, so it never says
-// "Order"). One price line, "Prices: typical · Change", opens Prices (Typical
-// prices / A store near you). The "Shopping at" chip rail is ONE line, "All
+// "Order"). One price line opens Prices (Typical prices / A store near you).
+// Its button says what it does (owner, 12/5/2026, "Do it", after asking where
+// the store check went): "Check a store near you" while prices are typical,
+// "Change" once a store is picked (whatItActuallyPriced). The "Shopping at" chip rail is ONE line, "All
 // stores ⌄", 44px tall, that never clips at 390; its menu checks the current
 // store and counts items. The broadcast tip leads the food page, without the
 // "Open the food plan" that linked to itself. Demo data; nothing is sent.
 import { test, expect, settled, openSectionByName, quietDateIn } from './fixtures.mjs';
 
 const PLAN = { id: 'shop-chrome', name: 'Game night', type: 'Watch Party', createdAt: '2026-11-20', date: quietDateIn(30),
-  guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], budget: [], timeline: [], vendors: [], totalBudget: 300, venueZip: '20707' };
+  guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], budget: [], timeline: [], vendors: [], totalBudget: 300, venueZip: '20707',
+  // The host picked butcher (12/5/2026): grocery is the default now, and this spec's
+  // "Butcher" store run exists only for a host who chose it.
+  sourcing: 'butcher' };
 
 const boot = async (page, [w, h], theme) => {
   await page.setViewportSize({ width: w, height: h });
@@ -48,11 +53,23 @@ for (const vp of [[390, 844], [1194, 834]]) {
       await expect(list.getByRole('button', { name: 'Search Instacart' })).toHaveCount(0);
     });
 
-    test('one price line; Change opens Prices with typical or a store near you', async ({ page }) => {
+    test('one price line; "Check a store near you" opens Prices with typical or a store near you', async ({ page }) => {
       const sheet = await boot(page, vp);
       const line = sheet.locator('[data-price-line]');
-      await expect(line).toHaveText(/^Prices: typical\s*Change$/);
-      await line.getByRole('button', { name: 'Change' }).click();
+      await expect(line).toHaveText(/^Prices: typical\s*Check a store near you$/);
+      const btn = line.getByRole('button', { name: 'Check a store near you' });
+      // One row, nothing clipped, inside the screen. Its 44px tap area is
+      // measured by everyActionIsReallyFortyFour ([data-price-change]).
+      const m = await line.evaluate((l) => {
+        const b = l.querySelector('[data-price-change]'); const r = b.getBoundingClientRect(); const lr = l.getBoundingClientRect();
+        const k = l.querySelector('.sl-k').getBoundingClientRect();
+        return { h: r.height, right: Math.max(r.right, lr.right), vw: document.documentElement.clientWidth,
+          oneRow: Math.abs((k.top + k.height / 2) - (r.top + r.height / 2)) < 4, clipped: b.scrollWidth > b.clientWidth + 1 };
+      });
+      expect(m.right).toBeLessThanOrEqual(m.vw);
+      expect(m.oneRow, 'the label and its button share one row').toBe(true);
+      expect(m.clipped).toBe(false);
+      await btn.click();
       await expect(page.locator('#sheet-title')).toHaveText('Prices');
       const prices = page.locator('[data-shop-prices-sheet]');
       await expect(prices.locator('[data-price-opt="typical"]')).toHaveAttribute('aria-checked', 'true');

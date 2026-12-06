@@ -2332,7 +2332,7 @@ export default function HostShellV2() {
 
   // Effective values: manual correction wins, then the parse, then the
   // playbook's own typical. The rules, and the reports behind each, live in
-  // lib/eventFromSentence (effectiveAnswers), shared with hostv4's Create.
+  // lib/eventFromSentence (effectiveAnswers).
   const createSaid = { fType, fGuests, fDate, fEndDate, fName, fCity, fBudget, fIsDestination, fOvernight, fTravelMode };
   const {
     effType, effGuests, effDate, effEndDate, effName, effCityText, effBudget,
@@ -4323,6 +4323,129 @@ export default function HostShellV2() {
     if (eventId) { try { localStorage.setItem(LS_LAST_EVENT, eventId); } catch {} }
   }, [eventId, welcome, stage, eventIsTheHostsOwn]);
   useEffect(() => { appRef.current?.scrollTo({ top: 0 }); }, [stage, eventId]);
+  // A QUESTION OPENS WITH ITS ANSWERS CLEAR OF THE BAR (live check 12/5/2026).
+  // On a phone, a long name (three lines), the sign-in row or a short screen
+  // pushed the last answers of a Next step question under the bottom bar at
+  // rest; the page scrolled them clear, but she met the question with its
+  // answers cut. Measured: the question and its answers alone fit above the bar
+  // on every question at 390x844 and 375x667; it is what sits above them that
+  // overflows. So when a new question would rest under the bar, the page opens
+  // scrolled just far enough, to the nearest line of the head (never mid-line),
+  // and never past the question itself. Once per question; a scroll of hers
+  // is never undone. THE RULE (owner, 12/5/2026): a question block taller than
+  // the room between the small title and the bar (the food question at
+  // 375x667: 588 > 567) is not scrolled at all; the page stays at rest and the
+  // small title waits for her own scroll.
+  // Measured after every render (the bar's button and the sign-in row arrive
+  // a render or two after the question), until she scrolls (userScrollAt: a
+  // touch, wheel or key of hers). After the scroll-to-top above, so a new
+  // stage or event starts at the top and then fits. Her first tap on the page
+  // or first key ends it too, so nothing she opens in place is scrolled away.
+  // And it is never a fight: any scroll that is not the fit's own (a link, a
+  // focus move, a screen reader, an automation's scroll-into-view) ends it
+  // where that scroll put the page. WebKit CI on PR #495: the fit pulled
+  // Playwright's scroll-into-view back until each click timed out. While it is
+  // live, the browser's scroll anchoring is off on the page, so a scroll it did
+  // not make can only be someone else's; layout changes reach it through the
+  // ResizeObserver below instead.
+  const fitAsk = useRef({ key: null, at: 0, tap: 0, run: null, live: false, last: 0 });
+  // Where the large name ends on screen (its tap target included), or 0 with
+  // no large name.
+  const nameBottom = (app) => {
+    const els = [...app.querySelectorAll('.hero.elegant [data-tt-head] .tt-name, .hero.elegant [data-tt-head] .tt-title')].filter((el) => el.getClientRects().length);
+    return els.length ? Math.max(...els.map((el) => el.getBoundingClientRect().bottom)) : null;
+  };
+  useEffect(() => { fitAsk.current.run = () => {
+    const app = appRef.current;
+    if (!app) return;
+    const f = fitAsk.current;
+    const off = () => { if (f.live) { f.live = false; app.style.overflowAnchor = ''; } };
+    const center = bp === 'mobile' && app.querySelector('.hero.elegant .escreen.on > .ecenter');
+    const ask = center && center.querySelector('.ask');
+    if (!ask) { off(); return; }
+    const key = `${event.id}|${ask.textContent}`;
+    if (key !== f.key) { f.key = key; f.at = Date.now(); }
+    if (userScrollAt.current >= f.at || f.tap >= f.at) { off(); return; }
+    const target = (() => {
+      const top0 = app.getBoundingClientRect().top - app.scrollTop;
+      const bars = [...document.querySelectorAll('[data-shell-cta], [data-shell-tabs]')].filter((b) => b.getClientRects().length);
+      const box = app.getBoundingClientRect();
+      const room = Math.min(box.bottom, ...bars.map((b) => b.getBoundingClientRect().top)) - box.top;
+      const controls = [...center.querySelectorAll('button, a[href], input, select, textarea, [role="button"]')]
+        .filter((el) => !bars.some((b) => b.contains(el)) && el.getClientRects().length);
+      if (!controls.length) return 0;
+      const last = Math.max(...controls.map((el) => el.getBoundingClientRect().bottom)) - top0;
+      const need = last + 12 - room;
+      if (need <= 0) return 0;
+      // A line below the name opens under the small title (UX_12 §2), so the
+      // cut sits the title's height higher: nothing rests under the title.
+      const ct = document.querySelector('[data-shell-ctitle]');
+      const ctH = ct ? ct.offsetHeight : 0;
+      const nameEnd = (nameBottom(app) ?? 0) - top0;
+      const at = (t) => (t >= nameEnd ? t - ctH : t);
+      // The question's own line: the block of the center that holds it.
+      const askLine = [...center.children].find((el) => el.contains(ask)) || ask;
+      const askTop = askLine.getBoundingClientRect().top - top0;
+      if (last + 12 - askTop > room - ctH) return 0;
+      // Scrolled at all, it rests past the large title, so the small title
+      // shows and Search with it (option 1, PR #495): any scroll carries the
+      // Search row off first, and resting between that and the large title's
+      // end left Search nowhere (live: the privacy row arrived above the
+      // title, the fit went to 384, and the title's tap target still showed).
+      const lines = [...app.querySelectorAll('[data-keep-ask], [data-tt-head] > *, [data-pp-prog], .escreen.on > .ecenter > *')]
+        .filter((el) => el.getBoundingClientRect().height > 0).map((el) => el.getBoundingClientRect().top - top0)
+        .filter((t) => t <= askTop && t >= nameEnd).map(at).filter((s) => s >= need);
+      return Math.round(Math.max(0, lines.length ? Math.min(...lines) : at(askTop)));
+    })();
+    // A page too short to scroll that far gets the room below the first
+    // screen, so the cut lands on a line, not through the name.
+    const esc = center.parentElement;
+    const cur = parseFloat(esc.style.marginBottom) || 0;
+    const extra = Math.max(0, Math.ceil(target - (app.scrollHeight - app.clientHeight - cur)));
+    if (extra !== cur) esc.style.marginBottom = extra ? extra + 'px' : '';
+    if (app.scrollTop !== target) app.scrollTop = target;
+    if (!f.live) { f.live = true; app.style.overflowAnchor = 'none'; }
+    f.last = app.scrollTop;
+  }; fitAsk.current.run(); });
+  // And when the page's height changes with no render (the rows below the
+  // first screen settling in): the scroll it needs may not exist yet at render.
+  useEffect(() => {
+    const app = appRef.current;
+    if (!app || typeof ResizeObserver === 'undefined') return;
+    const again = () => { if (fitAsk.current.run) fitAsk.current.run(); if (fitAsk.current.peek) fitAsk.current.peek(); };
+    // A scroll the live fit did not make ends it, unless the page only got
+    // shorter under it (scrollTop clamped up to the new end): that is layout.
+    const scrolled = () => {
+      const f = fitAsk.current;
+      const top = app.scrollTop;
+      const clamped = top < f.last && top >= app.scrollHeight - app.clientHeight - 1;
+      if (f.live && Math.abs(top - f.last) > 1 && !clamped) f.tap = Date.now();
+      again();
+    };
+    const ro = new ResizeObserver(again);
+    ro.observe(app); [...app.children].forEach((c) => ro.observe(c));
+    const tap = () => { fitAsk.current.tap = Date.now(); };
+    app.addEventListener('pointerdown', tap, { passive: true });
+    window.addEventListener('keydown', tap);
+    app.addEventListener('scroll', scrolled, { passive: true });
+    return () => { ro.disconnect(); app.removeEventListener('pointerdown', tap); window.removeEventListener('keydown', tap); app.removeEventListener('scroll', scrolled); };
+  }, [stage]);
+  // THE SMALL TITLE (UX_12 §2: "Large titles on top-level screens, collapsing
+  // to an inline title when she scrolls"). On the phone's Next step, once the
+  // large name has scrolled under the top edge (by her or by the fit above),
+  // a slim bar at the top carries the name on one line. A tap goes back to the
+  // top, where the full name and, signed out, the "Not saved yet" row are.
+  const [smallTitle, setSmallTitle] = useState(false);
+  useEffect(() => { fitAsk.current.peek = () => {
+    const app = appRef.current;
+    const ct = document.querySelector('[data-shell-ctitle]');
+    const end = app && bp === 'mobile' && ct ? nameBottom(app) : null;
+    // Within half a pixel: the fit rests on a whole pixel, so a large title
+    // that ends exactly at the foot can read 44.3 (live: the privacy row's
+    // late arrival left the title off with the large one gone).
+    const on = end != null && end <= app.getBoundingClientRect().top + ct.offsetHeight + 0.5;
+    setSmallTitle((o) => (o === on ? o : on));
+  }; fitAsk.current.peek(); });
   // ── RENAME IN PLACE (owner, 11/24/2026, renders 4a, 4b, 12a, 12b) ────────
   // 'title' (the board's title becomes the field) or 'sheet' (the events
   // sheet's current row does). One field, EventNameField, for both and for
@@ -8510,8 +8633,7 @@ export default function HostShellV2() {
 
   // Tasks: toggle done on the SAME timeline the readiness engine reads —
   // catching up genuinely closes the "Catch up on overdue planning" card.
-  // ONE TICK FOR A STEP (B2, 11/26/2026): lib/stepToggle, the same tick
-  // hostv4's day-before "Tonight" calls. It flips the step, marks what a shop
+  // ONE TICK FOR A STEP (B2, 11/26/2026): lib/stepToggle. It flips the step, marks what a shop
   // step names bought (raw feeds truth; unchecking never un-buys), records the
   // fact a tick stands for (factsATickRecords), and says when a send step sent
   // nothing; its message counts what is still open the way the checklist does.
@@ -9905,7 +10027,7 @@ export default function HostShellV2() {
   // + lib/download), with V2's guest fields mapped back to the canonical
   // column keys so the file round-trips through the NGW Native import.
   const exportGuestsCsv = () => {
-    // The same file hostv4's "Download the list" makes (lib/guestEdits).
+    // The file is built in lib/guestEdits.
     const f = guestListCsv(event);
     downloadCSV(f.filename, f.content);
     toast(f.msg);
@@ -10523,7 +10645,7 @@ export default function HostShellV2() {
         savedEv = own;
       }
     } else if (activeCustom) {
-      // One edit to one saved event: the same function hostv4 saves through.
+      // One edit to one saved event.
       // It reads the committed list, so back-to-back edits build on the
       // preceding successful write, even before React has rendered it.
       result = patchSavedEvent(eventId, obj, { fallback: customs, reason: 'hostshell:patch-event' });
@@ -10835,8 +10957,8 @@ export default function HostShellV2() {
     setHelperSend({ taskId, busy: true });
     const r = await mintHelperLinkResult(event.id, resp.helperName);
     if (!r.ok) { setHelperSend({ taskId, error: helperMintWhy(r.kind, first) }); return; }
-    // The message, text-or-share and email are lib/helperJob (B3, 11/26/2026),
-    // the same send hostv4's "Your day crew" makes. EMAIL GOES FROM THE APP
+    // The message, text-or-share and email are lib/helperJob (B3, 11/26/2026).
+    // EMAIL GOES FROM THE APP
     // (owner, 11/20/2026): a helper with an email has its own button, "Email
     // <name> their job" (emailHelperFor); this one is the phone's text, or the
     // share sheet when there is no number.
@@ -10983,7 +11105,7 @@ export default function HostShellV2() {
   // Host-attested, exactly like `handed_off`. The app writes down what the host
   // says and never upgrades it into a claim of its own.
   const markTold = (guestId, name, channel) => {
-    // A record only; the same edit hostv4 saves (lib/guestEdits).
+    // A record only (lib/guestEdits).
     const ed = toldEdit(event, guestId, name, channel, new Date().toISOString());
     patchEvent(ed.patch, ed.msg);
   };
@@ -11105,7 +11227,7 @@ export default function HostShellV2() {
   // A LOCKED COUNT MOVES WITH THE HOST'S EDIT (single-source audit 11/18/2026):
   // guestCountFor reads guestCount first, so writing only the estimate left a
   // locked 40 on screen under a toast saying 41.
-  // Guest edits are built in lib/guestEdits, so hostv4 changes a plan the same way.
+  // Guest edits are built in lib/guestEdits.
   const setGuests = (n) => { const ed = countEdit(event, n); return patchEvent(ed.patch, ed.msg); };
   // The count RESOLUTION rows — shared by the 'count' editor and the guests
   // editor's drift bridge (W14): when the caterer's number and the confirmed
@@ -11832,7 +11954,7 @@ export default function HostShellV2() {
       try { return lodgingBasisFor(event); } catch (_e) { return null; }
     })();
     // ONE BUDGET QUESTION (11/26/2026): the band, its tiers and the stay's floor
-    // come from lib/budgetChoices, the answer hostv4 reads too.
+    // come from lib/budgetChoices.
     const _bc = (() => { try { return budgetChoices(event, foodPP); } catch (_e) { return null; } })();
     const est = _bc ? _bc.est : null;
     // HOST MODEL: one number (event.totalBudget). Offered three ways — the
@@ -11956,7 +12078,7 @@ export default function HostShellV2() {
       // ── THE BUDGET QUESTION IN THE NEW STRUCTURE (owner, 11/26/2026: "As
       // rendered is fine"; UX_12 decisions A + T2, v4 paused) ──────────────
       // One question, its choices, one button. The choices are the shared
-      // answer (lib/budgetChoices, the list hostv4 shows): Lean, Mid-range,
+      // answer (lib/budgetChoices): Lean, Mid-range,
       // All-out, and "Covers your plan" when the plan's lines cost more than
       // any tier; the lit figure is picked. The picked figure is the big
       // number with its per-head (T2), marked as an estimate where the
@@ -12098,8 +12220,7 @@ export default function HostShellV2() {
     // they create after arriving from an invite or a vendor brief, then spent.
     const arrivedFrom = !redoId ? arrival : null;
     // THE EVENT, FROM HER SENTENCE (owner, 11/26/2026: "start Create"). Built by
-    // lib/eventFromSentence, the same builder hostv4's Create uses, so the same
-    // words make the same plan in both apps. What it keeps, and why, is there.
+    // lib/eventFromSentence. What it keeps, and why, is there.
     const ev = eventFromSentence({
       text: smartText, parsed, said: createSaid, profile, customs,
       id: newId, rsvpCode: priorCode || mintRsvpToken(), arrivedFrom,
@@ -12278,6 +12399,18 @@ export default function HostShellV2() {
   // phone, "Not saved yet." sits in the Search row (option 1, 12/5/2026); the
   // move notice is too long for it and stays in the page.
   const keepAskInSlot = !!(keepAskEvent && shellTabs && !MOVE_NOTICE);
+  // THE ONE SEARCH BUTTON (#468), rendered in one place at a time: in its row
+  // at the top of the tab, or, while the small title shows, in the title's
+  // right slot (owner-approved option 1, PR #495): a long name opens the
+  // question scrolled, which carried the row, and Search with it, off the
+  // screen. Its row keeps a hidden placeholder of the same size meanwhile, so
+  // nothing below it moves when it goes up into the bar.
+  const phoneSearchBtn = (
+    <button type="button" className="phone-search" data-phone-search aria-label="Search" title="Search"
+      onClick={() => { setSheet(null); setPaletteOpen(true); }}>
+      {sectionIcon('search')}
+    </button>
+  );
   const keepAskRow = keepAskEvent ? (
     <div className="keep-ask" data-keep-ask data-move-notice={MOVE_NOTICE ? '' : undefined}>
       <p className="keep-ask-t">{MOVE_NOTICE || <b>Not saved yet.</b>}</p>
@@ -12352,8 +12485,8 @@ export default function HostShellV2() {
   const ros = useMemo(() => {
     // ROS day dimension (P1, 2026-07-28): mid-span the Day stage runs TODAY's
     // rows — day K keeps day-K rows plus the dayless single-day cues on day 1.
-    // Pre-event and single-day: the full program. lib/dayOfEdits todaysRos, the
-    // reader hostv4's The Day uses too (11/26/2026).
+    // Pre-event and single-day: the full program. lib/dayOfEdits todaysRos
+    // (11/26/2026).
     try { return todaysRos(event, new Date()); } catch { return Array.isArray(event.ros) ? event.ros : []; }
   }, [event]);
   // Day-of ruling state 3: solemn events drop the count, soften verbs, lean the serif.
@@ -12670,7 +12803,7 @@ export default function HostShellV2() {
   // THE DAY'S WEATHER (owner, 11/26/2026: "Yes build the weather line and rain
   // actions"). On the day, the forecast for any event: the plain line, and what
   // it asks of arrivals (rain: a spot for wet coats, a note to guests; snow or
-  // ice: the path). lib/weather dayWeather, the one hostv4's The Day reads.
+  // ice: the path). lib/weather dayWeather.
   // `title` names the day when the card rides in the day-before plan
   // (lib/dayBefore dayWeatherLabel: "Tomorrow’s weather").
   const dayWeatherCard = (title) => {
@@ -13080,10 +13213,7 @@ export default function HostShellV2() {
                   it cost 56px and pushed the budget question's last answer under
                   the bottom bar. The move notice's long line stays in the page. */}
               {keepAskInSlot && keepAskRow}
-              <button type="button" className="phone-search" data-phone-search aria-label="Search" title="Search"
-                onClick={() => { setSheet(null); setPaletteOpen(true); }}>
-                {sectionIcon('search')}
-              </button>
+              {smallTitle ? <span className="phone-search phone-search-ph" aria-hidden="true" /> : phoneSearchBtn}
             </div>
           )}
           {/* Persistent, not a toast: she is still typing when it fails, and a
@@ -16829,6 +16959,15 @@ export default function HostShellV2() {
           Search is the round button at the top right of every tab (owner,
           12/4/2026; ⌘K still opens it). Only the selected tab wears the
           accent. Without the switch the pill below is unchanged. */}
+      {shellTabs && bp === 'mobile' && shellView === 'next' && (
+        <div className={'shell-ctitle' + (smallTitle ? ' on' : '')} data-shell-ctitle data-on={smallTitle ? '' : undefined} aria-hidden={smallTitle ? undefined : true} inert={smallTitle ? undefined : true}>
+          <button type="button" className="shell-ctitle-b" aria-label={`${event.name || 'This event'}. Back to the top`}
+            onClick={() => { const a = appRef.current; if (a) a.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+            <span className="shell-ctitle-t">{event.name || 'This event'}</span>
+          </button>
+          {smallTitle && phoneSearchBtn}
+        </div>
+      )}
       {shellTabs && (
         <nav className="shell-tabs" data-shell-tabs aria-label="Places in your plan">
           {SHELL_TABS.map(([id, label, glyph]) => (
@@ -23143,7 +23282,7 @@ export default function HostShellV2() {
                 const draftSubject = (draftInvite(event, profile, { voice: (sheet.voices && sheet.voices[draftTone]) ? draftTone : 'as-written' }) || {}).subject || 'You’re invited';
                 const { subject, body } = inviteSubjectAndBody(shownDraft(), draftSubject);
                 const cardVersion = await ensureInviteCard(event);
-                // The email and its refusals are lib/inviteSend's, the same as hostv4's.
+                // The email and its refusals are lib/inviteSend's.
                 return emailInviteTo(event, g, { subject, body, cardVersion, hostName: profile && profile.name,
                   replyTo: (session && session.user && session.user.email) || '' });
               };
@@ -23156,7 +23295,7 @@ export default function HostShellV2() {
               const sendNudgeTo = async (g) => {
                 const draftSubject = (draftRsvpChase(event, profile) || {}).subject || 'Can you make it?';
                 const { subject, body } = inviteSubjectAndBody(shownDraft(), draftSubject);
-                // The email and its refusals are lib/inviteSend's, the same as hostv4's.
+                // The email and its refusals are lib/inviteSend's.
                 return emailNudgeTo(event, g, { subject, body, hostName: profile && profile.name,
                   replyTo: (session && session.user && session.user.email) || '' });
               };
@@ -23191,7 +23330,7 @@ export default function HostShellV2() {
               const saveInviteDraft = () => {
                 const c = draftVoiceCtx();
                 const offered = sheet.voices ? !!sheet.voices[draftTone] : voicesFor(c.audience, c.sombre).includes(draftTone);
-                // The same edit hostv4 saves (lib/inviteMessageDraft).
+                // The edit is lib/inviteMessageDraft's.
                 const ed = saveDraftEdit({
                   body: shownDraft(), voice: offered ? draftTone : 'as-written', edited: draftBody != null,
                   line: String(event.deckLine || '').trim(), now: new Date().toISOString(),
@@ -24929,7 +25068,12 @@ export default function HostShellV2() {
                   <div className="shop-line shop-prices" data-price-line>
                     <span className="sl-k">Prices: <b>{priceStore ? priceStore.name : 'typical'}</b></span>
                     <button type="button" className="mini" data-price-change
-                      onClick={() => setSheet((prev) => ({ kind: 'shop-prices', from: prev }))}>Change</button>
+                      onClick={() => setSheet((prev) => ({ kind: 'shop-prices', from: prev }))}>
+                      {/* SAYS WHAT IT DOES (owner, 12/5/2026: asked where the store
+                          check went; "Change" hid it). Typical prices: the
+                          button names the check. A store picked: Change. */}
+                      {priceStore ? 'Change' : 'Check a store near you'}
+                    </button>
                   </div>
                 )}
                 {/* ── LAYER 2: PRICE THIS LIST AT A REAL STORE ───────────────

@@ -3,7 +3,7 @@
 // The old Guests sheet's one-guest editor did five things the kit's did not:
 // rename in place (the old name kept so replies still match), call / text /
 // email, a group, nudge this one guest (with how the last nudge went) and
-// "Helping with". Each is here now, in the shared kit, so hostv4 has them too.
+// "Helping with". Each is here now, in the shared kit.
 // Made-up names; nothing is sent (Call, Text and Email only open the phone's
 // apps, and the nudge stops at the sign-in it needs).
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';

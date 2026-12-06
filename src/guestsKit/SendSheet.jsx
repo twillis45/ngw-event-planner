@@ -1,6 +1,6 @@
-// hostv4 SEND THE INVITE (owner, 11/25/2026: "Use the hostv2 sign-in for
+// SEND THE INVITE (owner, 11/25/2026: "Use the hostv2 sign-in for
 // sending in hostv4"). The send sheet of the feature map, built on the shared
-// steps both shells send with:
+// send steps:
 //   - the account: the session hostv2 signed in (same origin); signed out, it
 //     says so and opens the current app to sign in;
 //   - the reply link, checked before anything goes out (lib/inviteSend);
@@ -16,6 +16,7 @@
 // The invite picture hostv2 draws and uploads is not drawn here yet, so the
 // email carries the HTML card the server builds (the designed fallback).
 import { useState } from 'react';
+import { guestContactEdit } from '@app/lib/guestEdits';
 import { isCommApiConfigured } from '@app/lib/commApi';
 import { emailInviteTo, invitesReachedEdit, inviteSentFields, isRetryable } from '@app/lib/inviteSend';
 import { useSendReady, useGuestLinks, NotReady } from './sendKit.jsx';
@@ -30,10 +31,41 @@ import { trackInviteSent } from '@app/lib/flowAnalytics';
 
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 const names = (xs) => xs.map((g) => g.name || 'A guest').join(', ');
+// One guest's email or phone, saved when she leaves the field or presses Enter.
+function ReachField({ g, onSave }) {
+  const [v, setV] = useState('');
+  const [kept, setKept] = useState('');
+  const name = g.name || 'this guest';
+  const done = () => { if (v.trim() && v !== kept) { setKept(v); onSave(v); } };
+  return (
+    <input className="gk-field" type="text" inputMode="email" autoComplete="off" data-reach-field={g.id}
+      aria-label={'Email or phone for ' + name} placeholder={'Email or phone for ' + name.split(/\s+/)[0]}
+      value={v} onChange={(e) => setV(e.target.value)} onBlur={done}
+      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); done(); } }} />
+  );
+}
+
 export default function SendSheet({ ev, draft, subject, voice, hostName, save, onDone, title = 'Send the invite' }) {
   const { acct, link, ready, check, recheck } = useSendReady(ev);
   // Who it goes to is fixed when the sheet opens, so the labels hold still as each send is recorded.
-  const [r] = useState(() => inviteRecipients(ev.guests, guestToldMap(ev)));
+  const [base] = useState(() => inviteRecipients(ev.guests, guestToldMap(ev)));
+  // CONTACT COMES WITH THE NAME (owner, 12/5/2026): a guest she can't reach yet
+  // takes an email or phone right here. Those she fills are read again from the
+  // plan, so each joins the email or text list without leaving the sheet.
+  const [filled, setFilled] = useState([]);
+  const extra = filled.length ? inviteRecipients((ev.guests || []).filter((g) => g && filled.includes(g.id)), guestToldMap(ev)) : null;
+  const r = !extra ? base : {
+    ...base,
+    email: [...base.email, ...extra.email], text: [...base.text, ...extra.text], unreachable: [...base.unreachable, ...extra.unreachable],
+    noContact: [...base.noContact.filter((g) => !filled.includes(g.id)), ...extra.noContact],
+  };
+  const fillContact = (g, typed) => {
+    const i = (ev.guests || []).findIndex((x) => x && x.id === g.id);
+    const ed = i < 0 ? null : guestContactEdit(ev, i, typed);
+    if (!ed) return;
+    save(ed);
+    setFilled((f) => (f.includes(g.id) ? f : [...f, g.id]));
+  };
   const [step, setStep] = useState('idle'); // idle | sending | done
   const [progress, setProgress] = useState([0, 0]);
   const [result, setResult] = useState(null);
@@ -148,7 +180,8 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
     {r.alreadyInvited > 0 && <p className="fine">{plural(r.alreadyInvited, 'guest is', 'guests are')} already invited.</p>}
     {none.length > 0 && <div className="who" data-who="none"><b>Can’t reach yet · {none.length}</b><span>{names(none)}</span></div>}
     {none.length > 0 && (<div data-no-contact>
-      <p className="fine warn">{noneLine} Add an email or phone in Guests, or copy the invite and send it yourself.</p>
+      <p className="fine warn">{noneLine} Add an email or phone here, or copy the invite and send it yourself.</p>
+      {none.map((g) => <ReachField key={g.id} g={g} onSave={(v) => fillContact(g, v)} />)}
       <button className="link" data-copy-for onClick={copyFor}>{copied ? 'Copied. Paste it into a message to ' + (none.length === 1 ? (none[0].name || 'them') : 'them') + '.' : 'Copy the invite' + (none.length === 1 && none[0].name ? ' for ' + none[0].name : '')}</button>
     </div>)}
     {r.unreachable.length > 0 && <p className="fine warn">{names(r.unreachable)}: the address doesn’t look right — fix it in Guests.</p>}

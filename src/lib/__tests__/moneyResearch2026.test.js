@@ -61,7 +61,7 @@ describe('the census — before 1 of 17 records cited anything, and none was gro
     expect(MONEY_PROVENANCE_META.researchedAt).toBe('2026-09-18');
   });
 
-  test('AFTER: nine records cite a real source — citing is not grounding', () => {
+  test('AFTER: ten records cite a real source — citing is not grounding', () => {
     const citing = citingKeys().sort();
     expect(citing).toEqual([
       'budget.categoryShares',
@@ -71,13 +71,17 @@ describe('the census — before 1 of 17 records cited anything, and none was gro
       'factors.peakWeddingSeason',
       'factors.serviceCharge',
       'sourcing.nonProteinChannel',
+      // 12/5/2026: cites the canonical protein table's own pages, from which its
+      // grocery 1.064 is now computed (owner decision). Still ungrounded: Costco
+      // is editorial and the factor prices the table's complement.
+      'sourcing.tiers',
       'vendor.metroMarkets',
       'vendor.rushFactor',
     ]);
-    // Eight of those nine cite something and are STILL not grounded. That gap
+    // Nine of those ten cite something and are STILL not grounded. That gap
     // is the reason the predicate reads the tier AND the registry.
     const citingButUngrounded = citing.filter((k) => !isGroundedMoneyFactor(MONEY_PROVENANCE[k]));
-    expect(citingButUngrounded.length).toBe(8);
+    expect(citingButUngrounded.length).toBe(9);
   });
 
   test('the RESEARCH PASS added no entries — research adds evidence, not entries', () => {
@@ -91,7 +95,9 @@ describe('the census — before 1 of 17 records cited anything, and none was gro
     // than a raw count and survives an honest addition.
     expect(Object.keys(MONEY_PROVENANCE).length).toBe(18);
     expect(groundedKeys()).toEqual(['factors.serviceCharge']);
-    expect(citingKeys().length).toBe(9);
+    // 9 -> 10 on 12/5/2026: sourcing.tiers gained citations (no new entry; the
+    // registry still holds 18 records and one grounded).
+    expect(citingKeys().length).toBe(10);
     // …and the entry that moved the count contributes NO evidence, which is the
     // whole reason it does not count as research.
     expect(MONEY_PROVENANCE['vendor.playbookCostRange'].sources).toEqual([]);

@@ -1,11 +1,58 @@
 [
   {
     "date": "2026-12-05",
-    "through": "v2026.12.05.99",
+    "through": "v2026.12.05.17",
     "headline": "When you finish a section, the next one opens",
     "bullets": [
       "When you settle the last open item in a section, such as the last call in Calls to make or the last answer in Make it yours, the app now takes you to the next section in Your plan that still needs something. Before, you stayed on a finished page with nothing to tap. A line at the top of the new page says which section is done, and its Undo puts your answer back and takes you back to that section.",
       "Opening a section that is already done still shows it as before. Nothing moves you to a different tab: when you confirm the last item before guests arrive on The Day, you stay on The Day, and the line says the rest of the day opens on the day itself."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.16",
+    "headline": "Food now defaults to your regular grocery store",
+    "bullets": [
+      "Until you pick how you’re buying the food, the plan now assumes your regular grocery store, not a butcher. Each meat or seafood row lists the grocery store first, so the store run and its receipt start there too, and “How it’s sourced” says “Grocery · one-stop” as our pick.",
+      "Your food estimate goes up a little with it, never down. For 15 guests, 36 of 47 kinds of event don’t change at all. The biggest changes, in the middle of the range: The Cookout about $20 more (5%), Juneteenth Cookout about $18 more (4%), and Engagement Party and Holiday Party about $13 more (1–2%). Everything else moves $8 or less.",
+      "If you already picked butcher or Costco, nothing changes: your pick and your numbers stay as they were. If you picked grocery, your meat and seafood now use the same grocery prices as above. The grocery prices are based on the store prices we researched, which put grocery meat about 6% above a butcher’s, not 18%. Meat whose price we already took from grocery stores, like the Thanksgiving turkey, keeps that price."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.15",
+    "headline": "A guest’s email or phone goes in with their name",
+    "bullets": [
+      "On Guests, the add box now has an “Email or phone (optional)” field right under the name. A name alone is still enough. Pasting a list? Put one guest per line: the name, then an email or phone. You see each guest as they will be saved before anything is added, and a phone or email typed after a name is no longer saved as part of the name, on the old Guests sheet too.",
+      "A guest with no email or phone says “Add email or phone” on their row. Tap it and the guest opens with the phone field right under the name, ready to type.",
+      "When you send the invite, anyone it can’t reach has a box right there for an email or phone, so you can fill it in without leaving."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.14",
+    "headline": "Gray text is easier to read in light and dark",
+    "bullets": [
+      "The smaller gray lines, such as the notes under a heading and the line under each row, are now darker in light and brighter in dark, so they are easier to read.",
+      "Buttons are unchanged. In light, links and the back button are one shade deeper in the same steel blue."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.13",
+    "headline": "Long event names no longer push the question under the bottom bar",
+    "bullets": [
+      "On your phone, when your event’s name runs to three lines, a question in Next step now opens with all of its answers above the bottom bar. Before, the last answers could sit under the bar until you scrolled.",
+      "Once the large name scrolls away, the name shows on one line at the top. Tap it to go back to the top.",
+      "Search stays at the top right while the name is up there, so it’s always one tap away. It also sits at the same height on every tab now."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.11",
+    "headline": "Store prices are easier to find",
+    "bullets": [
+      "On your shopping list, the button beside “Prices: typical” now says “Check a store near you.” It opens the same choice as before: typical prices, or prices from a store near you. Once you pick a store, the button says “Change.”"
     ]
   },
   {
