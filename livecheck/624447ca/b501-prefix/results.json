@@ -1,0 +1,105 @@
+[
+ {
+  "k": "F1 no pick: Grocery is our pick, no butcher @390",
+  "ok": false,
+  "sourcedRow": "How it’s sourced Our pick · Best flavor · pickup day-before Fresh butcher",
+  "listShown": true,
+  "butcherInSheet": true,
+  "storePicker": 1,
+  "firstStoreNamed": null
+ },
+ {
+  "k": "F2 butcher plan money (compare with .15) @390",
+  "ok": true,
+  "foodHero": "$151–$381",
+  "foodDollars": [
+   "$151–$381",
+   "$11–$27",
+   "$62–$123",
+   "$4–$8",
+   "$14–$41",
+   "$14–$87"
+  ],
+  "sheetDollars": [
+   "$151–$381",
+   "$11–$27",
+   "$62–$123",
+   "$4–$8",
+   "$14–$41",
+   "$14–$87"
+  ]
+ },
+ {
+  "k": "F3 butcher plan: store picker + \"Done at Butcher\" at the top of the list @390",
+  "ok": true,
+  "err": null,
+  "menu": [
+   "✓ All stores 13",
+   "Butcher 1",
+   "Grocery 13"
+  ],
+  "done": {
+   "listTop": 127,
+   "doneTop": 596,
+   "doneText": "Done at Butcher — mark the last one bought",
+   "doneInList": false
+  },
+  "doneBelowListTopPx": 469
+ },
+ {
+  "k": "F1 no pick: Grocery is our pick, no butcher @1194",
+  "ok": false,
+  "sourcedRow": "How it’s sourced Our pick · Best flavor · pickup day-before Fresh butcher",
+  "listShown": true,
+  "butcherInSheet": true,
+  "storePicker": 1,
+  "firstStoreNamed": null
+ },
+ {
+  "k": "F2 butcher plan money (compare with .15) @1194",
+  "ok": true,
+  "foodHero": "$151–$381",
+  "foodDollars": [
+   "$151–$381",
+   "$11–$27",
+   "$62–$123",
+   "$4–$8",
+   "$14–$41",
+   "$14–$87"
+  ],
+  "sheetDollars": [
+   "$151–$381",
+   "$11–$27",
+   "$62–$123",
+   "$4–$8",
+   "$14–$41",
+   "$14–$87"
+  ]
+ },
+ {
+  "k": "F3 butcher plan: store picker + \"Done at Butcher\" at the top of the list @1194",
+  "ok": false,
+  "err": null,
+  "menu": [
+   "✓ All stores 13",
+   "Butcher 1",
+   "Grocery 13"
+  ],
+  "done": {
+   "listTop": 167,
+   "doneTop": 349,
+   "doneText": "Done at Butcher — mark the last one bought",
+   "doneInList": false
+  },
+  "doneBelowListTopPx": 182
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0,
+  "abortedWrites": {
+   "POST o4511174955565056.ingest.us.sentry.io": 4
+  }
+ }
+]
