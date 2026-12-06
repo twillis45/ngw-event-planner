@@ -211,7 +211,7 @@ import { buildDayBeforePlan } from '@app/lib/dayBefore';
 import { resolveRoute } from '@app/lib/routeResolver';
 import { hostSpending } from '@app/lib/hostSpending';
 import { shoppingLineCost, shoppingLineIsFirm, receiptLines, receiptSave, receiptDelete, receiptFor, foodReceiptsOf, groupMoney, paidFromReceipt, paidFromTyped } from '@app/lib/shoppingSpent';
-import { formatCurrency, formatMoney, roundCurrency } from '@app/lib/currency';
+import { formatCurrency, formatMoney, formatMoneyRange, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan } from '@app/lib/vendorMoney';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
@@ -17181,7 +17181,7 @@ export default function HostShellV2() {
             // out" with no kitchen), Money's room left or over.
             heroes={{
               food: noKitchen ? { label: 'Food for the trip', figure: 'Eaten out' }
-                : (foodPlan && foodPlan.hasRealCount) ? (() => { try { const t = allInTotal(foodPlan, capacity); return { figure: fmt(t.low) + '–' + fmt(t.high) }; } catch { return null; } })()
+                : (foodPlan && foodPlan.hasRealCount) ? (() => { try { const t = allInTotal(foodPlan, capacity); return { figure: formatMoneyRange(t.low, t.high) }; } catch { return null; } })()
                 : null,
               money: (() => {
                 // The one money model, printed by its kind (budget audit class E;
@@ -18416,7 +18416,7 @@ export default function HostShellV2() {
                         <span className="fstat-l">{it.verb ? it.verb + ' ' : ''}{it.short || it.item} <span className="of">need {baseNeed}</span></span>
                         <RowValue status={rowStatus({ settled: remaining === 0 })} chev>
                           {/* Audit #37 (rules 4, 16): a rental range is the playbook's estimate, and says so. */}
-                          {remaining === 0 ? (helperName ? helperName + ' brings ' + baseNeed : 'covered') : (it.costLow || it.costHigh) ? fmt(it.costLow) + '–' + fmt(it.costHigh) + ' est.' : 'still need ' + remaining}
+                          {remaining === 0 ? (helperName ? helperName + ' brings ' + baseNeed : 'covered') : (it.costLow || it.costHigh) ? formatMoneyRange(it.costLow, it.costHigh) + ' est.' : 'still need ' + remaining}
                         </RowValue>
                       </button>
                       {open && (
@@ -22322,12 +22322,12 @@ export default function HostShellV2() {
                       <div className="line" style={{ padding: 0 }}>
                         <span className="shelf-label" style={{ margin: 0 }}>{proc.explanation.pricingModel === 'host-entered-actual' ? 'Your crab cost' : 'Estimated crab cost'}</span>
                         <span className="amt" style={{ fontSize: 'var(--t-stat-sm)', fontWeight: 800 }}>
-                          {proc.cost.low === proc.cost.high ? fmt(proc.cost.low) : fmt(proc.cost.low) + '–' + fmt(proc.cost.high)}
+                          {formatMoneyRange(proc.cost.low, proc.cost.high)}
                         </span>
                       </div>
                       {proc.cost.perPerson && (
                         <p className="grounding" style={{ margin: '3px 0 0' }}>
-                          {proc.cost.perPerson.low === proc.cost.perPerson.high ? fmt(proc.cost.perPerson.low) : fmt(proc.cost.perPerson.low) + '–' + fmt(proc.cost.perPerson.high)} a head · {proc.explanation.confidence} confidence · {proc.explanation.regionalFactors.region}
+                          {formatMoneyRange(proc.cost.perPerson.low, proc.cost.perPerson.high)} a head · {proc.explanation.confidence} confidence · {proc.explanation.regionalFactors.region}
                         </p>
                       )}
                       {proc.explanation.assumptions[0] && (
@@ -22569,7 +22569,7 @@ export default function HostShellV2() {
                     const costLine = priceN > 0
                       ? 'about ' + fmt(priceN * crabAdd.qty) + ' at your price'
                       : refLo != null
-                        ? 'reference ' + (refLo === refHi ? 'about ' + fmt(refLo * crabAdd.qty) : fmt(refLo * crabAdd.qty) + '–' + fmt(refHi * crabAdd.qty)) + ' — tap a price above to use it'
+                        ? 'reference ' + (refLo === refHi ? 'about ' : '') + formatMoneyRange(refLo * crabAdd.qty, refHi * crabAdd.qty) + ' — tap a price above to use it'
                         : 'no reference price for this pick — enter what your crab house quotes';
                     const heads = crab.crabEatingHeadcount || guests || 0;
                     return (
@@ -25448,7 +25448,7 @@ export default function HostShellV2() {
                             {gDecisions > 0 ? <span className="tag essential" style={{ marginLeft: 'var(--sp-2)' }}>{gDecisions} decision{gDecisions === 1 ? '' : 's'} open</span> : null}
                           </div>
                           <div className="fg-sub" style={{ color: gDone ? 'var(--ok)' : 'var(--muted)' }}>
-                            {!gActive.length ? 'all skipped' : gDone ? 'all ' + gActive.length + ' bought' + (gMoneyText ? ' · ' + gMoneyText : '') : gBought + ' of ' + gActive.length + ' bought' + (gMoneyText ? ' · ' + gMoneyText : foodPlan.hasRealCount ? ' · ' + (gLow === gHigh ? fmt(gLow) : fmt(gLow) + '–' + fmt(gHigh)) + ' est.' : '')}
+                            {!gActive.length ? 'all skipped' : gDone ? 'all ' + gActive.length + ' bought' + (gMoneyText ? ' · ' + gMoneyText : '') : gBought + ' of ' + gActive.length + ' bought' + (gMoneyText ? ' · ' + gMoneyText : foodPlan.hasRealCount ? ' · ' + formatMoneyRange(gLow, gHigh) + ' est.' : '')}
                           </div>
                           <div className={'fg-track' + (gDone ? ' done' : '')}><i style={{ '--fill': gActive.length ? gBought / gActive.length : 1 }} /></div>
                         </div>
@@ -25921,7 +25921,7 @@ export default function HostShellV2() {
                                   </div>
                                   <div className="v">
                                     {it.added ? (it.low > 0 ? fmt(it.low) : (it.owner ? 'bringing it' : 'no cost yet'))
-                                      : (foodPlan.hasRealCount ? fmt(it.low) + '–' + fmt(it.high) : '—')}
+                                      : (foodPlan.hasRealCount ? formatMoneyRange(it.low, it.high) : '—')}
                                     {!it.added && foodPlan.hasRealCount ? <small>est.</small> : null}
                                   </div>
                                 </div>

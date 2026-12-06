@@ -14,6 +14,18 @@ export function formatMoney(value, { estimate = false } = {}) {
   return formatCurrency(estimate ? Math.round(Number(value) || 0) : value);
 }
 
+/**
+ * THE MONEY RANGE (owner, iPad, 12/6/2026: the Food page read "$385–$385").
+ * A range is an estimate, so each end is whole dollars (the ruling above), and
+ * a range whose ends print the same is one number. Every "low–high" money
+ * figure goes through here; none is joined by hand.
+ */
+export function formatMoneyRange(low, high) {
+  const lo = formatMoney(low, { estimate: true });
+  const hi = formatMoney(high, { estimate: true });
+  return lo === hi ? lo : lo + '–' + hi;
+}
+
 export function formatCurrency(value) {
   const n = roundCurrency(value);
   return n.toLocaleString('en-US', {

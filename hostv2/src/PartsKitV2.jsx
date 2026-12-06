@@ -19,7 +19,7 @@ import { moneyFigures, moneyBar, moneyText } from '@app/lib/moneyFigures';
 import { sourcingTier } from '@app/lib/sourcing';
 import { settleChoicePatch } from '@app/lib/choiceProvenance';
 import { allInTotal, perHeadLine } from '@app/lib/planCosts';
-import { formatCurrency, formatMoney } from '@app/lib/currency';
+import { formatCurrency, formatMoney, formatMoneyRange } from '@app/lib/currency';
 import { confirmVenue } from '@app/lib/venueFor';
 import { unparkVenuePatch } from '@app/lib/venuePark';
 import { sponsorsOf, SPONSOR_TYPES } from '@app/lib/sponsors';
@@ -40,7 +40,7 @@ import './guestsKitSkin.css';
 export const PART_TITLE = { food: 'Food, drinks & supplies', venue: 'Venue', money: 'Your money', vendors: VENDORS_TITLE, calls: CALLS_TITLE, checklist: CHECKLIST_TITLE, date: DATE_TITLE, space: SPACE_TITLE, seating: SEATING_TITLE, risks: RISKS_TITLE, meaning: MEANING_TITLE };
 const back = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const usd = (n) => formatCurrency(Math.round(Number(n) || 0));
-const range = (lo, hi) => (Math.round(lo) === Math.round(hi) ? usd(lo) : usd(lo) + '–' + usd(hi));
+const range = formatMoneyRange;   // one rule for every money range (currency.js)
 const cap = (t) => { const x = String(t || ''); return x.charAt(0).toUpperCase() + x.slice(1); };
 // Where a cost row's figure comes from, in her words (budget audit classes F, H):
 // a booked vendor's price is firm; an estimate says "est." after its figure.
