@@ -10038,14 +10038,27 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .yp-row .srail-i{ width:20px; height:20px; flex:none; color:var(--muted); }
 .yp-name{ flex:1 1 auto; min-width:0; }
 .yp-name small{ display:block; margin-top:2px; font-size:var(--t-note); color:var(--muted); }
-.yp-st{ flex:none; font-size:var(--t-meta); color:var(--muted); white-space:nowrap; }
+/* THE FOUR STATUS WORDS ARE ONE SYSTEM (owner, 12/6/2026, "Color / weight"):
+   one weight for all four, one color role each, the same on the sidebar, the
+   ☰ menu, Your plan, the ribbon and the reasons list. Next takes the accent's
+   text steel (the one row to open first), Needs you the warning ink, Done the
+   ok green, Later the meta gray. Each reads at 4.5:1 on its surface in both
+   themes (theSidebarAgreesWithTheRibbon.spec measures it). */
+.yp-st{ flex:none; font-size:var(--t-meta); font-weight:600; color:var(--muted); white-space:nowrap; }
 .yp-st.is-done{ color:var(--ok); }
+.yp-st.is-next{ color:var(--steel-soft); }
 .yp-st.is-now{ color:var(--warn); }
-/* The ranked states (owner, 12/6/2026, option B): Next in the accent's text
-   steel, bolder, since it is the one row to open first; Later stays quiet in
-   the meta gray (the .yp-st default, said here so the four states read as a set). */
-.yp-st.is-next{ color:var(--steel-soft); font-weight:700; }
 .yp-st.is-later{ color:var(--muted); }
+/* Light's warning ink is a deep umber, which as bare text reads as brown
+   copy, not as a signal. Light says a warning inside calm copy with the
+   honey chip (theme.js, owner 11/22/2026), so Needs you wears it there. */
+:root[data-theme="light"] .yp-st.is-now{ background:var(--warn-tint); padding:0 var(--sp-2); border-radius:var(--r-pill); }
+/* On the ribbon the word leads the reason line: "Needs you · Not booked yet". */
+.tt-part .tt-sw{ display:block; font-size:12px; line-height:1.3; }
+.stagewrap[data-tall="1"] .tt-part .tt-sw{ line-height:1.15; }
+.tt-part .tt-sw .yp-st{ font-size:inherit; }
+.tt-part .tt-sw .rk-why{ display:inline; white-space:normal; }
+.tt-part .tt-sw .yp-st + .rk-why::before{ content:' · '; }
 .yp-row .chev{ flex:none; color:var(--muted); }
 .stagewrap[data-shell="new"] .yp-newplan .f-name{ color:var(--steel-soft); font-weight:650; }
 

@@ -47,7 +47,7 @@ test('a picked stay is asked to be booked, by name, until a booking code is on f
   expect(before).toMatch(/Book La Fonda/);
   expect(before).not.toMatch(/Sort where everyone stays/i);
   // The host books it and saves the code where the cockpit takes it.
-  await page.locator('.srail-row', { hasText: 'Travel & where everyone stays' }).first().click();
+  await page.locator('.srail-row', { hasText: 'Where everyone stays' }).first().click();
   const code = page.getByRole('textbox', { name: 'Booking code' });
   await code.waitFor({ state: 'visible', timeout: 15000 });
   await code.fill('BACH26');
@@ -75,7 +75,7 @@ test('under a self-book plan the board names who still needs a room, and closes 
   });
   expect(await stayPart(page)).toMatch(/still open/);
   expect(await boardText(page)).toMatch(/1 guest still needs a room/);
-  await page.locator('.srail-row', { hasText: 'Travel & where everyone stays' }).first().click();
+  await page.locator('.srail-row', { hasText: 'Where everyone stays' }).first().click();
   // The roster ("Who's booked a room") lives on the "On the books" step.
   await page.getByRole('button', { name: /On the books/ }).first().click({ timeout: 15000 });
   const sam = page.getByRole('button', { name: /^Sam Okafor — / }).first();

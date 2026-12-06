@@ -16,8 +16,8 @@
 const AREA_LABELS = {
   datetime: 'Date & time', date: 'Date', location: 'Where it happens',
   venueaddress: 'Venue address', headcount: 'Guests', food: 'Food',
-  dietary: 'Dietary', diet: 'Dietary', rain: 'Rain plan', crabs: 'Crab order',
-  vendors: 'Vendors', shopping: 'Shopping', lodging: 'Where everyone stays',
+  dietary: 'Dietary', diet: 'Dietary', rain: RAIN_LABEL, crabs: 'Crab order',
+  vendors: 'Vendors', shopping: 'Shopping', lodging: LODGING_LABEL,
   payments: 'Payments', thankyous: 'Thank-yous', rentals: 'Rentals',
   budget: 'Budget', moment: 'The moment',
 };
@@ -440,7 +440,7 @@ import { parseMin } from '@app/lib/dayAlerts';
 // on the root as a data attribute rather than forking JSX at every call site:
 // layout is the stylesheet's job, and one attribute lets it do that job.
 import { useBreakpoint, useWideScreen, usePortrait } from '@app/lib/viewport';
-import { sectionGroups, ASK_LABEL, LODGING_LABEL } from '@app/lib/sectionDirectory';
+import { sectionGroups, ASK_LABEL, LODGING_LABEL, RAIN_LABEL } from '@app/lib/sectionDirectory';
 import { sectionIcon } from './sectionIcons';
 import PlanSwitcherSheet from './PlanSwitcherSheet.jsx';
 import SearchPalette from './SearchPalette.jsx';
@@ -6574,6 +6574,7 @@ export default function HostShellV2() {
         <li key={p.id} className={p.handled ? 'is-done' : p.now ? 'is-now' : 'is-open'} data-reason-part={p.id} data-state={p.handled ? 'done' : 'open'}>
           {p.handled ? <span className="rk-ck">✓</span> : <i aria-hidden="true" />}
           <span className="rk-nm">{areaLabelFor(p.id)}</span>
+          {shellStateTag(partState(p))}
           {!p.handled && p.why ? <span className="rk-why" data-part-why>{p.why}</span> : null}
         </li>
       ))}
@@ -6641,6 +6642,12 @@ export default function HostShellV2() {
   // The comma between them is one hidden span in the sidebar (side-comma), for
   // the ear only; the tag's own text stays the bare state, as Your plan reads it.
   const shellStateTag = (s0, id) => s0 && <span className={'yp-st is-' + s0} data-yp-state={s0} id={id}>{SHELL_STATE[s0]}</span>;
+  // THE RIBBON SAYS THE SIDEBAR'S WORDS (owner, 12/6/2026, "Consistent speak"):
+  // an open part on the ribbon, and on the reasons list where there is no
+  // ribbon, says the state of the row that holds it (planRowStates), so "Next"
+  // and "Needs you" read the same in both places. A handled part keeps its ✓
+  // and says no word.
+  const partState = (p) => (p.handled ? null : sectionOfPart(p.id) ? shellRows.section(sectionOfPart(p.id)) : shellRows.part(p.id));
   // The sidebar's date line: the day, and how far off it is.
   const shellSideWhen = (() => {
     if (!event.date) return '';
@@ -13528,16 +13535,20 @@ export default function HostShellV2() {
                     <div className="tt-parts">
                       {tallRibbon.parts.map((p) => {
                         const st = p.now ? 'now' : p.handled ? 'done' : 'open';
+                        const w = partState(p);
                         return (
                           <button key={p.id} type="button" className={'tt-part is-' + st} data-part={p.id} data-state={st}
                             data-reason-part={p.id}
-                            aria-label={areaLabelFor(p.id) + (p.handled ? ' — handled' : p.now ? ' — still open, and the question above is about it' : ' — still open') + '. Open it.'}
+                            aria-label={areaLabelFor(p.id) + (p.handled ? ' — handled' : p.now ? ' — still open, and the question above is about it' : ' — still open') + (w ? '. ' + SHELL_STATE[w] : '') + '. Open it.'}
                             onClick={() => openPart(p)}>
                             <i aria-hidden="true" />
                             {/* No NOW tag on any tall iPad (owner ruling 10, 11/23/2026,
                                 every surface): the current part's name is bold instead. */}
                             <span className="tt-pl">{p.handled ? <span className="rk-ck">✓ </span> : ''}{areaLabelFor(p.id)}</span>
-                            {!p.handled && p.why ? <span className="rk-why" data-part-why>{p.why}</span> : null}
+                            {/* The row's word leads the reason line, so the chip grows no taller. */}
+                            {!p.handled && (w || p.why) ? (
+                              <span className="tt-sw">{shellStateTag(w)}{p.why ? <span className="rk-why" data-part-why>{p.why}</span> : null}</span>
+                            ) : null}
                           </button>
                         );
                       })}
@@ -17226,7 +17237,7 @@ export default function HostShellV2() {
                     ‹ Sections
                   </button>
                 )}
-              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : 'People you’re hiring') : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
+              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before your invite goes out' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? 'Venue' : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : 'People you’re hiring') : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? 'Food, drinks & supplies' : sheet.kind === 'bringing' ? 'Food, drinks & supplies' : sheet.kind === 'foodplan' ? 'Food, drinks & supplies' : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? 'Reminders in your calendar' : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? RAIN_LABEL : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? 'You & settings' : (peopleMode ? 'People' : 'Guest list')}</strong>
               </div>
               {(() => {
                 // ── CLOSE EARNS ITS WEIGHT AS THE WORK LANDS (2026-09-17) ────────

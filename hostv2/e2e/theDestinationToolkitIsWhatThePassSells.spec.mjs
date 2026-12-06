@@ -20,7 +20,7 @@ import { previewUrl } from '../deployBase.mjs';
 const API = 'https://passgate-mock.invalid';
 const DOOR = 'See the One-Event Pass — $39';
 // A multi-day destination event with a cost pool set up, so all three doors
-// exist: "Travel & where everyone stays", "Your days", "Who pays for what".
+// exist: "Where everyone stays", "Your days", "Who pays for what".
 const ev = (stamp) => ({ id: 'cust-dest-toolkit', name: 'Lake House Weekend', type: 'Birthday Party', date: dateIn(60), endDate: dateIn(62),
   guestEstimate: 12, guestMode: 'count', guestCountSource: 'host', budget: [], vendors: [], guests: [], timeline: [],
   isDestination: true, costSharing: { mode: 'self-pay' }, ...stamp });
@@ -69,8 +69,8 @@ const POOL_LOCK = /Who pays for what lives here .* It’s part of the destinatio
 test.describe('no pass held: each surface the pass sells is teased with the pass door', () => {
   test('lodging: the board door opens the locked sheet instead of leaving for the cockpit', async ({ page }) => {
     await bootShell(page, LOCKED);
-    await openSectionByName(page, 'Travel & where everyone stays');
-    await expect(partTitle(page)).toHaveText('Travel & where everyone stays');
+    await openSectionByName(page, 'Where everyone stays');
+    await expect(partTitle(page)).toHaveText('Where everyone stays');
     await expect(sheet(page).getByText(LODGING_LOCK)).toBeVisible();
     expect(new URL(page.url()).searchParams.get('demo')).toBeNull();
     await sheet(page).getByRole('button', { name: DOOR, exact: true }).click();
@@ -119,7 +119,7 @@ test.describe('no pass held: each surface the pass sells is teased with the pass
     const row = page.locator('[data-venue-stay]');
     await expect(row.getByRole('button', { name: 'Find places near the party' })).toHaveCount(0);
     await row.getByRole('button', { name: 'Where everyone stays — with the Pass', exact: true }).click();
-    await expect(partTitle(page)).toHaveText('Travel & where everyone stays');
+    await expect(partTitle(page)).toHaveText('Where everyone stays');
     await expect(sheet(page).getByText(LODGING_LOCK)).toBeVisible();
   });
 
@@ -132,7 +132,7 @@ test.describe('no pass held: each surface the pass sells is teased with the pass
     await expect(row).toContainText('Where everyone stays — with the Pass');
     await expect(row).not.toContainText('Find places');
     await row.click();
-    await expect(partTitle(page)).toHaveText('Travel & where everyone stays');
+    await expect(partTitle(page)).toHaveText('Where everyone stays');
     await expect(sheet(page).getByText(LODGING_LOCK)).toBeVisible();
   });
 });
@@ -143,7 +143,7 @@ for (const [label, stamp, held] of [['pass held', LOCKED, true], ['stamped free 
   test.describe(label + ': the toolkit opens normally', () => {
     test('lodging: the door leaves for the cockpit, which opens unlocked', async ({ page }) => {
       await bootShell(page, stamp, { held });
-      await openSectionByName(page, 'Travel & where everyone stays');
+      await openSectionByName(page, 'Where everyone stays');
       await page.waitForURL(/demo=lodging/);
       await expect(page.locator('.lc-rail')).toBeVisible();
       await expect(page.getByText(LODGING_LOCK)).toHaveCount(0);

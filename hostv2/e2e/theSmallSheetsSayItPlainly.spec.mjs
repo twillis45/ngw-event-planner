@@ -11,7 +11,7 @@
 //            eye on it" and "Minor" fold with their counts; the constructive act
 //            is always first ("Plan for this ›" / "Add it to my checklist"),
 //            then "I've covered this" (Undo in its toast).
-//   G2, G3   Travel & where everyone stays: the door and the title share one
+//   G2, G3   Where everyone stays: the door and the title share one
 //            name; each stay is a row that opens in place to edit; names in ink.
 //   #52      Make it yours: the intro names where her words go.
 import { test, expect } from '@playwright/test';
@@ -151,10 +151,10 @@ test('What could go wrong: grouped by its tags, the quiet groups folded with the
   await ctx.close();
 });
 
-test('Travel & where everyone stays: one name with its door, the address said once, and each stay edits in place', async ({ browser }) => {
+test('Where everyone stays: one name with its door, the address said once, and each stay edits in place', async ({ browser }) => {
   const { ctx, page } = await boot(browser);
-  await open(page, 'Travel & where everyone stays');
-  await expect(partTitle(page)).toHaveText('Travel & where everyone stays');
+  await open(page, 'Where everyone stays');
+  await expect(partTitle(page)).toHaveText('Where everyone stays');
   const sheet = partSurface(page);
   const stays = sheet.locator('[data-lodging-stay]');
   await expect(stays).toHaveCount(2);

@@ -128,3 +128,58 @@ for (const ev of [SAM, FRESH]) {
     });
   }
 }
+
+// ─── ONE SYSTEM FOR THE STATUS WORDS, SPOKEN ON THE RIBBON TOO (owner, 12/6) ──
+// The owner's markup of the option-B renders: "Color / weight" (Next was bold
+// steel, the rest regular in three other colors, so the four did not read as a
+// set) and "Consistent speak" (the sidebar said "Needs you" where the ribbon
+// said only "Guests"). So:
+//   4. every open part on the ribbon (or the reasons list where there is no
+//      ribbon) says its row's word, and a ✓ part says no word;
+//   5. every status word, wherever it is, has one weight; each state has one
+//      color everywhere; and each word reads at 4.5:1 on what is behind it.
+const wordsOf = (loc) => loc.evaluateAll((els) => els.map((el) => {
+  const t = el.querySelector('[data-yp-state]');
+  return { id: el.getAttribute('data-part') || el.getAttribute('data-reason-part'), state: t ? t.getAttribute('data-yp-state') : null, word: t ? t.textContent.trim() : null };
+}));
+// Every status word on the page, with its weight, its color and the color
+// behind it (the first ancestor with a fill; the page color if none has one).
+const looks = (page) => page.evaluate(() => {
+  const rgb = (s) => { const m = /rgba?\(([^)]+)\)/.exec(s || ''); if (!m) return null; const v = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r: v[0], g: v[1], b: v[2], a: v.length > 3 ? v[3] : 1 }; };
+  const behind = (el) => { for (let e = el; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c && c.a > 0.5) return c; } return rgb(getComputedStyle(document.body).backgroundColor); };
+  const lum = ({ r, g, b }) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  return [...document.querySelectorAll('[data-yp-state]')].filter((el) => el.getBoundingClientRect().height > 0).map((el) => {
+    const cs = getComputedStyle(el); const fg = rgb(cs.color); const bg = behind(el);
+    const [hi, lo] = [lum(fg), lum(bg)].sort((a, b) => b - a);
+    return { state: el.getAttribute('data-yp-state'), w: Number(cs.fontWeight), color: cs.color, ratio: Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100 };
+  });
+});
+
+for (const ev of [SAM, FRESH]) {
+  for (const size of SIZES) {
+    test(`${ev.id} at ${size.k}: the ribbon says each row’s word, and the four words are one system`, async ({ page }) => {
+      await boot(page, size, ev);
+      const parts = await ledger(page);
+      expect(parts.some((p) => !p.done)).toBe(true);
+      const chipSel = (await page.locator('[data-tt-ribbon] [data-part]').count()) ? '[data-tt-ribbon] [data-part]' : '[data-reason-part]:visible';
+      const chips = await wordsOf(page.locator(chipSel));
+      const seen = await looks(page);
+      const { rows: rowSel } = await toList(page, size);
+      const rows = await listRows(page, rowSel);
+      const wordOfRow = Object.fromEntries(rows.map((r) => [r.k, r.word]));
+      // 4. Same words: an open part says its row's word; a ✓ part says none.
+      for (const c of chips) {
+        const p = parts.find((x) => x.id === c.id);
+        expect([c.id, c.word]).toEqual([c.id, p.done ? null : wordOfRow[rowOf(c.id)]]);
+      }
+      // PREMISE: Next is said on the ribbon side too.
+      expect(chips.filter((c) => c.state === 'next').length).toBeGreaterThan(0);
+      // 5. One weight; one color per state; 4.5:1.
+      const all = [...seen, ...(await looks(page))];
+      expect(new Set(all.map((x) => x.state)).size, 'premise: more than one state on screen').toBeGreaterThan(1);
+      expect([...new Set(all.map((x) => x.w))]).toEqual([600]);
+      for (const s of new Set(all.map((x) => x.state))) expect([s, new Set(all.filter((x) => x.state === s).map((x) => x.color)).size]).toEqual([s, 1]);
+      for (const x of all) expect([x.state, x.ratio >= 4.5], `${x.state} at ${x.ratio}:1`).toEqual([x.state, true]);
+    });
+  }
+}

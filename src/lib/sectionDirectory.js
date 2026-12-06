@@ -56,8 +56,14 @@ export const ASK_LABEL = `Ask ${BRAND.short}`;
 
 // ONE NAME FOR THE LODGING DOOR AND ITS SHEET (cohesion G3, owner 11/24/2026):
 // the door said "Travel & where everyone stays" and the sheet's title said
-// "Where everyone stays". The shell's title reads this too.
-export const LODGING_LABEL = 'Travel & where everyone stays';
+// "Where everyone stays". The shell's title reads this too, and so does the
+// progress bar's part (owner, 12/6/2026, "Consistent speak": the sidebar said
+// "Travel & where everyone stays" where the bar said "Where everyone stays").
+// The shorter name won because the bar's part must not wrap on an upright iPad.
+export const LODGING_LABEL = 'Where everyone stays';
+// The rain door, its sheet and the progress bar's part, one name (owner,
+// 12/6/2026: the bar said "Rain plan" under a sidebar row "If it rains").
+export const RAIN_LABEL = 'If it rains';
 
 export function sectionGroups(state) {
   // `state || {}` rather than a default parameter: a default only covers
@@ -95,7 +101,7 @@ export function sectionGroups(state) {
     ] },
     { title: 'Keep it on track', rows: [
       { k: 'risks', label: 'What could go wrong', sub: 'The risks the plan is watching' },
-      ...(outdoor ? [{ k: 'rain', label: 'If it rains', sub: 'Your weather backup' }] : []),
+      ...(outdoor ? [{ k: 'rain', label: RAIN_LABEL, sub: 'Your weather backup' }] : []),
       // MESSAGES (owner, 11/20/2026): read-only — what went out, to whom, how,
       // and its real status. Always a door: "did that go out?" is asked of a
       // calm event as much as a busy one, and the empty sheet says so honestly.

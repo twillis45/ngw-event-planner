@@ -31,7 +31,7 @@ const OFFERED = {
 };
 
 const PARTS = ['datetime', 'location', 'headcount', 'food', 'shopping', 'rain', 'budget'];
-const NAMES = ['Date & time', 'Where it happens', 'Guests', 'Food', 'Shopping', 'Rain plan', 'Budget'];
+const NAMES = ['Date & time', 'Where it happens', 'Guests', 'Food', 'Shopping', 'If it rains', 'Budget'];
 
 const boot = async (page, [w, h], ev) => {
   await page.setViewportSize({ width: w, height: h });
@@ -108,10 +108,10 @@ const toRows = async (page, w) => {
 };
 
 for (const [tag, size] of [['390', [390, 844]], ['1194', [1194, 834]]]) {
-  test(`at ${tag}: Rain plan ✓ on the ribbon reads Done in the sidebar, outdoors by its type alone`, async ({ page }) => {
+  test(`at ${tag}: If it rains ✓ on the ribbon reads Done in the sidebar, outdoors by its type alone`, async ({ page }) => {
     await boot(page, size, COOKOUT);
     // PREMISE: the ribbon counts the rain plan, and it is handled.
-    expect(await partDone(page, 'rain', 'Rain plan')).toBe(true);
+    expect(await partDone(page, 'rain', 'If it rains')).toBe(true);
     await toRows(page, size[0]);
     expect(await rowState(page, 'rain')).toBe('Done');
   });

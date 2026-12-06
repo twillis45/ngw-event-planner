@@ -4,7 +4,7 @@
 // for each finding: src/lib/__tests__/wandaScheduleVenueInvite.test.js; the
 // family link's surprise filter: backend/tests/test_family_view.py.
 //   P0-4  her run of show wins; playbook beats are suggestions she adds
-//   P0-5  "Travel & where everyone stays" opens her stays, not an empty demo
+//   P0-5  "Where everyone stays" opens her stays, not an empty demo
 //   P0-14 Space does not ask for the address the board calls settled
 //   P1-2  the Venue sheet does not re-ask "home or venue" for a booked hall
 //   P1-9  Make it yours opens on her story and meaning
@@ -95,9 +95,9 @@ test('Ceremony: one question, in her event’s words; no generic timing ask', as
   expect(t).not.toMatch(/When does the ceremony happen\?/);
 });
 
-test('P0-5: Travel & where everyone stays opens her stays', async ({ page }) => {
+test('P0-5: Where everyone stays opens her stays', async ({ page }) => {
   await openWanda(page);
-  await openSectionByName(page, 'Travel & where everyone stays');
+  await openSectionByName(page, 'Where everyone stays');
   await settled(page);
   expect(page.url()).not.toMatch(/demo=lodging/);
   const stays = page.locator('[data-lodging-stays]');

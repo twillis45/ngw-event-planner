@@ -44,7 +44,7 @@ test('a month, no day, and five nights — the reveal still knows it is five nig
   await page.getByText(/Put my plan together/i).first().click();
 
   // Visible only (flip triage C7): at 768 the closed sidebar's hidden row label
-  // "Travel & where everyone stays" matches first.
+  // "Where everyone stays" matches first.
   const card = page.getByText(/Where Everyone Stays/i).filter({ visible: true }).first();
   await card.waitFor({ state: 'visible', timeout: 30000 });
   await expect(page.getByText(/Not picked yet · 5 nights to cover\./).first())
