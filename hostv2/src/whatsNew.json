@@ -2,6 +2,15 @@
   {
     "date": "2026-12-06",
     "through": "v2026.12.05.99",
+    "headline": "The foil on a paper invite catches the light",
+    "bullets": [
+      "On a paper invite with foil, the foil lines and the small diamond now shimmer: tilting a phone or iPad moves the light across them, and a slow sheen drifts on its own until then.",
+      "On iPhone and iPad, your guest’s first tap on the invite lets the motion through. If motion is off or not allowed, the slow sheen stays, and with Reduce Motion on, the foil holds still."
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "through": "v2026.12.05.99",
     "headline": "Your guest’s reply shows as picked on every invite look",
     "bullets": [
       "On an invite in any of your colors or papers, tapping “Yes, I’m in”, “Can’t make it” or “Maybe” now turns that button green, so your guest can see what they chose. Before, it looked the same as the others.",

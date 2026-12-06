@@ -10644,6 +10644,24 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .inv2 .inv2-sheet[data-paper] .inv2-mast .mr{ opacity:1; }
 .inv2 .inv2-sheet[data-foil="on"] .inv2-rule, .inv2 .inv2-sheet[data-foil="on"] .inv2-mast .mr,
 .inv2 .inv2-sheet[data-foil="on"] .inv2-mast .mr::after{ background-image:var(--foil); }
+/* THE FOIL CATCHES THE LIGHT (owner, real iPad, 12/6/2026: "No light movement
+   either"). The foil is drawn twice as wide as its part, so moving its
+   position moves the bright stop across it: the device's tilt sets --foil-x
+   (useFoilLight.js, data-light="tilt"); with no tilt yet, or motion refused,
+   a slow ambient sheen drifts it (data-light="ambient"); reduced motion holds
+   it still at the center (data-light="still"). Positions only; no new color.
+   Guarded by e2e/theFoilCatchesTheLight.spec.mjs. */
+.inv2 .inv2-sheet[data-foil="on"] .inv2-rule, .inv2 .inv2-sheet[data-foil="on"] .inv2-mast .mr,
+.inv2 .inv2-sheet[data-foil="on"] .inv2-mast .mr::after{ background-size:200% 100%; background-position:var(--foil-x, 50%) 50%; }
+.inv2 .inv2-sheet[data-light="ambient"] .inv2-rule, .inv2 .inv2-sheet[data-light="ambient"] .inv2-mast .mr,
+.inv2 .inv2-sheet[data-light="ambient"] .inv2-mast .mr::after{ animation:inv2-foil-drift 7s ease-in-out infinite alternate; }
+.inv2 .inv2-sheet[data-light="tilt"] .inv2-rule, .inv2 .inv2-sheet[data-light="tilt"] .inv2-mast .mr,
+.inv2 .inv2-sheet[data-light="tilt"] .inv2-mast .mr::after{ transition:background-position var(--ms-base) var(--ease-out); }
+@keyframes inv2-foil-drift{ from{ background-position:0% 50%; } to{ background-position:100% 50%; } }
+@media (prefers-reduced-motion: reduce){
+  .inv2 .inv2-sheet[data-foil="on"] .inv2-rule, .inv2 .inv2-sheet[data-foil="on"] .inv2-mast .mr,
+  .inv2 .inv2-sheet[data-foil="on"] .inv2-mast .mr::after{ animation:none; transition:none; background-position:50% 50%; }
+}
 /* FINISH (round 3, 2c; renders B1/B2): it presses the foil only (the name
    here: the app has no monogram), light from the top-left. Embossed is the
    spec's drop-shadows (the papers' look before round 3); Debossed reverses

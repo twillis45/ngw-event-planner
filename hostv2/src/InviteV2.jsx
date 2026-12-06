@@ -23,6 +23,7 @@ import { isRsvpApiConfigured, checkRsvpCapability, submitRsvp, rsvpIdempotencyKe
 import { rsvpDeadlineFor, daysUntil, daysUntilEnd, spanEnd } from '@app/lib/dates';
 import { eventTimeLine } from '@app/lib/eventWhen';
 import { inviteTone, invitePalette, invitePaletteFor, inviteSheetVars } from '@app/lib/inviteTone';
+import { useFoilLight } from './useFoilLight';
 // Optional contact at RSVP (host-approved 2026-07-14): ONE formatter/validator
 // with the host shell (lib/contactFormat — zero imports, so the guest bundle
 // pays nothing), so a number typed here reads identically in the roster and
@@ -512,6 +513,8 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
   // as top padding, so the form grows downward only.
   const sheetRef = useRef(null);
   const [holdTop, setHoldTop] = useState(null);
+  // The foil catches the light (useFoilLight): a paper with foil on and a gradient.
+  const foilLight = useFoilLight(sheetRef, !!(colors && colors.finish && colors.foil && colors.foilGradient));
   const pinSheet = () => {
     const sheet = sheetRef.current;
     const mast = sheet && sheet.querySelector('.inv2-mast');
@@ -989,6 +992,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
             // presses the foil only, so foil off presses nothing.
             data-metal={colors && colors.finish ? colors.metal : undefined}
             data-press={colors && colors.finish && colors.foil ? colors.press : undefined}
+            data-light={colors && colors.finish && colors.foil && colors.foilGradient ? foilLight : undefined}
             style={{ ...(colors ? inviteSheetVars(colors) : {}),
               ...(colors && colors.finish && colors.foil && colors.foilGradient ? { '--foil': colors.foilGradient } : {}),
               // A metal's text parts that read --hue-deep (labels, links) take
