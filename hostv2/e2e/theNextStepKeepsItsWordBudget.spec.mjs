@@ -65,9 +65,27 @@ const onScreen = (page, outside = null) => page.evaluate((sel) => {
   return out.join(' ').split(/\s+/).filter((w) => /[A-Za-z0-9$]/.test(w));
 }, outside);
 
+// AT THE TOP, WHERE THE LARGE NAME IS (12/6/2026). Since #495 (12/5) a question
+// whose answers end under the bar is scrolled to fit on arrival, and once the
+// large name is under the top the small title carries it in the shell
+// (UX_12 §2; nothingRestsUnderTheBottomBar holds that rule). Whether the fit
+// scrolls rides on font metrics: the bundle's last answer ended 2.5px inside
+// the bar's top with CI's Liberation Sans and 15.5px past it with a machine's
+// Inter, so this test passed in CI on 12/5 and failed locally with the same
+// clock and the same seed. Not the date: pinned to CI's 12/5 run, it still
+// failed locally. Her own wheel back to the top ends the fit, so the shell's
+// share is measured in one known state on every machine.
+const atTop = async (page) => {
+  await page.mouse.move(195, 300);
+  await page.mouse.wheel(0, -2000);
+  await expect.poll(() => page.locator('#app').evaluate((a) => a.scrollTop)).toBe(0);
+  await expect(page.locator('[data-shell-ctitle][data-on]')).toHaveCount(0);
+};
+
 for (const p of PLANS) {
   test(`Next step, ${p.k}: the shell adds only its four tabs`, async ({ page }) => {
     await boot(page, p.ev);
+    await atTop(page);
     const shellOwn = await onScreen(page, '.app, [data-shell-cta]');
     expect(shellOwn.join(' ')).toBe('Next step Your plan The Day After');
   });
