@@ -76,7 +76,7 @@ export function sectionGroups(state) {
       { k: 'guests', label: 'Guests & invite', sub: 'Who’s coming, and what they need' },
       // "Food, drinks & supplies" (owner, 11/29/2026): a host on live found "spread" confusing.
       { k: 'food', label: 'Food, drinks & supplies', sub: 'Menu, shopping list and who brings what' },
-      { k: 'budget', label: 'Your money', sub: 'Planned, spoken for, and spent' },
+      { k: 'budget', label: 'Your money', sub: 'Budget, expected, and spent' },
       { k: 'vendors', label: 'People you’re hiring', sub: 'Bookings, deposits, day-of arrival' },
       { k: 'space', label: 'Space, seats & helpers', sub: 'Tables, chairs, rentals, who’s helping' },
       // THE FURNITURE-LABEL DEFECT (2026-08-08 drive, fixed 2026-08-21): a

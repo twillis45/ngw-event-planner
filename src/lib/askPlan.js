@@ -10,7 +10,7 @@
 // answerPlanQuestion(question, ctx) → { answer, basis:[string], matched, route? }
 //   ctx (all optional; a term is only used when its data is present):
 //     money      { planned, committed, spent, spentEstimated }  (lib/hostSpending)
-//     foodPlan   { foodLow, foodHigh, perHeadLow, perHeadHigh, guests }  (playbookFoodPlan)
+//     foodPlan   { foodLow, foodHigh, perHeadLow, perHeadHigh, guests, perHeadGuests }  (playbookFoodPlan)
 //     guests     number  (resolved head count)
 //     guestBand  string  ("likely 56–81 on the day")
 //     wx         { pop, risk, rainWindow, summary }  (weather)
@@ -143,7 +143,8 @@ export function answerPlanQuestion(questionRaw, ctx = {}) {
     let answer = `Your food plan runs about ${range}.`;
     if (has(/per (person|head|guest)/) && Number(foodPlan.perHeadLow) > 0) {
       const ph = foodPlan.perHeadLow === foodPlan.perHeadHigh ? money$(foodPlan.perHeadLow) : `${money$(foodPlan.perHeadLow)}–${money$(foodPlan.perHeadHigh)}`;
-      answer = `About ${ph} per person — ${range} in total for ${foodPlan.guests || guests} guests.`;
+      // perHeadGuests: the count the per head was divided by (lib/perHead perHeadBasis).
+      answer = `About ${ph} per person — ${range} in total for ${foodPlan.perHeadGuests || foodPlan.guests || guests} guests.`;
     }
     return { answer, basis, matched: true, route: 'food' };
   }

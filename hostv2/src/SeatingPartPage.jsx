@@ -59,7 +59,9 @@ export default function SeatingPartPage({ event, engine, a, common }) {
         <button aria-label="One table more" onClick={() => a.stepTables(+1)}>+</button>
       </span>
     </div></div>
-    <p className="fine" data-table-basis>{countWhy}</p>
+    {/* Our estimate, kept as hers in one tap (owner notes, 12/5/2026, D4): the
+        Tables step finishes on her number, and − / + was the only way to it. */}
+    <p className="fine" data-table-basis>{countWhy}{basis !== 'host' && <> <button className="link" data-use-tables onClick={a.keepTables}>Use {n}</button></>}</p>
     {s.confirmed > 0 && <>
       {s.unseated > 0 && <PartRows data="tray" rows={[{ key: 'tray', label: 'Still need a seat', sub: (sp.unassigned || []).slice(0, 4).map((g) => g.name).join(', ') + ((sp.unassigned || []).length > 4 ? ' and ' + ((sp.unassigned || []).length - 4) + ' more' : ''), val: String(s.unseated), warn: true, go: a.seating }]} />}
       <PartRows data="tables" rows={(sp.tables || []).map((tb) => ({

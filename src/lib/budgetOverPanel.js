@@ -94,6 +94,9 @@ export function budgetOverPanel({ planned, spend } = {}) {
     head: `${fmt(-left)} over, expected`,
     figures: `Expected ${fmt(expected)} / Budget ${fmt(budget)}`,
     legend: `${fmt(spent)} bought so far${estMark(spent, spend.spentEstimated)}`,
+    // The tick is the budget, said as hers (budget audit class G, 12/5/2026):
+    // "budget line" also named a row she entered on Your money.
+    tick: 'your budget',
     bar: { boughtPct: pct(spent), stillPct: pct(Math.max(0, expected - spent)), budgetPct: pct(budget) },
     parts,
     trimMain: parts.some((p) => p.onList),

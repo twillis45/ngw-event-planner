@@ -10,6 +10,10 @@
 //   allInTotal — the list plus the seating sheet's gear (playbookCapacity),
 //                counted exactly when hostSpending counts it as Rentals: once
 //                the plan has a real head count.
+//   perHeadLine — what a figure is a head, over the one count, named.
+
+import { perHeadFor } from './perHead';
+import { sizingRange } from './playbooks';
 
 export function listTotal(foodPlan) {
   const fp = foodPlan || {};
@@ -25,4 +29,17 @@ export function allInTotal(foodPlan, capacity) {
   const gearLow = counts ? Math.max(0, Number(capacity.costLow) || 0) : 0;
   const gearHigh = counts ? Math.max(0, Number(capacity.costHigh) || 0) : 0;
   return { low: list.low + gearLow, high: list.high + gearHigh, gearLow, gearHigh };
+}
+
+// ─── ONE PER-HEAD LINE (live check of v2026.12.05.17) ─────────────────────────
+// The food page read "$19–$36 a head · 6 guests" over a roster whose sheet
+// said "0–6 guests" and, once replied, "7 guests": the page called perHeadFor
+// without the sizing range, so it divided by the six rows. The money sheet
+// divided the food total by the plan's buy-to count (16) beside a food sheet
+// that said 15. Every per-head line is this call, which always passes
+// sizingRange(event), so no caller can hand it a count of its own.
+export function perHeadLine(low, high, event, fmt) {
+  let sized = null;
+  try { sized = sizingRange(event); } catch (_e) { sized = null; }
+  return perHeadFor(low, high, event, fmt, sized);
 }

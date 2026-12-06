@@ -15,7 +15,10 @@ import { test, expect, settled, openSectionByName, toFoodSheet, quietDateIn } fr
 const STORE = 'Harris Teeter – Towne Center at Laurel';
 const PLAN = { id: 'shop-open', name: 'Game night', type: 'Watch Party', createdAt: '2026-11-20', date: quietDateIn(30),
   guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [], budget: [], timeline: [], vendors: [], totalBudget: 300, venueZip: '20707',
-  foodAdd: [{ id: 'own-ice', name: 'Party ice', cost: 6, group: 'Drinks' }] };
+  foodAdd: [{ id: 'own-ice', name: 'Party ice', cost: 6, group: 'Drinks' }],
+  // The host picked butcher (12/5/2026): grocery is the default now, and the store
+  // run below needs a second store to pick Grocery from.
+  sourcing: 'butcher' };
 
 const boot = async (page, [w, h], extra) => {
   await page.route('**/api/shopping/kroger/locations**', (r) => r.fulfill({ status: 200, contentType: 'application/json',
