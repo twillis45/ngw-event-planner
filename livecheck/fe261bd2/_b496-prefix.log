@@ -1,0 +1,8 @@
+BAD  C1 male/female kept, totals, after reload @390 {"err":null,"labels":["2× dozen large","1× half bushel large"],"afterReload":["2× dozen large","1× half bushel large"],"crabs60":true,"price289":true}
+BAD  C2 "Male or female" choice, Either by default @390 {"err":"locator.getAttribute: Timeout 5000ms exceeded.","eitherChecked":null,"labels":null}
+BAD  C3 re-added line gets its own id @390 {"err":null,"ids":["crabline-cl-1-large-dozen-count","crabline-cl-1-large-dozen-count"],"values":["10","12"],"labels":["2× dozen large","3× dozen large"]}
+BAD  C1 male/female kept, totals, after reload @1194 {"err":null,"labels":["2× dozen large","1× half bushel large"],"afterReload":["2× dozen large","1× half bushel large"],"crabs60":true,"price289":true}
+BAD  C2 "Male or female" choice, Either by default @1194 {"err":"locator.getAttribute: Timeout 5000ms exceeded.","eitherChecked":null,"labels":null}
+BAD  C3 re-added line gets its own id @1194 {"err":null,"ids":["crabline-cl-1-large-dozen-count","crabline-cl-1-large-dozen-count"],"values":["10","12"],"labels":["2× dozen large","3× dozen large"]}
+ok   E errors + sends {"errs":[],"sends":0,"abortedWrites":{"POST o4511174955565056.ingest.us.sentry.io":8}}
+BAD 6
