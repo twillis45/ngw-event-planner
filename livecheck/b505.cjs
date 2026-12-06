@@ -57,6 +57,23 @@ const flat = (s) => String(s || '').replace(/\s+/g, ' ').trim();
       await p.screenshot({ path: `${OUT}/R2-${label}-1194.png` });
       out.runs[`${label}@1194`] = r2; await ctx.close(); }
   }
+  // R3 upright iPad (portrait): the ribbon's text (open parts' reasons under their labels, after #505) and whether the
+  // fold control ("What's counted" / the ribbon's toggle) sits above the bottom bar (its bottom ≤ the bar's top).
+  for (const [label, ev] of [['crab', 'my-crab-feast'], ['dest', DEST]]) for (const [w, h] of [[834, 1194], [768, 1024]]) {
+    const { ctx, p } = await boot(b, [w, h], ev);
+    const r3 = await p.evaluate(() => {
+      const R = (e) => { if (!e) return null; const q = e.getBoundingClientRect(); return { top: Math.round(q.top), bottom: Math.round(q.bottom), left: Math.round(q.left), right: Math.round(q.right) }; };
+      const rib = document.querySelector('[data-tt-ribbon]'); const partsBar = rib && rib.querySelector('.tt-parts');
+      const parts = rib ? [...rib.querySelectorAll('.tt-part')].map((x) => ({ state: (String(x.className).match(/is-(open|done|now)/) || [])[1] || null, text: x.innerText.replace(/\s+/g, ' ').trim(), ...R(x) })) : [];
+      const fold = rib && (rib.querySelector('[data-tt-ribbon-foot] [aria-expanded]') || rib.querySelector('.tt-rib-count'));
+      const fixedBars = [...document.querySelectorAll('body *')].filter((e) => { const cs = getComputedStyle(e); const q = e.getBoundingClientRect(); return (cs.position === 'fixed' || cs.position === 'sticky') && q.height > 20 && q.width > innerWidth / 2; }).map((e) => ({ cls: String(e.className).slice(0, 40), ...R(e) }));
+      const fr = R(fold), pb = R(partsBar);
+      return { ribbon: rib ? rib.innerText.replace(/\s+/g, ' ').trim().slice(0, 700) : null, partsBar: pb, parts,
+        fold: fold ? { text: fold.innerText.replace(/\s+/g, ' ').trim().slice(0, 80), expanded: fold.getAttribute('aria-expanded'), ...fr } : null,
+        foldBelowPartsBar: fr && pb ? fr.top >= pb.bottom - 0.5 : null, fixedBars, overlapsFixed: fr ? fixedBars.some((f) => fr.top < f.bottom && fr.bottom > f.top) : null }; });
+    await p.screenshot({ path: `${OUT}/R3-${label}-${w}x${h}.png` });
+    out.runs[`${label}@${w}x${h}`] = r3; await ctx.close();
+  }
   await b.close(); fs.writeFileSync(`${OUT}/record.json`, JSON.stringify(out, null, 1));
   for (const [k, v] of Object.entries(out.runs)) console.log(k, JSON.stringify(v).slice(0, 900));
   console.log('errs', out.errs.length, 'sends', out.sends, JSON.stringify(out.writes));
