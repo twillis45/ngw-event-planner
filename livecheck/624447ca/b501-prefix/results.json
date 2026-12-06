@@ -31,7 +31,7 @@
  },
  {
   "k": "F3 butcher plan: store picker + \"Done at Butcher\" at the top of the list @390",
-  "ok": true,
+  "ok": false,
   "err": null,
   "menu": [
    "✓ All stores 13",
@@ -41,6 +41,8 @@
   "done": {
    "listTop": 127,
    "doneTop": 596,
+   "doneBottom": 654,
+   "firstGroupTop": 338,
    "doneText": "Done at Butcher — mark the last one bought",
    "doneInList": false
   },
@@ -78,7 +80,7 @@
  },
  {
   "k": "F3 butcher plan: store picker + \"Done at Butcher\" at the top of the list @1194",
-  "ok": false,
+  "ok": true,
   "err": null,
   "menu": [
    "✓ All stores 13",
@@ -88,6 +90,8 @@
   "done": {
    "listTop": 167,
    "doneTop": 349,
+   "doneBottom": 395,
+   "firstGroupTop": 395,
    "doneText": "Done at Butcher — mark the last one bought",
    "doneInList": false
   },
@@ -99,7 +103,7 @@
   "errs": [],
   "sends": 0,
   "abortedWrites": {
-   "POST o4511174955565056.ingest.us.sentry.io": 4
+   "POST o4511174955565056.ingest.us.sentry.io": 5
   }
  }
 ]

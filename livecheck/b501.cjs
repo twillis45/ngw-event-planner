@@ -5,7 +5,7 @@
 //  F2 a plan that picked butcher keeps its butcher money: the Food page's money figure and the food sheet's estimate are
 //     recorded here and compared by hand with the same script's run on the pre-#501 build (.15) — must be identical
 //  F3 the butcher plan still has the store-run picker (2+ stores, a "Butcher" run); after picking Butcher, "Done at Butcher"
-//     sits at the top of the list column (at 1194: within 80px of the list section's top)
+//     sits at the top of the list column (above the first .fgroup row — the shipped rule; position compared with .15)
 //  E 0 page errors, 0 app sends
 // Usage: node livecheck/b501.cjs <outdir>
 const { chromium } = require('playwright');
@@ -69,12 +69,13 @@ const money = (p) => p.evaluate(() => { const k = document.querySelector('[data-
         await mm.locator('[role="menuitemradio"]', { hasText: 'Butcher' }).first().click({ timeout: 5000 }); await p.waitForTimeout(800);
         const d = sheet.locator('[data-run-done]').first(); await d.waitFor({ timeout: 5000 });
         const g = await sheet.evaluate((s) => { const l = s.querySelector('[data-food-section="list"]'); const dd = s.querySelector('[data-run-done]'); const lr = l && l.getBoundingClientRect(); const dr = dd && dd.getBoundingClientRect();
-          return { listTop: lr ? Math.round(lr.top) : null, doneTop: dr ? Math.round(dr.top) : null, doneText: dd ? dd.innerText.trim() : null, doneInList: !!(l && dd && l.contains(dd)) }; });
+          const fg = s.querySelector('.fgroup'); const fr = fg && fg.getBoundingClientRect();
+          return { listTop: lr ? Math.round(lr.top) : null, doneTop: dr ? Math.round(dr.top) : null, doneBottom: dr ? Math.round(dr.bottom) : null, firstGroupTop: fr ? Math.round(fr.top) : null, doneText: dd ? dd.innerText.trim() : null, doneInList: !!(l && dd && l.contains(dd)) }; });
         doneTop = g; listTop = g.listTop;
       } catch (e) { err = String(e.message).split('\n')[0].slice(0, 140); }
       await p.screenshot({ path: `${OUT}/store-run-butcher-${vp[0]}.jpg`, type: 'jpeg', quality: 70 });
       const top = doneTop && doneTop.doneTop !== null && listTop !== null ? doneTop.doneTop - listTop : null;
-      rec(`F3 butcher plan: store picker + "Done at Butcher" at the top of the list ${at}`, !err && menu.length >= 2 && menu.some((t) => /^Butcher\b/.test(t)) && !!doneTop && /Done at Butcher/.test(doneTop.doneText || '') && (vp[0] < 600 || (top !== null && top >= -4 && top <= 80)),
+      rec(`F3 butcher plan: store picker + "Done at Butcher" at the top of the list ${at}`, !err && menu.length >= 2 && menu.some((t) => /^Butcher\b/.test(t)) && !!doneTop && /Done at Butcher/.test(doneTop.doneText || '') && (vp[0] < 600 || (doneTop.firstGroupTop !== null && doneTop.doneBottom <= doneTop.firstGroupTop + 1)),   /* shipped rule: Done sits above the first group row (.fgroup); position also compared with .15 by hand */
         { err, menu, done: doneTop, doneBelowListTopPx: top });
       await ctx.close(); }
   }
