@@ -158,7 +158,8 @@ for (const vp of SIZES) {
       await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].budget.reduce((n, r) => n + (Number(r.actual) || 0), 0))).toBe(12.5);
       // She is still on its sheet, reading the result, with Your money's page under it.
       await page.waitForTimeout(800);
-      await expect(sheet).toContainText('$12.50 actually spent');
+      // Main's Your money redesign (2c610a997) reads "$12.50 spent".
+      await expect(sheet).toContainText('$12.50 spent');
       await expect(page.locator('[data-parts-kit]:not([data-under])')).toHaveCount(0);
       await expect(page.locator('[data-done]', { hasText: 'is done.' })).toHaveCount(0);
       // Closing the sheet is back one level: to Your money's page, not the next section.
