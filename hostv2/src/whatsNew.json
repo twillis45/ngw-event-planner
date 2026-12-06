@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-06",
+    "through": "v2026.12.06.10",
+    "headline": "Choosing a hashtag finishes Make it yours and moves you on",
+    "bullets": [
+      "When the hashtag is the last thing left in Make it yours, choosing one now marks the section done, says “Make it yours is done.” with Undo, and takes you to the next section that still needs something. Before, it was marked done but you stayed on the same page."
+    ]
+  },
+  {
+    "date": "2026-12-06",
     "through": "v2026.12.06.9",
     "headline": "A guest’s allergy reopens Food, even after you finished it",
     "bullets": [
