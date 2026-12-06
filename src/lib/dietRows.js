@@ -80,15 +80,38 @@ export function guestDietCounts(event) {
 }
 
 /**
- * The ONE dietary count every surface reads: the host's own tally wins for any
- * tag she has given a number to (zero included); every other tag comes from the
- * guest rows.
+ * The ONE dietary count every surface reads: the host's own tally and the guest
+ * rows, the higher of the two for each tag. A host's number above the guests'
+ * stays hers (people she knows about who never replied); a host's LOWER number,
+ * zero included, cannot erase what a guest reported (owner, 12/6/2026: a guest's
+ * shellfish allergy read as 0 because the host had set Shellfish to 0).
  */
 export function dietCountsFor(event) {
   const host = (event && event.dietCounts && typeof event.dietCounts === 'object') ? event.dietCounts : {};
   const merged = { ...guestDietCounts(event) };
-  for (const [k, v] of Object.entries(host)) merged[k] = Number(v) || 0;
+  for (const [k, v] of Object.entries(host)) merged[k] = Math.max(Number(v) || 0, merged[k] || 0);
   return merged;
+}
+
+// ─── A NEED REPORTED AFTER NOTING REOPENS IT (owner, 12/6/2026) ──────────────
+// "Guest replied as shellfish allergy and app ignored after food and shopping
+// was marked done." Noting dietary needs now records which guest-reported
+// needs it covered (dietaryNotedTags). A need a guest reports later, that the
+// host has neither noted nor counted, is unnoted, and dietaryNoted reads false
+// until she notes again. An event noted before this record existed covers only
+// what the host counted herself.
+/** The guest-reported needs the host has not noted or counted, in DIET_TAGS order. */
+export function unnotedGuestNeeds(event) {
+  const guest = guestDietCounts(event);
+  const host = (event && event.dietCounts && typeof event.dietCounts === 'object') ? event.dietCounts : {};
+  const noted = new Set(Array.isArray(event && event.dietaryNotedTags) ? event.dietaryNotedTags : []);
+  return Object.keys(guest).filter((k) => guest[k] > 0 && !noted.has(k) && !((Number(host[k]) || 0) > 0))
+    .sort((a, b) => DIET_TAGS.indexOf(a) - DIET_TAGS.indexOf(b));
+}
+/** The patch that notes dietary needs: noted, and which guest-reported needs that covered. */
+export function notedDietaryPatch(event) {
+  const guest = guestDietCounts(event);
+  return { dietaryNoted: true, dietaryNotedTags: Object.keys(guest).filter((k) => guest[k] > 0) };
 }
 
 /**

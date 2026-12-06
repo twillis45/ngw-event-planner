@@ -12,7 +12,7 @@ import { decisionIdentityFor } from './selectedAction';
 import { actionRoute } from './taskRoute';
 import { resolveRoute } from './routeResolver';
 import { bringingTally } from './foodBringing';
-import { dietCountsFor, mealTally, mealsOpenLine } from './dietRows';
+import { dietCountsFor, mealTally, mealsOpenLine, unnotedGuestNeeds } from './dietRows';
 import { venueFor } from './venueFor';
 import { venueParked } from './venuePark';
 import { derivePlaceIntelligence } from './placeIntelligence';
@@ -59,8 +59,11 @@ export const FOOD_PART = {
     // And the meals guests have not named yet ride the step, as on the old
     // sheet's Dietary needs row (owner, 11/24/2026, lib/dietRows mealTally):
     // said there, and the step stays open while any are.
-    { k: 'diet', label: 'Dietary needs', done: (s) => (s.dietNoted || !!s.dietPicked) && !s.mealsOpen,
-      value: (s) => [s.dietPicked || s.dietLine || (s.dietNoted ? 'Noted' : 'Not noted yet'),
+    // A need a guest reported after noting reopens the step and leads its line
+    // (owner, 12/6/2026: a guest's shellfish allergy was ignored once Food was done).
+    { k: 'diet', label: 'Dietary needs', done: (s) => (s.dietNoted || (!!s.dietPicked && !(s.dietNew || []).length)) && !s.mealsOpen,
+      value: (s) => [(s.dietNew || []).length ? 'New from a reply: ' + s.dietNew.map((t) => t.toLowerCase()).join(', ') : null,
+        s.dietPicked || s.dietLine || (s.dietNoted ? 'Noted' : 'Not noted yet'),
         mealsOpenLine(s.mealsOpen) || null].filter(Boolean).join(' · ') },
     { k: 'bring', label: 'Who brings what', when: (s) => s.bring.total > 0, done: (s) => s.bring.named >= s.bring.total,
       value: (s) => s.bring.named + ' of ' + s.bring.total + ' named' },
@@ -99,6 +102,7 @@ export function foodPathState(ev, plan, { noKitchen = false } = {}) {
     approachPicked: !!approachId && picks[approachId] != null,
     menuOpen,
     dietNoted: safe(() => dietaryNoted(ev), false),
+    dietNew: safe(() => unnotedGuestNeeds(ev), []),
     dietLine,
     // The restrictions the host recorded on the dietary question's chips, as
     // picked; "Nobody has one" says nothing to show, and a single "how many"
