@@ -1,0 +1,312 @@
+{
+ "phase": "dbgrun",
+ "build": "009fc2b5d378c4c0a3a5d89e9a8ee2ff55e4050a 2026-12-06T02:03:44Z",
+ "runs": [
+  {
+   "vp": "390x844",
+   "theme": "dark",
+   "plans": {
+    "mid": {
+     "err": "locator.click: Timeout 9000ms exceeded.",
+     "caught": []
+    },
+    "over": {
+     "err": "locator.click: Timeout 9000ms exceeded.",
+     "caught": []
+    },
+    "fresh": {
+     "err": "locator.click: Timeout 9000ms exceeded.",
+     "caught": []
+    },
+    "ask": {
+     "closed": "Wednesday, December 30 · 25 days E2E_TEST_ Friendsgiving for 30 ▾ ✎ Rename 5 of 6 handled · What’s counted ▾ How much do you want to spend? $500 $17 a head · est. Lean $200 $7 a head Mid‑range $500 $17 a head All-out $700 $23 a head A different amount How we got these · 5 things not included",
+     "optrows": [
+      "Lean $200 $7 a head",
+      "Mid‑range $500 $17 a head",
+      "All-out $700 $23 a head",
+      "A different amount"
+     ],
+     "openedWhy": "Wednesday, December 30 · 25 days E2E_TEST_ Friendsgiving for 30 ▾ ✎ Rename 5 of 6 handled · What’s counted ▾ How much do you want to spend? $500 $17 a head · est. Lean $200 $7 a head Mid‑range $500 $17 a head All-out $700 $23 a head A different amount How we got these · 5 things not included For 30 at a Friendsgiving. An estimate, not a quote. Not included: Serveware, linens, or furniture you keep afterward · Alcohol if guests bring their own · Gifts or party favors · Cleaning or extra help hired separately · Tips for any hired help",
+     "shot": "3-ask-dbgrun-390.png",
+     "money": {
+      "part": {
+       "hero": null,
+       "lead": null,
+       "rows": [],
+       "budgetFig": "$500",
+       "steps": [],
+       "text": "Your plan Your money ⋯ How much do you want to spend? $500 $17 a head · est. Lean $200 $7 a head Mid‑range $500 $17 a head All-out $700 $23 a head A different amount How we got these · 5 things not included Plan with $500",
+       "figures": [
+        "$500",
+        "$17",
+        "$200",
+        "$7",
+        "$500",
+        "$17",
+        "$700",
+        "$23",
+        "$500"
+       ]
+      },
+      "sheet": {
+       "text": "Your money Done Set a budget so overspend gets flagged early. Once food and vendors have prices, you'll see what's left. $424 expected in total, including estimates for things not bought or booked yet. “Spoken for” counts only what you’ve committed to, so the final bill can still change. Log a payment Expected costs — what’s booked, plus estimates for the rest Food › ~$157 From your shopping list Full food and drink plan: ≈ $4–$9 a head across 32 guests (your 30 plus a little extra). All 12 food & drink items still estimated — add a real price anytime (bought or not). National average · add your state for local prices Bar / Beverage › ~$51 From your shopping list Supplies › ~$84 From your shopping list Rentals › ~$132 Estimated $500 $17 a head · est. Lean $200 $7 a head Mid‑range $500 $17 a head All-out $700 $23 a head A different amount How we got these · 5 things not included Plan with $500",
+       "keyParts": [],
+       "cap": null,
+       "rows": [
+        "Food › ~$157 From your shopping list",
+        "Bar / Beverage › ~$51 From your shopping list",
+        "Supplies › ~$84 From your shopping list",
+        "Rentals › ~$132 Estimated"
+       ],
+       "rowNames": [
+        "Open Food",
+        "Open Bar / Beverage",
+        "Open Supplies",
+        "Open Rentals"
+       ],
+       "figures": [
+        "$424",
+        "$157",
+        "$4",
+        "$9",
+        "$51",
+        "$84",
+        "$132",
+        "$500",
+        "$17",
+        "$200",
+        "$7",
+        "$500",
+        "$17",
+        "$700",
+        "$23",
+        "$500"
+       ]
+      }
+     },
+     "caught": []
+    },
+    "askFresh": {
+     "closed": "Wednesday, December 30 · 25 days E2E_TEST_ Friendsgiving e2e-test-b500-fresh ▾ ✎ Rename 5 of 6 handled · What’s counted ▾ How much do you want to spend? $300 $20 a head · est. Lean $100 $7 a head Mid‑range $200 $13 a head All-out Covers your plan $300 $20 a head A different amount How we got these · 5 things not included",
+     "optrows": [
+      "Lean $100 $7 a head",
+      "Mid‑range $200 $13 a head",
+      "All-out Covers your plan $300 $20 a head",
+      "A different amount"
+     ],
+     "shot": "3-askfresh-dbgrun-390.png",
+     "caught": []
+    },
+    "rosterSilent": {
+     "home": {
+      "text": "Wednesday, December 30 · 25 days E2E_TEST_ Friendsgiving e2e-test-b500-roster0 ▾ ✎ Rename All 6 handled · What’s counted ▾ 25 days until Wednesday, December 30 2 calls still to make — settle them in Calls to make. Open Calls to make",
+      "figures": []
+     },
+     "food": {
+      "partPerHead": "Your plan Food, drinks & supplies ⋯ $118–$216 Estimate, all in · $20–$36 a head · 6 guests · seating & gear included",
+      "partFigures": [
+       "$118",
+       "$216",
+       "$20",
+       "$36",
+       "$38",
+       "$66",
+       "$9",
+       "$15",
+       "$36",
+       "$57"
+      ],
+      "sheetPerHead": "$118–$216 estimate, all in · $20–$36 a head · 0–6 guests · seating & gear included ",
+      "sheetText": "Food, drinks & supplies Done $118–$216 estimate, all in · $20–$36 a head · 0–6 guests · seating & gear included What’s in the estimate National average · add your state for local prices · est. prices Nov 2026 Your choices Menu all set › Dietary needs noted › How it’s sourced Grocery · one-stop › Bringing · 0 of 9 spoken for Your friends are bringing these dishes. You are buying the rest. Nothing here costs you anything. Mashed potatoes Add a name Stuffing or dressing Add a name Green beans Add a name Sweet potatoes or yams Add a name Cranberry sauce Add a name Mac and cheese Add a name Corn Add a name Roasted vegetables in oil, no butter Add a name Dessert Add a name Hand one of yours to someone › This is a note of what you were told. Nothing here is sent to anyone. The list Share Prices: typical Check a store near you F Food 0 of 9 bought · $38–$66 est. › Dr Drinks 0 of 3 bought · $9–$15 est. › S Supplies 0 of 11 bought · $36–$57 est. › + Add an item you’re bringing or buying › 0 of 23 bought about $113 still estimated",
+      "sheetFigures": [
+       "$118",
+       "$216",
+       "$20",
+       "$36",
+       "$38",
+       "$66",
+       "$9",
+       "$15",
+       "$36",
+       "$57",
+       "$113"
+      ],
+      "perHeadShot": "2-rosterSilent-dbgrun-390.png",
+      "groups": [
+       "Food",
+       "Drinks",
+       "Supplies"
+      ],
+      "hasBarBeverage": false,
+      "hasDrinks": true
+     },
+     "caught": []
+    },
+    "rosterPartial": {
+     "home": {
+      "text": "Wednesday, December 30 · 25 days E2E_TEST_ Friendsgiving e2e-test-b500-roster1 ▾ ✎ Rename All 6 handled · What’s counted ▾ Seat your guests. 3 confirmed guests still need seats 0 of 3 confirmed guests are seated − + guests 6 10 25",
+      "figures": []
+     },
+     "food": {
+      "partPerHead": "Your plan Food, drinks & supplies ⋯ $116–$217 Estimate, all in · $17–$31 a head · 7 guests · seating & gear included",
+      "partFigures": [
+       "$116",
+       "$217",
+       "$17",
+       "$31",
+       "$37",
+       "$66",
+       "$9",
+       "$15",
+       "$36",
+       "$58"
+      ],
+      "sheetPerHead": "$116–$217 estimate, all in · $17–$31 a head · 5–7 guests · seating & gear included ",
+      "sheetText": "Food, drinks & supplies Done $116–$217 estimate, all in · $17–$31 a head · 5–7 guests · seating & gear included What’s in the estimate National average · add your state for local prices · est. prices Nov 2026 Your choices Menu all set › Dietary needs noted › How it’s sourced Grocery · one-stop › Bringing · 0 of 9 spoken for Your friends are bringing these dishes. You are buying the rest. Nothing here costs you anything. Mashed potatoes Add a name Stuffing or dressing Add a name Green beans Add a name Sweet potatoes or yams Add a name Cranberry sauce Add a name Mac and cheese Add a name Corn Add a name Roasted vegetables in oil, no butter Add a name Dessert Add a name Hand one of yours to someone › This is a note of what you were told. Nothing here is sent to anyone. The list Share Prices: typical Check a store near you F Food 0 of 9 bought · $37–$66 est. › Dr Drinks 0 of 3 bought · $9–$15 est. › S Supplies 0 of 11 bought · $36–$58 est. › + Add an item you’re bringing or buying › 0 of 23 bought about $114 still estimated",
+      "sheetFigures": [
+       "$116",
+       "$217",
+       "$17",
+       "$31",
+       "$37",
+       "$66",
+       "$9",
+       "$15",
+       "$36",
+       "$58",
+       "$114"
+      ],
+      "perHeadShot": "2-rosterPartial-dbgrun-390.png",
+      "groups": [
+       "Food",
+       "Drinks",
+       "Supplies"
+      ],
+      "hasBarBeverage": false,
+      "hasDrinks": true
+     },
+     "caught": []
+    },
+    "rosterReplied": {
+     "home": {
+      "text": "Wednesday, December 30 · 25 days E2E_TEST_ Friendsgiving e2e-test-b500-roster2 ▾ ✎ Rename All 6 handled · What’s counted ▾ Seat your guests. 5 confirmed guests still need seats 0 of 5 confirmed guests are seated − + guests 6 10 25",
+      "figures": []
+     },
+     "food": {
+      "partPerHead": "Your plan Food, drinks & supplies ⋯ $116–$217 Estimate, all in · $17–$31 a head · 7 guests · seating & gear included",
+      "partFigures": [
+       "$116",
+       "$217",
+       "$17",
+       "$31",
+       "$37",
+       "$66",
+       "$9",
+       "$15",
+       "$36",
+       "$58"
+      ],
+      "sheetPerHead": "$116–$217 estimate, all in · $17–$31 a head · 7 guests · seating & gear included ",
+      "sheetText": "Food, drinks & supplies Done $116–$217 estimate, all in · $17–$31 a head · 7 guests · seating & gear included What’s in the estimate National average · add your state for local prices · est. prices Nov 2026 Your choices Menu all set › Dietary needs noted › How it’s sourced Grocery · one-stop › Bringing · 0 of 9 spoken for Your friends are bringing these dishes. You are buying the rest. Nothing here costs you anything. Mashed potatoes Add a name Stuffing or dressing Add a name Green beans Add a name Sweet potatoes or yams Add a name Cranberry sauce Add a name Mac and cheese Add a name Corn Add a name Roasted vegetables in oil, no butter Add a name Dessert Add a name Hand one of yours to someone › This is a note of what you were told. Nothing here is sent to anyone. The list Share Prices: typical Check a store near you F Food 0 of 9 bought · $37–$66 est. › Dr Drinks 0 of 3 bought · $9–$15 est. › S Supplies 0 of 11 bought · $36–$58 est. › + Add an item you’re bringing or buying › 0 of 23 bought about $114 still estimated",
+      "sheetFigures": [
+       "$116",
+       "$217",
+       "$17",
+       "$31",
+       "$37",
+       "$66",
+       "$9",
+       "$15",
+       "$36",
+       "$58",
+       "$114"
+      ],
+      "perHeadShot": "2-rosterReplied-dbgrun-390.png",
+      "groups": [
+       "Food",
+       "Drinks",
+       "Supplies"
+      ],
+      "hasBarBeverage": false,
+      "hasDrinks": true
+     },
+     "caught": []
+    },
+    "hostCount": {
+     "home": {
+      "text": "Wednesday, December 30 · 25 days E2E_TEST_ Friendsgiving e2e-test-b500-host15 ▾ ✎ Rename All 6 handled · What’s counted ▾ 25 days until Wednesday, December 30 2 calls still to make — settle them in Calls to make. Open Calls to make",
+      "figures": []
+     },
+     "food": {
+      "partPerHead": "Your plan Food, drinks & supplies ⋯ $176–$352 Estimate, all in · $11–$22 a head · 16 guests · seating & gear included",
+      "partFigures": [
+       "$176",
+       "$352",
+       "$11",
+       "$22",
+       "$55",
+       "$127",
+       "$19",
+       "$32",
+       "$46",
+       "$73"
+      ],
+      "sheetPerHead": "$176–$352 estimate, all in · $11–$22 a head · 13–16 guests · seating & gear included ",
+      "sheetText": "Food, drinks & supplies Done $176–$352 estimate, all in · $11–$22 a head · 13–16 guests · seating & gear included What’s in the estimate National average · add your state for local prices · est. prices Nov 2026 Your choices Menu all set › Dietary needs noted › How it’s sourced Grocery · one-stop › Bringing · 0 of 9 spoken for Your friends are bringing these dishes. You are buying the rest. Nothing here costs you anything. Mashed potatoes Add a name Stuffing or dressing Add a name Green beans Add a name Sweet potatoes or yams Add a name Cranberry sauce Add a name Mac and cheese Add a name Corn Add a name Roasted vegetables in oil, no butter Add a name Dessert Add a name Hand one of yours to someone › This is a note of what you were told. Nothing here is sent to anyone. The list Share Prices: typical Check a store near you F Food 0 of 9 bought · $55–$127 est. › Dr Drinks 0 of 3 bought · $19–$32 est. › S Supplies 0 of 11 bought · $46–$73 est. › + Add an item you’re bringing or buying › 0 of 23 bought about $181 still estimated",
+      "sheetFigures": [
+       "$176",
+       "$352",
+       "$11",
+       "$22",
+       "$55",
+       "$127",
+       "$19",
+       "$32",
+       "$46",
+       "$73",
+       "$181"
+      ],
+      "perHeadShot": "2-hostCount-dbgrun-390.png",
+      "groups": [
+       "Food",
+       "Drinks",
+       "Supplies"
+      ],
+      "hasBarBeverage": false,
+      "hasDrinks": true
+     },
+     "caught": []
+    },
+    "turkey": {
+     "err": "locator.click: Timeout 9000ms exceeded.",
+     "caught": []
+    },
+    "whatsNew": {
+     "versionLine": "Version 2026.12.05.16 (009fc2b) · What’s new",
+     "first": {
+      "h": "Food now defaults to your regular grocery store",
+      "pre": "Dec 5, 2026 · 9:03 PM EST",
+      "bullets": [
+       "Until you pick how you’re buying the food, the plan now assumes your regular grocery store, not a butcher. Each meat or seafood row lists the grocery store first, so the store run and its receipt start there too, and “How it’s sourced” says “Grocery · one-stop” as our pick.",
+       "Your food estimate goes up a little with it, never down. For 15 guests, 36 of 47 kinds of event don’t change at all. The biggest changes, in the middle of the range: The Cookout about $20 more (5%), Juneteenth Cookout about $18 more (4%), and Engagement Party and Holiday Party about $13 more (1–2%). Everything else moves $8 or less.",
+       "If you already picked butcher or Costco, nothing changes: your pick and your numbers stay as they were. If you picked grocery, your meat and seafood now use the same grocery prices as above. The grocery prices are based on the store prices we researched, which put grocery meat about 6% above a butcher’s, not 18%. Meat whose price we already took from grocery stores, like the Thanksgiving turkey, keeps that price."
+      ]
+     },
+     "heads": [
+      "Food now defaults to your regular grocery store",
+      "A guest’s email or phone goes in with their name",
+      "Gray text is easier to read in light and dark"
+     ],
+     "shot": "6-whatsnew-dbgrun-390.png",
+     "caught": []
+    }
+   }
+  }
+ ],
+ "errs": [],
+ "sends": 0,
+ "writes": {
+  "POST o4511174955565056.ingest.us.sentry.io": 11,
+  "POST challenges.cloudflare.com": 4
+ }
+}
