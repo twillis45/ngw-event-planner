@@ -11,7 +11,7 @@
 // items are the parts, `handled` is each part's verdict.
 
 /**
- * planPartsProgress(phaseCues) → { parts:[{ id, label, handled, route, cueLabel }],
+ * planPartsProgress(phaseCues) → { parts:[{ id, label, handled, route, cueLabel, why }],
  *   done, total, allHandled } — or null when there is no ledger.
  */
 export function planPartsProgress(phaseCues) {
@@ -20,6 +20,8 @@ export function planPartsProgress(phaseCues) {
   const parts = items.map((it) => ({
     id: it.id, label: it.label || it.id, handled: !!it.handled,
     route: it.route || null, cueLabel: it.cueLabel || null,
+    // Why an open part is open (phaseProgress `why`); null when handled.
+    why: it.handled ? null : (it.why || null),
   }));
   const done = parts.filter((p) => p.handled).length;
   return { parts, done, total: parts.length, allHandled: done === parts.length };
@@ -32,4 +34,18 @@ export function planPartsLine(progress) {
   return progress.allHandled
     ? `All ${n} part${n === 1 ? '' : 's'} of your plan handled`
     : `${progress.done} of ${n} part${n === 1 ? '' : 's'} of your plan handled`;
+}
+
+/**
+ * The count, worded once (owner notes 12/5/2026, D11): "All 6 handled" when
+ * every part is, else "3 of 6 handled". `noun` names the unit where the line
+ * stands alone ("plan parts"). The ribbon, the strip and the hairline read it,
+ * so no width says "6 of 6" while another says "All 6".
+ */
+export function planPartsCount(progress, noun = '') {
+  if (!progress || !progress.total) return '';
+  const n = noun ? ' ' + noun : '';
+  return progress.done >= progress.total
+    ? `All ${progress.total}${n} handled`
+    : `${progress.done} of ${progress.total}${n} handled`;
 }
