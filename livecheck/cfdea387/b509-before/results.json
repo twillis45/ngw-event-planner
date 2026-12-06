@@ -1,0 +1,91 @@
+[
+ {
+  "k": "B1 food sheet names 7 replied @390",
+  "ok": true,
+  "err": null,
+  "food": "7"
+ },
+ {
+  "k": "B2 budget per-heads = amount ÷ 7 replied @390",
+  "ok": false,
+  "tiers": [
+   "100/17 (÷7=14; ÷each=5.9)",
+   "200/33 (÷7=29; ÷each=6.1)"
+  ]
+ },
+ {
+  "k": "B3 \"How we got these\" names 7 replied @390",
+  "ok": false,
+  "whyCount": "6",
+  "why": "How we got these · 5 things not includedYour plan’s lines come to about $171. The mid-range for 6 at a Friendsgiving is $100.Not included: Serveware, linens, or"
+ },
+ {
+  "k": "B1 food sheet names 5–7 partial @390",
+  "ok": true,
+  "err": null,
+  "food": "5–7"
+ },
+ {
+  "k": "B2 budget per-heads = amount ÷ 5–7 partial @390",
+  "ok": false,
+  "tiers": [
+   "100/17 (÷7=14; ÷each=5.9)",
+   "200/33 (÷7=29; ÷each=6.1)"
+  ]
+ },
+ {
+  "k": "B3 \"How we got these\" names 5–7 partial @390",
+  "ok": false,
+  "whyCount": "6",
+  "why": "How we got these · 5 things not includedYour plan’s lines come to about $171. The mid-range for 6 at a Friendsgiving is $100.Not included: Serveware, linens, or"
+ },
+ {
+  "k": "B1 food sheet names 7 replied @1194",
+  "ok": true,
+  "err": null,
+  "food": "7"
+ },
+ {
+  "k": "B2 budget per-heads = amount ÷ 7 replied @1194",
+  "ok": false,
+  "tiers": [
+   "100/17 (÷7=14; ÷each=5.9)",
+   "200/33 (÷7=29; ÷each=6.1)"
+  ]
+ },
+ {
+  "k": "B3 \"How we got these\" names 7 replied @1194",
+  "ok": false,
+  "whyCount": "6",
+  "why": "How we got these · 5 things not includedYour plan’s lines come to about $171. The mid-range for 6 at a Friendsgiving is $100.Not included: Serveware, linens, or"
+ },
+ {
+  "k": "B1 food sheet names 5–7 partial @1194",
+  "ok": true,
+  "err": null,
+  "food": "5–7"
+ },
+ {
+  "k": "B2 budget per-heads = amount ÷ 5–7 partial @1194",
+  "ok": false,
+  "tiers": [
+   "100/17 (÷7=14; ÷each=5.9)",
+   "200/33 (÷7=29; ÷each=6.1)"
+  ]
+ },
+ {
+  "k": "B3 \"How we got these\" names 5–7 partial @1194",
+  "ok": false,
+  "whyCount": "6",
+  "why": "How we got these · 5 things not includedYour plan’s lines come to about $171. The mid-range for 6 at a Friendsgiving is $100.Not included: Serveware, linens, or"
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0,
+  "abortedWrites": {
+   "POST o4511174955565056.ingest.us.sentry.io": 9
+  }
+ }
+]

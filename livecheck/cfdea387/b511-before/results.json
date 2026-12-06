@@ -1,0 +1,49 @@
+[
+ {
+  "k": "Y1 event name once after yes @390",
+  "ok": false,
+  "err": null,
+  "nameCount": 2
+ },
+ {
+  "k": "Y2 one head-count line @390",
+  "ok": false,
+  "saidYes": 1,
+  "youPlus": "You + 1 other going"
+ },
+ {
+  "k": "Y3 countdown keeps its size @390",
+  "ok": false,
+  "before": 117,
+  "after": 11
+ },
+ {
+  "k": "Y1 event name once after yes @1032",
+  "ok": false,
+  "err": null,
+  "nameCount": 2
+ },
+ {
+  "k": "Y2 one head-count line @1032",
+  "ok": false,
+  "saidYes": 1,
+  "youPlus": "You + 1 other going"
+ },
+ {
+  "k": "Y3 countdown keeps its size @1032",
+  "ok": true,
+  "before": 64,
+  "after": 64
+ },
+ {
+  "k": "E errors + real sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0,
+  "mockedSubmit": 2,
+  "abortedWrites": {
+   "POST o4511174955565056.ingest.us.sentry.io": 2,
+   "POST ngw-events-api.onrender.com/api/public/invite/e2e-test-says-once-01/opened": 2
+  }
+ }
+]
