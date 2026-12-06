@@ -15,7 +15,8 @@
 //
 // Reads source and runs applyStudioMatte against a stub document; no browser.
 // Red-proofed 12/5/2026: a raw #0C994C in .bop-bought failed (1); --ok in
-// .bop-dot failed (3).
+// .bop-dot failed (3); the #504 head (toast on --ok, figures and badges on
+// the steel) failed (4).
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -55,6 +56,8 @@ const TOUCHED = {
     '.srail-row:has(> .yp-st.is-now) .srail-l::after', '.srail-row:has(> .yp-st.is-now) .srail-l::before',
     '.bop-bought', '.bop-still', '.bop-dot', '.yp-st.is-done', '.yp-st.is-now',
     '.done-fold .done-ck', '.toast', '.toast.ok', '.toast.ok .toast-undo', '.toast-undo',
+    // PR #504 feedback: the toast's own pair, the neutral figures and badges.
+    '.toast.ok .toast-undo:hover', '.bop-figs', '.fg-badge',
   ],
   '../../src/guestsKit/kit.css': ['.gk .partbar .spent', '.gk .row.check.got .tickbtn .box'],
 };
@@ -80,7 +83,8 @@ describe('status colors are tokens', () => {
     globalThis.document = { documentElement: { setAttribute: () => {}, style: { setProperty: (k, v) => { props[k] = v; } } } };
     const { applyStudioMatte } = await import('../src/theme.js');
     const ROLES = ['--ok', '--ok-tint', '--on-ok', '--warn', '--warn-tint', '--steel-soft', '--steel-tint', '--danger', '--danger-tint',
-      '--progress', '--progress-tint', '--seg-done', '--seg-open', '--seg-now', '--bar-track'];
+      '--progress', '--progress-tint', '--seg-done', '--seg-open', '--seg-now', '--bar-track',
+      '--toast-bg', '--toast-ink', '--badge-ink', '--badge-tint'];
     const missing = [];
     for (const theme of ['light', 'dark']) {
       for (const k of Object.keys(props)) delete props[k];
@@ -88,6 +92,19 @@ describe('status colors are tokens', () => {
       for (const k of ROLES) if (!/^(#[0-9a-f]{6}|rgba?\()/i.test(String(props[k] || ''))) missing.push(`${theme} ${k}: ${props[k]}`);
     }
     expect(missing).toEqual([]);
+  });
+
+  it('the toast reads its own pair, and the figures and letter badges are not the link steel (PR #504)', () => {
+    const all = rules(read('../src/styles.css'));
+    const body = (sel) => all.filter((r) => r.sel.split(',').map((x) => x.trim()).includes(sel)).map((r) => r.body).join(';');
+    const bad = [];
+    for (const sel of ['.toast.ok', '.toast.ok .toast-undo', '.toast.ok .toast-undo:hover']) {
+      const b = body(sel);
+      if (!/var\(--toast-bg\)/.test(b)) bad.push(`${sel}: does not read --toast-bg`);
+      if (/var\(--(ok|on-ok)\)/.test(b)) bad.push(`${sel}: still reads --ok or --on-ok`);
+    }
+    for (const sel of ['.bop-figs', '.fg-badge']) if (/var\(--steel-(soft|tint)\)/.test(body(sel))) bad.push(`${sel}: reads the link steel`);
+    expect(bad).toEqual([]);
   });
 
   it('one bar green: every done bar, dot, segment and check reads --seg-done, never --ok', () => {

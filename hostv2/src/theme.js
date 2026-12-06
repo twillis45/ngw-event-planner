@@ -289,6 +289,11 @@ export function applyStudioMatte(override) {
   // there and 5.14 on a white panel. The steel itself does not move.
   // Light: a solid chip (option B), 7.01 under the link steel.
   set('--steel-tint', isLight ? LINEN.linkChip : tint(bundle.steelBlue, 0.16));
+  // A LETTER BADGE IS NOT A LINK (owner, PR #504): the shopping list's group
+  // monograms (F, S) keep the pre-split look, the secondary steel on the
+  // steel wash, instead of the link blue on its solid chip.
+  set('--badge-ink', isLight ? LINEN.steelInk : DARK_STATUS_B.badgeInk);
+  set('--badge-tint', tint(bundle.steelBlue, isLight ? 0.10 : 0.16));
   // Audit S1: steel was doing triple duty — identity, selection, AND the
   // "in progress" status tier (booked / renting / vendor-mid …), so a host
   // couldn't tell a status pill from a selected chip. --progress carries ONLY
@@ -347,6 +352,11 @@ export function applyStudioMatte(override) {
   // Light (option B, 12/5/2026): the deep --ok fill takes the panel's warm
   // white, 8.75:1; the dark ink there read 2.28 (the checked-off toast).
   set('--on-ok', isLight ? LINEN.panel : '#0d2018');
+  // THE TOAST'S OWN PAIR (owner, PR #504: "slightly too dark"): a lighter
+  // green than the --ok text green, its text and the Undo's chip in
+  // --toast-ink, the Undo's label in --toast-bg. 7.02 light, 9.83 dark.
+  set('--toast-bg', isLight ? LINEN.toastBg : DARK_STATUS_B.toastBg);
+  set('--toast-ink', isLight ? LINEN.panel : DARK_STATUS_B.toastInk);
   // ── THE PROGRESS STRIPS (owner, 11/22/2026: "Green should pop more for the
   // progress") ──────────────────────────────────────────────────────────────
   // The seven strips under the board's ask ("5 of 7 · Food and Vendors open")

@@ -1738,11 +1738,12 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
 /* CONFIRM-GREEN (2026-07-16): a success confirmation reads green from ONE place —
    the same --ok / --on-ok pair the "all set" tile uses. Driven by toastTone==='ok'
    (every patchEvent write); error/neutral toasts keep the default carbon pill. */
-.toast.ok{ background:var(--ok); color:var(--on-ok); border-color:var(--ok); box-shadow:0 12px 40px color-mix(in srgb, var(--ok) 34%, transparent); }
-/* Its Undo is the toast inverted (owner, 12/5/2026): a solid --on-ok chip with
-   --ok text, the same 7:1 pair, and a fill that stands off the toast. */
-.toast.ok .toast-undo{ background:var(--on-ok); color:var(--ok); }
-.toast.ok .toast-undo:hover{ background:color-mix(in srgb, var(--on-ok) 88%, var(--ok)); }
+.toast.ok{ background:var(--toast-bg); color:var(--toast-ink); border-color:var(--toast-bg); box-shadow:0 12px 40px color-mix(in srgb, var(--toast-bg) 34%, transparent); }
+/* Its Undo is the toast inverted (owner, 12/5/2026): a solid --toast-ink chip
+   with --toast-bg text, the same 7:1 pair, and a fill that stands off the
+   toast. The toast has its own lighter green (owner, PR #504). */
+.toast.ok .toast-undo{ background:var(--toast-ink); color:var(--toast-bg); }
+.toast.ok .toast-undo:hover{ background:color-mix(in srgb, var(--toast-ink) 88%, var(--toast-bg)); }
 /* The action sits on its own line under the message, right-aligned, so a long
    notice reads as a sentence and then a choice — not a button mid-paragraph. */
 /* B — LABELED (opts.title): an eyebrow with a steel dot names the kind of note
@@ -3287,7 +3288,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .fg-head{width:100%; background:none; border:none; padding:0; margin:0;
   display:flex; align-items:center; gap:10px; cursor:pointer; font:inherit; color:inherit; text-align:left}
 .fg-badge{width:32px; height:32px; border-radius:10px; flex-shrink:0;
-  background:var(--steel-tint); color:var(--steel-soft);
+  background:var(--badge-tint); color:var(--badge-ink);
   display:flex; align-items:center; justify-content:center; font-size:14px/*monogram glyph*/; font-weight:800}
 .fg-badge.done{background:var(--ok-tint); color:var(--ok)}
 .fg-id{flex:1; min-width:0}
@@ -4738,7 +4739,7 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
 .hero.elegant .cta:active, .hero.elegant .decopt:active{ transform:translateY(2px); }
 /* #3 toast lands with one soft bounce; ok tone carries a green edge glow. */
 @keyframes toastin{ from{ opacity:0; transform:translate(-50%,26px); } 60%{ transform:translate(-50%,-4px); } to{ opacity:1; transform:translate(-50%,0); } }
-.toast.ok{ box-shadow:0 12px 40px color-mix(in srgb, var(--ok) 34%, transparent), 0 0 24px -6px color-mix(in srgb, var(--seg-done) 55%, transparent); }
+.toast.ok{ box-shadow:0 12px 40px color-mix(in srgb, var(--toast-bg) 34%, transparent), 0 0 24px -6px color-mix(in srgb, var(--seg-done) 55%, transparent); }
 
 /* — COMPLETIONS — */
 /* #5 sweep: the foot label catches the color at completion and ONE halo
@@ -10551,7 +10552,8 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .bop{ display:block; width:100%; margin:var(--sp-3) 0 var(--sp-2); }
 .bop-top{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:var(--sp-1) var(--sp-3); }
 .bop-head{ font-size:var(--t-label); font-weight:700; color:var(--warn); }
-.bop-figs{ font-size:var(--t-note); font-weight:600; color:var(--ink-soft); font-variant-numeric:tabular-nums; }
+/* The figures are a fact, not a link (owner, PR #504): the neutral ink, not the steel --ink-soft. */
+.bop-figs{ font-size:var(--t-note); font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; }
 .bop-track{ position:relative; margin:var(--sp-2) 0 var(--sp-1); padding:var(--sp-1) 0; }
 .bop-bar{ display:flex; height:var(--sp-2); border-radius:var(--r-pill); overflow:hidden; }
 .bop-bar > i{ display:block; height:100%; }

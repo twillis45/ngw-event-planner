@@ -1325,6 +1325,38 @@ const LS_KEEP_ASKED = 'ngw-hostv2-keep-asked';
 const LS_MOVE_ASKED = 'ngw-hostv2-move-asked';
 const MOVE_NOTICE = moveNotice(domainMove());
 
+// THE TOAST RESERVES ITS LINE (owner, PR #504): the toast is drawn in the
+// page's flow (.sheet-line / .shell-line), so its arrival takes its height off
+// the bottom of the page above it, and what read there (the receipt card, just
+// above the bottom bar) went out of view behind it. As the toast arrives the
+// page above scrolls up by that height, so what read there still reads, above
+// the toast; and a control the new edge would cut (an input half shown) comes
+// up whole. Once per toast (a ref on its element; the flag keeps a second
+// call for the same element from scrolling twice).
+function reserveToastLine(el) {
+  if (!el || el.dataset.lineReserved) return;
+  el.dataset.lineReserved = '1';
+  const line = el.parentElement;
+  if (!line || getComputedStyle(el).position !== 'static') return;
+  const r = line.getBoundingClientRect();
+  if (!r.height) return;
+  let sc = document.elementFromPoint(r.left + r.width / 2, r.top - 1);
+  while (sc && sc !== document.body && sc !== document.documentElement) {
+    const o = getComputedStyle(sc).overflowY;
+    if ((o === 'auto' || o === 'scroll') && sc.scrollHeight > sc.clientHeight) break;
+    sc = sc.parentElement;
+  }
+  if (!sc || sc === document.body || sc === document.documentElement) return;
+  sc.scrollTop += r.height;
+  const edge = sc.getBoundingClientRect().bottom;
+  let more = 0;
+  for (const c of sc.querySelectorAll('button, input, select, textarea, a[href], [role=button]')) {
+    const b = c.getBoundingClientRect();
+    if (b.height && b.height < sc.clientHeight / 2 && b.top < edge - 1 && b.bottom > edge + 1) more = Math.max(more, b.bottom - edge);
+  }
+  if (more) sc.scrollTop += Math.ceil(more);
+}
+
 export default function HostShellV2() {
   const [bootDraft] = useState(readCreateDraft);
   // WHERE SHE LANDS is one rule (lib/landingStage, six root causes cause 4): a
@@ -29836,7 +29868,7 @@ export default function HostShellV2() {
           (.shell-line), so it never covers a control (UX_12 §1.3). */}
       {toastMsg && !kitLayer && !partsBeside && ((el) => (shellOn && sheet && sheetLineSlot ? createPortal(el, sheetLineSlot)
         : shellOn && shellLineSlot ? createPortal(el, shellLineSlot) : el))(
-        <div className={'toast on' + (toastTone === 'ok' ? ' ok' : '') + (toastMeta.spotlight ? ' spot' : '')} role="status" aria-live="polite">
+        <div ref={reserveToastLine} className={'toast on' + (toastTone === 'ok' ? ' ok' : '') + (toastMeta.spotlight ? ' spot' : '')} role="status" aria-live="polite">
           {toastMeta.title && <div className="toast-eye" data-toast-title>{toastMeta.title}</div>}
           {toastMeta.busy && <span className="busy-dot" aria-hidden="true" data-toast-busy />}
           {toastMeta.title ? <div>{toastMsg}</div> : toastMsg}

@@ -45,6 +45,11 @@ export const LINEN = {
   // recessive open segment. B's render open #CDD2D6 read 1.24 under the
   // light glow's top stop, under statusInkClearsItsTint's 1.3; #C5CBD0 is 1.33.
   barGreen: '#0C994C', now: '#3A8BC6', track: '#758897', segOpen: '#C5CBD0',
+  // THE TOAST'S OWN GREEN (owner, PR #504: "slightly too dark"): the
+  // lightest hue-147 green, at --ok's saturation, where the panel white on it,
+  // and so the Undo's green label on its white chip, still reads 7:1:
+  // #0A562C (8.75) -> #0C6635 (7.02).
+  toastBg: '#0C6635',
 };
 
 // DARK'S STATUS INKS IN SOLID CHIPS (owner, 12/5/2026, option B): the same
@@ -54,6 +59,12 @@ export const LINEN = {
 export const DARK_STATUS_B = {
   ok: '#6CDA9E', okChip: '#253831', warn: '#F4BB71', warnChip: '#3F3427',
   link: '#9DC4E7', now: '#79B0D8', track: '#636D74', barGreen: '#4FD08A',
+  // The toast (PR #504): the dark ink on the ok mint, 9.83. In dark a lighter
+  // green only raises that, so the toast keeps the ok mint.
+  toastBg: '#6CDA9E', toastInk: '#0d2018',
+  // The shopping list's letter badges keep the steel they had before the
+  // link split (PR #504): #b1c2cb on the steel wash, not the link blue.
+  badgeInk: '#b1c2cb',
 };
 
 // DARK'S GRAY COPY INKS (the host shell only; the shared palette's
