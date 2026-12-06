@@ -57,7 +57,10 @@ test('F-19: after her yes, the header and the card count the same people', async
   await expect(page.getByText(/You’re in/).first()).toBeVisible();
   const body = await page.locator('body').innerText();
   expect(body).not.toContain('3 have said yes');
-  expect(body).toContain('4 have said yes, you included');
+  // One count after her yes (owner, 12/6/2026: "We're repeating information"):
+  // the "You're in" moment says it, counting her, and the header line is quiet.
+  expect(body).toContain('You + 3 others going');
+  expect(body).not.toContain('have said yes');
   expect(body).not.toMatch(/\b1 of you\b/);
   expect(body).toContain('Just you');
 });

@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-06",
+    "through": "v2026.12.06.8",
+    "headline": "A guest’s yes says each thing once",
+    "bullets": [
+      "After a guest says yes, their invitation no longer repeats the event’s name and date under “You’re in,” and the head count shows once: “You + 1 other going.”",
+      "The days-to-go number keeps its full size after a reply. It used to shrink to a small line."
+    ]
+  },
+  {
+    "date": "2026-12-06",
     "through": "v2026.12.06.7",
     "headline": "When you finish a section, the next one opens",
     "bullets": [
