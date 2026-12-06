@@ -1,0 +1,8 @@
+ok   C1 male/female kept, totals, after reload @390 {"err":null,"labels":["2× dozen large male","1× half bushel large female"],"afterReload":["2× dozen large male","1× half bushel large female"],"crabs60":true,"price289":true}
+ok   C2 "Male or female" choice, Either by default @390 {"err":null,"eitherChecked":"true","labels":["1× bushel medium female","1× dozen jumbo"]}
+ok   C3 re-added line gets its own id @390 {"err":null,"ids":["crabline-cl-mxbd8xej8g1k-large-dozen-count","crabline-cl-mxbd8y3ripm1-large-dozen-count"],"values":["10","12"],"labels":["2× dozen large","3× dozen large"]}
+ok   C1 male/female kept, totals, after reload @1194 {"err":null,"labels":["2× dozen large male","1× half bushel large female"],"afterReload":["2× dozen large male","1× half bushel large female"],"crabs60":true,"price289":true}
+ok   C2 "Male or female" choice, Either by default @1194 {"err":null,"eitherChecked":"true","labels":["1× bushel medium female","1× dozen jumbo"]}
+ok   C3 re-added line gets its own id @1194 {"err":null,"ids":["crabline-cl-mxbd9diuudb0-large-dozen-count","crabline-cl-mxbd9e8aekds-large-dozen-count"],"values":["10","12"],"labels":["2× dozen large","3× dozen large"]}
+ok   E errors + sends {"errs":[],"sends":0,"abortedWrites":{"POST o4511174955565056.ingest.us.sentry.io":8}}
+PASS
