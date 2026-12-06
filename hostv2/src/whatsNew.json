@@ -1,11 +1,20 @@
 [
   {
     "date": "2026-12-06",
-    "through": "v2026.12.06.9",
+    "through": "v2026.12.06.8",
     "headline": "A guest’s yes says each thing once",
     "bullets": [
       "After a guest says yes, their invitation no longer repeats the event’s name and date under “You’re in,” and the head count shows once: “You + 1 other going.”",
       "The days-to-go number keeps its full size after a reply. It used to shrink to a small line."
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "through": "v2026.12.06.7",
+    "headline": "When you finish a section, the next one opens",
+    "bullets": [
+      "When you settle the last open item in a section, such as the last call in Calls to make or the last answer in Make it yours, the app now takes you to the next section in Your plan that still needs something. Before, you stayed on a finished page with nothing to tap. A line at the top of the new page says which section is done, and its Undo puts your answer back and takes you back to that section.",
+      "Opening a section that is already done still shows it as before. Nothing moves you to a different tab: when you confirm the last item before guests arrive on The Day, you stay on The Day, and the line says the rest of the day opens on the day itself."
     ]
   },
   {
