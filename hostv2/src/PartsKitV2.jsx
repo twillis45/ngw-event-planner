@@ -15,11 +15,10 @@ import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/
 import { useLayout } from '@app/guestsKit/layout.js';
 import { partPath } from '@app/lib/partPath';
 import { shortPick, engineChoice, goWithLabel } from '@app/lib/partPaths';
-import { perHeadFor } from '@app/lib/perHead';
 import { moneyFigures, moneyBar, moneyText } from '@app/lib/moneyFigures';
 import { sourcingTier } from '@app/lib/sourcing';
 import { settleChoicePatch } from '@app/lib/choiceProvenance';
-import { allInTotal } from '@app/lib/planCosts';
+import { allInTotal, perHeadLine } from '@app/lib/planCosts';
 import { formatCurrency, formatMoney } from '@app/lib/currency';
 import { confirmVenue } from '@app/lib/venueFor';
 import { unparkVenuePatch } from '@app/lib/venuePark';
@@ -76,7 +75,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, engine, a, commo
   const est = fp.hasRealCount ? (() => { try { return allInTotal(fp, capacity); } catch { return null; } })() : null;
   const lead = !s.qs.length && (
     <p className="fine" data-part-lead>
-      {est && (est.low || est.high) ? <>{hero ? 'Estimate' : <><b>{range(est.low, est.high)}</b> estimate</>}, all in · {(() => { try { return perHeadFor(est.low, est.high, event, usd); } catch { return ''; } })()}{est.gearHigh > 0 ? ' · seating & gear included' : ''}. </> : 'Sized to a typical guess until you have a count. '}
+      {est && (est.low || est.high) ? <>{hero ? 'Estimate' : <><b>{range(est.low, est.high)}</b> estimate</>}, all in · {(() => { try { return perHeadLine(est.low, est.high, event, usd); } catch { return ''; } })()}{est.gearHigh > 0 ? ' · seating & gear included' : ''}. </> : 'Sized to a typical guess until you have a count. '}
       <button className="link" data-how onClick={a.estimate}>How we got this</button>
     </p>
   );

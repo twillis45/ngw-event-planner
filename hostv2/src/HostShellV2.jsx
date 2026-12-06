@@ -327,7 +327,7 @@ import { isFoodPricesConfigured, getFoodPriceFactor } from '@app/lib/foodPrices'
 // Northeast that never throws and never looks wrong. `layerForLine` reads the
 // decision the engine recorded (`geoBasis`) instead of re-deriving it.
 import { layerForLine, storePriceIndex, layerCoverage, coverageNote, storeSellsNoAlcohol, noAlcoholNote } from '@app/lib/priceLayers';
-import { storeTotalsOf, lineFigure, lineFigureText, walkInRange, shoppingBar, splitBundles, storeMathLine } from '@app/lib/shoppingPriceRule';
+import { storeTotalsOf, lineFigure, lineFigureText, lineFigureParts, walkInRange, shoppingBar, splitBundles, storeMathLine } from '@app/lib/shoppingPriceRule';
 import { rowWords, amountLine } from './shoppingRowWords';
 import { trimGap, trimOrder, trimSkipNote } from '@app/lib/shoppingTrim';
 import { swipeIntent, swipeOutcome, swipeLabel } from './rowSwipe';
@@ -419,10 +419,10 @@ import { riskTargetFor, stepTargetFor } from '@app/lib/stepTarget';
 import { withSettled, withoutSettled, unsettledActions } from '@app/lib/settledAsks';
 import { urgencyOf } from '@app/lib/urgency';
 import { COUNT_LABELS } from '@app/lib/itemCounts';
-import { perHead, perHeadText, perHeadFor } from '@app/lib/perHead';
+import { perHead, perHeadBasis } from '@app/lib/perHead';
 import { budgetChoices, suggestedBudget } from '@app/lib/budgetChoices';
 import { datePremiumLine } from '@app/lib/estimatorFactors';
-import { listTotal, allInTotal } from '@app/lib/planCosts';
+import { listTotal, allInTotal, perHeadLine } from '@app/lib/planCosts';
 import { landingStage } from '@app/lib/landingStage';
 import { checklistPhases, upNextStep, stepWhen, stepDateText, keepDinnerTogether } from '@app/lib/checklistPhases';
 import { planPartsProgress, planPartsLine } from '@app/lib/planProgress';
@@ -21665,8 +21665,11 @@ export default function HostShellV2() {
                 money,
                 foodPlan: foodPlan ? {
                   foodLow: foodPlan.foodLow, foodHigh: foodPlan.foodHigh,
-                  perHeadLow: perHead(foodPlan.foodLow, foodPlan.guests),
-                  perHeadHigh: perHead(foodPlan.foodHigh, foodPlan.guests),
+                  // Per head over the one count every per-head line names (lib/perHead).
+                  ...(() => {
+                    const b = (() => { try { return perHeadBasis(event, sizingRange(event)); } catch { return null; } })();
+                    return b ? { perHeadLow: perHead(foodPlan.foodLow, b.heads), perHeadHigh: perHead(foodPlan.foodHigh, b.heads), perHeadGuests: b.label } : {};
+                  })(),
                   guests: foodPlan.guests || guests,
                 } : null,
                 guests: guests || null,
@@ -24110,7 +24113,7 @@ export default function HostShellV2() {
                   </div>
                 ) : foodPlan.hasRealCount ? (() => {
                   // Per head divides by the one head count and names it (budget audit
-                  // class I, 12/5/2026): perHeadFor, the reader the budget question uses.
+                  // class I, 12/5/2026): perHeadLine (lib/planCosts), the one per-head line.
                   // A silent roster is named by its sizing range (N1 sizingRange),
                   // never as a settled count (GOLD-07).
                   // shopTally, not itemCount/boughtCount: the hero counts the
@@ -24182,7 +24185,7 @@ export default function HostShellV2() {
                         line reads that. */}
                     <Grounding gap={ASK_RHYTHM.valueToWhy}>
                       {/* "All in" counts the seating sheet's gear too (lib/planCosts), as Your money does. */}
-                      estimate, all in · {perHeadFor(allInTotal(foodPlan, capacity).low, allInTotal(foodPlan, capacity).high, event, fmt, (() => { try { return sizingRange(event); } catch { return null; } })())}{allInTotal(foodPlan, capacity).gearHigh > 0 ? ' · seating & gear included' : ''}
+                      estimate, all in · {perHeadLine(allInTotal(foodPlan, capacity).low, allInTotal(foodPlan, capacity).high, event, fmt)}{allInTotal(foodPlan, capacity).gearHigh > 0 ? ' · seating & gear included' : ''}
                     </Grounding>
                     {/* BOTH MONEY TRUTHS, NEITHER PRETENDING TO BE THE OTHER.
                         Host ruling 2026-09-24 ("do one of each") after the review
@@ -25352,6 +25355,9 @@ export default function HostShellV2() {
                         // "$50 off". It reads "about $50 ($20–$80) est." now, one number
                         // when both ends match, the mark after the figure (class F).
                         const estText = !it.added && it.locked == null && foodPlan.hasRealCount && fig.count > 0 ? lineFigureText(it, shopStoreTotals, fmt) : null;
+                        // Its two pieces, so a narrow row wraps between them, never inside
+                        // either, and the name keeps its column (live check, v2026.12.05.17).
+                        const estParts = estText ? lineFigureParts(it, shopStoreTotals, fmt) : null;
                         const priceMain = storeLeads && it.locked == null ? fmt(fig.count)
                           : boughtEst != null && boughtEst > 0 ? fmt(boughtEst) + ' est.'
                           : withDish ? withDish
@@ -25550,7 +25556,15 @@ export default function HostShellV2() {
                                   )}
                                 </span>
                                 <span className="f-price">
-                                  <span className={'amt' + (withDish && !(runLead && !real) ? ' amt-note' : '') + (boughtEst != null && boughtEst > 0 && !(runLead && !real) ? ' amt-est' : '')}>{runLead && !real && !storeLeads ? '$' + shelf.exact.toFixed(2) : priceMain}</span>
+                                  {(() => {
+                                    const shelfLeads = runLead && !real && !storeLeads;
+                                    const split = !shelfLeads && estParts && priceMain === estText;
+                                    return (
+                                      <span className={'amt' + (withDish && !(runLead && !real) ? ' amt-note' : '') + (boughtEst != null && boughtEst > 0 && !(runLead && !real) ? ' amt-est' : '') + (split ? ' amt-split' : '')}>
+                                        {shelfLeads ? '$' + shelf.exact.toFixed(2) : split ? <><span>{estParts.figure}</span> <span>{estParts.rest}</span></> : priceMain}
+                                      </span>
+                                    );
+                                  })()}
                                   {(runLead && !real && !storeLeads)
                                     ? <span className="f-price-s">{[shelf.size, shelf.onSale ? 'on sale' : null].filter(Boolean).join(' · ')}</span>
                                     : priceSub ? <span className="f-price-s">{priceSub}</span> : null}
@@ -27710,12 +27724,14 @@ export default function HostShellV2() {
                                     prices the printed figure is partly actual rather than a
                                     midpoint of anything. A rate across a headcount is true
                                     in every one of those states; a multiplication is not. */}
-                                {foodPlan.guests > 0 && foodPlan.foodHigh > 0 && (
-                                  // The plan sizes to the attendance CEILING, so it can sit
-                                  // above the host's own number ("21" for her 20). Said, not
-                                  // left to read as a typo (50-host run, 11/16/2026).
-                                  <>Full food and drink plan: ≈ {perHeadText({ low: foodPlan.perGuestLow, high: foodPlan.perGuestHigh }, fmt)} across {foodPlan.guests} {foodPlan.guests === 1 ? 'guest' : 'guests'}{Number(event.guestEstimate) > 0 && foodPlan.guests > Number(event.guestEstimate) ? ` (your ${Number(event.guestEstimate)} plus a little extra)` : ''}. </>
-                                )}
+                                {(() => {
+                                  // ONE PER-HEAD LINE (live check of v2026.12.05.17): this
+                                  // divided by the plan's buy-to count ("across 16 guests")
+                                  // beside a food sheet that said 15. It names the count the
+                                  // food page and food sheet name (lib/planCosts perHeadLine).
+                                  const ph = foodPlan.foodHigh > 0 ? perHeadLine(foodPlan.foodLow, foodPlan.foodHigh, event, fmt) : '';
+                                  return ph ? <>Full food and drink plan: ≈ {ph}. </> : null;
+                                })()}
                                 {foodPlan.realCount > 0
                                   ? <>{foodPlan.realCount} of {foodPlan.itemCount} priced for real, the rest estimated.</>
                                   : <>All {COUNT_LABELS.foodItems(foodPlan.itemCount)} still estimated — add a real price anytime (bought or not).</>}

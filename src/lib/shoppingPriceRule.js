@@ -30,10 +30,21 @@ const hersFixed = (it) => !!(it && (it.added || it.locked != null));
  * `fmt` is the surface's money formatter.
  */
 export function lineFigureText(it, storeTotals, fmt) {
+  const p = lineFigureParts(it, storeTotals, fmt);
+  return `${p.figure} ${p.rest}`;
+}
+
+/**
+ * The same words in their two unbreakable pieces, `figure` "about $50" and
+ * `rest` "($20–$80) est.", so a narrow row can wrap between them and never
+ * inside either (live check of v2026.12.05.17: on one line it took the name's
+ * column at 390). lineFigureText is the two joined by a space.
+ */
+export function lineFigureParts(it, storeTotals, fmt) {
   const f = lineFigure(it, storeTotals);
   const lo = Math.round(f.lo); const hi = Math.round(f.hi);
-  const range = lo > 0 && hi > 0 && lo !== hi ? ` (${fmt(lo)}–${fmt(hi)})` : '';
-  return `about ${fmt(f.count)}${range} est.`;
+  const range = lo > 0 && hi > 0 && lo !== hi ? `(${fmt(lo)}–${fmt(hi)}) ` : '';
+  return { figure: `about ${fmt(f.count)}`, rest: `${range}est.` };
 }
 
 /**
