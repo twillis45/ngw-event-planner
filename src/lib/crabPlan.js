@@ -21,8 +21,8 @@
 // (Captain White's July 2026: ~72 large / ~84 medium per bushel) and are always
 // labeled "about"; the host's vendor count, when entered, wins.
 import { plusOneCount } from './plusOneCount';
-import { crabsPerPicker, crabsPerBushel, DEFAULT_CRAB_SIZE, crabServingProvenance } from './crabServing';
-import { kidCount, vegCount, KID_PROTEIN_FACTOR } from './appetite';
+import { crabsPerPicker, crabsPerChild, crabsPerBushel, DEFAULT_CRAB_SIZE, crabServingProvenance } from './crabServing';
+import { kidCount, vegCount } from './appetite';
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
@@ -74,6 +74,12 @@ export function targetFor(size, role) {
 
 export const UNIT_LABEL = { dozen: 'dozen', half_bushel: 'half-bushel', bushel: 'bushel' };
 export const SIZE_LABEL = { medium: 'medium', large: 'large', extra_large: 'extra-large', jumbo: 'jumbo', mixed: 'mixed', unknown: 'size TBD' };
+
+// A line's sex, optional (owner, 12/5/2026: "mix and match male female sizes and
+// quantities"). Blue crabs are sold by size AND sex; the host picks it per line, from
+// the male/female price button or the add form. Anything but 'male' or 'female'
+// (absent on lines saved before, or "Either") is no sex, and the line reads as before.
+export const crabSex = (line) => ((line && (line.sex === 'male' || line.sex === 'female')) ? line.sex : null);
 
 export function lineCrabCount(line) {
   const qty = Math.max(0, num(line && line.quantity));
@@ -154,6 +160,16 @@ export function buildCrabPlan(event) {
   // A host who states a target owns it. Otherwise: the sourced, size-aware number.
   const _planSize = planSize(lines);
   const target = (cp && num(cp.targetCrabsPerPerson) > 0) ? num(cp.targetCrabsPerPerson) : targetFor(_planSize, role);
+  // ── The need — ONE number: adults × target + kids × crabsPerChild() ────────
+  const split = pickerSplit(ev, heads);
+  const kidEach = kidCrabs(target);
+  const crabsNeeded = heads ? Math.round(split.adults * target + split.kids * kidEach) : 0;
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  const needCopy = !heads ? null
+    : split.kids > 0
+      ? [split.adults > 0 ? `${plural(split.adults, 'adult')} × about ${target}` : null, `${plural(split.kids, 'kid')} × about ${kidEach}`]
+        .filter(Boolean).join(' + ') + ` = about ${crabsNeeded} crabs`
+      : `${plural(split.adults, 'picker')} × about ${target} each = about ${crabsNeeded} crabs`;
 
   const issues = [];
 
@@ -183,7 +199,8 @@ export function buildCrabPlan(event) {
     coverageStatus = 'needs_count_per_unit';
   } else {
     coveredCrabsPerPerson = totalEstimatedCrabs / heads;
-    const r = coveredCrabsPerPerson / target;
+    // Against the kid-aware need, not raw pickers × target.
+    const r = totalEstimatedCrabs / Math.max(1, crabsNeeded);
     coverageStatus = r < 0.9 ? 'under' : r <= 1.5 ? 'covered' : 'extra';
   }
   if (lines.some(l => lineCrabCount(l) == null && num(l.quantity) > 0)) {
@@ -191,6 +208,17 @@ export function buildCrabPlan(event) {
     const l = lines.find(x => lineCrabCount(x) == null && num(x.quantity) > 0);
     issues.push({ type: 'count_per_unit', lineId: l.id, copy: `Add the vendor’s estimated count per ${UNIT_LABEL[l.unit] || 'unit'} so we can calculate coverage.`, actionLabel: 'Add count per unit', route: { focusField: `crabline-${l.id}-count` } });
   }
+
+  // ── Gap and the smallest fix, from the same need ───────────────────────────
+  const diff = totalEstimatedCrabs - crabsNeeded;
+  const gapCopy = coverageStatus === 'under' ? `Short about ${-diff}`
+    : coverageStatus === 'covered' ? (diff < 0 ? `About right, ${-diff} short` : diff > 0 ? `About right, ${diff} extra` : 'About right')
+    : coverageStatus === 'extra' ? `About ${diff} extra`
+    : null;
+  const fixSize = _planSize || DEFAULT_CRAB_SIZE;
+  const fixCopy = coverageStatus === 'under'
+    ? `≈ ${coverLines(-diff, fixSize).map(l => `${l.quantity} ${unitWord(l.unit, l.quantity).replace('-', ' ')}`).join(' + ')} of ${SIZE_LABEL[fixSize]} covers it`
+    : null;
 
   // ── Cost — explicit host-entered prices ONLY ───────────────────────────────
   let totalEstimatedCost = 0;
@@ -215,7 +243,7 @@ export function buildCrabPlan(event) {
   // Uses the EFFECTIVE picker count (kid-discounted, vegetarian-aware) — the same number
   // recommendCrabOrder sizes the order from. Reading raw `heads` here made the plan say
   // "planning around 72 crabs" directly above a recommendation built for 67.
-  const _effHeads = effectivePickers(ev, heads);
+  const _effHeads = effectivePickers(ev, heads, target);
   const targetTotal = heads ? Math.round(_effHeads * target) : 0;
   const hasBushelLine = lines.some(l => l.unit === 'bushel' || l.unit === 'half_bushel');
   const hasBushelPrice = lines.some(l => (l.unit === 'bushel' || l.unit === 'half_bushel') && num(l.pricePerUnit) > 0);
@@ -232,10 +260,10 @@ export function buildCrabPlan(event) {
   // ── Summary copy — "about", "covers", never guarantees ─────────────────────
   const fmt1 = (n) => (Math.round(n * 10) / 10).toString();
   const mixedSummary = activeLines.length
-    ? activeLines.map(l => `${l.quantity} ${UNIT_LABEL[l.unit] || l.unit} ${SIZE_LABEL[l.size] || ''}`.trim()).join(' + ')
+    ? activeLines.map(l => `${l.quantity} ${UNIT_LABEL[l.unit] || l.unit} ${SIZE_LABEL[l.size] || ''} ${crabSex(l) || ''}`.replace(/\s+/g, ' ').trim()).join(' + ')
     : null;
   let coverageCopy = null;
-  if (coverageStatus === 'under' && coveredCrabsPerPerson != null) coverageCopy = `This covers about ${fmt1(coveredCrabsPerPerson)} crabs per person. Add more if crabs are the main food.`;
+  if (coverageStatus === 'under' && coveredCrabsPerPerson != null) coverageCopy = `This covers about ${fmt1(coveredCrabsPerPerson)} crabs per person.`;
   else if (coverageStatus === 'covered') coverageCopy = `This covers about ${fmt1(coveredCrabsPerPerson)} crabs per person.`;
   else if (coverageStatus === 'extra') coverageCopy = `This covers about ${fmt1(coveredCrabsPerPerson)} crabs per person. That may be extra unless crabs are the main event.`;
   else if (coverageStatus === 'needs_headcount') coverageCopy = 'Set the crab-eating headcount to see coverage.';
@@ -268,7 +296,17 @@ export function buildCrabPlan(event) {
     // Kid-discounted, vegetarian-aware. THE headcount the crabs are sized for — the food
     // row reads this rather than re-deriving its own, which is how the two screens
     // ended up printing different crab totals.
-    effectivePickerCount: effectivePickers(ev, heads),
+    effectivePickerCount: effectivePickers(ev, heads, target),
+    // The need and its parts, for the "Crabs for your pickers" block. kidsPickingBasis
+    // says whether the kid count is the host's ('host') or our estimate ('estimate').
+    crabsNeeded,
+    needCopy,
+    gapCopy,
+    fixCopy,
+    adultPickers: heads ? split.adults : null,
+    kidsPicking: heads ? split.kids : null,
+    kidsPickingBasis: split.basis,
+    crabsPerKid: kidEach,
     planSize: _planSize,
     // Whether that number is published or our own interpolation — so a surface can say so.
     targetProvenance: crabServingProvenance(_planSize),
@@ -300,64 +338,64 @@ export function buildCrabPlan(event) {
 // — real orders often DO mix sizes across lines (see file header), but a
 // forced two-size guess would be inventing detail the host hasn't chosen yet;
 // the returned lines are plain editable stubs the host can split further.
-// KID_CRAB_FACTOR removed — it was 0.4, the same number the food engine calls
-// KID_PROTEIN_FACTOR. Two names for one heuristic is how they drift apart; both
-// engines now import the ONE constant from lib/appetite.js.
-// The ONE effective picker count — kid-discounted and vegetarian-aware. Exported on the
-// plan (as `effectivePickerCount`) so the food row and the crab sheet cannot disagree
-// about how many mouths the crabs are being sized for. They did: the food row applied
-// its own kids/vegetarian appetite math while this stayed private to recommendCrabOrder,
-// so declaring a vegetarian moved one screen and not the other.
-export function effectivePickers(ev, heads) {
-  if (!heads) return heads;
-  const guestFallback = num(ev.guestCount) || num(ev.guestEstimate) || rosterHeadcount(ev);
-  // Kids and vegetarians come from the SHARED reader (lib/appetite.js), not from this
-  // file's own idea of where those live. That was the drift: the food engine read
-  // `dietCounts` and the roster's meal/needs/diets, this file read neither, so a
-  // declared vegetarian shrank the food row and left the crab plan untouched.
-  const kids = kidCount(ev);
-  const veg = vegCount(ev);
+// Kids: each one is counted at crabsPerChild() (2, the top of Cameron's under-10
+// range, cited in crabServing) — never above the adult target. This replaced
+// KID_PROTEIN_FACTOR (0.4 of an adult), a catering heuristic with no crab source,
+// which gave a second need beside the coverage check's raw-picker one. The food
+// engine keeps that factor for its own math; the crab count no longer reads it.
+const kidCrabs = (target) => Math.min(crabsPerChild(), target);
 
-  let out = heads;
+// Pickers split into adults and kids, vegetarians removed. Kids are the host's
+// "Kids picking" number (crabPlan.kidsPicking) when set; otherwise the event's kids
+// in proportion to pickers ÷ guests (pickers are often a SUBSET of guests, so "all
+// kids picked" would overstate it). Clamped to 0..pickers either way.
+function pickerSplit(ev, heads) {
+  const cp = (ev.crabPlan && typeof ev.crabPlan === 'object') ? ev.crabPlan : {};
+  const hostKids = (typeof cp.kidsPicking === 'number' && Number.isFinite(cp.kidsPicking)) ? Math.round(cp.kidsPicking) : null;
+  const basis = hostKids != null ? 'host' : 'estimate';
+  if (!heads) return { adults: 0, kids: 0, basis };
+  const guestFallback = num(ev.guestCount) || num(ev.guestEstimate) || rosterHeadcount(ev);
+  // Kids and vegetarians come from the SHARED reader (lib/appetite.js), so the food
+  // row and the crab plan agree on who they are.
+  const veg = vegCount(ev);
+  let pickers = heads;
   // A vegetarian is not a crab picker. They eat NONE of it — a full subtraction.
   if (veg > 0) {
     const vegAmongPickers = guestFallback > 0 ? Math.round(veg * (heads / guestFallback)) : Math.min(veg, heads);
-    out = Math.max(1, out - Math.min(vegAmongPickers, out));
+    pickers = Math.max(1, pickers - Math.min(vegAmongPickers, pickers));
   }
-  if (kids > 0) {
-    // Pickers are often a SUBSET of guests (not everyone picks crabs) — assume kids are
-    // represented among pickers in the same proportion as the picker count is to the
-    // guest count, not "all kids picked," which would overstate the reduction whenever
-    // pickers is a deliberately narrower group.
-    const kidsAmongPickers = guestFallback > 0 ? Math.round(kids * (heads / guestFallback)) : Math.min(kids, heads);
-    const clamped = Math.max(0, Math.min(kidsAmongPickers, out));
-    if (clamped) out = Math.max(1, out - clamped * (1 - KID_PROTEIN_FACTOR));
+  let kids = hostKids;
+  if (kids == null) {
+    const k = kidCount(ev);
+    kids = k > 0 ? (guestFallback > 0 ? Math.round(k * (heads / guestFallback)) : Math.min(k, heads)) : 0;
   }
-  return out;
+  kids = Math.max(0, Math.min(kids, pickers));
+  return { adults: pickers - kids, kids, basis };
 }
 
-export function recommendCrabOrder(event) {
-  const plan = buildCrabPlan(event);
-  if (!plan || !plan.relevant || !plan.crabEatingHeadcount) return null;
-  const heads = plan.crabEatingHeadcount;
-  const target = plan.targetCrabsPerPerson;
-  const eHeads = plan.effectivePickerCount || heads;
-  const totalTarget = Math.max(1, Math.round(eHeads * target));
+// The ONE effective picker count: adults, plus each kid as kidCrabs ÷ target of an
+// adult — so effectivePickers × target IS the need. Exported on the plan (as
+// `effectivePickerCount`) so the food row and the crab sheet cannot disagree about how
+// many mouths the crabs are sized for.
+export function effectivePickers(ev, heads, target = targetFor(DEFAULT_CRAB_SIZE, 'main')) {
+  if (!heads) return heads;
+  const { adults, kids } = pickerSplit(ev, heads);
+  return adults + kids * (kidCrabs(target) / target);
+}
 
-  // Was hardcoded to 'large' while the target was the size-blind 6 — i.e. it bought
-  // large crabs at the medium rate. Size and target now come from the same place.
-  const size = plan.planSize || DEFAULT_CRAB_SIZE;
+const unitWord = (u, q) => (u === 'dozen' ? 'dozen' : q > 1 ? UNIT_LABEL[u] + 's' : UNIT_LABEL[u]);
+
+// GREEDY COVER — biggest unit down, for `total` crabs of one size. The old shape ran
+// `if (wholeBushels > 0) …` then ONE `else if` chain for the remainder, which silently
+// under-bought whenever no whole bushel fit but the remainder was still large: a
+// 67-crab target produced a lone half bushel (36 crabs) and called it done. Cover the
+// remainder, don't sample it. Shared by the starting order and the shortfall fix.
+function coverLines(total, size) {
   const perBushel = defaultCountPerUnit(size, 'bushel');
   const perHalfBushel = defaultCountPerUnit(size, 'half_bushel');
   const perDozen = 12;
-  // GREEDY COVER — biggest unit down. The old shape ran `if (wholeBushels > 0) …` then
-  // ONE `else if` chain for the remainder, which silently under-bought whenever no whole
-  // bushel fit but the remainder was still large: a 67-crab target produced a lone half
-  // bushel (36 crabs) and called it done — barely half the order. It only looked right
-  // while the target was the inflated size-blind 6; dropping to the sourced 4 walked
-  // straight into it. Cover the remainder, don't sample it.
   const lines = [];
-  let rem = totalTarget;
+  let rem = total;
   const wholeBushels = Math.floor(rem / perBushel);
   if (wholeBushels > 0) {
     lines.push({ unit: 'bushel', size, quantity: wholeBushels, estimatedCountPerUnit: perBushel });
@@ -375,9 +413,24 @@ export function recommendCrabOrder(event) {
   }
   // Never recommend nothing.
   if (!lines.length) lines.push({ unit: 'dozen', size, quantity: 1, estimatedCountPerUnit: perDozen });
+  return lines;
+}
+
+export function recommendCrabOrder(event) {
+  const plan = buildCrabPlan(event);
+  if (!plan || !plan.relevant || !plan.crabEatingHeadcount) return null;
+  const heads = plan.crabEatingHeadcount;
+  const target = plan.targetCrabsPerPerson;
+  const eHeads = plan.effectivePickerCount || heads;
+  // The plan's own kid-aware need — the same number the coverage check reads.
+  const totalTarget = Math.max(1, plan.crabsNeeded || Math.round(eHeads * target));
+
+  // Was hardcoded to 'large' while the target was the size-blind 6 — i.e. it bought
+  // large crabs at the medium rate. Size and target now come from the same place.
+  const size = plan.planSize || DEFAULT_CRAB_SIZE;
+  const lines = coverLines(totalTarget, size);
   const totalCrabs = lines.reduce((s, l) => s + l.quantity * l.estimatedCountPerUnit, 0);
-  const plural = (u, q) => (u === 'dozen' ? 'dozen' : q > 1 ? UNIT_LABEL[u] + 's' : UNIT_LABEL[u]);
-  const summary = lines.map(l => `${l.quantity} ${plural(l.unit, l.quantity)} ${SIZE_LABEL[size]}`).join(' + ');
+  const summary = lines.map(l => `${l.quantity} ${unitWord(l.unit, l.quantity)} ${SIZE_LABEL[size]}`).join(' + ');
   const kidNote = eHeads < heads;
 
   return {
@@ -387,11 +440,8 @@ export function recommendCrabOrder(event) {
     targetCrabsPerPerson: target,
     summary,
     note: kidNote
-      // The copy said "about 60% of an adult's share" while the factor is 0.4 — it was
-      // reading out the amount SUBTRACTED, not the amount a kid EATS. It told the host
-      // the opposite of what the engine does. Stated from the constant so it cannot
-      // drift again: KID_PROTEIN_FACTOR 0.4 → 40%.
-      ? `A starting point for ${heads} pickers (kids eat less — figured at about ${Math.round(KID_PROTEIN_FACTOR * 100)}% of an adult's share) at about ${target} crabs each.`
+      // Stated from the plan's own kid figure so the copy cannot drift from the math.
+      ? `A starting point for ${heads} pickers (kids eat less — figured at about ${plan.crabsPerKid} crabs each) at about ${target} crabs each.`
       : `A starting point for ${heads} pickers at about ${target} crabs each.`,
   };
 }

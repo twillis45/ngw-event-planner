@@ -41,6 +41,7 @@ import { taskLeadDays, taskDueInDays } from './taskLead';
 import { timelineStepResolved } from './taskEngine';
 import { declaredStepFor } from './stepTarget';
 import { budgetFor } from './budgetFor';
+import { suggestedBudget } from './budgetChoices';
 import { startTimeIsConfirmed } from './startTime';
 import { lodgingIsHeld, lodgingAsk } from './lodgingIntel';
 
@@ -92,9 +93,14 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
   // registry's `decisions` raiser can ALSO raise individually, and eventPlan's
   // record-level dedup needs the ids, not just the count, to drop the summary's
   // claim to exactly the records already raised. Additive: no reader breaks.
+  // WHY IT IS OPEN (owner, 12/5/2026, "what decides handled"): an open part
+  // carries `why` in `extra`, a few words read from the same facts as its
+  // verdict ("2 menu choices left", "16 to buy", "$738 over"). A handled part
+  // carries none. Every viewport's reasons list reads it here, nowhere else.
   const add = (id, applies, handled, cueLabel, route, priority, extra) => {
     if (!applies) return;
-    items.push({ id, handled: !!handled, cueLabel, route, priority, ...(extra || null) });
+    const { why, ...rest } = extra || {};
+    items.push({ id, handled: !!handled, cueLabel, route, priority, ...rest, why: handled ? null : (why || null) });
   };
 
   // ── DATE & TIME — ONE area (host directive 2026-07-14) ──────────────────────
@@ -134,7 +140,8 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
     !_hasDate ? 1 : _owed ? 2 : 9,
     // The declared ask kind (six root causes, cause 1, part 2): the hero reads
     // this, never the cue's words. The day (or the days owed), else the hour.
-    { askKind: (!_hasDate || _owed) ? 'date' : 'start-time' });
+    { askKind: (!_hasDate || _owed) ? 'date' : 'start-time',
+      why: _owed ? 'Dates not picked yet' : !_hasDate ? 'No date yet' : String(ev.startTime || '').trim() ? 'Start time not confirmed' : 'No start time yet' });
   // Location essential uses the ONE shared reader (eventLocationStatus) — an
   // at-home host with their city on file has a location (weather and shopping
   // already run off it); only a truly missing location is a readiness gap.
@@ -173,7 +180,7 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
   const _atHome = venueFor(ev).isHome;
   add('location', true, !_locationMissing, _atHome ? ASK_KINDS.town.replace(/\.$/, '') : 'Add the location',
     { tab: 'Event Details', focusField: 'event-venue' }, _locationMissing ? 3 : 5,
-    { askKind: _atHome ? 'town' : 'location' });
+    { askKind: _atHome ? 'town' : 'location', why: _atHome ? 'No town yet' : 'No place yet' });
   // The address. APPLIES ONLY ONCE THERE IS A TOWN — otherwise it and the row
   // above would both fire on a blank event, which is two asks for one thing and
   // the duplicate surface this product forbids. `venue_only` counts as settled:
@@ -206,7 +213,7 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
     { tab: 'Event Details', focusField: 'event-venue' }, 3,
     // Away from home the place is asked for as the location; at home the cue's
     // own words ("Add your street address") are the ask.
-    _vf.isHome ? null : { askKind: 'location' });
+    _vf.isHome ? { why: 'No street yet' } : { askKind: 'location', why: 'Venue not named yet' });
   const gc = (() => { try { return guestCountResolved(ev); } catch { return { resolved: false }; } })();
   // A real named guest list — even with replies still pending — IS the host
   // having set a count: it's a real floor number, informative on its own.
@@ -217,7 +224,7 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
   // one moment they'd already taken real, visible action.
   const hasCount = num(ev.guestCount) > 0 || num(ev.guestEstimate) > 0 || gc.resolved
     || (Array.isArray(ev.guests) && ev.guests.length > 0);
-  add('headcount', true, hasCount, 'Set the guest count', { tab: 'Guests', focusField: 'guests-entry' }, 8, { askKind: 'guests' });
+  add('headcount', true, hasCount, 'Set the guest count', { tab: 'Guests', focusField: 'guests-entry' }, 8, { askKind: 'guests', why: 'No count yet' });
 
   // Time-independent essentials below are skipped for no-date events only when
   // they are time-dependent (shopping urgency); decisions still count.
@@ -320,9 +327,13 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
   // window belongs to the decision: it is what has to happen before the shop
   // can. Shopping keeps its row and count, without the clock it cannot use yet.
   const menuGatesShop = !!shopTask && activeChoices.length > 0;
+  // Every open call counts (handled's own rule), not only the ones due now.
+  const foodWhy = openChoices.length
+    ? `${openChoices.length} menu choice${openChoices.length === 1 ? '' : 's'} left${dietaryDone ? '' : ' · diets'}`
+    : 'Diets not asked yet';
   add('food', usesFood && hasCount, foodHandled,
     foodCue.label, foodCue.route, 6,
-    menuGatesShop ? { ...(foodCue.extra || {}), leadDays: shopTask.lead, closingWindow: true } : foodCue.extra);
+    { ...(foodCue.extra || {}), ...(menuGatesShop ? { leadDays: shopTask.lead, closingWindow: true } : null), why: foodWhy });
 
   // Shopping only becomes an essential inside the final week — a full cart in
   // month two is not a readiness gap.
@@ -339,7 +350,7 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
     // (The clock is read once, above the food row; see menuGatesShop.)
     add('shopping', true, unbought === 0, `Buy the remaining items · ${unbought} left`,
       unbought ? { tab: 'Planning', foodFocus: unboughtItems[0].id } : { tab: 'Planning', focusField: 'food-plan' }, 6,
-      { ...(unbought ? { askKind: 'get-food' } : null), ...(unbought && shopTask && !menuGatesShop ? { leadDays: shopTask.lead, closingWindow: true } : null) });
+      { ...(unbought ? { askKind: 'get-food' } : null), ...(unbought && shopTask && !menuGatesShop ? { leadDays: shopTask.lead, closingWindow: true } : null), why: `${unbought} to buy` });
   }
 
   // ── LODGING — destination events only ───────────────────────────────────────
@@ -390,7 +401,7 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
     { tab: 'Travel', focusField: 'lodging' }, 4,
     // Its ask is its own words (cause 1, part 2): the title ladder asked
     // "Add who's coming." over "3 guests still need a room".
-    { records: ['dest_lodging'], ask: (lodgingAsk(ev) || 'Sort where everyone stays') + '.' });
+    { records: ['dest_lodging'], ask: (lodgingAsk(ev) || 'Sort where everyone stays') + '.', why: 'Rooms not held yet' });
 
   // Vendors — only when the host uses vendors; first-undone routing.
   const vendors = (Array.isArray(ev.vendors) ? ev.vendors : []).filter(v => v && String(v.name || '').trim());
@@ -400,7 +411,8 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
   try { caterer = chosenCatererUnbooked(ev); } catch (_e) { caterer = null; }
   if (caterer && !vendors.some(v => !isVendorSettled(v))) {
     add('vendors', true, false, `Book your ${String(caterer.category).toLowerCase()}`,
-      caterer.vendorId ? { tab: 'Vendors', vendorId: caterer.vendorId } : { tab: 'Vendors' }, 7);
+      caterer.vendorId ? { tab: 'Vendors', vendorId: caterer.vendorId } : { tab: 'Vendors' }, 7,
+      { why: `${String(caterer.category).toLowerCase()} not booked` });
   } else if (vendors.length) {
     // POP-1C: canonical status predicate (was a regex that missed 'Deposit
     // Paid'); the unpaid-deposit guard stays as this surface's extra concern.
@@ -412,7 +424,9 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
     const gap = vendors.find(v => !isVendorSettled(v));
     // Route even when handled — the chip is also review-navigation to the area,
     // not only a fix-the-gap link (host: every area chip should open its area).
-    add('vendors', true, !gap, gap ? `Follow up with ${gap.name}` : null, gap ? { tab: 'Vendors', vendorId: gap.id } : { tab: 'Vendors' }, 7);
+    const unsettled = vendors.filter(v => !isVendorSettled(v)).length;
+    add('vendors', true, !gap, gap ? `Follow up with ${gap.name}` : null, gap ? { tab: 'Vendors', vendorId: gap.id } : { tab: 'Vendors' }, 7,
+      { why: `${unsettled} to confirm` });
   }
 
   // Rain plan — outdoor-relevant events only.
@@ -431,14 +445,14 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
     // after every other part instead of leading. No lead authored: unchanged.
     const lead = rainLeadDays(ev.type);
     const early = lead != null && daysOut != null && daysOut > lead;
-    add('rain', true, rp.hasPlan, 'Add a rain backup', { tab: 'Event Details', focusField: 'rain-plan' }, early ? 10 : 5);
+    add('rain', true, rp.hasPlan, 'Add a rain backup', { tab: 'Event Details', focusField: 'rain-plan' }, early ? 10 : 5, { why: 'No backup yet' });
   }
 
   // Crab order — crab events with a plan started (CRAB-PRICING-1 handled state).
   try {
     if (ev.crabPlan) {
       const crab = buildCrabPlan(ev);
-      if (crab.relevant && (crab.lines || []).length) add('crabs', true, crab.handled, 'Finish the crab order', { tab: 'Planning', focusField: 'crab-plan' }, 6);
+      if (crab.relevant && (crab.lines || []).length) add('crabs', true, crab.handled, 'Finish the crab order', { tab: 'Planning', focusField: 'crab-plan' }, 6, { why: 'Order not finished' });
     }
   } catch { /* skip */ }
 
@@ -498,7 +512,14 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
       { tab: 'Budget' }, 9,
       // Declared (cause 1, part 2): a set budget the plan runs past is asked
       // to be brought inside, never to be set.
-      { askKind: budgetSet ? 'budget-over' : 'budget' });
+      // Unset, the reason proposes the figure the app suggests (the BUDGET
+      // slot's own: suggestedBudget at the same prices); "Not set yet" only
+      // when there is nothing to propose (theBudgetSlotIsNotScolding).
+      { askKind: budgetSet ? 'budget-over' : 'budget', why: budgetSet ? `$${over.toLocaleString()} over` : (() => {
+        let n = null;
+        try { n = suggestedBudget(ev, prices); } catch { n = null; }
+        return n > 0 ? `$${n.toLocaleString()} suggested` : 'Not set yet';
+      })() });
   }
   if (String(ev.must_have_moment || '').trim()) add('moment', true, true, null, null, 9);
 

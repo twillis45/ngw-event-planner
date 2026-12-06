@@ -78,8 +78,10 @@ for (const vp of [[390, 844], [1194, 834]]) {
       // Chips: servings vs 8 oz can't be multiplied, so the estimate leads and
       // the shelf price sits under it as a reference.
       const chips = row(page, sheet, 'Chips');
-      await expect(chips.locator('.f-price .amt')).toHaveText(/^\$\d+–\$\d+$/);
-      await expect(chips.locator('.f-price-s')).toHaveText('est.');
+      // The figure the totals count, then its range, marked est. in one line
+      // (budget audit J, 12/5/2026), so no separate "est." tag under it.
+      await expect(chips.locator('.f-price .amt')).toHaveText(/^about \$\d+ \(\$\d+–\$\d+\) est\.$/);
+      await expect(chips.locator('.f-price-s')).toHaveCount(0);
       await expect(chips.locator('[data-store-ref]')).toHaveText(STORE + ' $2.00 · 8 oz');
       await expect(sheet).not.toContainText(STORE + ':');
       // The bar counts the wings at $50 instead of their estimate midpoint; the

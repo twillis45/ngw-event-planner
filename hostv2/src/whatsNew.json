@@ -1,11 +1,86 @@
 [
   {
-    "date": "2026-12-05",
-    "through": "v2026.12.05.17",
+    "date": "2026-12-06",
+    "through": "v2026.12.06.7",
     "headline": "When you finish a section, the next one opens",
     "bullets": [
       "When you settle the last open item in a section, such as the last call in Calls to make or the last answer in Make it yours, the app now takes you to the next section in Your plan that still needs something. Before, you stayed on a finished page with nothing to tap. A line at the top of the new page says which section is done, and its Undo puts your answer back and takes you back to that section.",
       "Opening a section that is already done still shows it as before. Nothing moves you to a different tab: when you confirm the last item before guests arrive on The Day, you stay on The Day, and the line says the rest of the day opens on the day itself."
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "through": "v2026.12.06.6",
+    "headline": "Costco estimates start from each item’s own price",
+    "bullets": [
+      "If you picked Costco, each food item’s estimate now starts from that item’s own price, not a general price list that sometimes read the wrong food. Collard greens cooked with smoked turkey were priced like a turkey, and a carved buffet tray like raw turkey.",
+      "Meat at Costco now costs the item’s own price: a February 2026 price check found Costco chicken and beef cost about the same as at a grocery store. Everything else is about 10% less. The estimate leaves out the $65 yearly membership.",
+      "For 15 guests, this changes 16 of 47 kinds of event, almost all up. The most: Holiday Party about $85 more, Dinner Party and Anniversary about $63 more each, and Watch Party about $48 more, since its wings were priced like cheap chicken. The Cookout dips about $3."
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "through": "v2026.12.06.5",
+    "headline": "The whole invite shows while you design it",
+    "bullets": [
+      "The page where you pick your invite’s look is now called “Design your invite,” and every button that opens it uses that name.",
+      "The preview shows the whole invite, from the top to the reply buttons, shrunk to fit above the look’s controls. When you try another look or change the layout, you see the whole result without scrolling.",
+      "Tap the look’s name under the preview to see all the looks at once."
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "through": "v2026.12.06.3",
+    "headline": "Helper messages say each thing once",
+    "bullets": [
+      "A message to a helper now names your event once. On a copied plan it said “(copy)” twice, with the date in a second set of parentheses right after it. “Draft everyone’s part today” names the event once too."
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "through": "v2026.12.06.2",
+    "headline": "Finished things look finished",
+    "bullets": [
+      "When every step of a page is done, its “Start to finish” row now shows the same green check as the steps inside it, and on iPad, checking off a step in your checklist moves straight on to the next one.",
+      "On Who sits where, a new “Use 3” button keeps our table count as your own number, so the Tables step can be marked done without tapping − and +. The count beside “Your plan” now says “sections done,” so it no longer looks like it disagrees with the plan-parts count on the progress bar. When every plan part is handled, the bar says “All 6 plan parts handled” on every screen.",
+      "Every part of your plan is now listed with a check when it’s handled, or why it’s still open (“16 to buy,” “$738 over”): under the progress bar on iPad, and behind “What’s counted” on your phone. In the sidebar, Date & time and If it rains now say Done exactly when the progress bar does."
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "through": "v2026.12.06.1",
+    "headline": "Every per-head figure names the same guest count",
+    "bullets": [
+      "The food page, the food list and Your money now all divide by the same guest count and name it. On a guest list that is the replies: “0–6 guests” while you wait, “7 guests” once five say yes and bring two kids. The food page used to say 6, and Your money said 16 beside the list’s 15.",
+      "On a phone, a shopping row’s price stacks its estimate over its range, so the item’s name keeps room, and “Not pescatarian” stays on one line."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.19",
+    "headline": "Crab orders count kids and remember male or female",
+    "bullets": [
+      "In The crab order, each line now keeps whether it is male or female crabs, so an order like “2 dozen large male” plus “1 half bushel large female” reads that way on the order and in its summary. Tapping a male or female price sets it, or pick Male, Female or Either under Add to the order. Either leaves it off, and lines you added before read as they always did.",
+      "Kids are counted now, and a box called “Crabs for your pickers” shows what you need next to what you ordered. Set Kids picking next to Pickers with the − and + buttons. Each kid counts as about 2 crabs and each adult as about 4 for large crabs, and until you set it, the number is a guess from the kids on your event. The box marks the gap Under, On target or Over, and when you are short it names the smallest thing to add, such as “≈ 1 half bushel of large covers it.”",
+      "Removing a line and adding the same size again no longer gives two lines the same identity, so changing one line’s count or price leaves the other alone."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.18",
+    "headline": "A pasted email or phone saves apart from the name, with or without a comma",
+    "bullets": [
+      "Pasting a name with an email or phone after it now saves them separately, with or without a comma. “Ana Diaz ana@example.com” adds Ana Diaz with her email, and a name with a number in it, like “Table 4”, stays as typed."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "through": "v2026.12.05.17",
+    "headline": "Your money adds up on every screen",
+    "bullets": [
+      "On November 24, 2026, we said counts and money matched on every screen. For money, they didn’t: the bar under your budget had its own “left”, “spoken for” was a third total, and spent could read $141.50 on one screen and $142 on the next.",
+      "Now every money screen shows the same figures: spent, booked, still estimated, and left. Money you’ve paid or agreed keeps its cents; estimates show whole dollars. The first three add up to what the plan is expected to cost, and left is your budget minus that cost, the same in the headline and on the bar. Booked means you agreed a price and haven’t paid all of it; estimated means nothing is bought or booked yet.",
+      "Before you set a budget, Where you stand suggests the figure the budget question does, and each choice says whether it covers your plan. A shopping row with a range shows the figure its total counts, such as “about $50 ($20–$80) est.”, and per-head figures name the guest count they divide by."
     ]
   },
   {

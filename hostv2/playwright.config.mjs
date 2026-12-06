@@ -11,6 +11,18 @@ import { previewUrl } from './deployBase.mjs';
 const SELF_PINNED = [
   // Its own viewports, 390x844 and 1194x834, dark and light (a finished section goes to the next, owner 12/5/2026).
   '**/aFinishedSectionGoesToTheNext.spec.mjs',
+  // Its own viewports, 390x844, 375x667, 1194x834 and 834x1194, dark and light (the whole invite shows while you design it, owner 12/5/2026).
+  '**/theWholeInviteShowsWhileYouDesign.spec.mjs',
+  // Its own viewport, 390x844 (a helper message says each thing once, owner live check 12/5/2026).
+  '**/aHelperMessageSaysEachThingOnce.spec.mjs',
+  // Its own viewports, 390x844 and 1194x834 (done looks done, owner notes 12/5/2026, batch A).
+  '**/doneLooksDone.spec.mjs',
+  // Its own viewports, 390x844, 834x1194 and 1194x834 (the reasons list, owner 12/5/2026, batch A).
+  '**/everyPartSaysWhy.spec.mjs',
+  // Its own viewports, 390x844 and 1194x834 (every per-head line names one count, live check of v2026.12.05.17).
+  '**/everyPerHeadNamesOneCount.spec.mjs',
+  // Its own viewports, 390x844 and 1194x834, dark and light (a shopping row keeps its name column, live check of v2026.12.05.17).
+  '**/aShoppingRowKeepsItsNameColumn.spec.mjs',
   // Its own viewports, 390x844 and 1194x834 (food defaults to the grocery store, owner ruling 12/5/2026).
   '**/foodDefaultsToTheGroceryStore.spec.mjs',
   // Its own viewports, 390x844 and 1194x834, dark and light, and the 5277 rsvpsync bundle (contact comes with the name, owner 12/5/2026).
@@ -306,6 +318,8 @@ const SELF_PINNED = [
   '**/theInviteNamesItsEvent.spec.mjs',
   '**/theKitAsksForTheCouplesSheSaid.spec.mjs',
   '**/theKitKeepsTheOwnersRulings.spec.mjs',
+  // Its own viewports, 390x844 and 1194x834, dark and light (the budget numbers agree, owner-approved A–L, 12/5/2026).
+  '**/theBudgetNumbersAgree.spec.mjs',
 ];
 
 // VIEWPORT-INDEPENDENT specs — deliberately a separate list from SELF_PINNED,

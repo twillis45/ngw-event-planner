@@ -34,16 +34,17 @@ const boot = async (page, [w, h], flag = true) => {
     await page.locator('[data-more] [data-row="all"]').click();
     await expect(page.locator('#sheet-title')).toHaveText('Make it yours');
   }
-  await page.getByRole('button', { name: /Invite page message/ }).first().click();
+  // ONE DOOR, ONE NAME (owner, 12/5/2026): the row is named for the page it opens.
+  await page.getByRole('button', { name: /^Design your invite/ }).first().click();
 };
 
 for (const vp of [[390, 844], [1194, 834]]) {
-  test(`with ?parts=new the door opens Design this page, with what only the old sheet had — ${vp[0]}`, async ({ page }) => {
+  test(`with ?parts=new the door opens Design your invite, with what only the old sheet had — ${vp[0]}`, async ({ page }) => {
     await boot(page, vp);
     const kit = page.locator('[data-guests-kit="invite-design"]');
     await expect(kit).toBeVisible();
     await expect(page.locator('[data-invite-panel]')).toHaveCount(0);
-    await expect(kit.locator('h1')).toHaveText('Design this page');
+    await expect(kit.locator('h1')).toHaveText('Design your invite');
     // Her own words, signed with her first name.
     await expect(kit.locator('[data-signed-note]')).toHaveText('Signed “— Dana.” These are your words.');
     // The photo is hostv2's own row, on the page; nothing says "the current app".

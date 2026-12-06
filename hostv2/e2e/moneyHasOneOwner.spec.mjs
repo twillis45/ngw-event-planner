@@ -5,6 +5,27 @@ const seed = {
   budget: [{ id: 'food', category: 'Food', budgeted: 3000, actual: 3000 }, { id: 'flowers', category: 'Flowers', budgeted: 500, actual: 100 }],
   vendors: [{ id: 'caterer', name: 'Real Caterer', category: 'Catering', budgetCategory: 'Food', status: 'Contracted', cost: 3000, depositPaid: true, depositAmt: 500 }],
 };
+// Figures are computed from the fixture's own records or read as relations,
+// never typed in (coordinator, 12/5/2026: the grocery-default source moves
+// expected costs, and a fixed figure would move with it or hide a fault).
+const usd = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
+const c2 = (n) => Math.round(n * 100) / 100;
+const fig = (t, re) => { const m = t.match(re); return m ? Number(m[1].replace(/,/g, '')) : 0; };
+// The sheet's one sentence: "$E expected: $S spent, $B booked and $T still estimated."
+const sentence = async (page) => {
+  const t = (await page.locator('.sheet').last().innerText()).replace(/\s+/g, ' ');
+  const m = t.match(/\$[\d,]+(?:\.\d\d)? expected: (?:[^.]|\.\d)*\./);
+  expect(m, 'premise: the sheet says what the plan is expected to cost, in parts').not.toBeNull();
+  const s = m[0];
+  return { text: s, expected: fig(s, /^\$([\d,.]+) expected/), spent: fig(s, /\$([\d,.]+) spent/), booked: fig(s, /\$([\d,.]+) booked/), estimated: fig(s, /\$([\d,.]+) still estimated/) };
+};
+// The seed's committed money: the caterer's contract (its deposit paid) and the
+// flowers already bought. The food line's own "actual" is a conflicting record,
+// not a second payment (the test below names it).
+const CATERER = seed.vendors[0];
+const FLOWERS_PAID = seed.budget.find((r) => r.id === 'flowers').actual;
+const SEED_SPENT = CATERER.depositAmt + FLOWERS_PAID;
+const SEED_BOOKED = CATERER.cost - CATERER.depositAmt;
 const boot = async page => {
   await page.addInitScript(ev => {
     if (localStorage.getItem('rc-money-seeded')) return;
@@ -23,8 +44,9 @@ const boot = async page => {
 test('money shows owned commitments, separate expectations, and conflicting records', async ({ page }, testInfo) => {
   await boot(page);
   const sheet = page.locator('.sheet').last();
-  await expect(sheet).toContainText('$3,100 spoken for');
-  await expect(sheet).toContainText('$600 actually spent');
+  // Spent and booked, no "spoken for" (budget audit, 12/5/2026): what is
+  // committed is the deposit and the flowers spent, the caterer's balance booked.
+  await expect(sheet).toContainText(`${usd(SEED_SPENT)} spent, ${usd(SEED_BOOKED)} booked`);
   await expect(sheet).toContainText('Expected costs');
   // Audit #51 (rule 4): her budget line, not "budget entry"; the figures are unchanged.
   await expect(sheet).toContainText('Food: your budget line $3,000; vendor payments $500');
@@ -59,7 +81,9 @@ test('a manual payment changes spent, persists, and has Undo', async ({ page }) 
   await page.reload();
   await settled(page);
   await openMoneySheet(page);
-  await expect(sheet).toContainText('$625.50 actually spent');
+  // The record keeps its cents (storage above), and so does the summary (the
+  // 11/05 ruling): the seed's spent plus the $25.50 she recorded.
+  await expect(sheet).toContainText(`${usd(c2(SEED_SPENT + 25.5))} spent`);
 });
 
 
@@ -76,16 +100,16 @@ test('the audited default sample keeps its contract total when the caterer is pa
   await expect(page.locator('body')).toContainText('Margaret');
   await expect(page.locator('body')).not.toContainText('Known costs are $3,027 over');
   await openMoneySheet(page);
-  await expect(page.locator('.sheet').last()).toContainText('$10,210 spoken for');
-  await expect(page.locator('.sheet').last()).toContainText('$4,660 actually spent');
-  // $13,561 → $13,568 on 11/20/2026 (seasonal accuracy, bug 6): counted drinks
-  // round UP to whole units, so Bar / Beverage reads ~$244 instead of ~$237.
-  // $13,568 → $13,446 on 11/22/2026 (Wanda audit P1-5): the sample's caterer
-  // brings the warmers, so the buffet serveware and the chafing-dish rental
-  // leave a catered Retirement Party's supplies (−$122).
-  // $13,446 → $13,448 on 12/2/2026 (coordinator ruling): expected never reads
-  // below the shopping list's own total, which is $2 above the $5-rounded forecast.
-  await expect(page.locator('.sheet').last()).toContainText('$13,448 expected in total');
+  // The sample's figures are read, not typed (its expected cost moves with the
+  // food prices: $13,561 → $13,568 → $13,446 → $13,448 between 11/20 and 12/2,
+  // and the grocery default moves it again). What must hold is the arithmetic:
+  // the parts add up to expected, and paying the caterer moves money from
+  // booked to spent without changing the contract total or the expected cost.
+  const before = await sentence(page);
+  expect(before.booked, `premise: the caterer has a balance booked (${before.text})`).toBeGreaterThan(0);
+  // Paid and booked keep their cents; the estimate and the total it sits in are
+  // whole dollars (owner ruling, 12/5/2026), so they may part by 50¢ each.
+  expect(Math.abs(c2(before.spent + before.booked + before.estimated - before.expected)), `the parts add up (${before.text})`).toBeLessThanOrEqual(before.estimated > 0 ? 1 : 0);
   await page.screenshot({ path: testInfo.outputPath('sample-before-payment.png'), fullPage: true });
   await page.getByRole('button', { name: 'Review vendor payments' }).click();
   // It opens People you're hiring, whose cards are one tap down on the part
@@ -99,8 +123,11 @@ test('the audited default sample keeps its contract total when the caterer is pa
   // A tap that misses still fails here, at the step that missed.
   await expect(page.getByText('Hearthstone Catering Co. marked paid in full')).toBeVisible();
   await openMoneySheet(page);
-  await expect(page.locator('.sheet').last()).toContainText('$10,210 spoken for');
-  await expect(page.locator('.sheet').last()).toContainText('$7,810 actually spent');
+  const after = await sentence(page);
+  expect(Math.abs(c2(after.spent + after.booked + after.estimated - after.expected)), `the parts add up (${after.text})`).toBeLessThanOrEqual(after.estimated > 0 ? 1 : 0);
+  expect(after.expected, 'paying does not change what the plan is expected to cost').toBe(before.expected);
+  expect(c2(after.spent + after.booked), 'the contract total is kept').toBe(c2(before.spent + before.booked));
+  expect(after.spent, 'the caterer’s balance is now spent').toBeGreaterThan(before.spent);
   await expect(page.locator('.sheet').last()).not.toContainText('Over by');
   await page.screenshot({ path: testInfo.outputPath('sample-after-payment.png'), fullPage: true });
 });
@@ -128,7 +155,8 @@ test('a fresh event can record its first expense', async ({ page }, testInfo) =>
   await page.screenshot({ path: testInfo.outputPath('first-payment-form.png'), fullPage: true });
   await sheet.getByRole('button', { name: 'Record payment' }).click();
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].budget[0].actual)).toBe(12.5);
-  await expect(sheet).toContainText('$12.50 actually spent');
+  // Kept to the cent in storage and in the summary (the 11/05 ruling).
+  await expect(sheet).toContainText(`${usd(12.5)} spent`);
 });
 
 // Gold run (11/5/2026): $9,999,999 was recorded silently. A payment larger than

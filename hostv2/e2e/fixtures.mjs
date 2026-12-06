@@ -392,11 +392,11 @@ export const partTitle = (page) =>
 
 // DESIGN THIS PAGE IS ONE TAP DOWN FROM YOUR INVITE (audit F-24, 12/3/2026):
 // `?open=invite` on the default path lands on the Guests kit's Your invite, by
-// its name; its "Design this page" row opens the design page, as she would.
+// its name; its "Design" row opens Design your invite, as she would.
 export const openInviteDesign = async (page, timeout = 10_000) => {
   await expect(partTitle(page)).toHaveText('Your invite', { timeout });
   await page.locator('[data-guests-kit="invite"] [data-open-design]').click({ timeout });
-  await expect(partTitle(page)).toHaveText('Design this page', { timeout });
+  await expect(partTitle(page)).toHaveText('Design your invite', { timeout });
 };
 
 // A STEP ON AN OPEN PART PAGE'S PATH (flip triage, 12/2/2026). Below 1440 the
@@ -1027,3 +1027,26 @@ export const standInForMessages = (page) => page.evaluate(() => {
   }, true);
 });
 export const smsOpened = (page) => page.evaluate(() => window.__smsOpened || []);
+
+// THE PLAN'S OWN FIGURE, READ OFF THE MONEY SHEET (budget audit class K,
+// 12/5/2026). A budget choice says how it sits against what the plan is
+// expected to cost: "Less than your plan’s $X" under it, "Covers your plan’s
+// $X" on the lit choice that covers it, and nothing when the plan has no
+// figure. A spec reads X here, on another surface, so the note is checked
+// exactly by state rather than allowed to be there or not. Whole dollars, as
+// the note prints it; null when nothing is priced. Leaves the sheet closed.
+export const planExpectedFromSheet = async (page) => {
+  await openMoneySheet(page);
+  const t = (await page.locator('.sheet').last().innerText()).replace(/\s+/g, ' ');
+  const m = t.match(/\$([\d,]+(?:\.\d\d)?) expected in total/);
+  await page.keyboard.press('Escape');
+  return m ? Math.round(Number(m[1].replace(/,/g, ''))) : null;
+};
+// The note a budget choice of `amount` carries when the plan is expected to
+// cost `planX` (null: none), `lit` when it is the choice the button offers.
+export const budgetChoiceNote = (amount, planX, lit) => {
+  if (!(planX > 0)) return '';
+  const x = '$' + planX.toLocaleString('en-US');
+  if (amount < planX) return `Less than your plan’s ${x}`;
+  return lit ? `Covers your plan’s ${x}` : '';
+};

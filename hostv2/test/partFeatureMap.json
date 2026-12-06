@@ -494,7 +494,7 @@
    "where": "The bar under the title",
    "anchor": {
     "file": "src/HostShellV2.jsx",
-    "contains": "booked, not yet paid"
+    "contains": "const bar = moneyBar(mf"
    },
    "reach": {
     "file": "src/PartsKitV2.jsx",
@@ -508,7 +508,7 @@
    "where": "The quiet line under the headline figure: the guest count the budget is sized for (coordinator ruling 12/2/2026)",
    "anchor": {
     "file": "src/HostShellV2.jsx",
-    "contains": "' · sized for ' + guestPhrase"
+    "contains": "' Sized for ' + guestPhrase"
    },
    "reach": {
     "file": "src/PartsKitV2.jsx",
@@ -690,11 +690,11 @@
    "where": "The estimate line keeps all in, per head, guests and seating & gear, with 'How we got this'",
    "anchor": {
     "file": "src/HostShellV2.jsx",
-    "contains": "perHeadRange(allInTotal(foodPlan, capacity)"
+    "contains": "perHeadLine(allInTotal(foodPlan, capacity).low"
    },
    "reach": {
     "file": "src/PartsKitV2.jsx",
-    "contains": "perHeadRange(est.low, est.high, fp.guests)"
+    "contains": "perHeadLine(est.low, est.high, event, usd)"
    }
   },
   {
@@ -2213,7 +2213,7 @@
    "id": "send-design-door",
    "part": "sending",
    "home": "kitPage",
-   "where": "Every 'Invite page' door opens Design this page",
+   "where": "Every door named Design your invite opens it",
    "anchor": {
     "file": "src/HostShellV2.jsx",
     "contains": "setSheet({ kind: 'invite-design', from: sheet })"
@@ -3042,7 +3042,7 @@
    "where": "The invite page's message row: on the sheet, one tap down",
    "anchor": {
     "file": "src/HostShellV2.jsx",
-    "contains": "label=\"Invite page message\""
+    "contains": "label=\"Design your invite\" value={String(event.deckLine"
    },
    "reach": {
     "file": "src/HostShellV2.jsx",

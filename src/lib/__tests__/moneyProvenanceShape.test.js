@@ -451,8 +451,9 @@ describe('sourcing.tiers — the note is arithmetic, not an opinion', () => {
     .reduce((a, b) => a + b, 0) / paired(channel).length;
 
   // 12/5/2026 (owner decision, option b): grocery was re-based on this table's
-  // mean per-item ratio and now reproduces it; Costco did not move and still
-  // does not. The record stays ungrounded (Costco, and the population finding).
+  // mean per-item ratio and now reproduces it. Costco was re-based the same day
+  // on three store comparisons, not this table (0.85 -> 0.90), so it still does
+  // not reproduce from it. The record stays ungrounded.
   test('grocery now reproduces from the table; Costco still does not', () => {
     const shipped = Object.fromEntries(SOURCING_TIERS.map((t) => [t.id, t.factor]));
     const derivedCostco = meanRatio('costco');
@@ -460,7 +461,7 @@ describe('sourcing.tiers — the note is arithmetic, not an opinion', () => {
 
     expect(derivedCostco).toBeCloseTo(0.706, 3);
     expect(derivedGrocery).toBeCloseTo(1.064, 3);
-    expect(shipped.costco).toBe(0.85);
+    expect(shipped.costco).toBe(0.9);
     expect(shipped.grocery).toBe(1.064);
 
     // Direction corroborated...
