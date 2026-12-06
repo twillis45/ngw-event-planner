@@ -1,7 +1,7 @@
 [
   {
     "date": "2026-12-05",
-    "through": "v2026.12.05.20",
+    "through": "v2026.12.05.21",
     "headline": "Finished things look finished",
     "bullets": [
       "When every step of a page is done, its “Start to finish” row now shows the same green check as the steps inside it, and on iPad, checking off a step in your checklist moves straight on to the next one.",
