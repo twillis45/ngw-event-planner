@@ -25,3 +25,6 @@ after 1194 light over 8s
 after 1194 light fresh 19s
 after 1194 light ask 8s
 after 1194 light askFresh 3s
+after 1194 light turkey 16s
+after 1194 light whatsNew 6s
+DONE {"build":"bbb8612770a72f09bd2c42ec27e3a79ebd8b2784 2026-12-06T03:22:34Z","errs":[],"sends":0,"writes":{"POST o4511174955565056.ingest.us.sentry.io":32,"POST challenges.cloudflare.com":12}}
