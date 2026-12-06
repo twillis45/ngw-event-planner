@@ -1,0 +1,45 @@
+[
+ {
+  "k": "D1 dietary step reopens, names shellfish @390",
+  "ok": false,
+  "err": null,
+  "newFromReply": null,
+  "glutenNamed": false
+ },
+ {
+  "k": "D2 \"That’s everyone — noted\" offered @390",
+  "ok": false,
+  "noted": 0
+ },
+ {
+  "k": "D3 Food row not Done @390",
+  "ok": true,
+  "foodRow": "now"
+ },
+ {
+  "k": "D1 dietary step reopens, names shellfish @1194",
+  "ok": false,
+  "err": null,
+  "newFromReply": null,
+  "glutenNamed": false
+ },
+ {
+  "k": "D2 \"That’s everyone — noted\" offered @1194",
+  "ok": false,
+  "noted": 0
+ },
+ {
+  "k": "D3 Food row not Done @1194",
+  "ok": true,
+  "foodRow": "now"
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0,
+  "abortedWrites": {
+   "POST o4511174955565056.ingest.us.sentry.io": 2
+  }
+ }
+]
