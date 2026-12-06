@@ -223,7 +223,7 @@
    "where": "Every section, in the directory's groups (the one list the rail reads)",
    "reach": {
     "file": "src/HostShellV2.jsx",
-    "contains": "groups={sectionGroups("
+    "contains": "groups={shellDoors()}"
    }
   },
   {

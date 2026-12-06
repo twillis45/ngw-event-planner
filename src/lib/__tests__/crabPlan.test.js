@@ -148,7 +148,10 @@ test('15 · mixed-size coverage copy: "about N crabs per person"', () => {
 test('16-18 · under / covered / extra statuses', () => {
   const under = buildCrabPlan(ev({ crabEatingHeadcount: 40, lines: [line({ unit: 'bushel' })] })); // 1.8/pp vs 6 target
   expect(under.coverageStatus).toBe('under');
-  expect(under.coverageCopy).toMatch(/Add more if crabs are the main food/);
+  // The owner dropped "Add more if crabs are the main food." (12/5/2026): the block's
+  // Gap row and fix line now say what to add, with the number.
+  expect(under.coverageCopy).toMatch(/about 2\.9 crabs per person\.$/);
+  expect(under.coverageCopy).not.toMatch(/Add more/);
   const covered = buildCrabPlan(ev({ crabEatingHeadcount: 12, lines: [line({ unit: 'bushel' })] })); // 6/pp
   expect(covered.coverageStatus).toBe('covered');
   const extra = buildCrabPlan(ev({ crabEatingHeadcount: 6, targetCrabsPerPerson: 3, lines: [line({ unit: 'bushel' })] })); // 12/pp vs 3

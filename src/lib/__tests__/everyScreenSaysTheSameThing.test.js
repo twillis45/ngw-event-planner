@@ -295,7 +295,7 @@ agree('money · Your money hero "over" = plan ledger budget part "over" (both on
 agree('money · Your money hero over/under = After over/under', {}, (ev) => {
   const s = hostSpending(ev);
   if (!(s.total > 0)) return;
-  const afterOver = /over the/.test(planHeadroomLine({ planned: s.total, expected: s.expected, committed: s.committed }, false));
+  const afterOver = /over your/.test(planHeadroomLine({ planned: s.total, expected: s.expected, committed: s.committed }, false));
   expect(afterOver).toBe(budgetHeroCopy(ev).state === 'over');
 });
 

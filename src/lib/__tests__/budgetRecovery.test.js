@@ -22,7 +22,7 @@ test('2 · over-budget amount comes from hostSpending expected vs total', () => 
   const p = buildBudgetRecoveryPlan(baseEvent({ totalBudget: 100 }));
   expect(p.status).toBe('recovery_available');
   expect(p.overBudgetAmount).toBeGreaterThan(0);
-  expect(p.headline).toMatch(/\$[\d,]+ over your current plan/);
+  expect(p.headline).toMatch(/\$[\d,]+ over your budget/);
 });
 
 test('3+4 · unbought supply appears as safe cut; a checked-off one never does', () => {

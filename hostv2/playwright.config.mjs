@@ -9,6 +9,16 @@ import { previewUrl } from './deployBase.mjs';
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Its own viewports, 390x844 and 1194x834 (done looks done, owner notes 12/5/2026, batch A).
+  '**/doneLooksDone.spec.mjs',
+  // Its own viewports, 390x844, 834x1194 and 1194x834 (the reasons list, owner 12/5/2026, batch A).
+  '**/everyPartSaysWhy.spec.mjs',
+  // Its own viewports, 390x844 and 1194x834 (every per-head line names one count, live check of v2026.12.05.17).
+  '**/everyPerHeadNamesOneCount.spec.mjs',
+  // Its own viewports, 390x844 and 1194x834, dark and light (a shopping row keeps its name column, live check of v2026.12.05.17).
+  '**/aShoppingRowKeepsItsNameColumn.spec.mjs',
+  // Its own viewports, 390x844 and 1194x834 (food defaults to the grocery store, owner ruling 12/5/2026).
+  '**/foodDefaultsToTheGroceryStore.spec.mjs',
   // Its own viewports, 390x844 and 1194x834, dark and light, and the 5277 rsvpsync bundle (contact comes with the name, owner 12/5/2026).
   '**/contactComesWithTheName.spec.mjs',
   // Its own viewports, 390x844 and 1194x834, dark and light (gray copy reads at 7:1, owner option B, 12/5/2026).
@@ -302,6 +312,8 @@ const SELF_PINNED = [
   '**/theInviteNamesItsEvent.spec.mjs',
   '**/theKitAsksForTheCouplesSheSaid.spec.mjs',
   '**/theKitKeepsTheOwnersRulings.spec.mjs',
+  // Its own viewports, 390x844 and 1194x834, dark and light (the budget numbers agree, owner-approved A–L, 12/5/2026).
+  '**/theBudgetNumbersAgree.spec.mjs',
 ];
 
 // VIEWPORT-INDEPENDENT specs — deliberately a separate list from SELF_PINNED,
