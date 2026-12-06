@@ -1,0 +1,165 @@
+{
+ "build": "bbb8612770a72f09bd2c42ec27e3a79ebd8b2784 2026-12-06T03:22:34Z",
+ "rows": {
+  "390": [
+   {
+    "name": "Turkey",
+    "price": "about $44 ($18–$70) est.",
+    "nameBox": [
+     101,
+     110
+    ],
+    "priceBox": [
+     118,
+     318
+    ],
+    "overlapPx": 0
+   },
+   {
+    "name": "Stuffing or dressing",
+    "price": "about $9 ($6–$11) est.",
+    "nameBox": [
+     101,
+     130
+    ],
+    "priceBox": [
+     138,
+     318
+    ],
+    "overlapPx": 0
+   },
+   {
+    "name": "Stock for the gravy",
+    "price": "about $2 est.",
+    "nameBox": [
+     101,
+     207
+    ],
+    "priceBox": [
+     215,
+     318
+    ],
+    "overlapPx": 0
+   },
+   {
+    "name": "Flour, or cornstarch for a gluten-free gravy",
+    "price": "about $3 ($2–$3) est.",
+    "nameBox": [
+     101,
+     141
+    ],
+    "priceBox": [
+     149,
+     318
+    ],
+    "overlapPx": 0
+   },
+   {
+    "name": "Dinner rolls",
+    "price": "about $8 ($5–$10) est.",
+    "nameBox": [
+     101,
+     130
+    ],
+    "priceBox": [
+     138,
+     318
+    ],
+    "overlapPx": 0
+   },
+   {
+    "name": "Butter for the rolls",
+    "price": "about $1 est.",
+    "nameBox": [
+     101,
+     207
+    ],
+    "priceBox": [
+     215,
+     318
+    ],
+    "overlapPx": 0
+   }
+  ],
+  "1194": [
+   {
+    "name": "Turkey",
+    "price": "about $44 ($18–$70) est.",
+    "nameBox": [
+     362,
+     913
+    ],
+    "priceBox": [
+     921,
+     1121
+    ],
+    "overlapPx": 0
+   },
+   {
+    "name": "Stuffing or dressing",
+    "price": "about $9 ($6–$11) est.",
+    "nameBox": [
+     362,
+     933
+    ],
+    "priceBox": [
+     941,
+     1121
+    ],
+    "overlapPx": 0
+   },
+   {
+    "name": "Stock for the gravy",
+    "price": "about $2 est.",
+    "nameBox": [
+     362,
+     1010
+    ],
+    "priceBox": [
+     1018,
+     1121
+    ],
+    "overlapPx": 0
+   },
+   {
+    "name": "Flour, or cornstarch for a gluten-free gravy",
+    "price": "about $3 ($2–$3) est.",
+    "nameBox": [
+     362,
+     944
+    ],
+    "priceBox": [
+     952,
+     1121
+    ],
+    "overlapPx": 0
+   },
+   {
+    "name": "Dinner rolls",
+    "price": "about $8 ($5–$10) est.",
+    "nameBox": [
+     362,
+     933
+    ],
+    "priceBox": [
+     941,
+     1121
+    ],
+    "overlapPx": 0
+   },
+   {
+    "name": "Butter for the rolls",
+    "price": "about $1 est.",
+    "nameBox": [
+     362,
+     1010
+    ],
+    "priceBox": [
+     1018,
+     1121
+    ],
+    "overlapPx": 0
+   }
+  ]
+ }
+}
