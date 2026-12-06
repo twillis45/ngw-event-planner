@@ -56,7 +56,7 @@ const EVENT = {
 };
 
 // The last rows of the Sections list: the furthest a host scrolls to reach them.
-const TARGETS = ['Your money', 'Calendar', 'Calls to make', 'You & settings'];
+const TARGETS = ['Budget', 'Calendar', 'Calls to make', 'You & settings'];
 
 const boot = async (page) => {
   await page.addInitScript((e) => {

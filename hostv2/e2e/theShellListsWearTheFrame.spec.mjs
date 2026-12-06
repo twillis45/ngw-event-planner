@@ -115,7 +115,7 @@ for (const shell of [false, true]) {
       await expect(rows.first()).toHaveAttribute('aria-selected', 'true');
       // Typing resets the highlight to the first match; ↓ then Enter opens the second.
       await page.keyboard.type('money');
-      await expect(rows.first()).toContainText('Your money');
+      await expect(rows.first()).toContainText('Budget');
       await expect(rows.first()).toHaveAttribute('aria-selected', 'true');
       await page.keyboard.press('Escape');
       await expect(pal).toHaveCount(0);
@@ -131,13 +131,13 @@ for (const shell of [false, true]) {
       await page.locator('.sheet .sheet-done').click();
       await expect(page.locator('.sheet')).toHaveCount(0);
       await backSettled(page);
-      // Down to Your money, then Enter.
+      // Down to Budget, then Enter.
       await page.keyboard.press('Control+k');
       await expect(pal.locator('.palette-input')).toBeFocused();
       await page.keyboard.type('your money');
       await page.keyboard.press('Enter');
-      await expect(partTitle(page)).toHaveText('Your money', { timeout: 8000 });
-      // Your money is a part page (the default since 12/1/2026): its close is
+      await expect(partTitle(page)).toHaveText('Budget', { timeout: 8000 });
+      // Budget is a part page (the default since 12/1/2026): its close is
       // its Back, where a sheet's is Done. Neither may be left open.
       await page.locator('.sheet .sheet-done, [data-parts-kit] .backbtn').first().click();
       await expect(page.locator('.sheet, [data-parts-kit]')).toHaveCount(0);

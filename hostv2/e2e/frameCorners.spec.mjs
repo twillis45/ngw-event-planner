@@ -50,7 +50,7 @@ test.describe('frame corners at desktop', () => {
     await settled(page);
     // Guests is the Guests kit now (G2c-2c), its own full-bleed layer, checked
     // below; Venue is a door that still opens a sheet.
-    await openSectionByName(page, 'Venue');
+    await openSectionByName(page, 'Where it happens');
     // Venue is a part page (#417); its sheet is ⋯ "Everything on one page". No-op on ?parts=old.
     await openPartMore(page, 'venue', 'Everything on one page');
     await sheetSettled(page);
@@ -105,7 +105,7 @@ test.describe('frame corners on touch', () => {
       expect(await radius(page, '.stagewrap'), 'frame').toBe('0px');
       expect(await radius(page, '.splash'), 'splash').toBe('0px');
       await settled(page);
-      await openSectionByName(page, 'Venue');
+      await openSectionByName(page, 'Where it happens');
       // The Venue sheet is one tap down from the Venue page since the flip (#417).
       await openPartMore(page, 'venue', 'Everything on one page');
       await sheetSettled(page);

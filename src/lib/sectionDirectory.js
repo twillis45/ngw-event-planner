@@ -65,6 +65,36 @@ export const LODGING_LABEL = 'Where everyone stays';
 // 12/6/2026: the bar said "Rain plan" under a sidebar row "If it rains").
 export const RAIN_LABEL = 'If it rains';
 
+// ─── ONE NAME PER PART, THE WORD A HOST WOULD SAY (owner, 12/6/2026) ─────────
+// "Should match host speak" (UX_12 §8: name things by what she recognizes, no
+// trade shorthand). Each section that holds a plan part has ONE name, and the
+// progress bar's part, the sidebar and ☰ row, Your plan, the page title and
+// Jump to all read it from here. Gate: oneLabelMapForTheAreas.
+export const SECTION_LABELS = Object.freeze({
+  venue: 'Where it happens',          // not "Venue", a trade word
+  guests: 'Guests & invite',          // the page holds the invite too (owner, 11/24 and 11/28)
+  food: 'Food, drinks & supplies',    // owner, 11/29/2026, kept 12/6
+  budget: 'Budget',
+  vendors: 'Who you’re hiring',       // "Vendors" is trade shorthand
+  crabs: 'Crab order',
+  meaning: 'The moment',
+  rain: RAIN_LABEL,
+  lodging: LODGING_LABEL,
+});
+
+// THE ONE MAP FROM A LEDGER PART TO ITS NAME. A part that has a door takes the
+// door's name; the rest (Date & time, Venue address, Shopping ...) are parts
+// with no door of their own. Read by the shell's progress bar (AREA_LABELS),
+// the hairline's "Food and Budget open" (eventOrientation) and every row.
+export const PART_LABELS = Object.freeze({
+  datetime: 'Date & time', date: 'Date', location: SECTION_LABELS.venue,
+  venueaddress: 'Venue address', headcount: SECTION_LABELS.guests, food: SECTION_LABELS.food,
+  dietary: 'Dietary', diet: 'Dietary', rain: SECTION_LABELS.rain, crabs: SECTION_LABELS.crabs,
+  vendors: SECTION_LABELS.vendors, shopping: 'Shopping', lodging: SECTION_LABELS.lodging,
+  payments: 'Payments', thankyous: 'Thank-yous', rentals: 'Rentals',
+  budget: SECTION_LABELS.budget, moment: SECTION_LABELS.meaning,
+});
+
 export function sectionGroups(state) {
   // `state || {}` rather than a default parameter: a default only covers
   // `undefined`, so destructuring a NULL state would throw. Nav policy must
@@ -76,14 +106,14 @@ export function sectionGroups(state) {
 
   return [
     { title: 'Your plan', rows: [
-      { k: 'venue', label: 'Venue', sub: 'The place, address, and town' },
+      { k: 'venue', label: SECTION_LABELS.venue, sub: 'The place, address, and town' },
       // "Guests & invite" (owner, 11/24/2026): the invite lives behind this door,
       // and the menu now says so. Same door, same sheet.
-      { k: 'guests', label: 'Guests & invite', sub: 'Who’s coming, and what they need' },
+      { k: 'guests', label: SECTION_LABELS.guests, sub: 'Who’s coming, and what they need' },
       // "Food, drinks & supplies" (owner, 11/29/2026): a host on live found "spread" confusing.
-      { k: 'food', label: 'Food, drinks & supplies', sub: 'Menu, shopping list and who brings what' },
-      { k: 'budget', label: 'Your money', sub: 'Budget, expected, and spent' },
-      { k: 'vendors', label: 'People you’re hiring', sub: 'Bookings, deposits, day-of arrival' },
+      { k: 'food', label: SECTION_LABELS.food, sub: 'Menu, shopping list and who brings what' },
+      { k: 'budget', label: SECTION_LABELS.budget, sub: 'Budget, expected, and spent' },
+      { k: 'vendors', label: SECTION_LABELS.vendors, sub: 'Bookings, deposits, day-of arrival' },
       { k: 'space', label: 'Space, seats & helpers', sub: 'Tables, chairs, rentals, who’s helping' },
       // THE FURNITURE-LABEL DEFECT (2026-08-08 drive, fixed 2026-08-21): a
       // five-day trip's day-by-day program rendered inside "Space, seats &
@@ -101,7 +131,7 @@ export function sectionGroups(state) {
     ] },
     { title: 'Keep it on track', rows: [
       { k: 'risks', label: 'What could go wrong', sub: 'The risks the plan is watching' },
-      ...(outdoor ? [{ k: 'rain', label: RAIN_LABEL, sub: 'Your weather backup' }] : []),
+      ...(outdoor ? [{ k: 'rain', label: SECTION_LABELS.rain, sub: 'Your weather backup' }] : []),
       // MESSAGES (owner, 11/20/2026): read-only — what went out, to whom, how,
       // and its real status. Always a door: "did that go out?" is asked of a
       // calm event as much as a busy one, and the empty sheet says so honestly.
@@ -121,7 +151,7 @@ export function sectionGroups(state) {
         const md = moneyDatesFor(ev);
         const due = md.relevant ? md.rows.filter((r) => !r.passed && r.daysLeft <= 14) : [];
         const shortlist = (ev.lodgingOptions || []).length;
-        return { k: 'lodging', label: LODGING_LABEL,
+        return { k: 'lodging', label: SECTION_LABELS.lodging,
           sub: due.length ? due[0].label.toLowerCase() + ' in ' + due[0].daysLeft + (due[0].daysLeft === 1 ? ' day' : ' days')
             : shortlist ? shortlist + (shortlist === 1 ? ' place on your shortlist' : ' places on your shortlist')
             // Her own list of who stays where (Wanda audit P0-5).
@@ -152,7 +182,7 @@ export function sectionGroups(state) {
             : need ? need + (need === 1 ? ' asked for a ride' : ' asked for rides')
             : 'Rides, pickups, who drives' };
       })()] : []),
-      ...(crab && crab.relevant ? [{ k: 'crabs', label: 'The crab order', sub: 'Bushels, pickers, the crab house' }] : []),
+      ...(crab && crab.relevant ? [{ k: 'crabs', label: SECTION_LABELS.crabs, sub: 'Bushels, pickers, the crab house' }] : []),
       // A TRIP GETS THE DOOR TOO (round 2, 11/16/2026): the sheet is where cost
       // sharing is SET UP for a destination event, but the door showed only once
       // it was already on, and the only other way in is missing from the
@@ -163,7 +193,7 @@ export function sectionGroups(state) {
       ...(!(ev.costSharing || (travel && travel.relevant)) ? [{ k: 'split', label: 'Split the costs', sub: 'Who paid for what, and who owes whom' }] : []),
     ] },
     { title: 'More', rows: [
-      { k: 'meaning', label: 'Make it yours', sub: 'The moments that make it personal' },
+      { k: 'meaning', label: SECTION_LABELS.meaning, sub: 'The moments that make it personal' },
       // FAMILY LINK (owner, 11/16/2026): a view-only link to the plan.
       { k: 'family', label: 'Share with family', sub: 'A view-only link to the plan' },
       // PER-EVENT CO-HOST (owner, 11/16/2026): plan this one event with someone.

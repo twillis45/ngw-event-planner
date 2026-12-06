@@ -42,9 +42,9 @@ for (const vp of SIZES) {
     const { ctx, page } = await boot(browser, vp);
     const railUp = (await page.locator('.srail').count()) > 0;
     expect(railUp, 'the rail is up from 1024').toBe(vp[0] >= 1024);
-    await openSectionByName(page, 'Your money');
+    await openSectionByName(page, 'Budget');
     await sheetSettled(page);
-    await expect(partTitle(page)).toHaveText('Your money');
+    await expect(partTitle(page)).toHaveText('Budget');
     const back = page.locator('.sheet .sheet-back');
     if (railUp) {
       await expect(back, 'no "‹ Sections" beside the rail').toHaveCount(0);
@@ -69,16 +69,16 @@ for (const vp of SIZES) {
 }
 
 // ── The new views (the default since 12/1/2026) ─────────────────────────────
-// Your money is a part page: its one way back is the navbar's back control,
+// Budget is a part page: its one way back is the navbar's back control,
 // 44 px both ways, and the old sheet's "‹ Sections" is not there. Where the
 // sidebar shows (from 1024 wide), its collapse switch says "Icons only".
 for (const vp of SIZES) {
   test(`new views, ${vp[0]}x${vp[1]}: the part page's back control clears 44 px, with no "‹ Sections"`, async ({ browser }) => {
     test.setTimeout(60_000);
     const { ctx, page } = await boot(browser, vp, './?elegant=1&noanalytics=1&theme=light');
-    await openSectionByName(page, 'Your money');
+    await openSectionByName(page, 'Budget');
     await sheetSettled(page);
-    await expect(partTitle(page)).toHaveText('Your money');
+    await expect(partTitle(page)).toHaveText('Budget');
     const kit = page.locator('[data-parts-kit]:not([data-under])').last();
     await expect(page.locator('.sheet .sheet-back'), 'no "‹ Sections"').toHaveCount(0);
     const back = kit.locator('.backbtn');

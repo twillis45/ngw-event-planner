@@ -34,12 +34,12 @@ const boot = async (page) => {
   await settled(page);
 };
 
-// People you're hiring and Your money are part pages (the default since
+// People you're hiring and Budget are part pages (the default since
 // 12/1/2026); the cards and the money sheet are one tap down (fixtures
 // openVendorCards, openMoneySheet), and the draft opens from a card there.
 const openDraft = async (page) => {
   await openVendorCards(page);
-  await expect(partTitle(page)).toHaveText('People you’re hiring', { timeout: 8000 });
+  await expect(partTitle(page)).toHaveText('Who you’re hiring', { timeout: 8000 });
   await sheetSettled(page);
   const card = page.locator('.vcard', { hasText: 'Harvest Table Catering' }).first();
   const title = partTitle(page);
@@ -48,7 +48,7 @@ const openDraft = async (page) => {
   // until the draft is what is showing — the draft is the precondition here,
   // not the thing under test.
   // Where the draft comes from, read just before it opens: the list on a phone
-  // ("People you’re hiring"), the opened card from 1024, where the card is its
+  // ("Who you’re hiring"), the opened card from 1024, where the card is its
   // own column titled by the vendor (the part page is the default since 12/1/2026).
   let from = '';
   await expect(async () => {
@@ -94,19 +94,19 @@ test('turning the device keeps one way back on the draft note', async ({ page })
   // Back to where the draft came from, at the width she now holds: from 1024
   // the opened card is its own column, titled by the vendor (as in the test
   // above); narrower, the list.
-  const back = vp.height >= 1024 ? /Harvest Table Catering/ : 'People you’re hiring';
+  const back = vp.height >= 1024 ? /Harvest Table Catering/ : 'Who you’re hiring';
   await expect(partTitle(page)).toHaveText(back, { timeout: 8000 });
 });
 
 test('"‹ Sections" is on a section, and not on sheets that are not one', async ({ page }) => {
   await boot(page);
-  await openSectionByName(page, 'Your money');
+  await openSectionByName(page, 'Budget');
   await sheetSettled(page);
   // A section keeps the door to the directory below the rail. Where the rail
   // is up the rail IS the list, so "‹ Sections" is not shown (cohesion F4,
   // owner 11/24/2026: it was a third door beside the rail and ☰).
   const railUp = (await page.locator('.srail').count()) > 0;
-  // Your money is a part page (the default since 12/1/2026): its door back is
+  // Budget is a part page (the default since 12/1/2026): its door back is
   // the page's own back link, one, wherever the rail is. On the old sheet,
   // "‹ Sections" below the rail band.
   const money = page.locator('[data-parts-kit="money"]');

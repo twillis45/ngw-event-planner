@@ -53,7 +53,7 @@ test('Your plan: search, every section, and the board below the fold', async ({ 
   await expect(page.locator('.ask').first()).toBeHidden();
   await expect(page.locator('[data-who-confirmed]')).toBeVisible();
   // Every section the rail lists is a row here (the old grid button's job).
-  for (const name of ['Guests & invite', 'Food, drinks & supplies', 'Your money', 'Your checklist']) {
+  for (const name of ['Guests & invite', 'Food, drinks & supplies', 'Budget', 'Your checklist']) {
     await expect(yp.locator('[data-yp-section]', { hasText: name })).toBeVisible();
   }
   // Search (the old bar's magnifier) is the round button at the top right
@@ -129,8 +129,8 @@ test('Your plan has Date & time, and it opens', async ({ page }) => {
 test('a section row opens that section', async ({ page }) => {
   await boot(page);
   await tab(page, 'Your plan').click();
-  await page.locator('[data-your-plan] [data-yp-section]', { hasText: 'Your money' }).click();
-  await expect(partTitle(page)).toHaveText('Your money');
+  await page.locator('[data-your-plan] [data-yp-section]', { hasText: 'Budget' }).click();
+  await expect(partTitle(page)).toHaveText('Budget');
 });
 
 test('The Day and After are their own tabs', async ({ page }) => {

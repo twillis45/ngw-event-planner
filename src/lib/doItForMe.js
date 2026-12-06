@@ -24,6 +24,7 @@ import { hashtagLine } from './eventHashtag';
 import { hostNameFor } from './hostNameFor';
 import { inviteMessage, suggestedInviteLine } from './inviteDeck';
 import { spanEnd } from './dates';
+import { SECTION_LABELS } from './sectionDirectory';
 
 // A gathering that must carry a somber, respectful tone — never the festive template.
 const SOMBRE_RE = /funeral|memorial|shiva|celebration of life|life celebration|wake|remembrance|in memoriam|mourn|repast/i;
@@ -1476,11 +1477,11 @@ export function draftTripDetails(event, profile = null) {
     const vf = venueFor(ev);
     const town = [vf.city, vf.state].map((x) => String(x || '').trim()).filter(Boolean).join(', ');
     blocks.push(`Where we’re staying: ${hotel}${town ? `, ${town}` : ''}.`);
-  } else missing.push('No stay booked yet — add it in Where everyone stays.');
+  } else missing.push(`No stay booked yet — add it in ${SECTION_LABELS.lodging}.`);
   const plans = (Array.isArray(ev.vendors) ? ev.vendors : [])
     .filter((v) => v && isVendorBooked(v) && String(v.name || '').trim());
   if (plans.length) blocks.push(['What’s booked for the group:', ...plans.map((v) => `- ${String(v.name).trim()}`)].join('\n'));
-  else missing.push('Nothing booked to do together yet — add it in People you’re hiring.');
+  else missing.push(`Nothing booked to do together yet — add it in ${SECTION_LABELS.vendors}.`);
   const r = settle(readSplit(ev));
   if (r.people.length > 1 && r.total > 0) {
     const even = r.people.every((p) => p.share === r.each);

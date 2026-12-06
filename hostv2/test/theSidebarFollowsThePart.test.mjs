@@ -14,7 +14,7 @@ import { planRibbon } from '@app/lib/eventOrientation';
 import { ALL_PLAYBOOKS } from '@app/lib/playbooks';
 import { sectionGroups } from '@app/lib/sectionDirectory';
 import { placeIsOutdoors } from '@app/lib/placeIntelligence';
-import { sectionOfPart, outdoorsForDoors, planRowStates } from '../src/partPathFor.js';
+import { sectionOfPart, outdoorsForDoors, planRowStates, SECTION_PARTS } from '../src/partPathFor.js';
 
 const NOW = new Date('2026-12-06T12:00:00');
 const dayIn = (n) => { const d = new Date(NOW); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
@@ -93,4 +93,18 @@ test('the premise holds: the sweep has a Date & time ✓ whose page path is stil
   const typeRain = CASES.filter(({ ev }) => ev.id === 's-near' && !placeIsOutdoors(ev))
     .some(({ ev }) => planRibbon(deriveEventPhaseProgress(ev, NOW), null).parts.some((p) => p.id === 'rain'));
   expect(typeRain).toBe(true);
+});
+
+// EVERY SECTION THAT HOLDS PARTS IS A DOOR (owner, 12/6/2026). SECTION_PARTS
+// put The moment under 'celebration', a trip's dinner sheet, while its door
+// on the list is 'meaning' (The moment): the part's state had no row to land
+// on. Every section named in SECTION_PARTS must be a row on the list, and The
+// moment's state lands on its door.
+test('every section that holds parts is a door on the list, and The moment lands on its own', () => {
+  const doors = new Set(sectionGroups({ event: { costSharing: true, lodging: [{ name: 'x' }] }, travel: { relevant: true }, crab: { relevant: true }, outdoor: true })
+    .flatMap((g) => g.rows).map((r) => r.k));
+  expect(Object.keys(SECTION_PARTS).filter((k) => !doors.has(k))).toEqual([]);
+  expect(sectionOfPart('moment')).toBe('meaning');
+  const rib = { parts: [{ id: 'moment', handled: false }, { id: 'datetime', handled: true }] };
+  expect(planRowStates(rib).section('meaning')).not.toBe(null);
 });

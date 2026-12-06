@@ -1,5 +1,6 @@
 import { planPartsProgress, planPartsCount } from './planProgress';
 import { SCHEDULE_WORD } from './scheduleWords';
+import { PART_LABELS } from './sectionDirectory';
 // ─── eventOrientation — "where are we?", derived (Phase 5G-C1 Parts 8-9) ─────
 //
 // The host surface already showed counts ("4 of 5 plan parts handled") and a ranked
@@ -32,25 +33,10 @@ export const LIFECYCLE_LABELS = Object.freeze({
 });
 
 // Plain-language names for each readiness dimension the engine tracks.
-export const DIMENSION_LABELS = Object.freeze({
-  datetime: 'Date & time',
-  location: 'Place',
-  // The venue address, split out of `location` by the board 2026-08-14. Without
-  // an entry here `label` falls through to `it.id` and the RAW ID reaches host
-  // copy — driven live, the summary line read "date & time and venueaddress
-  // still need you". A missing label in this map is not a styling gap, it is a
-  // string the host was never meant to see.
-  venueaddress: 'Venue address',
-  headcount: 'Guests',
-  food: 'Food',
-  shopping: 'Shopping',
-  budget: 'Budget',
-  vendors: 'Vendors',
-  lodging: 'Where everyone stays',
-  rain: 'Backup plan',
-  moment: 'The moment',
-  crabs: 'Seafood order',
-});
+// The part names are the directory's (owner, 12/6/2026: one name per part,
+// "Should match host speak"). This map said "Place", "Backup plan" and
+// "Seafood order" where the progress bar said three other things.
+export const DIMENSION_LABELS = PART_LABELS;
 
 /**
  * The segmented readiness summary (Part 9).

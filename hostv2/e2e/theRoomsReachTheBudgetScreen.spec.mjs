@@ -75,7 +75,7 @@ const openBudget = async (page, over = {}) => {
       return !!c;
     });
     // On the new shell (the default since 12/1/2026) there is no Budget chip on
-    // Next step: Your money's part page, then its ⋯ "Everything on one page",
+    // Next step: Budget's part page, then its ⋯ "Everything on one page",
     // is the sheet the chip opened (fixtures openMoneySheet).
     if (!chip) await openMoneySheet(page);
     await page.waitForTimeout(1200);

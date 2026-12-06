@@ -32,7 +32,7 @@ const open = async (page, name) => {
   // measure is their ⋯ "Everything on one page", one tap down. No-ops under
   // ?parts=old, where the door opened the sheet.
   if (name === 'Space, seats') await openPartMore(page, 'space', 'Everything on one page');
-  if (name === 'Your money') await openMoneySheet(page);
+  if (name === 'Budget') await openMoneySheet(page);
   await sheetSettled(page);
   await settled(page);
 };
@@ -62,7 +62,7 @@ const titles = (page) => page.evaluate(() => {
   return out;
 });
 
-for (const name of ['Space, seats', 'Guests', 'Your money']) {
+for (const name of ['Space, seats', 'Guests', 'Budget']) {
   test(`${name}: every section title is row-sized, ruled, with a real gap above it`, async ({ page }) => {
     await open(page, name);
     const heads = await titles(page);

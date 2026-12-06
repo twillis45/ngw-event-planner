@@ -8,7 +8,7 @@
 // apart, each true of a different set under the same words:
 //   #4  the board's "Open the menu (31 items)" and The Day's "37 items still
 //       to get" (the day count added the rentals, which are not on the list);
-//   #5  Your money's "$4,380 left to spend" beside "$3,410 not yet spoken for";
+//   #5  Budget's "$4,380 left to spend" beside "$3,410 not yet spoken for";
 //   #6  "17 of 17 · Everyone's in a seat", in green, on a 75-guest plan;
 //   #19 "Who's helping · 3" over six helper rows, and "Helpers 0 of 6" on the
 //       board;
@@ -36,7 +36,7 @@
 // lists all of them.
 import { test, expect, settled, sheetSettled, openSectionByName, openPartMore, closeKitLayer, goToStage, openWhatsCounted, dateIn, partSurface } from './fixtures.mjs';
 
-const SECTIONS = ['Food, drinks & supplies', 'Your money', 'Who sits where', 'Space, seats & helpers', 'Your checklist', 'People you’re hiring'];
+const SECTIONS = ['Food, drinks & supplies', 'Budget', 'Who sits where', 'Space, seats & helpers', 'Your checklist', 'Who you’re hiring'];
 
 const bootSample = async (page) => {
   await page.addInitScript(() => {
@@ -174,11 +174,11 @@ const mentions = (text, fig) => fig.startsWith('$')
 // the page's own figures are held to the same agreement as the sheet's.
 const PART_SHEET = {
   'Food, drinks & supplies': ['food', 'Everything on one page'],
-  'Your money': ['money', 'Everything on one page'],
+  'Budget': ['money', 'Everything on one page'],
   'Who sits where': ['seating', 'Seat people, table by table'],
   'Space, seats & helpers': ['space', 'Everything on one page'],
   'Your checklist': ['checklist', 'Every step on one page'],
-  'People you’re hiring': ['vendors', 'Everyone, card by card'],
+  'Who you’re hiring': ['vendors', 'Everyone, card by card'],
 };
 // Lit buttons on whatever is up: the Guests kit, a part page (not one under a
 // card), else the top sheet.
@@ -309,10 +309,10 @@ const violationsOf = ({ screens, lit }, label) => {
   // hired count; the money caveat cannot name more unpriced vendors than that.
   // (The exact reader, hiredVendors, is pinned in
   // src/lib/__tests__/theNumbersAgreeAtTheSource.test.js.)
-  const unpriced = /(\d+) vendors? (?:are|is) still unpriced/.exec(S['Your money'] || '');
-  const hired = /Booked so far \d+ of (\d+)/.exec(S['People you’re hiring'] || '');
+  const unpriced = /(\d+) vendors? (?:are|is) still unpriced/.exec(S['Budget'] || '');
+  const hired = /Booked so far \d+ of (\d+)/.exec(S['Who you’re hiring'] || '');
   if (unpriced && hired && Number(unpriced[1]) > Number(hired[1])) {
-    say(`Your money says "${unpriced[0]}" but the hiring screen counts ${hired[1]} hired`);
+    say(`Budget says "${unpriced[0]}" but the hiring screen counts ${hired[1]} hired`);
   }
 
   // 6. Lit buttons carry figures the text around them names.
@@ -336,7 +336,7 @@ test(`every screen tells Wanda's plan the same numbers, ${moment}`, async ({ pag
   await bootSample(page);
   const read = await readScreens(page, `Wanda, ${moment}`);
   if (process.env.NUMBERS_DUMP) (await import('fs')).writeFileSync(`${process.env.NUMBERS_DUMP}/${moment.replace(/ /g, '_')}.json`, JSON.stringify(read, null, 1));
-  expect(read.screens['Your money'], 'premise: Your money was read').toMatch(/\$[\d,]+(?:\.\d\d)? expected: /);
+  expect(read.screens['Budget'], 'premise: Budget was read').toMatch(/\$[\d,]+(?:\.\d\d)? expected: /);
   expect(read.screens['Food, drinks & supplies'], 'premise: the spread was read').toMatch(/of \d+ bought/);
   expect(read.screens['Who sits where'], 'premise: Who sits where was read').toMatch(/\d+ of \d+/);
   expect(read.screens['Space, seats & helpers'], 'premise: Space was read').toMatch(/helping/i);
@@ -347,7 +347,7 @@ test('every screen tells a host’s own plan the same numbers', async ({ page })
   test.setTimeout(240_000);
   await bootOwn(page);
   const read = await readScreens(page, 'own plan');
-  expect(read.screens['Your money'], 'premise: Your money was read').toContain('$');
+  expect(read.screens['Budget'], 'premise: Budget was read').toContain('$');
   expect(violationsOf(read, 'own plan')).toEqual([]);
 });
 

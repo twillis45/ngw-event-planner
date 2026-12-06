@@ -1,7 +1,7 @@
 // ─── EVERY INPUT HAS A VISIBLE LABEL (cohesion G, UX_11 rule 2; owner 11/24/2026) ──
 //
 // Measured on the Wanda sample before the change (desktop, every rail door):
-// You & settings had 2 fields named only by their placeholders, Make it yours 6
+// You & settings had 2 fields named only by their placeholders, The moment 6
 // (its words were a <div>, not a <label>), Venue 1, Ask No Guesswork 1, Guests
 // & invite 2, Split the costs 1, and each card in People you're hiring 8. A
 // placeholder vanishes as she types, so the field forgets what it asks.
@@ -80,7 +80,7 @@ test('1440: every field on every section sheet has a visible label', async ({ br
   await ctx.close();
 });
 
-for (const name of ['You & settings', 'Make it yours', 'Venue', 'Ask No Guesswork', 'Guests & invite', 'Split the costs', 'People you’re hiring']) {
+for (const name of ['You & settings', 'The moment', 'Where it happens', 'Ask No Guesswork', 'Guests & invite', 'Split the costs', 'Who you’re hiring']) {
   test(`390: ${name} — every field has a visible label`, async ({ browser }) => {
     test.setTimeout(60_000);
     const { ctx, page } = await boot(browser, [390, 844, true]);
@@ -88,7 +88,7 @@ for (const name of ['You & settings', 'Make it yours', 'Venue', 'Ask No Guesswor
     await sheetSettled(page);
     // The vendor card's fields show once a card is open.
     // The cards are one tap down from the part page (fixtures openVendorCards).
-    if (name === 'People you’re hiring') { await openVendorCards(page); await page.locator('.sheet .vcard').first().click(); await page.waitForTimeout(600); }
+    if (name === 'Who you’re hiring') { await openVendorCards(page); await page.locator('.sheet .vcard').first().click(); await page.waitForTimeout(600); }
     expect(await page.evaluate(unlabeled)).toEqual([]);
     await ctx.close();
   });

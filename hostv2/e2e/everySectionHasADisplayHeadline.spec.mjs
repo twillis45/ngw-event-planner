@@ -7,8 +7,8 @@
 // 1024), heavy, and are not the section's title.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 
-const SECTIONS = ['Venue', 'Guests & invite', 'Food, drinks & supplies', 'Your money', 'People you’re hiring',
-  'Space, seats & helpers', 'Who sits where', 'Your checklist', 'Calendar', 'Calls to make', 'What could go wrong', 'Make it yours',
+const SECTIONS = ['Where it happens', 'Guests & invite', 'Food, drinks & supplies', 'Budget', 'Who you’re hiring',
+  'Space, seats & helpers', 'Who sits where', 'Your checklist', 'Calendar', 'Calls to make', 'What could go wrong', 'The moment',
   // 11/30/2026 ("Go with recommendations"): the four that opened with their title alone.
   'Split the costs', 'Share with family', 'Co-hosts', 'Feeling stuck?'];
 
@@ -20,7 +20,7 @@ const NEW_PLAN = { id: 'headline-new-plan', name: 'Thanksgiving at the Lanes', t
   venue: 'Home', venueKind: 'home', venueAddress: '12 Oak St, Austin, TX', venueCity: 'Austin, TX',
   guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', totalBudget: 900,
   guests: [], budget: [], vendors: [], timeline: [], createdAt: new Date(Date.now() - 30 * 864e5).toISOString() };
-const NEW_PLAN_SECTIONS = ['People you’re hiring', 'Who sits where', 'Your checklist', ...SECTIONS.slice(-4)];
+const NEW_PLAN_SECTIONS = ['Who you’re hiring', 'Who sits where', 'Your checklist', ...SECTIONS.slice(-4)];
 
 const boot = async (page) => {
   await page.addInitScript(() => {

@@ -16,6 +16,7 @@
 
 import { audiencePersona } from './nextActionRenderer';
 import { daysUntil } from './dates';
+import { SECTION_LABELS } from './sectionDirectory';
 
 // ── Visibility enum (the ONLY four states) ────────────────────────────────────
 export const VIS = {
@@ -120,8 +121,8 @@ export function isDormant(section, event, signals) {
 // "Paperwork / Contracts & files" was CRM language a host reads as not-for-me, so
 // it's gone; "Vendors" is framed as the people a host actually hires, not a pipeline.
 const RAIL = [
-  { section: 'vendors',    label: 'Anyone you’re hiring', hint: 'Caterer, photographer, rentals — add them when you have them', route: 'Vendors' },
-  { section: 'foodDrinks', label: 'Food, drinks & supplies',        hint: 'I’ll help with this once guests are in',                     route: 'Budget' },
+  { section: 'vendors',    label: SECTION_LABELS.vendors, hint: 'Caterer, photographer, rentals — add them when you have them', route: 'Vendors' },
+  { section: 'foodDrinks', label: SECTION_LABELS.food, hint: 'I’ll help with this once guests are in',                     route: 'Budget' },
 ];
 export function upcomingRail(event, signals) {
   if (isPlanner(event)) return [];

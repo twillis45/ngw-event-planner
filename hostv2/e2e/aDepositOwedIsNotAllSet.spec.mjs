@@ -33,7 +33,7 @@ const boot = async (page) => {
   await page.goto('?elegant=1');
   await settled(page);
 };
-const vendorsPart = (page) => page.locator('[aria-label^="Vendors — "]').first().getAttribute('aria-label');
+const vendorsPart = (page) => page.locator('[aria-label^="Who you’re hiring — "]').first().getAttribute('aria-label');
 // The cards, one tap down from the part page (the default since 12/1/2026):
 // from 1194 the page opens the lead vendor beside it, and "Everyone, card by
 // card" is the list the old sheet was.

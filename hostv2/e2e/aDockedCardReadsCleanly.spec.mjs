@@ -12,7 +12,7 @@
 // 1024, 1440 and 1920 (three columns from 1024). Made-up plans only.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
 
-const VENDORS = 'People you’re hiring';
+const VENDORS = 'Who you’re hiring';
 const sample = async (page, w, h) => {
   await page.setViewportSize({ width: w, height: h });
   await page.addInitScript(() => {

@@ -125,12 +125,12 @@ const tap = (page, rx) => page.evaluate((s) => {
 // Each section through its own door, as she would (flip triage C6: the
 // sidebar rows carry state text, so an exact-text click found none), and its
 // list one tap down where the default part page keeps it (C2/C3): Food's ⋯
-// "Everything on one page", Your money's, and Who sits where's "Seat people,
+// "Everything on one page", Budget's, and Who sits where's "Seat people,
 // table by table". Guests is its kit. The read is the open surface.
 const openSection = async (page, name) => {
   await openSectionByName(page, name);
   if (name === 'Food, drinks & supplies') await toFoodSheet(page);
-  else if (name === 'Your money') await openMoneySheet(page);
+  else if (name === 'Budget') await openMoneySheet(page);
   else if (name === 'Who sits where') await openPartMore(page, 'seating', 'Seat people, table by table');
   await sheetSettled(page);
   await page.waitForTimeout(600);
@@ -190,7 +190,7 @@ const readHost = async (browser, readbackRows) => {
   const out = {
     board: next + ' ' + await bodyText(page),
     food: await openSection(page, 'Food, drinks & supplies'),
-    money: await openSection(page, 'Your money'),
+    money: await openSection(page, 'Budget'),
     seating: await openSection(page, 'Who sits where'),
     guests: await openSection(page, 'Guests'),
   };
@@ -314,7 +314,7 @@ test.describe('GOLD-07 — a guest replies and the whole plan moves', () => {
 
     // ── 3 · THE HOST, BEFORE AND AFTER, ON THE SAME BUNDLE ───────────────
     // The two reads are independent (their own contexts, their own seeded
-    // plan), so they run side by side. Since the flip, Food, Your money and Who
+    // plan), so they run side by side. Since the flip, Food, Budget and Who
     // sits where are a part page with their list one tap down, and two walks in
     // a row took 27.3s of the 30s budget on one desktop worker alone (final
     // re-measure, 12/3/2026: over budget under a full run's load).

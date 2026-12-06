@@ -13,7 +13,7 @@
 // The sample plan is made-up (eventPool test-day-before-vendors).
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 
-const DOCKED = [['vendors', 'People you’re hiring'], ['calls', 'Calls to make'], ['checklist', 'Your checklist']];
+const DOCKED = [['vendors', 'Who you’re hiring'], ['calls', 'Calls to make'], ['checklist', 'Your checklist']];
 const boot = async (page, w, h) => {
   await page.setViewportSize({ width: w, height: h });
   await page.addInitScript(() => {
@@ -90,7 +90,7 @@ test('1440: Escape closes the docked card first, then the page', async ({ page }
 
 test('1440: a row tapped after closing the lead docks its card again', async ({ page }) => {
   await boot(page, 1440, 900);
-  await docked(page, 'vendors', 'People you’re hiring');
+  await docked(page, 'vendors', 'Who you’re hiring');
   await page.keyboard.press('Escape');
   await expect(page.locator('.sheet[role="dialog"]')).toHaveCount(0);
   await page.locator('[data-parts-kit="vendors"] [data-part-rows="vendors"] [data-row]').first().click();

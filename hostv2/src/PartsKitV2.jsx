@@ -14,6 +14,7 @@ import { useKitBox } from './GuestsKitV2.jsx';
 import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { useLayout } from '@app/guestsKit/layout.js';
 import { partPath } from '@app/lib/partPath';
+import { SECTION_LABELS } from '@app/lib/sectionDirectory';
 import { shortPick, engineChoice, goWithLabel } from '@app/lib/partPaths';
 import { moneyFigures, moneyBar, moneyText } from '@app/lib/moneyFigures';
 import { sourcingTier } from '@app/lib/sourcing';
@@ -37,7 +38,7 @@ import { partPathFor } from './partPathFor.js';
 import '@app/guestsKit/kit.css';
 import './guestsKitSkin.css';
 
-export const PART_TITLE = { food: 'Food, drinks & supplies', venue: 'Venue', money: 'Your money', vendors: VENDORS_TITLE, calls: CALLS_TITLE, checklist: CHECKLIST_TITLE, date: DATE_TITLE, space: SPACE_TITLE, seating: SEATING_TITLE, risks: RISKS_TITLE, meaning: MEANING_TITLE };
+export const PART_TITLE = { food: SECTION_LABELS.food, venue: SECTION_LABELS.venue, money: SECTION_LABELS.budget, vendors: VENDORS_TITLE, calls: CALLS_TITLE, checklist: CHECKLIST_TITLE, date: DATE_TITLE, space: SPACE_TITLE, seating: SEATING_TITLE, risks: RISKS_TITLE, meaning: MEANING_TITLE };
 const back = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const usd = (n) => formatCurrency(Math.round(Number(n) || 0));
 const range = (lo, hi) => (Math.round(lo) === Math.round(hi) ? usd(lo) : usd(lo) + '–' + usd(hi));
@@ -132,7 +133,7 @@ function VenuePage({ event, save, engine, a, common }) {
       <PartRows data="space" rows={s.place.items.map((x) => ({ key: 'space-' + x, label: x, val: 'To check', go: a.space }))} /></>}
     {/* G63 (owner ruling 11/19/2026): the row says what its tap opens. Locked,
         it opens the Pass sheet and says so; open, it names the search. */}
-    {a.stay && <PartRows data="stay" rows={[{ key: 'stay', label: a.stayLocked ? 'Where everyone stays — with the Pass' : 'Where everyone stays',
+    {a.stay && <PartRows data="stay" rows={[{ key: 'stay', label: a.stayLocked ? SECTION_LABELS.lodging + ' — with the Pass' : SECTION_LABELS.lodging,
       sub: a.stayLocked ? undefined : a.stayDoor || undefined, val: a.stayName || 'Not picked yet', go: a.stay }]} />}
   </>);
   return (
@@ -191,7 +192,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero }) {
   </>);
   return (
     <PartPage {...common} part="money" sub="" question={q} questionEl={questionEl} hero={hero}
-      lead={lead} heading="Your money, start to finish" path={path}
+      lead={lead} heading={PART_TITLE.money + ', start to finish'} path={path}
       tap={{ budget: a.budget, cost: a.budget, spent: a.pay, owed: a.vendors }}
       go={{ budget: a.budget, recover: a.budget, pay: a.pay, vendors: a.vendors, ...engineGo(engine) }}
       after={after} moreTitle={PART_TITLE.money}

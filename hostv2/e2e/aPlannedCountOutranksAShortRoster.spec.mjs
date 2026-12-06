@@ -55,7 +55,7 @@ test('roster, 40 planned, 6 named: Board, Money, Guests, and Ask all size for 40
   // Board — the Guests tile's number.
   await expect.poll(() => page.locator('.tile-b .t-num').first().innerText(), { timeout: 20000 }).toBe('40');
 
-  await openSection(page, 'Your money');
+  await openSection(page, 'Budget');
   const money = await sheetText(page);
   expect(money).toMatch(/sized for 40 guests/);
   expect(money).not.toMatch(/sized for 2–5/);
@@ -74,7 +74,7 @@ test('roster, 40 planned, 6 named: Board, Money, Guests, and Ask all size for 40
 
 test('NEGATIVE CONTROL: headcount mode keeps its shift band, the same on Money and Guests', async ({ page }) => {
   await seed(page, EV({ guestMode: 'count' }));
-  await openSection(page, 'Your money');
+  await openSection(page, 'Budget');
   const m = (await sheetText(page)).match(/sized for (\d+–\d+) guests/);
   expect(m).not.toBeNull();
   // In headcount mode the Guests sheet shows the people list and no band of

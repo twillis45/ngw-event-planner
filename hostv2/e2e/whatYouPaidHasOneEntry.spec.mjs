@@ -117,7 +117,7 @@ for (const vp of [[1194, 834], [390, 844]]) {
       const sheet = await openList(page);
       await mark(sheet, 'Chips'); await mark(sheet, 'Salad');
       await leave(page);
-      await openSectionByName(page, 'Your money', { settle: 700 });
+      await openSectionByName(page, 'Budget', { settle: 700 });
       const kit = page.locator('[data-parts-kit="money"]');
       await expect(kit).toBeVisible();
       const fold = kit.locator('[data-path-fold] button');

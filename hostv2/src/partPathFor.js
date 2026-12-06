@@ -118,10 +118,13 @@ export function statusTally(states) {
 //   venue: location, venueaddress   guests: headcount, thankyous
 //   food: food, shopping            budget: budget
 //   vendors: vendors, payments      lodging: lodging   rain: rain
-//   crabs: crabs                    celebration: moment
-// A part with no section (Date & time) is its own row.
+//   crabs: crabs                    meaning: moment
+// A part with no section (Date & time) is its own row. The moment's door is
+// 'meaning' (The moment); it was keyed 'celebration', a trip's dinner sheet,
+// so its state never reached a row and a ✓ opened the dinner (12/6/2026).
+// Every key here is a door on the list (theSidebarFollowsThePart).
 export const SECTION_PARTS = { venue: ['venueaddress'], guests: ['headcount', 'thankyous'], food: ['food', 'shopping'], budget: ['budget'],
-  vendors: ['vendors', 'payments'], lodging: ['lodging'], rain: ['rain'], crabs: ['crabs'], celebration: ['moment'] };
+  vendors: ['vendors', 'payments'], lodging: ['lodging'], rain: ['rain'], crabs: ['crabs'], meaning: ['moment'] };
 /** The section a ledger part sits under, or null when the part is its own row. */
 export const sectionOfPart = (id) => (id === 'location' ? 'venue' : Object.keys(SECTION_PARTS).find((k) => SECTION_PARTS[k].includes(id)) || null);
 // ─── THE SIDEBAR AGREES WITH THE RIBBON, AND RANKS (owner, 12/6/2026) ────────

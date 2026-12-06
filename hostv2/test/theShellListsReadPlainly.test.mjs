@@ -28,14 +28,14 @@ const PLANS = [
   { kind: 'event', id: 'b', label: 'Food truck rally', sub: 'Festival · Lot 4' },
 ];
 const PLACES = [
-  { kind: 'go', label: 'Your money', sub: 'budget' },
+  { kind: 'go', label: 'Budget', sub: 'budget' },
   { kind: 'go', label: 'Food, drinks & supplies', sub: 'menu, shopping, supplies, rentals, the spread' },
 ];
 
 describe('Search lists places before plans', () => {
   it('an empty field: every place, then every plan, places first', () => {
     const r = searchResults({ plans: PLANS, places: PLACES, q: '' });
-    expect(r.all.map((x) => x.label)).toEqual(['Your money', 'Food, drinks & supplies', 'Holiday open house', 'Food truck rally']);
+    expect(r.all.map((x) => x.label)).toEqual(['Budget', 'Food, drinks & supplies', 'Holiday open house', 'Food truck rally']);
     expect(r.places).toHaveLength(2);
     expect(r.plans).toHaveLength(2);
   });

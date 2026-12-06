@@ -1,6 +1,6 @@
 // ─── EACH PLAN PART HAS ITS PAGE (owner, 11/29/2026: "Use your recommendations
 // to finish the development"; renders https://claude.ai/artifact/FgRvZoqgSx56wfua5etj1m)
-// Behind ?parts=new, Food, drinks & supplies, Venue and Your money open as the
+// Behind ?parts=new, Food, drinks & supplies, Venue and Budget open as the
 // Guests kit's page: the questions one at a time, then the path start to finish,
 // and one bottom button that is always the lit step. Without the flag the old
 // sheet opens, unchanged. Every feature of the old sheet stays reachable: what
@@ -102,7 +102,7 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
 
   test(`${at}: with ?parts=old each door opens the old sheet, unchanged`, async ({ page }) => {
     await boot(page, vp, PLANS.food, false);
-    for (const [door, title] of [[FOOD, FOOD], ['Venue', 'Venue'], ['Your money', 'Your money']]) {
+    for (const [door, title] of [[FOOD, FOOD], ['Where it happens', 'Where it happens'], ['Budget', 'Budget']]) {
       await openSectionByName(page, door, { settle: 600 });
       await expect(page.locator('#sheet-title')).toHaveText(title);
       await expect(page.locator('[data-parts-kit]')).toHaveCount(0);
@@ -177,14 +177,14 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
 
   test(`${at}: venue asks where it is, then home or venue, then shows the path`, async ({ page }) => {
     await boot(page, vp, PLANS.venueNone);
-    let kit = await open(page, 'Venue', 'venue');
+    let kit = await open(page, 'Where it happens', 'venue');
     await expect(kit.locator('[data-question="where"]')).toBeVisible();
     await expect(kit.locator('[data-venue-capture] input').first()).toBeVisible();
   });
 
   test(`${at}: venue, home or venue, then the path; the space and booking open their sheets`, async ({ page }) => {
     await boot(page, vp, PLANS.venueAsk);
-    const kit = await open(page, 'Venue', 'venue');
+    const kit = await open(page, 'Where it happens', 'venue');
     await expect(kit.locator('[data-question="kind"]')).toBeVisible();
     await kit.locator('[data-choice="A venue"]').click();
     await ensurePath(kit);
@@ -199,18 +199,18 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
     await expect(page.locator('#sheet-title')).toHaveText('Space, seats & helpers');
     await oldSheetThenBack(page, 'venue', 'Space, seats & helpers');
     await kit.locator('[data-step="booked"]').click();
-    await oldSheetThenBack(page, 'venue', 'People you’re hiring');
+    await oldSheetThenBack(page, 'venue', 'Who you’re hiring');
     await kit.locator('[data-step="where"]').click();
-    await oldSheetThenBack(page, 'venue', 'Venue');
+    await oldSheetThenBack(page, 'venue', 'Where it happens');
     await kit.locator('[data-part-rows="space"] [data-row]').first().click();
     await oldSheetThenBack(page, 'venue', 'Space, seats & helpers');
     await more(page, kit, 'everything');
-    await oldSheetThenBack(page, 'venue', 'Venue');
+    await oldSheetThenBack(page, 'venue', 'Where it happens');
   });
 
   test(`${at}: money asks how much, with today's budget ask`, async ({ page }) => {
     await boot(page, vp, PLANS.moneyNone);
-    const kit = await open(page, 'Your money', 'money');
+    const kit = await open(page, 'Budget', 'money');
     await expect(kit.locator('[data-question="budget"]')).toBeVisible();
     await expect(kit.getByRole('heading', { name: 'How much do you want to spend?' })).toBeVisible();
     await expect(kit.locator('[data-budget-ask]')).not.toBeEmpty();
@@ -218,23 +218,23 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
 
   test(`${at}: money shows the path; owed to vendors is lit; every door opens`, async ({ page }) => {
     await boot(page, vp, PLANS.money);
-    const kit = await open(page, 'Your money', 'money');
+    const kit = await open(page, 'Budget', 'money');
     await expect(kit.locator('[data-step]')).toHaveCount(4);
     await expect(kit.locator('[data-step="budget"] .val')).toHaveText('$2,400');
     await expect(kit.locator('[data-step="owed"] .val')).toHaveText('$600');
     await litIsTheButton(kit, 'owed', 'Review vendor payments');
     await kit.locator('[data-part-action]').click();
-    await oldSheetThenBack(page, 'money', 'People you’re hiring');
+    await oldSheetThenBack(page, 'money', 'Who you’re hiring');
     await expect(kit.locator('[data-part-rows="costs"] [data-row]')).not.toHaveCount(0);
     await kit.locator('[data-step="spent"]').click();
     await expect(page.locator('.sheet').last().getByRole('button', { name: 'Record payment' })).toBeVisible();
-    await oldSheetThenBack(page, 'money', 'Your money');
+    await oldSheetThenBack(page, 'money', 'Budget');
     await kit.locator('[data-step="cost"]').click();
-    await oldSheetThenBack(page, 'money', 'Your money');
+    await oldSheetThenBack(page, 'money', 'Budget');
     await more(page, kit, 'split');
     await oldSheetThenBack(page, 'money', 'Split the costs');
     await more(page, kit, 'everything');
-    await oldSheetThenBack(page, 'money', 'Your money');
+    await oldSheetThenBack(page, 'money', 'Budget');
   });
 
   // THE STRONG HERO HEADLINE (owner, 11/29/2026; UX_12 §4): each page opens
@@ -253,7 +253,7 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
         || f.getBoundingClientRect().right <= path.getBoundingClientRect().left };
     }, sel);
     const fig = vp[0] >= 1024 ? 52 : 44;
-    for (const [ev, door, part, text] of [[PLANS.food, FOOD, 'food', /^\$[\d,]+–\$[\d,]+$/], [PLANS.venue, 'Venue', 'venue', /^Lakeside Pavilion$/], [PLANS.money, 'Your money', 'money', /^\$[\d,]+$/]]) {
+    for (const [ev, door, part, text] of [[PLANS.food, FOOD, 'food', /^\$[\d,]+–\$[\d,]+$/], [PLANS.venue, 'Where it happens', 'venue', /^Lakeside Pavilion$/], [PLANS.money, 'Budget', 'money', /^\$[\d,]+$/]]) {
       const page = await context.newPage();
       await boot(page, vp, ev);
       const kit = await open(page, door, part);
@@ -264,7 +264,7 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
     // A page that opens on a question: "Where is it?" is the headline.
     const page = await context.newPage();
     await boot(page, vp, PLANS.venueNone);
-    const kit = await open(page, 'Venue', 'venue');
+    const kit = await open(page, 'Where it happens', 'venue');
     await expect(kit.locator('[data-question] .gk-q')).toHaveText('Where is it?');
     const m = await measure(kit, '[data-question] .gk-q');
     expect(m.size, 'question size').toBeGreaterThanOrEqual(36);
@@ -278,7 +278,7 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
   test(`${at}: on a wide layout the page sits against the sidebar at the old sheet's width`, async ({ page }) => {
     test.skip(vp[0] < 1024, 'phone and portrait keep their own frame');
     await boot(page, vp, PLANS.money);
-    const kit = await open(page, 'Your money', 'money');
+    const kit = await open(page, 'Budget', 'money');
     const m = await kit.evaluate((root) => {
       const pane = root.querySelector('.gk-app').getBoundingClientRect();
       // The page's own column; from 1440 the path is a second grid column beside it.
@@ -304,7 +304,7 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
   // headed, with no fold row; below 1440 it stays folded to one row.
   test(`${at}: from 1440 Start to finish is its own open column beside the page`, async ({ page }) => {
     test.skip(!!vp[2], 'the same frame in both shells; checked in today’s');
-    for (const [plan, door, part] of [['money', 'Your money', 'money'], ['venue', 'Venue', 'venue'], ['food', FOOD, 'food']]) {
+    for (const [plan, door, part] of [['money', 'Budget', 'money'], ['venue', 'Where it happens', 'venue'], ['food', FOOD, 'food']]) {
       await boot(page, vp, PLANS[plan]);
       const kit = page.locator(`[data-parts-kit="${part}"]`);
       await openSectionByName(page, door, { settle: 700 });
@@ -335,7 +335,7 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
   });
 
   test(`${at}: each page keeps the floors: 44px targets, 11px text, no sideways scroll`, async ({ context }) => {
-    for (const [ev, door, part] of [[PLANS.food, FOOD, 'food'], [PLANS.venue, 'Venue', 'venue'], [PLANS.money, 'Your money', 'money']]) {
+    for (const [ev, door, part] of [[PLANS.food, FOOD, 'food'], [PLANS.venue, 'Where it happens', 'venue'], [PLANS.money, 'Budget', 'money']]) {
       const page = await context.newPage();
       await boot(page, vp, ev);
       const kit = await open(page, door, part);
@@ -413,7 +413,7 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
 
   test(`${at}: venue: the engine's next venue action lights its step and is the button`, async ({ page }) => {
     await boot(page, vp, PLANS.venue);
-    const kit = await open(page, 'Venue', 'venue');
+    const kit = await open(page, 'Where it happens', 'venue');
     const btn = kit.locator('[data-part-action="engine"]');
     await expect(btn).toBeVisible();
     await expect(btn).not.toHaveText(/^(Continue|Next|Go)$/);
@@ -425,7 +425,7 @@ for (const vp of [[390, 844], [1194, 834], [390, 844, true], [1194, 834, true], 
 
   test(`${at}: money: the budget ask keeps "Covers your plan" and "Plan with $…"`, async ({ page }) => {
     await boot(page, vp, PLANS.moneyNone);
-    const kit = await open(page, 'Your money', 'money');
+    const kit = await open(page, 'Budget', 'money');
     const ask = kit.locator('[data-budget-ask]');
     await expect(ask).toContainText('Covers your plan');
     await expect(ask.getByRole('button', { name: /^Plan with \$[\d,]+$/ })).toBeVisible();

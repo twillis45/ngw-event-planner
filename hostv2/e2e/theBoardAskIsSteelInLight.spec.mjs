@@ -1,6 +1,6 @@
 // ─── THE BOARD'S ASK IS STEEL IN LIGHT (owner ruling 29, 11/21/2026) ─────────
 //
-// The owner, from a rendered comparison: "C: steel, like Your money". In LIGHT
+// The owner, from a rendered comparison: "C: steel, like Budget". In LIGHT
 // the board hero's primary (`.hero.elegant .cta`) wears the same lit steel as
 // every sheet's `.cta`: background var(--cta-grad), label var(--on-steel). Its
 // keycap depth stays, on a steel edge (--steel-dark) and the light panel shadow,

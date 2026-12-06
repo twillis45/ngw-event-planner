@@ -13,6 +13,7 @@
 import PartPage, { PartRows, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { SPACE_PART } from '@app/lib/partPathsB';
 import { formatCurrency } from '@app/lib/currency';
+import { SECTION_LABELS } from '@app/lib/sectionDirectory';
 import { engineGo } from './partsEngine.js';
 import { partPathFor } from './partPathFor.js';
 
@@ -45,11 +46,11 @@ export default function SpacePartPage({ event, capacity, engine, a, common }) {
     ]} />
     <h2 className="psh">The place and the tables</h2>
     <PartRows data="links" rows={[
-      { key: 'place', label: 'The place', sub: 'Checked on Venue', val: s.place.missing ? s.place.missing + ' to check' : 'All set', warn: s.place.missing > 0, go: a.venuePage },
+      { key: 'place', label: 'The place', sub: 'Checked on ' + SECTION_LABELS.venue, val: s.place.missing ? s.place.missing + ' to check' : 'All set', warn: s.place.missing > 0, go: a.venuePage },
       { key: 'dates', label: 'Dates', sub: a.dateLine || 'Not set yet', go: a.datePage },
       a.days ? { key: 'days', label: 'Your days', go: a.days } : null,
       s.tables ? { key: 'tables', label: 'Tables', sub: 'Set on Who sits where', val: s.tables.value, go: a.seatingPage } : null,
-      a.rain ? { key: 'rain', label: 'If it rains', val: event.rainPlan ? 'Backup set' : 'No backup yet', warn: !event.rainPlan, go: a.rain } : null,
+      a.rain ? { key: 'rain', label: SECTION_LABELS.rain, val: event.rainPlan ? 'Backup set' : 'No backup yet', warn: !event.rainPlan, go: a.rain } : null,
       a.decor ? { key: 'decor', label: 'Decor, cleanup and rentals', sub: 'On your shopping list', go: a.decor } : null,
     ]} />
     {!s.bring.total && !s.helpers.total && <p className="fine" data-space-empty>Nothing to set up or borrow for this one.</p>}

@@ -3,7 +3,7 @@
 //
 // The delivery check for copyTokensClearSeven.test.mjs. It opens ten screens the
 // way a host does (Next step, Your plan, The Day, After, Calls to make, What
-// could go wrong, Guests, Your invite, Your money, the shopping list), light and
+// could go wrong, Guests, Your invite, Budget, the shopping list), light and
 // dark, at 390x844 and 1194x834, and walks every text node a host can SEE:
 // each scroller is stepped through and a node counts only when a hit test at it
 // lands on it, so a page stacked under a part page does not count.
@@ -32,7 +32,7 @@ const SCREENS = [
   { name: 'What could go wrong', part: 'risks' },
   { name: 'Guests', part: 'guests' },
   { name: 'Your invite', open: 'invite' },
-  { name: 'Your money', part: 'budget' },
+  { name: 'Budget', part: 'budget' },
   { name: 'Shopping list', open: 'trim' },
 ];
 

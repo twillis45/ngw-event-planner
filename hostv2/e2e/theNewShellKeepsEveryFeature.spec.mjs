@@ -142,7 +142,7 @@ test('every directory section is a row on Your plan, each with its state where t
   await boot(page);
   await tab(page, 'Your plan').click();
   const yp = page.locator('[data-your-plan]');
-  for (const name of ['Venue', 'Guests & invite', 'Food, drinks & supplies', 'Your money', 'People you’re hiring', 'Space, seats & helpers',
+  for (const name of ['Where it happens', 'Guests & invite', 'Food, drinks & supplies', 'Budget', 'Who you’re hiring', 'Space, seats & helpers',
     'Who sits where', 'Your checklist', 'Calendar', 'Calls to make', 'What could go wrong', 'Messages']) {
     await expect(yp.locator('[data-yp-section]', { hasText: name }).first(), name).toBeVisible();
   }
@@ -157,7 +157,7 @@ test('every directory section is a row on Your plan, each with its state where t
   await tab(page, 'Your plan').click();
   const WORD = { now: /^Next$/, open: /^(Needs you|Later)$/, done: /^Done$/ };
   await expect(yp.locator('[data-yp-section="food"] [data-yp-state]')).toHaveText(WORD[seg]);
-  // Your money's row reads its ledger part, as the ribbon does (owner, 12/6/2026),
+  // Budget's row reads its ledger part, as the ribbon does (owner, 12/6/2026),
   // not its page's Start to finish (the 12/4 rule, superseded).
   await expect(yp.locator('[data-yp-section="budget"] [data-yp-state]')).toHaveText(WORD[money]);
   await expect(yp.locator('[data-yp-state]', { hasText: /^Open$/ })).toHaveCount(0);

@@ -43,7 +43,7 @@ const onTheInvite = async (page, typed) => {
 };
 const onTheVenueSheet = async (page, typed) => {
   await boot(page, '?elegant=1');
-  await openSectionByName(page, 'Venue');
+  await openSectionByName(page, 'Where it happens');
   await openPartMore(page, 'venue', 'Everything on one page');
   const field = page.locator('.sheet').last().locator('[data-venue-field]').first();
   await field.fill(typed);

@@ -48,7 +48,7 @@ const scrimIsWarm = () => {
   return r > b + 8;   // umber, not neutral or cool black
 };
 
-const SECTIONS = ['Guests', 'Your money', 'Calls to make', 'People you’re hiring', 'Food, drinks & supplies', 'Space, seats', 'Your checklist'];
+const SECTIONS = ['Guests', 'Budget', 'Calls to make', 'Who you’re hiring', 'Food, drinks & supplies', 'Space, seats', 'Your checklist'];
 
 const boot = async (page, fresh) => {
   await page.addInitScript((f) => {

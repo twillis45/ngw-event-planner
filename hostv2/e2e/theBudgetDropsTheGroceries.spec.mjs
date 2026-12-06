@@ -39,7 +39,7 @@ const openBudget = async (page, pick) => {
   await page.goto('?elegant=1');
   await settled(page);
   // The money sheet. Under the new default the board's BUDGET tile is on Your
-  // plan and "Your money" is a part page whose sheet (the breakdown read here)
+  // plan and "Budget" is a part page whose sheet (the breakdown read here)
   // is its ⋯ "Everything on one page" (flip triage C1/C3); openMoneySheet walks
   // there, and opens the sheet straight from the door on ?parts=old.
   await openMoneySheet(page);

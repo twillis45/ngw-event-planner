@@ -93,7 +93,7 @@ const noStatusOnTheJumpList = async (page) => {
   const sheet = page.locator('.sheet').last();
   await sheet.getByText('Jump to a section', { exact: false }).first().click();
   // PREMISE: the part rows are listed.
-  await expect(page.locator('.sheet').last().getByText('Venue', { exact: false }).first()).toBeVisible();
+  await expect(page.locator('.sheet').last().getByText('Where it happens', { exact: false }).first()).toBeVisible();
   await expect(page.locator('[data-yp-state]')).toHaveCount(0);
 };
 // A section's row, or a part that is its own row ("part:datetime").
@@ -172,7 +172,7 @@ test.describe('the iPad review tells the truth', () => {
     // has the space and the booking open: the two rules disagree here.
     expect(venueParts.length).toBeGreaterThan(0);
     expect(venueParts.every((p) => p.done)).toBe(true);
-    const kit = await openPage(page, 'Venue', 'venue');
+    const kit = await openPage(page, 'Where it happens', 'venue');
     const { done, total } = await startToFinish(kit);
     expect(done).toBeLessThan(total);
     await toIndex(page);
@@ -221,8 +221,8 @@ test.describe('the iPad review tells the truth', () => {
     await expect(kit.locator('h2.psh', { hasText: 'What to bring' })).toHaveCount(1);
   });
 
-  test('4. People you’re hiring says "No one hired yet" once', async ({ page }) => {
-    const kit = await openPage(page, 'People you’re hiring', 'vendors');
+  test('4. Who you’re hiring says "No one hired yet" once', async ({ page }) => {
+    const kit = await openPage(page, 'Who you’re hiring', 'vendors');
     await expect(kit.locator('[data-part-hero] .fig')).toHaveText('No one hired yet');
     await expect(kit.locator('[data-part-hero] .lbl')).toHaveCount(0);
     await expect(kit.locator('[data-part-guide]')).toHaveCount(0);

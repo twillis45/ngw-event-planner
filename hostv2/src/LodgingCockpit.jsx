@@ -21,6 +21,7 @@
 // NOTHING HERE INVENTS DATA. Every number comes from the engines the live sheet
 // uses. A stage the data has not reached says so plainly.
 import { useMemo, useState, useCallback, useEffect, useSyncExternalStore } from 'react';
+import { SECTION_LABELS } from '@app/lib/sectionDirectory';
 // The published rungs of the lodging ladder. Rungs 1-2 are the host's own
 // shortlist and this surface already shows those; 3 and 4 are what there is
 // to say BEFORE they have one.
@@ -258,7 +259,7 @@ export default function LodgingCockpit() {
   // offering it. The app IS on this origin — one link away.
   if (!event) return (
     <Frame><Solo>
-      <p className="lc-eyebrow">Where everyone stays</p>
+      <p className="lc-eyebrow">{SECTION_LABELS.lodging}</p>
       <h1 className="lc-h1">Nothing to plan yet.</h1>
       <p className="lc-why">
         Events live on the device that made them, so this one starts empty. Make an
@@ -301,7 +302,7 @@ export default function LodgingCockpit() {
     };
     return (
       <Frame><Solo>
-        <p className="lc-eyebrow">Where everyone stays</p>
+        <p className="lc-eyebrow">{SECTION_LABELS.lodging}</p>
         <p className="grounding" style={{ margin: '0 0 var(--sp-3)' }}>Where everyone stays lives here — the stay, who needs a room, and the lodging plan for a multi-day event. It’s part of the destination toolkit, which the One-Event Pass unlocks for this event.</p>
         <button className="cta" style={{ width: '100%' }} onClick={goSeePass}>{withPassPrice('See the One-Event Pass')}</button>
         <EventPicker events={events} eventId={eventId} onPick={(id) => { setEventId(id); setViewing(null); }} />
@@ -313,7 +314,7 @@ export default function LodgingCockpit() {
   // and the booking code always reach the account (G10's save) and cannot be
   // lost with the browser. The worked example stays open: it is never the
   // host's work. Builds with no accounts at all keep this device's copy.
-  if (isSupabaseConfigured() && !event.demoSeed && !authKnown) return <Frame><Solo><p className="lc-eyebrow">Where everyone stays</p></Solo></Frame>;
+  if (isSupabaseConfigured() && !event.demoSeed && !authKnown) return <Frame><Solo><p className="lc-eyebrow">{SECTION_LABELS.lodging}</p></Solo></Frame>;
   if (isSupabaseConfigured() && !event.demoSeed && !session) {
     const goSignIn = () => {
       try { localStorage.setItem(LS_LAST_EVENT, event.id); } catch { /* the shell falls back to its own last event */ }
@@ -329,7 +330,7 @@ export default function LodgingCockpit() {
     };
     return (
       <Frame><Solo>
-        <p className="lc-eyebrow">Where everyone stays</p>
+        <p className="lc-eyebrow">{SECTION_LABELS.lodging}</p>
         <p className="grounding" data-lodging-signin style={{ margin: '0 0 var(--sp-3)' }}>Sign in to plan where everyone stays. Your places, your pick and your booking code save to your account, so they can’t be lost.</p>
         <button className="cta" style={{ width: '100%' }} onClick={goSignIn}>Sign in</button>
         <EventPicker events={events} eventId={eventId} onPick={(id) => { setEventId(id); setViewing(null); }} />
@@ -338,7 +339,7 @@ export default function LodgingCockpit() {
   }
   if (!derived) return (
     <Frame><Solo>
-      <p className="lc-eyebrow">Where everyone stays</p>
+      <p className="lc-eyebrow">{SECTION_LABELS.lodging}</p>
       <h1 className="lc-h1">Not a destination event.</h1>
       {/* UX_06 planner-friendly-language: the raw internal field name was
           leaking straight into host-facing copy (found live, host-panel
@@ -405,7 +406,7 @@ export default function LodgingCockpit() {
             <span aria-hidden="true">‹</span> The rest of the plan
           </button>
           <p className="lc-eyebrow">
-            Where everyone stays
+            {SECTION_LABELS.lodging}
             {/* A seeded example must SAY it is one, everywhere it is on screen —
                 otherwise the first honest-looking number a host reads is fiction. */}
             {event.demoSeed ? <span className="lc-demo"> · Example</span> : null}

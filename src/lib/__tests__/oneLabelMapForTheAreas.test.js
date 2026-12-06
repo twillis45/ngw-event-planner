@@ -22,23 +22,14 @@ const path = require('path');
 
 const SHELL = fs.readFileSync(path.join(__dirname, '../../../hostv2/src/HostShellV2.jsx'), 'utf8');
 const ENGINE = fs.readFileSync(path.join(__dirname, '../phaseProgress.js'), 'utf8');
+const DIRECTORY = fs.readFileSync(path.join(__dirname, '../sectionDirectory.js'), 'utf8');
+const ORIENTATION = fs.readFileSync(path.join(__dirname, '../eventOrientation.js'), 'utf8');
+// Since 12/6/2026 the one map lives in lib/sectionDirectory (PART_LABELS), so
+// the sidebar's doors and the progress bar's parts read the same names; the
+// shell's AREA_LABELS is that map, imported.
+const { PART_LABELS, sectionGroups } = require('../sectionDirectory');
 
-const areaLabelKeys = () => {
-  const m = /const AREA_LABELS\s*=\s*/.exec(SHELL);
-  if (!m) return null;
-  const start = SHELL.indexOf('{', m.index + m[0].length);
-  let depth = 0;
-  for (let i = start; i < SHELL.length; i += 1) {
-    if (SHELL[i] === '{') depth += 1;
-    else if (SHELL[i] === '}') {
-      depth -= 1;
-      if (depth === 0) {
-        return [...SHELL.slice(start, i).matchAll(/([a-zA-Z_][\w]*)\s*:/g)].map((k) => k[1]);
-      }
-    }
-  }
-  return null;
-};
+const areaLabelKeys = () => (PART_LABELS && typeof PART_LABELS === 'object' ? Object.keys(PART_LABELS) : null);
 
 // The engine names a part two ways: `add('<id>', …)` for the standing plan
 // dimensions and a literal `id: '<id>'` for the phase cues. Both reach the
@@ -83,7 +74,82 @@ describe('one map turns engine ids into host copy', () => {
     // And named from the other direction, so a copy written WITHOUT the
     // fallback still fails: `venueaddress` is a key no other kind of object in
     // this shell carries.
-    const maps = SHELL.match(/venueaddress\s*:/g) || [];
-    expect(maps.length).toBe(1);
+    // Since 12/6/2026 the one map is in lib/sectionDirectory: none in the
+    // shell, none in the orientation engine's old DIMENSION_LABELS, one there.
+    const count = (src) => (src.match(/venueaddress\s*:/g) || []).length;
+    expect([count(SHELL), count(ORIENTATION), count(DIRECTORY)]).toEqual([0, 0, 1]);
+  });
+});
+
+// ─── ONE NAME PER PART, THE WORD A HOST WOULD SAY (owner, 12/6/2026) ─────────
+// "Should match host speak." The progress bar said "Where it happens" over a
+// sidebar row "Venue", "Vendors" over "People you're hiring", "Rain plan" over
+// "If it rains": two names for one thing, and some of them trade shorthand
+// (UX_12 §8). Each part gets one name, and its door, its page title, the ☰
+// menu and Your plan say the same, all read from lib/sectionDirectory.
+const RULED = {
+  location: 'Where it happens', headcount: 'Guests & invite', food: 'Food, drinks & supplies', budget: 'Budget',
+  vendors: 'Who you’re hiring', crabs: 'Crab order', moment: 'The moment', rain: 'If it rains', lodging: 'Where everyone stays',
+};
+// The door that holds each part (the test's own map, not the code's).
+const DOOR_OF = { location: 'venue', headcount: 'guests', food: 'food', budget: 'budget', vendors: 'vendors', crabs: 'crabs', moment: 'meaning', rain: 'rain', lodging: 'lodging' };
+
+describe('one name per part, from one place', () => {
+  test('each part has the owner’s name, and the door that holds it says the same', () => {
+    expect(Object.fromEntries(Object.keys(RULED).map((id) => [id, (PART_LABELS || {})[id]]))).toEqual(RULED);
+    // Every door switched on: a trip with stays, crabs, outdoors.
+    const rows = sectionGroups({ event: { costSharing: true, lodging: [{ name: 'x' }] }, travel: { relevant: true }, crab: { relevant: true }, outdoor: true })
+      .flatMap((g) => g.rows);
+    const doors = Object.fromEntries(Object.keys(RULED).map((id) => [id, ((rows.find((r) => r.k === DOOR_OF[id]) || {}).label) || null]));
+    expect(doors).toEqual(RULED);
+  });
+
+  // Every source file a host screen is built from, comments removed.
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
+    const f = path.join(dir, d.name);
+    if (d.isDirectory()) return d.name === '__tests__' || d.name === 'node_modules' ? [] : walk(f);
+    return /\.(js|jsx|mjs)$/.test(d.name) ? [f] : [];
+  });
+  const ROOT = path.join(__dirname, '../../..');
+  const SOURCES = [...walk(path.join(ROOT, 'hostv2/src')), ...walk(path.join(ROOT, 'src/lib')), ...walk(path.join(ROOT, 'src/guestsKit'))]
+    // The directory is the one place the names live. A playbook's run of show
+    // is the event's own content ("The moment" as a cue at T0 +10m), not a
+    // part's name.
+    .filter((f) => !f.endsWith(path.join('lib', 'sectionDirectory.js')) && !f.includes(path.join('lib', 'playbooks')))
+    .map((f) => ({ f: path.relative(ROOT, f), code: fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1') }));
+
+  test('(premise) the census reads the shell and the libraries', () => {
+    expect(SOURCES.some((s) => s.f.endsWith('HostShellV2.jsx'))).toBe(true);
+    expect(SOURCES.some((s) => s.f.endsWith('eventOrientation.js'))).toBe(true);
+    expect(SOURCES.length).toBeGreaterThan(100);
+  });
+
+  test('no screen carries its own copy of a part’s name', () => {
+    // The names as a whole string or a whole JSX text node. "Budget" is left
+    // out: it is also a plain word for money rows that are not the part.
+    const NAMES = Object.values(RULED).filter((n) => n !== 'Budget');
+    const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const copies = [];
+    for (const { f, code } of SOURCES) {
+      for (const n of NAMES) {
+        const re = new RegExp(`(['"\`])${esc(n)}\\1|>\\s*${esc(n)}\\s*<|=\\s*"${esc(n)}"`, 'g');
+        if (re.test(code)) copies.push(f + ': ' + n);
+      }
+    }
+    expect(copies).toEqual([]);
+  });
+
+  test('the retired names are gone from every screen', () => {
+    // Anywhere in code, prose included: these were only ever names.
+    const RETIRED = ['People you’re hiring', 'Make it yours', 'Your money', 'Seafood order', 'Backup plan'];
+    // As a whole string only: "the crab order" and "rain plan" are also plain
+    // English in a sentence.
+    const RETIRED_WHOLE = ['The crab order', 'Rain plan'];
+    const left = [];
+    for (const { f, code } of SOURCES) {
+      for (const n of RETIRED) if (code.includes(n)) left.push(f + ': ' + n);
+      for (const n of RETIRED_WHOLE) if (new RegExp(`(['"\`])${n}\\1|>\\s*${n}\\s*<`).test(code)) left.push(f + ': ' + n);
+    }
+    expect(left).toEqual([]);
   });
 });

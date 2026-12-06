@@ -27,7 +27,7 @@ test('the venue town proposes its market, and only a tap stores it', async ({ pa
   }, EV);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'People you’re hiring');
+  await openSectionByName(page, 'Who you’re hiring');
   await settled(page);
   // People you're hiring is a part page (the default since 12/1/2026); its ⋯
   // row "Which market you’re in" opens the sheet that holds the market row.

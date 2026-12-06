@@ -79,11 +79,11 @@ test('one Yes produces one confirmed, while the planning headcount remains 40', 
 
 test('the phone directory can change an already-set venue using the existing editor', async ({ page }) => {
   await boot(page, base());
-  await openSectionByName(page, 'Venue');
+  await openSectionByName(page, 'Where it happens');
   // Venue is a part page (the default since 12/1/2026); the existing editor is
   // its ⋯ "Change the place" (no-op on ?parts=old).
   await openPartMore(page, 'venue', 'Change the place');
-  const sheet = page.getByRole('dialog', { name: 'Venue', exact: true });
+  const sheet = page.getByRole('dialog', { name: 'Where it happens', exact: true });
   await sheet.locator('input[data-venue-field]').fill('New Community Center');
   await sheet.getByRole('button', { name: 'Save', exact: true }).first().click();
   expect((await saved(page)).venue).toBe('New Community Center');

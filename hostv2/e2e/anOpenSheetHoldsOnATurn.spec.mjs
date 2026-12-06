@@ -29,11 +29,11 @@ const EV = {
 
 const SURFACES = [
   { kind: 'a sheet (You & settings)', sel: '.sheet', open: async (page) => { await page.goto('?elegant=1&open=settings'); await settled(page); await sheetSettled(page); } },
-  { kind: 'a part page (Venue)', sel: '[data-parts-kit]:not([data-under])', open: async (page) => { await page.goto('?elegant=1'); await settled(page); await openSectionByName(page, 'Venue', { settle: 900 }); } },
+  { kind: 'a part page (Venue)', sel: '[data-parts-kit]:not([data-under])', open: async (page) => { await page.goto('?elegant=1'); await settled(page); await openSectionByName(page, 'Where it happens', { settle: 900 }); } },
   { kind: 'the Guests kit (Your invite)', sel: '[data-guests-kit]', open: async (page) => { await page.goto('?elegant=1&open=invite'); await settled(page); await sheetSettled(page); } },
-  { kind: 'a card beside a part page (People you’re hiring)', sel: '.sheet', open: async (page) => {
+  { kind: 'a card beside a part page (Who you’re hiring)', sel: '.sheet', open: async (page) => {
     await page.goto('?elegant=1'); await settled(page);
-    await openSectionByName(page, 'People you', { settle: 600 });
+    await openSectionByName(page, 'Who youâre hiring', { settle: 600 });
     await openPartMore(page, 'vendors', 'Everyone, card by card');
     await page.locator('.sheet[role="dialog"]').first().waitFor({ state: 'visible' });
   } },

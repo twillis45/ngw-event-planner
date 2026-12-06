@@ -7,7 +7,7 @@
 //       yes, Who sits where has nothing to show and Space's ± is the only way
 //       to set the tables (owner, 11/18/2026; tablesSeatPeople.spec), so it
 //       stays there.
-//   #62 Your money's summary card sat at the 820px prose measure beside a
+//   #62 Budget's summary card sat at the 820px prose measure beside a
 //       1,130px list at 1440. It takes the list's width.
 // Made-up names and places only.
 import { test, expect, settled, sheetSettled, openSectionByName, openMoneySheet, dateIn } from './fixtures.mjs';

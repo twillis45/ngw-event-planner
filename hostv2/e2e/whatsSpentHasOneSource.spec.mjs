@@ -1,5 +1,5 @@
 // ─── WHAT'S SPENT HAS ONE SOURCE (owner, 12/2/2026, live v2026.12.02.3, iPad
-// landscape, Your money: "What's spent not being tracked") ─────────────────
+// landscape, Budget: "What's spent not being tracked") ─────────────────
 // The page read "$0 spent · $0 booked, not paid · of $300" with "What it
 // should cost ✓ Nothing yet". Every way a host records money going out moves
 // the page's one figure: "$X spent" in the lead, "What's spent" on the path,
@@ -19,7 +19,7 @@ const boot = async (page, [w, h], ev) => {
   }, ev);
   await page.goto('?elegant=1&parts=new&shell=new');
   await settled(page);
-  await openSectionByName(page, 'Your money', { settle: 700 });
+  await openSectionByName(page, 'Budget', { settle: 700 });
   const kit = page.locator('[data-parts-kit="money"]');
   await expect(kit).toBeVisible();
   return kit;
@@ -64,7 +64,7 @@ const toMoney = async (page) => {
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
   }
-  await openSectionByName(page, 'Your money', { settle: 700 });
+  await openSectionByName(page, 'Budget', { settle: 700 });
   const kit = page.locator('[data-parts-kit="money"]');
   await expect(kit).toBeVisible();
   return kit;

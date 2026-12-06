@@ -64,10 +64,10 @@ test('"search the listing\'s address" opens Where everyone stays', async ({ page
   await atTheStay(page);
 });
 
-test('"Reserve the group dinners" opens People you’re hiring, not the Space list', async ({ page }) => {
+test('"Reserve the group dinners" opens Who you’re hiring, not the Space list', async ({ page }) => {
   await tapRow(page, ROWS.dinners, 'Line them up');
   await sheetSettled(page);
-  await expect(partTitle(page)).toHaveText('People you’re hiring');
+  await expect(partTitle(page)).toHaveText('Who you’re hiring');
 });
 
 // ?parts=old: the old Guest list's updates panel. On the default path the row

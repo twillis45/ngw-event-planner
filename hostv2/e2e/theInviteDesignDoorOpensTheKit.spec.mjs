@@ -1,6 +1,6 @@
 // ─── THE INVITE DESIGN DOOR OPENS THE KIT (Wave 2 group D; owner-approved
 // renders 12/1/2026, https://claude.ai/artifact/NpDqdjhkM4MaCG6Gt2G366) ──────
-// Behind ?parts=new, an old "Invite page" door (Make it yours → "Invite page
+// Behind ?parts=new, an old "Invite page" door (The moment → "Invite page
 // message") opens the Guests kit's Design this page, the one home for the
 // invite's look. It gains what only the old sheet had: the signed note, your
 // photo (hostv2's own row), and Artwork when the plan has one. (Replies by
@@ -26,13 +26,13 @@ const boot = async (page, [w, h], flag = true) => {
   // The kit is the default since 12/1/2026; the old sheet is ?parts=old.
   await page.goto(flag ? '?elegant=1&parts=new' : '?elegant=1&parts=old');
   await settled(page);
-  await openSectionByName(page, 'Make it yours', { settle: 700 });
-  // With ?parts=new Make it yours is its page (group C3, 12/2/2026); the old
+  await openSectionByName(page, 'The moment', { settle: 700 });
+  // With ?parts=new The moment is its page (group C3, 12/2/2026); the old
   // sheet, and its "Invite page message" row, is one tap down: More → All five.
   if (flag) {
     await page.locator('[data-parts-kit="meaning"]').getByRole('button', { name: 'More' }).click();
     await page.locator('[data-more] [data-row="all"]').click();
-    await expect(page.locator('#sheet-title')).toHaveText('Make it yours');
+    await expect(page.locator('#sheet-title')).toHaveText('The moment');
   }
   await page.getByRole('button', { name: /Invite page message/ }).first().click();
 };
@@ -55,7 +55,7 @@ for (const vp of [[390, 844], [1194, 834]]) {
     await expect(kit.locator('[data-reply-by]')).toHaveCount(0);
     // Back returns to the sheet she came from.
     await kit.getByRole('button', { name: /^Back to/ }).click();
-    await expect(partTitle(page)).toHaveText('Make it yours');
+    await expect(partTitle(page)).toHaveText('The moment');
   });
 }
 

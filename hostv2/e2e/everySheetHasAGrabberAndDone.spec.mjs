@@ -2,7 +2,7 @@
 // 2026: "Approve all seven, start wave 1"; plan https://claude.ai/artifact/96rNERLR627brAWUA1LvoU;
 // UX_12 §8b "Every sheet has a grabber and Done. A swipe down from the grabber or
 // the head closes it"; UX_12 §3 panels at 12px, no border, no shadow) ──────────
-// The old sections (Space, People you're hiring, Your checklist, Your money…)
+// The old sections (Space, People you're hiring, Your checklist, Budget…)
 // opened in a frame the redesigned pages don't share: a "Close" pill, no grabber,
 // no swipe, bordered cards with a shadow. One frame for all of them now, so moving
 // from a new page into an old section no longer feels like a second app.
@@ -26,12 +26,12 @@ const boot = async (page, [w, h], { old = false } = {}) => {
   await page.goto(old ? withPartsOld('?elegant=1') : '?elegant=1');
   await settled(page);
 };
-const SECTIONS = [['Space', 'Space, seats & helpers'], ['People you', 'People you’re hiring'], ['Your checklist', 'Your checklist'], ['Your money', 'Your money']];
+const SECTIONS = [['Space', 'Space, seats & helpers'], ['Who youâre hiring', 'Who you’re hiring'], ['Your checklist', 'Your checklist'], ['Budget', 'Budget']];
 // Each old section is a part page now (the default since 12/1/2026); its sheet,
 // the frame this spec is about, is one tap down on the page's ⋯. No-op on
 // ?parts=old.
-const MORE = { 'Space': ['space', 'Everything on one page'], 'People you': ['vendors', 'Everyone, card by card'],
-  'Your checklist': ['checklist', 'Every step on one page'], 'Your money': ['money', 'Everything on one page'] };
+const MORE = { 'Space': ['space', 'Everything on one page'], 'Who youâre hiring': ['vendors', 'Everyone, card by card'],
+  'Your checklist': ['checklist', 'Every step on one page'], 'Budget': ['money', 'Everything on one page'] };
 const openOldSection = async (page, door) => {
   await openSectionByName(page, door, { settle: 600 });
   await openPartMore(page, ...MORE[door]);

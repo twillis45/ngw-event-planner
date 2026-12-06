@@ -53,7 +53,7 @@ test('a market saved under the old field name still reads, and the picker writes
   // (premise) the seed really is legacy-shaped — otherwise this proves nothing.
   expect(await stored(page)).toEqual({ market: null, metroMarket: 'dc' });
 
-  await openSectionByName(page, 'People you’re hiring');
+  await openSectionByName(page, 'Who you’re hiring');
   await settled(page);
   // People you're hiring is a part page (the default since 12/1/2026); its ⋯
   // row "Which market you’re in" opens the sheet that holds the market row.

@@ -31,7 +31,7 @@ const OFFERED = {
 };
 
 const PARTS = ['datetime', 'location', 'headcount', 'food', 'shopping', 'rain', 'budget'];
-const NAMES = ['Date & time', 'Where it happens', 'Guests', 'Food', 'Shopping', 'If it rains', 'Budget'];
+const NAMES = ['Date & time', 'Where it happens', 'Guests & invite', 'Food, drinks & supplies', 'Shopping', 'If it rains', 'Budget'];
 
 const boot = async (page, [w, h], ev) => {
   await page.setViewportSize({ width: w, height: h });

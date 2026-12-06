@@ -51,7 +51,7 @@ const VIEWS = [
 ];
 // The part a host finishes, in the board index's own words. `forward` is this
 // order; the other orders permute it.
-const SECTIONS = ['Budget', 'Where it happens', 'Date & time', 'Food', 'Calls', 'Vendors'];
+const SECTIONS = ['Budget', 'Where it happens', 'Date & time', 'Food, drinks & supplies', 'Calls', 'Who you’re hiring'];
 // Seeded angles from the code trace, assigned to a fixed handful of hosts.
 const SEEDS = {
   4: 'vendorDepositOwed', 11: 'lodgingPicked', 19: 'checklistRetired', 23: 'lodgingPlan',
@@ -138,13 +138,13 @@ const PART_ASK = {
   'Date & time': /start time|the event date|add the day/i,
   'Where it happens': /add the location/i,
   'Venue address': /name the venue/i,
-  Guests: /set the guest count/i,
+  'Guests & invite': /set the guest count/i,
   // "You chose “Order pizza/trays” for the food; a caterer is not booked yet"
   // is the Food part asking again (a pick that hires nobody). A host who chose
   // drop-off catering is asked to book it, rightly — that is a vendor, not Food.
-  Food: /what you're serving|dietary needs|decide the menu|you chose “[^”]*(pizza|tray|takeout|take-out|restaurant|order)[^”]*” for the food/i,
+  'Food, drinks & supplies': /what you're serving|dietary needs|decide the menu|you chose “[^”]*(pizza|tray|takeout|take-out|restaurant|order)[^”]*” for the food/i,
   Budget: /set your budget|over your budget/i,
-  Vendors: /follow up with/i,
+  'Who you’re hiring': /follow up with/i,
   'Where everyone stays': /sort where everyone stays/i,
 };
 // A section hero that is still asking. Deliberately narrow: an open COUNT, an
@@ -185,9 +185,9 @@ const sheetHead = (page) => page.evaluate(() => {
 // The index chip is the door when it is on screen; close to the day it can sit
 // folded away, so the part's own rail row is the second door.
 const PART_RAIL = {
-  Budget: 'Your money', Food: 'Food, drinks & supplies', Shopping: 'Food, drinks & supplies',
-  'Where it happens': 'Venue', 'Venue address': 'Venue', Guests: 'Guests',
-  Vendors: 'People you’re hiring', 'Where everyone stays': 'Where everyone stays',
+  Budget: 'Budget', 'Food, drinks & supplies': 'Food, drinks & supplies', Shopping: 'Food, drinks & supplies',
+  'Where it happens': 'Where it happens', 'Venue address': 'Where it happens', 'Guests & invite': 'Guests & invite',
+  'Who you’re hiring': 'Who you’re hiring', 'Where everyone stays': 'Where everyone stays',
 };
 const openPart = async (page, name) => {
   await closeSheets(page);
@@ -246,7 +246,7 @@ const DRIVE = {
     if (await t.count()) { await t.first().fill('18:00'); await t.first().press('Enter').catch(() => {}); return 'sheet'; }
     return 'missed';
   },
-  async Food(page, how) {
+  async 'Food, drinks & supplies'(page, how) {
     let used = 'n/a';
     if (how === 'hero') {
       for (let k = 0; k < 3; k++) {
@@ -255,7 +255,7 @@ const DRIVE = {
         await page.waitForTimeout(700);
       }
     }
-    if (!(await openPart(page, 'Food'))) return used;
+    if (!(await openPart(page, 'Food, drinks & supplies'))) return used;
     const sh = sheet(page);
     // One food page (11/24/2026): no Plan tab; the menu's row is "Menu".
     if (await tryClick(sh.locator('[data-food-section="choices"] .fstat', { hasText: 'Menu' }))) {
@@ -288,8 +288,8 @@ const DRIVE = {
     }
     return n ? 'sheet' : 'n/a';
   },
-  async Vendors(page) {
-    if (!(await openRail(page, 'People you’re hiring'))) return 'n/a';
+  async 'Who you’re hiring'(page) {
+    if (!(await openRail(page, 'Who you’re hiring'))) return 'n/a';
     let n = 0;
     for (let k = 0; k < 4; k++) {
       const sh = sheet(page);
@@ -370,7 +370,7 @@ async function checkRailSheets(page, p, step, fails) {
   const b = await readBoard(page);
   const partOpen = (n) => b.parts.some((x) => x.name === n && !x.handled);
   const RAIL = [
-    ['People you’re hiring', 'Vendors'],
+    ['Who you’re hiring', 'Who you’re hiring'],
     ['Where everyone stays', 'Where everyone stays'],
     ['Your checklist', null],
   ];

@@ -112,8 +112,8 @@ const SHEET_BLOCKS = '.sheet-body > :not(.sheet-head):not(.sheet-grabber):not(da
 // on the page's ⋯ (or toFoodSheet / openVendorCards / openMoneySheet). Each is
 // a no-op past the door on ?parts=old. Guests is pinned to its old sheet above.
 const openSheet = async (page, name, opts) => {
-  if (name === 'Your money') { await openMoneySheet(page, opts); return; }
-  if (name === 'People you’re hiring') { await openSectionByName(page, name, opts); await openVendorCards(page, opts); return; }
+  if (name === 'Budget') { await openMoneySheet(page, opts); return; }
+  if (name === 'Who you’re hiring') { await openSectionByName(page, name, opts); await openVendorCards(page, opts); return; }
   await openSectionByName(page, name, opts);
   if (name === 'Food, drinks & supplies') await toFoodSheet(page);
   else if (name === 'Your checklist') await openPartMore(page, 'checklist', 'Every step on one page');
@@ -123,7 +123,7 @@ const openSheet = async (page, name, opts) => {
   await page.waitForTimeout(opts.settle);
 };
 
-const SHEETS = ['Your money', 'Food, drinks & supplies', 'Your checklist', 'People you’re hiring', 'Space, seats', 'Guests'];
+const SHEETS = ['Budget', 'Food, drinks & supplies', 'Your checklist', 'Who you’re hiring', 'Space, seats', 'Guests'];
 
 test('light: the board\'s below-fold blocks and the pick sit on white panels', async ({ page }) => {
   await boot(page, 'light');
@@ -225,7 +225,7 @@ const raised = (scopeSel) => {
   return n;
 };
 
-const PARITY = ['Your money', 'Food, drinks & supplies', 'Your checklist', 'People you’re hiring', 'Space, seats', 'Guests'];
+const PARITY = ['Budget', 'Food, drinks & supplies', 'Your checklist', 'Who you’re hiring', 'Space, seats', 'Guests'];
 
 test('dark sits its sections on the same panels as light, and The Day too', async ({ browser }, info) => {
   test.skip(info.project.name !== 'mobile', 'pins its own 390 contexts; one run is the whole check');
@@ -275,7 +275,7 @@ test('on the day, The Day shows the same panels in both themes', async ({ browse
 
 test('dark: its sheet ground is the canvas and its panels are the raised --card', async ({ page }) => {
   await boot(page, 'dark');
-  await openSheet(page, 'Your money', { settle: 1000 });
+  await openSheet(page, 'Budget', { settle: 1000 });
   expect(await page.locator('.sheet .panel').count()).toBeGreaterThan(0);
   const s = await page.evaluate(() => {
     const tok = (n) => { const d = document.createElement('div'); d.style.color = `var(${n})`; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; };

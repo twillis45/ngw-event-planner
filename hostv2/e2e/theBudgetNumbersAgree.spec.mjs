@@ -73,7 +73,7 @@ const wysBudget = (page) => page.locator('.tile.tile-c').filter({ has: page.loca
 
 // What the money part page and its sheet print.
 const readMoney = async (page) => {
-  await openSectionByName(page, 'Your money');
+  await openSectionByName(page, 'Budget');
   const kit = page.locator('[data-parts-kit="money"]');
   const part = {
     hero: await txt(kit.locator('[data-part-hero]')),
@@ -157,7 +157,7 @@ for (const [w, h] of VIEWPORTS) for (const theme of ['dark', 'light']) {
     const suggested = grab(wys, /^Budget \$([\d,.]+)/);
     expect(suggested, `premise: Where you stand suggests a budget ("${wys}")`).not.toBeNull();
     await boot(page, plan, [w, h], theme);
-    await openSectionByName(page, 'Your money');
+    await openSectionByName(page, 'Budget');
     const lit = n(await txt(page.locator('[data-parts-kit="money"] [data-budget-fig]')));
     // C1
     expect.soft(suggested, 'C1 Where you stand = the question').toBe(lit);

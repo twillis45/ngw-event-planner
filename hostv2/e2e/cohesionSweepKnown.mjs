@@ -11,7 +11,7 @@
 // own lines (the opened vendor, audit #7 and #8) left with the owner-approved
 // vendor detail. The clip rule is clean everywhere since #256 fixed the
 // board's hero (cb91bc95); its three lines left with the merge. Batch G's
-// lines (Venue, Make it yours, Ask No Guesswork: fields named only by their
+// lines (Venue, The moment, Ask No Guesswork: fields named only by their
 // placeholder, rule 2) left when every field got its visible label
 // (cohesion G, 11/24/2026). The sweep finds nothing on any sheet now.
 

@@ -1,7 +1,7 @@
 // ─── QUIET TEXT STILL READS (design audit batch 1, 11/20/2026) ──────────────
 //
 // MEASURED, by compositing every ancestor background and every ancestor
-// `opacity` the way the eye receives them. The helper notes under Your money,
+// `opacity` the way the eye receives them. The helper notes under Budget,
 // People you're hiring and You & settings are `.grounding` — `--muted` #909296,
 // 5.29:1 on the sheet — and 31 of them carried an inline `opacity: .75` (or .7,
 // .8, .85, .65) on top. At .75 they rendered at 3.58:1. The "Sample" tag on
@@ -96,18 +96,18 @@ const boot = async (page) => {
 };
 
 const NOTES = [
-  ['Your money', /^Protected — not on the cut list/],
-  ['People you’re hiring', /^Planning ranges for this kind of event/],
+  ['Budget', /^Protected — not on the cut list/],
+  ['Who you’re hiring', /^Planning ranges for this kind of event/],
   ['You & settings', /^Used for local food prices/],
 ];
 
 for (const [section, note] of NOTES) {
   test(`${section}: the helper note clears AA`, async ({ page }) => {
     await boot(page);
-    // Your money and People you're hiring are part pages (the default since
+    // Budget and People you're hiring are part pages (the default since
     // 12/1/2026); their sheets, where these notes are, are one tap down.
-    if (section === 'Your money') await openMoneySheet(page);
-    else if (section === 'People you’re hiring') await openVendorCards(page);
+    if (section === 'Budget') await openMoneySheet(page);
+    else if (section === 'Who you’re hiring') await openVendorCards(page);
     else await openSectionByName(page, section);
     await sheetSettled(page);
     const el = page.locator('.sheet .grounding', { hasText: note }).first();

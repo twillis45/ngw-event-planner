@@ -5,7 +5,7 @@
 // lib/foodBringing's foodSheetKind the rule (Plan while a menu question is
 // open, Shop while there is buying left, Bringing only when all is bought and a
 // brought dish is unnamed) and wired the hero, the board row and the palette.
-// The section rail, the Sections list, Your money's Food and Drinks rows, the
+// The section rail, the Sections list, Budget's Food and Drinks rows, the
 // Ask answer and the day-before fallback still opened Shop whatever the menu
 // said. Each one is walked here, twice:
 //   menu question open          → Plan
@@ -86,11 +86,11 @@ for (const c of CASES) {
       await landsOn(page, c.want);
     });
 
-    test('Your money: the Food row and the drinks row', async ({ page }) => {
+    test('Budget: the Food row and the drinks row', async ({ page }) => {
       await boot(page, seed('e2e-door-money-' + c.want, { foodChoices: c.choices }));
       // "Drinks" is the host's word for the bar row (budget audit H, 12/5/2026).
       for (const row of ['Open Food', 'Open Drinks']) {
-        await openSectionByName(page, 'Your money');
+        await openSectionByName(page, 'Budget');
         await settled(page);
         await partSurface(page).getByRole('button', { name: row, exact: true }).first().click();
         await landsOn(page, c.want);

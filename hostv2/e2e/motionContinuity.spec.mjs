@@ -232,7 +232,7 @@ test('a list entrance plays on arrival and not on every redraw', async ({ page }
   await boot(page);
 
   // Open a sheet that carries a staggered list. Named, not indexed: the first
-  // version reached for rail index 2 and got "Your money", whose rows are
+  // version reached for rail index 2 and got "Budget", whose rows are
   // `.brow` — so it measured zero animated `.frow` and read as the gate having
   // deleted the entrance, when the entrance was fine and the probe was aimed at
   // the wrong sheet. Five of fifteen doors carry a staggered list; this is one.

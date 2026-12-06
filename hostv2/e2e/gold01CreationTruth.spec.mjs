@@ -44,8 +44,8 @@ test('GOLD-01: the real cold start preserves intent and discloses the unapplied 
   await page.getByRole('button', { name: /^Open your plan$/ }).click();
   await settled(page);
   await expect(page.getByText(`“${PROGRAM}”`, { exact: true })).toBeVisible();
-  await openSectionByName(page, 'Make it yours');
-  // Make it yours, Calls and the vendors are part pages (#417): each one's whole sheet is one tap down.
+  await openSectionByName(page, 'The moment');
+  // The moment, Calls and the vendors are part pages (#417): each one's whole sheet is one tap down.
   await openPartMore(page, 'meaning', 'All five on one page');
   await expect(page.locator('.sheet').last()).toContainText('U.S. Army');
   await expect(page.locator('.sheet').last()).toContainText(/color guard|honor guard/i);

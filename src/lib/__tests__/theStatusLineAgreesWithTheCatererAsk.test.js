@@ -29,7 +29,7 @@ test('drop-off catering, no vendor rows: the hero asks, and the status line does
   const ev = party('Drop-off catering');
   expect(asksToBookCatering(ev)).toBe(true); // premise: the hero's ask
   expect(summaryFor(ev)).not.toMatch(/Nothing is waiting on you/);
-  expect(summaryFor(ev)).toMatch(/vendors/i);
+  expect(summaryFor(ev)).toMatch(/who you’re hiring/i);
   // the ledger counts the caterer the host chose to hire
   const v = vendorItem(ev);
   expect(v).toBeTruthy();

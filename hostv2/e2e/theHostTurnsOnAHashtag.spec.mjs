@@ -1,7 +1,7 @@
 // ─── THE HOST TURNS ON AN EVENT HASHTAG, OR DOESN'T (owner ruling E, 11/16) ──
 //
 // Host-chosen and host-removable, OFF until the host turns it on, in the
-// existing identity sheet ("Make it yours" — no new tab): up to three
+// existing identity sheet ("The moment" — no new tab): up to three
 // suggestions from the event's own data, or the host's own tag, and Remove.
 // Stored on the event as `hashtag`; the printed day sheet carries it. Never a
 // claim that a tag is unused or available (board 11/16).
@@ -37,16 +37,16 @@ const openIdentity = async (page) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('?elegant=1');
   await settled(page);
-  // "Make it yours" is the identity sheet; reach it the way a host does.
-  const door = page.getByRole('button', { name: /Make it yours/ }).first();
+  // "The moment" is the identity sheet; reach it the way a host does.
+  const door = page.getByRole('button', { name: /The moment/ }).first();
   if (await door.count()) await door.click();
   else {
-    await openSectionByName(page, 'Make it yours');
+    await openSectionByName(page, 'The moment');
   }
-  // "Make it yours" opens its part page since the flip (#417); the sheet is its ⋯.
+  // "The moment" opens its part page since the flip (#417); the sheet is its ⋯.
   await openPartMore(page, 'meaning', 'All five on one page');
   await sheetSettled(page);
-  await expect(page.locator('#sheet-title')).toHaveText('Make it yours');
+  await expect(page.locator('#sheet-title')).toHaveText('The moment');
   return page.locator('[data-event-hashtag]');
 };
 

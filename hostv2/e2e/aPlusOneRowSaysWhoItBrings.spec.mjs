@@ -34,7 +34,7 @@ test('the guest row prints the party as written', async ({ page }) => {
 
 test('"Booked so far" counts hired vendors only', async ({ page }) => {
   await boot(page);
-  await openSectionByName(page, /People you/);
+  await openSectionByName(page, /Who youâre hiring/);
   // The part page's own headline (the default since 12/1/2026); from 1024 the
   // lead vendor's card docks beside it, so the page is named, not "the last
   // surface". Its sheet one tap down reads the same 3 of 7 (measured 12/2).

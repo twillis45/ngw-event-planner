@@ -79,6 +79,7 @@ import { deriveHelperResponsibilities, helperStatusLine } from './helperResponsi
 import { DAY_BEFORE_WINDOW } from './dayBefore';
 import { getVendorCOIState, coiNextAction } from './vendorIntelligence';
 import { silentVendors } from './vendorContact';
+import { SECTION_LABELS } from './sectionDirectory';
 
 const notDismissed = (event, map, id) => {
   const st = (event && event[map] && typeof event[map] === 'object') ? event[map] : {};
@@ -636,7 +637,7 @@ export const SURFACES = [
   // an emergency, the same line the risks surface above draws.
   {
     id: 'placequestions',
-    label: 'Where it happens',
+    label: SECTION_LABELS.venue,
     domain: 'venue',
     route: { tab: 'Event Details' },
     bundleTitle: (n) => `${n} things to find out`,
@@ -775,7 +776,7 @@ export const SURFACES = [
   },
   {
     id: 'lodging',
-    label: 'Where everyone stays',
+    label: SECTION_LABELS.lodging,
     domain: 'travel',
     route: { tab: 'Travel' },
     bundleTitle: (n) => `${n} lodging deadlines to watch`,

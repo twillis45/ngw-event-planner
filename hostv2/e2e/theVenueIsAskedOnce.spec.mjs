@@ -103,7 +103,7 @@ test.describe('the old Venue sheet (?parts=old)', () => {
     // The Venue sheet, from the section list (the board's duplicate "Name the
     // venue" row is gone — one place to answer it on the board itself).
     // Venue is a part page (the default since 12/1/2026); its field is its own.
-    await openSectionByName(page, 'Venue');
+    await openSectionByName(page, 'Where it happens');
     const box = partSurface(page).locator('input[data-venue-field]:visible').first();
     await box.click(); await page.keyboard.type('House of Blues Anaheim', { delay: 5 });
     await box.locator('xpath=../..').getByRole('button', { name: 'Save' }).click();

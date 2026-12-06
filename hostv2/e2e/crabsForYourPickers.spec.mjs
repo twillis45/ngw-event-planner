@@ -34,8 +34,8 @@ const boot = async (page) => {
 };
 
 const openCrabs = async (page) => {
-  await openSectionByName(page, 'The crab order');
-  const sheet = page.getByRole('dialog', { name: 'The crab order' });
+  await openSectionByName(page, 'Crab order');
+  const sheet = page.getByRole('dialog', { name: 'Crab order' });
   await expect(sheet).toBeVisible();
   return sheet;
 };

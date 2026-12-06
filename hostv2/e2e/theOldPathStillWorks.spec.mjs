@@ -54,7 +54,7 @@ const dateDoor = async (page) => {
 //        the save, the stored read-back, the plan]
 const PARTS = {
   venue: {
-    open: door('Venue'), title: 'Venue',
+    open: door('Where it happens'), title: 'Where it happens',
     save: async (page) => {
       await sheet(page).getByRole('textbox').first().fill('Lakeside Pavilion');
       await sheet(page).getByRole('button', { name: 'Save', exact: true }).click();
@@ -71,12 +71,12 @@ const PARTS = {
     saved: (e) => (e.foodAdd || []).some((x) => x.name === 'Paper lanterns'),
   },
   money: {
-    open: door('Your money'), title: 'Your money',
+    open: door('Budget'), title: 'Budget',
     save: async (page) => { await sheet(page).getByRole('button', { name: /^Plan with \$/ }).click(); },
     saved: (e) => Number(e.totalBudget) > 0,
   },
   vendors: {
-    open: door('People you’re hiring'), title: 'People you’re hiring',
+    open: door('Who you’re hiring'), title: 'Who you’re hiring',
     save: async (page) => { await sheet(page).getByRole('button', { name: 'Add', exact: true }).first().click(); },
     saved: (e) => (e.vendors || []).length === 1,
   },
@@ -115,7 +115,7 @@ const PARTS = {
     saved: (e) => Object.keys(e.riskStatus || {}).length === 1,
   },
   meaning: {
-    open: door('Make it yours'), title: 'Make it yours',
+    open: door('The moment'), title: 'The moment',
     save: async (page) => {
       await sheet(page).getByRole('textbox').first().fill('Rosa, turning forty');
       await sheet(page).getByRole('button', { name: 'Save it' }).click();

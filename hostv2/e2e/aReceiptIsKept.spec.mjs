@@ -48,13 +48,13 @@ const reads = async (loc) => { const c = await contrastOf(loc); expect(c.ratio, 
 const cents = (n) => Math.round(n * 100);
 const runCents = (ev, ids) => ids.reduce((t, id) => t + cents((ev.foodLocked || {})[id] || 0), 0);
 const items = (n) => `${n} ${n === 1 ? 'item' : 'items'}`;
-// Your money's spent sheet, where the receipt cards are.
+// Budget's spent sheet, where the receipt cards are.
 const openMoney = async (page) => {
   for (let i = 0; i < 3 && await page.locator('.sheet[role="dialog"], [data-parts-kit]').count(); i++) {
     await page.evaluate(() => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); });
     await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   }
-  await openSectionByName(page, 'Your money', { settle: 700 });
+  await openSectionByName(page, 'Budget', { settle: 700 });
   const kit = page.locator('[data-parts-kit="money"]');
   const fold = kit.locator('[data-path-fold] button');
   if (await fold.count() && (await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
@@ -180,7 +180,7 @@ test('R6: a total below what she typed is refused in plain words, and Save stays
   await expect(card).toContainText(`Covered ${items(n)}`);
 });
 
-test('R4: Your money lists the receipt; Edit re-shares it, Delete puts the lines back, each with Undo', async ({ page }) => {
+test('R4: Budget lists the receipt; Edit re-shares it, Delete puts the lines back, each with Undo', async ({ page }) => {
   const sheet = await boot(page);
   await doneAt(page, sheet, 'Butcher');
   await sheet.locator('[data-run-receipt]').click();

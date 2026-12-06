@@ -1,6 +1,6 @@
 // ─── WAVE 2 GROUP C3: MAKE IT YOURS HAS ITS PAGE ─────────────────────────────
 // (Wave 2 spec §5, C3; owner approved the renders 12/2/2026: "Approved, keep
-// protocol one tap down".) Behind ?parts=new, Make it yours opens as a part
+// protocol one tap down".) Behind ?parts=new, The moment opens as a part
 // page: the headline is who it's for once she's said ("For Wanda Mundy"), and
 // before that "What matters most about this one?" (owner, 12/2/2026: host
 // speak, not "What are we really protecting?"). One question at a time in one
@@ -22,7 +22,7 @@ const PLANS = {
   fresh: { ...BASE, id: 'mi-fresh' },
   partial: { ...BASE, id: 'mi-part', honoree: 'Dana Reyes', meaning_why: 'Twenty-two years teaching fourth grade at Maple Street' },
 };
-const DOOR = 'Make it yours';
+const DOOR = 'The moment';
 const WHAT = 'What matters most about this one?';
 const SAVED = 'Saved. Your plan keeps this front and center.';
 

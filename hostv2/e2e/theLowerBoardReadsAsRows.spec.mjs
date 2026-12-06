@@ -66,7 +66,7 @@ for (const vp of [[390, 844, true], [834, 1194, true], [1440, 900, false]]) {
     }
     // A vendor row opens that vendor.
     await block.locator('[data-who-group="vendors"] [data-who-row]').first().click();
-    await expect(page.locator('#sheet-title')).toHaveText('People you’re hiring');
+    await expect(page.locator('#sheet-title')).toHaveText('Who you’re hiring');
     await ctx.close();
   });
 }

@@ -113,7 +113,7 @@ const readColumn = (page) =>
 // "Where everyone stays" is the authored string, is what the plan-parts list
 // has always shown for the same fact, and is the product's plain-host phrasing
 // (`lodging` is the mild trade word). One vocabulary per fact, UX_08.
-const PARTS = ['Date & time', 'Where it happens', 'Venue address', 'Guests', 'Food', 'Where everyone stays', 'Budget'];
+const PARTS = ['Date & time', 'Where it happens', 'Venue address', 'Guests & invite', 'Food, drinks & supplies', 'Where everyone stays', 'Budget'];
 
 test.describe('the stat column carries the named set', () => {
   // THE OLD DESKTOP BOARD'S STAT COLUMN, ONE RELEASE MORE (owner, 12/1/2026):

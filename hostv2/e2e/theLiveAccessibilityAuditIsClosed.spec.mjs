@@ -137,7 +137,7 @@ for (const [label, vp, query] of [['?shell=old', PHONE, '&shell=old'], ['default
 }
 
 // ── 4. The booking-status pill is a 44-tall target at 390 ────────────────────
-test('4. default shell at 390, People you’re hiring: each booking-status pill hit-tests 44 tall', async ({ page }) => {
+test('4. default shell at 390, Who you’re hiring: each booking-status pill hit-tests 44 tall', async ({ page }) => {
   await sample(page, PHONE, 'light');
   // The cards are one tap down from the part page (openVendorCards).
   await openVendorCards(page);

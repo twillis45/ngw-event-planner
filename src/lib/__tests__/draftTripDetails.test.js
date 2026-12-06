@@ -50,7 +50,7 @@ test('missing pieces are left out and named to the host, never filled in', () =>
   expect(d.body).not.toContain('Biscuit Love');
   expect(d.body).not.toMatch(/each|share|owe/i);
   expect(d.notice).toContain('No stay booked yet — add it in Where everyone stays.');
-  expect(d.notice).toContain('Nothing booked to do together yet — add it in People you’re hiring.');
+  expect(d.notice).toContain('Nothing booked to do together yet — add it in Who you’re hiring.');
   expect(d.notice).toContain('No costs split yet — add them in Split the costs.');
 });
 

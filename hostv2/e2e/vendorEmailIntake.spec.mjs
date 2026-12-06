@@ -20,9 +20,9 @@ const boot = async (page) => {
   });
   await page.goto('?elegant=1');
   await settled(page);
-  const rail = page.locator('.srail-row', { hasText: /People you/ });
-  if (await rail.count()) { await openSectionByName(page, /People you/); } else {
-    await openSectionByName(page, /People you/);
+  const rail = page.locator('.srail-row', { hasText: /Who youâre hiring/ });
+  if (await rail.count()) { await openSectionByName(page, /Who youâre hiring/); } else {
+    await openSectionByName(page, /Who youâre hiring/);
   }
   await openVendorCards(page);   // the cards are one tap down from the vendors page (#417)
   await settled(page);

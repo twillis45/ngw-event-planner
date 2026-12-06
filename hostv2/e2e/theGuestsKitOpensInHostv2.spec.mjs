@@ -34,7 +34,7 @@ const kit = (page) => page.locator('[data-guests-kit]');
 test('with the switch on, Guests is the kit: one question at a time, saved through hostv2 — 390x844', async ({ page }) => {
   await boot(page, BASE);
   await expect(kit(page)).toBeVisible();
-  await expect(kit(page).locator('h1.lt')).toHaveText('Guests');
+  await expect(kit(page).locator('h1.lt')).toHaveText('Guests & invite');
   await expect(kit(page).locator('h2.gk-q')).toHaveText('Can guests bring someone?');
   await kit(page).getByRole('button', { name: 'Yes, plus-ones are welcome' }).click();
   // The next question, and hostv2's own line with its Undo, on the screen: in

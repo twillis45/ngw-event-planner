@@ -116,7 +116,7 @@ for (const theme of ['dark', 'light']) {
     assertRows(rows, theme, 'welcome');
   });
 
-  test(`steel-filled labels on the board, Guests and Your money meet the floor (${theme})`, async ({ page }) => {
+  test(`steel-filled labels on the board, Guests and Budget meet the floor (${theme})`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.addInitScript((e) => {
       if (localStorage.getItem('ngw-hostv2-last-event')) return;
@@ -133,9 +133,9 @@ for (const theme of ['dark', 'light']) {
     const board = await page.evaluate(measure, [STEEL, null]);
     assertRows(board, theme, 'board');
     all.push(...board);
-    await openSectionByName(page, 'Your money', { settle: 800 });
+    await openSectionByName(page, 'Budget', { settle: 800 });
     const money = await page.evaluate(measure, [STEEL, '.sheet']);
-    assertRows(money, theme, 'Your money');
+    assertRows(money, theme, 'Budget');
     all.push(...money);
     // Guests is the Guests kit (G2c-2c): its steel-filled label is its one
     // bottom button (.gk .primary), measured in the kit's layer.

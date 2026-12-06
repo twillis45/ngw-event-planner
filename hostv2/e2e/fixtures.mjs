@@ -792,7 +792,7 @@ export const heroButtons = (page, sel = '') => page.locator(`.escreen.on button$
 export const openVendorCards = async (page, opts = {}) => {
   const timeout = opts.timeout || 8000;
   if (await page.locator('#sheet-title', { hasText: /hiring/i }).count()) return;
-  if (!(await page.locator('[data-parts-kit="vendors"]').count())) await openSectionByName(page, /People you/, opts);
+  if (!(await page.locator('[data-parts-kit="vendors"]').count())) await openSectionByName(page, /Who youâre hiring/, opts);
   await openPartMore(page, 'vendors', 'Everyone, card by card', opts);
   await expect(page.locator('#sheet-title')).toHaveText(/hiring/i, { timeout });
   await page.waitForTimeout(opts.settle == null ? 400 : opts.settle);
@@ -814,13 +814,13 @@ export const openPartMore = async (page, part, label, opts = {}) => {
   const esc = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   await page.locator(`[data-more="${part}"]`).getByRole('button', { name: new RegExp('^' + esc) }).first().click({ timeout });
 };
-// THE MONEY SHEET IS ONE TAP DOWN TOO: "Your money" opens its part page, and
+// THE MONEY SHEET IS ONE TAP DOWN TOO: "Budget" opens its part page, and
 // the old sheet (spoken for, actually spent, the records that disagree and
 // which line, Log a payment, Expected costs) is its ⋯ "Everything on one page"
 // (test/partFeatureMap.json, money). A no-op past the walk on ?parts=old.
 export const openMoneySheet = async (page, opts = {}) => {
   const timeout = opts.timeout || 8000;
-  if (!(await page.locator('[data-parts-kit="money"]').count())) await openSectionByName(page, 'Your money', opts);
+  if (!(await page.locator('[data-parts-kit="money"]').count())) await openSectionByName(page, 'Budget', opts);
   await openPartMore(page, 'money', 'Everything on one page', opts);
   await page.locator('.sheet').last().waitFor({ state: 'visible', timeout });
   await sheetSettled(page);

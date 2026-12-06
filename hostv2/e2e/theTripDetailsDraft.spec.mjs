@@ -58,7 +58,7 @@ test('what is missing is left out and named to the host', async ({ page }) => {
   expect(body).not.toContain('Maybe Cabin');
   expect(body).not.toMatch(/share|each/i);
   await expect(sheet).toContainText('No stay booked yet — add it in Where everyone stays.');
-  await expect(sheet).toContainText('Nothing booked to do together yet — add it in People you’re hiring.');
+  await expect(sheet).toContainText('Nothing booked to do together yet — add it in Who you’re hiring.');
   await expect(sheet).toContainText('No costs split yet — add them in Split the costs.');
 });
 

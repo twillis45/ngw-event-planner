@@ -56,7 +56,7 @@ test('a missing place opens hostv2’s own Venue sheet, and Back returns to the 
   await kit(page).locator('[data-gap="place"]').getByRole('button', { name: 'Look it up' }).click();
   // Venue is a part page (the default since 12/1/2026); partTitle reads its
   // heading, or the old sheet's under ?parts=old.
-  await expect(partTitle(page)).toHaveText('Venue');
+  await expect(partTitle(page)).toHaveText('Where it happens');
   await expect(kit(page)).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-guests-kit="invite"]')).toBeVisible();

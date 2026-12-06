@@ -30,9 +30,9 @@ const boot = async (page) => {
 };
 
 const openVendors = async (page) => {
-  const rail = page.locator('.srail-row', { hasText: /People you/ });
-  if (await rail.count()) { await openSectionByName(page, /People you/); } else {
-    await openSectionByName(page, /People you/);
+  const rail = page.locator('.srail-row', { hasText: /Who youâre hiring/ });
+  if (await rail.count()) { await openSectionByName(page, /Who youâre hiring/); } else {
+    await openSectionByName(page, /Who youâre hiring/);
   }
   // The vendors are a part page (the default since 12/1/2026); the cards and
   // their lens toolbar are its "Everyone, card by card", one tap down (flip
@@ -174,7 +174,7 @@ test.describe('lens chips state the truth about their rows', () => {
     }, VENDORS);
     await page.goto('?elegant=1');
     await settled(page);
-    await openSectionByName(page, 'People you', { settle: 600 });
+    await openSectionByName(page, 'Who youâre hiring', { settle: 600 });
     await openVendorCards(page);   // the cards are one tap down on the part page (C3)
     await settled(page);
 

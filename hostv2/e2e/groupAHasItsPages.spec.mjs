@@ -22,7 +22,7 @@ const PLANS = {
     { id: 'c', name: 'Uncle Ray', category: 'Grill', isInformal: true },
   ] },
 };
-const VENDORS = 'People you’re hiring';
+const VENDORS = 'Who you’re hiring';
 const CALLS = 'Calls to make';
 
 const boot = async (page, [w, h, shell], ev, flag = true) => {

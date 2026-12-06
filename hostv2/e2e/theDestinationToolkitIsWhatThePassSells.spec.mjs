@@ -115,7 +115,7 @@ test.describe('no pass held: each surface the pass sells is teased with the pass
   // on tap. On a locked trip the Venue sheet's door now says what it opens.
   test('?parts=old: the Venue sheet’s stay door says it comes with the Pass, and opens the locked sheet', async ({ page }) => {
     await bootShell(page, { ...LOCKED, venue: 'House of Blues Anaheim', venueKind: 'venue' }, { path: '?elegant=1&parts=old' });
-    await openSectionByName(page, 'Venue');
+    await openSectionByName(page, 'Where it happens');
     const row = page.locator('[data-venue-stay]');
     await expect(row.getByRole('button', { name: 'Find places near the party' })).toHaveCount(0);
     await row.getByRole('button', { name: 'Where everyone stays — with the Pass', exact: true }).click();
@@ -127,7 +127,7 @@ test.describe('no pass held: each surface the pass sells is teased with the pass
   // it comes with the Pass, never promises a search, and opens the locked sheet.
   test('part pages: the Venue page’s stay row says it comes with the Pass, and opens the locked sheet', async ({ page }) => {
     await bootShell(page, { ...LOCKED, venue: 'House of Blues Anaheim', venueKind: 'venue' });
-    await openSectionByName(page, 'Venue');
+    await openSectionByName(page, 'Where it happens');
     const row = await venuePageRows(page);
     await expect(row).toContainText('Where everyone stays — with the Pass');
     await expect(row).not.toContainText('Find places');
@@ -161,13 +161,13 @@ for (const [label, stamp, held] of [['pass held', LOCKED, true], ['stamped free 
 
     test('?parts=old: the Venue sheet’s stay door still promises the search it opens', async ({ page }) => {
       await bootShell(page, { ...stamp, venue: 'House of Blues Anaheim', venueKind: 'venue' }, { held, path: '?elegant=1&parts=old' });
-      await openSectionByName(page, 'Venue');
+      await openSectionByName(page, 'Where it happens');
       await expect(page.locator('[data-venue-stay]').getByRole('button', { name: 'Find places near the party' })).toBeVisible();
     });
 
     test('part pages: the Venue page’s stay row promises the search it opens', async ({ page }) => {
       await bootShell(page, { ...stamp, venue: 'House of Blues Anaheim', venueKind: 'venue' }, { held });
-      await openSectionByName(page, 'Venue');
+      await openSectionByName(page, 'Where it happens');
       const row = await venuePageRows(page);
       await expect(row).toContainText('Find places near the party');
       await expect(row).not.toContainText('with the Pass');

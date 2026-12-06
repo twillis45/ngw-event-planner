@@ -4,7 +4,7 @@
 // ?theme=light into the address bar. No control existed anywhere in the app,
 // which the host found by asking where the switch was.
 //
-// The row lives in You & settings, beside Sound. NOT under "Make it yours" —
+// The row lives in You & settings, beside Sound. NOT under "The moment" —
 // that surface is the meaning of the EVENT, and a display setting is not part
 // of a host's story about their day.
 //

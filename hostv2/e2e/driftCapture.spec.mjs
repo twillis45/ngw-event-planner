@@ -36,7 +36,7 @@ test('NGW — current mobile surfaces', async ({ page }) => {
   await page.screenshot({ path: `${OUT}/ngw-mobile-2-wherestand.png` });
 
   // Into the food plan, where the ice recommendation lives.
-  const food = page.getByRole('button', { name: /Open the food plan|Decide what you.re serving|Food — still open/i });
+  const food = page.getByRole('button', { name: /Open the food plan|Decide what you.re serving|Food, drinks & supplies — still open/i });
   if (await food.count()) {
     await food.first().click();
     await page.waitForTimeout(1400);

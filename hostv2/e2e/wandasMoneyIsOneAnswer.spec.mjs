@@ -2,7 +2,7 @@
 //
 // The Wanda sample (ev-x-wanda): nine budget lines summing to $5,000, Semper
 // Catering Co. quoted at $1,500, an Open Bar line of $700.
-//   P0-6   the board said "Budget set · $5,000 · handled" while Your money
+//   P0-6   the board said "Budget set · $5,000 · handled" while Budget
 //          proposed "A number to plan around $13,600 · Use $13,600".
 //   P0-15  the Spread priced catering as a per-guest band beside the quote, and
 //          After read "$3,410 of headroom" over "Expected total $5,263 ·
@@ -24,7 +24,7 @@ const boot = async (page) => {
   await settled(page);
 };
 
-test('Your money shows the budget her lines set, not a proposal', async ({ page }) => {
+test('Budget shows the budget her lines set, not a proposal', async ({ page }) => {
   await boot(page);
   await openMoneySheet(page);
   const sheet = page.locator('.sheet').last();

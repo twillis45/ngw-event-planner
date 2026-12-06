@@ -20,9 +20,9 @@ const EV = {
 // Every part page the kit has (PART_TITLE in src/PartsKitV2.jsx), by the title
 // its section row carries.
 const PARTS = [
-  ['food', /Food, drinks & supplies/], ['venue', /^Venue/], ['money', /Your money/], ['vendors', /People you.re hiring/],
+  ['food', /Food, drinks & supplies/], ['venue', /^Where it happens/], ['money', /Budget/], ['vendors', /Who you.re hiring/],
   ['calls', /Calls to make/], ['checklist', /Your checklist/], ['date', /Date & time/], ['space', /Space, seats & helpers/],
-  ['seating', /Who sits where/], ['risks', /What could go wrong/], ['meaning', /Make it yours/],
+  ['seating', /Who sits where/], ['risks', /What could go wrong/], ['meaning', /The moment/],
 ];
 
 const boot = async (page) => {

@@ -18,6 +18,7 @@
 // figure is an estimate, "($N est.)" when part of it is.
 import { expectedHeadroom } from './budgetCopy';
 import { formatCurrency, roundCurrency } from './currency';
+import { PART_LABELS } from './sectionDirectory';
 
 const fmt = (n) => formatCurrency(Math.abs(Number(n) || 0));
 const num = (n) => Number(n) || 0;
@@ -49,7 +50,7 @@ export function moneyPartKind(c) {
   switch (c.label) {
     case 'Supplies': return 'supplies';
     case 'Rentals': return 'space';
-    case 'Crab order': return 'crabs';
+    case PART_LABELS.crabs: return 'crabs';
     case 'Lodging': return 'lodging';
     case 'Bar / Beverage': return 'drinks';
     default: return 'food';

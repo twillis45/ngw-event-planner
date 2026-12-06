@@ -28,7 +28,7 @@ for (const shell of ['', '&shell=new']) {
     }, EV);
     await page.goto('?elegant=1&parts=new' + shell);
     await settled(page);
-    await openSectionByName(page, 'People you’re hiring', { settle: 900 });
+    await openSectionByName(page, 'Who you’re hiring', { settle: 900 });
     const kit = page.locator('[data-parts-kit="vendors"]');
     await kit.locator('[data-part-rows="vendors"] [data-row="vendor-b"]').click();
     const card = page.locator('.sheet[role="dialog"] .vcard.open');

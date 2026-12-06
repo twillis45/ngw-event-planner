@@ -76,7 +76,7 @@ test('the "Mid-range $…" tier and the Space rows are big enough to tap', async
   }, FG);
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Your money');
+  await openSectionByName(page, 'Budget');
   await settled(page);
   // The INLINE path to the band's middle. It was a "Use $300 and trim" link;
   // since the owner's 11/24/2026 copy ruling it is the "Mid-range $300" tier in

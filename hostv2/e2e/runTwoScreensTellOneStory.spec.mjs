@@ -42,7 +42,7 @@ test('R2-10: an address is a place — no "No venue named yet" under it', async 
 
 test('R2-11: a vendor deadline on an event planned today is not "overdue", and never ISO', async ({ page }, testInfo) => {
   test.skip(!RAIL.test(testInfo.project.name), 'rail viewports');
-  await open(page, 'People you');
+  await open(page, 'Who youâre hiring');
   const t = await sheetText(page);
   expect(t).not.toMatch(/overdue/i);
   expect(t).not.toMatch(/\d{4}-\d{2}-\d{2}/);
@@ -61,7 +61,7 @@ test('R2-17/18: Ask speaks the expected total and never says "crab" on a game ni
 
 test('R2-20: "$650" is a price; $1,000,000 is asked about once, then kept', async ({ page }, testInfo) => {
   test.skip(!RAIL.test(testInfo.project.name), 'rail viewports');
-  await open(page, 'People you');
+  await open(page, 'Who youâre hiring');
   await page.getByText('Unnamed').first().click();
   const pay = page.getByLabel('What you agreed to pay').first();
   const cost = () => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].vendors[0].cost);

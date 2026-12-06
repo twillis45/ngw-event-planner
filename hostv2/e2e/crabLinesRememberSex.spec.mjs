@@ -1,7 +1,7 @@
 // ─── CRAB LINES REMEMBER MALE OR FEMALE (owner, 12/5/2026) ───────────────────
 //
 // "We regressed used to be able to mix and match male female sizes and
-// quanties." The crab order's male/female buttons only ever copied a price into
+// quanties." Crab order's male/female buttons only ever copied a price into
 // the add form: the line forgot which was picked, so "2 dozen large male" and
 // "1 half bushel large female" both read as plain "large". Each line now keeps
 // its sex: from the price button, or from the form's own Male / Female / Either.
@@ -28,8 +28,8 @@ const boot = async (page) => {
 };
 
 const openCrabs = async (page) => {
-  await openSectionByName(page, 'The crab order');
-  const sheet = page.getByRole('dialog', { name: 'The crab order' });
+  await openSectionByName(page, 'Crab order');
+  const sheet = page.getByRole('dialog', { name: 'Crab order' });
   await expect(sheet).toBeVisible();
   return sheet;
 };

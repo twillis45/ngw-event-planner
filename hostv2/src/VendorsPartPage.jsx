@@ -15,10 +15,12 @@ import { VENDORS_PART, vendorsPathState } from '@app/lib/partPaths';
 import { vendorDepositOwed } from '@app/lib/workstreams';
 import { vendorsEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { raiseCounts } from '@app/lib/surfaceRegistry';
+import { SECTION_LABELS } from '@app/lib/sectionDirectory';
 import { engineGo } from './partsEngine.js';
 import { partPathFor } from './partPathFor.js';
 
-export const VENDORS_TITLE = 'People you’re hiring';
+// The page's name is the part's (owner, 12/6/2026), from the one directory.
+export const VENDORS_TITLE = SECTION_LABELS.vendors;
 // "A, B and C" — the roles as the playbook names them.
 const listed = (xs) => (xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);
 
@@ -92,7 +94,7 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
       // with no eyebrow over it (owner's iPad review, 12/4/2026: "Who you’ve hired /
       // No one hired yet / No vendors on this event yet." said one thing three times).
       hero={need ? { label: 'Booked so far', figure: s.booked + ' of ' + need } : { figure: vendorsEmptyHeadline().figure }}
-      heading="Who you’re hiring, start to finish" path={path}
+      heading={VENDORS_TITLE + ', start to finish'} path={path}
       tap={tap} go={go} after={after} moreTitle={VENDORS_TITLE}
       more={[[
         { key: 'everyone', label: 'Everyone, card by card', sub: 'Status, contact, the day, money and paperwork', go: a.vendors },

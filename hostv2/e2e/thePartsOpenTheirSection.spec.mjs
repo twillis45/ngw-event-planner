@@ -36,7 +36,7 @@ const part = (page, name) => page.locator('#whats-counted [data-plan-part]', { h
 test('a handled part opens its section: Date & time, Where it happens, Guests', async ({ browser }) => {
   test.setTimeout(90_000);
   const { ctx, page } = await boot(browser);
-  for (const [name, sheetText] of [['Date & time', /date/i], ['Where it happens', /venue|where/i], ['Guests', /guests/i]]) {
+  for (const [name, sheetText] of [['Date & time', /date/i], ['Where it happens', /venue|where/i], ['Guests & invite', /guests/i]]) {
     await openPanel(page);
     const row = part(page, name);
     await expect(row, name).toContainText('handled');

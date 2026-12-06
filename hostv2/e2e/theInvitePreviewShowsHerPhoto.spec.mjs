@@ -32,14 +32,14 @@ const EV = {
   vendors: [], budget: [], timeline: [], guests: [],
 };
 
-// With ?parts=new Make it yours is its own page (Wave 2 group C3, owner-approved
+// With ?parts=new The moment is its own page (Wave 2 group C3, owner-approved
 // 12/2/2026); the old sheet, and its "Invite page message" row, is one tap down:
 // More, then All five on one page (as theInviteDesignDoorOpensTheKit reaches it).
 const openInvitePageMessage = async (page) => {
-  await openSectionByName(page, 'Make it yours', { settle: 700 });
+  await openSectionByName(page, 'The moment', { settle: 700 });
   await page.locator('[data-parts-kit="meaning"]').getByRole('button', { name: 'More' }).click();
   await page.locator('[data-more] [data-row="all"]').click();
-  await expect(page.locator('#sheet-title')).toHaveText('Make it yours');
+  await expect(page.locator('#sheet-title')).toHaveText('The moment');
   await page.getByRole('button', { name: /Invite page message/ }).first().click();
 };
 

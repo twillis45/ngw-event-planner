@@ -10,8 +10,8 @@
 // Measured 11/21/2026 on the batch-3 bundle: no sheet rendered two, at any of
 // the seven matrix sizes, for either fixture — the audit's own per-surface
 // counts (rounds 1 and 2) never exceeded one either. This is the guard that
-// keeps it so. Red-proofed: "Change" beside "Use $2,200" in Your money turned
-// from .mini into .cta fails it with "Your money: Use $2,200 | Change".
+// keeps it so. Red-proofed: "Change" beside "Use $2,200" in Budget turned
+// from .mini into .cta fails it with "Budget: Use $2,200 | Change".
 import { test, expect, settled, sheetSettled, openSectionByName, dateIn, partSurface, partTitle, goToStage } from './fixtures.mjs';
 import { OWN, MOMENTS } from './theDayStageFixture.mjs';
 

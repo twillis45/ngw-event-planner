@@ -224,7 +224,7 @@ for (const vp of [[390, 844], [1194, 834]]) {
 for (const [vp, door] of [[[834, 1194], 'ribbon'], [[1194, 834], 'chip']]) {
   const handled = (page) => (door === 'ribbon'
     ? page.locator('[data-tt-ribbon] [data-part="headcount"]')
-    : page.locator('[aria-label^="Guests — handled"]').first());
+    : page.locator('[aria-label^="Guests & invite — handled"]').first());
   // The "Guests — handled" chip is the old shell's board at 1194. On the
   // default shell the Guests door opening the kit is "the Guests door's Send is
   // the new sheet" above.

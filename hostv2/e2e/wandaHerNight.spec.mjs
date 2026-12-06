@@ -7,7 +7,7 @@
 //   P0-5  "Where everyone stays" opens her stays, not an empty demo
 //   P0-14 Space does not ask for the address the board calls settled
 //   P1-2  the Venue sheet does not re-ask "home or venue" for a booked hall
-//   P1-9  Make it yours opens on her story and meaning
+//   P1-9  The moment opens on her story and meaning
 //   P1-15 no risk asks for the dress code she set
 //   Ceremony: asked once (owner, "Ask once"); Surprise: marked rows (owner)
 import { test, expect, settled, openSectionByName, partSurface, openPartMore } from './fixtures.mjs';
@@ -119,7 +119,7 @@ test('P0-14: Space does not ask for an address the board calls handled', async (
 
 test('P1-2: the Venue sheet does not re-ask about a booked hall, and Save is not lit', async ({ page }) => {
   await openWanda(page);
-  await openSectionByName(page, 'Venue');
+  await openSectionByName(page, 'Where it happens');
   // A part page (the default since 12/1/2026); the whole sheet is its ⋯.
   await openPartMore(page, 'venue', 'Everything on one page');
   await settled(page);
@@ -129,10 +129,10 @@ test('P1-2: the Venue sheet does not re-ask about a booked hall, and Save is not
   await expect(sheet.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
 });
 
-test('P1-9: Make it yours opens on her story and meaning', async ({ page }) => {
+test('P1-9: The moment opens on her story and meaning', async ({ page }) => {
   await openWanda(page);
-  await openSectionByName(page, 'Make it yours');
-  // "Make it yours" opens its part page since the flip (#417); the sheet is its ⋯.
+  await openSectionByName(page, 'The moment');
+  // "The moment" opens its part page since the flip (#417); the sheet is its ⋯.
   await openPartMore(page, 'meaning', 'All five on one page');
   await settled(page);
   const sheet = partSurface(page);

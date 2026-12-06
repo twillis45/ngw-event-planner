@@ -424,11 +424,11 @@
    "where": "G63 (owner ruling 11/19/2026): the stay row says what its tap opens. On a trip without the Pass it reads 'Where everyone stays — with the Pass'; open, it names the search ('Find places near the party' / 'Find places to stay')",
    "anchor": {
     "file": "src/HostShellV2.jsx",
-    "contains": "destinationLocked(event) ? 'Where everyone stays — with the Pass'"
+    "contains": "destinationLocked(event) ? SECTION_LABELS.lodging + ' — with the Pass'"
    },
    "reach": {
     "file": "src/PartsKitV2.jsx",
-    "contains": "a.stayLocked ? 'Where everyone stays — with the Pass'"
+    "contains": "a.stayLocked ? SECTION_LABELS.lodging + ' — with the Pass'"
    }
   },
   {

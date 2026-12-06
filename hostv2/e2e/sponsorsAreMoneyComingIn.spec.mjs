@@ -2,7 +2,7 @@
 //
 // PTA's "Ask local businesses to sponsor…" opens the draft sheet on "The
 // sponsor ask"; "Thank the sponsors…" opens "Money coming in · sponsors" in
-// Your money: add a business, amount and what their name goes on; Mark
+// Budget: add a business, amount and what their name goes on; Mark
 // received, Mark thanked; Draft their report. Pledged vs in hand, never spend.
 // Jest twin: src/lib/__tests__/sponsorsAreMoneyComingIn.test.js.
 import { test, expect, settled, sheetSettled, dateIn, openSectionByName, checklistStepAction, openAllPhases } from './fixtures.mjs';
@@ -50,7 +50,7 @@ test('the ask drafts; the sponsor list records pledges, receipts and thanks, apa
   await sheetSettled(page);
   await (await rowBtn(page, 'Open your sponsors')).click();
   await sheetSettled(page);
-  await expect(page.locator('#sheet-title')).toHaveText('Your money');
+  await expect(page.locator('#sheet-title')).toHaveText('Budget');
   const list = page.locator('.sheet').last().locator('[data-sponsors]');
   await expect(list).toBeInViewport();
   const add = async (business, amount, recognition) => {

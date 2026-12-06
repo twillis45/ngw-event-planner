@@ -3,7 +3,7 @@
 // After "Cash/limited bar", Calls to make asks what the host still puts out.
 // The options are built from the playbook's real drink lines (no "Bartender
 // only"), the card says the budget moves (never "nothing else changes"), and
-// Your money's "Bar / Beverage" line follows the answer.
+// Budget's "Bar / Beverage" line follows the answer.
 // Jest twin: src/lib/__tests__/aCashBarAsksWhatTheHostStillCovers.test.js.
 import { test, expect, settled, sheetSettled, dateIn, openSectionByName, openPartMore, openMoneySheet, partSurface } from './fixtures.mjs';
 

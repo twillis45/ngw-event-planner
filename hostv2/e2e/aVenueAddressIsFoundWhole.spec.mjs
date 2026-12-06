@@ -50,7 +50,7 @@ const seed = async (page, lookup) => {
 };
 
 const typeInVenue = async (page, text) => {
-  await openSectionByName(page, 'Venue');
+  await openSectionByName(page, 'Where it happens');
   // Venue is a part page (#417); its whole sheet is ⋯ "Everything on one page". No-op on ?parts=old.
   await openPartMore(page, 'venue', 'Everything on one page');
   const box = page.locator('.sheet input[data-venue-field]:visible').first();

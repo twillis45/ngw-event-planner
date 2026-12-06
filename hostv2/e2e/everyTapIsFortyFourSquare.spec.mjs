@@ -185,7 +185,7 @@ test.describe('the controls audit 2 measured under 44 (390, touch)', () => {
     found.push(...await judge(page, '.sheet', '.rtool-lens .chip, .rtool-q'));
     // People you're hiring is a part page (the default since 12/1/2026); the
     // conflict bar is on its cards, ⋯ "Everyone, card by card" (openVendorCards).
-    await openSectionByName(page, 'People you’re hiring', { settle: 800 });
+    await openSectionByName(page, 'Who you’re hiring', { settle: 800 });
     await openVendorCards(page);
     await sheetSettled(page);
     found.push(...await judge(page, '.sheet', '.conflictbar'));

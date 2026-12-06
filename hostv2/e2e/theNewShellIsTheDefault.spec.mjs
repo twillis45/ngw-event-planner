@@ -23,7 +23,7 @@ const boot = async (page, w, h, q) => {
   await page.goto(q);
   await settled(page);
 };
-// Your money's door, wherever the shell keeps it: Your plan's row on the
+// Budget's door, wherever the shell keeps it: Your plan's row on the
 // phone's new shell, the side list on the iPad's, the section list otherwise.
 const openMoney = async (page) => {
   const tab = page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true });
@@ -34,7 +34,7 @@ const openMoney = async (page) => {
   }
   const side = page.locator('[data-shell-side] [data-side-section="budget"]');
   if (await side.count() && await side.isVisible()) { await side.click(); return; }
-  await openSectionByName(page, 'Your money', { settle: 700 });
+  await openSectionByName(page, 'Budget', { settle: 700 });
 };
 
 for (const [w, h] of [[390, 844], [1194, 834]]) {
@@ -57,7 +57,7 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
     await expect(page.locator('[data-shell-side]')).toHaveCount(0);
     if (w === 390) await expect(page.locator('[data-tt-bar]')).toBeVisible();
     await openMoney(page);
-    await expect(page.locator('#sheet-title')).toHaveText('Your money', { timeout: 8000 });
+    await expect(page.locator('#sheet-title')).toHaveText('Budget', { timeout: 8000 });
     await expect(page.locator('[data-parts-kit]')).toHaveCount(0);
   });
 
@@ -71,7 +71,7 @@ for (const [w, h] of [[390, 844], [1194, 834]]) {
     await settled(page);
     await expect(page.locator(w === 390 ? '[data-shell-tabs]' : '[data-shell-side]')).toBeVisible();
     await openMoney(page);
-    await expect(page.locator('#sheet-title')).toHaveText('Your money', { timeout: 8000 });
+    await expect(page.locator('#sheet-title')).toHaveText('Budget', { timeout: 8000 });
     await expect(page.locator('[data-parts-kit]')).toHaveCount(0);
   });
 

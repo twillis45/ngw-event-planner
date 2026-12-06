@@ -15,8 +15,10 @@ import { useState } from 'react';
 import PartPage, { PartRows } from '@app/guestsKit/PartPage.jsx';
 import { partPath } from '@app/lib/partPath';
 import { heartFieldsFor, heartPlaceholders } from '@app/lib/heartPrompts';
+import { SECTION_LABELS } from '@app/lib/sectionDirectory';
 
-export const MEANING_TITLE = 'Make it yours';
+// The page's name is the part's (owner, 12/6/2026), from the one directory.
+export const MEANING_TITLE = SECTION_LABELS.meaning;
 export const MEANING_ASK = 'What matters most about this one?';
 export const MEANING_SAVED = 'Saved. Your plan keeps this front and center.';
 
@@ -24,7 +26,7 @@ export const MEANING_SAVED = 'Saved. Your plan keeps this front and center.';
 export const MEANING_FIELDS = [
   { k: 'honoree', step: 'who', label: 'Who it’s for', ask: 'Who is it for?' },
   { k: 'meaning_why', step: 'why', label: 'Why it matters', ask: 'Why does this one matter?' },
-  { k: 'must_have_moment', step: 'moment', label: 'The moment', ask: 'What’s the one moment that has to happen?' },
+  { k: 'must_have_moment', step: 'moment', label: SECTION_LABELS.meaning, ask: 'What’s the one moment that has to happen?' },
 ];
 const clip = (s, n) => { const t = String(s || '').trim(); return t.length > n ? t.slice(0, n).trimEnd() + '…' : t; };
 const tagOf = (ev) => (ev && ev.hashtag ? '#' + String(ev.hashtag).replace(/^#/, '') : '');
@@ -79,7 +81,7 @@ export default function MeaningPartPage({ event, a, common, save }) {
     <PartPage {...common} part="meaning" sub="" question={null}
       hero={{ label: 'The heart of it', figure: h.honoree ? 'For ' + String(h.honoree).trim() : MEANING_ASK }}
       guide={ask ? 'Nothing here is required; skip any you like.' : 'Your words go into the schedule, the toast and the note we draft the day before.'}
-      heading="Make it yours, start to finish" path={path}
+      heading={MEANING_TITLE + ', start to finish'} path={path}
       tap={{ who: a.meaningAll, why: a.meaningAll, moment: a.meaningAll, tag: a.meaningAll }}
       go={{ save: doSave }} after={after} moreTitle={MEANING_TITLE}
       more={[[{ key: 'all', label: 'All five on one page', go: a.meaningAll }]]} />

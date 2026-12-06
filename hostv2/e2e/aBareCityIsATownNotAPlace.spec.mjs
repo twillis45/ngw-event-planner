@@ -22,7 +22,7 @@ const boot = async (page) => {
   }, OWN);
   await page.goto('./?elegant=1&noanalytics=1');
   await settled(page);
-  await openSectionByName(page, 'Venue');
+  await openSectionByName(page, 'Where it happens');
   await sheetSettled(page);
 };
 // The saved line: a toast over a sheet; on a part page (the default since

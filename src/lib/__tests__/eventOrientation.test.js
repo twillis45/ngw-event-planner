@@ -318,11 +318,11 @@ describe('statusLine — the count, then what still needs her', () => {
     ],
   });
   test('Wanda: three open parts', () => {
-    expect(orient(cues(['food', 'vendors', 'budget'])).statusLine).toBe('4 of 7 handled. Food, vendors and 1 more still need you.');
+    expect(orient(cues(['food', 'vendors', 'budget'])).statusLine).toBe('4 of 7 handled. Food, drinks & supplies, who you’re hiring and 1 more still need you.');
   });
   test('two and one open parts', () => {
-    expect(orient(cues(['food', 'vendors'])).statusLine).toBe('4 of 6 handled. Food and vendors still need you.');
-    expect(orient(cues(['food'])).statusLine).toBe('4 of 5 handled. Food still needs you.');
+    expect(orient(cues(['food', 'vendors'])).statusLine).toBe('4 of 6 handled. Food, drinks & supplies and who you’re hiring still need you.');
+    expect(orient(cues(['food'])).statusLine).toBe('4 of 5 handled. Food, drinks & supplies still needs you.');
   });
   test('never the engine’s lifecycle words', () => {
     expect(orient(cues(['food', 'vendors', 'budget'])).statusLine).not.toMatch(/Active planning|Your plan is moving/);

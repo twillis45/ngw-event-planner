@@ -29,6 +29,7 @@ import { lodgingCommitted } from './lodgingIntel';
 import { foodSpanNote } from './foodSpan';
 import { priceSourceNote } from './priceBasis';
 import { shoppingSpent } from './shoppingSpent';
+import { PART_LABELS } from './sectionDirectory';
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const mid = (lo, hi) => {
@@ -268,11 +269,11 @@ export function hostSpending(event, priceFactor, itemFactors) {
     { label: 'Bar / Beverage', expected: listDrinks, spent: drinkBought.total, spentEstimated: drinkBought.total - drinkBought.firm },
     { label: 'Supplies', expected: listSupplies, spent: suppliesBought, spentEstimated: Math.max(0, suppliesBought - suppliesBoughtFirm) },
     { label: 'Rentals', expected: capacityEstimate, spent: capacityBought, spentEstimated: capacityBought },
-    { label: 'Crab order', expected: crabEstimate, spent: crabBought },
+    { label: PART_LABELS.crabs, expected: crabEstimate, spent: crabBought },
     { label: 'Lodging', expected: lodgingCommitted_, spent: 0 },
   ]).filter(c => c.expected > 0 || c.spent > 0);
   // A chosen, priced stay is a commitment, unlike a generated shopping estimate.
-  categories.forEach(c => { if (['Lodging', 'Crab order'].includes(c.label) && c.source === 'estimate') c.committed = c.expected; });
+  categories.forEach(c => { if (['Lodging', PART_LABELS.crabs].includes(c.label) && c.source === 'estimate') c.committed = c.expected; });
   const sum = key => roundCurrency(categories.reduce((s, c) => s + num(c[key]), 0));
   const spent = sum('spent');
   const committed = sum('committed');
@@ -293,7 +294,7 @@ export function hostSpending(event, priceFactor, itemFactors) {
   // How much of expected is still an estimate (the lists' and the plan's
   // forecasts, less what she typed a real price for), so room left can say
   // "est." while any of it is.
-  const expectedEstimated = roundCurrency(categories.filter(c => c.source === 'estimate' && !['Lodging', 'Crab order'].includes(c.label))
+  const expectedEstimated = roundCurrency(categories.filter(c => c.source === 'estimate' && !['Lodging', PART_LABELS.crabs].includes(c.label))
     .reduce((t, c) => t + Math.max(0, num(c.expected) - (num(c.spent) - num(c.spentEstimated))), 0));
   // Headroom against actual commitments, not a forecast of the final bill.
   const uncommitted = total > 0 ? roundCurrency(total - committed) : null;

@@ -193,7 +193,7 @@ for (const theme of ['dark', 'light']) {
   test(`grounding notes meet the floor (${theme})`, async ({ page }) => {
     await boot(page, theme);
     const all = [];
-    for (const name of ['People you’re hiring', 'Your money', 'You & settings']) {
+    for (const name of ['Who you’re hiring', 'Budget', 'You & settings']) {
       await openSectionByName(page, name, { settle: 900 });
       const rows = await page.evaluate(measure, ['.grounding', '.sheet']);
       assertRows(rows, `${name} (${theme})`);
@@ -224,9 +224,9 @@ for (const theme of ['dark', 'light']) {
     }
     for (const want of ['THEN, IN ORDER', 'WORTH HAVING', 'Who’s confirmed']) premise(board.map((r) => ({ what: r.what.toUpperCase() })), want.toUpperCase(), 'the board');
     assertRows(board, `board below the fold (${theme})`);
-    for (const name of ['Your money', 'People you’re hiring']) {
+    for (const name of ['Budget', 'Who you’re hiring']) {
       // Each is a part page; its whole sheet is one tap down (flip triage C3).
-      if (name === 'Your money') await openMoneySheet(page, { settle: 1000 });
+      if (name === 'Budget') await openMoneySheet(page, { settle: 1000 });
       else { await openSectionByName(page, name, { settle: 1000 }); await openVendorCards(page, { settle: 1000 }); }
       const rows = await page.evaluate(measure, ['.sheet-body', '.sheet']);
       expect(rows.length, `premise: ${name} has text`).toBeGreaterThan(20);

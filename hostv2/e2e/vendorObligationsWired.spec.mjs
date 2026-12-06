@@ -116,7 +116,7 @@ test.describe('what your vendors still owe, on the host screen', () => {
     await openChecklist(page);
 
     await page.locator('.sheet').last().getByText(/certificate of insurance/i).first().click({ timeout: 5000 });
-    await expect(page.locator('#sheet-title')).toHaveText(/People you.{0,3}re hiring/, { timeout: 5000 });
+    await expect(page.locator('#sheet-title')).toHaveText(/Who you.{0,3}re hiring/, { timeout: 5000 });
     await expect(page.locator('.sheet').last()).toContainText('TSW Catering');
   });
 

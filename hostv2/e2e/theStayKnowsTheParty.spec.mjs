@@ -64,7 +64,7 @@ test('the Venue sheet names the stay and opens it', async ({ page }) => {
   await seed(page, trip('House of Blues Anaheim'));
   await page.goto('./?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Venue');
+  await openSectionByName(page, 'Where it happens');
   // The Venue sheet is one tap down from the Venue page since the flip (#417).
   await openPartMore(page, 'venue', 'Everything on one page');
   const line = page.locator('[data-venue-stay]');

@@ -16,6 +16,7 @@ import { guestCountFor } from './guestCountFor';
 import { guestTally, tallyLine } from './guestTally';
 import { rsvpState } from './rsvp';
 import { readSplit, settle, formatCents } from './costSplit';
+import { SECTION_LABELS } from './sectionDirectory';
 
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 const shortDay = (iso) => new Date(String(iso).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -23,9 +24,9 @@ const shortDay = (iso) => new Date(String(iso).slice(0, 10) + 'T12:00:00').toLoc
 /** Venue: the place's name, or the question when there is none. */
 export function venueHeadline(event) {
   const vf = venueFor(event || {});
-  if (!vf.display) return { label: 'Where it happens', figure: 'Where is it?', sub: '' };
+  if (!vf.display) return { label: SECTION_LABELS.venue, figure: 'Where is it?', sub: '' };
   const town = vf.townLine && vf.townLine !== vf.display ? vf.townLine : '';
-  return { label: 'Where it happens', figure: vf.display, sub: town };
+  return { label: SECTION_LABELS.venue, figure: vf.display, sub: town };
 }
 
 /** Calendar: what is late, else due today, else this week; under it, the days to go. */

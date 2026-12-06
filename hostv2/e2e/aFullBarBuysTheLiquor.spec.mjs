@@ -53,7 +53,7 @@ const bringingText = async (page) => {
   const b = sheet(page).locator('[data-food-section="bringing"]').first();
   return (await b.count()) ? (await b.innerText()).replace(/\s+/g, ' ') : '';
 };
-// Your money's Bar / Beverage line: on the part pages the money sheet is the
+// Budget's Bar / Beverage line: on the part pages the money sheet is the
 // money page's ⋯ "Everything on one page" (openMoneySheet); a no-op past the
 // door under ?parts=old.
 const barLine = async (page) => {
