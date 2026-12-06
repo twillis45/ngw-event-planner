@@ -690,11 +690,11 @@
    "where": "The estimate line keeps all in, per head, guests and seating & gear, with 'How we got this'",
    "anchor": {
     "file": "src/HostShellV2.jsx",
-    "contains": "perHeadFor(allInTotal(foodPlan, capacity).low"
+    "contains": "perHeadLine(allInTotal(foodPlan, capacity).low"
    },
    "reach": {
     "file": "src/PartsKitV2.jsx",
-    "contains": "perHeadFor(est.low, est.high, event, usd)"
+    "contains": "perHeadLine(est.low, est.high, event, usd)"
    }
   },
   {

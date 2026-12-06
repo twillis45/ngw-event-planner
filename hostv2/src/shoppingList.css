@@ -17,6 +17,26 @@
 /* The second meta line: the store's math (pack size first), or the rate and hints. */
 .food-row .f-amt2 { color:var(--muted); }
 
+/* A row keeps its name column (live check of v2026.12.05.17). "about $44
+   ($18–$70) est." on one unbreakable line took the name's column at 390:
+   "Turkey" got a 9px box under the price, and "Not pescatarian" wrapped a
+   word to a line. On a narrow row (a phone, or the list beside an opened item)
+   the figure and its range (lineFigureParts) stack, the range in the row's
+   caption type like any other price sub-line, so the price column is as wide
+   as "about $44" and the name keeps the rest. The name never goes under
+   min(40%, 7em). Wide rows are unchanged: one line. */
+.frow.food-row { container:shoprow / inline-size; }
+.frow.food-row .f-main { min-width:min(40%, 7em); }
+.frow.food-row .f-price { flex:0 1 auto; }
+.f-price .amt.amt-split > span { white-space:nowrap; }
+/* Each part of the amount line ("18 lbs", "Not pescatarian") wraps as a unit,
+   at the dots, never a word to a line. */
+.food-row .f-amt > b, .food-row .f-amt > span { display:inline-block; }
+@container shoprow (max-width:479px) {
+  .f-price .amt.amt-split > span { display:block; }
+  .f-price .amt.amt-split > span + span { font-size:var(--t-caption-min); color:var(--muted); font-weight:600; }
+}
+
 /* ── The list's header: "The list" with one quiet Share (approved 12/4/2026) ── */
 .shop-head { display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2); margin:0 0 var(--sp-2); }
 .shop-head .shop-share { flex:0 0 auto; }
