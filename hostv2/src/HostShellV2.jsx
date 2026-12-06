@@ -240,7 +240,7 @@ import { expectedFromPlanned } from '@app/lib/attendanceModel';
 import { notIncludedFor } from '@app/lib/budgetEstimator';
 import { venueParked, parkVenuePatch, unparkVenuePatch } from '@app/lib/venuePark';
 import { venueLeadsStay } from '@app/lib/venueLeadsStay'; // owner ruling 11/20/2026: the venue leads the stay
-import { dietRowsFor, anyDietFlagged, dietCountsFor, guestDietCounts, mealTally, mealsOpenLine } from '@app/lib/dietRows';
+import { dietRowsFor, anyDietFlagged, dietCountsFor, guestDietCounts, mealTally, mealsOpenLine, notedDietaryPatch } from '@app/lib/dietRows';
 import { rosBasisNote } from '@app/lib/rosBasis';
 import { parseStartMinutes } from '@app/lib/eventWhen';
 import { BRAND } from '@app/lib/brand';
@@ -11592,7 +11592,7 @@ export default function HostShellV2() {
             </button>
           )}
           <div className="actions-row" style={{ marginTop: 6 }}>
-            <button className="cta" onClick={() => patchEvent({ dietaryNoted: true }, dietaryNotedReceipt(event))}>That’s everyone — noted</button>
+            <button className="cta" onClick={() => patchEvent(notedDietaryPatch(event), dietaryNotedReceipt(event))}>That’s everyone — noted</button>
           </div>
           <p className="grounding" style={{ margin: 0 }}>
             Vegetarian and vegan counts add a real, priced main to the menu; the others flag which lines to double-check. Counts live on the plan — change them anytime.
@@ -24862,7 +24862,7 @@ export default function HostShellV2() {
                       </p>
                       {!dietaryNoted(event) && (
                         <button className="mini" style={{ marginTop: 'var(--sp-2)' }}
-                          onClick={() => { patchEvent({ dietaryNoted: true }, dietaryNotedReceipt(event)); closeDiet(); }}>That’s everyone — noted</button>
+                          onClick={() => { patchEvent(notedDietaryPatch(event), dietaryNotedReceipt(event)); closeDiet(); }}>That’s everyone — noted</button>
                       )}
                       {/* The dietary-note drafter lives here now (port of 391:60 —
                           it belongs with dietary needs, not on the calm summary). */}

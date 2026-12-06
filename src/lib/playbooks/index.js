@@ -32,7 +32,7 @@ import { answerText, answerList } from '../decisionType';
 import { marketFor } from '../marketFor';
 // A real price keeps its cents ($42.50, not $43): round to the cent, not the dollar.
 import { roundCurrency } from '../currency';
-import { guestDietCounts, dietCountsFor } from '../dietRows';
+import { guestDietCounts, dietCountsFor, unnotedGuestNeeds } from '../dietRows';
 import { guestsWhoSkip, anyProteinRule, meatlessMainGuests, meatlessMainNote, fishMainNote, dietAlternatives, isProteinLine } from '../dietAlternatives';
 // No cycle: lodgingIntel reads destLodgingOptions, never this module — that
 // split exists precisely so the two can refer to one option list safely.
@@ -902,6 +902,8 @@ export function playbookContingencyForWeather(event, wx) {
 const NOBODY_HAS_ONE = /^\s*(nobody|no one|none)\b/i;
 export function dietaryNoted(event) {
   if (!event) return false;
+  // A need a guest reported after noting reopens it (owner, 12/6/2026).
+  if (unnotedGuestNeeds(event).length) return false;
   if (event.dietaryNoted) return true;
   const picks = (event.foodChoices && typeof event.foodChoices === 'object') ? event.foodChoices : {};
   const pb = getPlaybook(event.type);

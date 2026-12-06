@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-06",
+    "through": "v2026.12.06.9",
+    "headline": "A guest’s allergy reopens Food, even after you finished it",
+    "bullets": [
+      "When a guest replies with an allergy after you noted dietary needs, Dietary needs in Food opens again and names it, for example “New from a reply: shellfish.” Tap “That’s everyone — noted” to cover it. Before, a late allergy never reopened a finished Food plan.",
+      "A count of 0 you set for an allergy no longer hides a guest who reported one. Preferences such as vegan still follow your own count.",
+      "A guest who writes “celiac” now counts as gluten-free, and gluten-free is treated as an allergy."
+    ]
+  },
+  {
+    "date": "2026-12-06",
     "through": "v2026.12.06.8",
     "headline": "A guest’s yes says each thing once",
     "bullets": [
