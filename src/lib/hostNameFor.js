@@ -17,6 +17,15 @@ export function hostNameFor(event, profile) {
     || clean(profile && profile.name);
 }
 
+// ─── THE MONOGRAM (owner, 12/6/2026: "Add monogram ring"; the approved
+// "Invite Foil Renders" round 3 draws its host Vida's "V"). The first letter
+// or digit of the host line (hostNameFor), else of the event's name, past any
+// quote mark; '' when there is none. One helper for every paper. PURE.
+export function monogramFor(event) {
+  const m = (hostNameFor(event) || clean(event && event.name)).match(/[\p{L}\p{N}]/u);
+  return m ? m[0].toLocaleUpperCase() : '';
+}
+
 // ─── IS THIS NAME THE HOST? (Wanda audit P1-6, 11/22/2026) ───────────────────
 // Steps owned by "Wanda" were filed as a helper's job ("Send Wanda their job",
 // "Helpers 1 of 9") because the helper readers knew the host only as

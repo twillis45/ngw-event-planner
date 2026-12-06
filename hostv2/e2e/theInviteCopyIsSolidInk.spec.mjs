@@ -7,6 +7,8 @@
 // (::after) painted OVER the title, lighter on its left. The paper's layers now
 // sit under the copy, the sheen is gone, and the paper's colour is even.
 // Measured on the rendered page, at 390 and 1194, on a light and a dark paper.
+// The plan's foil (12/6/2026) is the only copy clipped to a gradient: the title
+// and the monogram's letter, on Plum and Ivory.
 // Made-up event; no real names.
 import { test, expect } from '@playwright/test';
 import { PNG } from 'pngjs';
@@ -89,8 +91,8 @@ for (const [label, style] of CASES) for (const size of SIZES) {
         return { clipped, isolation: getComputedStyle(sheet).isolation, beforeZ: b.zIndex, afterZ: a.zIndex, sheen: /118deg/.test(a.backgroundImage),
           blend: [b.mixBlendMode, a.mixBlendMode] };
       });
-      found.clipped = found.clipped.map((c) => (/inv2-name/.test(c) ? 'the title' : c));
-      expect(found).toEqual({ clipped: FOIL_TITLE.has(style) ? ['the title'] : [], isolation: 'isolate', beforeZ: '-1', afterZ: '-1', sheen: false, blend: ['normal', 'normal'] });
+      found.clipped = found.clipped.map((c) => (/inv2-name/.test(c) ? 'the title' : /inv2-mono-v/.test(c) ? 'the monogram letter' : c));
+      expect(found).toEqual({ clipped: FOIL_TITLE.has(style) ? ['the monogram letter', 'the title'] : [], isolation: 'isolate', beforeZ: '-1', afterZ: '-1', sheen: false, blend: ['normal', 'normal'] });
     });
 
     test('the paper is one even colour: no top-left glow, no mottle', async ({ page }) => {

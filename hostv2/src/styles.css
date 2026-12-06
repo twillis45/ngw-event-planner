@@ -10664,17 +10664,30 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .inv2 .inv2-sheet[data-foil="on"][data-light="glint"]{ animation:inv2-glint 1.6s cubic-bezier(.45,.05,.25,1) .35s both; }
 @keyframes inv2-glint{ 0%{ --bx:85%; } 100%{ --bx:52.5%; } }
 .inv2 .inv2-sheet[data-foil="on"] .inv2-rule, .inv2 .inv2-sheet[data-foil="on"] .inv2-mast .mr,
-.inv2 .inv2-sheet[data-foil="on"] .inv2-mast .mr::after{
+.inv2 .inv2-sheet[data-foil="on"] .inv2-mast .mr::after, .inv2 .inv2-sheet[data-foil="on"] .inv2-mono-ring{
   background-image:var(--foil-grain), var(--foil-band), var(--foil);
   background-size:120px 120px, var(--foil-band-size), 100% 100%;
   background-position:0 0, var(--foil-band-pos), 0 0;
   background-blend-mode:var(--grain-blend), var(--foil-band-blend), normal; }
-.inv2 .inv2-sheet[data-foil="on"][data-title-foil="on"] .inv2-name{
+.inv2 .inv2-sheet[data-foil="on"][data-title-foil="on"] .inv2-name,
+.inv2 .inv2-sheet[data-foil="on"][data-title-foil="on"] .inv2-mono-v{
   background-image:var(--foil-grain), var(--foil-band), var(--foil-title);
   background-size:120px 120px, var(--foil-band-size), 100% 100%;
   background-position:0 0, var(--foil-band-pos), 0 0;
   background-blend-mode:var(--grain-blend), var(--foil-band-blend), normal;
   -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; }
+/* THE MONOGRAM (owner, 12/6/2026: "Add monogram ring"), the plan's .monob:
+   76px, a double ring (r 41 at 1.6, r 36 at .8 of 88) drawn by a mask over
+   the thin foil, and the host's initial in the title foil, 35px serif bold.
+   Its colors are the rules above (--foil, --foil-title, the band at --bx), so
+   M2 and the tilt move it with the title. Guarded by
+   e2e/aPaperCardWearsItsMonogram.spec.mjs. */
+.inv2 .inv2-mono{ position:relative; width:76px; height:76px; margin:16px auto 0; }
+.inv2 .inv2-mono-ring{ position:absolute; inset:0;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 88'%3E%3Ccircle cx='44' cy='44' r='41' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3Ccircle cx='44' cy='44' r='36' fill='none' stroke='%23000' stroke-width='.8'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 88'%3E%3Ccircle cx='44' cy='44' r='41' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3Ccircle cx='44' cy='44' r='36' fill='none' stroke='%23000' stroke-width='.8'/%3E%3C/svg%3E") center/contain no-repeat; }
+.inv2 .inv2-mono-v{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding-top:2px;
+  font-family:var(--serif); font-weight:700; font-size:35px; line-height:1; }
 /* The line that asks for motion (the plan's "our ask, then Apple's"): quiet,
    under the title; only a tap on it calls the iOS prompt. */
 .inv2 .inv2-foil-ask{ display:inline-flex; align-items:center; gap:7px; margin:10px auto 2px; padding:6px 14px; min-height:32px;
@@ -10687,22 +10700,23 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 /* The plan's fallbacks. No text clipping (old WebViews): the title in the
    foil's solid ink. */
 @supports not ((-webkit-background-clip:text) or (background-clip:text)){
-  .inv2 .inv2-sheet[data-title-foil="on"] .inv2-name{ background:none !important; color:var(--foil-solid) !important; -webkit-text-fill-color:var(--foil-solid) !important; } }
+  .inv2 .inv2-sheet[data-title-foil="on"] .inv2-name, .inv2 .inv2-sheet[data-title-foil="on"] .inv2-mono-v{ background:none !important; color:var(--foil-solid) !important; -webkit-text-fill-color:var(--foil-solid) !important; }
+  .inv2 .inv2-sheet[data-title-foil="on"] .inv2-mono-ring{ background:var(--foil-solid) !important; } }
 /* Reduced transparency: a paper's translucent fields become solid. */
 @media (prefers-reduced-transparency: reduce){
   .inv2 .inv2-sheet[data-paper] .field{ background:var(--field-solid, var(--stock-paper)) !important; } }
 /* FINISH (round 3, 2c; renders B1/B2): it presses the foil only (the name
-   here: the app has no monogram), light from the top-left. Embossed is the
+   and the monogram, as the plan's .emboss), light from the top-left. Embossed is the
    spec's drop-shadows (the papers' look before round 3); Debossed reverses
    the two edges; Flat (data-press="flat") and foil off (no data-press) press
    nothing. */
-.inv2 .inv2-sheet[data-press="embossed"][data-finish="suede"] .inv2-name{
+.inv2 .inv2-sheet[data-press="embossed"][data-finish="suede"] .inv2-name, .inv2 .inv2-sheet[data-press="embossed"][data-finish="suede"] .inv2-mono{
   filter:drop-shadow(-0.6px -0.6px 0 rgba(24,8,18,.6)) drop-shadow(0.7px 0.8px 0 rgba(255,232,196,.30)) drop-shadow(0 0 3px rgba(16,4,12,.55)); }
-.inv2 .inv2-sheet[data-press="embossed"][data-finish="paper"] .inv2-name{
+.inv2 .inv2-sheet[data-press="embossed"][data-finish="paper"] .inv2-name, .inv2 .inv2-sheet[data-press="embossed"][data-finish="paper"] .inv2-mono{
   filter:drop-shadow(-0.5px -0.5px 0 rgba(90,64,24,.35)) drop-shadow(0.7px 0.8px 0 rgba(255,255,255,.9)) drop-shadow(0 0 2.5px rgba(120,92,48,.28)); }
-.inv2 .inv2-sheet[data-press="debossed"][data-finish="suede"] .inv2-name{
+.inv2 .inv2-sheet[data-press="debossed"][data-finish="suede"] .inv2-name, .inv2 .inv2-sheet[data-press="debossed"][data-finish="suede"] .inv2-mono{
   filter:drop-shadow(0.6px 0.6px 0 rgba(24,8,18,.6)) drop-shadow(-0.7px -0.8px 0 rgba(255,232,196,.30)) drop-shadow(0 0 3px rgba(16,4,12,.55)); }
-.inv2 .inv2-sheet[data-press="debossed"][data-finish="paper"] .inv2-name{
+.inv2 .inv2-sheet[data-press="debossed"][data-finish="paper"] .inv2-name, .inv2 .inv2-sheet[data-press="debossed"][data-finish="paper"] .inv2-mono{
   filter:drop-shadow(0.5px 0.5px 0 rgba(90,64,24,.35)) drop-shadow(-0.7px -0.8px 0 rgba(255,255,255,.9)) drop-shadow(0 0 2.5px rgba(120,92,48,.28)); }
 /* LABELS FOLLOW THE FOIL (owner, 12/4/2026), Silver/Pewter and Rose gold only:
    the labels, link and ring are --hue (the label ink), the Yes button is
@@ -10729,8 +10743,9 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
 .inv2 .inv2-sheet[data-metal="silver"] :focus-visible, .inv2 .inv2-sheet[data-metal="rose"] :focus-visible,
 .inv2 .inv2-sheet[data-metal="silver"] .field:focus, .inv2 .inv2-sheet[data-metal="rose"] .field:focus{ outline-color:var(--hue); }
 @media (forced-colors:active){
-  .inv2 .inv2-sheet[data-paper] .inv2-name{ filter:none; background:none !important; color:CanvasText !important; -webkit-text-fill-color:CanvasText !important; }
+  .inv2 .inv2-sheet[data-paper] .inv2-name, .inv2 .inv2-sheet[data-paper] .inv2-mono-v{ filter:none; background:none !important; color:CanvasText !important; -webkit-text-fill-color:CanvasText !important; }
   .inv2 .inv2-sheet[data-paper] .inv2-rule, .inv2 .inv2-sheet[data-paper] .inv2-mast .mr{ background-image:none; background-color:CanvasText; }
+  .inv2 .inv2-sheet[data-paper] .inv2-mono-ring{ background-image:none !important; background-color:CanvasText !important; }
 }
 /* PRINT, the honest flat version. The app's print rule hides `body *` and
    re-shows its own .printsheet; the guest's invite page has none, so the invite
@@ -10742,9 +10757,10 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
   .inv2 .inv2-sheet[data-paper]{ background:var(--stock-paper) !important; box-shadow:none !important;
     -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   .inv2 .inv2-sheet[data-paper]::before, .inv2 .inv2-sheet[data-paper]::after{ display:none; }
-  .inv2 .inv2-sheet[data-paper] .inv2-name{ filter:none; background:none !important; color:var(--hue) !important; -webkit-text-fill-color:var(--hue) !important; }
+  .inv2 .inv2-sheet[data-paper] .inv2-name, .inv2 .inv2-sheet[data-paper] .inv2-mono-v{ filter:none; background:none !important; color:var(--hue) !important; -webkit-text-fill-color:var(--hue) !important; }
+  .inv2 .inv2-sheet[data-paper] .inv2-mono{ filter:none; }
   .inv2 .inv2-sheet[data-paper] .inv2-rule, .inv2 .inv2-sheet[data-paper] .inv2-mast .mr,
-  .inv2 .inv2-sheet[data-paper] .inv2-mast .mr::after{ background-image:none !important; background-color:var(--hue); }
+  .inv2 .inv2-sheet[data-paper] .inv2-mast .mr::after, .inv2 .inv2-sheet[data-paper] .inv2-mono-ring{ background-image:none !important; background-color:var(--hue); }
 }
 
 /* THE SMALL TITLE (UX_12 §2, render 12/5/2026): the phone's Next step names
