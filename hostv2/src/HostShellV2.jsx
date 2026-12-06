@@ -142,7 +142,7 @@ import ContactInput from './ContactInput.jsx';
 import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
 import PartsKitV2, { PART_TITLE } from './PartsKitV2.jsx';
-import { partPathFor, pathStatus, statusTally, pageAsks, SECTION_PARTS, SECTION_PAGE, sectionOfPart, sectionRowStatus, outdoorsForDoors } from './partPathFor.js';
+import { SECTION_PARTS, sectionOfPart, outdoorsForDoors, planRowStates } from './partPathFor.js';
 import { engineStepFor, goWithLabel, foodDoorKind } from '@app/lib/partPaths';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement } from '@app/lib/eventIdentity';
@@ -6617,73 +6617,24 @@ export default function HostShellV2() {
     if (id === 'next' || id === 'plan') { setPlanView(id); setStage('plan'); } else setStage(id);
     try { if (appRef.current) appRef.current.scrollTop = 0; } catch { /* not mounted */ }
   };
-  // EACH PART'S STATE, FROM THE ONE LEDGER (planRibbon): a section row's state
-  // is its parts' (Needs you, Open, Done), never a guess. Your plan's rows and
-  // the iPad sidebar's read it here, so the two never disagree.
-  const shellSectionOf = sectionOfPart;
-  const shellPartsOf = (k) => ((shellRibbon && shellRibbon.parts) || []).filter((p) => shellSectionOf(p.id) === k);
-  const shellLooseParts = () => ((shellRibbon && shellRibbon.parts) || []).filter((p) => !shellSectionOf(p.id));
-  const SHELL_STATE = { now: 'Needs you', open: 'Open', done: 'Done' };
-  // ONE STATUS RULE (owner's iPad review, 12/4/2026: the sidebar said Venue
-  // "Done" over the page's "3 of 4 done"). A row whose section has a part page
-  // takes its status from that page's own Start to finish (partPathFor, the
-  // builder the page reads, given the same inputs): Done when every step is
-  // done, Needs you when not and the board's question is about it, else Open.
-  // A plan part with no page (If it rains, Where everyone stays, the crab
-  // order, the dinner) keeps its ledger state, one step. A tool or a place
-  // (Calendar, Messages, Co-hosts, the pass, settings) has no status.
-  // "Your plan · N of M handled" counts the rows that show a status.
+  // EACH ROW'S STATE, FROM THE ONE LEDGER (owner, 12/6/2026, option B): the
+  // sidebar, the upright iPad's ☰ menu and Your plan all ask planRowStates
+  // (partPathFor.js), which reads the ribbon's parts and the board's order, so
+  // a row can never say Open under a ✓ chip, and the open rows say how soon.
+  // The queue is passed only while Next step is asking: that is when planRibbon
+  // marks a NOW part, so only then can a row be Next.
+  const shellLooseParts = () => ((shellRibbon && shellRibbon.parts) || []).filter((p) => !sectionOfPart(p.id));
+  const SHELL_STATE = { next: 'Next', now: 'Needs you', later: 'Later', done: 'Done' };
   const partDinnerIds = () => new Set(groupDinnerSteps(event.timeline, dinnerStepIds).filter(x => x.inGroup && x.t).map(x => x.t.id));
-  // The engine's lead step for a part, as the part page is given it (engineFor):
-  // the first action on the board's queue that lands on one of its steps.
-  const partEngineLead = (part) => {
-    for (const a of (queue || [])) {
-      let step = null;
-      try { step = engineStepFor(part, a, event, foodPlan); } catch { step = null; }
-      if (step) return { lead: { step, label: '' } };
-    }
-    return null;
-  };
-  let shellPathsMemo = null;
-  const shellPagePath = (page) => {
-    if (!shellPathsMemo) shellPathsMemo = {};
-    if (!(page in shellPathsMemo)) {
-      shellPathsMemo[page] = (() => {
-        try {
-          const r = partPathFor(page, {
-            event, engine: partEngineLead(page), foodPlan, noKitchen, capacity, spend,
-            a: { helpers, seatingPlan: seating, proposal: (() => { try { return proposeStartTime(event, wx); } catch { return null; } })(),
-              guestCount: (() => { try { return guestCountFor(event).count; } catch { return null; } })(),
-              serviceStyle: (() => { try { return serviceStyle(event); } catch { return null; } })() },
-            calls: { board: decisionBoard },
-            risks: { rows: riskRows.map(x => ({ ...x, mitigation: x.r.mitigation, route: riskRouteFor(x.r) })) },
-            dinnerIds: partDinnerIds(),
-          });
-          return r ? { path: r.path, asking: pageAsks(page, r) } : null;
-        } catch { return null; }
-      })();
-    }
-    return shellPathsMemo[page];
-  };
-  const pageStatus = (page, needsYou) => { const r = shellPagePath(page); return r ? pathStatus(r.path, needsYou, r.asking) : null; };
-  // THE SIDEBAR FOLLOWS THE PLAN PART (owner, 12/5/2026): a row that is a
-  // plan part (Date & time, If it rains, the stay, the crab order) reads the
-  // part's verdict, never a page's; only a section with a page of its own
-  // reads that page (sectionRowStatus, partPathFor.js).
-  const shellRowState = (k) => sectionRowStatus(k, shellPartsOf(k), pageStatus);
-  const shellLooseState = (p) => sectionRowStatus(null, [p]);
+  const shellRows = planRowStates(shellRibbon, { items: (phaseCues && phaseCues.items) || [], queue: askMode ? queue : [] });
+  const shellRowState = (k) => shellRows.section(k);
+  const shellLooseState = (p) => shellRows.part(p.id);
   // The section doors, once: a plan the ledger counts a rain part for has its
   // If it rains door, whether the place or only the type says outdoors.
   const shellDoors = () => sectionGroups({ event, travel, crab, outdoor: outdoorsForDoors(outdoor, (shellRibbon && shellRibbon.parts) || []), passCents: devicePassPriceCents() });
-  const shellHandled = () => {
-    const rows = shellDoors().flatMap((g) => g.rows);
-    return statusTally([...shellLooseParts().map(shellLooseState), ...rows.map((r) => shellRowState(r.k))]);
-  };
-  // THE UNIT, SAID (owner notes 12/5/2026: the sidebar read "1 of 11 handled"
-  // while the ribbon read "6 of 7 handled"). This line counts SECTIONS, each by
-  // its own page's Start to finish (the row's Done tag); the ribbon counts the
-  // ledger's PLAN PARTS (planPartsProgress). Two units, so two names.
-  const shellHandledLine = () => { const t = shellHandled(); return t.total && t.done === t.total ? `All ${t.total} sections done` : `${t.done} of ${t.total} sections done`; };
+  // ONE COUNT ON THE SCREEN (owner, 12/6/2026): "Your plan · N of M handled"
+  // is the ribbon's own count (planPartsCount), never a tally of rows.
+  const shellHandledLine = () => planPartsCount(shellRibbon);
   // LABEL IN NAME (WCAG 2.5.3; #417 flip, 12/3/2026): a sidebar row is named by
   // what it shows, its label and then its state ("Venue, Done"), through
   // aria-labelledby, so a collapsed rail (label display:none) still names it.

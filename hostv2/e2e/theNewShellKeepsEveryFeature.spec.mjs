@@ -147,28 +147,20 @@ test('every directory section is a row on Your plan, each with its state where t
     await expect(yp.locator('[data-yp-section]', { hasText: name }).first(), name).toBeVisible();
   }
   // The ledger's parts carry their state, the same one the progress segments show
-  // (one reader, planRibbon): "Needs you" for the part the question is about,
-  // "Open" for another open part, "Done" for a handled one.
+  // (one reader, planRibbon; ranked since 12/6/2026, option B): "Next" for the
+  // part the question is about, "Needs you" or "Later" for another open part
+  // (which one is the board's order, held by theSidebarAgreesWithTheRibbon),
+  // "Done" for a handled one. No row says "Open".
   await tab(page, 'Next step').click();
   const seg = await page.locator('[data-seg="food"]').getAttribute('data-state');
+  const money = await page.locator('[data-seg="budget"]').getAttribute('data-state');
   await tab(page, 'Your plan').click();
-  await expect(yp.locator('[data-yp-section="food"] [data-yp-state]')).toHaveText({ now: 'Needs you', open: 'Open', done: 'Done' }[seg]);
-  // Your money's row reads its page's Start to finish (one status rule, owner's
-  // iPad review 12/4/2026): Done only when every step there is done and the
-  // page is not asking its question. It used to say Done here over open steps.
-  const budgetState = (await yp.locator('[data-yp-section="budget"] [data-yp-state]').textContent()) || '';
-  await yp.locator('[data-yp-section="budget"]').first().click();
-  const money = page.locator('[data-parts-kit="money"]').first();
-  await money.waitFor();
-  const asking = (await money.locator('[data-question]').count()) > 0;
-  const fold = money.locator('[data-path-fold] .val');
-  let done = 0; let total = 0;
-  if (await fold.count()) { const m = /(\d+) of (\d+) done/.exec((await fold.first().textContent()) || ''); done = Number(m[1]); total = Number(m[2]); }
-  else { const st = await money.locator('[data-path]').first().locator('[data-step]').evaluateAll((els) => els.map((el) => el.getAttribute('data-state'))); done = st.filter((x) => x === 'done').length; total = st.length; }
-  expect(asking || total > 0, 'Your money has a Start to finish or a question').toBe(true);
-  expect(budgetState === 'Done', `Your money says ${budgetState} while its page says ${asking ? 'a question' : done + ' of ' + total + ' done'}`).toBe(!asking && done === total);
-  await page.keyboard.press('Escape');
-  await tab(page, 'Your plan').click();
+  const WORD = { now: /^Next$/, open: /^(Needs you|Later)$/, done: /^Done$/ };
+  await expect(yp.locator('[data-yp-section="food"] [data-yp-state]')).toHaveText(WORD[seg]);
+  // Your money's row reads its ledger part, as the ribbon does (owner, 12/6/2026),
+  // not its page's Start to finish (the 12/4 rule, superseded).
+  await expect(yp.locator('[data-yp-section="budget"] [data-yp-state]')).toHaveText(WORD[money]);
+  await expect(yp.locator('[data-yp-state]', { hasText: /^Open$/ })).toHaveCount(0);
   await expect(yp.locator('[data-yp-part="datetime"] [data-yp-state]')).toHaveText('Done');
   await yp.locator('[data-yp-part="datetime"]').click();
   await expect(partTitle(page)).toHaveText('Date & time');

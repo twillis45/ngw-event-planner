@@ -108,12 +108,15 @@ for (const size of [PHONE, IPAD]) {
   });
 }
 
-test('NEW at 1194 and 390: the section count names its unit', async ({ page }) => {
+// The count over the list is the ribbon's own (owner, 12/6/2026, option B):
+// the 12/5 "N of M sections done" was a second count on the same screen. That
+// it equals the ribbon's number is held by theSidebarAgreesWithTheRibbon.
+test('NEW at 1194 and 390: the count over the list is the plan parts’ count', async ({ page }) => {
   await boot(page, IPAD, { ...EV, id: 'dl-n-1' });
   const side = page.locator('[data-side-prog]');
-  await expect(side).toHaveText(/^Your plan · (All \d+ sections done|\d+ of \d+ sections done)$/);
+  await expect(side).toHaveText(/^Your plan · (All \d+ handled|\d+ of \d+ handled)$/);
   await page.setViewportSize({ width: PHONE[0], height: PHONE[1] });
   await page.waitForTimeout(500);
   await page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }).click();
-  await expect(page.locator('[data-yp-prog]')).toContainText(/(All \d+ sections done|\d+ of \d+ sections done)/);
+  await expect(page.locator('[data-yp-prog]')).toContainText(/^(All \d+ handled|\d+ of \d+ handled)/);
 });

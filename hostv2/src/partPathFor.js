@@ -7,19 +7,20 @@
 // wrong one: it called a part Done over open steps.
 //
 // Now a part page's path is built here, once, from the same inputs the page
-// gets, and the page, the sidebar row's status, Your plan's row and the
-// "Your plan · N of M handled" line all read it:
-//   · Done    every step of the page's Start to finish is done
-//   · Needs you  not done, and the board's question is about this section
-//   · Open    otherwise
-// A row with no Start to finish page (Calendar, Messages, Co-hosts…) has no
-// status: it is a tool or a place, not a part of the plan.
+// gets, and the page's Start to finish reads it.
+//
+// SUPERSEDED FOR THE SIDEBAR (owner, 12/6/2026, option B): the sidebar, the
+// portrait ☰ menu and Your plan no longer read a page's path. Every row says
+// what its ledger parts say on the ribbon, ranked (planRowStates, below), and
+// "Your plan · N of M handled" is the ribbon's own count. pathStatus and
+// statusTally stay for a page that wants its path's verdict.
 import { partPath } from '@app/lib/partPath';
 import { FOOD_PART, foodPathState, VENUE_PART, venuePathState, MONEY_PART, moneyPathState,
   VENDORS_PART, vendorsPathState, CALLS_PART, callsPathState } from '@app/lib/partPaths';
 import { SPACE_PART, spacePathState, SEATING_PART, seatingPathState, DATE_PART, datePathState } from '@app/lib/partPathsB';
 import { guestPath, guestPathState } from '@app/lib/guestPath';
 import { heartFieldsFor } from '@app/lib/heartPrompts';
+import { heroPartId } from '@app/lib/eventOrientation';
 import { led } from './partsEngine.js';
 import { checklistModel } from './ChecklistPartPage.jsx';
 import { risksModel } from './RisksPartPage.jsx';
@@ -100,7 +101,7 @@ export function pathStatus(path, needsYou = false, asking = false) {
   return needsYou ? 'now' : 'open';
 }
 
-/** "Your plan · N of M handled": rows with a status, and how many are Done. */
+/** A list of statuses, and how many are Done. */
 export function statusTally(states) {
   const shown = (states || []).filter(Boolean);
   return { done: shown.filter((s0) => s0 === 'done').length, total: shown.length };
@@ -123,23 +124,61 @@ export const SECTION_PARTS = { venue: ['venueaddress'], guests: ['headcount', 't
   vendors: ['vendors', 'payments'], lodging: ['lodging'], rain: ['rain'], crabs: ['crabs'], celebration: ['moment'] };
 /** The section a ledger part sits under, or null when the part is its own row. */
 export const sectionOfPart = (id) => (id === 'location' ? 'venue' : Object.keys(SECTION_PARTS).find((k) => SECTION_PARTS[k].includes(id)) || null);
-// Sections with a Start to finish page of their own, which measures more than
-// their parts (owner's iPad review, 12/4/2026: Venue also asks whether the
-// space works and is booked). These keep their page's rule.
-export const SECTION_PAGE = { venue: 'venue', guests: 'guests', food: 'food', budget: 'money', vendors: 'vendors', space: 'space',
-  seating: 'seating', tasks: 'checklist', decisions: 'calls', risks: 'risks', meaning: 'meaning' };
-/** The parts' own verdict: Needs you, Open or Done (planRibbon's now and handled). */
-export const partsStatus = (ps) => (!ps || !ps.length ? null : ps.some((p) => p.now) ? 'now' : ps.some((p) => !p.handled) ? 'open' : 'done');
+// ─── THE SIDEBAR AGREES WITH THE RIBBON, AND RANKS (owner, 12/6/2026) ────────
+// The owner's upright iPad read "Guests & invite · Open" under a ribbon that
+// said "✓ Guests", and "Your plan · 4 of 13 handled" over the ribbon's "N of
+// 7": two counts on one screen. And with thirteen rows saying "Open", nothing
+// told her what to do first ("Host should know what is priority for them").
+// Ruling (option B): every row says what its ledger parts say, and the open
+// ones say how soon. This replaces the 12/4 rule that a section with a Start
+// to finish page read that page; the pages keep their own count.
+//
+// The states, one per row:
+//   done    every part the row holds is ✓ on the ribbon
+//   next    the row holds the part Next step is asking about (the ribbon's NOW)
+//   now     "Needs you": one of the next two rows in the board's order
+//   later   any other open row
+//   null    the row holds no ledger part (Space, Calendar, Messages…): it is a
+//           tool or a place, so it says nothing rather than something untrue
+// There is no "open": an open row always says how soon.
+//
+// THE ORDER IS THE BOARD'S, NOT A NEW ONE: the board queue Next step and
+// "Then, in order" read, each action mapped to its part by heroPartId (the
+// rule that marks the ribbon's NOW); then the open parts no action reaches, in
+// the ledger's own priority (phaseProgress `priority`, the order pickCue uses).
+const rowOfPart = (id) => sectionOfPart(id) || 'part:' + id;
 /**
- * A sidebar or Your plan row's status. `k` is its section (null for a part
- * that is its own row), `parts` the ledger parts it holds, `pageStatusOf(page,
- * needsYou)` its page's path status. Only a section with a page of its own
- * reads the page; every other row is its parts' verdict.
+ * planRowStates(ribbon, { items, queue }) -> { section(k), part(id) }, each
+ * returning 'done' | 'next' | 'now' | 'later' | null. `ribbon` is planRibbon's
+ * result, `items` the ledger's items (phaseProgress), `queue` the board queue
+ * when Next step is asking (pass [] otherwise: planRibbon marks no NOW then,
+ * so no row can claim to be next).
  */
-export function sectionRowStatus(k, parts, pageStatusOf) {
-  const page = k ? SECTION_PAGE[k] : null;
-  if (page && pageStatusOf) return pageStatusOf(page, (parts || []).some((p) => p.now));
-  return partsStatus(parts);
+export function planRowStates(ribbon, { items = [], queue = [] } = {}) {
+  const parts = (ribbon && ribbon.parts) || [];
+  const isOpen = (id) => parts.some((p) => p.id === id && !p.handled);
+  const ids = [];
+  const take = (id) => { if (id && isOpen(id) && !ids.includes(id)) ids.push(id); };
+  const ledger = (items || []).filter(Boolean);
+  for (const a of queue || []) { let id = null; try { id = heroPartId(a, ledger); } catch { id = null; } take(id); }
+  ledger.filter((i) => !i.handled).slice().sort((a, b) => (a.priority || 9) - (b.priority || 9)).forEach((i) => take(i.id));
+  // An open part neither the queue nor the ledger's items name still ranks, last.
+  parts.forEach((p) => take(p.id));
+  const ranked = [];
+  for (const id of ids) { const k = rowOfPart(id); if (!ranked.includes(k)) ranked.push(k); }
+  const nowPart = parts.find((p) => p.now);
+  const nextRow = nowPart ? rowOfPart(nowPart.id) : null;
+  // With no NOW (Next step is calm, or asks about no part), no row is Next and
+  // the first two in the board's order are the ones that need her.
+  const needs = ranked.filter((k) => k !== nextRow).slice(0, 2);
+  const stateOf = (k) => {
+    const held = parts.filter((p) => rowOfPart(p.id) === k);
+    if (!held.length) return null;
+    if (held.every((p) => p.handled)) return 'done';
+    if (k === nextRow) return 'next';
+    return needs.includes(k) ? 'now' : 'later';
+  };
+  return { section: (k) => stateOf(k), part: (id) => stateOf('part:' + id) };
 }
 /** Whether the plan may be outdoors for its doors: the place says so, or the ledger counts a rain part. */
 export const outdoorsForDoors = (outdoor, parts) => !!outdoor || (parts || []).some((p) => p && p.id === 'rain');

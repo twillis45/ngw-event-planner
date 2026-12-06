@@ -10041,6 +10041,11 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
 .yp-st{ flex:none; font-size:var(--t-meta); color:var(--muted); white-space:nowrap; }
 .yp-st.is-done{ color:var(--ok); }
 .yp-st.is-now{ color:var(--warn); }
+/* The ranked states (owner, 12/6/2026, option B): Next in the accent's text
+   steel, bolder, since it is the one row to open first; Later stays quiet in
+   the meta gray (the .yp-st default, said here so the four states read as a set). */
+.yp-st.is-next{ color:var(--steel-soft); font-weight:700; }
+.yp-st.is-later{ color:var(--muted); }
 .yp-row .chev{ flex:none; color:var(--muted); }
 .stagewrap[data-shell="new"] .yp-newplan .f-name{ color:var(--steel-soft); font-weight:650; }
 

@@ -13,6 +13,8 @@ const SELF_PINNED = [
   '**/doneLooksDone.spec.mjs',
   // Its own viewports, 390x844, 834x1194 and 1194x834 (the reasons list, owner 12/5/2026, batch A).
   '**/everyPartSaysWhy.spec.mjs',
+  // Its own viewports, 1032x1376 and 834x1194 dark, 390x844 light (the sidebar agrees with the ribbon and ranks, owner option B, 12/6/2026).
+  '**/theSidebarAgreesWithTheRibbon.spec.mjs',
   // Its own viewports, 390x844 and 1194x834 (every per-head line names one count, live check of v2026.12.05.17).
   '**/everyPerHeadNamesOneCount.spec.mjs',
   // Its own viewports, 390x844 and 1194x834, dark and light (a shopping row keeps its name column, live check of v2026.12.05.17).

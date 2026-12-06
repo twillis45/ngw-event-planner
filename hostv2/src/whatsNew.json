@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-06",
+    "through": "v2026.12.06.99",
+    "headline": "The sidebar agrees with the progress bar, and says what comes first",
+    "bullets": [
+      "Every row in the sidebar and on Your plan now says what the progress bar says: when Guests has a check on the bar, Guests & invite says Done. The line above the list is the progress bar’s own count (“5 of 7 handled”), so there is one count on the screen, not two.",
+      "Rows that still need you say how soon instead of “Open”: Next on the part your next step is about, Needs you on the next two, and Later on the rest. Rows with nothing to count, like Space, seats & helpers or Calendar, show no label."
+    ]
+  },
+  {
+    "date": "2026-12-06",
     "through": "v2026.12.06.2",
     "headline": "Finished things look finished",
     "bullets": [

@@ -4,15 +4,19 @@
 // dark) and found six places where it said something untrue or said it twice:
 //
 // 1. The sidebar said Venue "Done" while Venue's own Start to finish said
-//    "3 of 4 done". The sidebar read the plan ledger, whose venue parts are the
-//    place and its address; the page also asks whether the space works and
-//    whether it is booked. The sidebar was wrong. Now every row with a page
-//    reads that page's own path (partPathFor), and "Your plan · N of M handled"
-//    counts the rows that show a status.
+//    "3 of 4 done". On 12/4 the sidebar was made to read each page's path.
+//    SUPERSEDED (owner, 12/6/2026, option B): the upright iPad then read
+//    "Guests & invite · Open" under "✓ Guests" on the ribbon, and two
+//    different "handled" counts. The owner's ruling: the sidebar and the ribbon
+//    agree. Every row says what its ledger parts say (planRowStates), Done
+//    exactly when they are all ✓, whatever its page still lists; open rows say
+//    Next, Needs you or Later; "Your plan · N of M handled" is the ribbon's own
+//    count. A page keeps its own Start to finish.
 // 2. People you're hiring, Space, seats & helpers and Who sits where showed no
-//    status at all. The rule now: a row has a status exactly when its page has a
-//    Start to finish (or it is a plan part with no page yet); a tool or a place
-//    (Calendar, Messages, Co-hosts, the pass, settings) has none.
+//    status at all. The 12/4 rule gave every row with a page a status.
+//    SUPERSEDED (12/6/2026): a row has a status exactly when the ledger counts
+//    a part under it, so Space and Who sits where (no part) say nothing, and
+//    neither does a tool or a place (Calendar, Messages, Co-hosts, the pass).
 // 3. Space's supplies read "Rent folding", "Have these second screen" and
 //    "Still to get: coolers, folding and folding table." (the name builder cut
 //    "Folding / extra chairs" at its slash).
@@ -56,15 +60,11 @@ const boot = async (page) => {
   await settled(page);
 };
 
-// Each row with a part page, and the page it opens.
-const PAGES = [
-  { k: 'venue', name: 'Venue', part: 'venue' },
-  { k: 'food', name: 'Food, drinks & supplies', part: 'food' },
-  { k: 'budget', name: 'Your money', part: 'money' },
-  { k: 'vendors', name: 'People you’re hiring', part: 'vendors' },
-  { k: 'space', name: 'Space, seats & helpers', part: 'space' },
-  { k: 'seating', name: 'Who sits where', part: 'seating' },
-];
+// The test's own map from a ledger part to the row that holds it (Date & time
+// is its own row), written out here so the check does not lean on the code.
+const ROW_OF = { location: 'venue', venueaddress: 'venue', headcount: 'guests', thankyous: 'guests', food: 'food', shopping: 'food',
+  budget: 'budget', vendors: 'vendors', payments: 'vendors', lodging: 'lodging', rain: 'rain', crabs: 'crabs' };
+const rowOfPart = (id) => ROW_OF[id] || 'part:' + id;
 // Rows that are tools or places: no status.
 const TOOLS = ['calendar', 'messages', 'cohosts', 'family', 'pass'];
 
@@ -96,14 +96,15 @@ const noStatusOnTheJumpList = async (page) => {
   await expect(page.locator('.sheet').last().getByText('Venue', { exact: false }).first()).toBeVisible();
   await expect(page.locator('[data-yp-state]')).toHaveCount(0);
 };
-const rowSel = async (page, k) => ((await hasSidebar(page)) ? `[data-side-section="${k}"]` : `[data-your-plan] [data-yp-section="${k}"]`);
+// A section's row, or a part that is its own row ("part:datetime").
+const rowSel = async (page, k) => {
+  const part = /^part:(.+)$/.exec(k);
+  if (await hasSidebar(page)) return part ? `[data-shell-row][data-yp-part="${part[1]}"]` : `[data-side-section="${k}"]`;
+  return part ? `[data-your-plan] [data-yp-part="${part[1]}"]` : `[data-your-plan] [data-yp-section="${k}"]`;
+};
 const statusOf = async (page, k) => {
   const st = page.locator((await rowSel(page, k)) + ' [data-yp-state]');
   return (await st.count()) ? st.first().getAttribute('data-yp-state') : null;
-};
-const allStatuses = async (page) => {
-  const sel = (await hasSidebar(page)) ? '[data-shell-row]' : '[data-your-plan] .yp-row';
-  return page.locator(sel).evaluateAll((els) => els.map((el) => { const t = el.querySelector('[data-yp-state]'); return t ? t.getAttribute('data-yp-state') : null; }));
 };
 const handledLine = async (page) => {
   const el = page.locator((await hasSidebar(page)) ? '[data-side-prog]' : '[data-yp-prog]');
@@ -120,6 +121,25 @@ const startToFinish = async (kit) => {
   const states = await steps.evaluateAll((els) => els.map((el) => el.getAttribute('data-state')));
   return { done: states.filter((s) => s === 'done').length, total: states.length };
 };
+// The ledger as the screen shows it: the upright iPad's ribbon chips and the
+// reasons list both carry data-reason-part (✓ as data-state="done"; the part
+// Next step asks about as data-state="now" or .is-now). The phone's list is
+// closed at rest: "What's counted ▾" opens it.
+const ledger = async (page) => {
+  if (!(await page.locator('[data-reason-part]').count()) && (await page.locator('[data-pp-prog] .pp-prog-b').count())) {
+    await page.locator('[data-pp-prog] .pp-prog-b').first().click();
+  }
+  await page.locator('[data-reason-part]').first().waitFor({ state: 'attached' });
+  const all = await page.locator('[data-reason-part]').evaluateAll((els) => els.map((el) => ({
+    id: el.getAttribute('data-reason-part'), done: el.getAttribute('data-state') === 'done',
+    now: el.getAttribute('data-state') === 'now' || el.classList.contains('is-now') })));
+  return all.filter((p, i) => all.findIndex((q) => q.id === p.id) === i);
+};
+const heldBy = (parts) => {
+  const out = {};
+  for (const p of parts) (out[rowOfPart(p.id)] = out[rowOfPart(p.id)] || []).push(p);
+  return out;
+};
 const openPage = async (page, name, part) => {
   await openSectionByName(page, name);
   const kit = page.locator(`[data-parts-kit="${part}"]`).first();
@@ -130,51 +150,59 @@ const openPage = async (page, name, part) => {
 test.describe('the iPad review tells the truth', () => {
   test.beforeEach(async ({ page }) => { test.setTimeout(150000); await boot(page); });
 
-  test('1. every part row’s status is its page’s Start to finish: Done only at N of N', async ({ page }) => {
+  test('1. every row says what its ledger parts say: Done exactly when all are ✓, else Next, Needs you or Later', async ({ page }) => {
     if (!(await hasStatusIndex(page))) return noStatusOnTheJumpList(page);
-    for (const { k, name, part } of PAGES) {
-      const kit = await openPage(page, name, part);
-      // A page that leads with its question shows that instead of its path:
-      // it is asking, so it is not Done.
-      const asking = (await kit.locator('[data-question]').count()) > 0;
-      const { done, total } = asking ? { done: 0, total: 1 } : await startToFinish(kit);
-      expect(total, `${name}: the page has a Start to finish`).toBeGreaterThan(0);
-      await toIndex(page);
+    const parts = await ledger(page);
+    // PREMISE: the ledger has handled and open parts.
+    expect(parts.some((p) => p.done)).toBe(true);
+    expect(parts.some((p) => !p.done)).toBe(true);
+    await toIndex(page);
+    for (const [k, held] of Object.entries(heldBy(parts))) {
       const st = await statusOf(page, k);
-      expect(st, `${name}: a part page's row has a status`).not.toBeNull();
-      expect(st === 'done', `${name}: the row says ${st} while its page says ${asking ? 'a question' : done + ' of ' + total + ' done'}`).toBe(done === total);
+      expect(st, `${k}: a row that holds plan parts has a status`).not.toBeNull();
+      expect(st === 'done', `${k}: the row says ${st} while its parts say ${held.map((p) => p.id + (p.done ? ' ✓' : ' open')).join(', ')}`).toBe(held.every((p) => p.done));
+      if (st !== 'done') expect(['next', 'now', 'later'], `${k} says how soon`).toContain(st);
     }
   });
 
-  test('1. Venue is not Done while its page has steps open', async ({ page }) => {
+  test('1. Venue reads the ledger’s place parts: Done when they are ✓, while its page still lists open steps', async ({ page }) => {
     if (!(await hasStatusIndex(page))) return noStatusOnTheJumpList(page);
+    const venueParts = (await ledger(page)).filter((p) => rowOfPart(p.id) === 'venue');
+    // PREMISE: the fixture's place and address are set (✓), and the page still
+    // has the space and the booking open: the two rules disagree here.
+    expect(venueParts.length).toBeGreaterThan(0);
+    expect(venueParts.every((p) => p.done)).toBe(true);
     const kit = await openPage(page, 'Venue', 'venue');
     const { done, total } = await startToFinish(kit);
-    // PREMISE: the fixture's venue has the place and address, not the booking.
     expect(done).toBeLessThan(total);
     await toIndex(page);
-    expect(await statusOf(page, 'venue')).not.toBe('done');
+    expect(await statusOf(page, 'venue')).toBe('done');
   });
 
-  test('1. "Your plan · N of M handled" counts the rows that show a status', async ({ page }) => {
+  test('1. "Your plan · N of M handled" is the ribbon’s own count', async ({ page }) => {
     if (!(await hasStatusIndex(page))) return noStatusOnTheJumpList(page);
+    const parts = await ledger(page);
+    const done = parts.filter((p) => p.done).length;
+    // PREMISE: there are parts to count.
+    expect(parts.length).toBeGreaterThan(3);
     await toIndex(page);
-    const states = (await allStatuses(page)).filter(Boolean);
-    const done = states.filter((s) => s === 'done').length;
-    // PREMISE: there are statuses to count.
-    expect(states.length).toBeGreaterThan(4);
-    // The unit is named (owner notes 12/5/2026): sections, not the ledger's plan parts.
-    const want = done === states.length ? `All ${states.length} sections done` : `${done} of ${states.length} sections done`;
+    const want = done >= parts.length ? `All ${parts.length} handled` : `${done} of ${parts.length} handled`;
     expect(await handledLine(page)).toContain(want);
   });
 
-  test('2. hiring, space and seating carry a status; tools and places carry none', async ({ page }) => {
+  test('2. a row has a status exactly when the ledger counts a part under it; tools and places carry none', async ({ page }) => {
     if (!(await hasStatusIndex(page))) return noStatusOnTheJumpList(page);
+    const held = heldBy(await ledger(page));
     await toIndex(page);
-    for (const k of ['vendors', 'space', 'seating']) expect(await statusOf(page, k), k).not.toBeNull();
+    // Space and Who sits where hold no ledger part: no word, rather than an untrue one.
+    for (const k of ['space', 'seating']) expect(await statusOf(page, k), k).toBeNull();
     for (const k of TOOLS) {
       if (!(await page.locator(await rowSel(page, k)).count())) continue;
       expect(await statusOf(page, k), k).toBeNull();
+    }
+    for (const k of ['venue', 'guests', 'food', 'budget', 'vendors']) {
+      if (!(await page.locator(await rowSel(page, k)).count())) continue;
+      expect([k, (await statusOf(page, k)) !== null]).toEqual([k, !!held[k]]);
     }
   });
 
