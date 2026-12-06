@@ -1,4 +1,4 @@
-// D9: plan named "E2E_TEST_ Mom's 80th (copy)", fake helper "Todd Example" bringing chairs. Two doors to the helper confirm draft:
+// D9: plan named "E2E_TEST_ Mom's 80th (copy)", fake helper "Sam Example" bringing chairs. Two doors to the helper confirm draft:
 // (1) Space → the helper row's lit "Confirm" action / row; (2) Space ⋯ → "Draft helper messages". Read the composed text + any sms:/mailto: href. NEVER sends.
 const { open, section, state, build } = require('./lib.cjs'); const fs = require('fs');
 (async () => { const theme = process.argv[2] || 'dark'; const w = +(process.argv[3] || 1194); const h = w < 600 ? 844 : 834;

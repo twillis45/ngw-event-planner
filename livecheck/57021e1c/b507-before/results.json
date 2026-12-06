@@ -11,9 +11,11 @@
    3
   ],
   "doubledParen": true,
-  "firstLines": [
+  "greetingNamed": false,
+  "lines": 5,
+  "shape": [
    "Quick confirm for E2E_TEST_ Mom's 80th (copy)",
-   "Hi Todd — quick check-in for E2E_TEST_ Mom's 80th (copy) (Thursday, December 17).",
+   "Hi <helper> — quick check-in for E2E_TEST_ Mom's 80th (copy) (Thursday, December 17).",
    "You're on for:"
   ],
   "sends": 0,
@@ -32,9 +34,11 @@
    3
   ],
   "doubledParen": true,
-  "firstLines": [
+  "greetingNamed": false,
+  "lines": 5,
+  "shape": [
    "Quick confirm for E2E_TEST_ Mom's 80th (copy)",
-   "Hi Todd — quick check-in for E2E_TEST_ Mom's 80th (copy) (Thursday, December 17).",
+   "Hi <helper> — quick check-in for E2E_TEST_ Mom's 80th (copy) (Thursday, December 17).",
    "You're on for:"
   ],
   "sends": 0,

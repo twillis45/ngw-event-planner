@@ -13,7 +13,9 @@ for (const w of [390, 1194]) {
   const dateM = body.match(/(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day, [A-Z][a-z]+ \d+/g) || [];
   const opens = (body.match(/\(/g) || []).length, closes = (body.match(/\)/g) || []).length;
   const m = { build: r.build, nameCount: r.nameCount, copyCount: r.copyCount, dateCount: dateM.length, parens: [opens, closes], doubledParen: /\) \(/.test(body),
-    firstLines: body.split('\n').filter(Boolean).slice(0, 3), sends: r.sends, errs: r.errs.length, caught: (r.caught || []).length };
+    // structure only: no person's name is reproduced (greeting word and helper name masked)
+    greetingNamed: /^Hi [A-Z][a-z]+\b/m.test(body), lines: body.split('\n').filter(Boolean).length,
+    shape: body.split('\n').filter(Boolean).slice(0, 3).map((l) => l.replace(/^Hi [A-Z][a-z]+/, 'Hi <helper>').replace(/Sam Example|Sam\b/g, '<helper>')), sends: r.sends, errs: r.errs.length, caught: (r.caught || []).length };
   const ok = r.nameCount === 1 && r.copyCount <= 1 && m.dateCount <= 1 && opens === closes && !m.doubledParen && r.sends === 0 && r.errs.length === 0;
   if (!ok) bad++; rows.push({ w, ok, ...m }); console.log((ok ? 'ok   ' : 'BAD  ') + `helper message says each thing once @${w} ` + JSON.stringify(m));
 }
