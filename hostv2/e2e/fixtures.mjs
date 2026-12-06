@@ -850,6 +850,12 @@ const toWholeChecklist = async (page) => {
 export const openAllPhases = async (page) => {
   await toWholeChecklist(page);
   const sheet = page.locator('.sheet').last();
+  // FINISHED WORK COLLAPSES (owner, 11/24/2026): with every step done, the
+  // whole list is one "All N done" row until she opens it, and "done" is the
+  // count the page and Your plan read (ticked, or handled by the plan; #502).
+  // Every phase open means that row opened too, as she would.
+  const allDone = sheet.locator('[data-done-all] .done-show');
+  if (await allDone.count()) await allDone.first().click();
   const closed = sheet.locator('[data-phase][data-open="false"] [data-phase-toggle]');
   for (let n = await closed.count(); n > 0; n -= 1) {
     await closed.first().click();

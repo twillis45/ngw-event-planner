@@ -137,6 +137,45 @@ for (const vp of SIZES) {
       await expect(line(page)).toContainText('Calls to make is done.');
     });
 
+    // ONLY HER FINISHING ACTION MOVES HER (CI on #502, 12/6/2026): a payment
+    // recorded on Your money's sheet finished the section, and the sheet was
+    // replaced by the next section before she saw "$12.50 actually spent". A
+    // record, save or post inside a sheet over the page keeps the sheet and its
+    // result; the page's own action (and a step checked or a call chosen) still moves on.
+    test('guard: a first payment recorded on Your money’s sheet keeps the sheet and its result; the page’s own finish still moves on', async ({ page }) => {
+      await boot(page, vp, seed('e2e-adv-pay', { totalBudget: 5000 }));
+      await openSection(page, vp, 'budget');
+      await expect(partPage(page, 'money')).toBeVisible();
+      await partPage(page, 'money').getByRole('button', { name: 'More', exact: true }).first().click();
+      await page.locator('[data-more="money"]').getByRole('button', { name: /^Everything on one page/ }).first().click();
+      const sheet = page.locator('.sheet[role="dialog"]').last();
+      await expect(sheet).toBeVisible();
+      await sheet.getByRole('button', { name: 'Log a payment' }).click();
+      await sheet.getByLabel('Budget entry').selectOption('new');
+      await sheet.getByLabel('Payment category').fill('Flowers');
+      await sheet.getByLabel('Payment amount').fill('12.50');
+      await sheet.getByRole('button', { name: 'Record payment' }).click();
+      await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].budget.reduce((n, r) => n + (Number(r.actual) || 0), 0))).toBe(12.5);
+      // She is still on its sheet, reading the result, with Your money's page under it.
+      await page.waitForTimeout(800);
+      await expect(sheet).toContainText('$12.50 actually spent');
+      await expect(page.locator('[data-parts-kit]:not([data-under])')).toHaveCount(0);
+      await expect(page.locator('[data-done]', { hasText: 'is done.' })).toHaveCount(0);
+      // Closing the sheet is back one level: to Your money's page, not the next section.
+      await page.keyboard.press('Escape');
+      await expect(partPage(page, 'money')).toBeVisible();
+      await page.waitForTimeout(800);
+      await expect(partPage(page, 'money')).toBeVisible();
+      await expect(page.locator('[data-done]', { hasText: 'is done.' })).toHaveCount(0);
+      // That payment did finish the section: Your plan reads it Done.
+      expect(await rowState(page, vp, 'budget')).toBe('done');
+      // The explicit finish still moves on: Calls to make's own action settles its last call.
+      await openSection(page, vp, 'decisions');
+      await page.locator('[data-part-action]').click();
+      await expect(partPage(page, 'risks')).toBeVisible();
+      await expect(line(page)).toContainText('Calls to make is done.');
+    });
+
     test('guard: opening a section that is already Done leaves her on it, even just after an edit', async ({ page }) => {
       await boot(page, vp, seed('e2e-adv-done'));
       // An edit of her own first (it moves her on), so the guard is the transition, not the edit's age.

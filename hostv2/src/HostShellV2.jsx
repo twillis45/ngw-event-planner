@@ -6897,7 +6897,12 @@ export default function HostShellV2() {
   // an origin for free, including the ones not written yet.
   const lastTapRef = useRef(null);
   const reconciledRef = useRef(new Set());   // events whose catch-up pass has already run this session
-  const lastUndoRef = useRef(null);          // the last undoable edit: { eventId, prev, msg, at } (patchEvent's followsLast)
+  const lastUndoRef = useRef(null);          // the last undoable edit: { eventId, prev, msg, at, inSheet, settles } (patchEvent's followsLast)
+  // Whether her last tap was inside the shell's sheet (a card or a whole list
+  // over or beside a part page), for the finished-section move: a record, save
+  // or post made there keeps the sheet and its result (see WHEN A SECTION IS DONE).
+  const tapInSheetRef = useRef(false);
+  const checkingRef = useRef(false);         // a step being checked off (toggleTask), like decidingRef for a call
   // The ranked index's FLIP pair. `qidxKeys` is the order as a string, so the
   // effect fires when the RANKING changes rather than on every render — the
   // measure is cheap but not free, and re-measuring on unrelated state is how
@@ -6972,8 +6977,11 @@ export default function HostShellV2() {
   }, []);
   useEffect(() => {
     const onDown = (e) => { lastTapRef.current = { y: e.clientY, t: Date.now() }; };
+    // A click, not a pointerdown: a key that presses a button, or Enter in a form, clicks it too.
+    const onClick = (e) => { tapInSheetRef.current = !!(e.target && e.target.closest && e.target.closest('.sheet[role="dialog"]')); };
     document.addEventListener('pointerdown', onDown, true);
-    return () => document.removeEventListener('pointerdown', onDown, true);
+    document.addEventListener('click', onClick, true);
+    return () => { document.removeEventListener('pointerdown', onDown, true); document.removeEventListener('click', onClick, true); };
   }, []);
 
   // Measured in a LAYOUT effect, before paint, and the animation is restarted
@@ -7230,6 +7238,15 @@ export default function HostShellV2() {
     // a synced change from another device never moves her.
     const last = lastUndoRef.current;
     if (!last || last.eventId !== eventId || Date.now() - last.at > 4000) return;
+    // ONLY HER FINISHING ACTION MOVES HER (CI on #502, 12/6/2026): a payment
+    // recorded on Your money's sheet finished the section, and the sheet was
+    // replaced by the next section before she saw "$12.50 actually spent"
+    // (moneyHasOneOwner, whatsSpentHasOneSource). A record, save
+    // or post made inside the shell's sheet keeps the sheet and its result, and
+    // closing it is back one level, to the page. What moves her: an edit on the
+    // section's page itself, or a step checked or a call chosen (the section's
+    // own items) on a card or list over it.
+    if (last.inSheet && !last.settles) return;
     const rows = onSectionRows || [];
     const fin = rows.find((r) => r.k === onSection);
     const nextK = nextOpenSection(rows, onSection);
@@ -8639,7 +8656,9 @@ export default function HostShellV2() {
   // nothing; its message counts what is still open the way the checklist does.
   const toggleTask = (i) => {
     const ed = stepToggleEdit(event, i, foodPlan && foodPlan.list);
-    if (ed) patchEvent(ed.patch, ed.msg);
+    if (!ed) return;
+    checkingRef.current = true;
+    try { patchEvent(ed.patch, ed.msg); } finally { checkingRef.current = false; }
   };
 
   // No timeline yet → draft one from the playbook's REAL task list, honoring
@@ -10707,7 +10726,11 @@ export default function HostShellV2() {
         // receipt (now saying both) must not move to a toast and leave the
         // board's Undo restoring only half (Wanda audit follow-up, 11/22/2026).
         const toHero = folds ? !!last.toHero : (askModeRef.current && stage === 'plan' && !sheet);
-        lastUndoRef.current = { eventId, prev: undoPrev, msg, at: Date.now(), toHero };
+        // Where and how she made it, for the finished-section move: a write that
+        // folds into her last edit keeps that edit's tap and kind.
+        const how = folds ? { inSheet: !!last.inSheet, settles: !!last.settles }
+          : { inSheet: tapInSheetRef.current, settles: decidingRef.current || checkingRef.current };
+        lastUndoRef.current = { eventId, prev: undoPrev, msg, at: Date.now(), toHero, ...how };
         const undoFn = () => { lastUndoRef.current = null; return patchEvent(undoPrev, 'Undone.', { noUndo: true }); };
         // ONE UNDO, THE LAST EDIT'S (audit 2 P0-1, 11/22/2026). "Budget set to
         // $400 · Undo" stayed up through a venue save and a food pick, beside
