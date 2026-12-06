@@ -2362,7 +2362,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 /* The reveal's stage is carbon in both themes, so its Skip keeps the steel
    wash dark paints (--steel-tint is a solid light chip in light, option B,
    12/5/2026, which read 1.13:1 under the carbon ink here). */
-.reveal-stage .mini{color:var(--carbon-ink); background:color-mix(in srgb, var(--steel) 16%, transparent)}
+.reveal-stage .mini{color:var(--carbon-ink); background:var(--carbon-steel-tint)}
 .reveal-stage .tick-list li strong{color:var(--ink)}
 .reveal-stage .tick-list li{color:var(--carbon-ink-quiet)}
 .reveal-stage .tick-list li::before{background:rgba(78,104,119,.35)}
@@ -2606,6 +2606,9 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .rv-sground{margin-top:12px}
 .reveal-stage .cta{color:var(--carbon-ink)}
 .reveal-stage .cta.ghost{color:var(--carbon-steel-soft)}
+/* Hovered, the quiet buttons keep the carbon stage's wash, not the moded
+   --steel-tint (a solid light chip in light: 2.05:1 under this label). */
+.reveal-stage .cta.ghost:hover{background:var(--carbon-steel-tint)}
 
 @media(prefers-reduced-motion:reduce){
   .rv-sdot,.rv-shalo,.rv-slabel,.rv-sval,.rv-sprov{transition:none!important}
@@ -2733,6 +2736,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
    the sub and note 3.45, the eyebrow 3.51, the ghost button 2.75. */
 .content.welcome .eyebrow{color:var(--carbon-ink-soft)}
 .content.welcome .cta.ghost{color:var(--carbon-steel-soft)}
+.content.welcome .cta.ghost:hover{background:var(--carbon-steel-tint)}
 .welcome-h1{font-weight:800; font-size:var(--t-display-xl); color:var(--carbon-ink);
   line-height:1.02; letter-spacing:-.035em; margin:12px 0 12px; text-wrap:balance}
 /* Sub: one tight line, constrained measure so it never sprawls, clearly readable

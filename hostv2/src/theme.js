@@ -477,6 +477,12 @@ export function applyStudioMatte(override) {
   // light stops painting dark ink on carbon (name 1.01:1, buttons 2.75-3.26:1).
   set('--carbon-ink', dark.textPrimary);          // event name, primary button label
   set('--carbon-steel-soft', dsColor.text.onTint); // eyebrow, quiet button labels
+  // The steel wash on the same fixed stage (the reveal's Skip, a quiet
+  // button's hover, here and on the welcome): dark's --steel-tint in both
+  // themes. Light's --steel-tint is a solid light chip (option B, PR #504),
+  // which put --carbon-steel-soft at 2.05:1 under a hovered "Check and share
+  // invite" (revealTextLegible) and the Skip at 1.13:1.
+  set('--carbon-steel-tint', tint(dark.steelBlue, 0.16));
 
   // ── FIXED VALUES, NAMED AT WHAT THEY PAINT TODAY (design batch 3b, 11/21/2026)
   // Each was a literal repeated across styles.css and the JSX, in one role. They
