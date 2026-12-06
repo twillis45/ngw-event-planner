@@ -1,5 +1,5 @@
 // ─── THE APPS SHIP A CONTENT SECURITY POLICY (SEC-4 recheck O2, 12/2/2026) ───
-// GitHub Pages cannot set response headers, so hostv2 and hostv4 carried no CSP
+// GitHub Pages cannot set response headers, so hostv2 carried no CSP
 // at all while the sign-in token sits in localStorage. The policy now ships as
 // a <meta http-equiv> in each built index.html, built from the same REACT_APP_*
 // values the bundle bakes (cspPolicy.mjs). A meta CSP cannot carry
@@ -7,7 +7,7 @@
 // (docs/security/EXTERNAL_TEST_KIT.md).
 //
 // This reads each app's own index.html through the app's own transform, the
-// same one `vite build` runs, so a policy dropped from either app fails here.
+// same one `vite build` runs, so a policy dropped from the app fails here.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -29,7 +29,7 @@ const policyOf = (html) => {
     .map((d) => { const [k, ...v] = d.split(/\s+/); return [k, v]; }));
 };
 
-for (const app of ['hostv2', 'hostv4']) {
+for (const app of ['hostv2']) {
   describe(`${app}: the built index.html carries a Content-Security-Policy`, () => {
     const src = readFileSync(path.resolve(here, '../..', app, 'index.html'), 'utf8')
       .replaceAll('%SITE_BASE%', '../');

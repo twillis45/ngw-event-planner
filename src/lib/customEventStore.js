@@ -272,7 +272,7 @@ export function saveCustomEvents(next, opts = {}) {
 }
 
 /**
- * One edit to one saved event, for every shell (hostv2 and hostv4).
+ * One edit to one saved event, for every shell.
  * Reads the COMMITTED list, so back-to-back edits build on the last successful
  * write even before a caller re-renders; `opts.fallback` is the caller's list,
  * used only when the store does not hold the event yet.
