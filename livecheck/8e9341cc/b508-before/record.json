@@ -1,0 +1,115 @@
+{
+ "build": "8e9341ccbb4215e21be8761e03cfd56a79973be7 2026-12-06T04:50:31Z",
+ "plans": {
+  "hostCount@390": {
+   "page": "Your plan Food, drinks & supplies ⋯ $176–$352 Estimate, all in · $12–$23 a head · 15 guests · seating & gear included",
+   "foodSheet": "$176–$352 estimate, all in · $12–$23 a head · 15 guests · seating & gear included ",
+   "moneySheet": " From your shopping list Full food and drink plan: ≈ $5–$10 a head across 16 guests (your 15 plus a little extra)",
+   "counts": {
+    "page": "15",
+    "foodSheet": "15",
+    "moneySheet": "16"
+   }
+  },
+  "rosterSilent@390": {
+   "page": "Your plan Food, drinks & supplies ⋯ $118–$216 Estimate, all in · $20–$36 a head · 6 guests · seating & gear included",
+   "foodSheet": "$118–$216 estimate, all in · $20–$36 a head · 0–6 guests · seating & gear included ",
+   "moneySheet": " From your shopping list Full food and drink plan: ≈ $8–$14 a head across 6 guests",
+   "counts": {
+    "page": "6",
+    "foodSheet": "0–6",
+    "moneySheet": "6"
+   }
+  },
+  "rosterPartial@390": {
+   "page": "Your plan Food, drinks & supplies ⋯ $116–$217 Estimate, all in · $19–$36 a head · 6 guests · seating & gear included",
+   "foodSheet": "$116–$217 estimate, all in · $17–$31 a head · 5–7 guests · seating & gear included ",
+   "moneySheet": " From your shopping list Full food and drink plan: ≈ $7–$12 a head across 7 guests",
+   "counts": {
+    "page": "6",
+    "foodSheet": "5–7",
+    "moneySheet": "7"
+   }
+  },
+  "rosterReplied@390": {
+   "page": "Your plan Food, drinks & supplies ⋯ $116–$217 Estimate, all in · $19–$36 a head · 6 guests · seating & gear included",
+   "foodSheet": "$116–$217 estimate, all in · $17–$31 a head · 7 guests · seating & gear included ",
+   "moneySheet": " From your shopping list Full food and drink plan: ≈ $7–$12 a head across 7 guests",
+   "counts": {
+    "page": "6",
+    "foodSheet": "7",
+    "moneySheet": "7"
+   }
+  },
+  "hostCount@1194": {
+   "page": "Your plan Food, drinks & supplies ⋯ $176–$352 Estimate, all in · $12–$23 a head · 15 guests · seating & gear included",
+   "foodSheet": "$176–$352 estimate, all in · $12–$23 a head · 15 guests · seating & gear included ",
+   "moneySheet": " From your shopping list Full food and drink plan: ≈ $5–$10 a head across 16 guests (your 15 plus a little extra)",
+   "counts": {
+    "page": "15",
+    "foodSheet": "15",
+    "moneySheet": "16"
+   }
+  },
+  "rosterSilent@1194": {
+   "page": "Your plan Food, drinks & supplies ⋯ $118–$216 Estimate, all in · $20–$36 a head · 6 guests · seating & gear included",
+   "foodSheet": "$118–$216 estimate, all in · $20–$36 a head · 0–6 guests · seating & gear included ",
+   "moneySheet": " From your shopping list Full food and drink plan: ≈ $8–$14 a head across 6 guests",
+   "counts": {
+    "page": "6",
+    "foodSheet": "0–6",
+    "moneySheet": "6"
+   }
+  },
+  "rosterPartial@1194": {
+   "page": "Your plan Food, drinks & supplies ⋯ $116–$217 Estimate, all in · $19–$36 a head · 6 guests · seating & gear included",
+   "foodSheet": "$116–$217 estimate, all in · $17–$31 a head · 5–7 guests · seating & gear included ",
+   "moneySheet": " From your shopping list Full food and drink plan: ≈ $7–$12 a head across 7 guests",
+   "counts": {
+    "page": "6",
+    "foodSheet": "5–7",
+    "moneySheet": "7"
+   }
+  },
+  "rosterReplied@1194": {
+   "page": "Your plan Food, drinks & supplies ⋯ $116–$217 Estimate, all in · $19–$36 a head · 6 guests · seating & gear included",
+   "foodSheet": "$116–$217 estimate, all in · $17–$31 a head · 7 guests · seating & gear included ",
+   "moneySheet": " From your shopping list Full food and drink plan: ≈ $7–$12 a head across 7 guests",
+   "counts": {
+    "page": "6",
+    "foodSheet": "7",
+    "moneySheet": "7"
+   }
+  }
+ },
+ "turkey": {
+  "390": {
+   "name": "Turkey",
+   "price": "about $44 ($18–$70) est.",
+   "nameBoxW": 9,
+   "nameTextRight": 155,
+   "priceLeft": 118,
+   "textOverPricePx": 38,
+   "subLine": "18 lbs",
+   "subLines": 2
+  },
+  "1194": {
+   "name": "Turkey",
+   "price": "about $44 ($18–$70) est.",
+   "nameBoxW": 551,
+   "nameTextRight": 416,
+   "priceLeft": 921,
+   "textOverPricePx": 0,
+   "subLine": "18 lbs",
+   "subLines": 1
+  }
+ },
+ "state": {
+  "errs": [],
+  "sends": 0,
+  "writes": {
+   "POST o4511174955565056.ingest.us.sentry.io": 11
+  },
+  "caught": []
+ }
+}
