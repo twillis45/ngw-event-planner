@@ -200,7 +200,7 @@ import { isPastEvent } from '@app/lib/closeoutIntel';
 import { setLesson, getLesson } from '@app/lib/eventMemory';
 import { purgeStaleOutbox, readEventRsvps, isRsvpApiConfigured, checkRsvpCapability } from '@app/lib/api/rsvp';
 import { deleteAccount, isAccountDeletionAvailable } from '@app/lib/api/account';
-import { effectiveDone, invitesOut, timelineStepResolved, checklistProgress, TRIP_DETAILS_DRAFT } from '@app/lib/taskEngine';
+import { effectiveDone, invitesOut, timelineStepResolved, checklistProgress, checklistRows, checklistStepDone, TRIP_DETAILS_DRAFT } from '@app/lib/taskEngine';
 import Papa from 'papaparse';
 import QRCode from 'qrcode';
 import { PLATFORMS, toCSV, COLUMNS, exportFileSlug } from '@app/lib/csvParsers';
@@ -8714,12 +8714,16 @@ export default function HostShellV2() {
   }, [event]);
   // Finished groups she reopened this session (DoneFold, owner 11/24/2026).
   const reopened = useReopened(event && event.id);
-  // A checked-off step, as the done shelf and a reopened finished group show it.
+  // A done step (lib/taskEngine checklistStepDone: ticked, or handled by the
+  // plan), as the done shelf and a reopened finished group show it. A step the
+  // plan handled keeps its "your plan did this" note; a tap confirms it.
   const doneTaskRow = (t, i) => (
     <button key={t.id || i} className="frow got" onClick={() => toggleTask(i)}>
       <span className="fcheck" aria-hidden="true" />
       <span className="f-main">
-        <span className="f-name">{t.task}</span>
+        <span className="f-name">{t.task}
+          {!t.done ? <span className="tag plan" style={{ color: 'var(--ok)', background: 'var(--ok-tint)' }}>your plan did this · confirm</span> : null}
+        </span>
         <span className="v-meta">{[t.week, t.owner].filter(Boolean).join(' · ')}</span>
       </span>
     </button>
@@ -8736,9 +8740,11 @@ export default function HostShellV2() {
     const order = groupDinnerSteps(event.timeline, dinnerStepIds);
     const dinnerIds = new Set(order.filter((x) => x.inGroup && x.t).map((x) => x.t.id));
     const members = order.filter((x) => x.inGroup && x.t && !x.t.retired);
-    const dinnerDone = members.length > 0 && members.every((x) => x.t.done);
+    const dinnerDone = members.length > 0 && members.every((x) => checklistStepDone(event, x.t));
     reopened.isOpen('tasks:dinner', dinnerDone); // seen every render, so an undone step drops the reopen
-    const open = (event.timeline || []).map((t, i) => ({ t, i })).filter((x) => x.t && !x.t.done && !x.t.retired);
+    // The open steps are the ones not done (one predicate with every count): a
+    // step the plan handled sits on the done shelf, never in a phase's "N left".
+    const { open } = checklistRows(event);
     const now = new Date();
     // The dinner's steps stay ONE group: the whole open group sits in the phase
     // of its earliest step (owner, 11/24/2026: "one group under the dinner").
@@ -23685,18 +23691,22 @@ export default function HostShellV2() {
                     // opposite of what this number is for.
                     // One reader for "N of M" (lib/taskEngine checklistProgress, rule 12):
                     // the family page prints the count her app saves from it.
-                    const live = (event.timeline || []).filter(t => t && !t.retired);
-                    const openRows = live.filter(t => !t.done);
-                    const inferredN = openRows.filter(t => isTimelineStepResolved(t)).length;
-                    const { done: doneN, total, open: openN } = checklistProgress(event);
+                    // openN: the steps she has not ticked; inferredN: of those,
+                    // the ones the plan handled (checklistStepDone, so they sit
+                    // on the done shelf). "Still open" is the difference: the
+                    // count's own open steps (12/6/2026: it subtracted twice).
+                    const { done: doneN, total } = checklistProgress(event);
+                    const { open: openRows, done: doneRows } = checklistRows(event);
+                    const inferredN = doneRows.filter(x => !x.t.done).length;
+                    const openN = openRows.length + inferredN;
                     // Docked beside the list, the card is the one step: no hero.
                     if (besideTask) return null;
                     return (
                       <SheetHero
                         eyebrow="Checked off"
                         star={`${doneN} of ${total}`}
-                        tone={openN === 0 ? 'ok' : undefined}
-                        sub={openN === 0
+                        tone={openRows.length === 0 ? 'ok' : undefined}
+                        sub={openRows.length === 0
                           ? 'Every step is handled — the plan has them.'
                           : doneN === 0
                             ? 'Nothing checked yet — check things off and your plan keeps up.'
@@ -24071,15 +24081,18 @@ export default function HostShellV2() {
                   )}
                   <Panel on={panels}>
                   </Panel>
-                  {((event.timeline || []).some(t => t && t.done && !t.retired) || checklistAllDone()) && (() => {
+                  {checklistRows(event).done.length > 0 && (() => {
                     // FINISHED WORK COLLAPSES, ONE RULE (owner, 11/24/2026): the
                     // done steps are one green row (DoneFold) until she opens
                     // them; with every step done the whole list is "All N done".
-                    const live = (event.timeline || []).filter(t => t && !t.retired);
-                    const doneN = live.filter(t => t.done).length;
+                    // Done is checklistStepDone (ticked, or handled by the plan),
+                    // the predicate the count reads, so the shelf holds exactly
+                    // the steps "N of M" counts done.
+                    const { open: openRowsLeft, done: doneRows } = checklistRows(event);
+                    const doneN = doneRows.length;
                     const allDone = checklistAllDone();
                     if (!reopened.isOpen('tasks:all', allDone) && allDone) {
-                      return <DoneFold all text={`All ${live.length} done`} onOpen={() => { reopened.reopen('tasks:all'); setDoneOpen(true); }} />;
+                      return <DoneFold all text={`All ${openRowsLeft.length + doneN} done`} onOpen={() => { reopened.reopen('tasks:all'); setDoneOpen(true); }} />;
                     }
                     if (!doneOpen) {
                       return <DoneFold text={`${doneN} done — the plan has them`} onOpen={() => setDoneOpen(true)} />;
@@ -24090,7 +24103,7 @@ export default function HostShellV2() {
                           {doneN} done — the plan has them
                           <span className="chev" aria-hidden="true">▾</span>
                         </button>
-                        {(event.timeline || []).map((t, i) => (t && t.done && !t.retired) ? doneTaskRow(t, i) : null)}
+                        {doneRows.map(({ t, i }) => doneTaskRow(t, i))}
                       </>
                     );
                   })()}

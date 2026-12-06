@@ -856,6 +856,11 @@ export const openAllPhases = async (page) => {
   // Every phase open means that row opened too, as she would.
   const allDone = sheet.locator('[data-done-all] .done-show');
   if (await allDone.count()) await allDone.first().click();
+  // Partly done, the done steps are one "N done — the plan has them" row, and
+  // a step the plan handled sits there, checked (one predicate with the count,
+  // 12/6/2026). Every phase open means that row opened too.
+  const doneShelf = sheet.locator('[data-done-fold]', { hasText: /done — the plan has them/ });
+  if (await doneShelf.count()) await doneShelf.first().click();
   const closed = sheet.locator('[data-phase][data-open="false"] [data-phase-toggle]');
   for (let n = await closed.count(); n > 0; n -= 1) {
     await closed.first().click();

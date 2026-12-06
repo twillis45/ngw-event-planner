@@ -144,7 +144,12 @@ test('the checklist: done steps fold to one green row; all done, the list shrink
   await openSectionByName(page, /checklist/i);
   await openPartMore(page, 'checklist', 'Every step on one page');   // the list is the checklist page's ⋯ since the flip (#417)
   await sheetSettled(page);
-  const fold = sheet(page).locator('[data-done-fold]', { hasText: /2 done/ });
+  // The done shelf holds the steps the count calls done: the two she ticked,
+  // and any the plan already handled (one predicate, 12/6/2026). Its number is
+  // the hero's "N of M".
+  const counted = Number((await sheet(page).getByText(/^\d+ of \d+$/).first().innerText()).split(' of ')[0]);
+  expect(counted).toBeGreaterThanOrEqual(2);
+  const fold = sheet(page).locator('[data-done-fold]', { hasText: new RegExp(`^\\D*${counted} done`) });
   await expect(fold).toBeVisible();
   await expect(fold).toContainText('✓');
   // Check the rest off (the plan adds its own steps to these four): the whole

@@ -53,9 +53,12 @@ test('the dinner\'s steps sit together under the dinner, and the night step open
   await settled(page);
 
   // Picked: the step reads as handled by the plan; the place step is still open.
+  // A step the plan handled is a done step (one predicate with the count,
+  // 12/6/2026): it leaves the dinner's open group for the done shelf, checked.
   await openSectionByName(page, 'Your checklist');
   await openAllPhases(page);
   const after = sheet(page).locator('[data-dinner-steps]');
-  await expect(after.locator('.frow', { hasText: 'Pick the night of the dinner' })).toHaveClass(/\bgot\b/);
+  await expect(sheet(page).locator('.frow', { hasText: 'Pick the night of the dinner' })).toHaveClass(/\bgot\b/);
+  await expect(after.locator('.frow', { hasText: 'Pick the night of the dinner' })).toHaveCount(0);
   await expect(after.locator('.frow', { hasText: 'Book the place for the dinner' })).not.toHaveClass(/\bgot\b/);
 });

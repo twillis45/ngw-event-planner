@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-06",
+    "through": "v2026.12.05.99",
+    "headline": "A checklist step your plan already handled shows as done",
+    "bullets": [
+      "On Your checklist, a step your plan already took care of, like the trip details once you’ve sent them, now sits with your done steps, checked, with its “your plan did this” note. Before, the count said it was done while the step still sat in the open list, and the line under the count could say “0 still open” with a step left to do.",
+      "The count, the open list, and the done list now agree. Tap the step to confirm it, just as before."
+    ]
+  },
+  {
     "date": "2026-12-05",
     "through": "v2026.12.05.17",
     "headline": "When you finish a section, the next one opens",

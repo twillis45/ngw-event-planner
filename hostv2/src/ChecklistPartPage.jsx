@@ -15,7 +15,7 @@ import { useEffect } from 'react';
 import PartPage from '@app/guestsKit/PartPage.jsx';
 import { partPath } from '@app/lib/partPath';
 import { checklistPhases, keepDinnerTogether, stepDateText } from '@app/lib/checklistPhases';
-import { checklistProgress, timelineStepResolved } from '@app/lib/taskEngine';
+import { checklistProgress, checklistStepDone } from '@app/lib/taskEngine';
 import { planningStepAfterTheDay } from '@app/lib/taskLead';
 import { tasksEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { getPlaybook } from '@app/lib/playbooks';
@@ -53,7 +53,7 @@ export function checklistPart(phases, next) {
 // the shell's sidebar status (partPathFor) read the same model.
 export function checklistModel(event, dinnerIds = null, now = new Date()) {
   const live = (Array.isArray(event.timeline) ? event.timeline : []).map((t, i) => ({ t, i })).filter((x) => x.t && !x.t.retired);
-  const isOpen = (t) => !t.done && !timelineStepResolved(event, t);
+  const isOpen = (t) => !checklistStepDone(event, t);   // one predicate with every count
   const phases = keepDinnerTogether(checklistPhases(event, live, now), dinnerIds)
     .map((p) => ({ ...p, left: p.rows.filter((r) => isOpen(r.t)).length }));
   // The step up next is the old sheet's (upNextStep): never one the plan already
@@ -65,7 +65,7 @@ export function checklistModel(event, dinnerIds = null, now = new Date()) {
 export default function ChecklistPartPage({ event, dinnerIds = null, a, common, auto = false, split = false }) {
   const { live, isOpen, phases, next, path } = checklistModel(event, dinnerIds);
   const prog = checklistProgress(event);
-  const inferred = live.filter((x) => !x.t.done && timelineStepResolved(event, x.t)).length;
+  const inferred = live.filter((x) => !x.t.done && checklistStepDone(event, x.t)).length;
   const retired = (Array.isArray(event.timeline) ? event.timeline : []).filter((t) => t && t.retired).length;
   const open = (id) => () => a.openTask(id);
   // From 1024 beside the sidebar the step up next opens beside the list.
@@ -79,7 +79,7 @@ export default function ChecklistPartPage({ event, dinnerIds = null, a, common, 
   const guide = !prog.total ? 'Draft your checklist from the playbook.'
     : prog.open === 0 ? 'Every step is handled — the plan has them.'
       : prog.done === 0 ? 'Nothing checked yet — check things off and your plan keeps up.'
-        : inferred ? `${prog.open - inferred} still open · ${inferred} already handled by your plan — tap to confirm.`
+        : inferred ? `${prog.open} still open · ${inferred} already handled by your plan — tap to confirm.`
           : `${prog.open} still open — check things off and your plan keeps up.`;
   // A BORROWED PLAYBOOK SAYS SO (audit item 2, 2026-08-21; partFeatureMap
   // checklist-borrowed): for a type with no playbook of its own the steps come

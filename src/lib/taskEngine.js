@@ -299,9 +299,28 @@ export function timelineStepResolved(event, task) {
 // ruling 11/24/2026, option a) — only her app can see what the plan handled.
 // → { done, total, open }
 export function checklistProgress(event) {
-  const live = ((event && Array.isArray(event.timeline)) ? event.timeline : []).filter((t) => t && !t.retired);
-  const open = live.filter((t) => !t.done && !timelineStepResolved(event, t)).length;
-  return { done: live.length - open, total: live.length, open };
+  const { open, done } = checklistRows(event);
+  return { done: done.length, total: open.length + done.length, open: open.length };
+}
+
+// ─── IS THIS STEP DONE? ONE PREDICATE (found fixing #502, 12/6/2026) ────────
+// The count above said a step the plan handled was done, while a partly
+// finished list drew that same step as an open row ("1 left", "0 still open").
+// One answer now, read by the row's checked state, the done shelf, the open
+// phases and every count: ticked, or handled by the plan; a retired step is
+// off the list, never done.
+export function checklistStepDone(event, task) {
+  return !!task && !task.retired && timelineStepResolved(event, task);
+}
+
+// The live list split by that predicate, each row with its stored index (a
+// tick writes the row it shows). → { open: [{ t, i }], done: [{ t, i }] }
+export function checklistRows(event) {
+  const rows = ((event && Array.isArray(event.timeline)) ? event.timeline : [])
+    .map((t, i) => ({ t, i })).filter((x) => x.t && !x.t.retired);
+  const open = []; const done = [];
+  for (const x of rows) (checklistStepDone(event, x.t) ? done : open).push(x);
+  return { open, done };
 }
 
 // ─── A TICK RECORDS WHAT IT STANDS FOR (owner, 11/18/2026) ───────────────────

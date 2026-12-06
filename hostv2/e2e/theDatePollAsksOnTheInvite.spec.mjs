@@ -7,7 +7,7 @@
 // names" per range; "Use these dates" sets the dates and checks the row off.
 // Signed out, the sheet says the poll needs the account and counts nothing new.
 // Jest twin: src/lib/__tests__/theDatePollAsksOnTheInvite.test.js.
-import { test, expect, settled, sheetSettled, openSectionByName, checklistStepAction, partSurface, openPartMore } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, openSectionByName, checklistStepAction, partSurface, openPartMore, openAllPhases } from './fixtures.mjs';
 
 const API = 'https://e2e-mock.invalid';
 const STEP = 'Offer two or three date ranges and give everyone three days to answer';
@@ -71,6 +71,7 @@ test('the row opens Dates to offer: each range says who can make it, and "Use th
   // A part page (the default since 12/1/2026); the whole sheet is its ⋯.
   await openPartMore(page, 'checklist', 'Every step on one page');
   await sheetSettled(page);
+  await openAllPhases(page);   // a step the plan handled sits on the done shelf (12/6/2026)
   const row = partSurface(page).locator('.frow').filter({ hasText: 'Offer two or three date ranges' });
   await expect(row).toHaveClass(/\bgot\b/);
 });
