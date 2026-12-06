@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-05",
+    "through": "v2026.12.05.99",
+    "headline": "Finished things look finished",
+    "bullets": [
+      "When every step of a page is done, its “Start to finish” row now shows the same green check as the steps inside it.",
+      "On iPad, checking off a step in your checklist moves straight on to the next one, the way it already did on your phone.",
+      "On Who sits where, a new “Use 3” button keeps our table count as your own number, so the Tables step can be marked done without tapping − and +. The count beside “Your plan” now says “sections done,” so it no longer looks like it disagrees with the plan-parts count on the progress bar. When every plan part is handled, the bar says “All 6 plan parts handled” on every screen."
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "through": "v2026.12.05.15",
     "headline": "A guest’s email or phone goes in with their name",
     "bullets": [

@@ -374,7 +374,7 @@ import { confidencePersona, confidenceFor } from '@app/lib/confidenceGrammar';
 // knowledge/timingProvenance.js. Two surfaces phrasing it differently is how
 // this product ended up with six readers of "is the budget set".
 import { timingDisagreementNote } from '@app/lib/knowledge/timingProvenance';
-import { orientation as deriveOrientation, segmentsText, hairlineLabel, planRibbon } from '@app/lib/eventOrientation';
+import { orientation as deriveOrientation, segmentsText, hairlineLabel, hairlineTail, planRibbon } from '@app/lib/eventOrientation';
 import { stagewrapClass, showsRail, isTallTablet, navLayout, shellFor } from '@app/lib/responsiveSurface';
 import { isSupabaseConfigured, supabase, authRedirectUrl } from '@app/lib/supabaseClient';
 import { syncProfile as cloudSyncProfile, saveProfile as cloudSaveProfile, installProfileOnlineFlush } from '@app/lib/api/profile';
@@ -426,7 +426,7 @@ import { datePremiumLine } from '@app/lib/estimatorFactors';
 import { listTotal, allInTotal } from '@app/lib/planCosts';
 import { landingStage } from '@app/lib/landingStage';
 import { checklistPhases, upNextStep, stepWhen, stepDateText, keepDinnerTogether } from '@app/lib/checklistPhases';
-import { planPartsProgress, planPartsLine } from '@app/lib/planProgress';
+import { planPartsProgress, planPartsLine, planPartsCount } from '@app/lib/planProgress';
 import { moneyFigures, headroomLabel, MONEY_LABELS } from '@app/lib/moneyFigures';
 import { outwardGaps, outwardPrompt, isPlaceholderName } from '@app/lib/outwardReady';
 import EventNameField from './EventNameField.jsx';
@@ -6675,7 +6675,11 @@ export default function HostShellV2() {
     const rows = sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() }).flatMap((g) => g.rows);
     return statusTally([...shellLooseParts().map(shellLooseState), ...rows.map((r) => shellRowState(r.k))]);
   };
-  const shellHandledLine = () => { const t = shellHandled(); return t.total && t.done === t.total ? `All ${t.total} handled` : `${t.done} of ${t.total} handled`; };
+  // THE UNIT, SAID (owner notes 12/5/2026: the sidebar read "1 of 11 handled"
+  // while the ribbon read "6 of 7 handled"). This line counts SECTIONS, each by
+  // its own page's Start to finish (the row's Done tag); the ribbon counts the
+  // ledger's PLAN PARTS (planPartsProgress). Two units, so two names.
+  const shellHandledLine = () => { const t = shellHandled(); return t.total && t.done === t.total ? `All ${t.total} sections done` : `${t.done} of ${t.total} sections done`; };
   // LABEL IN NAME (WCAG 2.5.3; #417 flip, 12/3/2026): a sidebar row is named by
   // what it shows, its label and then its state ("Venue, Done"), through
   // aria-labelledby, so a collapsed rail (label display:none) still names it.
@@ -7179,6 +7183,16 @@ export default function HostShellV2() {
   // Your checklist (Wave 2 group C1): docked beside the list, one step.
   const besideRisk = besideOne && sheet.kind === 'risks' ? riskRows.find(x => String(x.focusKey) === besideOne) || null : null;
   const besideTask = besideOne && sheet.kind === 'tasks' ? ((event && event.timeline) || []).find(t => t && String(t.id) === besideOne) || null : null;
+  // ONE ADVANCE RULE (owner notes, 12/5/2026, D3): checking off a step moves on
+  // to the step up next. On one column the page's Up next is recomputed from the
+  // plan, so it moved on; beside the list (1024 and up) the card was pinned to
+  // the step it opened on (sheet.focus), so once that step was done it showed
+  // only "✓ N done". A docked step that is finished hands the card back to its
+  // page, whose lead (the same up-next step the phone shows) takes the card.
+  const besideTaskFinished = !!(besideTask && (besideTask.done || besideTask.retired));
+  useEffect(() => {
+    if (besideTaskFinished) setSheet((s) => (s && s.kind === 'tasks' && s.from ? s.from : s));
+  }, [besideTaskFinished]); // eslint-disable-line react-hooks/exhaustive-deps
   // THE CARD OPENS OVER ITS PAGE (owner, 11/30/2026: at 834 a vendor's card
   // floated over the home board): with no room beside it, the page it came
   // from stays mounted under the card, out of reach (inert) until it closes.
@@ -7586,6 +7600,13 @@ export default function HostShellV2() {
     patchEvent({ tables: next, ...(bumped.length ? { guests: gs } : {}) },
       next + (next === 1 ? ' table' : ' tables') + ' now'
       + (bumped.length ? ' — ' + bumped.length + (bumped.length === 1 ? ' person needs' : ' people need') + ' a seat again' : '') + '.');
+  };
+  // KEEP OUR ESTIMATE AS HERS (owner notes, 12/5/2026, D4): "3 tables · our
+  // estimate" had only − and +, so the Tables step could not finish without
+  // nudging the count and back. One tap writes the count she sees as her number.
+  const keepTableCount = () => {
+    const n = clampTableCount(seating.tableCount);
+    patchEvent({ tables: n }, n + (n === 1 ? ' table' : ' tables') + ' — your number now.');
   };
   const saveTableName = (num) => {
     const raw = String((tableNameDraft && tableNameDraft.value) || '').trim();
@@ -12874,7 +12895,7 @@ export default function HostShellV2() {
                           nothing dated is pending. */}
                       <span>{hoverSeg
                         ? (hoverSeg.handled ? 'handled' : 'still open')
-                        : (done >= total ? 'this one’s still open' : ((queue[0] && (queue[0].level === 'critical' || queue[0].status === 'overdue' || queue[0].dueInDays < 0)) ? 'this one first'
+                        : (done >= total ? hairlineTail(orient) : ((queue[0] && (queue[0].level === 'critical' || queue[0].status === 'overdue' || queue[0].dueInDays < 0)) ? 'this one first'
                           : (horizonIsSteps ? <span data-open-steps="">{horizonPhrase}</span> : (horizonPhrase || 'more in your plan'))))}</span>
                     </div>
                     {/* What's counted opens here at the rail widths (owner F3): the
@@ -13571,7 +13592,7 @@ export default function HostShellV2() {
                       <span className="tt-rib-l">
                       <button type="button" className="tt-rib-count" aria-expanded={handledOpen} aria-controls="whats-counted"
                         onClick={() => setHandledOpen((o) => !o)}>
-                        {tallRibbon.allHandled ? `All ${tallRibbon.total} handled` : `${tallRibbon.done} of ${tallRibbon.total} handled`}
+                        {planPartsCount(tallRibbon)}
                       </button>
                       {/* THE DENOMINATOR MOVES, SO SAY WHEN (audit C P1-8): the
                           ledger's next change (phaseProgress nextLedgerChange, e.g.
@@ -13598,7 +13619,7 @@ export default function HostShellV2() {
                 {tallRibbon && phonePill && !dayHero && !isPast && (
                   <div className="pp-prog" data-pp-prog>
                     <button type="button" className="pp-prog-b" aria-expanded={handledOpen} aria-controls="whats-counted"
-                      aria-label={(tallRibbon.allHandled ? `All ${tallRibbon.total}` : `${tallRibbon.done} of ${tallRibbon.total}`) + ' parts of your plan handled. What’s counted.'}
+                      aria-label={planPartsCount(tallRibbon, 'parts of your plan') + '. What’s counted.'}
                       onClick={() => setHandledOpen((o) => !o)}>
                       <span className="pp-segs" aria-hidden="true">
                         {tallRibbon.parts.map((p) => (
@@ -13606,7 +13627,7 @@ export default function HostShellV2() {
                         ))}
                       </span>
                       <span className="pp-line" data-pp-line>
-                        {tallRibbon.allHandled ? `All ${tallRibbon.total} handled` : `${tallRibbon.done} of ${tallRibbon.total} handled`}
+                        {planPartsCount(tallRibbon)}
                         <span className="pp-dot" aria-hidden="true"> · </span>
                         <span className="pp-wc">{handledOpen ? 'What’s counted ▴' : 'What’s counted ▾'}</span>
                       </span>
@@ -17159,6 +17180,7 @@ export default function HostShellV2() {
               decor: supplGroupName && !noKitchen ? () => { setFoodGroupsOpen(m => ({ ...m, [supplGroupName]: true })); legacy('food')(); } : null,
               // Who sits where: the table count is this page's (stepTableCount), the rest one tap down.
               stepTables: (d) => stepTableCount(d),
+              keepTables: () => keepTableCount(),
               spread: autoSeatByGroup,
               seating: legacy('seating'),
               floorPlan: () => { setSeatView('plan'); legacy('seating')(); },
@@ -20937,6 +20959,10 @@ export default function HostShellV2() {
                         style={sp.tableCount <= 1 ? { opacity: .45 } : undefined} aria-label="One table fewer">−</button>
                       <span className="step-val" style={{ minWidth: 20 }}>{sp.tableCount}</span>
                       <button className="mini" onClick={() => stepTableCount(+1)} aria-label="One table more">+</button>
+                      {/* Our estimate, kept as hers in one tap (D4; the part page's own button). */}
+                      {(() => { try { return tableCountBasis(event) !== 'host'; } catch { return false; } })() && (
+                        <button className="mini" data-use-tables onClick={keepTableCount}>Use {sp.tableCount}</button>
+                      )}
                     </span>
                   </div>
                   {/* Optional host-set seats-per-table — the model never fabricates a
@@ -23988,7 +24014,9 @@ export default function HostShellV2() {
                   )}
                   <Panel on={panels}>
                   </Panel>
-                  {(event.timeline || []).some(t => t && t.done && !t.retired) && (() => {
+                  {/* Docked beside the list the card is the one step (owner, 11/30/2026:
+                      "Selected item only"), so the done shelf is the page's, not the card's. */}
+                  {!besideTask && (event.timeline || []).some(t => t && t.done && !t.retired) && (() => {
                     // FINISHED WORK COLLAPSES, ONE RULE (owner, 11/24/2026): the
                     // done steps are one green row (DoneFold) until she opens
                     // them; with every step done the whole list is "All N done".
