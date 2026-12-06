@@ -1,0 +1,12 @@
+ok   P1 space-separated email @390 {"lines":["Ada Pine ada@example.com"],"preview":[],"saved":[{"name":"Ada Pine","email":"ada@example.com","phone":""}],"err":null}
+ok   P2 space-separated phone (two forms) @390 {"lines":["Bo Reed 555-0123","Bo Reed (555) 555-0123"],"preview":["Bo Reed 555-0123: that number looks short; it needs 10 digits.","Bo Reed (555) 555-0123"],"saved":[{"name":"Bo Reed","email":"","phone":"555-0123"},{"name":"Bo Reed","email":"","phone":"(555) 555-0123"}],"err":null}
+ok   P3 email and phone @390 {"lines":["Cy Lane cy@example.com 555-0145"],"preview":[],"saved":[{"name":"Cy Lane","email":"cy@example.com","phone":"555-0145"}],"err":null}
+ok   P4 comma form still works @390 {"lines":["Ada Pine, ada@example.com"],"preview":[],"saved":[{"name":"Ada Pine","email":"ada@example.com","phone":""}],"err":null}
+ok   P5 a name alone stays whole @390 {"lines":["Mary Ann Lee"],"preview":[],"saved":[{"name":"Mary Ann Lee","email":"","phone":""}],"err":null}
+ok   P1 space-separated email @1194 {"lines":["Ada Pine ada@example.com"],"preview":[],"saved":[{"name":"Ada Pine","email":"ada@example.com","phone":""}],"err":null}
+ok   P2 space-separated phone (two forms) @1194 {"lines":["Bo Reed 555-0123","Bo Reed (555) 555-0123"],"preview":["Bo Reed 555-0123: that number looks short; it needs 10 digits.","Bo Reed (555) 555-0123"],"saved":[{"name":"Bo Reed","email":"","phone":"555-0123"},{"name":"Bo Reed","email":"","phone":"(555) 555-0123"}],"err":null}
+ok   P3 email and phone @1194 {"lines":["Cy Lane cy@example.com 555-0145"],"preview":[],"saved":[{"name":"Cy Lane","email":"cy@example.com","phone":"555-0145"}],"err":null}
+ok   P4 comma form still works @1194 {"lines":["Ada Pine, ada@example.com"],"preview":[],"saved":[{"name":"Ada Pine","email":"ada@example.com","phone":""}],"err":null}
+ok   P5 a name alone stays whole @1194 {"lines":["Mary Ann Lee"],"preview":[],"saved":[{"name":"Mary Ann Lee","email":"","phone":""}],"err":null}
+ok   E errors + sends {"errs":[],"sends":0,"abortedWrites":{"POST o4511174955565056.ingest.us.sentry.io":10}}
+PASS
