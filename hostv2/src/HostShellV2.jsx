@@ -142,7 +142,7 @@ import ContactInput from './ContactInput.jsx';
 import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
 import PartsKitV2, { PART_TITLE } from './PartsKitV2.jsx';
-import { partPathFor, pathStatus, statusTally, pageAsks } from './partPathFor.js';
+import { partPathFor, pathStatus, statusTally, pageAsks, SECTION_PARTS, SECTION_PAGE, sectionOfPart, sectionRowStatus, outdoorsForDoors } from './partPathFor.js';
 import { engineStepFor, goWithLabel, foodDoorKind } from '@app/lib/partPaths';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement } from '@app/lib/eventIdentity';
@@ -240,7 +240,7 @@ import { expectedFromPlanned } from '@app/lib/attendanceModel';
 import { notIncludedFor } from '@app/lib/budgetEstimator';
 import { venueParked, parkVenuePatch, unparkVenuePatch } from '@app/lib/venuePark';
 import { venueLeadsStay } from '@app/lib/venueLeadsStay'; // owner ruling 11/20/2026: the venue leads the stay
-import { dietRowsFor, anyDietFlagged, dietCountsFor, guestDietCounts, mealTally, mealsOpenLine } from '@app/lib/dietRows';
+import { dietRowsFor, anyDietFlagged, dietCountsFor, guestDietCounts, mealTally, mealsOpenLine, notedDietaryPatch } from '@app/lib/dietRows';
 import { rosBasisNote } from '@app/lib/rosBasis';
 import { parseStartMinutes } from '@app/lib/eventWhen';
 import { BRAND } from '@app/lib/brand';
@@ -327,7 +327,7 @@ import { isFoodPricesConfigured, getFoodPriceFactor } from '@app/lib/foodPrices'
 // Northeast that never throws and never looks wrong. `layerForLine` reads the
 // decision the engine recorded (`geoBasis`) instead of re-deriving it.
 import { layerForLine, storePriceIndex, layerCoverage, coverageNote, storeSellsNoAlcohol, noAlcoholNote } from '@app/lib/priceLayers';
-import { storeTotalsOf, lineFigure, lineFigureText, walkInRange, shoppingBar, splitBundles, storeMathLine } from '@app/lib/shoppingPriceRule';
+import { storeTotalsOf, lineFigure, lineFigureText, lineFigureParts, walkInRange, shoppingBar, splitBundles, storeMathLine } from '@app/lib/shoppingPriceRule';
 import { rowWords, amountLine } from './shoppingRowWords';
 import { trimGap, trimOrder, trimSkipNote } from '@app/lib/shoppingTrim';
 import { swipeIntent, swipeOutcome, swipeLabel } from './rowSwipe';
@@ -373,7 +373,7 @@ import { confidencePersona, confidenceFor } from '@app/lib/confidenceGrammar';
 // knowledge/timingProvenance.js. Two surfaces phrasing it differently is how
 // this product ended up with six readers of "is the budget set".
 import { timingDisagreementNote } from '@app/lib/knowledge/timingProvenance';
-import { orientation as deriveOrientation, segmentsText, hairlineLabel, planRibbon } from '@app/lib/eventOrientation';
+import { orientation as deriveOrientation, segmentsText, hairlineLabel, hairlineTail, planRibbon } from '@app/lib/eventOrientation';
 import { stagewrapClass, showsRail, isTallTablet, navLayout, shellFor } from '@app/lib/responsiveSurface';
 import { isSupabaseConfigured, supabase, authRedirectUrl } from '@app/lib/supabaseClient';
 import { syncProfile as cloudSyncProfile, saveProfile as cloudSaveProfile, installProfileOnlineFlush } from '@app/lib/api/profile';
@@ -419,13 +419,13 @@ import { riskTargetFor, stepTargetFor } from '@app/lib/stepTarget';
 import { withSettled, withoutSettled, unsettledActions } from '@app/lib/settledAsks';
 import { urgencyOf } from '@app/lib/urgency';
 import { COUNT_LABELS } from '@app/lib/itemCounts';
-import { perHead, perHeadText, perHeadFor } from '@app/lib/perHead';
+import { perHead, perHeadBasis } from '@app/lib/perHead';
 import { budgetChoices, suggestedBudget } from '@app/lib/budgetChoices';
 import { datePremiumLine } from '@app/lib/estimatorFactors';
-import { listTotal, allInTotal } from '@app/lib/planCosts';
+import { listTotal, allInTotal, perHeadLine } from '@app/lib/planCosts';
 import { landingStage } from '@app/lib/landingStage';
 import { checklistPhases, upNextStep, stepWhen, stepDateText, keepDinnerTogether } from '@app/lib/checklistPhases';
-import { planPartsProgress, planPartsLine } from '@app/lib/planProgress';
+import { planPartsProgress, planPartsLine, planPartsCount } from '@app/lib/planProgress';
 import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, estNote } from '@app/lib/moneyFigures';
 import { outwardGaps, outwardPrompt, isPlaceholderName } from '@app/lib/outwardReady';
 import EventNameField from './EventNameField.jsx';
@@ -440,7 +440,7 @@ import { parseMin } from '@app/lib/dayAlerts';
 // on the root as a data attribute rather than forking JSX at every call site:
 // layout is the stylesheet's job, and one attribute lets it do that job.
 import { useBreakpoint, useWideScreen, usePortrait } from '@app/lib/viewport';
-import { sectionGroups, ASK_LABEL, LODGING_LABEL } from '@app/lib/sectionDirectory';
+import { sectionGroups, nextOpenSection, ASK_LABEL, LODGING_LABEL } from '@app/lib/sectionDirectory';
 import { sectionIcon } from './sectionIcons';
 import PlanSwitcherSheet from './PlanSwitcherSheet.jsx';
 import SearchPalette from './SearchPalette.jsx';
@@ -3161,6 +3161,12 @@ export default function HostShellV2() {
   // about a retired step. It now lives in lib/taskEngine (timelineStepResolved),
   // read by this checklist and by taskLead.taskIsOverdue alike.
   const isTimelineStepResolved = (t) => timelineStepResolved(event, t);
+  // ONE "ALL DONE" FOR THE CHECKLIST (12/5/2026): the list's "All N done" reads
+  // the count its hero, its page and Your plan's row read (checklistProgress:
+  // ticked, or handled by the plan). It counted ticks alone, so Your plan said
+  // Done, and a finished section moved her on, while the list still showed the
+  // plan's steps as open.
+  const checklistAllDone = () => { const p = checklistProgress(event); return p.total > 0 && p.open === 0; };
 
   // "Coming up" — the human-intelligence layer for CALM states: name what's
   // next and WHEN IT'S DUE even when nothing is urgent. Sources: the decision
@@ -6408,7 +6414,7 @@ export default function HostShellV2() {
   // typing appended: 10 → "105", "1015").
   const [guestDraft, setGuestDraft] = useState(null);
   // `?open=invite` under ?parts=new lands on the kit's "Your invite", its name
-  // (audit F-24, 12/3/2026); "Design this page" is one tap down from it.
+  // (audit F-24, 12/3/2026); "Design your invite" is one tap down from it.
   const [sheet, setSheet] = useState(() => (OPEN_ON_LOAD === 'invite-design' && partsNew && guestsKitOn ? { kind: 'guests-kit', page: 'invite' }
     : OPEN_ON_LOAD === 'trim' ? { kind: 'food', legacy: true }
     : OPEN_ON_LOAD ? { kind: OPEN_ON_LOAD } : null));   // deep-link landing: {kind, focus}
@@ -6562,6 +6568,23 @@ export default function HostShellV2() {
   const tallNowPart = (tallRibbon && (tallRibbon.parts.find((p) => p.now) || {}).id) || undefined;
   // The pass row's right side, for THIS event (passStatus): the menu's row
   // and the tall iPad's index row say it the same way.
+  // THE REASONS LIST (owner, 12/5/2026, "what decides handled"): every plan
+  // part, a handled one with ✓, an open one with its reason (the ledger's
+  // `why`, planRibbon). The phone lists it under the strip; the sideways iPad
+  // runs it as a row under the hairline. The upright iPad says it on the ribbon.
+  // On the phone it stays closed until "What’s counted ▾" is tapped (owner,
+  // 12/5/2026), so Next step keeps its word budget.
+  const partReasons = (rib, row) => (rib ? (
+    <ul className={'rk-open' + (row ? ' rk-row' : '')} data-part-reasons aria-label="What decides handled">
+      {rib.parts.map((p) => (
+        <li key={p.id} className={p.handled ? 'is-done' : p.now ? 'is-now' : 'is-open'} data-reason-part={p.id} data-state={p.handled ? 'done' : 'open'}>
+          {p.handled ? <span className="rk-ck">✓</span> : <i aria-hidden="true" />}
+          <span className="rk-nm">{areaLabelFor(p.id)}</span>
+          {!p.handled && p.why ? <span className="rk-why" data-part-why>{p.why}</span> : null}
+        </li>
+      ))}
+    </ul>
+  ) : null);
   const passNote = () => {
     let st = null;
     try { st = passStatus(event); } catch { st = null; }
@@ -6603,10 +6626,9 @@ export default function HostShellV2() {
   // EACH PART'S STATE, FROM THE ONE LEDGER (planRibbon): a section row's state
   // is its parts' (Needs you, Open, Done), never a guess. Your plan's rows and
   // the iPad sidebar's read it here, so the two never disagree.
-  const shellSectionOf = (id) => (id === 'location' ? 'venue' : sectionForPart(id));
+  const shellSectionOf = sectionOfPart;
   const shellPartsOf = (k) => ((shellRibbon && shellRibbon.parts) || []).filter((p) => shellSectionOf(p.id) === k);
   const shellLooseParts = () => ((shellRibbon && shellRibbon.parts) || []).filter((p) => !shellSectionOf(p.id));
-  const shellPartState = (ps) => (!ps.length ? null : ps.some((p) => p.now) ? 'now' : ps.some((p) => !p.handled) ? 'open' : 'done');
   const SHELL_STATE = { now: 'Needs you', open: 'Open', done: 'Done' };
   // ONE STATUS RULE (owner's iPad review, 12/4/2026: the sidebar said Venue
   // "Done" over the page's "3 of 4 done"). A row whose section has a part page
@@ -6617,8 +6639,6 @@ export default function HostShellV2() {
   // order, the dinner) keeps its ledger state, one step. A tool or a place
   // (Calendar, Messages, Co-hosts, the pass, settings) has no status.
   // "Your plan · N of M handled" counts the rows that show a status.
-  const SECTION_PAGE = { venue: 'venue', guests: 'guests', food: 'food', budget: 'money', vendors: 'vendors', space: 'space',
-    seating: 'seating', tasks: 'checklist', decisions: 'calls', risks: 'risks', meaning: 'meaning' };
   const partDinnerIds = () => new Set(groupDinnerSteps(event.timeline, dinnerStepIds).filter(x => x.inGroup && x.t).map(x => x.t.id));
   // The engine's lead step for a part, as the part page is given it (engineFor):
   // the first action on the board's queue that lands on one of its steps.
@@ -6652,15 +6672,24 @@ export default function HostShellV2() {
     return shellPathsMemo[page];
   };
   const pageStatus = (page, needsYou) => { const r = shellPagePath(page); return r ? pathStatus(r.path, needsYou, r.asking) : null; };
-  const shellRowState = (k) => (SECTION_PAGE[k]
-    ? pageStatus(SECTION_PAGE[k], shellPartsOf(k).some((p) => p.now))
-    : shellPartState(shellPartsOf(k)));
-  const shellLooseState = (p) => (p.id === 'datetime' || p.id === 'date' ? pageStatus('date', !!p.now) : shellPartState([p]));
+  // THE SIDEBAR FOLLOWS THE PLAN PART (owner, 12/5/2026): a row that is a
+  // plan part (Date & time, If it rains, the stay, the crab order) reads the
+  // part's verdict, never a page's; only a section with a page of its own
+  // reads that page (sectionRowStatus, partPathFor.js).
+  const shellRowState = (k) => sectionRowStatus(k, shellPartsOf(k), pageStatus);
+  const shellLooseState = (p) => sectionRowStatus(null, [p]);
+  // The section doors, once: a plan the ledger counts a rain part for has its
+  // If it rains door, whether the place or only the type says outdoors.
+  const shellDoors = () => sectionGroups({ event, travel, crab, outdoor: outdoorsForDoors(outdoor, (shellRibbon && shellRibbon.parts) || []), passCents: devicePassPriceCents() });
   const shellHandled = () => {
-    const rows = sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() }).flatMap((g) => g.rows);
+    const rows = shellDoors().flatMap((g) => g.rows);
     return statusTally([...shellLooseParts().map(shellLooseState), ...rows.map((r) => shellRowState(r.k))]);
   };
-  const shellHandledLine = () => { const t = shellHandled(); return t.total && t.done === t.total ? `All ${t.total} handled` : `${t.done} of ${t.total} handled`; };
+  // THE UNIT, SAID (owner notes 12/5/2026: the sidebar read "1 of 11 handled"
+  // while the ribbon read "6 of 7 handled"). This line counts SECTIONS, each by
+  // its own page's Start to finish (the row's Done tag); the ribbon counts the
+  // ledger's PLAN PARTS (planPartsProgress). Two units, so two names.
+  const shellHandledLine = () => { const t = shellHandled(); return t.total && t.done === t.total ? `All ${t.total} sections done` : `${t.done} of ${t.total} sections done`; };
   // LABEL IN NAME (WCAG 2.5.3; #417 flip, 12/3/2026): a sidebar row is named by
   // what it shows, its label and then its state ("Venue, Done"), through
   // aria-labelledby, so a collapsed rail (label display:none) still names it.
@@ -6693,10 +6722,9 @@ export default function HostShellV2() {
   // the same thing. An open part goes to its exact fix (its route); a handled
   // part has no route, so it opens its section (owner, 11/24/2026: "These
   // should allow click to section").
-  // Keyed by SECTION, listing the parts it holds: a section directory, not a
-  // second label map (AREA_LABELS is the one map from part ids to host copy).
-  const SECTION_PARTS = { venue: ['venueaddress'], guests: ['headcount', 'thankyous'], food: ['food', 'shopping'], budget: ['budget'],
-    vendors: ['vendors', 'payments'], lodging: ['lodging'], rain: ['rain'], crabs: ['crabs'], celebration: ['moment'] };
+  // SECTION_PARTS (partPathFor.js) is keyed by SECTION, listing the parts it
+  // holds: a section directory, not a second label map (AREA_LABELS is the one
+  // map from part ids to host copy).
   const sectionForPart = (id) => Object.keys(SECTION_PARTS).find((k) => SECTION_PARTS[k].includes(id)) || null;
   const partCanOpen = (c) => !!c && (c.id === 'datetime' || c.id === 'date' || c.id === 'location' || !!c.route || !!sectionForPart(c.id));
   const openPart = (c) => {
@@ -6876,7 +6904,12 @@ export default function HostShellV2() {
   // an origin for free, including the ones not written yet.
   const lastTapRef = useRef(null);
   const reconciledRef = useRef(new Set());   // events whose catch-up pass has already run this session
-  const lastUndoRef = useRef(null);          // the last undoable edit: { eventId, prev, msg, at } (patchEvent's followsLast)
+  const lastUndoRef = useRef(null);          // the last undoable edit: { eventId, prev, msg, at, inSheet, settles } (patchEvent's followsLast)
+  // Whether her last tap was inside the shell's sheet (a card or a whole list
+  // over or beside a part page), for the finished-section move: a record, save
+  // or post made there keeps the sheet and its result (see WHEN A SECTION IS DONE).
+  const tapInSheetRef = useRef(false);
+  const checkingRef = useRef(false);         // a step being checked off (toggleTask), like decidingRef for a call
   // The ranked index's FLIP pair. `qidxKeys` is the order as a string, so the
   // effect fires when the RANKING changes rather than on every render — the
   // measure is cheap but not free, and re-measuring on unrelated state is how
@@ -6951,8 +6984,11 @@ export default function HostShellV2() {
   }, []);
   useEffect(() => {
     const onDown = (e) => { lastTapRef.current = { y: e.clientY, t: Date.now() }; };
+    // A click, not a pointerdown: a key that presses a button, or Enter in a form, clicks it too.
+    const onClick = (e) => { tapInSheetRef.current = !!(e.target && e.target.closest && e.target.closest('.sheet[role="dialog"]')); };
     document.addEventListener('pointerdown', onDown, true);
-    return () => document.removeEventListener('pointerdown', onDown, true);
+    document.addEventListener('click', onClick, true);
+    return () => { document.removeEventListener('pointerdown', onDown, true); document.removeEventListener('click', onClick, true); };
   }, []);
 
   // Measured in a LAYOUT effect, before paint, and the animation is restarted
@@ -7164,12 +7200,84 @@ export default function HostShellV2() {
   // Your checklist (Wave 2 group C1): docked beside the list, one step.
   const besideRisk = besideOne && sheet.kind === 'risks' ? riskRows.find(x => String(x.focusKey) === besideOne) || null : null;
   const besideTask = besideOne && sheet.kind === 'tasks' ? ((event && event.timeline) || []).find(t => t && String(t.id) === besideOne) || null : null;
+  // ONE ADVANCE RULE (owner notes, 12/5/2026, D3): checking off a step moves on
+  // to the step up next. On one column the page's Up next is recomputed from the
+  // plan, so it moved on; beside the list (1024 and up) the card was pinned to
+  // the step it opened on (sheet.focus), so once that step was done it showed
+  // only "✓ N done". A docked step that is finished hands the card back to its
+  // page, whose lead (the same up-next step the phone shows) takes the card.
+  const besideTaskFinished = !!(besideTask && (besideTask.done || besideTask.retired));
+  useEffect(() => {
+    if (besideTaskFinished) setSheet((s) => (s && s.kind === 'tasks' && s.from ? s.from : s));
+  }, [besideTaskFinished]); // eslint-disable-line react-hooks/exhaustive-deps
   // THE CARD OPENS OVER ITS PAGE (owner, 11/30/2026: at 834 a vendor's card
   // floated over the home board): with no room beside it, the page it came
   // from stays mounted under the card, out of reach (inert) until it closes.
   // (Any sheet the page opened: `legacy` one tap down, or `over` it, like Food's diet.)
   const partsUnder = partsNew && !partsBeside && !partsKitPage && sheet && !guestsKitPage && partOf(sheet.from) ? partOf(sheet.from) : null;
   const kitLayer = !!(guestsKitPage || partsKitPage);
+  // ─── WHEN A SECTION IS DONE, GO TO THE NEXT (owner, 12/5/2026) ────────────
+  // "Other than next the section completion should go to the next." Next step
+  // already moves on (ADVANCE ON SELECTION). Every section page, the Guests kit
+  // and the cards opened over a page left her on a finished page with no button.
+  // The rule, approved 12/5/2026: when the section she is on turns Done because
+  // of her own edit, she goes to the next section with open work, in Your
+  // plan's order (lib nextOpenSection, the one picker), and one quiet line there
+  // says "✓ <section> is done." with Undo. Undo runs the edit's own Undo and
+  // returns her to the section she finished. Opening a section that is already
+  // Done, or a change from another device, never moves her. The Day and After
+  // are places, not sections: nothing here switches a tab.
+  const SECTION_OF_PAGE = Object.fromEntries(Object.entries(SECTION_PAGE).map(([k, p]) => [p, k]));
+  // Your plan's rows, in the order it draws them, with the status it shows.
+  const planRowsInOrder = () => [
+    ...shellLooseParts().map((p) => ({ k: 'part:' + p.id, status: shellLooseState(p), label: areaLabelFor(p.id), part: p })),
+    ...sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() }).flatMap((g) => g.rows)
+      .filter((r) => r.k !== 'pass').map((r) => ({ k: r.k, status: shellRowState(r.k), label: r.label })),
+  ];
+  // The section she is on: a part page, the page under or beside its card, or the Guests kit.
+  const onSection = (() => {
+    if (!shellOn) return null;
+    if (guestsKitPage) return 'guests';
+    const page = partsKitPage || partsBeside || partsUnder;
+    if (page === 'date') { const p = shellLooseParts().find((x) => x.id === 'datetime' || x.id === 'date'); return p ? 'part:' + p.id : null; }
+    return page ? SECTION_OF_PAGE[page] || null : null;
+  })();
+  const sectionSeenRef = useRef({ k: null, status: null });
+  useEffect(() => {
+    // Read after the render: the rows' statuses use values declared further down.
+    const onSectionRows = onSection ? planRowsInOrder() : null;
+    const onSectionStatus = onSectionRows ? ((onSectionRows.find((r) => r.k === onSection) || {}).status || null) : null;
+    const prev = sectionSeenRef.current;
+    sectionSeenRef.current = { k: onSection, status: onSectionStatus };
+    // Only a change seen while she stays on the section: not the opening of one.
+    if (!onSection || prev.k !== onSection || prev.status === 'done' || onSectionStatus !== 'done') return;
+    // Only her own edit (patchEvent's last undoable write, just now): a reply or
+    // a synced change from another device never moves her.
+    const last = lastUndoRef.current;
+    if (!last || last.eventId !== eventId || Date.now() - last.at > 4000) return;
+    // ONLY HER FINISHING ACTION MOVES HER (CI on #502, 12/6/2026): a payment
+    // recorded on Your money's sheet finished the section, and the sheet was
+    // replaced by the next section before she saw "$12.50 actually spent"
+    // (moneyHasOneOwner, whatsSpentHasOneSource). A record, save
+    // or post made inside the shell's sheet keeps the sheet and its result, and
+    // closing it is back one level, to the page. What moves her: an edit on the
+    // section's page itself, or a step checked or a call chosen (the section's
+    // own items) on a card or list over it.
+    if (last.inSheet && !last.settles) return;
+    const rows = onSectionRows || [];
+    const fin = rows.find((r) => r.k === onSection);
+    const nextK = nextOpenSection(rows, onSection);
+    // Undo returns to the page she finished (a card returns to its page).
+    const cur = sheetNowRef.current;
+    const back = cur && cur.legacy && cur.from ? cur.from : cur;
+    const prior = toastActionRef.current;
+    const undo = () => { try { if (prior && prior.fn) prior.fn(); } finally { setSheet(back || null); } };
+    if (nextK) {
+      const r = rows.find((x) => x.k === nextK);
+      if (r && r.part) openPart(r.part); else goToSection(nextK);
+    } else goShellTab('plan');
+    toast('✓ ' + (fin ? fin.label : 'That section') + ' is done.', { label: 'Undo', fn: undo }, 'ok');
+  });
   // The calendar's own sheets (a step, a date of her own, "Add a date") are the
   // same kit Sheet, so Back closes them first too (live check of #358: it closed
   // the calendar with them).
@@ -7571,6 +7679,13 @@ export default function HostShellV2() {
     patchEvent({ tables: next, ...(bumped.length ? { guests: gs } : {}) },
       next + (next === 1 ? ' table' : ' tables') + ' now'
       + (bumped.length ? ' — ' + bumped.length + (bumped.length === 1 ? ' person needs' : ' people need') + ' a seat again' : '') + '.');
+  };
+  // KEEP OUR ESTIMATE AS HERS (owner notes, 12/5/2026, D4): "3 tables · our
+  // estimate" had only − and +, so the Tables step could not finish without
+  // nudging the count and back. One tap writes the count she sees as her number.
+  const keepTableCount = () => {
+    const n = clampTableCount(seating.tableCount);
+    patchEvent({ tables: n }, n + (n === 1 ? ' table' : ' tables') + ' — your number now.');
   };
   const saveTableName = (num) => {
     const raw = String((tableNameDraft && tableNameDraft.value) || '').trim();
@@ -8565,7 +8680,9 @@ export default function HostShellV2() {
   // nothing; its message counts what is still open the way the checklist does.
   const toggleTask = (i) => {
     const ed = stepToggleEdit(event, i, foodPlan && foodPlan.list);
-    if (ed) patchEvent(ed.patch, ed.msg);
+    if (!ed) return;
+    checkingRef.current = true;
+    try { patchEvent(ed.patch, ed.msg); } finally { checkingRef.current = false; }
   };
 
   // No timeline yet → draft one from the playbook's REAL task list, honoring
@@ -10633,7 +10750,11 @@ export default function HostShellV2() {
         // receipt (now saying both) must not move to a toast and leave the
         // board's Undo restoring only half (Wanda audit follow-up, 11/22/2026).
         const toHero = folds ? !!last.toHero : (askModeRef.current && stage === 'plan' && !sheet);
-        lastUndoRef.current = { eventId, prev: undoPrev, msg, at: Date.now(), toHero };
+        // Where and how she made it, for the finished-section move: a write that
+        // folds into her last edit keeps that edit's tap and kind.
+        const how = folds ? { inSheet: !!last.inSheet, settles: !!last.settles }
+          : { inSheet: tapInSheetRef.current, settles: decidingRef.current || checkingRef.current };
+        lastUndoRef.current = { eventId, prev: undoPrev, msg, at: Date.now(), toHero, ...how };
         const undoFn = () => { lastUndoRef.current = null; return patchEvent(undoPrev, 'Undone.', { noUndo: true }); };
         // ONE UNDO, THE LAST EDIT'S (audit 2 P0-1, 11/22/2026). "Budget set to
         // $400 · Undo" stayed up through a venue save and a food pick, beside
@@ -11471,7 +11592,7 @@ export default function HostShellV2() {
             </button>
           )}
           <div className="actions-row" style={{ marginTop: 6 }}>
-            <button className="cta" onClick={() => patchEvent({ dietaryNoted: true }, dietaryNotedReceipt(event))}>That’s everyone — noted</button>
+            <button className="cta" onClick={() => patchEvent(notedDietaryPatch(event), dietaryNotedReceipt(event))}>That’s everyone — noted</button>
           </div>
           <p className="grounding" style={{ margin: 0 }}>
             Vegetarian and vegan counts add a real, priced main to the menu; the others flag which lines to double-check. Counts live on the plan — change them anytime.
@@ -12860,9 +12981,10 @@ export default function HostShellV2() {
                           nothing dated is pending. */}
                       <span>{hoverSeg
                         ? (hoverSeg.handled ? 'handled' : 'still open')
-                        : (done >= total ? 'this one’s still open' : ((queue[0] && (queue[0].level === 'critical' || queue[0].status === 'overdue' || queue[0].dueInDays < 0)) ? 'this one first'
+                        : (done >= total ? hairlineTail(orient) : ((queue[0] && (queue[0].level === 'critical' || queue[0].status === 'overdue' || queue[0].dueInDays < 0)) ? 'this one first'
                           : (horizonIsSteps ? <span data-open-steps="">{horizonPhrase}</span> : (horizonPhrase || 'more in your plan'))))}</span>
                     </div>
+                    {!ttHead && partReasons(shellRibbon, true)}
                     {/* What's counted opens here at the rail widths (owner F3): the
                         door is in the narrow Where you stand card, so the panel opens
                         under the hero's own "N of 7 plan parts handled" line. */}
@@ -12985,7 +13107,7 @@ export default function HostShellV2() {
               ))}
             </div>
           )}
-          {sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() }).map((g, gi) => (
+          {shellDoors().map((g, gi) => (
             <div className="srail-g" key={g.title}>
               {/* The new shell's first group is the plan's parts, headed by the
                   one progress line, which opens What's counted (UX_13 §1). */}
@@ -13438,7 +13560,7 @@ export default function HostShellV2() {
                   (planRibbon, the one progress reader) lands on exactly one row,
                   so a row's state is the part's, never a guess. */}
               {shellOn && planView === 'plan' && (() => {
-                const groups = sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() });
+                const groups = shellDoors();
                 const loose = shellLooseParts();
                 const st = shellStateTag;
                 const when = event.date ? (() => { try { return new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' }); } catch { return ''; } })() : '';
@@ -13539,12 +13661,14 @@ export default function HostShellV2() {
                         const st = p.now ? 'now' : p.handled ? 'done' : 'open';
                         return (
                           <button key={p.id} type="button" className={'tt-part is-' + st} data-part={p.id} data-state={st}
+                            data-reason-part={p.id}
                             aria-label={areaLabelFor(p.id) + (p.handled ? ' — handled' : p.now ? ' — still open, and the question above is about it' : ' — still open') + '. Open it.'}
                             onClick={() => openPart(p)}>
                             <i aria-hidden="true" />
                             {/* No NOW tag on any tall iPad (owner ruling 10, 11/23/2026,
                                 every surface): the current part's name is bold instead. */}
-                            <span className="tt-pl">{p.handled ? '✓ ' : ''}{areaLabelFor(p.id)}</span>
+                            <span className="tt-pl">{p.handled ? <span className="rk-ck">✓ </span> : ''}{areaLabelFor(p.id)}</span>
+                            {!p.handled && p.why ? <span className="rk-why" data-part-why>{p.why}</span> : null}
                           </button>
                         );
                       })}
@@ -13557,7 +13681,7 @@ export default function HostShellV2() {
                       <span className="tt-rib-l">
                       <button type="button" className="tt-rib-count" aria-expanded={handledOpen} aria-controls="whats-counted"
                         onClick={() => setHandledOpen((o) => !o)}>
-                        {tallRibbon.allHandled ? `All ${tallRibbon.total} handled` : `${tallRibbon.done} of ${tallRibbon.total} handled`}
+                        {planPartsCount(tallRibbon)}
                       </button>
                       {/* THE DENOMINATOR MOVES, SO SAY WHEN (audit C P1-8): the
                           ledger's next change (phaseProgress nextLedgerChange, e.g.
@@ -13584,7 +13708,7 @@ export default function HostShellV2() {
                 {tallRibbon && phonePill && !dayHero && !isPast && (
                   <div className="pp-prog" data-pp-prog>
                     <button type="button" className="pp-prog-b" aria-expanded={handledOpen} aria-controls="whats-counted"
-                      aria-label={(tallRibbon.allHandled ? `All ${tallRibbon.total}` : `${tallRibbon.done} of ${tallRibbon.total}`) + ' parts of your plan handled. What’s counted.'}
+                      aria-label={planPartsCount(tallRibbon, 'parts of your plan') + '. What’s counted.'}
                       onClick={() => setHandledOpen((o) => !o)}>
                       <span className="pp-segs" aria-hidden="true">
                         {tallRibbon.parts.map((p) => (
@@ -13592,11 +13716,14 @@ export default function HostShellV2() {
                         ))}
                       </span>
                       <span className="pp-line" data-pp-line>
-                        {tallRibbon.allHandled ? `All ${tallRibbon.total} handled` : `${tallRibbon.done} of ${tallRibbon.total} handled`}
+                        {planPartsCount(tallRibbon)}
                         <span className="pp-dot" aria-hidden="true"> · </span>
                         <span className="pp-wc">{handledOpen ? 'What’s counted ▴' : 'What’s counted ▾'}</span>
                       </span>
                     </button>
+                    {/* Closed at rest on the phone (owner, 12/5/2026: the word budget);
+                        "What’s counted ▾" opens it with the panel. */}
+                    {handledOpen && partReasons(tallRibbon, false)}
                   </div>
                 )}
                 {handledOpen && tallRibbon && phonePill && !dayHero && !isPast && !(shellTabs && planView === 'plan') && <div className="wc-slot" ref={setWcSlot} />}
@@ -17144,6 +17271,7 @@ export default function HostShellV2() {
               decor: supplGroupName && !noKitchen ? () => { setFoodGroupsOpen(m => ({ ...m, [supplGroupName]: true })); legacy('food')(); } : null,
               // Who sits where: the table count is this page's (stepTableCount), the rest one tap down.
               stepTables: (d) => stepTableCount(d),
+              keepTables: () => keepTableCount(),
               spread: autoSeatByGroup,
               seating: legacy('seating'),
               floorPlan: () => { setSeatView('plan'); legacy('seating')(); },
@@ -17215,7 +17343,7 @@ export default function HostShellV2() {
                 {/* WHERE THE RAIL IS UP, THE RAIL IS THE LIST (cohesion F4, owner
                     11/24/2026): "‹ Sections" beside it was a third door to the same
                     list (with ☰). It stays below the rail, 44 px tall (#46). */}
-                {!sheet.from && !railUp && sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() })
+                {!sheet.from && !railUp && shellDoors()
                   .some(g => g.rows.some(r => r.k === (sheet.kind === 'bringing' || sheet.kind === 'foodplan' ? 'food' : sheet.kind))) && (
                   /* sheet-back: the 44px hit area comes from a ::after in the
                      stylesheet, NOT from padding or min-height here. Measured at
@@ -20922,6 +21050,10 @@ export default function HostShellV2() {
                         style={sp.tableCount <= 1 ? { opacity: .45 } : undefined} aria-label="One table fewer">−</button>
                       <span className="step-val" style={{ minWidth: 20 }}>{sp.tableCount}</span>
                       <button className="mini" onClick={() => stepTableCount(+1)} aria-label="One table more">+</button>
+                      {/* Our estimate, kept as hers in one tap (D4; the part page's own button). */}
+                      {(() => { try { return tableCountBasis(event) !== 'host'; } catch { return false; } })() && (
+                        <button className="mini" data-use-tables onClick={keepTableCount}>Use {sp.tableCount}</button>
+                      )}
                     </span>
                   </div>
                   {/* Optional host-set seats-per-table — the model never fabricates a
@@ -21354,7 +21486,7 @@ export default function HostShellV2() {
                 ))}
                 {/* THE INVITE'S MESSAGE AND WHO IT'S FROM moved to "Your invite"
                     (owner, 11/24/2026): one editor for one field. */}
-                <SettledRow label="Invite page message" value={String(event.deckLine || '').trim() || 'Our line for this event'}
+                <SettledRow label="Design your invite" value={String(event.deckLine || '').trim() || 'Our line for this event'}
                   style={{ margin: '0 0 var(--sp-4)' }} onOpen={() => setSheet({ kind: 'invite-design', from: sheet })} />
                 <div className="actions-row">
                   {(() => {
@@ -21394,7 +21526,7 @@ export default function HostShellV2() {
               // surface, from lib/sectionDirectory (the list the rail reads too).
               // Its body is AllSectionsSheet (Wave 1 leftovers, owner 12/1/2026).
               <AllSectionsSheet
-                groups={sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() })}
+                groups={shellDoors()}
                 index={ttHead} go={goToSection} passNote={passNote} Hero={SheetHero}
                 onSearch={() => { setSheet(null); setPaletteOpen(true); }} />
             )}
@@ -21665,8 +21797,11 @@ export default function HostShellV2() {
                 money,
                 foodPlan: foodPlan ? {
                   foodLow: foodPlan.foodLow, foodHigh: foodPlan.foodHigh,
-                  perHeadLow: perHead(foodPlan.foodLow, foodPlan.guests),
-                  perHeadHigh: perHead(foodPlan.foodHigh, foodPlan.guests),
+                  // Per head over the one count every per-head line names (lib/perHead).
+                  ...(() => {
+                    const b = (() => { try { return perHeadBasis(event, sizingRange(event)); } catch { return null; } })();
+                    return b ? { perHeadLow: perHead(foodPlan.foodLow, b.heads), perHeadHigh: perHead(foodPlan.foodHigh, b.heads), perHeadGuests: b.label } : {};
+                  })(),
                   guests: foodPlan.guests || guests,
                 } : null,
                 guests: guests || null,
@@ -23680,7 +23815,8 @@ export default function HostShellV2() {
                       report line (tap to review) — same green-dot semantics as
                       the handled sections everywhere else. */}
                   <Panel on={panels}>
-                  {((ROW) => (besideTask ? ROW(besideTask, (event.timeline || []).indexOf(besideTask), 'next') : renderChecklistPhases(ROW)))((t, i, mode) => {
+                  {((ROW) => (besideTask ? ROW(besideTask, (event.timeline || []).indexOf(besideTask), 'next')
+                    : checklistAllDone() && !reopened.isOpen('tasks:all', true) ? null : renderChecklistPhases(ROW)))((t, i, mode) => {
                     // A RETIRED row is off the open list. The reconcile marks a
                     // row retired when the gate that authored it closes — pick
                     // "steam them myself" and the two crab-house pickup rows
@@ -24039,13 +24175,15 @@ export default function HostShellV2() {
                   )}
                   <Panel on={panels}>
                   </Panel>
-                  {(event.timeline || []).some(t => t && t.done && !t.retired) && (() => {
+                  {/* Docked beside the list the card is the one step (owner, 11/30/2026:
+                      "Selected item only"), so the done shelf is the page's, not the card's. */}
+                  {!besideTask && ((event.timeline || []).some(t => t && t.done && !t.retired) || checklistAllDone()) && (() => {
                     // FINISHED WORK COLLAPSES, ONE RULE (owner, 11/24/2026): the
                     // done steps are one green row (DoneFold) until she opens
                     // them; with every step done the whole list is "All N done".
                     const live = (event.timeline || []).filter(t => t && !t.retired);
                     const doneN = live.filter(t => t.done).length;
-                    const allDone = doneN === live.length;
+                    const allDone = checklistAllDone();
                     if (!reopened.isOpen('tasks:all', allDone) && allDone) {
                       return <DoneFold all text={`All ${live.length} done`} onOpen={() => { reopened.reopen('tasks:all'); setDoneOpen(true); }} />;
                     }
@@ -24176,7 +24314,7 @@ export default function HostShellV2() {
                   </div>
                 ) : foodPlan.hasRealCount ? (() => {
                   // Per head divides by the one head count and names it (budget audit
-                  // class I, 12/5/2026): perHeadFor, the reader the budget question uses.
+                  // class I, 12/5/2026): perHeadLine (lib/planCosts), the one per-head line.
                   // A silent roster is named by its sizing range (N1 sizingRange),
                   // never as a settled count (GOLD-07).
                   // shopTally, not itemCount/boughtCount: the hero counts the
@@ -24248,7 +24386,7 @@ export default function HostShellV2() {
                         line reads that. */}
                     <Grounding gap={ASK_RHYTHM.valueToWhy}>
                       {/* "All in" counts the seating sheet's gear too (lib/planCosts), as Your money does. */}
-                      estimate, all in · {perHeadFor(allInTotal(foodPlan, capacity).low, allInTotal(foodPlan, capacity).high, event, fmt, (() => { try { return sizingRange(event); } catch { return null; } })())}{allInTotal(foodPlan, capacity).gearHigh > 0 ? ' · seating & gear included' : ''}
+                      estimate, all in · {perHeadLine(allInTotal(foodPlan, capacity).low, allInTotal(foodPlan, capacity).high, event, fmt)}{allInTotal(foodPlan, capacity).gearHigh > 0 ? ' · seating & gear included' : ''}
                     </Grounding>
                     {/* BOTH MONEY TRUTHS, NEITHER PRETENDING TO BE THE OTHER.
                         Host ruling 2026-09-24 ("do one of each") after the review
@@ -24724,7 +24862,7 @@ export default function HostShellV2() {
                       </p>
                       {!dietaryNoted(event) && (
                         <button className="mini" style={{ marginTop: 'var(--sp-2)' }}
-                          onClick={() => { patchEvent({ dietaryNoted: true }, dietaryNotedReceipt(event)); closeDiet(); }}>That’s everyone — noted</button>
+                          onClick={() => { patchEvent(notedDietaryPatch(event), dietaryNotedReceipt(event)); closeDiet(); }}>That’s everyone — noted</button>
                       )}
                       {/* The dietary-note drafter lives here now (port of 391:60 —
                           it belongs with dietary needs, not on the calm summary). */}
@@ -25418,6 +25556,9 @@ export default function HostShellV2() {
                         // "$50 off". It reads "about $50 ($20–$80) est." now, one number
                         // when both ends match, the mark after the figure (class F).
                         const estText = !it.added && it.locked == null && foodPlan.hasRealCount && fig.count > 0 ? lineFigureText(it, shopStoreTotals, fmt) : null;
+                        // Its two pieces, so a narrow row wraps between them, never inside
+                        // either, and the name keeps its column (live check, v2026.12.05.17).
+                        const estParts = estText ? lineFigureParts(it, shopStoreTotals, fmt) : null;
                         const priceMain = storeLeads && it.locked == null ? fmt(fig.count)
                           : boughtEst != null && boughtEst > 0 ? fmt(boughtEst) + ' est.'
                           : withDish ? withDish
@@ -25616,7 +25757,15 @@ export default function HostShellV2() {
                                   )}
                                 </span>
                                 <span className="f-price">
-                                  <span className={'amt' + (withDish && !(runLead && !real) ? ' amt-note' : '') + (boughtEst != null && boughtEst > 0 && !(runLead && !real) ? ' amt-est' : '')}>{runLead && !real && !storeLeads ? '$' + shelf.exact.toFixed(2) : priceMain}</span>
+                                  {(() => {
+                                    const shelfLeads = runLead && !real && !storeLeads;
+                                    const split = !shelfLeads && estParts && priceMain === estText;
+                                    return (
+                                      <span className={'amt' + (withDish && !(runLead && !real) ? ' amt-note' : '') + (boughtEst != null && boughtEst > 0 && !(runLead && !real) ? ' amt-est' : '') + (split ? ' amt-split' : '')}>
+                                        {shelfLeads ? '$' + shelf.exact.toFixed(2) : split ? <><span>{estParts.figure}</span> <span>{estParts.rest}</span></> : priceMain}
+                                      </span>
+                                    );
+                                  })()}
                                   {(runLead && !real && !storeLeads)
                                     ? <span className="f-price-s">{[shelf.size, shelf.onSale ? 'on sale' : null].filter(Boolean).join(' · ')}</span>
                                     : priceSub ? <span className="f-price-s">{priceSub}</span> : null}
@@ -27776,12 +27925,14 @@ export default function HostShellV2() {
                                     prices the printed figure is partly actual rather than a
                                     midpoint of anything. A rate across a headcount is true
                                     in every one of those states; a multiplication is not. */}
-                                {foodPlan.guests > 0 && foodPlan.foodHigh > 0 && (
-                                  // The plan sizes to the attendance CEILING, so it can sit
-                                  // above the host's own number ("21" for her 20). Said, not
-                                  // left to read as a typo (50-host run, 11/16/2026).
-                                  <>Full food and drink plan: ≈ {perHeadText({ low: foodPlan.perGuestLow, high: foodPlan.perGuestHigh }, fmt)} across {foodPlan.guests} {foodPlan.guests === 1 ? 'guest' : 'guests'}{Number(event.guestEstimate) > 0 && foodPlan.guests > Number(event.guestEstimate) ? ` (your ${Number(event.guestEstimate)} plus a little extra)` : ''}. </>
-                                )}
+                                {(() => {
+                                  // ONE PER-HEAD LINE (live check of v2026.12.05.17): this
+                                  // divided by the plan's buy-to count ("across 16 guests")
+                                  // beside a food sheet that said 15. It names the count the
+                                  // food page and food sheet name (lib/planCosts perHeadLine).
+                                  const ph = foodPlan.foodHigh > 0 ? perHeadLine(foodPlan.foodLow, foodPlan.foodHigh, event, fmt) : '';
+                                  return ph ? <>Full food and drink plan: ≈ {ph}. </> : null;
+                                })()}
                                 {foodPlan.realCount > 0
                                   ? <>{foodPlan.realCount} of {foodPlan.itemCount} priced for real, the rest estimated.</>
                                   : <>All {COUNT_LABELS.foodItems(foodPlan.itemCount)} still estimated — add a real price anytime (bought or not).</>}
@@ -28693,7 +28844,7 @@ export default function HostShellV2() {
                       invite card's "Invite page" is the door. Only the people view,
                       which has no card, keeps one here. */}
                   {peopleMode ? (
-                    <SettledRow label="Invite page" value={(event.inviteLayout === 'glance' ? 'At a glance' : 'Classic') + ' · ' + inviteStyleLabel(event.inviteStyle)}
+                    <SettledRow label="Design your invite" value={(event.inviteLayout === 'glance' ? 'At a glance' : 'Classic') + ' · ' + inviteStyleLabel(event.inviteStyle)}
                       style={{ margin: '0 0 10px' }} onOpen={() => setSheet({ kind: 'invite-design', from: sheet })} />
                   ) : null}
                   {inviteRules}

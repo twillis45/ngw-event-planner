@@ -127,7 +127,7 @@ test('the sidebar lists the plan\'s parts with their state, and each opens its s
   expect(await parts.count()).toBeGreaterThan(6);
   // The progress ledger's states, the same reader Your plan uses.
   await expect(side(page).locator('[data-yp-state]').first()).toBeVisible();
-  await expect(side(page)).toContainText(/\d+ of \d+ handled/);
+  await expect(side(page)).toContainText(/\d+ of \d+ sections done|All \d+ sections done/);
   await side(page).locator('[data-side-section="budget"]').click();
   await expect(side(page).locator('[data-side-section="budget"]')).toHaveAttribute('aria-current', 'page');
 });

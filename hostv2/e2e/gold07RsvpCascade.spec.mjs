@@ -369,7 +369,7 @@ test.describe('GOLD-07 — a guest replies and the whole plan moves', () => {
     // expected cost rises without inventing a commitment. Compared against the same run's baseline rather
     // than a literal, so a price-data refresh cannot fail this for free.
     expect(before.money).toMatch(/sized for 0–6 guests/i);
-    expect(after.money).toMatch(/across 7 guests/i);
+    expect(after.money).toMatch(/a head · 7 guests/i);   // the one per-head line (perHeadLine), as the food sheet names it
     expect(expectedCost(after.money), 'more mouths increase the forecast')
       .toBeGreaterThan(expectedCost(before.money));
     expect(expectedCost(before.money), 'premise: there was a priced forecast to move').toBeGreaterThan(0);

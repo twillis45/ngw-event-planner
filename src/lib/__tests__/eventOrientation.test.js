@@ -276,9 +276,10 @@ describe('hairlineLabel — names when they help, the specified count when they 
     expect(hairlineLabel(o(five))).toBe('0 of 5 plan parts handled');
   });
 
+  // D11 (owner notes 12/5/2026): complete reads "All N", the ribbon's own form.
   test('ALL handled uses the count, never "nothing open"', () => {
     expect(hairlineLabel(o([seg('Food', true), seg('Place', true)])))
-      .toBe('2 of 2 plan parts handled');
+      .toBe('All 2 plan parts handled');
   });
 
   test('it degrades safely', () => {

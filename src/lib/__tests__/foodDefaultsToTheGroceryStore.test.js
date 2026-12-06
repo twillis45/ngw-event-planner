@@ -101,51 +101,53 @@ describe("sweep: no row defaults to a butcher unless the host chose it", () => {
 });
 
 // Baked on main (beb3f083b) at 15 guests, before the default moved: a saved
-// plan that holds an explicit butcher or Costco tier keeps its money exactly.
+// plan that holds an explicit butcher tier keeps its money exactly. The Costco
+// column was re-baked 12/5/2026 when the owner re-based Costco on each line's
+// own price (costcoPricesEachLineFromItsOwnPrice.test.js); butcher is main's.
 const EXPLICIT_ON_MAIN = {
-  "Dinner Party": { butcher: [290,815], costco: [230,655] },
+  "Dinner Party": { butcher: [290,815], costco: [265,745] },
   "Birthday": { butcher: [340,760], costco: [325,725] },
   "Baby Shower": { butcher: [115,480], costco: [100,430] },
   "Get-Together": { butcher: [90,190], costco: [80,170] },
   "Graduation": { butcher: [210,550], costco: [190,495] },
-  "Watch Party": { butcher: [100,215], costco: [60,145] },
+  "Watch Party": { butcher: [100,215], costco: [95,205] },
   "Game Night": { butcher: [185,405], costco: [165,365] },
   "Housewarming": { butcher: [265,590], costco: [240,530] },
   "Bridal Shower": { butcher: [200,640], costco: [180,575] },
   "Gender Reveal": { butcher: [180,490], costco: [160,445] },
-  "Engagement Party": { butcher: [355,980], costco: [315,870] },
-  "Anniversary": { butcher: [325,975], costco: [260,805] },
-  "Holiday Party": { butcher: [465,1330], costco: [390,1105] },
+  "Engagement Party": { butcher: [355,980], costco: [325,895] },
+  "Anniversary": { butcher: [325,975], costco: [300,890] },
+  "Holiday Party": { butcher: [465,1330], costco: [430,1235] },
   "Sweet 16": { butcher: [210,525], costco: [205,510] },
   "Retirement Party": { butcher: [410,1155], costco: [390,1100] },
   "Reunion": { butcher: [70,155], costco: [65,140] },
   "Bachelorette Party": { butcher: [190,540], costco: [175,485] },
   "Bachelor Party": { butcher: [285,700], costco: [260,630] },
   "Vow Renewal": { butcher: [490,1265], costco: [475,1220] },
-  "The Cookout": { butcher: [240,540], costco: [205,455] },
+  "The Cookout": { butcher: [240,540], costco: [200,455] },
   "Fish Fry": { butcher: [85,220], costco: [75,195] },
   "Card Party": { butcher: [225,495], costco: [200,445] },
-  "Sunday Dinner": { butcher: [35,75], costco: [30,60] },
+  "Sunday Dinner": { butcher: [35,75], costco: [35,70] },
   "Day Party": { butcher: [215,590], costco: [195,530] },
-  "Juneteenth Cookout": { butcher: [245,625], costco: [215,530] },
-  "Crab Feast": { butcher: [305,1280], costco: [270,1140] },
-  "Crawfish Boil": { butcher: [295,730], costco: [255,630] },
-  "Low Country Boil": { butcher: [160,335], costco: [145,285] },
-  "Pupusa Gathering": { butcher: [120,300], costco: [105,260] },
-  "Ethiopian Coffee Ceremony": { butcher: [120,275], costco: [100,225] },
+  "Juneteenth Cookout": { butcher: [245,625], costco: [215,535] },
+  "Crab Feast": { butcher: [305,1280], costco: [275,1150] },
+  "Crawfish Boil": { butcher: [295,730], costco: [270,660] },
+  "Low Country Boil": { butcher: [160,335], costco: [145,305] },
+  "Pupusa Gathering": { butcher: [120,300], costco: [110,270] },
+  "Ethiopian Coffee Ceremony": { butcher: [120,275], costco: [110,250] },
   "Wedding": { butcher: [1295,4485], costco: [1270,4410] },
   "Elopement": { butcher: [420,1980], costco: [375,1780] },
   "Quinceañera": { butcher: [550,1480], costco: [495,1335] },
   "Surprise Proposal": { butcher: [50,160], costco: [45,145] },
   "Repast": { butcher: [20,60], costco: [20,50] },
-  "Kwanzaa Gathering": { butcher: [60,200], costco: [40,140] },
+  "Kwanzaa Gathering": { butcher: [60,200], costco: [60,190] },
   "Board Meeting": { butcher: [240,675], costco: [215,610] },
   "Conference": { butcher: [40,150], costco: [35,135] },
   "Team Retreat": { butcher: [130,530], costco: [120,475] },
   "Client Dinner": { butcher: [25,90], costco: [25,80] },
   "Fundraiser / Gala": { butcher: [60,225], costco: [50,205] },
-  "Thanksgiving Hosting": { butcher: [130,255], costco: [130,215] },
-  "Friendsgiving": { butcher: [75,160], costco: [80,130] },
+  "Thanksgiving Hosting": { butcher: [130,255], costco: [120,240] },
+  "Friendsgiving": { butcher: [75,160], costco: [70,150] },
   "Halloween Party": { butcher: [75,235], costco: [65,210] },
   "New Year's Eve Party": { butcher: [225,645], costco: [205,580] },
   "PTA / Booster Fundraiser": { butcher: [20,50], costco: [15,45] },
@@ -195,9 +197,14 @@ describe("the grocery factor is the measured number, and its record says so", ()
   test("the record cites the table's own URLs, each registered", () => {
     const tableUrls = new Set(rows.flatMap((p) => p.sources));
     expect(SOURCING_TIERS_PROVENANCE.sources.length).toBeGreaterThan(0);
+    // 12/5/2026: the Costco factors cite three store comparisons of their own
+    // (costcoPricesEachLineFromItsOwnPrice.test.js). Every other source is a
+    // page of the table.
+    const COSTCO_IDS = ["costco-wral-2026", "costco-cr-supermarketnews-2026", "costco-checkbook-2025"];
     const cited = new Set();
     for (const id of SOURCING_TIERS_PROVENANCE.sources) {
       expect(MONEY_SOURCES[id]).toBeTruthy();
+      if (COSTCO_IDS.includes(id)) continue;
       expect(tableUrls.has(MONEY_SOURCES[id].url)).toBe(true);
       cited.add(MONEY_SOURCES[id].url);
     }

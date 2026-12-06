@@ -176,15 +176,24 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
               <h2 className="psh">Start to finish</h2>
               <div className="grp path" data-path>{path.steps.map(stepRow)}</div>
             </aside>
-          ) : (<>
+          ) : (() => {
+            // A FOLD WHOSE COUNT IS COMPLETE IS A DONE ROW (owner notes, 12/5/2026,
+            // D1): "All settled" sat over a plain "Start to finish · 2 of 2 done"
+            // while the steps inside showed ✓. The fold takes the done step's own
+            // look (the ✓ mark, s-done; kit.css .step), not a look of its own.
+            const doneN = path.steps.filter((x) => x.state === 'done').length;
+            const foldDone = path.steps.length > 0 && doneN === path.steps.length;
+            return (<>
           <div className="grp" data-path-fold>
-            <button className="row gk-go" aria-expanded={pathOpen} aria-label={heading} onClick={() => setPathOpen((o) => !o)}>
+            <button className={'row gk-go' + (foldDone ? ' step s-done' : '')} data-state={foldDone ? 'done' : undefined} aria-expanded={pathOpen} aria-label={heading} onClick={() => setPathOpen((o) => !o)}>
+              {foldDone && <span className="mark s-done" aria-hidden="true">✓</span>}
               <span className="nm">Start to finish</span>
-              <span className="val">{path.steps.filter((x) => x.state === 'done').length} of {path.steps.length} done</span>{chev}
+              <span className="val">{doneN} of {path.steps.length} done</span>{chev}
             </button>
           </div>
           {pathOpen && <div className="grp path" data-path aria-label={heading}>{path.steps.map(stepRow)}</div>}
-          </>)}
+          </>);
+          })()}
         </>)}
         {sheet && (
           <Sheet label={moreTitle} onDone={() => setSheet(false)}>

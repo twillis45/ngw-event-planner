@@ -392,11 +392,11 @@ export const partTitle = (page) =>
 
 // DESIGN THIS PAGE IS ONE TAP DOWN FROM YOUR INVITE (audit F-24, 12/3/2026):
 // `?open=invite` on the default path lands on the Guests kit's Your invite, by
-// its name; its "Design this page" row opens the design page, as she would.
+// its name; its "Design" row opens Design your invite, as she would.
 export const openInviteDesign = async (page, timeout = 10_000) => {
   await expect(partTitle(page)).toHaveText('Your invite', { timeout });
   await page.locator('[data-guests-kit="invite"] [data-open-design]').click({ timeout });
-  await expect(partTitle(page)).toHaveText('Design this page', { timeout });
+  await expect(partTitle(page)).toHaveText('Design your invite', { timeout });
 };
 
 // A STEP ON AN OPEN PART PAGE'S PATH (flip triage, 12/2/2026). Below 1440 the
@@ -850,6 +850,12 @@ const toWholeChecklist = async (page) => {
 export const openAllPhases = async (page) => {
   await toWholeChecklist(page);
   const sheet = page.locator('.sheet').last();
+  // FINISHED WORK COLLAPSES (owner, 11/24/2026): with every step done, the
+  // whole list is one "All N done" row until she opens it, and "done" is the
+  // count the page and Your plan read (ticked, or handled by the plan; #502).
+  // Every phase open means that row opened too, as she would.
+  const allDone = sheet.locator('[data-done-all] .done-show');
+  if (await allDone.count()) await allDone.first().click();
   const closed = sheet.locator('[data-phase][data-open="false"] [data-phase-toggle]');
   for (let n = await closed.count(); n > 0; n -= 1) {
     await closed.first().click();
