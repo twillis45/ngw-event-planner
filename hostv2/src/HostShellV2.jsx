@@ -7505,9 +7505,19 @@ export default function HostShellV2() {
     window.addEventListener('pointerup', up);
   };
   // Drag a PERSON onto a table (or to the tray to remove). Threshold-gated so a
-  // small movement is still a tap-to-pick; a real drag hit-tests the table pucks
+  // small movement is still a tap-to-pick; a real drag hit-tests the table
   // under the drop point via elementsFromPoint and seats/unseats through the same
   // pure helpers as tap-to-seat (host 2026-07-22).
+  // ONE DROP TARGET, BOTH VIEWS (owner live check D5, 12/5/2026: "Can't drag a
+  // guest to a table in List view"). The drop used to look for a Floor plan
+  // puck (`.tpuck`) only, so in List view, the default, the ghost followed her
+  // and nobody was seated. Every table, the puck and the List row alike,
+  // carries `data-tnum`, and this is the one reader of it
+  // (e2e aGuestDropsOnAListTable).
+  const tableUnder = (els) => {
+    const hit = els.map(el => el.closest && el.closest('[data-tnum]')).find(Boolean);
+    return hit ? (seating.tables || []).find(x => x.number === Number(hit.getAttribute('data-tnum'))) : null;
+  };
   const startGuestDrag = (g) => (e) => {
     if (e.button != null && e.button !== 0) return;
     guestDraggedRef.current = false;
@@ -7523,11 +7533,9 @@ export default function HostShellV2() {
       window.removeEventListener('pointerup', up);
       if (moved) {
         const els = document.elementsFromPoint(ev.clientX, ev.clientY) || [];
-        const puck = els.find(el => el.classList && el.classList.contains('tpuck'));
-        if (puck) {
-          const t = (seating.tables || []).find(x => x.number === Number(puck.getAttribute('data-tnum')));
-          if (t) seatGuestAt(g, t);
-        } else if (g.table && els.some(el => el.classList && el.classList.contains('seat-tray'))) {
+        const t = tableUnder(els);
+        if (t) seatGuestAt(g, t);
+        else if (g.table && els.some(el => el.classList && el.classList.contains('seat-tray'))) {
           unseatGuest(g);
         }
       }
@@ -21116,7 +21124,7 @@ export default function HostShellV2() {
                     const renaming = tableNameDraft && tableNameDraft.num === t.number;
                     return (
                       <div key={t.number}>
-                        <button className="frow" style={picked ? { boxShadow: 'inset 0 0 0 1px var(--steel-tint)' } : undefined}
+                        <button className="frow" data-tnum={t.number} style={picked || guestDrag ? { boxShadow: 'inset 0 0 0 1px var(--steel-tint)' } : undefined}
                           onClick={() => { if (picked) { seatGuestAt(picked, t); setSeatOpenTable(t.number); } else setSeatOpenTable(isOpen ? null : t.number); }}
                           aria-label={t.label + ' — ' + t.count + ' seated.' + (picked ? ' Tap to seat ' + picked.name + ' here.' : ' Tap to open.')}>
                           <span className="f-main">
