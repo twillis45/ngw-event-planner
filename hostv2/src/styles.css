@@ -8657,13 +8657,14 @@ button.vc-pill::after{
 .cal-mdot{ width:6px; height:6px; border-radius:50%; background:var(--muted); }
 .cal-mdot.is-late{ background:var(--warn); }
 .cal-more{ font-size:var(--t-caption-min); font-weight:700; color:var(--muted); }
-/* iPad: each day names its first two items. Hidden on a phone's narrow cells. */
+/* iPad: each day names its first two items, whole: they wrap, never end in an
+   ellipsis (owner live check 12/5/2026, D2; e2e calendarTitlesReadWhole). Hidden on a phone's narrow cells. */
 .cal-names{ display:none; }
 @media (min-width:700px){
   .cal-cell{ align-items:stretch; min-height:72px; }
   .cal-cell .cal-num, .cal-cell .cal-dots{ align-self:center; }
   .cal-names{ display:flex; flex-direction:column; gap:1px; min-width:0; text-align:left; }
-  .cal-names span{ font-size:11px; line-height:1.25; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cal-names span{ font-size:11px; line-height:1.25; color:var(--muted); overflow-wrap:anywhere; }
 }
 .cal-sub{ width:100%; padding:var(--sp-4); border:1px solid var(--line-soft); border-radius:var(--r-md); }
 .cal-sub .mini{ min-height:44px; }
