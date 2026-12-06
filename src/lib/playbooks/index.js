@@ -90,7 +90,7 @@ import { audiencePersona } from '../nextActionRenderer';
 import { quantityBasis } from '../quantities/quantityBasis';
 import { taskSatisfied, roleBooked } from '../taskEngine';
 import { expectedFromPlanned, attendanceShift, implausibleGuestNote } from '../attendanceModel';
-import { SOURCING_TIERS, DEFAULT_SOURCING, sourcingTier, sourcingFactor, isProteinItem, canonicalProteinPrice, nonProteinFactor, extraSupplyStores, canonicalSubstitutes } from '../sourcing';
+import { SOURCING_TIERS, DEFAULT_SOURCING, PRICE_BASE_TIER, sourcingTier, sourcingFactor, isProteinItem, canonicalProteinPrice, channelMeasured, nonProteinFactor, extraSupplyStores, canonicalSubstitutes } from '../sourcing';
 import { resolveEffectiveItem } from '../effectiveItem'; // FOOD-2A: read-only normalized projection of `list`
 import { buildCrabPlan } from '../crabPlan';
 import { isVendorBooked, bookedVendorIn, hiredVendors, isReconfirmable } from '../workstreams';
@@ -5978,9 +5978,10 @@ export function playbookFoodPlan(event, opts = {}) {
   // range for the chosen tier — no factor. Everything else falls back to the typical
   // factor (butcher baseline, Costco cheaper, grocery premium).
   // A protein's tier range: its OWN authored sourcingPrices win; otherwise the shared
-  // canonical table fills NON-default tiers (costco/grocery) with researched $/lb. The
-  // DEFAULT tier (butcher) is left null on purpose → keeps the playbook's authored base,
-  // so default costs/tests don't move; only switching channels pulls real per-tier prices.
+  // canonical table fills the other tiers (costco/grocery) with researched $/lb. The
+  // PRICE BASE tier (butcher, PRICE_BASE_TIER) is left null on purpose → keeps the
+  // playbook's authored base. The DEFAULT choice is grocery (owner ruling 12/5/2026),
+  // so a plan with no choice yet prices at grocery like a host who picked it.
   // ── A PER-POUND PRICE MAY ONLY REPLACE A PER-POUND LINE (2026-09-25) ──────
   //
   // `canonicalProteinPrice` returns researched dollars PER POUND. Nothing
@@ -6025,14 +6026,30 @@ export function playbookFoodPlan(event, opts = {}) {
   // property of the TABLE — its numbers are dollars per pound — so it belongs
   // beside the lookup, not copied into each caller that happens to remember.
   const WEIGHT_UNIT_RE = /^(lb|lbs|pound|pounds|oz|ounce|ounces|kg)\b/i;
+  // ── GROCERY TAKES THE AUTHORED BAND TIMES THE MEASURED RATIO (12/5/2026) ──
+  //
+  // Grocery became the DEFAULT tier (owner ruling) and was re-based on the
+  // measured per-channel ratio (owner decision, option b). If grocery still
+  // swapped in the table's per-pound grocery band, every default plan would lose
+  // the line's own authored, cited, governed band: measured, 21 governed
+  // unitCostRange pairs went dead (runtimeGovernanceContract), and the table
+  // re-priced lines it misreads — "Collard greens (+ smoked turkey/ham hock)" at
+  // turkey's $/lb (+77%), a caterer's carved tray at raw turkey (-59%), "Beef
+  // short rib" at pork ribs, boiled crawfish at the live-sack price. So the
+  // grocery tier never reads the table's grocery column per line; that column is
+  // the EVIDENCE for the 1.064 factor (sourcing.js), and srcFactorFor applies it
+  // to the authored band. Costco and the butcher chip still read the table.
   /** The canonical table's price for this line, or null when it cannot apply. */
   const canonicalFor = (p, tier) => (
-    WEIGHT_UNIT_RE.test(String(p.unit || '')) ? canonicalProteinPrice(p.item, tier) : null
+    tier !== 'grocery' && WEIGHT_UNIT_RE.test(String(p.unit || '')) ? canonicalProteinPrice(p.item, tier) : null
   );
   const srcTierRange = (p) => {
     if (!(p.category === 'food' && isProteinItem(p.item))) return null;
     if (p.sourcingPrices && Array.isArray(p.sourcingPrices[sourcing])) return p.sourcingPrices[sourcing];
-    if (sourcing === DEFAULT_SOURCING) return null;
+    // The PRICE BASE tier keeps the authored band; it is no longer the default
+    // choice (grocery is, owner ruling 12/5/2026), so a saved butcher plan keeps
+    // its money while a new plan prices at grocery.
+    if (sourcing === PRICE_BASE_TIER) return null;
     return canonicalFor(p, sourcing);
   };
   // Per-item store pick (event.foodWhere[id] = a chosen store name, written when
@@ -6060,7 +6077,24 @@ export function playbookFoodPlan(event, opts = {}) {
   // non-protein food + drinks use the modest Costco bulk factor (produce/dairy/staples).
   const srcFactorFor = (p) => {
     if (p.category !== 'food' && p.category !== 'beverage') return 1;
-    if (isProteinItem(p.item)) return (perItemStoreRange(p) || srcTierRange(p)) ? 1 : srcFactor;
+    if (isProteinItem(p.item)) {
+      if (perItemStoreRange(p) || srcTierRange(p)) return 1;
+      // Grocery's 1.064 is a ratio to the butcher base. Live crawfish and fry
+      // fish have no butcher channel in the table, so no ratio was measured
+      // and their authored (market) band stands. Grocery only: the Costco
+      // factor is unchanged by the 12/5/2026 ruling. Measured without this:
+      // Crawfish Boil's food rose past its own whole-event ceiling
+      // (foodAloneCostsMoreThanTheEvent, $45 > $43 a guest).
+      if (sourcing === 'grocery' && !channelMeasured(p.item, sourcing)) return 1;
+      // A band written from grocery sources is already the grocery price (owner
+      // ruling 12/5/2026, price bases per line): Thanksgiving's turkey is the
+      // Farm Bureau's $1.34/lb shelf survey, and 1.064x on it charged a premium
+      // over the grocery store itself. `priceBase` is tagged from the line's
+      // cited sources (aGroceryPricedLineIsNotMarkedUp.test.js). The butcher
+      // tier keeps the authored band, so an explicit butcher plan is unchanged.
+      if (sourcing === 'grocery' && p.priceBase === 'grocery') return 1;
+      return srcFactor;
+    }
     return nonProteinFactor(sourcing);
   };
   // Where-to-shop bias — the chosen tier's store leads the protein rows' store chips.
@@ -6924,7 +6958,7 @@ export function playbookFoodPlan(event, opts = {}) {
         // priced in bites. Same guard, so the card cannot quote a number the
         // plan itself now refuses to use; the fall-through below is the
         // authored band scaled by the tier factor, which is what the plan does.
-        : ((t.id !== DEFAULT_SOURCING && canonicalFor(_kpP, t.id))
+        : ((t.id !== PRICE_BASE_TIER && canonicalFor(_kpP, t.id))
           || (Array.isArray(_kpP.unitCostRange) ? _kpP.unitCostRange.map((v) => v * t.factor) : [0, 0]));
       acc[t.id] = Math.round((_keyProtein.units || 1) * ((range[0] + range[1]) / 2) * pf);
       return acc;

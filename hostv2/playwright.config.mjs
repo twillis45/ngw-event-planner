@@ -11,6 +11,8 @@ import { previewUrl } from './deployBase.mjs';
 const SELF_PINNED = [
   // Its own viewports, 390x844, 375x667, 1194x834 and 834x1194, dark and light (the whole invite shows while you design it, owner 12/5/2026).
   '**/theWholeInviteShowsWhileYouDesign.spec.mjs',
+  // Its own viewports, 390x844 and 1194x834 (food defaults to the grocery store, owner ruling 12/5/2026).
+  '**/foodDefaultsToTheGroceryStore.spec.mjs',
   // Its own viewports, 390x844 and 1194x834, dark and light, and the 5277 rsvpsync bundle (contact comes with the name, owner 12/5/2026).
   '**/contactComesWithTheName.spec.mjs',
   // Its own viewports, 390x844 and 1194x834, dark and light (gray copy reads at 7:1, owner option B, 12/5/2026).

@@ -113,9 +113,14 @@ describe('a pound price only re-prices a pound line', () => {
   // page. No line currently blows past 2x on it, so this test cannot see it.
   // That is a gap in this test, recorded here rather than left to be
   // rediscovered — the absence of a failure is not evidence the band is right.
-  const KNOWN_BAND_DISAGREEMENTS = [
-    'Sunday Dinner · Whole chicken or cut-up fryer pieces (the main)',
-  ];
+  //
+  // 12/5/2026 — CAME OFF, NOT BY A MEASUREMENT: grocery became the default tier
+  // and no longer reads the table's grocery column per line (it prices the
+  // authored band times the measured 1.064, owner decision option b). So the
+  // table's chicken band no longer reaches the fryer line on this channel. The
+  // disagreement between the two bands is still unmeasured; it simply has no
+  // door here now. A line that blows past 2x on this channel fails this test.
+  const KNOWN_BAND_DISAGREEMENTS = [];
 
   test('NO food line anywhere multiplies when the channel changes', () => {
     // The general form, so the next bundled appetizer is covered without a new

@@ -100,14 +100,19 @@ describe('no dollar moved', () => {
     // 4628 → 3448 and 6979 → 5799 on 11/21/2026, by the pricing batch, not by
     // this disclosure: The Cookout's default ("family brings the rest") now
     // hands those sides to the family instead of pricing them at host cost.
-    expect(s.foodEstimate).toBe(3448);
+    // 3448 -> 3655 on 12/5/2026, by the grocery default, not by this disclosure:
+    // a plan with no sourcing pick now prices at grocery (owner ruling), with the
+    // ribs and chicken on their authored grocery bands and the rest of the
+    // protein at the measured 1.064. The same plan with sourcing 'butcher' still
+    // reads 3448 / listFloor 2 / expected 5801 (foodDefaultsToTheGroceryStore).
+    expect(s.foodEstimate).toBe(3655);
     expect(s.suppliesEstimate).toBe(898);
     expect(s.capacityEstimate).toBe(1453);
     // 5799 -> 5801 on 12/2/2026 (coordinator ruling): expected never reads below
     // the shopping list's own total; the list is $2 above the $5-rounded forecast.
     // The components above are unchanged; the $2 is listFloor.
-    expect(s.listFloor).toBe(2);
-    expect(s.expected).toBe(5801);
+    expect(s.listFloor).toBe(3);
+    expect(s.expected).toBe(6009);
     expect(s.committed).toBe(0);
   });
 });
