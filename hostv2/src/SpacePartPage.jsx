@@ -52,7 +52,12 @@ export default function SpacePartPage({ event, capacity, engine, a, common }) {
     {s.borrowed.total > 0 && <PartRows data="borrowed" rows={[{ key: 'borrowed', label: 'Borrowed', sub: s.borrowed.stillToGo ? 'Still to go back: ' + s.borrowed.stillToGo : 'Everything borrowed is back', val: s.borrowed.back + ' of ' + s.borrowed.total + ' back', go: a.borrowed }]} />}
     <h2 className="psh">Who’s helping{s.helpers.total ? ' · ' + s.helpers.total : ''}</h2>
     <PartRows data="helpers" rows={[
-      ...(a.helpers || []).map((h, i) => ({ key: 'helper-' + i, label: h.label, sub: h.helperName, val: helperVal(h), warn: !(h.status === 'handled' || h.status === 'confirmed'), go: a.helpersSheet })),
+      // "Covered" wears What to bring's done look, the kit's one `.val.ok`
+      // (owner, 12/6/2026: green on both rows).
+      ...(a.helpers || []).map((h, i) => {
+        const done = h.status === 'handled' || h.status === 'confirmed';
+        return { key: 'helper-' + i, label: h.label, sub: h.helperName, val: helperVal(h), ok: done, warn: !done, go: a.helpersSheet };
+      }),
       { key: 'add-helper', label: s.helpers.total ? 'Add a helper' : 'Add who’s helping', go: a.helpersSheet },
     ]} />
     <h2 className="psh">The place and the tables</h2>

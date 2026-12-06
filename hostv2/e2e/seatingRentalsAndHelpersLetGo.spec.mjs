@@ -20,14 +20,15 @@ const PLAN = {
   budget: [], timeline: [], vendors: [],
 };
 
-const boot = async (page, [w, h], extra = {}) => {
+const boot = async (page, [w, h], extra = {}, theme = null) => {
   await page.setViewportSize({ width: w, height: h });
   await page.route('**/*', (route) => (route.request().method() === 'GET' ? route.fallback() : route.abort()));
-  await page.addInitScript((e) => {
+  await page.addInitScript(([e, th]) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+    if (th) localStorage.setItem('ngw-theme', th);
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
-  }, { ...PLAN, ...extra });
+  }, [{ ...PLAN, ...extra }, theme]);
   await page.goto('?elegant=1');
   await settled(page);
 };
@@ -138,4 +139,32 @@ for (const vp of [[390, 844], [1194, 834]]) {
       await expect(sheet.locator('[data-cap-skipped]')).toHaveCount(0);
     });
   });
+}
+
+// "COVERED" IS GREEN ON BOTH ROWS (owner, 12/6/2026). What to bring's line and
+// Who's helping's row say the same fact, so they wear the same done look: the
+// kit's one `.val.ok` style, the --ok token. Every "Covered" on the Space part
+// page is measured against that token, in light and dark.
+for (const [w, h] of [[390, 844], [1194, 834]]) {
+  for (const theme of ['light', 'dark']) {
+    test(`${w} ${theme}: every "Covered" on Space wears the one green`, async ({ page }) => {
+      await boot(page, [w, h], { capacityHelpers: { tables: 'Maria' }, helperConfirmed: { tables: true } }, theme);
+      await openSectionByName(page, 'Space, seats & helpers', { settle: 700 });
+      const kit = page.locator('[data-parts-kit="space"]');
+      // PREMISE: both rows say it.
+      await expect(kit.locator('[data-part-rows="bring"] [data-row="bring-tables"] .val')).toHaveText('Covered');
+      await expect(kit.locator('[data-part-rows="helpers"] [data-row="helper-0"] .val')).toHaveText('Covered');
+      const { ok, covered } = await kit.evaluate((el) => {
+        const probe = document.createElement('span');
+        probe.style.color = 'var(--ok)';
+        el.appendChild(probe);
+        const okColor = getComputedStyle(probe).color;
+        probe.remove();
+        const vals = [...el.querySelectorAll('.val')].filter((v) => v.textContent.trim() === 'Covered');
+        return { ok: okColor, covered: vals.map((v) => getComputedStyle(v).color) };
+      });
+      expect(covered.length).toBeGreaterThanOrEqual(2);
+      expect(covered).toEqual(covered.map(() => ok));
+    });
+  }
 }
