@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-06",
+    "through": "v2026.12.05.99",
+    "headline": "Your guest’s reply shows as picked on every invite look",
+    "bullets": [
+      "On an invite in any of your colors or papers, tapping “Yes, I’m in”, “Can’t make it” or “Maybe” now turns that button green, so your guest can see what they chose. Before, it looked the same as the others.",
+      "The meal choices (Standard, Vegetarian, Vegan, Pescatarian) turn green the same way when picked."
+    ]
+  },
+  {
     "date": "2026-12-05",
     "through": "v2026.12.05.19",
     "headline": "Crab orders count kids and remember male or female",
