@@ -1,0 +1,409 @@
+{
+ "runs": {
+  "typed@1194": {
+   "log": {
+    "pageErrors": [],
+    "consoleErrors": [
+     "Failed to load resource: net::ERR_FAILED",
+     "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+     "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+     "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+     "Failed to load resource: net::ERR_FAILED",
+     "Failed to load resource: net::ERR_FAILED"
+    ],
+    "failed": [
+     {
+      "url": "https://o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/?sentry_version=7&sentry_key=58b84bf807436d4001207a3b89e4b788&sentry_client=sentry.javascript.react%2F8.55.2",
+      "method": "POST",
+      "reason": "net::ERR_FAILED",
+      "ours": true
+     },
+     {
+      "url": "https://o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/?sentry_version=7&sentry_key=58b84bf807436d4001207a3b89e4b788&sentry_client=sentry.javascript.react%2F8.55.2",
+      "method": "POST",
+      "reason": "net::ERR_FAILED",
+      "ours": true
+     },
+     {
+      "url": "https://o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/?sentry_version=7&sentry_key=58b84bf807436d4001207a3b89e4b788&sentry_client=sentry.javascript.react%2F8.55.2",
+      "method": "POST",
+      "reason": "net::ERR_FAILED",
+      "ours": true
+     }
+    ],
+    "writes": {
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/": 3
+    },
+    "sends": 0
+   },
+   "createButtons": [
+    "Icons only",
+    "Margaret Adeyemi's Retirement Celebratio",
+    "Search ⌘K",
+    "Next step",
+    "Your plan",
+    "The Day",
+    "After",
+    "Your plan · 1 of 12 sections done",
+    "Date & time Open",
+    "Venue Open",
+    "Guests & invite Open",
+    "Food, drinks & supplies Open",
+    "Your money Open",
+    "People you’re hiring Needs you",
+    "Space, seats & helpers Open",
+    "Who sits where Done",
+    "Your checklist Open",
+    "Calendar",
+    "Calls to make Open",
+    "What could go wrong Open",
+    "Messages",
+    "Split the costs",
+    "Make it yours Open",
+    "Share with family",
+    "Co-hosts",
+    "Ask No Guesswork",
+    "The One-Event Pass · $39 · one event",
+    "You & settings",
+    "Feeling stuck?",
+    "Or speak it instead",
+    "Answer a few quick questions instead ›"
+   ],
+   "heard": [
+    "type: Occasion Crab Feast",
+    "count: Guests About 20",
+    "date: Date Dec 12",
+    "name: Who it’s for Add",
+    "city: Town Add",
+    "budget: Budget Add",
+    "travel: Travel Local event"
+   ],
+   "saved": {
+    "type": "Crab Feast",
+    "name": "Crab Feast",
+    "date": "2026-12-12",
+    "guests": 20,
+    "hasCrabPlan": false
+   },
+   "sectionList": {
+    "rowExists": true,
+    "row": {
+     "key": "crabs",
+     "text": "The crab order"
+    },
+    "keys": [
+     "venue",
+     "guests",
+     "food",
+     "budget",
+     "vendors",
+     "space",
+     "seating",
+     "tasks",
+     "calendar",
+     "decisions",
+     "risks",
+     "rain",
+     "messages",
+     "crabs",
+     "split",
+     "meaning",
+     "family",
+     "cohosts",
+     "ask",
+     "pass",
+     "settings"
+    ],
+    "read": {
+     "sheetOpen": true,
+     "textLen": 1103,
+     "head": "The crab order Done Estimated crab cost $432–$768 $22–$38 a head · low confidence · unknown Mid-season wholesale/seafood-market pricing, not a live quote. No location set — using a national-average band; set your area to",
+     "cost": true,
+     "starting": true,
+     "addForm": true,
+     "sexChips": [
+      "Male",
+      "Female",
+      "Either"
+     ],
+     "pickers": false,
+     "loading": false
+    }
+   },
+   "nextStep": {
+    "crabMentions": [
+     "BUTTON: Crab Feast ▾"
+    ]
+   },
+   "checklist": {
+    "crabRows": []
+   }
+  },
+  "sample@1194": {
+   "log": {
+    "pageErrors": [],
+    "consoleErrors": [
+     "Failed to load resource: net::ERR_FAILED",
+     "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216."
+    ],
+    "failed": [
+     {
+      "url": "https://o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/?sentry_version=7&sentry_key=58b84bf807436d4001207a3b89e4b788&sentry_client=sentry.javascript.react%2F8.55.2",
+      "method": "POST",
+      "reason": "net::ERR_FAILED",
+      "ours": true
+     }
+    ],
+    "writes": {
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/": 1
+    },
+    "sends": 0
+   },
+   "sectionList": {
+    "rowExists": true,
+    "row": {
+     "key": "crabs",
+     "text": "The crab order"
+    },
+    "keys": [
+     "venue",
+     "guests",
+     "food",
+     "budget",
+     "vendors",
+     "space",
+     "seating",
+     "tasks",
+     "calendar",
+     "decisions",
+     "risks",
+     "rain",
+     "messages",
+     "crabs",
+     "split",
+     "meaning",
+     "family",
+     "cohosts",
+     "ask",
+     "pass",
+     "settings"
+    ],
+    "read": {
+     "sheetOpen": true,
+     "textLen": 1087,
+     "head": "The crab order Done Estimated crab cost $378–$672 $21–$37 a head · low confidence · unknown Mid-season wholesale/seafood-market pricing, not a live quote. No location set — using a national-average band; set your area to",
+     "cost": true,
+     "starting": true,
+     "addForm": true,
+     "sexChips": [
+      "Male",
+      "Female",
+      "Either"
+     ],
+     "pickers": false,
+     "loading": false
+    }
+   },
+   "nextStep": {
+    "crabMentions": [
+     "BUTTON: My Crab Feast ▾"
+    ]
+   },
+   "checklist": {
+    "crabRows": []
+   }
+  },
+  "typed@390": {
+   "log": {
+    "pageErrors": [],
+    "consoleErrors": [
+     "Failed to load resource: net::ERR_FAILED",
+     "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+     "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+     "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+     "Failed to load resource: net::ERR_FAILED",
+     "Failed to load resource: net::ERR_FAILED"
+    ],
+    "failed": [
+     {
+      "url": "https://o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/?sentry_version=7&sentry_key=58b84bf807436d4001207a3b89e4b788&sentry_client=sentry.javascript.react%2F8.55.2",
+      "method": "POST",
+      "reason": "net::ERR_FAILED",
+      "ours": true
+     },
+     {
+      "url": "https://o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/?sentry_version=7&sentry_key=58b84bf807436d4001207a3b89e4b788&sentry_client=sentry.javascript.react%2F8.55.2",
+      "method": "POST",
+      "reason": "net::ERR_FAILED",
+      "ours": true
+     },
+     {
+      "url": "https://o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/?sentry_version=7&sentry_key=58b84bf807436d4001207a3b89e4b788&sentry_client=sentry.javascript.react%2F8.55.2",
+      "method": "POST",
+      "reason": "net::ERR_FAILED",
+      "ours": true
+     }
+    ],
+    "writes": {
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/": 3
+    },
+    "sends": 0
+   },
+   "createButtons": [
+    "Or speak it instead",
+    "Answer a few quick questions instead ›",
+    "Next step",
+    "Your plan",
+    "The Day",
+    "After"
+   ],
+   "heard": [
+    "type: Occasion Crab Feast",
+    "count: Guests About 20",
+    "date: Date Dec 12",
+    "name: Who it’s for Add",
+    "city: Town Add",
+    "budget: Budget Add",
+    "travel: Travel Local event"
+   ],
+   "saved": {
+    "type": "Crab Feast",
+    "name": "Crab Feast",
+    "date": "2026-12-12",
+    "guests": 20,
+    "hasCrabPlan": false
+   },
+   "sectionList": {
+    "rowExists": true,
+    "row": {
+     "key": "crabs",
+     "text": "The crab order Bushels, pickers, the crab house ›"
+    },
+    "keys": [
+     "venue",
+     "guests",
+     "food",
+     "budget",
+     "vendors",
+     "space",
+     "seating",
+     "tasks",
+     "calendar",
+     "decisions",
+     "risks",
+     "rain",
+     "messages",
+     "crabs",
+     "split",
+     "meaning",
+     "family",
+     "cohosts",
+     "ask",
+     "help",
+     "settings",
+     "pass"
+    ],
+    "read": {
+     "sheetOpen": true,
+     "textLen": 1114,
+     "head": "‹ Sections The crab order Done Estimated crab cost $432–$768 $22–$38 a head · low confidence · unknown Mid-season wholesale/seafood-market pricing, not a live quote. No location set — using a national-average band; set y",
+     "cost": true,
+     "starting": true,
+     "addForm": true,
+     "sexChips": [
+      "Male",
+      "Female",
+      "Either"
+     ],
+     "pickers": false,
+     "loading": false
+    }
+   },
+   "nextStep": {
+    "crabMentions": [
+     "BUTTON: Crab Feast ▾",
+     "BUTTON: Crab Feast"
+    ]
+   },
+   "checklist": {
+    "crabRows": []
+   }
+  },
+  "sample@390": {
+   "log": {
+    "pageErrors": [],
+    "consoleErrors": [
+     "Failed to load resource: net::ERR_FAILED",
+     "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216."
+    ],
+    "failed": [
+     {
+      "url": "https://o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/?sentry_version=7&sentry_key=58b84bf807436d4001207a3b89e4b788&sentry_client=sentry.javascript.react%2F8.55.2",
+      "method": "POST",
+      "reason": "net::ERR_FAILED",
+      "ours": true
+     }
+    ],
+    "writes": {
+     "POST o4511174955565056.ingest.us.sentry.io/api/4511496830255104/envelope/": 1
+    },
+    "sends": 0
+   },
+   "sectionList": {
+    "rowExists": true,
+    "row": {
+     "key": "crabs",
+     "text": "The crab order Bushels, pickers, the crab house ›"
+    },
+    "keys": [
+     "venue",
+     "guests",
+     "food",
+     "budget",
+     "vendors",
+     "space",
+     "seating",
+     "tasks",
+     "calendar",
+     "decisions",
+     "risks",
+     "rain",
+     "messages",
+     "crabs",
+     "split",
+     "meaning",
+     "family",
+     "cohosts",
+     "ask",
+     "help",
+     "settings",
+     "pass"
+    ],
+    "read": {
+     "sheetOpen": true,
+     "textLen": 1098,
+     "head": "‹ Sections The crab order Done Estimated crab cost $378–$672 $21–$37 a head · low confidence · unknown Mid-season wholesale/seafood-market pricing, not a live quote. No location set — using a national-average band; set y",
+     "cost": true,
+     "starting": true,
+     "addForm": true,
+     "sexChips": [
+      "Male",
+      "Female",
+      "Either"
+     ],
+     "pickers": false,
+     "loading": false
+    }
+   },
+   "nextStep": {
+    "crabMentions": [
+     "BUTTON: My Crab Feast ▾",
+     "BUTTON: My Crab Feast"
+    ]
+   },
+   "checklist": {
+    "crabRows": []
+   }
+  }
+ }
+}
