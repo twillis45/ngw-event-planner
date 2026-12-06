@@ -623,7 +623,10 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
     const n = yesWithHer;
     if (n <= 0) return null;   // owner, 11/11/2026: no "Be the first to say yes"
     // Her own yes counts once she has sent it (Guests audit F-19, 12/3/2026).
-    if (herYes) return n === 1 ? null : `${n} have said yes, you included`;
+    // ONCE (owner, 12/6/2026: "We're repeating information"): after her yes the
+    // "You're in" moment carries the count (goingJoinLine, the same source), so
+    // this line goes quiet rather than say it a second time.
+    if (herYes) return null;
     return n === 1 ? '1 has said yes' : `${n} have said yes`;
   })();
 
@@ -1203,12 +1206,13 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
             </div>
             {!glance && days != null && days > 0 && (
               <div {...rv('inv2-countflex')}>
-                {/* condensed state is INLINE-driven — a deployed-build cascade
-                    quirk left the .answered descendant rules matching-but-inert,
-                    so the state carries its own styles (transitions stay CSS). */}
-                <div className="inv2-countwrap" style={condensed ? { maxHeight: 24, margin: '6px 0 0' } : undefined}>
-                  <div className="inv2-count lp-display" style={condensed ? { display: 'inline', fontSize: 11, fontFamily: 'inherit', fontWeight: 800, letterSpacing: '.16em', margin: 0 } : undefined}>{days}</div>
-                  <div className="inv2-label lp inv2-countlab" style={condensed ? { display: 'inline', marginLeft: 5, marginTop: 0 } : { marginTop: 2 }}>{days === 1 ? 'day to go' : 'days to go'}</div>
+                {/* The countdown keeps its size after her reply (owner, 12/6/2026:
+                    "sacrificing the days to go number size"). It shrank to make
+                    room; the "You're in" moment no longer repeats the name, date
+                    and count, which is where the room comes from now. */}
+                <div className="inv2-countwrap">
+                  <div className="inv2-count lp-display">{days}</div>
+                  <div className="inv2-label lp inv2-countlab" style={{ marginTop: 2 }}>{days === 1 ? 'day to go' : 'days to go'}</div>
                 </div>
               </div>
             )}
@@ -1563,10 +1567,8 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
                       </div>
                     )}
                     <div className="inv2-eyebrow lp" style={{ color: 'var(--ok)' }}>You’re in</div>
-                    <h3 className="lp-display" style={{ margin: '8px 0 0', fontSize: 23, fontFamily: 'var(--serif)', lineHeight: 1.12 }}>{event.name}</h3>
-                    {event.date && (
-                      <p className="inv2-deck lp" style={{ margin: '4px 0 0' }}>{dfmt(event.date, { weekday: 'long', month: 'long', day: 'numeric' })}</p>
-                    )}
+                    {/* No name or date here (owner, 12/6/2026): the card's title and
+                        When already say both, just above. */}
                     <p className="grounding" style={{ margin: '10px 0 0', fontWeight: 700, color: 'var(--ok)' }}>
                       {goingJoinLine || ('See you there, ' + (first || 'friend') + '.')}
                     </p>
