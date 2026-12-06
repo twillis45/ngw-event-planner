@@ -152,7 +152,12 @@ describe('one number, one reader, on every playbook', () => {
     // more went with the old layout.
     // 2 still since 12/5/2026 (budget audit class I): the Food sheet's all-in
     // per-head reads lib/perHead perHeadFor, over the one head count.
-    expect((SRC.match(/perHeadText\(|perHeadFor\(/g) || []).length).toBe(2);
+    // 2 still since 12/6/2026 (live check of v2026.12.05.17): both now read
+    // lib/planCosts perHeadLine, which always passes sizingRange, so the shell
+    // hands no per-head a count of its own; none goes through perHeadText or
+    // perHeadFor directly any more.
+    expect((SRC.match(/perHeadText\(|perHeadFor\(/g) || []).length).toBe(0);
+    expect((SRC.match(/perHeadLine\(/g) || []).length).toBe(2);
     const COPY = fs.readFileSync(path.join(__dirname, '../budgetCopy.js'), 'utf8');
     expect(COPY).toMatch(/perHeadText\(perHeadRange\(headline, headline, g\), fmt\)/);
   });

@@ -13,6 +13,10 @@ const SELF_PINNED = [
   '**/doneLooksDone.spec.mjs',
   // Its own viewports, 390x844, 834x1194 and 1194x834 (the reasons list, owner 12/5/2026, batch A).
   '**/everyPartSaysWhy.spec.mjs',
+  // Its own viewports, 390x844 and 1194x834 (every per-head line names one count, live check of v2026.12.05.17).
+  '**/everyPerHeadNamesOneCount.spec.mjs',
+  // Its own viewports, 390x844 and 1194x834, dark and light (a shopping row keeps its name column, live check of v2026.12.05.17).
+  '**/aShoppingRowKeepsItsNameColumn.spec.mjs',
   // Its own viewports, 390x844 and 1194x834 (food defaults to the grocery store, owner ruling 12/5/2026).
   '**/foodDefaultsToTheGroceryStore.spec.mjs',
   // Its own viewports, 390x844 and 1194x834, dark and light, and the 5277 rsvpsync bundle (contact comes with the name, owner 12/5/2026).
