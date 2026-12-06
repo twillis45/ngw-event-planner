@@ -142,7 +142,7 @@ import ContactInput from './ContactInput.jsx';
 import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
 import PartsKitV2, { PART_TITLE } from './PartsKitV2.jsx';
-import { partPathFor, pathStatus, statusTally, pageAsks } from './partPathFor.js';
+import { partPathFor, pathStatus, statusTally, pageAsks, SECTION_PARTS, SECTION_PAGE, sectionOfPart, sectionRowStatus, outdoorsForDoors } from './partPathFor.js';
 import { engineStepFor, goWithLabel, foodDoorKind } from '@app/lib/partPaths';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement } from '@app/lib/eventIdentity';
@@ -373,7 +373,7 @@ import { confidencePersona, confidenceFor } from '@app/lib/confidenceGrammar';
 // knowledge/timingProvenance.js. Two surfaces phrasing it differently is how
 // this product ended up with six readers of "is the budget set".
 import { timingDisagreementNote } from '@app/lib/knowledge/timingProvenance';
-import { orientation as deriveOrientation, segmentsText, hairlineLabel, planRibbon } from '@app/lib/eventOrientation';
+import { orientation as deriveOrientation, segmentsText, hairlineLabel, hairlineTail, planRibbon } from '@app/lib/eventOrientation';
 import { stagewrapClass, showsRail, isTallTablet, navLayout, shellFor } from '@app/lib/responsiveSurface';
 import { isSupabaseConfigured, supabase, authRedirectUrl } from '@app/lib/supabaseClient';
 import { syncProfile as cloudSyncProfile, saveProfile as cloudSaveProfile, installProfileOnlineFlush } from '@app/lib/api/profile';
@@ -425,7 +425,7 @@ import { datePremiumLine } from '@app/lib/estimatorFactors';
 import { listTotal, allInTotal, perHeadLine } from '@app/lib/planCosts';
 import { landingStage } from '@app/lib/landingStage';
 import { checklistPhases, upNextStep, stepWhen, stepDateText, keepDinnerTogether } from '@app/lib/checklistPhases';
-import { planPartsProgress, planPartsLine } from '@app/lib/planProgress';
+import { planPartsProgress, planPartsLine, planPartsCount } from '@app/lib/planProgress';
 import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, estNote } from '@app/lib/moneyFigures';
 import { outwardGaps, outwardPrompt, isPlaceholderName } from '@app/lib/outwardReady';
 import EventNameField from './EventNameField.jsx';
@@ -6562,6 +6562,23 @@ export default function HostShellV2() {
   const tallNowPart = (tallRibbon && (tallRibbon.parts.find((p) => p.now) || {}).id) || undefined;
   // The pass row's right side, for THIS event (passStatus): the menu's row
   // and the tall iPad's index row say it the same way.
+  // THE REASONS LIST (owner, 12/5/2026, "what decides handled"): every plan
+  // part, a handled one with ✓, an open one with its reason (the ledger's
+  // `why`, planRibbon). The phone lists it under the strip; the sideways iPad
+  // runs it as a row under the hairline. The upright iPad says it on the ribbon.
+  // On the phone it stays closed until "What’s counted ▾" is tapped (owner,
+  // 12/5/2026), so Next step keeps its word budget.
+  const partReasons = (rib, row) => (rib ? (
+    <ul className={'rk-open' + (row ? ' rk-row' : '')} data-part-reasons aria-label="What decides handled">
+      {rib.parts.map((p) => (
+        <li key={p.id} className={p.handled ? 'is-done' : p.now ? 'is-now' : 'is-open'} data-reason-part={p.id} data-state={p.handled ? 'done' : 'open'}>
+          {p.handled ? <span className="rk-ck">✓</span> : <i aria-hidden="true" />}
+          <span className="rk-nm">{areaLabelFor(p.id)}</span>
+          {!p.handled && p.why ? <span className="rk-why" data-part-why>{p.why}</span> : null}
+        </li>
+      ))}
+    </ul>
+  ) : null);
   const passNote = () => {
     let st = null;
     try { st = passStatus(event); } catch { st = null; }
@@ -6603,10 +6620,9 @@ export default function HostShellV2() {
   // EACH PART'S STATE, FROM THE ONE LEDGER (planRibbon): a section row's state
   // is its parts' (Needs you, Open, Done), never a guess. Your plan's rows and
   // the iPad sidebar's read it here, so the two never disagree.
-  const shellSectionOf = (id) => (id === 'location' ? 'venue' : sectionForPart(id));
+  const shellSectionOf = sectionOfPart;
   const shellPartsOf = (k) => ((shellRibbon && shellRibbon.parts) || []).filter((p) => shellSectionOf(p.id) === k);
   const shellLooseParts = () => ((shellRibbon && shellRibbon.parts) || []).filter((p) => !shellSectionOf(p.id));
-  const shellPartState = (ps) => (!ps.length ? null : ps.some((p) => p.now) ? 'now' : ps.some((p) => !p.handled) ? 'open' : 'done');
   const SHELL_STATE = { now: 'Needs you', open: 'Open', done: 'Done' };
   // ONE STATUS RULE (owner's iPad review, 12/4/2026: the sidebar said Venue
   // "Done" over the page's "3 of 4 done"). A row whose section has a part page
@@ -6617,8 +6633,6 @@ export default function HostShellV2() {
   // order, the dinner) keeps its ledger state, one step. A tool or a place
   // (Calendar, Messages, Co-hosts, the pass, settings) has no status.
   // "Your plan · N of M handled" counts the rows that show a status.
-  const SECTION_PAGE = { venue: 'venue', guests: 'guests', food: 'food', budget: 'money', vendors: 'vendors', space: 'space',
-    seating: 'seating', tasks: 'checklist', decisions: 'calls', risks: 'risks', meaning: 'meaning' };
   const partDinnerIds = () => new Set(groupDinnerSteps(event.timeline, dinnerStepIds).filter(x => x.inGroup && x.t).map(x => x.t.id));
   // The engine's lead step for a part, as the part page is given it (engineFor):
   // the first action on the board's queue that lands on one of its steps.
@@ -6652,15 +6666,24 @@ export default function HostShellV2() {
     return shellPathsMemo[page];
   };
   const pageStatus = (page, needsYou) => { const r = shellPagePath(page); return r ? pathStatus(r.path, needsYou, r.asking) : null; };
-  const shellRowState = (k) => (SECTION_PAGE[k]
-    ? pageStatus(SECTION_PAGE[k], shellPartsOf(k).some((p) => p.now))
-    : shellPartState(shellPartsOf(k)));
-  const shellLooseState = (p) => (p.id === 'datetime' || p.id === 'date' ? pageStatus('date', !!p.now) : shellPartState([p]));
+  // THE SIDEBAR FOLLOWS THE PLAN PART (owner, 12/5/2026): a row that is a
+  // plan part (Date & time, If it rains, the stay, the crab order) reads the
+  // part's verdict, never a page's; only a section with a page of its own
+  // reads that page (sectionRowStatus, partPathFor.js).
+  const shellRowState = (k) => sectionRowStatus(k, shellPartsOf(k), pageStatus);
+  const shellLooseState = (p) => sectionRowStatus(null, [p]);
+  // The section doors, once: a plan the ledger counts a rain part for has its
+  // If it rains door, whether the place or only the type says outdoors.
+  const shellDoors = () => sectionGroups({ event, travel, crab, outdoor: outdoorsForDoors(outdoor, (shellRibbon && shellRibbon.parts) || []), passCents: devicePassPriceCents() });
   const shellHandled = () => {
-    const rows = sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() }).flatMap((g) => g.rows);
+    const rows = shellDoors().flatMap((g) => g.rows);
     return statusTally([...shellLooseParts().map(shellLooseState), ...rows.map((r) => shellRowState(r.k))]);
   };
-  const shellHandledLine = () => { const t = shellHandled(); return t.total && t.done === t.total ? `All ${t.total} handled` : `${t.done} of ${t.total} handled`; };
+  // THE UNIT, SAID (owner notes 12/5/2026: the sidebar read "1 of 11 handled"
+  // while the ribbon read "6 of 7 handled"). This line counts SECTIONS, each by
+  // its own page's Start to finish (the row's Done tag); the ribbon counts the
+  // ledger's PLAN PARTS (planPartsProgress). Two units, so two names.
+  const shellHandledLine = () => { const t = shellHandled(); return t.total && t.done === t.total ? `All ${t.total} sections done` : `${t.done} of ${t.total} sections done`; };
   // LABEL IN NAME (WCAG 2.5.3; #417 flip, 12/3/2026): a sidebar row is named by
   // what it shows, its label and then its state ("Venue, Done"), through
   // aria-labelledby, so a collapsed rail (label display:none) still names it.
@@ -6693,10 +6716,9 @@ export default function HostShellV2() {
   // the same thing. An open part goes to its exact fix (its route); a handled
   // part has no route, so it opens its section (owner, 11/24/2026: "These
   // should allow click to section").
-  // Keyed by SECTION, listing the parts it holds: a section directory, not a
-  // second label map (AREA_LABELS is the one map from part ids to host copy).
-  const SECTION_PARTS = { venue: ['venueaddress'], guests: ['headcount', 'thankyous'], food: ['food', 'shopping'], budget: ['budget'],
-    vendors: ['vendors', 'payments'], lodging: ['lodging'], rain: ['rain'], crabs: ['crabs'], celebration: ['moment'] };
+  // SECTION_PARTS (partPathFor.js) is keyed by SECTION, listing the parts it
+  // holds: a section directory, not a second label map (AREA_LABELS is the one
+  // map from part ids to host copy).
   const sectionForPart = (id) => Object.keys(SECTION_PARTS).find((k) => SECTION_PARTS[k].includes(id)) || null;
   const partCanOpen = (c) => !!c && (c.id === 'datetime' || c.id === 'date' || c.id === 'location' || !!c.route || !!sectionForPart(c.id));
   const openPart = (c) => {
@@ -7164,6 +7186,16 @@ export default function HostShellV2() {
   // Your checklist (Wave 2 group C1): docked beside the list, one step.
   const besideRisk = besideOne && sheet.kind === 'risks' ? riskRows.find(x => String(x.focusKey) === besideOne) || null : null;
   const besideTask = besideOne && sheet.kind === 'tasks' ? ((event && event.timeline) || []).find(t => t && String(t.id) === besideOne) || null : null;
+  // ONE ADVANCE RULE (owner notes, 12/5/2026, D3): checking off a step moves on
+  // to the step up next. On one column the page's Up next is recomputed from the
+  // plan, so it moved on; beside the list (1024 and up) the card was pinned to
+  // the step it opened on (sheet.focus), so once that step was done it showed
+  // only "✓ N done". A docked step that is finished hands the card back to its
+  // page, whose lead (the same up-next step the phone shows) takes the card.
+  const besideTaskFinished = !!(besideTask && (besideTask.done || besideTask.retired));
+  useEffect(() => {
+    if (besideTaskFinished) setSheet((s) => (s && s.kind === 'tasks' && s.from ? s.from : s));
+  }, [besideTaskFinished]); // eslint-disable-line react-hooks/exhaustive-deps
   // THE CARD OPENS OVER ITS PAGE (owner, 11/30/2026: at 834 a vendor's card
   // floated over the home board): with no room beside it, the page it came
   // from stays mounted under the card, out of reach (inert) until it closes.
@@ -7571,6 +7603,13 @@ export default function HostShellV2() {
     patchEvent({ tables: next, ...(bumped.length ? { guests: gs } : {}) },
       next + (next === 1 ? ' table' : ' tables') + ' now'
       + (bumped.length ? ' — ' + bumped.length + (bumped.length === 1 ? ' person needs' : ' people need') + ' a seat again' : '') + '.');
+  };
+  // KEEP OUR ESTIMATE AS HERS (owner notes, 12/5/2026, D4): "3 tables · our
+  // estimate" had only − and +, so the Tables step could not finish without
+  // nudging the count and back. One tap writes the count she sees as her number.
+  const keepTableCount = () => {
+    const n = clampTableCount(seating.tableCount);
+    patchEvent({ tables: n }, n + (n === 1 ? ' table' : ' tables') + ' — your number now.');
   };
   const saveTableName = (num) => {
     const raw = String((tableNameDraft && tableNameDraft.value) || '').trim();
@@ -12860,9 +12899,10 @@ export default function HostShellV2() {
                           nothing dated is pending. */}
                       <span>{hoverSeg
                         ? (hoverSeg.handled ? 'handled' : 'still open')
-                        : (done >= total ? 'this one’s still open' : ((queue[0] && (queue[0].level === 'critical' || queue[0].status === 'overdue' || queue[0].dueInDays < 0)) ? 'this one first'
+                        : (done >= total ? hairlineTail(orient) : ((queue[0] && (queue[0].level === 'critical' || queue[0].status === 'overdue' || queue[0].dueInDays < 0)) ? 'this one first'
                           : (horizonIsSteps ? <span data-open-steps="">{horizonPhrase}</span> : (horizonPhrase || 'more in your plan'))))}</span>
                     </div>
+                    {!ttHead && partReasons(shellRibbon, true)}
                     {/* What's counted opens here at the rail widths (owner F3): the
                         door is in the narrow Where you stand card, so the panel opens
                         under the hero's own "N of 7 plan parts handled" line. */}
@@ -12985,7 +13025,7 @@ export default function HostShellV2() {
               ))}
             </div>
           )}
-          {sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() }).map((g, gi) => (
+          {shellDoors().map((g, gi) => (
             <div className="srail-g" key={g.title}>
               {/* The new shell's first group is the plan's parts, headed by the
                   one progress line, which opens What's counted (UX_13 §1). */}
@@ -13438,7 +13478,7 @@ export default function HostShellV2() {
                   (planRibbon, the one progress reader) lands on exactly one row,
                   so a row's state is the part's, never a guess. */}
               {shellOn && planView === 'plan' && (() => {
-                const groups = sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() });
+                const groups = shellDoors();
                 const loose = shellLooseParts();
                 const st = shellStateTag;
                 const when = event.date ? (() => { try { return new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' }); } catch { return ''; } })() : '';
@@ -13539,12 +13579,14 @@ export default function HostShellV2() {
                         const st = p.now ? 'now' : p.handled ? 'done' : 'open';
                         return (
                           <button key={p.id} type="button" className={'tt-part is-' + st} data-part={p.id} data-state={st}
+                            data-reason-part={p.id}
                             aria-label={areaLabelFor(p.id) + (p.handled ? ' — handled' : p.now ? ' — still open, and the question above is about it' : ' — still open') + '. Open it.'}
                             onClick={() => openPart(p)}>
                             <i aria-hidden="true" />
                             {/* No NOW tag on any tall iPad (owner ruling 10, 11/23/2026,
                                 every surface): the current part's name is bold instead. */}
-                            <span className="tt-pl">{p.handled ? '✓ ' : ''}{areaLabelFor(p.id)}</span>
+                            <span className="tt-pl">{p.handled ? <span className="rk-ck">✓ </span> : ''}{areaLabelFor(p.id)}</span>
+                            {!p.handled && p.why ? <span className="rk-why" data-part-why>{p.why}</span> : null}
                           </button>
                         );
                       })}
@@ -13557,7 +13599,7 @@ export default function HostShellV2() {
                       <span className="tt-rib-l">
                       <button type="button" className="tt-rib-count" aria-expanded={handledOpen} aria-controls="whats-counted"
                         onClick={() => setHandledOpen((o) => !o)}>
-                        {tallRibbon.allHandled ? `All ${tallRibbon.total} handled` : `${tallRibbon.done} of ${tallRibbon.total} handled`}
+                        {planPartsCount(tallRibbon)}
                       </button>
                       {/* THE DENOMINATOR MOVES, SO SAY WHEN (audit C P1-8): the
                           ledger's next change (phaseProgress nextLedgerChange, e.g.
@@ -13584,7 +13626,7 @@ export default function HostShellV2() {
                 {tallRibbon && phonePill && !dayHero && !isPast && (
                   <div className="pp-prog" data-pp-prog>
                     <button type="button" className="pp-prog-b" aria-expanded={handledOpen} aria-controls="whats-counted"
-                      aria-label={(tallRibbon.allHandled ? `All ${tallRibbon.total}` : `${tallRibbon.done} of ${tallRibbon.total}`) + ' parts of your plan handled. What’s counted.'}
+                      aria-label={planPartsCount(tallRibbon, 'parts of your plan') + '. What’s counted.'}
                       onClick={() => setHandledOpen((o) => !o)}>
                       <span className="pp-segs" aria-hidden="true">
                         {tallRibbon.parts.map((p) => (
@@ -13592,11 +13634,14 @@ export default function HostShellV2() {
                         ))}
                       </span>
                       <span className="pp-line" data-pp-line>
-                        {tallRibbon.allHandled ? `All ${tallRibbon.total} handled` : `${tallRibbon.done} of ${tallRibbon.total} handled`}
+                        {planPartsCount(tallRibbon)}
                         <span className="pp-dot" aria-hidden="true"> · </span>
                         <span className="pp-wc">{handledOpen ? 'What’s counted ▴' : 'What’s counted ▾'}</span>
                       </span>
                     </button>
+                    {/* Closed at rest on the phone (owner, 12/5/2026: the word budget);
+                        "What’s counted ▾" opens it with the panel. */}
+                    {handledOpen && partReasons(tallRibbon, false)}
                   </div>
                 )}
                 {handledOpen && tallRibbon && phonePill && !dayHero && !isPast && !(shellTabs && planView === 'plan') && <div className="wc-slot" ref={setWcSlot} />}
@@ -17144,6 +17189,7 @@ export default function HostShellV2() {
               decor: supplGroupName && !noKitchen ? () => { setFoodGroupsOpen(m => ({ ...m, [supplGroupName]: true })); legacy('food')(); } : null,
               // Who sits where: the table count is this page's (stepTableCount), the rest one tap down.
               stepTables: (d) => stepTableCount(d),
+              keepTables: () => keepTableCount(),
               spread: autoSeatByGroup,
               seating: legacy('seating'),
               floorPlan: () => { setSeatView('plan'); legacy('seating')(); },
@@ -17215,7 +17261,7 @@ export default function HostShellV2() {
                 {/* WHERE THE RAIL IS UP, THE RAIL IS THE LIST (cohesion F4, owner
                     11/24/2026): "‹ Sections" beside it was a third door to the same
                     list (with ☰). It stays below the rail, 44 px tall (#46). */}
-                {!sheet.from && !railUp && sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() })
+                {!sheet.from && !railUp && shellDoors()
                   .some(g => g.rows.some(r => r.k === (sheet.kind === 'bringing' || sheet.kind === 'foodplan' ? 'food' : sheet.kind))) && (
                   /* sheet-back: the 44px hit area comes from a ::after in the
                      stylesheet, NOT from padding or min-height here. Measured at
@@ -20922,6 +20968,10 @@ export default function HostShellV2() {
                         style={sp.tableCount <= 1 ? { opacity: .45 } : undefined} aria-label="One table fewer">−</button>
                       <span className="step-val" style={{ minWidth: 20 }}>{sp.tableCount}</span>
                       <button className="mini" onClick={() => stepTableCount(+1)} aria-label="One table more">+</button>
+                      {/* Our estimate, kept as hers in one tap (D4; the part page's own button). */}
+                      {(() => { try { return tableCountBasis(event) !== 'host'; } catch { return false; } })() && (
+                        <button className="mini" data-use-tables onClick={keepTableCount}>Use {sp.tableCount}</button>
+                      )}
                     </span>
                   </div>
                   {/* Optional host-set seats-per-table — the model never fabricates a
@@ -21394,7 +21444,7 @@ export default function HostShellV2() {
               // surface, from lib/sectionDirectory (the list the rail reads too).
               // Its body is AllSectionsSheet (Wave 1 leftovers, owner 12/1/2026).
               <AllSectionsSheet
-                groups={sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() })}
+                groups={shellDoors()}
                 index={ttHead} go={goToSection} passNote={passNote} Hero={SheetHero}
                 onSearch={() => { setSheet(null); setPaletteOpen(true); }} />
             )}
@@ -24042,7 +24092,9 @@ export default function HostShellV2() {
                   )}
                   <Panel on={panels}>
                   </Panel>
-                  {(event.timeline || []).some(t => t && t.done && !t.retired) && (() => {
+                  {/* Docked beside the list the card is the one step (owner, 11/30/2026:
+                      "Selected item only"), so the done shelf is the page's, not the card's. */}
+                  {!besideTask && (event.timeline || []).some(t => t && t.done && !t.retired) && (() => {
                     // FINISHED WORK COLLAPSES, ONE RULE (owner, 11/24/2026): the
                     // done steps are one green row (DoneFold) until she opens
                     // them; with every step done the whole list is "All N done".

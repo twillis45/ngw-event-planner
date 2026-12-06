@@ -1,4 +1,4 @@
-import { planPartsProgress } from './planProgress';
+import { planPartsProgress, planPartsCount } from './planProgress';
 import { SCHEDULE_WORD } from './scheduleWords';
 // ─── eventOrientation — "where are we?", derived (Phase 5G-C1 Parts 8-9) ─────
 //
@@ -220,7 +220,21 @@ export function hairlineLabel(orientationResult, opts = {}) {
   // Vendors open" sat under "All quiet": the parts are open and nothing in them
   // is due, which is the board's own reason for being quiet. Said, not dropped.
   if (openCount > 0 && openCount <= 2) return `${done} of ${total} · ${openPartsLabel(o)}${opts.calm ? ', nothing due yet' : ''}`;
-  return `${done} of ${total} plan parts handled`;
+  return planPartsCount({ done, total }, 'plan parts');
+}
+
+/**
+ * The hairline's right half when every plan part is handled, or null.
+ *
+ * The hairline shows only while the board is asking something, so with every
+ * part handled the question on screen is outside the ledger. It used to say
+ * "this one's still open" beside "6 of 6 plan parts handled", which read as a
+ * contradiction (owner notes 12/5/2026, D11). It says what is true instead.
+ */
+export function hairlineTail(orientationResult) {
+  const o = orientationResult;
+  if (!o || !o.totalCount || o.completedCount < o.totalCount) return null;
+  return 'plus the question above';
 }
 
 /**
@@ -275,7 +289,7 @@ export function heroPartId(action, items) {
 
 /**
  * planRibbon(phaseCues, heroAction) -> { parts:[{id, handled, now, route,
- * cueLabel}], done, total, allHandled } or null when there is no ledger.
+ * cueLabel, why}], done, total, allHandled } or null when there is no ledger.
  */
 export function planRibbon(phaseCues, heroAction) {
   // The one progress reader (lib/planProgress, cause 3): the ribbon, the strip
@@ -285,7 +299,7 @@ export function planRibbon(phaseCues, heroAction) {
   const nowId = heroPartId(heroAction, phaseCues.items.filter(Boolean));
   const parts = pp.parts.map((p) => ({
     id: p.id, handled: p.handled, now: !p.handled && p.id === nowId,
-    route: p.route, cueLabel: p.cueLabel,
+    route: p.route, cueLabel: p.cueLabel, why: p.why,
   }));
   return { parts, done: pp.done, total: pp.total, allHandled: pp.allHandled };
 }
