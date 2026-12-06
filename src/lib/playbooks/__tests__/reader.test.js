@@ -734,7 +734,8 @@ describe('playbookFoodPlan (the food-choice surface data)', () => {
     });
     test('exposes the sourcing card data (current tier + per-tier key-protein cost)', () => {
       const plan = playbookFoodPlan(base);
-      expect(plan.sourcing).toBe('butcher');
+      // A plan with no pick defaults to grocery (owner ruling, 12/5/2026).
+      expect(plan.sourcing).toBe('grocery');
       expect(plan.sourcingTiers.length).toBe(3);
       expect(plan.sourcingKey).toBeTruthy();
       // ribs carry AUTHORED per-tier prices → byTier costs ascend Costco < butcher < grocery.
