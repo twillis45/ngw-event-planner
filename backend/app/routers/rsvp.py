@@ -146,8 +146,10 @@ PUBLIC_EVENT_FIELDS = (
     # the guest-visible set is written down in one place; _resolve_event drops
     # whatever the event's JSON holds and sets it only from her account.
     # inviteMonogram (owner, 12/6/2026): her switch for the paper's monogram,
-    # a choice made FOR guests; only 'off' ships (below).
-    "inviteLayout", "hostPhoto", "inviteMonogram",
+    # inviteCrest (12/6/2026): her Artwork choice, "Words only". Choices made
+    # FOR guests, so the guest's invite matches her preview; only 'off' ships
+    # for either (below).
+    "inviteLayout", "hostPhoto", "inviteMonogram", "inviteCrest",
 )
 
 # A photo version is the first 12 hex of the stored file's sha256 (host_photos.py).
@@ -419,9 +421,10 @@ async def _resolve_event(conn, rsvp_code: str):
     # The invite's layout (owner, 11/24/2026): only the two the host app writes.
     if public.get("inviteLayout") not in ("classic", "glance"):
         public.pop("inviteLayout", None)
-    # The monogram switch: only the value the host app writes.
-    if public.get("inviteMonogram") != "off":
-        public.pop("inviteMonogram", None)
+    # The monogram and artwork switches: only the value the host app writes.
+    for k in ("inviteMonogram", "inviteCrest"):
+        if public.get(k) != "off":
+            public.pop(k, None)
     try:
         hp = row.get("host_photo") if hasattr(row, "get") else None
     except Exception:

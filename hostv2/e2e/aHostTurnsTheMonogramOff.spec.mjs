@@ -88,3 +88,26 @@ test('the guest’s invite honors it: no ring, no crest, and no gap left behind'
   await other.close();
   expect(off, 'the title sits where it does on a card with no mark').toBe(bare);
 });
+
+// ARTWORK "WORDS ONLY" REACHES THE GUEST (coordinator, 12/6/2026): her
+// preview drops the event's artwork when she picks Words only (inviteCrest
+// 'off'); the guest's invite, which now receives the choice (the public
+// invite payload, backend routers/rsvp.py), drops it too. A crab feast has
+// artwork; today's cream paper keeps the crest slot (no monogram).
+test('a guest invite with the artwork off shows no artwork; on, it does', async ({ page, browser }) => {
+  const guest = async (p, over) => {
+    await p.route('**/*', (r) => (r.request().method() === 'GET' ? r.fallback() : r.abort()));
+    await p.route(`${API}/**`, (r) => (r.request().method() === 'GET' ? r.fulfill({ status: 404, json: { detail: 'not found' } }) : r.abort()));
+    await p.route(`${API}/api/public/invite/${CODE}*`, (r) => r.fulfill({ status: 200, json: { ok: true, event: EVENT({ type: 'Crab Feast', name: 'Sam’s Crab Feast', inviteStyle: '', ...over }) } }));
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    await p.goto('./?rsvp=' + CODE);
+    await guestGap(p);
+  };
+  await guest(page, {});
+  await expect(page.locator('.inv2-face .inv2-crest img')).toHaveCount(1);
+  const other = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await guest(other, { inviteCrest: 'off' });
+  await expect(other.locator('.inv2-face .inv2-crest')).toHaveCount(0);
+  await expect(other.locator('.inv2-mono')).toHaveCount(0);
+  await other.close();
+});
