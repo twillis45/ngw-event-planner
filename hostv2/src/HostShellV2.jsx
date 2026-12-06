@@ -440,7 +440,7 @@ import { parseMin } from '@app/lib/dayAlerts';
 // on the root as a data attribute rather than forking JSX at every call site:
 // layout is the stylesheet's job, and one attribute lets it do that job.
 import { useBreakpoint, useWideScreen, usePortrait } from '@app/lib/viewport';
-import { sectionGroups, ASK_LABEL, LODGING_LABEL } from '@app/lib/sectionDirectory';
+import { sectionGroups, nextOpenSection, ASK_LABEL, LODGING_LABEL } from '@app/lib/sectionDirectory';
 import { sectionIcon } from './sectionIcons';
 import PlanSwitcherSheet from './PlanSwitcherSheet.jsx';
 import SearchPalette from './SearchPalette.jsx';
@@ -3161,6 +3161,12 @@ export default function HostShellV2() {
   // about a retired step. It now lives in lib/taskEngine (timelineStepResolved),
   // read by this checklist and by taskLead.taskIsOverdue alike.
   const isTimelineStepResolved = (t) => timelineStepResolved(event, t);
+  // ONE "ALL DONE" FOR THE CHECKLIST (12/5/2026): the list's "All N done" reads
+  // the count its hero, its page and Your plan's row read (checklistProgress:
+  // ticked, or handled by the plan). It counted ticks alone, so Your plan said
+  // Done, and a finished section moved her on, while the list still showed the
+  // plan's steps as open.
+  const checklistAllDone = () => { const p = checklistProgress(event); return p.total > 0 && p.open === 0; };
 
   // "Coming up" — the human-intelligence layer for CALM states: name what's
   // next and WHEN IT'S DUE even when nothing is urgent. Sources: the decision
@@ -6898,7 +6904,12 @@ export default function HostShellV2() {
   // an origin for free, including the ones not written yet.
   const lastTapRef = useRef(null);
   const reconciledRef = useRef(new Set());   // events whose catch-up pass has already run this session
-  const lastUndoRef = useRef(null);          // the last undoable edit: { eventId, prev, msg, at } (patchEvent's followsLast)
+  const lastUndoRef = useRef(null);          // the last undoable edit: { eventId, prev, msg, at, inSheet, settles } (patchEvent's followsLast)
+  // Whether her last tap was inside the shell's sheet (a card or a whole list
+  // over or beside a part page), for the finished-section move: a record, save
+  // or post made there keeps the sheet and its result (see WHEN A SECTION IS DONE).
+  const tapInSheetRef = useRef(false);
+  const checkingRef = useRef(false);         // a step being checked off (toggleTask), like decidingRef for a call
   // The ranked index's FLIP pair. `qidxKeys` is the order as a string, so the
   // effect fires when the RANKING changes rather than on every render — the
   // measure is cheap but not free, and re-measuring on unrelated state is how
@@ -6973,8 +6984,11 @@ export default function HostShellV2() {
   }, []);
   useEffect(() => {
     const onDown = (e) => { lastTapRef.current = { y: e.clientY, t: Date.now() }; };
+    // A click, not a pointerdown: a key that presses a button, or Enter in a form, clicks it too.
+    const onClick = (e) => { tapInSheetRef.current = !!(e.target && e.target.closest && e.target.closest('.sheet[role="dialog"]')); };
     document.addEventListener('pointerdown', onDown, true);
-    return () => document.removeEventListener('pointerdown', onDown, true);
+    document.addEventListener('click', onClick, true);
+    return () => { document.removeEventListener('pointerdown', onDown, true); document.removeEventListener('click', onClick, true); };
   }, []);
 
   // Measured in a LAYOUT effect, before paint, and the animation is restarted
@@ -7202,6 +7216,68 @@ export default function HostShellV2() {
   // (Any sheet the page opened: `legacy` one tap down, or `over` it, like Food's diet.)
   const partsUnder = partsNew && !partsBeside && !partsKitPage && sheet && !guestsKitPage && partOf(sheet.from) ? partOf(sheet.from) : null;
   const kitLayer = !!(guestsKitPage || partsKitPage);
+  // ─── WHEN A SECTION IS DONE, GO TO THE NEXT (owner, 12/5/2026) ────────────
+  // "Other than next the section completion should go to the next." Next step
+  // already moves on (ADVANCE ON SELECTION). Every section page, the Guests kit
+  // and the cards opened over a page left her on a finished page with no button.
+  // The rule, approved 12/5/2026: when the section she is on turns Done because
+  // of her own edit, she goes to the next section with open work, in Your
+  // plan's order (lib nextOpenSection, the one picker), and one quiet line there
+  // says "✓ <section> is done." with Undo. Undo runs the edit's own Undo and
+  // returns her to the section she finished. Opening a section that is already
+  // Done, or a change from another device, never moves her. The Day and After
+  // are places, not sections: nothing here switches a tab.
+  const SECTION_OF_PAGE = Object.fromEntries(Object.entries(SECTION_PAGE).map(([k, p]) => [p, k]));
+  // Your plan's rows, in the order it draws them, with the status it shows.
+  const planRowsInOrder = () => [
+    ...shellLooseParts().map((p) => ({ k: 'part:' + p.id, status: shellLooseState(p), label: areaLabelFor(p.id), part: p })),
+    ...sectionGroups({ event, travel, crab, outdoor, passCents: devicePassPriceCents() }).flatMap((g) => g.rows)
+      .filter((r) => r.k !== 'pass').map((r) => ({ k: r.k, status: shellRowState(r.k), label: r.label })),
+  ];
+  // The section she is on: a part page, the page under or beside its card, or the Guests kit.
+  const onSection = (() => {
+    if (!shellOn) return null;
+    if (guestsKitPage) return 'guests';
+    const page = partsKitPage || partsBeside || partsUnder;
+    if (page === 'date') { const p = shellLooseParts().find((x) => x.id === 'datetime' || x.id === 'date'); return p ? 'part:' + p.id : null; }
+    return page ? SECTION_OF_PAGE[page] || null : null;
+  })();
+  const sectionSeenRef = useRef({ k: null, status: null });
+  useEffect(() => {
+    // Read after the render: the rows' statuses use values declared further down.
+    const onSectionRows = onSection ? planRowsInOrder() : null;
+    const onSectionStatus = onSectionRows ? ((onSectionRows.find((r) => r.k === onSection) || {}).status || null) : null;
+    const prev = sectionSeenRef.current;
+    sectionSeenRef.current = { k: onSection, status: onSectionStatus };
+    // Only a change seen while she stays on the section: not the opening of one.
+    if (!onSection || prev.k !== onSection || prev.status === 'done' || onSectionStatus !== 'done') return;
+    // Only her own edit (patchEvent's last undoable write, just now): a reply or
+    // a synced change from another device never moves her.
+    const last = lastUndoRef.current;
+    if (!last || last.eventId !== eventId || Date.now() - last.at > 4000) return;
+    // ONLY HER FINISHING ACTION MOVES HER (CI on #502, 12/6/2026): a payment
+    // recorded on Your money's sheet finished the section, and the sheet was
+    // replaced by the next section before she saw "$12.50 actually spent"
+    // (moneyHasOneOwner, whatsSpentHasOneSource). A record, save
+    // or post made inside the shell's sheet keeps the sheet and its result, and
+    // closing it is back one level, to the page. What moves her: an edit on the
+    // section's page itself, or a step checked or a call chosen (the section's
+    // own items) on a card or list over it.
+    if (last.inSheet && !last.settles) return;
+    const rows = onSectionRows || [];
+    const fin = rows.find((r) => r.k === onSection);
+    const nextK = nextOpenSection(rows, onSection);
+    // Undo returns to the page she finished (a card returns to its page).
+    const cur = sheetNowRef.current;
+    const back = cur && cur.legacy && cur.from ? cur.from : cur;
+    const prior = toastActionRef.current;
+    const undo = () => { try { if (prior && prior.fn) prior.fn(); } finally { setSheet(back || null); } };
+    if (nextK) {
+      const r = rows.find((x) => x.k === nextK);
+      if (r && r.part) openPart(r.part); else goToSection(nextK);
+    } else goShellTab('plan');
+    toast('✓ ' + (fin ? fin.label : 'That section') + ' is done.', { label: 'Undo', fn: undo }, 'ok');
+  });
   // The calendar's own sheets (a step, a date of her own, "Add a date") are the
   // same kit Sheet, so Back closes them first too (live check of #358: it closed
   // the calendar with them).
@@ -8604,7 +8680,9 @@ export default function HostShellV2() {
   // nothing; its message counts what is still open the way the checklist does.
   const toggleTask = (i) => {
     const ed = stepToggleEdit(event, i, foodPlan && foodPlan.list);
-    if (ed) patchEvent(ed.patch, ed.msg);
+    if (!ed) return;
+    checkingRef.current = true;
+    try { patchEvent(ed.patch, ed.msg); } finally { checkingRef.current = false; }
   };
 
   // No timeline yet → draft one from the playbook's REAL task list, honoring
@@ -10672,7 +10750,11 @@ export default function HostShellV2() {
         // receipt (now saying both) must not move to a toast and leave the
         // board's Undo restoring only half (Wanda audit follow-up, 11/22/2026).
         const toHero = folds ? !!last.toHero : (askModeRef.current && stage === 'plan' && !sheet);
-        lastUndoRef.current = { eventId, prev: undoPrev, msg, at: Date.now(), toHero };
+        // Where and how she made it, for the finished-section move: a write that
+        // folds into her last edit keeps that edit's tap and kind.
+        const how = folds ? { inSheet: !!last.inSheet, settles: !!last.settles }
+          : { inSheet: tapInSheetRef.current, settles: decidingRef.current || checkingRef.current };
+        lastUndoRef.current = { eventId, prev: undoPrev, msg, at: Date.now(), toHero, ...how };
         const undoFn = () => { lastUndoRef.current = null; return patchEvent(undoPrev, 'Undone.', { noUndo: true }); };
         // ONE UNDO, THE LAST EDIT'S (audit 2 P0-1, 11/22/2026). "Budget set to
         // $400 · Undo" stayed up through a venue save and a food pick, beside
@@ -23733,7 +23815,8 @@ export default function HostShellV2() {
                       report line (tap to review) — same green-dot semantics as
                       the handled sections everywhere else. */}
                   <Panel on={panels}>
-                  {((ROW) => (besideTask ? ROW(besideTask, (event.timeline || []).indexOf(besideTask), 'next') : renderChecklistPhases(ROW)))((t, i, mode) => {
+                  {((ROW) => (besideTask ? ROW(besideTask, (event.timeline || []).indexOf(besideTask), 'next')
+                    : checklistAllDone() && !reopened.isOpen('tasks:all', true) ? null : renderChecklistPhases(ROW)))((t, i, mode) => {
                     // A RETIRED row is off the open list. The reconcile marks a
                     // row retired when the gate that authored it closes — pick
                     // "steam them myself" and the two crab-house pickup rows
@@ -24094,13 +24177,13 @@ export default function HostShellV2() {
                   </Panel>
                   {/* Docked beside the list the card is the one step (owner, 11/30/2026:
                       "Selected item only"), so the done shelf is the page's, not the card's. */}
-                  {!besideTask && (event.timeline || []).some(t => t && t.done && !t.retired) && (() => {
+                  {!besideTask && ((event.timeline || []).some(t => t && t.done && !t.retired) || checklistAllDone()) && (() => {
                     // FINISHED WORK COLLAPSES, ONE RULE (owner, 11/24/2026): the
                     // done steps are one green row (DoneFold) until she opens
                     // them; with every step done the whole list is "All N done".
                     const live = (event.timeline || []).filter(t => t && !t.retired);
                     const doneN = live.filter(t => t.done).length;
-                    const allDone = doneN === live.length;
+                    const allDone = checklistAllDone();
                     if (!reopened.isOpen('tasks:all', allDone) && allDone) {
                       return <DoneFold all text={`All ${live.length} done`} onOpen={() => { reopened.reopen('tasks:all'); setDoneOpen(true); }} />;
                     }
