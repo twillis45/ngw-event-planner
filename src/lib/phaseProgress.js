@@ -41,6 +41,7 @@ import { taskLeadDays, taskDueInDays } from './taskLead';
 import { timelineStepResolved } from './taskEngine';
 import { declaredStepFor } from './stepTarget';
 import { budgetFor } from './budgetFor';
+import { suggestedBudget } from './budgetChoices';
 import { startTimeIsConfirmed } from './startTime';
 import { lodgingIsHeld, lodgingAsk } from './lodgingIntel';
 
@@ -511,7 +512,14 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
       { tab: 'Budget' }, 9,
       // Declared (cause 1, part 2): a set budget the plan runs past is asked
       // to be brought inside, never to be set.
-      { askKind: budgetSet ? 'budget-over' : 'budget', why: !budgetSet ? 'Not set yet' : `$${over.toLocaleString()} over` });
+      // Unset, the reason proposes the figure the app suggests (the BUDGET
+      // slot's own: suggestedBudget at the same prices); "Not set yet" only
+      // when there is nothing to propose (theBudgetSlotIsNotScolding).
+      { askKind: budgetSet ? 'budget-over' : 'budget', why: budgetSet ? `$${over.toLocaleString()} over` : (() => {
+        let n = null;
+        try { n = suggestedBudget(ev, prices); } catch { n = null; }
+        return n > 0 ? `$${n.toLocaleString()} suggested` : 'Not set yet';
+      })() });
   }
   if (String(ev.must_have_moment || '').trim()) add('moment', true, true, null, null, 9);
 

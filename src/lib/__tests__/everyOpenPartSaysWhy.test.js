@@ -18,6 +18,8 @@ import { planRibbon } from '../eventOrientation';
 import { ALL_PLAYBOOKS, playbookFoodPlan, menuChoicesTally, openFoodChoices } from '../playbooks';
 import { linesLeftToBuy } from '../itemCounts';
 import { isVendorSettled } from '../workstreams';
+import { suggestedBudget } from '../budgetChoices';
+import { budgetFor } from '../budgetFor';
 
 const NOW = new Date('2026-12-06T12:00:00');
 const dayIn = (n) => { const d = new Date(NOW); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
@@ -50,8 +52,10 @@ const factFor = (ev, item) => {
       return [(t ? t.open : openFoodChoices(ev, plan)).length];
     }
     case 'shopping': return [linesLeftToBuy(plan, ev).length];
-    // The verdict's own amount, as its ask states it.
-    case 'budget': return numbersIn(item.cueLabel || '');
+    // The verdict's own amount, as its ask states it; unset, the figure the
+    // app suggests (the one the BUDGET slot shows), when it has one.
+    case 'budget': return budgetFor(ev).isSet ? numbersIn(item.cueLabel || '')
+      : (suggestedBudget(ev, null) ? [suggestedBudget(ev, null)] : []);
     case 'vendors': return [(ev.vendors || []).filter((v) => v && String(v.name || '').trim() && !isVendorSettled(v)).length];
     default: return [];
   }
@@ -118,5 +122,30 @@ describe('the reasons the owner approved, on a backyard birthday five days out',
     expect(by.shopping.why).toMatch(/^\d+ to buy$/);
     expect(by.budget.why).toMatch(/^\$[\d,]+ over$/);
     expect(numbersIn(by.budget.why)).toEqual(numbersIn(by.budget.cueLabel));
+  });
+});
+
+// THE PROPOSAL WINS (CI, PR #505, theBudgetSlotIsNotScolding): the reasons list
+// said "Budget · Not set yet" one row above a BUDGET slot proposing $13,200,
+// the blank-and-reprimand that spec exists to stop. Unset, the reason names
+// the figure the app suggests, read from the same suggestedBudget the slot
+// reads; only with nothing to propose does it say "Not set yet".
+describe('an unset budget: the reason proposes when the app has a number', () => {
+  test('a band to offer: "$N suggested", the slot figure', () => {
+    const ev = { id: 'sf-80', name: 'Mom’s 80th', type: 'Birthday Party', date: dayIn(60), guestCount: 30, guestCountSource: 'host', guestMode: 'count',
+      venueCity: 'Santa Fe', venueState: 'NM', guests: [], vendors: [], budget: [], timeline: [] };
+    const n = suggestedBudget(ev, null);
+    expect(n).toBeGreaterThan(0); // premise: there is a number to propose
+    const it = deriveEventPhaseProgress(ev, NOW).items.find((i) => i.id === 'budget');
+    expect(it.handled).toBe(false);
+    expect(it.why).toBe(`$${n.toLocaleString()} suggested`);
+    expect(it.why).not.toMatch(/not set/i);
+  });
+  test('nothing to offer: it still says "Not set yet"', () => {
+    const ev = { id: 'bare', name: 'Bare event', type: 'Birthday', date: '2027-06-17', venueCity: 'Annapolis', state: 'MD',
+      guestMode: 'count', guestCount: 0, budget: [], vendors: [], guests: [] };
+    expect(suggestedBudget(ev, null)).toBeNull(); // premise
+    const it = deriveEventPhaseProgress(ev, NOW).items.find((i) => i.id === 'budget');
+    expect(it.why).toBe('Not set yet');
   });
 });
