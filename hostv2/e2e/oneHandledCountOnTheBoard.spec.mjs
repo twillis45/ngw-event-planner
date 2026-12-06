@@ -127,6 +127,9 @@ test('all handled: "All 7 plan parts handled", "all 7 now", and the late step in
   // (c) The ribbon's complete line names its unit; (d) the return line says "all".
   await expect(ribbon).toContainText('All 7 plan parts handled');
   await expect(since).toHaveText(/^2 more handled since you were here · all 7 now/);
+  // The six-second beat names the same count in the same words (planPartsCount),
+  // not a count of its own ("all 7 handled").
+  await expect(page.locator('.verdict.beat')).toHaveText(/^That was the last one — all 7 plan parts handled\. /);
   expect(await page.locator('body').innerText()).not.toMatch(/7 of 7/);
   await page.screenshot({ path: testInfo.outputPath('all-count-390-dark-all-handled.png') });
 });

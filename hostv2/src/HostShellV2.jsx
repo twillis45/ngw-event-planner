@@ -6173,8 +6173,11 @@ export default function HostShellV2() {
       // "The plan is quiet" only when it is (audit 2 P1-3): Reunion's beat said
       // so directly above an open permit call. The veto names what is open.
       const still = calmVeto ? (calmVeto.kind === 'money' ? 'Spending is past your number.' : calmVeto.label.charAt(0).toUpperCase() + calmVeto.label.slice(1) + '.') : 'The plan is quiet.';
+      // The count's words are planPartsCount's, the ribbon's own ("all 7 plan
+      // parts handled"), never a count worded here (owner, 12/6/2026).
+      const count = planPartsCount({ done, total });
       setBeat(done >= total
-        ? 'That was the last one — all ' + total + ' handled. ' + still
+        ? 'That was the last one — ' + count.charAt(0).toLowerCase() + count.slice(1) + '. ' + still
         : 'Handled — ' + done + ' of ' + total + '.');
       const t = setTimeout(() => setBeat(null), 6000);
       partsPrevRef.current = done;
