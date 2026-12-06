@@ -40,6 +40,7 @@ const ANSWER_TAGS = Object.freeze({
   peanut: 'Nut allergy', peanuts: 'Nut allergy', 'tree nuts': 'Nut allergy', 'tree nut': 'Nut allergy',
   milk: 'Dairy-free', 'wheat / gluten': 'Gluten-free', wheat: 'Gluten-free', gluten: 'Gluten-free',
   'no alcohol': 'Alcohol-free',
+  celiac: 'Gluten-free', coeliac: 'Gluten-free', 'celiac disease': 'Gluten-free',
 });
 
 const countOf = (map, k) => Number((map || {})[k]) || 0;
@@ -79,17 +80,23 @@ export function guestDietCounts(event) {
   return out;
 }
 
+// The allergies: a reported one is a safety fact, not a preference. Gluten-free
+// is one (owner, 12/6/2026: "add celiac"): a celiac guest is not a preference.
+export const ALLERGY_TAGS = Object.freeze(['Nut allergy', 'Shellfish', 'Egg allergy', 'Soy allergy', 'Fish allergy', 'Sesame allergy', 'Gluten-free']);
 /**
- * The ONE dietary count every surface reads: the host's own tally and the guest
- * rows, the higher of the two for each tag. A host's number above the guests'
- * stays hers (people she knows about who never replied); a host's LOWER number,
- * zero included, cannot erase what a guest reported (owner, 12/6/2026: a guest's
- * shellfish allergy read as 0 because the host had set Shellfish to 0).
+ * The ONE dietary count every surface reads: the host's own tally wins for any
+ * tag she has given a number to (zero included: she can correct a guest who
+ * tapped Vegetarian by mistake); every other tag comes from the guest rows.
+ * EXCEPT AN ALLERGY (owner, 12/6/2026: a guest's shellfish allergy read as 0
+ * because the host had set Shellfish to 0): a host's lower number cannot erase
+ * an allergy a guest reported, so an allergy counts the higher of the two.
  */
 export function dietCountsFor(event) {
   const host = (event && event.dietCounts && typeof event.dietCounts === 'object') ? event.dietCounts : {};
   const merged = { ...guestDietCounts(event) };
-  for (const [k, v] of Object.entries(host)) merged[k] = Math.max(Number(v) || 0, merged[k] || 0);
+  for (const [k, v] of Object.entries(host)) {
+    merged[k] = ALLERGY_TAGS.includes(k) ? Math.max(Number(v) || 0, merged[k] || 0) : Number(v) || 0;
+  }
   return merged;
 }
 
@@ -98,14 +105,17 @@ export function dietCountsFor(event) {
 // was marked done." Noting dietary needs now records which guest-reported
 // needs it covered (dietaryNotedTags). A need a guest reports later, that the
 // host has neither noted nor counted, is unnoted, and dietaryNoted reads false
-// until she notes again. An event noted before this record existed covers only
-// what the host counted herself.
+// until she notes again. An event noted before this record existed can't say
+// what she saw, so there only an ALLERGY she never counted reopens it: a
+// preference she has likely seen stays noted rather than reopen every old plan.
 /** The guest-reported needs the host has not noted or counted, in DIET_TAGS order. */
 export function unnotedGuestNeeds(event) {
   const guest = guestDietCounts(event);
   const host = (event && event.dietCounts && typeof event.dietCounts === 'object') ? event.dietCounts : {};
-  const noted = new Set(Array.isArray(event && event.dietaryNotedTags) ? event.dietaryNotedTags : []);
-  return Object.keys(guest).filter((k) => guest[k] > 0 && !noted.has(k) && !((Number(host[k]) || 0) > 0))
+  const recorded = Array.isArray(event && event.dietaryNotedTags);
+  const noted = new Set(recorded ? event.dietaryNotedTags : []);
+  return Object.keys(guest).filter((k) => guest[k] > 0 && !noted.has(k) && !((Number(host[k]) || 0) > 0)
+    && (recorded || !(event && event.dietaryNoted) || ALLERGY_TAGS.includes(k)))
     .sort((a, b) => DIET_TAGS.indexOf(a) - DIET_TAGS.indexOf(b));
 }
 /** The patch that notes dietary needs: noted, and which guest-reported needs that covered. */

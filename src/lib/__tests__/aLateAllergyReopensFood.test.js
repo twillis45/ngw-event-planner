@@ -6,7 +6,8 @@
 //      the Food step.
 //   2. The host's own tally won for every tag she had given a number to, zero
 //      included, so a host's "Shellfish 0" erased the guest's shellfish.
-// Now a guest's reported need can't be erased by a lower host count, and
+// Now a guest's reported ALLERGY can't be erased by a lower host count (a
+// preference still can: she may correct a mistaken Vegetarian), and
 // noting records which needs it covered; a need reported later reopens the
 // step until the host notes it. Made-up guests; nothing real.
 import { dietCountsFor, unnotedGuestNeeds, notedDietaryPatch } from '../dietRows';
@@ -26,6 +27,17 @@ test('a host count of 0 cannot erase a guest’s reported shellfish', () => {
   expect(dietCountsFor(ev).Shellfish).toBe(1);
 });
 
+test('celiac is an allergy: a guest who wrote "celiac" counts as gluten-free, and a host 0 cannot erase it', () => {
+  const ev = base({ dietCounts: { 'Gluten-free': 0 }, guests: [...base().guests, { ...shellfishReply, allergens: [], needs: 'Celiac' }] });
+  expect(dietCountsFor(ev)['Gluten-free']).toBe(1);
+  expect(dietaryNoted({ ...ev, dietaryNoted: true })).toBe(false);
+});
+
+test('a preference keeps the host’s word, zero included', () => {
+  const ev = base({ dietCounts: { Vegan: 0 }, guests: [...base().guests, { ...shellfishReply, allergens: [], diets: ['Vegan'] }] });
+  expect(dietCountsFor(ev).Vegan).toBe(0);
+});
+
 test('a host count above the guests’ stays hers', () => {
   const ev = base({ dietCounts: { Shellfish: 3 }, guests: [...base().guests, shellfishReply] });
   expect(dietCountsFor(ev).Shellfish).toBe(3);
@@ -43,6 +55,17 @@ test('noted, then a guest replies with shellfish: the step reopens and names it'
 test('an event noted before this rule (no record) reopens for a need the host never counted', () => {
   const ev = base({ dietaryNoted: true, guests: [...base().guests, shellfishReply] });
   expect(dietaryNoted(ev)).toBe(false);
+});
+
+test('an event noted before this rule keeps a preference noted', () => {
+  const ev = base({ dietaryNoted: true, guests: [...base().guests, { ...shellfishReply, allergens: [], diets: ['Vegan'] }] });
+  expect(dietaryNoted(ev)).toBe(true);
+});
+
+test('with the record, a later preference reopens it too', () => {
+  const noted = { ...base(), ...notedDietaryPatch(base()) };
+  const after = { ...noted, guests: [...noted.guests, { ...shellfishReply, allergens: [], diets: ['Vegan'] }] };
+  expect(unnotedGuestNeeds(after)).toEqual(['Vegan']);
 });
 
 test('noting again covers it', () => {
