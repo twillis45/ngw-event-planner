@@ -68,10 +68,10 @@ async function foodRowState(p, w) {
         path = flat(await p.locator('[data-parts-kit="food"]:not([data-under])').innerText().catch(() => ''));
         const dr = p.locator('[data-parts-kit="food"]:not([data-under])').getByText(/Dietary/i).first(); if (await dr.count()) { await dr.scrollIntoViewIfNeeded().catch(() => {}); await p.waitForTimeout(400); }
         await p.screenshot({ path: `${OUT}/path-${w}.png` }); noted += await p.getByRole('button', { name: /That.s everyone — noted/ }).count();
-        const dn = p.getByText(/Dietary needs/i).first(); if (await dn.count()) { await dn.click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(900); await p.screenshot({ path: `${OUT}/dietary-${w}.png` });
+        const dn = p.locator('[data-parts-kit="food"]:not([data-under])').getByRole('button', { name: /Dietary needs/i }).first(); if (await dn.count()) { await dn.click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(900); await p.screenshot({ path: `${OUT}/dietary-${w}.png` });
           const t = flat(await p.evaluate(() => document.body.innerText)); noted += /That.s everyone — noted/.test(t) ? 1 : 0; if (!path.includes('New from a reply')) path += ' || ' + (t.match(/.{0,80}New from a reply.{0,80}/) || [''])[0]; } }
       state = await foodRowState(p, w);
-    } catch (e) { err = String(e.message).split('\n')[0].slice(0, 160); }
+    } catch (e) { err = String(e.message).split('\n')[0].slice(0, 160); await p.screenshot({ path: `${OUT}/ERR-${w}.png` }).catch(() => {}); }
     const all = page + ' ' + path; const nfr = (all.match(/New from a reply[^.·|]{0,60}/i) || [null])[0];
     rec(`D1 dietary step reopens, names shellfish ${at}`, !err && /New from a reply/i.test(all) && /shellfish/i.test(nfr || ''), { err, newFromReply: nfr, glutenNamed: /gluten/i.test(nfr || '') || /gluten-free/i.test(all) });
     rec(`D2 "That’s everyone — noted" offered ${at}`, !err && noted > 0, { noted });
