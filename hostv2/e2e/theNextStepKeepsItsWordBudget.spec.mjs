@@ -27,7 +27,9 @@ const PLANS = [
   // dateIn(30) walked onto Jan 1 and the ask said "New Year's Day prices",
   // four words the calendar added, not the copy. The ratchet measures copy
   // that does not move with the date; the premium line is measured below.
-  { k: 'the budget question', ceiling: 63, ev: { ...base, id: 'cust-wb-2', name: 'Sam turns 40', type: 'Birthday', date: quietDateIn(30), guestEstimate: 25, guestCountSource: 'host', guests: [] } },
+  // 63 -> 67 (owner, 12/5/2026, option A): the lit tier's "Covers your plan's
+  // $1,112" note (budget audit K) is four words the host asked to keep here.
+  { k: 'the budget question', ceiling: 67, ev: { ...base, id: 'cust-wb-2', name: 'Sam turns 40', type: 'Birthday', date: quietDateIn(30), guestEstimate: 25, guestCountSource: 'host', guests: [] } },
   // A bundle (the food calls, each option with its note).
   { k: 'a bundle of calls', ceiling: 116, ev: { ...base, id: 'cust-wb-3', name: 'Game night', type: 'Game Night', date: dateIn(12), guestEstimate: 8, guestCountSource: 'host', totalBudget: 150, guests: [] } },
 ];
