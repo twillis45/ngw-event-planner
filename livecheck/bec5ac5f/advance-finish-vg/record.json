@@ -1,0 +1,75 @@
+{
+ "errs": [],
+ "sends": 0,
+ "writes": {
+  "POST o4511174955565056.ingest.us.sentry.io": 4
+ },
+ "rows": {
+  "@1194": [
+   {
+    "key": "venue",
+    "steps": [
+     {
+      "label": "A private home",
+      "before": "venue",
+      "after": "venue",
+      "rowState": "open",
+      "line": "Confirmed: the party is at a private home. Undo",
+      "toasts": []
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": "venue",
+     "dialog": null
+    },
+    "endState": "open",
+    "flag": "NOT-DONE"
+   },
+   {
+    "key": "guests",
+    "steps": [],
+    "err": null,
+    "openedOn": {
+     "kit": null,
+     "dialog": null
+    },
+    "endState": "open",
+    "flag": "NOT-DONE"
+   }
+  ],
+  "@390": [
+   {
+    "key": "venue",
+    "steps": [
+     {
+      "label": "A private home",
+      "before": "venue",
+      "after": "venue",
+      "rowState": null,
+      "line": "Confirmed: the party is at a private home. Undo",
+      "toasts": []
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": "venue",
+     "dialog": null
+    },
+    "endState": "open",
+    "flag": "NOT-DONE"
+   },
+   {
+    "key": "guests",
+    "steps": [],
+    "err": null,
+    "openedOn": {
+     "kit": null,
+     "dialog": null
+    },
+    "endState": "open",
+    "flag": "NOT-DONE"
+   }
+  ]
+ }
+}

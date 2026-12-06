@@ -1,0 +1,1046 @@
+{
+ "errs": [],
+ "sends": 0,
+ "writes": {
+  "POST o4511174955565056.ingest.us.sentry.io": 46,
+  "POST challenges.cloudflare.com": 11
+ },
+ "rows": {
+  "@1194": [
+   {
+    "key": "venue",
+    "label": "Venue",
+    "start": "open",
+    "steps": [
+     {
+      "i": 0,
+      "action": null
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": "venue",
+     "dialog": null
+    },
+    "endState": "open",
+    "flag": "NEVER-DONE",
+    "toastsSeen": []
+   },
+   {
+    "key": "guests",
+    "label": "Guests & invite",
+    "start": "open",
+    "steps": [
+     {
+      "i": 0,
+      "action": null
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": null,
+     "dialog": null
+    },
+    "endState": "open",
+    "flag": "NEVER-DONE",
+    "toastsSeen": []
+   },
+   {
+    "key": "food",
+    "label": "Food, drinks & supplies",
+    "start": "open",
+    "steps": [
+     {
+      "i": 0,
+      "label": "Open the food plan",
+      "before": "food",
+      "after": "Food, drinks & supplies",
+      "rowState": "open",
+      "doneLine": null,
+      "toasts": []
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": "food",
+     "dialog": null
+    },
+    "openedSheet": "Food, drinks & supplies",
+    "endState": "open",
+    "flag": null,
+    "toastsSeen": []
+   },
+   {
+    "key": "budget",
+    "label": "Your money",
+    "start": "open",
+    "steps": [
+     {
+      "i": 0,
+      "label": "Log a payment",
+      "before": "money",
+      "after": "Your money",
+      "rowState": "open",
+      "doneLine": null,
+      "toasts": []
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": "money",
+     "dialog": null
+    },
+    "openedSheet": "Your money",
+    "endState": "open",
+    "flag": null,
+    "toastsSeen": []
+   },
+   {
+    "key": "vendors",
+    "label": "People you’re hiring",
+    "start": "open",
+    "steps": [
+     {
+      "i": 0,
+      "label": "Add who you’re hiring",
+      "before": "vendors",
+      "after": "vendors",
+      "rowState": "open",
+      "doneLine": null,
+      "toasts": []
+     },
+     {
+      "i": 1,
+      "label": "Add who you’re hiring",
+      "before": "vendors",
+      "after": "vendors",
+      "rowState": "open",
+      "doneLine": null,
+      "toasts": []
+     },
+     {
+      "i": 2,
+      "label": "Add who you’re hiring",
+      "before": "vendors",
+      "after": "vendors",
+      "rowState": "open",
+      "doneLine": null,
+      "toasts": []
+     },
+     {
+      "i": 3,
+      "label": "Add who you’re hiring",
+      "before": "vendors",
+      "after": "vendors",
+      "rowState": "open",
+      "doneLine": null,
+      "toasts": []
+     },
+     {
+      "i": 4,
+      "label": "Add who you’re hiring",
+      "before": "vendors",
+      "after": "vendors",
+      "rowState": "open",
+      "doneLine": null,
+      "toasts": []
+     },
+     {
+      "i": 5,
+      "label": "Add who you’re hiring",
+      "before": "vendors",
+      "after": "vendors",
+      "rowState": "open",
+      "doneLine": null,
+      "toasts": []
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": "vendors",
+     "dialog": null
+    },
+    "endState": "open",
+    "flag": null,
+    "toastsSeen": []
+   },
+   {
+    "key": "space",
+    "label": "Space, seats & helpers",
+    "start": "open",
+    "steps": [
+     {
+      "i": 0,
+      "label": "Get the extra chairs + a table leaf or folding table",
+      "before": "space",
+      "after": "Space, seats & helpers",
+      "rowState": "open",
+      "doneLine": null,
+      "toasts": []
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": "space",
+     "dialog": null
+    },
+    "openedSheet": "Space, seats & helpers",
+    "endState": "open",
+    "flag": null,
+    "toastsSeen": []
+   },
+   {
+    "key": "seating",
+    "label": "Who sits where",
+    "start": "open",
+    "steps": [
+     {
+      "i": 0,
+      "label": "Open seating",
+      "before": "seating",
+      "after": "Who sits where",
+      "rowState": "open",
+      "doneLine": null,
+      "toasts": []
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": "seating",
+     "dialog": null
+    },
+    "openedSheet": "Who sits where",
+    "endState": "open",
+    "flag": null,
+    "toastsSeen": []
+   },
+   {
+    "key": "tasks",
+    "label": "Your checklist",
+    "start": null,
+    "steps": [
+     {
+      "i": 0,
+      "label": "Draft my checklist from the playbook",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": "open",
+      "doneLine": "27 steps drafted, timed back from your date and shaped by what you’ve decided. Undo",
+      "toasts": []
+     },
+     {
+      "i": 1,
+      "action": null
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": "checklist",
+     "dialog": null
+    },
+    "endState": "open",
+    "flag": "NEVER-DONE",
+    "toastsSeen": []
+   },
+   {
+    "key": "calendar",
+    "label": "Calendar",
+    "start": null,
+    "steps": [
+     {
+      "i": 0,
+      "action": null
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": null,
+     "dialog": "Calendar"
+    },
+    "endState": null,
+    "flag": "NEVER-DONE",
+    "toastsSeen": []
+   },
+   {
+    "key": "decisions",
+    "label": "Calls to make",
+    "start": "open",
+    "steps": [
+     {
+      "i": 0,
+      "label": "Go with wine with dinner, sparkling cider for everyone",
+      "before": "calls",
+      "after": "risks",
+      "rowState": "done",
+      "doneLine": "✓ Calls to make is done. Undo",
+      "toasts": []
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": "calls",
+     "dialog": null
+    },
+    "moved": "risks",
+    "doneLineSeen": "✓ Calls to make is done. Undo",
+    "endState": "done",
+    "flag": null,
+    "toastsSeen": []
+   },
+   {
+    "key": "risks",
+    "label": "What could go wrong",
+    "start": "open",
+    "steps": [
+     {
+      "i": 0,
+      "label": "Plan for this",
+      "before": "risks",
+      "after": "checklist",
+      "rowState": "open",
+      "doneLine": null,
+      "toasts": []
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": "risks",
+     "dialog": "The turkey is still frozen on the mornin"
+    },
+    "moved": "checklist",
+    "doneLineSeen": null,
+    "endState": "open",
+    "flag": null,
+    "toastsSeen": []
+   },
+   {
+    "key": "messages",
+    "label": "Messages",
+    "start": null,
+    "steps": [
+     {
+      "i": 0,
+      "action": null
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": null,
+     "dialog": null
+    },
+    "endState": null,
+    "flag": "NEVER-DONE",
+    "toastsSeen": []
+   },
+   {
+    "key": "split",
+    "label": "Split the costs",
+    "start": null,
+    "steps": [
+     {
+      "i": 0,
+      "action": null
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": null,
+     "dialog": "Split the costs"
+    },
+    "endState": null,
+    "flag": "NEVER-DONE",
+    "toastsSeen": []
+   },
+   {
+    "key": "meaning",
+    "label": "Make it yours",
+    "start": "open",
+    "steps": [
+     {
+      "i": 0,
+      "label": "Save",
+      "before": "meaning",
+      "after": "meaning",
+      "rowState": "open",
+      "doneLine": null,
+      "toasts": []
+     },
+     {
+      "i": 1,
+      "label": "Save",
+      "before": "meaning",
+      "after": "meaning",
+      "rowState": "open",
+      "doneLine": null,
+      "toasts": []
+     },
+     {
+      "i": 2,
+      "label": "Save",
+      "before": "meaning",
+      "after": "meaning",
+      "rowState": "open",
+      "doneLine": null,
+      "toasts": []
+     },
+     {
+      "i": 3,
+      "label": "Save",
+      "before": "meaning",
+      "after": "meaning",
+      "rowState": "open",
+      "doneLine": null,
+      "toasts": []
+     },
+     {
+      "i": 4,
+      "label": "Save",
+      "before": "meaning",
+      "after": "meaning",
+      "rowState": "open",
+      "doneLine": null,
+      "toasts": []
+     },
+     {
+      "i": 5,
+      "label": "Save",
+      "before": "meaning",
+      "after": "meaning",
+      "rowState": "open",
+      "doneLine": null,
+      "toasts": []
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": "meaning",
+     "dialog": null
+    },
+    "endState": "open",
+    "flag": null,
+    "toastsSeen": []
+   },
+   {
+    "key": "family",
+    "label": "Share with family",
+    "start": null,
+    "steps": [
+     {
+      "i": 0,
+      "action": null
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": null,
+     "dialog": "Share with family"
+    },
+    "endState": null,
+    "flag": "NEVER-DONE",
+    "toastsSeen": []
+   },
+   {
+    "key": "cohosts",
+    "label": "Co-hosts",
+    "start": null,
+    "steps": [
+     {
+      "i": 0,
+      "action": null
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": null,
+     "dialog": "Co-hosts"
+    },
+    "endState": null,
+    "flag": "NEVER-DONE",
+    "toastsSeen": []
+   },
+   {
+    "key": "ask",
+    "label": "Ask No Guesswork",
+    "start": null,
+    "steps": [
+     {
+      "i": 0,
+      "action": null
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": null,
+     "dialog": "Ask No Guesswork"
+    },
+    "endState": null,
+    "flag": "NEVER-DONE",
+    "toastsSeen": []
+   },
+   {
+    "key": "pass",
+    "label": "The One-Event Pass · $39 · one event",
+    "start": null,
+    "steps": [
+     {
+      "i": 0,
+      "action": null
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": null,
+     "dialog": "The One-Event Pass"
+    },
+    "endState": null,
+    "flag": "NEVER-DONE",
+    "toastsSeen": []
+   },
+   {
+    "key": "settings",
+    "label": "You & settings",
+    "start": null,
+    "steps": [
+     {
+      "i": 0,
+      "action": null
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": null,
+     "dialog": "You & settings"
+    },
+    "endState": null,
+    "flag": "NEVER-DONE",
+    "toastsSeen": []
+   }
+  ],
+  "@390": [
+   {
+    "key": "venue",
+    "label": "Venue",
+    "start": "open",
+    "steps": [
+     {
+      "i": 0,
+      "action": null
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": "venue",
+     "dialog": null
+    },
+    "endState": "open",
+    "flag": "NEVER-DONE",
+    "toastsSeen": []
+   },
+   {
+    "key": "guests",
+    "label": "Guests & invite",
+    "start": "open",
+    "steps": [
+     {
+      "i": 0,
+      "action": null
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": null,
+     "dialog": null
+    },
+    "endState": "open",
+    "flag": "NEVER-DONE",
+    "toastsSeen": []
+   },
+   {
+    "key": "food",
+    "label": "Food, drinks & supplies",
+    "start": "open",
+    "steps": [
+     {
+      "i": 0,
+      "label": "Open the food plan",
+      "before": "food",
+      "after": "Food, drinks & supplies",
+      "rowState": null,
+      "doneLine": null,
+      "toasts": []
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": "food",
+     "dialog": null
+    },
+    "openedSheet": "Food, drinks & supplies",
+    "endState": null,
+    "flag": null,
+    "toastsSeen": []
+   },
+   {
+    "key": "budget",
+    "label": "Your money",
+    "start": "open",
+    "steps": [
+     {
+      "i": 0,
+      "label": "Log a payment",
+      "before": "money",
+      "after": "Your money",
+      "rowState": null,
+      "doneLine": null,
+      "toasts": []
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": "money",
+     "dialog": null
+    },
+    "openedSheet": "Your money",
+    "endState": null,
+    "flag": null,
+    "toastsSeen": []
+   },
+   {
+    "key": "vendors",
+    "label": "People you’re hiring",
+    "start": "open",
+    "steps": [
+     {
+      "i": 0,
+      "label": "Add who you’re hiring",
+      "before": "vendors",
+      "after": "People you’re hiring",
+      "rowState": null,
+      "doneLine": null,
+      "toasts": []
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": "vendors",
+     "dialog": null
+    },
+    "openedSheet": "People you’re hiring",
+    "endState": null,
+    "flag": null,
+    "toastsSeen": []
+   },
+   {
+    "key": "space",
+    "label": "Space, seats & helpers",
+    "start": "open",
+    "steps": [
+     {
+      "i": 0,
+      "label": "Get the extra chairs + a table leaf or folding table",
+      "before": "space",
+      "after": "Space, seats & helpers",
+      "rowState": null,
+      "doneLine": null,
+      "toasts": []
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": "space",
+     "dialog": null
+    },
+    "openedSheet": "Space, seats & helpers",
+    "endState": null,
+    "flag": null,
+    "toastsSeen": []
+   },
+   {
+    "key": "seating",
+    "label": "Who sits where",
+    "start": "open",
+    "steps": [
+     {
+      "i": 0,
+      "label": "Open seating",
+      "before": "seating",
+      "after": "Who sits where",
+      "rowState": null,
+      "doneLine": null,
+      "toasts": []
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": "seating",
+     "dialog": null
+    },
+    "openedSheet": "Who sits where",
+    "endState": null,
+    "flag": null,
+    "toastsSeen": []
+   },
+   {
+    "key": "tasks",
+    "label": "Your checklist",
+    "start": null,
+    "steps": [
+     {
+      "i": 0,
+      "label": "Draft my checklist from the playbook",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "doneLine": "27 steps drafted, timed back from your date and shaped by what you’ve decided. Undo",
+      "toasts": []
+     },
+     {
+      "i": 1,
+      "label": "Check it off",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "doneLine": "Done: Order the turkey — about a pound and a half per gu… — 23 still open. Undo",
+      "toasts": []
+     },
+     {
+      "i": 2,
+      "label": "Check it off",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "doneLine": "Done: Assign every dish by name — the stuffing, the pota… — 22 still open. Undo",
+      "toasts": []
+     },
+     {
+      "i": 3,
+      "label": "Check it off",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "doneLine": "Done: Write the full menu and mark which dishes can be m… — 21 still open. Undo",
+      "toasts": []
+     },
+     {
+      "i": 4,
+      "label": "Check it off",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "doneLine": "Done: Ask who is bringing which dish, and put their name… — 20 still open. Undo",
+      "toasts": []
+     },
+     {
+      "i": 5,
+      "label": "Check it off",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "doneLine": "Done: Count serving dishes, the roasting pan, and the th… — 19 still open. Undo",
+      "toasts": []
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": "checklist",
+     "dialog": null
+    },
+    "endState": "open",
+    "flag": null,
+    "toastsSeen": []
+   },
+   {
+    "key": "calendar",
+    "label": "Calendar",
+    "start": null,
+    "steps": [
+     {
+      "i": 0,
+      "action": null
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": null,
+     "dialog": "‹ Sections"
+    },
+    "endState": null,
+    "flag": "NEVER-DONE",
+    "toastsSeen": []
+   },
+   {
+    "key": "decisions",
+    "label": "Calls to make",
+    "start": "open",
+    "steps": [
+     {
+      "i": 0,
+      "label": "Go with wine with dinner, sparkling cider for everyone",
+      "before": "calls",
+      "after": "risks",
+      "rowState": null,
+      "doneLine": "✓ Calls to make is done. Undo",
+      "toasts": []
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": "calls",
+     "dialog": null
+    },
+    "moved": "risks",
+    "doneLineSeen": "✓ Calls to make is done. Undo",
+    "endState": "done",
+    "flag": null,
+    "toastsSeen": []
+   },
+   {
+    "key": "risks",
+    "label": "What could go wrong",
+    "start": "open",
+    "steps": [
+     {
+      "i": 0,
+      "label": "Plan for this",
+      "before": "risks",
+      "after": "checklist",
+      "rowState": null,
+      "doneLine": null,
+      "toasts": []
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": "risks",
+     "dialog": null
+    },
+    "moved": "checklist",
+    "doneLineSeen": null,
+    "endState": "open",
+    "flag": null,
+    "toastsSeen": []
+   },
+   {
+    "key": "messages",
+    "label": "Messages",
+    "start": null,
+    "steps": [
+     {
+      "i": 0,
+      "action": null
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": null,
+     "dialog": null
+    },
+    "endState": null,
+    "flag": "NEVER-DONE",
+    "toastsSeen": []
+   },
+   {
+    "key": "split",
+    "label": "Split the costs",
+    "start": null,
+    "steps": [
+     {
+      "i": 0,
+      "action": null
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": null,
+     "dialog": "‹ Sections"
+    },
+    "endState": null,
+    "flag": "NEVER-DONE",
+    "toastsSeen": []
+   },
+   {
+    "key": "meaning",
+    "label": "Make it yours",
+    "start": "open",
+    "steps": [
+     {
+      "i": 0,
+      "label": "Save",
+      "before": "meaning",
+      "after": "meaning",
+      "rowState": null,
+      "doneLine": null,
+      "toasts": []
+     },
+     {
+      "i": 1,
+      "label": "Save",
+      "before": "meaning",
+      "after": "meaning",
+      "rowState": null,
+      "doneLine": null,
+      "toasts": []
+     },
+     {
+      "i": 2,
+      "label": "Save",
+      "before": "meaning",
+      "after": "meaning",
+      "rowState": null,
+      "doneLine": null,
+      "toasts": []
+     },
+     {
+      "i": 3,
+      "label": "Save",
+      "before": "meaning",
+      "after": "meaning",
+      "rowState": null,
+      "doneLine": null,
+      "toasts": []
+     },
+     {
+      "i": 4,
+      "label": "Save",
+      "before": "meaning",
+      "after": "meaning",
+      "rowState": null,
+      "doneLine": null,
+      "toasts": []
+     },
+     {
+      "i": 5,
+      "label": "Save",
+      "before": "meaning",
+      "after": "meaning",
+      "rowState": null,
+      "doneLine": null,
+      "toasts": []
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": "meaning",
+     "dialog": null
+    },
+    "endState": "open",
+    "flag": null,
+    "toastsSeen": []
+   },
+   {
+    "key": "family",
+    "label": "Share with family",
+    "start": null,
+    "steps": [
+     {
+      "i": 0,
+      "action": null
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": null,
+     "dialog": "‹ Sections"
+    },
+    "endState": null,
+    "flag": "NEVER-DONE",
+    "toastsSeen": []
+   },
+   {
+    "key": "cohosts",
+    "label": "Co-hosts",
+    "start": null,
+    "steps": [
+     {
+      "i": 0,
+      "action": null
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": null,
+     "dialog": "‹ Sections"
+    },
+    "endState": null,
+    "flag": "NEVER-DONE",
+    "toastsSeen": []
+   },
+   {
+    "key": "ask",
+    "label": "Ask No Guesswork",
+    "start": null,
+    "steps": [
+     {
+      "i": 0,
+      "action": null
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": null,
+     "dialog": "‹ Sections"
+    },
+    "endState": null,
+    "flag": "NEVER-DONE",
+    "toastsSeen": []
+   },
+   {
+    "key": "help",
+    "label": "Feeling stuck?",
+    "start": null,
+    "steps": [
+     {
+      "i": 0,
+      "action": null
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": null,
+     "dialog": "Feeling stuck?"
+    },
+    "endState": null,
+    "flag": "NEVER-DONE",
+    "toastsSeen": []
+   },
+   {
+    "key": "settings",
+    "label": "You & settings",
+    "start": null,
+    "steps": [
+     {
+      "i": 0,
+      "action": null
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": null,
+     "dialog": "‹ Sections"
+    },
+    "endState": null,
+    "flag": "NEVER-DONE",
+    "toastsSeen": []
+   },
+   {
+    "key": "pass",
+    "label": "The One-Event Pass",
+    "start": null,
+    "steps": [
+     {
+      "i": 0,
+      "action": null
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": null,
+     "dialog": "‹ Sections"
+    },
+    "endState": null,
+    "flag": "NEVER-DONE",
+    "toastsSeen": []
+   }
+  ]
+ }
+}

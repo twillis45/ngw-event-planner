@@ -1,0 +1,613 @@
+{
+ "errs": [],
+ "sends": 0,
+ "writes": {
+  "POST o4511174955565056.ingest.us.sentry.io": 10
+ },
+ "rows": {
+  "@1194": [
+   {
+    "key": "venue",
+    "steps": [],
+    "err": null,
+    "openedOn": {
+     "kit": "venue",
+     "dialog": null
+    },
+    "endState": "open",
+    "flag": "NOT-DONE"
+   },
+   {
+    "key": "guests",
+    "steps": [],
+    "err": null,
+    "openedOn": {
+     "kit": null,
+     "dialog": null
+    },
+    "endState": "open",
+    "flag": "NOT-DONE"
+   },
+   {
+    "key": "meaning",
+    "steps": [
+     {
+      "label": "fill + Save",
+      "before": "meaning",
+      "after": "meaning",
+      "rowState": "open",
+      "line": "Saved. Your plan keeps this front and center. Undo",
+      "toasts": []
+     },
+     {
+      "label": "fill + Save",
+      "before": "meaning",
+      "after": "meaning",
+      "rowState": "open",
+      "line": "Saved. Your plan keeps this front and center. Undo",
+      "toasts": []
+     },
+     {
+      "label": "fill + Save",
+      "before": "meaning",
+      "after": "meaning",
+      "rowState": "open",
+      "line": "Saved. Your plan keeps this front and center. Undo",
+      "toasts": []
+     },
+     {
+      "label": "hashtag + Done",
+      "before": "meaning",
+      "after": "meaning",
+      "rowState": "open",
+      "line": "Saved. Your plan keeps this front and center. Undo",
+      "toasts": [
+       "Saved. Your plan keeps this front and center. Undo"
+      ]
+     },
+     {
+      "label": "hashtag + Done",
+      "before": "meaning",
+      "after": "meaning",
+      "rowState": "open",
+      "line": null,
+      "toasts": [
+       "Saved. Your plan keeps this front and center. Undo"
+      ]
+     },
+     {
+      "label": "hashtag + Done",
+      "before": "meaning",
+      "after": "meaning",
+      "rowState": "open",
+      "line": null,
+      "toasts": []
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": "meaning",
+     "dialog": null
+    },
+    "endState": "open",
+    "flag": "NOT-DONE"
+   },
+   {
+    "key": "tasks",
+    "steps": [
+     {
+      "label": "Draft my checklist from the playbook",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": "open",
+      "line": "27 steps drafted, timed back from your date and shaped by what you’ve decided. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off (in sheet)",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": "open",
+      "line": "Done: Order the turkey — about a pound and a half per gu… — 23 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off (in sheet)",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": "open",
+      "line": "Done: Assign every dish by name — the stuffing, the pota… — 22 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off (in sheet)",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": "open",
+      "line": "Done: Write the full menu and mark which dishes can be m… — 21 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off (in sheet)",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": "open",
+      "line": "Done: Ask who is bringing which dish, and put their name… — 20 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off (in sheet)",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": "open",
+      "line": "Done: Count serving dishes, the roasting pan, and the th… — 19 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off (in sheet)",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": "open",
+      "line": "Done: Write the oven map: back-plan from serve time, giv… — 18 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off (in sheet)",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": "open",
+      "line": "Done: Move the frozen turkey to the refrigerator — it th… — 17 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off (in sheet)",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": "open",
+      "line": "Done: Confirm the final headcount and each traveler's ar… — 16 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off (in sheet)",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": "open",
+      "line": "Done: The big grocery run: everything except last-day fr… — 15 still open. 28 items marked bought (28 at an estimate — tap any to add the real price). Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off (in sheet)",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": "open",
+      "line": "Done: Cook the make-ahead dishes: pies, cranberry sauce,… — 14 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off (in sheet)",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": "open",
+      "line": "Done: Set the table tonight — plates, serving spoons in … — 13 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off (in sheet)",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": "open",
+      "line": "Done: Stage the refrigerator: tomorrow's dishes in front… — 12 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off (in sheet)",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": "open",
+      "line": "Done: Turkey into the oven on schedule — from the oven m… — 11 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off (in sheet)",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": "open",
+      "line": "Done: Greet arrivals, take coats, pour the first drinks,… — 10 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off (in sheet)",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": "open",
+      "line": "Done: Land each arriving dish: label it, assign it oven … — 9 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off (in sheet)",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": "open",
+      "line": "Done: Turkey out to rest under foil — the rest makes the… — 8 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off (in sheet)",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": "open",
+      "line": "Done: Everything to the table at once: carve, sauce boat… — 7 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off (in sheet)",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": "open",
+      "line": "Done: Pack leftovers into containers within two hours of… — 6 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off (in sheet)",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": "open",
+      "line": "Done: Send the leftovers home in the containers you alre… — 5 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off (in sheet)",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": "open",
+      "line": "Done: Simmer the carcass with the vegetable ends into st… — 4 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off (in sheet)",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": "open",
+      "line": "Done: Anything still out from the meal goes now — cooked… — 3 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off (in sheet)",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": "open",
+      "line": "Done: Tell the people who brought a dish what happened t… — 2 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off (in sheet)",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": "open",
+      "line": "Done: Thank the ones who stayed to wash up and the ones … — 1 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off (in sheet)",
+      "before": "checklist",
+      "after": "calls",
+      "rowState": "done",
+      "line": "✓ Your checklist is done. Undo",
+      "toasts": []
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": "checklist",
+     "dialog": null
+    },
+    "moved": "calls",
+    "line": "✓ Your checklist is done. Undo",
+    "endState": "done",
+    "flag": null
+   }
+  ],
+  "@390": [
+   {
+    "key": "venue",
+    "steps": [],
+    "err": null,
+    "openedOn": {
+     "kit": "venue",
+     "dialog": null
+    },
+    "endState": "open",
+    "flag": "NOT-DONE"
+   },
+   {
+    "key": "guests",
+    "steps": [],
+    "err": null,
+    "openedOn": {
+     "kit": null,
+     "dialog": null
+    },
+    "endState": "open",
+    "flag": "NOT-DONE"
+   },
+   {
+    "key": "meaning",
+    "steps": [
+     {
+      "label": "fill + Save",
+      "before": "meaning",
+      "after": "meaning",
+      "rowState": null,
+      "line": "Saved. Your plan keeps this front and center. Undo",
+      "toasts": []
+     },
+     {
+      "label": "fill + Save",
+      "before": "meaning",
+      "after": "meaning",
+      "rowState": null,
+      "line": "Saved. Your plan keeps this front and center. Undo",
+      "toasts": []
+     },
+     {
+      "label": "fill + Save",
+      "before": "meaning",
+      "after": "meaning",
+      "rowState": null,
+      "line": "Saved. Your plan keeps this front and center. Undo",
+      "toasts": []
+     },
+     {
+      "label": "hashtag + Done",
+      "before": "meaning",
+      "after": "meaning",
+      "rowState": null,
+      "line": "Saved. Your plan keeps this front and center. Undo",
+      "toasts": [
+       "Saved. Your plan keeps this front and center. Undo"
+      ]
+     },
+     {
+      "label": "hashtag + Done",
+      "before": "meaning",
+      "after": "meaning",
+      "rowState": null,
+      "line": null,
+      "toasts": [
+       "Saved. Your plan keeps this front and center. Undo"
+      ]
+     },
+     {
+      "label": "hashtag + Done",
+      "before": "meaning",
+      "after": "meaning",
+      "rowState": null,
+      "line": null,
+      "toasts": []
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": "meaning",
+     "dialog": null
+    },
+    "endState": "open",
+    "flag": "NOT-DONE"
+   },
+   {
+    "key": "tasks",
+    "steps": [
+     {
+      "label": "Draft my checklist from the playbook",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "line": "27 steps drafted, timed back from your date and shaped by what you’ve decided. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "line": "Done: Order the turkey — about a pound and a half per gu… — 23 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "line": "Done: Assign every dish by name — the stuffing, the pota… — 22 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "line": "Done: Write the full menu and mark which dishes can be m… — 21 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "line": "Done: Ask who is bringing which dish, and put their name… — 20 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "line": "Done: Count serving dishes, the roasting pan, and the th… — 19 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "line": "Done: Write the oven map: back-plan from serve time, giv… — 18 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "line": "Done: Move the frozen turkey to the refrigerator — it th… — 17 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "line": "Done: Confirm the final headcount and each traveler's ar… — 16 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "line": "Done: The big grocery run: everything except last-day fr… — 15 still open. 28 items marked bought (28 at an estimate — tap any to add the real price). Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "line": "Done: Cook the make-ahead dishes: pies, cranberry sauce,… — 14 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "line": "Done: Set the table tonight — plates, serving spoons in … — 13 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "line": "Done: Stage the refrigerator: tomorrow's dishes in front… — 12 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "line": "Done: Turkey into the oven on schedule — from the oven m… — 11 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "line": "Done: Greet arrivals, take coats, pour the first drinks,… — 10 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "line": "Done: Land each arriving dish: label it, assign it oven … — 9 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "line": "Done: Turkey out to rest under foil — the rest makes the… — 8 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "line": "Done: Everything to the table at once: carve, sauce boat… — 7 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "line": "Done: Pack leftovers into containers within two hours of… — 6 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "line": "Done: Send the leftovers home in the containers you alre… — 5 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "line": "Done: Simmer the carcass with the vegetable ends into st… — 4 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "line": "Done: Anything still out from the meal goes now — cooked… — 3 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "line": "Done: Tell the people who brought a dish what happened t… — 2 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off",
+      "before": "checklist",
+      "after": "checklist",
+      "rowState": null,
+      "line": "Done: Thank the ones who stayed to wash up and the ones … — 1 still open. Undo",
+      "toasts": []
+     },
+     {
+      "label": "Check it off",
+      "before": "checklist",
+      "after": "calls",
+      "rowState": null,
+      "line": "✓ Your checklist is done. Undo",
+      "toasts": []
+     }
+    ],
+    "err": null,
+    "openedOn": {
+     "kit": "checklist",
+     "dialog": null
+    },
+    "moved": "calls",
+    "line": "✓ Your checklist is done. Undo",
+    "endState": "done",
+    "flag": null
+   }
+  ]
+ }
+}

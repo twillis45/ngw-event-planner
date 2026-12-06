@@ -1,0 +1,42 @@
+@1194 sections ["venue:open","guests:open","food:open","budget:open","vendors:open","space:open","seating:open","tasks:null","calendar:null","decisions:open","risks:open","messages:null","split:null","meaning:open","family:null","cohosts:null","ask:null","pass:null","settings:null"]
+NEVER-DONE   @1194 {"key":"venue","start":"open","end":"open","moved":null,"line":null,"sheet":null,"acts":[null],"toasts":[],"err":null}
+NEVER-DONE   @1194 {"key":"guests","start":"open","end":"open","moved":null,"line":null,"sheet":null,"acts":[null],"toasts":[],"err":null}
+ok           @1194 {"key":"food","start":"open","end":"open","moved":null,"line":null,"sheet":"Food, drinks & supplies","acts":["Open the food plan"],"toasts":[],"err":null}
+ok           @1194 {"key":"budget","start":"open","end":"open","moved":null,"line":null,"sheet":"Your money","acts":["Log a payment"],"toasts":[],"err":null}
+ok           @1194 {"key":"vendors","start":"open","end":"open","moved":null,"line":null,"sheet":null,"acts":["Add who you’re hiring","Add who you’re hiring","Add who you’re hiring","Add who you’re hiring","Add who you’re hiring","Add who you’re hiring"],"toasts":[],"err":null}
+ok           @1194 {"key":"space","start":"open","end":"open","moved":null,"line":null,"sheet":"Space, seats & helpers","acts":["Get the extra chairs + a table leaf or folding table"],"toasts":[],"err":null}
+ok           @1194 {"key":"seating","start":"open","end":"open","moved":null,"line":null,"sheet":"Who sits where","acts":["Open seating"],"toasts":[],"err":null}
+NEVER-DONE   @1194 {"key":"tasks","start":null,"end":"open","moved":null,"line":null,"sheet":null,"acts":["Draft my checklist from the playbook",null],"toasts":[],"err":null}
+NEVER-DONE   @1194 {"key":"calendar","start":null,"end":null,"moved":null,"line":null,"sheet":null,"acts":[null],"toasts":[],"err":null}
+ok           @1194 {"key":"decisions","start":"open","end":"done","moved":"risks","line":"✓ Calls to make is done. Undo","sheet":null,"acts":["Go with wine with dinner, sparkling cider for everyone"],"toasts":[],"err":null}
+ok           @1194 {"key":"risks","start":"open","end":"open","moved":"checklist","line":null,"sheet":null,"acts":["Plan for this"],"toasts":[],"err":null}
+NEVER-DONE   @1194 {"key":"messages","start":null,"end":null,"moved":null,"line":null,"sheet":null,"acts":[null],"toasts":[],"err":null}
+NEVER-DONE   @1194 {"key":"split","start":null,"end":null,"moved":null,"line":null,"sheet":null,"acts":[null],"toasts":[],"err":null}
+ok           @1194 {"key":"meaning","start":"open","end":"open","moved":null,"line":null,"sheet":null,"acts":["Save","Save","Save","Save","Save","Save"],"toasts":[],"err":null}
+NEVER-DONE   @1194 {"key":"family","start":null,"end":null,"moved":null,"line":null,"sheet":null,"acts":[null],"toasts":[],"err":null}
+NEVER-DONE   @1194 {"key":"cohosts","start":null,"end":null,"moved":null,"line":null,"sheet":null,"acts":[null],"toasts":[],"err":null}
+NEVER-DONE   @1194 {"key":"ask","start":null,"end":null,"moved":null,"line":null,"sheet":null,"acts":[null],"toasts":[],"err":null}
+NEVER-DONE   @1194 {"key":"pass","start":null,"end":null,"moved":null,"line":null,"sheet":null,"acts":[null],"toasts":[],"err":null}
+NEVER-DONE   @1194 {"key":"settings","start":null,"end":null,"moved":null,"line":null,"sheet":null,"acts":[null],"toasts":[],"err":null}
+@390 sections ["venue:open","guests:open","food:open","budget:open","vendors:open","space:open","seating:open","tasks:null","calendar:null","decisions:open","risks:open","messages:null","split:null","meaning:open","family:null","cohosts:null","ask:null","help:null","settings:null","pass:null"]
+NEVER-DONE   @390 {"key":"venue","start":"open","end":"open","moved":null,"line":null,"sheet":null,"acts":[null],"toasts":[],"err":null}
+NEVER-DONE   @390 {"key":"guests","start":"open","end":"open","moved":null,"line":null,"sheet":null,"acts":[null],"toasts":[],"err":null}
+ok           @390 {"key":"food","start":"open","end":null,"moved":null,"line":null,"sheet":"Food, drinks & supplies","acts":["Open the food plan"],"toasts":[],"err":null}
+ok           @390 {"key":"budget","start":"open","end":null,"moved":null,"line":null,"sheet":"Your money","acts":["Log a payment"],"toasts":[],"err":null}
+ok           @390 {"key":"vendors","start":"open","end":null,"moved":null,"line":null,"sheet":"People you’re hiring","acts":["Add who you’re hiring"],"toasts":[],"err":null}
+ok           @390 {"key":"space","start":"open","end":null,"moved":null,"line":null,"sheet":"Space, seats & helpers","acts":["Get the extra chairs + a table leaf or folding table"],"toasts":[],"err":null}
+ok           @390 {"key":"seating","start":"open","end":null,"moved":null,"line":null,"sheet":"Who sits where","acts":["Open seating"],"toasts":[],"err":null}
+ok           @390 {"key":"tasks","start":null,"end":"open","moved":null,"line":null,"sheet":null,"acts":["Draft my checklist from the playbook","Check it off","Check it off","Check it off","Check it off","Check it off"],"toasts":[],"err":null}
+NEVER-DONE   @390 {"key":"calendar","start":null,"end":null,"moved":null,"line":null,"sheet":null,"acts":[null],"toasts":[],"err":null}
+ok           @390 {"key":"decisions","start":"open","end":"done","moved":"risks","line":"✓ Calls to make is done. Undo","sheet":null,"acts":["Go with wine with dinner, sparkling cider for everyone"],"toasts":[],"err":null}
+ok           @390 {"key":"risks","start":"open","end":"open","moved":"checklist","line":null,"sheet":null,"acts":["Plan for this"],"toasts":[],"err":null}
+NEVER-DONE   @390 {"key":"messages","start":null,"end":null,"moved":null,"line":null,"sheet":null,"acts":[null],"toasts":[],"err":null}
+NEVER-DONE   @390 {"key":"split","start":null,"end":null,"moved":null,"line":null,"sheet":null,"acts":[null],"toasts":[],"err":null}
+ok           @390 {"key":"meaning","start":"open","end":"open","moved":null,"line":null,"sheet":null,"acts":["Save","Save","Save","Save","Save","Save"],"toasts":[],"err":null}
+NEVER-DONE   @390 {"key":"family","start":null,"end":null,"moved":null,"line":null,"sheet":null,"acts":[null],"toasts":[],"err":null}
+NEVER-DONE   @390 {"key":"cohosts","start":null,"end":null,"moved":null,"line":null,"sheet":null,"acts":[null],"toasts":[],"err":null}
+NEVER-DONE   @390 {"key":"ask","start":null,"end":null,"moved":null,"line":null,"sheet":null,"acts":[null],"toasts":[],"err":null}
+NEVER-DONE   @390 {"key":"help","start":null,"end":null,"moved":null,"line":null,"sheet":null,"acts":[null],"toasts":[],"err":null}
+NEVER-DONE   @390 {"key":"settings","start":null,"end":null,"moved":null,"line":null,"sheet":null,"acts":[null],"toasts":[],"err":null}
+NEVER-DONE   @390 {"key":"pass","start":null,"end":null,"moved":null,"line":null,"sheet":null,"acts":[null],"toasts":[],"err":null}
+errs 0 [] sends 0 {"POST o4511174955565056.ingest.us.sentry.io":46,"POST challenges.cloudflare.com":11}
