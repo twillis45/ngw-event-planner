@@ -4,9 +4,9 @@
     "through": "v2026.12.05.99",
     "headline": "Finished things look finished",
     "bullets": [
-      "When every step of a page is done, its “Start to finish” row now shows the same green check as the steps inside it.",
-      "On iPad, checking off a step in your checklist moves straight on to the next one, the way it already did on your phone.",
-      "On Who sits where, a new “Use 3” button keeps our table count as your own number, so the Tables step can be marked done without tapping − and +. The count beside “Your plan” now says “sections done,” so it no longer looks like it disagrees with the plan-parts count on the progress bar. When every plan part is handled, the bar says “All 6 plan parts handled” on every screen."
+      "When every step of a page is done, its “Start to finish” row now shows the same green check as the steps inside it, and on iPad, checking off a step in your checklist moves straight on to the next one.",
+      "On Who sits where, a new “Use 3” button keeps our table count as your own number, so the Tables step can be marked done without tapping − and +. The count beside “Your plan” now says “sections done,” so it no longer looks like it disagrees with the plan-parts count on the progress bar. When every plan part is handled, the bar says “All 6 plan parts handled” on every screen.",
+      "Every part of your plan is now listed with a check when it’s handled, or why it’s still open (“16 to buy,” “$738 over”): under the progress bar on iPad, and behind “What’s counted” on your phone. In the sidebar, Date & time and If it rains now say Done exactly when the progress bar does."
     ]
   },
   {

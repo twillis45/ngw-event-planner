@@ -11,7 +11,7 @@
 // items are the parts, `handled` is each part's verdict.
 
 /**
- * planPartsProgress(phaseCues) → { parts:[{ id, label, handled, route, cueLabel }],
+ * planPartsProgress(phaseCues) → { parts:[{ id, label, handled, route, cueLabel, why }],
  *   done, total, allHandled } — or null when there is no ledger.
  */
 export function planPartsProgress(phaseCues) {
@@ -20,6 +20,8 @@ export function planPartsProgress(phaseCues) {
   const parts = items.map((it) => ({
     id: it.id, label: it.label || it.id, handled: !!it.handled,
     route: it.route || null, cueLabel: it.cueLabel || null,
+    // Why an open part is open (phaseProgress `why`); null when handled.
+    why: it.handled ? null : (it.why || null),
   }));
   const done = parts.filter((p) => p.handled).length;
   return { parts, done, total: parts.length, allHandled: done === parts.length };

@@ -289,7 +289,7 @@ export function heroPartId(action, items) {
 
 /**
  * planRibbon(phaseCues, heroAction) -> { parts:[{id, handled, now, route,
- * cueLabel}], done, total, allHandled } or null when there is no ledger.
+ * cueLabel, why}], done, total, allHandled } or null when there is no ledger.
  */
 export function planRibbon(phaseCues, heroAction) {
   // The one progress reader (lib/planProgress, cause 3): the ribbon, the strip
@@ -299,7 +299,7 @@ export function planRibbon(phaseCues, heroAction) {
   const nowId = heroPartId(heroAction, phaseCues.items.filter(Boolean));
   const parts = pp.parts.map((p) => ({
     id: p.id, handled: p.handled, now: !p.handled && p.id === nowId,
-    route: p.route, cueLabel: p.cueLabel,
+    route: p.route, cueLabel: p.cueLabel, why: p.why,
   }));
   return { parts, done: pp.done, total: pp.total, allHandled: pp.allHandled };
 }

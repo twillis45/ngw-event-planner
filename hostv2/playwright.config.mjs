@@ -11,6 +11,8 @@ import { previewUrl } from './deployBase.mjs';
 const SELF_PINNED = [
   // Its own viewports, 390x844 and 1194x834 (done looks done, owner notes 12/5/2026, batch A).
   '**/doneLooksDone.spec.mjs',
+  // Its own viewports, 390x844, 834x1194 and 1194x834 (the reasons list, owner 12/5/2026, batch A).
+  '**/everyPartSaysWhy.spec.mjs',
   // Its own viewports, 390x844 and 1194x834, dark and light, and the 5277 rsvpsync bundle (contact comes with the name, owner 12/5/2026).
   '**/contactComesWithTheName.spec.mjs',
   // Its own viewports, 390x844 and 1194x834, dark and light (gray copy reads at 7:1, owner option B, 12/5/2026).
