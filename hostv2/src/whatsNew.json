@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-06",
+    "through": "v2026.12.06.99",
+    "headline": "The tab you are on stands out",
+    "bullets": [
+      "On a phone, the tab you are on at the bottom (Next step, Your plan, The Day or After) now sits on a filled steel shape, so you can tell at a glance where you are. Before, its name was a gray almost the same as the other three, in both dark and light."
+    ]
+  },
+  {
+    "date": "2026-12-06",
     "through": "v2026.12.05.20",
     "headline": "Every per-head figure names the same guest count",
     "bullets": [

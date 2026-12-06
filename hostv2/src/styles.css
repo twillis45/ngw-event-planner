@@ -9961,13 +9961,22 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
    switch none of this matches: every rule is scoped to [data-shell="new"]. */
 .stagewrap[data-shell="new"]{ --shell-tabs-h:calc(56px + env(safe-area-inset-bottom,0px)); }
 .shell-tabs{ position:absolute; left:0; right:0; bottom:0; z-index:30; display:flex; box-sizing:border-box; height:var(--shell-tabs-h);
-  padding:4px max(8px, env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(8px, env(safe-area-inset-left,0px));
+  padding:4px max(8px, env(safe-area-inset-right,0px)) max(3px, env(safe-area-inset-bottom,0px)) max(8px, env(safe-area-inset-left,0px));
   background:var(--bg); border-top:1px solid var(--line-soft); }
+/* The bottom inset is at least 3px (56 = 1 border + 4 + 48 tab + 3), so the open
+   tab's capsule (below) never sits flush on a screen edge with no home indicator. */
 .shell-tab{ flex:1 1 0; min-width:44px; min-height:48px; margin:0; padding:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
   background:none; border:0; border-radius:var(--r-sm); color:var(--muted); font:inherit; font-size:var(--t-tag); font-weight:550; line-height:1.2; cursor:pointer;
   -webkit-tap-highlight-color:transparent; transition:opacity .12s var(--ease-out); }
 .shell-tab svg{ width:24px; height:24px; flex:none; }
-.shell-tab.on{ color:var(--steel-soft); font-weight:650; }
+/* THE OPEN TAB SHOWS (owner, 12/6/2026: "Nav active cannot be seen"). Its label
+   in --steel-soft beside --muted labels was the same lightness: 1.00:1 apart
+   in dark, 1.12:1 in light. No text color can fix that alone: inactive labels must
+   keep 7:1 on --bg, which leaves no room for a label 3:1 away from them. So the
+   open tab is drawn on a filled steel capsule, the one accent (UX_12: "the selected tab"), with
+   its label in --bg: a shape the other three lack, not hue alone. ONE rule for
+   every tab and page; tokens only. e2e theActiveTabShows. */
+.shell-tab.on{ color:var(--bg); background:var(--steel-soft); font-weight:650; }
 .shell-tab:active{ opacity:.6; }
 @media (prefers-reduced-motion: reduce){ .shell-tab{ transition:none; } }
 
