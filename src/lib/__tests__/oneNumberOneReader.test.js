@@ -150,7 +150,9 @@ describe('one number, one reader, on every playbook', () => {
     // 2 since 11/26/2026: the budget question reads its per-heads from the
     // shared answer (lib/budgetChoices), and the tier links that divided twice
     // more went with the old layout.
-    expect((SRC.match(/perHeadText\(/g) || []).length).toBe(2);
+    // 2 still since 12/5/2026 (budget audit class I): the Food sheet's all-in
+    // per-head reads lib/perHead perHeadFor, over the one head count.
+    expect((SRC.match(/perHeadText\(|perHeadFor\(/g) || []).length).toBe(2);
     const COPY = fs.readFileSync(path.join(__dirname, '../budgetCopy.js'), 'utf8');
     expect(COPY).toMatch(/perHeadText\(perHeadRange\(headline, headline, g\), fmt\)/);
   });

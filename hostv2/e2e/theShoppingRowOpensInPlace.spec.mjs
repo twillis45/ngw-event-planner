@@ -134,7 +134,7 @@ test('Skip is the last control in the item, and the skipped row restores on a ta
 test('the price says what it is: "est." until she types what she paid, then "you paid"', async ({ page }) => {
   await boot(page, seed('e2e-row-paid', {}));
   await openShopList(page);
-  await expect(turkeyRow(page).locator('.f-price')).toContainText(/\$\d+–\$\d+\s*est\./);
+  await expect(turkeyRow(page).locator('.f-price')).toContainText(/about \$\d+ \(\$\d+–\$\d+\)\s*est\./); // the figure the totals count, then its range (budget audit J, 12/5/2026)
   await expect(foodGroup(page).locator('.fg-sub')).toContainText(/\$\d+–\$\d+ est\.$/);
   // The rate stays on the closed row (aRateIsNotFree), on its second meta line
   // since the words took the amount line (round 7, 12/4/2026).
@@ -163,7 +163,7 @@ test('the price says what it is: "est." until she types what she paid, then "you
   expect((back.foodLocked || {}).p_turkey).toBeUndefined();
   expect((back.foodReal || {}).p_turkey).toBeUndefined();
   await turkeyOpen(page).getByRole('button', { name: 'Close Turkey' }).click();
-  await expect(turkeyRow(page).locator('.f-price')).toContainText(/\$\d+–\$\d+\s*est\./);
+  await expect(turkeyRow(page).locator('.f-price')).toContainText(/about \$\d+ \(\$\d+–\$\d+\)\s*est\./); // the figure the totals count, then its range (budget audit J, 12/5/2026)
 });
 
 const stubStore = (page) => Promise.all([
