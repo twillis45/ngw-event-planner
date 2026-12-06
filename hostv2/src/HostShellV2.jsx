@@ -62,7 +62,7 @@ import { buildCrabProcurement } from '@app/lib/procurement';
 import { buildAssembleRevealStages, unresolvedBlockerStages } from '@app/lib/assembleRevealEngines';
 import { buildExperienceContext } from '@app/lib/experienceContext';
 import { deriveHelperResponsibilities, helperStatusLine, guestHelperRoles } from '@app/lib/helperResponsibility';
-import { buildCrabPlan, defaultCountPerUnit, lineCrabCount, recommendCrabOrder } from '@app/lib/crabPlan';
+import { buildCrabPlan, crabSex, defaultCountPerUnit, lineCrabCount, recommendCrabOrder } from '@app/lib/crabPlan';
 import { buildVendorPlan } from '@app/lib/vendorPlan';
 // A VISIBLE freshness tag on the food estimates (per-screen audit: "add a
 // freshness tag, not just a footer disclaimer" — so the commodity-price engine
@@ -3254,7 +3254,7 @@ export default function HostShellV2() {
       .sort((a, b) => ((a.due || '9999') < (b.due || '9999') ? -1 : 1))
       .slice(0, 3);
   }, [decisionBoard, event, travel]);
-  const [crabAdd, setCrabAdd] = useState({ size: 'large', unit: 'dozen', qty: 1, price: '' });
+  const [crabAdd, setCrabAdd] = useState({ size: 'large', unit: 'dozen', qty: 1, price: '', sex: null });
   const [foodTune, setFoodTune] = useState(null); // the shopping item opened in place (one at a time)
   // An opened item scrolls to the top of the sheet, under its own name bar
   // (owner, render f-2b, 11/24/2026). Instant under reduced motion.
@@ -22154,7 +22154,8 @@ export default function HostShellV2() {
                 const FIELD = { dozen: 'perDz', half_bushel: 'perHalfBushel', bushel: 'perBushel' };
                 return (KEYS[crabAdd.size] || []).map(k => {
                   const row = crabLadder[k]; const p = row && row[FIELD[crabAdd.unit]];
-                  return p ? { label: (/Female/.test(k) ? 'female' : /Male/.test(k) ? 'male' : 'ref') + ' $' + p, price: p } : null;
+                  const sex = /Female/.test(k) ? 'female' : /Male/.test(k) ? 'male' : null;
+                  return p ? { label: (sex || 'ref') + ' $' + p, price: p, sex } : null;
                 }).filter(Boolean);
               })();
               // POP-1E: the reusable procurement estimate — an explained band
@@ -22237,10 +22238,42 @@ export default function HostShellV2() {
                       extra:   { label: 'Over',      color: 'var(--muted)', tint: 'var(--steel-tint)' },
                     };
                     const m = COV[crab.coverageStatus] || null;
+                    // CRABS FOR YOUR PICKERS (owner, 12/5/2026): once there is an order to
+                    // judge, the status lives in ONE block — what's needed (adults and kids),
+                    // the order, and the gap with its pill. The title stays neutral in every
+                    // state; it used to promise coverage beside an "Under". All figures are
+                    // buildCrabPlan's one kid-aware need.
+                    if (m && crab.needCopy && crab.gapCopy) {
+                      const row = { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--sp-3)', padding: 'var(--sp-2) 0', borderTop: '1px solid var(--line)' };
+                      return (
+                        <section className="card" aria-labelledby="crab-need-title" style={{ display: 'flex', flexDirection: 'column', padding: 'var(--pad-card-compact)', marginBottom: 'var(--sp-3)' }}>
+                          <strong id="crab-need-title" role="heading" aria-level={3} style={{ display: 'block', paddingBottom: 'var(--sp-2)', fontSize: 'var(--t-row)', fontWeight: 750, color: 'var(--ink)' }}>Crabs for your pickers</strong>
+                          <div style={row}>
+                            <span className="of" style={{ color: 'var(--ink-soft)' }}>Needed</span>
+                            <span data-testid="crab-needed" style={{ textAlign: 'right', fontWeight: 650, color: 'var(--ink)' }}>{crab.needCopy}</span>
+                          </div>
+                          <div style={row}>
+                            <span className="of" style={{ color: 'var(--ink-soft)' }}>Your order</span>
+                            <span style={{ textAlign: 'right', fontWeight: 650, color: 'var(--ink)' }}>about {crab.totalEstimatedCrabs} crabs</span>
+                          </div>
+                          <div style={row}>
+                            <span className="of" style={{ color: 'var(--ink-soft)' }}>Gap</span>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                              <span data-testid="crab-pill" className="tag" style={{ flex: '0 0 auto', color: m.color, background: m.tint }}>{m.label}</span>
+                              <span data-testid="crab-gap" style={{ textAlign: 'right', fontWeight: 750, color: 'var(--ink)' }}>{crab.gapCopy}</span>
+                            </span>
+                          </div>
+                          {crab.coveredCrabsPerPerson != null && (
+                            <div className="of" style={{ paddingTop: 'var(--sp-2)', borderTop: '1px solid var(--line)', color: 'var(--muted)' }}>About {Math.round(crab.coveredCrabsPerPerson * 10) / 10} crabs per picker.</div>
+                          )}
+                          {crab.fixCopy && <div data-testid="crab-fix" className="of" style={{ paddingTop: 'var(--sp-1)', color: 'var(--ink)', fontWeight: 650 }}>{crab.fixCopy}</div>}
+                        </section>
+                      );
+                    }
+                    // No order to judge yet (no headcount, no lines, no counts): just the copy.
                     return (
                       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', padding: '0 2px 6px' }}>
-                        {m && <span style={{ flex: '0 0 auto', fontSize: 11, fontWeight: 800, color: m.color, background: m.tint, borderRadius: 999, padding: '2px 9px', lineHeight: 1.5 }}>{m.label}</span>}
-                        <span className="v-meta" style={{ margin: 0, color: m ? m.color : undefined }}>{crab.coverageCopy}</span>
+                        <span className="v-meta" style={{ margin: 0 }}>{crab.coverageCopy}</span>
                       </div>
                     );
                   })()}
@@ -22270,7 +22303,7 @@ export default function HostShellV2() {
                     return (
                     <div className="line" key={l.id || i} style={{ flexDirection: 'column', alignItems: 'stretch', gap: 6 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span>{l.quantity}× {UNIT_LABEL[l.unit] || l.unit} {SIZE_LABEL[l.size] || l.size}</span>
+                        <span>{l.quantity}× {UNIT_LABEL[l.unit] || l.unit} {SIZE_LABEL[l.size] || l.size}{crabSex(l) ? ' ' + crabSex(l) : ''}</span>
                         <span style={{ display: 'flex', gap: 6 }}>
                           <button className="mini" style={l.bought ? { color: 'var(--ok)', background: 'var(--ok-tint)' } : undefined}
                             onClick={() => {
@@ -22322,13 +22355,40 @@ export default function HostShellV2() {
                     </div>
                   ))}
                   <div className="shelf-label" style={{ margin: 'var(--sp-4) 0 6px' }}>Who’s actually picking?</div>
-                  <div className={sheet.focus === 'pickers' ? 'rowfocus' : ''} style={{ display: 'flex', gap: 10, alignItems: 'center', borderRadius: 'var(--r-md)', padding: '6px var(--sp-1)' }}>
-                    <input id="crab-headcount" className="field" style={{ maxWidth: 80, fontSize: 'var(--t-input)', padding: 'var(--field-pad)' }} type="number" min="0"
-                      placeholder={String(guests || '')} aria-label="Serious crab pickers"
-                      value={cp.crabEatingHeadcount || ''}
-                      onChange={e => { const n = parseInt(e.target.value, 10) || 0; writeCp({ crabEatingHeadcount: n || undefined }, n ? 'Sizing crabs to ' + n + ' pickers — kids and light eaters don’t drive the count.' : 'Back to the full headcount.'); }} />
-                    <span className="of" style={{ flex: 1 }}>serious pickers — kids and light eaters don’t drive the crab count</span>
-                  </div>
+                  {(() => {
+                    // Pickers, and how many of them are kids. Kids are counted at 2
+                    // crabs each (crabPlan.kidsPicking; unset, the engine's estimate),
+                    // clamped to 0..pickers, and saved the same way as the picker count.
+                    const heads = Number(crab.crabEatingHeadcount) || 0;
+                    const kids = Number(crab.kidsPicking) || 0;
+                    const setKids = (n) => {
+                      const k = Math.max(0, Math.min(heads, Math.round(Number(n) || 0)));
+                      writeCp({ kidsPicking: k }, k === 1 ? 'Counting 1 kid at about 2 crabs.' : 'Counting ' + k + ' kids at about 2 crabs each.');
+                    };
+                    const ctl = { width: '100%', minHeight: 44, boxSizing: 'border-box', fontSize: 'var(--t-input)', padding: 'var(--field-pad)' };
+                    const step = { minHeight: 44, minWidth: 44, margin: 0, fontSize: 18 };
+                    return (
+                      <div className={sheet.focus === 'pickers' ? 'rowfocus' : ''} style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 'var(--sp-3)', alignItems: 'end', borderRadius: 'var(--r-md)', padding: '6px var(--sp-1)' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+                          <label className="of" htmlFor="crab-headcount" style={{ fontWeight: 650 }}>Pickers</label>
+                          <input id="crab-headcount" className="field" style={ctl} type="number" min="0"
+                            placeholder={String(guests || '')}
+                            value={cp.crabEatingHeadcount || ''}
+                            onChange={e => { const n = parseInt(e.target.value, 10) || 0; writeCp({ crabEatingHeadcount: n || undefined }, n ? 'Sizing crabs to ' + n + ' pickers.' : 'Back to the full headcount.'); }} />
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+                          <label className="of" htmlFor="crab-kids" style={{ fontWeight: 650 }}>Kids picking</label>
+                          <div style={{ display: 'grid', gridTemplateColumns: '44px minmax(0,1fr) 44px', gap: 6, alignItems: 'center' }}>
+                            <button className="mini" style={step} aria-label="One fewer kid" disabled={!heads || kids <= 0} onClick={() => setKids(kids - 1)}>−</button>
+                            <input id="crab-kids" className="field" style={{ ...ctl, textAlign: 'center' }} type="number" min="0" max={heads || undefined}
+                              disabled={!heads} value={heads ? kids : ''}
+                              onChange={e => setKids(e.target.value)} />
+                            <button className="mini" style={step} aria-label="One more kid" disabled={!heads || kids >= heads} onClick={() => setKids(kids + 1)}>+</button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
                   {crab.pickerNote && <p className="grounding warn-note" style={{ margin: 'var(--sp-1) 0 0' }}>{crab.pickerNote}</p>}
                   {crab.pickerReconcileNote && <p className="grounding" style={{ margin: 'var(--sp-1) 0 0' }}>{crab.pickerReconcileNote}</p>}
                   <div className={'shelf-label' + (sheet.focus === 'order' ? ' rowfocus' : '')} style={{ margin: 'var(--sp-4) 0 6px', borderRadius: 'var(--r-sm)' }}>Add to the order</div>
@@ -22341,21 +22401,27 @@ export default function HostShellV2() {
                   <OptionList ariaLabel="Crab unit"
                     options={['dozen', 'half_bushel', 'bushel'].map(u => ({ label: UNIT_LABEL[u], value: u }))}
                     value={crabAdd.unit} onPick={u => setCrabAdd(a => ({ ...a, unit: u }))} />
+                  {/* Sold by size AND sex (owner, 12/5/2026): Either is no sex. */}
+                  <div className="of" style={{ margin: '10px 0 2px' }}>Male or female</div>
+                  <OptionList ariaLabel="Male or female"
+                    options={[{ label: 'Male', value: 'male' }, { label: 'Female', value: 'female' }, { label: 'Either', value: null }]}
+                    value={crabAdd.sex || null} onPick={sx => setCrabAdd(a => ({ ...a, sex: sx }))} />
                   <div style={{ display: 'flex', gap: 'var(--sp-2)', marginTop: 10, alignItems: 'center' }}>
                     <input className="field" style={{ maxWidth: 70, fontSize: 'var(--t-input)', padding: 'var(--field-pad)' }} type="number" min="1" aria-label="How many"
                       value={crabAdd.qty} onChange={e => setCrabAdd(a => ({ ...a, qty: Math.max(1, parseInt(e.target.value, 10) || 1) }))} />
                     <input className="field" style={{ maxWidth: 120, fontSize: 'var(--t-input)', padding: 'var(--field-pad)' }} type="number" min="0" placeholder="$ each" aria-label="Price each"
                       value={crabAdd.price} onChange={e => setCrabAdd(a => ({ ...a, price: e.target.value }))} />
                     <button className="cta" onClick={() => {
-                      const l = { id: 'cl-' + lines.length + '-' + crabAdd.size + '-' + crabAdd.unit, size: crabAdd.size, unit: crabAdd.unit, quantity: crabAdd.qty, pricePerUnit: parseFloat(crabAdd.price) || undefined, estimatedCountPerUnit: defaultCountPerUnit(crabAdd.size, crabAdd.unit) || undefined };
+                      // The id never reuses a removed line's: lines.length did, after a remove.
+                      const l = { id: 'cl-' + Date.now().toString(36) + randomId(4) + '-' + crabAdd.size + '-' + crabAdd.unit, size: crabAdd.size, unit: crabAdd.unit, ...(crabAdd.sex ? { sex: crabAdd.sex } : {}), quantity: crabAdd.qty, pricePerUnit: parseFloat(crabAdd.price) || undefined, estimatedCountPerUnit: defaultCountPerUnit(crabAdd.size, crabAdd.unit) || undefined };
                       writeCp({ lines: [...lines, l] }, 'On the order. Coverage and cost updated.');
-                      setCrabAdd(a => ({ ...a, qty: 1, price: '' }));
+                      setCrabAdd(a => ({ ...a, qty: 1, price: '', sex: null }));
                     }}>Add it</button>
                   </div>
                   {refs.length > 0 && (
                     <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
                       {refs.map(r => (
-                        <button key={r.label} className="mini" onClick={() => setCrabAdd(a => ({ ...a, price: String(r.price) }))}>{r.label}</button>
+                        <button key={r.label} className="mini" onClick={() => setCrabAdd(a => ({ ...a, price: String(r.price), sex: r.sex }))}>{r.label}</button>
                       ))}
                     </div>
                   )}
