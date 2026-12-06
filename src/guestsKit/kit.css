@@ -259,11 +259,13 @@
    state, the lit one = the bottom button. Done is quiet with a check; later is
    gray text, not faded, so it keeps its contrast. */
 .gk .path { margin-bottom: 20px; }
-.gk .path .mark { flex: 0 0 20px; min-width: 0; max-width: 20px; overflow: visible; text-align: center; color: var(--ok); font-weight: 600; font-size: .9375rem; }
-.gk .path .mark.s-now::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); vertical-align: middle; }
+/* A done row, one rule: a step in the path, and a Start to finish fold whose
+   count is complete (owner notes 12/5/2026, D1), both carry .step.s-done. */
+.gk .step .mark { flex: 0 0 20px; min-width: 0; max-width: 20px; overflow: visible; text-align: center; color: var(--ok); font-weight: 600; font-size: .9375rem; }
+.gk .step .mark.s-now::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); vertical-align: middle; }
 .gk .path .step.s-now .nm { font-weight: 600; }
 .gk .path .step.s-later .nm, .gk .path .step.s-later .val { color: var(--ink-3); }
-.gk .path .step.s-done .nm { color: var(--ink-2); }
+.gk .step.s-done .nm { color: var(--ink-2); }
 .gk .val.warn { color: var(--warn); }
 /* THE PAGE THEY OPEN (owner, 11/26/2026): the guest's own invite, framed. */
 .gk .pvframe { position: relative; height: 420px; overflow: hidden; border-radius: 16px; border: 1px solid var(--hair); background: #f4efe6; margin: 4px 0 8px; }
