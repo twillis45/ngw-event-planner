@@ -170,10 +170,11 @@ describe('(premise) the table and the factors the claim was made about', () => {
   });
 
   // 12/5/2026 (owner decision, option b): grocery moved 1.18 -> 1.064, the
-  // mean of per-item ratios below. Costco did not move and no basis reaches it.
-  test('(premise) costco still ships 0.85 and no basis reaches it; grocery ships the mean per-item ratio', () => {
+  // mean of per-item ratios below. The same day Costco moved 0.85 -> 0.90 on
+  // three store comparisons, not this table (owner ruling); still no basis here reaches it.
+  test('(premise) costco ships 0.90 and no basis reaches it; grocery ships the mean per-item ratio', () => {
     expect(shippedFactor('butcher')).toBe(1.0);
-    expect(shippedFactor('costco')).toBe(0.85);
+    expect(shippedFactor('costco')).toBe(0.9);
     expect(shippedFactor('grocery')).toBe(1.064);
     expect(derivations('grocery')).toContainEqual(expect.closeTo(1.064, 3));
 
@@ -218,10 +219,11 @@ describe('THE DEFECT — sourcing.js claimed a table backed a number the table d
     expect(text).toMatch(/COMPLEMENT/i);
   });
 
-  // The withdrawal moved no factor. The OWNER moved one on 12/5/2026: grocery
-  // 1.18 -> 1.064, the basis this file names. Butcher and Costco are unchanged.
-  test('only the owner-ruled grocery factor moved — butcher and Costco did not', () => {
-    expect(SOURCING_TIERS.map((t) => t.factor)).toEqual([1.0, 0.85, 1.064]);
+  // The withdrawal moved no factor. The OWNER moved two on 12/5/2026: grocery
+  // 1.18 -> 1.064, the basis this file names, and Costco 0.85 -> 0.90 (meat
+  // 1.00 by sourcing.js#costcoFactor). Butcher is unchanged.
+  test('only the owner-ruled grocery and Costco factors moved — butcher did not', () => {
+    expect(SOURCING_TIERS.map((t) => t.factor)).toEqual([1.0, 0.9, 1.064]);
   });
 
   test('the record stays ungrounded, and now says which population the factor reaches', () => {
