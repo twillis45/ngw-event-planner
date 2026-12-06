@@ -8579,6 +8579,11 @@ button.vc-pill::after{
 .cal-time{ color:var(--ink); }
 .cal-vendor .cal-dot{ background:var(--hue-deep, #9a6a3a); }
 .cal-item.is-done .cal-text{ color:var(--muted); text-decoration:line-through; }
+/* A step's name is a button, and a line drawn on the row does not reach into it
+   (owner, 12/6/2026: "Finished items need to be crossed"). */
+.cal-item.is-done .cal-open{ color:var(--muted); text-decoration:line-through; }
+.cal-done-row{ list-style:none; }
+.cal-done-fold{ background:none; border:0; padding:var(--sp-2) 0; min-height:44px; font:inherit; font-size:var(--t-body-s); color:var(--muted); cursor:pointer; }
 .cal-tag{ margin-left:auto; flex:0 0 auto; font-size:var(--t-meta); font-weight:700; color:var(--muted); }
 .cal-item.is-late .cal-tag{ color:var(--warn); }   /* amber means late (UX_12 color; calendar decision 11/29/2026), not red */
 .cal-empty{ margin:var(--sp-1) 0 0; font-size:var(--t-meta); color:var(--muted); }

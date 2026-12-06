@@ -51,6 +51,29 @@ function Item({ it, forecast, step }) {
   );
 }
 
+// ONE DAY'S LIST (owner, iPad, 12/6/2026: "Finished items need to be crossed.
+// Sections collapsed."). Open steps first; a day's done steps fold under one
+// "N done" row, shut until the host opens it, so a busy day reads as what is
+// left. Every day list (Week, and Month's picked day) is this one list.
+function ItemList({ items, forecast, step }) {
+  const [showDone, setShowDone] = useState(false);
+  const open = items.filter((it) => !it.done);
+  const done = items.filter((it) => it.done);
+  return (
+    <ul className="cal-items">
+      {open.map((it) => <Item key={it.id} it={it} forecast={forecast} step={step} />)}
+      {done.length > 0 && (
+        <li className="cal-done-row">
+          <button type="button" className="cal-done-fold" data-cal-done-fold aria-expanded={showDone} onClick={() => setShowDone((v) => !v)}>
+            {done.length} done<span aria-hidden="true">{showDone ? ' ▾' : ' ›'}</span>
+          </button>
+        </li>
+      )}
+      {showDone && done.map((it) => <Item key={it.id} it={it} forecast={forecast} step={step} />)}
+    </ul>
+  );
+}
+
 // TODAY (11/29/2026, gap 1). The groups come from lib/planCalendar calendarToday,
 // so Today cannot disagree with Week, Month or the checklist.
 function TodayView({ event, forecast, step, program, questionsWaiting = 0, onOpenGuests }) {
@@ -486,7 +509,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
                 {d === today && <span className="cal-today">Today</span>}
               </div>
               {(byDate[d] || []).length
-                ? <ul className="cal-items">{byDate[d].map((it) => <Item key={it.id} it={it} forecast={forecast} step={step} />)}</ul>
+                ? <ItemList key={d} items={byDate[d]} forecast={forecast} step={step} />
                 : <p className="cal-empty">Nothing due</p>}
               <Program program={program} eventDate={event.date} date={d} />
             </li>
@@ -528,7 +551,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
           <div className="cal-picked" data-cal-picked>
             <h3 className="cal-group-label">{dayName(picked, { weekday: 'long', month: 'long', day: 'numeric' })}</h3>
             {(byDate[picked] || []).length
-              ? <ul className="cal-items">{byDate[picked].map((it) => <Item key={it.id} it={it} forecast={forecast} step={step} />)}</ul>
+              ? <ItemList key={picked} items={byDate[picked]} forecast={forecast} step={step} />
               : <p className="cal-empty">Nothing due that day.</p>}
             <Program program={program} eventDate={event.date} date={picked} />
           </div>
