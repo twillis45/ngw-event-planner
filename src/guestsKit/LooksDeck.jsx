@@ -64,7 +64,8 @@ export default function LooksDeck({ ev, put, height }) {
   const shown = exact >= 0 ? exact : lookIndexFor(looks, want);
   const goTo = (i) => setWant(looks[Math.min(n - 1, Math.max(0, i))].value);
   const go = (d) => goTo(shown + d);
-  const { dx, handlers } = useSwipeStep(go);
+  const cardEl = useRef(null);
+  const { dx, handlers } = useSwipeStep(go, cardEl);
   // The card wears the arrangement she picked for it, else its own.
   const card = looks[shown];
   const w = parseInviteStyle(want), c = parseInviteStyle(card.value);
@@ -128,7 +129,7 @@ export default function LooksDeck({ ev, put, height }) {
       <div ref={stage} className="lk-stage" {...handlers}>
         <div className="lk-row" style={dx ? { transform: `translateX(${dx}px)`, transition: 'none' } : undefined}>
           {peek(shown - 1)}
-          <div className="lk-card" role="group" aria-roledescription="slide" aria-label={`${look.name}, ${shown + 1} of ${n}`} data-look={look.value} style={sized}>
+          <div ref={cardEl} className="lk-card" role="group" aria-roledescription="slide" aria-label={`${look.name}, ${shown + 1} of ${n}`} data-look={look.value} style={sized}>
             <InvitePreview ev={ev} look={look.value} height={height} bare fit={fit} onFit={setCardBox} />
             <div className="lk-grip" aria-hidden="true" />
           </div>
