@@ -1,0 +1,189 @@
+[
+ {
+  "k": "P1 space-separated email @390",
+  "ok": false,
+  "lines": [
+   "Ada Pine ada@example.com"
+  ],
+  "preview": [],
+  "saved": [
+   {
+    "name": "Ada Pine ada@example.com",
+    "email": "",
+    "phone": ""
+   }
+  ],
+  "err": null
+ },
+ {
+  "k": "P2 space-separated phone (two forms) @390",
+  "ok": false,
+  "lines": [
+   "Bo Reed 555-0123",
+   "Bo Reed (555) 555-0123"
+  ],
+  "preview": [
+   "Bo Reed 555-0123 no email or phone yet",
+   "Bo Reed (555) 555-0123 no email or phone yet"
+  ],
+  "saved": [
+   {
+    "name": "Bo Reed 555-0123",
+    "email": "",
+    "phone": ""
+   },
+   {
+    "name": "Bo Reed (555) 555-0123",
+    "email": "",
+    "phone": ""
+   }
+  ],
+  "err": null
+ },
+ {
+  "k": "P3 email and phone @390",
+  "ok": false,
+  "lines": [
+   "Cy Lane cy@example.com 555-0145"
+  ],
+  "preview": [],
+  "saved": [
+   {
+    "name": "Cy Lane cy@example.com 555-0145",
+    "email": "",
+    "phone": ""
+   }
+  ],
+  "err": null
+ },
+ {
+  "k": "P4 comma form still works @390",
+  "ok": true,
+  "lines": [
+   "Ada Pine, ada@example.com"
+  ],
+  "preview": [],
+  "saved": [
+   {
+    "name": "Ada Pine",
+    "email": "ada@example.com",
+    "phone": ""
+   }
+  ],
+  "err": null
+ },
+ {
+  "k": "P5 a name alone stays whole @390",
+  "ok": true,
+  "lines": [
+   "Mary Ann Lee"
+  ],
+  "preview": [],
+  "saved": [
+   {
+    "name": "Mary Ann Lee",
+    "email": "",
+    "phone": ""
+   }
+  ],
+  "err": null
+ },
+ {
+  "k": "P1 space-separated email @1194",
+  "ok": false,
+  "lines": [
+   "Ada Pine ada@example.com"
+  ],
+  "preview": [],
+  "saved": [
+   {
+    "name": "Ada Pine ada@example.com",
+    "email": "",
+    "phone": ""
+   }
+  ],
+  "err": null
+ },
+ {
+  "k": "P2 space-separated phone (two forms) @1194",
+  "ok": false,
+  "lines": [
+   "Bo Reed 555-0123",
+   "Bo Reed (555) 555-0123"
+  ],
+  "preview": [
+   "Bo Reed 555-0123 no email or phone yet",
+   "Bo Reed (555) 555-0123 no email or phone yet"
+  ],
+  "saved": [
+   {
+    "name": "Bo Reed 555-0123",
+    "email": "",
+    "phone": ""
+   },
+   {
+    "name": "Bo Reed (555) 555-0123",
+    "email": "",
+    "phone": ""
+   }
+  ],
+  "err": null
+ },
+ {
+  "k": "P3 email and phone @1194",
+  "ok": false,
+  "lines": [
+   "Cy Lane cy@example.com 555-0145"
+  ],
+  "preview": [],
+  "saved": [
+   {
+    "name": "Cy Lane cy@example.com 555-0145",
+    "email": "",
+    "phone": ""
+   }
+  ],
+  "err": null
+ },
+ {
+  "k": "P4 comma form still works @1194",
+  "ok": true,
+  "lines": [
+   "Ada Pine, ada@example.com"
+  ],
+  "preview": [],
+  "saved": [
+   {
+    "name": "Ada Pine",
+    "email": "ada@example.com",
+    "phone": ""
+   }
+  ],
+  "err": null
+ },
+ {
+  "k": "P5 a name alone stays whole @1194",
+  "ok": true,
+  "lines": [
+   "Mary Ann Lee"
+  ],
+  "preview": [],
+  "saved": [
+   {
+    "name": "Mary Ann Lee",
+    "email": "",
+    "phone": ""
+   }
+  ],
+  "err": null
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0,
+  "abortedWrites": {
+   "POST o4511174955565056.ingest.us.sentry.io": 11
+  }
+ }
+]
