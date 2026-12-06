@@ -48,8 +48,11 @@ export function editorKindFor(a, event) {
   if (rid && String(rid).startsWith('pbt-')) return null;
   const f = String((a.route && a.route.focusField) || '');
   if (f.startsWith('fp-diet')) return 'diet';
-  if (DOMAIN_EDITORS[a.domain]) return DOMAIN_EDITORS[a.domain];
-  return FIELD_EDITORS[f] || null;
+  // A declared field decides; the domain fills in only when the card names none
+  // (owner, 12/6/2026: the nudge card, focusField 'rsvp-nudge', got the guest
+  // count stepper from its 'guests' domain and lost its "Nudge" button).
+  if (f) return FIELD_EDITORS[f] || null;
+  return DOMAIN_EDITORS[a.domain] || null;
 }
 
 // ── A BALANCE THAT IS DUE (the "Mark as paid" card) ───────────────────────────
