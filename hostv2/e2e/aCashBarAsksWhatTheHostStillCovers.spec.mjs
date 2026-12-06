@@ -29,7 +29,8 @@ const barLine = async (page) => {
   // The money sheet's lines are one tap down from its part page (the default
   // since 12/1/2026): ⋯ "Everything on one page" (fixtures openMoneySheet).
   await openMoneySheet(page);
-  const row = partSurface(page).getByRole('button', { name: 'Open Bar / Beverage' });
+  // "Drinks" is the host's word for the bar row (moneyPartLabel, budget audit H, 12/5/2026).
+  const row = partSurface(page).getByRole('button', { name: 'Open Drinks' });
   if (!(await row.count())) return null;
   return (await row.innerText()).replace(/\s+/g, ' ');
 };
