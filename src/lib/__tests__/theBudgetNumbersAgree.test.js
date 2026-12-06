@@ -25,6 +25,7 @@ import { guestCountFor } from '../guestCountFor';
 import { perHeadFor, perHeadRange, perHeadText } from '../perHead';
 import { lineFigureText } from '../shoppingPriceRule';
 import { formatCurrency } from '../currency';
+import { sizingRange } from '../playbooks';
 
 const usd = (n) => formatCurrency(n);
 // The live mid plan's engine figures (cents, as hostSpending keeps them).
@@ -168,6 +169,20 @@ describe('per head divides by the one head count, and names it (class I)', () =>
   });
   test('no count, no per head', () => {
     expect(perHeadFor(200, 300, {}, usd)).toBe('');
+  });
+  // GOLD-07: a roster nobody has answered is not a settled count. The per head
+  // still divides by the one count; the guests it names are the range the
+  // plan is sized for (lib sizingRange), as the food sheet said before class I.
+  test('a silent roster is named by the range it is sized for, not as a settled count', () => {
+    const ev = { id: 'g07', type: 'Reunion', guestMode: 'list', budget: [], vendors: [],
+      guests: ['a', 'b', 'c', 'd', 'e', 'f'].map((name, i) => ({ id: 'g' + i, name })) };
+    expect(perHeadFor(210, 548, ev, usd, sizingRange(ev))).toBe('$35–$91 a head · 0–6 guests');
+    // Once they reply, it is who is coming: five yeses and two kids are 7.
+    const replied = { ...ev, guests: ev.guests.map((x, i) => ({ ...x, rsvp: i === 5 ? 'No' : 'Yes', kids: i === 0 ? 2 : 0 })) };
+    expect(perHeadFor(210, 548, replied, usd, sizingRange(replied))).toBe(perHeadText(perHeadRange(210, 548, 7), usd) + ' · 7 guests');
+    // A settled count still reads as one number.
+    const fifteen = plan({ guestEstimate: 15 });
+    expect(perHeadFor(200, 300, fifteen, usd, sizingRange(fifteen))).toBe(perHeadText(perHeadRange(200, 300, 15), usd) + ' · 15 guests');
   });
 });
 

@@ -98,11 +98,18 @@ export function perHeadText(range, fmt = (n) => `$${n}`) {
  * "$13–$19 a head · 15 guests": a per-head over the one head count
  * (guestCountFor), naming it (budget audit class I, 12/5/2026: the budget
  * question divided by 15, the Food page by 16, the Food sheet said 13–16).
+ * `sized` is lib/playbooks sizingRange(event). On a guest list the replies
+ * size the plan (GOLD-07): while they are still owed it is named as the range
+ * ("0–6 guests"), never a settled count, and once they are in, as who is coming
+ * (five yeses and two kids are 7, not the 6 rows), divided by that. A turnout
+ * band around her own count is still named as the count (class I).
  * '' without a count.
  */
-export function perHeadFor(low, high, event, fmt) {
+export function perHeadFor(low, high, event, fmt, sized) {
   const g = Number(guestCountFor(event).count) || 0;
   if (!(g > 0)) return '';
-  const t = perHeadText(perHeadRange(low, high, g), fmt);
-  return t ? t + ' · ' + g + ' guests' : '';
+  const reply = !!(sized && sized.basis === 'rsvp' && sized.label);
+  const heads = reply && Number(sized.high) > 0 ? Number(sized.high) : g;
+  const t = perHeadText(perHeadRange(low, high, heads), fmt);
+  return t ? t + ' · ' + (reply ? sized.label : g) + ' guests' : '';
 }

@@ -24111,6 +24111,8 @@ export default function HostShellV2() {
                 ) : foodPlan.hasRealCount ? (() => {
                   // Per head divides by the one head count and names it (budget audit
                   // class I, 12/5/2026): perHeadFor, the reader the budget question uses.
+                  // A silent roster is named by its sizing range (N1 sizingRange),
+                  // never as a settled count (GOLD-07).
                   // shopTally, not itemCount/boughtCount: the hero counts the
                   // list the host ticks, which includes supplies. See the
                   // accessor's note for why the engine's food-only pair stays.
@@ -24180,7 +24182,7 @@ export default function HostShellV2() {
                         line reads that. */}
                     <Grounding gap={ASK_RHYTHM.valueToWhy}>
                       {/* "All in" counts the seating sheet's gear too (lib/planCosts), as Your money does. */}
-                      estimate, all in · {perHeadFor(allInTotal(foodPlan, capacity).low, allInTotal(foodPlan, capacity).high, event, fmt)}{allInTotal(foodPlan, capacity).gearHigh > 0 ? ' · seating & gear included' : ''}
+                      estimate, all in · {perHeadFor(allInTotal(foodPlan, capacity).low, allInTotal(foodPlan, capacity).high, event, fmt, (() => { try { return sizingRange(event); } catch { return null; } })())}{allInTotal(foodPlan, capacity).gearHigh > 0 ? ' · seating & gear included' : ''}
                     </Grounding>
                     {/* BOTH MONEY TRUTHS, NEITHER PRETENDING TO BE THE OTHER.
                         Host ruling 2026-09-24 ("do one of each") after the review
