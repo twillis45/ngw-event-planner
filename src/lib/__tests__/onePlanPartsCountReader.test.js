@@ -13,9 +13,13 @@ const o = (segments) => ({ segments, completedCount: segments.filter((s) => s.ha
 const six = (allDone) => ['Date & time', 'Where it happens', 'Guests', 'Food', 'Budget', 'Shopping'].map((l, i) => seg(l, allDone || i < 3));
 
 describe('the count is worded once', () => {
-  test('complete: "All N", never "N of N", on the ribbon and the hairline', () => {
+  // …and the ribbon's complete line names its unit, the same words as the
+  // hairline (owner ruling (c), 12/6/2026): "All 8 handled" over a 4-days-late
+  // step read as "nothing left"; it counts plan parts, and now says so.
+  test('complete: "All N plan parts", never "N of N", on the ribbon and the hairline', () => {
     const p = planPartsProgress({ items: six(true).map((s) => ({ id: s.id, label: s.label, handled: s.handled })) });
-    expect(planPartsCount(p)).toBe('All 6 handled');
+    expect(planPartsCount(p)).toBe('All 6 plan parts handled');
+    expect(planPartsCount(p)).toBe(hairlineLabel(o(six(true))));
     expect(hairlineLabel(o(six(true)))).toBe('All 6 plan parts handled');
     expect(hairlineLabel(o(six(true)))).not.toMatch(/6 of 6/);
   });

@@ -115,7 +115,12 @@ export function heroAskFor(a, event) {
     // …in the step's own words (owner OK "Ok all", 12/3/2026, Guests audit
     // F-14): "Send the invite.", not "Catch up on this step." over it. The
     // generic line is kept for a step with no words of its own.
-    if (a && a.taskId && a.category === 'decision') {
+    // …and a bunch LED BY A STEP the same way (owner ruling (a), 12/6/2026,
+    // the winter cookout phone): a plan made after the step's window closed
+    // reaches the board as the tight-timeline bunch, not as a late step, and
+    // it read "Catch up on this step." over the card that named the step.
+    // Its title is the lead step's words (CommandCenter's tight-timeline tier).
+    if (a && ((a.taskId && a.category === 'decision') || (a.category === 'compression' && a.leadIsStep))) {
       // The card names the step in its title (CommandCenter, 12/3/2026), so the
       // title is spoken back as-is (never matched: heroAskReadsNoTitleWords);
       // `stepTitle` first when a producer carries it.
@@ -123,7 +128,6 @@ export function heroAskFor(a, event) {
       const own = words ? normalizeAsk(String(words).replace(/\.+$/, '').trim() + '.') : null;
       return own || ASK_KINDS['catch-up'];
     }
-    if (a && a.category === 'compression' && a.leadIsStep) return ASK_KINDS['catch-up'];
     // THE DECLARED KIND (cause 1, part 2): the producer says what its item asks.
     if (a && a.askKind) { const k = askForKind(a.askKind, a, event); if (k) return k; }
     // ── A BUY LINE IS NOT A DECISION (PR #70, driven 2026-07-31) ──────────────

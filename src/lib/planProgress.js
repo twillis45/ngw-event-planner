@@ -42,10 +42,15 @@ export function planPartsLine(progress) {
  * stands alone ("plan parts"). The ribbon, the strip and the hairline read it,
  * so no width says "6 of 6" while another says "All 6".
  */
+//
+// THE COMPLETE LINE ALWAYS NAMES ITS UNIT (owner ruling (c), 12/6/2026): "All 8
+// handled" beside a step 4 days late read as "nothing left"; what is all
+// handled is the plan parts, so the ribbon says "All 8 plan parts handled", the
+// hairline's words. "3 of 6 handled" keeps its short form beside its segments.
 export function planPartsCount(progress, noun = '') {
   if (!progress || !progress.total) return '';
   const n = noun ? ' ' + noun : '';
   return progress.done >= progress.total
-    ? `All ${progress.total}${n} handled`
+    ? `All ${progress.total} ${noun || 'plan parts'} handled`
     : `${progress.done} of ${progress.total}${n} handled`;
 }

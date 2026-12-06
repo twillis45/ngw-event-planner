@@ -26,8 +26,12 @@ test('a real menu decision still asks for the menu', () => {
 // The same step, arriving bunched with others when time got tight (6:24 PM screenshot).
 const bunched = (title, leadIsStep = true) => ({ level: 'attention', category: 'compression', title: title + '.', firstAction: title, leadIsStep, moreCount: 5 });
 
+// …and since 12/6/2026 (owner ruling (a), the winter cookout phone) a bunch led
+// by a step leads in that step's own words too, the way a single late step
+// does: "Catch up on this step." named no step over the card that did.
 test('a bunch of late steps led by the kitchen walk is not "Decide the menu." either', () => {
-  expect(heroAskFor(bunched('If it is not at your place, walk the kitchen with whoever lives there: oven size, refrigerator space, serving dishes, and parking'), {})).toBe('Catch up on this step.');
+  expect(heroAskFor(bunched('If it is not at your place, walk the kitchen with whoever lives there: oven size, refrigerator space, serving dishes, and parking'), {}))
+    .toBe('If it is not at your place, walk the kitchen with whoever lives there: oven size, refrigerator space, serving dishes, and parking.');
 });
 
 test('a bunch that comes down to the budget still asks for the budget', () => {
@@ -60,7 +64,8 @@ test('the bunch of late steps reaches the board still saying it is led by a step
   const late = (eventPlan(FG).nextActions || []).find((a) => a && a.category === 'compression');
   expect(late).toBeTruthy();
   expect(late.leadIsStep).toBe(true);
-  expect(heroAskFor(late, FG)).toBe('Catch up on this step.');
+  expect(heroAskFor(late, FG)).toBe(late.title);
+  expect(heroAskFor(late, FG)).toBe('Decide who cooks what: you make the main and friends bring dishes, everything assigned, you cook most of it, or the group orders in.');
 });
 
 // Same screenshot: the card read '…for example: "no nuts in the stuffing,

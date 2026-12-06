@@ -6395,8 +6395,11 @@ export default function HostShellV2() {
   }, [event.id, welcome, planDone, planTotal]);
   // The return line's count, live: the ribbon's done and total, and how many
   // more than she saw last time. Null when there is no baseline.
+  // At the total it says "all N" (owner ruling (d), 12/6/2026), as the ribbon
+  // says "All N plan parts handled", never "N of N".
   const returnProgress = (returnLine && returnLine.readyBefore != null && planTotal > 0)
-    ? { done: planDone, total: planTotal, delta: planDone - returnLine.readyBefore }
+    ? { done: planDone, total: planTotal, delta: planDone - returnLine.readyBefore,
+      now: planDone >= planTotal ? `all ${planTotal}` : `${planDone} of ${planTotal}` }
     : null;
 
   const [lens, setLens] = useState('all');
@@ -14154,7 +14157,7 @@ export default function HostShellV2() {
                 // render. Real returnLine data (deriveReturnNarration), invents nothing.
                 const hasDelta = !!returnProgress && returnProgress.delta > 0;
                 const text = hasDelta
-                  ? `${returnProgress.delta} more handled since you were here · ${returnProgress.done} of ${returnProgress.total} now`
+                  ? `${returnProgress.delta} more handled since you were here · ${returnProgress.now} now`
                   : returnLine.line;
                 if (!text) return null;
                 return (
@@ -14172,7 +14175,7 @@ export default function HostShellV2() {
                   </span>
                   {returnProgress && returnProgress.delta > 0 && (
                     <span className="t" style={{ display: 'block', marginTop: 2, color: 'var(--ink-soft)', fontWeight: 600, fontSize: 'var(--t-row-sub)' }}>
-                      {returnProgress.delta} more handled since you were last here — {returnProgress.done} of {returnProgress.total} now.
+                      {returnProgress.delta} more handled since you were last here — {returnProgress.now} now.
                     </span>
                   )}
                 </button>

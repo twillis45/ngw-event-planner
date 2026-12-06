@@ -4,7 +4,8 @@
     "through": "v2026.12.06.99",
     "headline": "One count of what’s handled",
     "bullets": [
-      "When you come back to a plan, the line under the headline, “1 more handled since you were here,” now always shows the same count as the progress bar. If your plan changes while it’s open, from another device or another tab, both update together, so the bar can no longer say “All 8 handled” over “7 of 8 now.”"
+      "When you come back to a plan, the line under the headline, “1 more handled since you were here,” now always shows the same count as the progress bar. If your plan changes while it’s open, from another device or another tab, both update together, so the bar can no longer say “All 8 handled” over “7 of 8 now.”",
+      "When every part of your plan is handled, the bar now says “All 8 plan parts handled,” and the line under the headline says “all 8 now.” When the board leads with a step that is late, the headline is that step in its own words instead of “Catch up on this step.”"
     ]
   },
   {
