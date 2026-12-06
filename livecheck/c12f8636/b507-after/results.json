@@ -1,0 +1,48 @@
+[
+ {
+  "w": 390,
+  "ok": true,
+  "build": "c12f8636",
+  "nameCount": 1,
+  "copyCount": 1,
+  "dateCount": 1,
+  "parens": [
+   1,
+   1
+  ],
+  "doubledParen": false,
+  "greetingNamed": true,
+  "lines": 5,
+  "shape": [
+   "Quick confirm for E2E_TEST_ Mom's 80th (copy)",
+   "Hi <helper> — checking in before Thursday, December 17.",
+   "You're on for:"
+  ],
+  "sends": 0,
+  "errs": 0,
+  "caught": 0
+ },
+ {
+  "w": 1194,
+  "ok": true,
+  "build": "c12f8636",
+  "nameCount": 1,
+  "copyCount": 1,
+  "dateCount": 1,
+  "parens": [
+   1,
+   1
+  ],
+  "doubledParen": false,
+  "greetingNamed": true,
+  "lines": 5,
+  "shape": [
+   "Quick confirm for E2E_TEST_ Mom's 80th (copy)",
+   "Hi <helper> — checking in before Thursday, December 17.",
+   "You're on for:"
+  ],
+  "sends": 0,
+  "errs": 0,
+  "caught": 0
+ }
+]
