@@ -1,12 +1,20 @@
 [
   {
     "date": "2026-12-06",
-    "through": "v2026.12.06.3",
+    "through": "v2026.12.06.99",
     "headline": "Colors in the light theme are easier to read",
     "bullets": [
       "Done, Needs you and other status words now sit on a solid colored chip, in light and dark, so they read clearly on any background. Budget totals and the letter beside each shopping group are no longer blue, so they don’t look like links.",
       "Every progress bar, dot and check uses the same green. The part your next step is about is marked in blue with a small arrow under it, on your phone, iPad and in the sidebar.",
       "The note that says something was checked off, like “Drinks checked off — all 3.”, is now easy to read in light, in a lighter green, and its Undo looks like a button. When it shows, the page moves up to make room, so it no longer hides what was just above the bottom bar."
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "through": "v2026.12.06.3",
+    "headline": "Helper messages say each thing once",
+    "bullets": [
+      "A message to a helper now names your event once. On a copied plan it said “(copy)” twice, with the date in a second set of parentheses right after it. “Draft everyone’s part today” names the event once too."
     ]
   },
   {

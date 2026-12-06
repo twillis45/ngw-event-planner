@@ -11,6 +11,8 @@ import { previewUrl } from './deployBase.mjs';
 const SELF_PINNED = [
   // Its own viewports, 390x844, 834x1194 and 1194x834, dark and light (status reads in solid chips, owner option B, 12/5/2026).
   '**/statusReadsInSolidChips.spec.mjs',
+  // Its own viewport, 390x844 (a helper message says each thing once, owner live check 12/5/2026).
+  '**/aHelperMessageSaysEachThingOnce.spec.mjs',
   // Its own viewports, 390x844 and 1194x834 (done looks done, owner notes 12/5/2026, batch A).
   '**/doneLooksDone.spec.mjs',
   // Its own viewports, 390x844, 834x1194 and 1194x834 (the reasons list, owner 12/5/2026, batch A).
