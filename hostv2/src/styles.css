@@ -3145,8 +3145,8 @@ button:disabled, .cta:disabled{ pointer-events:none; }
    necessarily darker than --ok's TEXT greens (which fail behind white in dark
    mode), so it can't collapse into --ok. Defined once here; the dark-invite rule
    below no longer re-declares it (base rule already applies in both modes). */
-.inv2-sheet .chip[aria-pressed="true"], .inv2-sheet .chip[aria-checked="true"]{ background:#3E7A5A; border-color:#3E7A5A; color:#fff;
-  box-shadow:0 3px 10px rgba(62,122,90,.35); }
+.inv2-sheet .chip[aria-pressed="true"], .inv2-sheet .chip[aria-checked="true"]{ background:var(--inv-picked); border-color:var(--inv-picked); color:var(--inv-picked-ink);
+  box-shadow:0 3px 10px color-mix(in srgb, var(--inv-picked) 35%, transparent); }
 .inv2-dark .inv2-sheet .chip{ background:#22262b; border-color:rgba(255,244,224,.14); color:#ece5d8;
   box-shadow:inset 0 1px 0 rgba(255,246,230,.08), inset 0 -1px 1px rgba(0,0,0,.5); }
 /* The selected fill (the green above) is restated once more, after every
@@ -10673,11 +10673,12 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
    green. Just fix it."). The palettes (11/24/2026) gave the light card's chips
    a more specific rule than the selected green, so on every palette and paper a
    picked reply or meal kept the unpicked fill (the dark invite had the same
-   bug on 11/11). The selected green, white words at 5.07:1, is restated here,
+   bug on 11/11). The selected green (--inv-picked, theme.js), white words at
+   5.07:1, is restated here,
    after every look's chip and outline rule, so it wins on all of them.
    Guarded by e2e/aPickedReplyShowsOnEveryInvite.spec.mjs. */
 .inv2 .inv2-sheet .chips .chip.chip:is([aria-pressed="true"], [aria-checked="true"]){
-  background:#3E7A5A; border-color:#3E7A5A; color:#fff; }
+  background:var(--inv-picked); border-color:var(--inv-picked); color:var(--inv-picked-ink); }
 .inv2 .inv2-sheet[data-metal="silver"] :focus-visible, .inv2 .inv2-sheet[data-metal="rose"] :focus-visible,
 .inv2 .inv2-sheet[data-metal="silver"] .field:focus, .inv2 .inv2-sheet[data-metal="rose"] .field:focus{ outline-color:var(--hue); }
 @media (forced-colors:active){
