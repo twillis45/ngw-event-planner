@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-06",
+    "through": "v2026.12.06.99",
+    "headline": "One count of what’s handled",
+    "bullets": [
+      "When you come back to a plan, the line under the headline, “1 more handled since you were here,” now always shows the same count as the progress bar. If your plan changes while it’s open, from another device or another tab, both update together, so the bar can no longer say “All 8 handled” over “7 of 8 now.”"
+    ]
+  },
+  {
+    "date": "2026-12-06",
     "through": "v2026.12.06.2",
     "headline": "Finished things look finished",
     "bullets": [

@@ -6367,18 +6367,37 @@ export default function HostShellV2() {
         // what the board actually leads with (post-snooze, post-worry-split).
         queue[0] && queue[0].title,
         phaseCues && phaseCues.nextCue && phaseCues.nextCue.label)) {
-        // #3 activation: on a real return, carry the readiness fraction NOW and
-        // the delta since last visit — the "you moved N forward" momentum reward
-        // that no always-on tile shows. Pure exposure of the phaseCues ledger.
-        if (planTotal > 0) {
-          n.readyNow = { done: planDone, total: planTotal };
-          const prevDone = prev && prev.ready ? Number(prev.ready.done) : null;
-          n.readyDelta = (prevDone != null && Number.isFinite(prevDone)) ? (planDone - prevDone) : null;
-        }
+        // #3 activation: on a real return, the "you moved N forward" momentum
+        // reward that no always-on tile shows. ONE HANDLED COUNT (owner's phone,
+        // 12/6/2026): this kept a COPY of the count, taken once at mount, so when
+        // the plan moved after it (an edit arriving from another device, the
+        // regional prices settling the budget part) the ribbon said "All 8
+        // handled" over "7 of 8 now". Only the BASELINE (the count she last saw)
+        // is kept here; the count now and the delta are read at render from
+        // planParts, the ribbon's own reader (returnProgress below).
+        const prevDone = prev && prev.ready ? Number(prev.ready.done) : null;
+        n.readyBefore = (prevDone != null && Number.isFinite(prevDone)) ? prevDone : null;
         setReturnLine(n);
       } else setReturnLine(null);
     } catch { setReturnLine(null); }
   }, [event.id, welcome]); // eslint-disable-line react-hooks/exhaustive-deps
+  // THE BASELINE IS THE RIBBON'S COUNT TOO (12/6/2026). The snapshot above is
+  // built by buildReturnSnapshot, which counts the ledger without the price
+  // context the ribbon counts it with, and only at mount. Restamp its `ready`
+  // from planParts whenever the count moves while she is here, so the next
+  // "since you were here" starts from the number she actually saw. Declared
+  // after the read above, so this visit's baseline is read before it is
+  // restamped. Same welcome gate as the writer above.
+  useEffect(() => {
+    if (welcome || !(planTotal > 0)) return;
+    const snap = readReturnSnapshot(event.id);
+    if (snap) writeReturnSnapshot(event.id, { ...snap, ready: { done: planDone, total: planTotal } });
+  }, [event.id, welcome, planDone, planTotal]);
+  // The return line's count, live: the ribbon's done and total, and how many
+  // more than she saw last time. Null when there is no baseline.
+  const returnProgress = (returnLine && returnLine.readyBefore != null && planTotal > 0)
+    ? { done: planDone, total: planTotal, delta: planDone - returnLine.readyBefore }
+    : null;
 
   const [lens, setLens] = useState('all');
   const lensSet = [...new Set(queue.map(a => DOMAIN_LENS[a.domain] || 'Plan'))];
@@ -14133,9 +14152,9 @@ export default function HostShellV2() {
                 // the part no always-on tile can tell you. Falls back to the narration when
                 // there's no delta yet. Stays quiet: never a second loud thing, gone next
                 // render. Real returnLine data (deriveReturnNarration), invents nothing.
-                const hasDelta = returnLine.readyNow && returnLine.readyDelta > 0;
+                const hasDelta = !!returnProgress && returnProgress.delta > 0;
                 const text = hasDelta
-                  ? `${returnLine.readyDelta} more handled since you were here · ${returnLine.readyNow.done} of ${returnLine.readyNow.total} now`
+                  ? `${returnProgress.delta} more handled since you were here · ${returnProgress.done} of ${returnProgress.total} now`
                   : returnLine.line;
                 if (!text) return null;
                 return (
@@ -14151,9 +14170,9 @@ export default function HostShellV2() {
                   <span className="t" style={{ display: 'block', color: 'var(--steel-soft)', fontWeight: 550, fontSize: 'var(--t-row-sub)' }}>{returnLine.line}
                     {returnLine.route ? <span className="chev" aria-hidden="true" style={{ position: 'static', color: 'var(--faint)' }}>›</span> : null}
                   </span>
-                  {returnLine.readyNow && returnLine.readyDelta > 0 && (
+                  {returnProgress && returnProgress.delta > 0 && (
                     <span className="t" style={{ display: 'block', marginTop: 2, color: 'var(--ink-soft)', fontWeight: 600, fontSize: 'var(--t-row-sub)' }}>
-                      {returnLine.readyDelta} more handled since you were last here — {returnLine.readyNow.done} of {returnLine.readyNow.total} now.
+                      {returnProgress.delta} more handled since you were last here — {returnProgress.done} of {returnProgress.total} now.
                     </span>
                   )}
                 </button>
