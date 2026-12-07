@@ -1,0 +1,195 @@
+{
+ "errs": [],
+ "sends": 0,
+ "runs": {
+  "@390": {
+   "month": {
+    "cells": 35,
+    "heights": [
+     48
+    ],
+    "wordyCells": 4,
+    "wordyExample": [
+     "2026-12-04: 4Decide on the menu with everyone’s allergies and the two dishes the f",
+     "2026-12-07: 7+1Call the rental company about the forty folding chairs and the two "
+    ],
+    "numTopSpreadPx": 0,
+    "dots": 1,
+    "picked": {
+     "text": "Monday, December 7 Call the rental company about the forty folding chairs and the two long banquet tables for the backyard Confirm the final headcount with the caterer, the vegetarian plates and when the warming trays ar"
+    },
+    "ellipsis": 0
+   },
+   "doneMonth": {
+    "fold": null,
+    "items": [
+     {
+      "t": "Borrow the chairs",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": true,
+      "itemDone": true
+     },
+     {
+      "t": "Buy the candles",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": true,
+      "itemDone": true
+     },
+     {
+      "t": "Iron the tablecloth",
+      "present": true,
+      "visible": false,
+      "struckName": false,
+      "struckAny": false,
+      "itemDone": false
+     },
+     {
+      "t": "Polish the silver",
+      "present": true,
+      "visible": false,
+      "struckName": false,
+      "struckAny": false,
+      "itemDone": false
+     }
+    ]
+   },
+   "weekView": "Your plan by date 2 this week 30 days to go. Today Week Month + Add a date No date yet · 1 Clear courses into the staged bus tub (don't wash mid-party) › ‹ Dec 6 – 12, 2026 › Sun Dec 6 Nothing due Mon",
+   "doneWeek": {
+    "fold": null,
+    "items": [
+     {
+      "t": "Borrow the chairs",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": true,
+      "itemDone": true
+     },
+     {
+      "t": "Buy the candles",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": true,
+      "itemDone": true
+     },
+     {
+      "t": "Iron the tablecloth",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": false,
+      "itemDone": false
+     },
+     {
+      "t": "Polish the silver",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": false,
+      "itemDone": false
+     }
+    ]
+   }
+  },
+  "@1194": {
+   "month": {
+    "cells": 35,
+    "heights": [
+     72,
+     74
+    ],
+    "wordyCells": 4,
+    "wordyExample": [
+     "2026-12-04: 4Decide on the menu with everyone’s allergies and the two dishes the f",
+     "2026-12-07: 7+1Call the rental company about the forty folding chairs and the two "
+    ],
+    "numTopSpreadPx": 0,
+    "dots": 1,
+    "picked": {
+     "text": "Monday, December 7 Call the rental company about the forty folding chairs and the two long banquet tables for the backyard Confirm the final headcount with the caterer, the vegetarian plates and when the warming trays ar"
+    },
+    "ellipsis": 6
+   },
+   "doneMonth": {
+    "fold": null,
+    "items": [
+     {
+      "t": "Borrow the chairs",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": true,
+      "itemDone": true
+     },
+     {
+      "t": "Buy the candles",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": true,
+      "itemDone": true
+     },
+     {
+      "t": "Iron the tablecloth",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": false,
+      "itemDone": false
+     },
+     {
+      "t": "Polish the silver",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": false,
+      "itemDone": false
+     }
+    ]
+   },
+   "weekView": "Your plan by date 2 this week 30 days to go. Today Week Month + Add a date No date yet · 1 Clear courses into the staged bus tub (don't wash mid-party) › ‹ Dec 6 – 12, 2026 › Sun Dec 6 Nothing due Mon",
+   "doneWeek": {
+    "fold": null,
+    "items": [
+     {
+      "t": "Borrow the chairs",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": true,
+      "itemDone": true
+     },
+     {
+      "t": "Buy the candles",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": true,
+      "itemDone": true
+     },
+     {
+      "t": "Iron the tablecloth",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": false,
+      "itemDone": false
+     },
+     {
+      "t": "Polish the silver",
+      "present": true,
+      "visible": true,
+      "struckName": false,
+      "struckAny": false,
+      "itemDone": false
+     }
+    ]
+   }
+  }
+ }
+}
