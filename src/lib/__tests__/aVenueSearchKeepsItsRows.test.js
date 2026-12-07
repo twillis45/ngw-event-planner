@@ -10,7 +10,7 @@ import { placeZip } from '../placeZip';
 import { setVenue, venueFor } from '../venueFor';
 import { typedPlaceEdit, typedAddressFields } from '../typedPlaceEdit';
 import { townFieldsToPersist } from '../townFieldsToPersist';
-import { stateThenZip } from '../cityText';
+import { readState } from '../cityText';
 
 const ROW = {
   name: '', display_name: '100, Example Ln, Annapolis, Anne Arundel County, Maryland, 21401, United States',
@@ -152,12 +152,13 @@ describe('a typed "Md" is Maryland, with and without a ZIP', () => {
     expect(townFieldsToPersist(WITHOUT)).toMatchObject({ venueAddress: '8100 Example Way', venueCity: 'Greenbelt', venueState: 'MD' });
   });
   test('"<State> <ZIP>" reads a capitalized code after a comma', () => {
-    expect(stateThenZip(WITH)).toMatchObject({ zip: '20770', state: 'MD' });
+    expect(readState(WITH)).toMatchObject({ zip: '20770', code: 'MD' });
   });
   test('an ordinary word is still not a state', () => {
-    expect(stateThenZip('Example Hall in 46201')).toBeNull();
-    expect(stateThenZip('Example Hall, in 46201')).toBeNull();
-    expect(stateThenZip('Hall, Or 46201')).toBeNull();
+    // The full policy table is oneReaderForTheState.test.js: a code that is also
+    // a word counts only after a comma ("Hall, in 46201" is Indiana by the owner's rule).
+    expect(readState('Example Hall in 46201')).toBeNull();
+    expect(readState('Example Hall Or 46201')).toBeNull();
   });
   test('an address typed on the Venue sheet keeps its ZIP, state and town', () => {
     expect(typedAddressFields(WITH)).toMatchObject({ venueZip: '20770', venueState: 'MD', venueCity: 'Greenbelt' });

@@ -6,14 +6,15 @@
 // nothing is ever filtered out.
 import { venueFor } from './venueFor';
 import { placeZip } from './placeZip';
-import { US_STATE_NAME_TO_ABBR } from './cityText';
+import { readState } from './cityText';
 
 /** Two-letter state the event already holds, or '' when it holds none.
  *  Read through venueFor, the one venue reader (venueSourceProof). */
 export function knownStateCode(ev) {
   if (!ev) return '';
-  const st = String(venueFor(ev).state || '').trim();
-  return /^[A-Za-z]{2}$/.test(st) ? st.toUpperCase() : '';
+  // A stored state is a field, not prose: any case of its code is the code.
+  const hit = readState(String(venueFor(ev).state || '').trim().toUpperCase(), { position: 'whole' });
+  return hit ? hit.code : '';
 }
 
 /** Stable: suggestions in `stateCode` first, everything else in provider order. */
@@ -44,7 +45,7 @@ export function nominatimToSuggestion(x) {
   const iso = String(a['ISO3166-2-lvl4'] || '');
   // A row without the ISO code still names its state: read the code from the name.
   const stateCode = STATE_ISO.test(iso) ? iso.slice(3)
-    : (US_STATE_NAME_TO_ABBR[String(a.state || '').trim().toLowerCase()] || '');
+    : ((readState(a.state, { position: 'whole' }) || {}).code || '');
   const street = [a.house_number, a.road].map((p) => String(p || '').trim()).filter(Boolean).join(' ');
   const zip = placeZip({ geo: x });
   // A named place (a hall, a park) keeps its name; an address has none.

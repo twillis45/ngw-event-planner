@@ -7,7 +7,7 @@
 // food-plan audit). Structured city/state first, then the picked metro, then
 // free-text venue, then the host's remembered home city. Empty when truly
 // unknown — never a fabricated location.
-import { isPlausibleCityText } from './cityText';
+import { isPlausibleCityText, US_STATES } from './cityText';
 import { METRO_MARKETS } from './vendorEstimator';
 import { marketFor } from './marketFor';
 
@@ -28,7 +28,8 @@ export const METRO_GEO = {
   stl: { city: 'St. Louis', state: 'MO' },
 };
 
-export const US_STATES = ['AL','AK','AZ','AR','CA','CO','CT','DE','DC','FL','GA','HI','ID','IL','IN','IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT','VT','VA','WA','WV','WI','WY'];
+// US_STATES lives in cityText with the one state table; re-exported for the callers that import it from here.
+export { US_STATES };
 
 // Best "City, ST" string for an event, for weather geocoding: structured city/state
 // first, then the picked metro, then free-text venue. Empty when truly unknown.

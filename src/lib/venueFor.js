@@ -12,7 +12,7 @@
 // raw field reads outside this module are the bug class venueSourceProof exists
 // to catch. (App.js is freeze-exempt until CRA deletion — its raw reads are
 // grandfathered, not sanctioned.)
-import { isPlausibleCityText, parseVenueLocation, splitTrailingPlace } from './cityText';
+import { isPlausibleCityText, parseVenueLocation, readState, splitTrailingPlace } from './cityText';
 import { placeZip } from './placeZip';
 
 const STREET_LINE = /^\d{1,6}[a-z]?\s+(?:[a-z0-9.'-]+\s+){0,4}(st|street|rd|road|ave|avenue|blvd|boulevard|ln|lane|dr|drive|way|ct|court|pl|place|pkwy|parkway|hwy|highway|cir|circle|ter|terrace|trl|trail|pike|sq|square)\b\.?/i;
@@ -381,7 +381,8 @@ const streetKey = (x) => String(x || '').toLowerCase().split(',')[0]
 // end of her line wins.
 function resolvedAddressParts(cur, r, typed) {
   const street = String(r.street).trim();
-  const state = /^[A-Z]{2}$/.test(String(r.stateCode || '')) ? r.stateCode : '';
+  const stateHit = readState(r.stateCode, { position: 'whole' });
+  const state = stateHit ? stateHit.code : '';
   const before = venueFor(cur);
   // A lookup that names no town keeps the town the event already has, when it
   // is in the same state: the host's own answer, not a guess.

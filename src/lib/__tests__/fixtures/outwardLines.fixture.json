@@ -460,5 +460,50 @@
    "host": "",
    "diets": {}
   }
+ },
+ {
+  "id": "state-written-md-dot",
+  "event": {
+   "venue": "Greenbelt, Md.",
+   "date": "2027-06-12"
+  },
+  "expect": {
+   "line": "Greenbelt, MD",
+   "town": "Greenbelt, MD",
+   "isHome": false,
+   "days": "Saturday, June 12",
+   "host": "",
+   "diets": {}
+  }
+ },
+ {
+  "id": "state-written-ap-penn",
+  "event": {
+   "venue": "Example Hall, Pittsburgh, Penn.",
+   "date": "2027-06-12"
+  },
+  "expect": {
+   "line": "Example Hall \u00b7 Pittsburgh, PA",
+   "town": "Pittsburgh, PA",
+   "isHome": false,
+   "days": "Saturday, June 12",
+   "host": "",
+   "diets": {}
+  }
+ },
+ {
+  "id": "state-written-dc-dots",
+  "event": {
+   "venue": "Washington, D.C.",
+   "date": "2027-06-12"
+  },
+  "expect": {
+   "line": "Washington, DC",
+   "town": "Washington, DC",
+   "isHome": false,
+   "days": "Saturday, June 12",
+   "host": "",
+   "diets": {}
+  }
  }
 ]

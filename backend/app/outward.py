@@ -143,12 +143,7 @@ def time_line(ev: dict) -> str:
 
 
 # ── where (cityText + venueFor) ──────────────────────────────────────────────
-_STATES = {
-    "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "DC", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS",
-    "KY", "LA", "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC",
-    "ND", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY",
-}
-_STATE_FULL = {
+STATE_FULL = {
     "AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "CA": "California", "CO": "Colorado",
     "CT": "Connecticut", "DE": "Delaware", "DC": "District of Columbia", "FL": "Florida", "GA": "Georgia",
     "HI": "Hawaii", "ID": "Idaho", "IL": "Illinois", "IN": "Indiana", "IA": "Iowa", "KS": "Kansas",
@@ -160,7 +155,46 @@ _STATE_FULL = {
     "TN": "Tennessee", "TX": "Texas", "UT": "Utah", "VT": "Vermont", "VA": "Virginia", "WA": "Washington",
     "WV": "West Virginia", "WI": "Wisconsin", "WY": "Wyoming",
 }
-_STATE_BY_NAME = {v.lower(): k for k, v in _STATE_FULL.items()}
+_STATES = set(STATE_FULL)
+_STATE_BY_NAME = {v.lower(): k for k, v in STATE_FULL.items()}
+
+# The state slot of "City, ST" is src/lib/cityText.js readState (position "end",
+# a comma before the state), ported for the one place the server reads it. The
+# forms are the same: a full name or a code in any case, the territories, the AP
+# forms ("Penn.", "Calif.") and the dotted letters AP writes ("N.Y.", "D.C.").
+# After a comma a code that is also a word ("in", "or") counts too. "M.D." is a
+# doctor, not Maryland: dotted letters count only for the codes in _AP_DOTTED.
+_TERRITORIES = {
+    "puerto rico": "PR", "guam": "GU", "virgin islands": "VI", "u.s. virgin islands": "VI",
+    "american samoa": "AS", "northern mariana islands": "MP",
+}
+_NAME_KEY = {re.sub(r"[.\s]", "", k): v for k, v in {**_STATE_BY_NAME, **_TERRITORIES}.items()}
+_AP_FORMS = {
+    "ala": "AL", "ariz": "AZ", "ark": "AR", "calif": "CA", "colo": "CO", "conn": "CT", "del": "DE",
+    "fla": "FL", "ill": "IL", "ind": "IN", "kan": "KS", "kans": "KS", "mass": "MA", "mich": "MI",
+    "minn": "MN", "miss": "MS", "mont": "MT", "neb": "NE", "nebr": "NE", "nev": "NV", "okla": "OK",
+    "ore": "OR", "penn": "PA", "tenn": "TN", "tex": "TX", "wash": "WA", "wis": "WI", "wisc": "WI",
+    "wyo": "WY", "wva": "WV",
+}
+_AP_DOTTED = {"dc", "nh", "nj", "nm", "ny", "nc", "nd", "ri", "sc", "sd", "wva"}
+_TERRITORY_CODES = set(_TERRITORIES.values())
+
+
+def _state_after_comma(raw):
+    """The state code a whole "City, <raw>" slot names, or None."""
+    raw = raw.strip()
+    key = re.sub(r"[.\s]", "", raw.lower())
+    if key in _NAME_KEY:
+        return _NAME_KEY[key]
+    if re.search(r"\s", raw):  # only a full name may span words
+        return None
+    dotted = bool(re.search(r"[A-Za-z]\.", re.sub(r"\.$", "", raw)))
+    if key in _AP_FORMS:
+        return None if dotted and key != "wva" else _AP_FORMS[key]
+    code = key.upper()
+    if len(key) != 2 or (code not in _STATES and code not in _TERRITORY_CODES):
+        return None
+    return code if not dotted or key in _AP_DOTTED else None
 
 _STREET_LINE = re.compile(
     r"^\d{1,6}[a-z]?\s+(?:[a-z0-9.'-]+\s+){0,4}(st|street|rd|road|ave|avenue|blvd|boulevard|ln|lane|dr|drive|way|"
@@ -194,11 +228,8 @@ def _parse_location(v):
     city, state_raw = m.group(1).strip(), m.group(2).strip()
     if not _plausible_city(city):
         return None
-    if state_raw.upper() in _STATES:
-        return {"city": city, "state": state_raw.upper()}
-    if state_raw.lower() in _STATE_BY_NAME:
-        return {"city": city, "state": _STATE_BY_NAME[state_raw.lower()]}
-    return None
+    state = _state_after_comma(state_raw)
+    return {"city": city, "state": state} if state else None
 
 
 def _split_trailing_place(v):
@@ -231,7 +262,7 @@ def _with_missing_parts(line, city, state, zip_):
     out = str(line).strip()
     if city and not _carries(out, city):
         out += f", {city}"
-    if state and not _carries(out, state) and not _carries(out, _STATE_FULL.get(state, "")):
+    if state and not _carries(out, state) and not _carries(out, STATE_FULL.get(state, "")):
         out += f", {state}"
     if zip_ and not _carries(out, zip_):
         out += f" {zip_}"
