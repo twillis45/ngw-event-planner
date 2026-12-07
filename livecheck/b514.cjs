@@ -74,6 +74,8 @@ const doneRead = (cal, names) => cal.evaluate((root, names) => {
         const cell = await toDay(cal, dateIn(2)); await cell.click({ timeout: 5000 }).catch((e) => { r.pickErr = String(e.message).split('\n')[0]; }); await p.waitForTimeout(800);
         r.doneMonth = await doneRead(cal, ['Borrow the chairs', 'Buy the candles', 'Iron the tablecloth', 'Polish the silver']);
         await p.screenshot({ path: `${OUT}/M-done-picked-${w}.png` });
+        { const f = cal.locator('[data-cal-done-fold]').first(); if (await f.count()) { const bx = await f.boundingBox(); r.foldTapPx = bx ? [Math.round(bx.width), Math.round(bx.height)] : null; await f.click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(600);
+          r.doneMonthOpen = await doneRead(cal, ['Borrow the chairs', 'Buy the candles', 'Iron the tablecloth', 'Polish the silver']); await p.screenshot({ path: `${OUT}/M-done-open-${w}.png` }); } }
       } catch (e) { r.doneMonthErr = String(e.message).split('\n')[0].slice(0, 140); } await ctx.close(); }
     // M3 DONE plan, Week (step forward until the day two days out is in view)
     { const { ctx, p, cal } = await boot(b, vp, DONE, 'week'); try {
@@ -81,6 +83,8 @@ const doneRead = (cal, names) => cal.evaluate((root, names) => {
         for (let i = 0; i < 2 && !(await cal.getByText('Iron the tablecloth').count()); i++) await cal.getByRole('button', { name: /Next week/ }).click().catch(() => {});
         r.doneWeek = await doneRead(cal, ['Borrow the chairs', 'Buy the candles', 'Iron the tablecloth', 'Polish the silver']);
         await p.screenshot({ path: `${OUT}/W-done-${w}.png`, fullPage: false });
+        { const f = cal.locator('[data-cal-done-fold]').first(); if (await f.count()) { await f.click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(600);
+          r.doneWeekOpen = await doneRead(cal, ['Borrow the chairs', 'Buy the candles', 'Iron the tablecloth', 'Polish the silver']); await p.screenshot({ path: `${OUT}/W-done-open-${w}.png` }); } }
       } catch (e) { r.doneWeekErr = String(e.message).split('\n')[0].slice(0, 140); } await ctx.close(); }
     console.log(at, JSON.stringify(r).slice(0, 2200));
   }
