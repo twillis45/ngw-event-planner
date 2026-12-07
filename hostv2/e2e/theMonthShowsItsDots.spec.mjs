@@ -1,8 +1,9 @@
 // ─── THE MONTH SHOWS ITS DOTS (owner, 11/29/2026: the calendar renders
 // approved, "what the dots mean") ──────────────────────────────────────────
 // A day in Month shows one dot per thing due, up to three, then "+N"; amber is
-// late and is never the one hidden in +N (lib/planCalendar monthDayMarks). On
-// an iPad each day names its first two items; a phone's narrow cells don't.
+// late and is never the one hidden in +N (lib/planCalendar monthDayMarks). No
+// day names its items, on a phone or an iPad: tap a day to see its items in
+// full below the month (owner, 12/6/2026, option C; theMonthListsThePickedDay).
 // Made-up plan.
 import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
 
@@ -56,13 +57,17 @@ test('three dots then +N; late is amber; a phone names nothing — 390x844', asy
   expect(n).toBeGreaterThanOrEqual(4);
   await expect(busy.locator('.cal-mdot')).toHaveCount(3);
   await expect(busy.locator('.cal-more')).toHaveText(`+${n - 3}`);
-  await expect(busy.locator('.cal-names')).toBeHidden();
+  await expect(busy.locator('.cal-names')).toHaveCount(0);
 });
 
-test('on an iPad each day names its first two items — 1194x834', async ({ page }) => {
+test('on an iPad each day shows dots; tap it to see its items in full below the month — 1194x834', async ({ page }) => {
   const cal = await boot(page, 1194, 834);
   const busy = await cellFor(cal, dateIn(2));
-  const names = busy.locator('.cal-names span');
-  await expect(names).toHaveCount(2);
-  await expect(busy.locator('.cal-names')).toBeVisible();
+  await expect(busy.locator('.cal-mdot')).toHaveCount(3);
+  await expect(busy.locator('.cal-names')).toHaveCount(0);
+  for (const t of ['Borrow the chairs', 'Buy the candles']) await expect(busy).not.toContainText(t);
+  await busy.click();
+  for (const t of ['Borrow the chairs', 'Buy the candles', 'Iron the tablecloth', 'Polish the silver']) {
+    await expect(cal.locator('[data-cal-picked]')).toContainText(t);
+  }
 });
