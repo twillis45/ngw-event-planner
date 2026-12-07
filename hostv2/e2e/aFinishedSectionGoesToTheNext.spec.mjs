@@ -159,7 +159,13 @@ for (const vp of SIZES) {
       await expect(sheet).toBeVisible();
       await page.keyboard.press('Escape');
       await expect(partPage(page, 'venue')).toHaveCount(0);
-      await expect(line(page)).toContainText('Venue is done.');
+      // The next open section here is Guests (no one has a seat yet), whose
+      // kit draws its own status line.
+      const done = page.locator('[data-guests-kit] [data-done]');
+      await expect(done).toContainText('Venue is done.');
+      // Undo returns her to the Venue page she finished.
+      await done.getByRole('button', { name: 'Undo' }).click();
+      await expect(partPage(page, 'venue')).toBeVisible();
     });
 
     test('a call made on its card over the page closes the card and moves on', async ({ page }) => {

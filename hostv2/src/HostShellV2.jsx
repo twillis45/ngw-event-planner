@@ -7244,7 +7244,7 @@ export default function HostShellV2() {
   })();
   const sectionSeenRef = useRef({ k: null, status: null });
   // The page she was on when a sheet opened over it, its state then, and the sheet.
-  const underSheetRef = useRef({ k: null, status: null, kind: null });
+  const underSheetRef = useRef({ k: null, status: null, kind: null, at: 0 });
   useEffect(() => {
     // Read after the render: the rows' statuses use values declared further down.
     const onSectionRows = onSection ? planRowsInOrder() : null;
@@ -7271,13 +7271,17 @@ export default function HostShellV2() {
     // other sheet while she is still on the section (partsUnder / partsBeside).
     if (sheet && !partsKitPage) {
       // Remember the sheet over the page (the page itself was recorded before it opened).
-      if (!under.kind) underSheetRef.current = { ...under, kind: sheet.kind || null };
+      if (!under.kind) underSheetRef.current = { ...under, kind: sheet.kind || null, at: Date.now() };
     } else {
-      underSheetRef.current = { k: onSection, status: onSectionStatus, kind: null };
+      underSheetRef.current = { k: onSection, status: onSectionStatus, kind: null, at: 0 };
       const crossSection = under.kind && under.kind !== under.k && Object.prototype.hasOwnProperty.call(SECTION_PAGE, under.kind);
-      if (crossSection && onSection && under.k === onSection && under.status !== 'done' && onSectionStatus === 'done') {
+      // Only her own edit on that sheet finished it: a synced change never moves her.
+      const mine = lastUndoRef.current && lastUndoRef.current.eventId === eventId && lastUndoRef.current.at >= under.at;
+      if (crossSection && mine && onSection && under.k === onSection && under.status !== 'done' && onSectionStatus === 'done') {
+        // Undo returns to the page she finished (she is on it now).
+        const page = sheetNowRef.current;
         const prior = toastActionRef.current;
-        moveOn(onSectionRows || [], () => { try { if (prior && prior.fn) prior.fn(); } finally { setSheet(null); } });
+        moveOn(onSectionRows || [], () => { try { if (prior && prior.fn) prior.fn(); } finally { setSheet(page || null); } });
         return;
       }
     }
