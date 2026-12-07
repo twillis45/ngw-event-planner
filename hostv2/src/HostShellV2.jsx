@@ -7243,12 +7243,44 @@ export default function HostShellV2() {
     return page ? SECTION_OF_PAGE[page] || null : null;
   })();
   const sectionSeenRef = useRef({ k: null, status: null });
+  // The page she was on when a sheet opened over it, its state then, and the sheet.
+  const underSheetRef = useRef({ k: null, status: null, kind: null });
   useEffect(() => {
     // Read after the render: the rows' statuses use values declared further down.
     const onSectionRows = onSection ? planRowsInOrder() : null;
     const onSectionStatus = onSectionRows ? ((onSectionRows.find((r) => r.k === onSection) || {}).status || null) : null;
     const prev = sectionSeenRef.current;
     sectionSeenRef.current = { k: onSection, status: onSectionStatus };
+    // Moves her on from the section she finished: the next open one, or Your plan.
+    const moveOn = (rows, undo) => {
+      const fin = rows.find((r) => r.k === onSection);
+      const nextK = nextOpenSection(rows, onSection);
+      if (nextK) {
+        const r = rows.find((x) => x.k === nextK);
+        if (r && r.part) openPart(r.part); else goToSection(nextK);
+      } else goShellTab('plan');
+      toast('✓ ' + (fin ? fin.label : 'That section') + ' is done.', { label: 'Undo', fn: undo }, 'ok');
+    };
+    // FINISHED ON ANOTHER SECTION'S SHEET, MOVED ON WHEN IT CLOSES (owner,
+    // 12/7/2026, "Option A"). Venue's last step is answered on Space, seats &
+    // helpers. The record keeps that sheet open with its result (the rule
+    // below); closing it, back onto the finished page, moves her on. A sheet of
+    // the page's own section (Your money's) still closes back to its page.
+    const under = underSheetRef.current;
+    // A part page is itself the `sheet` (partsKitPage); a sheet OVER it is any
+    // other sheet while she is still on the section (partsUnder / partsBeside).
+    if (sheet && !partsKitPage) {
+      // Remember the sheet over the page (the page itself was recorded before it opened).
+      if (!under.kind) underSheetRef.current = { ...under, kind: sheet.kind || null };
+    } else {
+      underSheetRef.current = { k: onSection, status: onSectionStatus, kind: null };
+      const crossSection = under.kind && under.kind !== under.k && Object.prototype.hasOwnProperty.call(SECTION_PAGE, under.kind);
+      if (crossSection && onSection && under.k === onSection && under.status !== 'done' && onSectionStatus === 'done') {
+        const prior = toastActionRef.current;
+        moveOn(onSectionRows || [], () => { try { if (prior && prior.fn) prior.fn(); } finally { setSheet(null); } });
+        return;
+      }
+    }
     // Only a change seen while she stays on the section: not the opening of one.
     if (!onSection || prev.k !== onSection || prev.status === 'done' || onSectionStatus !== 'done') return;
     // Only her own edit (patchEvent's last undoable write, just now): a reply or
@@ -7263,20 +7295,17 @@ export default function HostShellV2() {
     // closing it is back one level, to the page. What moves her: an edit on the
     // section's page itself, or a step checked or a call chosen (the section's
     // own items) on a card or list over it.
-    if (last.inSheet && !last.settles) return;
-    const rows = onSectionRows || [];
-    const fin = rows.find((r) => r.k === onSection);
-    const nextK = nextOpenSection(rows, onSection);
+    if (last.inSheet && !last.settles) {
+      // A sheet that is ANOTHER SECTION's own (Space over Venue) moves her on when
+      // it closes (above); the section's own sheets (Your money's, Food's lists)
+      // keep the close-back-to-the-page rule.
+      return;
+    }
     // Undo returns to the page she finished (a card returns to its page).
     const cur = sheetNowRef.current;
     const back = cur && cur.legacy && cur.from ? cur.from : cur;
     const prior = toastActionRef.current;
-    const undo = () => { try { if (prior && prior.fn) prior.fn(); } finally { setSheet(back || null); } };
-    if (nextK) {
-      const r = rows.find((x) => x.k === nextK);
-      if (r && r.part) openPart(r.part); else goToSection(nextK);
-    } else goShellTab('plan');
-    toast('✓ ' + (fin ? fin.label : 'That section') + ' is done.', { label: 'Undo', fn: undo }, 'ok');
+    moveOn(onSectionRows || [], () => { try { if (prior && prior.fn) prior.fn(); } finally { setSheet(back || null); } });
   });
   // The calendar's own sheets (a step, a date of her own, "Add a date") are the
   // same kit Sheet, so Back closes them first too (live check of #358: it closed
