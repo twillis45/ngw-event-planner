@@ -399,7 +399,8 @@ import { BAR_COVER_ID } from '@app/lib/playbooks/cashBarCover';
 import { CATERED_COURSE_ID } from '@app/lib/playbooks/cateredCourse';
 import { SPONSOR_TYPES, sponsorsOf, sponsorTotals, addSponsor, markSponsor, draftSponsorAsk, draftSponsorReport } from '@app/lib/sponsors';
 import { detectCoupleNames } from '@app/lib/guestSplit';
-import { knownStateCode, preferState, nominatimToSuggestion } from '@app/lib/addressSuggest';
+import { knownStateCode, preferState, keepPickAfterEdit } from '@app/lib/addressSuggest';
+import { nominatimSuggestions, latestOnly, LOOKUP_FAILED } from '@app/lib/addressLookup';
 import { aOccasion } from '@app/lib/occasionWords';
 import { stepToggleEdit } from '@app/lib/stepToggle';
 import { voiceDraft, voicesFor, draftAudience } from '@app/lib/draftVoice';
@@ -983,26 +984,28 @@ function LodgeDeck({ options, guests, isRec, write }) {
 // REACT_APP_GOOGLE_MAPS_KEY), else OSM Nominatim. Extracted from the venue
 // field's original fetchAddrSugs so the venue and every other address field
 // share the exact same provider + result shape.
-export async function fetchAddressSuggestions(query, { state } = {}) {
+// Returns { sugs, failed }: a lookup that FAILED (a 429, an error page, no
+// network) is told apart from one that found nothing, so the input can say so
+// (lib/addressLookup, owner report 12/7/2026).
+export async function lookupAddresses(query, { state } = {}) {
   const q = String(query || '').trim();
-  if (q.length < 3) return [];
+  if (q.length < 3) return { sugs: [], failed: false };
   try {
     if (window.google && window.google.maps && window.google.maps.places) {
       return await new Promise(res => {
         const svc = new window.google.maps.places.AutocompleteService();
         svc.getPlacePredictions({ input: q, componentRestrictions: { country: 'us' } }, preds => {
-          res((preds || []).slice(0, 5).map(p => ({ label: p.description, city: '' })));
+          res({ sugs: (preds || []).slice(0, 5).map(p => ({ label: p.description, city: '' })), failed: false });
         });
       });
     }
     const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=us&q=' + encodeURIComponent(q));
-    const j = await r.json();
-    // The host's state first (lib/addressSuggest): "Pasadena" otherwise offers
-    // California to a host planning in Maryland. Each result is read whole —
-    // street, town, state, ZIP, coordinates (nominatimToSuggestion, 11/21/2026).
-    return preferState((Array.isArray(j) ? j : []).map(nominatimToSuggestion), state);
-  } catch { return []; }
+    // Each result is read whole — street, town, state, ZIP, coordinates — and
+    // the host's state leads (lib/addressLookup). Anything but an answer throws.
+    return { sugs: await nominatimSuggestions(r, state), failed: false };
+  } catch { return { sugs: [], failed: true }; }
 }
+export async function fetchAddressSuggestions(query, opts) { return (await lookupAddresses(query, opts)).sugs; }
 
 // Reusable address input with its OWN debounced suggestion dropdown. Each
 // instance keeps its own suggestions, so several address fields on one screen
@@ -1010,10 +1013,18 @@ export async function fetchAddressSuggestions(query, { state } = {}) {
 // the chosen {label, city} (defaults to onChange(label)).
 function AddressField({ value, onChange, onPick, onEnter, placeholder, ariaLabel, className, style, inputStyle }) {
   const [sugs, setSugs] = useState([]);
+  const [failed, setFailed] = useState(false);
   const timer = useRef(null);
+  const latest = useRef(latestOnly());   // a slower, earlier answer never overwrites a newer list
   const run = (q) => {
     clearTimeout(timer.current);
-    timer.current = setTimeout(async () => { setSugs(await fetchAddressSuggestions(q)); }, 380);
+    setFailed(false);
+    timer.current = setTimeout(async () => {
+      const id = latest.current.next();
+      const r = await lookupAddresses(q);
+      if (!latest.current.isLatest(id)) return;
+      setSugs(r.sugs); setFailed(r.failed);
+    }, 380);
   };
   return (
     <div style={{ position: 'relative', flex: 1, ...style }}>
@@ -1021,6 +1032,7 @@ function AddressField({ value, onChange, onPick, onEnter, placeholder, ariaLabel
         aria-label={ariaLabel} autoComplete="off"
         onChange={e => { onChange(e.target.value); run(e.target.value); }}
         onKeyDown={e => { if (e.key === 'Enter' && onEnter) { onEnter(e.target.value); setSugs([]); } }} />
+      {failed && sugs.length === 0 && <p className="grounding" data-lookup-failed style={{ margin: 'var(--sp-1) 0 0' }}>{LOOKUP_FAILED}</p>}
       {sugs.length > 0 && (
         <div style={{ marginTop: 6 }}>
           {sugs.map((sg, si) => (
@@ -1905,6 +1917,8 @@ export default function HostShellV2() {
   const validPlace = isRealPlace; // lib/typedPlaceEdit: one gate for a real place
   const [cityDraft, setCityDraft] = useState('');
   const [addrSugs, setAddrSugs] = useState([]);
+  const [addrFailed, setAddrFailed] = useState(false);
+  const addrLatest = useRef(latestOnly());
   const [pendingCity, setPendingCity] = useState('');
   // The suggestion the host picked, held until Save writes its parts.
   const [pendingPick, setPendingPick] = useState(null);
@@ -1924,17 +1938,21 @@ export default function HostShellV2() {
   const fetchAddrSugs = (q) => {
     clearTimeout(addrTimer.current);
     const query = String(q || '').trim();
-    if (query.length < 3) { setAddrSugs([]); return; }
+    setAddrFailed(false);
+    if (query.length < 3) { addrLatest.current.next(); setAddrSugs([]); return; }
     // ONE fetcher (it was a second hand copy of fetchAddressSuggestions), and
-    // it now knows the state this event is in.
+    // it now knows the state this event is in. Only the latest answer lands.
     addrTimer.current = setTimeout(async () => {
-      setAddrSugs(await fetchAddressSuggestions(query, { state: knownStateCode(event) }));
+      const id = addrLatest.current.next();
+      const r = await lookupAddresses(query, { state: knownStateCode(event) });
+      if (!addrLatest.current.isLatest(id)) return;
+      setAddrSugs(r.sugs); setAddrFailed(r.failed);
     }, 380);
   };
   const pickAddr = (sug) => {
     setVenueDraft(sug.line || sug.label);
     setPendingCity(sug.city || '');
-    setPendingPick(sug.street ? sug : null);
+    setPendingPick(sug);   // a pick with no street keeps its town, state and ZIP too (typedPlaceEdit)
     setAddrSugs([]);
   };
   const saveVenue = () => {
@@ -1945,8 +1963,8 @@ export default function HostShellV2() {
     // (renders frame 2, 12/4/2026): her home's address read by the sentence's
     // reader, a bare town kept as a town, anything else the place's name, and
     // "I'll sort this" ended.
-    if (!pendingPick) {
-      const ed = typedPlaceEdit(event, venueDraft, { city: pendingCity });
+    if (!pendingPick || !pendingPick.street) {
+      const ed = typedPlaceEdit(event, venueDraft, { city: pendingCity, pick: pendingPick });
       if (ed.error) { setVenueErr(ed.error); return; }
       patchEvent(ed.patch, ed.msg);
     } else {
@@ -1998,11 +2016,12 @@ export default function HostShellV2() {
         <label className="field-wrap" style={{ flex: 1, minWidth: 0 }}>
           <span className="field-label">{venueFor(event).needsCityForWeather ? 'Your street, city and state' : 'The place’s name or street address'}</span>
           <input className="field ex-ph" data-venue-field style={{ maxWidth: 'none', width: '100%' }} placeholder={venueFor(event).needsCityForWeather ? 'For example: 42 Elm Ct, Springfield, VA' : 'For example: Elm Court Hall, or 42 Elm Ct'}
-            value={venueDraft} onChange={e => { setVenueDraft(e.target.value); setVenueErr(null); setPendingCity(''); setPendingPick(null); fetchAddrSugs(e.target.value); }} autoFocus={autoFocus} />
+            value={venueDraft} onChange={e => { setVenueDraft(e.target.value); setVenueErr(null); setPendingCity(''); setPendingPick(p => keepPickAfterEdit(p, e.target.value)); fetchAddrSugs(e.target.value); }} autoFocus={autoFocus} />
         </label>
         {/* Not lit while there is nothing to save (Wanda audit P1-2). */}
         <button className={ctaClass} onClick={saveVenue} disabled={!String(venueDraft || '').trim()}>Save</button>
       </div>
+      {addrFailed && addrSugs.length === 0 && <p className="grounding" data-lookup-failed style={{ margin: 'var(--sp-1) 0 0' }}>{LOOKUP_FAILED}</p>}
       {addrSugs.length > 0 && (
         <div style={{ marginTop: 6 }}>
           {addrSugs.map((sg, si) => (

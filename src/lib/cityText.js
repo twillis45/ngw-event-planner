@@ -77,7 +77,12 @@ export function stateThenZip(text, { state = '', anywhere = false } = {}) {
   for (let m = re.exec(t); m; m = re.exec(t)) {
     const said = m[1];
     const abbr = said.length === 2 ? said.toUpperCase() : US_STATE_NAME_TO_ABBR[said.toLowerCase().replace(/\s+/g, ' ')];
-    const ok = said.length === 2 ? (pinned ? abbr === pinned : isUsStateAbbr(said)) : !!abbr;
+    // "Md" after a comma is how a host types Maryland ("Greenbelt, Md 20770");
+    // only capitals-then-lowercase counts, so "Hall, in 46201" is still no state.
+    // The codes that are also English words stay capitals-only.
+    const spelled = isUsStateAbbr(said)
+      || (/^[A-Z][a-z]$/.test(said) && !/^(?:in|me|or|oh|hi|ok|id)$/i.test(said) && /,\s*$/.test(t.slice(0, m.index)));
+    const ok = said.length === 2 ? (pinned ? abbr === pinned : spelled) : !!abbr;
     if (!ok) continue;
     const zip = placeZip({ typed: t.slice(0, m.index + m[0].length) });
     if (zip) return { zip, state: abbr, index: m.index };

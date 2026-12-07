@@ -387,7 +387,10 @@ function resolvedAddressParts(cur, r, typed) {
   // is in the same state: the host's own answer, not a guess.
   const city = String(r.cityName || '').trim() || (state && before.state === state ? before.city : '');
   const zip = placeZip({ typed, geo: r });
-  const lat = Number(r.lat), lon = Number(r.lon);
+  // Number(null) is 0: a pick with no coordinates (its street was edited) must
+  // not be saved at 0,0.
+  const num = (v) => (v == null || v === '' ? NaN : Number(v));
+  const lat = num(r.lat), lon = num(r.lon);
   return {
     venueStreet: street,
     venueCity: city,
