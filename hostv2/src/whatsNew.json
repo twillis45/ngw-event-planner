@@ -1,7 +1,7 @@
 [
   {
     "date": "2026-12-07",
-    "through": "v2026.12.07.2",
+    "through": "v2026.12.07.3",
     "headline": "Finishing Venue on the Space sheet moves you on when you close it",
     "bullets": [
       "When the last Venue check is answered on the Space, seats & helpers sheet, closing that sheet now says “Venue is done.” with Undo and takes you to the next section that still needs something. Before, you landed back on a finished Venue page."
