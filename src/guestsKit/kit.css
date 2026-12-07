@@ -23,6 +23,13 @@
 .gk .row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 14px; font-size: 1.0625rem; position: relative; }
 .gk .row + .row::before { content: ""; position: absolute; top: 0; right: 0; left: 14px; border-top: 1px solid var(--hair); }
 .gk .val { margin-left: auto; color: var(--ink-3); font-size: 1rem; white-space: nowrap; }
+/* A LONG VALUE WRAPS IN ITS OWN COLUMN (live check of .06.9, 12/6/2026): at 390
+   Food's "Dietary needs · New from a reply: gluten-free, shellfish · …" ran over
+   its label and off the row, since a value never wrapped. A short value still
+   sits on one line; a long one takes at most half the row, right-aligned, and
+   the label keeps the rest. Guard: e2e/aLongStepValueStaysInItsRow. */
+.gk .row .nm { min-width: 0; }
+.gk .row .val { flex: 0 1 auto; min-width: 0; max-width: 50%; white-space: normal; text-align: right; overflow-wrap: anywhere; }
 .gk .val.ok { color: var(--ok); }
 .gk .val.next { color: var(--accent); font-weight: 500; }
 .gk .action { padding: 10px 16px 12px; }
