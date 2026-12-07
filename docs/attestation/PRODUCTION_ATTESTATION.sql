@@ -442,7 +442,20 @@ migration_objects (migration, object, present) as (values
        (select (x::text)::int = 2
           from unnest(xpath('//n/text()',
                  query_to_xml('select count(*) as n from cron.job where active and jobname in (''purge-rsvps'', ''purge-guest-activity'')',
-                              false, false, ''))) x) end, false))
+                              false, false, ''))) x) end, false)),
+  -- 040 (12/7/2026, rebuilt from #118): the kaw1 tables trust no user_metadata
+  -- policy, and any of them that exists has RLS on. kaw1 was hand-applied, so a
+  -- table that is absent passes.
+  ('040', 'no policy on the seven kaw1 tables reads user_metadata, and each one present has RLS on',
+     not exists (select 1 from pg_policies p
+                  where p.schemaname = 'public'
+                    and p.tablename in ('worker_instances','worker_runs','provider_check_log','change_records',
+                                        'research_pipeline_manifests','scheduler_jobs','research_metrics')
+                    and (coalesce(p.qual, '') || ' ' || coalesce(p.with_check, '')) ilike '%user_metadata%')
+     and not exists (select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
+                      where n.nspname = 'public' and not c.relrowsecurity
+                        and c.relname in ('worker_instances','worker_runs','provider_check_log','change_records',
+                                          'research_pipeline_manifests','scheduler_jobs','research_metrics')))
 ),
 
 -- supabase_migrations.schema_migrations may not exist; read it only through
