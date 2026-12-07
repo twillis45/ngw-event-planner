@@ -171,9 +171,23 @@ export const RAIL_MIN_WIDTH = 1024;
 // For a spec whose date is computed INSIDE `addInitScript` (browser context, no
 // imports), call this in Node and pass the string through as an argument —
 // never re-derive it in the page.
-/** A LOCAL calendar date `days` from today, as YYYY-MM-DD. */
-export const dateIn = (days = 0) => {
-  const d = new Date();
+//
+// TODAY IS ONE VALUE FOR THE WHOLE SUITE, AND IT CAN BE PINNED (12/7/2026).
+// Main went red on 12/7/2026 with no code change: the layout specs read the REAL
+// clock, and the date decides which lines the plan shows (a "One decision is
+// late." line appears 20 days out on Dec 7 and not on Dec 28, which moves the
+// small title in or out at load). So the day is a single input:
+//   NGW_E2E_TODAY=YYYY-MM-DD   makes dateIn() count from that day (opt-in; unset,
+//                              the real clock is used and nothing changes), so a
+//                              run can be repeated on any day without waiting
+//                              for the calendar;
+//   pinToday(page, iso)        is the ONLY way a spec pins the browser's clock,
+//                              for a spec whose premise needs one known day.
+// `from` (a YYYY-MM-DD) counts from that day instead, for a spec that pins.
+export const E2E_TODAY = process.env.NGW_E2E_TODAY || null;
+/** A LOCAL calendar date `days` from today (E2E_TODAY when set), as YYYY-MM-DD. */
+export const dateIn = (days = 0, from = E2E_TODAY) => {
+  const d = from ? new Date(from + 'T12:00:00') : new Date();
   d.setDate(d.getDate() + Number(days || 0));
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
@@ -271,6 +285,27 @@ const whatItSaw = async (page) => {
   const log = heard.get(page) || ['(this page was not made by the fixture; nothing heard)'];
   return 'settled() saw: ' + JSON.stringify(seen) + '\nit heard:\n  ' + (log.length ? log.join('\n  ') : '(nothing)');
 };
+/** Pin the browser's clock to `iso` (YYYY-MM-DD, 9am local). Timers still run. */
+export const pinToday = (page, iso) => page.clock.setFixedTime(new Date(iso + 'T09:00:00'));
+
+// AT REST, NOT MID-TRANSITION (12/7/2026). A layout spec measures boxes and what
+// sits under what, and the small-title bar fades in over .18s: mid-fade it is not
+// opaque, so the large title scrolled under it counted as under the Search button
+// (opacity .999 on main). Finished means: no running CSS transition anywhere (an
+// infinite animation, a spinner, is not a transition and is not waited on) and the
+// small-title bar, when it is on, at opacity 1.
+//
+// NOT INSIDE settled(): settled() is the "app started" gate for every spec, and
+// motionContinuity reads a sheet's rise animation (260ms) right after it. Waiting
+// there let the animation finish and get removed (measured 12/7/2026: the test
+// passes without the wait, fails with it). A layout spec calls this itself, after
+// settled(), at the moment it measures.
+export const atRest = (page) =>
+  page.waitForFunction(() => {
+    if (document.getAnimations().some((a) => a instanceof CSSTransition && a.playState === 'running')) return false;
+    const bar = document.querySelector('[data-shell-ctitle][data-on]');
+    return !bar || getComputedStyle(bar).opacity === '1';
+  }, null, { timeout: 5_000 });
 export const settled = async (page) => {
   let got;
   try {

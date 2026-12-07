@@ -1,8 +1,9 @@
 // THE MONTH'S DAYS SHOW THEIR DOTS (owner, 11/29/2026: the calendar renders
 // approved, "what the dots mean" answered). A day in Month shows one dot per
 // open thing due, up to three, then "+N". Amber means late, and a late one is
-// never the one hidden in +N. Done and "sent" rows make no dot. On iPad each
-// day names its first two items (the same order). Made-up items.
+// never the one hidden in +N. Done and "sent" rows make no dot. A day names
+// no items at any width, the iPad included: the picked day is listed in full
+// under the month (owner, 12/6/2026, option C). Made-up items.
 import { monthDayMarks } from '../planCalendar';
 
 const it = (id, kind, over = {}) => ({ id, kind, date: '2026-12-07', label: id, done: false, overdue: false, ...over });
@@ -19,7 +20,7 @@ test('late comes first and stays visible, in amber', () => {
   expect(m.dots[0]).toEqual({ kind: 'task', late: true });
   expect(m.dots.filter((d) => d.late)).toHaveLength(1);
   expect(m.late).toBe(true);
-  expect(m.names[0]).toBe('late');
+  expect(m).not.toHaveProperty('names');
 });
 
 test('done and sent make no dot; the event day is marked, not counted as a dot', () => {
@@ -27,9 +28,10 @@ test('done and sent make no dot; the event day is marked, not counted as a dot',
   expect(m.event).toBe(true);
   expect(m.dots).toEqual([{ kind: 'task', late: false }]);
   expect(m.more).toBe(0);
-  expect(m.names).toEqual(['b']);
+  expect(m.count).toBe(1);
+  expect(m).not.toHaveProperty('names');
 });
 
 test('an empty day has nothing', () => {
-  expect(monthDayMarks([])).toEqual({ dots: [], more: 0, count: 0, late: false, event: false, names: [] });
+  expect(monthDayMarks([])).toEqual({ dots: [], more: 0, count: 0, late: false, event: false });
 });

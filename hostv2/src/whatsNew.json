@@ -1,12 +1,30 @@
 [
   {
     "date": "2026-12-07",
-    "through": "v2026.12.07.3",
+    "through": "v2026.12.07.4",
     "headline": "Every screen now reads a guest’s allergy the same way",
     "bullets": [
       "An allergy written in a sentence, like “severe nut allergy” or “allergic to peanuts,” now counts. A plus-one’s allergy counts as its own guest, so a guest and a plus-one with nut allergies show as 2.",
       "The day-of alert now catches allergies picked on the invite, not only ones with the word “allergy” typed in, and counts plus-ones.",
       "The dietary note to your caterer now names chosen allergens and plus-ones. Before, it could say “No special dietary needs” when there were some."
+    ]
+  },
+  {
+    "date": "2026-12-07",
+    "through": "v2026.12.07.3",
+    "headline": "Finishing Venue on the Space sheet moves you on when you close it",
+    "bullets": [
+      "When the last Venue check is answered on the Space, seats & helpers sheet, closing that sheet now says “Venue is done.” with Undo and takes you to the next section that still needs something. Before, you landed back on a finished Venue page."
+    ]
+  },
+  {
+    "date": "2026-12-07",
+    "through": "v2026.12.07.2",
+    "headline": "The month shows dots, the day you tap lists everything, and finished steps fold away",
+    "bullets": [
+      "In Month, each day now shows dots instead of the names of what’s due, on an iPad too: one dot for each thing due, up to three, then a count like +2. An amber dot means something is late. Every day is the same size, and the dates line up across each week.",
+      "Today is picked when the month opens. Tap any day to pick it, and everything due that day is listed in full under the month, with no words cut off.",
+      "A step you’ve finished is crossed out. In Week and on a picked day, finished steps fold under a line like “2 done” after the open ones; tap it to see them."
     ]
   },
   {
