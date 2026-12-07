@@ -614,5 +614,61 @@
     "Vegan": 0
    }
   }
+ },
+ {
+  "id": "diets-host-zero-wins-for-a-true-diet",
+  "event": {
+   "venue": "The Loft",
+   "venueKind": "venue",
+   "guests": [
+    {
+     "id": "a",
+     "name": "Pat Lin",
+     "rsvp": "Yes",
+     "meal": "Vegan"
+    }
+   ],
+   "dietCounts": {
+    "Vegan": 0
+   }
+  },
+  "expect": {
+   "line": "The Loft",
+   "town": "",
+   "isHome": false,
+   "days": "",
+   "host": "",
+   "diets": {
+    "Vegan": 0
+   }
+  }
+ },
+ {
+  "id": "diets-host-zero-cannot-erase-gluten-free",
+  "event": {
+   "venue": "The Loft",
+   "venueKind": "venue",
+   "guests": [
+    {
+     "id": "a",
+     "name": "Pat Lin",
+     "rsvp": "Yes",
+     "meal": "Gluten-free"
+    }
+   ],
+   "dietCounts": {
+    "Gluten-free": 0
+   }
+  },
+  "expect": {
+   "line": "The Loft",
+   "town": "",
+   "isHome": false,
+   "days": "",
+   "host": "",
+   "diets": {
+    "Gluten-free": 1
+   }
+  }
  }
 ]
