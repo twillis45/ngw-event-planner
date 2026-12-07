@@ -124,6 +124,20 @@ for (const vp of SIZES) {
       await expect(line(page)).toContainText('Make it yours is done.');
     });
 
+    // THE HASHTAG IS ITS LAST STEP (live check of .06.8, 12/6/2026): with who,
+    // why and the moment answered, the hashtag finishes Make it yours. It is
+    // picked on the section's own sheet, and it was treated as a record kept on
+    // a sheet: the row turned Done, nothing said so and she stayed put. Picking
+    // a tag is the section's own answer, like a call chosen.
+    test('Make it yours, finished by picking its hashtag on its sheet, moves on', async ({ page }) => {
+      await boot(page, vp, seed('e2e-adv-tag', { honoree: 'Grandma Ruth', meaning_why: 'Her first Thanksgiving in the new house', must_have_moment: 'The toast before the turkey is carved' }));
+      await openSection(page, vp, 'meaning');
+      await partPage(page, 'meaning').locator('[data-row="tag"]').click();
+      await page.locator('[data-hashtag-suggestion]').first().click();
+      await expect(partPage(page, 'venue')).toBeVisible();
+      await expect(line(page)).toContainText('Make it yours is done.');
+    });
+
     test('a call made on its card over the page closes the card and moves on', async ({ page }) => {
       await boot(page, vp, seed('e2e-adv-card'));
       await openSection(page, vp, 'decisions');

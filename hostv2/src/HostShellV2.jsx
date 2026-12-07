@@ -21517,7 +21517,13 @@ export default function HostShellV2() {
                     sheet beside the invite's own words, saved on its own tap
                     (not by "Save it"), off until the host turns it on. */}
                 <div style={{ marginTop: 'var(--sp-5)', paddingTop: 'var(--sp-4)', borderTop: '1px solid var(--line-soft)' }}>
-                  <EventHashtag event={{ ...event, ...meaningDraft }} onSet={(tag, msg) => patchEvent({ hashtag: tag }, msg)} />
+                  {/* Picking a tag is Make it yours' own last answer, like a call chosen: it
+                      settles the section, so finishing it here moves her on (live check of
+                      .06.8, 12/6/2026). Removing one settles nothing. */}
+                  <EventHashtag event={{ ...event, ...meaningDraft }} onSet={(tag, msg) => {
+                    decidingRef.current = !!tag;
+                    try { patchEvent({ hashtag: tag }, msg); } finally { decidingRef.current = false; }
+                  }} />
                 </div>
               </>
             )}
