@@ -10,7 +10,7 @@
 // (UX_11 rule 8). The Day gains a top row with a large title (UX_12 §4). The
 // plan name never runs under the button. The iPad keeps its sidebar row.
 // Signed out, made-up names.
-import { test, expect, settled, dateIn } from './fixtures.mjs';
+import { test, expect, settled, dateIn, pinToday } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
 
 const EV = {
@@ -18,13 +18,15 @@ const EV = {
   date: dateIn(20), startTime: '18:00', startTimeSource: 'host', venueKind: 'home', venueAddress: '12 Elm St', venueCity: 'Springfield, VA',
   guestMode: 'list', guestEstimate: 6, guestCountSource: 'host', vendors: [], budget: [], timeline: [], guests: [],
 };
-const boot = async (page, [w, h]) => {
+// The one day the small-title premise is pinned to (see the 390 test below).
+const PREMISE_DAY = '2026-12-07';
+const boot = async (page, [w, h], ev = EV) => {
   await page.setViewportSize({ width: w, height: h });
   await page.addInitScript((e) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
-  }, EV);
+  }, ev);
   await page.goto('?shell=new');
   await settled(page);
 };
@@ -221,7 +223,11 @@ for (const w of [360, 390, 430]) {
 // #app; owner-approved, PR #495), what scrolled under the bar is hidden by it:
 // an element whose overlap with the button lies wholly behind an opaque bar is
 // not under the button. The bar's own contents still count.
-const underButton = (page) => page.evaluate(() => {
+// It measures the page at rest: settled() waits out the small-title bar's .18s
+// fade (mid-fade the bar is not opaque, so the large title under it counted as
+// under the button). Callers boot() first, which settles.
+const underButton = (page) => settled(page).then(() => underButtonAtRest(page));
+const underButtonAtRest = (page) => page.evaluate(() => {
   const b = document.querySelector('[data-phone-search]');
   const r = b.getBoundingClientRect();
   const bar = document.querySelector('[data-shell-ctitle][data-on]');
@@ -389,7 +395,12 @@ for (const theme of ['light', 'dark']) {
 // into the small title's right slot, glyph only (no round fill against the
 // bar's hairline), in the same x as in its row, and the tap there opens Search.
 test('at 390: with the small title showing, Search sits in its bar at the top right, glyph only, and opens Search', async ({ page }) => {
-  await boot(page, [390, 844]);
+  // The small title shows only when the question needs the scroll to clear the
+  // bottom bar, and that depends on the plan's date (a plan 21 or more days out,
+  // not in a holiday week, loses the "late" line and fits unscrolled). Pin the
+  // day and put the plan 20 days out from it, so the premise holds on every day.
+  await pinToday(page, PREMISE_DAY);
+  await boot(page, [390, 844], { ...EV, date: dateIn(20, PREMISE_DAY) });
   const bar = page.locator('[data-shell-ctitle][data-on]');
   await expect(bar, 'the long name opens the question with the small title showing').toHaveCount(1, { timeout: 8000 });
   await expect(btn(page)).toHaveCount(1);
@@ -410,6 +421,36 @@ test('at 390: with the small title showing, Search sits in its bar at the top ri
   await btn(page).click();
   await expect(page.getByRole('dialog', { name: 'Search' })).toBeVisible();
 });
+
+// ─── THE SMALL TITLE'S TEXT NEVER RUNS UNDER SEARCH, ON ANY DATE ────────────
+// Main went red on the calendar alone: the date line ("Sunday, December 27 ·
+// 20 days") and the plan name sat under Search in the pinned small title when
+// the weekday and month names were long. The cases above use dateIn(20), so
+// their length moved with today's date. These pin the clock and the date to the
+// longest weekday + month names, at three phone widths.
+const LONGEST = ['2026-12-10', '2027-09-09'].map((now) => ({ now, date: dateIn(20, now) })); // Wednesday, December and Wednesday, September (20 days)
+for (const w of [390, 360, 320]) {
+  for (const { now, date } of LONGEST) {
+    test(`at ${w}: the small title's text never runs under Search, event on ${date} (a Wednesday, long month)`, async ({ page }) => {
+      await pinToday(page, now);
+      await boot(page, [w, 844], { ...EV, date });
+      const bar = page.locator('[data-shell-ctitle][data-on]');
+      await expect(bar, 'the long name opens the question with the small title showing').toHaveCount(1, { timeout: 8000 });
+      const u = await underButton(page);
+      expect(u.out).toEqual([]);
+      expect(u.hitIsButton, u.hit).toBe(true);
+      // The bar's own text stops short of the button, and the button keeps its 44px.
+      const g = await page.evaluate(() => {
+        const b = document.querySelector('[data-phone-search]').getBoundingClientRect();
+        const t = document.querySelector('[data-shell-ctitle] .shell-ctitle-t').getBoundingClientRect();
+        return { w: b.width, h: b.height, left: b.left, textRight: t.right };
+      });
+      expect(Math.round(g.w)).toBe(44);
+      expect(Math.round(g.h)).toBe(44);
+      expect(g.textRight).toBeLessThanOrEqual(g.left + 0.5);
+    });
+  }
+}
 
 // ─── ONE HEIGHT ON EVERY TAB (live check on .9) ─────────────────────────────
 // Signed out, the sign-in row shares the Search row on Next step and Your plan
