@@ -294,7 +294,13 @@ export const pinToday = (page, iso) => page.clock.setFixedTime(new Date(iso + 'T
 // (opacity .999 on main). Finished means: no running CSS transition anywhere (an
 // infinite animation, a spinner, is not a transition and is not waited on) and the
 // small-title bar, when it is on, at opacity 1.
-const atRest = (page) =>
+//
+// NOT INSIDE settled(): settled() is the "app started" gate for every spec, and
+// motionContinuity reads a sheet's rise animation (260ms) right after it. Waiting
+// there let the animation finish and get removed (measured 12/7/2026: the test
+// passes without the wait, fails with it). A layout spec calls this itself, after
+// settled(), at the moment it measures.
+export const atRest = (page) =>
   page.waitForFunction(() => {
     if (document.getAnimations().some((a) => a instanceof CSSTransition && a.playState === 'running')) return false;
     const bar = document.querySelector('[data-shell-ctitle][data-on]');
@@ -309,7 +315,7 @@ export const settled = async (page) => {
     throw e;
   }
   const v = await got.jsonValue();
-  if (v === true) return atRest(page).then(() => undefined);
+  if (v === true) return;
   const screen = v.kind === 'load' ? 'load-failure screen (main.jsx)' : 'crash screen (ErrorBoundary.jsx)';
   throw new Error(`settled(): the app did not start; it shows its ${screen}: "${v.text}"\n${await whatItSaw(page)}`);
 };

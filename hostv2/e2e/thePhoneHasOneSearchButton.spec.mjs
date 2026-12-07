@@ -10,7 +10,7 @@
 // (UX_11 rule 8). The Day gains a top row with a large title (UX_12 §4). The
 // plan name never runs under the button. The iPad keeps its sidebar row.
 // Signed out, made-up names.
-import { test, expect, settled, dateIn, pinToday } from './fixtures.mjs';
+import { test, expect, settled, atRest, dateIn, pinToday } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
 
 const EV = {
@@ -20,6 +20,13 @@ const EV = {
 };
 // The one day the small-title premise is pinned to (see the 390 test below).
 const PREMISE_DAY = '2026-12-07';
+// The small title shows only when the answers sit under the bottom bar, so the
+// premise needs a phone short enough that they do, by a wide margin. At 844 high
+// the answers cleared the bar by 9px locally (need = 9), and CI (webfonts, other
+// Chromium) measured them shorter and never showed the title (12/7/2026, CI red
+// on the 390 and 360 cases while 320 held). At this height the margin is 150px
+// at 390 and 360 and 218px at 320. Every case that needs the small title uses it.
+const SMALL_TITLE_H = 700;
 const boot = async (page, [w, h], ev = EV) => {
   await page.setViewportSize({ width: w, height: h });
   await page.addInitScript((e) => {
@@ -223,10 +230,10 @@ for (const w of [360, 390, 430]) {
 // #app; owner-approved, PR #495), what scrolled under the bar is hidden by it:
 // an element whose overlap with the button lies wholly behind an opaque bar is
 // not under the button. The bar's own contents still count.
-// It measures the page at rest: settled() waits out the small-title bar's .18s
+// It measures the page at rest: atRest() waits out the small-title bar's .18s
 // fade (mid-fade the bar is not opaque, so the large title under it counted as
 // under the button). Callers boot() first, which settles.
-const underButton = (page) => settled(page).then(() => underButtonAtRest(page));
+const underButton = (page) => atRest(page).then(() => underButtonAtRest(page));
 const underButtonAtRest = (page) => page.evaluate(() => {
   const b = document.querySelector('[data-phone-search]');
   const r = b.getBoundingClientRect();
@@ -400,7 +407,7 @@ test('at 390: with the small title showing, Search sits in its bar at the top ri
   // not in a holiday week, loses the "late" line and fits unscrolled). Pin the
   // day and put the plan 20 days out from it, so the premise holds on every day.
   await pinToday(page, PREMISE_DAY);
-  await boot(page, [390, 844], { ...EV, date: dateIn(20, PREMISE_DAY) });
+  await boot(page, [390, SMALL_TITLE_H], { ...EV, date: dateIn(20, PREMISE_DAY) });
   const bar = page.locator('[data-shell-ctitle][data-on]');
   await expect(bar, 'the long name opens the question with the small title showing').toHaveCount(1, { timeout: 8000 });
   await expect(btn(page)).toHaveCount(1);
@@ -433,7 +440,7 @@ for (const w of [390, 360, 320]) {
   for (const { now, date } of LONGEST) {
     test(`at ${w}: the small title's text never runs under Search, event on ${date} (a Wednesday, long month)`, async ({ page }) => {
       await pinToday(page, now);
-      await boot(page, [w, 844], { ...EV, date });
+      await boot(page, [w, SMALL_TITLE_H], { ...EV, date });
       const bar = page.locator('[data-shell-ctitle][data-on]');
       await expect(bar, 'the long name opens the question with the small title showing').toHaveCount(1, { timeout: 8000 });
       const u = await underButton(page);
