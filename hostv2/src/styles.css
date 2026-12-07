@@ -8574,6 +8574,17 @@ button.vc-pill::after{
 .wx-g.wx-color .wx-sun{ stroke:var(--wx-sun); }
 .wx-g.wx-color .wx-fall{ stroke:var(--wx-fall); }
 .wx-line-g{ display:flex; align-items:center; gap:var(--sp-2); }
+/* Glyphs (glyphs.jsx): one family. A glyph takes the ink of the line it sits in unless it
+   names a tone, and a tone is a token, never a color. This table is GLYPH_TONES (glyphs.jsx);
+   glyphTonesClearTheirGrounds.test.mjs pins the two together and holds each to 3:1. */
+.gl{ flex:0 0 auto; }
+.gl[data-tone="muted"]{ color:var(--muted); }
+.gl[data-tone="ok"]{ color:var(--ok); }
+.gl[data-tone="warn"]{ color:var(--warn); }
+.gl[data-tone="steel"]{ color:var(--steel-soft); }
+.gl[data-tone="danger"]{ color:var(--danger); }
+/* A caret folds in place: down when shut, up when open. A chevron never turns (it routes). */
+.gl[data-glyph="caret"][data-open="true"]{ transform:rotate(180deg); }
 .cal-time{ color:var(--ink); }
 .cal-vendor .cal-dot{ background:var(--hue-deep, #9a6a3a); }
 .cal-item.is-done .cal-text{ color:var(--muted); text-decoration:line-through; }
