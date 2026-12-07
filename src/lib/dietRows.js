@@ -94,7 +94,10 @@ const personOf = (who, name, noteParts, structured, meal, text) => {
     tagsOfPart(p).forEach((t) => tags.add(t));
   }
   const m = String(meal || '').trim();
-  const mealTags = m && m !== '—' ? tagsOfPart(m) : [];
+  // A meal is a dish she chose, not a need: only an exact diet name tags it
+  // ("Vegetarian"); "Shrimp pasta" is not a shellfish allergy.
+  const mealTag = m && m !== '—' ? directTagFor(m) : null;
+  const mealTags = mealTag ? [mealTag] : [];
   mealTags.forEach((t) => tags.add(t));
   const all = [...tags].sort((a, b) => DIET_TAGS.indexOf(a) - DIET_TAGS.indexOf(b));
   return { who, name, tags: all, allergies: all.filter((t) => ALLERGY_TAGS.includes(t)), text, items, meal: m };
@@ -264,7 +267,7 @@ export function tableNeeds(event) {
     if (!g || /^n/i.test(String(g.rsvp || ''))) continue;
     for (const p of personNeeds(g)) {
       const seen = new Set();
-      const needs = [...p.tags, ...p.items.filter((i) => !tagsOfPart(i).length), ...(p.meal && !tagsOfPart(p.meal).length ? [p.meal] : [])];
+      const needs = [...p.tags, ...p.items.filter((i) => !tagsOfPart(i).length), ...(p.meal && !directTagFor(p.meal) ? [p.meal] : [])];
       for (const need of needs) {
         const key = need.toLowerCase();
         if (seen.has(key)) continue;

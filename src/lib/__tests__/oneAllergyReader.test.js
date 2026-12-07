@@ -144,3 +144,25 @@ describe('the food plan flags a plus-one allergy', () => {
     expect(flagged(crab([{ id: 'g1', name: 'Ana Test', plusOneNeeds: 'shellfish allergy' }]))).toEqual(['Blue crabs', 'Steamed shrimp']);
   });
 });
+
+// A MEAL PICK IS A CHOICE, NOT AN ALLERGY (review of this branch, 12/7/2026):
+// "Shrimp pasta" or "Crab cakes" from the menu must not count her as a
+// shellfish allergy. A meal still names a diet the old way ("Vegetarian").
+describe('a meal pick names a diet, never an allergen by the dish', () => {
+  test.each([['Shrimp pasta'], ['Crab cakes'], ['Grilled fish'], ['Eggs Benedict']])('meal %s is not an allergy', (meal) => {
+    const [p] = personNeeds({ name: 'Ana Test', rsvp: 'Yes', meal });
+    expect(p.allergies).toEqual([]);
+    expect(guestDietCounts({ guests: [{ name: 'Ana Test', rsvp: 'Yes', meal }] })).toEqual({});
+  });
+  test('a plus-one meal of shrimp is not an allergy either', () => {
+    const people = personNeeds({ name: 'Ana Test', rsvp: 'Yes', plusOneMeal: 'Shrimp pasta' });
+    expect(people.flatMap((p) => p.allergies)).toEqual([]);
+  });
+  test('a meal of Vegetarian still counts as vegetarian', () => {
+    expect(personNeeds({ name: 'Ana Test', rsvp: 'Yes', meal: 'Vegetarian' })[0].tags).toEqual(['Vegetarian']);
+  });
+});
+
+test('the table list still names a dish she chose, as before', () => {
+  expect(tableNeeds({ guests: [{ name: 'Ana Test', rsvp: 'Yes', meal: 'Shrimp pasta' }] })).toEqual([{ need: 'Shrimp pasta', names: ['Ana Test'] }]);
+});
