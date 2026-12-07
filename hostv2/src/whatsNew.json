@@ -1,7 +1,7 @@
 [
   {
     "date": "2026-12-07",
-    "through": "v2026.12.07.1",
+    "through": "v2026.12.07.2",
     "headline": "The month shows dots, the day you tap lists everything, and finished steps fold away",
     "bullets": [
       "In Month, each day now shows dots instead of the names of what’s due, on an iPad too: one dot for each thing due, up to three, then a count like +2. An amber dot means something is late. Every day is the same size, and the dates line up across each week.",
