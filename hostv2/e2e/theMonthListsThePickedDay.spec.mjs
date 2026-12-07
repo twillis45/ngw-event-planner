@@ -1,7 +1,7 @@
 // ─── THE MONTH LISTS THE PICKED DAY (owner, 12/6/2026: "Option c is fine") ───
 // On the iPad each month day named its first two items, one line each, and a
 // 78px cell cut them mid-word. Option C, at every width: a day shows dots only
-// (one per item, up to three, then +N; amber is late), today is picked when
+// (one per item, up to three, then +N; late is an amber ring, glyph audit W1), today is picked when
 // the month opens, a tap picks another day, and the picked day's items are
 // listed in full, wrapped, under the grid. Every day cell keeps one height
 // however busy the day is, and the day numbers line up across a row (the
@@ -139,20 +139,26 @@ for (const vp of [[1194, 834], [834, 1194], [390, 844]]) {
       for (const l of LONG.today) await expect(cal.locator('[data-cal-picked]')).not.toContainText(l);
     });
 
-    test(`(f) a late day's dot is amber and stays visible — ${at}`, async ({ page }) => {
+    test(`(f) a late day is marked by a ring, in amber, and its cell says it is late — ${at}`, async ({ page }) => {
       const cal = await boot(page, vp, theme);
       const late = await cellFor(cal, dateIn(-3));
-      const dot = late.locator('.cal-mdot.is-late');
-      await expect(dot).toHaveCount(1);
-      await expect(dot).toBeVisible();
-      const [got, warn, plain] = await dot.evaluate((el) => {
-        const probe = document.createElement('i'); probe.style.background = 'var(--warn)'; el.parentElement.appendChild(probe);
-        const w = getComputedStyle(probe).backgroundColor; probe.remove();
-        const other = document.querySelector('.cal-mdot:not(.is-late)');
-        return [getComputedStyle(el).backgroundColor, w, other ? getComputedStyle(other).backgroundColor : null];
+      // Late is a SHAPE: an amber and a muted dot measure 1.39:1 (light) and 1.17:1 (dark), so
+      // color alone never told them apart (glyph audit W1). The ring stays visible and amber.
+      const ring = late.locator('.cal-mlate');
+      await expect(ring).toHaveCount(1);
+      await expect(ring).toBeVisible();
+      await expect(ring).toHaveAttribute('data-glyph', 'ring');
+      const [got, warn, plain, round] = await ring.evaluate((el) => {
+        const probe = document.createElement('i'); probe.style.color = 'var(--warn)'; el.parentElement.appendChild(probe);
+        const w = getComputedStyle(probe).color; probe.remove();
+        const other = document.querySelector('.cal-mdot');
+        return [getComputedStyle(el).color, w, other ? getComputedStyle(other).backgroundColor : null, el.tagName.toLowerCase()];
       });
+      expect(round, 'the late marker is a drawn glyph, the normal one a dot').toBe('svg');
       expect(got).toBe(warn);
       if (plain) expect(plain).not.toBe(warn);
+      // The cell says it for a screen reader: the marks are aria-hidden.
+      await expect(late).toHaveAttribute('aria-label', /, 1 late$/);
       // Its item is in the list when the day is picked.
       await late.click();
       await listedWhole(cal, [LONG.late]);

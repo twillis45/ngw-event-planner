@@ -1,10 +1,9 @@
 {
   "rawMarks": {
-    "total": 205,
+    "total": 194,
     "files": {
       "AfterPage.jsx": 3,
       "AllSectionsSheet.jsx": 2,
-      "CalendarSheet.jsx": 11,
       "CreatePage.jsx": 4,
       "DayPage.jsx": 7,
       "FamilyViewV2.jsx": 2,

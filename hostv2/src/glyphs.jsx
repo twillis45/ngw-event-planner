@@ -190,13 +190,14 @@ export const GLYPH_NAMES = Object.freeze(Object.keys(ALL));
  *  - `tone`: a key of GLYPH_TONES; omitted, the glyph takes the ink it sits in.
  *  - `label`: only where no word fits; the glyph is then an image with a name.
  *  - `open`: a caret turned up (the fold is open).
+ *  - `back`: a chevron pointing left (a step back, never a route).
  *  - `className`: added to the base .gl, for the caller's own layout.
  * An unknown name draws the neutral dot, never nothing: a hole in a row is an
  * unlabelled, unhittable gap.
  */
-export function Glyph({ name, size = 16, tone, label, open, className, ...rest }) {
+export function Glyph({ name, size = 16, tone, label, open, back, className, ...rest }) {
   return (
-    <Svg size={size} label={label} tone={tone} className={'gl' + (className ? ' ' + className : '')} data-glyph={ALL[name] ? name : 'dot'} data-open={open ? 'true' : undefined} {...rest}>
+    <Svg size={size} label={label} tone={tone} className={'gl' + (className ? ' ' + className : '')} data-glyph={ALL[name] ? name : 'dot'} data-open={open ? 'true' : undefined} data-back={back ? 'true' : undefined} {...rest}>
       {ALL[name] || <circle cx="8" cy="8" r="2.2" />}
     </Svg>
   );
