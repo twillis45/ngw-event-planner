@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-07",
+    "through": "v2026.12.07.2",
+    "headline": "The month shows dots, the day you tap lists everything, and finished steps fold away",
+    "bullets": [
+      "In Month, each day now shows dots instead of the names of what’s due, on an iPad too: one dot for each thing due, up to three, then a count like +2. An amber dot means something is late. Every day is the same size, and the dates line up across each week.",
+      "Today is picked when the month opens. Tap any day to pick it, and everything due that day is listed in full under the month, with no words cut off.",
+      "A step you’ve finished is crossed out. In Week and on a picked day, finished steps fold under a line like “2 done” after the open ones; tap it to see them."
+    ]
+  },
+  {
     "date": "2026-12-06",
     "through": "v2026.12.06.10",
     "headline": "Choosing a hashtag finishes Make it yours and moves you on",
