@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-07",
+    "through": "v2026.12.07.4",
+    "headline": "Every screen now reads a guest’s allergy the same way",
+    "bullets": [
+      "An allergy written in a sentence, like “severe nut allergy” or “allergic to peanuts,” now counts. A plus-one’s allergy counts as its own guest, so a guest and a plus-one with nut allergies show as 2.",
+      "The day-of alert now catches allergies picked on the invite, not only ones with the word “allergy” typed in, and counts plus-ones.",
+      "The dietary note to your caterer now names chosen allergens and plus-ones. Before, it could say “No special dietary needs” when there were some."
+    ]
+  },
+  {
+    "date": "2026-12-07",
     "through": "v2026.12.07.3",
     "headline": "Finishing Venue on the Space sheet moves you on when you close it",
     "bullets": [
