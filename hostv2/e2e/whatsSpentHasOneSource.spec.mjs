@@ -355,7 +355,9 @@ for (const vp of [[1194, 834], [390, 844]]) {
       await spentReads(kit, '$0');
       await kit.locator('[data-part-action]').click();
       const sheet = page.locator('.sheet[role="dialog"]').last();
-      await sheet.getByLabel('Payment category').fill('Cake');
+      // Category is a pick now (a phone shows no list for a datalist); a new one is typed under "New category…".
+      await sheet.getByLabel('Payment category').selectOption({ label: 'New category…' });
+      await sheet.getByLabel('New category').fill('Cake');
       await sheet.getByLabel('Payment amount').fill('40');
       await sheet.getByRole('button', { name: 'Record payment' }).click();
       await backToPage(page, kit);

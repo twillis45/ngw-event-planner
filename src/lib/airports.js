@@ -180,6 +180,17 @@ export function airportSearch(q, n = 8) {
   return scored.sort((x, y) => x[0] - y[0]).slice(0, n).map(([, a]) => a);
 }
 
+/**
+ * The suggestions a search-and-pick airport field shows (hostv2 CityField's
+ * `suggest`): by NAME the pick's value is the name, by CODE it is the code, and
+ * the other half rides along as the hint and as `raw` so a pick fills both.
+ */
+export function airportPicks(q, by = 'name', n = 8) {
+  return airportSearch(q, n).map((a) => (by === 'code'
+    ? { value: a.code, label: a.code, hint: a.name + ' · ' + a.city + ', ' + a.state, raw: a }
+    : { value: a.name, label: a.name, hint: a.code + ' · ' + a.city + ', ' + a.state, raw: a }));
+}
+
 /** Exact resolve for autofill: by code (case-insensitive) or exact name. */
 export function airportByCodeOrName(v) {
   const s = String(v || '').trim().toLowerCase();

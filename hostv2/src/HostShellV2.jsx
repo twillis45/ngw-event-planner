@@ -194,7 +194,9 @@ import { cvbIntelFor } from '@app/lib/cvbIntel';
 import { dayPhases, programmeDays } from '@app/lib/dayPhases';
 import { recordContact, contactState } from '@app/lib/vendorContact';
 import { TABLE_TYPES, withTableType, withTableSeats } from '@app/lib/tableTypes';
-import { AIRPORTS, nearestAirports, airportByCodeOrName, airportTradeoff } from '@app/lib/airports';
+import { nearestAirports, airportByCodeOrName, airportTradeoff, airportPicks } from '@app/lib/airports';
+import PickOrNew from '@app/components/PickOrNew';
+import { guestGroupOptions } from '@app/lib/guestGroups';
 import { militaryRetirementContext, officialCeremonyAnswer } from '@app/lib/knowledge/militaryRetirement';
 import { isPastEvent } from '@app/lib/closeoutIntel';
 import { setLesson, getLesson } from '@app/lib/eventMemory';
@@ -20891,20 +20893,23 @@ export default function HostShellV2() {
                       </div>
                     </div>
                   )}
-                  {/* Autocomplete (host directive 2026-07-28): native datalists off
-                      the same reference table; an exact pick autofills the sibling. */}
-                  <datalist id="apt-names">{AIRPORTS.map(a => <option key={a.code} value={a.name}>{a.code} · {a.city}, {a.state}</option>)}</datalist>
-                  <datalist id="apt-codes">{AIRPORTS.map(a => <option key={a.code} value={a.code}>{a.name}</option>)}</datalist>
+                  {/* Autocomplete (host directive 2026-07-28): a search-and-pick list off
+                      the same reference table (CityField, not a native datalist: a phone
+                      shows none); a pick fills the sibling, a typed value stays as typed. */}
                   <div className="lodge-form">
                     {(f.airports || []).flatMap((ap, ai) => [
                       <label key={'an' + ai} className="lodge-f"><span className="of">{ai === 0 ? 'Airport' : 'Another airport'}</span>
-                        <input className="field" style={fld} placeholder={ai === 0 ? 'Baltimore/Washington Intl' : 'One more option'} value={ap.name} list="apt-names"
-                          onChange={e => { const v = e.target.value; const hit = airportByCodeOrName(v); setAirForm(d => ({ ...d, airports: (d.airports || []).map((x, j) => j === ai ? { ...x, name: v, code: hit ? hit.code : x.code } : x) })); }}
-                          aria-label={'Airport name ' + (ai + 1)} /></label>,
+                        <CityField inputStyle={fld} placeholder={ai === 0 ? 'Baltimore/Washington Intl' : 'One more option'} value={ap.name}
+                          suggest={q => airportPicks(q, 'name')}
+                          onChange={v => { const hit = airportByCodeOrName(v); setAirForm(d => ({ ...d, airports: (d.airports || []).map((x, j) => j === ai ? { ...x, name: v, code: hit ? hit.code : x.code } : x) })); }}
+                          onPick={(v, a) => setAirForm(d => ({ ...d, airports: (d.airports || []).map((x, j) => j === ai ? { ...x, name: v, code: a ? a.code : x.code } : x) }))}
+                          ariaLabel={'Airport name ' + (ai + 1)} /></label>,
                       <label key={'ac' + ai} className="lodge-f"><span className="of">Code</span>
-                        <input className="field" style={fld} placeholder="BWI" value={ap.code} list="apt-codes"
-                          onChange={e => { const v = e.target.value; const hit = airportByCodeOrName(v); setAirForm(d => ({ ...d, airports: (d.airports || []).map((x, j) => j === ai ? { ...x, code: v, name: hit && !String(x.name || '').trim() ? hit.name : x.name } : x) })); }}
-                          aria-label={'Airport code ' + (ai + 1)} /></label>,
+                        <CityField inputStyle={fld} placeholder="BWI" value={ap.code}
+                          suggest={q => airportPicks(q, 'code')}
+                          onChange={v => { const hit = airportByCodeOrName(v); setAirForm(d => ({ ...d, airports: (d.airports || []).map((x, j) => j === ai ? { ...x, code: v, name: hit && !String(x.name || '').trim() ? hit.name : x.name } : x) })); }}
+                          onPick={(v, a) => setAirForm(d => ({ ...d, airports: (d.airports || []).map((x, j) => j === ai ? { ...x, code: v, name: a ? a.name : x.name } : x) }))}
+                          ariaLabel={'Airport code ' + (ai + 1)} /></label>,
                       <label key={'ao' + ai} className="lodge-f full"><span className="of">Worth knowing</span>
                         <input className="field" style={fld} placeholder="Closer? Fewer flights? Cheaper?" value={ap.note}
                           onChange={e => setAirForm(d => ({ ...d, airports: (d.airports || []).map((x, j) => j === ai ? { ...x, note: e.target.value } : x) }))}
@@ -20993,7 +20998,8 @@ export default function HostShellV2() {
                                     <div style={{ padding: '0 var(--sp-2) 10px' }}>
                                       <div className="lodge-form">
                                         <label className="lodge-f full"><span className="of">Flying into</span>
-                                          <input className="field" style={fld} placeholder="BWI" value={flightEdit.airportCode} onChange={e => setFlightEdit({ ...flightEdit, airportCode: e.target.value })} aria-label={'Airport ' + r.name + ' flies into'} /></label>
+                                          <CityField inputStyle={fld} placeholder="BWI" value={flightEdit.airportCode} suggest={q => airportPicks(q, 'code')}
+                                            onChange={v => setFlightEdit({ ...flightEdit, airportCode: v })} ariaLabel={'Airport ' + r.name + ' flies into'} /></label>
                                         <label className="lodge-f"><span className="of">Lands on</span>
                                           <input className="field" style={fld} type="date" value={flightEdit.arriveDate} onChange={e => setFlightEdit({ ...flightEdit, arriveDate: e.target.value })} aria-label={'Day ' + r.name + ' lands'} /></label>
                                         <label className="lodge-f"><span className="of">Lands at</span>
@@ -27894,7 +27900,9 @@ export default function HostShellV2() {
                         {hostRows.filter(c => c.source === 'estimate' && !['Lodging', 'Crab order'].includes(c.label)).map(c => <option key={'est:' + c.label} value={'est:' + c.label}>{c.label} (from your plan)</option>)}
                         <option value="new">New budget entry</option>
                       </select></label>
-                      {payment.rowId === 'new' && <label>Category<input className="field" style={{ minHeight: 'var(--tap-min)' }} aria-label="Payment category" required value={payment.category} onChange={e => setPaymentEntry({ ...payment, category: e.target.value, error: '' })} /></label>}
+                      {payment.rowId === 'new' && <label>Category<PickOrNew className="field" style={{ minHeight: 'var(--tap-min)', height: 'var(--tap-min)' }} label="Payment category" newLabel="New category…" noneLabel="Choose a category"
+                        options={[...manualRows.map(r => r.category), ...hostRows.filter(c => !['Lodging', 'Crab order'].includes(c.label)).map(c => c.label)]}
+                        value={payment.category} onPick={v => setPaymentEntry({ ...payment, category: v, error: '' })} /></label>}
                       <label>Payment amount<input className="field" style={{ minHeight: 'var(--tap-min)' }} aria-label="Payment amount" type="number" min="0.01" step="0.01" required value={payment.amount} onChange={e => setPaymentEntry({ ...payment, amount: e.target.value, error: '' })} /></label>
                       {payment.error && <p role="alert" className="grounding">{payment.error}</p>}
                       <div className="payform-acts">
@@ -28885,8 +28893,9 @@ export default function HostShellV2() {
                         </div>
                         <div className="ged-li">
                           <span className="ged-k" aria-hidden="true">Group</span>
-                          <input className="field ged-v" placeholder="Family, friends, work…" list="v2-groups" aria-label="Group"
-                            value={g.group || ''} onChange={e => writeGuest(i, { group: e.target.value }, null)} />
+                          <PickOrNew className="field ged-v" label="Group" noneLabel="No group" newLabel="New group…"
+                            options={guestGroupOptions(event.guests, g.group)} value={g.group || ''}
+                            onPick={v => { if (v !== String(g.group || '')) writeGuest(i, { group: v }, null); }} />
                         </div>
                       </div>
                       <p className="ged-note">Tap a line to edit it. The buttons open your phone’s own call, text or mail app.</p>
@@ -29560,9 +29569,6 @@ export default function HostShellV2() {
                     ))}</div>);
                   })()}
                   </Panel>
-                  <datalist id="v2-groups">
-                    <option value="Family" /><option value="Friends" /><option value="Work" /><option value="Neighbors" />
-                  </datalist>
                   {/* ADD A GUEST sits FIRST below the roster — it is the primary action on
                       this sheet. Burying it under the share/look/rules stack made "add who's
                       coming" feel like a dead end (host 2026-07-22). */}
