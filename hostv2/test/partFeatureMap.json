@@ -1627,7 +1627,7 @@
    "home": "row",
    "where": "'Move everything to this date' with the stranded-rows note and Undo, in the page's editor",
    "anchor": {
-    "file": "src/HostShellV2.jsx",
+    "file": "../src/lib/eventDates.js",
     "contains": "Move everything to this date"
    },
    "reach": {

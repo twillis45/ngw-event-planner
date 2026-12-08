@@ -33,7 +33,8 @@ import ImportSheet from './ImportSheet.jsx';
 import LockSheet from './LockSheet.jsx';
 import { replyLinkFor, linkSharedFields } from '@app/lib/inviteSend';
 import { downloadCSV } from '@app/lib/download';
-import { linkWhy } from './sendKit.jsx';
+import { readAcct, retryPlanSave } from './sendKit.jsx';
+import { linkNotReady } from './linkNotReady.js';
 import { useGuestQuestions } from '@app/lib/guestUpdatesKit';
 import { getLastSyncTime } from '@app/lib/api/syncState';
 import { readOpenGroup, writeOpenGroup } from './viewMemory.js';
@@ -498,7 +499,13 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const shareLink = async () => {
     setShareLine('Checking your reply link…');
     let x; try { x = await replyLinkFor(ev); } catch { x = { url: '', reason: 'unavailable' }; }
-    if (!x.url) { setShareLine({ text: 'Your reply link isn’t ready. ' + linkWhy(x.reason, host), signIn: x.reason === 'unpublished' && !!(host && host.openSignIn) }); return; }
+    if (!x.url) {
+      // The words and the action are linkNotReady's (signed in, signed out, sample).
+      const acct = await readAcct();
+      const n = linkNotReady({ reason: x.reason, signedIn: acct.state === 'in', host });
+      setShareLine({ text: [n.head, n.why].filter(Boolean).join(' '), action: n.action, label: n.label });
+      return;
+    }
     const text = 'You’re invited to ' + (ev.name || 'our event') + '. RSVP here: ' + x.url;
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
@@ -820,7 +827,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
             {host && host.qr && <button className="row gk-go" data-show-qr onClick={() => { setSheet(null); host.qr(); }}><span>Show QR code</span>{chev}</button>}
             {byName && <button className="row gk-go" data-import onClick={() => setSheet('import')}><span>Import a list</span>{chev}</button>}
           </div>
-          {shareLine && <p className="fine" role="status" data-share-line>{typeof shareLine === 'string' ? shareLine : <>{shareLine.text}{shareLine.signIn && <> <button className="link" onClick={() => { setSheet(null); host.openSignIn(); }}>Sign in</button></>}</>}</p>}
+          {shareLine && <p className="fine" role="status" data-share-line>{typeof shareLine === 'string' ? shareLine : <>{shareLine.text}{shareLine.action === 'sign-in' && <> <button className="link" onClick={() => { setSheet(null); host.openSignIn(); }}>{shareLine.label}</button></>}{shareLine.action === 'try-again' && <> <button className="link" onClick={async () => { setShareLine('Checking your reply link…'); await retryPlanSave(ev); shareLink(); }}>{shareLine.label}</button></>}</>}</p>}
           {!host && <p className="fine">The QR code is in the current app for now. <a className="link" href="../hostv2/">Open the current app</a></p>}
         </Sheet>
       )}

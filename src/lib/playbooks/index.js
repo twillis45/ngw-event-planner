@@ -32,7 +32,7 @@ import { answerText, answerList } from '../decisionType';
 import { marketFor } from '../marketFor';
 // A real price keeps its cents ($42.50, not $43): round to the cent, not the dollar.
 import { roundCurrency } from '../currency';
-import { guestDietCounts, dietCountsFor, unnotedGuestNeeds } from '../dietRows';
+import { guestDietCounts, dietCountsFor, unnotedGuestNeeds, personNeeds } from '../dietRows';
 import { guestsWhoSkip, anyProteinRule, meatlessMainGuests, meatlessMainNote, fishMainNote, dietAlternatives, isProteinLine } from '../dietAlternatives';
 // No cycle: lodgingIntel reads destLodgingOptions, never this module — that
 // split exists precisely so the two can refer to one option list safely.
@@ -6586,14 +6586,10 @@ export function playbookFoodPlan(event, opts = {}) {
   // its dietary/allergy association no matter where the diet info lives.
   const rosterDiets = new Set();
   for (const g of (Array.isArray(event.guests) ? event.guests : [])) {
-    // Read the redesigned invite's STRUCTURED arrays (allergens/diets) AND the
-    // guest's meal AND the legacy free-text `needs` — so a diet flags items no
-    // matter where it was recorded (structured chip, meal pick, or typed note).
-    const structured = [
-      ...(Array.isArray(g && g.allergens) ? g.allergens : []),
-      ...(Array.isArray(g && g.diets) ? g.diets : []),
-    ];
-    const need = [String((g && g.needs) || ''), String((g && g.meal) || ''), ...structured].join(' ').toLowerCase();
+    // personNeeds reads the structured arrays, the meal and the typed note for the
+    // guest AND the plus-one (a second person), so a diet flags wherever it was recorded.
+    for (const person of personNeeds(g)) {
+    const need = [person.text, person.meal, ...person.items].join(' ').toLowerCase();
     if (!need.trim()) continue;
     if (/\bvegan\b/.test(need)) rosterDiets.add('Vegan');
     if (/vegetarian|veggie/.test(need) && !/\bvegan\b/.test(need)) rosterDiets.add('Vegetarian');
@@ -6609,6 +6605,7 @@ export function playbookFoodPlan(event, opts = {}) {
     if (/halal/.test(need)) rosterDiets.add('Halal');
     if (/kosher/.test(need)) rosterDiets.add('Kosher');
     if (/no alcohol|alcohol-free|sober|non-?alcoholic/.test(need)) rosterDiets.add('Alcohol-free');
+    }
   }
   // ── THE PICKER THE HOST ACTUALLY TAPS WAS THE ONE STORE NOBODY READ ───────
   // (2026-09-18) Three places hold a dietary fact: `dietCounts` (the diet

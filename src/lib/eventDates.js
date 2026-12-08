@@ -16,7 +16,7 @@
 // weekend camping trip") but did not say which days. It is a question owed, not
 // a fact — it is cleared the moment the host gives a range here, and nothing
 // reads it as a span.
-import { spanNights } from './dates';
+import { spanNights, usShortDate } from './dates';
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const day = (v) => {
@@ -116,4 +116,43 @@ export function eventSpanLabel(event) {
     return (sameMonth ? `${a}–${b}` : `${a} – ${b}`) + ` (${n} night${n === 1 ? '' : 's'})`;
   }
   return fmt(start, { weekday: 'short', month: 'short', day: 'numeric' });
+}
+
+/**
+ * dateEditorSays({ dateShown, endShown, datesToConfirm, dirty })
+ *   -> { line, button, guard, date, endDate }
+ *
+ * What the From / To editor says, in one place, so its grounding line, its
+ * confirm button, its guard and what the confirm writes cannot disagree (owner
+ * screenshot, 12/8/2026: "To" typed, "From" empty: the line said "One day" with
+ * the To set, the button said "these dates", and the tap returned without a
+ * word). The owner's ruling: a single typed date IS the one day, so "To" alone
+ * is that day, with no end date; it is the host's own date, nothing invented.
+ *
+ *   line     the sentence under the two fields.
+ *   button   the confirm label, or null to hide it (nothing changed, or no day).
+ *   guard    why a confirm would not go through, or null. The editor toasts it,
+ *            so a tap is never silent.
+ *   date     the first day the confirm writes ('' when there is none).
+ *   endDate  the last day it writes ('' for one day).
+ */
+export function dateEditorSays({ dateShown = '', endShown = '', datesToConfirm = false, dirty = false } = {}) {
+  const from = day(dateShown);
+  const to = day(endShown);
+  if (!from && !to) {
+    return { line: 'Set “From” to the first day.', button: null, guard: 'Set the first day under “From” first.', date: '', endDate: '' };
+  }
+  const one = dirty ? 'Move everything to this date' : null;
+  if (!from) {
+    return { line: 'One day · ' + usShortDate(to) + '. Set “From” if it starts earlier.', button: one, guard: null, date: to, endDate: '' };
+  }
+  if (to && to <= from) {
+    const why = 'The last day has to come after the first day (' + usShortDate(from) + ').';
+    return { line: why, button: one, guard: why, date: from, endDate: '' };
+  }
+  if (spanNights({ date: from, endDate: to }) > 0) {
+    return { line: 'Dates · ' + eventSpanLabel({ date: from, endDate: to }), button: dirty ? 'Move everything to these dates' : null, guard: null, date: from, endDate: to };
+  }
+  // Owed days: the line above the fields already asks; do not call it one day.
+  return { line: datesToConfirm ? 'Set “To” to the last day.' : 'One day. Set “To” if it runs longer.', button: one, guard: null, date: from, endDate: '' };
 }

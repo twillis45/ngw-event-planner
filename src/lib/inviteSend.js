@@ -8,6 +8,8 @@
 //     with every refusal said in words;
 //   - what a send records on the plan.
 import { checkRsvpCapability } from './api/rsvp';
+import { isSignedIn } from './apiAuth';
+import { NOT_SAVED_PHRASE } from '../guestsKit/linkNotReady';
 import { commApi } from './commApi';
 import { publicAppUrl } from './publicAppUrl';
 import { markInvited } from './inviteBatch';
@@ -26,6 +28,8 @@ export const SEND_WORDS = Object.freeze({
   access: 'this account can’t send from this plan — sign in as its host or a co-host',
   unknown: 'the email didn’t go — try again',
   signin: 'sign in to send it — your plan comes with you',
+  // Signed in, a 409 is not a sign-in: the plan itself isn't in the account yet (the chooser's one clause).
+  notSaved: NOT_SAVED_PHRASE,
 });
 const refused403 = (e) => {
   const d = String((e && e.detail) || '');
@@ -34,7 +38,7 @@ const refused403 = (e) => {
   return SEND_WORDS.unknown;
 };
 // What a second try can fix: a save still on its way, the connection, a hiccup.
-const RETRY = new Set([SEND_WORDS.address, SEND_WORDS.unknown, 'no connection', 'request failed',
+const RETRY = new Set([SEND_WORDS.address, SEND_WORDS.unknown, SEND_WORDS.notSaved, 'no connection', 'request failed',
   'the saved copy of your event is missing the day, time or place — give it a moment to save, then try again']);
 /** True when sending to this failed guest again can work ("Try again"). */
 export const isRetryable = (f) => !!f && (f.gated ? GATE_RETRYABLE.has(f.gated) : RETRY.has(String(f.error || '')));
@@ -76,7 +80,10 @@ export async function emailInviteTo(event, guest, { subject, body, hostName, rep
     // 403 says which refusal it is (refused403); 409: the plan itself is not in
     // the account yet (communication.py). Each said with what to do.
     if (/→ 403/.test(m)) return { ok: false, error: refused403(e) };
-    if (/→ 409/.test(m)) return { ok: false, error: SEND_WORDS.signin };
+    if (/→ 409/.test(m)) {
+      let signedIn = false; try { signedIn = await isSignedIn(); } catch { signedIn = false; }
+      return { ok: false, error: signedIn ? SEND_WORDS.notSaved : SEND_WORDS.signin };
+    }
     if (/→ 410/.test(m)) return { ok: false, error: 'they asked not to get emails about this event — text them instead' };
     // The server read the SAVED event and found no day, hour or place (backend
     // invite_gaps). The app checked its own copy first, so the saved copy lags.

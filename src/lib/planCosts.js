@@ -12,7 +12,7 @@
 //                the plan has a real head count.
 //   perHeadLine — what a figure is a head, over the one count, named.
 
-import { perHeadFor } from './perHead';
+import { perHeadFor, perHeadBasis } from './perHead';
 import { sizingRange } from './playbooks';
 
 export function listTotal(foodPlan) {
@@ -38,8 +38,18 @@ export function allInTotal(foodPlan, capacity) {
 // divided the food total by the plan's buy-to count (16) beside a food sheet
 // that said 15. Every per-head line is this call, which always passes
 // sizingRange(event), so no caller can hand it a count of its own.
+const sizedFor = (event) => { try { return sizingRange(event); } catch (_e) { return null; } };
+
 export function perHeadLine(low, high, event, fmt) {
-  let sized = null;
-  try { sized = sizingRange(event); } catch (_e) { sized = null; }
-  return perHeadFor(low, high, event, fmt, sized);
+  return perHeadFor(low, high, event, fmt, sizedFor(event));
+}
+
+// ─── THE COUNT THE PLAN IS SIZED FOR (owner, 12/6/2026) ──────────────────────
+// "For the budget question, per head figures, the budget should follow — should
+// not count guest rows." The budget question sized its band and divided its
+// tiers by guestCountFor, the six ROWS, beside a food sheet that said 7. It
+// reads this now: the count every per-head line divides by (the top of a reply
+// range, "5–7" is 7) and the words that name it. → { heads, label } | null
+export function plannedHeads(event) {
+  return perHeadBasis(event, sizedFor(event));
 }

@@ -1,5 +1,87 @@
 [
   {
+    "date": "2026-12-08",
+    "through": "next",
+    "headline": "The calendar shows done and late with a mark, not only a color",
+    "bullets": [
+      "A step you’ve finished now shows a tick inside its circle, so done reads without telling green from gray.",
+      "In Month, a day with something late shows a ring instead of an amber dot, and a screen reader says how many are late. Each kind of row carries a small mark as well as its color."
+    ]
+  },
+  {
+    "date": "2026-12-08",
+    "through": "v2026.12.08.3",
+    "headline": "A long answer stays inside its row",
+    "bullets": [
+      "On a plan row, a long value now wraps onto more lines inside the row instead of running past its edge."
+    ]
+  },
+  {
+    "date": "2026-12-08",
+    "through": "v2026.12.08.3",
+    "headline": "The budget question is sized for who is coming",
+    "bullets": [
+      "On a guest list, the budget choices and each one’s per-head now follow the replies, the same count the food list names, not the number of names on the list. Five yeses and two kids are 7, so each figure is over 7, not 6.",
+      "“How we got these” names that count too, for example “For 5–7 at a Friendsgiving” while replies are still coming in."
+    ]
+  },
+  {
+    "date": "2026-12-08",
+    "through": "v2026.12.08.3",
+    "headline": "Colors in the light theme are easier to read",
+    "bullets": [
+      "Done, Needs you and other status words now sit on a solid colored chip, in light and dark, so they read clearly on any background. Budget totals and the letter beside each shopping group are no longer blue, so they don’t look like links.",
+      "Every progress bar, dot and check uses the same green. The part your next step is about is marked in blue with a small arrow under it, on your phone, iPad and in the sidebar.",
+      "The note that says something was checked off, like “Drinks checked off — all 3.”, is now easy to read in light, in a lighter green, and its Undo looks like a button. When it shows, the page moves up to make room, so it no longer hides what was just above the bottom bar."
+    ]
+  },
+  {
+    "date": "2026-12-08",
+    "through": "v2026.12.08.2",
+    "headline": "A sample plan says it once",
+    "bullets": [
+      "On a sample plan, the send message no longer repeats “This is a sample plan.” twice in a row."
+    ]
+  },
+  {
+    "date": "2026-12-08",
+    "through": "v2026.12.08.1",
+    "headline": "Sending and the date step now say what is true",
+    "bullets": [
+      "If your plan isn’t saved online yet, the reply-link message now says so and offers Try again, instead of asking you to sign in when you already are. On a sample plan it says nothing can be sent from a sample.",
+      "The Updates page and a failed send say the same thing, in the same words.",
+      "Date & time: typing only the last day sets that one day, and the button says what it does."
+    ]
+  },
+  {
+    "date": "2026-12-07",
+    "through": "v2026.12.07.5",
+    "headline": "Venue address search keeps your list and tells you when it can’t look something up",
+    "bullets": [
+      "When an address lookup fails, it now says so (“We couldn’t look that up. Type the address and we’ll save it as typed.”) instead of showing an empty list.",
+      "A slow, older answer can no longer replace the list for what you typed last.",
+      "Town and state read correctly for more places, and “Md” after a comma reads as Maryland. Editing the street after you pick an address keeps your pick."
+    ]
+  },
+  {
+    "date": "2026-12-07",
+    "through": "v2026.12.07.4",
+    "headline": "Every screen now reads a guest’s allergy the same way",
+    "bullets": [
+      "An allergy written in a sentence, like “severe nut allergy” or “allergic to peanuts,” now counts. A plus-one’s allergy counts as its own guest, so a guest and a plus-one with nut allergies show as 2.",
+      "The day-of alert now catches allergies picked on the invite, not only ones with the word “allergy” typed in, and counts plus-ones.",
+      "The dietary note to your caterer now names chosen allergens and plus-ones. Before, it could say “No special dietary needs” when there were some."
+    ]
+  },
+  {
+    "date": "2026-12-07",
+    "through": "v2026.12.07.3",
+    "headline": "Finishing Venue on the Space sheet moves you on when you close it",
+    "bullets": [
+      "When the last Venue check is answered on the Space, seats & helpers sheet, closing that sheet now says “Venue is done.” with Undo and takes you to the next section that still needs something. Before, you landed back on a finished Venue page."
+    ]
+  },
+  {
     "date": "2026-12-07",
     "through": "v2026.12.07.2",
     "headline": "The month shows dots, the day you tap lists everything, and finished steps fold away",

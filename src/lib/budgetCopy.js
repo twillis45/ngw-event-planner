@@ -225,9 +225,11 @@ export function budgetProposalCta(expected, suggested) {
  * The words and figures on the budget ask card.
  * → { headline, covers, perHead, tag, grounding }
  */
-export function budgetAskCopy({ expected, typical, guests, type, mustMark }) {
+export function budgetAskCopy({ expected, typical, guests, named, type, mustMark }) {
   const t = Math.round(Number(typical)) || 0;
   const g = Number(guests) || 0;
+  // The count as the plan names it ("5–7" while replies are owed), else the number.
+  const who = named || (g > 0 ? String(g) : '');
   const cta = budgetProposalCta(expected, t);
   const over = planCostsAboveNote(expected, t);
   const headline = cta.lit;
@@ -238,7 +240,7 @@ export function budgetAskCopy({ expected, typical, guests, type, mustMark }) {
   // copy keeps that word. The 11/24 wording asked for "Typical" / "Most
   // Thanksgivings… run about"; that would undo the 10/06 ruling, so it waits
   // on the owner.
-  const occasion = `${g > 0 ? `for ${g} ` : ''}at ${aOccasion(type)}`;
+  const occasion = `${who ? `for ${who} ` : ''}at ${aOccasion(type)}`;
   if (over) {
     return {
       headline, covers: true, perHead,
@@ -249,7 +251,7 @@ export function budgetAskCopy({ expected, typical, guests, type, mustMark }) {
   return {
     headline, covers: false, perHead,
     tag: mustMark ? 'Mid‑range · est.' : 'Mid‑range',
-    grounding: `${g > 0 ? `For ${g} at` : 'At'} ${aOccasion(type)}.${mustMark ? ' An estimate, not a quote.' : ''}`,
+    grounding: `${who ? `For ${who} at` : 'At'} ${aOccasion(type)}.${mustMark ? ' An estimate, not a quote.' : ''}`,
   };
 }
 
