@@ -11,6 +11,15 @@
   },
   {
     "date": "2026-12-08",
+    "through": "v2026.12.08.6",
+    "headline": "The calendar shows done and late with a mark, not only a color",
+    "bullets": [
+      "A step you’ve finished now shows a tick inside its circle, so done reads without telling green from gray.",
+      "In Month, a day with something late shows a ring instead of an amber dot, and a screen reader says how many are late. Each kind of row carries a small mark as well as its color."
+    ]
+  },
+  {
+    "date": "2026-12-08",
     "through": "v2026.12.08.4",
     "headline": "A long answer stays inside its row",
     "bullets": [
