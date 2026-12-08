@@ -174,6 +174,15 @@ const MARKS = {
   // The rail's "Icons only" toggle: a panel with its side column. It was drawn
   // inline in HostShellV2 on this same grid; here so it is one of the family.
   railToggle: <><rect x="1.8" y="2.6" width="12.4" height="10.8" rx="1.4" /><path d="M6.2 2.6v10.8" /></>,
+  // Ways to reach a person or a place (contact glyphs, owner-approved 12/8/2026).
+  // They open the phone's own app and nothing more: call (a handset), text (a
+  // speech bubble), email (an envelope), web (a globe), map (a pin). Shown only
+  // through ContactLink, beside the word that names the act.
+  call:      <path d="M3.2 2h2.4l1 3-1.5 1a8 8 0 0 0 3.9 3.9l1-1.5 3 1v2.4a1.3 1.3 0 0 1-1.4 1.3A10.8 10.8 0 0 1 2 3.4 1.3 1.3 0 0 1 3.2 2z" />,
+  text:      <path d="M3.5 2.5h9a1.5 1.5 0 0 1 1.5 1.5v5.5a1.5 1.5 0 0 1-1.5 1.5H7l-3.5 3v-3a1.5 1.5 0 0 1-1.5-1.5V4a1.5 1.5 0 0 1 1.5-1.5z" />,
+  email:     <><rect x="2" y="3.5" width="12" height="9" rx="1.5" /><path d="m2.6 5 5.4 4 5.4-4" /></>,
+  web:       <><circle cx="8" cy="8" r="6" /><path d="M2 8h12" /><path d="M8 2c1.8 1.7 2.7 3.7 2.7 6S9.8 12.3 8 14c-1.8-1.7-2.7-3.7-2.7-6S6.2 3.7 8 2z" /></>,
+  map:       <><path d="M8 14.5s4.5-3.9 4.5-7.5a4.5 4.5 0 0 0-9 0c0 3.6 4.5 7.5 4.5 7.5z" /><circle cx="8" cy="7" r="1.6" /></>,
 };
 
 /** The new marks, for the test that every one of them is drawn. */

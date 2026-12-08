@@ -58,6 +58,7 @@ import { LS_PATCH, LS_CUSTOM, eventArtworkFile, toneVarsFor } from './inviteShar
 import GuestAskV2 from './GuestAskV2.jsx';
 import GuestUpdatesV2 from './GuestUpdatesV2.jsx';
 import GuestPhotosV2 from './GuestPhotosV2.jsx';
+import ContactLink, { contactHref as buildContactHref } from './ContactLink.jsx';
 import { isGuestMessagesApiConfigured, recordInviteOpened, inviteDeviceId } from '@app/lib/api/guestMessages';
 import { isGuestPhotosApiConfigured } from '@app/lib/api/guestPhotos';
 import { MEALS, ALLERGENS, DIET_RULES } from '@app/lib/dietOptions';
@@ -149,11 +150,14 @@ function adaptRemoteInvite(remote, code) {
 const dfmt = (iso, opts) => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', opts);
 
 // The host's contact as a tap-to-message link (backend contract, rsvp.py):
-// email → mailto:, anything phone-shaped → sms:. Never printed raw.
-const hostContactHref = (event) => {
+// email → Email, anything phone-shaped → Text. Drawn by ContactLink, so a
+// contact that is not a whole email or a dialable number draws nothing. Never
+// printed raw.
+const hostContactOf = (event) => {
   const c = String((event && event.hostContact) || '').trim();
-  if (!c) return '';
-  return c.includes('@') ? 'mailto:' + c : 'sms:' + c.replace(/[^\d+]/g, '');
+  if (!c) return null;
+  const kind = c.includes('@') ? 'email' : 'text';
+  return buildContactHref(kind, c) ? { kind, value: c } : null;
 };
 const initialsOf = (name) => String(name || '').split(/\s*(?:&|\+|\/|,|\band\b)\s*/)[0]
   .split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
@@ -912,7 +916,8 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
   // The facts, each read once, for both layouts.
   const hostLine = String(event.hostName || event.hostNames || '').trim();
   const hostFirst = hostLine.split(/\s*(?:&|\+|\/|,|\band\b)\s*/)[0].split(/\s+/)[0] || '';
-  const contactHref = hostContactHref(event);
+  const hostContact = hostContactOf(event);
+  const hostLink = hostContact ? <ContactLink kind={hostContact.kind} value={hostContact.value} data-invite-host-message /> : null;
   const photoSrc = preview ? previewPhotoUrl : publicHostPhotoUrl(code, event.hostPhoto);
   const place = formatVenueAddress(event) ? venueLineParts(event) : null;
   const mapsHref = place && place.mapsQuery ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place.mapsQuery) : '';
@@ -956,10 +961,9 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
       <p className="grounding inv2-delivery">{localEvent ? (
         // THE PREVIEW NOTICE (owner, 11/24/2026): where a reply made here goes,
         // and the two ways that do reach the host. Same condition as before.
-        <>Just a preview — replies here stay on this phone. To answer, use the invite link you were sent, or {contactHref
-          ? <a className="slink" href={contactHref}>{'message ' + (hostFirst || 'your host')}</a>
-          : 'message ' + (hostFirst || 'your host')}.</>
+        <>Just a preview — replies here stay on this phone. To answer, use the invite link you were sent, or message {hostFirst || 'your host'}.</>
       ) : rsvpReplyNote(hostFirst)}</p>
+      {localEvent && hostLink && <div className="actions-row">{hostLink}</div>}
       {shareError && <p className="grounding" role="alert">{shareError}</p>}
       {!somber && !(submitted && rsvp === 'Yes' && !queued) && (
         <div className="actions-row inv2-forward">
@@ -1077,13 +1081,10 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
                       <span className="tx">
                         <span className="l0">Hosted by</span>
                         <b className="l1">{hostLine}</b>
-                        {contactHref && <span className="act">{'Message ' + (hostFirst || 'your host')}</span>}
                       </span>
-                      {contactHref && <span className="go" aria-hidden="true">{chev}</span>}
+                      {hostLink}
                     </>);
-                    return contactHref
-                      ? <a className="inv2-fact" data-fact="host" data-invite-host-message href={contactHref} aria-label={`Hosted by ${hostLine}. Message ${hostFirst || 'your host'}`}>{inner}</a>
-                      : <div className="inv2-fact" data-fact="host">{inner}</div>;
+                    return <div className="inv2-fact" data-fact="host">{inner}</div>;
                   })()}
                 </div>
               ) : (<>
@@ -1178,9 +1179,10 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
                   the backend whitelist ships hostNames too (rsvp.py). On "At a
                   glance" it is the fact row above. */}
               {!glance && !isPast && hostLine && (<><div className="inv2-label lp">Hosted by</div>
-                <div className="inv2-val lp">{hostLine}{contactHref && <> · <a className="slink" data-invite-host-message href={contactHref}>Message</a></>}</div></>)}
-              {!isPast && !hostLine && contactHref && (<><div className="inv2-label lp">Host</div>
-                <div className="inv2-val lp"><a className="slink" data-invite-host-message href={contactHref}>Message the host</a></div></>)}
+                <div className="inv2-val lp">{hostLine}</div>
+                {hostLink && <div className="actions-row" style={{ marginTop: 6 }}>{hostLink}</div>}</>)}
+              {!isPast && !hostLine && hostLink && (<><div className="inv2-label lp">Host</div>
+                <div className="actions-row" style={{ marginTop: 6 }}>{hostLink}</div></>)}
               {/* A REPLY-BY DATE THE HOST NEVER SET (2026-07-14).
                   rsvpDeadlineFor() returns `source: 'derived'` with `hard: true` when the
                   host set nothing — an invented `event.date − 7d` flagged as FIRM — and this
@@ -1651,10 +1653,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null 
               <div className="shelf-label" style={{ marginBottom: 4 }}>Getting there — it’s today</div>
               <p className="grounding" style={{ margin: '0 0 8px' }}>{formatVenueAddress(event)}</p>
               <div className="actions-row" style={{ marginTop: 0 }}>
-                <a className="mini" style={{ textDecoration: 'none' }} target="_blank" rel="noreferrer"
-                  href={'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(venueFor(event).mapsQuery)}>
-                  Directions
-                </a>
+                <ContactLink kind="map" value={venueFor(event).mapsQuery} />
                 {nearState === 'idle' && <button className="mini" onClick={startNearWatch}>Tell me when I’m close</button>}
               </div>
               {nearState === 'watching' && <p className="grounding" style={{ margin: '8px 0 0' }}>Watching — keep this page open and we’ll flag it when you’re close. Your location never leaves this phone.</p>}

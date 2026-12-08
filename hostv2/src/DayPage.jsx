@@ -8,6 +8,7 @@
 // the weather card the day-before plan shares).
 
 import { useMemo, useState } from 'react';
+import ContactLink from './ContactLink.jsx';
 import { ASK_COMPACT, CtaRow, Eyebrow, Grounding } from './parity/askKit';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { SCHEDULE_WORD, THE_SCHEDULE } from '@app/lib/scheduleWords';
@@ -449,7 +450,7 @@ export default function DayPage(props) {
                     return (
                       <p className="meta" style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', flexWrap: 'wrap' }}>
                         {[v.arrivalTime ? 'arrives ' + fmt12h(v.arrivalTime) : null, who && who !== v.name ? 'on-site: ' + who : null].filter(Boolean).join(' · ')}
-                        {phone ? <a className="mini" style={{ textDecoration: 'none' }} href={'tel:' + String(phone).replace(/[^+\d]/g, '')}>Call {String(who).split(/\s+/)[0]}</a> : null}
+                        <ContactLink kind="call" value={phone} name={who !== v.name ? who : undefined} />
                       </p>
                     );
                   })()}

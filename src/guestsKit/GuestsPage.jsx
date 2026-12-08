@@ -27,6 +27,7 @@ import { nudgeRowLine, nudgeDeliveryFor, wasInvited } from '@app/lib/replyNudge'
 import { renamedGuestPatch, repliedAsLine } from '@app/lib/guestMerge';
 import { guestHelperRoles } from '@app/lib/helperResponsibility';
 import { isCommApiConfigured, listSentMessages } from '@app/lib/commApi';
+import ContactLink, { contactHref } from '../../hostv2/src/ContactLink.jsx';
 import NudgeSheet from './NudgeSheet.jsx';
 import ImportSheet from './ImportSheet.jsx';
 import LockSheet from './LockSheet.jsx';
@@ -393,11 +394,12 @@ export function GuestDetail({ ev, g, i, save, onDone, keys, onNudge }) {
         <ContactField kind="phone" label="Phone" value={g.phone} onSave={(v) => field({ phone: v })} />
         <ContactField kind="email" label="Email" value={g.email} onSave={(v) => field({ email: v })} />
         {roles.length > 0 && <p className="fine" data-helping>Helping with: {roles.map((x) => x.label).join(', ')}</p>}
-        {(digits || email) && (
+        {(contactHref('call', g.phone) || contactHref('email', g.email)) && (
           <div className="seg reach" role="group" aria-label={'Reach ' + first}>
-            {digits && <a href={'tel:' + digits} aria-label={'Call ' + first}>Call</a>}
-            {digits && <a href={'sms:' + digits} aria-label={'Text ' + first}>Text</a>}
-            {email && <a href={'mailto:' + encodeURIComponent(email)} aria-label={'Email ' + first}>Email</a>}
+            {/* A glyph and a word (ContactLink): the row already names the guest, so the word is the act. */}
+            <ContactLink kind="call" value={g.phone} name={first} />
+            <ContactLink kind="text" value={g.phone} name={first} />
+            <ContactLink kind="email" value={g.email} name={first} />
           </div>
         )}
         {canNudge && (

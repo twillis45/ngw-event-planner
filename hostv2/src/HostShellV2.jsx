@@ -137,8 +137,9 @@ import { answerPlanQuestion } from '@app/lib/askPlan';
 import { askExchange, appendAskExchange, attachBroaderLook } from '@app/lib/askHistory';
 import { runOrchestration } from '@app/lib/orchestrator';
 import { orchestratorStreamTransport, isOrchestratorApiConfigured } from '@app/lib/orchestratorClient';
-import { formatPhoneUS, phoneForStore, phoneHref, isMalformedEmail, emailProblem, cleanEmail } from '@app/lib/contactFormat';
+import { formatPhoneUS, phoneForStore, emailProblem, cleanEmail } from '@app/lib/contactFormat';
 import ContactInput from './ContactInput.jsx';
+import ContactLink, { contactHref } from './ContactLink.jsx';
 import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
 import PartsKitV2, { PART_TITLE } from './PartsKitV2.jsx';
@@ -9778,7 +9779,7 @@ export default function HostShellV2() {
     const subj = d.subject || `${event.name || 'Event'} shopping list`;
     const crlf = String(d.body).replace(/\r\n|\r|\n/g, '\r\n');
     try {
-      window.location.href = 'mailto:?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(crlf);
+      window.location.href = contactHref('email', '', { anyone: true, subject: subj, body: crlf });
       toast('Opening your mail app.');
     } catch (_e) { toast('Couldn’t open your mail app. Try Copy.'); }
   };
@@ -9789,7 +9790,7 @@ export default function HostShellV2() {
     if (!d.body) { toast('Nothing to text yet.'); return; }
     const text = [d.subject, d.body].filter(Boolean).join('\n\n');
     try {
-      window.location.href = 'sms:?&body=' + encodeURIComponent(text);
+      window.location.href = contactHref('text', '', { anyone: true, body: text });
       toast('Opening Messages.');
     } catch (_e) { toast('Couldn’t open Messages. Try Copy.'); }
   };
@@ -21639,7 +21640,7 @@ export default function HostShellV2() {
                   // than re-grant it, and the host read "Checkout isn't available".
                   if (/recorded purchase/i.test(why)) {
                     toast('This event already has a recorded pass purchase. If it was refunded, the pass can’t be bought again here — email ' + BRAND.support + ' and we’ll sort it out. Nothing was charged.',
-                      { label: 'Email us', fn: () => { try { window.location.href = 'mailto:' + BRAND.support + '?subject=' + encodeURIComponent('One-Event Pass — ' + (event.name || 'my event')); } catch { /* the address is in the message */ } } });
+                      { label: 'Email us', fn: () => { try { window.location.href = contactHref('email', BRAND.support, { subject: 'One-Event Pass — ' + (event.name || 'my event') }); } catch { /* the address is in the message */ } } });
                     return;
                   }
                   // Paused after this sheet's capabilities were read: say so.
@@ -21706,7 +21707,8 @@ export default function HostShellV2() {
                   ) : salesPaused ? (
                     <div className="brow" style={{ borderTop: 'none', background: 'var(--steel-tint)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3) 14px', marginTop: 'var(--sp-3)' }}>
                       <p className="f-name" style={{ margin: '0 0 2px' }}>Pass sales are paused right now</p>
-                      <p className="grounding" style={{ margin: 0 }}>Nothing can be charged at the moment. Questions: <a href={'mailto:' + BRAND.support}>{BRAND.support}</a></p>
+                      <p className="grounding" style={{ margin: 0 }}>Nothing can be charged at the moment. Questions: {BRAND.support}</p>
+                      <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}><ContactLink kind="email" value={BRAND.support} /></div>
                     </div>
                   ) : canCharge && !eventIsSyncable ? (
                     // A SAMPLE CAN'T BE BOUGHT (live smoke test, 11/9/2026): after an
@@ -21727,7 +21729,8 @@ export default function HostShellV2() {
                       <p className="grounding" style={{ margin: '8px 0 0', textAlign: 'center' }}>Secure checkout on Stripe. We never see your card.</p>
                       {/* BEFORE THE MONEY (stage 9, 11/11/2026): a person to ask, and the
                           policies once published. */}
-                      <p className="grounding" style={{ margin: '4px 0 0', textAlign: 'center' }}>Questions about the pass or a charge? <a href={'mailto:' + BRAND.support}>{BRAND.support}</a></p>
+                      <p className="grounding" style={{ margin: '4px 0 0', textAlign: 'center' }}>Questions about the pass or a charge? {BRAND.support}</p>
+                      <div className="actions-row" style={{ marginTop: 'var(--sp-2)', justifyContent: 'center' }}><ContactLink kind="email" value={BRAND.support} /></div>
                       <PolicyLinks style={{ margin: '4px 0 0', textAlign: 'center' }} />
                     </>
                   ) : (
@@ -22899,11 +22902,9 @@ export default function HostShellV2() {
                   {/* HELP (owner decision, 11/11/2026): the app had no way to reach a
                       person, while the server's own refusals said "contact support". */}
                   <div className="shelf-label" style={{ margin: 'var(--sp-4) 0 8px' }}>Help</div>
-                  <a className="later-row help-email" style={{ width: '100%', textAlign: 'left', borderTop: 'none', textDecoration: 'none', color: 'inherit' }}
-                    href={'mailto:' + BRAND.support + '?subject=' + encodeURIComponent(BRAND.full + ' help')}>
-                    <span className="t" style={{ fontWeight: 550 }}>Email us<span className="of" style={{ marginLeft: 8 }}>{BRAND.support}</span></span>
-                    <span className="chev" aria-hidden="true">›</span>
-                  </a>
+                  <div className="actions-row">
+                    <ContactLink kind="email" value={BRAND.support} subject={BRAND.full + ' help'} detail={BRAND.support} className="help-email" />
+                  </div>
 
                   <div className="shelf-label" style={{ margin: 'var(--sp-4) 0 6px' }}>What {BRAND.short} remembers</div>
                   {mem.present && mem.groups.length ? (
@@ -23697,8 +23698,8 @@ export default function HostShellV2() {
                       Share…
                     </button>
                   )}
-                  {noLink ? <button className="mini" disabled>Text it</button>
-                    : <a className="mini" style={{ textDecoration: 'none' }} href={draftSmsHref(sheet.vendorId ? (event.vendors || []).find(v => v && v.id === sheet.vendorId) : null, isInviteWords ? textMessageBody(shownDraft(), inviteSubject) : shownDraft())} onClick={() => recordSend('sms')}>Text it</a>}
+                  {/* Opens the host's own Messages with the draft in it; nothing is sent from here. */}
+                  <ContactLink kind="text" draft disabled={noLink} href={noLink ? undefined : draftSmsHref(sheet.vendorId ? (event.vendors || []).find(v => v && v.id === sheet.vendorId) : null, isInviteWords ? textMessageBody(shownDraft(), inviteSubject) : shownDraft())} onClick={() => recordSend('sms')} />
                   {noLink ? <button className="mini" disabled>Open WhatsApp</button>
                     : <a className="mini" style={{ textDecoration: 'none' }} href={'https://wa.me/?text=' + encodeURIComponent(shownDraft())} target="_blank" rel="noreferrer" onClick={() => recordSend('whatsapp')}>Open WhatsApp</a>}
                   <button className={mode === 'copy' && !noLink ? 'cta' : 'mini'} disabled={noLink} onClick={() => { copyDraft(shownDraft()); recordSend('copy'); }}>Copy it</button>
@@ -23942,7 +23943,7 @@ export default function HostShellV2() {
                     const tHelperEmail = !!String((tHelperGuest && tHelperGuest.email) || '').trim();
                     // Call the helper from the job row (owner, 11/20/2026: "wire in phone
                     // calls"). The phone's own dialer, the same rail as the guest list.
-                    const tHelperDial = String((tHelperGuest && tHelperGuest.phone) || '').replace(/[^+\d]/g, '');
+                    const tHelperDial = String((tHelperGuest && tHelperGuest.phone) || '');
                     // Nothing to hand off on a row the plan already handled, unless someone
                     // already holds it (owner, 11/16/2026: every CTA justified).
                     // THE ROW'S OWN ACTION ("Line them up →") — a real button and a
@@ -24001,9 +24002,8 @@ export default function HostShellV2() {
                             </>
                           );
                         })()}
-                        {owner && !hostHolds && tHelperDial && (
-                          <a className="mini rowlink" data-helper-call style={{ textDecoration: 'none' }}
-                            href={'tel:' + tHelperDial} onClick={(e) => e.stopPropagation()}>{`Call ${tFirst}`}</a>
+                        {owner && !hostHolds && (
+                          <ContactLink kind="call" value={tHelperDial} name={tFirst} className="rowlink" data-helper-call onClick={(e) => e.stopPropagation()} />
                         )}
                         {owner && !t.done && tAnswer && tAnswer.state !== 'confirmed' && (
                           <span className="v-meta helper-answer" data-answer="declined">
@@ -24117,8 +24117,8 @@ export default function HostShellV2() {
                             {savedCvb ? (
                               <div className="v-meta" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
                                 <strong style={{ color: 'var(--ink)' }}>{savedCvb.name || 'The bureau'}</strong>
-                                {savedCvb.telHref ? <a className="mini rowlink" href={savedCvb.telHref}>Call {savedCvb.phone}</a> : null}
-                                {savedCvb.siteHref ? <a className="mini rowlink" href={savedCvb.siteHref} target="_blank" rel="noopener noreferrer">Their site ↗</a> : null}
+                                <ContactLink kind="call" value={savedCvb.phone} detail={savedCvb.phone} className="rowlink" />
+                                <ContactLink kind="web" value={savedCvb.url} className="rowlink" />
                               </div>
                             ) : (
                               <>
@@ -26897,17 +26897,19 @@ export default function HostShellV2() {
                             {/* CONTACT OPENS THE PHONE'S OWN APPS (approved renders, 11/24/2026):
                                 tel:, sms: and mailto: links. Nothing is sent from here. */}
                             {(() => {
-                              const dig = String(v.dayOfPhone || v.phone || '').replace(/[^+\d]/g, '');
-                              const mail = String(v.email || '').trim();
-                              if (!dig && !(mail && !isMalformedEmail(mail))) return null;
+                              const reach = v.dayOfPhone || v.phone;
+                              // Only a value that is real and well-formed draws a link (ContactLink).
+                              const shown = ['call', 'text'].some((k) => contactHref(k, reach)) || contactHref('email', v.email) || contactHref('web', v.website);
+                              if (!shown) return null;
                               return (
                                 <>
                                   <div className="actions-row" style={{ flexWrap: 'wrap', margin: '2px 0 4px' }}>
-                                    {dig && <a className="mini" style={{ textDecoration: 'none' }} href={'tel:' + dig}>Call</a>}
-                                    {dig && <a className="mini" style={{ textDecoration: 'none' }} href={'sms:' + dig}>Text</a>}
-                                    {mail && !isMalformedEmail(mail) && <a className="mini" style={{ textDecoration: 'none' }} href={'mailto:' + mail}>Email</a>}
+                                    <ContactLink kind="call" value={reach} />
+                                    <ContactLink kind="text" value={reach} />
+                                    <ContactLink kind="email" value={v.email} />
+                                    <ContactLink kind="web" value={v.website} />
                                   </div>
-                                  <p className="grounding" style={{ margin: '0 0 var(--sp-2)' }}>Call, Text and Email open your phone’s own apps. Nothing is sent from here.</p>
+                                  <p className="grounding" style={{ margin: '0 0 var(--sp-2)' }}>These open your phone’s own apps. Nothing is sent from here.</p>
                                 </>
                               );
                             })()}
@@ -28525,18 +28527,15 @@ export default function HostShellV2() {
               const gIcon = (d) => (
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
               );
-              const ICON_CALL = gIcon(<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" />);
-              const ICON_TEXT = gIcon(<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />);
-              const ICON_MAIL = gIcon(<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>);
               const ICON_UP = gIcon(<path d="m6 15 6-6 6 6" />);
               const ICON_BIN = gIcon(<><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14H6L5 6" /></>);
               const guestDetail = (g, i) => {
                 const name = String(g.name || '').trim();
                 const first = name.split(/\s+/)[0] || 'them';
-                // sms:/tel: dial the full number (E.164), and only a number that
+                // Call and Text dial the full number (E.164), and only a number that
                 // can be dialed: no Call or Text for one still being typed
-                // (lib/contactFormat; owner, 12/2/2026).
-                const digits = (phoneHref(g.phone, 'tel') || '').replace(/^tel:/, '');
+                // (ContactLink, through lib/contactFormat; owner, 12/2/2026).
+                const canDial = !!contactHref('call', g.phone);
                 const email = emailProblem(g.email) ? '' : cleanEmail(g.email);
                 const kids = Number(g.kids) || 0;
                 const plus = plusOneCount(g);
@@ -28567,7 +28566,7 @@ export default function HostShellV2() {
                   writeGuest(i, p, (name || 'This guest') + ' is now ' + p.name + '.');
                 };
                 const chasing = chase && !g.rsvp;
-                const reachable = !!(digits || email);
+                const reachable = !!(canDial || email);
                 const told = isTold(guestToldMap(event), g.id);
                 // THE NUDGE (chase mode, no reply yet). Per-guest handoffs ask for
                 // a direct reply; no public link is embedded without checking its
@@ -28584,8 +28583,8 @@ export default function HostShellV2() {
                     const checked = draftRsvpChase(event, profile, { rsvpUrl: url });
                     const text = [checked.subject, checked.body].filter(Boolean).join('\n\n');
                     window.location.href = channel === 'sms'
-                      ? 'sms:' + digits + '?&body=' + encodeURIComponent(text)
-                      : 'mailto:' + encodeURIComponent(email) + '?subject=' + encodeURIComponent(checked.subject || 'Can you make it?') + '&body=' + encodeURIComponent(checked.body || text);
+                      ? contactHref('text', g.phone, { body: text })
+                      : contactHref('email', email, { subject: checked.subject || 'Can you make it?', body: checked.body || text });
                     // A text, as in the nudge's queue: the host's word that they
                     // sent it, recorded on the guest (lib/replyNudge). The mail
                     // app's link records nothing: the app cannot say an email it
@@ -28626,7 +28625,7 @@ export default function HostShellV2() {
                     if (r.ok) patchEvent({ guests: markNudged(event.guests || [], [g], 'email', new Date().toISOString()) }, null, { noUndo: true });
                   };
                   const smsLink = (cls) => (
-                    <a className={cls} href={'sms:' + digits + '?&body=' + encodeURIComponent(body)} onClick={(click) => handoffNudge(click, 'sms')}>Text {first} the nudge</a>
+                    <a className={cls} href={contactHref('text', g.phone, { body })} onClick={(click) => handoffNudge(click, 'sms')}>Text {first} the nudge</a>
                   );
                   // ONE LIT BUTTON: the email nudge when there is an address (from
                   // the app signed in, else the mail app), else the text nudge.
@@ -28637,12 +28636,12 @@ export default function HostShellV2() {
                         onClick={emailNudge}>{words.button}</button>
                     )
                     : email
-                      ? <a className="cta" href={'mailto:' + encodeURIComponent(email) + '?subject=' + encodeURIComponent(d.subject || 'Can you make it?') + '&body=' + encodeURIComponent(d.body || body)} onClick={(click) => handoffNudge(click, 'email')}>Email {first} the nudge</a>
+                      ? <a className="cta" href={contactHref('email', email, { subject: d.subject || 'Can you make it?', body: d.body || body })} onClick={(click) => handoffNudge(click, 'email')}>Email {first} the nudge</a>
                       : smsLink('cta');
                   return (
                     <>
                       {lit}
-                      {email && digits ? smsLink('cta soft') : null}
+                      {email && canDial ? smsLink('cta soft') : null}
                       {myNudge && words.line && (
                         <p className={'v-meta nudge-email-line' + (words.tone === 'danger' ? ' helper-send-error' : '')}
                           role={words.tone === 'danger' ? 'alert' : 'status'}>{words.line}</p>
@@ -28782,14 +28781,19 @@ export default function HostShellV2() {
                           <span className="ged-k" aria-hidden="true">Phone</span>
                           <ContactInput kind="phone" label="Phone" className="field ged-v" placeholder="Add a number"
                             value={g.phone} onWrite={(v) => writeGuest(i, { phone: v }, null)} />
-                          {digits ? <a className="ged-icon" href={'tel:' + digits} aria-label={'Call ' + first}>{ICON_CALL}</a> : null}
-                          {digits ? <a className="ged-icon" href={'sms:' + digits} aria-label={'Text ' + first}>{ICON_TEXT}</a> : null}
+                          {/* ICON-ONLY ON PURPOSE (owner, 12/8/2026): the one place a contact
+                              link has no word. The row already says "Phone" and "Email", the
+                              value sits beside the button, and a labeled link would crowd it at
+                              390. Each is still a 44px button named "Call Dana" for readers.
+                              Everywhere else a contact link is a glyph and a word. */}
+                          <ContactLink kind="call" value={g.phone} name={first} iconOnly />
+                          <ContactLink kind="text" value={g.phone} name={first} iconOnly />
                         </div>
                         <div className="ged-li">
                           <span className="ged-k" aria-hidden="true">Email</span>
                           <ContactInput kind="email" label="Email" className="field ged-v" placeholder="Add an email"
                             value={g.email} onWrite={(v) => writeGuest(i, { email: v }, null)} />
-                          {email ? <a className="ged-icon" href={'mailto:' + encodeURIComponent(email)} aria-label={'Email ' + first}>{ICON_MAIL}</a> : null}
+                          <ContactLink kind="email" value={g.email} name={first} iconOnly />
                         </div>
                         <div className="ged-li">
                           <span className="ged-k" aria-hidden="true">Group</span>
@@ -28814,7 +28818,7 @@ export default function HostShellV2() {
                           aria-label={told
                             ? `You marked ${g.name || 'this guest'} told. Undo that.`
                             : `Mark that you told ${g.name || 'this guest'} yourself`}
-                          onClick={() => markTold(g.id, g.name, digits ? 'text' : 'email')}>
+                          onClick={() => markTold(g.id, g.name, canDial ? 'text' : 'email')}>
                           <span className="ged-box" aria-hidden="true">{told ? '✓' : ''}</span>
                           {told
                             ? <span aria-hidden="true">✓ told</span>

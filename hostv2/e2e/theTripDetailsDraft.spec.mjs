@@ -44,8 +44,8 @@ test('the draft is built from what is on file, and keeps its handoffs', async ({
   expect(body).toContain('$300.00 each');
   expect(body).toMatch(/When: \w+day, \w+ \d+ through \w+day, \w+ \d+\./);
   expect(body).not.toMatch(/\[|street/i);
-  for (const name of ['Text it', 'Open WhatsApp', 'Copy it', 'Mark it sent — I sent it myself'])
-    await expect(sheet.getByRole(name === 'Text it' || name === 'Open WhatsApp' ? 'link' : 'button', { name, exact: true })).toBeVisible();
+  for (const name of ['Open in Messages', 'Open WhatsApp', 'Copy it', 'Mark it sent — I sent it myself'])
+    await expect(sheet.getByRole(name === 'Open in Messages' || name === 'Open WhatsApp' ? 'link' : 'button', { name, exact: true })).toBeVisible();
   // Signed out: the post is not offered, and the sheet says why.
   await expect(sheet.locator('[data-post-invite-why]')).toHaveText('Sign in to post this on everyone’s invite.');
   await expect(sheet.locator('[data-post-invite-btn]')).toHaveCount(0);

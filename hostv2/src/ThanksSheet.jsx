@@ -4,6 +4,7 @@
 // thanked" is a record and sends nothing; Skip is not thanked.
 import { thankYouGiftLine } from '@app/lib/giftLog';
 import { draftThankYou } from '@app/lib/doItForMe';
+import ContactLink from './ContactLink.jsx';
 
 export default function ThanksSheet({ event, profile, SheetHero, openDraft, writeGuest, toast }) {
   const yes = (event.guests || []).map((g, i) => ({ g, i })).filter(x => x.g && x.g.rsvp === 'Yes');
@@ -61,8 +62,9 @@ export default function ThanksSheet({ event, profile, SheetHero, openDraft, writ
             {g.giftReceived && <p className="grounding" style={{ margin: '2px 0 0', color: 'var(--steel-soft)' }}>gift noted</p>}
             <p className="grounding" style={{ margin: 'var(--sp-2) 0 0', whiteSpace: 'pre-wrap' }}>{body}</p>
             <div className="actions-row" style={{ marginTop: 10 }}>
-              {phone && <a className="mini" style={{ textDecoration: 'none' }} href={'sms:' + phone.replace(/[^+\d]/g, '') + '?&body=' + encodeURIComponent(body)}>Text it</a>}
-              {String(g.email || '').trim() && <a className="mini" style={{ textDecoration: 'none' }} href={'mailto:' + encodeURIComponent(g.email.trim()) + '?subject=' + encodeURIComponent('Thank you') + '&body=' + encodeURIComponent(body)}>Email it</a>}
+              {/* Opens the phone's own Messages or Mail with the note in it; nothing is sent from here. */}
+              <ContactLink kind="text" value={phone} body={body} />
+              <ContactLink kind="email" value={g.email} subject="Thank you" body={body} />
               <button className="mini" onClick={() => { try { navigator.clipboard.writeText(body); toast('Copied.'); } catch { /* nothing */ } }}>Copy</button>
               <button className="cta" onClick={() => writeGuest(i, { thankYouSent: true }, queue.length > 1 ? g.name.split(' ')[0] + ' thanked — next up.' : (skipped ? 'That was the last in the queue — ' + skipped + ' skipped and still unthanked.' : 'That was the last one — every yes is thanked.'))}>Mark thanked</button>
               {/* SKIP IS NOT THANKED (audit finding, 2026-09-18). This wrote
