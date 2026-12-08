@@ -2539,8 +2539,9 @@ export default function HostShellV2() {
         // sign-in, after the host had stopped thinking about it. The tombstone
         // outranks the cloud until the cloud confirms the row is gone.
         const tombstoned = readDeletedIds();
-        const fresh = evs.filter(e => e && e.id && !known.has(e.id) && !tombstoned.has(e.id)
-          && String(e.recordKind || 'host_event') === 'host_event' && !/^demo-/.test(String(e.id)) && String(e.name || '').trim());
+        // isRealHostEvent is the one "the host's own plan" test (it refuses sample
+        // ids too: lib/samplePlan). This line kept its own copy of it.
+        const fresh = evs.filter(e => e && !known.has(e.id) && !tombstoned.has(e.id) && isRealHostEvent(e));
         if (fresh.length) setHydratedEvents(fresh);
 
         // ── AN EDIT MADE ON ANOTHER DEVICE HAS TO ARRIVE ────────────────────
