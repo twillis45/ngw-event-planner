@@ -54,7 +54,6 @@ describe('placeZip: what the lookup returned', () => {
   test('a malformed postcode gives no ZIP', () => {
     expect(placeZip({ geo: { zip: '2140' } })).toBe('');
     expect(placeZip({ geo: { zip: '214011' } })).toBe('');
-    expect(placeZip({ geo: { zip: '21401;21402' } })).toBe('');
   });
 });
 

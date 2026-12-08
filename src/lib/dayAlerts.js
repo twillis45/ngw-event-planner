@@ -19,6 +19,7 @@ import { isEventDay } from './dates';
 import { openStepCounts, pastWindowLabel } from './openSteps';
 import { taskIsOpenPastWindow } from './taskLead';
 import { notRepliedYet } from './rsvp';
+import { personNeeds } from './dietRows';
 
 // Time-string → minutes-since-midnight. Contract (exported so both shells and
 // tests read the same parser): 24-hour "HH:MM" → h*60+m; falsy input → null;
@@ -135,7 +136,10 @@ export function computeDayAlerts(event, opts = {}) {
 
   // Guests with allergies + catering confirmed — on event day, confirm with caterer
   if (isToday(event.date)) {
-    const allergyGuests = (event.guests || []).filter(g => g.rsvp === 'Yes' && g.needs && /allerg/i.test(g.needs));
+    // Heads, read from every field a guest's allergy can live in (chips included),
+    // not the word "allerg" in free text; a plus-one is a second person.
+    const allergyGuests = (event.guests || []).filter(g => g && g.rsvp === 'Yes')
+      .flatMap(g => personNeeds(g)).filter(p => p.allergies.length);
     const hasCaterer = (event.vendors || []).some(v => /cater|f&b|food|beverage/i.test(v.category) && isVendorBooked(v));
     if (allergyGuests.length && hasCaterer)
       push({ id: 'dietary', tier: 'critical', headline: `${allergyGuests.length} guest${allergyGuests.length > 1 ? 's' : ''} with allergies`, move: `Confirm the swaps with your caterer before service.`, navTo: 'Guests' });

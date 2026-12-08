@@ -263,8 +263,9 @@ export function calendarToday(event, now) {
  * One Month day's marks (owner, 11/29/2026: the calendar renders, "what the
  * dots mean"): one dot per open thing due, up to three, then "+N". Late comes
  * first, so an amber dot is never the one hidden in +N. Done and "sent" rows
- * make no dot; the event day is marked on its own. `names` is the same order,
- * for the iPad's first two labels.
+ * make no dot; the event day is marked on its own. A day carries no item
+ * names: at every width it shows dots, and the picked day is listed in full
+ * under the month (owner, 12/6/2026, option C).
  */
 export function monthDayMarks(dayItems) {
   const list = Array.isArray(dayItems) ? dayItems : [];
@@ -278,7 +279,6 @@ export function monthDayMarks(dayItems) {
     count: open.length,
     late: open.some((x) => x.overdue),
     event: list.some((x) => x && x.kind === 'event'),
-    names: open.slice(0, 2).map((x) => x.label),
   };
 }
 

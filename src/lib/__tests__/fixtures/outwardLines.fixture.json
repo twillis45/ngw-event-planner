@@ -328,7 +328,8 @@
     "Vegetarian": 2,
     "Vegan": 1,
     "Shellfish": 1,
-    "Halal": 1
+    "Halal": 1,
+    "Gluten-free": 1
    }
   }
  },
@@ -459,6 +460,260 @@
    "days": "Saturday, December 4",
    "host": "",
    "diets": {}
+  }
+ },
+ {
+  "id": "state-written-md-dot",
+  "event": {
+   "venue": "Greenbelt, Md.",
+   "date": "2027-06-12"
+  },
+  "expect": {
+   "line": "Greenbelt, MD",
+   "town": "Greenbelt, MD",
+   "isHome": false,
+   "days": "Saturday, June 12",
+   "host": "",
+   "diets": {}
+  }
+ },
+ {
+  "id": "state-written-ap-penn",
+  "event": {
+   "venue": "Example Hall, Pittsburgh, Penn.",
+   "date": "2027-06-12"
+  },
+  "expect": {
+   "line": "Example Hall \u00b7 Pittsburgh, PA",
+   "town": "Pittsburgh, PA",
+   "isHome": false,
+   "days": "Saturday, June 12",
+   "host": "",
+   "diets": {}
+  }
+ },
+ {
+  "id": "state-written-dc-dots",
+  "event": {
+   "venue": "Washington, D.C.",
+   "date": "2027-06-12"
+  },
+  "expect": {
+   "line": "Washington, DC",
+   "town": "Washington, DC",
+   "isHome": false,
+   "days": "Saturday, June 12",
+   "host": "",
+   "diets": {}
+  }
+ },
+ {
+  "id": "diets-phrase-names-both",
+  "event": {
+   "venue": "The Loft",
+   "venueKind": "venue",
+   "guests": [
+    {
+     "id": "a",
+     "name": "Pat Lin",
+     "rsvp": "Yes",
+     "needs": "no shellfish, gluten free"
+    }
+   ]
+  },
+  "expect": {
+   "line": "The Loft",
+   "town": "",
+   "isHome": false,
+   "days": "",
+   "host": "",
+   "diets": {
+    "Shellfish": 1,
+    "Gluten-free": 1
+   }
+  }
+ },
+ {
+  "id": "diets-meal-is-not-a-need",
+  "event": {
+   "venue": "The Loft",
+   "venueKind": "venue",
+   "guests": [
+    {
+     "id": "a",
+     "name": "Pat Lin",
+     "rsvp": "Yes",
+     "meal": "Shrimp pasta",
+     "needs": "nutmeg, doughnuts"
+    },
+    {
+     "id": "b",
+     "name": "Sam Roe",
+     "rsvp": "Yes",
+     "meal": "Vegan"
+    }
+   ]
+  },
+  "expect": {
+   "line": "The Loft",
+   "town": "",
+   "isHome": false,
+   "days": "",
+   "host": "",
+   "diets": {
+    "Vegan": 1
+   }
+  }
+ },
+ {
+  "id": "diets-no-skipped-plus-one-counts-apart",
+  "event": {
+   "venue": "The Loft",
+   "venueKind": "venue",
+   "guests": [
+    {
+     "id": "a",
+     "name": "Pat Lin",
+     "rsvp": "Yes",
+     "needs": "Peanut",
+     "plusOneNeeds": "severe nut allergy"
+    },
+    {
+     "id": "b",
+     "name": "Lee Park",
+     "rsvp": "No",
+     "needs": "shellfish"
+    }
+   ]
+  },
+  "expect": {
+   "line": "The Loft",
+   "town": "",
+   "isHome": false,
+   "days": "",
+   "host": "",
+   "diets": {
+    "Nut allergy": 2
+   }
+  }
+ },
+ {
+  "id": "diets-celiac-tahini-fish",
+  "event": {
+   "venue": "The Loft",
+   "venueKind": "venue",
+   "guests": [
+    {
+     "id": "a",
+     "name": "Pat Lin",
+     "rsvp": "Yes",
+     "needs": "celiac, tahini"
+    },
+    {
+     "id": "b",
+     "name": "Sam Roe",
+     "rsvp": "Yes",
+     "needs": "allergic to fish"
+    }
+   ]
+  },
+  "expect": {
+   "line": "The Loft",
+   "town": "",
+   "isHome": false,
+   "days": "",
+   "host": "",
+   "diets": {
+    "Gluten-free": 1,
+    "Sesame allergy": 1,
+    "Fish allergy": 1
+   }
+  }
+ },
+ {
+  "id": "diets-host-cannot-erase-an-allergy",
+  "event": {
+   "venue": "The Loft",
+   "venueKind": "venue",
+   "guests": [
+    {
+     "id": "a",
+     "name": "Pat Lin",
+     "rsvp": "Yes",
+     "needs": "shellfish allergy"
+    }
+   ],
+   "dietCounts": {
+    "Shellfish": 0,
+    "Vegan": 0
+   }
+  },
+  "expect": {
+   "line": "The Loft",
+   "town": "",
+   "isHome": false,
+   "days": "",
+   "host": "",
+   "diets": {
+    "Shellfish": 1,
+    "Vegan": 0
+   }
+  }
+ },
+ {
+  "id": "diets-host-zero-wins-for-a-true-diet",
+  "event": {
+   "venue": "The Loft",
+   "venueKind": "venue",
+   "guests": [
+    {
+     "id": "a",
+     "name": "Pat Lin",
+     "rsvp": "Yes",
+     "meal": "Vegan"
+    }
+   ],
+   "dietCounts": {
+    "Vegan": 0
+   }
+  },
+  "expect": {
+   "line": "The Loft",
+   "town": "",
+   "isHome": false,
+   "days": "",
+   "host": "",
+   "diets": {
+    "Vegan": 0
+   }
+  }
+ },
+ {
+  "id": "diets-host-zero-cannot-erase-gluten-free",
+  "event": {
+   "venue": "The Loft",
+   "venueKind": "venue",
+   "guests": [
+    {
+     "id": "a",
+     "name": "Pat Lin",
+     "rsvp": "Yes",
+     "meal": "Gluten-free"
+    }
+   ],
+   "dietCounts": {
+    "Gluten-free": 0
+   }
+  },
+  "expect": {
+   "line": "The Loft",
+   "town": "",
+   "isHome": false,
+   "days": "",
+   "host": "",
+   "diets": {
+    "Gluten-free": 1
+   }
   }
  }
 ]
