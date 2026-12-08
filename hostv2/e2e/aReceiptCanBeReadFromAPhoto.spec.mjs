@@ -19,7 +19,7 @@ const PLAN = { id: 'receipt-photo', name: 'Game night', type: 'Watch Party', cre
 
 // A made-up receipt, as the server returns it after its own checks.
 const READ = { ok: true, disclaimer: 'Read from your photo by a model. Check every figure against the receipt before you save.',
-  receipt: { store: 'Made-up Market', date: '2026-12-05', subtotal: 52.1, tax: 3.3, total: 55.4, lines_truncated: false,
+  receipt: { store: 'Made-up Market', date: '2026-12-05', subtotal: 52.1, tax: 3.3, total: 55.4, lines_truncated: false, checks_out: true,
     lines: [{ name: 'Chicken wings', qty: 2, amount: 24 }, { name: 'Tortilla chips', qty: null, amount: 4.5 }] } };
 // A 1x1 PNG: the page shrinks it to a JPEG before sending.
 const PHOTO = { name: 'receipt.png', mimeType: 'image/png',
@@ -47,7 +47,10 @@ const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ng
 const tap44 = async (loc) => { await layoutSettled(loc.page()); const b = await loc.boundingBox(); expect(b.height).toBeGreaterThanOrEqual(44); expect(b.width).toBeGreaterThanOrEqual(44); };
 const reads = async (loc) => { const c = await contrastOf(loc); expect(c.ratio, JSON.stringify(c)).toBeGreaterThanOrEqual(c.need); };
 // Answers the parse route; collects what was sent.
+// The status route says whether the server can read a photo; the button shows only on a yes.
+const mockStatus = (page, receiptParse = true) => page.route('**/api/ai/status', (route) => route.fulfill({ status: 200, json: { ok: true, receipt_parse: receiptParse } }));
 const mockParse = async (page, answer) => {
+  await mockStatus(page);
   await mockKeep(page);                                   // the keep routes answer too, unless a test replaces them
   const sent = [];
   await page.route('**/api/ai/parse-receipt', async (route) => {
@@ -82,7 +85,12 @@ test('a photo fills the total, says a model read it, lists what it showed; her e
   await expect(act).not.toHaveClass(/\bcta\b/);          // only Save receipt is lit
   await expect(rs.locator('.cta')).toHaveCount(1);
   await tap44(act); await reads(act);
-  await expect(rs.getByText('A model reads the photo and fills in what it can. Nothing saves until you tap Save receipt.')).toBeVisible();
+  // Said before the first photo goes anywhere (B1): where it goes, and that we keep it only if she does.
+  const fine = rs.locator('[data-rs-photo-fine]');
+  await expect(fine).toContainText('Reading sends the photo to Anthropic, the company behind the reader.');
+  await expect(fine).toContainText('We don’t keep it unless you keep it with this receipt.');
+  await expect(fine).toContainText('Nothing saves until you tap Save receipt.');
+  await reads(fine);
   await expect(totalOf(rs)).toHaveValue('');
 
   await photoInput(rs).setInputFiles(PHOTO);
@@ -301,6 +309,60 @@ test('a reply that is not a clean reading fills nothing', async ({ page }) => {
   await expect(totalOf(rs)).toHaveValue('');
 });
 
+test('the total on the photo sits beside her total, and a difference is said in words', async ({ page }) => {
+  await mockParse(page, (route) => route.fulfill({ status: 200, json: READ }));
+  const rs = await boot(page);
+  await totalOf(rs).fill('60');
+  await photoInput(rs).setInputFiles(PHOTO);
+  const line = rs.locator('[data-rs-photo-total]');
+  await expect(line).toContainText('Total on the photo $55.40');
+  await expect(line).toHaveAttribute('data-state', 'differs');
+  await expect(line).toContainText('This doesn’t match the total you typed.');   // words, not only a style
+  await reads(line);
+  await totalOf(rs).fill('55.4');
+  await expect(line).toHaveAttribute('data-state', 'same');
+  await expect(line).toContainText('Matches the total you typed.');
+  await totalOf(rs).fill('');
+  await expect(line).toHaveAttribute('data-state', 'blank');
+  await expect(line).toContainText('Total on the photo $55.40');
+  await expect(rs.locator('[data-rs-check-note]')).toHaveCount(0);   // the server said the figures add up
+});
+
+test('figures that do not add up are flagged in words', async ({ page }) => {
+  await mockParse(page, (route) => route.fulfill({ status: 200, json: { ...READ, receipt: { ...READ.receipt, checks_out: false } } }));
+  const rs = await boot(page);
+  await photoInput(rs).setInputFiles(PHOTO);
+  const note = rs.locator('[data-rs-check-note]');
+  await expect(note).toContainText('The lines and totals on this photo don’t add up');
+  await reads(note);
+});
+
+test('when the server cannot read photos, the button is gone and a photo can still be kept', async ({ page }) => {
+  const sent = await mockParse(page, (route) => route.fulfill({ status: 200, json: READ }));
+  await mockStatus(page, false);                          // registered last, so it answers
+  const kept = await mockKeep(page);
+  const rs = await boot(page);
+  await expect(rs.locator('[data-rs-photo]')).toBeVisible();
+  await expect(rs.locator('[data-rs-read]')).toHaveCount(0);
+  await expect(rs.locator('[data-rs-keep-switch]')).toHaveCount(0);
+  await expect(rs.getByText(/Anthropic/)).toHaveCount(0);           // nothing is sent anywhere, so nothing to disclose
+  const keep = rs.locator('[data-rs-keep-only]');
+  await expect(keep).toHaveText('Keep a photo');
+  await keep.click();
+  await photoInput(rs).setInputFiles(PHOTO);
+  await expect(rs.locator('[data-rs-photo-kept]')).toContainText('Kept with this receipt');
+  expect(sent).toHaveLength(0);
+  expect(kept.posts).toHaveLength(1);
+});
+
+test('the keep upload attaches the photo even when the read fails', async ({ page }) => {
+  await mockParse(page, (route) => route.fulfill({ status: 422, json: { reason: 'We couldn\'t find a clear total on that photo. Try again with the total line in view, or type the total.' } }));
+  const rs = await boot(page);
+  await photoInput(rs).setInputFiles(PHOTO);
+  await expect(rs.locator('[data-rs-read-err]')).toBeVisible();
+  await expect(rs.locator('[data-rs-photo-kept]')).toContainText('Kept with this receipt');
+});
+
 test('1194 iPad: the action sits in the pane, opens a file picker (no camera), 44px', async ({ page }) => {
   await mockParse(page, (route) => route.fulfill({ status: 200, json: READ }));
   const rs = await boot(page, { width: 1194, height: 834 });
@@ -314,9 +376,9 @@ test('1194 iPad: the action sits in the pane, opens a file picker (no camera), 4
   await expect(rs.locator('[data-rs-read-note]')).toBeVisible();
 });
 
-test('390 phone: the photo input opens the camera', async ({ page }) => {
+test('390 phone: the photo input accepts any image and does not force the camera', async ({ page }) => {
   await mockParse(page, (route) => route.fulfill({ status: 200, json: READ }));
   const rs = await boot(page);
-  await expect(photoInput(rs)).toHaveAttribute('capture', 'environment');
+  await expect(photoInput(rs)).not.toHaveAttribute('capture', /.*/);   // she can pick a photo she already took
   await expect(photoInput(rs)).toHaveAttribute('accept', 'image/*');
 });

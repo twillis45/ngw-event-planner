@@ -105,11 +105,16 @@ def world(monkeypatch):
                 async def __aexit__(s, *a): return False
             return Ctx()
     async def gp(): return Pool()
+    counts = {}
+    async def bump(conn, key, limit):
+        counts[key] = counts.get(key, 0) + 1
+        return counts[key] <= limit
+    monkeypatch.setattr(rp, "bump", bump)
     monkeypatch.setattr(rp, "_storage_put", put); monkeypatch.setattr(rp, "_storage_remove", remove)
     monkeypatch.setattr(rp, "_storage_sign", sign); monkeypatch.setattr(rp, "require_planner", planner)
     monkeypatch.setattr(rp, "_storage_configured", lambda: True); monkeypatch.setattr(rp, "get_pool", gp)
     app = FastAPI(); app.include_router(rp.router)
-    return types.SimpleNamespace(db=db, store=store, signed=signed, c=TestClient(app), monkeypatch=monkeypatch)
+    return types.SimpleNamespace(db=db, store=store, signed=signed, counts=counts, c=TestClient(app), monkeypatch=monkeypatch)
 
 
 def keep(w, who=OWNER, event=EVENT, body=None):
@@ -143,6 +148,31 @@ def test_the_size_cap_refuses_before_and_after_reading(world):
     world.monkeypatch.setattr(rp, "PHOTO_MAX_BYTES", 1000)
     r = keep(world)
     assert r.status_code == 413 and world.store == {} and world.db.rows == {}
+
+
+def test_an_upload_with_no_content_length_is_never_held_past_the_cap(world):
+    """A chunked body has no Content-Length to check; the cap must still hold."""
+    world.monkeypatch.setattr(rp, "PHOTO_MAX_BYTES", 1000)
+    def gen():
+        for _ in range(50):
+            yield b"x" * 100
+    r = world.c.post(f"/api/events/{EVENT}/receipt-photos", content=gen(),
+                     headers={"Authorization": OWNER, "Content-Type": "image/jpeg"})
+    assert r.status_code == 413 and world.store == {} and world.db.rows == {}
+
+
+def test_uploads_are_rate_limited_per_user_on_their_own_key(world):
+    world.monkeypatch.setattr(rp, "UPLOADS_PER_USER_PER_DAY", 2)
+    assert keep(world).status_code == 200 and keep(world).status_code == 200
+    r = keep(world)
+    assert r.status_code == 429 and "tomorrow" in r.json()["detail"]
+    assert len(world.store) == 2                                  # the refused one stored nothing
+    assert keep(world, who=MEMBER).status_code == 200             # another user has their own count
+    assert set(world.counts) == {f"receipt_keep:user:{OWNER}", f"receipt_keep:user:{MEMBER}"}
+
+
+def test_the_sweep_grace_is_seven_days(world):
+    assert rp.SWEEP_GRACE_HOURS == 168
 
 
 def test_a_file_that_is_not_a_photo_is_refused(world):

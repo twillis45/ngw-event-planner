@@ -16,7 +16,9 @@
 // one line, and lists what the photo showed to check against, read-only. Save
 // still reads the Total FIELD above, which she can edit; the raw reading is never
 // what is saved. Not matched to shopping lines yet. Only offered when the app has
-// a server to ask (isAiProxyConfigured); without it the sheet is exactly as before.
+// a server to ask (isAiProxyConfigured); without it the sheet is exactly as before. "Read from a photo" shows
+// only when GET /api/ai/status says receipt_parse (asked once a session); otherwise only "Keep a photo" is offered.
+// Before the first photo the sheet says reading sends it to Anthropic and that we keep it only if she does.
 //
 // The photo is KEPT with the receipt unless she turns that off before it goes up
 // (owner, 12/8/2026): a shrunk copy, no EXIF, in private storage; the receipt holds
@@ -30,8 +32,8 @@ import PhotoViewer from './PhotoViewer.jsx';
 import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import { receiptSplit, receiptLines, shoppingLineCost } from '@app/lib/shoppingSpent';
 import { formatCurrency as fmt } from '@app/lib/currency';
-import { parseReceiptPhoto, isAiProxyConfigured } from '@app/lib/aiProxy';
-import { shrinkPhoto, readingFrom, applyReceiptRead, readNote } from '@app/lib/receiptPhoto';
+import { parseReceiptPhoto, isAiProxyConfigured, receiptReadAvailable } from '@app/lib/aiProxy';
+import { shrinkPhoto, readingFrom, applyReceiptRead, readNote, photoTotalState, checkNote } from '@app/lib/receiptPhoto';
 import { keepReceiptPhoto, receiptPhotoUrl, removeReceiptPhoto } from '@app/lib/receiptPhotoKeep';
 
 const nameOf = (it) => (it && (it.short || it.item)) || 'Item';
@@ -44,6 +46,7 @@ export default function ReceiptSheet({ event, plan, draft, onChange, onSave, onD
   const [keepErr, setKeepErr] = useState('');
   const [shot, setShot] = useState({ path: null, url: null, err: '' }); // the signed URL of draft.photo
   const [viewing, setViewing] = useState(false);
+  const [readOk, setReadOk] = useState(false); // the server says it can read a photo (one /api/ai/status per session)
   const modeRef = useRef('read');
   const [readErr, setReadErr] = useState('');
   const fileRef = useRef(null);
@@ -74,6 +77,7 @@ export default function ReceiptSheet({ event, plan, draft, onChange, onSave, onD
     return () => window.removeEventListener('keydown', onKey, true);
   }, [pane, onCancel, onDone]);
 
+  useEffect(() => { let live = true; receiptReadAvailable().then((v) => { if (live) setReadOk(v === true); }); return () => { live = false; }; }, []);
   // Closing the sheet stops a read in flight; the draft stays.
   useEffect(() => () => { if (abortRef.current) abortRef.current.abort(); }, []);
   const keepOn = draft.keep !== false;                      // her choice, before the photo goes up; on by default
@@ -90,23 +94,23 @@ export default function ReceiptSheet({ event, plan, draft, onChange, onSave, onD
     try {
       const { base64, mediaType, blob } = await shrinkPhoto(file);
       if (ctl.signal.aborted) return;
-      const keeping = keep ? keepReceiptPhoto(eventId, blob, { signal: ctl.signal }).then((path) => ({ path }), (err) => ({ err })) : null;
-      const readingIt = mode === 'read'
-        ? parseReceiptPhoto({ base64, mediaType, signal: ctl.signal }).then((data) => ({ data }), (err) => ({ err })) : null;
-      const [k, r] = await Promise.all([keeping, readingIt]);
-      if (ctl.signal.aborted) return;
-      let patch = {};
-      if (k && k.path) {
-        patch.photo = k.path;
+      // The photo is attached to the draft the moment its upload finishes, whatever the read does
+      // after: a slow, failed or cancelled read must not strand a photo that is already kept.
+      const keeping = keep ? keepReceiptPhoto(eventId, blob, { signal: ctl.signal }).then((path) => {
+        if (ctl.signal.aborted) return;
         const old = draftRef.current.photo;                 // a photo of this draft that was never saved goes now
         if (old && old !== draftRef.current.photoSaved) removeReceiptPhoto(eventId, old);
-      } else if (k && k.err && !(k.err.name === 'AbortError')) setKeepErr(k.err.message);
+        onChange({ photo: path });
+      }, (err) => { if (!ctl.signal.aborted && !(err && err.name === 'AbortError')) setKeepErr(err.message); }) : null;
+      const readingIt = mode === 'read'
+        ? parseReceiptPhoto({ base64, mediaType, signal: ctl.signal }).then((data) => ({ data }), (err) => ({ err })) : null;
+      const [, r] = await Promise.all([keeping, readingIt]);
+      if (ctl.signal.aborted) return;
       if (r && r.data) {
         const found = readingFrom(r.data);
-        if (found) patch = { ...patch, ...applyReceiptRead({ ...draftRef.current }, found).patch };
+        if (found) onChange(applyReceiptRead({ ...draftRef.current }, found).patch);
         else setReadErr('We couldn’t read a total from that photo. You can still type the total.');
       } else if (r && r.err && r.err.name !== 'AbortError') setReadErr(r.err.message || 'We couldn’t read that photo. You can still type the total.');
-      if (Object.keys(patch).length) onChange(patch);
     } catch (err) {
       if (!ctl.signal.aborted && !(err && err.name === 'AbortError')) setReadErr(err && err.message ? err.message : 'We couldn’t read that photo. You can still type the total.');
     } finally {
@@ -137,9 +141,41 @@ export default function ReceiptSheet({ event, plan, draft, onChange, onSave, onD
   );
   const kept = scope.kept;
   const seen = draft.read || null;
-  const photo = isAiProxyConfigured() && !r.empty ? (
+  const tstate = photoTotalState(draft.total, seen);
+  const cNote = checkNote(seen);
+  const canAsk = isAiProxyConfigured();
+  // The kept photo, its larger view and the messages stay available even on a run with nothing
+  // checked off (no lines to share a total across), so a photo she kept can always be seen and removed.
+  const keptRow = draft.photo ? (
+    <div className="rs-kept" data-rs-photo-kept>
+      <button type="button" className="rs-thumb" data-rs-thumb aria-label="View the receipt photo larger" disabled={!shot.url} onClick={() => setViewing(true)}>
+        {shot.url ? <img src={shot.url} alt="" draggable="false" /> : null}
+      </button>
+      <span className="rs-kept-t">
+        <b>Kept with this receipt</b>
+        <span className="rs-est">{shot.err || 'Only the people hosting this plan can see it.'}</span>
+      </span>
+      <button type="button" className="mini rs-read" data-rs-photo-remove onClick={removePhoto}>Remove photo</button>
+    </div>
+  ) : null;
+  const notes = (
+    <>
+      {keepErr ? <p className="rs-note" role="alert" data-rs-keep-err>{keepErr}</p> : null}
+      {readErr ? <p className="rs-note" role="alert" data-rs-read-err>{readErr}</p> : null}
+      {viewing && shot.url ? (
+        <PhotoViewer photos={[{ id: draft.photo, url: shot.url }]} index={0} onIndex={() => {}} onClose={() => setViewing(false)}
+          label={() => 'Receipt photo'} onExpired={() => showPhoto(draft.photo)} />
+      ) : null}
+    </>
+  );
+  const keptTail = draft.photo ? '' : keepOn ? ' A kept photo is private to the people hosting this plan, and you can remove it any time.' : ' The photo won’t be kept.';
+  // Said before the first photo goes anywhere: reading sends it to Anthropic; we keep it only if she keeps it.
+  const fine = readOk
+    ? 'Reading sends the photo to Anthropic, the company behind the reader. We don’t keep it unless you keep it with this receipt. It fills in what it can, and nothing saves until you tap Save receipt.' + keptTail
+    : (draft.photo ? '' : 'A kept photo is private to the people hosting this plan, and you can remove it any time.');
+  const photo = canAsk && !r.empty ? (
     <div className="rs-photo" data-rs-photo>
-      <input ref={fileRef} type="file" accept="image/*" capture={pane ? undefined : 'environment'} className="hpr-file"
+      <input ref={fileRef} type="file" accept="image/*" className="hpr-file"
         aria-label="Choose a photo of the receipt" tabIndex={-1} onChange={addPhoto} />
       {reading ? (
         <div className="rs-reading" role="status" data-rs-reading>
@@ -148,37 +184,23 @@ export default function ReceiptSheet({ event, plan, draft, onChange, onSave, onD
         </div>
       ) : (
         <div className="rs-photo-acts">
-          <button type="button" className="mini rs-read" data-rs-read onClick={() => choose('read')}>Read from a photo</button>
-          {!draft.photo && keepOn ? <button type="button" className="mini rs-read" data-rs-keep-only onClick={() => choose('keep')}>Keep a photo only</button> : null}
+          {readOk ? <button type="button" className="mini rs-read" data-rs-read onClick={() => choose('read')}>Read from a photo</button> : null}
+          {!draft.photo && (keepOn || !readOk) ? <button type="button" className="mini rs-read" data-rs-keep-only onClick={() => choose('keep')}>{readOk ? 'Keep a photo only' : 'Keep a photo'}</button> : null}
         </div>
       )}
-      {reading || draft.photo ? null : (
+      {reading || draft.photo || !readOk ? null : (
         <button type="button" role="switch" aria-checked={keepOn ? 'true' : 'false'} className="rs-switch" data-rs-keep-switch
           onClick={() => onChange({ keep: !keepOn })}>
           <span className="rs-sw-l">Keep the photo with this receipt</span>
           <span className="rs-sw" aria-hidden="true"><i /></span>
         </button>
       )}
-      {reading ? null : <p className="fine rs-fine">{'A model reads the photo and fills in what it can. Nothing saves until you tap Save receipt.' + (draft.photo ? '' : keepOn ? ' A kept photo is private to the people hosting this plan, and you can remove it any time.' : ' The photo won’t be kept.')}</p>}
-      {draft.photo ? (
-        <div className="rs-kept" data-rs-photo-kept>
-          <button type="button" className="rs-thumb" data-rs-thumb aria-label="View the receipt photo larger" disabled={!shot.url} onClick={() => setViewing(true)}>
-            {shot.url ? <img src={shot.url} alt="" draggable="false" /> : null}
-          </button>
-          <span className="rs-kept-t">
-            <b>Kept with this receipt</b>
-            <span className="rs-est">{shot.err || 'Only the people hosting this plan can see it.'}</span>
-          </span>
-          <button type="button" className="mini rs-read" data-rs-photo-remove onClick={removePhoto}>Remove photo</button>
-        </div>
-      ) : null}
-      {keepErr ? <p className="rs-note" role="alert" data-rs-keep-err>{keepErr}</p> : null}
-      {readErr ? <p className="rs-note" role="alert" data-rs-read-err>{readErr}</p> : null}
-      {viewing && shot.url ? (
-        <PhotoViewer photos={[{ id: draft.photo, url: shot.url }]} index={0} onIndex={() => {}} onClose={() => setViewing(false)}
-          label={() => 'Receipt photo'} onExpired={() => showPhoto(draft.photo)} />
-      ) : null}
+      {reading || !fine ? null : <p className="fine rs-fine" data-rs-photo-fine>{fine}</p>}
+      {keptRow}
+      {notes}
     </div>
+  ) : canAsk && draft.photo ? (
+    <div className="rs-photo" data-rs-photo>{keptRow}{notes}</div>
   ) : null;
   const body = (
     <div className="rs-content">
@@ -194,6 +216,11 @@ export default function ReceiptSheet({ event, plan, draft, onChange, onSave, onD
       <p className="fine rs-fine">Includes tax and any coupons.</p>
       {seen ? (
         <>
+          <p className={'rs-note' + (tstate === 'differs' ? ' rs-differs' : '')} role="status" data-rs-photo-total data-state={tstate}>
+            Total on the photo <b>{fmt(seen.total)}</b>
+            {tstate === 'differs' ? ' · This doesn’t match the total you typed. Check which one is right.' : tstate === 'same' ? ' · Matches the total you typed.' : ''}
+          </p>
+          {cNote ? <p className="rs-note rs-differs" data-rs-check-note>{cNote}</p> : null}
           <p className="rs-note" data-rs-read-note>{readNote(seen.justFilled)}</p>
           <label className="rs-field">
             <span className="rs-l">Store</span>

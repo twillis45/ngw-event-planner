@@ -44,6 +44,7 @@ from pydantic import BaseModel, ValidationError
 from typing import Optional
 
 from ..auth import require_planner
+from ..body_cap import read_capped
 from ..db import get_pool
 from ..rate_counter import bump
 from ..error_log import record_error
@@ -846,6 +847,8 @@ RECEIPT_MAX_BODY_BYTES  = RECEIPT_MAX_IMAGE_BYTES * 4 // 3 + 4096   # base64 + J
 RECEIPT_MAX_LINES       = 60
 RECEIPT_MAX_TOKENS      = int(os.environ.get("RECEIPT_MAX_TOKENS", "2048"))
 RECEIPT_MAX_MONEY       = 1_000_000          # a figure above this is a misread, not a receipt
+RECEIPT_DAILY_PER_USER  = int(os.environ.get("RECEIPT_DAILY_PER_USER", "30"))   # own key: a photo costs far more than a text call
+RECEIPT_CHECK_TOLERANCE = 0.05               # dollars; rounding on printed lines
 RECEIPT_MEDIA_TYPES     = ("image/jpeg", "image/png", "image/webp")
 
 RECEIPT_SYSTEM = (
@@ -854,16 +857,19 @@ RECEIPT_SYSTEM = (
     "If a figure is not clearly legible, its value MUST be null. "
     "If the photo is not a receipt or you cannot read it, return legible false with every other value null and lines []. "
     "Return ONLY valid JSON in exactly this shape, with no prose and no code fences:\n"
-    '{"legible": true, "store": null, "date": null, "subtotal": null, "tax": null, "total": null, '
+    '{"legible": true, "currency": "USD", "store": null, "date": null, "subtotal": null, "tax": null, "total": null, '
     '"lines": [{"name": "", "qty": null, "amount": 0}]}\n'
+    "currency is USD only when the receipt prints a dollar sign or USD; otherwise the currency code or symbol printed, or null if none is printed. Never assume dollars. "
     "store is the store name as printed. date is the purchase date as YYYY-MM-DD. "
-    "subtotal, tax and total are plain numbers in dollars (no symbols). total is the final amount charged. "
+    "subtotal, tax and total are plain numbers in dollars (no symbols). total is the final amount charged, exactly the figure printed on the TOTAL line. "
+    "A tip or gratuity is NOT part of the total unless the printed total line includes it; never add a tip to the total yourself, and never list a tip as a line. "
     "Each line is one purchased item: name as printed, qty a number or null, amount the printed price for that line in dollars. "
     "Do not list tax, subtotal, total, payment or change as lines."
 )
 
 _RECEIPT_REFUSED_UNREADABLE = "We couldn't read that photo as a receipt. Try again in better light with the whole receipt in view, or type the total."
 _RECEIPT_REFUSED_NO_TOTAL = "We couldn't find a clear total on that photo. Try again with the total line in view, or type the total."
+_RECEIPT_REFUSED_CURRENCY = "That receipt doesn't look like it's in dollars, and we only read dollar receipts. Type the total instead."
 _RECEIPT_REFUSED_BAD = "The reading didn't come out clean, so nothing was filled in. Try another photo, or type the total."
 
 
@@ -915,6 +921,9 @@ def validate_receipt_reading(parsed) -> dict:
         raise _ReceiptInvalid(_RECEIPT_REFUSED_BAD)
     if parsed.get("legible") is not True:
         raise _ReceiptInvalid(_RECEIPT_REFUSED_UNREADABLE)
+    cur = parsed.get("currency")
+    if not (isinstance(cur, str) and cur.strip().upper() in ("USD", "US$")):
+        raise _ReceiptInvalid(_RECEIPT_REFUSED_CURRENCY)
     total = _money(parsed.get("total"), required=True)
     if total <= 0:
         raise _ReceiptInvalid(_RECEIPT_REFUSED_NO_TOTAL)
@@ -954,8 +963,37 @@ def validate_receipt_reading(parsed) -> dict:
                 raise _ReceiptInvalid(_RECEIPT_REFUSED_BAD)
             qty = float(qty)
         lines.append({"name": name.strip()[:80], "qty": qty, "amount": amount})
+    truncated = len(raw_lines) > RECEIPT_MAX_LINES
     return {"store": store, "date": date, "subtotal": subtotal, "tax": tax, "total": total,
-            "lines": lines, "lines_truncated": len(raw_lines) > RECEIPT_MAX_LINES}
+            "lines": lines, "lines_truncated": truncated,
+            "checks_out": receipt_checks_out(lines, truncated, subtotal, tax, total)}
+
+
+def receipt_checks_out(lines, truncated, subtotal, tax, total):
+    """Does the printed arithmetic hold? True when every check that can be made passes,
+    False when any fails, None when none can be made. Computed here from the figures,
+    never by the model. A tip printed below the subtotal makes subtotal + tax differ
+    from the total, which reads as False on purpose: the host should look."""
+    results = []
+    if lines and not truncated and subtotal is not None:
+        results.append(abs(sum(l["amount"] for l in lines) - subtotal) <= RECEIPT_CHECK_TOLERANCE)
+    if subtotal is not None and tax is not None:
+        results.append(abs(subtotal + tax - total) <= RECEIPT_CHECK_TOLERANCE)
+    if not results:
+        return None
+    return all(results)
+
+
+async def _receipt_budget(user_id: str) -> bool:
+    """Today's own, lower ceiling for photo reads (its own counter key, not ai:user:).
+    No database: the per-minute limit still holds, so allow and say so in the log."""
+    try:
+        pool = await get_pool()
+        async with pool.acquire() as conn:
+            return await bump(conn, f"receipt:user:{user_id}", RECEIPT_DAILY_PER_USER)
+    except Exception as e:  # noqa: BLE001
+        log.warning("receipt daily budget unavailable, allowing: %s", type(e).__name__)
+        return True
 
 
 @router.post("/parse-receipt")
@@ -977,15 +1015,10 @@ async def parse_receipt(
         log.info("parse_receipt user=%s outcome=not_configured", user_id)
         return _receipt_refusal(503, "Reading a receipt from a photo isn't turned on yet. Type the total instead.")
 
-    # Size first, from the header, before the body is read into memory; the length
-    # is checked again on the bytes in case the header was absent or wrong.
-    declared = request.headers.get("content-length")
-    if declared and declared.isdigit() and int(declared) > RECEIPT_MAX_BODY_BYTES:
-        log.info("parse_receipt user=%s outcome=too_big declared=%s", user_id, declared)
-        return _receipt_refusal(413, "That photo is too large. Try a smaller one, or type the total.")
-    raw = await request.body()
-    if len(raw) > RECEIPT_MAX_BODY_BYTES:
-        log.info("parse_receipt user=%s outcome=too_big bytes=%d", user_id, len(raw))
+    # Size first: the body is never held past the cap, whatever Content-Length says.
+    raw = await read_capped(request, RECEIPT_MAX_BODY_BYTES)
+    if raw is None:
+        log.info("parse_receipt user=%s outcome=too_big", user_id)
         return _receipt_refusal(413, "That photo is too large. Try a smaller one, or type the total.")
     try:
         body = ReceiptPhotoRequest(**json.loads(raw))
@@ -1007,8 +1040,8 @@ async def parse_receipt(
         return _receipt_refusal(415, "Use a JPEG, PNG or WebP photo.")
 
     allowed, retry_after = _rate_check(user_id)
-    if allowed:
-        await _daily_budget(user_id)
+    if allowed and not await _receipt_budget(user_id):
+        return _receipt_refusal(429, "You've read as many receipts from photos as we allow today. It resets tomorrow. Type the total instead.")
     if not allowed:
         log.warning("ai.parse_receipt RATE_LIMIT user=%s", user_id)
         return _receipt_refusal(429, "You're going a bit fast. Wait a moment and try again.",

@@ -165,3 +165,25 @@ export async function parseReceiptPhoto({ base64, mediaType = 'image/jpeg', sign
   if (!data || data.ok !== true) throw new Error('We couldn’t read that photo. ' + typed);
   return data;
 }
+
+// receiptReadAvailable() → true only when the server says it can read a receipt photo.
+// One request per session: an answer from the server (yes or no) is cached, so the sheet
+// can hide "Read from a photo" instead of offering a button that can only refuse. A request
+// that never got an answer (offline, 5xx) is not cached, so the next open asks again.
+let receiptReadPromise = null;
+export function receiptReadAvailable() {
+  if (!receiptReadPromise) {
+    const ask = (async () => {
+      if (!BASE) return false;
+      try {
+        const res = await fetch(`${BASE}/api/ai/status`);
+        if (!res.ok) { receiptReadPromise = null; return false; }
+        const data = await res.json();
+        return !!data && data.receipt_parse === true;
+      } catch { receiptReadPromise = null; return false; }
+    })();
+    receiptReadPromise = ask;
+  }
+  return receiptReadPromise;
+}
+export function _resetReceiptReadAvailableForTests() { receiptReadPromise = null; }

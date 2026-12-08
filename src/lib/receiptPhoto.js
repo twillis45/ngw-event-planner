@@ -47,7 +47,34 @@ export function readingFrom(body) {
     total: r.total,
     lines,
     truncated: r.lines_truncated === true,
+    // The server's own arithmetic over the printed figures (never the model's claim):
+    // false = they do not add up, null = nothing could be checked.
+    checksOut: r.checks_out === true ? true : r.checks_out === false ? false : null,
   };
+}
+
+const money = (v) => {
+  const n = Number(String(v == null ? '' : v).replace(/[$,\s]/g, ''));
+  return String(v == null ? '' : v).trim() === '' || !Number.isFinite(n) ? null : n;
+};
+
+/**
+ * photoTotalState(typedTotal, reading) → 'none' | 'blank' | 'same' | 'differs'.
+ * The Total field is what is saved; this only says how it stands against the photo,
+ * so the sheet can show both side by side and say so in words when they differ.
+ */
+export function photoTotalState(typed, reading) {
+  if (!reading || !(reading.total > 0)) return 'none';
+  const t = money(typed);
+  if (t == null) return 'blank';
+  return Math.abs(t - reading.total) < 0.005 ? 'same' : 'differs';
+}
+
+/** The sentence for a reading whose printed arithmetic does not hold; null otherwise. */
+export function checkNote(reading) {
+  return reading && reading.checksOut === false
+    ? 'The lines and totals on this photo don’t add up, so something may have been misread. Check each figure.'
+    : null;
 }
 
 const blank = (v) => v == null || String(v).trim() === '';
@@ -97,12 +124,20 @@ export function fitWithin(w, h, max = MAX_SIDE) {
 /**
  * shrinkPhoto(file) → { base64, mediaType: 'image/jpeg', blob }.
  * The photo is drawn at no more than 1600px on its long side and saved as JPEG
- * at 0.8, so it is a few hundred KB, and whatever the camera made (HEIC on an
- * iPad) is a JPEG the server accepts. It lives in memory only. Throws an Error
+ * at 0.8, so it is a few hundred KB, and whatever the browser can open is a JPEG the server accepts. It lives in memory only. Throws an Error
  * with a host-readable message when the file is not an image the browser can open.
  */
+/** The sentence for a photo the browser could not open. The format is named only when the file really is one
+ *  browsers commonly cannot decode (HEIC/HEIF); for anything else it is not known, so it is not claimed. */
+export function cannotOpen(file) {
+  const heic = !!file && (/hei[cf]/i.test(file.type || '') || /\.hei[cf]$/i.test(file.name || ''));
+  return heic
+    ? 'This browser couldn’t open that HEIC photo. Try a JPEG or PNG, or type the total.'
+    : 'We couldn’t open that photo. Try another, or type the total.';
+}
+
 export async function shrinkPhoto(file) {
-  const fail = () => new Error('We couldn’t open that photo. Try another, or type the total.');
+  const fail = () => new Error(cannotOpen(file));
   if (!file || (file.type && !/^image\//i.test(file.type))) throw fail();
   let src; let w; let h;
   try {

@@ -152,3 +152,68 @@ describe('a kept photo is a path on the receipt', () => {
     expect(copy.foodReceipts).toBeUndefined();
   });
 });
+
+// ─── The independent review (12/8/2026) ──────────────────────────────────────
+const { photoTotalState, checkNote, cannotOpen } = require('../receiptPhoto');
+
+describe('S1: the total on the photo against the total she typed', () => {
+  const r = { total: 55.4 };
+  test('says same, differs, blank or none', () => {
+    expect(photoTotalState('55.40', r)).toBe('same');
+    expect(photoTotalState('$55.4', r)).toBe('same');
+    expect(photoTotalState('1,055.40', r)).toBe('differs');
+    expect(photoTotalState('60', r)).toBe('differs');
+    expect(photoTotalState('', r)).toBe('blank');
+    expect(photoTotalState('abc', r)).toBe('blank');
+    expect(photoTotalState('55.40', null)).toBe('none');
+  });
+  test('a figure a cent off is a mismatch, not a rounding pass', () => {
+    expect(photoTotalState('55.41', r)).toBe('differs');
+  });
+  test('the arithmetic note appears only when the server said the figures do not add up', () => {
+    expect(checkNote({ checksOut: false })).toMatch(/don’t add up/);
+    expect(checkNote({ checksOut: true })).toBeNull();
+    expect(checkNote({ checksOut: null })).toBeNull();
+    expect(checkNote(null)).toBeNull();
+  });
+});
+
+describe('N2: the cannot-open sentence names a format only when it is true', () => {
+  test('HEIC is named for a HEIC file; nothing is claimed for any other', () => {
+    expect(cannotOpen({ type: 'image/heic', name: 'a.heic' })).toMatch(/HEIC/);
+    expect(cannotOpen({ type: '', name: 'IMG_1.HEIF' })).toMatch(/HEIC/);
+    for (const f of [{ type: 'image/jpeg', name: 'a.jpg' }, { type: 'image/png', name: 'a.png' }, null, {}]) {
+      expect(cannotOpen(f)).toBe('We couldn’t open that photo. Try another, or type the total.');
+    }
+  });
+});
+
+describe('B2: receiptReadAvailable asks the server once, and only a yes shows the button', () => {
+  const realFetch = global.fetch;
+  let mod;
+  beforeEach(() => { jest.resetModules(); process.env.REACT_APP_API_BASE_URL = 'https://api.test'; mod = require('../aiProxy'); });
+  afterEach(() => { global.fetch = realFetch; delete process.env.REACT_APP_API_BASE_URL; });
+  const status = (body, ok = true) => { global.fetch = jest.fn(async () => ({ ok, json: async () => body })); };
+
+  test('true only when receipt_parse is true, and fetched once however often it is asked', async () => {
+    status({ ok: true, receipt_parse: true });
+    expect(await mod.receiptReadAvailable()).toBe(true);
+    expect(await mod.receiptReadAvailable()).toBe(true);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    expect(global.fetch.mock.calls[0][0]).toBe('https://api.test/api/ai/status');
+  });
+  test.each([[{ ok: true }], [{ receipt_parse: false }], [{ receipt_parse: 'yes' }], [null]])('%j is a no', async (body) => {
+    status(body);
+    expect(await mod.receiptReadAvailable()).toBe(false);
+  });
+  test('an answer of no is remembered; a request that got no answer is asked again next time', async () => {
+    status({ receipt_parse: false });
+    await mod.receiptReadAvailable(); await mod.receiptReadAvailable();
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    mod._resetReceiptReadAvailableForTests();
+    global.fetch = jest.fn(async () => { throw new Error('offline'); });
+    expect(await mod.receiptReadAvailable()).toBe(false);
+    status({ receipt_parse: true });
+    expect(await mod.receiptReadAvailable()).toBe(true);
+  });
+});

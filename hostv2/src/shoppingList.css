@@ -183,6 +183,7 @@
 .rs-kept-t { flex:1 1 auto; min-width:0; display:grid; gap:2px; color:var(--ink); }
 .rs-reading { display:flex; align-items:center; gap:var(--sp-3); flex-wrap:wrap; color:var(--ink); font-size:var(--t-row-sub); }
 .rs-photo .rs-fine { margin:0; }
+.rs-differs { font-weight:650; }
 .rs-store input { width:100%; min-width:12em; font-size:var(--t-row); font-weight:600; }
 .rs-bar-acts { flex:0 0 auto; display:flex; align-items:center; gap:var(--sp-2); }
 .rs-bar-acts > button { min-height:var(--tap-min); }

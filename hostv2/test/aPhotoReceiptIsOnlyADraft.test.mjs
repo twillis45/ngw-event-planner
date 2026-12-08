@@ -60,7 +60,7 @@ describe('the words say a model read it, and she checks it', () => {
     expect(sheet).toContain('Reading your receipt…');
     expect(sheet).toContain('What the photo showed');
     expect(photo).toContain('Read from your photo by a model. Check it against the receipt.');
-    expect(sheet).toContain('A model reads the photo');
+    expect(sheet).toContain('the company behind the reader');
   });
   it('no scan, no AI-powered, no learning', () => {
     for (const [name, src] of [['ReceiptSheet.jsx', sheet], ['receiptPhoto.js', photo], ['receiptPhotoKeep.js', keepLib]]) {
@@ -91,9 +91,9 @@ describe('the photo kept with a receipt (owner, 12/8/2026)', () => {
     expect(shell).toContain('photo: (rec && rec.photo) || null');
     expect(sheet).not.toMatch(/data:image|atob\(|btoa\(|toDataURL/);
   });
-  it('a photo that was never saved is deleted on Cancel and on Remove; a saved one on Save', () => {
+  it('a photo that was never saved is deleted on Cancel and on Remove; Save deletes NO file (Undo must work)', () => {
     expect(shell).toMatch(/rcpt\.photo !== rcpt\.photoSaved\) removeReceiptPhoto\(event\.id, rcpt\.photo\)/);
-    expect(shell).toMatch(/rcpt\.photoSaved !== rcpt\.photo\) removeReceiptPhoto\(event\.id, rcpt\.photoSaved\)/);
+    expect(fnBody(shell, 'saveReceiptDraft')).not.toContain('removeReceiptPhoto');
     expect(sheet).toContain('removeReceiptPhoto(eventId, path)');
   });
   it('the photo calls live in the one client, with no key and no signed URL stored', () => {
@@ -101,5 +101,50 @@ describe('the photo kept with a receipt (owner, 12/8/2026)', () => {
     expect(shell).not.toContain('/receipt-photos');
     expect(sheet).not.toContain('/receipt-photos');
     expect(sheet + shell).not.toMatch(/localStorage[^;]*receiptPhotoUrl|sessionStorage[^;]*receiptPhotoUrl/);
+  });
+});
+
+describe('the independent review fixes (12/8/2026)', () => {
+  it('B1: before any photo goes anywhere, the sheet says reading sends it to Anthropic and that we do not keep it unless she does', () => {
+    expect(sheet).toContain('Reading sends the photo to Anthropic, the company behind the reader.');
+    expect(sheet).toContain('We don’t keep it unless you keep it with this receipt.');
+    expect(sheet).toMatch(/data-rs-photo-fine/);
+    const wn = readFileSync(join(here, '..', 'src/whatsNew.json'), 'utf8');
+    expect(wn).toContain('Anthropic, the company behind the reader');
+    expect(wn).toContain('we don’t keep it unless you keep it with the receipt');
+  });
+  it('B2: "Read from a photo" shows only when the server says it can read; Keep a photo stays', () => {
+    expect(sheet).toContain('receiptReadAvailable');
+    expect(sheet).toMatch(/readOk \? <button[^>]*data-rs-read /);
+    expect(sheet).toContain('data-rs-keep-only');
+  });
+  it('S1: the total on the photo sits beside the typed total, with the mismatch said in words', () => {
+    expect(sheet).toContain('data-rs-photo-total');
+    expect(sheet).toContain('This doesn’t match the total you typed.');
+    expect(sheet).toContain('data-rs-check-note');
+  });
+  it('S3: deletion copy says "within a few days", never "deleted when"', () => {
+    const wn = readFileSync(join(here, '..', 'src/whatsNew.json'), 'utf8');
+    expect(wn).toContain('deleted from storage within a few days');
+    expect(wn).toContain('within a few days of deleting the receipt or the plan');
+    expect(wn).not.toMatch(/It.s deleted when you delete/);
+  });
+  it('S5: the file input has no capture attribute, so an existing photo can be picked', () => {
+    expect(sheet).not.toMatch(/capture\s*=/);
+  });
+  it('N1: the kept photo is attached the moment its upload finishes, before the read is awaited', () => {
+    const body = fnBody(sheet, 'addPhoto');
+    const attach = body.indexOf('onChange({ photo: path })');
+    const awaitAll = body.indexOf('await Promise.all');
+    expect(attach).toBeGreaterThan(-1);
+    expect(attach).toBeLessThan(awaitAll);
+  });
+  it('N3: a kept photo can be seen and removed on a run with nothing checked off', () => {
+    expect(sheet).toMatch(/canAsk && draft\.photo \? \(\s*<div className="rs-photo" data-rs-photo>\{keptRow\}\{notes\}<\/div>/);
+  });
+  it('the status request is made once through the one client', () => {
+    expect(proxy).toContain('receiptReadAvailable');
+    expect(proxy).toContain('data.receipt_parse === true');
+    expect(shell).not.toContain('/api/ai/status');
   });
 });

@@ -468,7 +468,12 @@ migration_objects (migration, object, present) as (values
                  not has_function_privilege('anon', to_regprocedure('public.receipt_photos_due_for_purge(integer)'), 'execute')
                  and not has_function_privilege('authenticated', to_regprocedure('public.receipt_photos_due_for_purge(integer)'), 'execute')
                  and has_function_privilege('service_role', to_regprocedure('public.receipt_photos_due_for_purge(integer)'), 'execute') end
-               from role_present r), false))
+               from role_present r), false)),
+  -- 042 (12/8/2026): the sweep grace is 7 days (replaces the 041 function; same grants).
+  ('042', 'receipt_photos_due_for_purge(integer) defaults to a 168-hour grace and is still closed to browser roles',
+     coalesce((select pg_get_function_arguments(to_regprocedure('public.receipt_photos_due_for_purge(integer)')) like '%DEFAULT 168%'
+                 and not has_function_privilege('anon', to_regprocedure('public.receipt_photos_due_for_purge(integer)'), 'execute')
+                 and not has_function_privilege('authenticated', to_regprocedure('public.receipt_photos_due_for_purge(integer)'), 'execute')), false))
 ),
 
 -- supabase_migrations.schema_migrations may not exist; read it only through

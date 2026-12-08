@@ -19,7 +19,8 @@ permission in the app today; a co-host reads and edits the whole plan, receipts
 included. A path is signed only when this server's own table says it belongs to
 the plan in the URL, and the browser gets a signed URL good for five minutes.
 
-WHEN IT GOES. See supabase/migrations/041_receipt_photos.sql and
+WHEN IT GOES. See supabase/migrations/041_receipt_photos.sql, 042 (the 7-day
+grace) and
 purge_receipt_photos below: the file goes when its receipt, its plan or the
 account is deleted (nightly sweep; the account at once, in account.py), and
 at once when the host taps Remove photo (DELETE).
@@ -37,6 +38,8 @@ from fastapi.concurrency import run_in_threadpool
 from PIL import Image
 
 from ..auth import require_planner
+from ..body_cap import read_capped
+from ..rate_counter import bump
 from ..db import get_pool
 from ..sample_events import refuse_sample_event_id
 from .guest_photos import (SIGNED_URL_TTL_SECONDS, PhotoRefused, _storage_configured,
@@ -50,7 +53,8 @@ PHOTO_MAX_BYTES = 4_000_000        # the upload, before re-encoding; the browser
 STORED_EDGE = 1600                 # longest side of what is kept
 JPEG_QUALITY = 82
 PER_PLAN_MAX = 60                  # photos kept per plan
-SWEEP_GRACE_HOURS = 48             # see migration 041
+UPLOADS_PER_USER_PER_DAY = 100     # own counter key; a stuck client cannot fill the bucket
+SWEEP_GRACE_HOURS = 168            # 7 days; migration 042 (was 48 in 041). A week so Undo and a slow sync never lose a photo; an implementer's choice.
 
 
 def _event_seg(event_id: str) -> str:
@@ -107,15 +111,14 @@ async def keep_receipt_photo(
     principal = await require_planner(authorization, x_planner_token)
     if not _storage_configured():
         raise HTTPException(503, "Photos can't be kept right now.")
-    declared = request.headers.get("content-length")
-    if declared and declared.isdigit() and int(declared) > PHOTO_MAX_BYTES:
-        raise HTTPException(413, "That photo is too large to keep.")
-    raw = await request.body()
-    if len(raw) > PHOTO_MAX_BYTES:
+    raw = await read_capped(request, PHOTO_MAX_BYTES)      # never held past the cap
+    if raw is None:
         raise HTTPException(413, "That photo is too large to keep.")
     pool = await get_pool()
     async with pool.acquire() as conn:
         await _gate(conn, event_id, principal, need_plan=True)
+        if not await bump(conn, f"receipt_keep:user:{principal.get('id') or 'unknown'}", UPLOADS_PER_USER_PER_DAY):
+            raise HTTPException(429, "You've kept as many receipt photos as we allow in a day. Try again tomorrow.")
         if await conn.fetchval("select count(*) from public.receipt_photos where event_id=$1", event_id) >= PER_PLAN_MAX:
             raise HTTPException(409, "This plan already keeps as many receipt photos as it can. Remove one first.")
         try:

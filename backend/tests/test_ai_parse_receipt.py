@@ -28,9 +28,9 @@ WEBP = b"RIFF\x00\x00\x00\x00WEBP" + b"x" * 40
 b64 = lambda b: base64.b64encode(b).decode()  # noqa: E731
 
 GOOD = {
-    "legible": True, "store": "Harris Teeter", "date": "2026-12-05",
+    "legible": True, "currency": "USD", "store": "Harris Teeter", "date": "2026-12-05",
     "subtotal": 52.1, "tax": 3.3, "total": 55.4,
-    "lines": [{"name": "Chicken wings", "qty": 2, "amount": 24.0}, {"name": "Chips", "qty": None, "amount": 4.5}],
+    "lines": [{"name": "Chicken wings", "qty": 2, "amount": 24.0}, {"name": "Chips", "qty": None, "amount": 28.1}],
 }
 
 
@@ -74,12 +74,12 @@ def _client(monkeypatch, model_text=None, *, authed=True, key=True, status=200, 
         return {"id": "planner-1"}
 
     async def no_budget(user_id):
-        return None
+        return True
 
     monkeypatch.setattr(ai_mod, "require_planner", fake_require_planner)
     monkeypatch.setattr(ai_mod, "is_orchestrator_configured", lambda: key)
     monkeypatch.setattr(ai_mod, "ANTHROPIC_KEY", "sk-ant-test" if key else None)
-    monkeypatch.setattr(ai_mod, "_daily_budget", no_budget)
+    monkeypatch.setattr(ai_mod, "_receipt_budget", no_budget)
     monkeypatch.setattr(ai_mod, "_ai_rate", {})
     monkeypatch.setattr(ai_mod.httpx, "AsyncClient", lambda *a, **k: _Fake(model_text, status, raises))
     app = FastAPI(); app.include_router(ai_mod.router)
@@ -237,9 +237,86 @@ def test_the_daily_budget_still_applies(monkeypatch):
     c = _client(monkeypatch)
 
     async def spent(uid):
-        raise HTTPException(429, "You've used today's AI help. It resets tomorrow.")
-    monkeypatch.setattr(ai_mod, "_daily_budget", spent)
-    assert post(c).status_code == 429 and _Fake.sent == []
+        return False
+    monkeypatch.setattr(ai_mod, "_receipt_budget", spent)
+    r = post(c)
+    assert r.status_code == 429 and _Fake.sent == [] and r.json()["reason"]
+
+
+def test_photo_reads_have_their_own_lower_budget_key(monkeypatch):
+    """Not ai:user: (shared with every text call). Its own key, 30 a day."""
+    import asyncio
+    seen = []
+
+    async def fake_bump(conn, key, limit):
+        seen.append((key, limit))
+        return True
+
+    class _Pool:
+        def acquire(self):
+            class _Ctx:
+                async def __aenter__(s): return object()
+                async def __aexit__(s, *a): return False
+            return _Ctx()
+
+    async def fake_pool():
+        return _Pool()
+    monkeypatch.setattr(ai_mod, "bump", fake_bump)
+    monkeypatch.setattr(ai_mod, "get_pool", fake_pool)
+    assert asyncio.run(ai_mod._receipt_budget("u-9")) is True
+    assert seen == [("receipt:user:u-9", 30)]
+    assert ai_mod.RECEIPT_DAILY_PER_USER < ai_mod.AI_DAILY_PER_USER
+
+    async def over(conn, key, limit):
+        return False
+    monkeypatch.setattr(ai_mod, "bump", over)
+    assert asyncio.run(ai_mod._receipt_budget("u-9")) is False
+
+
+def test_dollars_only_a_receipt_in_another_currency_is_refused(monkeypatch):
+    for cur in ("EUR", "GBP", "CAD", None, "", "€", 5):
+        r = post(_client(monkeypatch, json.dumps({**GOOD, "currency": cur})))
+        assert r.status_code == 422, cur
+        assert "dollars" in r.json()["reason"], cur
+    no_field = {k: v for k, v in GOOD.items() if k != "currency"}
+    assert post(_client(monkeypatch, json.dumps(no_field))).status_code == 422
+    assert post(_client(monkeypatch, json.dumps({**GOOD, "currency": "usd"}))).status_code == 200
+
+
+def test_the_prompt_says_dollars_only_and_never_to_add_a_tip(monkeypatch):
+    s = ai_mod.RECEIPT_SYSTEM
+    assert '"currency"' in s and "Never assume dollars" in s
+    assert "tip" in s.lower() and "never add a tip to the total" in s.lower()
+
+
+def test_checks_out_is_true_when_the_printed_arithmetic_holds(monkeypatch):
+    assert post(_client(monkeypatch)).json()["receipt"]["checks_out"] is True
+
+
+def test_checks_out_is_false_when_lines_do_not_sum_to_the_subtotal(monkeypatch):
+    bad = {**GOOD, "lines": [{"name": "Wings", "qty": None, "amount": 24.0}]}      # 24.0 vs 52.10
+    assert post(_client(monkeypatch, json.dumps(bad))).json()["receipt"]["checks_out"] is False
+
+
+def test_checks_out_is_false_when_subtotal_plus_tax_is_not_the_total(monkeypatch):
+    bad = {**GOOD, "total": 65.4}                       # e.g. a tip printed in the total
+    assert post(_client(monkeypatch, json.dumps(bad))).json()["receipt"]["checks_out"] is False
+
+
+def test_checks_out_is_null_when_nothing_can_be_checked(monkeypatch):
+    bare = {"legible": True, "currency": "USD", "total": 12.5, "lines": []}
+    assert post(_client(monkeypatch, json.dumps(bare))).json()["receipt"]["checks_out"] is None
+
+
+def test_a_cent_of_rounding_still_checks_out():
+    out = ai_mod.receipt_checks_out([{"name": "a", "qty": None, "amount": 10.01}, {"name": "b", "qty": None, "amount": 5.0}],
+                                    False, 15.0, 1.0, 16.0)
+    assert out is True
+
+
+def test_truncated_lines_cannot_vouch_for_the_subtotal():
+    # 60 of 75 lines kept: their sum says nothing about the subtotal, so that check is skipped.
+    assert ai_mod.receipt_checks_out([{"name": "a", "qty": None, "amount": 1.0}], True, 99.0, None, 99.0) is None
 
 
 def test_upstream_failure_is_a_plain_502(monkeypatch):
@@ -265,3 +342,35 @@ def test_status_reports_receipt_parse(monkeypatch):
     assert asyncio.run(ai_mod.ai_status())["receipt_parse"] is True
     monkeypatch.setattr(ai_mod, "is_orchestrator_configured", lambda: False)
     assert asyncio.run(ai_mod.ai_status())["receipt_parse"] is False
+
+
+# ── The contract with the browser ────────────────────────────────────────────
+# tests/fixtures/receipt_parse_contract.json holds the response shapes this route
+# really sends. This test fails if the route stops producing them, and the jest
+# test src/lib/__tests__/receiptContract.test.js feeds the same file to the
+# browser's readingFrom and parseReceiptPhoto, so neither side can drift alone.
+import pathlib  # noqa: E402
+
+CONTRACT = pathlib.Path(__file__).parent / "fixtures" / "receipt_parse_contract.json"
+
+
+def real_shapes(monkeypatch):
+    ok = post(_client(monkeypatch))
+    refused = post(_client(monkeypatch, json.dumps({**GOOD, "total": None})))
+    wrong_currency = post(_client(monkeypatch, json.dumps({**GOOD, "currency": "EUR"})))
+    no_key = post(_client(monkeypatch, key=False))
+    monkeypatch.setattr(ai_mod, "_rate_check", lambda uid: (False, 7))
+    slow = post(_client(monkeypatch))
+    return {
+        "ok_200": ok.json(),
+        "no_total_422": refused.json(),
+        "not_dollars_422": wrong_currency.json(),
+        "not_configured_503": no_key.json(),
+        "rate_limited_429": slow.json(),
+        "statuses": {"ok_200": ok.status_code, "no_total_422": refused.status_code, "not_dollars_422": wrong_currency.status_code,
+                     "not_configured_503": no_key.status_code, "rate_limited_429": slow.status_code},
+    }
+
+
+def test_the_route_sends_exactly_the_shapes_the_browser_contract_file_holds(monkeypatch):
+    assert real_shapes(monkeypatch) == json.loads(CONTRACT.read_text())

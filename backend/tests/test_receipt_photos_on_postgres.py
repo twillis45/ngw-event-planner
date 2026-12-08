@@ -80,14 +80,21 @@ async def photo(conn, event_id, name, age_hours):
         event_id, f"receipts/{event_id}/{name}.jpg", age_hours)
 
 
-async def due(conn):
-    return {r["storage_path"].split("/")[-1][:-4] for r in await conn.fetch("select storage_path from public.receipt_photos_due_for_purge(48)")}
+async def age_plan(conn, hours, event_id="ev1"):
+    """Make the plan row look `hours` old. The updated_at trigger would stamp now(), so it is off for the write."""
+    await conn.execute("alter table public.events disable trigger events_updated_at")
+    await conn.execute("update public.events set updated_at = now() - make_interval(hours => $2) where id = $1", event_id, hours)
+    await conn.execute("alter table public.events enable trigger events_updated_at")
+
+
+async def due(conn, grace=168):
+    return {r["storage_path"].split("/")[-1][:-4] for r in await conn.fetch("select storage_path from public.receipt_photos_due_for_purge($1)", grace)}
 
 
 def test_a_photo_a_receipt_still_names_is_kept(db):
     async def t(c):
         await seed(c, [{"id": "r1", "photo": "receipts/ev1/keep.jpg"}])
-        await photo(c, "ev1", "keep", 500)
+        await photo(c, "ev1", "keep", 500); await age_plan(c, 500)
         assert await due(c) == set()
     run(db, t)
 
@@ -95,10 +102,12 @@ def test_a_photo_a_receipt_still_names_is_kept(db):
 def test_a_deleted_receipt_frees_its_photo(db):
     async def t(c):
         await seed(c, [{"id": "r1", "photo": "receipts/ev1/a.jpg"}, {"id": "r2", "photo": "receipts/ev1/b.jpg"}])
-        await photo(c, "ev1", "a", 500); await photo(c, "ev1", "b", 500)
+        await photo(c, "ev1", "a", 500); await photo(c, "ev1", "b", 500); await age_plan(c, 500)
         assert await due(c) == set()
         await c.execute("update public.events set data = jsonb_set(data, '{foodReceipts}', $1::jsonb) where id='ev1'",
                         json.dumps([{"id": "r2", "photo": "receipts/ev1/b.jpg"}]))        # r1 deleted
+        assert await due(c) == set()               # the plan was just written: not yet (042)
+        await age_plan(c, 169)
         assert await due(c) == {"a"}
     run(db, t)
 
@@ -109,6 +118,7 @@ def test_a_photo_removed_from_its_receipt_is_due(db):
         await photo(c, "ev1", "a", 500)
         await c.execute("update public.events set data = jsonb_set(data, '{foodReceipts}', $1::jsonb) where id='ev1'",
                         json.dumps([{"id": "r1"}]))                                         # receipt kept, photo removed
+        await age_plan(c, 169)
         assert await due(c) == {"a"}
     run(db, t)
 
@@ -117,8 +127,32 @@ def test_an_unreferenced_photo_inside_the_grace_is_not_due(db):
     async def t(c):
         await seed(c, [])
         await photo(c, "ev1", "fresh", 1)       # uploaded an hour ago; the receipt may not have synced yet
-        await photo(c, "ev1", "stale", 49)
+        await photo(c, "ev1", "mid", 49)        # past the old 48-hour grace, inside the 7 days
+        await photo(c, "ev1", "stale", 169)
+        await age_plan(c, 500)
         assert await due(c) == {"stale"}
+    run(db, t)
+
+
+def test_an_old_photo_on_a_plan_written_within_the_grace_is_skipped(db):
+    async def t(c):
+        await seed(c, [])                       # updated_at is now()
+        await photo(c, "ev1", "old", 500)
+        assert await due(c) == set()
+        await age_plan(c, 167)
+        assert await due(c) == set()
+        await age_plan(c, 169)
+        assert await due(c) == {"old"}
+    run(db, t)
+
+
+def test_the_grace_default_is_seven_days(db):
+    async def t(c):
+        await seed(c, [])
+        await photo(c, "ev1", "p", 100); await age_plan(c, 500)    # 100 hours old: inside 7 days
+        assert {r["storage_path"] for r in await c.fetch("select storage_path from public.receipt_photos_due_for_purge()")} == set()
+        await photo(c, "ev1", "q", 200)
+        assert {r["storage_path"].split("/")[-1][:-4] for r in await c.fetch("select storage_path from public.receipt_photos_due_for_purge()")} == {"q"}
     run(db, t)
 
 
@@ -138,6 +172,7 @@ def test_a_malformed_receipt_list_does_not_stop_the_sweep(db):
         await c.execute("insert into public.events (id, studio_id, data) values ('ev1', $1::uuid, $2::jsonb)", STUDIO, json.dumps({"foodReceipts": "oops"}))
         await c.execute("insert into public.events (id, studio_id, data) values ('ev2', $1::uuid, '{}'::jsonb)", STUDIO)
         await photo(c, "ev1", "x", 500); await photo(c, "ev2", "y", 500)
+        await age_plan(c, 500, "ev1"); await age_plan(c, 500, "ev2")
         assert await due(c) == {"x", "y"}
     run(db, t)
 

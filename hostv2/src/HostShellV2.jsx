@@ -9669,11 +9669,9 @@ export default function HostShellV2() {
   const saveReceiptDraft = () => {
     if (!rcpt) return;
     const r = writeReceipt({ id: rcpt.receiptId, store: rcpt.store, total: rcpt.total, notForParty: rcpt.notOn ? rcpt.not : 0, lineIds: rcpt.lineIds, photo: rcpt.photo });
-    if (r.ok) {
-      // A photo she removed from a saved receipt goes now that the receipt no longer names it.
-      if (rcpt.photoSaved && rcpt.photoSaved !== rcpt.photo) removeReceiptPhoto(event.id, rcpt.photoSaved);
-      setRcpt(null);
-    }
+    // The file is NOT deleted here, even when she removed the photo from a saved receipt: the save can be
+    // undone, and Undo must bring the photo back. An unreferenced file is left to the nightly sweep.
+    if (r.ok) setRcpt(null);
   };
   const deleteReceipt = (rec) => {
     const d = receiptDelete(event, rec.id);
