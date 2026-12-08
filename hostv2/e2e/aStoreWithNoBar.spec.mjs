@@ -30,8 +30,11 @@ const openPrices = async (page) => {
 
 const bodyText = (page) => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
 
-// Whether the store layer is reachable: the price line's Change shows only
-// when store pricing is configured (it opens "Check store prices").
+// e2e:build always bakes REACT_APP_API_BASE_URL and the build guard refuses any
+// other bundle, so the store layer is always offered here: an absent offer is a
+// failure, never a skip (no-silent-skips, 12/4/2026). The unconfigured promise is
+// a unit test: src/lib/__tests__/anUnconfiguredBuildPromisesNoStore.test.js.
+// The price line's Change shows when store pricing is configured (it opens "Check store prices").
 const storeLayerOffered = (page) => page.evaluate(() => !!document.querySelector('[data-price-change]'));
 
 const BOOZE = /\b(beer|wine|seltzer|bubbly|champagne)\b/i;
@@ -85,7 +88,7 @@ const openPriced = async (page, barProduct) => {
   await sheetSettled(page);
   await tapText(page, 'The list[\\s\\S]*item');
   await sheetSettled(page);
-  if (!(await storeLayerOffered(page))) return null;      // unconfigured bundle
+  expect(await storeLayerOffered(page), 'the store layer is offered (e2e:build bakes the API base)').toBe(true);
   await openPrices(page);
   await page.waitForTimeout(300);
   await tapText(page, 'Find stores');
@@ -141,7 +144,6 @@ const notePlace = (page) => page.evaluate(() => {
 
 test('a store with no bar: the note shows once, and the ginger beer is not priced', async ({ page }) => {
   const t = await openPriced(page, 'Main Root Ginger Beer');
-  test.skip(t === null, 'unconfigured bundle — no store layer to drive');
   expect(t).toMatch(NOTE);
   expect(t.match(/This store doesn't sell beer or wine/g)).toHaveLength(1);
   // The note renders above the drinks: in the Drinks group, under its head,
@@ -162,7 +164,6 @@ test('a store with no bar: the note shows once, and the ginger beer is not price
 
 test('a store with a bar: no note, and the beer is priced (control)', async ({ page }) => {
   const t = await openPriced(page, 'Samuel Adams Winter Break Seasonal Variety Beer');
-  test.skip(t === null, 'unconfigured bundle');
   expect(t).not.toMatch(/This store doesn't sell beer or wine/);
   expect((await notePlace(page)).count).toBe(0);
   expect((await openedBarText(page)).text).toMatch(/Samuel Adams Winter Break/);

@@ -83,7 +83,8 @@ describe('every shard of the e2e matrix actually runs', () => {
 
   test('a failed shard cannot be merged into a green verdict', () => {
     const merge = wf.jobs.e2e;
-    expect(merge.needs).toBe('e2e-shard');
+    // `fast` is also a need (12/7/2026), to read stamp_only and name the cause.
+    expect(merge.needs).toEqual(['fast', 'e2e-shard']);
     // `if: always()` — otherwise the job is SKIPPED when a shard fails, and a
     // skipped required check reports neutral rather than red.
     expect(String(merge.if)).toMatch(/always\(\)/);

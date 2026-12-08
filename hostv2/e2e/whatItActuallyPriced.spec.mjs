@@ -62,8 +62,11 @@ const openPrices = async (page) => {
 
 const bodyText = (page) => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
 
-// Whether the store layer is reachable: the price line's Change shows only
-// when store pricing is configured (it opens "Check store prices").
+// e2e:build always bakes REACT_APP_API_BASE_URL and the build guard refuses any
+// other bundle, so the store layer is always offered here: an absent offer is a
+// failure, never a skip (no-silent-skips, 12/4/2026). The unconfigured promise is
+// a unit test: src/lib/__tests__/anUnconfiguredBuildPromisesNoStore.test.js.
+// The price line's Change shows when store pricing is configured (it opens "Check store prices").
 const storeLayerOffered = (page) => page.evaluate(() => !!document.querySelector('[data-price-change]'));
 
 // `description` is the whole variable under test, so each run picks one and
@@ -115,7 +118,7 @@ const openPriced = async (page, description) => {
   await sheetSettled(page);
   await tapText(page, 'The list[\\s\\S]*item');
   await sheetSettled(page);
-  if (!(await storeLayerOffered(page))) return null;      // unconfigured bundle
+  expect(await storeLayerOffered(page), 'the store layer is offered (e2e:build bakes the API base)').toBe(true);
   await openPrices(page);
   await page.waitForTimeout(300);
   await tapText(page, 'Find stores');
@@ -134,14 +137,12 @@ test('(premise) a BELIEVABLE match really does price the sheet', async ({ page }
   // The negative control for everything below. Without it, "no price appeared"
   // would be indistinguishable from "the store layer never ran".
   const t = await openPriced(page, 'Smithfield Extra Tender Pork Back Ribs');
-  test.skip(t === null, 'unconfigured bundle — no store layer to drive');
   expect(t).toMatch(/Harris Teeter — Bel Air \$8\.99/);
   expect(t).toMatch(/2 of \d+ lines priced at your store/);
 });
 
 test('IT SAYS WHAT IT PRICED — the product name, under the price', async ({ page }) => {
   const t = await openPriced(page, 'Smithfield Extra Tender Pork Back Ribs');
-  test.skip(t === null, 'unconfigured bundle');
   expect(t).toMatch(/Smithfield Extra Tender Pork Back Ribs/);
 });
 
@@ -149,7 +150,6 @@ test('A MATCH THE APP DOES NOT BELIEVE PRICES NOTHING — not just no total', as
   // Same line, same price, same size. Only the product changed, to the live
   // wax-melt return that started this.
   const t = await openPriced(page, 'Tuscany Candle™ Premium Satin Wax Melts - Peach Prosecco');
-  test.skip(t === null, 'unconfigured bundle');
   expect(t).not.toMatch(/Harris Teeter — Bel Air \$8\.99/);
   expect(t).not.toMatch(/Tuscany Candle/);
   // …and the sheet says so honestly rather than claiming coverage it lost.
@@ -162,7 +162,6 @@ test('the shoe-insert case is the one the guard CANNOT catch — and the host ca
   // is what makes it checkable. This test exists so nobody removes that line
   // believing the heuristic covers it.
   const t = await openPriced(page, "Airplus® Gel Women's Orthotic Insole Shoe Inserts Size 6-10");
-  test.skip(t === null, 'unconfigured bundle');
   expect(t).toMatch(/Harris Teeter — Bel Air \$8\.99/);
   expect(t).toMatch(/Orthotic Insole Shoe Inserts/);
 });

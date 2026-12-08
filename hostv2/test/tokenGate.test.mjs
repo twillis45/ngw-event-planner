@@ -69,6 +69,9 @@
 //   12/1/2026   no change in totals (Wave 3, The Day moved AS IS to DayPage.jsx):
 //               HostShellV2.jsx 28 -> 26 color, 605 -> 567 inline; DayPage.jsx
 //               takes the same 2 color and 38 inline. A transfer, not a rise.
+//   12/5/2026   262 color (status in solid chips, owner option B): the green
+//               toast's two shadow literals read --ok / --seg-done through
+//               color-mix: styles.css 115 -> 112.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';

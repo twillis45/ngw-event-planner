@@ -13,25 +13,16 @@
 // src/lib/__tests__/threeLayersOfPrice.test.js prove the ORDER; only a browser
 // proves a host can see it.
 //
-// ── THIS FILE TESTS ONE OF TWO BUILDS, AND SAYS WHICH ────────────────────────
+// ── THIS FILE DRIVES THE CONFIGURED BUILD ────────────────────────────────────
 // Layer 2 needs a backend: `isStorePricesConfigured()` reads the baked
-// REACT_APP_API_BASE_URL. The repo's `npm run build` bakes none, so CI serves an
-// UNCONFIGURED bundle, and a local `vite build --mode development` (which loads
-// .env.development) serves a configured one.
+// REACT_APP_API_BASE_URL. e2e:build always bakes it and the build guard refuses
+// any other bundle, so the store layer is always offered here: an absent offer
+// is a failure, never a skip (no-silent-skips, 12/4/2026). The unconfigured
+// promise (no button for a store the build cannot reach) is a unit test:
+// src/lib/__tests__/anUnconfiguredBuildPromisesNoStore.test.js.
 //
-// So this spec detects which bundle it is on, prints it, and asserts what is
-// true of THAT bundle:
-//
-//   unconfigured — the offer must be ABSENT. No button promising a store the
-//                  build cannot reach. This is the branch CI runs, and it is a
-//                  real guard: it is exactly how a dead promise would ship.
-//   configured   — the whole feature is driven: picker, ZIP prefill, store
-//                  choice, per-row shelf price, the coverage sentence, and the
-//                  three honest failures.
-//
-// It is NOT a skip. Both branches assert. But be clear about what CI proves:
-// CI proves the unconfigured build stays silent. The configured path is proved
-// on a desk, by running:
+// The whole feature is driven: picker, ZIP prefill, store choice, per-row shelf
+// price, the coverage sentence, and the three honest failures. To run it by hand:
 //
 //   cd hostv2 && npx vite build --mode development \
 //     && npx playwright test --config playwright.config.mjs e2e/threeLayersOfPrice.spec.mjs
@@ -63,8 +54,11 @@ const openedPricedText = async (page, store) => {
 // Is layer 2 reachable in the bundle under test? Read from the running app, not
 // from the environment of the process running the test — those are different
 // machines' worth of state, and only one of them is what a host loads.
-// Whether the store layer is reachable: the price line's Change shows only
-// when store pricing is configured (it opens "Check store prices").
+// e2e:build always bakes REACT_APP_API_BASE_URL and the build guard refuses any
+// other bundle, so the store layer is always offered here: an absent offer is a
+// failure, never a skip (no-silent-skips, 12/4/2026). The unconfigured promise is
+// a unit test: src/lib/__tests__/anUnconfiguredBuildPromisesNoStore.test.js.
+// The price line's Change shows when store pricing is configured (it opens "Check store prices").
 const storeLayerOffered = (page) => page.evaluate(() => !!document.querySelector('[data-price-change]'));
 
 const tapText = (page, src) => page.evaluate((s) => {
@@ -128,31 +122,19 @@ const openList = async (page, venueCity) => {
   await sheetSettled(page);
 };
 
-test('(premise) the list really opened — and the bundle says whether layer 2 is reachable', async ({ page }) => {
+test('(premise) the list really opened — and layer 2 is reachable', async ({ page }) => {
   // Without this the tests below could pass over a screen that never rendered.
   await openList(page, '21014');
   const t = await bodyText(page);
   expect(t).toMatch(/THE LIST/i);
   // The list's header and its Share (Copy lives in the Share sheet since 12/4/2026).
   expect(t).toMatch(/The list\s*Share/i);
-  console.log('BUNDLE:', (await storeLayerOffered(page)) ? 'CONFIGURED (layer 2 reachable)' : 'UNCONFIGURED (CI default)');
-});
-
-test('UNCONFIGURED BUILD PROMISES NOTHING — no button for a store it cannot reach', async ({ page }) => {
-  // The branch CI runs. A dead promise is the failure this guards: the offer
-  // must not render at all when no backend is baked, rather than rendering and
-  // failing on tap.
-  await openList(page, '21014');
-  test.skip(await storeLayerOffered(page), 'configured bundle — the feature tests below cover it');
-  const t = await bodyText(page);
-  expect(t).not.toMatch(/Check store prices/i);
-  expect(t).not.toMatch(/Prices: typical/i);
-  expect(t).not.toMatch(/priced at your store/i);
+  expect(await storeLayerOffered(page), 'the store layer is offered (e2e:build bakes the API base)').toBe(true);
 });
 
 test('CONFIGURED BUILD OFFERS IT, and says what it will and will not do', async ({ page }) => {
   await openList(page, '21014');
-  test.skip(!(await storeLayerOffered(page)), 'unconfigured bundle — covered by the test above');
+  expect(await storeLayerOffered(page), 'the store layer is offered (e2e:build bakes the API base)').toBe(true);
   // ── THE CAVEATS MOVED INTO THE PICKER, 2026-09-26 ────────────────────────
   // They used to run four lines above the groceries for every host, including
   // every host who never taps. The rule they serve — state the limit BEFORE
@@ -175,7 +157,7 @@ test('CONFIGURED BUILD OFFERS IT, and says what it will and will not do', async 
 
 test('PICKER: opens with the venue ZIP prefilled', async ({ page }) => {
   await openList(page, '21014');
-  test.skip(!(await storeLayerOffered(page)), 'unconfigured bundle');
+  expect(await storeLayerOffered(page), 'the store layer is offered (e2e:build bakes the API base)').toBe(true);
   await openPrices(page);
   await page.waitForTimeout(400);
   const zip = await page.evaluate(() => {
@@ -204,7 +186,7 @@ test('HAPPY PATH: a store is picked, the sheet says what it reached, the row sho
     await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ configured: true, results }) });
   });
   await openList(page, '21014');
-  test.skip(!(await storeLayerOffered(page)), 'unconfigured bundle');
+  expect(await storeLayerOffered(page), 'the store layer is offered (e2e:build bakes the API base)').toBe(true);
   await openPrices(page);
   await page.waitForTimeout(300);
   await tapText(page, 'Find stores');
@@ -251,7 +233,7 @@ test('HONEST FAILURE: no keys on the backend says so, and does not invent a pric
     status: 200, contentType: 'application/json', body: JSON.stringify({ configured: false }),
   }));
   await openList(page, '21014');
-  test.skip(!(await storeLayerOffered(page)), 'unconfigured bundle');
+  expect(await storeLayerOffered(page), 'the store layer is offered (e2e:build bakes the API base)').toBe(true);
   await openPrices(page);
   await page.waitForTimeout(300);
   await tapText(page, 'Find stores');
@@ -267,7 +249,7 @@ test('NO STORE NEARBY: named, not a spinner that stops', async ({ page }) => {
     status: 200, contentType: 'application/json', body: JSON.stringify({ configured: true, locations: [] }),
   }));
   await openList(page, '21014');
-  test.skip(!(await storeLayerOffered(page)), 'unconfigured bundle');
+  expect(await storeLayerOffered(page), 'the store layer is offered (e2e:build bakes the API base)').toBe(true);
   await openPrices(page);
   await page.waitForTimeout(300);
   await tapText(page, 'Find stores');
@@ -316,7 +298,7 @@ test('A LINE TOTAL, WITH ITS ARITHMETIC — and a reference where the units do n
     await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ configured: true, results }) });
   });
   await openList(page, '21014');
-  test.skip(!(await storeLayerOffered(page)), 'unconfigured bundle');
+  expect(await storeLayerOffered(page), 'the store layer is offered (e2e:build bakes the API base)').toBe(true);
   await openPrices(page);
   await page.waitForTimeout(300);
   await tapText(page, 'Find stores');
@@ -397,7 +379,7 @@ test('TOWN: a town picked from the list finds stores near it, with its state enf
     ] }) });
   });
   await openList(page, '21014');
-  test.skip(!(await storeLayerOffered(page)), 'unconfigured bundle');
+  expect(await storeLayerOffered(page), 'the store layer is offered (e2e:build bakes the API base)').toBe(true);
   await openPrices(page);
   const box = page.locator('input[aria-label="ZIP code or town to find a store near"]');
   await box.fill('Oxon Hi');
@@ -429,7 +411,7 @@ test('WAITING: a pulsing status line names the store search, then the price chec
       body: JSON.stringify({ configured: true, results: names.map((name) => ({ name, matched: false })) }) });
   });
   await openList(page, '21014');
-  test.skip(!(await storeLayerOffered(page)), 'store layer not configured in this bundle');
+  expect(await storeLayerOffered(page), 'the store layer is offered (e2e:build bakes the API base)').toBe(true);
   await openPrices(page);
   await page.waitForTimeout(300);
   await tapText(page, 'Find stores');
