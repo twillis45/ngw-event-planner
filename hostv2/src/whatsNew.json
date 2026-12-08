@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-07",
+    "through": "v2026.12.07.5",
+    "headline": "Venue address search keeps your list and tells you when it can’t look something up",
+    "bullets": [
+      "When an address lookup fails, it now says so (“We couldn’t look that up. Type the address and we’ll save it as typed.”) instead of showing an empty list.",
+      "A slow, older answer can no longer replace the list for what you typed last.",
+      "Town and state read correctly for more places, and “Md” after a comma reads as Maryland. Editing the street after you pick an address keeps your pick."
+    ]
+  },
+  {
+    "date": "2026-12-07",
     "through": "v2026.12.07.4",
     "headline": "Every screen now reads a guest’s allergy the same way",
     "bullets": [
