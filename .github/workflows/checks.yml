@@ -573,6 +573,54 @@ jobs:
       - run: python -m pytest tests/ --strict-markers
         working-directory: backend
 
+  # ── RLS on a real Postgres ─────────────────────────────────────────────────
+  # Every other RLS guard in the repo reads SQL text. This applies the repo's own
+  # supabase/migrations/*.sql, in order, to a throwaway Postgres 17 (production
+  # reports 17.6 in docs/attestation/*_RESULT.md) with only the Supabase stand-ins
+  # in backend/tests/pg_support/supabase_stub.sql, then signs in as people --
+  # including one whose JWT forges user_metadata.role = admin -- and checks what
+  # the policies do. One test file: backend/tests/test_rls_on_postgres.py.
+  #
+  # Its own job so it neither waits on nor slows the e2e shards. The service is a
+  # throwaway container with fake data; the password below protects nothing and
+  # the database is unreachable from outside the runner. The plain `backend` job
+  # skips this file (no NGW_RLS_TEST_DATABASE_URL there), so nothing runs twice.
+  rls-postgres:
+    name: RLS on Postgres
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci-throwaway
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: ci-throwaway
+      NGW_RLS_TEST_DATABASE_URL: postgresql://postgres:ci-throwaway@localhost:5432/ngw_rls_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+        working-directory: backend
+      - run: psql -v ON_ERROR_STOP=1 -c 'create database ngw_rls_test'
+      - run: python -m pytest tests/test_rls_on_postgres.py --strict-markers -v
+        working-directory: backend
+
   # ── CRA production build ───────────────────────────────────────────────────
   # Proves main still produces a deployable artifact. It previously did not:
   # no workflow built the CRA app, so a real compile break could reach gh-pages.
