@@ -39,6 +39,10 @@ function typedZip(typed) {
   return m && /[a-z]/i.test(t.slice(0, m.index)) ? m[1] : '';
 }
 
+// A postcode field may hold several ("21401;21403", OpenStreetMap's own way of
+// saying one place spans two): the first valid ZIP is the one kept.
+const firstZip5 = (v) => String(v == null ? '' : v).split(/[;,/]/).map(zip5).find(Boolean) || '';
+
 const isUS = (c) => c == null || c === '' || /^(us|usa|united states)$/i.test(String(c).trim());
 
 /** The postcode a lookup result carries, read from the shape it came in. */
@@ -53,10 +57,10 @@ function geoZip(geo) {
   }
   if (geo.address && typeof geo.address === 'object') {
     if (!isUS(geo.address.country_code)) return '';
-    return zip5(geo.address.postcode);
+    return firstZip5(geo.address.postcode);
   }
   if (!isUS(geo.country != null ? geo.country : geo.countryCode)) return '';
-  return zip5(geo.zip != null && geo.zip !== '' ? geo.zip : geo.postcode);
+  return firstZip5(geo.zip != null && geo.zip !== '' ? geo.zip : geo.postcode);
 }
 
 /**

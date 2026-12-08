@@ -9,6 +9,10 @@ import { previewUrl } from './deployBase.mjs';
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Its own viewports, 390x844 and 1194x834, light (the budget follows the planned count, owner 12/6/2026).
+  '**/theBudgetFollowsThePlannedCount.spec.mjs',
+  // Its own viewports, 390x844, 834x1194 and 1194x834, dark and light (status reads in solid chips, owner option B, 12/5/2026).
+  '**/statusReadsInSolidChips.spec.mjs',
   // Its own viewports, 390x844 and 1194x834, dark and light (a finished section goes to the next, owner 12/5/2026).
   '**/aFinishedSectionGoesToTheNext.spec.mjs',
   // Its own viewports, 390x844, 375x667, 1194x834 and 834x1194, dark and light (the whole invite shows while you design it, owner 12/5/2026).
@@ -74,6 +78,8 @@ const SELF_PINNED = [
   '**/aSharedLinkHasNoLateGuests.spec.mjs',
   // Its own viewport, 390 (a shared-link guest is nudged by text, owner 12/3/2026).
   '**/aSharedLinkGuestIsNudgedByText.spec.mjs',
+  // Its own viewports, 390 and 1194, on its own 5277 bundle (a signed-in host is never told to sign in, owner's iPad 12/8/2026).
+  '**/theReplyLinkNeverAsksASignedInHostToSignIn.spec.mjs',
   // Its own viewports, 390 and 1194 (the nudge's wait is said, owner OK 12/3/2026).
   '**/theNudgeWaitIsSaid.spec.mjs',
   // Its own viewports, 1194x834, 834x1194 and 390, dark and light (the invite's message stands apart, owner 12/3/2026).
