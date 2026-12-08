@@ -13,6 +13,7 @@ import { commApi } from '../commApi';
 jest.mock('../api/rsvp', () => ({ checkRsvpCapability: jest.fn() }));
 jest.mock('../commApi', () => ({ commApi: { createMessage: jest.fn() } }));
 jest.mock('../publicAppUrl', () => ({ publicAppUrl: () => 'https://example.test/app/' }));
+jest.mock('../apiAuth', () => ({ isSignedIn: jest.fn().mockResolvedValue(false) })); // signed out: a 409 says sign in
 
 const ev = { id: 'cust-1', name: 'Supper', rsvpCode: 'abc' };
 const refusal = (status, detail) => Object.assign(new Error(`Comm API POST /x → ${status}`), detail ? { status, detail } : { status });
