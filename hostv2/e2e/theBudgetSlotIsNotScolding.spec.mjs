@@ -65,8 +65,13 @@ test('THE SLOT PROPOSES instead of scolding, when the app already has a number',
   // That is the identical vacuum the commit one earlier congratulated itself
   // for closing. Scoped to the tile now, so only the slot can satisfy it.
   const slot = await page.evaluate(() => {
-    const label = [...document.querySelectorAll('*')]
-      .find((el) => !el.children.length && /^BUDGET$/i.test((el.textContent || '').trim()));
+    // Scoped to the WHERE YOU STAND strip (its tiles, the deepest box reading it with a figure and a BUDGET label): the reasons list also has a "Budget" label.
+    const isLabel = (el) => !el.children.length && /^BUDGET$/i.test((el.textContent || '').trim());
+    const strips = [...document.querySelectorAll('*')]
+      .filter((el) => /WHERE YOU STAND/i.test(el.textContent || '') && el.querySelector('.t-num') && [...el.querySelectorAll('*')].some(isLabel));
+    const strip = strips[strips.length - 1];
+    if (!strip) return null;
+    const label = [...strip.querySelectorAll('*')].find(isLabel);
     if (!label) return null;
     const tile = label.closest('button, .tile, [class*="tile"]') || label.parentElement;
     return tile ? (tile.innerText || '').replace(/\n+/g, ' | ') : null;

@@ -95,7 +95,7 @@ test('a ZIP typed in the Venue sheet\'s city chip is saved as the ZIP', async ({
 // 12/4/2026) ─────────────────────────────────────────────────────────────────
 // The lookup finds nothing, so nothing is picked: the line the host typed is
 // all there is. Each row saves it through lib/typedPlaceEdit, which reads the
-// "<STATE> <ZIP>" at its end with cityText's stateThenZip, the one reader.
+// "<STATE> <ZIP>" at its end with cityText's readState, the one reader.
 // No real sends: every request that is not a GET is aborted. Made-up address.
 const TYPED = 'The Barn, 100 Example Lane, Annapolis, MD 21401';
 const noSends = (page) => page.route('**/*', (route) => (route.request().method() === 'GET' ? route.fallback() : route.abort()));

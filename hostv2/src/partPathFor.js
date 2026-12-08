@@ -105,3 +105,41 @@ export function statusTally(states) {
   const shown = (states || []).filter(Boolean);
   return { done: shown.filter((s0) => s0 === 'done').length, total: shown.length };
 }
+
+// ─── THE SIDEBAR FOLLOWS THE PLAN PART (owner, 12/5/2026) ────────────────────
+// A plan part could read ✓ on the ribbon while the sidebar said otherwise: the
+// Date & time row is the part itself, yet read the date page's Start to finish
+// (which also counts "Dates to offer"), and a cookout counted a rain part with
+// no "If it rains" row to show it (the row followed the place, the part the
+// type). Where a row is the part, the row's state is the part's, by one rule.
+//
+// Which sections hold which parts (keyed by section; AREA_LABELS names them):
+//   venue: location, venueaddress   guests: headcount, thankyous
+//   food: food, shopping            budget: budget
+//   vendors: vendors, payments      lodging: lodging   rain: rain
+//   crabs: crabs                    celebration: moment
+// A part with no section (Date & time) is its own row.
+export const SECTION_PARTS = { venue: ['venueaddress'], guests: ['headcount', 'thankyous'], food: ['food', 'shopping'], budget: ['budget'],
+  vendors: ['vendors', 'payments'], lodging: ['lodging'], rain: ['rain'], crabs: ['crabs'], celebration: ['moment'] };
+/** The section a ledger part sits under, or null when the part is its own row. */
+export const sectionOfPart = (id) => (id === 'location' ? 'venue' : Object.keys(SECTION_PARTS).find((k) => SECTION_PARTS[k].includes(id)) || null);
+// Sections with a Start to finish page of their own, which measures more than
+// their parts (owner's iPad review, 12/4/2026: Venue also asks whether the
+// space works and is booked). These keep their page's rule.
+export const SECTION_PAGE = { venue: 'venue', guests: 'guests', food: 'food', budget: 'money', vendors: 'vendors', space: 'space',
+  seating: 'seating', tasks: 'checklist', decisions: 'calls', risks: 'risks', meaning: 'meaning' };
+/** The parts' own verdict: Needs you, Open or Done (planRibbon's now and handled). */
+export const partsStatus = (ps) => (!ps || !ps.length ? null : ps.some((p) => p.now) ? 'now' : ps.some((p) => !p.handled) ? 'open' : 'done');
+/**
+ * A sidebar or Your plan row's status. `k` is its section (null for a part
+ * that is its own row), `parts` the ledger parts it holds, `pageStatusOf(page,
+ * needsYou)` its page's path status. Only a section with a page of its own
+ * reads the page; every other row is its parts' verdict.
+ */
+export function sectionRowStatus(k, parts, pageStatusOf) {
+  const page = k ? SECTION_PAGE[k] : null;
+  if (page && pageStatusOf) return pageStatusOf(page, (parts || []).some((p) => p.now));
+  return partsStatus(parts);
+}
+/** Whether the plan may be outdoors for its doors: the place says so, or the ledger counts a rain part. */
+export const outdoorsForDoors = (outdoor, parts) => !!outdoor || (parts || []).some((p) => p && p.id === 'rain');

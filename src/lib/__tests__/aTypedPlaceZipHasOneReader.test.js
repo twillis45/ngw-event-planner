@@ -1,7 +1,7 @@
 // ─── A TYPED PLACE'S ZIP HAS ONE READER (owner 12/3/2026, 12/4/2026) ─────────
 // Class: a place typed by the host is saved without its ZIP, or its ZIP is read
 // by a second copy of the "<STATE> <ZIP>" rule. The one reader is cityText's
-// stateThenZip (the digits through lib/placeZip). Its callers:
+// readState (the digits through lib/placeZip). Its callers:
 //   - lib/typedPlaceEdit: a place typed with no lookup pick (the Venue sheet,
 //     Your invite's in-row fix, the Space sheet's Venue row), and
 //     typedAddressFields for an address line typed with no pick (the old shell's
@@ -9,34 +9,34 @@
 //   - lib/smartParseEvent: plan-from-a-sentence's ZIP after the state it read.
 // These are behavior tests: every door that reads a typed line must agree on
 // its ZIP, state and town. Excluded: src/App.js (legacy CRA, frozen).
-import { stateThenZip } from '../cityText';
+import { readState } from '../cityText';
 import { typedPlaceEdit, typedAddressFields } from '../typedPlaceEdit';
 import { parseSmartEventText } from '../smartParseEvent';
 
-describe('stateThenZip: the one "<STATE> <ZIP>" reader', () => {
+describe('readState: the one "<STATE> <ZIP>" reader', () => {
   test('a capital abbreviation at the end of a line', () => {
-    expect(stateThenZip('The Barn, 100 Example Lane, Annapolis, MD 21401')).toMatchObject({ zip: '21401', state: 'MD' });
-    expect(stateThenZip('100 Example Lane, Annapolis MD 21401-1234')).toMatchObject({ zip: '21401', state: 'MD' });
+    expect(readState('The Barn, 100 Example Lane, Annapolis, MD 21401')).toMatchObject({ zip: '21401', code: 'MD' });
+    expect(readState('100 Example Lane, Annapolis MD 21401-1234')).toMatchObject({ zip: '21401', code: 'MD' });
   });
   test('a full state name, any case', () => {
-    expect(stateThenZip('The Barn, Annapolis, Maryland 21401')).toMatchObject({ zip: '21401', state: 'MD' });
-    expect(stateThenZip('Cabin, Elkins, west virginia 26241')).toMatchObject({ zip: '26241', state: 'WV' });
+    expect(readState('The Barn, Annapolis, Maryland 21401')).toMatchObject({ zip: '21401', code: 'MD' });
+    expect(readState('Cabin, Elkins, west virginia 26241')).toMatchObject({ zip: '26241', code: 'WV' });
   });
   test('unpinned, a lowercase two-letter word is never a state ("in", "me", "or")', () => {
-    expect(stateThenZip('meet me 04101')).toBeNull();
-    expect(stateThenZip('Hall in 46201')).toBeNull();
+    expect(readState('meet me 04101')).toBeNull();
+    expect(readState('Hall in 46201')).toBeNull();
   });
   test('pinned to the state already read, its abbreviation counts in any case', () => {
-    expect(stateThenZip('in springfield, va 22150', { state: 'VA', anywhere: true })).toMatchObject({ zip: '22150', state: 'VA' });
-    expect(stateThenZip('in Springfield, MD 22150', { state: 'VA', anywhere: true })).toBeNull();
+    expect(readState('in springfield, va 22150', { state: 'VA', position: 'anywhere' })).toMatchObject({ zip: '22150', code: 'VA' });
+    expect(readState('in Springfield, MD 22150', { state: 'VA', position: 'anywhere' })).toBeNull();
   });
   test('anywhere reads mid-sentence; the default reads only the end of the line', () => {
     const s = 'BBQ in Annapolis, MD 21401 on July 4';
-    expect(stateThenZip(s)).toBeNull();
-    expect(stateThenZip(s, { anywhere: true })).toMatchObject({ zip: '21401', state: 'MD' });
+    expect(readState(s)).toBeNull();
+    expect(readState(s, { position: 'anywhere' })).toMatchObject({ zip: '21401', code: 'MD' });
   });
   test('no state before the digits, no ZIP', () => {
-    for (const s of ['Lot 12345', 'Studio 54', 'Hangar Annapolis 21401', '12345 Elm St', '']) expect(stateThenZip(s)).toBeNull();
+    for (const s of ['Lot 12345', 'Studio 54', 'Hangar Annapolis 21401', '12345 Elm St', '']) expect(readState(s)).toBeNull();
   });
 });
 
