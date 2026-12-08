@@ -1,0 +1,152 @@
+[
+ {
+  "k": "K Cooking or potluck @390",
+  "ok": false,
+  "label": "Cooking or potluck",
+  "found": true,
+  "value": "✓ | Host cooks the turkey and core dishes",
+  "labelLines": 3,
+  "overlap": true,
+  "valueRight": 365,
+  "innerWidth": 390,
+  "past": false
+ },
+ {
+  "k": "K The menu @390",
+  "ok": true,
+  "label": "The menu",
+  "found": true,
+  "value": "1 to decide",
+  "labelLines": 1,
+  "overlap": false,
+  "valueRight": 326,
+  "innerWidth": 390,
+  "past": false
+ },
+ {
+  "k": "K Dietary needs @390",
+  "ok": false,
+  "label": "Dietary needs",
+  "found": true,
+  "value": "New from a reply: gluten-free, shellfish · 1 shellfish · 1 gluten-free",
+  "labelLines": 2,
+  "overlap": true,
+  "valueRight": 566,
+  "innerWidth": 390,
+  "past": true
+ },
+ {
+  "k": "K Who brings what @390",
+  "ok": true,
+  "label": "Who brings what",
+  "found": true,
+  "value": "0 of 8 named",
+  "labelLines": 1,
+  "overlap": false,
+  "valueRight": 326,
+  "innerWidth": 390,
+  "past": false
+ },
+ {
+  "k": "K The shopping list @390",
+  "ok": true,
+  "label": "The shopping list",
+  "found": true,
+  "value": "✓ | 30 lines",
+  "labelLines": 1,
+  "overlap": false,
+  "valueRight": 326,
+  "innerWidth": 390,
+  "past": false
+ },
+ {
+  "k": "K Bought @390",
+  "ok": true,
+  "label": "Bought",
+  "found": true,
+  "value": "0 of 30 bought",
+  "labelLines": 1,
+  "overlap": false,
+  "valueRight": 326,
+  "innerWidth": 390,
+  "past": false
+ },
+ {
+  "k": "K Cooking or potluck @1194",
+  "ok": true,
+  "label": "Cooking or potluck",
+  "found": true,
+  "value": "✓ | Host cooks the turkey and core dishes",
+  "labelLines": 1,
+  "overlap": false,
+  "valueRight": 1025,
+  "innerWidth": 1194,
+  "past": false
+ },
+ {
+  "k": "K The menu @1194",
+  "ok": true,
+  "label": "The menu",
+  "found": true,
+  "value": "1 to decide",
+  "labelLines": 1,
+  "overlap": false,
+  "valueRight": 1025,
+  "innerWidth": 1194,
+  "past": false
+ },
+ {
+  "k": "K Dietary needs @1194",
+  "ok": true,
+  "label": "Dietary needs",
+  "found": true,
+  "value": "New from a reply: gluten-free, shellfish · 1 shellfish · 1 gluten-free",
+  "labelLines": 1,
+  "overlap": false,
+  "valueRight": 1025,
+  "innerWidth": 1194,
+  "past": false
+ },
+ {
+  "k": "K Who brings what @1194",
+  "ok": true,
+  "label": "Who brings what",
+  "found": true,
+  "value": "0 of 8 named",
+  "labelLines": 1,
+  "overlap": false,
+  "valueRight": 1025,
+  "innerWidth": 1194,
+  "past": false
+ },
+ {
+  "k": "K The shopping list @1194",
+  "ok": true,
+  "label": "The shopping list",
+  "found": true,
+  "value": "✓ | 30 lines",
+  "labelLines": 1,
+  "overlap": false,
+  "valueRight": 1025,
+  "innerWidth": 1194,
+  "past": false
+ },
+ {
+  "k": "K Bought @1194",
+  "ok": true,
+  "label": "Bought",
+  "found": true,
+  "value": "0 of 30 bought",
+  "labelLines": 1,
+  "overlap": false,
+  "valueRight": 1025,
+  "innerWidth": 1194,
+  "past": false
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0
+ }
+]
