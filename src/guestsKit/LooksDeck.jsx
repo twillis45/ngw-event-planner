@@ -15,11 +15,17 @@
 //     sheet: a tap moves the deck there and closes it);
 //   - EVERY SWIPE HAS A TAP (UX_12): ‹ and › step one look; on a keyboard (the
 //     iPad's), ← and → step and Enter uses the look shown;
+//   - THE WHOLE CARD (owner-approved renders, 12/5/2026: "Invite should have
+//     full view"): the card is the guest's whole page, scaled to the room left
+//     above the deck's own controls (InvitePreview's fit, never above 100%), so
+//     a look, a layout, colors or foil tried on shows whole, without scrolling.
+//     The look's name sits between ‹ and › with the dots under it, and is the
+//     "See them all" button (one row fewer, so the card gets the room);
 //   - one lit button, "Use <look>", only while the card is not her look; on
 //     her look the line says it is on her invite. Nothing is saved until Use:
 //     the card is a look tried on, handed to the frame under its own id.
 // Saves go through the page's put (lib/inviteDesign inviteDesignEdit) only.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { inviteLooks, lookIndexFor, lookColors, lookDots, lookArrangements, lookFoils, lookFinishes, sameLook } from '@app/lib/inviteLooks';
 import { parseInviteStyle } from '@app/lib/inviteTone';
 import { INVITE_LAYOUTS } from '@app/lib/inviteDesign';
@@ -44,6 +50,9 @@ function Tile({ paper, ink, accent, line }) {
 const LAYOUTS = INVITE_LAYOUTS.map(([value, name]) => ({ value, name }));
 
 export default function LooksDeck({ ev, put, height }) {
+  const deck = useRef(null);
+  const stage = useRef(null);
+  const [cardBox, setCardBox] = useState(null);
   const looks = useMemo(() => inviteLooks(ev), [ev]);
   const current = lookIndexFor(looks, ev.inviteStyle);
   // The card shown, held by its look, not its place: using a look can take an
@@ -55,7 +64,8 @@ export default function LooksDeck({ ev, put, height }) {
   const shown = exact >= 0 ? exact : lookIndexFor(looks, want);
   const goTo = (i) => setWant(looks[Math.min(n - 1, Math.max(0, i))].value);
   const go = (d) => goTo(shown + d);
-  const { dx, handlers } = useSwipeStep(go);
+  const cardEl = useRef(null);
+  const { dx, handlers } = useSwipeStep(go, cardEl);
   // The card wears the arrangement she picked for it, else its own.
   const card = looks[shown];
   const w = parseInviteStyle(want), c = parseInviteStyle(card.value);
@@ -89,25 +99,46 @@ export default function LooksDeck({ ev, put, height }) {
     return () => window.removeEventListener('keydown', on);
   }, []);
 
+  // The room the whole card gets: from its top to the bottom of the page's
+  // view, less the deck's controls under it, and 85% of the row, as before (the
+  // next cards' edges still peek in). Read with the page at its top, and kept
+  // while she scrolls, so the card never resizes under her finger.
+  const room = useRef(null);
+  const fit = useCallback((frame) => {
+    if (!deck.current || !stage.current || !frame) return null;
+    const view = frame.closest('.view');
+    if (!room.current || !view || view.scrollTop === 0) {
+      const f = frame.getBoundingClientRect();
+      const below = deck.current.getBoundingClientRect().bottom - f.bottom;
+      const bottom = Math.min(window.innerHeight, view ? view.getBoundingClientRect().bottom : window.innerHeight);
+      room.current = bottom - f.top - below - 16;
+    }
+    return { height: room.current, width: (stage.current.clientWidth - 8) * 0.85 };  // the row: the stage less its 4px padding each side
+  }, []);
+  const sized = cardBox ? { flexBasis: cardBox.width + 'px' } : undefined;
+  const peekSized = cardBox ? { flexBasis: cardBox.width + 'px', height: cardBox.height } : undefined;
+
   const peek = (i) => {
-    if (i < 0 || i >= n) return <div className="lk-peek" aria-hidden="true" />;
+    if (i < 0 || i >= n) return <div className="lk-peek" aria-hidden="true" style={peekSized} />;
     const c = lookColors(ev, looks[i].value);
-    return <div className="lk-peek" aria-hidden="true" data-peek={looks[i].value} style={{ background: c.paper, borderColor: c.line }} />;
+    return <div className="lk-peek" aria-hidden="true" data-peek={looks[i].value} style={{ ...peekSized, background: c.paper, borderColor: c.line }} />;
   };
 
   return (
-    <section className="lk" aria-roledescription="carousel" aria-label="Looks" data-looks-deck>
-      <div className="lk-stage" {...handlers}>
+    <section ref={deck} className="lk" aria-roledescription="carousel" aria-label="Looks" data-looks-deck>
+      <div ref={stage} className="lk-stage" {...handlers}>
         <div className="lk-row" style={dx ? { transform: `translateX(${dx}px)`, transition: 'none' } : undefined}>
           {peek(shown - 1)}
-          <div className="lk-card" role="group" aria-roledescription="slide" aria-label={`${look.name}, ${shown + 1} of ${n}`} data-look={look.value}>
-            <InvitePreview ev={ev} look={look.value} height={height} bare />
+          <div ref={cardEl} className="lk-card" role="group" aria-roledescription="slide" aria-label={`${look.name}, ${shown + 1} of ${n}`} data-look={look.value} style={sized}>
+            <InvitePreview ev={ev} look={look.value} height={height} bare fit={fit} onFit={setCardBox} />
             <div className="lk-grip" aria-hidden="true" />
           </div>
           {peek(shown + 1)}
         </div>
       </div>
-      <p className="lk-name" aria-live="polite" data-look-name>{look.name}</p>
+      <p className="lk-name" aria-live="polite" data-look-name>
+        <button className="lk-namebtn" data-see-all aria-haspopup="dialog" aria-label={look.name + ', see them all'} onClick={() => setAll(true)}>{look.name}</button>
+      </p>
       <div className="lk-nav">
         <button className="lk-arrow" aria-label="Previous look" disabled={shown === 0} onClick={() => go(-1)}>‹</button>
         <span className="lk-dots" aria-hidden="true" data-look-dots>
@@ -120,7 +151,6 @@ export default function LooksDeck({ ev, put, height }) {
         {arrangements.length > 1 && <Menu label="Colors" data="data-colors-menu" options={arrangements} value={look.value} onPick={pickColors} />}
         {foils.length > 0 && <Menu label="Foil" data="data-foil-menu" options={foils} value={look.value} onPick={pickColors} />}
         {finishes.length > 0 && <Menu label="Finish" data="data-finish-menu" options={finishes} value={look.value} onPick={pickColors} />}
-        <button className="link" data-see-all aria-haspopup="dialog" onClick={() => setAll(true)}>See them all</button>
       </div>
       {!hers
         ? <button className="primary" data-use-look onClick={use}>Use {look.name}</button>

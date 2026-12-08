@@ -23,7 +23,7 @@ import { buildConfirmationPayload } from './lib/vendorBriefConfirm';
 import { snapshotStillLive } from './lib/vendorBriefSunset';
 import { HOME_ARRIVAL, focusTakeoverAllowed } from './lib/homeNav';
 import { withDemoSeeded, withDemoRemoved, isDemoEvent } from './lib/demoSeed';
-import { isPlausibleCityText } from './lib/cityText';
+import { isPlausibleCityText, US_STATE_NAME_TO_ABBR as STATE_NAME_TO_ABBR } from './lib/cityText';
 import { formatPhoneUS, isMalformedEmail } from './lib/contactFormat';
 import { normalizeEventTabRoute, resolveShellTab } from './lib/shellTabs';
 import ImportWizard       from './components/ImportWizard';
@@ -17087,18 +17087,7 @@ const US_CITY_SUGGESTIONS = US_CITIES;
 // Resolve a 2-letter US state from an event for regional food pricing. Prefers the
 // structured `event.state` (Service-Area field), then scans the "City, ST" label
 // and venue free-text for a state token. Null when unknown → neutral pricing.
-const STATE_NAME_TO_ABBR = {
-  alabama: 'AL', alaska: 'AK', arizona: 'AZ', arkansas: 'AR', california: 'CA', colorado: 'CO',
-  connecticut: 'CT', delaware: 'DE', florida: 'FL', georgia: 'GA', hawaii: 'HI', idaho: 'ID',
-  illinois: 'IL', indiana: 'IN', iowa: 'IA', kansas: 'KS', kentucky: 'KY', louisiana: 'LA',
-  maine: 'ME', maryland: 'MD', massachusetts: 'MA', michigan: 'MI', minnesota: 'MN',
-  mississippi: 'MS', missouri: 'MO', montana: 'MT', nebraska: 'NE', nevada: 'NV',
-  'new hampshire': 'NH', 'new jersey': 'NJ', 'new mexico': 'NM', 'new york': 'NY',
-  'north carolina': 'NC', 'north dakota': 'ND', ohio: 'OH', oklahoma: 'OK', oregon: 'OR',
-  pennsylvania: 'PA', 'rhode island': 'RI', 'south carolina': 'SC', 'south dakota': 'SD',
-  tennessee: 'TN', texas: 'TX', utah: 'UT', vermont: 'VT', virginia: 'VA', washington: 'WA',
-  'west virginia': 'WV', wisconsin: 'WI', wyoming: 'WY', 'district of columbia': 'DC',
-};
+// (STATE_NAME_TO_ABBR is lib/cityText's one state table, imported above.)
 // Resolve a 2-letter US state for regional food pricing. Tries (in order): the
 // structured event.state; a "City, ST" / state-token scan across every location
 // field the host might have filled (venue/city/location/address/market); a full

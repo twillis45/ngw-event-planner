@@ -22,7 +22,7 @@ import './guestsKitSkin.css';
 
 // The Guests page's name is the part's (owner, 12/6/2026: "Guests & invite",
 // the page holds the invite too), from the one directory.
-const TITLE = { guests: SECTION_LABELS.guests, invite: 'Your invite', 'invite-design': 'Design this page', 'invite-message': 'Message', 'invite-rules': 'Rules', updates: 'Updates and questions' };
+const TITLE = { guests: SECTION_LABELS.guests, invite: 'Your invite', 'invite-design': 'Design your invite', 'invite-message': 'Message', 'invite-rules': 'Rules', updates: 'Updates and questions' };
 const back = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
 /** Where the kit's layer sits: beside the rail, inside the frame (shared by the part pages). */
@@ -94,8 +94,9 @@ export default function GuestsKitV2({ event, page, backTo, save, push, onBack, s
       {page === 'updates' && <UpdatesPage key={event.id} ev={event} save={save} nav={navbar(TITLE.updates)} status={line} openSheet={openSheet} />}
     </div>
   );
+  // `sample` rides in the host context so every send sheet reads it from one place (owner, 12/8/2026).
   return (
-    <KitHostContext.Provider value={actions || null}>
+    <KitHostContext.Provider value={actions ? { ...actions, sample: !!sample } : null}>
       <div className="gk gk-v2" data-guests-kit={page} role="dialog" aria-modal="true" aria-label={TITLE[page]} style={box || undefined}>
         {/* ONE FRAME AT EVERY LAYOUT (12/4/2026). The phone used to render the
             page bare and a tablet wrapped it, so turning a phone on its side (or

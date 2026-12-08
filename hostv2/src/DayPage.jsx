@@ -167,7 +167,11 @@ export default function DayPage(props) {
                   const it = rc.items.find((p) => p.key === key);
                   if (it && it.via === 'step' && !checked[key]) { toggleTask(it.stepIndex); return; }
                   const ed = dayOfTickEdit(event, key);
-                  patchEvent(ed.patch, ed.msg);
+                  // THE LAST CHECK SAYS THE LIST IS DONE (owner, 12/5/2026, "the section
+                  // completion should go to the next"): The Day is a place, so she stays
+                  // on it. Before the day nothing else on it can be done yet, and the line says so.
+                  const finishes = partsNew && it && !it.checked && done === rc.items.length - 1;
+                  patchEvent(ed.patch, finishes ? '✓ ' + DAY_OF_LIST_LABEL + ' is done.' + (liveDay ? '' : ' The rest of the day opens on the day.') : ed.msg);
                 };
                 return (
                   <div className="card dayof-card">

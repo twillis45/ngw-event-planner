@@ -6,20 +6,22 @@
 // HostShellV2 supplies the inputs from its existing storage reads
 // ('ngw-events', 'ngw-hostv2-custom-event', and the LS_WELCOMED flag below).
 
+import { isSampleEventId } from './samplePlan';
+
 // '1' once the host has seen (or skipped past) the welcome. Clearing this
 // key re-arms the screen for a host with no real events — deliberate, so
 // support/QA can bring it back without touching anything else.
 export const LS_WELCOMED = 'ngw-v2-welcomed';
 
 // A "real" event = the host's own record, not the looking-around material the
-// app ships: demo-seeded rows (id 'demo-*'), non-host records (ngw-events
+// app ships: sample plans (lib/samplePlan: ev-x-*, ev-dmv-*, demo-*, the CRA seeds), non-host records (ngw-events
 // rows carry recordKind), and unnamed stubs don't count. Same predicate
 // HostShellV2 uses to adopt app events into its switcher — one truth.
 export function isRealHostEvent(e) {
   return !!(
     e && e.id
     && String(e.recordKind || 'host_event') === 'host_event'
-    && !/^demo-/.test(String(e.id))
+    && !isSampleEventId(String(e.id))
     && String(e.name || '').trim()
   );
 }

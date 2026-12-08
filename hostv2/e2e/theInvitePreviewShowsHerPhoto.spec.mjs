@@ -40,7 +40,7 @@ const openInvitePageMessage = async (page) => {
   await page.locator('[data-parts-kit="meaning"]').getByRole('button', { name: 'More' }).click();
   await page.locator('[data-more] [data-row="all"]').click();
   await expect(page.locator('#sheet-title')).toHaveText('The moment');
-  await page.getByRole('button', { name: /Invite page message/ }).first().click();
+  await page.getByRole('button', { name: /^Design your invite/ }).first().click();
 };
 
 const boot = async (page, [w, h], ev = EV) => {

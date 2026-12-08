@@ -3088,9 +3088,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
    countdown still lands. Kept at its original scale deliberately — not an oversight. */
 .inv2-count{ font-family:var(--serif); font-variant-numeric:lining-nums tabular-nums; font-feature-settings:"lnum" 1,"tnum" 1; font-size:clamp(88px,30cqw,124px); font-weight:700; text-align:center;
   line-height:1; margin:8px 0 0; transition:font-size var(--ms-slow) var(--ease-standard), margin var(--ms-slow) var(--ease-standard); }
-.inv2.answered .inv2-countwrap{ max-height:24px; margin:6px 0 0; }
-.inv2.answered .inv2-count{ display:inline; font-size:11px; font-family:inherit; font-weight:800; letter-spacing:.16em; margin:0; }
-.inv2.answered .inv2-countlab{ display:inline; margin-left:5px; }
+/* No .answered shrink (owner, 12/6/2026): the countdown keeps its size after a reply. */
 /* Guest-visible brand moment — the wordmark + machined brand period, a maker's
    mark below the stationery card (in the app-chrome footer, alongside the
    privacy line), so it uses the app's steel brand period like the real header
@@ -8579,6 +8577,11 @@ button.vc-pill::after{
 .cal-time{ color:var(--ink); }
 .cal-vendor .cal-dot{ background:var(--hue-deep, #9a6a3a); }
 .cal-item.is-done .cal-text{ color:var(--muted); text-decoration:line-through; }
+/* A step's name is a button, and a line drawn on the row does not reach into it
+   (owner, 12/6/2026: "Finished items need to be crossed"). */
+.cal-item.is-done .cal-open{ color:var(--muted); text-decoration:line-through; }
+.cal-done-row{ list-style:none; }
+.cal-done-fold{ background:none; border:0; padding:var(--sp-2) 0; min-height:44px; font:inherit; font-size:var(--t-body-s); color:var(--muted); cursor:pointer; }
 .cal-tag{ margin-left:auto; flex:0 0 auto; font-size:var(--t-meta); font-weight:700; color:var(--muted); }
 .cal-item.is-late .cal-tag{ color:var(--warn); }   /* amber means late (UX_12 color; calendar decision 11/29/2026), not red */
 .cal-empty{ margin:var(--sp-1) 0 0; font-size:var(--t-meta); color:var(--muted); }
@@ -8644,8 +8647,11 @@ button.vc-pill::after{
 .cal-month{ display:flex; flex-direction:column; gap:4px; }
 .cal-row{ display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:4px; }
 .cal-dow span{ text-align:center; font-size:var(--t-meta); font-weight:750; color:var(--muted); }
-.cal-cell{ position:relative; min-height:48px; padding:4px; border:1px solid var(--line-soft); border-radius:var(--r-md);
-  background:transparent; color:var(--ink); font:inherit; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; }
+/* A day is its number over one dots row of fixed height, so every cell keeps one
+   height however busy the day is, and the numbers line up across a row whether
+   or not a day has dots (owner, 12/6/2026, option C). */
+.cal-cell{ position:relative; height:48px; padding:4px; border:1px solid var(--line-soft); border-radius:var(--r-md);
+  background:transparent; color:var(--ink); font:inherit; cursor:pointer; display:grid; grid-template-rows:auto 12px; row-gap:4px; justify-items:center; align-content:center; }
 .cal-cell.is-out{ border-style:dashed; }   /* muted text, not opacity: stays above 4.5:1 */
 .cal-cell.is-out .cal-num{ color:var(--muted); font-weight:500; }
 .cal-cell.is-today{ border-color:var(--steel, #4a6b7c); }
@@ -8653,17 +8659,15 @@ button.vc-pill::after{
 .cal-cell.has-event{ border-width:2px; border-color:var(--steel, #4a6b7c); }
 .cal-num{ font-size:var(--t-meta); font-weight:700; }
 /* Month dots (owner, 11/29/2026): one per thing due, up to three, then +N; amber is late. */
-.cal-dots{ display:flex; align-items:center; gap:4px; min-height:8px; }
+.cal-dots{ display:flex; align-items:center; gap:4px; height:12px; line-height:1; }
 .cal-mdot{ width:6px; height:6px; border-radius:50%; background:var(--muted); }
 .cal-mdot.is-late{ background:var(--warn); }
 .cal-more{ font-size:var(--t-caption-min); font-weight:700; color:var(--muted); }
-/* iPad: each day names its first two items. Hidden on a phone's narrow cells. */
-.cal-names{ display:none; }
+/* iPad: dots only, as on a phone (owner, 12/6/2026, option C); the cells are a
+   little taller and the number reads larger. Tap a day to list it under the grid. */
 @media (min-width:700px){
-  .cal-cell{ align-items:stretch; min-height:72px; }
-  .cal-cell .cal-num, .cal-cell .cal-dots{ align-self:center; }
-  .cal-names{ display:flex; flex-direction:column; gap:1px; min-width:0; text-align:left; }
-  .cal-names span{ font-size:11px; line-height:1.25; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cal-cell{ height:60px; }
+  .cal-num{ font-size:var(--t-body-s); }
 }
 .cal-sub{ width:100%; padding:var(--sp-4); border:1px solid var(--line-soft); border-radius:var(--r-md); }
 .cal-sub .mini{ min-height:44px; }

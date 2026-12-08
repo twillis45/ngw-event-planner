@@ -1627,7 +1627,7 @@
    "home": "row",
    "where": "'Move everything to this date' with the stranded-rows note and Undo, in the page's editor",
    "anchor": {
-    "file": "src/HostShellV2.jsx",
+    "file": "../src/lib/eventDates.js",
     "contains": "Move everything to this date"
    },
    "reach": {
@@ -2213,7 +2213,7 @@
    "id": "send-design-door",
    "part": "sending",
    "home": "kitPage",
-   "where": "Every 'Invite page' door opens Design this page",
+   "where": "Every door named Design your invite opens it",
    "anchor": {
     "file": "src/HostShellV2.jsx",
     "contains": "setSheet({ kind: 'invite-design', from: sheet })"
@@ -3042,7 +3042,7 @@
    "where": "The invite page's message row: on the sheet, one tap down",
    "anchor": {
     "file": "src/HostShellV2.jsx",
-    "contains": "label=\"Invite page message\""
+    "contains": "label=\"Design your invite\" value={String(event.deckLine"
    },
    "reach": {
     "file": "src/HostShellV2.jsx",
