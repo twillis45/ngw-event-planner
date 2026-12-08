@@ -441,6 +441,7 @@ import { parseMin } from '@app/lib/dayAlerts';
 import { useBreakpoint, useWideScreen, usePortrait } from '@app/lib/viewport';
 import { sectionGroups, nextOpenSection, ASK_LABEL, LODGING_LABEL } from '@app/lib/sectionDirectory';
 import { sectionIcon } from './sectionIcons';
+import { Glyph } from './glyphs';
 import PlanSwitcherSheet from './PlanSwitcherSheet.jsx';
 import SearchPalette from './SearchPalette.jsx';
 import AllSectionsSheet from './AllSectionsSheet.jsx';
@@ -13124,11 +13125,7 @@ export default function HostShellV2() {
           {!shellPane && !shortSide && <button className="srail-row srail-min" onClick={toggleRailMin}
             aria-expanded={!railMin} aria-label={railMin ? 'Widen the menu' : 'Icons only'}
             title={railMin ? 'Widen the menu' : 'Icons only'}>
-            <svg className="srail-i" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"
-              fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="1.8" y="2.6" width="12.4" height="10.8" rx="1.4" />
-              <path d="M6.2 2.6v10.8" />
-            </svg>
+            <Glyph name="railToggle" className="srail-i" />
             {/* Says what she will see (cohesion F5, owner 11/24/2026). Was "Narrow". */}
             <span className="srail-l">{railMin ? 'Widen' : 'Icons only'}</span>
           </button>}
