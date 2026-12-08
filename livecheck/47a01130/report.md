@@ -1,0 +1,3 @@
+# v2026.12.07.6 (47a01130, #523 server: refuse sample plan ids): light check, built 11:39 PM EST 12/7, checked 11:46 PM EST
+Stamp reads 47a01130; tag v2026.12.07.6 points at it. Server-only change, no new What's New entry (top entry still the venue search note). Smoke PASS; old-layout bar PASS 10/10 (768 still 29/31 vs 32); regressions b512, b517, b518, b519 PASS. Nothing user-visible to compare.
+Note: #524, #525, #526 merged 11:37 PM EST in a 13 s burst; main push Checks on b1a61d4 was in progress at 11:45; two earlier Deploy Pages runs on b1a61d4 were cancelled/skipped (concurrency), so the real deploy follows the Checks run.
