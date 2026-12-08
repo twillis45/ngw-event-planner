@@ -21,7 +21,9 @@ export const LINK_WHY = {
   unavailable: 'We couldn’t reach your reply page. Check your connection and try again.',
 };
 
-export const SAMPLE_WHY = 'This is a sample plan, only here to look around, so nothing can be sent from it.';
+// Said after the head "This is a sample plan." (QA, 12/8/2026: the head and this line both
+// opened with it). The head names it once; this line gives the reason only.
+export const SAMPLE_WHY = 'It’s only here to look around, so nothing can be sent from it.';
 // ONE CLAUSE for "signed in, but this plan isn't in the account yet", shared by the
 // reply-link box, the Updates page and a 409 refusal on send (lib/inviteSend).
 export const NOT_SAVED_NOW = 'we couldn’t confirm this plan is saved online yet';
