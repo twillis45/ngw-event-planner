@@ -43,12 +43,13 @@ const SAMPLE_PATCH = {
 };
 
 // own: seed the plan as the host's; published: whether the public lookup finds it; signedIn: a stored session.
-const boot = async (page, { own, published, signedIn }) => {
+const boot = async (page, { own, published, signedIn, unsynced = false }) => {
   const state = { published };
   await page.route(`${PROJECT}/**`, async (route) => {
     const req = route.request(); const u = req.url();
     const json = (body) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
     if (u.includes('/rest/v1/studio_members')) return json([{ studio_id: STUDIO, role: 'owner' }]);
+    if (u.includes('/rest/v1/events') && unsynced) return route.fulfill({ status: 500, contentType: 'application/json', body: '{}' }); // the plan never reaches the account
     if (u.includes('/rest/v1/events')) return req.method() !== 'GET' ? json([{ id: EV.id, updated_at: T_LOADED }]) : json(own ? [{ id: EV.id, data: EV, updated_at: T_LOADED }] : []);
     return json(u.includes('/auth/v1/') ? {} : []);
   });
@@ -85,7 +86,42 @@ const openNudge = async (page) => {
   return page.getByRole('dialog').last();
 };
 
+const openUpdates = async (page) => {
+  await openSectionByName(page, 'Guests', { settle: 700 });
+  const kit = page.locator('[data-guests-kit]');
+  await kit.locator('[data-step="updates"]').click();
+  return page.locator('[data-view="updates"]');
+};
+
 for (const [w, h] of [[390, 844], [1194, 834]]) {
+  test(`${w}: Updates, signed in, plan not in the account yet: no Sign in; Try again is there`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await boot(page, { own: true, published: false, signedIn: true, unsynced: true });
+    const view = await openUpdates(page);
+    const line = view.locator('[data-updates-signed-out]');
+    await expect(line).toBeVisible({ timeout: 10_000 });
+    await expect(line).toContainText(/saved online yet/i);
+    await expect(view.getByRole('button', { name: /sign in/i })).toHaveCount(0);
+    await expect(line.locator('[data-updates-try-again]')).toBeVisible();
+  });
+
+  test(`${w}: Updates, a sample says it is a sample: no Sign in, no action`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await boot(page, { own: false, published: false, signedIn: true });
+    const view = await openUpdates(page);
+    const line = view.locator('[data-updates-signed-out]');
+    await expect(line).toContainText(/sample plan/i, { timeout: 10_000 });
+    await expect(line.getByRole('button')).toHaveCount(0);
+    await expect(view).not.toContainText(/sign in/i);
+  });
+
+  test(`${w}: Updates, signed out: Sign in, as before`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await boot(page, { own: true, published: false, signedIn: false, unsynced: true });
+    const view = await openUpdates(page);
+    await expect(view.locator('[data-updates-signed-out]').getByRole('button', { name: 'Sign in' })).toBeVisible({ timeout: 10_000 });
+  });
+
   test(`${w}: signed in, own plan not public yet: the truth and Try again, never Sign in; Try again re-checks`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     const state = await boot(page, { own: true, published: false, signedIn: true });

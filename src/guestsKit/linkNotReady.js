@@ -22,7 +22,25 @@ export const LINK_WHY = {
 };
 
 export const SAMPLE_WHY = 'This is a sample plan, only here to look around, so nothing can be sent from it.';
-export const SIGNED_IN_UNPUBLISHED = 'We couldn’t confirm this plan is saved online yet, so its reply link doesn’t work yet. Try again in a moment.';
+// ONE CLAUSE for "signed in, but this plan isn't in the account yet", shared by the
+// reply-link box, the Updates page and a 409 refusal on send (lib/inviteSend).
+export const NOT_SAVED_NOW = 'we couldn’t confirm this plan is saved online yet';
+const sentence = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+export const SIGNED_IN_UNPUBLISHED = sentence(NOT_SAVED_NOW) + ', so its reply link doesn’t work yet. Try again in a moment.';
+/** After "<Name> didn't get it: " (lib/inviteSend SEND_WORDS), signed in. */
+export const NOT_SAVED_PHRASE = NOT_SAVED_NOW + ' — try again in a moment';
+
+/**
+ * The Updates page, before the plan has ever reached the account: there is
+ * nothing to post or ask yet. Same three cases as the reply link.
+ *   { why, action, label } — action 'sign-in' | 'open-app' | 'try-again' | 'none'
+ */
+export function updatesNotReady({ signedIn = false, host = null } = {}) {
+  if (host && host.sample) return { why: 'This is a sample plan, so there are no updates to post and no questions to read.', action: 'none', label: '' };
+  if (signedIn) return { why: sentence(NOT_SAVED_NOW) + ', so updates and guests’ questions can’t work yet. Try again in a moment.', action: 'try-again', label: 'Try again' };
+  if (host && host.openSignIn) return { why: 'Sign in to post updates and read guests’ questions. Your plan comes with you.', action: 'sign-in', label: 'Sign in' };
+  return { why: 'Updates and guests’ questions need this plan saved to your account. Sign in from the current app first.', action: 'open-app', label: 'Open the current app' };
+}
 
 export function linkNotReady({ reason, signedIn = false, host = null, where = 'kit' } = {}) {
   const head = 'Your reply link isn’t ready.';

@@ -74,3 +74,31 @@ test('one source: every caller reads the chooser, none re-decides', () => {
   const kit = readFileSync(new URL('../src/GuestsKitV2.jsx', import.meta.url), 'utf8');
   expect(kit).toMatch(/sample:\s*!!sample|sample: Boolean\(sample\)/);
 });
+
+// ── The Updates page, before the plan has reached the account ──
+import { updatesNotReady } from '../../src/guestsKit/linkNotReady.js';
+
+test('updates: signed in + unsynced never says Sign in; Try again is its action', () => {
+  const n = updatesNotReady({ signedIn: true, host: { openSignIn: signIn } });
+  expect(n.action).toBe('try-again');
+  expect(n.why).not.toMatch(/sign in/i);
+});
+
+test('updates: a sample says it is one, with no action, signed in or out', () => {
+  for (const signedIn of [true, false]) {
+    const n = updatesNotReady({ signedIn, host: { openSignIn: signIn, sample: true } });
+    expect(n.action).toBe('none');
+    expect(n.why).toMatch(/sample plan/i);
+    expect(n.why).not.toMatch(/sign in/i);
+  }
+});
+
+test('updates: signed out keeps Sign in (and the open-the-app link with no host)', () => {
+  expect(updatesNotReady({ signedIn: false, host: { openSignIn: signIn } }).action).toBe('sign-in');
+  expect(updatesNotReady({ signedIn: false, host: null }).action).toBe('open-app');
+});
+
+test('one source: the Updates page and the send refusal read the chooser', () => {
+  expect(readFileSync(new URL('../../src/guestsKit/UpdatesPage.jsx', import.meta.url), 'utf8')).toContain('updatesNotReady');
+  expect(readFileSync(new URL('../../src/lib/inviteSend.js', import.meta.url), 'utf8')).toContain('linkNotReady');
+});
