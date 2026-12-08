@@ -35,6 +35,17 @@ Before that, 2026-11-02 (sixtieth entry:
     4. Where pending guests sit on the Guests page, and how approve or decline reads.
 - **RSVP contact line wording:** the owner is choosing a new line. "Only your host sees it" (`hostv2/src/InviteV2.jsx`, "How to reach you — optional") is wrong when there are co-hosts. The coordinator will send the chosen line to build.
 
+## December 8, 2026 — the depth look behind `?neu=1`: hold to mark paid and Your plan's lights (branch `neu-flag-hold-to-pay`, not merged)
+
+- **Owner (12/8):** P1–P3 of the neumorphic redesign APPROVED; build in hostv2 behind a flag; the Food and guest invite sections too. Designs: `ngw-event-planner-workspace` branch `design/neumorphic`, `docs/design/2026-12-08_neumorphic/` (PR #2 there).
+- **The flag:** `?neu=1` (`hostv2/src/neuMode.js` `neuOn`), read beside `?people=`; off by default, per link, nothing saved per device. Without it nothing renders differently.
+- **P1, slice 1:**
+  - The hero's "Mark as paid" is a 1.2 s hold (`HoldToConfirm.jsx`): finger, mouse, Enter or Space; letting go cancels; auto-repeat is ignored. It calls the SAME `onCta(a, key, { canSettle: true })` as the tap, so the write (`writeVendor` `balancePaid`) and the receipt are unchanged. Only money on the hero holds; every other CTA stays one tap.
+  - Your plan's lights sit under it in the CTA slot (`PlanLights`), read from `shellRibbon` (planRibbon: handled → done, the hero's part → needs you, or late when the hero is `level 'critical'` / `status 'overdue'`, the rule in `eventOrientation`). Tapping opens Your plan.
+  - Styles: `hostv2/src/neu.css`, every rule on a `neu-*` class, built from theme tokens (`--bg --card --ink --steel --ok --warn --danger --key-edge`), no colour literals (tokenGate). The breath stops under reduced motion.
+- **Tests:** `hostv2/test/aHoldMarksItPaid.test.mjs` (vitest: the flag, the hold's fill, the keys, the lights). Not run in the session (no node_modules, installs off); CI runs them. The JSX was parse-checked with esbuild.
+- **Not done yet:** an e2e at 390 for the hold; the paid step's fly-to-tab and Undo; Food and the guest invite pages (Food needs a render for the owner first); P3 calendar rail; P2 The Day dial; the timed reminder (C21) needs a server job.
+
 ## December 5, 2026 — a texted invite carries her own link (branch `text-invites-carry-her-link`, not merged, nothing applied)
 
 - **Owner GO (12/5, 2:20 AM EST, via the coordinator):** closes the Dec 4 entry's "text/SMS invites still carry the shared link".

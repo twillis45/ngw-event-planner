@@ -1,0 +1,78 @@
+/* ─── THE DEPTH LOOK (?neu=1 only; owner 12/8/2026) ────────────────────────────
+   Every rule here is scoped to a neu-* class that only renders behind the flag,
+   so the app without ?neu=1 is untouched. Depth is built from the theme's own
+   tokens (--bg, --card, --ink, --steel, --ok, --warn, --danger), so the same
+   rules read in both themes. The one action light is --steel; done is --ok,
+   needs you is --warn, late is --danger (three-state vocabulary). */
+
+.neu-hold-wrap{ display:flex; flex-direction:column; align-items:stretch; gap:8px; width:100%; }
+
+.neu-hold{
+  position:relative; overflow:hidden; width:100%; min-height:58px; border:0; border-radius:20px;
+  display:flex; align-items:center; justify-content:center; gap:12px; padding:0 22px;
+  font:inherit; font-size:var(--t-cta-big, 17px); font-weight:700; letter-spacing:-.01em; color:var(--ink);
+  background:var(--card);
+  /* raised: light from the top left, the edge on the shadow side */
+  box-shadow:
+    8px 8px 16px color-mix(in srgb, var(--bg) 62%, var(--key-edge)),
+    -8px -8px 16px color-mix(in srgb, var(--bg) 80%, white),
+    inset -1px -1px 0 color-mix(in srgb, var(--ink) 32%, transparent),
+    inset 1px 1px 0 color-mix(in srgb, white 40%, transparent);
+  touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+  cursor:pointer; transition:box-shadow .18s ease, transform .18s ease;
+}
+.neu-hold:focus-visible{ outline:2px solid var(--steel); outline-offset:3px; }
+/* pressed in while held: the plate sinks */
+.neu-hold.is-holding{
+  transform:translateY(1px);
+  box-shadow:
+    inset 5px 5px 10px color-mix(in srgb, var(--bg) 62%, var(--key-edge)),
+    inset -5px -5px 10px color-mix(in srgb, var(--bg) 80%, white);
+}
+/* the fill is the hold's progress, left to right */
+.neu-hold-fill{
+  position:absolute; inset:0; transform-origin:left center; transform:scaleX(var(--neu-hold, 0));
+  background:color-mix(in srgb, var(--steel) 24%, transparent); pointer-events:none;
+}
+.neu-hold.is-done .neu-hold-fill{ background:color-mix(in srgb, var(--ok) 28%, transparent); }
+.neu-hold-label{ position:relative; }
+.neu-led{
+  position:relative; width:7px; height:7px; border-radius:50%; flex-shrink:0;
+  background:var(--steel); box-shadow:0 0 6px 1px color-mix(in srgb, var(--steel) 70%, transparent);
+}
+.neu-hold-hint{ font-size:var(--t-note, 13px); color:var(--muted); text-align:center; }
+
+/* the one action breathes; never under reduced motion */
+@keyframes neu-breathe{
+  0%,100%{ filter:none; }
+  50%{ filter:drop-shadow(0 6px 10px color-mix(in srgb, var(--steel) 45%, transparent)); }
+}
+.neu-hold:not(.is-holding):not(.is-done){ animation:neu-breathe 2.8s ease-in-out infinite; }
+@media (prefers-reduced-motion:reduce){
+  .neu-hold:not(.is-holding):not(.is-done){ animation:none; }
+  .neu-hold{ transition:none; }
+}
+
+/* ─── Your plan's lights under the step ─── */
+.neu-strip{
+  width:100%; min-height:58px; border:0; border-radius:20px; margin-top:12px;
+  display:flex; align-items:center; gap:14px; padding:0 16px 0 18px; text-align:left;
+  font:inherit; color:var(--ink); background:var(--bg); cursor:pointer;
+  /* sunken */
+  box-shadow:
+    inset 4px 4px 9px color-mix(in srgb, var(--bg) 62%, var(--key-edge)),
+    inset -4px -4px 9px color-mix(in srgb, var(--bg) 80%, white),
+    inset 1px 1px 0 color-mix(in srgb, var(--ink) 32%, transparent);
+}
+.neu-strip:focus-visible{ outline:2px solid var(--steel); outline-offset:3px; }
+.neu-strip-t{ font-size:var(--t-meta, 14px); flex-shrink:0; }
+.neu-strip-lights{ flex:1; display:flex; align-items:center; justify-content:space-between; max-width:180px; }
+.neu-strip-n{ margin-left:auto; font-size:var(--t-btn, 13.5px); color:var(--muted); font-variant-numeric:tabular-nums; }
+.neu-light{ width:9px; height:9px; border-radius:50%; }
+.neu-light.is-done{ background:var(--ok); box-shadow:0 0 6px 1px color-mix(in srgb, var(--ok) 55%, transparent); }
+.neu-light.is-needs{ background:var(--warn); box-shadow:0 0 6px 1px color-mix(in srgb, var(--warn) 60%, transparent); }
+.neu-light.is-late{ background:var(--danger); box-shadow:0 0 6px 1px color-mix(in srgb, var(--danger) 55%, transparent); }
+.neu-light.is-open{
+  background:color-mix(in srgb, var(--bg) 80%, var(--key-edge));
+  box-shadow:inset 1px 1px 2px color-mix(in srgb, var(--bg) 50%, var(--key-edge));
+}

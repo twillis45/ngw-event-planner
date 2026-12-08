@@ -519,6 +519,8 @@ import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/
 // The host's word for the day's plan (owner: "Host doesn't use run of show language", 11/24/2026).
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
+import { neuOn, planLights } from './neuMode.js';
+import HoldToConfirm, { PlanLights } from './HoldToConfirm.jsx';
 
 
 const fmt = formatCurrency;
@@ -1630,6 +1632,8 @@ export default function HostShellV2() {
   // ONE door either way, so the Duplicate Surface Rule holds: the directory
   // still has exactly one Guests row.
   let peopleMode = false;
+  // THE DEPTH LOOK (owner, 12/8/2026; neuMode.js): off unless the link says ?neu=1.
+  let neuMode = false;
   // THE GUESTS KIT IS THE DEFAULT (G2c-2c; owner, 11/28/2026, UX_12 §8a): the
   // plain Guests door opens the shared kit's screens (GuestsKitV2). The old
   // sheet stays reachable with ?guests=old for one release after the switch,
@@ -1665,6 +1669,7 @@ export default function HostShellV2() {
     // v2 fallback / escape hatch; reverting this one line makes v2 default again.
     elegantMode = q.get('elegant') !== '0';
     peopleMode = q.get('people') === '1';
+    neuMode = neuOn(window.location.search);
     if (q.get('voice') === 'sans') elegantVoice = 'sans';
   } catch { /* leave both false */ }
   // The tall iPad is a layout of the elegant board (the default since 7/21);
@@ -15069,7 +15074,11 @@ export default function HostShellV2() {
                           // canSettle: this button lives INSIDE the card loop, so
                           // `editor === key` at the slot above genuinely mounts an editor.
                           // Ruling 31: lit on the hero card only; every card under it is soft.
-                          const heroBtn = <button className={isHero ? 'cta' : 'cta soft'} onClick={() => onCta(a, key, { canSettle: true })}>{
+                          // THE DEPTH LOOK (?neu=1, P1): money on the hero is a hold, not a tap.
+                          // The same write as the tap (onCta → writeVendor balancePaid + receipt).
+                          const heroBtn = (neuMode && isHero && isBalanceDueAction(a, event))
+                            ? <HoldToConfirm label="Mark as paid" hint="Hold to mark paid · let go to cancel" onConfirm={() => onCta(a, key, { canSettle: true })} />
+                            : <button className={isHero ? 'cta' : 'cta soft'} onClick={() => onCta(a, key, { canSettle: true })}>{
                           isVendorConfirmAction(a) ? 'Mark as locked in'
                           : isBalanceDueAction(a, event) ? 'Mark as paid'
                           /* NO generic "Take me to it" on the hero (host standing rule): name the real
@@ -15080,7 +15089,14 @@ export default function HostShellV2() {
                           // The tick goes with the lit button: on the phone the bar takes
                           // both (toShellCta's partners), so "Mark done" never rests half
                           // under it (e2e nothingRestsUnderTheBottomBar).
-                          return isHero ? toShellCta(heroBtn, markDone) : <>{heroBtn}{markDone}</>;
+                          // THE DEPTH LOOK (?neu=1, P1): Your plan's lights under the step, read from
+                          // the one ledger (shellRibbon). Overdue is the app's own rule
+                          // (eventOrientation: level 'critical' or status 'overdue').
+                          const neuStrip = (neuMode && isHero && shellRibbon) ? (() => {
+                            const pl = planLights(shellRibbon, { late: a.level === 'critical' || a.status === 'overdue' });
+                            return <PlanLights {...pl} onOpen={() => goShellTab('plan')} />;
+                          })() : null;
+                          return isHero ? toShellCta(heroBtn, markDone, neuStrip) : <>{heroBtn}{markDone}</>;
                         })()}
                         {/* SNOOZE — set it down without losing it. The reason a zero state can
                             be believed: a host who has decided to leave a thing can SAY so, and
