@@ -501,7 +501,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
       // The words and the action are linkNotReady's (signed in, signed out, sample).
       const acct = await readAcct();
       const n = linkNotReady({ reason: x.reason, signedIn: acct.state === 'in', host });
-      setShareLine({ text: n.head + ' ' + n.why, action: n.action, label: n.label });
+      setShareLine({ text: [n.head, n.why].filter(Boolean).join(' '), action: n.action, label: n.label });
       return;
     }
     const text = 'You’re invited to ' + (ev.name || 'our event') + '. RSVP here: ' + x.url;

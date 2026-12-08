@@ -96,7 +96,7 @@ export function NotReady({ acct, link, check, recheck }) {
   // account it would not help (owner, 12/8/2026).
   if (host && host.sample) {
     const n = linkNotReady({ reason: 'unpublished', host });
-    return <p className="qhelp" role="alert" data-link-missing data-sample-plan><b>{n.head}</b> {n.why}</p>;
+    return <p className="qhelp" role="alert" data-link-missing data-sample-plan>{n.head && <b>{n.head} </b>}{n.why}</p>;
   }
   if (acct.state === 'checking') return <p className="fine" role="status">Checking your account…</p>;
   if (acct.state === 'unreachable') return (<>
@@ -114,7 +114,7 @@ export function NotReady({ acct, link, check, recheck }) {
   if (link.state !== 'ready') {
     const n = linkNotReady({ reason: link.reason, signedIn: acct.state === 'in', host });
     return (<>
-      <p className="qhelp" role="alert" data-link-missing><b>{n.head}</b> {n.why} {n.tail}</p>
+      <p className="qhelp" role="alert" data-link-missing>{n.head && <b>{n.head} </b>}{n.why} {n.tail}</p>
       {n.action === 'sign-in' && <button className="primary" onClick={host.openSignIn}>{n.label}</button>}
       {n.action === 'open-app' && <a className="primary" href="../hostv2/">{n.label}</a>}
       {n.action === 'try-again' && <button className="primary" onClick={check}>{n.label}</button>}

@@ -23526,7 +23526,7 @@ export default function HostShellV2() {
               const lnr = noLink ? linkNotReady({ reason: sheet.linkReason, signedIn: Boolean(session), host: { sample: !eventIsTheHostsOwn, ...(isSupabaseConfigured() ? { openSignIn: openKeepSignIn } : null) }, where: 'shell' }) : null;
               const linkBox = noLink ? (
                 <div className="si-warn" role="alert" data-link-not-ready>
-                  <p><b>{lnr.head}</b> {lnr.why} {lnr.tail}</p>
+                  <p>{lnr.head && <b>{lnr.head} </b>}{lnr.why} {lnr.tail}</p>
                   {lnr.action === 'sign-in' && <div className="actions-row"><button className="cta" onClick={openKeepSignIn}>{lnr.label}</button><button className="mini" onClick={retryDraftLink}>Try again</button></div>}
                   {lnr.action === 'try-again' && <button className="cta" onClick={retryDraftLink}>{lnr.label}</button>}
                 </div>
