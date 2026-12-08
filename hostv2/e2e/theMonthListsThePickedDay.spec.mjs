@@ -143,13 +143,13 @@ for (const vp of [[1194, 834], [834, 1194], [390, 844]]) {
       const cal = await boot(page, vp, theme);
       const late = await cellFor(cal, dateIn(-3));
       // Late is a SHAPE: an amber and a muted dot measure 1.39:1 (light) and 1.17:1 (dark), so
-      // color alone never told them apart (glyph audit W1). The ring stays visible and amber.
+      // color alone never told them apart (glyph audit W1). The ring stays visible and amber: --warn-mark, the one token the glyph tone `warn` reads.
       const ring = late.locator('.cal-mlate');
       await expect(ring).toHaveCount(1);
       await expect(ring).toBeVisible();
       await expect(ring).toHaveAttribute('data-glyph', 'ring');
       const [got, warn, plain, round] = await ring.evaluate((el) => {
-        const probe = document.createElement('i'); probe.style.color = 'var(--warn)'; el.parentElement.appendChild(probe);
+        const probe = document.createElement('i'); probe.style.color = 'var(--warn-mark)'; el.parentElement.appendChild(probe);
         const w = getComputedStyle(probe).color; probe.remove();
         const other = document.querySelector('.cal-mdot');
         return [getComputedStyle(el).color, w, other ? getComputedStyle(other).backgroundColor : null, el.tagName.toLowerCase()];

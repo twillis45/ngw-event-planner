@@ -424,9 +424,10 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
       {(() => { const h = calendarHeadline(event); return (
         <div className="cal-headline" data-section-headline>
           <Eyebrow>{h.label}</Eyebrow>
-          {h.late > 0
-            ? <p className="cal-late-chip" data-cal-late-chip><Glyph name="ring" size={GLYPH_SIZES.dot} tone="warn" /><span><b>{h.figure}</b>{h.sub ? ' · ' + h.sub.replace(/\.$/, '') : ''}</span></p>
-            : <><BigValue>{h.figure}</BigValue>{h.sub ? <GuideLine>{h.sub}</GuideLine> : null}</>}
+          <BigValue>{h.figure}</BigValue>
+          {h.late > 0 && h.sub
+            ? <p className="cal-late-chip" data-cal-late-chip><Glyph name="ring" size={GLYPH_SIZES.dot} tone="warn" /><span>{h.sub.replace(/\.$/, '')}</span></p>
+            : h.sub ? <GuideLine>{h.sub}</GuideLine> : null}
         </div>
       ); })()}
       <div className="cal-bar">
