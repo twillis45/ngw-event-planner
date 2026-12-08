@@ -74,6 +74,8 @@ const SELF_PINNED = [
   '**/aSharedLinkHasNoLateGuests.spec.mjs',
   // Its own viewport, 390 (a shared-link guest is nudged by text, owner 12/3/2026).
   '**/aSharedLinkGuestIsNudgedByText.spec.mjs',
+  // Its own viewports, 390 and 1194, on its own 5277 bundle (a signed-in host is never told to sign in, owner's iPad 12/8/2026).
+  '**/theReplyLinkNeverAsksASignedInHostToSignIn.spec.mjs',
   // Its own viewports, 390 and 1194 (the nudge's wait is said, owner OK 12/3/2026).
   '**/theNudgeWaitIsSaid.spec.mjs',
   // Its own viewports, 1194x834, 834x1194 and 390, dark and light (the invite's message stands apart, owner 12/3/2026).

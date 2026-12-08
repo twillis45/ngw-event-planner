@@ -27,7 +27,8 @@ import { unfilledBlanks } from '@app/lib/guestFacing';
 import { LINK_PLACEHOLDER, withLink } from '@app/lib/inviteMessageDraft';
 import { listSentMessages } from '@app/lib/commApi';
 import { buildMessageTimeline, filterTimeline } from '@app/lib/messageTimeline';
-import { readProfile, useSendReady, NotReady } from './sendKit.jsx';
+import { readProfile, readAcct, retryPlanSave, useSendReady, NotReady } from './sendKit.jsx';
+import { updatesNotReady } from './linkNotReady.js';
 import { recordHandoff } from '@app/lib/sendLedger';
 
 // What the old draft sheet called this draft; a hand-off is recorded under it.
@@ -306,17 +307,28 @@ export default function UpdatesPage({ ev, save, nav, status, openSheet = null })
   const waiting = usePhotosWaiting(ev.id, photosOn);
   // A plan never saved to an account has no updates, questions or opens to read:
   // say so once and ask the server for nothing (no signed-out 401s).
-  if (!getLastSyncTime(ev.id)) return (
-    <main className="view" data-view="updates">
-      {nav}
-      {status}
-      {host && host.openSignIn
-        // Host words inside hostv2 (audit F-13); with no host, the pointer to the current app.
-        ? <p className="fine" data-updates-signed-out>Sign in to post updates and read guests’ questions. Your plan comes with you. <button className="link" onClick={host.openSignIn}>Sign in</button></p>
-        : <p className="fine" data-updates-signed-out>Updates and guests’ questions need this plan saved to your account. Sign in from the current app first. <a className="link" href="../hostv2/">Open the current app</a></p>}
-      <WentOut ev={ev} startOn={openSheet === 'everyone' ? 'all' : 'guests'} />
-    </main>
-  );
+  const [acctNow, setAcctNow] = useState({ state: 'checking' });
+  const [, again] = useState(0);
+  useEffect(() => { let live = true; readAcct().then((a) => { if (live) setAcctNow(a); }); return () => { live = false; }; }, []);
+  if (!getLastSyncTime(ev.id)) {
+    // The words and the action are linkNotReady's (sample, signed in, signed out): a signed-in
+    // host is never asked to sign in, and a sample says it is one (owner, 12/8/2026).
+    const n = updatesNotReady({ signedIn: acctNow.state === 'in', host });
+    return (
+      <main className="view" data-view="updates">
+        {nav}
+        {status}
+        {acctNow.state === 'checking' && !(host && host.sample)
+          ? <p className="fine" role="status">Checking your account…</p>
+          : <p className="fine" data-updates-signed-out>{n.why}
+          {n.action === 'sign-in' && <> <button className="link" onClick={host.openSignIn}>{n.label}</button></>}
+          {n.action === 'open-app' && <> <a className="link" href="../hostv2/">{n.label}</a></>}
+          {n.action === 'try-again' && <> <button className="link" data-updates-try-again onClick={() => { retryPlanSave(ev).then(() => again((x) => x + 1)); }}>{n.label}</button></>}
+          </p>}
+        <WentOut ev={ev} startOn={openSheet === 'everyone' ? 'all' : 'guests'} />
+      </main>
+    );
+  }
   return (
     <main className="view" data-view="updates">
       {nav}

@@ -141,6 +141,7 @@ import { formatPhoneUS, phoneForStore, phoneHref, isMalformedEmail, emailProblem
 import ContactInput from './ContactInput.jsx';
 import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
+import { linkNotReady } from '@app/guestsKit/linkNotReady.js';
 import PartsKitV2, { PART_TITLE } from './PartsKitV2.jsx';
 import { partPathFor, pathStatus, statusTally, pageAsks, SECTION_PARTS, SECTION_PAGE, sectionOfPart, sectionRowStatus, outdoorsForDoors } from './partPathFor.js';
 import { engineStepFor, goWithLabel, foodDoorKind } from '@app/lib/partPaths';
@@ -8665,6 +8666,8 @@ export default function HostShellV2() {
   // "Try again" on a draft whose reply link wasn't ready: the link goes into its
   // place in every version of the words, and the hand-offs come back.
   const retryDraftLink = async () => {
+    // Signed in, an unpublished plan's one fix is its waiting save (guestsKit/linkNotReady).
+    if (session && sheet && sheet.linkReason === 'unpublished') { try { await flushSync(undefined, { onlyId: event.id }); } catch { /* the check below says what is true */ } }
     const checked = await verifiedRsvpUrl({ withReason: true });
     if (!checked || !checked.url) return;
     const url = checked.url;
@@ -23523,17 +23526,14 @@ export default function HostShellV2() {
                 });
                 patchEvent(ed.patch, ed.msg);
               };
+              // The words and the action are the kit's one chooser (guestsKit/linkNotReady):
+              // a signed-in host is never told to sign in, and a sample is said to be one.
+              const lnr = noLink ? linkNotReady({ reason: sheet.linkReason, signedIn: Boolean(session), host: { sample: !eventIsTheHostsOwn, ...(isSupabaseConfigured() ? { openSignIn: openKeepSignIn } : null) }, where: 'shell' }) : null;
               const linkBox = noLink ? (
                 <div className="si-warn" role="alert" data-link-not-ready>
-                  <p><b>Your reply link isn’t ready.</b>{' '}
-                    {/* FREEZE EXCEPTION (integrity, audit F-12, 12/3/2026): the words promise
-                        sign-in only when the Sign in button is there to keep it. */}
-                    {sheet.linkReason === 'unpublished' && !session && isSupabaseConfigured()
-                      ? 'Sign in to save this plan, then try again.'
-                      : 'Check your connection and try again.'} Nothing can go out without it.</p>
-                  {sheet.linkReason === 'unpublished' && !session && isSupabaseConfigured()
-                    ? <div className="actions-row"><button className="cta" onClick={openKeepSignIn}>Sign in to save</button><button className="mini" onClick={retryDraftLink}>Try again</button></div>
-                    : <button className="cta" onClick={retryDraftLink}>Try again</button>}
+                  <p><b>{lnr.head}</b> {lnr.why} {lnr.tail}</p>
+                  {lnr.action === 'sign-in' && <div className="actions-row"><button className="cta" onClick={openKeepSignIn}>{lnr.label}</button><button className="mini" onClick={retryDraftLink}>Try again</button></div>}
+                  {lnr.action === 'try-again' && <button className="cta" onClick={retryDraftLink}>{lnr.label}</button>}
                 </div>
               ) : null;
               const lc = isInviteWords && draftBody != null ? lineChange(event) : null;
