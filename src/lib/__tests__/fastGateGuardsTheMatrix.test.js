@@ -19,10 +19,21 @@ const needs = (j) => [].concat(wf.jobs[j].needs || []);
 // listed by name: a job added later without `needs: fast` fails here, and this
 // file never names a hostv2 path, so it is not a hostv2 text gate (the ratchet
 // in textGateRatchet.test.js counts any code that says "hostv2").
-const HEAVY = Object.keys(wf.jobs).filter((j) => j !== 'fast');
+// The one exception is chosen, not forgotten: rls-postgres is its own cheap job
+// that neither waits on the gate nor skips on a stamp-only push (checks.yml says
+// why above the job), so it is not a required check the stamp skip reads.
+const INDEPENDENT = ['rls-postgres'];
+const HEAVY = Object.keys(wf.jobs).filter((j) => j !== 'fast' && !INDEPENDENT.includes(j));
 
 describe('the fast gate', () => {
-  test('every job but the gate is heavy (the premise of the list below)', () => {
+  test('an independent job really is independent: no gate to wait on, no skip to hide behind', () => {
+    for (const j of INDEPENDENT) {
+      expect(needs(j)).toEqual([]);
+      expect(wf.jobs[j].if).toBeUndefined();
+    }
+  });
+
+  test('every job but the gate and the independent ones is heavy (the premise of the list below)', () => {
     expect(HEAVY).toEqual(expect.arrayContaining(['jest', 'e2e-shard', 'e2e', 'backend', 'cra-build', 'webkit-critical']));
   });
 
