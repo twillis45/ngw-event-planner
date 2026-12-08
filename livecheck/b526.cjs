@@ -63,6 +63,7 @@ const dialogRead = (p) => p.evaluate(() => { const d = [...document.querySelecto
       } catch (e) { err = String(e.message).split('\n')[0].slice(0, 160); await p.screenshot({ path: `${OUT}/${key}-ERR-${w}.png` }).catch(() => {}); }
       const text = (d && d.text) || ''; const btns = (d && d.buttons) || [];
       if (key === 'sample') {
+        rec(`S1b sample sheet says "This is a sample plan" once ${at} (#528; was twice on 9f61d625)`, !err && (text.match(/This is a sample plan/g) || []).length === 1, { times: (text.match(/This is a sample plan/g) || []).length });
         rec(`S1 sample plan: says so, no Sign in / Try again ${at}`, !err && /sample/i.test(text) && /nothing can be sent/i.test(text) && !btns.some((t) => /^sign in/i.test(t) || /try again/i.test(t)), { err, opened: d && d.opened, text: text.slice(0, 260), buttons: btns });
         rec(`S3 sample: Updates page says it is a sample ${at}`, !err && upd !== null && /sample/i.test(upd), { updates: (upd || '').slice(0, 240) });
       } else rec(`S2 own plan, signed out, not saved: Sign in as before ${at}`, !err && btns.some((t) => /sign in/i.test(t)) && !/sample/i.test(text), { err, opened: d && d.opened, text: text.slice(0, 260), buttons: btns });
