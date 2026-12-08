@@ -1,0 +1,10 @@
+ok   L1 failed lookup says so, no rows @390 {"err":null,"line":"We couldn’t look that up. Type the address and we’ll save it as typed.","rows":0}
+ok   L2 empty list shows no failure line @390 {"err":null,"failureLines":0}
+ok   L3 three rows listed @390 {"err":null,"rows":3,"texts":["8100 Example Way, Greenbelt, MD 20770","8102 Example Way, Springhill Lake, MD 20770","8104 Example Way, Greenbelt, MD 20770"]}
+ok   L4 an older slower answer does not replace the newer list @390 {"err":null,"requests":2,"rows":["8100 Example Way, Greenbelt, MD 20770"]}
+ok   L1 failed lookup says so, no rows @1194 {"err":null,"line":"We couldn’t look that up. Type the address and we’ll save it as typed.","rows":0}
+ok   L2 empty list shows no failure line @1194 {"err":null,"failureLines":0}
+ok   L3 three rows listed @1194 {"err":null,"rows":3,"texts":["8100 Example Way, Greenbelt, MD 20770","8102 Example Way, Springhill Lake, MD 20770","8104 Example Way, Greenbelt, MD 20770"]}
+ok   L4 an older slower answer does not replace the newer list @1194 {"err":null,"requests":2,"rows":["8100 Example Way, Greenbelt, MD 20770"]}
+ok   E errors, sends and real lookups {"errs":[],"sends":0,"realLookups":0,"abortedWrites":{"POST o4511174955565056.ingest.us.sentry.io":10}}
+PASS
