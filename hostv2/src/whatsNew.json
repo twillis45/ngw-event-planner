@@ -12,16 +12,23 @@
   {
     "date": "2026-12-08",
     "through": "next",
-    "headline": "The calendar shows done and late with a mark, not only a color",
+    "headline": "Late is amber on the calendar",
     "bullets": [
-      "A step you’ve finished now shows a tick inside its circle, so done reads without telling green from gray.",
-      "In Month, a day with something late shows a ring instead of an amber dot, and a screen reader says how many are late. Each kind of row carries a small mark as well as its color.",
       "Late is amber now, and easier to see: the late count is an amber outline with a ring in it, the ring and clock are drawn a little heavier, and a late date sits on an amber label."
     ]
   },
   {
     "date": "2026-12-08",
-    "through": "v2026.12.08.3",
+    "through": "v2026.12.08.6",
+    "headline": "The calendar shows done and late with a mark, not only a color",
+    "bullets": [
+      "A step you’ve finished now shows a tick inside its circle, so done reads without telling green from gray.",
+      "In Month, a day with something late shows a ring instead of an amber dot, and a screen reader says how many are late. Each kind of row carries a small mark as well as its color."
+    ]
+  },
+  {
+    "date": "2026-12-08",
+    "through": "v2026.12.08.4",
     "headline": "A long answer stays inside its row",
     "bullets": [
       "On a plan row, a long value now wraps onto more lines inside the row instead of running past its edge."
@@ -29,7 +36,7 @@
   },
   {
     "date": "2026-12-08",
-    "through": "v2026.12.08.3",
+    "through": "v2026.12.08.4",
     "headline": "The budget question is sized for who is coming",
     "bullets": [
       "On a guest list, the budget choices and each one’s per-head now follow the replies, the same count the food list names, not the number of names on the list. Five yeses and two kids are 7, so each figure is over 7, not 6.",

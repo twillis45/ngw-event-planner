@@ -8640,7 +8640,7 @@ button.vc-pill::after{
 [data-today-group="late"] .cal-trow-nm small{ color:var(--warn); }
 /* The head of a late list: its heading (or Month's "N past due" line) and Catch up. */
 .cal-group-head{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2); margin-top:24px; }
-.cal-group-head > :first-child{ scroll-margin-top:96px; }   /* the chip scrolls here: room above for the pane's top bar and Catch up */
+.cal-group-head > :first-child{ scroll-margin-top:calc(var(--sp-7) * 3); }   /* the chip scrolls here: room above for the pane's top bar and Catch up */
 .cal-group-head .cal-group-label{ margin:0; }
 .cal-catchup{ min-height:44px; }
 .cal-late-sum{ all:unset; cursor:pointer; min-height:44px; display:inline-flex; align-items:center; gap:var(--sp-1); font-size:var(--t-body); font-weight:700; color:var(--ink); }

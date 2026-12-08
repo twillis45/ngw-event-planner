@@ -496,11 +496,12 @@ export default function CalendarPage({ common = null, event, forecast = null, on
       {(() => { const h = calendarHeadline(event); return (
         <div className="cal-headline" data-section-headline>
           <Eyebrow>{h.label}</Eyebrow>
-          {h.late > 0
+          <BigValue>{h.figure}</BigValue>
+          {h.late > 0 && h.sub
             ? <button type="button" className="cal-late-chip" data-cal-late-chip onClick={showLate}
-                aria-label={h.figure + (h.sub ? ' · ' + h.sub.replace(/\.$/, '') : '') + '. Show what is late'}>
-                <Glyph name="ring" size={GLYPH_SIZES.dot} tone="warn" /><span><b>{h.figure}</b>{h.sub ? ' · ' + h.sub.replace(/\.$/, '') : ''}</span></button>
-            : <><BigValue>{h.figure}</BigValue>{h.sub ? <GuideLine>{h.sub}</GuideLine> : null}</>}
+                aria-label={h.figure + ' · ' + h.sub.replace(/\.$/, '') + '. Show what is late'}>
+                <Glyph name="ring" size={GLYPH_SIZES.dot} tone="warn" /><span>{h.sub.replace(/\.$/, '')}</span></button>
+            : h.sub ? <GuideLine>{h.sub}</GuideLine> : null}
         </div>
       ); })()}
       <div className="cal-bar">
