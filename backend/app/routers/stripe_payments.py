@@ -50,6 +50,7 @@ from .. import config
 from ..auth import require_planner, require_fee_planner
 from ..app_origins import is_app_redirect
 from ..db import get_pool
+from ..sample_events import refuse_sample_event_id
 from ..analytics import analytics_enabled, capture, pass_purchase_payload, pass_reversal_payload
 
 log = logging.getLogger("ngw.stripe")
@@ -147,6 +148,8 @@ async def _studio_for_event(conn, event_id: str, principal: dict) -> str:
     and a message that says so, because "you don't have access" would be a lie:
     the host does own it, the server simply has never seen it.
     """
+    # A sample plan is never saved or sent (app/sample_events.py): refuse first.
+    refuse_sample_event_id(event_id)
     # Local dev only, gated by ALLOW_DEV_TOKEN inside require_planner.
     if principal.get("via") == "dev_token":
         return "dev-studio"
