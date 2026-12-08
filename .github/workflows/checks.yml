@@ -48,37 +48,130 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # NIGHTLY ON MAIN (owner, 12/7/2026): the SAME workflow, not a copy, so the
+  # nightly can never test less than a PR does. It exists so a date rollover
+  # (the 3-zone jest and the What's new guard both read the calendar) shows up
+  # on main before PRs pile up behind it. Cron is UTC and cannot follow
+  # daylight time: 05:07 UTC is 00:07 EST (winter) and 01:07 EDT (summer); the
+  # release day rolls over at midnight America/New_York (scripts/calver.mjs),
+  # 05:00 UTC in winter, so in summer it lands an hour after the rollover. It
+  # runs on main's latest commit, and a red run is the signal (the run itself,
+  # and GitHub's own failed-run notice to whoever last edited this cron).
+  # It never deploys: pages-from-source.yml publishes only a `push` run.
+  schedule:
+    - cron: '7 5 * * *'
 
 concurrency:
   # head_ref on a pull_request, ref_name on a push — the same string either way,
-  # so a second push supersedes the first instead of racing it.
-  group: checks-${{ github.head_ref || github.ref_name }}
+  # so a second push supersedes the first instead of racing it. THE NIGHTLY GETS
+  # ITS OWN GROUP: on main it would otherwise share `checks-main` with a merge's
+  # push run, and cancel-in-progress would let either cancel the other, and a
+  # cancelled push run is a release that never deploys.
+  group: checks-${{ github.head_ref || github.ref_name }}${{ github.event_name == 'schedule' && '-nightly' || '' }}
   cancel-in-progress: true
 
 # Least privilege: every job here only reads the repo, runs tests and builds.
 # Nothing publishes, deploys, or writes back. No secrets or repository variables
-# are referenced anywhere in this workflow.
+# are referenced anywhere in this workflow. `checks: read` is for job `fast`
+# alone, to ask whether the previous push of a PR passed (see ci-stamp-only.mjs).
 permissions:
   contents: read
+  checks: read
 
 jobs:
-  jest:
+  # ── THE FAST GATE, FIRST (owner, 12/7/2026) ─────────────────────────────────
+  # MEASURED: PR Checks average 32 minutes, and a release-note failure took all
+  # 16 e2e shards down with it at minute 1. Everything cheap that has ever
+  # failed a PR early now runs here, once, and the 16 shards and the 3-zone jest
+  # wait for it (`needs: fast`), so a one-minute failure costs one runner.
+  #
+  # ONE HOME FOR THE FAST CHECKS: this job. The PR run, the merge run on main
+  # and the nightly (a `schedule` run of this same workflow) all run it. A fast
+  # check belongs here, not copied into another job.
+  #
+  # NAME: this job is `fast` with `name: Fast checks`; no existing job was
+  # renamed. Skipped dependents report as passing to branch protection, which is
+  # why `jest` and `e2e` below fail loudly on a failed `fast` instead of
+  # skipping: the red is on the checks the protection already requires.
+  fast:
+    name: Fast checks
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      stamp_only: ${{ steps.stamp.outputs.stamp_only }}
+    env:
+      # SPECIAL CASE, on a PR only: a What's new entry may say `through: next`
+      # until the merge stamps the real release in. It cannot be the general
+      # rule: on main it would ship a release with no name, so main, the
+      # nightly and a laptop (variable unset) all refuse it.
+      WHATS_NEW_PLACEHOLDER_OK: ${{ github.event_name == 'pull_request' && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            hostv2/package-lock.json
+      # Whether this push only stamped the release note (the one commit that
+      # does not need a second full run). Needs no install: node and gh only.
+      # Any doubt or error answers "no", and every heavy job runs.
+      - id: stamp
+        run: node scripts/ci-stamp-only.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
       - run: npm ci
+      - run: npm ci
+        working-directory: hostv2
       # GOVERNED KNOWLEDGE BAKE GATE (Phase 5A-3). publishedKnowledge.json is a
       # build artifact derived from knowledge-exports/published-kcrs.json. Nothing
       # regenerated it, so a published KCR could land without its snapshot entry and
       # the runtime would keep serving authored values with no signal that governance
       # had moved. --check re-bakes in memory and fails on drift; it writes nothing,
-      # makes no network call, and needs no new infrastructure. Runs BEFORE the suite
-      # so a stale artifact reports as itself rather than as a confusing test failure.
+      # makes no network call, and needs no new infrastructure. Runs first, in seconds, so a
+      # stale artifact reports as itself (moved here from `jest`, 12/7/2026).
       - run: npm run gate:knowledge
+      # ── THE SEAM (2026-09-03), now the first thing the whole run waits on ──
+      # vitest is the only runner that EXECUTES hostv2. jest cannot: react-
+      # scripts pins its roots to demo/src, so the 35 suites that reach this
+      # shell read it as text. Red-proofed the day it was added: a syntax
+      # error in HostShellV2.jsx fails vitest, while heroComposition and
+      # sendLedger, which both READ that exact file, stayed green across 73
+      # assertions. It also holds the What's new guards (whatsNewIsCurrent and
+      # whatsNewHoldsTogether), which is what failed 16 shards at minute 1.
+      - run: npm run test:unit
+        working-directory: hostv2
+      # The spacing ladder and the outward-lines contract, the two jest suites
+      # whose failure used to surface only after the whole matrix had run.
+      - run: CI=true npx react-scripts test --watchAll=false --maxWorkers=2 --testPathPattern 'spacingLadder|outwardLinesFixture'
+      # The parity drift gate, which the e2e build runs again before it builds.
+      - run: npm run parity
+        working-directory: hostv2
+
+  jest:
+    # `!cancelled()`, not the default: a failed `fast` must turn THIS job red
+    # (first step), not skip it, because a skipped required check passes.
+    needs: fast
+    if: ${{ !cancelled() && needs.fast.outputs.stamp_only != 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: The fast checks must have passed
+        if: needs.fast.result != 'success'
+        run: |
+          echo "::error::The fast checks did not pass (result: ${{ needs.fast.result }}); the jest suites did not run. See job 'fast'."
+          exit 1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      # (The knowledge bake gate, `npm run gate:knowledge`, now runs in job `fast`.)
       - run: CI=true npx react-scripts test --watchAll=false
       # ── THE SAME SUITE AT BOTH ENDS OF THE WORLD ───────────────────────────
       #
@@ -198,6 +291,11 @@ jobs:
   # shard would move the runtime. The block above is right that the ten days
   # after this will spend whatever is granted here.
   e2e-shard:
+    # After the fast gate (12/7/2026), so a failure there costs one runner, not
+    # 16. Skipped (not failed) when `fast` fails: the red is on `fast`, `jest`
+    # and `e2e`. Also skipped, on purpose, for a stamp-only push (see `fast`).
+    needs: fast
+    if: needs.fast.outputs.stamp_only != 'true'
     runs-on: ubuntu-latest
     # Three times on 2026-08-19 the `playwright install` step hung indefinitely
     # (60-90+ min, runner-side), squatting the concurrency slot until someone
@@ -264,19 +362,8 @@ jobs:
       - run: npm ci
       - run: npm ci
         working-directory: hostv2
-      # ── THE SEAM, BEFORE THE 14-MINUTE MATRIX (2026-09-03) ───────────────
-      # vitest is the only runner that EXECUTES hostv2. jest cannot: react-
-      # scripts pins its roots to demo/src, so the 35 suites that reach this
-      # shell read it as text. Red-proofed the day it was added — a syntax
-      # error in HostShellV2.jsx fails vitest, while heroComposition and
-      # sendLedger, which both READ that exact file, stayed green across 73
-      # assertions.
-      #
-      # Placed here on purpose: it runs in ~3s, before `playwright install` and
-      # the matrix, so a shell that does not compile costs seconds instead of
-      # fourteen minutes of runner time to discover.
-      - run: npm run test:unit
-        working-directory: hostv2
+      # The vitest seam used to run here, before `playwright install`; it is now
+      # the gate every shard waits for (job `fast`), so it runs once, not 16 times.
       # ROOT CAUSE, found 2026-09-09 after retries alone didn't clear it: the
       # `ubuntu-latest` image pre-registers Google Chrome's own apt repo, for
       # installs of full `google-chrome-stable`. This project only ever
@@ -371,8 +458,10 @@ jobs:
   # stops being one. This runs either way, merges whatever arrived so the log
   # still shows what happened, and THEN fails.
   e2e:
-    needs: e2e-shard
-    if: always()
+    # `fast` is a need only to read `stamp_only` and to name the cause below.
+    # A stamp-only push skips this job (reports as passing) along with the shards.
+    needs: [fast, e2e-shard]
+    if: always() && needs.fast.outputs.stamp_only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -446,6 +535,9 @@ jobs:
                  "uploaded, so there is nothing to merge and no test result to report."\
                  "Usual cause: concurrency.cancel-in-progress superseded this run."\
                  "Re-run only if you need the result for this SHA."
+          elif [ "${{ needs.fast.result }}" != "success" ]; then
+            echo "::error::The fast checks did not pass (result: ${{ needs.fast.result }}), so"\
+                 "the e2e shards never started. See job 'fast' for the failure."
           elif [ "${{ needs.e2e-shard.result }}" = "success" ]; then
             echo "::error::Every e2e shard passed but ZERO blob reports arrived, so no"\
                  "test was actually measured. Treat this as a failure: check the shards'"\
@@ -464,6 +556,8 @@ jobs:
   # No secrets, no database, no network: the suite stubs every outbound client and
   # asserts the real ones are never called. Setting nothing is part of the proof.
   backend:
+    needs: fast
+    if: needs.fast.outputs.stamp_only != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -531,6 +625,8 @@ jobs:
   # Proves main still produces a deployable artifact. It previously did not:
   # no workflow built the CRA app, so a real compile break could reach gh-pages.
   cra-build:
+    needs: fast
+    if: needs.fast.outputs.stamp_only != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -585,6 +681,8 @@ jobs:
   # or .env.production.local (both gitignored), so this is the config-free demo
   # build — the same one the release produces.
   hostv2-build:
+    needs: fast
+    if: needs.fast.outputs.stamp_only != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -607,6 +705,8 @@ jobs:
 
   webkit-critical:
     name: WebKit critical journeys
+    needs: fast
+    if: needs.fast.outputs.stamp_only != 'true'
     runs-on: ubuntu-latest
     # IN PLAYWRIGHT'S OWN IMAGE (11/18/2026). `playwright install --with-deps
     # webkit` installs WebKit's system libraries with apt-get, and on a fresh
