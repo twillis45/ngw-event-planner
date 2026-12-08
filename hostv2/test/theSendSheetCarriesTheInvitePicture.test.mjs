@@ -95,3 +95,54 @@ describe('a picture that could not be made is said, before anything goes out', (
     expect(sent.map((s) => s.cardVersion)).toEqual(['v2', 'v2']);
   });
 });
+
+// ─── THE SEND BUTTON IS ONE NODE WHILE THE PICTURE BUILDS (CI, 12/8/2026) ───────
+// 14 e2e shards could not tap Send: "element is not stable", then "detached from
+// the DOM". The button moved under the "making" line, then was swapped for a
+// different button when the picture failed. A tap in that window is lost. The
+// node, and its place among its siblings, must hold through every picture state.
+describe('the send button does not move or remount while the picture builds', () => {
+  const slot = (btn) => Array.from(btn.parentNode.children).indexOf(btn);
+  const held = () => { let done; const p = new Promise((r) => { done = r; }); return { p, done }; };
+
+  it('is the same node, in the same place, when the picture then succeeds', async () => {
+    const h = held();
+    await mount({ inviteCard: () => h.p });
+    await flush();
+    expect(box.querySelector('[data-picture-making]')).toBeTruthy();   // the picture is building
+    const btn = box.querySelector('[data-send-email]');
+    const at = slot(btn);
+    await act(async () => { h.done({ ok: true, version: 'v1' }); await h.p; });
+    await flush();
+    expect(box.querySelector('[data-picture-making]')).toBeFalsy();
+    expect(box.querySelector('[data-send-email]')).toBe(btn);
+    expect(slot(btn)).toBe(at);
+  });
+
+  it('is the same node, in the same place, when the picture then fails; only its words change', async () => {
+    const h = held();
+    await mount({ inviteCard: () => h.p });
+    await flush();
+    const btn = box.querySelector('[data-send-email]');
+    const at = slot(btn);
+    await act(async () => { h.done({ ok: false, error: 'No connection.' }); await h.p; });
+    await flush();
+    expect(box.querySelector('[data-picture-failed]')).toBeTruthy();
+    expect(box.querySelector('[data-send-plain]')).toBe(btn);
+    expect(btn.hasAttribute('data-send-email')).toBe(false);
+    expect(slot(btn)).toBe(at);
+    expect(btn.textContent).toMatch(/plain card/i);
+  });
+
+  it('a tap while the picture builds is kept: the send waits for it, then goes with it', async () => {
+    const h = held();
+    await mount({ inviteCard: () => h.p });
+    await flush();
+    await act(async () => { box.querySelector('[data-send-email]').dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+    await flush();
+    expect(sent).toEqual([]);                                  // still waiting on the picture
+    await act(async () => { h.done({ ok: true, version: 'v9' }); await h.p; });
+    await flush(); await flush();
+    expect(sent.map((s) => s.cardVersion)).toEqual(['v9', 'v9']);
+  });
+});

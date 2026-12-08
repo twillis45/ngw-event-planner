@@ -228,6 +228,21 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
     {r.unreachable.length > 0 && <p className="fine warn">{names(r.unreachable)}: the address doesn’t look right — fix it in Guests.</p>}
     {emailLit && <p className="fine">Each guest gets their own email. Nobody sees anyone else’s address, and replies come to you.</p>}
     {gateErr && <p className="done warnline" role="status" data-send-gate>{gateErr}</p>}
+    {/* ONE SEND BUTTON, ONE NODE (CI: 14 shards lost the tap). The picture builds
+        while the sheet is open, and this button used to move under the "making"
+        line and then be swapped for a different button when the picture failed, so
+        a real tap in that window landed on nothing. Now the button is the same
+        element in the same place in every picture state (only its words, its data
+        attribute and its action change), and the picture's lines sit BELOW it, so
+        nothing above it appears or goes. A tap while the picture builds is not lost:
+        run() saves first, then waits for the picture (pictureStep). */}
+    {emailLit && (
+      <button
+        className="primary"
+        {...(picFailed ? { 'data-send-plain': true } : { 'data-send-email': true })}
+        onClick={picFailed ? async () => { choosePlain(); await run(); } : run}
+      >{picFailed ? PICTURE_WORDS.sendPlain + ' · ' + r.email.length : (gateErr ? 'Send again' : 'Send to ' + r.email.length + ' by email')}</button>
+    )}
     {pic.s === 'making' && <p className="fine" role="status" data-picture-making>{PICTURE_WORDS.making}</p>}
     {picFailed && (
       <div className="done warnline" role="alert" data-picture-failed>
@@ -235,8 +250,6 @@ export default function SendSheet({ ev, draft, subject, voice, hostName, save, o
         <button className="link" data-picture-retry onClick={retryPicture}>{PICTURE_WORDS.retry}</button>
       </div>
     )}
-    {emailLit && !picFailed && <button className="primary" data-send-email onClick={run}>{gateErr ? 'Send again' : 'Send to ' + r.email.length + ' by email'}</button>}
-    {emailLit && picFailed && <button className="primary" data-send-plain onClick={async () => { choosePlain(); await run(); }}>{PICTURE_WORDS.sendPlain + ' · ' + r.email.length}</button>}
     {step === 'saving' && <p className="fine" role="status">Saving your latest changes first…</p>}
     {step === 'sending' && <p className="fine" role="status">Sending {progress[0]} of {progress[1]}…</p>}
     {step === 'done' && result && (

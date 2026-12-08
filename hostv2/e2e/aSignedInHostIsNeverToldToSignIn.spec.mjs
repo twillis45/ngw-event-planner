@@ -59,6 +59,8 @@ const boot = async (page, [w, h], { refuseHeld = false } = {}) => {
     if (u.pathname.endsWith('/announcements')) return route.fulfill({ status: 200, json: { ok: true, announcements: [], email_guests: 0, limits: { today: 0, total: 0, per_day: 3, per_event: 20 } } });
     if (u.pathname.endsWith('/invite-opens')) return route.fulfill({ status: 200, json: { guests: [], days: [] } });
     if (u.pathname.endsWith('/communication/sent')) return route.fulfill({ status: 200, json: { emails: [] } });
+    // The host's invitation picture is uploaded before an email goes out; the server answers with the card's version (backend invite_cards).
+    if (req.method() === 'POST' && u.pathname === `/api/events/${EV.id}/invite-card`) return route.fulfill({ status: 200, json: { ok: true, version: 'e2e-card-v1' } });
     if (req.method() === 'POST' && /\/communication\/channels\/CLIENT\/messages$/.test(u.pathname)) {
       seen.sent.push(String((req.postDataJSON() || {}).recipient_email || ''));
       return route.fulfill({ status: 200, json: { id: 'm' + seen.sent.length, metadata: { delivery: { status: 'accepted' } } } });
