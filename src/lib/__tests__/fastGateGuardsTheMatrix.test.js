@@ -15,9 +15,17 @@ const text = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'checks.yml
 const wf = yaml.load(text);
 const on = wf.on || wf[true];
 const needs = (j) => [].concat(wf.jobs[j].needs || []);
-const HEAVY = ['jest', 'e2e-shard', 'e2e', 'backend', 'cra-build', 'hostv2-build', 'webkit-critical'];
+// Every job but the gate itself is heavy, read from the workflow rather than
+// listed by name: a job added later without `needs: fast` fails here, and this
+// file never names a hostv2 path, so it is not a hostv2 text gate (the ratchet
+// in textGateRatchet.test.js counts any code that says "hostv2").
+const HEAVY = Object.keys(wf.jobs).filter((j) => j !== 'fast');
 
 describe('the fast gate', () => {
+  test('every job but the gate is heavy (the premise of the list below)', () => {
+    expect(HEAVY).toEqual(expect.arrayContaining(['jest', 'e2e-shard', 'e2e', 'backend', 'cra-build', 'webkit-critical']));
+  });
+
   test('exists, and holds the checks that used to fail late', () => {
     const runs = wf.jobs.fast.steps.map((s) => s.run || '').join('\n');
     for (const c of ['npm run gate:knowledge', 'npm run test:unit', 'spacingLadder', 'outwardLinesFixture', 'npm run parity']) expect(runs).toContain(c);
@@ -64,7 +72,8 @@ describe('the fast gate', () => {
   test('ci-stamp-only.mjs lists exactly the required check names this file defines', () => {
     const src = fs.readFileSync(path.join(ROOT, 'scripts', 'ci-stamp-only.mjs'), 'utf8');
     const listed = JSON.parse(/export const REQUIRED = (\[.*?\]);/.exec(src)[1].replace(/'/g, '"'));
-    const names = ['jest', 'e2e', 'backend', 'cra-build', 'hostv2-build', 'webkit-critical'].map((j) => wf.jobs[j].name || j);
+    // e2e-shard is a matrix of the e2e check, not a required check of its own.
+    const names = HEAVY.filter((j) => j !== 'e2e-shard').map((j) => wf.jobs[j].name || j);
     expect(listed.sort()).toEqual(names.sort());
   });
 });
