@@ -46,6 +46,9 @@ const allSql = (dir = ROOT, out = []) => {
   return out;
 };
 
+// SQL that only stands in for Supabase's own schemas under a test database.
+const isTestSupportSql = (f) => f.startsWith('backend/tests/pg_support/');
+
 // Strip SQL comments first: a commented-out `create table` or `enable row
 // level security` must count for nothing either way.
 const stripComments = (sql) => sql.replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -103,7 +106,12 @@ describe('no SQL file sits outside the gate', () => {
     // (docs/retention, 12/3/2026): run by hand, and they create no table
     // (the next test proves it), so there is nothing to give RLS.
     const NO_TABLES = (f) => f.startsWith('docs/retention/');
-    const outside = allSql().filter((f) => !covered(f) && !READ_ONLY.includes(f) && !NO_TABLES(f));
+    const TEST_SUPPORT = isTestSupportSql;
+    // The Postgres stub the CI job "RLS on Postgres" loads before it applies
+    // supabase/migrations (backend/tests/pg_support): it is never applied to a
+    // real project and creates tables only in auth and storage, never public
+    // (the next test proves it), so there is nothing in it to give RLS.
+    const outside = allSql().filter((f) => !covered(f) && !READ_ONLY.includes(f) && !NO_TABLES(f) && !TEST_SUPPORT(f));
     // A new file here means: add it to FOLDERS (and give its tables RLS), or
     // move it into supabase/migrations where the Supabase integration applies it.
     expect(outside).toEqual([]);
@@ -115,6 +123,18 @@ describe('no SQL file sits outside the gate', () => {
     for (const f of files) {
       const clean = stripComments(fs.readFileSync(path.join(ROOT, f), 'utf8'));
       expect([f, [...clean.matchAll(CREATE)].length]).toEqual([f, 0]);
+    }
+  });
+
+  test('the test-support SQL creates no table in public', () => {
+    const files = allSql().filter(isTestSupportSql);
+    expect(files.length).toBeGreaterThan(0);
+    for (const f of files) {
+      const clean = stripComments(fs.readFileSync(path.join(ROOT, f), 'utf8'));
+      // Every created table is schema-qualified, and the schema is not public.
+      const names = [...clean.matchAll(/create\s+table\s+(?:if\s+not\s+exists\s+)?([a-z_][a-z0-9_.]*)/gi)].map((m) => m[1]);
+      expect(names.length).toBeGreaterThan(0);
+      expect([f, names.filter((n) => !n.includes('.') || n.startsWith('public.'))]).toEqual([f, []]);
     }
   });
 
