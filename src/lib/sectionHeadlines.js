@@ -39,7 +39,7 @@ export function calendarHeadline(event, now) {
   const today = localISO(getToday(now));
   const toGo = ev.date ? Math.round((new Date(String(ev.date).slice(0, 10) + 'T00:00:00') - new Date(today + 'T00:00:00')) / 864e5) : null;
   const sub = toGo === null || toGo < 0 ? '' : toGo === 0 ? 'Today is the day.' : toGo === 1 ? 'Tomorrow is the day.' : toGo + ' days to go.';
-  return { label: 'Your plan by date', figure, sub };
+  return { label: 'Your plan by date', figure, sub, late: t.late.length };
 }
 
 /**

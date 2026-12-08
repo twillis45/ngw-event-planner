@@ -8593,7 +8593,11 @@ button.vc-pill::after{
 .gl{ flex:0 0 auto; }
 .gl[data-tone="muted"]{ color:var(--muted); }
 .gl[data-tone="ok"]{ color:var(--ok); }
-.gl[data-tone="warn"]{ color:var(--warn); }
+/* AMBER FOR LATE (owner, 12/8/2026): the tone is --warn-mark and its line is weight 2, ONE rule
+   for every amber mark (ring, clock). The chip edge reads the same --late-weight. Every tone
+   `warn` use is a calendar late mark (measured 12/8/2026); a new use outside it must not take this. */
+:root{ --late-weight:2px; }
+.gl[data-tone="warn"]{ color:var(--warn-mark); stroke-width:var(--late-weight); }
 .gl[data-tone="steel"]{ color:var(--steel-soft); }
 .gl[data-tone="danger"]{ color:var(--danger); }
 /* A caret folds in place: down when shut, up when open. A chevron never turns (it routes). */
@@ -8607,7 +8611,14 @@ button.vc-pill::after{
 .cal-done-row{ list-style:none; }
 .cal-done-fold{ display:inline-flex; align-items:center; gap:4px; background:none; border:0; padding:var(--sp-2) 0; min-height:44px; font:inherit; font-size:var(--t-body-s); color:var(--muted); cursor:pointer; }
 .cal-tag{ display:inline-flex; align-items:center; gap:4px; margin-left:auto; flex:0 0 auto; font-size:var(--t-meta); font-weight:700; color:var(--muted); }
-.cal-item.is-late .cal-tag{ color:var(--warn); }   /* amber means late (UX_12 color; calendar decision 11/29/2026), not red */
+/* Amber means late, not red (calendar decision 11/29/2026; owner 12/8/2026, option A, overriding UX_02 "overdue is red"
+   for the calendar): the date pill is the amber fill with ink on it. Its clock takes that ink (the mark amber is
+   2.1:1 on its own fill) and the same weight. */
+.cal-item.is-late .cal-tag{ background:var(--warn-chip-bg); color:var(--warn-chip-ink); padding:2px 8px; border-radius:999px; }
+.cal-item.is-late .cal-tag .gl{ stroke-width:var(--late-weight); }
+/* The late chip ("5 late · 46 days to go"): an amber outline at weight 2, the ring inside, ink text. */
+.cal-late-chip{ margin:0 0 0 var(--sp-2); display:inline-flex; align-items:center; gap:var(--sp-2); padding:4px 12px; border:var(--late-weight) solid var(--warn-mark); border-radius:999px; font-size:var(--t-meta); font-weight:500; color:var(--ink); }
+.cal-late-chip b{ font-weight:750; }
 .cal-empty{ margin:var(--sp-1) 0 0; font-size:var(--t-meta); color:var(--muted); }
 /* Today (calendar C2, 11/29/2026), as the approved render draws it: the date
    and how far off the day is, then plain headings over grouped rows, each with

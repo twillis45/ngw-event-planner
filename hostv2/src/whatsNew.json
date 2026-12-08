@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-08",
+    "through": "next",
+    "headline": "Late is amber on the calendar",
+    "bullets": [
+      "Late is amber now, and easier to see: the late count is an amber outline with a ring in it, the ring and clock are drawn a little heavier, and a late date sits on an amber label."
+    ]
+  },
+  {
+    "date": "2026-12-08",
     "through": "v2026.12.08.6",
     "headline": "The calendar shows done and late with a mark, not only a color",
     "bullets": [
