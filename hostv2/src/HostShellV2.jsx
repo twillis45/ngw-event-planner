@@ -138,7 +138,7 @@ import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
 import { linkNotReady } from '@app/guestsKit/linkNotReady.js';
 import PartsKitV2, { PART_TITLE } from './PartsKitV2.jsx';
-import { SECTION_PARTS, sectionOfPart, outdoorsForDoors, planRowStates } from './partPathFor.js';
+import { SECTION_PARTS, SECTION_PAGE, sectionOfPart, outdoorsForDoors, planRowStates } from './partPathFor.js';
 import { engineStepFor, goWithLabel, foodDoorKind } from '@app/lib/partPaths';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement } from '@app/lib/eventIdentity';
@@ -422,7 +422,7 @@ import { datePremiumLine } from '@app/lib/estimatorFactors';
 import { listTotal, allInTotal, perHeadLine } from '@app/lib/planCosts';
 import { landingStage } from '@app/lib/landingStage';
 import { checklistPhases, upNextStep, stepWhen, stepDateText, keepDinnerTogether } from '@app/lib/checklistPhases';
-import { planPartsProgress, planPartsLine, planPartsCount } from '@app/lib/planProgress';
+import { planPartsProgress, planPartsLine, planPartsCount, foldedParts } from '@app/lib/planProgress';
 import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, estNote } from '@app/lib/moneyFigures';
 import { outwardGaps, outwardPrompt, isPlaceholderName } from '@app/lib/outwardReady';
 import EventNameField from './EventNameField.jsx';
@@ -13660,7 +13660,7 @@ export default function HostShellV2() {
                     Not on the day (the run of show leads) and not after. */}
                 {tallRibbon && tallTablet && !dayHero && !isPast && (
                   <nav className="tt-rib" data-tt-ribbon aria-label="Parts of your plan">
-                    <div className="tt-parts">
+                    <div className="tt-parts" style={{ '--tt-n': Math.max(1, Math.min(7, tallRibbon.parts.length)) }}>
                       {tallRibbon.parts.map((p) => {
                         const st = p.now ? 'now' : p.handled ? 'done' : 'open';
                         const w = partState(p);
@@ -15862,7 +15862,7 @@ export default function HostShellV2() {
                                     wear the app's own .chip vocabulary: hairline --line
                                     border, pill radius, steel on hover. A door that LOOKS
                                     like a door needs no sentence explaining it. */}
-                                {phaseCues.items.map((c, ix) => {
+                                {foldedParts(phaseCues.items).map((c, ix) => {
                                   const isNext = !c.handled && nextId && c.id === nextId;
                                   return (
                                     <button key={c.id || ix} type="button" className="chip"
@@ -16326,7 +16326,7 @@ export default function HostShellV2() {
                       <div className="shelf-label sect-h" style={{ margin: '6px 0 var(--sp-1)' }}>Your plan, part by part</div>
                       {/* Every part is a door to its section (owner, 11/24/2026),
                           through openPart, the chips' and the ribbon's one opener. */}
-                      {phaseCues.items.map((c, i) => c.handled ? (
+                      {foldedParts(phaseCues.items).map((c, i) => c.handled ? (
                         <button key={c.id || i} type="button" className="line" data-plan-part={c.id}
                           style={{ padding: '5px 0', width: '100%', minHeight: 44, alignItems: 'center', background: 'none', border: 0, font: 'inherit', textAlign: 'left', cursor: partCanOpen(c) ? 'pointer' : 'default' }}
                           onClick={() => openPart(c)} disabled={!partCanOpen(c)}>

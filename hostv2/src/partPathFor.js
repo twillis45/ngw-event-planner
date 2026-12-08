@@ -128,6 +128,11 @@ export const SECTION_PARTS = { venue: ['location'], guests: ['headcount', 'thank
   vendors: ['vendors', 'payments'], lodging: ['lodging'], rain: ['rain'], crabs: ['crabs'], meaning: ['moment'] };
 /** The section a ledger part sits under, or null when the part is its own row. */
 export const sectionOfPart = (id) => Object.keys(SECTION_PARTS).find((k) => SECTION_PARTS[k].includes(partIdOf(id))) || null;
+// The section's own Start to finish page, by section. Not a status rule any more (the
+// sidebar reads the ribbon's parts, below); the "a finished section goes to the next"
+// move reads it to know which sheet is a section's page (owner, 12/5/2026).
+export const SECTION_PAGE = { venue: 'venue', guests: 'guests', food: 'food', budget: 'money', vendors: 'vendors', space: 'space',
+  seating: 'seating', tasks: 'checklist', decisions: 'calls', risks: 'risks', meaning: 'meaning' };
 // ─── THE SIDEBAR AGREES WITH THE RIBBON, AND RANKS (owner, 12/6/2026) ────────
 // The owner's upright iPad read "Guests & invite · Open" under a ribbon that
 // said "✓ Guests", and "Your plan · 4 of 13 handled" over the ribbon's "N of

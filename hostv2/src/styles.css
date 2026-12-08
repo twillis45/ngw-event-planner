@@ -9193,7 +9193,7 @@ button.vc-pill::after{
 /* THE RIBBON — done fills with the progress green, open is outlined, NOW is
    the part the question is about. */
 .tt-rib{ margin:16px 0 0; }
-.tt-parts{ display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:8px; }
+.tt-parts{ display:grid; grid-template-columns:repeat(var(--tt-n,7),minmax(0,1fr)); gap:8px; }
 .tt-part{ display:flex; flex-direction:column; gap:8px; min-height:var(--tap-min,46px); margin:0 !important; padding:0; background:none; border:0; text-align:left; cursor:pointer; color:var(--muted); font:inherit; font-size:13px; font-weight:550; }
 .tt-part > i{ display:block; height:5px; border-radius:3px; background:var(--seg-done); }
 .tt-part.is-open, .tt-part.is-now{ color:var(--ink); font-weight:650; }

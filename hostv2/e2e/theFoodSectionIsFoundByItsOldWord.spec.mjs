@@ -1,14 +1,16 @@
 // ─── "FOOD & DRINKS", AND THE OLD WORD STILL FINDS IT (owner, 11/29/2026) ───
-// A host found "The spread & shopping" confusing; the section is "Food &
-// drinks". A host who learned the old name and types "spread" into Search
-// still lands on it, and so does "menu". Made-up plan.
+// A host found "The spread & shopping" confusing, and the section was renamed.
+// A host who types a word that is on the section's own row still lands on it
+// ("menu"). Since 12/6/2026 the old word "spread" is off every screen (owner:
+// "the food" or "the menu"), and Search matches only words a host can read on
+// the row, so "spread" is no longer a word that finds Food. Made-up plan.
 import { test, expect, settled, dateIn, goToStage, partTitle } from './fixtures.mjs';
 import { PART_NAME } from './partNames.mjs';
 
 const EV = { id: 'cust-food-name', name: 'Pie night at ours', type: 'Dinner Party', createdAt: '2026-11-20', date: dateIn(18),
   guestMode: 'count', guestEstimate: 10, guestCountSource: 'host', guests: [], vendors: [], budget: [], timeline: [] };
 
-for (const word of ['spread', 'menu'])
+for (const word of ['menu'])
 test(`Search "${word}" lands on ${PART_NAME.food}`, async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript((e) => {

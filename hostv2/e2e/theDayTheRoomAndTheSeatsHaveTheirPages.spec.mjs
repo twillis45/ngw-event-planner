@@ -130,7 +130,7 @@ for (const vp of [[390, 844], [1194, 834], [1440, 900]]) {
     // That finished Date & time, so she goes on to the next open section with
     // one line (a finished section goes to the next, owner 12/5/2026); back on
     // the page, the time reads done.
-    await expect(page.locator('[data-parts-kit]:not([data-under]) [data-done]')).toContainText(/Date( & time)? is done\./);
+    await expect(page.locator('[data-parts-kit]:not([data-under]) [data-done]')).toContainText(new RegExp(PART_NAME.date + ' is done\\.'));
     await openDate(page);
     await ensurePath(kit);
     await expect(kit.locator('[data-step="time"]')).toHaveAttribute('data-state', 'done');
