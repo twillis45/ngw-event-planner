@@ -37,8 +37,21 @@ def test_the_caterer_reads_the_diets_her_guests_replied_with():
 
 
 def test_the_hosts_own_tally_still_wins_and_free_text_stays_home():
-    ev = {**wanda(), "dietCounts": {"Vegetarian": 6, "Gluten-free": 0, "Grandma no-salt": 2}}
-    assert _brief(ev)["dietCounts"] == {"Vegetarian": 6}
+    # The host's 0 wins for a true diet: Vida's Vegetarian is overridden by a
+    # host-set Vegan 0 even when a guest replied Vegan. Gluten-free was the
+    # premise here until the owner's 12/6/2026 ruling made it an allergy (a
+    # host's 0 cannot erase one), so this test predates it and uses Vegan now.
+    ev = wanda()
+    ev["guests"].append({"id": "g10", "name": "Ana Ruiz", "rsvp": "Yes", "diets": ["Vegan"]})
+    ev["dietCounts"] = {"Vegetarian": 6, "Vegan": 0, "Grandma no-salt": 2}
+    assert _brief(ev)["dietCounts"] == {"Vegetarian": 6, "Gluten-free": 1}
+
+
+def test_a_host_zero_cannot_erase_a_guests_gluten_free():
+    # Owner ruling 12/6/2026: Gluten-free is an allergy (celiac), so the higher
+    # of host and guests counts. Chaplain Ellis's Gluten-free meal stays 1.
+    ev = {**wanda(), "dietCounts": {"Gluten-free": 0}}
+    assert _brief(ev)["dietCounts"]["Gluten-free"] == 1
 
 
 def test_the_brief_signs_with_the_host_and_carries_the_hour_and_the_days():

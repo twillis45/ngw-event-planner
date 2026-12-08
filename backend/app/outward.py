@@ -364,17 +364,51 @@ def town_line(ev: dict) -> str:
 
 
 # ── which diets (dietRows) ───────────────────────────────────────────────────
+# TWIN OF src/lib/dietRows.js (DIET_TAGS, ANSWER_TAGS, PHRASE_TAGS, personNeeds,
+# guestDietCounts, dietCountsFor). The CONTRACT is the shared fixture
+# src/lib/__tests__/fixtures/outwardLines.fixture.json, pinned by
+# tests/test_outward_lines.py. Change one reader and you change the other.
 DIET_TAGS = (
     "Vegetarian", "Vegan", "Pescatarian", "Gluten-free", "Dairy-free", "Nut allergy",
     "Shellfish", "Halal", "Kosher", "Alcohol-free", "Egg allergy", "Soy allergy",
+    "Fish allergy", "Sesame allergy",
     "Diabetic-friendly",
 )
+ALLERGY_TAGS = ("Nut allergy", "Shellfish", "Egg allergy", "Soy allergy", "Fish allergy",
+                "Sesame allergy", "Gluten-free")
+ANSWER_TAGS = {
+    "peanut": "Nut allergy", "peanuts": "Nut allergy", "tree nuts": "Nut allergy", "tree nut": "Nut allergy",
+    "milk": "Dairy-free", "wheat / gluten": "Gluten-free", "wheat": "Gluten-free", "gluten": "Gluten-free",
+    "no alcohol": "Alcohol-free",
+    "celiac": "Gluten-free", "coeliac": "Gluten-free", "celiac disease": "Gluten-free",
+}
+# A phrase names an allergen inside other words; word boundaries, so "nutmeg"
+# and "fishing trip" name nothing. Same patterns, same order as the app.
+PHRASE_TAGS = tuple((tag, re.compile(rx, re.I)) for tag, rx in (
+    ("Nut allergy", r"\b(peanuts?|tree ?nuts?|nuts?|almonds?|cashews?|walnuts?|pecans?|pistachios?|hazelnuts?)\b"),
+    ("Shellfish", r"\b(shellfish|shrimps?|crabs?|lobsters?|clams?|oysters?|mussels?|scallops?|prawns?)\b"),
+    ("Fish allergy", r"\bfish\b"),
+    ("Gluten-free", r"\b(gluten|celiac|coeliac|wheat)\b"),
+    ("Dairy-free", r"\b(dairy|lactose)\b"),
+    ("Egg allergy", r"\beggs?\b"),
+    ("Soy allergy", r"\b(soya?|tofu|edamame)\b"),
+    ("Sesame allergy", r"\b(sesame|tahini)\b"),
+    ("Halal", r"\bhalal\b"),
+    ("Kosher", r"\bkosher\b"),
+))
+
+
+def _phrase_tags(s):
+    return [tag for tag, rx in PHRASE_TAGS if rx.search(str(s or ""))]
 
 
 def diet_tag_for(s):
+    """A short answer ("Peanut", "Veg", "gluten free") -> one DIET_TAG, or None."""
     t = _clean(s).lower()
     if not t:
         return None
+    if t in ANSWER_TAGS:
+        return ANSWER_TAGS[t]
     short = re.sub(r" (allergy|free)$", "", t)
     for tag in DIET_TAGS:
         tl = tag.lower()
@@ -393,30 +427,44 @@ def _num(v):
     return int(n) if n.is_integer() else n
 
 
+def _person_tags(note_parts, structured, meal) -> set:
+    tags = set()
+    for p in [*note_parts, *structured]:
+        p = _clean(p)
+        if p:
+            tags.update(t for t in (diet_tag_for(p), *_phrase_tags(p)) if t)
+    # A meal is a dish she chose, not a need: only an exact diet name tags it.
+    m = _clean(meal)
+    if m and m != "\u2014" and diet_tag_for(m):
+        tags.add(diet_tag_for(m))
+    return tags
+
+
 def guest_diet_counts(ev: dict) -> dict:
+    """Per person, not per row: a guest and their plus-one are two heads."""
     out = {}
     for g in (ev or {}).get("guests") or []:
         if not isinstance(g, dict) or re.match(r"^n", str(g.get("rsvp") or ""), re.I):
             continue
-        parts = [*str(g.get("needs") or "").split(","), *str(g.get("plusOneNeeds") or "").split(","),
-                 str(g.get("meal") or "")]
-        parts += [x for k in ("diets", "allergens") if isinstance(g.get(k), list) for x in g.get(k)]
-        seen = set()
-        for p in parts:
-            tag = diet_tag_for(p)
-            if tag and tag not in seen:
-                seen.add(tag)
+        structured = [x for k in ("diets", "allergens") if isinstance(g.get(k), list) for x in g.get(k)]
+        people = [_person_tags(str(g.get("needs") or "").split(","), structured, g.get("meal"))]
+        po, po_meal = _clean(g.get("plusOneNeeds")), _clean(g.get("plusOneMeal"))
+        if po or (po_meal and po_meal != "\u2014"):
+            people.append(_person_tags(po.split(","), [], po_meal))
+        for tags in people:
+            for tag in tags:
                 out[tag] = out.get(tag, 0) + 1
     return out
 
 
 def diet_counts_for(ev: dict) -> dict:
     """The host's own tally wins for any tag she gave a number to (zero
-    included); every other tag comes from the guest rows and their replies."""
+    included), EXCEPT an allergy: a host's lower number cannot erase one a
+    guest reported, so an allergy counts the higher of the two."""
     host = (ev or {}).get("dietCounts")
     merged = dict(guest_diet_counts(ev))
     for k, v in (host.items() if isinstance(host, dict) else ()):
-        merged[k] = _num(v)
+        merged[k] = max(_num(v), merged.get(k, 0)) if k in ALLERGY_TAGS else _num(v)
     return merged
 
 

@@ -6,6 +6,7 @@
 // honoree, head count). An AI key can polish later; the honest baseline is here.
 
 import { eventClock, eventTimeLine } from './eventWhen';
+import { personNeeds } from './dietRows';
 import { isVendorBooked } from './workstreams';
 import { transportDecision } from './travelPlan';
 import { venueFor } from './venueFor';
@@ -710,14 +711,17 @@ export function draftDietaryNote(event, profile, opts = {}) {
   const guests = Array.isArray(event.guests) ? event.guests : (Array.isArray(opts.guests) ? opts.guests : []);
   const host = hostName(profile);
   const coming = guests.filter((g) => g && g.rsvp === 'Yes').length;
-  const withNeeds = guests.filter((g) => g && String(g.needs || '').trim());
+  // One reader of needs: chosen allergens, diets, and a plus-one are named too.
+  const withNeeds = guests.filter(Boolean).flatMap((g) => personNeeds(g))
+    .map((p) => ({ name: p.name, text: [...p.items, ...(p.tags.length && p.meal && !p.items.some((i) => i.toLowerCase() === p.meal.toLowerCase()) ? [p.meal] : [])].join(', ') }))
+    .filter((p) => p.text);
   const lines = [];
   if (withNeeds.length === 0) {
     lines.push(`Quick note for the food${coming ? ` — we’re expecting about ${coming}` : ''}.`);
     lines.push('No special dietary needs to flag so far — I’ll let you know if that changes.');
   } else {
     lines.push(`A few dietary notes for the food${coming ? ` (about ${coming} guests)` : ''}:`);
-    for (const g of withNeeds) lines.push(`• ${(g.name ? String(g.name) : 'A guest').trim()}: ${String(g.needs).trim()}`);
+    for (const g of withNeeds) lines.push(`• ${g.name || 'A guest'}: ${g.text}`);
     lines.push('', 'Thanks so much for accommodating these!');
   }
   if (host) lines.push('', host);
