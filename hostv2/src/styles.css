@@ -8617,7 +8617,7 @@ button.vc-pill::after{
 .cal-item.is-late .cal-tag{ background:var(--warn-chip-bg); color:var(--warn-chip-ink); padding:2px 8px; border-radius:999px; }
 .cal-item.is-late .cal-tag .gl{ stroke-width:var(--late-weight); }
 /* The late chip ("5 late · 46 days to go"): an amber outline at weight 2, the ring inside, ink text. */
-.cal-late-chip{ display:inline-flex; align-items:center; gap:var(--sp-2); padding:4px 12px; border:var(--late-weight) solid var(--warn-mark); border-radius:999px; font-size:var(--t-meta); font-weight:500; color:var(--ink); }
+.cal-late-chip{ margin:0 0 0 var(--sp-2); display:inline-flex; align-items:center; gap:var(--sp-2); padding:4px 12px; border:var(--late-weight) solid var(--warn-mark); border-radius:999px; font-size:var(--t-meta); font-weight:500; color:var(--ink); }
 .cal-late-chip b{ font-weight:750; }
 .cal-empty{ margin:var(--sp-1) 0 0; font-size:var(--t-meta); color:var(--muted); }
 /* Today (calendar C2, 11/29/2026), as the approved render draws it: the date
