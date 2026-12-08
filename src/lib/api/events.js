@@ -17,6 +17,7 @@ import { captureError } from '../sentry';
 import { samePlan } from '../planCompare';
 import { mintEventId } from '../eventIds';
 import { mergePlan } from '../mergePlan';
+import { isSampleEventId, SAMPLE_REFUSED } from '../samplePlan';
 
 const onLine = () => (typeof navigator !== 'undefined' ? navigator.onLine : null);
 
@@ -40,6 +41,9 @@ function setPending(queue) {
   try { localStorage.setItem(PENDING_KEY, JSON.stringify(queue)); } catch {}
 }
 function enqueueMutation(op) {
+  // A sample plan is never queued for the account (lib/samplePlan). saveEvent
+  // refuses first; this keeps any other caller from storing one.
+  if (op.type === 'upsert' && isSampleEventId(op.id)) return;
   const q = getPending();
   if (op.type === 'upsert') {
     const idx = q.findIndex((m) => m.type === 'upsert' && m.id === op.id);
@@ -415,6 +419,9 @@ const refusedResult = (id) => ({ ok: false, queued: false, reason: 'not-in-accou
 const inFlight = new Map();   // eventId → the write currently running for it
 function writeGuarded(sid, event, base, opts = {}) {
   const id = event && event.id;
+  // The one door every direct write to the events table passes (saveEvent, the
+  // queue flush, resolveConflict, undoKeepMine): a sample plan stops here.
+  if (isSampleEventId(id)) return Promise.resolve({ ...SAMPLE_REFUSED });
   const prev = inFlight.get(id) || Promise.resolve();
   const run = prev.catch(() => {}).then(() => {
     if (refusedHere(id, sid)) return refusedResult(id);
@@ -766,6 +773,9 @@ export async function saveEvent(event, opts = {}) {
     ? local.map((e) => (e.id === event.id ? event : e))
     : [...local, event]);
 
+  // A SAMPLE PLAN STAYS ON THIS DEVICE (lib/samplePlan). The device copy above
+  // is kept as before; nothing is written to the account and nothing is queued.
+  if (isSampleEventId(event.id)) return { ...SAMPLE_REFUSED };
   if (!isSupabaseConfigured() || !supabase) return { ok: false, queued: false, reason: 'not-configured' };
   // Marked BEFORE the first await (issue #100, D-7): until the write settles the
   // event is neither queued nor re-stamped, and a pull landing in that gap read
@@ -905,6 +915,8 @@ export async function flushPendingEvents(opts = {}) {
   const remaining = [];
   let errored = 0;   // ops that tried and stayed queued (held or skipped ops are not failures)
   for (const op of queue) {
+    // A sample upsert queued by an older build is dropped, never sent.
+    if (op.type === 'upsert' && isSampleEventId(op.id)) continue;
     // RETRY IS PER PLAN (owner's iPad, 12/3/2026): another plan's write is
     // neither tried nor reported here.
     if (onlyId && op.id !== onlyId) { remaining.push(op); continue; }
@@ -953,8 +965,10 @@ export async function migrateLocalToCloud(localEvents) {
   if (!isSupabaseConfigured() || !supabase) return { migrated: 0, failed: 0 };
   const sid = await currentStudioId();
   if (!sid || !isCloudStudioId(sid)) return { migrated: 0, failed: 0 }; // Sprint 58E-B: non-uuid (dev) ⇒ skip
-  let migrated = 0, failed = 0, firstError = null;
+  let migrated = 0, failed = 0, skipped = 0, firstError = null;
   for (const event of localEvents) {
+    // Sample plans are never imported; a skip is not a failure.
+    if (isSampleEventId(event && event.id)) { skipped++; continue; }
     try {
       const { error } = await supabase
         .from('events')
@@ -971,7 +985,7 @@ export async function migrateLocalToCloud(localEvents) {
     }
   }
   if (migrated > 0) localStorage.setItem(LAST_SYNC_KEY, new Date().toISOString());
-  return { migrated, failed, firstError };
+  return { migrated, failed, skipped, firstError };
 }
 
 export function getLastSyncTime() { return localStorage.getItem(LAST_SYNC_KEY) || null; }
