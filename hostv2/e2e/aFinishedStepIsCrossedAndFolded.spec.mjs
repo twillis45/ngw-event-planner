@@ -49,4 +49,7 @@ test(`the picked day folds its done steps under "2 done", and each is crossed ou
     expect(await name.evaluate((el) => getComputedStyle(el).textDecorationLine)).toContain('line-through');
   }
   expect(await day.getByText('Iron the tablecloth').evaluate((el) => getComputedStyle(el).textDecorationLine)).not.toContain('line-through');
+  // A done step is a tick inside its circle; an open one an empty circle (glyph audit W1).
+  await expect(day.locator('[data-cal-check][aria-pressed="true"] [data-glyph="ringDone"]')).toHaveCount(2);
+  await expect(day.locator('[data-cal-check][aria-pressed="false"] [data-glyph="ring"]')).toHaveCount(2);
 });

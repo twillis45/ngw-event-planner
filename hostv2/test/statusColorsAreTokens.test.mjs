@@ -110,7 +110,7 @@ describe('status colors are tokens', () => {
   it('one bar green: every done bar, dot, segment and check reads --seg-done, never --ok', () => {
     const MARKS = {
       '../src/styles.css': ['.pp-seg.is-done', '.tt-part > i', '.eprog-seg.is-done', '.bop-bought', '.bop-dot', '.done-fold .done-ck',
-        '.fg-track.done i', '.frow.got .fcheck', '.fopen.got .fcheck', '.cal-check.is-on::before', '.receipt .rdot', '.hero.elegant .rb-dot',
+        '.fg-track.done i', '.frow.got .fcheck', '.fopen.got .fcheck', '.receipt .rdot', '.hero.elegant .rb-dot',
         '.hero.elegant .ac-bar', '.then-spine-link', '.then-spine::before', '.memory-note::before', '.ivd-live i'],
       '../../src/guestsKit/kit.css': ['.gk .partbar .spent', '.gk .row.check.got .tickbtn .box', '.gk .hbar .yes', '.gk .gk-dot.yes'],
     };
@@ -126,4 +126,9 @@ describe('status colors are tokens', () => {
     }
     expect(bad).toEqual([]);
   });
+
+  // NOT in the list above on purpose: the calendar's done check (.cal-check.is-on::before) was a CSS circle in
+  // --seg-done. Glyphs W1 draws it as the ring-with-a-tick glyph in the `ok` tone (--ok), which is darker than
+  // the bar green and the one that holds 3:1 on a picked day (--seg-done measures 2.88 there; the glyph tone
+  // test enforces it). The calendar's done check is therefore --ok by design, not a stray.
 });

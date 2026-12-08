@@ -48,5 +48,7 @@ for (const view of ['month', 'week']) {
     }
     await expect(late.locator('.cal-item', { hasText: 'Pick the date' })).toHaveCount(0);   // done is not late
     await expect(late.locator('.cal-item .cal-tag').first()).toHaveText(/^[A-Z][a-z]{2} \d{1,2}$/);
+    // Late is a clock beside the date, not only amber (glyph audit W1): one on every row.
+    await expect(late.locator('.cal-item .cal-tag [data-glyph="clock"]')).toHaveCount(n);
   });
 }
