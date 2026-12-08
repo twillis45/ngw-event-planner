@@ -28,21 +28,23 @@ import { spanNights } from './dates';
 import { lodgingBasisFor, budgetComparableTotal } from './knowledge/lodgingBasisLadder';
 import { perHeadRange, perHeadText } from './perHead';
 import { formatCurrency } from './currency';
-import { guestCountFor } from './guestCountFor';
+import { plannedHeads } from './planCosts';
 
-/** The head count the budget is sized for: the canonical reader, the same order hostv2's guestNumber uses (locked, estimate, roster). */
-export const budgetGuests = (e) => guestCountFor(e).count || 0;
+/** The head count the budget is sized for: the count the plan is sized for, the one every per-head line divides by (lib/planCosts plannedHeads), never the roster's rows (owner, 12/6/2026). */
+export const budgetGuests = (e) => (plannedHeads(e) || {}).heads || 0;
 
 const LABELS = { low: 'Lean', mid: 'Mid‑range', high: 'All-out' };
 
 /**
  * @param {object} event
  * @param {{priceFactor?: number, itemFactors?: object}} [prices] the regional factors hostv2 resolves
- * @returns {null | { guests, est, mustMark, low, typical, high, expected, cta, ask, tiers, choices, notIncluded, stayFloor }}
+ * @returns {null | { guests, guestsLabel, est, mustMark, low, typical, high, expected, cta, ask, tiers, choices, notIncluded, stayFloor }}
  */
 export function budgetChoices(event, prices) {
   const ev = event || {};
   const guests = budgetGuests(ev);
+  // The words that name it, as the food sheet names it ("5–7", "7", "15").
+  const guestsLabel = (plannedHeads(ev) || {}).label || '';
   let stayFloor = null;
   try { stayFloor = budgetComparableTotal(lodgingBasisFor(ev), spanNights(ev)); } catch (_e) { stayFloor = null; }
   let est = null;
@@ -60,7 +62,7 @@ export function budgetChoices(event, prices) {
   let expected = null;
   try { expected = hostSpending(ev, p.priceFactor == null ? 1 : p.priceFactor, p.itemFactors || {}).expected; } catch (_e) { expected = null; }
   const cta = budgetProposalCta(expected, typical);
-  const ask = budgetAskCopy({ expected, typical, guests, type: ev.type, mustMark });
+  const ask = budgetAskCopy({ expected, typical, guests, named: guestsLabel, type: ev.type, mustMark });
   const per = (n) => (guests > 0 ? perHeadText(perHeadRange(n, n, guests), formatCurrency) : '');
   const seen = new Set();
   const tiers = [['low', low], ['mid', typical], ['high', high]]
@@ -81,7 +83,7 @@ export function budgetChoices(event, prices) {
   });
   let notIncluded = [];
   try { notIncluded = notIncludedFor(ev.type, { isDestination: !!ev.isDestination }) || []; } catch (_e) { notIncluded = []; }
-  return { guests, est, mustMark, low, typical, high, expected, cta, ask, tiers, choices, notIncluded, stayFloor };
+  return { guests, guestsLabel, est, mustMark, low, typical, high, expected, cta, ask, tiers, choices, notIncluded, stayFloor };
 }
 
 /**

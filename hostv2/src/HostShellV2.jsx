@@ -12224,7 +12224,7 @@ export default function HostShellV2() {
       // disclosure says it must be (UX_08). "A different amount" opens the
       // Change drawer. Why these figures and what they leave out are one tap
       // down ("How we got these"); the rooms and shortfall notes stay in view.
-      const ask = budgetAskCopy({ expected: spend && spend.expected, typical, guests, type: event.type, mustMark: !!(estDisclosure && estDisclosure.mustMark) });
+      const ask = budgetAskCopy({ expected: spend && spend.expected, typical, guests: _bc.guests, named: _bc.guestsLabel, type: event.type, mustMark: !!(estDisclosure && estDisclosure.mustMark) });
       const choices = _bc ? _bc.choices : [];
       const lit = _bc ? _bc.cta.lit : ask.headline;
       const picked = (budgetPick != null && choices.some((c) => c.amount === budgetPick)) ? budgetPick : lit;
@@ -12314,7 +12314,7 @@ export default function HostShellV2() {
             onClick={() => setB(customN)}>Use it</button>
         </CtaRow>
         <Grounding gap={ASK_COMPACT.ctaToFoot}>
-          {est ? `For ${guests} at ${aOccasion(event.type)}: lean runs about ${fmt(est.lowTotal)}, all-out about ${fmt(est.highTotal)}.${est.nightsAdjusted ? ` That covers your ${spanNights(event) + 1} days — food and drinks for the extra days are in the range.` : spanNights(event) > 0 && !est.destinationAdjusted ? ` That prices the main day — your ${spanNights(event) + 1}-day stretch adds food and drinks for each extra day; the menu sizes those.` : ''}` : ''}
+          {est ? `For ${_bc.guestsLabel || _bc.guests} at ${aOccasion(event.type)}: lean runs about ${fmt(est.lowTotal)}, all-out about ${fmt(est.highTotal)}.${est.nightsAdjusted ? ` That covers your ${spanNights(event) + 1} days — food and drinks for the extra days are in the range.` : spanNights(event) > 0 && !est.destinationAdjusted ? ` That prices the main day — your ${spanNights(event) + 1}-day stretch adds food and drinks for each extra day; the menu sizes those.` : ''}` : ''}
           {/* "run wider BECAUSE guests are traveling in" invites exactly the
               reading the proposal branch has a comment about having fixed — a
               host takes it to mean the travel is in the number. It is not: the
