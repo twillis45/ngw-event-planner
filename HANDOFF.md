@@ -51,6 +51,11 @@ Before that, 2026-11-02 (sixtieth entry:
 - **Found in the design pass:** running the app's own thank-you writer on the cookout gave "With love,\nTodd And thank you for the bottle of wine — it meant a lot." `ThanksSheet` appended `thankYouGiftLine` after the whole note, signature included.
 - **Fix:** `withGiftLine(body, gift)` in `src/lib/giftLog.js` puts the line at the end of the paragraph before the sign-off (a one-paragraph note takes it at its end, as before). `ThanksSheet.noteFor` uses it. One caller; `App.js` untouched.
 - **Test:** `src/lib/__tests__/theGiftLineSitsBeforeTheSignOff.test.js` (jest). Checked by hand with node on the cookout: the note ends "With love,\nTodd". Not run locally (no node_modules, network off); CI runs it.
+## December 8, 2026 — the call button never opens a bracket (branch `fix-go-with-label`, not merged, nothing applied)
+
+- **Found in the design pass:** `goWithLabel` cut a pick at its slash, so the cookout's "Designated grill master (uncle / family pitmaster)" read "Go with designated grill master (uncle" on the Calls button.
+- **Fix:** after the slash cut, a bracket left open is dropped (`src/lib/partPaths.js`). A closed bracket stays.
+- **Test:** `src/lib/__tests__/theCallButtonNeverOpensABracket.test.js` (jest). Checked by hand with node; CI runs the suite.
 
 ## December 5, 2026 — a texted invite carries her own link (branch `text-invites-carry-her-link`, not merged, nothing applied)
 
