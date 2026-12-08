@@ -1,0 +1,10 @@
+ok   S1b sample sheet says "This is a sample plan" once @390 (#528; was twice on 9f61d625) {"times":1}
+ok   S1 sample plan: says so, no Sign in / Try again @390 {"err":null,"opened":"Nudge the one you can reach","text":"Nudge the one you can reach Done This is a sample plan, only here to look around, so nothing can be sent from it.","buttons":["Done"]}
+ok   S3 sample: Updates page says it is a sample @390 {"updates":"Guests Updates and questions This is a sample plan, so there are no updates to post and no questions to read. Everything that went out Guests Everyone Email the app sends for you shows here after you sign in. Anything sent from this device "}
+ok   S2 own plan, signed out, not saved: Sign in as before @390 {"err":null,"opened":"Nudge the one you can reach","text":"Nudge the one you can reach Done Sending uses your account, so replies come back to this plan. Sign in","buttons":["Done","Sign in"]}
+ok   S1b sample sheet says "This is a sample plan" once @1194 (#528; was twice on 9f61d625) {"times":1}
+ok   S1 sample plan: says so, no Sign in / Try again @1194 {"err":null,"opened":"Nudge the one you can reach","text":"Nudge the one you can reach Done This is a sample plan, only here to look around, so nothing can be sent from it.","buttons":["Done"]}
+ok   S3 sample: Updates page says it is a sample @1194 {"updates":"Guests Updates and questions This is a sample plan, so there are no updates to post and no questions to read. Everything that went out Guests Everyone Email the app sends for you shows here after you sign in. Anything sent from this device "}
+ok   S2 own plan, signed out, not saved: Sign in as before @1194 {"err":null,"opened":"Nudge the one you can reach","text":"Nudge the one you can reach Done Sending uses your account, so replies come back to this plan. Sign in","buttons":["Done","Sign in"]}
+ok   E errors + sends {"errs":[],"sends":0,"abortedWrites":{"POST o4511174955565056.ingest.us.sentry.io":5}}
+PASS
