@@ -23,3 +23,14 @@ Shots: b526-after/{sample,own}-{guests,nudge,updates}-{390,1194}.png.
 Not run here: #525 (samples never sync; needs a session), #524 (DOMPurify), #527 (date editor): its own specs cover it, per the coordinator.
 
 **Totals: PASS; FAIL 0.**
+
+## Addendum, 1:20 AM EST: #527 date editor (b527), 390 and 1194: PASS 11/11
+Made-up dateless plan "E2E_TEST_ Supper" → Date & time → From / To editor. Confirms write to this test browser only; 0 sends, 0 errors.
+| Case | Line | Button | Result |
+|---|---|---|---|
+| To only (Dec 13) | "One day · Dec 13. Set “From” if it starts earlier." | "Move everything to this date" | nothing written before the tap; label contrast **9.95:1** (≥ 4.5); the tap saves date 2026-12-13, no end date |
+| From + To (Dec 12, 13) | "Dates · Dec 12–13 (1 night)" | "Move everything to these dates" | ok |
+| From only | "One day. Set “To” if it runs longer." | "Move everything to this date" | ok |
+| To not after From | "The last day has to come after the first day (Dec 12)." | — | the tap shows the same text as a toast (never silent) |
+| Good path | — | — | saves [2026-12-12, 2026-12-13] |
+Shots: b527-after/T1–T4 at 390 and 1194.
