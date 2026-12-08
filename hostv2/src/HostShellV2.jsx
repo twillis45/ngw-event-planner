@@ -15076,9 +15076,11 @@ export default function HostShellV2() {
                           // Ruling 31: lit on the hero card only; every card under it is soft.
                           // THE DEPTH LOOK (?neu=1, P1): money on the hero is a hold, not a tap.
                           // The same write as the tap (onCta → writeVendor balancePaid + receipt).
+                          // One settle call for the tap and the hold (ctaNamesTheAct counts the call sites).
+                          const settleHere = () => onCta(a, key, { canSettle: true });
                           const heroBtn = (neuMode && isHero && isBalanceDueAction(a, event))
-                            ? <HoldToConfirm label="Mark as paid" hint="Hold to mark paid · let go to cancel" onConfirm={() => onCta(a, key, { canSettle: true })} />
-                            : <button className={isHero ? 'cta' : 'cta soft'} onClick={() => onCta(a, key, { canSettle: true })}>{
+                            ? <HoldToConfirm label="Mark as paid" hint="Hold to mark paid · let go to cancel" onConfirm={settleHere} />
+                            : <button className={isHero ? 'cta' : 'cta soft'} onClick={settleHere}>{
                           isVendorConfirmAction(a) ? 'Mark as locked in'
                           : isBalanceDueAction(a, event) ? 'Mark as paid'
                           /* NO generic "Take me to it" on the hero (host standing rule): name the real

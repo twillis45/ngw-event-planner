@@ -44,7 +44,8 @@ Before that, 2026-11-02 (sixtieth entry:
   - Your plan's lights sit under it in the CTA slot (`PlanLights`), read from `shellRibbon` (planRibbon: handled → done, the hero's part → needs you, or late when the hero is `level 'critical'` / `status 'overdue'`, the rule in `eventOrientation`). Tapping opens Your plan.
   - Styles: `hostv2/src/neu.css`, every rule on a `neu-*` class, built from theme tokens (`--bg --card --ink --steel --ok --warn --danger --key-edge`), no colour literals (tokenGate). The breath stops under reduced motion.
 - **Tests:** `hostv2/test/aHoldMarksItPaid.test.mjs` (vitest: the flag, the hold's fill, the keys, the lights). Not run in the session (no node_modules, installs off); CI runs them. The JSX was parse-checked with esbuild.
-- **Not done yet:** an e2e at 390 for the hold; the paid step's fly-to-tab and Undo; Food and the guest invite pages (Food needs a render for the owner first); P3 calendar rail; P2 The Day dial; the timed reminder (C21) needs a server job.
+- **Undo** is already there: the hold calls the same settle as the tap (one `settleHere`, so ctaNamesTheAct still counts two settle sites), and its receipt offers Undo through patchEvent.
+- **Not done yet:** an e2e at 390 for the hold; the paid step’s fly-to-tab; Food and the guest invite pages (Food needs a render for the owner first); P3 calendar rail; P2 The Day dial; the timed reminder (C21) needs a server job.
 
 ## December 5, 2026 — a texted invite carries her own link (branch `text-invites-carry-her-link`, not merged, nothing applied)
 
