@@ -5,7 +5,8 @@
     "headline": "Adding a guest’s email and phone together works, and tapping a name opens the guest",
     "bullets": [
       "When you add a guest, you can now type an email and a phone number together in the one “Email or phone” box. Both are saved on the guest. Before, the phone was lost.",
-      "On a phone, tapping a guest’s name opens that guest. Before, it could land inside the Allergies list."
+      "On a phone, tapping a guest’s name opens that guest. Before, it could land inside the Allergies list.",
+      "A guest’s Group is a dropdown of the groups already on your list, plus Family, Friends and Work. Choose “New group…” to type a different one."
     ]
   },
   {
