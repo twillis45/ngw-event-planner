@@ -45,7 +45,7 @@
 /* the one action breathes; never under reduced motion */
 @keyframes neu-breathe{
   0%,100%{ filter:none; }
-  50%{ filter:drop-shadow(0 6px 10px color-mix(in srgb, var(--steel) 45%, transparent)); }
+  50%{ filter:drop-shadow(0 5px 9px color-mix(in srgb, var(--steel) 30%, transparent)); }
 }
 .neu-hold:not(.is-holding):not(.is-done){ animation:neu-breathe 2.8s ease-in-out infinite; }
 @media (prefers-reduced-motion:reduce){
