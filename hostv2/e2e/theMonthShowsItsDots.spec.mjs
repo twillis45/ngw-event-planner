@@ -47,7 +47,8 @@ test('three dots then +N; late is amber; a phone names nothing — 390x844', asy
   // Late first: three days ago may sit in last month.
   const lateSel = `.cal-cell[data-date="${dateIn(-3)}"]:not(.is-out)`;
   if (!(await cal.locator(lateSel).count())) await cal.getByRole('button', { name: 'Previous month' }).click();
-  await expect(cal.locator(`${lateSel} .cal-mdot.is-late`).first()).toBeVisible();
+  await expect(cal.locator(`${lateSel} .cal-mlate`).first()).toBeVisible();   // late is a ring now, not only amber
+  await expect(cal.locator(lateSel)).toHaveAttribute('aria-label', / late$/);   // and the cell says so
   await page.reload();
   await settled(page);
   await openSectionByName(page, 'Calendar');
