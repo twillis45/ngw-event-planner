@@ -21,6 +21,8 @@ export const LINK_WHY = {
   unavailable: 'We couldn’t reach your reply page. Check your connection and try again.',
 };
 
+// A sample plan names itself once (QA, 12/8/2026). `head` is empty and `why` carries the whole
+// sentence, so surfaces that show only `why` (linkWhy) still say it is a sample.
 export const SAMPLE_WHY = 'This is a sample plan, only here to look around, so nothing can be sent from it.';
 // ONE CLAUSE for "signed in, but this plan isn't in the account yet", shared by the
 // reply-link box, the Updates page and a 409 refusal on send (lib/inviteSend).
@@ -46,7 +48,7 @@ export function linkNotReady({ reason, signedIn = false, host = null, where = 'k
   const head = 'Your reply link isn’t ready.';
   // A SAMPLE is never published, by design: signing in cannot change that, so
   // there is no button at all (owner, 12/8/2026).
-  if (host && host.sample) return { head: 'This is a sample plan.', why: SAMPLE_WHY, tail: '', action: 'none', label: '' };
+  if (host && host.sample) return { head: '', why: SAMPLE_WHY, tail: '', action: 'none', label: '' };
   if (reason !== 'unpublished') {
     return { head, why: LINK_WHY[reason] || LINK_WHY.unavailable, tail: 'Nothing can go out without it.', action: 'try-again', label: 'Try again' };
   }

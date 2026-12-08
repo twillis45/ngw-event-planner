@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-08",
+    "through": "v2026.12.08.2",
+    "headline": "A sample plan says it once",
+    "bullets": [
+      "On a sample plan, the send message no longer repeats “This is a sample plan.” twice in a row."
+    ]
+  },
+  {
+    "date": "2026-12-08",
     "through": "v2026.12.08.1",
     "headline": "Sending and the date step now say what is true",
     "bullets": [
