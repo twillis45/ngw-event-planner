@@ -125,9 +125,13 @@ for (const vp of [[1194, 834], [834, 1194], [390, 844]]) {
       await expect(today).toHaveAttribute('aria-pressed', 'true');
       await expect(cal.locator('.cal-cell[aria-pressed="true"]')).toHaveCount(1);
       await expect(cal.locator('[data-cal-picked] .cal-group-label')).toHaveText(longDay(dateIn(0)));
-      const below = await cal.evaluate((root) => root.querySelector('[data-cal-picked]').getBoundingClientRect().top
-        >= root.querySelector('[data-cal-month]').getBoundingClientRect().bottom);
-      expect(below, 'the list sits under the grid').toBe(true);
+      // From 1024 the page puts the list beside the month (.cal-monthwrap, owner 12/8/2026); under it below that.
+      const placed = await cal.evaluate((root) => {
+        const p = root.querySelector('[data-cal-picked]').getBoundingClientRect();
+        const m = root.querySelector('[data-cal-month]').getBoundingClientRect();
+        return innerWidth >= 1024 ? p.left >= m.right && p.top < m.bottom : p.top >= m.bottom;
+      });
+      expect(placed, vp[0] >= 1024 ? 'the list sits beside the grid' : 'the list sits under the grid').toBe(true);
       await listedWhole(cal, LONG.today);
       // (e) Tapping another day picks it and lists its items.
       const other = await cellFor(cal, dateIn(2));
