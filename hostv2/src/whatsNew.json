@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-08",
+    "through": "next",
+    "headline": "Read a receipt from a photo, and keep it",
+    "bullets": [
+      "On “Add the receipt total,” tap “Read from a photo” and a model reads your receipt and fills in the total and the store, only where you haven’t typed. Check them against the receipt; nothing saves until you tap Save receipt, and you can change either one first. “What the photo showed” lists the lines it read so you can check them. If it can’t read the photo, it says so and you can type the total as before.",
+      "The photo is kept with the receipt unless you turn that off first. Only the people hosting your plan can see it, and “Remove photo” takes it away and keeps the receipt. It’s deleted when you delete the receipt or the plan, or your account."
+    ]
+  },
+  {
+    "date": "2026-12-08",
     "through": "v2026.12.08.4",
     "headline": "A long answer stays inside its row",
     "bullets": [

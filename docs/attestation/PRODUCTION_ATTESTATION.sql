@@ -113,6 +113,7 @@ expected_tables (source, tbl, policies, alt_policies) as (values
   ('supabase/migrations', 'invite_open_days',           array[]::text[], null),
   ('supabase/migrations', 'invite_open_devices',        array[]::text[], null),
   ('supabase/migrations', 'guest_photos',               array[]::text[], null),
+  ('supabase/migrations', 'receipt_photos',             array[]::text[], null),
   ('supabase/migrations', 'event_cohosts',              array['event_cohosts: own rows'], null),
   ('supabase/migrations', 'event_announcements',        array[]::text[], null),
   ('supabase/migrations', 'event_passes',               array[]::text[], null),
@@ -169,6 +170,7 @@ expected_definers (sig, authenticated_execute) as (values
   ('cleanup_deleted_account()',           false),
   ('purge_old_guest_activity(integer)',   false),
   ('guest_photos_due_for_purge(integer)', false),
+  ('receipt_photos_due_for_purge(integer)', false),
   ('is_event_cohost(text)',               true),
   ('events_studio_locked()',              false),
   ('events_drop_guest_activity()',        false),
@@ -455,7 +457,18 @@ migration_objects (migration, object, present) as (values
      and not exists (select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
                       where n.nspname = 'public' and not c.relrowsecurity
                         and c.relname in ('worker_instances','worker_runs','provider_check_log','change_records',
-                                          'research_pipeline_manifests','scheduler_jobs','research_metrics')))
+                                          'research_pipeline_manifests','scheduler_jobs','research_metrics'))),
+  -- 041 (12/8/2026): receipt photos. The table is server-only (RLS on, no policy), and
+  -- the function that names the files due for removal is not callable by a browser.
+  ('041', 'table receipt_photos has RLS on and no policy',
+     coalesce((select c.relrowsecurity from pg_class c where c.oid = to_regclass('public.receipt_photos')), false)
+     and not exists (select 1 from pg_policies p where p.schemaname = 'public' and p.tablename = 'receipt_photos')),
+  ('041', 'anon and authenticated cannot execute receipt_photos_due_for_purge(integer), and service_role can',
+     coalesce((select case when r.anon and r.authenticated and r.service_role then
+                 not has_function_privilege('anon', to_regprocedure('public.receipt_photos_due_for_purge(integer)'), 'execute')
+                 and not has_function_privilege('authenticated', to_regprocedure('public.receipt_photos_due_for_purge(integer)'), 'execute')
+                 and has_function_privilege('service_role', to_regprocedure('public.receipt_photos_due_for_purge(integer)'), 'execute') end
+               from role_present r), false))
 ),
 
 -- supabase_migrations.schema_migrations may not exist; read it only through

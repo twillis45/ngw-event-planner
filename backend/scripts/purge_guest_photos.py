@@ -29,6 +29,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from app.db import close_pool  # noqa: E402
 from app.email_pictures import RETENTION_DAYS, purge_old_email_cards  # noqa: E402
+from app.routers.receipt_photos import SWEEP_GRACE_HOURS, purge_receipt_photos  # noqa: E402
 from app.routers.guest_photos import (  # noqa: E402
     RETENTION_DAYS_AFTER_EVENT, _storage_configured, purge_old_guest_photos,
 )
@@ -42,6 +43,13 @@ async def main() -> int:
     try:
         removed = await purge_old_guest_photos(RETENTION_DAYS_AFTER_EVENT)
         print(f"Removed {removed} guest photo(s).")
+    except RuntimeError as e:
+        print(str(e), file=sys.stderr)
+        code = 1
+    # Receipt photos (migration 041): the file of a receipt, plan or photo link that is gone.
+    try:
+        receipts = await purge_receipt_photos(SWEEP_GRACE_HOURS)
+        print(f"Removed {receipts} receipt photo(s).")
     except RuntimeError as e:
         print(str(e), file=sys.stderr)
         code = 1

@@ -55,9 +55,11 @@ def test_every_purge_lister_has_a_render_cron():
     listers = set()
     for f in sorted(MIG.glob("[0-9][0-9][0-9]_*.sql")):
         listers |= set(re.findall(r"create\s+or\s+replace\s+function\s+public\.(\w+_due_for_purge)\s*\(", _sql(f), re.I))
-    assert listers == {"guest_photos_due_for_purge"}, listers   # a new one needs its own job here
+    assert listers == {"guest_photos_due_for_purge", "receipt_photos_due_for_purge"}, listers   # a new one needs its own job here
     render = (REPO / "render.yaml").read_text()
     assert "name: ngw-guest-photo-purge" in render and "startCommand: python scripts/purge_guest_photos.py" in render
+    # Receipt photos (041) are swept by that same nightly script, not a second service.
+    assert "purge_receipt_photos" in (REPO / "backend/scripts/purge_guest_photos.py").read_text()
     assert "guest_photos_due_for_purge" in (REPO / "backend/app/routers/guest_photos.py").read_text()
 
 

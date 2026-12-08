@@ -11,7 +11,7 @@ from the SHA under test.
 - **public** routes take no sign-in on purpose. The reason names what stands in for it,
   usually an unguessable code or token in the path or body.
 
-139 method-and-path pairs: 86 gated, 53 public.
+143 method-and-path pairs: 90 gated, 53 public.
 
 | Method | Path | Access | Source |
 |---|---|---|---|
@@ -51,6 +51,7 @@ from the SHA under test.
 | POST | `/api/ai/extract-document` | gate: require_planner | `app/routers/ai.py extract_document()` |
 | POST | `/api/ai/feature` | gate: require_planner | `app/routers/ai.py ai_feature()` |
 | POST | `/api/ai/orchestrate` | gate: require_planner | `app/routers/ai.py orchestrate()` |
+| POST | `/api/ai/parse-receipt` | gate: require_planner | `app/routers/ai.py parse_receipt()` |
 | POST | `/api/ai/parse-vendor-reply` | gate: require_planner | `app/routers/ai.py parse_vendor_reply()` |
 | GET | `/api/ai/status` | public: config presence only | `app/routers/ai.py ai_status()` |
 | GET | `/api/capabilities` | public: booleans only (is X configured) — never a secret | `app/main.py capabilities()` |
@@ -93,6 +94,9 @@ from the SHA under test.
 | POST | `/api/events/{event_id}/helper-links/email` | gate: require_planner | `app/routers/helper_link.py email_helper_job()` |
 | POST | `/api/events/{event_id}/invite-card` | gate: require_planner | `app/routers/invite_cards.py upload_invite_card()` |
 | GET | `/api/events/{event_id}/invite-opens` | gate: require_planner | `app/routers/guest_messages.py host_invite_opens()` |
+| DELETE | `/api/events/{event_id}/receipt-photos` | gate: require_planner | `app/routers/receipt_photos.py remove_receipt_photo()` |
+| POST | `/api/events/{event_id}/receipt-photos` | gate: require_planner | `app/routers/receipt_photos.py keep_receipt_photo()` |
+| GET | `/api/events/{event_id}/receipt-photos/url` | gate: require_planner | `app/routers/receipt_photos.py receipt_photo_url()` |
 | GET | `/api/events/{event_id}/rsvps` | gate: require_planner | `app/routers/rsvp.py list_rsvps()` |
 | POST | `/api/events/{event_id}/vendor-brief-links` | gate: require_planner | `app/routers/vendor_brief.py mint_vendor_brief_link()` |
 | GET | `/api/events/{event_id}/vendor-confirmations` | gate: require_planner | `app/routers/vendor_brief.py list_vendor_confirmations()` |

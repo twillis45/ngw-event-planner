@@ -620,6 +620,13 @@ jobs:
       - run: psql -v ON_ERROR_STOP=1 -c 'create database ngw_rls_test'
       - run: python -m pytest tests/test_rls_on_postgres.py --strict-markers -v
         working-directory: backend
+      # Receipt photos (migration 041): which files are due, and that a browser reads nothing.
+      # Its own empty database, so the file above still finds its own empty.
+      - run: psql -v ON_ERROR_STOP=1 -c 'create database ngw_rls_test_receipts'
+      - run: python -m pytest tests/test_receipt_photos_on_postgres.py --strict-markers -v
+        working-directory: backend
+        env:
+          NGW_RECEIPT_PHOTOS_TEST_DATABASE_URL: postgresql://postgres:ci-throwaway@localhost:5432/ngw_rls_test_receipts
 
   # ── CRA production build ───────────────────────────────────────────────────
   # Proves main still produces a deployable artifact. It previously did not:

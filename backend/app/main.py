@@ -34,6 +34,7 @@ from .routers import vendor_brief
 from .routers import helper_link
 from .routers import guest_messages
 from .routers import guest_photos
+from .routers import receipt_photos
 from .routers import invite_cards
 from .routers import host_photos
 from .routers import email_cards
@@ -394,6 +395,7 @@ app.include_router(vendor_brief.router)
 app.include_router(helper_link.router)
 app.include_router(guest_messages.router)
 app.include_router(guest_photos.router)
+app.include_router(receipt_photos.router)
 app.include_router(invite_cards.router)           # the invitation as a picture, for the invite email
 app.include_router(host_photos.router)            # the host's photo on her invite (11/24/2026)
 app.include_router(email_cards.router)            # every other email's card as a picture

@@ -200,7 +200,7 @@ export function receiptSplit(event, plan, amount, opts) {
 }
 
 /**
- * receiptSave(event, plan, { id, store, at, total, notForParty, lineIds }) —
+ * receiptSave(event, plan, { id, store, at, total, notForParty, lineIds, photo }) —
  * shares the receipt (receiptSplit) and keeps it as a record, in ONE patch, so
  * the app's normal edit (patchEvent) saves it and its Undo takes it back. An
  * existing id is an Edit: it re-shares across the same lines and keeps its day.
@@ -213,6 +213,9 @@ export function receiptSave(event, plan, rec) {
   if (!r.ids.length) return { ok: false, refused: r.refused || null, empty: !!r.empty, forParty: r.forParty, typed: r.typed };
   const record = { id: r0.id, store: r0.store || null, at: old ? old.at : (r0.at || null), total: r.total, notForParty: r.notForParty,
     lineIds: [...r.ids, ...r.kept] };
+  // The kept photo of the receipt, by its path (photo receipts, 12/8/2026): never image bytes,
+  // and no key at all when there is none, so a receipt without one is exactly as before.
+  if (typeof r0.photo === 'string' && r0.photo) record.photo = r0.photo;
   const list = foodReceiptsOf(event);
   const foodReceipts = old ? list.map((x) => (x.id === old.id ? record : x)) : [...list, record];
   return { ok: true, patch: { ...r.patch, foodReceipts }, record, ids: r.ids, forParty: r.forParty };

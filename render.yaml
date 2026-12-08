@@ -125,7 +125,8 @@ services:
   # SQL cannot delete a Storage file, so this is the server's job: photos 90
   # days past their event, and every photo of an event the host deleted
   # (migration 025's guest_photos_due_for_purge names them; the script removes
-  # files, then rows). A NEW service: the owner approves it in Render on the
+  # files, then rows). The same run also removes receipt photos whose receipt,
+  # plan or photo link is gone (migration 041's receipt_photos_due_for_purge). A NEW service: the owner approves it in Render on the
   # next Blueprint sync. 08:17 UTC is 3:17 AM Eastern (EST), off the hour.
   # Exits non-zero when Storage refuses a delete, so a failed run shows red in
   # Render and the rows stay for the next night.

@@ -85,6 +85,12 @@ async def delete_account(body: DeleteAccountRequest, authorization: Optional[str
                         by_bucket["guest-photos"].append(photo["storage_path"])
                         # …and its gallery thumbnail (guest_photos._thumb_path).
                         by_bucket["guest-photos"].append(photo["storage_path"][:-4] + ".t.jpg")
+                # Receipt photos (041): files this server kept with the plans' receipts.
+                # Their rows are removed in the same transaction.
+                if ids and await conn.fetchval("select to_regclass('public.receipt_photos') is not null"):
+                    for photo in await conn.fetch("select storage_path from public.receipt_photos where event_id = any($1::text[])", ids):
+                        by_bucket["guest-photos"].append(photo["storage_path"])
+                    await conn.execute("delete from public.receipt_photos where event_id = any($1::text[])", ids)
                 # The host's photo (host_photos.py): written by this server, so
                 # no owner either. One file per studio that goes with her; the
                 # reference (studio_settings.data.hostPhoto) is cleared here so
